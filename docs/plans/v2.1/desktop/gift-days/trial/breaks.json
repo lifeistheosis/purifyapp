@@ -1,0 +1,791 @@
+{
+ "what": "The mend of F-53 and what goes with it, both parts: a gift's day is used only on a day that nobody paid for.",
+ "files": {
+  "rule": "lib/gifts/days.ts",
+  "server": "lib/gifts/days.server.ts",
+  "hook": "app/api/billing/revenuecat/route.ts",
+  "after": "lib/premium/lifetimeBilling.server.ts",
+  "claim": "app/api/gifts/claim/route.ts",
+  "kept": "lib/billing/plusEvents.ts",
+  "credit": "lib/premium/lifetimeServer.ts",
+  "comp": "app/api/admin/subscriptions/comp/route.ts",
+  "opened": "lib/gifts/opened.ts"
+ },
+ "tests": [
+  "lib/gifts",
+  "lib/billing",
+  "lib/ops",
+  "lib/premium",
+  "lib/admin/__tests__/comp.test.ts"
+ ],
+ "breaks": [
+  [
+   "a renewal a minute late: the gift begins at once",
+   "rule",
+   "const LATE = 10 * MINUTE;",
+   "const LATE = 0 * MINUTE;"
+  ],
+  [
+   "the App Store runs two side by side",
+   "rule",
+   "const oneAtATime = (shop: string) => shop === \"apple\";",
+   "const oneAtATime = (shop: string) => shop === \"none\";"
+  ],
+  [
+   "Google and the website run one at a time",
+   "rule",
+   "const oneAtATime = (shop: string) => shop === \"apple\";",
+   "const oneAtATime = (shop: string) => shop !== \"none\";"
+  ],
+  [
+   "a grant of RevenueCat's own goes on",
+   "rule",
+   "return w.shop === \"comp\" ? \"over\" : \"goes on\";",
+   "return \"goes on\";"
+  ],
+  [
+   "a failed card told as a cancellation is an end",
+   "rule",
+   "return w.reason === \"BILLING_ERROR\" ? \"failed\" : \"over\";",
+   "return \"over\";"
+  ],
+  [
+   "a failed card goes on",
+   "rule",
+   "case \"BILLING_ISSUE\":\n      return \"failed\";",
+   "case \"BILLING_ISSUE\":\n      return \"goes on\";"
+  ],
+  [
+   "a pause is not heard",
+   "rule",
+   "    case \"SUBSCRIPTION_PAUSED\":\n",
+   ""
+  ],
+  [
+   "an end is not heard",
+   "rule",
+   "    case \"EXPIRATION\":\n    case \"SUBSCRIPTION_PAUSED\":",
+   "    case \"SUBSCRIPTION_PAUSED\":"
+  ],
+  [
+   "a first purchase paid for the time before it",
+   "rule",
+   "const NEW = new Set([\"INITIAL_PURCHASE\", \"NON_RENEWING_PURCHASE\", \"TEMPORARY_ENTITLEMENT_GRANT\"]);",
+   "const NEW = new Set<string>();"
+  ],
+  [
+   "told in one instant, the end is not the last",
+   "rule",
+   "w.type === \"EXPIRATION\" ? 3",
+   "w.type === \"EXPIRATION\" ? -1"
+  ],
+  [
+   "a month before a renewal has as many days as the next",
+   "rule",
+   "days > 27 && days < 31 ? 31 : ",
+   ""
+  ],
+  [
+   "a year before a renewal too",
+   "rule",
+   "days > 364 && days < 366 ? 366 : ",
+   ""
+  ],
+  [
+   "before a first payment it was a whole month",
+   "rule",
+   "const days = afterTrial ? PLUS_TRIAL_DAYS : (end - start) / DAY;",
+   "const days = (end - start) / DAY;"
+  ],
+  [
+   "a plan that went to another account goes on here",
+   "rule",
+   "for (const p of told.filter(newest)) p.state = \"over\";",
+   "for (const p of told.filter(newest)) p.state = p.state;"
+  ],
+  [
+   "a plan that came here was theirs before",
+   "rule",
+   "start: (here = w.at), end: w.at, fresh: true",
+   "start: w.at, end: w.at, fresh: true"
+  ],
+  [
+   "nothing is new",
+   "rule",
+   "p.fresh ||= NEW.has(w.type);",
+   ""
+  ],
+  [
+   "a change of plan is not kept in mind",
+   "rule",
+   "if (w.type === \"PRODUCT_CHANGE\") p.changes = w.at;",
+   ""
+  ],
+  [
+   "a failed card leaves no day",
+   "rule",
+   "if (card !== undefined) p.failedAt = card === null ? null : w.at;",
+   ""
+  ],
+  [
+   "an end lasts to the day it names",
+   "rule",
+   "const last = w.type === \"EXPIRATION\" ? Math.min(w.end, w.at) : w.end;",
+   "const last = w.end;"
+  ],
+  [
+   "a plan that came here is theirs from its own start",
+   "rule",
+   "const from = w.start === null ? null : Math.max(w.start, here);",
+   "const from = w.start;"
+  ],
+  [
+   "a newer word does not cut the day an older one promised",
+   "rule",
+   "q.end = Math.max(q.start, end);\n",
+   "\n"
+  ],
+  [
+   "nor what it said of the plan",
+   "rule",
+   "      q.state = said ?? q.state;\n",
+   ""
+  ],
+  [
+   "it cuts another product's day too",
+   "rule",
+   " || (q.product && w.product && q.product !== w.product)) continue;",
+   ") continue;"
+  ],
+  [
+   "an older period's word cuts the newer one",
+   "rule",
+   "if (q.start > start + MINUTE && q.start >= end - HOUR) continue;",
+   ""
+  ],
+  [
+   "a renewal says nothing of the period before",
+   "rule",
+   "if (w.type === \"RENEWAL\") p.renews = before(start, end, w.afterTrial);",
+   ""
+  ],
+  [
+   "a plan first heard of at its renewal began there",
+   "rule",
+   "if (!move && (last || p.renews === null)) return null;",
+   "if (!move) return null;"
+  ],
+  [
+   "a comeback is paid for from before it",
+   "rule",
+   "return another ? null : since;",
+   "return since;"
+  ],
+  [
+   "a plan from before the kept words is forgotten",
+   "rule",
+   "    add(older.tier, older.start, older.end);\n    plans.push(older);\n",
+   ""
+  ],
+  [
+   "nor is it there with others of its store",
+   "rule",
+   "if (older && !older.alone && older.shop === shop) told.push",
+   "if (older && !older.alone && older.shop === \"none\") told.push"
+  ],
+  [
+   "in the App Store the older plan runs on under the newer",
+   "rule",
+   "p.end = Math.max(p.start, Math.min(p.end, next.start));",
+   ""
+  ],
+  [
+   "a plan that was changed for another goes on",
+   "rule",
+   "if (!oneAtATime(shop)) p.state = \"over\";",
+   ""
+  ],
+  [
+   "a lost word leaves a hole in what was paid for",
+   "rule",
+   "last && last.state !== \"over\" ? last.end : unTold",
+   "last && last.state === \"none\" as never ? last.end : unTold"
+  ],
+  [
+   "a hole after an end is paid for",
+   "rule",
+   "last && last.state !== \"over\" ? last.end",
+   "last ? last.end"
+  ],
+  [
+   "a gift opened a moment after the clock was read is not seen",
+   "rule",
+   "const now = Math.max(clock, ...gifts.map((g) => g.at));",
+   "const now = clock;"
+  ],
+  [
+   "a given Pro waits for a paid Plus",
+   "rule",
+   "if (rest.pro > 0 && !on(pro, t)) {",
+   "if (rest.pro > 0 && !on(any, t)) {"
+  ],
+  [
+   "a given Pro runs beside a paid one",
+   "rule",
+   "if (rest.pro > 0 && !on(pro, t)) {",
+   "if (rest.pro > 0) {"
+  ],
+  [
+   "a given Plus is used under the free week",
+   "rule",
+   "if (t < next && rest.plus > 0 && !on(any, t)) {",
+   "if (t < next && rest.plus > 0 && !on(paid, t)) {"
+  ],
+  [
+   "a given Plus is used while they pay",
+   "rule",
+   "if (t < next && rest.plus > 0 && !on(any, t)) {",
+   "if (t < next && rest.plus > 0) {"
+  ],
+  [
+   "a given Plus runs beside a given Pro",
+   "rule",
+   "proEnds = t += used;",
+   "proEnds = t + used;"
+  ],
+  [
+   "a given Plus waits for a paid Plus alone",
+   "rule",
+   "const waits = { plus: goesOn.length > 0,",
+   "const waits = { plus: goesOn.some((p) => p.tier === \"plus\"),"
+  ],
+  [
+   "a given Pro waits for a paid Plus, in the row",
+   "rule",
+   "pro: goesOn.some((p) => p.tier === \"pro\") };",
+   "pro: goesOn.length > 0 };"
+  ],
+  [
+   "a Pro that goes on names the gift's day",
+   "rule",
+   "const proUntil = waits.pro ? end(pro) : Math.max(end(pro), proEnds);",
+   "const proUntil = Math.max(end(pro), proEnds);"
+  ],
+  [
+   "a plan that goes on names the gift's day",
+   "rule",
+   "const plusUntil = waits.plus ? lastPaid : Math.max",
+   "const plusUntil = Math.max"
+  ],
+  [
+   "a free week is not on the row",
+   "rule",
+   ", end(free.filter((p) => p.end < Infinity)));",
+   ");"
+  ],
+  [
+   "a gift's day is named after the store",
+   "rule",
+   "source: top && plusUntil <= lastPaid ? top.shop :",
+   "source: top ? top.shop :"
+  ],
+  [
+   "a free week is named a gift",
+   "rule",
+   "plusUntil > lastGiven ? \"comp\" : \"gift\",",
+   "\"gift\","
+  ],
+  [
+   "every plan renews",
+   "rule",
+   "renews: !!top && goesOn.includes(top),",
+   "renews: !!top,"
+  ],
+  [
+   "the row forgets a failed card",
+   "rule",
+   "failedAt: top?.failedAt ?? null,",
+   "failedAt: null,"
+  ],
+  [
+   "the row speaks of the longest plan, over a Pro they pay for",
+   "rule",
+   "longest(ahead.filter((p) => p.tier === \"pro\" && (p.state === \"goes on\" || p.end > now + DAY))) ?? ",
+   ""
+  ],
+  [
+   "Plus for good is cut",
+   "rule",
+   "const good = forGood(row);\n",
+   "const good = false;\n"
+  ],
+  [
+   "without a word an earlier day is written",
+   "rule",
+   "const plus = !good && (word ? r.plusUntil !== null : later(r.plusUntil, plusIs));",
+   "const plus = !good && r.plusUntil !== null;"
+  ],
+  [
+   "a word of Plus writes an earlier day of Pro",
+   "rule",
+   "const pro = word === \"pro\" ? r.proUntil !== null : later(r.proUntil, proIs);",
+   "const pro = word ? r.proUntil !== null : later(r.proUntil, proIs);"
+  ],
+  [
+   "a word of Pro leaves a later day of Pro",
+   "rule",
+   "const pro = word === \"pro\" ? r.proUntil !== null : later(r.proUntil, proIs);",
+   "const pro = later(r.proUntil, proIs);"
+  ],
+  [
+   "beside Plus for good the row keeps the name of a Pro that is over",
+   "rule",
+   "if (r.proUntil === null || r.proUntil <= clock) return row.plus_source === \"lifetime\" ? \"lifetime\" : \"legacy\";",
+   ""
+  ],
+  [
+   "what stands is written again",
+   "rule",
+   "return same ? {} : columns;",
+   "return columns;"
+  ],
+  [
+   "a gift on the row is taken for an older plan",
+   "rule",
+   "|| !storeOfSource(shop)) return null;",
+   "|| !shop) return null;"
+  ],
+  [
+   "an older Pro is taken for Plus",
+   "rule",
+   "const tier: Tier = ownPlus(row) === null ? \"pro\" : \"plus\";",
+   "const tier: Tier = \"plus\";"
+  ],
+  [
+   "an older plan stands beside its own words",
+   "rule",
+   "(w.tier === tier && (underPro || w.shop === shop)) || ",
+   ""
+  ],
+  [
+   "an older plan that is off goes on",
+   "rule",
+   "state: row.auto_renew === false ? \"over\" : ",
+   "state: "
+  ],
+  [
+   "an older plan whose card failed goes on",
+   "rule",
+   "row.billing_issue_at ? \"failed\" : \"goes on\",",
+   "\"goes on\","
+  ],
+  [
+   "a gift opened since counts as lost",
+   "rule",
+   "if (gift.at >= since) return false;",
+   ""
+  ],
+  [
+   "a gift lost before is given back",
+   "rule",
+   "if (takes.some((w) => w.came > gift.at && w.came < since)) return true;",
+   ""
+  ],
+  [
+   "a word of Plus took a given Pro",
+   "rule",
+   "(gift.tier === \"plus\" || w.tier === \"pro\"));",
+   "true);"
+  ],
+  [
+   "lost before the words were kept, and given back",
+   "rule",
+   "if (takes.some((w) => began(w).some((start) => start > gift.at && start < KEPT_SINCE))) return true;",
+   ""
+  ],
+  [
+   "the store on the row does not say that a gift was lost",
+   "rule",
+   "return gift.tier === \"plus\" || (day(row.pro_until) ?? 0) < gift.at + gift.days * DAY - MINUTE;",
+   "return false;"
+  ],
+  [
+   "a newer word of another product counts",
+   "rule",
+   "w.product !== null && w.product === word.product && ",
+   ""
+  ],
+  [
+   "late, its day counts again",
+   "rule",
+   "day: word.end !== null && stands !== null && word.end <= stands,",
+   "day: false,"
+  ],
+  [
+   "late, a later day is passed over",
+   "rule",
+   "stands !== null && word.end <= stands,",
+   "stands !== null,"
+  ],
+  [
+   "late, its renewal counts again",
+   "rule",
+   "renewal: said.some((x) => x.autoRenew !== undefined),",
+   "renewal: false,"
+  ],
+  [
+   "late, its failed card counts again",
+   "rule",
+   "card: said.some((x) => x.billingIssueAt !== undefined),",
+   "card: false,"
+  ],
+  [
+   "late, its period counts again",
+   "rule",
+   "period: newer.some(",
+   "period: false && newer.some("
+  ],
+  [
+   "not set is off",
+   "server",
+   "if (!is) return COUNTS_FROM;",
+   "if (!is) return null;"
+  ],
+  [
+   "off is not heard",
+   "server",
+   "if ([\"off\", \"0\", \"no\", \"false\"].includes(is)) return null;",
+   ""
+  ],
+  [
+   "it counts from a day after it is live",
+   "server",
+   "return Math.min(day, COUNTS_FROM);",
+   "return day;"
+  ],
+  [
+   "a word that could not be kept is not counted",
+   "server",
+   "const rows = atHand && !kept ? [...events, atHand.row] : events;",
+   "const rows = events;"
+  ],
+  [
+   "the word's own plan is not believed",
+   "server",
+   "const tier = atHand && e.product_id === atHand.row.product_id ? atHand.tier : planNamed(e.product_id ?? \"\");",
+   "const tier = planNamed(e.product_id ?? \"\");"
+  ],
+  [
+   "a product without a name is passed over",
+   "server",
+   "    unnamed = true;\n",
+   ""
+  ],
+  [
+   "a gift lost before counts",
+   "server",
+   "all.filter((g) => !takenBefore(g, words, first, since));",
+   "all;"
+  ],
+  [
+   "a free week put on a gift is not counted",
+   "server",
+   "w.kind === \"added\" && w.starts_at ?",
+   "false && w.starts_at ?"
+  ],
+  [
+   "a free week that was ended runs on",
+   "server",
+   "Math.min(ms(w.ends_at), orNull(w.settled_at) ?? Infinity)",
+   "ms(w.ends_at)"
+  ],
+  [
+   "Plus for life that was given back runs on",
+   "server",
+   "end: orNull(l.refunded_at) ?? Infinity",
+   "end: Infinity"
+  ],
+  [
+   "read once alone",
+   "server",
+   "if (written && news === seen) break;",
+   "if (written) break;"
+  ],
+  [
+   "a gift opened in that instant is not news",
+   "server",
+   "...member.gifts.flatMap((g) => (g.claimed_at ? [g.id] : []))].join();",
+   "].join();"
+  ],
+  [
+   "a gift whose last day it is does not count",
+   "server",
+   "const given = daysLeft(r) || (!!word && (r.given.plus || (word.tier === \"pro\" && r.given.pro)));",
+   "const given = daysLeft(r);"
+  ],
+  [
+   "two plans of a kind do not count",
+   "server",
+   "(!!word && twoOfAKind(r, word, now)) || ",
+   ""
+  ],
+  [
+   "a late purchase does not count",
+   "server",
+   " || (passed.late && !passed.day);",
+   ";"
+  ],
+  [
+   "written over a row that has changed",
+   "server",
+   "moved = !sameRow(member.row, row);",
+   ""
+  ],
+  [
+   "a changed row is left",
+   "server",
+   "if (moved) continue;",
+   "if (moved) break;"
+  ],
+  [
+   "before it is what the second turn saw",
+   "server",
+   "written = { ...w, before: written ? written.before : w.before };",
+   "written = w;"
+  ],
+  [
+   "a word that was not kept is not asked for again",
+   "server",
+   "again: kept === \"failed\" && member.gifts.some((g) => g.claimed_at),",
+   "again: false,"
+  ],
+  [
+   "a word of Plus writes over Plus for good",
+   "server",
+   "if (tier === \"plus\" && held && forGood(held)) return",
+   "if (false && held) return"
+  ],
+  [
+   "the box is told though a product has no name",
+   "server",
+   "    if (unnamed) return null;\n    const r = reckon(knownOf(member, words, member.row, since), now.getTime());",
+   "    const r = reckon(knownOf(member, words, member.row, since), now.getTime());"
+  ],
+  [
+   "a paid Pro is called given",
+   "server",
+   "proIsGiven: hasPro && r.given.pro && !r.waits.pro };",
+   "proIsGiven: hasPro && r.given.pro };"
+  ],
+  [
+   "a Pro that is over is called given",
+   "server",
+   "proIsGiven: hasPro && r.given.pro && !r.waits.pro };",
+   "proIsGiven: r.given.pro && !r.waits.pro };"
+  ],
+  [
+   "behind a Pro that is off the page says nothing",
+   "server",
+   "waits: is.waits[tier] || (tier === \"plus\" && is.hasPro) }]",
+   "waits: is.waits[tier] }]"
+  ],
+  [
+   "the look writes over a Plus given by hand",
+   "server",
+   "if (givenByHand(member, now) || isBeingOpened(member, now)) continue;",
+   "if (isBeingOpened(member, now)) continue;"
+  ],
+  [
+   "the look writes a gift that is being opened",
+   "server",
+   "if (givenByHand(member, now) || isBeingOpened(member, now)) continue;",
+   "if (givenByHand(member, now)) continue;"
+  ],
+  [
+   "a free week is taken for his own hand",
+   "server",
+   " && !m.weeks.some((w) => w.ends_at && ms(w.ends_at) === ms(m.row?.plus_until as string));",
+   ";"
+  ],
+  [
+   "the look goes by a product without a name",
+   "server",
+   "if (unnamed || !facts.gifts.length) continue;",
+   "if (!facts.gifts.length) continue;"
+  ],
+  [
+   "the look adds nothing",
+   "server",
+   "if (written) report.added += 1;",
+   ""
+  ],
+  [
+   "a waiting week is never woken",
+   "server",
+   "} else if (row.plus_until && isOver(member, r, now)) {",
+   "} else if (false) {"
+  ],
+  [
+   "a waiting week is woken while a plan may go on",
+   "server",
+   "r.plans.every((p) => p.state === \"over\" || p.end < now.getTime() - PLAN_IS_OVER);",
+   "true;"
+  ],
+  [
+   "one that fails stops the look",
+   "server",
+   "      report.failed += 1;\n",
+   "      throw e;\n"
+  ],
+  [
+   "nothing is kept first",
+   "hook",
+   "const kept = giftsCount !== null && (isUuid || moves) ? await keep() : null;",
+   "const kept = giftsCount !== null && isUuid ? await keep() : null;"
+  ],
+  [
+   "a move that was not kept is let go",
+   "hook",
+   "return NextResponse.json({ error: \"Not kept\" }, { status: 500 });\n  }\n\n  if (!isUuid)",
+   "}\n\n  if (!isUuid)"
+  ],
+  [
+   "a late word writes its day",
+   "hook",
+   "passed.day ? () => ({}) : ",
+   ""
+  ],
+  [
+   "a word that was not kept is let go",
+   "hook",
+   "if (told?.again) return NextResponse.json({ error: \"Not kept\" }, { status: 500 });",
+   ""
+  ],
+  [
+   "a late word says that it renews",
+   "hook",
+   "autoRenew: passed.renewal ? undefined : autoRenew,",
+   "autoRenew,"
+  ],
+  [
+   "a late word says that a card failed",
+   "hook",
+   "billingIssueAt: passed.card ? undefined : billingIssueAt,",
+   "billingIssueAt,"
+  ],
+  [
+   "a late failed card sends its email",
+   "hook",
+   "email?.kind === \"payment_failed\" ? passed.card :",
+   "email?.kind === \"payment_failed\" ? false :"
+  ],
+  [
+   "a late purchase sends its welcome once it is over",
+   "hook",
+   "passed.late && nothingRuns) ? undefined",
+   "false) ? undefined"
+  ],
+  [
+   "the row that was worked out is written over",
+   "hook",
+   "if (!told?.written && (isPro",
+   "if ((isPro"
+  ],
+  [
+   "a late Pro turns the Plus off",
+   "hook",
+   " && !(passed.late && !proRuns(written.row, now))) {",
+   ") {"
+  ],
+  [
+   "a late end of Pro asks for the Plus",
+   "hook",
+   "if (isPro && !forLife && !passed.day && (type",
+   "if (isPro && !forLife && (type"
+  ],
+  [
+   "RevenueCat's day cuts a gift",
+   "hook",
+   "{ ...written, plusIn: told?.plusIn }",
+   "written"
+  ],
+  [
+   "a late period is taken for the box",
+   "hook",
+   "&& !trial && !passed.period) {",
+   "&& !trial) {"
+  ],
+  [
+   "the same, seen from inside",
+   "after",
+   "if (plusIn && (left === \"not known\" ? plusIn.size : left === \"none\" || plusIn.has(left.source) || Date.parse(left.until) <= Date.parse(row.plus_until ?? \"\"))) return;",
+   ""
+  ],
+  [
+   "the box does not say that it waits",
+   "claim",
+   "if (waits) return NextResponse.json({ ok: true, tier: gift.tier, ...waits });",
+   ""
+  ],
+  [
+   "a second tap does not say so",
+   "claim",
+   "      proUntil: now?.pro_until ?? null,\n      ...waits,\n",
+   "      proUntil: now?.pro_until ?? null,\n"
+  ],
+  [
+   "every gift waits",
+   "claim",
+   "!is.waits[gift.tier] || ",
+   ""
+  ],
+  [
+   "a gift that is used up waits",
+   "claim",
+   " || is.left[gift.tier] <= 0) return null;",
+   ") return null;"
+  ],
+  [
+   "an account on both sides loses its plan",
+   "kept",
+   "ids.filter((user) => !others.includes(user)).map(",
+   "ids.map("
+  ],
+  [
+   "a move is not kept",
+   "kept",
+   "if (event.type === \"TRANSFER\") return movedRows(event, now);",
+   ""
+  ],
+  [
+   "a move is taken for their newest period",
+   "credit",
+   "      .neq(\"type\", \"TRANSFER\")\n",
+   ""
+  ],
+  [
+   "a comp cuts a longer plan",
+   "comp",
+   "const days = giftColumns({ plusUntil: until, proUntil: tier === \"pro\" ? until : null }, is);",
+   "const days = { plus_until: until, ...(tier === \"pro\" ? { pro_until: until } : {}) }; void is; void giftColumns;"
+  ],
+  [
+   "a comp that changes nothing says that it went",
+   "comp",
+   "if (row === before) {",
+   "if (false as boolean) {"
+  ],
+  [
+   "the page waits for ever",
+   "opened",
+   "return Promise.race([asked, late]).catch(() => NO_GIFTS);",
+   "void late; return asked.catch(() => NO_GIFTS);"
+  ],
+  [
+   "a refused question breaks the page",
+   "opened",
+   "return Promise.race([asked, late]).catch(() => NO_GIFTS);",
+   "return Promise.race([asked, late]);"
+  ]
+ ]
+}

@@ -842,10 +842,10 @@ index ad60376f2..4f63e2e88 100644
        for (const key of said) expect(words[key], `${code} ${key}`).toBeTruthy();
 diff --git a/lib/gifts/__tests__/giftWaits.test.ts b/lib/gifts/__tests__/giftWaits.test.ts
 new file mode 100644
-index 000000000..e06174250
+index 000000000..4b1598a19
 --- /dev/null
 +++ b/lib/gifts/__tests__/giftWaits.test.ts
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,186 @@
 +// A gift opened while a plan that they pay for goes on waits, whole, for its end (audit F-53). What would go wrong if
 +// this broke: the box names a last day that is not on their plan, the plan's page never says where the gift went, or a
 +// gift that begins at once is told to wait. Through the real routes, on a database kept in memory. Every member is made
@@ -930,7 +930,8 @@ index 000000000..e06174250
 +    // A second tap, or another phone, is told the same.
 +    expect(await opens()).toEqual({ ok: true, alreadyClaimed: true, waits: true, ...older });
 +    expect(row()).toEqual(before);
-+    expect((await page()).waiting).toEqual([{ tier, days: 90 }]);
++    // The day on their plan's page is the store's own, a waiting gift of Pro or not.
++    expect(await page()).toEqual({ waiting: [{ tier, days: 90 }], proIsGiven: false });
 +  });
 +
 +  it("Pro begins at once beside a Plus that they pay for, and the page is told whose day it is", async () => {
@@ -939,6 +940,25 @@ index 000000000..e06174250
 +    expect(await opens()).toEqual({ ok: true, tier: "pro", plus: 90, pro: 90 });
 +    expect(row()).toMatchObject({ plus_source: "gift", auto_renew: true });
 +    expect(await page()).toEqual({ waiting: [], proIsGiven: true });
++  });
++});
++
++describe("a gift of Plus behind a Pro that is not renewed", () => {
++  it("they turn Pro off with the gift in hand: the page names Pro's day, so it goes on saying that the gift is there", async () => {
++    PAYS.Pro();
++    given("plus", 90);
++    await opens();
++    expect((await page()).waiting).toEqual([{ tier: "plus", days: 90 }]);
++    database().write("plus_events", null, { event_id: "off", user_id: MEMBER, store: "PLAY_STORE", environment: "PRODUCTION", product_id: "purify_pro_month", trial_conversion: null, type: "CANCELLATION", reason: "UNSUBSCRIBE", event_at: ahead(0), purchased_at: ahead(-10), expires_at: ahead(20), created_at: ahead(0) });
++    expect(await page()).toEqual({ waiting: [{ tier: "plus", days: 90 }], proIsGiven: false });
++  });
++
++  it("a given Pro runs first, and the page says so of both", async () => {
++    openedAgo(1, "plus", 365);
++    given("pro", 30);
++    holds({ plus_until: ahead(364), plus_source: "gift" });
++    expect(await opens()).toMatchObject({ ok: true, tier: "pro", pro: 30 });
++    expect(await page()).toEqual({ waiting: [{ tier: "plus", days: 364 }], proIsGiven: true });
 +  });
 +});
 +
@@ -1013,7 +1033,7 @@ index 000000000..e06174250
 +  });
 +});
 diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
-index 71192bfa8..8ea32a83f 100644
+index 71192bfa8..a3ee1201b 100644
 --- a/lib/gifts/days.server.ts
 +++ b/lib/gifts/days.server.ts
 @@ -3,7 +3,8 @@ import "server-only";
@@ -1035,7 +1055,7 @@ index 71192bfa8..8ea32a83f 100644
        });
      }
    }
-@@ -258,12 +259,49 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
+@@ -258,12 +259,55 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
    return { ...asEver, passed };
  }
  
@@ -1046,7 +1066,9 @@ index 71192bfa8..8ea32a83f 100644
 +  waits: Record<Tier, boolean>;
 +  /** What is left of the ones they have opened, in days. */
 +  left: Record<Tier, number>;
-+  /** The last day of their Pro is a gift's, whatever store the row names. */
++  /** They have Pro at this moment. */
++  hasPro: boolean;
++  /** And its last day is a gift's, whatever store the row names. */
 +  proIsGiven: boolean;
 +};
 +
@@ -1062,16 +1084,20 @@ index 71192bfa8..8ea32a83f 100644
 +    const { words, unnamed } = wordsOf(member.events, null);
 +    if (unnamed) return null;
 +    const r = reckon(knownOf(member, words, member.row, since), now.getTime());
-+    return { row: member.row, waits: r.waits, left: { plus: r.left.plus / 86_400_000, pro: r.left.pro / 86_400_000 }, proIsGiven: r.given.pro && !!r.proUntil && r.proUntil > now.getTime() };
++    const hasPro = (r.proUntil ?? 0) > now.getTime();
++    return { row: member.row, waits: r.waits, left: { plus: r.left.plus / 86_400_000, pro: r.left.pro / 86_400_000 }, hasPro, proIsGiven: hasPro && r.given.pro && !r.waits.pro };
 +  } catch (e) {
 +    console.warn(`[gifts] whether a gift of ${userId} waits could not be read: ${(e as Error).message}`);
 +    return null;
 +  }
 +}
 +
-+/** What is left of the gifts they have opened, each kind once, and whether it waits. */
++/**
++ * What is left of the gifts they have opened, each kind once. `waits`: it comes after the day that their plan's page
++ * names. That is Pro's day while they have Pro, so a given Plus waits behind it even once no store renews it.
++ */
 +export const giftsLeft = (is: GiftsNow | null) =>
-+  (["pro", "plus"] as const).flatMap((tier) => (is && is.left[tier] > 0 ? [{ tier, days: Math.max(1, Math.round(is.left[tier])), waits: is.waits[tier] }] : []));
++  (["pro", "plus"] as const).flatMap((tier) => (is && is.left[tier] > 0 ? [{ tier, days: Math.max(1, Math.round(is.left[tier])), waits: is.waits[tier] || (tier === "plus" && is.hasPro) }] : []));
 +
  /** A Plus that he gave by hand still runs. No store knows of it, so the look leaves it alone. A free week has the same name, and its own last day. */
  const givenByHand = (m: Member, now: Date) =>
@@ -1085,7 +1111,7 @@ index 71192bfa8..8ea32a83f 100644
  export type GiftsLook = { ran: boolean; looked?: number; added?: number; woken?: number; failed?: number };
  
  /**
-@@ -279,7 +317,7 @@ export async function lookAtGifts(admin: SupabaseClient, now: Date = new Date())
+@@ -279,7 +323,7 @@ export async function lookAtGifts(admin: SupabaseClient, now: Date = new Date())
    const members = await read(admin, opened);
    const report = { ran: true, looked: members.size, added: 0, woken: 0, failed: 0 };
    for (const [userId, member] of members) {
@@ -1215,7 +1241,7 @@ index 7ab575d2e..726c85fb9 100644
    "turned-away": "They marked an email from Purify as spam, so no email goes with it. The gift waits in Purify until they open it.",
 diff --git a/lib/gifts/opened.ts b/lib/gifts/opened.ts
 new file mode 100644
-index 000000000..e975c5d7d
+index 000000000..2d8ed63cf
 --- /dev/null
 +++ b/lib/gifts/opened.ts
 @@ -0,0 +1,23 @@
@@ -1227,7 +1253,7 @@ index 000000000..e975c5d7d
 +import { apiFetch } from "@/lib/api/client";
 +
 +export type OpenedGifts = {
-+  /** Those that wait for the end of a plan that is paid for, and the days there are of each. */
++  /** Those that come after the day the page names, and the days there are of each. */
 +  waiting: { tier: "plus" | "pro"; days: number }[];
 +  /** The last day of their Pro is a gift's, and no store renews it then. */
 +  proIsGiven: boolean;

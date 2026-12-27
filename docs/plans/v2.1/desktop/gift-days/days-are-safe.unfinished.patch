@@ -1,5 +1,5 @@
 diff --git a/.env.local.example b/.env.local.example
-index fa4c4f9ce..a4307fb9f 100644
+index fa4c4f9ce..71b685741 100644
 --- a/.env.local.example
 +++ b/.env.local.example
 @@ -45,6 +45,12 @@ NEXT_PUBLIC_REVENUECAT_WEB_KEY=
@@ -7,9 +7,9 @@ index fa4c4f9ce..a4307fb9f 100644
  REVENUECAT_WEBHOOK_SECRET=a-long-random-string-you-choose
  
 +# SERVER ONLY. The days of an opened gift wait while a plan is paid for, and no
-+# store's word takes them (lib/gifts/days.server.ts). Unset = on. "off" = every
-+# row is written as before 2.1, and a gift's days are lost at a payer's next
-+# renewal. A day (2026-12-01) = on, and gifts lost since that day come back.
++# store's word takes them (lib/gifts/days.server.ts). Unset = on. "off" = a
++# store's word writes over the whole row, and a gift's days are lost at a payer's
++# next renewal. A day (2026-12-01) = on, and gifts lost since that day come back.
 +GIFT_DAYS=
 +
  # ── Shop (EIKON marketplace, Phase 1) ────────────────────────────────────
