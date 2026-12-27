@@ -389,8 +389,7 @@ export function FirstSteps({
       className={cn(
         "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",
         // Every step scrolls whole when the window is lower than what it holds: a phone on its side, or text made large.
-        "overflow-y-auto",
-        step !== "today" && "safe-pb-edge",
+        "overflow-y-auto safe-pb-edge",
         exiting && "ob-exit",
       )}
     >

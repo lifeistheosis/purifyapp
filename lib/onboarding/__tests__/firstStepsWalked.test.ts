@@ -457,6 +457,27 @@ describe("the Churches on a low window: a phone on its side, or text made large"
   });
 });
 
+describe("the first screen of the apps, on a phone with bars of its own", () => {
+  it("keeps Begin clear of the bar at the foot, as every later step keeps its button", async () => {
+    // Until 2.1's last build this one step left the bar out, and Begin stood under the home line or past the screen's edge.
+    for (const step of ["today", "prayer", "background"] as const) {
+      standOn(step);
+      await comeUp();
+      expect(dialog().getAttribute("class"), step).toMatch(/\bsafe-pb-edge\b/);
+    }
+  });
+
+  it("has the picture and the air over Begin give way, and never Begin; a tablet and the website stay as they were", () => {
+    // Measured in every language, with every phone's bars, by scripts/export-walk.mjs, section 86.
+    const css = readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const block = /@media \(max-width: 767\.98px\) \{\s*(html\.is-native \[data-first-screen="today"\][\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(block).toMatch(/\.mist-hero-stage \{ grid-template-rows: minmax\(calc\(var\(--mist-under\) \+ 9rem\), 1fr\) auto; \}/);
+    expect(block).toMatch(/\.fs-day \{ flex: 1 0 196px; gap: 1rem; height: auto; max-height: 267px; \}/);
+    expect(block).toMatch(/--mist: max\([^;]*100cqw \/ 3390\);/);
+    for (const m of block.matchAll(/([^{};]+)\{/g)) if (!m[1].trim().startsWith("@")) expect(m[1].trim()).toMatch(/^html\.is-native /);
+  });
+});
+
 describe("a picture beside the steps that never arrives", () => {
   it("leaves the page's own ground, and not the browser's broken mark", async () => {
     page.wide = true;

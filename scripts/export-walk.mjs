@@ -12462,6 +12462,52 @@ await section(85, async () => {
   await heard.ctx.close();
 });
 
+/*
+ * 86. A new reader's very first screen, with the phone's own bars (2.1's last checker, December 27: "Begin", its only
+ * button, stood under the home line on every phone, was cut by the screen's edge on an iPhone 15 and gone altogether in
+ * the languages of long words). Whole, and as far above the bar's room as on every later step, in all 21 languages; and
+ * the picture over it from side to side, never ending at an edge inside the screen.
+ */
+await section(86, async () => {
+  console.log("\n86. Begin, on the first screen, clear of the phone's own bars");
+  const PHONES = [[360, 720, 32, 24], [360, 720, 32, 48], [360, 800, 32, 24], [375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [430, 932, 59, 34], [820, 1180, 24, 20]];
+  const langs = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(".json", ""));
+  const wrong = [];
+  let looked = 0;
+  const walk = async (lang) => {
+    const mark = JSON.stringify({ at: "today", from: "welcome", route: "new", seen: [] });
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
+    try {
+      const cdp = await ctx.newCDPSession(page);
+      await go(page, "/");
+      await page.locator('[data-first-steps="today"] .fs-day button').waitFor({ state: "visible", timeout: 25000 });
+      await page.waitForTimeout(1200);
+      for (const [width, height, top, bottom] of PHONES) {
+        await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const at = await page.evaluate(() => {
+          const steps = document.querySelector("[data-first-steps]");
+          const art = steps.querySelector(".mist-hero-art").getBoundingClientRect();
+          return { foot: innerHeight - steps.querySelector(".fs-day button").getBoundingClientRect().bottom, scrolls: steps.scrollHeight - steps.clientHeight, edge: Math.min(-art.left, art.right - innerWidth) };
+        });
+        looked += 1;
+        const clear = at.foot - bottom;
+        if (clear < 20 || at.scrolls > 0) wrong.push(`${lang}, ${width}x${height}, bars ${top} and ${bottom}: Begin ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
+        if (at.edge < 0) wrong.push(`${lang}, ${width}x${height}: the picture ends ${(-at.edge).toFixed(1)} inside the screen`);
+        if (lang === "el") await page.screenshot({ path: path.join(SHOTS, `begin-${lang}-${width}x${height}-${bottom}.png`) });
+      }
+    } catch (e) {
+      wrong.push(`${lang}: the first screen did not come (${firstLine(e)})`);
+    }
+    await ctx.close();
+  };
+  const left = [...langs];
+  await Promise.all([1, 2, 3].map(async () => { while (left.length) await walk(left.shift()); }));
+  for (const says of wrong) console.log(`        ${says}`);
+  must(looked === langs.length * PHONES.length && wrong.length === 0, `it is whole and clear of the bars, ${looked} times over: ${langs.length} languages on ${PHONES.length} screens`);
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

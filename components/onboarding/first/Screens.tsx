@@ -14,6 +14,7 @@ import { ART } from "@/lib/art/art";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FrontDay } from "@/lib/marketing/frontDays";
+import { LONG_TITLE } from "@/lib/marketing/frontTitle";
 import { firstDayPicture } from "@/lib/onboarding/firstPictures";
 import { plainPictureUrl } from "@/lib/media/streamed";
 import type { Intent } from "@/lib/onboarding/space";
@@ -90,7 +91,8 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
             <div className="mx-auto w-full max-w-[1240px] px-5 pt-6 md:px-8 lg:py-0">
               <h1
                 id={HEADING}
-                className={cn(TRIM, "whitespace-pre-line text-[min(36px,9.6vw)] leading-[1.08] tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal lg:text-[clamp(44px,4.2vw,64px)]")}
+                // On a phone the languages of long words stand a size smaller, as on the front page, and break as they do there.
+                className={cn(TRIM, LONG_TITLE.includes(locale) ? "text-[min(30px,8vw)] md:text-[36px]" : "text-[min(36px,9.6vw)]", "whitespace-pre-line leading-[1.08] max-md:text-balance tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal lg:text-[clamp(44px,4.2vw,64px)]")}
               >
                 {t("home.heroH1")}
               </h1>
@@ -98,7 +100,8 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
           </div>
         </div>
         {/* As tall as the front page's button, day and readings together, so the church stands exactly where it stood. On a
-            short phone, where that page scrolls, this one closes up instead. */}
+            short phone, where that page scrolls, this one closes up instead; in the apps, whose phones have bars of their
+            own, it and the picture share what the bars leave, so Begin is always whole (app/globals.css, .fs-day). */}
         <div className="fs-day mx-auto flex h-[267px] w-full max-w-[1240px] shrink-0 flex-col px-5 pb-5 pt-8 md:px-8 lg:h-auto lg:flex-row lg:items-center lg:gap-10 lg:pb-14 [@media(max-height:700px)]:h-[196px]">
           <div className="flex min-w-0 items-center gap-4">
             {day?.face ? (
