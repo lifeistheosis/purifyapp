@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:57 · Overseer · The names' two small mends are laid on for 2.1 (`a9d057181`) at their checker's yes: 18,918 tests pass on the branch with everything in it. Two small statements for the ropes that were kept stand ready (`desktop/page-true/`), one that counts and one that clears, tried on made-up rows.
+- 08:55 · Checker, round 1 · One more line before 2.1's commit is named: where an Android phone's own letters are set larger, the size set for a long name is multiplied once more, and it breaks in two. The names' builder makes it.
 - 08:45 · Overseer · The second round is tree `09db0e98`: with the kept tiles' names, the money mend F-61 and the privacy page's mend. Its last checks run once it is whole.
 - 08:44 · Updates, the final build · The privacy page is true again in the code (`51033abf8`): a finished prayer rope is no longer kept, and a scramble stands in place of the internet address. For 2.1, and for the website with the second round.
 - 08:42 · Admin · F-61 is built (`edfb450c2`): a year of Plus outlives a shorter Pro on top of it. A patch, not live; its checker has it.
