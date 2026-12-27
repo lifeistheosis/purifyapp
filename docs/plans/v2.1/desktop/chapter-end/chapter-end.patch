@@ -119,25 +119,143 @@ index dc764080..e678259e 100644
     the side since the side became a "(" that passes under the words (his word the same day: "allow the rope to go under
     the UI it gives the UI more depth"): the page is a dark island over the wool on every palette, its words on the
 diff --git a/components/bible/ChapterDiscussions.tsx b/components/bible/ChapterDiscussions.tsx
-index 28a72260..4033cf84 100644
+index 28a72260..428cf112 100644
 --- a/components/bible/ChapterDiscussions.tsx
 +++ b/components/bible/ChapterDiscussions.tsx
-@@ -24,7 +24,7 @@ import { timeAgo, type CommunityPost } from "@/lib/community/types";
+@@ -10,6 +10,7 @@ import { Sheet } from "@/components/ui/Sheet";
+ import { fetchCommunityPosts } from "@/lib/community/client";
+ import { communityEnabled } from "@/lib/community/flags";
+ import { timeAgo, type CommunityPost } from "@/lib/community/types";
++import { useOnceBelow } from "@/lib/ui/useOnceBelow";
+ 
+ /**
+  * A chapter's Community, at its foot: one quiet row, with the conversations
+@@ -23,24 +24,25 @@ import { timeAgo, type CommunityPost } from "@/lib/community/types";
+  * local-first chapters get it too; nothing at all while Community is switched
   * off.
   *
-  * Nothing on a page moves after it arrives (Updates 97, 2026-11-15). The
+- * Nothing on a page moves after it arrives (Updates 97, 2026-11-15). The
 - * section stands above the chapter's foot (KeepScrolling) and its answer
-+ * section stands above the chapter's foot (its sources) and its answer
-  * comes after the page, so it is drawn only from the feed's own answer and
-  * only while its place is below the screen. A feed that failed, is switched
-  * off or was never reached draws nothing: offline nobody knows that no one
+- * comes after the page, so it is drawn only from the feed's own answer and
+- * only while its place is below the screen. A feed that failed, is switched
+- * off or was never reached draws nothing: offline nobody knows that no one
+- * has discussed the chapter, and the quiet card drawn for that moved the foot
+- * 83 to 91px in the frame after a chapter opened at its end. A reader at the
+- * foot sees the row once its place has gone below the screen.
++ * Nothing on a page moves after it arrives (Updates 97, 2026-11-15), and the
++ * feed's answer comes after the page. So the row's room is kept from the first
++ * frame, and the row is drawn in it only from the feed's own answer. A feed
++ * that failed, is switched off or was never reached draws nothing: offline
++ * nobody knows that no one has discussed the chapter, and the quiet card drawn
++ * for that once moved the foot 83 to 91px under a reader. The room is then
++ * given up once it is below the screen, where nobody sees it go. (Until
++ * 2026-12-27 no room was kept and the row waited to be below the screen: under
++ * a short psalm, whole on one screen, it never came.)
+  */
+ const SHOWN = 3;
+ 
+ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; bookName: string; chapter: number }) {
+   const { t, tn } = useTranslate();
+   const ref = `${book}/${chapter}`;
+-  const [loaded, setLoaded] = useState<{ ref: string; posts: CommunityPost[] } | null>(null);
+-  // The chapter whose section may be drawn: its answer is in and its place has been below the screen.
+-  const [placed, setPlaced] = useState<string | null>(null);
+-  const slot = useRef<HTMLDivElement>(null);
++  // The feed's answer: the chapter's posts, or null where it gave none.
++  const [answer, setAnswer] = useState<{ posts: CommunityPost[] | null } | null>(null);
++  const room = useRef<HTMLDivElement>(null);
++  const away = useOnceBelow(room, answer !== null && answer.posts === null);
+   const [open, setOpen] = useState(false);
+   const enabled = communityEnabled();
+ 
+@@ -49,40 +51,14 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string;
+     let alive = true;
+     void (async () => {
+       const res = await fetchCommunityPosts(null, { chapter: ref });
+-      if (alive && res.state === "ok") setLoaded({ ref, posts: res.posts });
++      if (alive) setAnswer({ posts: res.state === "ok" ? res.posts : null });
+     })();
+     return () => {
+       alive = false;
+     };
+   }, [ref, enabled]);
+ 
+-  const waiting = loaded !== null && loaded.ref === ref && placed !== ref;
+-  useEffect(() => {
+-    const el = slot.current;
+-    if (!waiting || !el) return;
+-    // Read in a frame, at once and after every scroll (an IntersectionObserver misses a jump that carries the
+-    // place from above the screen to below it).
+-    let frame = 0;
+-    const check = () => {
+-      cancelAnimationFrame(frame);
+-      frame = requestAnimationFrame(() => {
+-        if (el.getBoundingClientRect().top >= window.innerHeight) setPlaced(ref);
+-      });
+-    };
+-    check();
+-    window.addEventListener("scroll", check, { passive: true });
+-    window.addEventListener("resize", check);
+-    return () => {
+-      cancelAnimationFrame(frame);
+-      window.removeEventListener("scroll", check);
+-      window.removeEventListener("resize", check);
+-    };
+-  }, [waiting, ref]);
+-
+   if (!enabled) return null;
+-  // Until then an empty holder keeps the place from the first frame. It takes no room: the margins run through it.
+-  if (!loaded || loaded.ref !== ref || placed !== ref) return <div ref={slot} />;
+-  const posts = loaded.posts.slice(0, SHOWN);
+   const about = `${bookName} ${chapter}`;
+   // One row, a thumb's height, on the page without a box: its name in the ink, one quiet line under it.
+   const row = "tap-press mt-10 flex min-h-11 w-full items-center gap-3 rounded-xl py-2 text-start";
+@@ -96,6 +72,18 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string;
+     </>
+   );
+ 
++  // The row's own room, empty, until it is known.
++  if (!answer?.posts) {
++    if (away) return null;
++    return (
++      <div ref={room} aria-hidden className="mt-10 min-h-11 py-2">
++        <span className="block font-sans text-ui leading-snug">&nbsp;</span>
++        <span className="mt-0.5 block font-sans text-detail leading-snug">&nbsp;</span>
++      </div>
++    );
++  }
++  const posts = answer.posts.slice(0, SHOWN);
++
+   // No one has talked about it yet: the row is the way to start.
+   if (posts.length === 0) {
+     return (
+@@ -108,7 +96,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string;
+   return (
+     <>
+       <button type="button" data-reader-chrome data-chapter-discussed="open" aria-haspopup="dialog" onClick={() => setOpen(true)} className={row}>
+-        {words(t("bible.discussedTitle"), tn("bible.discussedCount", loaded.posts.length, { chapter: about }))}
++        {words(t("bible.discussedTitle"), tn("bible.discussedCount", answer.posts.length, { chapter: about }))}
+       </button>
+       <Sheet open={open} onClose={() => setOpen(false)} title={t("bible.discussedTitle")}>
+         <ul className="space-y-2">
+@@ -142,7 +130,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string;
+           >
+             {t("bible.discussedStart")}
+           </Link>
+-          {loaded.posts.length > SHOWN ? (
++          {answer.posts.length > SHOWN ? (
+             <Link
+               href="/community#conversations"
+               className="inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/40"
 diff --git a/components/bible/ChapterEnd.tsx b/components/bible/ChapterEnd.tsx
 new file mode 100644
-index 00000000..cb9d8756
+index 00000000..f06555d6
 --- /dev/null
 +++ b/components/bible/ChapterEnd.tsx
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,105 @@
 +"use client";
++
++import { useRef, useState } from "react";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
 +import { ReadingFinish } from "@/components/reader/ReadingFinish";
@@ -150,6 +268,7 @@ index 00000000..cb9d8756
 +import { useIsNative } from "@/lib/platform/native";
 +import { useReadingFlow } from "@/lib/reader/readingFlow";
 +import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
++import { useOnceBelow } from "@/lib/ui/useOnceBelow";
 +
 +/** The finish's own id: the running line over the pill goes quiet once it is on the screen (ChapterVerseStatus). */
 +export const CHAPTER_END = "chapter-end";
@@ -164,6 +283,9 @@ index 00000000..cb9d8756
 + *  - Today's readings (lib/readings/flow.ts): nothing here. A reading is often part of a chapter, so "Chapter read" would
 + *    not be true, and its own bar ends it.
 + *  - A reading plan's day (lib/plans/session.ts): the finish, and no way on: its own bar holds it.
++ *  - Either of them ended or left, with this page still open: nothing comes in under the reader's eyes. A reading's page
++ *    never says "Chapter read" until it is opened again; the way on comes once its place is below the screen, so a reader
++ *    who left early and reads to the end is carried on as ever.
 + *  - The last chapter of a book leads to the next book's first; the Bible's last leads nowhere.
 + */
 +export function ChapterEnd({
@@ -182,16 +304,22 @@ index 00000000..cb9d8756
 +  const { t } = useTranslate();
 +  const walk = useReadingsFlow();
 +  const planDay = usePlanSession();
-+  if (placeHere(walk, slug, chapter) >= 0) return null;
 +  const reading = planDay?.items[planDay.at];
-+  const planned = reading?.book === slug && reading.chapter === chapter;
-+  const next = planned ? null : nextChapter(slug, chapter);
++  const within = placeHere(walk, slug, chapter) >= 0 ? "readings" : reading?.book === slug && reading.chapter === chapter ? "plan" : null;
++  // What this page has been part of since it opened.
++  const [was, setWas] = useState<typeof within>(null);
++  if (within && within !== was) setWas(within);
++  const place = useRef<HTMLDivElement>(null);
++  const unseen = useOnceBelow(place, Boolean(was) && !within);
++  const next = within || (was && !unseen) ? null : nextChapter(slug, chapter);
 +  return (
 +    <>
-+      <div className="mt-14">
-+        <ReadingFinish id={CHAPTER_END} name={`${t(`bible.books.${slug}`)} ${chapter}`} line={t("bible.chapterRead")} />
-+      </div>
-+      {next ? <NextChapter from={slug} to={next} v={v} english={nextLine} /> : null}
++      {within === "readings" || was === "readings" ? null : (
++        <div className="mt-14">
++          <ReadingFinish id={CHAPTER_END} name={`${t(`bible.books.${slug}`)} ${chapter}`} line={t("bible.chapterRead")} />
++        </div>
++      )}
++      {next ? <NextChapter from={slug} to={next} v={v} english={nextLine} /> : <div ref={place} />}
 +    </>
 +  );
 +}
@@ -366,7 +494,7 @@ index 2a6e35f7..00000000
 - );
 -}
 diff --git a/components/bible/ChapterScreen.tsx b/components/bible/ChapterScreen.tsx
-index aca864c2..4a17a121 100644
+index aca864c2..57e75cbe 100644
 --- a/components/bible/ChapterScreen.tsx
 +++ b/components/bible/ChapterScreen.tsx
 @@ -9,11 +9,10 @@ import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
@@ -416,7 +544,7 @@ index aca864c2..4a17a121 100644
 -                <ChapterDiscussions book={slug} bookName={book.name} chapter={chapter} />
 +                  {/* What readers are saying about this chapter in Community, and a
 +                      way to start a conversation about it. */}
-+                  <ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
++                  <ChapterDiscussions key={`talk/${slug}/${chapter}`} book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
  
 -                {/* The computer's keys. A tablet in the apps reads as a phone does. */}
 -                {!usingLicensed && (
@@ -669,19 +797,16 @@ index 2b8ffd08..00000000
 -}
 diff --git a/components/reader/ReadingFinish.tsx b/components/reader/ReadingFinish.tsx
 new file mode 100644
-index 00000000..a48b4669
+index 00000000..86f3f2a1
 --- /dev/null
 +++ b/components/reader/ReadingFinish.tsx
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,35 @@
 +"use client";
 +
 +import { useLayoutEffect, useRef } from "react";
 +
 +import { PurifyMark } from "@/components/ui/PurifyMark";
-+import { prefersReducedMotion } from "@/lib/ui/motion";
-+
-+/** The moment, start to finish (app/globals.css, "A finish, the same at every end"), and a little over. */
-+const MOMENT_MS = 1500;
++import { drawnOnArrival } from "@/lib/ui/drawnOnArrival";
 +
 +/**
 + * The finish of something read (his yes of 2026-12-26, docs/plans/chapter-end/): Purify's cross, drawn from the line
@@ -690,39 +815,13 @@ index 00000000..a48b4669
 + *
 + * It answers once, as the reader comes to it: out of sight below the screen it waits undrawn, and draws itself when its
 + * mark has come up over the screen's foot. A page that opens with its end already in sight (Psalm 116) shows it at rest,
-+ * for a page arrives whole. With motion off, and before the page has its script, it is simply there.
-+ *
-+ * What it waits for is written on the element itself, not kept in state: nothing on the page is drawn again for it.
++ * for a page arrives whole. With motion off, and before the page has its script, it is simply there
++ * (lib/ui/drawnOnArrival.ts).
 + */
 +export function ReadingFinish({ id, name, line }: { id?: string; name: string; line: string }) {
 +  const root = useRef<HTMLDivElement>(null);
 +  const mark = useRef<HTMLDivElement>(null);
-+  useLayoutEffect(() => {
-+    const el = root.current;
-+    const at = mark.current;
-+    if (!el || !at || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
-+    if (at.getBoundingClientRect().top < window.innerHeight) return;
-+    let over = 0;
-+    const seen = new IntersectionObserver(
-+      ([entry]) => {
-+        if (!entry.isIntersecting) return;
-+        seen.disconnect();
-+        el.removeAttribute("data-waiting");
-+        el.setAttribute("data-moment", "");
-+        // At rest once drawn, so nothing later (a palette put on) begins it again.
-+        over = window.setTimeout(() => el.removeAttribute("data-moment"), MOMENT_MS);
-+      },
-+      { rootMargin: "0px 0px -12% 0px", threshold: 1 },
-+    );
-+    el.setAttribute("data-waiting", "");
-+    seen.observe(at);
-+    return () => {
-+      seen.disconnect();
-+      window.clearTimeout(over);
-+      el.removeAttribute("data-waiting");
-+      el.removeAttribute("data-moment");
-+    };
-+  }, []);
++  useLayoutEffect(() => drawnOnArrival(root.current, mark.current), []);
 +  return (
 +    <div ref={root} id={id} data-finish="" className="flex flex-col items-center text-center">
 +      <div ref={mark} aria-hidden className="rule-complete-lamp">
@@ -839,10 +938,10 @@ index bf0bad8f..340aa224 100644
   * same page (its address, #sN). The Bible's setting turns it off for both
   * (lib/reader/readingFlow.ts); the pill's arrow and the contents still turn
 diff --git a/lib/bible/__tests__/chapterDiscussionsArrival.test.ts b/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
-index e944ddf1..2b88cdd7 100644
+index e944ddf1..005df491 100644
 --- a/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
 +++ b/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
-@@ -4,7 +4,7 @@
+@@ -4,12 +4,13 @@
  // From /history/alaska-mission/, "Matthew 28:19-20" opens /bible/matthew/28/ standing at the chapter's
  // end. With no network the chapter's Community feed failed at once, and its failure was drawn as the
  // quiet card ("No one has discussed ..."), above the chapter's foot: the page grew 205px and the foot
@@ -851,12 +950,74 @@ index e944ddf1..2b88cdd7 100644
  // Online the answer came after the glide, below the screen, so the walks saw nothing; but it would
  // arrive the same way for a reader already standing at a chapter's foot.
  //
+-// The rule kept here: the section is drawn only from the feed's own answer, and only while its place
+-// is below the screen, so a reader never sees it come in.
++// The rule kept here: the row's room stands from the first frame, the row is drawn in it only from the feed's own answer,
++// and where there is none the room goes only once it is below the screen, so a reader never sees anything move. Until
++// 2026-12-27 no room was kept and the row waited to be below the screen: under a short psalm it never came.
+ import { readFileSync } from "node:fs";
+ 
+ import { describe, expect, it } from "vitest";
+@@ -25,27 +26,28 @@ function code(path: string): string {
+ describe("a chapter's Community section moves nothing when it arrives", () => {
+   const src = code("components/bible/ChapterDiscussions.tsx");
+ 
+-  it("draws a section only from the feed's own answer: a failed, dark or unreached feed draws none", () => {
+-    expect(src).toContain('if (alive && res.state === "ok") setLoaded({ ref, posts: res.posts });');
++  it("draws a row only from the feed's own answer: a failed, dark or unreached feed draws none", () => {
++    expect(src).toContain('if (alive) setAnswer({ posts: res.state === "ok" ? res.posts : null });');
+     expect(src).not.toMatch(/res\.state === "ok" \? res\.posts : \[\]/);
+-    expect(src.match(/\bsetLoaded\(/g)).toHaveLength(1);
++    expect(src.match(/\bsetAnswer\(/g)).toHaveLength(1);
++    expect(src).toContain("if (!answer?.posts) {");
+   });
+ 
+-  it("is drawn only once its place is below the screen, so nothing the reader can see moves", () => {
+-    // Read in a frame, at once and after every scroll. No margin: after a glide to a chapter's last verses
+-    // the place can stand just below the screen, and a reader who then reads down would never get the section.
+-    expect(src).toContain("if (el.getBoundingClientRect().top >= window.innerHeight) setPlaced(ref);");
+-    expect(src).toContain('window.addEventListener("scroll", check, { passive: true });');
+-    expect(src).toContain("check();");
+-    expect(src.match(/\bsetPlaced\(/g)).toHaveLength(1);
+-    expect(src).toContain("if (!loaded || loaded.ref !== ref || placed !== ref) return <div ref={slot} />;");
++  it("keeps the row's room until then, with the row's own margins and two lines", () => {
++    expect(src).toContain('<div ref={room} aria-hidden className="mt-10 min-h-11 py-2">');
++    expect(src).toContain('<span className="block font-sans text-ui leading-snug">&nbsp;</span>');
++    expect(src).toContain('<span className="mt-0.5 block font-sans text-detail leading-snug">&nbsp;</span>');
+   });
+ 
+-  it("keeps its place from the first frame with a holder that takes no room", () => {
+-    // An empty block between the chapter's pager and its foot: no class, no children, so the
+-    // margins run through it and the page is laid out as though it were not there.
+-    expect(src).toContain("return <div ref={slot} />;");
+-    expect(src).not.toMatch(/<div ref=\{slot\} className=/);
++  it("gives the room up only where the feed gave nothing, and only below the screen", () => {
++    expect(src).toContain("const away = useOnceBelow(room, answer !== null && answer.posts === null);");
++    expect(src).toContain("if (away) return null;");
++    // Read in a frame, at once and after every scroll.
++    const below = code("lib/ui/useOnceBelow.ts");
++    expect(below).toContain("place.current.getBoundingClientRect().top >= window.innerHeight) setBelow(true);");
++    expect(below).toContain('window.addEventListener("scroll", check, { passive: true });');
++    expect(below.match(/\bsetBelow\(/g)).toHaveLength(1);
++    expect(below).toContain("    check();\n");
+   });
+ 
+   it("keeps the row itself as it is online (preconditions)", () => {
+@@ -68,7 +70,7 @@ describe("a chapter's Community stands behind one row, out of the reading", () =
+     expect(src).toMatch(/<Link data-reader-chrome data-chapter-discussed="start" href=\{`\/community\?about=\$\{encodeURIComponent\(ref\)\}#conversations`\} className=\{row\}>/);
+     // Otherwise it says how many and opens the sheet.
+     expect(src).toMatch(/<button type="button" data-reader-chrome data-chapter-discussed="open" aria-haspopup="dialog" onClick=\{\(\) => setOpen\(true\)\} className=\{row\}>/);
+-    expect(src).toContain('tn("bible.discussedCount", loaded.posts.length, { chapter: about })');
++    expect(src).toContain('tn("bible.discussedCount", answer.posts.length, { chapter: about })');
+   });
+ 
+   it("draws the posts only inside the sheet", () => {
 diff --git a/lib/bible/__tests__/chapterEnd.test.ts b/lib/bible/__tests__/chapterEnd.test.ts
 new file mode 100644
-index 00000000..eac6069d
+index 00000000..0c26e361
 --- /dev/null
 +++ b/lib/bible/__tests__/chapterEnd.test.ts
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,108 @@
 +// A chapter's own end (his yes of 2026-12-26, docs/plans/chapter-end/): "Chapter read", and the next chapter as the one
 +// way on. What a reader would notice if this broke: a word of Scripture cut in half, the old cards back under it, a
 +// finish over a reading that is only part of a chapter, or a next chapter named in words that are not that chapter's.
@@ -868,7 +1029,7 @@ index 00000000..eac6069d
 +import { LOCALES } from "@/lib/i18n/locales";
 +
 +import { allChapterParams, nextChapter } from "../books";
-+import { FIRST_WORDS_ROOM, firstWords } from "../firstWords";
++import { firstWords } from "../firstWords";
 +
 +const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 +const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
@@ -897,7 +1058,7 @@ index 00000000..eac6069d
 +      led += 1;
 +      const verse = (JSON.parse(read(`data/bible/${next.slug}/${next.chapter}.json`)) as { verses: { text: string }[] }).verses[0].text;
 +      const said = firstWords(verse);
-+      expect(said.length, `${next.slug} ${next.chapter}`).toBeLessThanOrEqual(FIRST_WORDS_ROOM + 1);
++      expect(said.length, `${next.slug} ${next.chapter}`).toBeLessThanOrEqual(121);
 +      const whole = verse.trim().replace(/\s+/g, " ");
 +      if (said.endsWith("…")) expect(`${whole} `.startsWith(`${said.slice(0, -1)} `), `${next.slug} ${next.chapter}`).toBe(true);
 +      else expect(said).toBe(whole);
@@ -918,11 +1079,6 @@ index 00000000..eac6069d
 +    expect(screen.indexOf("<ChapterEnd ")).toBeLessThan(screen.indexOf('"bible.chapterSources"'));
 +  });
 +
-+  it("says nothing over the day's readings, and leaves a plan's day its own way on", () => {
-+    expect(end.indexOf("if (placeHere(walk, slug, chapter) >= 0) return null;")).toBeLessThan(end.indexOf("<ReadingFinish"));
-+    expect(end).toContain("const next = planned ? null : nextChapter(slug, chapter);");
-+  });
-+
 +  it("opens the next chapter by a pull only where the reader keeps scrolling on, and by a tap always", () => {
 +    expect(end).toContain("pull={keepScrolling}");
 +    expect(way).toContain("usePullOnward(row, { on: pull, onSeen, onGo });");
@@ -939,7 +1095,7 @@ index 00000000..eac6069d
 +  });
 +
 +  it("names the chapter in the reader's language in Community's row too", () => {
-+    expect(screen).toContain("<ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />");
++    expect(screen).toContain("<ChapterDiscussions key={`talk/${slug}/${chapter}`} book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />");
 +  });
 +
 +  it("puts the running line over the pill away once it is on the screen", () => {
@@ -968,6 +1124,140 @@ index 00000000..eac6069d
 +    const said = LOCALES.map(({ code: l }) => (JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>)["bible.chapterRead"]);
 +    expect(said.every(Boolean)).toBe(true);
 +    expect(said.filter((s) => s === "Chapter read")).toHaveLength(1);
++  });
++});
+diff --git a/lib/bible/__tests__/chapterEndDrawn.test.ts b/lib/bible/__tests__/chapterEndDrawn.test.ts
+new file mode 100644
+index 00000000..dc6a7433
+--- /dev/null
++++ b/lib/bible/__tests__/chapterEndDrawn.test.ts
+@@ -0,0 +1,128 @@
++// A chapter's end as it is drawn (docs/plans/chapter-end/): the parts themselves, not their source. What a reader would
++// notice if this broke: "Chapter read" over a reading that is part of a chapter, a finish coming in under their eyes as
++// they press Done, the next chapter named with another chapter's words, or a finish that never comes.
++import { readFileSync } from "node:fs";
++
++import { createElement, isValidElement, type ReactNode } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++const now = vi.hoisted(() => ({ walk: [] as unknown[], plan: [] as unknown[], below: false, still: false }));
++/** What the page finds each time it is drawn: the list in turn, and its last from then on. */
++const next = (list: unknown[]) => (list.length > 1 ? list.shift() : (list[0] ?? null));
++
++vi.mock("next/navigation", async (real) => ({ ...(await real<object>()), useRouter: () => ({ push() {}, prefetch() {} }) }));
++vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k, tn: (k: string) => k }) }));
++vi.mock("@/lib/readings/flow", async (real) => ({ ...(await real<object>()), useReadingsFlow: () => next(now.walk) }));
++vi.mock("@/lib/plans/session", async (real) => ({ ...(await real<object>()), usePlanSession: () => next(now.plan) }));
++vi.mock("@/lib/ui/useOnceBelow", () => ({ useOnceBelow: (_: unknown, asked: boolean) => asked && now.below }));
++vi.mock("@/lib/ui/motion", async (real) => ({ ...(await real<object>()), prefersReducedMotion: () => now.still }));
++
++import BibleChapterPage from "@/app/(app)/bible/[book]/[chapter]/page";
++import { ChapterEnd } from "@/components/bible/ChapterEnd";
++import { MOMENT_MS, drawnOnArrival } from "@/lib/ui/drawnOnArrival";
++
++const walk = { day: "", at: 0, part: 0, items: [{ label: "", kind: "gospel", places: [{ book: "matthew", chapter: 2 }] }] };
++const plan = { at: 0, items: [{ book: "matthew", chapter: 2 }] };
++
++const end = () => {
++  const html = renderToStaticMarkup(createElement(ChapterEnd, { slug: "matthew", chapter: 2, nextLine: "In those days" }));
++  return { finish: html.includes("data-finish="), way: html.includes('href="/bible/matthew/3"') };
++};
++
++beforeEach(() => Object.assign(now, { walk: [], plan: [], below: false, still: false }));
++
++describe("a chapter's end", () => {
++  it("is the finish and the way on, for a reader of the chapter", () => {
++    expect(end()).toEqual({ finish: true, way: true });
++  });
++
++  it("says nothing while the day's readings are under way in it", () => {
++    now.walk = [walk];
++    expect(end()).toEqual({ finish: false, way: false });
++  });
++
++  it("brings nothing in as the readings are done or left, and never says a part of a chapter is the chapter", () => {
++    now.walk = [walk, null];
++    expect(end()).toEqual({ finish: false, way: false });
++    now.walk = [walk, null];
++    now.below = true;
++    expect(end()).toEqual({ finish: false, way: true });
++  });
++
++  it("is the finish alone on a plan's day, and brings no way on in as the day is done or left", () => {
++    now.plan = [plan];
++    expect(end()).toEqual({ finish: true, way: false });
++    now.plan = [plan, null];
++    expect(end()).toEqual({ finish: true, way: false });
++    now.plan = [plan, null];
++    now.below = true;
++    expect(end()).toEqual({ finish: true, way: true });
++  });
++});
++
++describe("the page sends the next chapter's own first words", () => {
++  function sent(node: ReactNode): string | null | undefined {
++    if (Array.isArray(node)) return node.map(sent).find((x) => x !== undefined);
++    if (!isValidElement<{ nextLine?: string | null; children?: ReactNode }>(node)) return undefined;
++    return "nextLine" in node.props ? node.props.nextLine : sent(node.props.children);
++  }
++  const page = async (book: string, chapter: string) =>
++    sent(await BibleChapterPage({ params: Promise.resolve({ book, chapter }), searchParams: Promise.resolve({}) } as Parameters<typeof BibleChapterPage>[0]));
++  const first = (at: string) => (JSON.parse(readFileSync(`data/bible/${at}.json`, "utf8")) as { verses: { text: string }[] }).verses[0].text;
++
++  it("within a book, over to the next book, and none after the last", async () => {
++    for (const [book, chapter, on] of [["john", "1", "john/2"], ["malachi", "4", "isaiah/1"], ["psalms", "116", "psalms/117"]]) {
++      const line = await page(book, chapter);
++      expect(line, on).toBeTruthy();
++      expect(first(on).startsWith(line!.replace(/…$/, "")), `${on}: ${line}`).toBe(true);
++    }
++    expect(await page("revelation", "22")).toBeNull();
++  });
++});
++
++describe("the finish", () => {
++  const box = (top: number) => {
++    const worn = new Set<string>();
++    const el = { getBoundingClientRect: () => ({ top }), setAttribute: (n: string) => void worn.add(n), removeAttribute: (n: string) => void worn.delete(n) };
++    return { el: el as unknown as HTMLElement, worn };
++  };
++  let arrive: (is: boolean) => void = () => {};
++  beforeEach(() => {
++    vi.useFakeTimers();
++    vi.stubGlobal("window", { innerHeight: 800 });
++    vi.stubGlobal("IntersectionObserver", class {
++      constructor(tell: (e: { isIntersecting: boolean }[]) => void) { arrive = (isIntersecting) => tell([{ isIntersecting }]); }
++      observe() {}
++      disconnect() {}
++    });
++  });
++  afterEach(() => {
++    vi.unstubAllGlobals();
++    vi.useRealTimers();
++  });
++
++  it("waits below the screen, is drawn once as the reader comes, and is then at rest", () => {
++    const { el, worn } = box(900);
++    drawnOnArrival(el, el);
++    arrive(false);
++    expect([...worn]).toEqual(["data-waiting"]);
++    arrive(true);
++    expect([...worn]).toEqual(["data-moment"]);
++    vi.advanceTimersByTime(MOMENT_MS);
++    expect([...worn]).toEqual([]);
++  });
++
++  it("is simply there where the page opens on it, and with motion off", () => {
++    const open = box(500);
++    expect(drawnOnArrival(open.el, open.el)).toBeUndefined();
++    now.still = true;
++    const still = box(900);
++    expect(drawnOnArrival(still.el, still.el)).toBeUndefined();
++    expect([...open.worn, ...still.worn]).toEqual([]);
++  });
++
++  it("is what the finish on the page asks for, before the first paint", () => {
++    expect(readFileSync("components/reader/ReadingFinish.tsx", "utf8")).toContain("useLayoutEffect(() => drawnOnArrival(root.current, mark.current), []);");
 +  });
 +});
 diff --git a/lib/bible/__tests__/firstTime.test.ts b/lib/bible/__tests__/firstTime.test.ts
@@ -1389,11 +1679,85 @@ index 7b0972c9..f7c0f51a 100644
    });
  
    it("the mark keeps the day only once the end has stood on the screen a moment, over the bars, while the page is seen", () => {
+diff --git a/lib/reader/__tests__/pullFrom.test.ts b/lib/reader/__tests__/pullFrom.test.ts
+new file mode 100644
+index 00000000..f1a38028
+--- /dev/null
++++ b/lib/reader/__tests__/pullFrom.test.ts
+@@ -0,0 +1,68 @@
++// Whose gesture it is at the end of a page. What a reader would notice if this broke: the books sheet scrolled, or a
++// word typed in its search, and the next chapter open behind it with the sheet gone (found 2026-12-27, and true of the
++// website and of the apps until then); or a pull that no longer turns the page.
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { panelsOpen, scrollsOn, takenByPanel } from "../pullFrom";
++
++/** An element that stands in others: each is written as the selector's own words for it. */
++const on = (...around: string[]) =>
++  ({ closest: (selector: string) => (selector.split(/,\s*/).some((s) => around.includes(s)) ? {} : null) }) as unknown as EventTarget;
++const SHEET = '[role="dialog"]';
++const root = { style: { overflow: "" } };
++let standing = 0;
++
++beforeEach(() => {
++  root.style.overflow = "";
++  standing = 0;
++  vi.stubGlobal("document", { documentElement: root, querySelectorAll: () => ({ length: standing }) });
++});
++afterEach(() => vi.unstubAllGlobals());
++
++const key = (k: string, target: EventTarget | null = on(), more: { shiftKey?: boolean; defaultPrevented?: boolean } = {}) =>
++  scrollsOn({ key: k, target, shiftKey: false, defaultPrevented: false, ...more });
++
++describe("a finger or a wheel", () => {
++  it("is the page's on the page", () => {
++    expect(takenByPanel(on())).toBe(false);
++    expect(takenByPanel(null)).toBe(false);
++  });
++
++  it("is not the page's in a sheet, a menu or a list", () => {
++    for (const panel of [SHEET, '[role="menu"]', '[role="listbox"]', '[role="alertdialog"]']) expect(takenByPanel(on(panel)), panel).toBe(true);
++  });
++
++  it("is not the page's anywhere while a sheet holds the page still", () => {
++    root.style.overflow = "hidden";
++    expect(takenByPanel(on())).toBe(true);
++    expect(key("ArrowDown")).toBe(false);
++  });
++});
++
++describe("a key", () => {
++  it("is a pull when it scrolls the page down", () => {
++    for (const k of ["ArrowDown", "PageDown", "End", " "]) expect(key(k), k).toBe(true);
++  });
++
++  it("is none when it scrolls nothing, or up", () => {
++    for (const k of ["Tab", "Escape", "Enter", "a", "c", "Shift", "Control", "ArrowLeft", "ArrowRight", "ArrowUp", "PageUp", "Home", "Unidentified"]) expect(key(k), k).toBe(false);
++    expect(key(" ", on(), { shiftKey: true })).toBe(false);
++  });
++
++  it("is none in a field, in a sheet, or where the page has answered it", () => {
++    expect(key(" ", on("input"))).toBe(false);
++    expect(key("ArrowDown", on("textarea"))).toBe(false);
++    expect(key("PageDown", on(SHEET))).toBe(false);
++    expect(key("ArrowDown", on(), { defaultPrevented: true })).toBe(false);
++  });
++
++  it("is none where Space presses a button, though the arrow there still scrolls", () => {
++    expect(key(" ", on("button"))).toBe(false);
++    expect(key("ArrowDown", on("button"))).toBe(true);
++  });
++});
++
++it("counts what stands open, so a sheet that opens while the end is held keeps the page", () => {
++  standing = 2;
++  expect(panelsOpen()).toBe(2);
++});
 diff --git a/lib/reader/__tests__/pullOnward.test.ts b/lib/reader/__tests__/pullOnward.test.ts
-index c362bd2d..255979c0 100644
+index c362bd2d..6e5b2a6e 100644
 --- a/lib/reader/__tests__/pullOnward.test.ts
 +++ b/lib/reader/__tests__/pullOnward.test.ts
-@@ -58,7 +58,7 @@ describe("the pull onward", () => {
+@@ -58,11 +58,23 @@ describe("the pull onward", () => {
    });
  
    it("is what both turns ask: the Bible's and a work's", () => {
@@ -1402,12 +1766,69 @@ index c362bd2d..255979c0 100644
        const src = readFileSync(join(process.cwd(), p), "utf8");
        expect(src, p).toContain("if (pullingOnward(pull, now)) {");
        expect(src, p).toContain('window.addEventListener("touchstart", touchStart, { passive: true });');
+       expect(src, p).not.toContain("lastGesture < GESTURE_MS");
+     }
+   });
++
++  it("is never a gesture in a sheet or a menu, and a sheet that opens while the end is held keeps the page", () => {
++    for (const p of ["lib/reader/usePullOnward.ts"]) {
++      const src = readFileSync(join(process.cwd(), p), "utf8");
++      expect(src, p).toContain("taken = takenByPanel(e.target);");
++      expect(src, p).toContain("if (!taken) noteTouchStart(pull, performance.now());");
++      expect(src, p).toContain("if (taken) return;");
++      expect(src, p).toContain("if (takenByPanel(e.target)) {");
++      expect(src, p).toContain("if (!scrollsOn(e)) return;");
++      expect(src, p).toContain("if (panelsOpen() > panels) {");
++    }
++  });
+ });
+diff --git a/lib/reader/pullFrom.ts b/lib/reader/pullFrom.ts
+new file mode 100644
+index 00000000..f8c327a3
+--- /dev/null
++++ b/lib/reader/pullFrom.ts
+@@ -0,0 +1,35 @@
++// Whose gesture it is, at the end of a page that a pull carries on (./pullOnward.ts says what a pull is). The listeners
++// stand on the whole window, so until 2026-12-27 a swipe in the books sheet, a word typed in its search, Tab along the
++// footer, or the Escape that shut a sheet was taken for a pull past the end: the next chapter opened behind the sheet.
++//
++// A gesture is the page's unless it begins in something that stands open over it. The verse's tools lie over the whole
++// screen, so they are put away first; a word's card leaves the page free, and a pull beside it is still a pull.
++
++/** What stands open: a sheet, a card, a menu, a list to pick from. */
++const PANELS = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
++
++/** Where a key writes, or works the control it is pressed on. */
++const WRITES = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
++const PRESSES = 'button, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"]';
++
++const within = (target: EventTarget | null, selector: string) => {
++  const el = target as Partial<Element> | null;
++  return typeof el?.closest === "function" && el.closest(selector) !== null;
++};
++
++/** A finger or a wheel that is not the page's: in a sheet or a menu, or anywhere while one holds the page still (lib/ui/overlay.ts, lockBodyScroll). */
++export function takenByPanel(target: EventTarget | null): boolean {
++  return document.documentElement.style.overflow === "hidden" || within(target, PANELS);
++}
++
++/** A key that scrolls the page down, and only that: never Tab, a letter, Escape, or a key at work in a field. */
++export function scrollsOn(e: Pick<KeyboardEvent, "key" | "shiftKey" | "defaultPrevented" | "target">): boolean {
++  if (e.defaultPrevented || takenByPanel(e.target) || within(e.target, WRITES)) return false;
++  if (e.key === " ") return !e.shiftKey && !within(e.target, PRESSES);
++  return e.key === "ArrowDown" || e.key === "PageDown" || e.key === "End";
++}
++
++/** How many sheets, cards and menus stand on the page. One more than when the end began to be held, and the page stays. */
++export function panelsOpen(): number {
++  return document.querySelectorAll(PANELS).length;
++}
 diff --git a/lib/reader/usePullOnward.ts b/lib/reader/usePullOnward.ts
 new file mode 100644
-index 00000000..2187d118
+index 00000000..2ad48a85
 --- /dev/null
 +++ b/lib/reader/usePullOnward.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,112 @@
 +"use client";
 +
 +// The pull into what comes next, at the end of a page (1.7, the owner's "Do all of these" of 2026-10-15): a reader who
@@ -1421,6 +1842,7 @@ index 00000000..2187d118
 +import { useEffect, type RefObject } from "react";
 +
 +import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "./pullOnward";
++import { panelsOpen, scrollsOn, takenByPanel } from "./pullFrom";
 +
 +/** How long the reader rests at the end before the next one opens. The way on comes to full ink in the same time (app/globals.css, [data-way-on]). */
 +export const HOLD_MS = 450;
@@ -1441,16 +1863,28 @@ index 00000000..2187d118
 +    const held = (is: boolean) => way.current?.toggleAttribute("data-held", is);
 +    // A pull at the very end moves nothing, so it fires no scroll event:
 +    // the gesture itself asks for a look as well.
-+    const touchStart = () => noteTouchStart(pull, performance.now());
++    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
++    let taken = false;
++    const touchStart = (e: TouchEvent) => {
++      taken = takenByPanel(e.target);
++      if (!taken) noteTouchStart(pull, performance.now());
++    };
 +    const touchMove = () => {
++      if (taken) return;
 +      noteTouchMove(pull, performance.now());
 +      onScroll();
 +    };
-+    const wheel = () => {
++    const wheel = (e: WheelEvent) => {
++      if (takenByPanel(e.target)) {
++        // Its glide may outlive the sheet: still the same gesture.
++        pull.lastWheel = performance.now();
++        return;
++      }
 +      noteWheel(pull, performance.now());
 +      onScroll();
 +    };
-+    const key = () => {
++    const key = (e: KeyboardEvent) => {
++      if (!scrollsOn(e)) return;
 +      noteKey(pull, performance.now());
 +      onScroll();
 +    };
@@ -1467,9 +1901,15 @@ index 00000000..2187d118
 +      noteEnd(pull, atEnd(), now);
 +      if (pullingOnward(pull, now)) {
 +        if (!hold) {
++          const panels = panelsOpen();
 +          held(true);
 +          hold = window.setTimeout(() => {
 +            hold = 0;
++            if (panelsOpen() > panels) {
++              // A sheet opened meanwhile: the page stays, and waits for a new pull.
++              pull.gestureStart = -Infinity;
++              return held(false);
++            }
 +            if (done || !atEnd()) return held(false);
 +            done = true;
 +            onGo();
@@ -1545,6 +1985,85 @@ index 8a421488..4f4149aa 100644
      const pray = readFileSync(join(ROOT, "components/today/PrayNowCard.tsx"), "utf8");
      expect(pray).toContain('className="hit-44 tap-press inline-flex items-center gap-0.5');
    });
+diff --git a/lib/ui/drawnOnArrival.ts b/lib/ui/drawnOnArrival.ts
+new file mode 100644
+index 00000000..168819d4
+--- /dev/null
++++ b/lib/ui/drawnOnArrival.ts
+@@ -0,0 +1,34 @@
++import { prefersReducedMotion } from "@/lib/ui/motion";
++
++/** The moment, start to finish (app/globals.css, "A finish, the same at every end"), and a little over. */
++export const MOMENT_MS = 1500;
++
++/**
++ * A finish that is still below the screen waits undrawn, and draws itself once as its mark comes up over the screen's
++ * foot (components/reader/ReadingFinish.tsx). One already in sight, or with motion off, is left at rest. What it waits
++ * for is written on the element itself, not kept in state: nothing on the page is drawn again for it. Returns its undoing.
++ */
++export function drawnOnArrival(finish: HTMLElement | null, mark: HTMLElement | null): (() => void) | undefined {
++  if (!finish || !mark || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
++  if (mark.getBoundingClientRect().top < window.innerHeight) return;
++  let over: ReturnType<typeof setTimeout> | undefined;
++  const seen = new IntersectionObserver(
++    ([entry]) => {
++      if (!entry.isIntersecting) return;
++      seen.disconnect();
++      finish.removeAttribute("data-waiting");
++      finish.setAttribute("data-moment", "");
++      // At rest once drawn, so nothing later (a palette put on) begins it again.
++      over = setTimeout(() => finish.removeAttribute("data-moment"), MOMENT_MS);
++    },
++    { rootMargin: "0px 0px -12% 0px", threshold: 1 },
++  );
++  finish.setAttribute("data-waiting", "");
++  seen.observe(mark);
++  return () => {
++    seen.disconnect();
++    clearTimeout(over);
++    finish.removeAttribute("data-waiting");
++    finish.removeAttribute("data-moment");
++  };
++}
+diff --git a/lib/ui/useOnceBelow.ts b/lib/ui/useOnceBelow.ts
+new file mode 100644
+index 00000000..0e869582
+--- /dev/null
++++ b/lib/ui/useOnceBelow.ts
+@@ -0,0 +1,33 @@
++"use client";
++
++import { useEffect, useState, type RefObject } from "react";
++
++/**
++ * True once `place` has stood below the screen while `asked`, and from then on: what comes or goes there is not seen to
++ * move anything. Read in a frame, at once and after every scroll (an IntersectionObserver misses a jump that carries the
++ * place from above the screen to below it). A bare place takes no margin: after a glide to a chapter's last verses it can
++ * stand just below the screen.
++ */
++export function useOnceBelow(place: RefObject<HTMLElement | null>, asked: boolean): boolean {
++  const [below, setBelow] = useState(false);
++  const waiting = asked && !below;
++  useEffect(() => {
++    if (!waiting) return;
++    let frame = 0;
++    const check = () => {
++      cancelAnimationFrame(frame);
++      frame = requestAnimationFrame(() => {
++        if (place.current && place.current.getBoundingClientRect().top >= window.innerHeight) setBelow(true);
++      });
++    };
++    check();
++    window.addEventListener("scroll", check, { passive: true });
++    window.addEventListener("resize", check);
++    return () => {
++      cancelAnimationFrame(frame);
++      window.removeEventListener("scroll", check);
++      window.removeEventListener("resize", check);
++    };
++  }, [waiting, place]);
++  return below;
++}
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
 index 91dd83bd..12e6896f 100644
 --- a/scripts/export-walk.mjs
