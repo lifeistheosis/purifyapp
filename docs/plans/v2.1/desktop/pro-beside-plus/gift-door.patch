@@ -1,12 +1,12 @@
 diff --git a/app/api/gifts/claim/route.ts b/app/api/gifts/claim/route.ts
-index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778b600afd5 100644
+index c74e0c38024da34828c7655209456384c4401aa5..293cd7841a9049b127832d10743779b543b47faf 100644
 --- a/app/api/gifts/claim/route.ts
 +++ b/app/api/gifts/claim/route.ts
 @@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
  import { z } from "zod";
  
  import { corsPreflight, corsRoute } from "@/lib/api/cors";
-+import { writeGrant } from "@/lib/billing/webhookGrant";
++import { writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
  import { createAdminClient } from "@/lib/supabase/admin";
  import { createClientFromRequest } from "@/lib/supabase/server";
 -import { computeGiftGrant, type GiftGrant } from "@/lib/gifts/grant";
@@ -62,7 +62,7 @@ index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778
 -  const { data: existing, error: planError } = await readPlan();
 +  // Looked at before the gift is taken: while their plan cannot be read, it is not opened and still waits, so a member's
 +  // own time is never counted as none.
-+  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until").eq("user_id", user.id).maybeSingle();
++  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until, updated_at").eq("user_id", user.id).maybeSingle();
 +  const { error: planError } = await readPlan();
    if (planError) {
      console.error("[gifts] the plan could not be read, so the gift was not opened", planError.message);
@@ -133,7 +133,7 @@ index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778
      const { data: now } = await readPlan();
      return NextResponse.json({
        ok: true,
-@@ -122,42 +110,47 @@ async function handlePOST(req: Request) {
+@@ -122,42 +110,53 @@ async function handlePOST(req: Request) {
      });
    }
  
@@ -148,9 +148,15 @@ index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778
 +  // refunded then does not come back (audit F-66).
 +  //
 +  // The days are theirs, or the gift still waits (audit F-54): what failed is tried once more. The first try may have
-+  // landed all the same. Where its dates may be there, they stand, and a second write of them adds nothing.
++  // landed all the same. Where its dates may be there, they stand, a second write of them adds nothing, and the log
++  // names the gift.
 +  let grant = null as GiftGrant | null;
 +  let lost = null as GiftGrant | null;
++  const there = (days: GiftGrant | null, row: HeldPlans): days is GiftGrant => {
++    if (!days || !mayBeThere(days, row)) return false;
++    console.warn(`[gifts] an answer was lost: the days of gift ${parsed.giftId} for ${user.id} may be there, so they are not added again`);
++    return true;
++  };
    const write = () =>
 -    admin.rpc("upsert_entitlement", {
 -      p_user_id: user.id,
@@ -159,7 +165,7 @@ index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778
 -      p_plus_source: "gift",
 -      p_pro_until: grant.proUntil,
 +    writeGrant(admin, user.id, (row) => {
-+      grant = lost && mayBeThere(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);
++      grant = there(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);
 +      return giftColumns(grant, row);
      });
 -  let { error: writeError } = await write();
@@ -182,7 +188,7 @@ index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778
        return NextResponse.json({ error: "Claim failed." }, { status: 500 });
      }
 -    if (!holds(now, grant)) {
-+    if (!grant || !now || !mayBeThere(grant, now)) {
++    if (!now || !there(grant, now)) {
        console.error(failed);
        await waitAgain();
        return NextResponse.json({ error: "Claim failed." }, { status: 500 });
@@ -265,7 +271,7 @@ index 2d06e49a2b6bc8e6989291b8e373f91ccd239c9e..08baed649f0a8b9663fd95fda934b040
        if (error) return failed(error);
        if (data[0]) return { row: data[0] as HeldPlans, before, error: null };
 diff --git a/lib/gifts/__tests__/claim.test.ts b/lib/gifts/__tests__/claim.test.ts
-index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f104615ba241ad 100644
+index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..f7d9de32079c682d9ea8431d1d7fb70a5352b34d 100644
 --- a/lib/gifts/__tests__/claim.test.ts
 +++ b/lib/gifts/__tests__/claim.test.ts
 @@ -1,84 +1,163 @@
@@ -477,7 +483,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
      db.planDown = false;
      expect(days((await open()).body.plusUntil)).toBe(390);
    });
-@@ -90,32 +169,50 @@ describe("opening a gift", () => {
+@@ -90,32 +169,64 @@ describe("opening a gift", () => {
    });
  
    describe("when a step of it fails (audit F-54)", () => {
@@ -530,13 +536,27 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
        }
      });
  
++    it("is named in the log wherever its days are taken to be there", async () => {
++      // On the second try, and when the plan is read last of all.
++      for (const reads of [[], ["ok", "ok", "before"]] as Goes[][]) {
++        vi.mocked(console.warn).mockClear();
++        Object.assign(db, { plan: twelve(), waiting: true, writes: ["after"], reads });
++        expect((await open()).status).toBe(200);
++        expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).toMatch(/00000000-0000-4000-8000-000000000001 .* not added again/);
++      }
++      // And nothing is said of a gift that went on at the first try.
++      vi.mocked(console.warn).mockClear();
++      Object.assign(db, { plan: twelve(), waiting: true, writes: [], reads: [] });
++      expect([(await open()).status, vi.mocked(console.warn).mock.calls]).toEqual([200, []]);
++    });
++
      it("is left as it is when nobody can say whether the days are there", async () => {
 -      db.writes = ["before", "before"];
 +      db.plan = twelve();
        const plan = vi.spyOn(db.writes, "shift").mockImplementation(() => {
          db.planDown = true;
          return "before";
-@@ -131,3 +228,151 @@ describe("opening a gift", () => {
+@@ -131,3 +242,156 @@ describe("opening a gift", () => {
      expect(db.waiting).toBe(true);
    });
  });
@@ -564,6 +584,11 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
 +    expect(calls).toBeGreaterThanOrEqual(4);
 +  };
 +  const [none, google] = [() => null, (n: number) => () => row({ plus_until: ahead(n), plus_source: "google" })];
++  /** Pro, and Plus to the same day, as a word about Pro writes them: the clock is read once for both. */
++  const both = (n: number) => () => {
++    const day = ahead(n);
++    return row({ plus_until: day, pro_until: day, plus_source: "google" });
++  };
 +
 +  it("Pro just bought, and a gift of Plus: the Pro stands, and the day it writes is never one of Pro", async () => {
 +    for (const plan of [none, google(12), google(300)]) await wherever("plus", plan, word("stripe", 30, true), (at) => {
@@ -581,8 +606,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
 +
 +  it("what was refunded just then does not come back", async () => {
 +    await wherever("plus", google(300), word("google", 0), (at) => expect([at, held()[0]]).toEqual([at, at === db.calls ? 0 : 90]));
-+    const pro = () => row({ plus_until: ahead(300), pro_until: ahead(300), plus_source: "google" });
-+    await wherever("pro", pro, word("google", 0, true), (at) => expect([at, held()]).toEqual([at, at === db.calls ? [0, 0] : [90, 90]]));
++    await wherever("pro", both(300), word("google", 0, true), (at) => expect([at, held()]).toEqual([at, at === db.calls ? [0, 0] : [90, 90]]));
 +  });
 +
 +  it("a gift of Pro goes on top of a Pro that was just bought, and cuts no Plus", async () => {
@@ -604,7 +628,8 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
 +    { word: "their Plus is refunded", plan: google(300), does: word("google", 0), plus: [90, 0], pro: [90, 90] },
 +    { word: "a year of Plus is bought", plan: none, does: word("google", 365), plus: [455, 0], pro: [365, 90] },
 +    { word: "a month of Pro is bought", plan: none, does: word("stripe", 30, true), plus: [120, 30], pro: [120, 120] },
-+    { word: "their Pro is refunded", plan: () => row({ plus_until: ahead(300), pro_until: ahead(300), plus_source: "google" }), does: word("google", 0, true), plus: [90, 0], pro: [90, 90] },
++    { word: "a month of Pro is bought by one who has Plus for good", plan: () => row({ plus_until: ahead(26_000), plus_source: "legacy" }), does: word("stripe", 30, true), plus: [26_090, 30], pro: [26_000, 120] },
++    { word: "their Pro is refunded", plan: both(300), does: word("google", 0, true), plus: [90, 0], pro: [90, 90] },
 +    { word: "another gift is opened", plan: google(12), does: (): void => void (db.plan = { ...db.plan, plus_until: ahead(days(db.plan?.plus_until) + 30), plus_source: "gift" }), plus: [132, 0], pro: [120, 90], before: { pro: [90, 90] } },
 +  ])("an answer is lost, and $word just then: the gift counts once, and nothing refunded comes back", async ({ plan, does, before: other, ...want }) => {
 +    vi.spyOn(console, "error").mockImplementation(() => {});
@@ -689,7 +714,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f10461
 +  });
 +});
 diff --git a/lib/gifts/__tests__/grant.test.ts b/lib/gifts/__tests__/grant.test.ts
-index 42543bc67d209d22a7428c59e51c961b81910490..3f33dad8fc2f51127128bca712696d166821d591 100644
+index 42543bc67d209d22a7428c59e51c961b81910490..35f58fccc0c82a091657de3e4c404c3f76af7fdd 100644
 --- a/lib/gifts/__tests__/grant.test.ts
 +++ b/lib/gifts/__tests__/grant.test.ts
 @@ -2,7 +2,7 @@
@@ -721,7 +746,7 @@ index 42543bc67d209d22a7428c59e51c961b81910490..3f33dad8fc2f51127128bca712696d16
    });
  
    it("a Pro gift stacks on remaining Pro time and carries Plus with it", () => {
-@@ -56,16 +53,41 @@ describe("computeGiftGrant — a gift extends, never truncates", () => {
+@@ -56,16 +53,45 @@ describe("computeGiftGrant — a gift extends, never truncates", () => {
      expect(g.plusUntil).toBe(iso("2026-10-01T00:00:00Z"));
    });
  
@@ -758,7 +783,7 @@ index 42543bc67d209d22a7428c59e51c961b81910490..3f33dad8fc2f51127128bca712696d16
 +  it("may be on the row already when its day there is not an earlier one, and no store is named over a gift of Plus", () => {
 +    const day = "2026-10-01T00:00:00.000Z";
 +    const [plus, pro] = [{ plusUntil: day, proUntil: null }, { plusUntil: day, proUntil: day }];
-+    const row = (plus_until: string | null, plus_source: string | null, pro_until: string | null) => ({ plus_until, plus_source, pro_until });
++    const row = (plus_until: string | null, plus_source: string | null, pro_until: string | null) => ({ plus_until, plus_source, pro_until, updated_at: null });
 +    // The same day in the database's own spelling, and a later one: another gift may have gone on top.
 +    for (const there of [day, "2026-10-01T00:00:00+00:00", "2027-01-01T00:00:00+00:00"]) {
 +      expect(mayBeThere(plus, row(there, "gift", null))).toBe(true);
@@ -770,11 +795,15 @@ index 42543bc67d209d22a7428c59e51c961b81910490..3f33dad8fc2f51127128bca712696d16
 +      expect(mayBeThere(plus, row(not, "gift", day))).toBe(false);
 +      expect(mayBeThere(pro, row(day, "gift", not))).toBe(false);
 +    }
++    // Plus given for good: a word of Pro leaves it where it stands, and puts its own store's name beside it.
++    const good = { plusUntil: "2100-03-31T00:00:00.000Z", proUntil: null };
++    expect(mayBeThere(good, row("2100-03-31T00:00:00+00:00", "google", day))).toBe(true);
++    expect(mayBeThere(good, row("2099-12-31T00:00:00+00:00", "google", day))).toBe(false);
    });
  
    it("treats an unparseable stored date as no time left", () => {
 diff --git a/lib/gifts/grant.ts b/lib/gifts/grant.ts
-index 3c9a811aecc6a15b5b06e13b94b8706083184a68..ffe83fb3406e6f3b4ddf5676561307a373aaae56 100644
+index 3c9a811aecc6a15b5b06e13b94b8706083184a68..5f32df8c0c20abf740078213121802833405c2d7 100644
 --- a/lib/gifts/grant.ts
 +++ b/lib/gifts/grant.ts
 @@ -9,18 +9,24 @@
@@ -793,7 +822,7 @@ index 3c9a811aecc6a15b5b06e13b94b8706083184a68..ffe83fb3406e6f3b4ddf5676561307a3
 +//     than the one that stands on the row at that moment (giftColumns). A plan
 +//     bought as the gift is opened is never written away (audit F-66).
 +
-+import type { GrantColumns, HeldPlans } from "@/lib/billing/webhookGrant";
++import { forGood, type GrantColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
 +import { storeOfSource } from "@/lib/premium/lifetimeBilling";
  
  export type EntitlementDates = {
@@ -805,7 +834,7 @@ index 3c9a811aecc6a15b5b06e13b94b8706083184a68..ffe83fb3406e6f3b4ddf5676561307a3
  export type GiftGrant = {
    plusUntil: string;
    proUntil: string | null;
-@@ -54,21 +60,32 @@ export function computeGiftGrant(
+@@ -54,21 +60,34 @@ export function computeGiftGrant(
  
    if (tier === "pro") {
      // Stack on whatever Pro time is left, not on `now`.
@@ -834,10 +863,12 @@ index 3c9a811aecc6a15b5b06e13b94b8706083184a68..ffe83fb3406e6f3b4ddf5676561307a3
 +/**
 + * Whether a gift's days may stand on the row already, asked when an answer was
 + * lost and nobody knows. Not where an earlier day stands. And not for a gift of
-+ * Plus where a store is named, since every word of a store writes over it.
++ * Plus where a store is named, since every word of a store writes over it. Only
++ * a Plus given for good stays where it is under a word of Pro, which puts its
++ * own store's name beside it (proColumns).
 + */
-+export function mayBeThere(grant: GiftGrant, row: Pick<HeldPlans, "plus_until" | "plus_source" | "pro_until">): boolean {
-+  if (!grant.proUntil && storeOfSource(row.plus_source ?? "")) return false;
++export function mayBeThere(grant: GiftGrant, row: HeldPlans): boolean {
++  if (!grant.proUntil && storeOfSource(row.plus_source ?? "") && !forGood(row)) return false;
 +  const [day, stands] = grant.proUntil ? [grant.proUntil, row.pro_until] : [grant.plusUntil, row.plus_until];
 +  return stands !== null && Date.parse(stands) >= Date.parse(day);
 +}

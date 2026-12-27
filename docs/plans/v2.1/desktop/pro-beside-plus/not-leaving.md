@@ -48,7 +48,7 @@ December 27, 2026.
 | The tests of the webhook, the day's emails and the other plan (`givenPro`, `lifecyclePlan`, `lifetimeBilling`) | 312 pass. The new ones fail on the code without the patch |
 | Each guard of it broken once | 11 of 11 turn a test red |
 | Every test of `lib/billing`, `lib/email` and `lib/premium` | 1,036 pass, none fails |
-| On round 2, over `gift-door.patch` | Goes on plainly, tree `7de473e6da52`. Its types, tests and build come next |
+| On round 2, over `gift-door.patch` | Goes on plainly, tree `a02f52ee5b79`. With the version of `gift-door.patch` before its last mend, every unit test passed (19,577) and lint is clean. They run again now, and the website's build comes after them |
 | The apps in readers' hands | Nothing they call has changed (`scripts/apps-compat.mjs` passes). The changed email rule is read by one page of the admin, which no app holds, so no export was made |
 
 **Not checked:** the real RevenueCat. That the end of the old Plus comes as a word of Plus alone is what its documents say, and what the trial plays.

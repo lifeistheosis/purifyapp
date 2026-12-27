@@ -6,9 +6,11 @@
 //   FAILS   how many steps of the taps may fail in one order (2 when it is not said)
 //   THREE   two taps and a word at once as well, with one failure fewer than this number. 2 takes three minutes
 //   ONLY    the cases whose name holds these words
+// Not played: another gift of theirs, at least as long, in the same moment (gift-door.md, "What stays as it was").
 import { expect, it, vi } from "vitest";
 
 import { grantColumns, proColumns, writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
+import { computeGiftGrant, giftColumns } from "@/lib/gifts/grant";
 
 type Row = HeldPlans & { is_supporter: boolean };
 type Goes = "ok" | "before" | "after";
@@ -90,6 +92,7 @@ const WORDS: Record<string, () => Promise<unknown>> = {
   "a year of Plus": () => writeGrant(fake as never, "u", grantColumns({ isPro: false, until: ahead(365), source: "stripe" })),
   "Plus refunded": () => writeGrant(fake as never, "u", grantColumns({ isPro: false, until: ahead(0), source: "google" })),
   "a month of Pro": () => writeGrant(fake as never, "u", (r) => proColumns({ until: ahead(30), source: "stripe" }, r, new Date())),
+  "a shorter gift of theirs": () => writeGrant(fake as never, "u", (r) => giftColumns(computeGiftGrant(r, "plus", 30), r)),
   "Pro refunded": () => writeGrant(fake as never, "u", (r) => proColumns({ until: ahead(0), source: "google" }, r, new Date())),
 };
 
@@ -152,6 +155,8 @@ const PLANS: Record<string, () => Row | null> = {
   "no plan": () => null,
   "12 days of Plus, Google": () => row({ plus_until: ahead(12), plus_source: "google" }),
   "20 days of a gift": () => row({ plus_until: ahead(20), plus_source: "gift" }),
+  "300 days of Plus under 20 days of Pro": () => row({ plus_until: ahead(300), pro_until: ahead(20), plus_source: "google" }),
+  "Plus given for good": () => row({ plus_until: "2099-12-31T00:00:00+00:00", plus_source: "legacy" }),
   "300 days of Plus and Pro": () => { const day = ahead(300); return row({ plus_until: day, pro_until: day, plus_source: "google" }); },
 };
 const CASES: [string, Play][] = [];
