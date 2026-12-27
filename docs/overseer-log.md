@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 21:19 · Overseer · The website's tree is proved on this side: 19,721 tests, types, lint, the build, page dates, the apps' answers (`with-everything/website.json`), and twelve of its pages looked at on a phone. A mistake of mine put right: the new bottom bar is the apps' alone, the website has none. Ven is told
 - 21:14 · Posts · The trailer's calendar stands in February, on the Meeting of the Lord; no page of the film holds a day whose fast is in doubt. The sheet is final and with Ven. Nothing rendered
 - 21:07 · Overseer · The trailer's ten stills are with Ven, for his yes to the one render. One thing goes back whatever he says: the calendar in it showed January 18 on the Old calendar without its fast, a day that waits for his priest. It turns to February
 - 21:07 · Overseer · 2.1's last checker is at work, fresh and at full effort: the website's answer first, since its readers wait for the quicker pages, then both apps with the gate's logs
