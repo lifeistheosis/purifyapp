@@ -2,7 +2,7 @@
 
 **State: built, and walked by its builder. It waits for its checker, for Edgar's look at the whole way, and for his yes.** Nothing of it is on the branch as code: it was built in a copy, and `first-steps.patch` lays it on (`git apply --3way docs/plans/v2.1/desktop/first-steps/first-steps.patch`), after 2.1's final build is named.
 
-**The one picture of it:** `whole-way.jpg`, each step on a computer above and at a phone's width below. What a new reader meets today: `before.jpg`.
+**The one picture of it:** `whole-way.jpg`, each step on a computer above and at a phone's width below. What a new reader meets today: `before.jpg`. The same steps in the apps' own build: `in-the-apps.jpg`.
 
 ## What a new reader meets
 
@@ -60,6 +60,7 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 - **The design check** (`check.mjs`, checkMock with the pixels) on every step at 390, 800, 1032 and 1440 wide and on the least phone, 360 by 640, on the seven palettes, and in Arabic at 390 and 1440. It passes but for one mark, "mirror", on the week's picture from 800 up and on "Glory to God.". Both stand in the middle, with the same middle in both directions: Arabic letters are a few pixels wider or taller, and the box grows by as much on each side.
 - German, Georgian, Russian and Greek looked at by eye at 360 wide: nothing is cut or runs over.
 - **The code**: typecheck 0 errors, the whole unit suite, lint 0 errors, and the website's build.
+- **The apps' own build** passes too, and was walked in a browser that says it is an app: it opens on the church, then the prayer, and on to day one. Two pictures that would never have come there were found this way and mended.
 
 - **Words**: five new lines and the icon's name in 21 languages, read again by a helper who did not write them; fourteen languages were mended from that. Georgian and Nepali are the two a native should look at. The Russian icon's name here is "Христос Вседержитель"; two names in the shop still say "Пантократор".
 - **The apps in readers' hands**: `scripts/apps-compat.mjs` refuses nothing for 1.9 and 2.0. Two answers change. `/api/admin/onboarding`, read against both builds' own tab: every field it reads is still there with the same meaning, one is added, `firstSteps`, which it ignores. `/api/track/event` takes five more names of steps and everything it took before.
@@ -69,7 +70,8 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 - **Signing in with Google or Apple**: it cannot be tried here. Coming back from one is walked only as far as an account made by email goes.
 - A real phone, Safari and Firefox. All of it was Chromium.
 - The database is a stand-in: no account was made and nothing was counted for real.
-- The apps' own build with these steps in it was not run on a device.
+- The apps' build was walked in a browser, not on a device.
+- The shop's pages in that build stood on one made-up piece, since the stand-in has no shop.
 - Of the other nineteen languages four were looked at and none was measured; English and Arabic were.
 
 ## Seen on the way, and left

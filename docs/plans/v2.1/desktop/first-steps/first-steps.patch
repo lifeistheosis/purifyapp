@@ -1150,10 +1150,10 @@ index 0000000000000000000000000000000000000000..8fca7e1552aac691a7a8bee6aa6e9569
 +
 diff --git a/components/onboarding/first/Screens.tsx b/components/onboarding/first/Screens.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ed527205727510a8337a56bb606da43db28f56c6
+index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d234fdc6b8
 --- /dev/null
 +++ b/components/onboarding/first/Screens.tsx
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,238 @@
 +"use client";
 +
 +import { useEffect, type CSSProperties, type ReactNode } from "react";
@@ -1171,6 +1171,7 @@ index 0000000000000000000000000000000000000000..ed527205727510a8337a56bb606da43d
 +import { dateLocale } from "@/lib/i18n/deviceDates";
 +import type { FrontDay } from "@/lib/marketing/frontDays";
 +import { firstDayPicture } from "@/lib/onboarding/firstPictures";
++import { plainPictureUrl } from "@/lib/media/streamed";
 +import type { Intent } from "@/lib/onboarding/space";
 +import { isNativeClient } from "@/lib/platform/native";
 +import { dayAfter, type WeekStep } from "@/lib/onboarding/week";
@@ -1180,12 +1181,13 @@ index 0000000000000000000000000000000000000000..ed527205727510a8337a56bb606da43d
 +
 +export const PRAYER_PICTURE = "/sections/prayers.v4.jpg";
 +
-+/** A picture over a step's words: from edge to edge on a phone, in the middle of a computer (app/globals.css, .fs-room). */
++/** A picture over a step's words: from edge to edge on a phone, in the middle of a computer (app/globals.css, .fs-room). In
++ *  the apps the week's are the website's, as every cover is (lib/media/streamed.ts). */
 +function Picture({ src, alt, focus, short = false }: { src: string; alt: string; focus: string; short?: boolean }) {
 +  return (
 +    <div className={cn("fs-room fs-ground pointer-events-none", short && "fs-room-short")}>
 +      <div className="fs-picture">
-+        <ArrivingImage src={src} alt={alt} draggable={false} className="block size-full object-cover" style={{ objectPosition: focus }} />
++        <ArrivingImage src={plainPictureUrl(src)} alt={alt} draggable={false} className="block size-full object-cover" style={{ objectPosition: focus }} />
 +      </div>
 +    </div>
 +  );
@@ -1258,7 +1260,8 @@ index 0000000000000000000000000000000000000000..ed527205727510a8337a56bb606da43d
 +            {day?.face ? (
 +              <span className="relative size-14 shrink-0 overflow-hidden rounded-full">
 +                <FacePlate size="disc" />
-+                <SaintFace picture={day.face.picture} centred={{ cover: day.face.cover }} width={256} className="relative" />
++                {/* Small from the website, which cuts it; whole in the apps, which cannot. */}
++                <SaintFace picture={day.face.picture} centred={{ cover: day.face.cover }} width={isNativeClient() ? undefined : 256} className="relative" />
 +              </span>
 +            ) : null}
 +            <span className="grid min-w-0 gap-3">
@@ -2466,15 +2469,17 @@ index 0000000000000000000000000000000000000000..b75a28602b561fe550b72c5eac0117f1
 +});
 diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..fb0d749ceb96bd603c2b0fc4bc020918ee9f69bc
+index 0000000000000000000000000000000000000000..955453543ef6e04fbd40463b9707b20f85466d17
 --- /dev/null
 +++ b/lib/onboarding/__tests__/firstWeek.test.ts
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,125 @@
 +// The seven days shown at the end of the first steps (2.1): the ones the reader is given, with the Liturgy on its Sunday.
 +
 +import fs from "node:fs";
 +
 +import { describe, expect, it } from "vitest";
++
++import { plainPictureUrl } from "@/lib/media/streamed";
 +
 +import { firstDayPicture } from "../firstPictures";
 +import { leanOf, roadOf } from "../road";
@@ -2582,6 +2587,15 @@ index 0000000000000000000000000000000000000000..fb0d749ceb96bd603c2b0fc4bc020918
 +    for (const step of Object.values(WEEK_STEPS)) seen.add(firstDayPicture(step.key, null).src);
 +    expect(seen.size).toBeGreaterThan(5);
 +    for (const src of seen) expect(fs.existsSync(`public${src}`), src).toBe(true);
++  });
++
++  it("is asked of the website in the apps, which carry no cover of their own for it", () => {
++    // Walked in the apps' own export, 2026-12-27: asked of the app itself, the picture of day one never came.
++    expect(fs.readFileSync("components/onboarding/first/Screens.tsx", "utf8")).toContain("src={plainPictureUrl(src)}");
++    // And the small face by the day on the church: the website cuts it to size, and an app has nothing that could.
++    expect(fs.readFileSync("components/onboarding/first/Screens.tsx", "utf8")).toContain("width={isNativeClient() ? undefined : 256}");
++    expect(plainPictureUrl(firstDayPicture("gospelJohn", null).src, true)).toMatch(/^https:\/\/[^/]+\/covers\//);
++    expect(plainPictureUrl("/sections/prayers.v4.jpg", true)).toBe("/sections/prayers.v4.jpg");
 +  });
 +});
 diff --git a/lib/onboarding/__tests__/lookingFor.test.ts b/lib/onboarding/__tests__/lookingFor.test.ts
