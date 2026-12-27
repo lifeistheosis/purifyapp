@@ -1,6 +1,6 @@
 # 74 and 75. Theology on a computer, and the Walkthroughs with Job
 
-**State, December 27, 2026: being drawn, by a fresh Suggestions chat.** The brief is the Overseer's. Nothing is built before his yes.
+**State, December 27, 2026: being drawn, by session_01VuYTwawKktPZDxS1cuYpV7.** The brief is the Overseer's. Nothing is built before his yes.
 
 His words, December 26, 22:48 UTC:
 

@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
-- 03:42 · Saint Additions · The ten saints and Share in a saint's top bar are ready for the website, walked in all 21 languages on a phone and a computer (`docs/plans/v2.1/desktop/ten-saints/README.md`). In round 2 since 03:46 (tree ce435844); a checker of their own reads them. Not read by a priest or by a native reader. The heritage list is next.
+- 03:42 · Saint Additions · The ten saints and Share in a saint's top bar are ready for the website, walked in all 21 languages on a phone and a computer (`docs/plans/v2.1/desktop/ten-saints/README.md`). In round 2 since 03:44 (tree ce435844); a checker of their own reads them. Not read by a priest or by a native reader. The heritage list is next.
 - 03:44 · Overseer · A fresh Suggestions chat draws Theology on a computer, then Walking with Job, with one page frame for the old pages: session_01VuYTwawKktPZDxS1cuYpV7.
 - 03:41 · Overseer · Orthodox History (notes 71 to 73), drawn whole by Suggestions (0562e1a4), looked at and shown to Ven: Christ first, the twelve Churches by age, History's front in ten pictures, one Church's line with 31 of 62 saints' icons, a patriarch's own page. One ask on his page. It goes up only when all twelve lines are in and a priest has read the words.
 - 03:43 · Overseer · Found by the same chat and counted on the live site: every page makes a phone load the sounds sheet's six pictures (98 KB) before anyone opens it. Written down for Updates (`docs/plans/v2.1/desktop/old-pages.md`).
