@@ -7,13 +7,12 @@
 // are sent on to the Plus page (noPlan below: /pricing in the apps).
 //
 // Redrawn 2026-10-19 (1.7.2, the owner's pick B of three paywall directions;
-// the gold "Your plan" he sent was where it began): the paywall's scribe, in
-// black and white, with the plan's name on him; the plan in three quiet
+// the gold "Your plan" he sent was where it began): the paywall's picture, in
+// black and white, with the plan's name on it; the plan in three quiet
 // tiles; what it opens as the paywall's posters. No gold, and none of it in
 // DM Serif Display, which the owner asked to keep out. Dark on every palette.
 
 import { ART } from "@/lib/art/art";
-import { useArt } from "@/lib/art/useArt";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -168,23 +167,20 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
   const bill = billing(plan, t);
   const source = sourceLabel(plan.source, t);
   const delay = (i: number) => ({ animationDelay: `${i * 90}ms` });
-  // Silver Night's picture of the whole library where it is on (2.0, lib/art/art.ts).
-  const artOn = useArt();
 
   return (
     <div className="dark-island relative min-h-[calc(100dvh-72px)] overflow-hidden bg-night pb-14 md:pb-20">
-      {/* The paywall's scribe, black and white, falling into the page, with the plan's name on him. */}
+      {/* The paywall's library, black and white, falling into the page, with the plan's name on it and the walker beside it. */}
       <div className="relative mx-auto h-[300px] w-full max-w-[680px] overflow-hidden md:h-[340px]">
         {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
         <img
-          src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}
+          src={ART.plus.webp}
           alt=""
-          width={600}
-          height={750}
+          width={ART.plus.width}
+          height={ART.plus.height}
           decoding="async"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: "50% 20%" }}
+          className="absolute inset-0 h-full w-full object-cover object-[20%_100%] rtl:object-[100%_100%] md:object-bottom md:rtl:object-bottom"
         />
         <div
           aria-hidden

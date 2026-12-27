@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { DockNote, KeptHero, PlansDock, PlusFeatureRows, PlusReviews, ScribePicture } from "@/components/billing/KeptPaywall";
+import { DockNote, KeptHero, PlansDock, PlusFeatureRows, PlusReviews, LibraryPicture } from "@/components/billing/KeptPaywall";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, bringRowBack, useTryRows } from "@/components/billing/PlusTry";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
@@ -87,7 +87,7 @@ import {
  *
  * DRAWN (1.8) as the owner locked the paywall on 2026-10-27, round 10 R2
  * (components/billing/KeptPaywall.tsx): "Purify is kept by those it helps"
- * over the scribe, then every Plus feature in depth, the one the lock was
+ * over the library, then every Plus feature in depth, the one the lock was
  * for first and lit in the words this sheet always had for it (its
  * headline, its body, what stays free), then the plans held at the bottom:
  * Yearly and Monthly, the billed price large and the month it comes to
@@ -446,7 +446,7 @@ const UNLOCKED: { key: string; href: string }[] = [
 
 /**
  * The sheet itself, as the owner locked the paywall (1.8, round 10 R2):
- * "Purify is kept by those it helps" over the scribe of St Prochorus's icon,
+ * "Purify is kept by those it helps" over our own picture of the library,
  * then every Plus feature in depth with the one this lock was for first and
  * lit, then what readers say in the stores, then the plans and the action
  * held at the bottom of the sheet while the rest scrolls under them
@@ -535,8 +535,8 @@ function UpgradeSheet({
     >
       {done ? (
         <>
-          {/* The scribe at his first words, as the sheet has always opened. */}
-          <ScribePicture className="-mx-5 h-[148px]" focus="50% 97%" />
+          {/* The library as a short strip, the walker in the middle of it. */}
+          <LibraryPicture className="-mx-5 h-[148px]" crop="inset-0 h-full object-[50%_72%]" />
           <h2 className="mt-1 text-title-sm font-semibold leading-tight text-paper md:text-title">
             {t("plus.active.title")}
           </h2>
@@ -568,7 +568,7 @@ function UpgradeSheet({
         </>
       ) : (
         <>
-          {/* Kept by those it helps: the scribe, the headline and the app's
+          {/* Kept by those it helps: the library, the headline and the app's
               own line, plus.footer, which used to close the sheet. On a
               computer it holds the left above the plans, a feature tried
               too; on a phone it gives way to the feature tried. */}

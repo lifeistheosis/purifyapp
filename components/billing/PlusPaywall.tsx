@@ -21,7 +21,7 @@
 //
 // DRAWN (1.8) as the owner locked the Plus paywall on 2026-10-27, round 10
 // refined as R2 (boards/purify-master/variants/10b-paywall.png): "Purify is
-// kept by those it helps" over the young scribe of St Prochorus's icon, then
+// kept by those it helps" over our own picture of the library, then
 // the features in depth as you scroll, each with a small working picture,
 // then the plans and the button held at the bottom the whole time, the billed
 // price the big number and what it comes to a month the small one
@@ -310,7 +310,7 @@ export function PlusPaywall() {
 }
 
 /**
- * The screen with Plus and Pro side by side: the scribe and why, the switch,
+ * The screen with Plus and Pro side by side: the library and why, the switch,
  * the tier's features in depth (with the supporters' promise under Plus on
  * the website, where /pricing has always carried it), and what readers say.
  * `children` stands at the bottom: the plans, or a word where nothing is
@@ -383,7 +383,7 @@ export function TierScreen({
  * of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
  * you cant really see what's going on in the middle of the screen. ensure pc
  * has a optimized design for this one specifically"). From lg up the screen is
- * two columns: the scribe, the switch, the features and what readers say on
+ * two columns: the library, the switch, the features and what readers say on
  * one side, and the screen's last part (the plans, or a word where nothing is
  * sold) on the other, a card held under the bar while the features scroll, so
  * nothing stands over them. Below lg, and in the apps, both wrappers are

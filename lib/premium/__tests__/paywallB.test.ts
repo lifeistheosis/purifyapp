@@ -51,18 +51,22 @@ describe("the premium surfaces", () => {
     }
   });
 
-  it("draw the scribe the apps carry, not one they must fetch", () => {
+  it("draw our own library, which the apps carry, not a picture they must fetch", () => {
+    // The paywall's two places draw it through KeptPaywall (1.8, R2). It took the place of the scribe of St Prochorus's
+    // icon, held in Venice, in 2.1 (his yes, 2026-12-27). The icon stays where it is not selling anything: Community's
+    // compose sheet and the last card of the first steps, so its file stays too.
     expect(fs.existsSync("public/premium/scribe.v1.webp")).toBe(true);
-    // The paywall's two places draw him through KeptPaywall (1.8, R2).
-    // In Silver Night (2.0) the whole library's picture in his place, carried the same way (public/art/).
+    for (const file of SURFACES) expect(code(file), file).not.toContain("/premium/scribe");
     for (const file of ["components/billing/KeptPaywall.tsx", "components/premium/PlanScreen.tsx"]) {
-      expect(code(file), file).toContain('src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}');
+      expect(code(file), file).toContain("src={ART.plus.webp}");
     }
     expect(fs.existsSync("public/art/plus.webp")).toBe(true);
+    // The library is dark: on the light palettes the page rises over its foot, or the headline is ink on black.
+    expect(code("components/billing/KeptPaywall.tsx")).toContain('hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }}');
     expect(code("components/billing/PlusPaywall.tsx")).toContain("<KeptHero");
     expect(code("components/billing/UpgradeModal.tsx")).toContain("<KeptHero");
     // A carried picture: the export keeps it (scripts/native-build.mjs sets aside only the streamed folders).
-    expect(code("scripts/native-build.mjs")).not.toMatch(/\["public", "premium"\]/);
+    expect(code("scripts/native-build.mjs")).not.toMatch(/\["public", "(?:premium|art)"\]/);
   });
 });
 

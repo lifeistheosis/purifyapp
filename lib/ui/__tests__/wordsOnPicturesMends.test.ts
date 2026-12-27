@@ -119,7 +119,7 @@ describe("words over pictures, mended", () => {
     expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
   });
 
-  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the scribe's foot (Arabic)", () => {
+  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the picture's foot (Arabic)", () => {
     // "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks at 390, 800
     // and 1032; English, under a title of two lines, stands on the page and passed. At 75 it still read 4.20.
     const src = read("components/billing/KeptPaywall.tsx");

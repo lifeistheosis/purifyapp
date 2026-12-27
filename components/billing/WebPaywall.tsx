@@ -7,7 +7,7 @@
 // he locked on 2026-10-27 (boards/purify-master/variants/10b-paywall.png).
 //
 // Now it is the same screen as the apps' (components/billing/PlusPaywall.tsx,
-// whose pieces it draws): "Purify is kept by those it helps" over the scribe,
+// whose pieces it draws): "Purify is kept by those it helps" over the library,
 // Plus and Pro, the features in depth, what readers say in the stores, and
 // the plans held at the bottom. What differs is who bills: RevenueCat Web
 // Billing, backed by Stripe (lib/billing/revenuecatWeb.ts), so every figure

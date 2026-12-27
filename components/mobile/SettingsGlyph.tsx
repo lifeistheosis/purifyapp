@@ -97,7 +97,7 @@ export function SettingsGlyph({ kind }: { kind: SettingsGlyphKind }) {
         </svg>
       );
     // Purify Plus: the quill of components/ui/icons/Quill.tsx. Plus keeps what
-    // a reader writes (the scribe St Prochorus leads its page); the row wore
+    // a reader writes; the row wore
     // the four-point sparkle, which the owner named AI slop (CLAUDE.md, "No
     // sparkle star").
     case "quill":
