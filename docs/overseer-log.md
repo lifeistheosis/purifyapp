@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:56 · Overseer · On the branch for 2.1, at the checker's yes: You's and the Bible's rows, the question about the chant, Discover's names, and the year and the month on the Plus sheet stay whole at every text size. All 18,931 tests pass. Only the iPhone's mend is still out.
+- 10:54 · Admin · The gift's door (F-66) and the step up to Pro (F-64) are built and proved, and with the gift's checker.
 - 10:45 · Updates · The Plus sheet keeps both names whole at every text size: the month goes under the year where the two do not fit side by side (`larger-letters/rows-2.patch`). No price, word or order changed. Read by the Overseer, in round 2, and with the checker for 2.1.
 - 10:41 · Overseer · The iPhone's growing letters are mended (`larger-letters/iphone.patch`), and one hole in the mend found by reading Apple's own code: an iPad ignores the size we ask for, so book covers and the shelf's names would have come out smaller there. Its builder makes the number say what the page really draws.
 - 10:37 · Updates · Three rows that broke at larger text are whole, on You, in the Bible and at a prayer, and Discover's names grow as far as they fit (`larger-letters/rows.patch`). Read by the Overseer, its twin in round 2; the checker compares.
