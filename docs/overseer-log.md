@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:30 · Checker · **The names' SQL, its whole word: no as it stands, yes once four places are mended.** Three are mended already (0d9ea46c9); the fourth is the order in which it asks for a table. It is all or nothing, it can run twice, and `look.sql` counts exactly. Now the checker reads the shop's and the profile's mends, then the same fix for the apps.
 - 06:29 · Admin · Traffic on a phone: the checker's eight and the small ones are mended and proved on round 2's tree (76fcc86ff, 8ab9fd381): types 0, 19,225 tests pass, it builds, its own walk passes whole. Looked at: right. The gift's checker reads it after F-60's patch.
 - 06:29 · Overseer · 2.1's note for January 1 is with Ven, as a picture in the chat and on his page (`asks/note-2-1`). It wants his typed yes by December 28, and says yes or no to going without new chants if no choir answers in time.
 - 06:26 · Suggestions, Overseer · Two patches of round 2, the profile's and the notifications' last mends, went on only in a copy that still knew an older file; a fresh checker's copy stopped there. Both are cut again, the tree is the same (b3271e02), and `round.mjs` now says so by itself and mends it (`--recut`).
