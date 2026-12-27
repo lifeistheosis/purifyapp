@@ -5,8 +5,10 @@ From the chat that brought 2.1 to its final build. **The final build began on De
 ## The final build, step by step
 
 - **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
-- **Named:** `8c84d4a1c91c406a1dbc6ff65b957828ee8cf3a7` (December 27, 11:54 UTC), with what was checked on it in `december-29.md`. 80.1 MB packed against 85.0.
-- **Next:** the Overseer pushes `gate/2.1-8` at Edgar's word, and the 83 walks run on GitHub (`actions/TREE` and `actions/steps.json` are ready). A fresh checker reads them and does by hand what no walk does. Then `build/119`, the same way.
+- **Named:** `cb1075f4224a4e3bb2657475d189f0ef5ee37b9e` (December 27, 14:49 UTC), with what was checked on it, and what was not, in `december-29.md`. 80.1 MB packed against 85.0. It took the place of `8c84d4a1c`, which the first 83 walks were run on.
+- **Next:** the Overseer pushes `gate/2.1-8` once more, and the 83 walks run on GitHub on the new commit (`actions/TREE` holds it). The gate's checker reads them and tries by hand the sign-in and the member with no signal. Then `build/119`.
+- **The website's copy of the last move** is one patch: `docs/plans/v2.1/desktop/last-mends/`, last in round 2's list. The Overseer puts it in.
+- **A mend after this** is made on top of the named commit, in a folder of its own, never on the branch's line. What is found and is not broken goes into `after.md`.
 - **From here the work is on that commit, in a folder of its own,** not on the branch's head: `main` is taken into the branch after it.
 - **Written while it waits:** what the two stores' privacy forms should say (`docs/plans/v2.1/store-forms.md`), and the six things only his phone can show (top of `docs/PHONE-WALK.md`).
 - **Mended:** two sentences of the privacy page are true again, in the code and not in its words (the rope keeps no record; the limiter keeps a scramble, not the address). For the website: `docs/plans/v2.1/desktop/page-true/page-true.patch`, for round 2.
