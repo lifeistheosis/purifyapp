@@ -1,8 +1,8 @@
 // The apps' Today from the export, answered as the shell answers it: as its script left it with none of the app's code, then awake.
 import fs from "node:fs";
 import { createRequire } from "node:module";
-const { chromium } = createRequire("/home/user/today-round/package.json")("playwright");
-const { IPAD_UA, NATIVE_UA, ORIGIN, serveLikeTheShell } = await import("/home/user/today-round/scripts/lib/shell-server.mjs");
+const { chromium } = createRequire("/home/user/today-three/package.json")("playwright");
+const { IPAD_UA, NATIVE_UA, ORIGIN, serveLikeTheShell } = await import("/home/user/today-three/scripts/lib/shell-server.mjs");
 const [out, file] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const jobs = JSON.parse(fs.readFileSync(file, "utf8"));
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
@@ -30,7 +30,7 @@ async function one(j) {
   const w = j.w ?? 390, said = [];
   const ctx = await browser.newContext({ viewport: { width: w, height: j.h ?? 844 }, deviceScaleFactor: j.scale ?? 1, isMobile: true, hasTouch: true, userAgent: w >= 768 ? IPAD_UA : NATIVE_UA, colorScheme: "dark", timezoneId: "America/New_York", locale: j.lang ?? "en-US", reducedMotion: j.still ? "reduce" : "no-preference" });
   await ctx.addInitScript((v) => { for (const [a, b] of Object.entries(v)) localStorage.setItem(a, b); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:secondchance.done": "1", "purify:tour": '{"2.0":"finished"}', ...(j.mode ? { "purify.reader.theme": j.mode } : {}), ...(j.keep ?? {}) });
-  await serveLikeTheShell(ctx, "/home/user/today-round/out", {});
+  await serveLikeTheShell(ctx, "/home/user/today-three/out", {});
   const at = new Date(j.at);
   const page = await ctx.newPage(); await page.clock.setFixedTime(at);
   page.on("pageerror", (e) => said.push("error: " + String(e).slice(0, 300)));

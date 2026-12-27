@@ -64,7 +64,7 @@ The files taken out last stood at round 2: `GreetingHeader.tsx`, `TodayGreeting.
 1. **Whose name day.** The answer kept for the day is held by the account's id, and the script, the page and the name day card each say it to that reader alone: not to a guest after a sign-out, nor to the next reader. It was held by the name before, which two readers can share.
 2. **The hour or the day turning while the page wakes.** The script writes the moment it spoke for on the screen (`data-at`). If it is another when React wakes, the screen is drawn anew before the paint. Otherwise nothing is drawn twice.
 
-The new tests are red on the old code. `checks/turn.mjs` holds the page's code back, turns the clock (17:00 and midnight, at 390 and 1440) and compares the page with one opened after the turn: the same, and never blank between. Run on round 3 with this patch (tree `60467fa8`): types, lint, the whole unit suite (19,666 passed) and the website's build. The patch is cut over round 3 and also goes on round 2 plainly.
+The new tests are red on the old code. `checks/turn.mjs` holds the page's code back, turns the clock (17:00 and midnight, at 390 and 1440) and compares the page with one opened after the turn: the same, and never blank between. Run on round 3 with this patch (tree `60467fa8`): types, lint, the whole unit suite (19,666 passed) and the website's build. Run on round 3 as it stands with the Theology and Job mends (tree `6f429bfd`): types, lint, 2,679 tests, the Android export, and the app's Today on 12 pages (first frame and awake the same, nothing moves). The website was not built on that tree. The patch is cut over round 3 and also goes on round 2 plainly.
 
 ## Known, and not mended here
 
