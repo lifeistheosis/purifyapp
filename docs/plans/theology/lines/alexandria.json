@@ -1,0 +1,1344 @@
+{
+ "_note": "The bishops of Alexandria, from Theodoros II back to St. Mark, one row for each man, newest first. The line is the Patriarchate's own list: names, years and order are its own, its English forms with only its misprints mended. \"own\" is what it prints, in Greek and in English, letter for letter; \"second\" is what the Orthodox Encyclopedia prints for the same man, in English letters. Read on 2026-12-27. Do not correct a name or a year here without its reason in \"why\".",
+ "see": "alexandria",
+ "church": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
+ "backTo": "St. Mark",
+ "source": {
+  "publisher": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
+  "title": "Προηγούμενοι Πατριάρχες",
+  "url": "https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/",
+  "alsoAt": "https://www.patriarchateofalexandria.com/patriarch_category/previous-patriarchs/?lang=en",
+  "read": "2026-12-27",
+  "of": "\"Previous Patriarchs\", 123 of them, in Greek and in English, with a few lines on each"
+ },
+ "then": [
+  {
+   "publisher": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
+   "title": "Βιογραφικό",
+   "url": "https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/",
+   "alsoAt": "https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/?lang=en",
+   "read": "2026-12-27",
+   "rows": "Theodoros II"
+  }
+ ],
+ "second": [
+  {
+   "publisher": "Orthodox Encyclopedia (Moscow)",
+   "title": "Александрийская Православная Церковь: Хронологический список Александрийских Патриархов",
+   "url": "https://www.pravenc.ru/text/82070.html",
+   "read": "2026-12-27",
+   "of": "It rests on the lists of V. Grumel, J. M. Neale, H.-G. Beck and I. I. Sokolov, and on the Patriarchate's own printed books, so it is not wholly apart from the first"
+  }
+ ],
+ "marks": {
+  "greek": {
+   "publisher": "saint.gr, a Greek synaxarion",
+   "title": "Ορθόδοξος Συναξαριστής",
+   "url": "https://www.saint.gr/searchalphabet.aspx",
+   "read": "2026-12-27"
+  },
+  "alexandria": {
+   "publisher": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
+   "title": "The same list",
+   "url": "https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/",
+   "read": "2026-12-27",
+   "of": "It says of twelve that each \"is honored as a saint of the Church\", and calls the first St. Mark. It gives no days. It does not say it of John the Merciful, so where it is silent it denies nothing"
+  },
+  "encyclopedia": {
+   "publisher": "Orthodox Encyclopedia (Moscow)",
+   "title": "The same list",
+   "url": "https://www.pravenc.ru/text/82070.html",
+   "read": "2026-12-27",
+   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Alexandria. Its mark alone is followed only where its own article on the man agrees"
+  }
+ },
+ "sure": [
+  {
+   "years": "652-727",
+   "say": "The list says that the see was then kept by its locum tenentes under Arab rule, and that almost nothing is known of its Patriarchs. It names two, without years."
+  },
+  {
+   "years": "1062-1486",
+   "say": "The second list says that from the late eleventh century to the fifteenth neither the years nor even the names can be fixed for certain. It prints two sets of years for most men of that time."
+  }
+ ],
+ "rows": [
+  {
+   "saint": false,
+   "name": "Theodoros II",
+   "served": "2004-",
+   "feast": "",
+   "own": "την 9η Οκτωβρίου 2004 εξελέγη παμψηφεί από την Ιεραρχία του Αλεξανδρινού Θρόνου Πάπας και Πατριάρχης Αλεξανδρείας και πάσης Αφρικής",
+   "second": "Theodore (Choreftakis), from 9 Oct. 2004"
+  },
+  {
+   "saint": false,
+   "name": "Petros VII",
+   "served": "1996-2004",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ Ζ’ (1996-2004) / PETROS VII (1996-2004)",
+   "second": "Peter VII (Papapetrou), 21 Feb. 1997 - 11 Sept. 2004"
+  },
+  {
+   "saint": false,
+   "name": "Parthenios III",
+   "served": "1987-1996",
+   "feast": "",
+   "own": "ΠΑΡΘΕΝΙΟΣ Γ’ (1987-1996) / PARTHENIOS III (1987-1996)",
+   "second": "Parthenius III (Coinidis), 27 Feb. 1987 - 23 July 1996"
+  },
+  {
+   "saint": false,
+   "name": "Nicholas VI",
+   "served": "1968-1986",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ ΣΤ’ (1968-1986) / NICHOLAS VI (1968-1986)",
+   "second": "Nicholas VI (Varelopoulos), 10 May 1968 - 10 July 1986"
+  },
+  {
+   "saint": false,
+   "name": "Christophoros II",
+   "served": "1939-1967",
+   "feast": "",
+   "own": "ΧΡΙΣΤΟΦΟΡΟΣ Β’ (1939-1967) / CHRISTOPHOROS II (1939-1967)",
+   "second": "Christopher II (Daniilidis), 21 June 1939 - 23 July 1967"
+  },
+  {
+   "saint": false,
+   "name": "Nicholas V",
+   "served": "1935-1939",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ Ε’ (1935-1939) / NICHOLAS V (1935-1939)",
+   "second": "Nicholas V (Evangelidis), 11 Feb. 1936 - 3 Mar. 1939"
+  },
+  {
+   "saint": false,
+   "name": "Meletios II Metaxakis",
+   "served": "1926-1935",
+   "feast": "",
+   "own": "ΜΕΛΕΤΙΟΣ Β’ ΜΕΤΑΞΑΚΗΣ (1926-1935) / MELETIOS II METAXAKIS (1926-1935)",
+   "second": "Meletius II (Metaxakis), 20 May 1926 - 27 July 1935"
+  },
+  {
+   "saint": false,
+   "name": "Photios",
+   "served": "1900-1925",
+   "feast": "",
+   "own": "ΦΩΤΙΟΣ (1900-1925) / PHOTIOS (1900-1925)",
+   "second": "Photius (Peroglou), 10 Jan. 1900 - 4 Sept. 1925"
+  },
+  {
+   "saint": false,
+   "name": "Sophronios IV",
+   "served": "1870-1899",
+   "feast": "",
+   "own": "ΣΩΦΡΟΝΙΟΣ Δ’ (1870-1899) / SOPHRONIOS IV (1870-1899)",
+   "second": "Sophronius IV, May 1870 - 22 Aug. 1899"
+  },
+  {
+   "saint": false,
+   "name": "Nikanor",
+   "served": "1866-1869",
+   "feast": "",
+   "own": "ΝΙΚΑΝΩΡ (1866-1869) / NIKANOR (1866-1869)",
+   "second": "Nicanor, 1 Apr. 1866 - 1869"
+  },
+  {
+   "saint": false,
+   "name": "Iakovos",
+   "served": "1861-1865",
+   "feast": "",
+   "own": "ΙΑΚΩΒΟΣ (1861-1865) / IAKOVOS (1861-1865)",
+   "second": "Jacob II of Patmos, 25 May 1861 - 30 Dec. 1865"
+  },
+  {
+   "saint": false,
+   "name": "Kallinikos",
+   "served": "1858-1861",
+   "feast": "",
+   "own": "ΚΑΛΛΙΝΙΚΟΣ (1858-1861) / KALLINIKOS (1858-1861)",
+   "second": "Callinicus of Olympus, 26 Jan. 1858 - 24 May 1861"
+  },
+  {
+   "saint": false,
+   "name": "Ierotheos II",
+   "served": "1847-1858",
+   "feast": "",
+   "own": "ΙΕΡΟΘΕΟΣ Β’ (1847-1858) / IEROTHEOS II (1847-1858)",
+   "second": "Hierotheus II of Siphnos, 20 Apr. 1847 - Jan. 1858"
+  },
+  {
+   "saint": false,
+   "name": "Artemios",
+   "served": "1845-1847",
+   "feast": "",
+   "own": "ΑΡΤΕΜΙΟΣ (1845-1847) / ARTEMIOS (1845-1847)",
+   "second": "Artemius Pardalis, Sept. 1845 - Jan. 1847"
+  },
+  {
+   "saint": false,
+   "name": "Ierotheos I",
+   "served": "1825-1845",
+   "feast": "",
+   "own": "ΙΕΡΟΘΕΟΣ Α’ (1825-1845) / IEROTHEOS I (1825-1845)",
+   "second": "Hierotheus I the Thessalian, Oct. 1825 - 8 Sept. 1845"
+  },
+  {
+   "saint": false,
+   "name": "Theophilos III Pankostas",
+   "served": "1805-1825",
+   "feast": "",
+   "own": "ΘΕΟΦΙΛΟΣ Γ’ ΠΑΓΚΩΣΤΑΣ (1805-1825) / THEOPHILOS II PANKOSTAS (1805-1825)",
+   "second": "Theophilus II, 9 Nov. 1805 - 14 Oct. 1825",
+   "why": "The list has him as the Third in Greek and the Second in English. The Greek is kept: Theophilos II stands in the list already, from 1010."
+  },
+  {
+   "saint": false,
+   "name": "Parthenios II Pankostas",
+   "served": "1788-1805",
+   "feast": "",
+   "own": "ΠΑΡΘΕΝΙΟΣ Β’ ΠΑΓΚΩΣΤΑΣ (1788-1805) / PARTHENIOS II PANKOSTAS (1788-1805)",
+   "second": "Parthenius II Pankostas, 13 Sept. 1788 - 9 Sept. 1805"
+  },
+  {
+   "saint": false,
+   "name": "Gerasimos III Gimaris",
+   "served": "1783-1788",
+   "feast": "",
+   "own": "ΓΕΡΑΣΙΜΟΣ Γ’ ΓΗΜΑΡΗΣ (1783-1788) / GERASIMOS III GIMARIS (1783-1788)",
+   "second": "Gerasimus III Gimaris, 20 June 1783 - 1787/88"
+  },
+  {
+   "saint": false,
+   "name": "Kyprianos",
+   "served": "1766-1783",
+   "feast": "",
+   "own": "ΚΥΠΡΙΑΝΟΣ (1766-1783) / KYPRIANOS (1766-1783)",
+   "second": "Cyprian, 9 July 1766 - 1783"
+  },
+  {
+   "saint": false,
+   "name": "Matthaios Psaltis",
+   "served": "1746-1766",
+   "feast": "",
+   "own": "ΜΑΤΘΑΙΟΣ ΨΑΛΤΗΣ (1746-1766) / MATTHAIOS PSALTIS (1746-1766)",
+   "second": "Matthew Psaltis, 26 Sept. 1746 - 1 May 1766"
+  },
+  {
+   "saint": false,
+   "name": "Kosmas III",
+   "served": "1736-1746",
+   "feast": "",
+   "own": "ΚΟΣΜΑΣ Γ’ (1736-1746) / KOSMAS III (1736-1746)",
+   "second": "Cosmas III, 5 Mar. 1737 - 3 June 1746"
+  },
+  {
+   "saint": false,
+   "name": "Kosmas II",
+   "served": "1723-1736",
+   "feast": "",
+   "own": "ΚΟΣΜΑΣ Β’ (1723-1736) / KOSMAS II (1723-1736)",
+   "second": "Cosmas II, 1712-1714; 12 Sept. 1723 - 28 Nov. 1736"
+  },
+  {
+   "saint": false,
+   "name": "Samuel Kapasoulis",
+   "served": "1710-1723",
+   "feast": "",
+   "own": "ΣΑΜΟΥΗΛ ΚΑΠΑΣΟΥΛΗΣ (1710-1723) / SAMUEL KAPASOULIS (1710-1723)",
+   "second": "Samuel Kapasoulis, 22 Jan. 1710 - 1712; 1714 - beginning of Sept. 1723"
+  },
+  {
+   "saint": true,
+   "name": "Gerasimos II Palladas",
+   "served": "1688-1710",
+   "feast": "January 15",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "own": "ΓΕΡΑΣΙΜΟΣ Β’ ΠΑΛΛΑΔΑΣ (1688-1710) / GERASIMOS II PALLADAS (1688-1710). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Gerasimus II Paliotes (Palladas), 25 July 1688 - 20 Jan. 1710"
+  },
+  {
+   "saint": false,
+   "name": "Parthenios I",
+   "served": "1678-1688",
+   "feast": "",
+   "own": "ΠΑΡΘΕΝΙΟΣ Α’ (1678-1688) / PARTHENIOS I (1678-1688)",
+   "second": "Parthenius I, 1678 - 30 June 1688"
+  },
+  {
+   "saint": false,
+   "name": "Paisios",
+   "served": "1657-1677",
+   "feast": "",
+   "own": "ΠΑΪΣΙΟΣ (1657-1677) / PAISIOS (1657-1677)",
+   "second": "Paisius, 15 Oct. 1657 - c. 1665; 1668-1677/78"
+  },
+  {
+   "saint": false,
+   "name": "Ioannikios",
+   "served": "1645-1657",
+   "feast": "",
+   "own": "ΙΩΑΝΝΙΚΙΟΣ (1645-1657) / IOANNIKIOS (1645-1657)",
+   "second": "Joannicius of Cyprus, 9 June 1645 - 15 Sept. 1657"
+  },
+  {
+   "saint": false,
+   "name": "Nikiphoros",
+   "served": "1639-1645",
+   "feast": "",
+   "own": "ΝΙΚΗΦΟΡΟΣ (1639-1645) / NIKIPHOROS (1639-1645)",
+   "second": "Nicephorus, end of May 1639 - Apr. 1645"
+  },
+  {
+   "saint": false,
+   "name": "Mitrophanes Kritopoulos",
+   "served": "1636-1639",
+   "feast": "",
+   "own": "ΜΗΤΡΟΦΑΝΗΣ ΚΡΙΤΟΠΟΥΛΟΣ (1636-1639) / MITROPHANES KRITIKOPOULOS (1636-1639)",
+   "second": "Metrophanes Kritopoulos, Sept. 1636 - 20 May 1639",
+   "why": "The English of the list prints \"Kritikopoulos\". Its Greek, and the second list, have Kritopoulos."
+  },
+  {
+   "saint": false,
+   "name": "Gerasimos I Spartaliotes",
+   "served": "1620-1636",
+   "feast": "",
+   "own": "ΓΕΡΑΣΙΜΟΣ Α’ ο ΣΠΑΡΤΑΛΙΩΤΗΣ (1620-1636) / GERASIMOS I SPARTALIOTES (1620-1636)",
+   "second": "Gerasimus I Spartaliotes, 30 Nov. 1620 - 30 July 1636"
+  },
+  {
+   "saint": false,
+   "name": "Kyrillos III Loukaris",
+   "served": "1601-1620",
+   "feast": "",
+   "own": "ΚΥΡΙΛΛΟΣ Γ’ ο ΛΟΥΚΑΡΙΣ (1601-1620) / KYRILLOS III LOUKARIS (1601-1620)",
+   "second": "Cyril I Lucaris, 1601/02 - 4 Nov. 1620"
+  },
+  {
+   "saint": true,
+   "name": "Meletios Pigas",
+   "served": "1590-1601",
+   "feast": "September 13",
+   "mark": [
+    "greek",
+    "alexandria"
+   ],
+   "elsewhere": "October 13 by the encyclopedia",
+   "own": "ΜΕΛΕΤΙΟΣ ΠΗΓΑΣ (1590-1601) / MELETIOS PIGAS (1590-1601). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Meletius I Pigas, 5 Aug. 1590 - 13 Sept. 1601"
+  },
+  {
+   "saint": false,
+   "name": "Sylvester",
+   "served": "1569-1590",
+   "feast": "",
+   "own": "ΣΙΛΒΕΣΤΡΟΣ (1569-1590) / SYLVESTER (1569-1590)",
+   "second": "Sylvester of Crete, 12 Apr. 1569 - July 1590"
+  },
+  {
+   "saint": true,
+   "name": "Joachim I Pany",
+   "served": "1487-1567",
+   "feast": "September 17",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "own": "ΙΩΑΚΕΙΜ Α’ ο ΠΑΝΥ (1487-1567) / JOACHIM I PANY (1487-1567). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Joachim I of Athens, 6 Aug. 1487 - 1565 or 1567, with a break"
+  },
+  {
+   "saint": false,
+   "name": "Gregory V",
+   "served": "1484-1486",
+   "feast": "",
+   "own": "ΓΡΗΓΟΡΙΟΣ Ε’ (1484-1486) / GREGORY V (1484-1486)",
+   "second": "Gregory V, 1484 - c. 1486"
+  },
+  {
+   "saint": false,
+   "name": "Mark VI",
+   "served": "1459-1484",
+   "feast": "",
+   "own": "ΜΑΡΚΟΣ ΣΤ’ (1459-1484) / MARK VI (1459-1484)",
+   "second": "Mark VI, 1459 - c. 1484"
+  },
+  {
+   "saint": false,
+   "name": "Philotheus",
+   "served": "1435-1459",
+   "feast": "",
+   "own": "ΦΙΛΟΘΕΟΣ (1435-1459) / PHILOTHEUS (1435-1459)",
+   "second": "Philotheus I (Theophilus), c. 1435 or 1437 - c. 1459"
+  },
+  {
+   "saint": false,
+   "name": "Mark V",
+   "served": "1425-1435",
+   "feast": "",
+   "own": "ΜΑΡΚΟΣ Ε’ (1425-1435) / MARK V (1425-1435)",
+   "second": "Mark V, c. 1425 or 1428 - c. 1435 or 1437"
+  },
+  {
+   "saint": false,
+   "name": "Athanasius IV",
+   "served": "1417-1425",
+   "feast": "",
+   "own": "ΑΘΑΝΑΣΙΟΣ Γ’ (1417-1425) / ATHANASIUS III (1417-1425)",
+   "second": "Athanasius IV, c. 1417 - c. 1425 or 1428",
+   "why": "The list prints \"the Third\" twice, here and in 1276. The second list has him as the Fourth."
+  },
+  {
+   "saint": false,
+   "name": "Nicholas IV",
+   "served": "1412-1417",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ Δ’ (1412-1417) / NICHOLAS IV (1412-1417)",
+   "second": "Nicholas IV, c. 1412 - c. 1417"
+  },
+  {
+   "saint": false,
+   "name": "Gregory IV",
+   "served": "1398-1412",
+   "feast": "",
+   "own": "ΓΡΗΓΟΡΙΟΣ Δ’ (1398-1412) / GREGORY IV (1398-1412)",
+   "second": "Gregory IV, c. 1397/98 - c. 1412"
+  },
+  {
+   "saint": false,
+   "name": "Nicholas III",
+   "served": "1389-1398",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ Γ’ (1389-1398) / NICHOLAS III (1389-1398)",
+   "second": "Nicholas III, c. 1385 or 89 - c. 1397/98"
+  },
+  {
+   "saint": false,
+   "name": "Mark IV",
+   "served": "1385-1389",
+   "feast": "",
+   "own": "ΜΑΡΚΟΣ Δ’ (1385-1389) / MARK IV (1385-1389)",
+   "second": "Mark IV, c. 1371 or 1385 - c. 1385 or 1389"
+  },
+  {
+   "saint": false,
+   "name": "Niphon",
+   "served": "1366-1385",
+   "feast": "",
+   "own": "ΝΗΦΩΝ (1366-1385) / NIPHON (1366-1385)",
+   "second": "Niphon, c. 1350 or 1366 - c. 1371 or 1385"
+  },
+  {
+   "saint": false,
+   "name": "Gregory III",
+   "served": "1354-1366",
+   "feast": "",
+   "own": "ΓΡΗΓΟΡΙΟΣ Γ’ (1354-1366) / GREGORY III (1354-1366)",
+   "second": "Gregory III, c. 1332 or 1354 - c. 1350 or 1366"
+  },
+  {
+   "saint": false,
+   "name": "Gregory II",
+   "served": "1316-1354",
+   "feast": "",
+   "own": "ΓΡΗΓΟΡΙΟΣ Β’ (1316-1354) / GREGORY II (1316-1354)",
+   "second": "Gregory II, c. 1308 or 1316 - c. 1332 or 1354"
+  },
+  {
+   "saint": false,
+   "name": "Athanasius III",
+   "served": "1276-1316",
+   "feast": "",
+   "own": "ΑΘΑΝΑΣΙΟΣ Γ’ (1276-1316) / ATHANASIUS III (1276-1316)",
+   "second": "Athanasius III of Sinai, 1276 - c. 1308 or 1316"
+  },
+  {
+   "saint": false,
+   "name": "Nicholas II",
+   "served": "1263-1276",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ Β’ (1263-1276) / NICHOLAS II (1263-1276)",
+   "second": "Nicholas II, c. 1243 or 1263-1276"
+  },
+  {
+   "saint": false,
+   "name": "Gregory I",
+   "served": "1243-1263",
+   "feast": "",
+   "own": "ΓΡΗΓΟΡΙΟΣ Α’ (1243-1263) / GREGORY I (1243-1263)",
+   "second": "Gregory I, c. 1235 or 1243 - c. 1243 or 1263"
+  },
+  {
+   "saint": false,
+   "name": "Nicholas I",
+   "served": "1210-1243",
+   "feast": "",
+   "own": "ΝΙΚΟΛΑΟΣ Α’ (1210-1243) / NICHOLAS I (1210-1243)",
+   "second": "Nicholas I, before Feb. 1210 - c. 1235 or 1243"
+  },
+  {
+   "saint": false,
+   "name": "Markos III",
+   "served": "1180-1209",
+   "feast": "",
+   "own": "ΜΑΡΚΟΣ Γ’ (1180-1209) / MARKOS III (1180-1209)",
+   "second": "Mark III, c. 1180-1209"
+  },
+  {
+   "saint": false,
+   "name": "Eleftherios",
+   "served": "1175-1180",
+   "feast": "",
+   "own": "ΕΛΕΥΘΕΡΙΟΣ (1175-1180) / ELEFTHERIOS (1175-1180)",
+   "second": "Eleutherius (Alphterius), before Elias II, c. 1175-1180"
+  },
+  {
+   "saint": false,
+   "name": "Elias II",
+   "served": "1171-1175",
+   "feast": "",
+   "own": "ΗΛΙΑΣ Β’ (1171-1175) / ELIAS II (1171-1175)",
+   "second": "Elias II, after Eleutherius, c. 1180"
+  },
+  {
+   "saint": false,
+   "name": "Sophronius III",
+   "served": "1137-1171",
+   "feast": "",
+   "own": "ΣΩΦΡΟΝΙΟΣ Γ’ (1137-1171) / SOPHRONIUS III (1137-1171)",
+   "second": "Sophronius III, named in 1166"
+  },
+  {
+   "saint": false,
+   "name": "Savvas",
+   "served": "1117-?",
+   "feast": "",
+   "own": "ΣΑΒΒΑΣ (1117-;) / SAVVAS (1117-?)",
+   "second": "Sabas, before Cyril II, after 1100-1122"
+  },
+  {
+   "saint": false,
+   "name": "Kyrillos II",
+   "served": "1100-?",
+   "feast": "",
+   "own": "ΚΥΡΙΛΛΟΣ Β’ (1100-;) / KYRILLOS II (1100-?)",
+   "second": "Cyril II, after Sabas and Theodosius II, no years"
+  },
+  {
+   "saint": false,
+   "name": "John VI Kodonatos",
+   "served": "1062-1100",
+   "feast": "",
+   "own": "ΙΩΑΝΝΗΣ ΣΤ’ ο ΚΩΔΩΝΑΤΟΣ (1062-1100) / JOHN VI KODONATOS (1062-1100)",
+   "second": "John VIII Kodonatos, 1062-1100"
+  },
+  {
+   "saint": false,
+   "name": "Alexandros II",
+   "served": "1059-1062",
+   "feast": "",
+   "own": "ΑΛΕΞΑΝΔΡΟΣ Β’ (1059-1062) / ALEXANDROS II (1059-1062)",
+   "second": "Alexander II, 1059-1062"
+  },
+  {
+   "saint": false,
+   "name": "Leontius",
+   "served": "1052-1059",
+   "feast": "",
+   "own": "ΛΕΟΝΤΙΟΣ (1052-1059) / LEONTIUS (1052-1059)",
+   "second": "Leontius, 1052-1059"
+  },
+  {
+   "saint": false,
+   "name": "George II",
+   "served": "1021-1052",
+   "feast": "",
+   "own": "ΓΕΩΡΓΙΟΣ Β’ (1021-1052) / GEORGE II (1021-1052)",
+   "second": "George II, 2 Apr. 1021 - 1036 or 1052"
+  },
+  {
+   "saint": false,
+   "name": "Theophilos II",
+   "served": "1010-1020",
+   "feast": "",
+   "own": "ΘΕΟΦΙΛΟΣ Β’ (1010-1020) / THEOPHILOS II (1010-1020)",
+   "second": "Theophilus II (Philotheus), 1010? - 1020?"
+  },
+  {
+   "saint": true,
+   "name": "Arsenios",
+   "served": "1000-1010",
+   "feast": "July 11",
+   "mark": [
+    "greek",
+    "encyclopedia"
+   ],
+   "own": "ΑΡΣΕΝΙΟΣ (1000-1010) / ARSENIOS (1000-1010)",
+   "second": "Arsenius I, 17 June 1000 - 4 July 1010"
+  },
+  {
+   "saint": false,
+   "name": "Elias I",
+   "served": "963-1000",
+   "feast": "",
+   "own": "ΗΛΙΑΣ Α’ (963-1000) / ELIAS I (963-1000)",
+   "second": "Elias I, June or July 964 - 12 May 1000"
+  },
+  {
+   "saint": false,
+   "name": "Job",
+   "served": "954-960",
+   "feast": "",
+   "own": "ΙΩΒ ή ΙΑΚΩΒΟΣ (954-960) / JOB (954-960)",
+   "second": "Job (Jacob), c. 954 - 7 Sept. 960"
+  },
+  {
+   "saint": false,
+   "name": "Isaac",
+   "served": "941-954",
+   "feast": "",
+   "own": "ΙΣΑΑΚ (941-954) / ISAAC (941-954)",
+   "second": "Isaac, Aug. or Sept. 941 - 954"
+  },
+  {
+   "saint": false,
+   "name": "Sophronius II",
+   "served": "941",
+   "feast": "",
+   "own": "ΣΩΦΡΟΝΙΟΣ Β’ (941) / SOPHRONIUS II (941)",
+   "second": "Sophronius II, no years, and doubtful"
+  },
+  {
+   "saint": false,
+   "name": "Eutychius",
+   "served": "933-940",
+   "feast": "",
+   "own": "ΕΥΤΥΧΙΟΣ (933-940) / EYTYCHIUS (933-940)",
+   "second": "Eutychius II (Said), 6 or 7 Feb. 933 - 11 or 12 May 940",
+   "why": "The English of the list prints \"Eytychius\", which is only its Greek letters."
+  },
+  {
+   "saint": false,
+   "name": "Christodoulus",
+   "served": "907-932",
+   "feast": "",
+   "own": "ΧΡΙΣΤΟΔΟΥΛΟΣ (907-932) / CHRISTODOULUS (907-932)",
+   "second": "Christodoulus, 17 June 907 - 21 Nov. 932"
+  },
+  {
+   "saint": false,
+   "name": "Michael II",
+   "served": "870-903",
+   "feast": "",
+   "own": "ΜΙΧΑΗΛ Β’ (870-903) / MICHAEL II (870-903)",
+   "second": "Michael II, 871/72 - 21 Aug. 903"
+  },
+  {
+   "saint": false,
+   "name": "Michael I",
+   "served": "860-870",
+   "feast": "",
+   "own": "ΜΙΧΑΗΛ Α’ (860-870) / MICHAEL I (860-870)",
+   "second": "Michael I (Siail), end of 859-871/72"
+  },
+  {
+   "saint": false,
+   "name": "Sophronius I",
+   "served": "841-860",
+   "feast": "",
+   "own": "ΣΩΦΡΟΝΙΟΣ Α’ (841-860) / SOPHRONIUS I (841-860)",
+   "second": "Sophronius I, between 836 and 841 - 17 Nov. 859"
+  },
+  {
+   "saint": false,
+   "name": "Christophorus I",
+   "served": "817-841",
+   "feast": "",
+   "own": "ΧΡΙΣΤΟΦΟΡΟΣ Α’ (817-841) / CHRISTOPHORUS I (817-841)",
+   "second": "Christopher I, c. 805 - between 836 and 841"
+  },
+  {
+   "saint": false,
+   "name": "Eustathius",
+   "served": "813-817",
+   "feast": "",
+   "own": "ΕΥΣΤΑΘΙΟΣ (813-817) / EUSTATHIUS (813-817)",
+   "second": "Eustathius, c. 801 - c. 805"
+  },
+  {
+   "saint": false,
+   "name": "Politianus",
+   "served": "768-813",
+   "feast": "",
+   "own": "ΠΟΛΙΤΙΑΝΟΣ (768-813) / POLITIANUS (768-813)",
+   "second": "Politianus, before 787 - c. 801"
+  },
+  {
+   "saint": false,
+   "name": "Cosmas I",
+   "served": "727-768",
+   "feast": "",
+   "own": "ΚΟΣΜΑΣ Α’ (727-768) / COSMAS I (727-768)",
+   "second": "Cosmas I, between 727 and 731 - after 767"
+  },
+  {
+   "saint": false,
+   "name": "Petros VI",
+   "served": "",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ ΣΤ’ / PETROS VI. Υπέγραψε τα Πρακτικά της Πενθέκτης Οικουμενικής Συνόδου (691)",
+   "second": "Peter VI, end of the 7th century, and doubtful"
+  },
+  {
+   "saint": false,
+   "name": "Petros V",
+   "served": "",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ Ε’ / PETROS V. Υπέγραψε τα Πρακτικά της ΣΤ’ Οικουμενικής Συνόδου ( 680- 681 )",
+   "second": "Peter V, no years, and doubtful"
+  },
+  {
+   "saint": false,
+   "name": "Petros IV",
+   "served": "642-651",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ Δ’ ( 642-651) / PETROS IV (642-651)",
+   "second": "Peter IV, between 642 and 644 - between 651 and 654"
+  },
+  {
+   "saint": false,
+   "name": "Cyrus",
+   "served": "631-641",
+   "feast": "",
+   "own": "ΚΥΡΟΣ (631-641) / CYRUS (631-641)",
+   "second": "Cyrus, 630/31 - between 642 and 644"
+  },
+  {
+   "saint": false,
+   "name": "George I",
+   "served": "621-630",
+   "feast": "",
+   "own": "ΓΕΩΡΓΙΟΣ Α’ (621-630) / GEORGE I (621-630)",
+   "second": "George I, c. 621 - c. 630"
+  },
+  {
+   "saint": true,
+   "name": "John V the Merciful",
+   "served": "610-621",
+   "feast": "November 12",
+   "mark": [
+    "greek",
+    "encyclopedia"
+   ],
+   "page": "john-the-merciful",
+   "own": "ΙΩΑΝΝΗΣ Ε’ ο ΕΛΕΗΜΩΝ (610-621) / JOHN V the MERCIFUL (610-621)",
+   "second": "John V the Merciful, 610-619/20"
+  },
+  {
+   "saint": true,
+   "name": "Theodoros I",
+   "served": "608-610",
+   "feast": "December 3",
+   "mark": [
+    "greek",
+    "alexandria"
+   ],
+   "own": "ΘΕΟΔΩΡΟΣ Α’ ο ΣΚΡΙΒΩΝ (608-610) / THEODOROS I (608-610). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Theodore (Theodosius) Scribo, 607/08 - 3 Dec. 609"
+  },
+  {
+   "saint": true,
+   "name": "Eulogius",
+   "served": "581-608",
+   "feast": "February 13",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "own": "ΕΥΛΟΓΙΟΣ (581-608) / EULOGIUS (581-608). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Eulogius, c. 580 - 13 Feb. 607/08"
+  },
+  {
+   "saint": false,
+   "name": "John IV",
+   "served": "569-579",
+   "feast": "",
+   "own": "ΙΩΑΝΝΗΣ Δ’ ο ΘΕΟΠΕΙΘΗΣ (569-579) / JOHN IV (569-579)",
+   "second": "John IV, c. 569 - c. 579"
+  },
+  {
+   "saint": true,
+   "name": "Apollinarius",
+   "served": "551-569",
+   "feast": "",
+   "mark": [
+    "encyclopedia"
+   ],
+   "own": "ΑΠΟΛΛΙΝΑΡΙΟΣ (551-569) / APOLLINARIUS (551-569)",
+   "second": "Apollinaris, 551 - c. 568"
+  },
+  {
+   "saint": false,
+   "name": "Zoilos",
+   "served": "542-551",
+   "feast": "",
+   "own": "ΖΩΪΛΟΣ (542-551) / ZOILOS (542-551)",
+   "second": "Zoilus, c. 541 - July 551"
+  },
+  {
+   "saint": false,
+   "name": "Paul",
+   "served": "537-542",
+   "feast": "",
+   "own": "ΠΑΥΛΟΣ (537-542) / PAUL (537-542)",
+   "second": "Paul of Tabennisi, c. 539-540/41"
+  },
+  {
+   "saint": false,
+   "name": "Gainas",
+   "served": "536-537",
+   "feast": "",
+   "own": "ΓΑΪΝΑΣ (536-537) / GAINAS (536-537)",
+   "second": "Gaianus, a Monophysite, from between 535 and 537"
+  },
+  {
+   "saint": false,
+   "name": "Theodosius I",
+   "served": "536",
+   "feast": "",
+   "own": "ΘΕΟΔΟΣΙΟΣ Α’ (536) / THEODOSIUS I (536)",
+   "second": "Theodosius I, a Monophysite, from between 535 and 537"
+  },
+  {
+   "saint": false,
+   "name": "Timotheos IV",
+   "served": "517-535",
+   "feast": "",
+   "own": "ΤΙΜΟΘΕΟΣ Δ’ (517-535) / TIMOTHEOS IV (517-535)",
+   "second": "Timothy IV, a Monophysite, c. 520 - 7 Feb. between 535 and 537"
+  },
+  {
+   "saint": false,
+   "name": "Dioscorus II the Younger",
+   "served": "516-517",
+   "feast": "",
+   "own": "ΔΙΟΣΚΟΡΟΣ Β’ ο ΝΕΟΣ (516-517) / DIOSCORUS II THE YOUNGER (516-517)",
+   "second": "Dioscorus II, a Monophysite, 516/17 - 9 Oct. between 517 and 520"
+  },
+  {
+   "saint": false,
+   "name": "John III of Nicaea",
+   "served": "505-516",
+   "feast": "",
+   "own": "ΙΩΑΝΝΗΣ Γ’ ο ΝΙΚΑΙΩΤΗΣ (505-516) / JOHN III OF NICAEA (505-516)",
+   "second": "John III of Nikiu, a Monophysite, c. 507 - 22 May 516/17"
+  },
+  {
+   "saint": false,
+   "name": "John II the Monk",
+   "served": "496-505",
+   "feast": "",
+   "own": "ΙΩΑΝΝΗΣ Β’ ο ΜΟΝΑΖΩΝ (496-505) / JOHN II, THE MONK (496-505)",
+   "second": "John II Melas, a Monophysite, 496 - 29 Apr. between 505 and 507"
+  },
+  {
+   "saint": false,
+   "name": "Athanasius II Kelitis",
+   "served": "490-496",
+   "feast": "",
+   "own": "ΑΘΑΝΑΣΙΟΣ Β’ ο ΚΗΛΙΤΗΣ (490-496) / ATHANASIUS II, KELITIS (490-496)",
+   "second": "Athanasius II Celetes, 489/90 - 17 Sept. 496/97"
+  },
+  {
+   "saint": false,
+   "name": "Petros III Mongos",
+   "served": "482-490",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ Γ’ ο ΜΟΓΓΟΣ (482-490) / PETROS III, MONGOS (482-490)",
+   "second": "Peter III Mongus, a Monophysite, summer 477 - 4 Sept. 477; Dec. 482 - 29 or 31 Oct. 489"
+  },
+  {
+   "saint": false,
+   "name": "John I Talaias",
+   "served": "482",
+   "feast": "",
+   "own": "ΙΩΑΝΝΗΣ Α’ ο ΤΑΛΑΪΑΣ (482) / JOHN I, TALAIAS (482)",
+   "second": "John I Talaia, June 482 - Dec. 482"
+  },
+  {
+   "saint": false,
+   "name": "Timotheos III Salophakiolus",
+   "served": "460-482",
+   "feast": "",
+   "own": "ΤΙΜΟΘΕΟΣ Γ’ ο ΣΑΛΟΦΑΚΙΟΛΟΣ (460-482) / TIMOTHEOS III, SALOPHAKIOLUS (460-482)",
+   "second": "Timothy III Salofaciolus, June 460 - Dec. 475; Sept. 477 - June 482"
+  },
+  {
+   "saint": false,
+   "name": "Timotheos II Ailuros",
+   "served": "457-460",
+   "feast": "",
+   "own": "ΤΙΜΟΘΕΟΣ Β’ ο ΑΙΛΟΥΡΟΣ (457-460) / TIMOTHEOS II, AILUROS (457-460)",
+   "second": "Timothy II Aelurus, a Monophysite, Mar. 457 - Jan. 460; end of 475 - 31 July 477"
+  },
+  {
+   "saint": true,
+   "name": "Proterius",
+   "served": "451-457",
+   "feast": "February 28",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "own": "ΠΡΟΤΕΡΙΟΣ (451-457) / PROTERIUS (451-457). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Proterius, Nov. 451 - 28 Mar. 457"
+  },
+  {
+   "saint": false,
+   "name": "Dioscorus",
+   "served": "444-451",
+   "feast": "",
+   "own": "ΔΙΟΣΚΟΡΟΣ (444-451) / DIOSCURUS (444-451)",
+   "second": "Dioscorus I, a Monophysite, 444 - 1 Sept. 451",
+   "why": "The English of the list prints \"Dioscurus\" here and \"Dioscorus\" for the second of the name."
+  },
+  {
+   "saint": true,
+   "name": "Cyril I",
+   "served": "412-444",
+   "feast": "June 9",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "elsewhere": "January 18 also",
+   "page": "cyril-of-alexandria",
+   "own": "ΚΥΡΙΛΛΟΣ Α’ (412-444) / CYRIL I (412-444). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Cyril the Great, 17 Oct. 412 - 27 June 444"
+  },
+  {
+   "saint": false,
+   "name": "Theophilos",
+   "served": "385-412",
+   "feast": "",
+   "own": "ΘΕΟΦΙΛΟΣ (385-412) / THEOPHILOS (385-412)",
+   "second": "Theophilus, 384 - 15 Oct. 412"
+  },
+  {
+   "saint": false,
+   "name": "Timotheos I the Destitute",
+   "served": "381-385",
+   "feast": "",
+   "own": "ΤΙΜΟΘΕΟΣ Α’ ο ΑΚΤΗΜΩΝ (381-385) / TIMOTHEOS I, the DESTITUTE (381-385)",
+   "second": "Timothy I, 380 - 20 July 384"
+  },
+  {
+   "saint": false,
+   "name": "Petros II",
+   "served": "373-381",
+   "feast": "",
+   "own": "ΠΕΤΡΟΣ Β’ (373-381) / PETROS II (373-381)",
+   "second": "Peter II, 373-374; 379-14 or 15 Feb. 380"
+  },
+  {
+   "saint": true,
+   "name": "Athanasios I the Great",
+   "served": "328-373",
+   "feast": "January 18",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "elsewhere": "May 2 also",
+   "page": "athanasius-the-great",
+   "own": "ΑΘΑΝΑΣΙΟΣ Α’ ο ΜΕΓΑΣ (328- 373) / ATHANASIOS I the GREAT (328-373). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Athanasius the Great, 328-336; 23 Nov. 337 - 19 Mar. 339; 23 Oct. 346 - 9 Feb. 356; 21 Feb. 362 - 24 Oct. 362; beginning of 364 - 4 May 365; 1 Feb. 366 - 2 May 373"
+  },
+  {
+   "saint": true,
+   "name": "Alexander I",
+   "served": "313-328",
+   "feast": "May 29",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "page": "alexander-of-alexandria",
+   "own": "ΑΛΕΞΑΝΔΡΟΣ Α’ (313-328) / ALEXANDER I (313-328). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Alexander I, c. 313 - 19 Apr. 328"
+  },
+  {
+   "saint": true,
+   "name": "Achillas",
+   "served": "311-313",
+   "feast": "June 3",
+   "mark": [
+    "greek"
+   ],
+   "own": "ΑΧΙΛΛΑΣ (311-313) / ACHILLAS (311-313)",
+   "second": "Achillas, c. 312 - June 313"
+  },
+  {
+   "saint": true,
+   "name": "Petros I",
+   "served": "300-311",
+   "feast": "November 24",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "elsewhere": "November 25 in the Russian calendar",
+   "page": "peter-of-alexandria",
+   "own": "ΠΕΤΡΟΣ Α’ (300-311) / PETROS I (300-311). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Peter I, hieromartyr, end of 300 - 25 Nov. 311"
+  },
+  {
+   "saint": true,
+   "name": "Theonas",
+   "served": "282-300",
+   "feast": "",
+   "mark": [
+    "alexandria",
+    "encyclopedia"
+   ],
+   "own": "ΘΕΩΝΑΣ (282-300) / THEONAS (282-300). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Theonas, 282 - 23 Aug. 300"
+  },
+  {
+   "saint": false,
+   "name": "Maximus",
+   "served": "265-282",
+   "feast": "",
+   "own": "ΜΑΞΙΜΟΣ (265-282) / MAXIMUS (265-282)",
+   "second": "Maximus (Maximian), 264/65 - 9 Apr. 282"
+  },
+  {
+   "saint": true,
+   "name": "Dionysios",
+   "served": "248-264",
+   "feast": "October 3",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "elsewhere": "October 5 in the Russian calendar",
+   "own": "ΔΙΟΝΥΣΙΟΣ (248-264) / DIONYSIOS (248-264). Τιμάται ως Άγιος της Εκκλησίας",
+   "second": "Dionysius the Great, 247/48 - 10 Sept. 264/65"
+  },
+  {
+   "saint": false,
+   "name": "Heraklas",
+   "served": "232-248",
+   "feast": "",
+   "own": "ΗΡΑΚΛΑΣ (232-248) / HERAKLAS (232-248)",
+   "second": "Heraclas, 230 or 231 - 5 Dec. 246/48"
+  },
+  {
+   "saint": false,
+   "name": "Dimitrios",
+   "served": "189-232",
+   "feast": "",
+   "own": "ΔΗΜΗΤΡΙΟΣ (189-232) / DIMITRIOS (189-232)",
+   "second": "Demetrius, 189 - 8 Oct. 231"
+  },
+  {
+   "saint": false,
+   "name": "Julian",
+   "served": "178-189",
+   "feast": "",
+   "own": "ΙΟΥΛΙΑΝΟΣ (178- 189) / JULIAN (178-189)",
+   "second": "Julian (Julius), 180 - 4 Mar. 189"
+  },
+  {
+   "saint": false,
+   "name": "Agrippinos",
+   "served": "166-178",
+   "feast": "",
+   "own": "ΑΓΡΙΠΠΙΝΟΣ (166-178) / AGGRIPINOS (166-178)",
+   "second": "Agrippinus (Agrippa), c. 167 - 30 Jan. 180",
+   "why": "The English of the list prints \"Aggripinos\". Its Greek has Agrippinos."
+  },
+  {
+   "saint": false,
+   "name": "Keladion",
+   "served": "152-166",
+   "feast": "",
+   "own": "ΚΕΛΑΔΙΩΝ (152-166) / KELADION (152-166)",
+   "second": "Celadion (Caladion), c. 153-167"
+  },
+  {
+   "saint": false,
+   "name": "Mark II",
+   "served": "141-152",
+   "feast": "",
+   "own": "ΜΑΡΚΟΣ Β΄ (141-152) / MARK II (141-152)",
+   "second": "Mark II (Marcian), c. 144 - 1 Jan. between 149 and 154"
+  },
+  {
+   "saint": false,
+   "name": "Eumenis",
+   "served": "129-141",
+   "feast": "",
+   "own": "ΕΥΜΕΝΗΣ (129- 141) / EUMENIS (129-141)",
+   "second": "Eumenes, c. 131 - 7 Oct. between 139 and 144"
+  },
+  {
+   "saint": false,
+   "name": "Justus",
+   "served": "118-129",
+   "feast": "",
+   "own": "ΙΟΥΣΤΟΣ (118-129) / JUSTUS (118-129)",
+   "second": "Justus (Justin), c. 121 - 11 Aug. 130"
+  },
+  {
+   "saint": false,
+   "name": "Primus",
+   "served": "106-118",
+   "feast": "",
+   "own": "ΠΡΙΜΟΣ (106-118) / PRIMUS (106-118)",
+   "second": "Primus, c. 110 - 17 July 121"
+  },
+  {
+   "saint": false,
+   "name": "Kedron",
+   "served": "96-106",
+   "feast": "",
+   "own": "ΚΕΔΡΩΝ (96-106) / KEDRON (96-106)",
+   "second": "Cerdo, c. 98 - 5 June between 105 and 109"
+  },
+  {
+   "saint": true,
+   "name": "Abilios",
+   "served": "83-95",
+   "feast": "",
+   "mark": [
+    "encyclopedia"
+   ],
+   "elsewhere": "February 22 among the Greeks, by the encyclopedia alone: two Greek calendars of today do not have him",
+   "own": "ΑΒΙΛΙΟΣ (83-95) / ABELIOS (83-95)",
+   "second": "Avilius, c. 84 - 22 Feb. 95 or 98",
+   "why": "The English of the list prints \"Abelios\". Its Greek has Abilios."
+  },
+  {
+   "saint": true,
+   "name": "Anianos",
+   "served": "62-82",
+   "feast": "April 25",
+   "mark": [
+    "greek",
+    "encyclopedia"
+   ],
+   "page": "anianus-of-alexandria",
+   "own": "ΑΝΙΑΝΟΣ (62 -82) / ANIANOS (62-82)",
+   "second": "Anianus, c. 62/3 - 16 Nov. 83/84"
+  },
+  {
+   "saint": true,
+   "name": "Mark the Apostle and Evangelist",
+   "served": "40-63",
+   "feast": "April 25",
+   "mark": [
+    "greek",
+    "alexandria",
+    "encyclopedia"
+   ],
+   "page": "apostle-mark",
+   "own": "ΜΑΡΚΟΣ ΑΠΟΣΤΟΛΟΣ & ΕΥΑΓΓΕΛΙΣΤΗΣ (40-63) / THE APOSTLE AND EVANGELIST MARK (40-63)",
+   "second": "Mark the Apostle and Evangelist, c. 42 - 4 Apr. 62/63"
+  }
+ ],
+ "gaps": [
+  {
+   "years": "579-581",
+   "why": "The list ends John IV in 579 and begins Eulogius in 581. The second list has both about these years."
+  },
+  {
+   "years": "651-727",
+   "why": "The see was kept by its locum tenentes under Arab rule, the list says. Petros V stands here, who signed the Acts of the Sixth Council (680-681), and Petros VI, who signed those of the Quinisext Council (691)."
+  },
+  {
+   "years": "903-907",
+   "why": "Both lists end Michael II in 903 and begin Christodoulus in 907."
+  },
+  {
+   "years": "960-963",
+   "why": "Both lists end Job in 960. The first begins Elias I in 963, the second in June or July 964."
+  },
+  {
+   "years": "1100-1117",
+   "why": "Kyrillos II stands here from 1100. The list does not know his last year."
+  },
+  {
+   "years": "1117-1137",
+   "why": "Savvas stands here from 1117. The list does not know his last year. The second list has Theodosius II from 1122 to 1137."
+  },
+  {
+   "years": "1567-1569",
+   "why": "The list ends Joachim I in 1567 and begins Sylvester in 1569. The second list ends Joachim in 1565 or 1567."
+  }
+ ],
+ "overlaps": [],
+ "left": [
+  {
+   "name": "Neilos",
+   "served": "21 Mar. 1869 - June 1870",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant. The first list does not have him."
+  },
+  {
+   "name": "Joachim II",
+   "served": "c. 1665-c. 1667",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant. The first list does not have him. It has Paisios before him and after him."
+  },
+  {
+   "name": "Gregory VI",
+   "served": "no years, after 1523",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant. The first list does not have him."
+  },
+  {
+   "name": "Philotheus II",
+   "served": "named in 1523",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant. The first list does not have him."
+  },
+  {
+   "name": "Eulogius II",
+   "served": "no years, before 1166",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, and calls him doubtful."
+  },
+  {
+   "name": "Theodosius II",
+   "served": "1122-1137",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, between Savvas and Kyrillos II."
+  },
+  {
+   "name": "John VII of Maiuma",
+   "served": "no years, after 903",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, and calls him doubtful. The first list says that Michael II was himself the John, Bishop of Maiuma, who took the name Michael."
+  },
+  {
+   "name": "Athanasius II, of the encyclopedia",
+   "served": "no years, about 805",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, and calls him doubtful."
+  },
+  {
+   "name": "Eutychius, of the 7th century",
+   "served": "no years",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, and calls him doubtful."
+  },
+  {
+   "name": "John VI, of the encyclopedia",
+   "served": "no years, 7th century",
+   "from": "the Orthodox Encyclopedia",
+   "why": "Only the second list has him, and calls him doubtful."
+  },
+  {
+   "name": "Lucius",
+   "served": "361, 365, 375-378",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him."
+  },
+  {
+   "name": "George",
+   "served": "24 Feb. 357 - 24 Dec. 361",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him."
+  },
+  {
+   "name": "Gregory",
+   "served": "between 339 and 346",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him."
+  },
+  {
+   "name": "Pistus",
+   "served": "c. 337-c. 338",
+   "from": "the Orthodox Encyclopedia",
+   "why": "The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him."
+  },
+  {
+   "name": "Gregory the Confessor",
+   "served": "9th century",
+   "from": "the Greek calendar",
+   "why": "The Greek calendar names him as Pope of Alexandria on November 5, and the encyclopedia has him under the same day. No list of Alexandria has him."
+  },
+  {
+   "name": "Theodore, hieromartyr",
+   "served": "no years",
+   "from": "the Greek calendar",
+   "why": "The Greek calendar names a hieromartyr Theodore, Bishop of Alexandria, on September 12, beside the Theodore of December 3 who is in the line. It does not say when he lived."
+  },
+  {
+   "name": "Aristion, hieromartyr",
+   "served": "no years",
+   "from": "the Greek calendar",
+   "why": "The Greek calendar names him as Bishop of Alexandria on September 3. No list of Alexandria has him."
+  }
+ ],
+ "notMarked": [
+  {
+   "name": "Elias I",
+   "by": "The Orthodox Encyclopedia's list",
+   "why": "Its own article on him (https://www.pravenc.ru/text/389369.html) does not call him a saint. For a priest."
+  },
+  {
+   "name": "Timotheos I the Destitute",
+   "by": "The Orthodox Encyclopedia's list",
+   "why": "Its own article on him (https://www.pravenc.ru/text/2904178.html) says that only the Coptic Church came to honor him. For a priest."
+  },
+  {
+   "name": "Maximus",
+   "by": "The Orthodox Encyclopedia's list",
+   "why": "Its own article on him (https://www.pravenc.ru/text/2561594.html) gives him a Western day and a Coptic one, and says that the Byzantine books do not have him. For a priest."
+  },
+  {
+   "name": "Timotheos IV",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "The Coptic calendar only."
+  },
+  {
+   "name": "John III of Nicaea",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "The Coptic calendar only."
+  },
+  {
+   "name": "John II the Monk",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "The Coptic calendar only."
+  },
+  {
+   "name": "Heraklas",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "A Western calendar, July 14, and the Coptic one only."
+  },
+  {
+   "name": "Dimitrios",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "The Coptic calendar only."
+  },
+  {
+   "name": "Agrippinos",
+   "by": "The Orthodox Encyclopedia's heading for him",
+   "why": "The Coptic calendar only."
+  }
+ ]
+}

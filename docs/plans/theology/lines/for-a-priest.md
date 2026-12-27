@@ -32,10 +32,28 @@ We recommend: **yes, leave him out.** No other list has him.
 We recommend: **yes.** By this count alone the Patriarch of today is John the Tenth.
 ☐ Yes ☐ No: ____
 
-**7. Heros, bishop after St. Ignatius.** One encyclopedia calls him a hieromartyr whom the Greeks keep on October 17. Two Greek calendars of today do not have him. Do we leave him without "St."?
-We recommend: **yes, without it,** until a calendar in use has him.
+**7. Heros, Asclepiades and Domnus.** One encyclopedia calls Heros a hieromartyr whom the Greeks keep on October 17, and two Greek calendars of today do not have him. The same encyclopedia's list of Patriarchs marks Asclepiades and Domnus as saints of Antioch, and its own articles on them do not. Do we leave the three without "St."?
+We recommend: **yes, without it,** until a calendar in use has them.
 ☐ Yes ☐ No: ____
 
-**8. Four saints without a day:** Theophilus, Asclepiades, Domnus and Flavian. The list of the saints of Antioch has them, and no calendar we read gives a day. Do you know one?
-We recommend: **show them as saints, and leave the day empty.**
+**8. Theophilus and Flavian.** The same list marks them as saints of Antioch, and no calendar we read gives them a day. Do we show them as saints with no day?
+We recommend: **yes.**
+☐ Yes ☐ Their days are: ____
+
+## Alexandria
+
+**9. After the Council of Chalcedon, 457 to 537.** The Patriarchate's own list has in one line both those who received the Council and those who did not (such as Timotheos II, Petros III and Theodosius I). Do we keep it as the Patriarchate prints it, without "St." for them?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**10. Abilios (83 to 95) and Apollinarius (551 to 569).** The Patriarchate's list does not say that they are saints. The encyclopedia does, both in its list and in its articles. Do we show them as saints?
+We recommend: **yes, with no day.**
+☐ Yes ☐ No: ____
+
+**11. Maximus (265 to 282), Timotheos I (381 to 385) and Elias I (963 to 1000).** The encyclopedia's list marks them as saints of Alexandria. Its own articles do not: the first has a day only in the West and among the Copts, the second only among the Copts, the third nowhere. Do we leave them without "St."?
+We recommend: **yes, without it.**
+☐ Yes ☐ No: ____
+
+**12. Theonas (282 to 300).** The Patriarchate says that he is honored as a saint, and no Orthodox calendar we read gives his day. Do you know it?
+We recommend: **leave the day empty.**
 ☐ Leave it empty ☐ His day is: ____

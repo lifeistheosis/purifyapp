@@ -61,7 +61,7 @@
    "title": "The same list",
    "url": "https://www.pravenc.ru/text/115764.html",
    "read": "2026-12-27",
-   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar"
+   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees; those on Theophilus and Flavian are not printed yet"
   },
   "greek": {
    "publisher": "saint.gr, a Greek synaxarion",
@@ -1329,13 +1329,10 @@
    "second": "Timaeus, c. 274 - c. 279"
   },
   {
-   "saint": true,
+   "saint": false,
    "name": "Domnus",
    "served": "268-271",
    "feast": "",
-   "mark": [
-    "encyclopedia"
-   ],
    "own": "(١٧) دومنوس: ٢٦٨–٢٧١.",
    "second": "Domnus I, c. 268 - c. 272"
   },
@@ -1396,13 +1393,10 @@
    "second": "Philetus, c. 234 - c. 235"
   },
   {
-   "saint": true,
+   "saint": false,
    "name": "Asclepiades",
    "served": "212-218",
    "feast": "",
-   "mark": [
-    "encyclopedia"
-   ],
    "own": "(١٠) أسقليبياذس: ٢١٢–٢١٨.",
    "second": "Asclepiades, c. 227 - c. 233"
   },
@@ -1771,6 +1765,16 @@
   }
  ],
  "notMarked": [
+  {
+   "name": "Domnus",
+   "by": "The Orthodox Encyclopedia's list",
+   "why": "Its own article on him (https://www.pravenc.ru/text/178862.html) does not call him a saint. For a priest."
+  },
+  {
+   "name": "Asclepiades",
+   "by": "The Orthodox Encyclopedia's list",
+   "why": "Its own article on him (https://www.pravenc.ru/text/76628.html) does not call him a saint. For a priest."
+  },
   {
    "name": "Heros",
    "by": "The Orthodox Encyclopedia's article on him (https://www.pravenc.ru/text/164849.html)",

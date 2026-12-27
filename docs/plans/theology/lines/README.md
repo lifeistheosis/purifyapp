@@ -50,7 +50,8 @@ As Constantinople's file, newest first, with these differences: one row for each
 <!-- the twelve: written by check.mjs -->
 | The Church | Its line goes back to | Bishops | Saints | With a page | With an icon |
 |---|---|---|---|---|---|
-| The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 18 | 5 | 5 |
+| The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 16 | 5 | 5 |
+| The Greek Orthodox Patriarchate of Alexandria and All Africa | St. Mark | 124 | 19 | 7 | 7 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
 <!-- the twelve: end -->
 
@@ -62,7 +63,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 ## Antioch
 
 <!-- antioch: written by check.mjs -->
-**165 bishops, 18 saints.** From Peter the Apostle, to John X, 2012-.
+**165 bishops, 16 saints.** From Peter the Apostle, to John X, 2012-.
 
 - **The line follows:** [Asad Rustum, historian of the See of Antioch, "كنيسة مدينة الله أنطاكية العظمى"](https://www.safahat.org/books/25308516/0.2/) ([2](https://www.safahat.org/books/70353805/0/), [3](https://www.safahat.org/books/17413716/0/)), read 2026-12-27. "The Church of the City of God, Great Antioch", three parts, printed in 1958; the text is in the public domain, as the edition of the Hindawi Foundation (2021) says itself. Each part ends with a list: 34 to 634, 634 to 1511, 1453 to 1928
 - **And then:** [The Greek Orthodox Patriarchate of Antioch and All the East, "Predecessor Patriarchs"](https://antiochpatriarchate.org/en/patriarchs/), read 2026-12-27. For: Alexander III, Theodosius VI, Elias IV and Ignatius IV
@@ -70,21 +71,23 @@ As Constantinople's file, newest first, with these differences: one row for each
 - **Checked against:** [Orthodox Encyclopedia (Moscow), "Антиохийская Православная Церковь: Хронологический список Антиохийских Патриархов"](https://www.pravenc.ru/text/115764.html), read 2026-12-27. It rests on the lists of C. Karalevsky and V. Grumel, checked against the sources and the years of Archimandrite Porphyrius (Uspensky)
 - **Also read:** [Bishop Demetri (Khoury) of the Antiochian Orthodox Archdiocese of North America, "Primates of the Apostolic See of Antioch (Orthodox Succession)"](https://almoutran.com/2021/05/5755/), read 2026-12-27. For the English form of the names. From 742 on it has the first list's own count, so it is no second witness
 - **Whose mark, "antioch"** (7): [The Greek Orthodox Patriarchate of Antioch and All the East, "Guide of the See of Antioch for 2026 (الدليل الأنطاكي)"](https://antiochpatriarchate.org/wp-content/uploads/2025/12/dalil-2026-full2025-11-23-07-04-09.pdf), read 2026-12-27. Its calendar, and its page of the feasts of the saints of Antioch. On April 20 it has "Anastasius the Confessor", taken here as the first of the two
-- **Whose mark, "encyclopedia"** (17): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/115764.html), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar
+- **Whose mark, "encyclopedia"** (15): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/115764.html), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees; those on Theophilus and Flavian are not printed yet
 - **Whose mark, "greek"** (5): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27
 - **Whose mark, "russian"** (4): [Pravoslavie.ru, "Православный Церковный календарь"](https://days.pravoslavie.ru/Days/20260420.html) ([2](https://days.pravoslavie.ru/Days/20260608.html), [3](https://days.pravoslavie.ru/Days/20261220.html)), read 2026-12-27
 - **Whose mark, "greek-books"** (1): [Orthodox Encyclopedia (Moscow), "Анастасий II Синаит"](https://www.pravenc.ru/text/114862.html), read 2026-12-27. It says that the service books of the Greek Churches keep him today, on April 20, and the Russian calendar does not
 - **How sure, 34-300:** The first list gives the bishops before 190 one year at most, with a "perhaps". The second gives years for all, and says itself that in the first three centuries they are mostly a guess of scholars.
 - **How sure, 742-1543:** The book keeps here the old count of Patriarch Constantius of Constantinople, from that Patriarchate's papers, and says so (part 2, chapters 7, 10, 13, 14 and 16). It says too that where writers of the time differ, as Yahya of Antioch does, they are to be preferred, and that the count is kept "until one arises from the sons of our Church who will check this matter and establish the truth". The second list follows those writers: other years, and some other men. The line keeps the first list's count because the Church does: by it alone the Patriarch of today is the tenth John. George IV Lascaris may be one man with Theodore III: the book itself says that Theodore was called George Lascaris before he was Patriarch.
 
-**The saints:** Peter the Apostle (June 29) [antioch, encyclopedia]; Euodius (September 7) [greek, encyclopedia]; Ignatius the God-bearer (December 20) [antioch, encyclopedia]; Theophilus [encyclopedia]; Serapion (October 30) [antioch, encyclopedia]; Asclepiades [encyclopedia]; Babylas (September 4) [antioch, encyclopedia]; Demetrian (November 10) [greek, encyclopedia]; Domnus [encyclopedia]; Philogonius (December 20) [greek, russian, encyclopedia]; Eustathius (February 21) [antioch, encyclopedia]; Meletius (February 12) [antioch, encyclopedia]; Flavian [encyclopedia]; Ephraim (June 8; March 7 in the Greek calendar) [russian, encyclopedia, greek]; Anastasius the Sinaite (April 20) [antioch, russian, encyclopedia]; Gregory (April 20) [russian, encyclopedia]; Anastasius II (April 20) [greek-books, encyclopedia]; Christopher I (May 21) [greek].
+**The saints:** Peter the Apostle (June 29) [antioch, encyclopedia]; Euodius (September 7) [greek, encyclopedia]; Ignatius the God-bearer (December 20) [antioch, encyclopedia]; Theophilus [encyclopedia]; Serapion (October 30) [antioch, encyclopedia]; Babylas (September 4) [antioch, encyclopedia]; Demetrian (November 10) [greek, encyclopedia]; Philogonius (December 20) [greek, russian, encyclopedia]; Eustathius (February 21) [antioch, encyclopedia]; Meletius (February 12) [antioch, encyclopedia]; Flavian [encyclopedia]; Ephraim (June 8; March 7 in the Greek calendar) [russian, encyclopedia, greek]; Anastasius the Sinaite (April 20) [antioch, russian, encyclopedia]; Gregory (April 20) [russian, encyclopedia]; Anastasius II (April 20) [greek-books, encyclopedia]; Christopher I (May 21) [greek].
 
-**Saints with no day in a source we read:** Flavian, Domnus, Asclepiades, Theophilus.
+**Saints with no day in a source we read:** Flavian, Theophilus.
 
 **Marks not taken**
 
 | Who | Whose mark | Why he is not a saint in the line |
 |---|---|---|
+| Domnus | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/178862.html) does not call him a saint. For a priest. |
+| Asclepiades | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/76628.html) does not call him a saint. For a priest. |
 | Heros | The Orthodox Encyclopedia's article on him (https://www.pravenc.ru/text/164849.html) | It calls him a hieromartyr whom the Greeks keep on October 17. Two Greek calendars of today, saint.gr and synaxarion.gr, do not have him on that day. For a priest. |
 | Stephen II | The Orthodox Encyclopedia's heading for him | A Western calendar only, April 25. |
 | Severus | The Orthodox Encyclopedia's heading for him | The Syriac and Coptic calendars only. |
@@ -278,6 +281,155 @@ As Constantinople's file, newest first, with these differences: one row for each
 ## Alexandria
 
 <!-- alexandria: written by check.mjs -->
+**124 bishops, 19 saints.** From Mark the Apostle and Evangelist, 40-63, to Theodoros II, 2004-.
+
+- **The line follows:** [The Greek Orthodox Patriarchate of Alexandria and All Africa, "Προηγούμενοι Πατριάρχες"](https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/) ([2](https://www.patriarchateofalexandria.com/patriarch_category/previous-patriarchs/?lang=en)), read 2026-12-27. "Previous Patriarchs", 123 of them, in Greek and in English, with a few lines on each
+- **And then:** [The Greek Orthodox Patriarchate of Alexandria and All Africa, "Βιογραφικό"](https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/) ([2](https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/?lang=en)), read 2026-12-27. For: Theodoros II
+- **Checked against:** [Orthodox Encyclopedia (Moscow), "Александрийская Православная Церковь: Хронологический список Александрийских Патриархов"](https://www.pravenc.ru/text/82070.html), read 2026-12-27. It rests on the lists of V. Grumel, J. M. Neale, H.-G. Beck and I. I. Sokolov, and on the Patriarchate's own printed books, so it is not wholly apart from the first
+- **Whose mark, "greek"** (16): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27
+- **Whose mark, "alexandria"** (13): [The Greek Orthodox Patriarchate of Alexandria and All Africa, "The same list"](https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/), read 2026-12-27. It says of twelve that each "is honored as a saint of the Church", and calls the first St. Mark. It gives no days. It does not say it of John the Merciful, so where it is silent it denies nothing
+- **Whose mark, "encyclopedia"** (16): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/82070.html), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Alexandria. Its mark alone is followed only where its own article on the man agrees
+- **How sure, 652-727:** The list says that the see was then kept by its locum tenentes under Arab rule, and that almost nothing is known of its Patriarchs. It names two, without years.
+- **How sure, 1062-1486:** The second list says that from the late eleventh century to the fifteenth neither the years nor even the names can be fixed for certain. It prints two sets of years for most men of that time.
+
+**The saints:** Mark the Apostle and Evangelist (April 25) [greek, alexandria, encyclopedia]; Anianos (April 25) [greek, encyclopedia]; Abilios (February 22 among the Greeks, by the encyclopedia alone: two Greek calendars of today do not have him) [encyclopedia]; Dionysios (October 3; October 5 in the Russian calendar) [greek, alexandria, encyclopedia]; Theonas [alexandria, encyclopedia]; Petros I (November 24; November 25 in the Russian calendar) [greek, alexandria, encyclopedia]; Achillas (June 3) [greek]; Alexander I (May 29) [greek, alexandria, encyclopedia]; Athanasios I the Great (January 18; May 2 also) [greek, alexandria, encyclopedia]; Cyril I (June 9; January 18 also) [greek, alexandria, encyclopedia]; Proterius (February 28) [greek, alexandria, encyclopedia]; Apollinarius [encyclopedia]; Eulogius (February 13) [greek, alexandria, encyclopedia]; Theodoros I (December 3) [greek, alexandria]; John V the Merciful (November 12) [greek, encyclopedia]; Arsenios (July 11) [greek, encyclopedia]; Joachim I Pany (September 17) [greek, alexandria, encyclopedia]; Meletios Pigas (September 13; October 13 by the encyclopedia) [greek, alexandria]; Gerasimos II Palladas (January 15) [greek, alexandria, encyclopedia].
+
+**Saints with no day in a source we read:** Apollinarius, Theonas, Abilios.
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| Elias I | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/389369.html) does not call him a saint. For a priest. |
+| Timotheos I the Destitute | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/2904178.html) says that only the Coptic Church came to honor him. For a priest. |
+| Maximus | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/2561594.html) gives him a Western day and a Coptic one, and says that the Byzantine books do not have him. For a priest. |
+| Timotheos IV | The Orthodox Encyclopedia's heading for him | The Coptic calendar only. |
+| John III of Nicaea | The Orthodox Encyclopedia's heading for him | The Coptic calendar only. |
+| John II the Monk | The Orthodox Encyclopedia's heading for him | The Coptic calendar only. |
+| Heraklas | The Orthodox Encyclopedia's heading for him | A Western calendar, July 14, and the Coptic one only. |
+| Dimitrios | The Orthodox Encyclopedia's heading for him | The Coptic calendar only. |
+| Agrippinos | The Orthodox Encyclopedia's heading for him | The Coptic calendar only. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 579-581 | The list ends John IV in 579 and begins Eulogius in 581. The second list has both about these years. |
+| 651-727 | The see was kept by its locum tenentes under Arab rule, the list says. Petros V stands here, who signed the Acts of the Sixth Council (680-681), and Petros VI, who signed those of the Quinisext Council (691). |
+| 903-907 | Both lists end Michael II in 903 and begin Christodoulus in 907. |
+| 960-963 | Both lists end Job in 960. The first begins Elias I in 963, the second in June or July 964. |
+| 1100-1117 | Kyrillos II stands here from 1100. The list does not know his last year. |
+| 1117-1137 | Savvas stands here from 1117. The list does not know his last year. The second list has Theodosius II from 1122 to 1137. |
+| 1567-1569 | The list ends Joachim I in 1567 and begins Sylvester in 1569. The second list ends Joachim in 1565 or 1567. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| Neilos | 21 Mar. 1869 - June 1870 | the Orthodox Encyclopedia | The second list marks him as a claimant. The first list does not have him. |
+| Joachim II | c. 1665-c. 1667 | the Orthodox Encyclopedia | The second list marks him as a claimant. The first list does not have him. It has Paisios before him and after him. |
+| Gregory VI | no years, after 1523 | the Orthodox Encyclopedia | The second list marks him as a claimant. The first list does not have him. |
+| Philotheus II | named in 1523 | the Orthodox Encyclopedia | The second list marks him as a claimant. The first list does not have him. |
+| Eulogius II | no years, before 1166 | the Orthodox Encyclopedia | Only the second list has him, and calls him doubtful. |
+| Theodosius II | 1122-1137 | the Orthodox Encyclopedia | Only the second list has him, between Savvas and Kyrillos II. |
+| John VII of Maiuma | no years, after 903 | the Orthodox Encyclopedia | Only the second list has him, and calls him doubtful. The first list says that Michael II was himself the John, Bishop of Maiuma, who took the name Michael. |
+| Athanasius II, of the encyclopedia | no years, about 805 | the Orthodox Encyclopedia | Only the second list has him, and calls him doubtful. |
+| Eutychius, of the 7th century | no years | the Orthodox Encyclopedia | Only the second list has him, and calls him doubtful. |
+| John VI, of the encyclopedia | no years, 7th century | the Orthodox Encyclopedia | Only the second list has him, and calls him doubtful. |
+| Lucius | 361, 365, 375-378 | the Orthodox Encyclopedia | The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him. |
+| George | 24 Feb. 357 - 24 Dec. 361 | the Orthodox Encyclopedia | The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him. |
+| Gregory | between 339 and 346 | the Orthodox Encyclopedia | The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him. |
+| Pistus | c. 337-c. 338 | the Orthodox Encyclopedia | The second list marks him as a claimant whom the Arians set up while St. Athanasius or Petros II was in exile. The first list does not have him. |
+| Gregory the Confessor | 9th century | the Greek calendar | The Greek calendar names him as Pope of Alexandria on November 5, and the encyclopedia has him under the same day. No list of Alexandria has him. |
+| Theodore, hieromartyr | no years | the Greek calendar | The Greek calendar names a hieromartyr Theodore, Bishop of Alexandria, on September 12, beside the Theodore of December 3 who is in the line. It does not say when he lived. |
+| Aristion, hieromartyr | no years | the Greek calendar | The Greek calendar names him as Bishop of Alexandria on September 3. No list of Alexandria has him. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Theophilos III Pankostas, 1805-1825 | ΘΕΟΦΙΛΟΣ Γ’ ΠΑΓΚΩΣΤΑΣ (1805-1825) / THEOPHILOS II PANKOSTAS (1805-1825) | The list has him as the Third in Greek and the Second in English. The Greek is kept: Theophilos II stands in the list already, from 1010. |
+| Mitrophanes Kritopoulos, 1636-1639 | ΜΗΤΡΟΦΑΝΗΣ ΚΡΙΤΟΠΟΥΛΟΣ (1636-1639) / MITROPHANES KRITIKOPOULOS (1636-1639) | The English of the list prints "Kritikopoulos". Its Greek, and the second list, have Kritopoulos. |
+| Athanasius IV, 1417-1425 | ΑΘΑΝΑΣΙΟΣ Γ’ (1417-1425) / ATHANASIUS III (1417-1425) | The list prints "the Third" twice, here and in 1276. The second list has him as the Fourth. |
+| Eutychius, 933-940 | ΕΥΤΥΧΙΟΣ (933-940) / EYTYCHIUS (933-940) | The English of the list prints "Eytychius", which is only its Greek letters. |
+| Dioscorus, 444-451 | ΔΙΟΣΚΟΡΟΣ (444-451) / DIOSCURUS (444-451) | The English of the list prints "Dioscurus" here and "Dioscorus" for the second of the name. |
+| Agrippinos, 166-178 | ΑΓΡΙΠΠΙΝΟΣ (166-178) / AGGRIPINOS (166-178) | The English of the list prints "Aggripinos". Its Greek has Agrippinos. |
+| Abilios, 83-95 | ΑΒΙΛΙΟΣ (83-95) / ABELIOS (83-95) | The English of the list prints "Abelios". Its Greek has Abilios. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Petros VII, 1996-2004 | Peter VII (Papapetrou), 21 Feb. 1997 - 11 Sept. 2004 |
+| Nicholas V, 1935-1939 | Nicholas V (Evangelidis), 11 Feb. 1936 - 3 Mar. 1939 |
+| Kosmas III, 1736-1746 | Cosmas III, 5 Mar. 1737 - 3 June 1746 |
+| Kosmas II, 1723-1736 | Cosmas II, 1712-1714; 12 Sept. 1723 - 28 Nov. 1736 |
+| Samuel Kapasoulis, 1710-1723 | Samuel Kapasoulis, 22 Jan. 1710 - 1712; 1714 - beginning of Sept. 1723 |
+| Paisios, 1657-1677 | Paisius, 15 Oct. 1657 - c. 1665; 1668-1677/78 |
+| Joachim I Pany, 1487-1567 | Joachim I of Athens, 6 Aug. 1487 - 1565 or 1567, with a break |
+| Philotheus, 1435-1459 | Philotheus I (Theophilus), c. 1435 or 1437 - c. 1459 |
+| Mark V, 1425-1435 | Mark V, c. 1425 or 1428 - c. 1435 or 1437 |
+| Athanasius IV, 1417-1425 | Athanasius IV, c. 1417 - c. 1425 or 1428 |
+| Nicholas III, 1389-1398 | Nicholas III, c. 1385 or 89 - c. 1397/98 |
+| Mark IV, 1385-1389 | Mark IV, c. 1371 or 1385 - c. 1385 or 1389 |
+| Niphon, 1366-1385 | Niphon, c. 1350 or 1366 - c. 1371 or 1385 |
+| Gregory III, 1354-1366 | Gregory III, c. 1332 or 1354 - c. 1350 or 1366 |
+| Gregory II, 1316-1354 | Gregory II, c. 1308 or 1316 - c. 1332 or 1354 |
+| Athanasius III, 1276-1316 | Athanasius III of Sinai, 1276 - c. 1308 or 1316 |
+| Nicholas II, 1263-1276 | Nicholas II, c. 1243 or 1263-1276 |
+| Gregory I, 1243-1263 | Gregory I, c. 1235 or 1243 - c. 1243 or 1263 |
+| Nicholas I, 1210-1243 | Nicholas I, before Feb. 1210 - c. 1235 or 1243 |
+| Elias II, 1171-1175 | Elias II, after Eleutherius, c. 1180 |
+| Sophronius III, 1137-1171 | Sophronius III, named in 1166 |
+| Savvas, 1117-? | Sabas, before Cyril II, after 1100-1122 |
+| Kyrillos II, 1100-? | Cyril II, after Sabas and Theodosius II, no years |
+| George II, 1021-1052 | George II, 2 Apr. 1021 - 1036 or 1052 |
+| Elias I, 963-1000 | Elias I, June or July 964 - 12 May 1000 |
+| Sophronius II, 941 | Sophronius II, no years, and doubtful |
+| Eutychius, 933-940 | Eutychius II (Said), 6 or 7 Feb. 933 - 11 or 12 May 940 |
+| Michael II, 870-903 | Michael II, 871/72 - 21 Aug. 903 |
+| Michael I, 860-870 | Michael I (Siail), end of 859-871/72 |
+| Sophronius I, 841-860 | Sophronius I, between 836 and 841 - 17 Nov. 859 |
+| Christophorus I, 817-841 | Christopher I, c. 805 - between 836 and 841 |
+| Eustathius, 813-817 | Eustathius, c. 801 - c. 805 |
+| Politianus, 768-813 | Politianus, before 787 - c. 801 |
+| Cosmas I, 727-768 | Cosmas I, between 727 and 731 - after 767 |
+| Petros IV, 642-651 | Peter IV, between 642 and 644 - between 651 and 654 |
+| Cyrus, 631-641 | Cyrus, 630/31 - between 642 and 644 |
+| John V the Merciful, 610-621 | John V the Merciful, 610-619/20 |
+| Theodoros I, 608-610 | Theodore (Theodosius) Scribo, 607/08 - 3 Dec. 609 |
+| Eulogius, 581-608 | Eulogius, c. 580 - 13 Feb. 607/08 |
+| Apollinarius, 551-569 | Apollinaris, 551 - c. 568 |
+| Zoilos, 542-551 | Zoilus, c. 541 - July 551 |
+| Paul, 537-542 | Paul of Tabennisi, c. 539-540/41 |
+| Gainas, 536-537 | Gaianus, a Monophysite, from between 535 and 537 |
+| Theodosius I, 536 | Theodosius I, a Monophysite, from between 535 and 537 |
+| Timotheos IV, 517-535 | Timothy IV, a Monophysite, c. 520 - 7 Feb. between 535 and 537 |
+| Dioscorus II the Younger, 516-517 | Dioscorus II, a Monophysite, 516/17 - 9 Oct. between 517 and 520 |
+| John III of Nicaea, 505-516 | John III of Nikiu, a Monophysite, c. 507 - 22 May 516/17 |
+| John II the Monk, 496-505 | John II Melas, a Monophysite, 496 - 29 Apr. between 505 and 507 |
+| Petros III Mongos, 482-490 | Peter III Mongus, a Monophysite, summer 477 - 4 Sept. 477; Dec. 482 - 29 or 31 Oct. 489 |
+| John I Talaias, 482 | John I Talaia, June 482 - Dec. 482 |
+| Timotheos III Salophakiolus, 460-482 | Timothy III Salofaciolus, June 460 - Dec. 475; Sept. 477 - June 482 |
+| Timotheos II Ailuros, 457-460 | Timothy II Aelurus, a Monophysite, Mar. 457 - Jan. 460; end of 475 - 31 July 477 |
+| Theophilos, 385-412 | Theophilus, 384 - 15 Oct. 412 |
+| Timotheos I the Destitute, 381-385 | Timothy I, 380 - 20 July 384 |
+| Petros II, 373-381 | Peter II, 373-374; 379-14 or 15 Feb. 380 |
+| Athanasios I the Great, 328-373 | Athanasius the Great, 328-336; 23 Nov. 337 - 19 Mar. 339; 23 Oct. 346 - 9 Feb. 356; 21 Feb. 362 - 24 Oct. 362; beginning of 364 - 4 May 365; 1 Feb. 366 - 2 May 373 |
+| Achillas, 311-313 | Achillas, c. 312 - June 313 |
+| Heraklas, 232-248 | Heraclas, 230 or 231 - 5 Dec. 246/48 |
+| Dimitrios, 189-232 | Demetrius, 189 - 8 Oct. 231 |
+| Julian, 178-189 | Julian (Julius), 180 - 4 Mar. 189 |
+| Agrippinos, 166-178 | Agrippinus (Agrippa), c. 167 - 30 Jan. 180 |
+| Keladion, 152-166 | Celadion (Caladion), c. 153-167 |
+| Mark II, 141-152 | Mark II (Marcian), c. 144 - 1 Jan. between 149 and 154 |
+| Eumenis, 129-141 | Eumenes, c. 131 - 7 Oct. between 139 and 144 |
+| Justus, 118-129 | Justus (Justin), c. 121 - 11 Aug. 130 |
+| Primus, 106-118 | Primus, c. 110 - 17 July 121 |
+| Kedron, 96-106 | Cerdo, c. 98 - 5 June between 105 and 109 |
+| Abilios, 83-95 | Avilius, c. 84 - 22 Feb. 95 or 98 |
+| Anianos, 62-82 | Anianus, c. 62/3 - 16 Nov. 83/84 |
+| Mark the Apostle and Evangelist, 40-63 | Mark the Apostle and Evangelist, c. 42 - 4 Apr. 62/63 |
 <!-- alexandria: end -->
 
 ## Rome, until 1054
