@@ -27,7 +27,7 @@ export const look = () => {
   const seen = (e) => { const h = e.closest("[hidden]"); return !h || !r.contains(h); };
   const g = (k) => { const e = r.querySelector(`[data-f="${k}"]`); return e && seen(e) ? e.textContent.trim() : null; };
   const img = r.querySelector("[data-f=picture]");
-  return { date: g("date"), old: g("old"), fast: g("fast"), pascha: g("pascha"), nameday: g("nameday"), feast: g("feast"), greet: g("greet"), begin: r.querySelector("[data-f=begin]").getAttribute("href"), prayer: g("prayer"), minutes: g("minutes"), prayed: g("prayed"), pic: img.getAttribute("src"), wide: r.querySelector("[data-f=wide]").getAttribute("srcset"), part: r.dataset.part ?? null, held: r.querySelector("[data-f=day]").dataset.held !== undefined, rows: [...r.querySelectorAll("[data-f=day] a")].filter(seen).map((a) => a.textContent.replace(/\s+/g, " ").trim()), wideBy: document.documentElement.scrollWidth - innerWidth };
+  return { date: g("date"), old: g("old"), fast: g("fast"), pascha: g("pascha"), nameday: g("nameday"), feast: g("feast"), greet: g("greet"), who: g("who"), begin: r.querySelector("[data-f=begin]").getAttribute("href"), prayer: g("prayer"), minutes: g("minutes"), prayed: g("prayed"), pic: img.getAttribute("src"), wide: r.querySelector("[data-f=wide]").getAttribute("srcset"), part: r.dataset.part ?? null, held: r.querySelector("[data-f=day]").dataset.held !== undefined, rows: [...r.querySelectorAll("[data-f=day] a")].filter(seen).map((a) => a.textContent.replace(/\s+/g, " ").trim()), wideBy: document.documentElement.scrollWidth - innerWidth };
 };
 let bad = 0;
 async function one(j) {

@@ -5,6 +5,7 @@
 Written December 27, 2026, 15:54 UTC, by a fresh checker under Updates, who built none of it and mended nothing.
 
 - **What the yes is for:** `today.patch`, blob `038f26505e53a67953ce76cb7110b37efca1352c`. It stays good while that file stays the same. It lies plainly on round 2 alone; it needs nothing of the Bible's page, Theology or Job.
+- **`greeting.patch`, laid after it** (points 1 and 2 below), blob `4069aa66`, 16:20 UTC: **no, until one line more.** Its names and lines are right, but on every great feast's day the empty place for the name adds a blank line under the feast's name: 30 points on a phone, 45 on a computer. The next is Theophany, January 6. Its builder has the line, `.tf-who:empty { display: none; }`, tried here on the built page. The yes above does not wait for it.
 - **Trees walked:** `321999f0`, then `6f429bfd` and `c6346f2d` as the mends came, and at the end the one that would go up, `518fd744128693430368bd85e10e550fec9db883`. Beside them round 2 without this patch, `5a87742f`. All built and served here, each on the day in question, on a made-up database with made-up readers.
 - **Three faults found on the way, all mended by the builder and seen right here:** a name day said to the next person on the device after a sign-out; the old hour or yesterday's feast left standing when the clock turned while the page woke; a page kept for a reader without a signal that said the feast and "Good morning" at once.
 

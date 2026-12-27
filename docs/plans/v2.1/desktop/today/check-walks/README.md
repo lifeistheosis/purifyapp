@@ -10,11 +10,12 @@ What `../check.md` and `../../bible-front/check.md` were looked at with, Decembe
 | `first.mjs <jobs>` | Today as its script leaves it and again as React does: the same words, the same nodes, what moved, what was said. `jobs-a1`, `jobs-a2` (14:00 UTC), `jobs-m12` (08:00 UTC) |
 | `hard.mjs`, `cookie.mjs`, `nojs.mjs`, `keep1.mjs` | Odd clocks, names and sessions; broken cookies; no scripts; Plus after one visit |
 | `long.mjs`, `feastturn.mjs`, `offline2.mjs` | A page left open over the turn of the hour, the night, five days; Theophany's end; the site's own kept page without a signal |
-| `nameday.mjs`, `priest.mjs`, `names.mjs`, `greet.mjs`, `greet2.mjs` | The name day and its next reader; the greeting by name, and how its lines break, in 21 languages |
+| `nameday.mjs`, `priest.mjs` | The name day and its next reader; how a priest is greeted |
+| `names.mjs`, `greet3.mjs`, `feastname.mjs`, `blankline.mjs`, `rx.mjs` | The greeting by name, as the script and as React write it; its lines in 21 languages; a great feast's name in the same place, and its height; the name's rule alone, on long and strange names. `greet.mjs` and `greet2.mjs` are from before `greeting.patch` |
 | `frames.mjs`, `pics.mjs`, `markup.mjs`, `csp.mjs`, `lost.mjs` | Each frame as it opens; what a first visit fetches; the page as sent; the headers' reports; what is not found |
 | `truth.mjs`, `fasts.mjs` | The saint, the fast and the readings against the calendar's own page |
 | `words.mjs`, `others.mjs`, `arrive.mjs`, `whole.mjs` | What Today lost or won; the other pages that read the same hour; coming and going back; the whole page |
 | `tongues.mjs`, `palettes.mjs` with `contrast.py`, `keys.mjs`, `touch.mjs`, `icons.mjs`, `drawn.mjs` | Every language and width; each word's contrast on the picture of the page; the keys; the finger; the feasts' icons; pictures at twice the size |
 | `bible.mjs` to `bible4.mjs`, `biblewalk.mjs`, `six.mjs`, `six2.mjs`, `last-bible.mjs` | The Bible's page: every link before and after, its readings, Begin, the reader's place, days of six readings, Back |
-| `guards.mjs <set> [tree]` | Breaks each guard once, sees it red, puts it back: `guards-today*.mjs`, `guards-bible.mjs` |
+| `guards.mjs <set> [tree]` | Breaks each guard once, sees it red, puts it back: `guards-today*.mjs`, `guards-greeting.mjs`, `guards-bible.mjs` |
 | `pw/` | The repository's own browser tests against each of the two trees |
