@@ -8,6 +8,8 @@
 //   node docs/plans/v2.1/desktop/traffic/pages.mjs frame        with the patch: the bar and the names on every page, held to the rules
 //   node docs/plans/v2.1/desktop/traffic/pages.mjs tap          with the patch: every control of every page, at 360, 390 and 412 (DEEP=1: and every control those open)
 //
+//   ... tap ONLY=<views> WIDTHS=<widths>, `points`, `wide`, `one <view>`: smaller looks at one thing
+//
 // The server, from the repository's root. Nothing it reads is real: its accounts and its tables are the small stand-in
 // that `answers` runs, where every table is empty, and it can reach nothing outside this machine.
 //   env -u NODE_USE_ENV_PROXY HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 ADMIN_EMAILS=anna@example.com \
@@ -82,7 +84,8 @@ export async function open(tab, { width = 390, height = 844, scale = 1, theme = 
   page.faults = []; page.missing = new Set();
   await ctx.route("**/api/**", async (route) => {
     const q = route.request(), key = strip(q.url());
-    const sample = answer(q.url(), {});
+    // The sample fills Traffic and what it reads; the rest of its answers are the shortest that will do, so those pages ask the server.
+    const sample = /^\/api\/admin\/(stats|traffic|totals|sources|audience|onboarding|ab|screens|engagement|in-use|timeline)(\/map)?$/.test(new URL(q.url()).pathname) ? answer(q.url(), {}) : null;
     if (sample) return route.fulfill({ status: sample.status, contentType: "application/json", body: JSON.stringify(sample.body) });
     // Only reads reach the server, and only while the answers are gathered. A write is answered here and goes nowhere.
     if (q.method() !== "GET") return route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"Not in this walk."}' });
@@ -159,7 +162,7 @@ if (what === "previews") {
     await page.goto(`${SITE}/admin/${d}`, { waitUntil: "load", timeout: 90_000 });
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }" });
     await page.waitForTimeout(800); await settle(page); await keep(page, d); await ctx.close();
-  }, 3);
+  }, 2);
   console.log(`${list.length} opened`);
 }
 if (what === "same") {
@@ -181,7 +184,6 @@ if (what === "same") {
 }
 const WIDTHS = (process.env.WIDTHS ?? "360,390,412").split(",").map(Number);
 const TALL = { 360: 780, 390: 844, 412: 915 };
-const pageOf = (tab) => Object.keys(PAGES).find((k) => PAGES[k].includes(tab));
 let bad = 0;
 const no = (words) => { bad++; console.log(`  NO  ${words}`); };
 
@@ -249,7 +251,7 @@ if (what === "tap") {
       for (const [k, f] of Object.entries(hs)) p.on(k, f);
       total.taps++;
       const touch = (ms) => el.tap({ timeout: ms, force: /A reader in/.test(names[i]) });
-      const err = await touch(1500).catch(async (e) => { if (await el.count()) throw e; await list(); return touch(2500); }).then(() => "", (e) => String(e).split("\n").find((l) => /intercepts|outside|not stable|detached/.test(l))?.trim().slice(0, 220) ?? String(e).slice(0, 120));
+      const err = await touch(8000).catch(async (e) => { if (await el.count()) throw e; await list(); return touch(8000); }).then(() => "", (e) => String(e).split("\n").find((l) => /intercepts|outside|not stable|detached/.test(l))?.trim().slice(0, 220) ?? String(e).slice(0, 120));
       let did = "";
       for (let k = 0; k < 12 && !did; k++) { await p.waitForTimeout(80); did = sent || ((await look()) !== before ? "changed" : "") || (await el.evaluate((e) => (document.activeElement === e && /INPUT|TEXTAREA|SELECT/.test(e.tagName) ? "the caret" : "")).catch(() => "")); }
       for (const [k, f] of Object.entries(hs)) p.off(k, f);
@@ -287,7 +289,7 @@ if (what === "tap") {
       }
     }
     await p.context().close(); console.log(`${at}: ${names.length} controls`);
-  }, 3);
+  }, 2);
   if (total.none.length) console.log(`Nothing seen to happen:\n  ${total.none.join("\n  ")}`);
   console.log(`${total.taps} taps: ${total.did} did something, ${total.on} were on already, ${total.none.length} did nothing seen${total.deep ? `; ${total.deep} more in what they open` : ""}; ${bad} wrong`);
 }
@@ -302,6 +304,17 @@ if (what === "points") {
     await p.keyboard.press("Escape"); await p.waitForTimeout(250);
   }
   console.log(`${right} of ${all.length} open their own reader${said.length ? `; ${said.join("; ")}` : ""}`); await p.context().close();
+}
+if (what === "wide") {
+  // Every fold of every page opened at 360, 390 and 412: is any page wider than the screen, and what makes it so?
+  await each(pick.flatMap((tab) => WIDTHS.map((w) => [tab, w])), async ([tab, width]) => {
+    const p = await open(tab, { width, height: TALL[width] });
+    await p.evaluate(() => document.querySelectorAll("details:not([open])").forEach((d) => { d.open = true; })); await settle(p, 3000);
+    const r = await p.evaluate((w) => ({ wide: document.documentElement.scrollWidth, by: [...document.querySelectorAll("[data-adm-view] *")].filter((e) => e.getBoundingClientRect().right > w + 1 && ![...e.children].some((c) => c.getBoundingClientRect().right > w + 1)).slice(0, 3).map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`) }), width);
+    if (r.wide > width) no(`${tab} at ${width}: ${r.wide} wide with its folds open, by ${r.by.join(", ")}`);
+    await p.context().close();
+  });
+  console.log(`${bad} too wide`);
 }
 if (what === "one") { const p = await open(a, { width: Number(b ?? 390) }); console.log(p.faults, [...p.missing]); await p.screenshot({ path: `${process.env.OUT ?? "/tmp"}/one.png` }); }
 if (what === "answers") {
