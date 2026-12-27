@@ -40,7 +40,9 @@ green job there says only that the walk ended: each log was read.
   120's tree, 0.63 to 0.66 before the new look). **Build 120 has the slowness;** 121 will not.
   `lib/ui/__tests__/cheapHas.test.ts` keeps the form out. **The live website has the same two classes** and gets this
   with the next push.
-- **"2 more" on Today read 4.49 to 1 on Light**, over the evening picture. Mended (`9cbafa61`).
+- **"2 more" on Today read 4.49 to 1 on Light**, over the evening picture. The first mend (`9cbafa61`) was wrong: it changed
+  nothing on Light and made seven light looks fainter. Mended by `1a328126`, which is live: 4.8 or more on every look, in
+  every language, and its test does the sum.
 - **The walk's own old lines, corrected** (`6b53bc31`): Community's profile (its name is DM Sans now, its top plain), and
   the bar on Discover, which steps aside as on every long page since round 12.
 - **As in the gate before, and not the app:** section 21's file that is not at GitHub, the Arabic name of the Bible at
@@ -48,6 +50,22 @@ green job there says only that the walk ended: each log was read.
   own self-test.
 - Every tap walk, both lights, both languages, the rope, the player, the gift, the Herald, right to left and the unit
   tests: nothing failed.
+
+## After the named commit: the checker's finds in the apps
+
+Each is a commit of its own. The new commit for the builds is named once, with everything in it, when the checker says so.
+
+- **The tour's bar at the phone's larger letters** (`074feb3e`). Next ran off the screen, by 51 in German. Now whole in all 21
+  languages at 320, 360 and 390 and letters up to half again. Walked by the gate's `herald` step, its fifth part.
+- **Begin on a new reader's first screen** (`a55e337e`). It stood under the home line on every phone and was gone in the
+  languages of long words (`first-screen-begin.jpg`: English before, then English, Russian and Greek after). Now 21 above
+  the bar on 11 screens in all 21 languages; the picture gives way first. Walked by the gate's `exportwalk-4`, section 86.
+  At the largest letters on the smallest phone (360 by 720) the screen still scrolls a little to reach it.
+- Both were seen on a development site in the app's own shape, and not yet on an export.
+- **Found beside it and not mended: the same screen on a tablet** (`first-screen-ipad.jpg`). The apps carry the phone's
+  picture alone, and a tablet draws it at the wide picture's measures: the church and the moon are more than twice too wide,
+  held upright or on its side. On its side the title also lies over the church and "Purify" stands in the middle. It was
+  there before this build's work.
 
 ## The iPhone's packing
 
