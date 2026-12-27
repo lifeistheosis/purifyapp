@@ -30,7 +30,8 @@
     fall: at(2, 2) - 0.2, // the list goes, and Today comes back with that Church's day
     readings: at(2, 3) - 0.12,
     calendar: at(3) - 0.2,
-    days: [at(3, 1), at(3, 2), at(3, 3)],
+    days: [at(3, 1), at(3, 2)], // the forefeast, and the feast
+    feast: at(3, 3), // what the second day is
     prayer: at(4) - 0.2,
     changes: [at(4, 1), at(4, 2), at(4, 2.5), at(4, 3), at(4, 3.5)],
     rope: at(5) - 0.2,
@@ -283,11 +284,14 @@
 
     R.row = boxOf(el("list-chosen", "[data-church-row='georgia']"), 7);
     R.readings = boxOf(el("today-church", ".tf-readings"), 12);
-    R.days = [14, 15, 16].map((d) => boxOf(day("cal-7", d)));
-    R.said = [14, 15, 16].map((d) => {
+    R.days = [14, 15].map((d) => boxOf(day("cal-1", d)));
+    // What is meant: each day's date and fast, and last the feast's own line.
+    R.said = [14, 15].map((d) => {
       const [date, fast] = [boxOf(el(`cal-${d}`, "#cal-day")), boxOf(el(`cal-${d}`, '[data-cal-section="day"]').children[1])];
       return { x: 12, y: date.y - 9, w: PW - 24, h: fast.y + fast.h - date.y + 18 };
     });
+    const feast = [...doc("cal-15").querySelectorAll("main *")].filter((n) => /Meeting of Our Lord[^]*presented to Symeon/.test(n.textContent) && n.getBoundingClientRect().height).at(-1) ?? fail("no feast on the 15th");
+    R.said.push(boxOf(feast.closest("[class*='rounded']"), 8));
     R.thirty = pages.new.contentWindow.scrollY + el("new", 'main a[href*="/saints/prophet-moses"]').getBoundingClientRect().top - 54;
     pages.new.contentWindow.scrollTo(0, R.thirty);
     await wait(30);
@@ -350,7 +354,7 @@
     };
     const c = CUE;
     const list = t < c.choose + 0.07 ? "list" : "list-chosen";
-    const which = t < c.days[0] + 0.07 ? "cal-7" : t < c.days[1] + 0.07 ? "cal-14" : t < c.days[2] + 0.07 ? "cal-15" : "cal-16";
+    const which = t < c.days[0] + 0.07 ? "cal-1" : t < c.days[1] + 0.07 ? "cal-14" : "cal-15";
     if (t < c.discover) show.today = { x: 0, z: 1, dim: 1 };
     else if (t < c.bible) swap(c.discover, "today", "discover");
     else if (t < c.list) swap(c.bible, "discover", "bible");
@@ -385,8 +389,8 @@
       scrim.style.opacity = u.toFixed(4);
       scrim.style.height = px(Math.min(PH, PH - panel.offsetHeight + 32 + down));
     }
-    if (show[which] && which !== "cal-7") {
-      const n = ["cal-14", "cal-15", "cal-16"].indexOf(which);
+    if (show[which] && which !== "cal-1") {
+      const n = ["cal-14", "cal-15"].indexOf(which);
       el(which, '[data-cal-section="day"]').style.opacity = lerp(0.25, 1, go(t, c.days[n] + 0.07, 0.2, house)).toFixed(4);
     }
     if (show["prayer-old"]) wearPrayer(t);
@@ -429,7 +433,7 @@
     const spans = [
       { from: c.choose + 0.02, to: c.fall - 0.02, box: () => R.row },
       { from: c.readings, to: c.calendar - 0.02, box: () => R.readings },
-      ...c.days.map((x, i) => ({ from: i ? x : x + 0.1, to: i < 2 ? c.days[i + 1] : c.prayer - 0.02, box: () => R.said[i], after: i ? R.said[i - 1] : null })),
+      ...[...c.days, c.feast].map((x, i, all) => ({ from: i ? x : x + 0.1, to: all[i + 1] ?? c.prayer - 0.02, box: () => R.said[i], after: i ? R.said[i - 1] : null })),
       ...R.prayer.changes.map((_, i) => ({ from: (c.changes[i] ?? 99) + (i ? 0 : 0.12), to: c.changes[i + 1] ?? c.rope - 0.02, box: () => changed(i), after: i ? changed(i - 1) : null })),
     ].map((s, i, all) => ({ ...s, last: !all[i + 1] || Math.abs(all[i + 1].from - s.to) > 0.02 }));
     const s = spans.find((x) => t >= x.from && t < x.to + (x.last ? 0.2 : 0) && x.box());

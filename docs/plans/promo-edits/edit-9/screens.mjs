@@ -40,6 +40,8 @@ const LISTED = fs
   .filter(Boolean)
   .map((l) => l.replace(/(\.v\d+)?\.\w+$/, ""));
 const NEVER = [/campaign/i, /new chant/i, /keeps your place/i, /every jurisdiction/i, /approved by/i, /reviewed by/i, /Plus for life/i, /year of Plus/i, /free week/i, /read to you/i];
+/** Days whose fast in our calendar still waits for an answer (docs/plans/v2.1/theophany-fast/README.md): no month that holds one is kept. */
+const WAITING = /[?&]d=2027-01-(02|03|05|06|18|19)\b/;
 
 /** The pictures of these that are on the heritage list, or among the ones its reading of December 2026 adds. */
 export const heldAmong = (names) => [...Object.keys(heritageNamedIn(names.join("\n"))), ...names.filter((n) => LISTED.some((l) => n.replace(/(\.v\d+)?\.\w+$/, "").endsWith(l)))];
@@ -164,6 +166,8 @@ export async function open(browser, seed = {}, more = {}) {
     if (held.length) problems.push(`${name}: shows ${held.join(", ")}`);
     for (const p of pictures) if (!p.ok) problems.push(`${name}: a picture did not load: ${p.src}`);
     for (const n of NEVER) if (n.test(words)) problems.push(`${name}: says ${n}`);
+    const days = await page.evaluate(() => [...document.querySelectorAll('[data-cal-section="month"] a')].map((a) => a.getAttribute("href") ?? ""));
+    for (const d of days) if (WAITING.test(d)) problems.push(`${name}: has a day whose fast waits for an answer: ${d}`);
     fs.writeFileSync(path.join(MADE, `${name}.html`), await page.evaluate(asDrawn));
     book[name] = { at: page.url().replace(ORIGIN, ""), range, pictures: names, heritage: held.length ? held : "none", words };
     console.log(`${name.padEnd(13)} ${held.length ? "HERITAGE" : "ok"}  ${names.filter((n) => !/icon|rope/.test(n) || /saints/.test(n)).join(" ").slice(0, 150)}`);
@@ -221,10 +225,10 @@ const SETS = {
     await a.ctx.close();
   },
   /**
-   * The Calendar, as that Church keeps it: one day after another by a tap (a swipe turns the month, not the day). It stands
-   * a little down the page, so the month and the day's own saints are seen together. January 14, 15 and 16 stand side by
-   * side in one row, and the pictures of their saints are free; 9, 11 and 19 are not (St Theodore the Branded, the Holy
-   * Innocents, the Apostle Matthew).
+   * The Calendar, as that Church keeps it, turned to February by the app's own arrow: January has days whose fast waits for
+   * an answer (WAITING). One day after another by a tap (a swipe turns the month, not the day). It stands a little down the
+   * page, so the month and what the day keeps are seen together. February 14 and 15, the forefeast and the feast of the
+   * Meeting of the Lord, stand side by side.
    */
   async calendar(browser) {
     const a = await open(browser, KEPT);
@@ -235,10 +239,10 @@ const SETS = {
       await a.page.evaluate((y) => scrollTo(0, y), CAL_TOP);
       await a.wait(500);
     };
+    await a.tap(a.page.locator('a[aria-label="February 2027"]'));
     await stand();
-    await a.leaveOut("apostle-matthew"); // the Gospel of the 7th, in a row the film's foot cuts off
-    await a.keep("cal-7");
-    for (const d of [14, 15, 16]) {
+    await a.keep("cal-1");
+    for (const d of [14, 15]) {
       await a.tap(a.page.locator('[data-cal-section="month"] a').filter({ has: a.page.locator(`span:text-is("${d}")`) }));
       await stand();
       await a.keep(`cal-${d}`);

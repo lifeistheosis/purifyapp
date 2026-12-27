@@ -21,7 +21,7 @@ const [W, H] = [1080, 1920];
 const FPS = 60;
 const TOTAL = 18.44;
 const FRAMES = Math.round(TOTAL * FPS);
-const PAGES = ["today", "discover", "bible", "list", "list-chosen", "today-church", "cal-7", "cal-14", "cal-15", "cal-16", "prayer-old", "prayer-new", "rope-0", "rope-1", "life", "new"];
+const PAGES = ["today", "discover", "bible", "list", "list-chosen", "today-church", "cal-1", "cal-14", "cal-15", "prayer-old", "prayer-new", "rope-0", "rope-1", "life", "new"];
 
 /** The stills, at least one for each bar, and the short reason that stands under each on the sheet. */
 const STILLS = [
@@ -30,7 +30,7 @@ const STILLS = [
   ["3", 4.14, "Discover", "A tap in the new bar, on the beat. The page changes as the app itself changes it."],
   ["4", 4.8, "The Bible", "The next beat, the next tab: the new look is the whole app, not one screen."],
   ["5", 5.98, "Your Church", "One tap is the news: choose your Church, and Today’s readings follow it."],
-  ["6", 9.12, "Every day", "The finger goes along the week, so you see how quick it is."],
+  ["6", 9.12, "Every day", "A tap a day, from the forefeast to the feast itself, so you see how quick it is."],
   ["7", 11.72, "Modern English", "The prayer everyone knows, so each changed word is seen at once."],
   ["8", 13.86, "Thirty saints", "A knot of the rope opens on St. Luke: his ox names him at sight. Then his Life, then all thirty."],
   ["9", 15.86, "The turn", "The same turn that closed 1.9, so this one follows on from it."],
