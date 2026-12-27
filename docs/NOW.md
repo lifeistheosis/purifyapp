@@ -37,7 +37,7 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
 | Updates | 2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E, for what his phone finds. Names and saved verses (`docs/plans/v2.1/saved-places/`), session_01VuYTwbr8kLr4eT5G61mBaV, until he has chosen | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
-| Admin | Lost gifts, saved for January (`docs/plans/v2.1/desktop/gift-days/`), session_01VuYTwaCYHDZArUP9hDjLUR, until it is written down | |
+| Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
 | Posts | The Orthodox edit (note 77), with him, session_01VuYTwdj9cZW5SxevdV8Ubz | |
 | Saint Additions, Commentaries, Shop, Suggestions | None | His list of saints; the bracelet's main type |
 | Company | Quiet; its chat holds private notes | |
