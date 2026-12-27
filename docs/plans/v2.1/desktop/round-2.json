@@ -1,5 +1,5 @@
 {
-  "what": "Round 2 of the website, in the making: round 1 whole with the mend for a given Pro, then each thing as it is finished. The gift came first, then a chapter's own end, then a new reader's first steps (Edgar's yes to the whole way, December 27, 03:15 UTC; its own way on a computer is being laid in). Round 1's patches stand here too, since main reaches the branch only after December 29.",
+  "what": "Round 2 of the website, in the making: round 1 whole with the mend for a given Pro, then each thing as it is finished. The gift came first, then a chapter's own end, then a new reader's first steps (Edgar's yes to the whole way, December 27, 03:15 UTC; its own way on a computer is being laid in), then the wide notifications (his yes, 01:36 UTC). Round 1's patches stand here too, since main reaches the branch only after December 29.",
   "base": "8b3a9dcd",
   "of": [
     "-docs/plans/v2.1/website-early/two-prayers.patch",
@@ -10,6 +10,7 @@
     "docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch",
     "docs/plans/v2.1/desktop/gift/gift.patch",
     "docs/plans/v2.1/desktop/chapter-end/chapter-end.patch",
-    "docs/plans/v2.1/desktop/first-steps/first-steps.patch"
+    "docs/plans/v2.1/desktop/first-steps/first-steps.patch",
+    "docs/plans/v2.1/desktop/notifications/notifications.patch"
   ]
 }
