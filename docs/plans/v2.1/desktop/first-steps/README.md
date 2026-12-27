@@ -41,7 +41,16 @@ The last step names seven days, and the website never named one again: the apps'
 
 **Checked, December 27:** the week walked day by day on a computer and a phone, 30 cases each, with the house's design check in English and Arabic (`week.mjs`); the evening, where the streak's card asks alone; the whole unit suite; it lies clean after `first-steps.patch` on the branch and inside round 2.
 
-**Known:** a page opened from outside is drawn before the card is known, so on that first load the card pushes the page down once (shift 0.07 on a computer, 0.13 to 0.16 on a phone). Moving to Today from inside the site, the day's card comes with the page. Whoever has no card sees no shift. Not tried on a real phone.
+**The page stands still.** A page opened from outside is drawn before it is known whose first week it is, so the card pushed the page down as it came (0.07 on a computer, 0.16 on a phone). Now the words of the reader's own next cards are kept on their device while their week runs, and a few lines of script put the due card's words on the page before anything is painted: an unseen card takes them, so the place is as tall as the card to a tenth of a pixel, in any language and at any width (`lib/onboarding/weekHold.ts`). Whoever has no card has no place and no gap. `still.mjs` measures it: eight cases at five widths, in English and Arabic, all still.
+
+**Known:**
+- The very first visit in a week that no day's page or Today was opened in before has no words kept yet, so it is pushed once, as before.
+- In the evening the streak's card may stand where the offer was held; the place then closes to the smaller card.
+- In Greek a title can take its second line as its typeface arrives, as any heading of the site does.
+- Today itself moves on a phone as its date and fast come in, for everyone, card or not: 51 px, which the live site shows too (0.04 there, up to 0.17 in the walks). Not of this patch, and not mended here.
+- Not tried on a real phone.
+
+**For Edgar's page**, at twice the size: `today-phone-before.jpg`, `today-phone-after.jpg`, `today-computer-after.jpg`.
 
 ## What a new reader meets
 
@@ -130,7 +139,7 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 
 ## Every file touched
 
-Those of `today-week.patch` are apart: new `components/onboarding/WeekOnToday.tsx`, `lib/onboarding/todayAsk.ts` with its test, and `lib/onboarding/today.ts`; changed `components/prayers/PrayersTodayClient.tsx`, `components/streak/StreakAtRisk.tsx`, `components/onboarding/RoadCards.tsx`, `components/onboarding/DayFrame.tsx`, `components/marketing/AppNudge.tsx`, `lib/ui/windowTurns.ts` and its test, `lib/onboarding/__tests__/reminderPromise.test.ts` and `app/globals.css`.
+Those of `today-week.patch` are apart: new `components/onboarding/WeekOnToday.tsx`, `lib/onboarding/todayAsk.ts` and `lib/onboarding/weekHold.ts` with their tests, `lib/onboarding/useWeekHold.ts` and `lib/onboarding/today.ts`; changed `app/layout.tsx`, `lib/onboarding/state.ts`, `components/prayers/PrayersTodayClient.tsx`, `components/streak/StreakAtRisk.tsx`, `components/onboarding/RoadCards.tsx`, `components/onboarding/DayFrame.tsx`, `components/marketing/AppNudge.tsx`, `lib/ui/windowTurns.ts` and its test, `lib/onboarding/__tests__/reminderPromise.test.ts` and `app/globals.css`.
 
 **New**
 
@@ -200,6 +209,7 @@ node docs/plans/v2.1/desktop/first-steps/check.mjs 3412 390x844 1440x900     # c
 node docs/plans/v2.1/desktop/first-steps/keys.mjs 3412 1440x900              # the keyboard, and the browser's Back
 OUT=/tmp/low node docs/plans/v2.1/desktop/first-steps/low.mjs 3412                # low windows and 200%, by a finger
 node docs/plans/v2.1/desktop/first-steps/week.mjs 3412 --check                # the week on Today, with today-week.patch laid on too
+node docs/plans/v2.1/desktop/first-steps/still.mjs 3412                       # the page stands still as Today is opened from outside
 node docs/plans/v2.1/desktop/first-steps/fade.mjs 3412
 node docs/plans/v2.1/desktop/first-steps/whole-way.mjs 3412 whole-way.jpg
 ```
