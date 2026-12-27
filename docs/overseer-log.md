@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:12 · Updates · Four smaller places keep their words in their room with larger letters: a cover's words, a council's faces, the card of a saint's web, and Discover's names (`kept-tiles/larger-letters-2.patch`). Read by the Overseer: Discover's names are made once more, since they came out smaller than the line under them. The rest goes to the checker, and its twin is in round 2.
 - 10:05 · Checker, round 1 · Every tab and six kinds of page, at an iPhone's larger text: Today, a chapter, a saint, Settings and both players are whole. Three rows break, on You, in the Bible and at a prayer. All three go into 2.1, and the shelf's builder makes them.
 - 10:00 · Updates · The bottom bar and the title above hold on phones with larger letters, and seven small cuts at normal letters are gone too (`larger-letters/bars.patch`). Read by the Overseer, its twin in round 2, and round 1's checker looks.
 - 09:43 · Overseer · The one sitting in the database is one paste now, not three (`desktop/one-sitting/`): Supabase shows the last answer alone. It only reads, and gives one box to copy.
