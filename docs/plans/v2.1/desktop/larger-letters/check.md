@@ -15,7 +15,8 @@ An Android phone whose letters are set larger makes every size once more as larg
 | `rows.patch` | **Yes** | As pushed in `1327bd8f8` |
 | `rows.round.patch` | **Yes** | The same lines for the three rows, compared, not walked |
 | `rows-2.patch` | **Yes** | As pushed in `76ed2960b`, one file for the branch and the website |
-| `iphone.patch` | Waits for its second version | |
+| `iphone.patch`, second version | **Yes** | As pushed in `1753a8de0` |
+| `rows-3.patch` | **Yes** | As pushed in `7ea06a872`, one file for the branch and the website |
 
 ## How I looked
 
@@ -93,9 +94,42 @@ The fourth was found later, when I looked once at a new reader's first steps and
 | `rows-2.patch` | The two classes I had tried in the sheet opened with a store's made-up answer: nothing moves at the normal size, no name is cut from 1.12 to 1.5 |
 | Types, lint, the 64 test files that name a changed file | 0, clean, 858 tests pass |
 
-Only tight: the Share button under the kept verse on You loses its last letter at the card's edge in Ukrainian, on Android at 360 and 1.3, on the iPhone at 375 and 1.5.
+## The iPhone's way, as built: `iphone.patch`, second version
+
+What it does, read whole: the word that is measured stands at its own size, so the scale no longer grows on every return; the page is then asked what it really draws, and only that is said, once, when it has changed; the title, the tab bar and the long name measure again, and the kept shelf takes the page's own number.
+
+| Looked at | What I saw |
+|---|---|
+| Its tests | Nine fail on the code before it, all pass with it, and so do the 785 near it; types 0, lint clean |
+| An iPhone's way, all 21 languages at 375 and 390, letters at 1.12, 1.35 and 1.5, each size chosen while the app waits behind: You, the Plus sheet, Bible, Discover, Prayers, the question, a council. This long walk was on the first version | 882 looks. The tab bar, the title, the kept tiles, the long name, the rows, the covers, a council's faces and the sheet whole. What was left is below |
+| The second version again, the seven places in all 21 languages at 375, at 1.12 and 1.5 | The same findings, nothing new |
+| Set back to the normal size | Every page stands as it stood. In some, in Greek, Georgian, Hungarian and Romanian, the tab bar's icons and words end up to a quarter of a pixel from where they were, whole |
+| An iPad's way: a page that takes no percent, the largest text chosen. Nine pages at 820 in en, el, ka, ar, de and ru, at 1180 in en and el | No `--letters` is said, and every size and place is as at the normal text. In 17 of 270 looks Today's verse to remember stood open where it had stood closed, as it does at the normal text too; Today alone, given time, 27 of 27 the same |
+| The long name on Profile, signed in, three made-up readers at 375, the text chosen larger while the app waits, and back; and opened large, then set back | Whole each time: 30 px at the normal text, 31 to 45 at 1.5, 30 again |
+
+**Two more rows came out of that walk,** and are mended by `rows-3.patch`, line for line as I tried them:
+
+| | The place | What breaks, and from which size |
+|---|---|---|
+| 5 | A council's page, its two facts side by side: `app/(app)/councils/[slug]/page.tsx`, the `dt` | One long word runs over the fact beside it: in Russian at the normal size already, 29 px at 360, 22 at 375, 14 at 390; bg from 1.3, ka and pl at 1.5 |
+| 6 | Prayers, a prayer's row: `components/prayers/PrayerBookContents.tsx`, `PrayerLine` | One long word lies over the minutes: de from 1.3, ka from 1.35 |
+
+**Only tight, for later,** all at 1.5 on 375 if not said: the Share button under the kept verse on You loses about a letter at the card's edge in el, ka, pt, ru and uk, in uk on Android too, at 360 and 1.3; a small line in one of Prayers' tiles loses half a letter in ka; a small line in a kept tile breaks a word in pl. The German word at the screen's edge on Discover, named above, is so on Android too, at 360 and 1.3.
+
+## The one last look
+
+An Android export with everything on it. Outside the documents it is, file for file, the branch at `458157b081`. The seven places are You, the Plus sheet, Bible, Discover, Prayers, the question and a council.
+
+| Looked at | What I saw |
+|---|---|
+| The normal size on Android, 360 and 390, all 21 languages, against an export from before any of these patches | 238 pictures. 221 the same to the pixel; 11 differ by the faint pixels that two runs of one export differ by; 6 differ on purpose: Prayers' title in ar and ka at 390, and on a saint's web card one line, a pixel lower |
+| A council and Prayers at the normal size, before and after `rows-3.patch`, 84 pictures | 82 the same to the pixel. The two others are Russian's word, whole now at 360 and 390 |
+| Android, letters at 1.15 and 1.3, 360, all 21 languages, the seven places | 294 looks: the two rows that `rows-3.patch` has mended since, and the tight ones |
+| Those two rows with it, all 21 languages, at 1.12, 1.35 and 1.5 on an iPhone's way at 375 and at 1.15 and 1.3 on Android's | 210 looks: no word over another. Russian's divides at a hyphen, "Председательство-вавший" |
+| The tab bar at the largest text, 1.5, all 21 languages, 375 and 430, the five tabs | 210 looks: no word cut, the nearest two 4.5 px apart |
+| Types, lint, the 189 test files near the last patch | 0, clean, 2,943 tests pass |
 
 ## Not checked
 
-- A real phone.
+- A real phone: neither an Android phone, nor an iPhone, nor an iPad.
 - The website in an Android browser with larger text.
