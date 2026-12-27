@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:49 · Theology · The first three lines of bishops are saved: Jerusalem 141, Antioch 165, Alexandria 124, each from its own Church's list or the best named one, and checked against a second. Sixteen short questions for his priest wait beside them. Cyprus, Greece, Rome and Georgia are next.
+- 01:49 · Overseer · His page's answers now reach the chat by his own taps: four between 01:36:02 and 01:36:38, heard at 01:38:32. Two checkers more: the gift, and round 2 as readers meet it, which begins with a chapter's end.
 - 01:48 · Commentaries · A chapter's own end is built for the website (`docs/plans/v2.1/desktop/chapter-end/`): the chapter closes as it opened, and one quiet line leads on. The pull opens and refuses as today. It lies in `round-2.json` beside the gift, without a clash.
 - 01:46 · Overseer · He answered on his page: yes to the profile, whole, and to the wide notifications; to Discover "show me the other variants", so all three ways are with him on a phone and a computer; to the front page's two picks a maybe, without words.
 - 01:46 · Admin · The gift's box and email are built for the website (`docs/plans/v2.1/desktop/gift/`), with two mends: a lost answer no longer makes two gifts, and a failed read no longer costs a member the time they had. A checker of its own comes first. Traffic is next.

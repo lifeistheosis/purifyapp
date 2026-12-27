@@ -95,7 +95,7 @@ His words, 2026-12-26: "when you click send blank answer to the overseer, it lit
 
 **What it can reach.** The page may call one tool, `update_trigger` of the connector "Claude Code Remote". That tool could change any of his timed tasks, so the page passes one id alone, read from `board/bell`, and only his account can open the page or write to its board. Nothing rings by itself: only his tap sets it. The page may also listen (`dictation`), after a click on the microphone: it gets the words, never the sound.
 
-**Tried,** 2026-12-26: from end to end with a test row, tapped at 00:35:10 UTC and heard at 00:37:22, with no new chat; 101 checks on two phones and a computer; Claude's own viewer in seven states (allowed before, asked and allowed, declined, closed, signed out, not answering, not there). **Not tried:** the call with his own permission, which only his first tap can show, and his own phone.
+**Tried,** 2026-12-26: from end to end with a test row, tapped at 00:35:10 UTC and heard at 00:37:22, with no new chat; 101 checks on two phones and a computer; Claude's own viewer in seven states (allowed before, asked and allowed, declined, closed, signed out, not answering, not there). **Proved by his own taps on 2026-12-27:** four answers between 01:36:02 and 01:36:38 UTC, one ring at 01:38:07, all four heard at 01:38:32. **Not tried:** a maybe spoken aloud.
 
 **A fresh Overseer** makes its own task, in its own chat, since a task cannot be moved to another: "Answers from the Overseer's page", to run once, with the words below, then switched off. It writes `id`, `to` and `at` in `board/bell`. The old task stays off. A task's words can be changed only from the chat it is bound to.
 
