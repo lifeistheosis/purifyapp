@@ -5,7 +5,7 @@
 
 December 27, 2026, by a checker who built none of it. The money files are the same, letter for letter, in both trees.
 
-**In short.** A member who pays for Plus and is given Pro keeps both, in every store, and is told when their card fails. Somebody who truly pays for both is still refunded once and told. When RevenueCat can not say, nothing is refunded, nothing ends, and his phone rings once. Every wrong refund I could make on today's code is gone. I found **one new hole, very narrow, and in it nothing is taken from anybody** (fault 1). It should be closed soon, and it does not hold the push.
+**In short.** A member who pays for Plus and is given Pro keeps both, in every store, and is told when their card fails. Somebody who truly pays for both is still refunded once and told. When RevenueCat can not say, nothing is refunded, nothing ends, and his phone rings once. Every wrong refund I could make on today's code is gone. I found **one new hole, very narrow** (fault 1): in the last day of a Pro from the App Store, a true second charge can go by, not given back and not told. It should be closed soon. It does not hold the push, because what is live now takes back a member's own payment and ends their plan.
 
 ## The eight questions
 
