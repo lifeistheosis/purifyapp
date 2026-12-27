@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:37 · Updates · Three rows that broke at larger text are whole, on You, in the Bible and at a prayer, and Discover's names grow as far as they fit (`larger-letters/rows.patch`). Read by the Overseer, its twin in round 2; the checker compares.
 - 10:34 · Checker, round 1 · With larger text, the Plus sheet cuts the name of the monthly plan in fifteen languages. Two classes mend it: into 2.1 with the three rows. The list for 2.1 is closed there.
 - 10:32 · Updates · Both stores under "Open Purify" on a computer: tried on the real page, and it cannot be read on the mist. The opening stays as Edgar approved it; the stores stand further down, and he is told so when the page goes up.
 - 10:26 · Overseer · A cover's words, a council's faces and the card of a saint's web hold with larger letters: on the branch for 2.1, at their checker's yes. Left before 2.1's commit: the iPhone's letters, and three rows with Discover's names.
