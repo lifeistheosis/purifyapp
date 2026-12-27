@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:45 · Updates · The Plus sheet keeps both names whole at every text size: the month goes under the year where the two do not fit side by side (`larger-letters/rows-2.patch`). No price, word or order changed. Read by the Overseer, in round 2, and with the checker for 2.1.
 - 10:41 · Overseer · The iPhone's growing letters are mended (`larger-letters/iphone.patch`), and one hole in the mend found by reading Apple's own code: an iPad ignores the size we ask for, so book covers and the shelf's names would have come out smaller there. Its builder makes the number say what the page really draws.
 - 10:37 · Updates · Three rows that broke at larger text are whole, on You, in the Bible and at a prayer, and Discover's names grow as far as they fit (`larger-letters/rows.patch`). Read by the Overseer, its twin in round 2; the checker compares.
 - 10:34 · Checker, round 1 · With larger text, the Plus sheet cuts the name of the monthly plan in fifteen languages. Two classes mend it: into 2.1 with the three rows. The list for 2.1 is closed there.
