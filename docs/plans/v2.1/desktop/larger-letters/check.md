@@ -8,8 +8,10 @@ An Android phone whose letters are set larger makes every size once more as larg
 |---|---|---|
 | `../kept-tiles/larger-letters.patch` | **Yes** | As pushed in `1b0db84a2d` |
 | `../kept-tiles/larger-letters.round.patch` | **Yes** | The same lines for the website, compared, not walked |
-| `bars.patch` | Not pushed yet | |
-| `../kept-tiles/larger-letters-2.patch` | Not pushed yet | |
+| `bars.patch`, second version | **Yes** | As pushed in `bca3e6a5a` |
+| `bars.round.patch` | **Yes** | The same lines for the website, compared, not walked |
+| `../kept-tiles/larger-letters-2.patch` | Being looked at | Without `components/discover/DoorTiles.tsx`, which comes again in `rows.patch` |
+| `iphone.patch`, `rows.patch` | Not pushed yet | |
 
 ## How I looked
 
@@ -22,6 +24,15 @@ The branch with the patch laid on it, its Android export built, opened in Chromi
 | All 21 languages at 360 and 390, letters at 1.15 and 1.3 | 84 looks, all whole: no word broken or cut, nothing on the count, the cross or the small words. Before it, at 1.3, a word broke in most languages, English's "Readings" too |
 | The same at the normal size | 42 pictures, the same to the pixel as before the patch, but for about twenty faint pixels in the tab bar's icon, which differ between two runs of one export as well |
 | The tiles | They grow with the letters, all alike |
+
+## The tab bar and the top bar's title
+
+| Looked at | What I saw |
+|---|---|
+| The tab bar in all 21 languages at 360 and 390, letters at 1, 1.15 and 1.3, walked through the five tabs | 630 looks: no word cut, the nearest two words 4.6 px apart |
+| The same places at the normal size, 238 pictures against the ones from before | 225 the same to the pixel. 11 differ by the faint pixels that two runs of one export differ by. 2 differ on purpose: Prayers' title in Arabic at 390, whole now, and in Georgian at 390, a quarter pixel smaller |
+| Greek at 390, opened on You and then walked to Discover | Whole; before it, cut |
+| The titles still cut at larger letters | Prayers' alone, each at its smallest size: a choice of design, drawn for Edgar |
 
 ## Where else letters are sized from their room
 
