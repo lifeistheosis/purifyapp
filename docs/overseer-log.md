@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
-- 15:14 · Updates · Saved verses: the mend is built in one small SQL file, 34 checks right, held in `docs/plans/v2.1/saved-places/`. The gift's checker reads it, then it goes to him. Its second half, removals that hold on every phone, is for January, before the 26th
+- 15:14 · Updates · Saved verses: the mend is built in one small SQL file, 34 checks right, held in `docs/plans/v2.1/saved-places/`. The gift's checker reads it, then it goes to him. Its second half, removals that hold on every phone, is the first thing for January
 - 15:14 · Checker, round 2 · Live today and no fault of the round: on a phone's browser the menu does not scroll, so "Plus" cannot be reached in an iPhone's Safari. A small mend is being made for tonight's push (`docs/plans/v2.1/desktop/menu-scrolls/`)
 - 15:09 · Overseer · Both rounds as one tree with 2.1's last mends (`7a6c88701217`) are proved but for the pages' dates: 19,664 tests and the website's build
 - 15:07 · Overseer · Round 2's checker found a live fault beside its walk: once an account holds one saved verse, new ones never reach it (the site, both store apps, and 2.1). Nothing is lost on the reader's own device. A small mend on the server is being built, `docs/plans/v2.1/saved-places/`; its SQL goes to him for a yes of its own
