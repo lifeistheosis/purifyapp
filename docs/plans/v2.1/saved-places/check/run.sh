@@ -4,6 +4,7 @@
 #   POSTGREST=<the program> bash run.sh             every trial, about three minutes
 #   POSTGREST=<the program> bash run.sh lives ids   some of them        ... run.sh keep   the house up, and left up (stop.sh takes it down)
 # The program is in the image postgrest/postgrest (Docker Hub): v12.2.3 and v14.18 were tried. HOUSE_BIN=/usr/lib/postgresql/17/bin takes another Postgres.
+# MEND=<a file> tries another SQL in its place, such as bookmarks-alone.sql.
 # It wants a cloud chat's machine: root, Postgres 16, and the repository's node_modules.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../../../../.." && pwd)"; HOUSE="$REPO/docs/plans/v2.1/desktop/made-up-house/house"
@@ -18,4 +19,4 @@ HOUSE_REST=http://127.0.0.1:$REST nohup node "$HOUSE/door.mjs" "${DOOR##*:}" > "
 sleep 3; bad=0; cd "$HERE"; [ "${1:-}" = keep ] && { bash mend.sh on; echo "up: $DOOR"; exit 0; }
 if [ $# = 0 ]; then echo "== first, as it is today: the third bookmark is refused"; node first.mjs; set -- first trial ids later corners lives price while racetime; fi
 bash mend.sh on; for t in "$@"; do echo; echo "== $t"; node "$t.mjs" || bad=$((bad + 1)); done
-bash "$HERE/stop.sh"; echo; [ $bad = 0 ] && echo "EVERY TRIAL RAN THROUGH" || echo "$bad trial(s) broke off"
+bash "$HERE/stop.sh"; echo; [ $bad = 0 ] && echo "EVERY TRIAL RAN THROUGH" || echo "$bad trial(s) said no, or broke off"

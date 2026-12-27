@@ -1,6 +1,6 @@
 # Saved places: the checker's word
 
-**May Edgar be asked for his yes? Yes, for `saved-places.sql` as it stands (`e93ea2eaa`).** December 27, 2026, by a checker who built none of it. Line 4 of the README, the risk he reads, wants two more sentences first: they are below.
+**May Edgar be asked for his yes? Yes, for `saved-places.sql` as it stands (`e93ea2eaa`).** Yes as well for its smaller first step, bookmarks alone, and that is the one I would ask him for: see below. December 27, 2026, by a checker who built none of it. Line 4 of the README, the risk he reads, tells the whole price now.
 
 **In short.** It does what it says, with the real code of every version in readers' hands, through the true PostgREST, on Postgres 15, 16 and 17. The database loses nothing, changes nothing that is there, and shows no reader anything of another's. It has one price: what a reader took away on one device comes back more often, when another device still has it.
 
@@ -20,17 +20,29 @@
 | Changes that later versions will make | **Yes** | A column more or less, one key more in the index, a backup put back: nothing to do in the function |
 | Its test, and the rest | **Yes** | With the SQL in the migrations' folder: 19,075 unit tests, the types, and the lint of the new test. Eleven guards broken one by one, eleven noticed. The builder's own proof: all right |
 
-## The price, to be told to him
+## The smaller first step: bookmarks now, notes later
 
-Tried with the real code (`check/price.mjs`). The README tells the first now; the last words of 1, and 3, are not in it.
+The README offers it. `check/bookmarks-alone.sql` is the builder's file without its last trigger. The same trials and the same lives ran on it: every line about bookmarks holds, and highlights and notes are as they are today.
+
+| | Today | Bookmarks alone | The whole |
+|---|---|---|---|
+| A new bookmark reaches the account | Only while it holds none of them | **Always** | **Always** |
+| A highlight or note made with a signal | Arrives | Arrives | Arrives |
+| One made without a signal | Mostly stays on its phone | As today: 55 newest notes missing in 40 lives | **Always arrives** |
+| A note that was deleted comes back into the account, words and all | Seldom | **As today:** 8 of 95 | 24 of 95 |
+| On a phone that two readers share on 1.9, a note goes into the other's account | Only when they share no place | **As today** | Always |
+
+**I would ask him for bookmarks alone first.** A bookmark is only ever sent with the whole list, so every member with a second one meets the fault; most notes go one by one, and arrive. And what comes back or crosses over is worst when it is somebody's own words. The notes then follow with the server's memory of removals, at a yes of their own. The new test's first case must then ask for one table and not two: that is the builder's.
+
+## The price of the whole, to be told to him
+
+Tried with the real code (`check/price.mjs`). With bookmarks alone the same is true of bookmarks, and of no note.
 
 1. **Taken away on one phone, still on another.** It is in the account again as soon as the other opens: 369 of 602 in the made-up lives, against 58 of 543 today. What was taken away more than 30 days before this goes live comes back on the first day, also on the phone that took it away. **A note comes back with its words**, also one that was private and deleted for that.
 2. **Taken away after it goes live:** the phone that did it keeps it away for 30 days. Taken away on both, it stays away.
 3. **Two readers on one phone that still runs 1.9.** What the first left there, notes and their words, goes into the second's account, and from there onto the second's own devices. Today a list goes in only when the two have no place in common in it, so this widens a hole that is there and makes no new one. 2.0 and later keep the two apart.
 
 It is still right to do. Today a member's new bookmarks do not reach the account at all, and a lost phone takes them along; what comes back can be taken away again. And the other device never stopped showing it.
-
-**For line 4 of the README,** "a bookmark or highlight" becomes "a bookmark, a highlight or a note, with its words", and at its end: "Where two readers share one phone that still runs 1.9, what the first left there goes into the second's account; today that happens only when they have no place in common."
 
 **Next, as the builder says:** the server remembers removals. It ends 1 and 2.
 
