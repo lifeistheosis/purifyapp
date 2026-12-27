@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
+import { phoneLetters } from "@/lib/ui/phoneLetters";
 import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
 import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
@@ -101,8 +102,16 @@ export function MobileHeader({
     const fit = () => {
       h1.style.fontSize = "";
       const full = parseFloat(getComputedStyle(h1).fontSize) || TITLE_MAX_PX;
-      const size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
-      if (size < full) h1.style.fontSize = `${size}px`;
+      // Worked out as it is drawn; the phone's larger letters multiply what is set (lib/ui/phoneLetters.ts).
+      const phone = phoneLetters(h1);
+      const word = document.createRange();
+      word.selectNodeContents(h1);
+      const wide = word.getBoundingClientRect().width;
+      const left = h1.getBoundingClientRect().width;
+      let size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
+      // Those are whole pixels, and took a word half a pixel too wide for one that fits.
+      if ((wide * size) / full > left) size = fitTitle(wide, left, full);
+      if (size < full) h1.style.fontSize = `${size / phone}px`;
     };
     fit();
     const watch = new ResizeObserver(([entry]) => {
