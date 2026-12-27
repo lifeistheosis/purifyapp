@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { MIN_WORDS, findQuote, normWords } from "@/lib/quotes/find";
-import { rateLimited } from "@/lib/security/ratelimit";
+import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -19,8 +19,7 @@ async function handleGET(req: Request) {
   if (normWords(q).length < MIN_WORDS) {
     return NextResponse.json({ error: "too-short", min: MIN_WORDS }, { status: 400 });
   }
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (await rateLimited(`quotes-find:${ip}`, 60, 20)) {
+  if (await rateLimited(`quotes-find:${ipKey(req.headers)}`, 60, 20)) {
     return NextResponse.json({ error: "slow-down" }, { status: 429 });
   }
   return NextResponse.json(

@@ -54,12 +54,13 @@ function syncedRuleIds(): string[] {
 type SyncPayload = {
   completions: { ruleId: string; date: string }[];
   intentions: { living: Intention[]; departed: Intention[] };
-  // The prayer rope came down in 1.6 and records nothing new. The field
+  // The prayer rope came down in 1.6, and since it came back in 2.1 it keeps
+  // no record of a rope prayed (readRopeSessions, ./storage.ts). The field
   // stays for two reasons: /api/prayer/sync refuses a body without it, which
   // would stop the completions and the diptychs syncing too, and the sessions
   // a reader recorded before are their own, so a device that still holds some
   // goes on handing them to that reader's account. Nothing is pulled back
-  // down: there is no screen left to show them.
+  // down: no screen shows them.
   rope: { sessions: RopeSession[] };
   // The names carried from the prayer wall (1.7.1, lib/prayers/wallNames.ts),
   // those that have left included until their days are out, so another device

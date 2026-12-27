@@ -16,7 +16,7 @@
 //   purify.intentions.living            JSON Intention[]
 //   purify.intentions.departed          JSON Intention[]
 //   purify.rope.sessions                JSON RopeSession[]    READ ONLY, see below
-//   purify.rope.settings                left where it is, no longer read
+//   purify.rope.settings                the rope's own (lib/prayers/rope.ts)
 
 import { useSyncExternalStore } from "react";
 
@@ -386,10 +386,14 @@ export function intentionsForToday(now: Date = new Date()): {
 //
 // While it was down nothing deleted `purify.rope.sessions` or
 // `purify.rope.settings` from a device, so a reader's old choice is read back
-// as it was, and each rope prayed is added to the same sessions in the same
-// shape. readRopeSessions() lets lib/prayers/sync.ts carry a device's sessions
-// up to the reader's own account. Nothing displays them and nothing adds them
-// up.
+// as it was. readRopeSessions() lets lib/prayers/sync.ts carry the sessions
+// from then up to the reader's own account. Nothing displays them and nothing
+// adds them up.
+//
+// The rope of 2.1 keeps no session. For its first days it did (from
+// 2026-12-19 in the code, from 2026-12-26 on the website), while the privacy
+// page said that nothing new is recorded, so a session begun since then is
+// left out here and goes nowhere.
 
 export type RopeSession = {
   id: string;
@@ -398,8 +402,11 @@ export type RopeSession = {
   line: string;
 };
 
+/** The day the rope came back. */
+const ROPE_BACK = "2026-12-19";
+
 export function readRopeSessions(): RopeSession[] {
-  return readJson<RopeSession[]>("purify.rope.sessions", []);
+  return readJson<RopeSession[]>("purify.rope.sessions", []).filter((s) => Boolean(s?.startedAt) && s.startedAt < ROPE_BACK);
 }
 
 // ── React hook helpers ──────────────────────────────────────────────────────

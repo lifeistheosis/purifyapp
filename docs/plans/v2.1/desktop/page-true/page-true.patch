@@ -1,0 +1,424 @@
+diff --git a/app/api/csp-report/route.ts b/app/api/csp-report/route.ts
+index 19bc679c68a82cd41ba40e6628f0bce1e19b20dd..d4f4be250f6da1a782a561393b71baddb4fe364c 100644
+--- a/app/api/csp-report/route.ts
++++ b/app/api/csp-report/route.ts
+@@ -27,8 +27,9 @@ export async function POST(req: NextRequest) {
+     }
+     const r = parsed.data["csp-report"];
+ 
+-    // sha256(ip || daily-salt) — bind to a stable-per-day pseudonym so we
+-    // can correlate bursts without retaining a raw IP.
++    // The address is scrambled already (ipKey), and once more with the day
++    // here: a pseudonym that is stable for a day, so a burst can be seen as
++    // one, and no raw IP is kept.
+     const day = new Date().toISOString().slice(0, 10);
+     const enc = new TextEncoder().encode(`${ip}|${day}|csp`);
+     const digest = await crypto.subtle.digest("SHA-256", enc);
+diff --git a/app/api/quotes/find/route.ts b/app/api/quotes/find/route.ts
+index 76d38522f2c7a3c0e87e77a058730dc205c3cf47..1f7744165587ceef3828a86c6153d86c55241883 100644
+--- a/app/api/quotes/find/route.ts
++++ b/app/api/quotes/find/route.ts
+@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { MIN_WORDS, findQuote, normWords } from "@/lib/quotes/find";
+-import { rateLimited } from "@/lib/security/ratelimit";
++import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ 
+ export const runtime = "nodejs";
+ 
+@@ -19,8 +19,7 @@ async function handleGET(req: Request) {
+   if (normWords(q).length < MIN_WORDS) {
+     return NextResponse.json({ error: "too-short", min: MIN_WORDS }, { status: 400 });
+   }
+-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+-  if (await rateLimited(`quotes-find:${ip}`, 60, 20)) {
++  if (await rateLimited(`quotes-find:${ipKey(req.headers)}`, 60, 20)) {
+     return NextResponse.json({ error: "slow-down" }, { status: 429 });
+   }
+   return NextResponse.json(
+diff --git a/components/prayers/PrayerRope.tsx b/components/prayers/PrayerRope.tsx
+index f97ec1442a9144b6d4b80e856d323760ab861936..8548fcf0a6b683b784752fd569bb74305dcb2e8d 100644
+--- a/components/prayers/PrayerRope.tsx
++++ b/components/prayers/PrayerRope.tsx
+@@ -54,7 +54,6 @@ import {
+   ROPE_LINES,
+   lineOf,
+   placeFor,
+-  recordRopePrayed,
+   ARC_COMPUTER,
+   ROPE_ARC,
+   ropeArcArt,
+@@ -108,9 +107,7 @@ export function PrayerRope() {
+   const countLine = useRef<HTMLParagraphElement>(null);
+   const handY = useHandLine(section, countLine);
+   useRoomToSpare(section);
+-  const startedAt = useRef<string>("");
+-  // The count the next tap reads, kept beside the state so the tap's own work (the rope prayed, kept once) is done in
+-  // the handler and never inside a state update, which React may run twice.
++  // The count the next tap reads, kept beside the state, so a tap never works from a count that is out of date.
+   const countRef = useRef(0);
+   const line = lineOf(choice.line);
+   const done = ropeDone(count, choice.knotCount);
+@@ -120,15 +117,12 @@ export function PrayerRope() {
+     // where the website's browser has one.
+     haptic("light");
+     const c = countRef.current;
+-    // A rope's first knot, or the first of the next rope after one prayed, marks when this rope began.
+-    if (c === 0 || ropeDone(c, choice.knotCount)) startedAt.current = new Date().toISOString();
++    // After a rope prayed to its end, the next tap is the next rope's first knot. Nothing of it is kept.
+     const n = ropeDone(c, choice.knotCount) ? 1 : c + 1;
+-    // The rope's last knot: the rope prayed, kept once in the reader's own record.
+-    if (ropeDone(n, choice.knotCount)) recordRopePrayed(choice, startedAt.current);
+     countRef.current = n;
+     setCount(n);
+     setTravel((x) => x + 1);
+-  }, [choice]);
++  }, [choice.knotCount]);
+ 
+   const pick = (patch: Partial<{ knotCount: KnotCount; line: string }>) => {
+     writeRopeChoice({ ...choice, ...patch } as typeof choice);
+diff --git a/lib/prayers/__tests__/ropeBack.test.ts b/lib/prayers/__tests__/ropeBack.test.ts
+index aa9da5b848dd8160e4697b6ca9b34eb88a03b4f5..45989d43b341b3101df634a597842d3b83232391 100644
+--- a/lib/prayers/__tests__/ropeBack.test.ts
++++ b/lib/prayers/__tests__/ropeBack.test.ts
+@@ -1,7 +1,7 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ 
+-import { describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
+ 
+ import arcMap from "@/data/prayers/rope-arc.json";
+ import upCloseGeometry from "@/data/prayers/rope-up-close.json";
+@@ -29,6 +29,7 @@ import {
+   upCloseFrame,
+   upCloseFraming,
+ } from "../rope";
++import { readRopeSessions } from "../storage";
+ 
+ // The prayer rope, back in 2.1 (his yes of 2026-12-19 to docs/plans/v2.1/suggestions/rope-3d-2.md: "beautiful. add
+ // haptic feedback every time the person clicks also", and the same morning "yes free for everyone, ambience stays
+@@ -63,13 +64,11 @@ describe("a reader's old rope, read back", () => {
+     expect([...KNOT_COUNTS]).toEqual([33, 50, 100]);
+   });
+ 
+-  it("keeps the choice and each rope prayed where the old rope kept them, and adds nothing up", () => {
++  it("keeps the choice where the old rope kept it, and adds nothing up", () => {
+     const lib = read("lib/prayers/rope.ts");
+     expect(lib).toContain('const SETTINGS_KEY = "purify.rope.settings";');
+-    expect(lib).toContain('const SESSIONS_KEY = "purify.rope.sessions";');
+-    // Its other fields left as they were, and the sessions in the old shape the sync carries.
++    // Its other fields left as they were.
+     expect(lib).toContain("JSON.stringify({ ...(readKept() ?? {}), ...choice })");
+-    expect(lib).toContain("list.push({ id, startedAt, knots: choice.knotCount, line: choice.line });");
+     // No total of ropes or knots anywhere on the screen (the old rope's header: a number that only goes up is a score).
+     expect(screen).not.toMatch(/readRopeSessions|sessions\.length|total(Knots|Ropes)/);
+   });
+@@ -83,6 +82,25 @@ describe("a reader's old rope, read back", () => {
+   });
+ });
+ 
++describe("the ropes a device still holds", () => {
++  afterEach(() => vi.unstubAllGlobals());
++  const held = (sessions: unknown) =>
++    vi.stubGlobal("window", { localStorage: { getItem: (k: string) => (k === "purify.rope.sessions" ? JSON.stringify(sessions) : null) } });
++  const rope = (id: string, startedAt: unknown) => ({ id, startedAt, knots: 33, line: ROPE_LINES[0].id });
++
++  it("hands on those from before 1.6, and none begun since the rope came back", () => {
++    const old = [rope("a", "2026-06-01T05:00:00.000Z"), rope("b", "2026-12-18T23:59:59.999Z")];
++    held([...old, rope("c", "2026-12-19T00:00:00.000Z"), rope("d", "2026-12-26T12:00:00.000Z"), rope("e", "2027-01-01T06:00:00.000Z")]);
++    expect(readRopeSessions()).toEqual(old);
++    held([rope("f", ""), rope("g", undefined)]);
++    expect(readRopeSessions()).toEqual([]);
++  });
++
++  it("is what the prayer sync sends, and all it sends of the rope", () => {
++    expect(read("lib/prayers/sync.ts")).toContain("rope: { sessions: readRopeSessions() },");
++  });
++});
++
+ describe("the rope slides a knot at a tap", () => {
+   it("passes a bead after every ten knots, so the next knot comes into the hand", () => {
+     expect([0, 1, 9, 10, 11, 19, 20, 21, 32].map(placeFor)).toEqual([0, 1, 9, 11, 12, 20, 22, 23, 35]);
+@@ -92,11 +110,12 @@ describe("the rope slides a knot at a tap", () => {
+     expect(ropeDone(33, 33)).toBe(true);
+   });
+ 
+-  it("keeps a rope prayed once, from the tap itself, never from inside a state update React may run twice", () => {
+-    const next = screen.slice(screen.indexOf("const next = useCallback("), screen.indexOf("const pick ="));
+-    expect(next).not.toMatch(/setCount\(\(/);
+-    expect(next.match(/recordRopePrayed\(/g)).toHaveLength(1);
+-    expect(next).toContain("if (ropeDone(n, choice.knotCount)) recordRopePrayed(choice, startedAt.current);");
++  // The privacy page says of the rope's sessions "Nothing new is recorded", and from December 19 a finished rope was.
++  it("keeps no record of a rope prayed, as the privacy page says", () => {
++    const lib = read("lib/prayers/rope.ts");
++    expect(`${lib}${screen}`).not.toMatch(/recordRopePrayed|SESSIONS_KEY|startedAt/);
++    expect(lib.match(/localStorage\.setItem\((\w+)/g)).toEqual(["localStorage.setItem(SETTINGS_KEY"]);
++    expect(screen).not.toMatch(/localStorage|apiFetch|fetch\(/);
+   });
+ 
+   it("ticks under the thumb on every tap (his word), in the apps and where a browser can", () => {
+diff --git a/lib/prayers/rope.ts b/lib/prayers/rope.ts
+index 23b6b4e5b6675d38484dc0b738f68c42350564a0..14a30c91f5344173275fc07472a4bfeb9c1ef555 100644
+--- a/lib/prayers/rope.ts
++++ b/lib/prayers/rope.ts
+@@ -3,11 +3,11 @@
+ // docs/plans/v2.1/rope-build.md.
+ //
+ // What a reader chose on the rope before it came down in 1.6 is still on the device, untouched
+-// (lib/prayers/storage.ts, "Sessions from the retired prayer rope"): `purify.rope.settings` (how many knots, which
+-// prayer) and `purify.rope.sessions` (each rope prayed). The rope reads the settings back as they were kept, writes
+-// them in the same shape, and adds each rope prayed to the same sessions, which the prayer sync already carries.
++// (lib/prayers/storage.ts, "Sessions from the prayer rope"): `purify.rope.settings` (how many knots, which prayer) and
++// `purify.rope.sessions` (each rope prayed then). The rope reads the settings back as they were kept, and writes them
++// in the same shape. It keeps no record of a rope prayed: the privacy page says so, and nothing ever read one.
+ //
+-// Nothing here adds them up. The old rope's own header records why: a number that only goes up is a score. The rope
++// Nothing here adds ropes up. The old rope's own header records why: a number that only goes up is a score. The rope
+ // shows where the hand is on this rope, nothing more.
+ 
+ import { useSyncExternalStore } from "react";
+@@ -45,7 +45,6 @@ export type RopeChoice = { knotCount: KnotCount; line: RopeLine["id"]; look: Rop
+ export const DEFAULT_ROPE: RopeChoice = { knotCount: 33, line: ROPE_LINES[0].id, look: "side" };
+ 
+ const SETTINGS_KEY = "purify.rope.settings";
+-const SESSIONS_KEY = "purify.rope.sessions";
+ export const ROPE_EVENT = "purify:rope";
+ 
+ /** What the old rope kept, every field optional: a device may hold any part of it, or none. `look` is 2.1's. */
+@@ -88,21 +87,6 @@ export function writeRopeChoice(choice: RopeChoice): void {
+   }
+ }
+ 
+-/** A rope prayed to its end, added to the reader's own record (synced as before, shown nowhere). */
+-export function recordRopePrayed(choice: RopeChoice, startedAt: string): void {
+-  if (typeof window === "undefined") return;
+-  try {
+-    const raw = window.localStorage.getItem(SESSIONS_KEY);
+-    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+-    const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+-    list.push({ id, startedAt, knots: choice.knotCount, line: choice.line });
+-    window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(-500)));
+-    window.dispatchEvent(new CustomEvent(ROPE_EVENT));
+-  } catch {
+-    /* nothing is lost from the prayer itself */
+-  }
+-}
+-
+ function subscribe(onChange: () => void): () => void {
+   window.addEventListener(ROPE_EVENT, onChange);
+   window.addEventListener("storage", onChange);
+diff --git a/lib/prayers/storage.ts b/lib/prayers/storage.ts
+index 14693e55ec0206811c821a647ed97ef36cd8fbd8..4543affd18e226f96586ed9a0f5dfe864d0d7f3a 100644
+--- a/lib/prayers/storage.ts
++++ b/lib/prayers/storage.ts
+@@ -16,7 +16,7 @@
+ //   purify.intentions.living            JSON Intention[]
+ //   purify.intentions.departed          JSON Intention[]
+ //   purify.rope.sessions                JSON RopeSession[]    READ ONLY, see below
+-//   purify.rope.settings                left where it is, no longer read
++//   purify.rope.settings                the rope's own (lib/prayers/rope.ts)
+ 
+ import { useSyncExternalStore } from "react";
+ 
+@@ -386,10 +386,14 @@ export function intentionsForToday(now: Date = new Date()): {
+ //
+ // While it was down nothing deleted `purify.rope.sessions` or
+ // `purify.rope.settings` from a device, so a reader's old choice is read back
+-// as it was, and each rope prayed is added to the same sessions in the same
+-// shape. readRopeSessions() lets lib/prayers/sync.ts carry a device's sessions
+-// up to the reader's own account. Nothing displays them and nothing adds them
+-// up.
++// as it was. readRopeSessions() lets lib/prayers/sync.ts carry the sessions
++// from then up to the reader's own account. Nothing displays them and nothing
++// adds them up.
++//
++// The rope of 2.1 keeps no session. For its first days it did (from
++// 2026-12-19 in the code, from 2026-12-26 on the website), while the privacy
++// page said that nothing new is recorded, so a session begun since then is
++// left out here and goes nowhere.
+ 
+ export type RopeSession = {
+   id: string;
+@@ -398,8 +402,11 @@ export type RopeSession = {
+   line: string;
+ };
+ 
++/** The day the rope came back. */
++const ROPE_BACK = "2026-12-19";
++
+ export function readRopeSessions(): RopeSession[] {
+-  return readJson<RopeSession[]>("purify.rope.sessions", []);
++  return readJson<RopeSession[]>("purify.rope.sessions", []).filter((s) => Boolean(s?.startedAt) && s.startedAt < ROPE_BACK);
+ }
+ 
+ // ── React hook helpers ──────────────────────────────────────────────────────
+diff --git a/lib/prayers/sync.ts b/lib/prayers/sync.ts
+index 21e40b29d0b16cf717ae1b4aa0500671ca0ceb30..1dd8a854763ddbe0ace47ac17ac3b3fca755afdc 100644
+--- a/lib/prayers/sync.ts
++++ b/lib/prayers/sync.ts
+@@ -54,12 +54,13 @@ function syncedRuleIds(): string[] {
+ type SyncPayload = {
+   completions: { ruleId: string; date: string }[];
+   intentions: { living: Intention[]; departed: Intention[] };
+-  // The prayer rope came down in 1.6 and records nothing new. The field
++  // The prayer rope came down in 1.6, and since it came back in 2.1 it keeps
++  // no record of a rope prayed (readRopeSessions, ./storage.ts). The field
+   // stays for two reasons: /api/prayer/sync refuses a body without it, which
+   // would stop the completions and the diptychs syncing too, and the sessions
+   // a reader recorded before are their own, so a device that still holds some
+   // goes on handing them to that reader's account. Nothing is pulled back
+-  // down: there is no screen left to show them.
++  // down: no screen shows them.
+   rope: { sessions: RopeSession[] };
+   // The names carried from the prayer wall (1.7.1, lib/prayers/wallNames.ts),
+   // those that have left included until their days are out, so another device
+diff --git a/lib/security/__tests__/ipKey.test.ts b/lib/security/__tests__/ipKey.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d3c55d9307897269b2f52362132c2b13c500688
+--- /dev/null
++++ b/lib/security/__tests__/ipKey.test.ts
+@@ -0,0 +1,80 @@
++// The privacy page says "Your IP itself is not stored", and the limiter's own table held it, in each key, for about an
++// hour (found 2026-12-27, docs/plans/v2.1/store-forms.md). A key now carries a scramble of the address that only the
++// server can make, and another one each day.
++
++import { execFileSync } from "node:child_process";
++import fs from "node:fs";
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { ipKey } from "../ratelimit";
++
++const ADDRESS = "203.0.113.7";
++const NOON = new Date("2026-12-27T12:00:00Z");
++const from = (ip: string) => new Headers({ "x-forwarded-for": ip });
++
++beforeEach(() => vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "a-key-for-this-test"));
++afterEach(() => vi.unstubAllEnvs());
++
++describe("what a limiter's key holds of a reader's address", () => {
++  it("is never the address, in any part", () => {
++    const key = ipKey(from(ADDRESS), NOON);
++    expect(key).toMatch(/^[\w-]{22}$/);
++    for (const part of [ADDRESS, "203.0", "113.7"]) expect(key).not.toContain(part);
++    expect(ipKey(new Headers({ "x-real-ip": "2001:db8::1" }), NOON)).toMatch(/^[\w-]{22}$/);
++  });
++
++  it("counts as before: one reader one key, two readers two, whichever header names them", () => {
++    const key = ipKey(from(ADDRESS), NOON);
++    expect(ipKey(from(`${ADDRESS}, 10.0.0.1`), NOON)).toBe(key);
++    expect(ipKey(new Headers({ "x-real-ip": ` ${ADDRESS} ` }), NOON)).toBe(key);
++    const many = new Set(Array.from({ length: 5000 }, (_, i) => ipKey(from(`10.0.${i >> 8}.${i & 255}`), NOON)));
++    expect(many.size).toBe(5000);
++  });
++
++  it("keeps those with no address in one bucket", () => {
++    for (const none of [new Headers(), from(""), from(" , 10.0.0.1")]) expect(ipKey(none, NOON)).toBe("unknown");
++  });
++
++  it("is the same all day and another the next day, so no row can be followed", () => {
++    const at = (iso: string) => ipKey(from(ADDRESS), new Date(iso));
++    expect(at("2026-12-27T00:00:00Z")).toBe(at("2026-12-27T23:59:59Z"));
++    expect(at("2026-12-28T00:00:00Z")).not.toBe(at("2026-12-27T23:59:59Z"));
++  });
++
++  it("cannot be made without the server's key", () => {
++    const key = ipKey(from(ADDRESS), NOON);
++    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "another-key");
++    expect(ipKey(from(ADDRESS), NOON)).not.toBe(key);
++  });
++
++  it("with no key on the server, is still never the address, and holds while it runs", () => {
++    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
++    const key = ipKey(from(ADDRESS), NOON);
++    expect(key).toMatch(/^[\w-]{22}$/);
++    expect(ipKey(from(ADDRESS), NOON)).toBe(key);
++  });
++});
++
++const code = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "app", "lib", "proxy.ts"], { encoding: "utf8", maxBuffer: 1 << 26 })
++  .split("\n")
++  .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && fs.existsSync(f))
++  .map((f) => [f, fs.readFileSync(f, "utf8")] as const);
++
++describe("no route writes a raw address into a limiter's key", () => {
++  it("reads the address in two places alone: here, and where a visit's city is worked out", () => {
++    const readers = code.filter(([, text]) => /get\(\s*["'](x-forwarded-for|x-real-ip|cf-connecting-ip|forwarded)["']/i.test(text)).map(([f]) => f);
++    expect(readers).toEqual(["lib/analytics/geo.ts", "lib/security/ratelimit.ts"]);
++  });
++
++  it("and a file that limits never holds what the second of them reads", () => {
++    const both = code.filter(([, text]) => /\brateLimited\(/.test(text) && /\bclientIp\b/.test(text)).map(([f]) => f);
++    expect(both).toEqual([]);
++  });
++
++  it("keeps every limit's window within one day, where the daily key cannot cut it in two", () => {
++    const windows = code.flatMap(([, text]) => [...text.matchAll(/\brateLimited\(\s*`[^`]*`,\s*([\d_]+)/g)].map((m) => Number(m[1].replaceAll("_", ""))));
++    expect(windows.length).toBeGreaterThan(100);
++    for (const w of windows) expect(86_400 % w).toBe(0);
++  });
++});
+diff --git a/lib/security/ratelimit.ts b/lib/security/ratelimit.ts
+index 63aa711d3b18ce3e36ef24d439b3335bf317f4a5..3894216b4b3f811a2302b56e82d1f7c787eb2a59 100644
+--- a/lib/security/ratelimit.ts
++++ b/lib/security/ratelimit.ts
+@@ -1,4 +1,7 @@
+ import "server-only";
++
++import { createHmac, randomBytes } from "node:crypto";
++
+ import { createAdminClient } from "@/lib/supabase/admin";
+ 
+ /**
+@@ -11,7 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
+  * limiter never takes the site down.
+  *
+  * Use:
+- *   if (await rateLimited(`track:${ip}`, 60, 120)) return new Response(null, { status: 429 });
++ *   if (await rateLimited(`track:${ipKey(req.headers)}`, 60, 120)) return new Response(null, { status: 429 });
+  */
+ export async function rateLimited(
+   key: string,
+@@ -37,18 +40,28 @@ export async function rateLimited(
+   }
+ }
+ 
++const PURPOSE = "purify:ratelimit:address:v1";
++
++/** For a server with no key (a developer's copy): made once, gone when it stops. */
++let ownKey: Buffer | null = null;
++
++/** A key for this one purpose, made from the service role key as lib/email/retention/firstWeekAsk.ts makes its own. */
++function purposeKey(): Buffer {
++  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
++  if (secret) return createHmac("sha256", secret).update(PURPOSE).digest();
++  return (ownKey ??= randomBytes(32));
++}
++
+ /**
+- * Extract a stable client IP for keying. Trusts the platform proxy's
+- * X-Forwarded-For (Render and most managed hosts set this); falls back
+- * to a constant so unknown clients all share one bucket (defensive).
++ * What a limiter's key knows a caller by: a scramble of their address that only this server can make, and another one
++ * each UTC day. Never the address: the key is written into public.rate_limits, and the privacy page says that the
++ * address is not stored. Every window divides a day, so no window is cut in two by the day's turn.
++ *
++ * The address is the platform proxy's X-Forwarded-For (Render and most managed hosts set this). A caller with none is
++ * "unknown", so all of them share one bucket (defensive).
+  */
+-export function ipKey(headers: Headers): string {
+-  const xff = headers.get("x-forwarded-for");
+-  if (xff) {
+-    const first = xff.split(",")[0]?.trim();
+-    if (first) return first;
+-  }
+-  const real = headers.get("x-real-ip");
+-  if (real) return real.trim();
+-  return "unknown";
++export function ipKey(headers: Headers, now: Date = new Date()): string {
++  const address = headers.get("x-forwarded-for")?.split(",")[0].trim() || headers.get("x-real-ip")?.trim();
++  if (!address) return "unknown";
++  return createHmac("sha256", purposeKey()).update(`${now.toISOString().slice(0, 10)}|${address}`).digest("base64url").slice(0, 22);
+ }

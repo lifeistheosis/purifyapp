@@ -3,11 +3,11 @@
 // docs/plans/v2.1/rope-build.md.
 //
 // What a reader chose on the rope before it came down in 1.6 is still on the device, untouched
-// (lib/prayers/storage.ts, "Sessions from the retired prayer rope"): `purify.rope.settings` (how many knots, which
-// prayer) and `purify.rope.sessions` (each rope prayed). The rope reads the settings back as they were kept, writes
-// them in the same shape, and adds each rope prayed to the same sessions, which the prayer sync already carries.
+// (lib/prayers/storage.ts, "Sessions from the prayer rope"): `purify.rope.settings` (how many knots, which prayer) and
+// `purify.rope.sessions` (each rope prayed then). The rope reads the settings back as they were kept, and writes them
+// in the same shape. It keeps no record of a rope prayed: the privacy page says so, and nothing ever read one.
 //
-// Nothing here adds them up. The old rope's own header records why: a number that only goes up is a score. The rope
+// Nothing here adds ropes up. The old rope's own header records why: a number that only goes up is a score. The rope
 // shows where the hand is on this rope, nothing more.
 
 import { useSyncExternalStore } from "react";
@@ -45,7 +45,6 @@ export type RopeChoice = { knotCount: KnotCount; line: RopeLine["id"]; look: Rop
 export const DEFAULT_ROPE: RopeChoice = { knotCount: 33, line: ROPE_LINES[0].id, look: "side" };
 
 const SETTINGS_KEY = "purify.rope.settings";
-const SESSIONS_KEY = "purify.rope.sessions";
 export const ROPE_EVENT = "purify:rope";
 
 /** What the old rope kept, every field optional: a device may hold any part of it, or none. `look` is 2.1's. */
@@ -85,21 +84,6 @@ export function writeRopeChoice(choice: RopeChoice): void {
     window.dispatchEvent(new CustomEvent(ROPE_EVENT));
   } catch {
     /* private mode or full: the choice holds for this visit */
-  }
-}
-
-/** A rope prayed to its end, added to the reader's own record (synced as before, shown nowhere). */
-export function recordRopePrayed(choice: RopeChoice, startedAt: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    const raw = window.localStorage.getItem(SESSIONS_KEY);
-    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
-    const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    list.push({ id, startedAt, knots: choice.knotCount, line: choice.line });
-    window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(-500)));
-    window.dispatchEvent(new CustomEvent(ROPE_EVENT));
-  } catch {
-    /* nothing is lost from the prayer itself */
   }
 }
 

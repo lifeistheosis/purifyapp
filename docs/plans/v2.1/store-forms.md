@@ -6,15 +6,14 @@ Read against: our privacy page (`components/legal/PrivacyText.tsx`), what the co
 
 **In one line:** our old notes name two or three kinds of data. The app now sends more, because of Community, the shop, Plus and reminders. Three old answers are plainly wrong: "no location", "no photos", and "use of the app is not tied to a person".
 
-## First: our privacy page says two things that are not so
+## First: two sentences of our privacy page, true again
 
-The forms must match the page, and the page is wrong here. Both are legal words, so nothing is changed without his yes. The page is live, and it is inside the apps too, so a mend for 2.1 must be in before the build's commit is named.
+The forms must match the page. On December 27 two of its sentences were found not to be so, on the website and in the apps. The page's words stay as they are; the code was mended to keep them.
 
-1. **The prayer rope.** The page says the rope "was removed in version 1.6" and "Nothing new is recorded." The rope is back in 2.1, and on the website since December 26. Each rope prayed to its end is kept on the device (when it began, how many knots, which prayer: `recordRopePrayed`, `lib/prayers/rope.ts`), and goes to the account of a reader who is signed in (`rope_sessions`, `lib/prayers/sync.ts`). Suggested, in English and German:
-   - *"Prayer rope sessions: when each rope you finished was begun, its knot count and the prayer line you chose, under purify.rope.sessions."*
-   - *"Gebetsschnur-Sitzungen: wann jede beendete Gebetsschnur begonnen wurde, ihre Knotenzahl und die gewählte Gebetszeile, unter purify.rope.sessions."*
-   - The page already says that a signed-in reader's prayer data goes to the account, the rope's table by name.
-2. **The internet address.** The page says "Your IP itself is not stored". It is not kept with a visit, but the guard against floods writes it down for about an hour (`rate_limits`, `lib/security/ratelimit.ts`). Two ways: say so on the page, or keep a scrambled form of it instead. I recommend the page for now, since the other changes the server. Suggested: *"Your IP itself is not kept with your visit. To stop floods and abuse, our server notes it for about an hour, then deletes it."* The clearing runs by chance, on about one request in a hundred, so on a quiet hour it can stay longer.
+1. **The prayer rope: "Nothing new is recorded."** Since the rope came back (December 19 in the code, December 26 on the website), each rope prayed to its end was kept on the device, and sent to the account of a reader who was signed in. Nothing ever read it. Now nothing is kept, and a session begun since December 19 is sent nowhere (`lib/prayers/rope.ts`, `readRopeSessions` in `lib/prayers/storage.ts`). The few rows that reached accounts since are the Overseer's to bring to Edgar.
+2. **The internet address: "Your IP itself is not stored."** The guard against floods wrote it into its own table for about an hour. Now it writes a scramble that only our server can make, and another one each day (`ipKey`, `lib/security/ratelimit.ts`).
+
+Both are in 2.1's build. The website has them from its next round (`desktop/page-true/page-true.patch`): **until that is live, the page is still not true there.**
 
 ## Google Play: "Data safety"
 
@@ -50,9 +49,9 @@ App content, Data safety. In Google's order. "Differs" is against `docs/launch/S
 | **App interactions** | Required | Analytics, App functionality, Personalization | Pages opened, without a name. With an account: what new things were seen, the place in a book, the streak | **Yes:** it is tied to a person now |
 | **In-app search history** | Required | Analytics | Only a search that found nothing: its words, without a name, for 90 days | **Yes, new** |
 | **Other user-generated content** | Optional | App functionality | Posts, replies, campaigns, notes, the journal, the names prayed for | **Yes, new** |
-| **Other actions** | Optional | App functionality | Follows, reactions, a finished rule, a rope prayed | **Yes, new** |
+| **Other actions** | Optional | App functionality | Follows, reactions, a finished rule | **Yes, new** |
 | **Crash logs** and **Diagnostics** | Required | Analytics, App functionality | What failed, the page, the app's version. No name, 14 days | **Yes, new** |
-| **Device or other IDs** | Required | App functionality, Analytics, Fraud prevention and security | A phone's address for reminders, a cart's number, a visit's own number, the internet address for an hour | **Yes, new** |
+| **Device or other IDs** | Required | App functionality, Analytics, Fraud prevention and security | A phone's address for reminders, a cart's number, a visit's own number. To stop floods, a scramble of the internet address, never the address, for about an hour | **Yes, new** |
 
 **Leave unticked:** precise location, race, sexual orientation, other personal info, card details (typed on Stripe's or Google's own page, never seen by us), credit score, other financial info, health and fitness, emails, SMS, videos, all audio, files, calendar, contacts, installed apps, web browsing, other performance data.
 
