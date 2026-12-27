@@ -91,6 +91,7 @@ The rule is written once, `lib/reader/pullFrom.ts`, with its test. `pullOnward.t
 | The website's chapter | `chapter-end.patch`, in `usePullOnward.ts` | 27 cases, `tools/panel.mjs`; in the app's export `tools/sheets.mjs` |
 | 2.1's own build: the Bible, a work, a council | `for-2.1.patch`, in `KeepScrolling.tsx` and `KeepReading.tsx` | The same cases on a website build of it, all three pages. Updates walks it in the app's export |
 
+- `for-2.1.patch` is on the branch since `5bb952d8`. So `chapter-end.patch` lies clean on round 2's base (`8b3a9dcd`), and on the branch it clashes in two files, `KeepScrolling.tsx` and `pullOnward.test.ts`, settled as the next line says. `after.patch` lies clean on both.
 - **When `main` is taken in after December 29:** `KeepScrolling.tsx` goes and `usePullOnward.ts` stays, with the rule in it; `KeepReading.tsx` stays as `for-2.1.patch` made it; `pullFrom.ts` and its test are the same in both. In `pullOnward.test.ts` the last test then names `usePullOnward.ts` and `KeepReading.tsx`.
 - **Until then a Father's work and a council on the website keep the fault,** since round 2 was to change nothing but a chapter's end.
 - In `sheets.mjs` the case "a verse's card, tall tablet" says BAD on the new end: the last verse has left the screen there, so no card is opened and the swipe is a plain pull.
