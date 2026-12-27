@@ -1,10 +1,10 @@
 # A gift's days are never lost to the store
 
-**State, December 27, 2026, 17:15 UTC: nothing of it is live.** Edgar typed "yes build the mend" in its builder's chat (seen at 14:25 UTC), in answer to: "as a saved patch, with nothing going live". So nothing in production is touched or read, and **his typed word comes again before any of it goes up.** Finding F-53. What each part does, how it was tried and what it leaves: `built.md`.
+**State, December 27, 2026, 17:43 UTC: built, saved, and nothing of it is live.** Edgar typed "yes build the mend" in its builder's chat (seen at 14:25 UTC), in answer to: "as a saved patch, with nothing going live". So nothing in production is touched or read, and **his typed word comes again before any of it goes up.** Finding F-53. What each part does, how it was tried and what it leaves: `built.md`.
 
-- **Done: part 1,** `days-are-safe.patch`. No word of a store takes a gift's days. It is whole by itself, and proved on the tree of rounds 2 and 3 that may go up.
-- **Written before the word came to leave it for later: part 2,** `the-box-says-so.unfinished.patch`. The box, the plan's page and the admin say that a gift waits. What is not run of it stands in `built.md`, "Not checked".
-- **Next:** a checker of its own reads part 1, from January 1.
+- **Part 1,** `days-are-safe.patch`: no word of a store takes a gift's days. Whole by itself.
+- **Part 2,** `the-box-says-so.unfinished.patch`: the box, the plan's page and the admin say that a gift waits. The picture: `the-box-says-so.png`.
+- **Next, from January 1:** the one line that `built.md` names first, then a checker of its own, on both.
 
 - **Today, live:** somebody who pays opens a gift and has all its days, until their store writes to us again: a renewal, the renewal turned off, one failed card. Then the whole gift is gone, and nobody is told. It takes gifts that were paid for too, the year sold at purifyapp.net/give among them. Whoever opens a gift first and then buys, or starts a trial, loses the rest of it the same way.
 - **With the mend:** every day of it is there once their plan is over. The rule is below. It needs no SQL.

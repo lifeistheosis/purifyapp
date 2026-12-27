@@ -2,12 +2,18 @@
 
 December 27, 2026. For its checker, and for whoever puts it live. The rule, the order of the steps and what the queries may answer: `README.md`. Everybody here is made up: no row of production was read, and RevenueCat was never called.
 
-**Two patches, one after the other, over rounds 2 and 3** (`../round-3.json`, tree `d687d531284dc377adf53697dc820d462c53d988`, which has its checkers' yes). Each lies on plainly there, and over round 2 alone. Neither brings SQL, and nothing the apps call has changed its answer but for fields added.
+**Two patches, one after the other, over what is live:** main `419bd40d1`, tree `d687d531284dc377adf53697dc820d462c53d988`. Each lies on plainly there. Neither brings SQL, and nothing the apps call has changed its answer but for fields added.
 
-| | | Over both rounds | Over round 2 alone |
-|---|---|---|---|
-| `days-are-safe.patch` | **Part 1.** No word of a store takes a gift's days. For the server alone: nobody reads a new word | `e0fb23aea917924ef0eae0354b9590cf163bd85d` | `a93d4027e58cef7a0d4f5f5c6fe9224247ac94b3` |
-| `the-box-says-so.patch` | **Part 2.** The box, the plan's page and the admin say what is so | `247175abf305b4351e5627ef5ded1732a790fe73` | `fbdd4c6a96938f88ddb7ab84a35c89b336870922` |
+| | | The tree it makes |
+|---|---|---|
+| `days-are-safe.patch` | **Part 1.** No word of a store takes a gift's days. For the server alone: nobody reads a new word | `e0fb23aea917924ef0eae0354b9590cf163bd85d` |
+| `the-box-says-so.unfinished.patch` | **Part 2.** The box, the plan's page and the admin say what is so | `247175abf305b4351e5627ef5ded1732a790fe73` |
+
+## Where it was laid down, December 27, 2026, 17:43 UTC
+
+- **All of it is built, and no unit test fails.** Part 2 keeps "unfinished" in its name for one small fault, which its checker found, and because Edgar has not seen it.
+- **First, in January, that fault: one line, and a test for it.** Somebody has turned their Pro off, 52 days of it are left, and the older Plus in another store is over. They open 30 days of Plus. The box says "Until" a day 30 days away; within the hour the row has it right, 82. No day is lost. In `computeGiftGrant` (`lib/gifts/grant.ts`) a given Plus has to count from the later of the two days, Plus's and Pro's. The checker tried it in a copy: `box-day` 36 of 36, and the 917 tests beside it pass. It belongs in part 1, since the box of today says it too.
+- **Then the long trials that were not run,** in "Not checked", below.
 
 **Part 1 can go up alone.** Opening a gift is then as it is today: the box and the plan's page name the later day. At the store's next word the page names the store's day again, and the gift waits unseen until the plan is over. Its days are safe, and nothing tells them so before part 2. Nor him: before he gives to one who pays he still reads that the days are lost, which is then no longer so.
 
@@ -58,7 +64,7 @@ Turned off after it was on, a gift that waits is on nobody's row, so its owner h
 
 On the made-up house of the gift's checker: a real database with every migration, the real routes, made-up stores. **`GIFT_DAYS=2020-01-01` has to stand before each command there.** The house lets time pass by moving its dates back, to before the day the mend counts from; without it the mend leaves those gifts alone, on purpose.
 
-**Part 1.** The first seven rows are the very tree above; the others are its tree of 15:30 UTC, one guard in the hourly look younger.
+**Part 1.** The first seven rows, `not-leaving` and `longer-plus` are the very tree above. The rest is its tree of 15:30 UTC, which had yet to get one guard of the hourly look.
 
 | What | How it went |
 |---|---|
@@ -72,7 +78,9 @@ On the made-up house of the gift's checker: a real database with every migration
 | `pro-beside-plus`, `cannot-say`, `breaking`, `who`, `once`, `none`, `keeps`, `crossing`, `opened-and-written` | 259 lines, none fails |
 | `for-life`: Plus for life with this tree and without it | Asked 747,450 times, never another answer |
 | The two queries, with `GIFT_DAYS=off` | 41 of 41 |
-@@MONEY@@
+| `../pro-beside-plus/not-leaving.mjs` | 6 of 6 |
+| `../pro-beside-plus/longer-plus.mjs`, all but its last part, `race`, which was stopped on its way | 10 lines, none fails |
+| `../pro-beside-plus/gift-door.mjs`, a gift opened as a store's word lands: on both parts, stopped after 39 of its 68 lines | 584 of 624 crossings end as one of the two orders would. Of the other 40 it names 34: in each the member has more days until the next word, as "Known, and left" says, and never fewer |
 
 **Part 2**
 
@@ -86,7 +94,7 @@ On the made-up house of the gift's checker: a real database with every migration
 | The apps' export (Android), with a stand-in for the shop's catalogue | Builds, and holds the new words |
 | `scripts/apps-compat.mjs`: the apps that the stores serve | Still served whole. What they ask answers as before, with fields added |
 
-The house walked part 1 over the rounds as they stood at 15:30 UTC. Since then the rounds changed Today, Theology, the walk and how a phone keeps its plan and prayers (`lib/entitlements/client.ts`, `lib/prayers/sync.ts`): nothing on the server, and none of these files.
+Since 15:30 UTC the rounds changed Today, Theology, the walk and how a phone keeps its plan and prayers (`lib/entitlements/client.ts`, `lib/prayers/sync.ts`): nothing on the server, and none of these files.
 
 **Three of the checker's trials fail on lines that are not this mend's:**
 
@@ -101,7 +109,7 @@ The house walked part 1 over the rounds as they stood at 15:30 UTC. Since then t
 
 ## Known, and left
 
-- **A gift that does not wait and a store's word in the same second** can leave its days twice, until the next word. Never less. The look passes over a gift that was opened less than two minutes ago, so it cannot do the same.
+- **A gift that does not wait and a store's word in the same second** can leave its days twice, until the next word. Never less. The look passes over a gift that was opened less than two minutes ago, so it cannot do the same. It could be closed: the claim would ask the rule for the day, as the look does, and not add to what stands.
 - **A plan from before the words were kept** is known by its row alone. It is forgotten once the row's name is "gift", and in the App Store and by the product's name once a newer one begins there, until its own next word.
 - **What the first look does once it is live:** a member whose row holds less than their opened gift, for whatever reason, has the days within the hour. Each is in the activity log (`gift.days`).
 - **The look only adds.** Where a plan has gone to another account after a gift was put on top of it, the row still says that it renews, until the next word.
@@ -115,7 +123,10 @@ The house walked part 1 over the rounds as they stood at 15:30 UTC. Since then t
 
 ## Not checked
 
-What RevenueCat really sends, and the names of our products in production (`what-the-stores-say.sql`). Of part 2, not run yet: the whole unit suite, the types and the apps' export on the tree above, and its picture for him.
+- **What RevenueCat really sends,** and the names of our products in production (`what-the-stores-say.sql`).
+- **The lives of members without a gift,** with the mend: `lives:well`, `:crossed`, `:silent`, `:weeks`, `:forever`, `:stays`. The checker says why they matter most, and what else was tried in memory alone: the last section of `docs/handoffs/admin.md`.
+- **`gift-door` and `longer-plus` to their ends,** and either with `GIFT_DAYS=off`.
+- The iPhone's export, a real phone, Safari and Firefox.
 
 ## To see it again
 
@@ -124,8 +135,11 @@ R=docs/plans/v2.1/desktop/gift/check/run.mjs      # from the repository's root; 
 GIFT_DAYS=2020-01-01 node $R <the tree> a-paying-member --built
 GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal LIVES=60 DAYS=45 SEED=61 node $R <the tree> lives:gifts --built
 GIFT_DAYS=off node $R <the tree> ../../gift-days/trial/queries --built
+GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal node $R <the tree> box-day --built      # the checker's own: the day the box names
 GIFT_DAYS=2020-01-01 SHOTS=<a folder> node $R <the tree> ../../gift-days/trial/waits --built      # part 2; one part: waits:kinds, slow, look, words, apps, admin
 node docs/plans/v2.1/desktop/gift/check/for-life.mjs <the tree> <the rounds without it>
-LIVES=18000 npx vitest run lib/gifts/__tests__/days.test.ts      # in the tree
-node docs/plans/v2.1/desktop/gift/check/breaks.mjs ../../../gift-days/trial/breaks <the tree>
+LIVES=18000 npx vitest run lib/gifts/__tests__/days.test.ts --testTimeout=900000      # in the tree
+LIVES=60 node docs/plans/v2.1/desktop/gift/check/breaks.mjs ../../../gift-days/trial/breaks <the tree>
+# the money mends' own trials want gift/check/ around them: copy that folder, put them in, and run its run.mjs
+# the apps' export wants a shop with a piece in it: ../front-page/checks/stand-in.mjs, and NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3977
 ```

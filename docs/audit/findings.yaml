@@ -2365,7 +2365,7 @@ findings:
       nothing more (14:25 UTC), in docs/plans/v2.1/desktop/gift-days/, without
       SQL: a gift's day is used only on a day that nobody paid for, and the day
       is worked out anew at each word from what is already kept.
-      days-are-safe.patch is the mend. the-box-says-so.patch, over it, says so
+      days-are-safe.patch is the mend. the-box-says-so.unfinished.patch, over it, says so
       to the reader and to the admin. The fault is live until the first is up. A
       gift that a word takes after December 27, 2026, 15:00 UTC comes back by
       itself within the hour once it is.
@@ -2743,7 +2743,7 @@ findings:
       it and keeps the row as it was in the activity log, so each one can be
       found and put back. Only an admin can press it.
     evidence: app/api/admin/subscriptions/comp/route.ts (the upsert, and the comment over it); components/admin/tabs/SubscriptionsTab.tsx:491
-    action: built in F-53's second patch (docs/plans/v2.1/desktop/gift-days/the-box-says-so.patch). Each day is written only where it is the later one, and where that changes nothing the admin is told so. A comp of Plus no longer takes a Pro off, which was once meant, so the owner sees that first. Until it is live, a gift in place of a comp for anyone who pays
+    action: built in F-53's second patch (docs/plans/v2.1/desktop/gift-days/the-box-says-so.unfinished.patch). Each day is written only where it is the later one, and where that changes nothing the admin is told so. A comp of Plus no longer takes a Pro off, which was once meant, so the owner sees that first. Until it is live, a gift in place of a comp for anyone who pays
     safe_to_automate: false
     review: owner
 
