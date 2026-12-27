@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 13:29 · Overseer · The days are put in order: round 2 on December 28, what 2.1 needs of the website on the 29th, Theology and Job on the 30th, nothing on the 31st, the rest after January 1 (`desktop/README.md`). What Ven is asked and told with round 2 stands ready (`desktop/round-2-tell.md`)
+- 13:27 · Updates · Orthodox History is built whole: 1,408 bishops of twelve Churches, 1,311 pages of their own, 19,647 tests pass (`desktop/history/README.md`). It lies plainly over the front page and waits for a fresh checker and the priest
+- 13:27 · Checker · 2.1's gate: one more of the shop's pressed buttons, on its support page. It goes into the move, with any other pill found in the next minutes
 - 13:20 · Overseer · F-66 and F-64 stand in round 2, right behind F-61: tree `5a87742f`, the very one their checker names
 - 13:19 · Overseer · The gate's last small finds go into the move while its files are open: the shop's two buttons under each other on a phone, the pen in place of two musical notes, no grey bar on a gift not found, and "Feast day" over a feast in place of "Today's Saint". With them it is closed
 - 13:17 · Checker · Money: yes to F-66 (a gift opened in the moment a store writes) and to F-64 (who steps up to Pro is not asked why they leave), after 4,660 plays on a real database. Before the push Edgar's one paste must say that the server may mark a gift
