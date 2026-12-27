@@ -5,12 +5,10 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 | Piece | Tree | May it go live |
 |---|---|---|
 | A chapter's own end | `757db5f7`, the same files in `66228db6` and `c5a8c83c` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. The apps' own build of it I walk last |
-| A new reader's first steps, on a phone and a tablet | `699f074a` | **No, as it stands.** A phone held on its side is trapped at the church step, and on the website the first week and the reminders never come back |
-| The first steps, on a computer | none yet | Its new look is being laid in. I look when it stands |
+| A new reader's first steps, on a phone, a tablet and a computer | `66228db6`, the same files in `90330e7f` | **Yes, together with the week's card on Today and not before it.** All my points are mended but that one, and its card is built |
 | The wide notifications | `2ba560da`, the same in `757db5f7` | **Not yet: small mends.** On a tablet the reason a post was taken down is cut off, other windows come up over the open panel, a keyboard cannot see where it stands in it, and the keys move the page behind |
-| What comes from the first steps' builder: the two cards on the website's Today | none yet | Ven sees it in a picture first |
-| Discover (way B), Traffic | none yet | Not in the tree yet |
-| The gift of Plus, the mend for a given Pro, the ten saints and the share button | | Other checkers' |
+| The week's card and the reminders on the website's Today (`today-week.patch`) | not in the tree yet | Ven sees it in a picture first, then I walk it |
+| The gift of Plus, the mend for a given Pro, the ten saints and the share button, Discover, Traffic | | Other checkers' |
 
 **How it was looked at.** Two production builds side by side on one machine, the new tree and the same tree without the piece, and https://purifyapp.net read beside them. Input went through the browser's own door for touches, wheel and keys, not through a page's script. The database was a stand-in; no reader was real, nothing was sent anywhere, and every count was caught at the door. All of it was Chromium.
 
@@ -69,56 +67,70 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 
 ---
 
-# A new reader's first steps: a phone and a tablet
+# A new reader's first steps: a phone, a tablet and a computer
 
-**May it go live: no, for the tree `699f074aebc8cc6f3757802918d47ad3e6224dc7`.** Written on December 27, 2026, on what will not change with the new look for a computer. That look I check when it stands.
+**May it go live: yes, for the tree `66228db674464d44ee97057e3c0560a928584313`, together with the week's card on Today and not before it.** Its files stand unchanged in `90330e7fc380511dd2fc6ad3248890dfd0e9200c`. Written on December 27, 2026. My first word, on `699f074a`, was no; what it asked for is mended. The card (`first-steps/today-week.patch`) came this morning, is not in the tree yet and is not walked by me yet.
 
-**Why:** nearly all of it is right, and it is shorter and clearer than what is there today. But one step traps a phone held on its side, and on the website two promises are not kept.
+**Why:** it is shorter, clearer and more beautiful than what is there today, it works for every reader I could make up, and a computer has a way of its own that matches the drawing Edgar said yes to. One promise still waits for its other half: the last step names seven days, and only the card on Today names them again.
 
-## List 1: what is worse than today
+## My points, looked at again
 
-Worst first.
+1. **The church step trapped a phone held on its side.** Mended. At 667x375, 844x390, 844x340, 740x360, 740x300, 568x320, and at 390x844 with the text at 200%, the whole step scrolls, and the day, Continue and "I am a priest or deacon" stay at the foot in reach; in 21 languages at seven low sizes. With a phone's keyboard up under the search the list, the choice and Continue all stay in sight.
+2. **On the website the first week never came back**, and
+3. **the reminders were asked nowhere.** Not in this tree. After Begin the website names no day again, on a phone or a computer. The card for both is built. It goes up with the steps.
+4. **A week begun on a Saturday.** Mended, by the code for every first day and four kinds of reader, and by a walk: "Thursday, Find a parish. Friday, Your first Liturgy."
+5. **One reader counted as two.** Mended. All the way back, loaded again, in again and through to Begin: no screen counted twice.
+6. **An account made by email.** Counted at once, as today.
+7. **Also mended**, though today's welcome has the same: Tab stays inside the steps, on and back; each step is named to a screen reader by its own question; and a priest who goes back and answers "Coming back", or that he is not Orthodox, has no request sent.
 
-1. **The church step traps a phone held on its side.** Must be mended first. "Do you go to an Orthodox church?" is the only step that does not scroll whole (`components/onboarding/first/FirstSteps.tsx`, `step === "church" ? "overflow-hidden"`; the list in `YourChurch.tsx` keeps at least 116 px). Below about 430 px of height, Continue stands under the screen and no finger brings it up: at 667x375 it is at 376 to 427 and stays there. Every phone on its side is lower than that. The reader can choose a Church, and then only Skip. The same at 200% zoom on a phone. "I am a priest or deacon" is out of reach a little sooner, below about 540 px. Today's welcome scrolls on every step at that size and every button is reached. What should be: where the step is lower than what it holds, it scrolls whole, as the others do.
-2. **On the website the first week never comes back.** The last screen names seven days ("Sunday: Your first Liturgy"), and after Begin the website never names one again. I came back on the Thursday and on the Sunday: nothing on Today, nothing on the front page. The card that carries the week stands only on the apps' Today (`components/today/TodayMobileV3.tsx`); the website's Today (`components/prayers/PrayersTodayClient.tsx`) has none. At the end of the first day's page "Back to Today" opens the front page. Today's welcome has the same gap, but it says only "Seven steps, one a day"; named days make it a promise. The Overseer has taken it up: the card comes to the website's Today as a patch of its own, which Ven sees first.
-3. **On the website the reminders are asked nowhere.** The same cause. Today's welcome asks someone who has just made an account about prayer reminders, morning and evening, on the website too. The new steps leave that to a card on Today, which only the apps have. The same card would offer the account again to someone who went on without one. It comes with the same patch.
-4. **A week begun on a Saturday reads backwards** for someone who has no parish: "Sunday, Your first Liturgy. Monday, Find a parish." Being mended. Begun on any other day it reads right; begun on a Sunday the parish stands on the Friday and the Liturgy's guide on the Saturday, its eve.
-5. **One reader can be counted as two.** Being mended. All the way back to the front page and in again counts every screen a second time (`writeFirstMark(null)` forgets what was seen).
-6. **An account made by email on a computer is counted late.** Being mended. It is counted as made only when a page is next loaded, where today it is counted at once. Someone who closes the tab from there is not counted.
+## List 1: what is worse than today, and what is small
+
+1. **The week without its card**, as above. The only thing that holds it back.
+2. **No test holds these mends.** I broke 35 things one at a time. The steps' own tests caught ten. The other 25, all at once, against the whole suite: only the count's version was noticed. So the low window, Tab, the names, the email account, the reader counted twice and the priest's request can each come back without a red light. The builder's walks (`low.mjs`, `keys.mjs`, `roads.mjs`) would see most of it, but nothing makes anyone run them. What is private is safe either way: the server takes neither "priest" nor a Church's name as an answer (`isCountAnswer`, `lib/onboarding/counting.ts`). Not for this push; soon after it.
+3. **Small, for its builder, none of it stops it:**
+   - A picture beside the steps that never arrives leaves the browser's broken mark in the corner (`first/Side.tsx`; the small icon hides itself).
+   - On a low window whoever comes back to the Churches does not see which one they chose: only the list is scrolled to it, and there the list does not scroll (`first/YourChurch.tsx`).
+   - On a computer 1024 wide "Fast-free" breaks at its hyphen.
+   - The rules for a low window end at 719 high, so at 1280x720 the week scrolls by 12 px, and by 39 to 53 in French, Greek, Filipino and Georgian. Nothing is hidden by it, only the room under the button.
+   - The prayer breaks "Son of God, have / mercy on me, a sinner." A break after "Son of God," reads as it is prayed. It stands so in the drawing he approved.
+   - A day's large icon is 600 px wide, and at 2560 it is drawn at twice that: a little soft.
 
 ## List 2: what a visitor sees change
 
-1. On a computer, "Open Purify" leads to one short prayer before anything is asked: the Jesus Prayer under the face of Christ, "Amen" or "Not now".
-2. The welcome's first screen and its list of what Purify holds are gone.
-3. "Where are you coming from?" is as it was, without the glow.
-4. One question in place of two: "Do you go to an Orthodox church?", with every Church by name. The day at its foot becomes that Church's own as it is chosen: December 13's saints for a Church on the Old Calendar.
-5. The week by name, with its first day's button, in place of "Setting up your space".
-6. A phone's front page asks nothing, as today; there the steps begin at the account, when someone opens the sign-up.
+1. On a computer, "Open Purify" leads to one short prayer before anything is asked: the Jesus Prayer beside the face of Christ, "Amen" or "Not now".
+2. On a computer one picture stands the whole height of the left side while the words change on the right: Christ, then the day's own icon or a church by night with the day's name, then the picture of the first day. "Where are you coming from?" and "What are you looking for?" have the whole screen.
+3. The welcome's first screen and its list of what Purify holds are gone.
+4. "Where are you coming from?" is as it was, over the horizon's line without its glow.
+5. One question in place of two: "Do you go to an Orthodox church?", with every Church by name. The day becomes that Church's own as it is chosen: December 14's saints for a Church on the Old Calendar.
+6. The week by name, with its first day's button, in place of "Setting up your space".
+7. A phone's front page asks nothing, as today; there the steps begin at the account, when someone opens the sign-up.
 
 ## The same on both (already so today)
 
-1. **Tab leaves the steps** after the last button and walks into the page hidden behind them, in today's welcome too. Small to mend while the files are open.
-2. Neither has a way in, on its account screen, for someone who already has an account.
-3. The browser's or phone's own Back leaves to the page before. Coming back, the reader stands at the same step.
-4. The Georgian card "What the Orthodox believe" loses its last letter at 390 wide, and "Kirchengeschichte" runs a little past its card at 320.
-5. The site's own note about less motion stands over the lower part of a phone until it is answered.
-6. The dialog tells a screen reader "Welcome to Purify" on two steps, where the question would be better.
+1. Neither has a way in, on its account screen, for someone who already has an account.
+2. The browser's or phone's own Back leaves to the page before. Coming back, the reader stands at the same step.
+3. The Georgian card "What the Orthodox believe" loses its last letter at 390 wide, and "Kirchengeschichte" runs a little past its card at 320.
+4. The site's own note about less motion stands over the lower part of a phone until it is answered.
+5. The saints' names of the day are in English in every language.
+6. Not this piece: the front page logs an error at every load in Georgian and Nepali, on the live site too (React 418: the text it was sent is not the text it draws). Nothing is seen of it.
 
 ## Checked and well
 
-- **Every road**, on a computer from the front page and on a phone from the sign-up: without an account, with an account by email, with one that waits for its mail, every Skip (the prayer's "Not now", the three questions, the priest's screens, the week), back from every step, and the page loaded again on every step (the same step, the same answers, nothing counted twice). Afterwards the page works at once, and Back leads to the page before.
-- **Who meets them**: after them nobody is asked again. Whoever has been through today's welcome never meets them, whoever stands in the middle of it finishes it, a reader of an earlier version meets "Welcome back" as today, and an account that has answered on another device is asked in today's form. An account made a minute ago meets the three questions. Someone on the way to a gift (`/signup?next=/gift`) is asked nothing.
-- **The number that opens it**, at 0, 0.5 and 1. Turned to 0 while a reader stands at their Church, they go on in today's questions.
-- **Its code late or lost**: two seconds late, the steps come; six seconds late, or never, today's welcome comes in their place.
-- **A priest, in and back out**: nothing is counted of who is a priest or of a Church someone names, and nothing of it is sent before the end. A priest who goes back and says he is not Orthodox sends no request for the clergy's seal. One edge: who goes back and answers "Coming back" in place of his Church still has his request sent, though that answer never shows him the clergy's line again. A nit, since the team reads every request by hand.
-- **The day under the Churches** on Nativity, Theophany, Pascha East and West, for a Church on each calendar.
-- **Less motion**: nothing moves at all. **The keyboard**: the whole way, with the focus on each new step. **200% zoom**, but for the church step. **Arabic and Urdu**: mirrored right. **21 languages** on every step at 320, 360, 390 and 820: nothing new is cut. **22 palettes and looks** by the house's own check with the pixels.
+- **A computer's own way**, in English at ten sizes from 1024x600 to 3440x1440 and in 21 languages at four: nothing over anything else, every button in sight or a scroll away, and nothing cut but the last letter of one Georgian card at 1024x600. Zoomed to 150 and 200% it becomes the tablet's or the phone's way, and all of it is reached. By eye in English, French, German, Russian, Georgian, Arabic and Urdu.
+- **The picture and the day** on ordinary days, the Nativity by the Old Calendar, Theophany, Pascha East and West, with and without a large icon, for Churches of both calendars. A phone fetches none of it.
+- **Every road, walked again on a computer**: every Skip, every step loaded again (same step, same answers), back from every step, the browser's Back and Forward, a priest in the United States with his parish and one abroad, and who does and does not meet the steps.
+- **The window made narrower and wider in the middle of every step**, nine sizes: nothing chosen or typed is lost, and the keyboard's place stays.
+- **The keyboard alone**, the whole way at two sizes: every stop inside, in sight and ringed. **Less motion**: nothing moves. **22 palettes and looks** on nine screens of a computer, by the house's own check with the pixels.
+- **A phone and a tablet beside the earlier tree, pixel by pixel**: only the horizon's glow is gone, and on a tablet the list of Churches is a row taller.
+- **What is counted**: one line for each screen, nothing of who is a priest or of a Church someone names, nothing sent anywhere else. `/api/admin/onboarding` and `/api/track/event`, read against the store builds: fields are added, none is lost.
+- **From the first look, untouched since**: the number that opens it (0, 0.5, 1), its code late or lost, and 21 languages on every step at 320, 360, 390 and 820.
+- **The tree**: types, lint, the whole unit suite (19,144 tests), the website's build, and `apps-compat.mjs`, which refuses nothing.
 
 ## What I did not check, and why
 
+- The week's card on Today: I walk it when it is in the tree.
 - Signing in with Google or Apple: it cannot be tried here.
 - A real phone, Safari and Firefox.
-- The look from 1024 wide: it is being replaced.
 - The steps inside the apps: they come with 2.1's own build.
 - Whether the new words are right in each language. I looked at them for what is cut, not for what they say.
 
