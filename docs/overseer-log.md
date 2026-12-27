@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 15:35 · Updates · The phone's menu scrolls inside itself, so Plus is reached on a small iPhone: in round 2 (`menu-scrolls/`), its tree now `51a6541616aa`
+- 15:29 · Checker, round 3 · One more case on Today, kept for a reader without a signal: two lines, being mended. The joined tree waits for it
+- 15:24 · Updates · 2.1's named commit moves once more, two files: the sync page could say "saved" to a reader without Plus, and a member heard "no" when the accounts' server was down. A small website patch comes with it. Run 52127165378 is stopped when the new commit has its name
+- 15:20 · Updates · Today's first two mends are in; 19,668 tests and the website's build pass on both rounds together (`6f429bfd73d0`)
 - 15:14 · Updates · Saved verses: the mend is built in one small SQL file, 34 checks right, held in `docs/plans/v2.1/saved-places/`. The gift's checker reads it, then it goes to him. Its second half, removals that hold on every phone, is the first thing for January
 - 15:14 · Checker, round 2 · Live today and no fault of the round: on a phone's browser the menu does not scroll, so "Plus" cannot be reached in an iPhone's Safari. A small mend is being made for tonight's push (`docs/plans/v2.1/desktop/menu-scrolls/`)
 - 15:09 · Overseer · Both rounds as one tree with 2.1's last mends (`7a6c88701217`) are proved but for the pages' dates: 19,664 tests and the website's build
