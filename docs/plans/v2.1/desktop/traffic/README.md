@@ -1,6 +1,6 @@
 # Traffic on a phone, built for the website
 
-**State: finished by its builder, December 27, 2026. Waiting for a fresh checker.** Beside the rounds of `../README.md`. It is `../../traffic-phone/chart-days.patch` and then `../../traffic-phone/draft.patch`, whole, with nothing added. Built in a copy outside the repository; no app code of it is on the branch.
+**State: the checker's eight are mended, December 27, 2026; the last proof is running.** Its word is in `check.md`. Beside the rounds of `../README.md`. It is `../../traffic-phone/chart-days.patch` and then `../../traffic-phone/draft.patch`, whole, with nothing added. Built in a copy outside the repository; no app code of it is on the branch.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/traffic/traffic.patch`. It takes the place of the two drafts: lay this one alone. It shares no file with the gift's patch, and lies on the branch and on round 2 alike.
 

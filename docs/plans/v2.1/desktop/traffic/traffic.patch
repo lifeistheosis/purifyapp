@@ -20,6 +20,29 @@ index 5410660c8..2030a57b3 100644
  }
  
  .adm-canvas {
+diff --git a/app/api/admin/sources/route.ts b/app/api/admin/sources/route.ts
+index df850287e..28522052f 100644
+--- a/app/api/admin/sources/route.ts
++++ b/app/api/admin/sources/route.ts
+@@ -48,6 +48,9 @@ const MOST_ROWS = 250_000;
+ 
+ const NO_STORE = { headers: { "Cache-Control": "no-store" } };
+ 
++/** Every place by name, short of a flood of made-up ones. The list stopped at twelve and said nothing of it. */
++const MOST_PLACES = 200;
++
+ export async function GET(req: Request) {
+   const admin = await getAdminUser();
+   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+@@ -93,7 +96,7 @@ export async function GET(req: Request) {
+       range,
+       windowDays,
+       since,
+-      ...rollupArrivals(rows),
++      ...rollupArrivals(rows, MOST_PLACES),
+       partial: counted > MOST_ROWS ? { rows: rows.length } : null,
+       generatedAt: new Date().toISOString(),
+     },
 diff --git a/components/admin/ActivityFeed.tsx b/components/admin/ActivityFeed.tsx
 index 9661febaf..942ed3080 100644
 --- a/components/admin/ActivityFeed.tsx
@@ -542,10 +565,33 @@ index f9f2dabf4..e8395e55f 100644
    );
  }
 diff --git a/components/admin/daily/parts.tsx b/components/admin/daily/parts.tsx
-index 67ed4e7e9..205a7d9ee 100644
+index 67ed4e7e9..9c6079b42 100644
 --- a/components/admin/daily/parts.tsx
 +++ b/components/admin/daily/parts.tsx
-@@ -422,7 +422,8 @@ export function TrendLine({
+@@ -37,8 +37,11 @@ export function Segmented<T extends string>({
+   /** What the switch chooses, for a screen reader. */
+   label: string;
+   scroll?: boolean;
+-  /** Fill the width, each segment an equal share (the phone's period switch). */
+-  stretch?: boolean;
++  /**
++   * Fill the width, each segment an equal share (the phone's period switch). "words" gives each its own word's width and
++   * shares out what is left: in five equal parts of a phone "This month" ran out of its button, dark on dark.
++   */
++  stretch?: boolean | "words";
+   /**
+    * 44px segments on a touch screen, the admin's thumb target: the period switches on a phone, and the phone menu's
+    * Operations | Owner (his word, 2026-12-14: "yes make the period buttons 44px"). Set by `adm-seg-tall` in
+@@ -76,7 +79,7 @@ export function Segmented<T extends string>({
+           type="button"
+           aria-pressed={value === id}
+           onClick={() => onChange(id)}
+-          className={"adm-seg-btn font-sans" + (stretch ? " flex-1" : "") + (tall ? " adm-seg-tall" : "")}
++          className={"adm-seg-btn font-sans" + (stretch === "words" ? " flex-auto !px-1.5" : stretch ? " flex-1" : "") + (tall ? " adm-seg-tall" : "")}
+         >
+           {text}
+         </button>
+@@ -422,7 +425,8 @@ export function TrendLine({
    const max = Math.max(1, ...values, ...(before ?? [])) * 1.12;
    const x = (i: number, n: number) => (i * W) / Math.max(1, n - 1);
    const y = (v: number) => height - (v / max) * height;
@@ -555,7 +601,7 @@ index 67ed4e7e9..205a7d9ee 100644
    const last = values.length - 1;
    const canPick = Boolean(days && days.length === values.length);
    const picked = canPick && pick && pick.of === values.length ? pick.i : null;
-@@ -510,7 +511,7 @@ export function TrendLine({
+@@ -510,7 +514,7 @@ export function TrendLine({
            ))}
            {soFar ? (
              <>
@@ -564,11 +610,21 @@ index 67ed4e7e9..205a7d9ee 100644
                <path
                  d={`M${x(last - 1, values.length).toFixed(1)},${y(values[last - 1]).toFixed(1)}L${x(last, values.length).toFixed(1)},${y(values[last]).toFixed(1)}`}
                  fill="none"
+@@ -562,7 +566,8 @@ export function TrendLine({
+             />
+             <span
+               aria-hidden
+-              className="pointer-events-none absolute top-1 whitespace-nowrap rounded-[var(--adm-radius-sm)] border px-1.5 py-0.5 font-sans text-eyebrow tabular-nums"
++              // A picked day's count, or its money, is a figure like any other: the eye hides it.
++              className={`pointer-events-none absolute top-1 whitespace-nowrap rounded-[var(--adm-radius-sm)] border px-1.5 py-0.5 font-sans text-eyebrow tabular-nums ${SENSITIVE}`}
+               style={{
+                 left: `${at}%`,
+                 // The label stays inside the card at either end.
 diff --git a/components/admin/map/HeatMap.tsx b/components/admin/map/HeatMap.tsx
-index e758b2a82..6ce386f5b 100644
+index e758b2a82..c17f71101 100644
 --- a/components/admin/map/HeatMap.tsx
 +++ b/components/admin/map/HeatMap.tsx
-@@ -29,7 +29,7 @@
+@@ -29,12 +29,14 @@
   * keyboard and a screen reader (they open the same card through `chosen`).
   */
  
@@ -577,7 +633,14 @@ index e758b2a82..6ce386f5b 100644
  
  import { heatStep, heatThresholds } from "@/lib/admin/map/heat";
  import { projectUs, projectWorld, US_VIEW, WORLD_VIEW } from "@/lib/admin/map/projection";
-@@ -60,6 +60,13 @@ export type LivePoint = {
+ import { countsLine, sameRegion, type Place } from "@/lib/admin/map/tally";
+ 
++import { SENSITIVE } from "@/lib/admin/streamer";
++
+ import { Chevron, Figure, LiveDot } from "../daily/parts";
+ 
+ type Shape = { key: string; name: string; d: string; c: [number, number] };
+@@ -60,6 +62,13 @@ export type LivePoint = {
    label?: string;
  };
  
@@ -591,14 +654,18 @@ index e758b2a82..6ce386f5b 100644
  let worldCache: Shape[] | null = null;
  const regionCache = new Map<string, Shape[]>();
  
-@@ -214,14 +221,23 @@ export type HeatMapProps = {
+@@ -214,14 +223,27 @@ export type HeatMapProps = {
    /** The country or region whose card is open, from a tap or from a row of the list. */
    chosen: string | null;
    onChoose: (key: string | null) => void;
 -  /** A tap on a reader's point opens that reader (Traffic's Live view); without it the points are only drawn. */
 +  /** A tap on a reader's point: Live opens that reader, a phone the country the point stands in. Without it the points are only drawn. */
    onLive?: (id: string) => void;
-+  /** More of the open country or region, at the foot of its sheet on a phone: the readers who are there now. */
++  /**
++   * More of the open country or region, at the foot of its sheet on a phone and of its card on a tablet: the readers who
++   * are there now. With it a country that has no land on the map (Malta, Singapore) opens as the sheet on a tablet too,
++   * for a card has no place to stand by.
++   */
 +  hereIn?: (key: string) => ReactNode;
    /**
     * Live's map (his word, 2026-12-13: "keep the ui in the same areas. but you can change the specific design of the
@@ -616,8 +683,20 @@ index e758b2a82..6ce386f5b 100644
  };
  
  /**
-@@ -242,9 +258,8 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach:
+@@ -240,11 +262,20 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach:
+   return best ? [best.x, best.y] : null;
+ }
  
++/** Points a finger's width apart lie over one another, and the last drawn would take every tap: the nearest does. */
++export function nearestTo(points: readonly { id: string; x: number; y: number }[], [x, y]: readonly [number, number], fallback: string): string {
++  let best = { id: fallback, d: Infinity };
++  for (const p of points) {
++    const d = Math.hypot(p.x - x, p.y - y);
++    if (d < best.d) best = { id: p.id, d };
++  }
++  return best.id;
++}
++
  /** The deepest the map zooms: a twelfth of the world across. */
  const MAX_ZOOM = 12;
 -type ViewBox = [number, number, number, number];
@@ -627,7 +706,7 @@ index e758b2a82..6ce386f5b 100644
    const world = useWorld();
    const regionShapes = useRegions(zoom);
    const [hover, setHover] = useState<(Box & { key: string }) | null>(null);
-@@ -273,11 +288,14 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -273,11 +304,14 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
    // going back to the world starts that view whole.
    const viewKey = drawn ? `r:${zoom}` : "world";
    const [zb, setZb] = useState<{ key: string; box: ViewBox } | null>(null);
@@ -646,7 +725,7 @@ index e758b2a82..6ce386f5b 100644
      return [Math.min(view[0] - w, Math.max(0, b[0])), Math.min(view[1] - h, Math.max(0, b[1])), w, h];
    };
    const zoomAt = (factor: number, cx: number, cy: number) => {
-@@ -351,7 +369,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -351,7 +385,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
      const dy = e.clientY - prev.y;
      fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
      moved.current += Math.abs(dx) + Math.abs(dy);
@@ -655,25 +734,16 @@ index e758b2a82..6ce386f5b 100644
        dragged.current = true;
        setZb({ key: viewKey, box: clampBox([vb[0] - (dx / r.width) * vb[2], vb[1] - (dy / r.height) * vb[3], vb[2], vb[3]]) });
      }
-@@ -433,6 +451,17 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -433,6 +467,8 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
      onChoose(key);
    }
  
-+  // Points a finger's width apart lie over one another, and the last drawn would take every tap: the nearest does.
-+  const nearest = (clientX: number, clientY: number, fallback: string): string => {
-+    const [cx, cy] = toView(clientX, clientY);
-+    let best = { id: fallback, d: Infinity };
-+    for (const p of points) {
-+      const d = Math.hypot(p.x - cx, p.y - cy);
-+      if (d < best.d) best = { id: p.id, d };
-+    }
-+    return best.id;
-+  };
++  const nearest = (clientX: number, clientY: number, fallback: string): string => nearestTo(points, toView(clientX, clientY), fallback);
 +
    const outlined = hover?.key ?? chosen;
    const pinnedAt = (() => {
      if (!chosen || !shapes) return null;
-@@ -497,7 +526,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -497,7 +533,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
                onChoose(null);
                onZoom(null);
              }}
@@ -682,7 +752,16 @@ index e758b2a82..6ce386f5b 100644
              style={{ color: "var(--adm-ink-2)" }}
            >
              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-@@ -519,7 +548,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -508,7 +544,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+           <span aria-hidden style={{ color: "var(--adm-ink-3)" }}>
+             /
+           </span>
+-          <span style={{ color: "var(--adm-ink)" }}>
++          <span className={SENSITIVE} style={{ color: "var(--adm-ink)" }}>
+             {byCode.get(zoom!)?.name ?? zoom}, {zoomTotal.toLocaleString("en-US")} {zoomTotal === 1 ? "visit" : "visits"}
+           </span>
+         </div>
+@@ -519,7 +555,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
            Its regions are not drawn on the map yet, so they are listed below.
          </p>
        ) : !shapes ? (
@@ -691,7 +770,7 @@ index e758b2a82..6ce386f5b 100644
        ) : (
          <div
            ref={frame}
-@@ -527,7 +556,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -527,7 +563,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
            // A map keeps the world's own way round in any language: its places, points and zoom stand where they are.
            data-mock-allow="mirror"
            data-mock-why="a map: its places and points stand where the world puts them"
@@ -700,7 +779,7 @@ index e758b2a82..6ce386f5b 100644
            onPointerDown={onFramePointerDown}
            onPointerMove={onFramePointerMove}
            onPointerUp={onFramePointerEnd}
-@@ -541,7 +570,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -541,7 +577,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
              role="img"
              aria-label={label}
              viewBox={vb.map((v) => v.toFixed(2)).join(" ")}
@@ -709,7 +788,7 @@ index e758b2a82..6ce386f5b 100644
              onPointerDown={(e) => {
                lastPointer.current = e.pointerType;
              }}
-@@ -579,7 +608,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -579,7 +615,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
                  key={p.id}
                  type="button"
                  aria-label={p.label ?? "A reader on the site now"}
@@ -718,7 +797,7 @@ index e758b2a82..6ce386f5b 100644
                  className="hit-44 absolute grid h-4 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center"
                  style={style}
                >
-@@ -591,7 +620,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -591,7 +627,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
            })}
  
            {/* Zoom: in, out, and the whole view again. */}
@@ -727,7 +806,24 @@ index e758b2a82..6ce386f5b 100644
              {zoomButton(
                "Zoom in",
                () => {
-@@ -674,14 +703,15 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+@@ -648,6 +684,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+                 {closeButton}
+               </div>
+               {body(chosen)}
++              {hereIn?.(chosen)}
+               {zoomableKey(chosen) ? openRegions(chosen) : null}
+             </div>
+           ) : null}
+@@ -659,7 +696,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+         <div
+           role="dialog"
+           aria-label={nameOfKey(chosen)}
+-          className="fixed inset-x-2 z-[55] rounded-[22px] border px-4 pb-3 pt-2 md:hidden"
++          className={`fixed inset-x-2 z-[55] max-h-[calc(100dvh-9.75rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-[22px] border px-4 pb-3 pt-2 ${hereIn && !pinnedAt ? "md:mx-auto md:max-w-[440px] lg:hidden" : "md:hidden"}`}
+           style={{
+             bottom: "calc(74px + env(safe-area-inset-bottom, 0px) + 8px)",
+             background: "var(--adm-sheet)",
+@@ -674,14 +711,15 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
              <span className="font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
                {periodWord}
              </span>
@@ -770,8 +866,76 @@ index 6205d0143..c2483e7f0 100644
          </li>
        ))}
      </ul>
+diff --git a/components/admin/tabs/MoneyOverviewTab.tsx b/components/admin/tabs/MoneyOverviewTab.tsx
+index 418ec368e..d31d639aa 100644
+--- a/components/admin/tabs/MoneyOverviewTab.tsx
++++ b/components/admin/tabs/MoneyOverviewTab.tsx
+@@ -273,7 +273,7 @@ export function MoneyOverviewView({
+           options={MONEY_PERIODS.map(([id, l]) => [id, id === "12m" ? "12 mo" : id === "all" ? "All" : l] as const)}
+           value={period}
+           onChange={setPeriod}
+-          stretch
++          stretch="words"
+           tall
+         />
+       </div>
+diff --git a/components/admin/tabs/SourcesTab.tsx b/components/admin/tabs/SourcesTab.tsx
+index c8109c002..c1b543bff 100644
+--- a/components/admin/tabs/SourcesTab.tsx
++++ b/components/admin/tabs/SourcesTab.tsx
+@@ -15,6 +15,7 @@
+ import { useEffect, useState } from "react";
+ 
+ import { adminJson } from "@/lib/admin/fetchJson";
++import { PLACE_KIND } from "@/lib/admin/trafficFigures";
+ 
+ import { BarChart, Donut, SERIES_COLORS } from "../charts";
+ import { Card, DataTable, StatCard, Toolbar, ToolbarButton } from "../primitives";
+@@ -28,7 +29,7 @@ type Sources = {
+   sources: Tally[];
+   /** The same for the website alone. Absent from an answer cached before it existed. */
+   websiteSources?: Tally[];
+-  places: (Tally & { kind: string })[];
++  places: (Tally & { kind: string; website: { count: number } })[];
+   platforms: Tally[];
+   appSessions: number;
+   websiteSessions: number;
+@@ -48,14 +49,6 @@ const RANGES: readonly (readonly [Range, string])[] = [
+   ["all", "All time"],
+ ];
+ 
+-const KIND_WORD: Record<string, string> = {
+-  search: "Search",
+-  social: "Social",
+-  email: "Email",
+-  assistant: "AI assistant",
+-  site: "Another site",
+-};
+-
+ /** A share of the whole. A place that sent a few visits is "under 1%", never a flat zero. */
+ function share(part: number, whole: number): string {
+   if (whole <= 0 || part <= 0) return "0%";
+@@ -148,14 +141,15 @@ export function SourcesTab() {
+               csvFilename={`sources-${range}.csv`}
+               columns={[
+                 { key: "place", label: "Place", render: (p) => p.label, csv: (p) => p.label },
+-                { key: "kind", label: "Kind", render: (p) => KIND_WORD[p.kind] ?? p.kind, csv: (p) => KIND_WORD[p.kind] ?? p.kind },
++                { key: "kind", label: "Kind", render: (p) => PLACE_KIND[p.kind] ?? p.kind, csv: (p) => PLACE_KIND[p.kind] ?? p.kind },
+                 { key: "count", label: "Visits", align: "right", render: (p) => p.count.toLocaleString(), csv: (p) => p.count },
+                 {
+                   key: "share",
+                   label: "Of website visits",
+                   align: "right",
+-                  render: (p) => share(p.count, data.websiteSessions),
+-                  csv: (p) => share(p.count, data.websiteSessions),
++                  // The website's own part of them: a visit in an app that kept an email's name is no website visit.
++                  render: (p) => share(p.website.count, data.websiteSessions),
++                  csv: (p) => share(p.website.count, data.websiteSessions),
+                 },
+               ]}
+             />
 diff --git a/components/admin/tabs/TrafficViews.tsx b/components/admin/tabs/TrafficViews.tsx
-index a3036dcc9..de9c1d965 100644
+index a3036dcc9..f79c46230 100644
 --- a/components/admin/tabs/TrafficViews.tsx
 +++ b/components/admin/tabs/TrafficViews.tsx
 @@ -61,7 +61,7 @@ import { DataTable, Disclosure } from "../primitives";
@@ -783,7 +947,7 @@ index a3036dcc9..de9c1d965 100644
    id: string;
    city: string | null;
    region: string | null;
-@@ -81,13 +81,13 @@ type Session = {
+@@ -81,17 +81,17 @@ type Session = {
    on?: string;
    onKind?: string;
  };
@@ -800,6 +964,11 @@ index a3036dcc9..de9c1d965 100644
    total: number;
    websiteSources?: Tally[];
    sources: Tally[];
+-  places: (Tally & { kind: string })[];
++  places: (Tally & { kind: string; website: { count: number } })[];
+   platforms: Tally[];
+   appSessions: number;
+   websiteSessions: number;
 @@ -149,7 +149,7 @@ function useSources(period: Period): { data: Sources | null; loading: boolean }
   * open. Now is counted from the live sessions in the browser, with the same
   * tally the route uses.
@@ -845,7 +1014,12 @@ index a3036dcc9..de9c1d965 100644
    return (
      <span role="img" aria-label={country ?? "Somewhere not told"} className={`inline-block shrink-0 text-center leading-none ${className}`} style={{ fontSize: size, width: size + 6 }}>
        {flagFor(code)}
-@@ -905,7 +905,7 @@ function Flag({ code, country, size, className = "" }: { code: string | null; co
+@@ -901,11 +901,11 @@ function Flag({ code, country, size, className = "" }: { code: string | null; co
+ }
+ 
+ /**
+- * The reader's card: a sheet over a phone's bar, a card in the middle of a desktop (his pick A on sheet r3-38). Its
++ * The reader's card: a sheet that ends over a phone's bar, as a country's does (components/admin/map/HeatMap.tsx), a card in the middle of a desktop (his pick A on sheet r3-38). Its
   * words since 2026-12-13 (lib/admin/liveWords.ts): how they came in plain words, how long they have been here as a
   * length, and each page by its name.
   */
@@ -854,6 +1028,15 @@ index a3036dcc9..de9c1d965 100644
    useEffect(() => {
      const onKey = (e: KeyboardEvent) => {
        if (e.key === "Escape") onClose();
+@@ -928,7 +928,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: ()
+         role="dialog"
+         aria-label={`A reader in ${placeFull(s)}`}
+         data-live-reader-card
+-        className="fixed inset-x-0 bottom-0 z-[70] max-h-[85vh] overflow-y-auto rounded-t-[18px] border px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
++        className="fixed inset-x-2 bottom-[calc(82px+env(safe-area-inset-bottom,0px))] z-[70] max-h-[min(85vh,calc(100dvh-9.75rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] overflow-y-auto rounded-[18px] border px-4 pb-4 pt-2.5 md:mx-auto md:max-w-[560px] lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:mx-0 lg:max-h-[85vh] lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
+         style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
+       >
+         <div aria-hidden className="mx-auto mb-2.5 h-1 w-10 rounded-full lg:hidden" style={{ background: "var(--adm-line-strong)" }} />
 @@ -1013,13 +1013,13 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: ()
  }
  
@@ -872,10 +1055,10 @@ index a3036dcc9..de9c1d965 100644
      const id = window.setInterval(() => setNow(Date.now()), 30_000);
 diff --git a/components/admin/traffic/TrafficPhone.tsx b/components/admin/traffic/TrafficPhone.tsx
 new file mode 100644
-index 000000000..1aada1c35
+index 000000000..7b417d07f
 --- /dev/null
 +++ b/components/admin/traffic/TrafficPhone.tsx
-@@ -0,0 +1,607 @@
+@@ -0,0 +1,648 @@
 +"use client";
 +
 +/**
@@ -899,8 +1082,10 @@ index 000000000..1aada1c35
 +import { useLayout } from "@/lib/admin/layoutPreference";
 +import { byArrival, pageName, placeNear, stayWords } from "@/lib/admin/liveWords";
 +import { countsLine, sameRegion, type Place } from "@/lib/admin/map/tally";
-+import { byWeek, DAILY_UP_TO, median, trafficAllUrl, trafficUrl, windowOf } from "@/lib/admin/trafficChart";
-+import { PERIOD_WORD, share } from "@/lib/admin/trafficFigures";
++import { SENSITIVE } from "@/lib/admin/streamer";
++import { byWeek, DAILY_UP_TO, median, trafficAllUrl, trafficUrl } from "@/lib/admin/trafficChart";
++import { PERIOD_WORD, PLACE_KIND, share } from "@/lib/admin/trafficFigures";
++import { countedFrom, countriesLine, countriesOver, daysOver, namesHeld, namesUnder, usualWords, whoIsHere, type FromSpan } from "@/lib/admin/trafficPhone";
 +import { useLiveData } from "@/lib/admin/useLiveData";
 +
 +import { LiveDot, Segmented, TrendLine } from "../daily/parts";
@@ -933,7 +1118,7 @@ index 000000000..1aada1c35
 +  const days = useLiveData<{ points?: Point[] }>(trafficUrl(), 300_000);
 +  const [reader, setReader] = useState<string | null>(null);
 +  const now = useStayClock();
-+  const sessions = stats.data?.sessions ?? null;
++  const sessions = whoIsHere(stats.data);
 +  const open = sessions?.find((s) => s.id === reader) ?? null;
 +  const today = stats.data?.today;
 +  const yesterday = days.data?.points?.at(-2)?.visitors;
@@ -1118,12 +1303,20 @@ index 000000000..1aada1c35
 +  );
 +}
 +
++/** "All 15 countries": the count is a figure, so the eye hides it though it stands in a button. */
++const AllOf = ({ count, noun }: { count: number; noun?: string }) => (
++  <>
++    All <span className={SENSITIVE}>{n(count)}</span>
++    {noun ? ` ${noun}` : ""}
++  </>
++);
++
 +/** The foot of a list that shows its first few: the rest is one tap away. */
 +function More({ all, count, first, noun, onToggle, children }: { all: boolean; count: number; first: number; noun?: string; onToggle: () => void; children?: ReactNode }) {
 +  if (count <= first && !children) return null;
 +  return (
 +    <div className="flex flex-wrap gap-x-6 pt-1.5" style={{ borderTop: line }}>
-+      {count > first ? <Quiet onClick={onToggle}>{all ? `The first ${first}` : `All ${n(count)}${noun ? ` ${noun}` : ""}`}</Quiet> : null}
++      {count > first ? <Quiet onClick={onToggle}>{all ? `The first ${first}` : <AllOf count={count} noun={noun} />}</Quiet> : null}
 +      {children}
 +    </div>
 +  );
@@ -1180,8 +1373,10 @@ index 000000000..1aada1c35
 +const said = (k: ChartSeries) => (v: number) => `${n(v)} ${v === 1 ? LINES[k].one : LINES[k].many}`;
 +const SPANS = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All time"]] as const;
 +
++const CHART_H = 160;
++
 +/** The chart keeps a range of its own (his word, 2026-12-17), under it as the map's stands under the map. */
-+function EachDay() {
++export function EachDay() {
 +  const [open, setOpen] = useState(false);
 +  const choice = useChartRange();
 +  const all = choice === "all";
@@ -1190,47 +1385,48 @@ index 000000000..1aada1c35
 +  const toggle = (k: ChartSeries) => setChartSeries(on.includes(k) ? (on.length > 1 ? on.filter((x) => x !== k) : on) : [...on, k]);
 +  const latest = useLayout("today") === "a" ? "now" : "complete";
 +  const read = useLiveData<{ points?: Point[] }>(all ? trafficAllUrl(latest) : trafficUrl(latest), 300_000);
-+  const daily = all ? (read.data?.points ?? []) : windowOf(read.data?.points ?? [], Number(range));
++  const daily = daysOver(read.data?.points ?? [], choice);
 +  const weekly = daily.length > DAILY_UP_TO;
 +  const shown: Point[] = weekly ? byWeek(daily) : daily;
 +  const [lead, ...rest] = on;
 +  const values = shown.map((p) => p[lead]);
 +  const mid = median(values);
-+  const usual = mid === null ? "" : n(Math.round(mid));
++  const usual = usualWords(mid);
 +  const whole = daily.reduce((s, p) => s + p[lead], 0);
 +  // A length he picked on the computer that these four leave out stands beside them while it is the one drawn.
 +  const spans: readonly (readonly [string, string])[] = SPANS.some(([k]) => k === range) ? SPANS : [[range, `${range} days`], ...SPANS];
++  const known = shown.length >= 2;
++  const unread = "The days could not be read just now.";
++  // What chooses the days stands whatever the days say: a length of time that is slow, or cannot be read, must leave
++  // the way to another, and the page may not grow shorter under his finger while he waits.
 +  return (
 +    <>
-+      <Head title="Each day" desc={shown.length < 2 ? undefined : `${n(whole)} ${LINES[lead].many} in ${n(daily.length)} days · a usual ${weekly ? "week is" : "day is"} ${usual}${weekly ? " a day" : ""}`} />
-+      {shown.length < 2 ? (
-+        <Empty>{read.loading ? "Reading the days." : "The days could not be read just now."}</Empty>
-+      ) : (
-+        <div>
-+          <div className="-mx-2 flex flex-wrap" role="group" aria-label="Lines on the chart">
-+            {SERIES_ORDER.map((k) => (
-+              <button
-+                key={k}
-+                type="button"
-+                role="checkbox"
-+                aria-checked={on.includes(k)}
-+                onClick={() => toggle(k)}
-+                className="adm-control inline-flex min-h-11 items-center gap-2 px-2 font-sans text-[13.5px]"
-+                style={{ ...bare, ...(on.includes(k) ? { ...ink, fontWeight: 600 } : ink3) }}
-+              >
-+                <svg aria-hidden width="18" height="4" viewBox="0 0 18 4">
-+                  <path d="M0 2H18" stroke="currentColor" strokeWidth="2" strokeDasharray={LINES[k].dash || undefined} />
-+                </svg>
-+                {LINES[k].name}
-+              </button>
-+            ))}
-+          </div>
-+          <div dir="ltr" className="mt-2" data-mock-allow="mirror" data-mock-why="a chart: its days run from left to right in every language">
++      <Head title="Each day" desc={known ? `${n(whole)} ${LINES[lead].many} in ${n(daily.length)} days · a usual ${weekly ? "week is" : "day is"} ${usual}${weekly ? " a day" : ""}` : read.loading ? "Reading the days." : unread} />
++      <div className="-mx-2 flex flex-wrap" role="group" aria-label="Lines on the chart">
++        {SERIES_ORDER.map((k) => (
++          <button
++            key={k}
++            type="button"
++            role="checkbox"
++            aria-checked={on.includes(k)}
++            onClick={() => toggle(k)}
++            className="adm-control inline-flex min-h-11 items-center gap-2 px-2 font-sans text-[13.5px]"
++            style={{ ...bare, ...(on.includes(k) ? { ...ink, fontWeight: 600 } : ink3) }}
++          >
++            <svg aria-hidden width="18" height="4" viewBox="0 0 18 4">
++              <path d="M0 2H18" stroke="currentColor" strokeWidth="2" strokeDasharray={LINES[k].dash || undefined} />
++            </svg>
++            {LINES[k].name}
++          </button>
++        ))}
++      </div>
++      <div dir="ltr" className="mt-2 min-h-[182px]" data-mock-allow="mirror" data-mock-why="a chart: its days run from left to right in every language">
++        {known ? (
 +          <TrendLine
 +            drawKey={`${range}:${latest}:${on.join()}`}
 +            label={`${LINES[lead].name} each day, a usual one ${usual}: ${shown.map((p) => `${p.date} ${p[lead]}`).join(", ")}`}
 +            values={values}
-+            height={160}
++            height={CHART_H}
 +            soFar={latest === "now"}
 +            overlays={rest.map((k) => ({ values: shown.map((p) => p[k]), valueText: said(k), dash: LINES[k].dash }))}
 +            median={mid === null ? null : { value: mid, text: "a usual day" }}
@@ -1238,19 +1434,26 @@ index 000000000..1aada1c35
 +            valueText={said(lead)}
 +            marks={[day(shown[0]?.date), day(shown[Math.floor(shown.length / 2)]?.date), latest === "now" ? "today" : day(shown.at(-1)?.date)]}
 +          />
-+          </div>
-+          <div className="mt-4">
-+            <Segmented label="How far back" options={spans} value={range} onChange={(v) => setChartRange(parseChartRange(v))} tall />
-+          </div>
-+          <ul className="mt-3">
-+            <OpenRow words={{ title: "Day by day", under: open ? undefined : "Each day's three counts, to keep or to share" }} open={open} shown={false} always onToggle={() => setOpen((v) => !v)}>
-+              <div className="-mx-3 md:-mx-4">
-+                <DayByDay rows={daily} today={new Date().toISOString().slice(0, 10)} csvFilename={`traffic-${all ? "all" : `${range}d`}.csv`} />
-+              </div>
-+            </OpenRow>
-+          </ul>
-+        </div>
-+      )}
++        ) : read.loading ? (
++          <div aria-hidden className="adm-skeleton rounded-[6px]" style={{ height: CHART_H }} />
++        ) : null}
++      </div>
++      <div className="mt-4">
++        <Segmented label="How far back" options={spans} value={range} onChange={(v) => setChartRange(parseChartRange(v))} tall />
++      </div>
++      <ul className="mt-3">
++        <OpenRow words={{ title: "Day by day", under: open ? undefined : "Each day's three counts, to keep or to share" }} open={open} shown={false} always onToggle={() => setOpen((v) => !v)}>
++          {known ? (
++            <div className="-mx-3 md:-mx-4">
++              <DayByDay rows={daily} today={new Date().toISOString().slice(0, 10)} csvFilename={`traffic-${all ? "all" : `${range}d`}.csv`} />
++            </div>
++          ) : (
++            <p className="font-sans text-[13.5px]" style={ink3}>
++              {read.loading ? "Reading the days." : unread}
++            </p>
++          )}
++        </OpenRow>
++      </ul>
 +    </>
 +  );
 +}
@@ -1276,7 +1479,7 @@ index 000000000..1aada1c35
 +
 +// ── Where from ────────────────────────────────────────────────────────────
 +
-+type Span = Over | "all";
++type Span = FromSpan;
 +const FROM = [["1d", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["all", "All time"]] as const;
 +
 +function useSourcesOver(span: Span) {
@@ -1297,8 +1500,10 @@ index 000000000..1aada1c35
 +export function TrafficFrom() {
 +  const [span, setSpan] = useState<Span>("7d");
 +  const { data, reading } = useSourcesOver(span);
-+  const map = useMapData(span === "all" ? "30d" : span, null, null);
++  const [every, setEvery] = useState(false);
++  const map = useMapData(countriesOver(span), null, null);
 +  const kinds = (data?.websiteSources ?? data?.sources ?? []).filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
++  const held = data ? namesHeld(kinds.map((k) => k.key), data.places) : null;
 +  const waiting = reading ? "Reading." : "The visits could not be read just now.";
 +  return (
 +    <div>
@@ -1315,20 +1520,23 @@ index 000000000..1aada1c35
 +        ) : !kinds.length ? (
 +          <Empty>No visits in this time.</Empty>
 +        ) : (
-+          <Bars rows={kinds.map((k) => ({ name: k.label, n: k.count, note: share(k.count, data.websiteSessions), under: names(k.key, data.places) }))} />
++          <Bars rows={kinds.map((k) => ({ name: k.label, n: k.count, note: share(k.count, data.websiteSessions), under: namesUnder(k.key, data.places, k.count, every) }))} />
 +        )}
 +        {data ? (
 +          <div className="mt-4">
 +            <p className="font-sans text-[12.5px] leading-[18px]" style={ink3}>
 +              To name a link of yours, end it with <span style={ink2}>?via=tiktok-bio</span>: the first word is the place.
 +            </p>
-+            {data.places.length ? <Quiet onClick={() => savePlaces(data, span)}>Download CSV</Quiet> : null}
++            <div className="flex flex-wrap gap-x-6">
++              {held ? <Quiet onClick={() => setEvery((v) => !v)}>{every ? "The first names only" : <AllOf count={held} noun="names" />}</Quiet> : null}
++              {data.places.length ? <Quiet onClick={() => savePlaces(data, span)}>Download CSV</Quiet> : null}
++            </div>
 +          </div>
 +        ) : null}
 +      </section>
 +      <Part>
-+        <Head title="Countries" desc={span === "all" ? "The last 30 days, the apps too." : "Every visit, the apps too."} />
-+        {map.countries ? <Countries places={map.countries} whole={map.total} span={span === "all" ? "30d" : span} /> : <Empty>{map.failed ? "The visits could not be read just now." : "Reading."}</Empty>}
++        <Head title="Countries" desc={countriesLine(span, map.partial)} />
++        {map.countries ? <Countries places={map.countries} whole={map.total} span={countriesOver(span)} /> : <Empty>{map.failed ? "The visits could not be read just now." : "Reading."}</Empty>}
 +      </Part>
 +      <Part>
 +        <Head title="What they read on" desc={data ? `${n(data.total)} visits · in the apps ${share(data.appSessions, data.total)} · on the website ${share(data.websiteSessions, data.total)}` : undefined} />
@@ -1341,17 +1549,6 @@ index 000000000..1aada1c35
 +  );
 +}
 +
-+/** The names behind a way in, under its bar: "Google 280 · Bing 30". */
-+function names(kind: string, places: Sources["places"]): string | undefined {
-+  if (kind === "direct") return "A typed address, a bookmark or an unnamed link";
-+  return (
-+    places
-+      .filter((p) => p.kind === kind && p.count > 0)
-+      .map((p) => `${p.label} ${n(p.count)}`)
-+      .join(" · ") || undefined
-+  );
-+}
-+
 +/** A file of what is on the screen; an invented one says so in its name and its first line. */
 +function save(name: string, head: string[], rows: (string | number)[][]) {
 +  if (larpOn()) rows.unshift([LARP_FILE_NOTE, ...head.slice(1).map(() => "")]);
@@ -1361,7 +1558,7 @@ index 000000000..1aada1c35
 +  save(
 +    `sources-${span}.csv`,
 +    ["Place", "Kind", "Visits", "Of website visits"],
-+    data.places.map((p) => [p.label, (data.websiteSources ?? data.sources).find((s) => s.key === p.kind)?.label ?? p.kind, p.count, share(p.count, data.websiteSessions)]),
++    data.places.map((p) => [p.label, PLACE_KIND[p.kind] ?? p.kind, p.count, share(p.website.count, data.websiteSessions)]),
 +  );
 +
 +function Countries({ places, whole, span }: { places: readonly Place[]; whole: number; span: Over }) {
@@ -1423,7 +1620,24 @@ index 000000000..1aada1c35
 +  );
 +}
 +
-+/** Their languages, browsers and regions over 30 days, each a row that opens. */
++const FIRST_REGIONS = 12;
++
++/** Every region of every country, the first twelve and then the rest, and their file: as on a computer. */
++function AnyRegions({ regions }: { regions: Audience["regions"] }) {
++  const [all, setAll] = useState(false);
++  return (
++    <>
++      <Bars rows={(all ? regions : regions.slice(0, FIRST_REGIONS)).map((r) => ({ name: `${r.region}, ${r.country}`, n: r.count }))} />
++      <div className="mt-4">
++        <More all={all} count={regions.length} first={FIRST_REGIONS} noun="regions" onToggle={() => setAll((v) => !v)}>
++          <Quiet onClick={() => save("regions-30d.csv", ["Region", "Country", "Sessions"], regions.map((r) => [r.region, r.country, r.count]))}>Download CSV</Quiet>
++        </More>
++      </div>
++    </>
++  );
++}
++
++/** Their languages, devices, browsers and regions over 30 days, each a row that opens. */
 +function AboutThem() {
 +  const [open, setOpen] = useState<string | null>(null);
 +  const [data, setData] = useState<Audience | null>(null);
@@ -1441,19 +1655,29 @@ index 000000000..1aada1c35
 +  }, []);
 +  const lists = data
 +    ? [
-+        { id: "languages", title: "Languages", rows: data.languages.slice(0, 8).map((l) => ({ name: LANG_NAMES[l.code] ?? l.code, n: l.count })) },
++        { id: "languages", title: "Languages", rows: data.languages.slice(0, 8).map((l) => ({ name: LANG_NAMES[l.code] ?? l.code, n: l.count, note: share(l.count, data.total) })) },
++        {
++          id: "devices",
++          title: "Phone or computer",
++          rows: [
++            { name: "Phone or tablet", n: data.devices.mobile },
++            { name: "Computer", n: data.devices.desktop },
++          ]
++            .filter((d) => d.n > 0)
++            .map((d) => ({ ...d, note: share(d.n, data.devices.mobile + data.devices.desktop) })),
++        },
 +        { id: "browsers", title: "Browsers", rows: data.browsers.map((b) => ({ name: b.name, n: b.count })) },
-+        { id: "regions", title: "Regions, anywhere", rows: data.regions.slice(0, 12).map((r) => ({ name: `${r.region}, ${r.country}`, n: r.count })) },
++        { id: "regions", title: "Regions, anywhere", rows: data.regions.map((r) => ({ name: `${r.region}, ${r.country}`, n: r.count })) },
 +      ].filter((l) => l.rows.length)
 +    : [];
 +  return (
 +    <>
-+      <Head title="More about them" desc="The last 30 days." />
++      <Head title="More about them" desc={data ? countedFrom(data.total, data.partial) : "The last 30 days."} />
 +      {lists.length ? (
 +        <ul>
 +          {lists.map((l) => (
 +            <OpenRow key={l.id} words={{ title: l.title, under: open === l.id ? undefined : l.rows.slice(0, 3).map((r) => r.name).join(" · ") }} open={open === l.id} shown={false} always onToggle={() => setOpen(open === l.id ? null : l.id)}>
-+              <Bars rows={l.rows} />
++              {l.id === "regions" && data ? <AnyRegions regions={data.regions} /> : <Bars rows={l.rows} />}
 +            </OpenRow>
 +          ))}
 +        </ul>
@@ -1514,6 +1738,18 @@ index d65895905..aeb234efb 100644
    it("let every day on a trend be picked when it is given the days", () => {
      const plain = renderToStaticMarkup(createElement(TrendLine, { values: [1, 4, 2], marks: ["Oct 1", "Oct 2", "today"], label: "Visitors" }));
      expect(plain).not.toContain('role="slider"');
+diff --git a/lib/admin/__tests__/periodSwitch.test.ts b/lib/admin/__tests__/periodSwitch.test.ts
+index f833bac0a..beadce755 100644
+--- a/lib/admin/__tests__/periodSwitch.test.ts
++++ b/lib/admin/__tests__/periodSwitch.test.ts
+@@ -28,6 +28,6 @@ describe("the period switches on a phone", () => {
+ 
+   it("are the tall switch on Traffic, the Map and Money", () => {
+     expect(read("components/admin/tabs/TrafficViews.tsx").match(/label="Period"[^\n]*stretch tall/g)).toHaveLength(2);
+-    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toMatch(/<Segmented<MoneyPeriod>[\s\S]{0,300}?stretch\s+tall/);
++    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toMatch(/<Segmented<MoneyPeriod>[\s\S]{0,300}?stretch="words"\s+tall/);
+   });
+ });
 diff --git a/lib/admin/__tests__/railFigures.test.ts b/lib/admin/__tests__/railFigures.test.ts
 index 275512261..d22de940a 100644
 --- a/lib/admin/__tests__/railFigures.test.ts
@@ -1620,6 +1856,226 @@ index 000000000..34a7acfd8
 +    expect(read("components/admin/map/HeatMap.tsx")).toContain("onLive(e.detail ? nearest(e.clientX, e.clientY, p.id) : p.id)");
 +  });
 +});
+diff --git a/lib/admin/__tests__/trafficPhoneTells.test.ts b/lib/admin/__tests__/trafficPhoneTells.test.ts
+new file mode 100644
+index 000000000..374c4fab6
+--- /dev/null
++++ b/lib/admin/__tests__/trafficPhoneTells.test.ts
+@@ -0,0 +1,171 @@
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { afterEach, describe, expect, it, vi } from "vitest";
++
++import { TrendLine, Segmented } from "@/components/admin/daily/parts";
++import { HeatMap, nearestTo } from "@/components/admin/map/HeatMap";
++import { ReaderCard, type Session } from "@/components/admin/tabs/TrafficViews";
++import { EachDay } from "@/components/admin/traffic/TrafficPhone";
++
++import { rollupArrivals } from "../arrivals";
++import { countedFrom, countriesLine, countriesOver, daysOver, namesHeld, namesUnder, usualWords, whoIsHere } from "../trafficPhone";
++
++// The eight mends of the checker's list, and the three breaks no test saw (docs/plans/v2.1/desktop/traffic/check.md).
++
++const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
++const PHONE = read("components/admin/traffic/TrafficPhone.tsx");
++afterEach(() => vi.unstubAllGlobals());
++
++describe("1. the names under a bar are the bar's own visits", () => {
++  const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
++  const ANDROID_APP = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36 PurifyNative";
++  const visit = (referrer: string | null, app = false) => ({ referrer, user_agent: app ? ANDROID_APP : CHROME });
++  const rows = [visit("https://mail.google.com/"), visit("https://mail.google.com/"), visit("https://mail.google.com/", true), visit("https://mail.google.com/", true), visit("https://mail.google.com/", true)];
++
++  it("a visit in an app that kept an email's name is counted in the place, and not in its website visits", () => {
++    const { places, websiteSources } = rollupArrivals(rows);
++    expect(places).toEqual([{ key: "Gmail", label: "Gmail", kind: "email", count: 5, website: { count: 2 } }]);
++    const bar = websiteSources.find((s) => s.key === "email")!.count;
++    expect(bar).toBe(2);
++    expect(namesUnder("email", places, bar, false)).toBe("Gmail 2");
++  });
++
++  it("a computer's share of the website's visits, and the file on both, count the same ones", () => {
++    expect(read("components/admin/tabs/SourcesTab.tsx").match(/share\(p\.website\.count, data\.websiteSessions\)/g)).toHaveLength(2);
++    expect(PHONE).toContain("share(p.website.count, data.websiteSessions)");
++  });
++
++  const place = (label: string, count: number, kind = "site") => ({ label, kind, website: { count } });
++  const many = Array.from({ length: 16 }, (_, i) => place(`site-${i + 1}.example`, 20 - i));
++  const sum = many.reduce((s, p) => s + p.website.count, 0);
++
++  it("more names than stand there are said to be more, and all of them can be opened", () => {
++    expect(namesUnder("site", many, sum, false)).toBe("site-1.example 20 · site-2.example 19 · site-3.example 18 · site-4.example 17 · 12 more");
++    expect(namesUnder("site", many, sum, true)!.split(" · ")).toHaveLength(16);
++    expect(namesHeld(["site", "direct"], many)).toBe(16);
++    expect(namesHeld(["site"], many.slice(0, 5))).toBeNull();
++    expect(namesUnder("site", many.slice(0, 5), 90, false)!.split(" · ")).toHaveLength(5);
++  });
++
++  it("what the route does not name is said as a count", () => {
++    expect(namesUnder("site", [place("a.example", 3)], 5, false)).toBe("a.example 3 · others 2");
++    expect(namesUnder("site", [], 5, false)).toBeUndefined();
++  });
++
++  it("the route names every place, not the first twelve", () => {
++    expect(read("app/api/admin/sources/route.ts")).toContain("rollupArrivals(rows, MOST_PLACES)");
++  });
++});
++
++describe("2. who is here, when it could not be read", () => {
++  it("no count is no list, and never an empty site", () => {
++    expect(whoIsHere({ liveCount: null, sessions: [] })).toBeNull();
++    expect(whoIsHere(null)).toBeNull();
++    expect(whoIsHere({ liveCount: 0, sessions: [] })).toEqual([]);
++    expect(PHONE).toContain("const sessions = whoIsHere(stats.data);");
++  });
++});
++
++describe("3. a length of time that is slow, or cannot be read, leaves the way to another", () => {
++  it("the lengths of time and the lines stand before a single day was read", () => {
++    const html = renderToStaticMarkup(createElement(EachDay));
++    expect(html).toContain("Reading the days.");
++    for (const word of ["7 days", "30 days", "90 days", "All time", "Visitors", "Page views", "Sign-ups", "Day by day"]) expect(html, word).toContain(word);
++  });
++});
++
++describe("4. a reader's card ends over the bottom bar", () => {
++  it("it stands on the bar as a country's sheet does, and in the middle on a computer", () => {
++    vi.stubGlobal("window", { location: { origin: "https://purifyapp.net" } });
++    const s: Session = { id: "a", city: null, region: null, country: "Greece", countryCode: "GR", lat: null, lng: null, path: "/", lastSeen: "2026-12-27T00:00:00Z" };
++    const card = renderToStaticMarkup(createElement(ReaderCard, { s, now: 0, onClose: () => {} })).match(/<div role="dialog"[^>]*class="([^"]*)"/)![1].split(" ");
++    expect(card).toContain("bottom-[calc(82px+env(safe-area-inset-bottom,0px))]");
++    expect(card).not.toContain("bottom-0");
++    expect(card).toContain("lg:bottom-auto");
++    // 82 px is the country's own: 74 of the bar and 8 of air.
++    expect(read("components/admin/map/HeatMap.tsx")).toContain('bottom: "calc(74px + env(safe-area-inset-bottom, 0px) + 8px)"');
++  });
++});
++
++describe("5. no count can be read while the eye is on", () => {
++  it("the count in a button is hidden though the button is not", () => {
++    expect(PHONE).toContain("All <span className={SENSITIVE}>{n(count)}</span>");
++    expect(PHONE).not.toMatch(/`All \$\{/);
++  });
++  it("so are a picked day and the open country's visits", () => {
++    expect(read("components/admin/daily/parts.tsx")).toMatch(/font-sans text-eyebrow tabular-nums \$\{SENSITIVE\}`\}/);
++    expect(read("components/admin/map/HeatMap.tsx")).toMatch(/<span className=\{SENSITIVE\}[^>]*>\s*\{byCode\.get\(zoom!\)/);
++  });
++});
++
++describe("6. a point's readers can be reached on a tablet", () => {
++  const map = (key: string, hereIn?: () => string) =>
++    renderToStaticMarkup(createElement(HeatMap, { countries: [], total: 0, live: [], periodWord: "today", zoom: null, onZoom: () => {}, regions: null, zoomTotal: 0, chosen: key, onChoose: () => {}, hereIn }));
++  it("a country with no land on the map opens as the sheet there too, with who is in it", () => {
++    const html = map("MT", () => "Here now");
++    expect(html).toContain("Here now");
++    expect(html.match(/<div role="dialog"[^>]*class="([^"]*)"/)![1]).not.toContain("md:hidden");
++  });
++  it("a computer's map keeps its sheet for a phone alone", () => {
++    expect(map("MT").match(/<div role="dialog"[^>]*class="([^"]*)"/)![1]).toContain("md:hidden");
++  });
++  it("the card beside a country names them, as the sheet does", () => {
++    expect(read("components/admin/map/HeatMap.tsx").match(/\{hereIn\?\.\(chosen\)\}/g)).toHaveLength(2);
++  });
++});
++
++describe("7. what a list was counted from", () => {
++  it("the countries say so past the most the route reads", () => {
++    expect(countriesLine("7d", null)).toBe("Every visit, the apps too.");
++    expect(countriesLine("30d", { rows: 40_000 })).toBe("The first 40,000 visits only, the apps too.");
++    expect(countriesLine("all", { rows: 40_000 })).toBe("The first 40,000 visits of the last 30 days only, the apps too.");
++    expect(PHONE).toContain("desc={countriesLine(span, map.partial)}");
++  });
++  it("and so do the languages, the browsers and the regions", () => {
++    expect(countedFrom(7012, null)).toBe("The last 30 days, counted from 7,012 visits.");
++    expect(countedFrom(51_130, { rows: 1000 })).toBe("The last 30 days, counted from 1,000 visits only, so every figure is short.");
++  });
++});
++
++describe("8. a usual day", () => {
++  it("is a computer's own figure: whole as it is, else one decimal", () => {
++    expect([1.5, 0.7, 2, 0, 1234.5, null].map(usualWords)).toEqual(["1.5", "0.7", "2", "0", "1,234.5", ""]);
++    expect(PHONE).toContain("const usual = usualWords(mid);");
++  });
++});
++
++describe("three breaks no test saw", () => {
++  it("the nearest point answers, not the farthest and not the last drawn", () => {
++    const points = [{ id: "far", x: 90, y: 90 }, { id: "near", x: 11, y: 10 }, { id: "last", x: 14, y: 10 }];
++    expect(nearestTo(points, [10, 10], "last")).toBe("near");
++    expect(nearestTo([], [10, 10], "last")).toBe("last");
++  });
++  it("the countries are the chosen time's own", () => {
++    expect((["1d", "7d", "30d", "all"] as const).map(countriesOver)).toEqual(["1d", "7d", "30d", "30d"]);
++    expect(PHONE).toContain("useMapData(countriesOver(span), null, null)");
++    expect(PHONE).toContain("span={countriesOver(span)}");
++  });
++  it("the chart holds every day of its time, today's with them", () => {
++    const days = Array.from({ length: 120 }, (_, i) => i);
++    expect(daysOver(days, 7)).toEqual([113, 114, 115, 116, 117, 118, 119]);
++    expect(daysOver(days, "all")).toHaveLength(120);
++    expect(PHONE).toContain("daysOver(read.data?.points ?? [], choice)");
++  });
++});
++
++describe("Money's lengths of time on a phone", () => {
++  it("each button is as wide as its own word, so This month stands inside its own", () => {
++    const html = renderToStaticMarkup(createElement(Segmented, { label: "Period", options: [["month", "This month"], ["all", "All"]], value: "month", onChange: () => {}, stretch: "words", tall: true }));
++    expect(html.match(/flex-auto !px-1\.5/g)).toHaveLength(2);
++    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toContain('stretch="words"');
++  });
++});
++
++describe("the chart's own", () => {
++  it("still draws from two days up", () => {
++    expect(renderToStaticMarkup(createElement(TrendLine, { drawKey: "a", label: "x", values: [1, 2], height: 160, valueText: String, marks: ["a", "b"] }))).toContain("<svg");
++  });
++});
+diff --git a/lib/admin/arrivals.ts b/lib/admin/arrivals.ts
+index 7f3844c9e..47c8b4a91 100644
+--- a/lib/admin/arrivals.ts
++++ b/lib/admin/arrivals.ts
+@@ -51,7 +51,7 @@ export type ArrivalRollup = {
+    */
+   websiteSources: Tally[];
+   /** By named place, most first: "Google", "Instagram", a host. Direct visits are not named. */
+-  places: (Tally & { kind: SourceKind })[];
++  places: (Tally & { kind: SourceKind; /** Of those, the visits to the website: what a share "of website visits" is counted from. */ website: { count: number } })[];
+   /** By what it was read on, every platform present even at zero. */
+   platforms: Tally[];
+   /** How many were in one of the apps, and how many on the website. Named so larp mode moves them with the rest. */
+@@ -67,7 +67,7 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
+   const byKind = new Map<SourceKind, number>(SOURCE_KINDS.map((k) => [k, 0]));
+   const byKindOnWeb = new Map<SourceKind, number>(SOURCE_KINDS.map((k) => [k, 0]));
+   const byPlatform = new Map<PlatformKind, number>(PLATFORM_KINDS.map((k) => [k, 0]));
+-  const byPlace = new Map<string, { kind: SourceKind; count: number }>();
++  const byPlace = new Map<string, { kind: SourceKind; count: number; web: number }>();
+   let apps = 0;
+ 
+   for (const row of rows) {
+@@ -78,8 +78,10 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
+     if (isAppPlatform(platform)) apps += 1;
+     else byKindOnWeb.set(source.kind, (byKindOnWeb.get(source.kind) ?? 0) + 1);
+     if (source.name) {
+-      const place = byPlace.get(source.name) ?? { kind: source.kind, count: 0 };
++      const place = byPlace.get(source.name) ?? { kind: source.kind, count: 0, web: 0 };
+       place.count += 1;
++      // An app opened from our email keeps the email's name (2.1), and is still opened, not arrived at.
++      if (!isAppPlatform(platform)) place.web += 1;
+       byPlace.set(source.name, place);
+     }
+   }
+@@ -89,7 +91,7 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
+     sources: SOURCE_KINDS.map((k) => ({ key: k, label: SOURCE_LABEL[k], count: byKind.get(k) ?? 0 })),
+     websiteSources: SOURCE_KINDS.map((k) => ({ key: k, label: SOURCE_LABEL[k], count: byKindOnWeb.get(k) ?? 0 })),
+     places: [...byPlace.entries()]
+-      .map(([name, p]) => ({ key: name, label: name, kind: p.kind, count: p.count }))
++      .map(([name, p]) => ({ key: name, label: name, kind: p.kind, count: p.count, website: { count: p.web } }))
+       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+       .slice(0, placesKept),
+     platforms: PLATFORM_KINDS.map((k) => ({ key: k, label: PLATFORM_LABEL[k], count: byPlatform.get(k) ?? 0 })),
 diff --git a/lib/admin/pages.ts b/lib/admin/pages.ts
 index a6dc776c7..e36fc803a 100644
 --- a/lib/admin/pages.ts
@@ -1664,3 +2120,81 @@ index a6dc776c7..e36fc803a 100644
  /** The page a tab id is a view of, or null for an id no page holds. */
  export function pageOf(tab: string): AdminPage | null {
    return ADMIN_PAGES.find((p) => p.views.some((v) => v.tab === tab)) ?? null;
+diff --git a/lib/admin/trafficFigures.ts b/lib/admin/trafficFigures.ts
+index 64224c01c..ee7c5008b 100644
+--- a/lib/admin/trafficFigures.ts
++++ b/lib/admin/trafficFigures.ts
+@@ -33,6 +33,9 @@ export function mapTitle(period: Period): string {
+ 
+ export type Tally = { key: string; label: string; count: number };
+ 
++/** A place's kind in a table and in its file: one place, so one word (lib/analytics/source.ts names the kinds as many). */
++export const PLACE_KIND: Record<string, string> = { search: "Search", social: "Social", email: "Email", assistant: "AI assistant", site: "Another site" };
++
+ /** A share in words, never a bare zero for something that happened: "31%", "under 1%". */
+ export function share(part: number, whole: number): string {
+   if (whole <= 0 || part <= 0) return "0%";
+diff --git a/lib/admin/trafficPhone.ts b/lib/admin/trafficPhone.ts
+new file mode 100644
+index 000000000..d9f95ba8d
+--- /dev/null
++++ b/lib/admin/trafficPhone.ts
+@@ -0,0 +1,58 @@
++/**
++ * What Traffic says on a phone, as words and figures alone (components/admin/traffic/TrafficPhone.tsx draws them).
++ * Each of these once said something that was not so (docs/plans/v2.1/desktop/traffic/check.md), so each has its test.
++ */
++
++import { windowOf } from "./trafficChart";
++
++const n = (v: number) => v.toLocaleString("en-US");
++
++/** Who is here, or null when it could not be read: the route then sends no count and an empty list, and no count is no list. */
++export function whoIsHere<T>(stats: { liveCount: number | null; sessions: T[] } | null | undefined): T[] | null {
++  return stats && typeof stats.liveCount === "number" ? stats.sessions : null;
++}
++
++/** A usual day's figure, by a computer's rule: a whole one as it is, else one decimal. */
++export const usualWords = (mid: number | null): string => (mid === null ? "" : mid.toLocaleString("en-US", { maximumFractionDigits: 1, minimumFractionDigits: Number.isInteger(mid) ? 0 : 1 }));
++
++/** The days a chosen length of time holds: every one of them, today's with them. */
++export const daysOver = <T>(points: readonly T[], choice: number | "all"): T[] => (choice === "all" ? [...points] : windowOf(points, choice));
++
++export type FromSpan = "1d" | "7d" | "30d" | "all";
++/** The countries are counted over the time he chose; all time has no such count, so it shows 30 days and says so. */
++export const countriesOver = (span: FromSpan): "1d" | "7d" | "30d" => (span === "all" ? "30d" : span);
++export function countriesLine(span: FromSpan, partial: { rows: number } | null | undefined): string {
++  if (partial) return `The first ${n(partial.rows)} visits${span === "all" ? " of the last 30 days" : ""} only, the apps too.`;
++  return span === "all" ? "The last 30 days, the apps too." : "Every visit, the apps too.";
++}
++
++/** How many visits stand behind "More about them". */
++export const countedFrom = (total: number, partial: { rows: number } | null | undefined): string =>
++  partial ? `The last 30 days, counted from ${n(partial.rows)} visits only, so every figure is short.` : `The last 30 days, counted from ${n(total)} visits.`;
++
++type NamedPlace = { label: string; kind: string; website: { count: number } };
++/** How many names stand under a bar before the rest are asked for. */
++export const FIRST_NAMES = 4;
++const namesOf = <P extends NamedPlace>(kind: string, places: readonly P[]) => places.filter((p) => p.kind === kind && p.website.count > 0).sort((a, b) => b.website.count - a.website.count);
++// One name more than the first few is said, for "1 more" would take its room.
++const shut = (names: number) => (names > FIRST_NAMES + 1 ? FIRST_NAMES : names);
++
++/**
++ * The names behind a way in, under its bar: "Google 280 · Bing 30 · 3 more". They are the website's own visits, as the
++ * bar is, so they come to the bar's figure: a visit in an app that kept an email's tag stands in neither.
++ */
++export function namesUnder(kind: string, places: readonly NamedPlace[], bar: number, all: boolean): string | undefined {
++  if (kind === "direct") return "A typed address, a bookmark or an unnamed link";
++  const mine = namesOf(kind, places);
++  const said = all ? mine : mine.slice(0, shut(mine.length));
++  const more = mine.length - said.length;
++  // The route names the first two hundred places: what is left of the bar is said as a count, never left out.
++  const rest = bar - mine.reduce((s, p) => s + p.website.count, 0);
++  return [...said.map((p) => `${p.label} ${n(p.website.count)}`), more ? `${n(more)} more` : "", !more && rest > 0 && mine.length ? `others ${n(rest)}` : ""].filter(Boolean).join(" · ") || undefined;
++}
++
++/** How many names there are, when some bar holds back a few; null when every one is said. */
++export function namesHeld(kinds: readonly string[], places: readonly NamedPlace[]): number | null {
++  const counts = kinds.filter((k) => k !== "direct").map((k) => namesOf(k, places).length);
++  return counts.some((c) => shut(c) < c) ? counts.reduce((s, c) => s + c, 0) : null;
++}
