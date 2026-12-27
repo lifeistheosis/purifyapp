@@ -1854,10 +1854,10 @@ index b9e21a755..bfa7ea6a1 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..5fdd060f4
+index 000000000..bc7216952
 --- /dev/null
 +++ b/components/today/first-screen.css
-@@ -0,0 +1,365 @@
+@@ -0,0 +1,386 @@
 +/*
 + * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
 + * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
@@ -1872,6 +1872,9 @@ index 000000000..5fdd060f4
 + --soft: color-mix(in srgb, var(--color-paper) 72%, transparent);
 + /* What of the picture lies under the bar. */
 + --under: 73px;
++ /* The picture is drawn up under the bar out of this box, and takes no box around it along: the page's own frame moved
++    73px as it came. */
++ display: flow-root;
 + font-family: var(--font-sans);
 + color: var(--color-paper);
 +}
@@ -1926,6 +1929,13 @@ index 000000000..5fdd060f4
 +.tf[data-part="feast"] .tf-pic {
 + -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
 + mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
++}
++/* A short phone cuts the drawing at its foot, and its own fade with it: it is given one here. */
++@media (max-width: 1023.98px) and (min-aspect-ratio: 1/2) {
++ .tf:not([data-part="feast"]) .tf-pic {
++  -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
++  mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
++ }
 +}
 +.tf-words {
 + position: relative;
@@ -2088,8 +2098,9 @@ index 000000000..5fdd060f4
 +  min-height: 56px;
 +  min-width: 10rem;
 + }
++ /* On a narrow computer less tall, as much as the picture is less wide: cut at its sides it would lose its own fade. */
 + .tf-stage {
-+  height: 700px;
++  height: min(700px, 49.8vw);
 +  overflow: hidden;
 + }
 + .tf-pic {
@@ -2159,6 +2170,15 @@ index 000000000..5fdd060f4
 + }
 +}
 +
++@media (min-width: 1024px) and (max-width: 1199.98px) {
++ .tf .tf-title:not([data-long]) {
++  font-size: 48px;
++ }
++ .tf .tf-title[data-long] {
++  font-size: 34px;
++ }
++}
++
 +/* ── With the week's card over it ──
 +   The website keeps a slot for it, empty for most readers; the apps draw the card itself or nothing. */
 +.tf-week {
@@ -2191,7 +2211,7 @@ index 000000000..5fdd060f4
 +  padding-top: 1.5rem;
 + }
 + :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-stage {
-+  height: 560px;
++  height: min(560px, 49.8vw);
 + }
 + :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
 +  height: 100%;
@@ -2220,6 +2240,7 @@ index 000000000..5fdd060f4
 + }
 + html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {
 +  background-color: revert-layer;
++  border-color: transparent;
 +  color: revert-layer;
 + }
 +}
@@ -3518,10 +3539,10 @@ index 96a8c6747..bdcb1b58d 100644
      expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 new file mode 100644
-index 000000000..300aaa2ad
+index 000000000..35ca7ed5c
 --- /dev/null
 +++ b/lib/today/firstPaint.ts
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,191 @@
 +// Today's first screen before the first paint: the right picture, greeting and prayer in the first frame.
 +//
 +// The website draws the page without knowing the reader's clock, and the apps carry one drawn when they were built, so
@@ -3569,10 +3590,8 @@ index 000000000..300aaa2ad
 +  /** What Begin opens, its name and its minutes; then the reader's own rule for each part, whose minutes are theirs. */
 +  b: Record<HourRuleId, [href: string, title: string, minutes: string]>;
 +  o: Record<HourRuleId, [href: string, title: string]>;
-+  /** "{count} min", "Prayed today", "Name day today". */
++  /** "{n} min". */
 +  m: string;
-+  k: string;
-+  y: string;
 +  /** Each fast's words, as the calendar says it and as a reader who keeps a lighter one is told; and which each day has. */
 +  fw: [string, string][];
 +  f: Record<Reckon, number[]>;
@@ -3603,8 +3622,6 @@ index 000000000..300aaa2ad
 +    b: { morning: standard("morning"), evening: standard("evening") },
 +    o: { morning: own("morning"), evening: own("evening") },
 +    m: t("today.minRead", { count: "{n}" }),
-+    k: t("shop.prayedToday"),
-+    y: t("profile.nameDayToday"),
 +    fw: [],
 +    f: { new: [], old: [], fin: [] },
 +    gw: [],
@@ -3708,7 +3725,7 @@ index 000000000..300aaa2ad
 +  "if(!img.complete){img.setAttribute('data-coming','');img.onload=img.onerror=come}",
 +  "R.setAttribute('data-part',part);",
 +  // The saint and the readings, on the website: the rows are in the page, unseen, and the day's own are shown.
-+  "if(T.a){var s=T.a[style][x],l=(T.r[style+'/'+order]||(K==='fin'?[]:T.r[style+'/slavic']))[x],row=q('day');",
++  "if(T.a){var s=T.a[style][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",
 +  "if(l>=0){if(s>=0&&!G)row.querySelector('[data-saint=\"'+s+'\"]').hidden=false;row.querySelector('[data-readings=\"'+l+'\"]').hidden=false;row.removeAttribute('data-held')}}",
 +  "}catch(e){}",
 +  // The session's own name, as lib/supabase/localSession.ts reads it.
@@ -3719,10 +3736,10 @@ index 000000000..300aaa2ad
 +].join("");
 diff --git a/lib/today/firstScreen.ts b/lib/today/firstScreen.ts
 new file mode 100644
-index 000000000..d5a2c84c2
+index 000000000..18f084879
 --- /dev/null
 +++ b/lib/today/firstScreen.ts
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,143 @@
 +// Today's first screen, "The hour" (2.1, his pick of 2026-12-27): what it says, worked out once.
 +//
 +// Two readers of this: the screen itself, on the reader's device (components/today/FirstScreen.tsx), and the table the
@@ -3834,7 +3851,7 @@ index 000000000..d5a2c84c2
 +  readings: { key: string; row: ReadingRef[]; day: ChurchDay }[];
 +  /** For each calendar, one figure a day: which of `saints` is that day's, or -1. */
 +  saintAt: Record<CalStyle, number[]>;
-+  /** The same of `readings`, for each calendar and order ("new/greek"). An order that reads as the Slavic one is left out. */
++  /** The same of `readings`, for each calendar and order ("new/greek"). */
 +  readingsAt: Record<string, number[]>;
 +};
 +
@@ -3856,8 +3873,7 @@ index 000000000..d5a2c84c2
 +        const was = rows.readings.findIndex((r) => r.key === key);
 +        at.push(was >= 0 ? was : rows.readings.push({ key, row: firstReadings(day), day }) - 1);
 +      }
-+      const said = rows.readingsAt[`${style}/slavic`];
-+      if (!said || said.join() !== at.join()) rows.readingsAt[`${style}/${order}`] = at;
++      rows.readingsAt[`${style}/${order}`] = at;
 +    }
 +  }
 +  return rows;
