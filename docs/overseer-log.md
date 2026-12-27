@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:42 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
+- 05:40 · Admin · The query on the stores' words is ready for Ven: it reads only and names nobody. Found on the way, live and older than all our mends: a paid year of Plus is cut short by a month of Pro on top (F-61, P1). A small mend, built next, before the lost gifts. F-62 to F-65 are smaller.
 - 05:39 · Checker · Traffic on a phone: not yet, for eight small mends, which its builder has (`docs/plans/v2.1/desktop/traffic/check.md`). Nothing in it harms a reader, money or the gate, and a computer's admin is the same as before.
 - 05:38 · Shop · The blurred picture behind a piece's facts is out (46abbf93). Looked at: right. All three mends are in round 2, tree a48adc3c, and go to round 1's checker.
 - 05:38 · Updates · The front page: no one plain cause for the slower first way down on a slow computer, so it stays as it is (36 pictures a second there, 60 on a usual one). Its README says why, and where the store numbers come from.
