@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 22:23 · Overseer · **The website's fixes are live** since 22:20 UTC (`a7f94b281`, `with-everything/website-live.md`), and looked at on the live pages: every address right, nothing changed for the apps in readers' hands, the true sentences stand. The same tap on the live site: the page is held 397 thousandths of a second where it was 856. Next: the apps
 - 22:11 · Overseer · **The website's fixes are on `main`** (`a7f94b281`), at Ven's typed word of 21:03 and after the last checker's yes, given twice: for the named commit, and for the one class put on it. Pages answer a tap in about half the time, and what a free account keeps is said truly
 - 21:52 · Checker · The website may take the named commit's tree. One small find: the first mend of the faint "2 more" on Today did not reach it on eight light looks. The builder mended it by measure at 21:57 (`1a3281261`), with a test that counts it on all 22 looks and palettes
 - 21:19 · Overseer · The website's tree is proved on this side: 19,721 tests, types, lint, the build, page dates, the apps' answers (`with-everything/website.json`), and twelve of its pages looked at on a phone. A mistake of mine put right: the new bottom bar is the apps' alone, the website has none. Ven is told
