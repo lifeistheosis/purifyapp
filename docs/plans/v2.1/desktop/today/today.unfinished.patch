@@ -92,7 +92,7 @@ index 5f5ba5c59..ed1008ae7 100644
    return (
      <AfterAMoment>
 diff --git a/app/(app)/prayers/today/page.tsx b/app/(app)/prayers/today/page.tsx
-index 9e1ff26bf..68e8e015f 100644
+index 9e1ff26bf..21c419983 100644
 --- a/app/(app)/prayers/today/page.tsx
 +++ b/app/(app)/prayers/today/page.tsx
 @@ -1,7 +1,15 @@
@@ -111,7 +111,7 @@ index 9e1ff26bf..68e8e015f 100644
  
  export const metadata = {
    title: "Today's prayer",
-@@ -41,7 +49,28 @@ export const metadata = {
+@@ -41,7 +49,29 @@ export const metadata = {
   */
  export const revalidate = 3600;
  
@@ -129,10 +129,11 @@ index 9e1ff26bf..68e8e015f 100644
 +    name: true,
 +    rows: firstRows(days),
 +  });
++  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
 +  return (
 +    <FirstScreen
 +      days={days}
-+      paint={<script nonce={(await headers()).get(NONCE_HEADER) ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: firstPaint(table) }} />}
++      paint={<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: firstPaint(table) }} />}
 +    />
 +  );
 +}
@@ -141,7 +142,7 @@ index 9e1ff26bf..68e8e015f 100644
    return (
      <>
        {/* A phone's own bar (1.7): the day's name arrives in it once the
-@@ -58,8 +87,14 @@ export default function PrayersTodayPage() {
+@@ -58,8 +88,14 @@ export default function PrayersTodayPage() {
          brand={!IS_STATIC_EXPORT}
          backFallback="/prayers"
          revealTitleOn="today-dateline"
@@ -158,10 +159,10 @@ index 9e1ff26bf..68e8e015f 100644
    );
  }
 diff --git a/app/globals.css b/app/globals.css
-index ccfc16739..4050c4df7 100644
+index ccfc16739..939b93f61 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -2602,16 +2602,22 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
+@@ -2602,15 +2602,21 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
     page's bar does ("A bar over a picture fades", above).
     On the web the bar is not pinned, so it is lifted to stand over the
     picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
@@ -170,29 +171,28 @@ index ccfc16739..4050c4df7 100644
 +   light over a picture that is night on every palette, nor under a new
 +   reader's card, where no picture lies under the bar. */
  @media (max-width: 767.98px) {
-  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
 + html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar],
+  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
   html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
    background-color: transparent;
    border-bottom-color: transparent;
   }
-  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
 + html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] > button,
-  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
+  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
 + html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
-  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
+  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
 + html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] .premium-pill,
+  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
   html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
   html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
-  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button {
-@@ -2621,6 +2627,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
+@@ -2620,6 +2626,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
+   background-color: rgb(16 16 19 / 0.55);
    background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
   }
-  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
 + html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar] h1,
+  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
   html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
    text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
-   text-shadow:
 @@ -9381,39 +9388,6 @@ html[data-reading-mode="parchment"] [data-door-face]::after {
  
     A raised surface: a subject's tray of rows, the search's kinds, a
@@ -827,7 +827,7 @@ index 189e41533..5e578ba81 100644
    );
  }
 diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
-index b53e4a2a9..43602279f 100644
+index b53e4a2a9..30d190998 100644
 --- a/components/today/ChurchTodayRail.tsx
 +++ b/components/today/ChurchTodayRail.tsx
 @@ -21,6 +21,7 @@ import type { SaintBrief } from "@/lib/saints/brief";
@@ -861,11 +861,12 @@ index b53e4a2a9..43602279f 100644
    const day = useChurchDay();
    const { fasting, fastApplies } = useSpace();
    const { t, tn } = useTranslate();
-@@ -239,17 +245,20 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+@@ -239,17 +245,21 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
    // The day's event in Church history, on the reader's own calendar.
    const history = todaysHistoryEvent(today, calendarStyle);
    const bible = sectionMedia("bible");
-+  const saintBand = headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : said ? null : <SaintBand saint={saint} row={row} />;
++  const ownWords = headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : null;
++  const saintBand = ownWords ?? (said ? null : <SaintBand saint={saint} row={row} />);
 +  const showFast = view !== null && (!said || plain || ruleKey !== null || notKey !== null);
 +  const named = said && readings.length > 0 && readings.length <= FIRST_READINGS;
  
@@ -884,7 +885,7 @@ index b53e4a2a9..43602279f 100644
            <Link href="/fasting" data-today-band="fast" className="theology-tray tap-press flex items-center gap-3 rounded-[20px] px-4 py-3.5">
              <span className="min-w-0 flex-1">{fastBody}</span>
              <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
-@@ -258,14 +267,14 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+@@ -258,14 +268,14 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
            // Two ways on from one band, each its own link: the fast, and the
            // path at its foot under a hairline.
            <div data-today-band="fast" className="theology-tray overflow-hidden rounded-[20px]">
@@ -901,7 +902,7 @@ index b53e4a2a9..43602279f 100644
                  <span className="min-w-0 flex-1">
                    <span className="block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>
                    <span className="mt-0.5 block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
-@@ -296,7 +305,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+@@ -296,7 +306,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
              <p id="today-readings" className="font-sans text-caption font-semibold text-paper/60">
                {t("today.readingsEyebrow")}
              </p>
@@ -2299,6 +2300,30 @@ index ca3b77a5f..dcdfaa430 100644
   * and the reader's own reckoning, which the dates and fasts follow (a look
   * that names the calendar names this one). Nothing in here is said to the
   * reader unless a look says it.
+diff --git a/lib/i18n/__tests__/serverLocale.test.ts b/lib/i18n/__tests__/serverLocale.test.ts
+index 92d1ed75a..5d3f5467e 100644
+--- a/lib/i18n/__tests__/serverLocale.test.ts
++++ b/lib/i18n/__tests__/serverLocale.test.ts
+@@ -31,6 +31,7 @@ const ROOT = process.cwd();
+ const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
+   "app/layout.tsx": "the page's lang attribute alone; MessagesProvider sets it on the device",
+   "app/page.tsx": "the website's front page, left out of the apps (serverWords.test.ts)",
++  "app/(app)/prayers/today/page.tsx": "the website's Today alone (IS_STATIC_EXPORT): the first screen's script, whose words the device writes again",
+   "components/marketing/MadeOfStrip.tsx": "a part of the website's front page alone",
+   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (serverWords.test.ts)",
+   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (serverWords.test.ts)",
+diff --git a/lib/i18n/__tests__/serverWords.test.ts b/lib/i18n/__tests__/serverWords.test.ts
+index 074b6dcdd..9db9354c3 100644
+--- a/lib/i18n/__tests__/serverWords.test.ts
++++ b/lib/i18n/__tests__/serverWords.test.ts
+@@ -40,6 +40,7 @@ const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
+   "components/marketing/front/FrontDays.tsx": "the day on that same first screen (app/page.tsx)",
+   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (native-md-hidden)",
+   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
++  "app/(app)/prayers/today/page.tsx": "the first screen's script on the website's Today alone (IS_STATIC_EXPORT)",
+   "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
+ };
+ 
 diff --git a/lib/nav/__tests__/barGround.test.ts b/lib/nav/__tests__/barGround.test.ts
 index c4d9b9706..c06032f3c 100644
 --- a/lib/nav/__tests__/barGround.test.ts
@@ -3097,6 +3122,19 @@ index da23b1c1d..aae1a2711 100644
 +  if (!now || done === null) return null;
    return nativityRow(now, style, done, days);
  }
+diff --git a/lib/security/__tests__/scriptNonce.test.ts b/lib/security/__tests__/scriptNonce.test.ts
+index aba97948d..4af1ca19a 100644
+--- a/lib/security/__tests__/scriptNonce.test.ts
++++ b/lib/security/__tests__/scriptNonce.test.ts
+@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
+ 
+ const ROOT = process.cwd();
+ /** Drawn in the apps alone, whose export has no policy and no nonce. */
+-const APPS_ALONE = ["components/native/LaunchFrame.tsx"];
++const APPS_ALONE = ["components/native/LaunchFrame.tsx", "components/today/TodayMobileV3.tsx"];
+ 
+ function files(dir: string): string[] {
+   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
 diff --git a/lib/today/__tests__/churchToday.test.ts b/lib/today/__tests__/churchToday.test.ts
 index c2cd32803..ed5132483 100644
 --- a/lib/today/__tests__/churchToday.test.ts
@@ -4404,10 +4442,18 @@ index 2f26fca41..4de86db01 100644
      // The calendar's day: the frame's size is set in the class list from the first frame, the day's first
      // saint at 72 by 96 on a computer (2.1, docs/plans/v2.1/calendar-revamp/).
 diff --git a/lib/ui/__tests__/clearBar.test.ts b/lib/ui/__tests__/clearBar.test.ts
-index 729df7910..513e29bff 100644
+index 729df7910..96f55966a 100644
 --- a/lib/ui/__tests__/clearBar.test.ts
 +++ b/lib/ui/__tests__/clearBar.test.ts
-@@ -82,6 +82,7 @@ const NAME_FIRST: Record<string, string> = {
+@@ -62,6 +62,7 @@ function clearBars(): Array<{ file: string; tag: string }> {
+ 
+ /** Pages whose name is the first of the head's words, so the bar reads the name itself. */
+ const NAME_FIRST: Record<string, string> = {
++  "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
+   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
+   "app/(app)/chants/[slug]/page.tsx": "the chant's name opens the words on its cover (components/chants/ChantPage.tsx)",
+   "app/(app)/prayers/personal/page.tsx": "Your rule's heading is the head's first line (components/prayers/mine/RuleHead.tsx)",
+@@ -82,6 +83,7 @@ const NAME_FIRST: Record<string, string> = {
  
  /** Where each named first words are drawn, and how the test finds the id there. */
  const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
@@ -4499,6 +4545,19 @@ index 000000000..bdd4578af
 +
 +/** Before the paint in a browser; on the server, where there is no layout to read, nothing. */
 +export const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+diff --git a/lib/widget/__tests__/tip.test.ts b/lib/widget/__tests__/tip.test.ts
+index bdb7b5210..dcf018ce6 100644
+--- a/lib/widget/__tests__/tip.test.ts
++++ b/lib/widget/__tests__/tip.test.ts
+@@ -153,7 +153,7 @@ describe("what the tip says is true", () => {
+ describe("where it is shown", () => {
+   it("once at the foot of Today, under the Church's day", () => {
+     const today = read("components/today/TodayMobileV3.tsx");
+-    const rail = today.indexOf("<ChurchTodayRail />");
++    const rail = today.indexOf("<ChurchTodayRail said />");
+     const card = today.indexOf("<WidgetTipCard");
+     expect(rail).toBeGreaterThan(-1);
+     expect(card).toBeGreaterThan(rail);
 diff --git a/public/today/anastasis.v1.webp b/public/today/anastasis.v1.webp
 new file mode 100644
 index 0000000000000000000000000000000000000000..ecee69ad72c5d8c9a6eae8ee8f1c35acd95a65e4
