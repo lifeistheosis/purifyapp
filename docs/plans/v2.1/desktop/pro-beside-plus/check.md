@@ -54,7 +54,20 @@ December 27, 2026, by a checker who built none of it. The money files are the sa
 
 None is a reason to hold it. The first is worth a number of its own in the findings.
 
-1. **A Pro just bought can be wiped off the row.** `app/api/billing/revenuecat/route.ts:157` reads the row, `:169` writes all of it back. Two events for one member handled in the same instant can cross, and the one about Plus puts back "no Pro". **It can happen at a step up from Plus to Pro in the App Store:** RevenueCat's page says that the change and the payment are sent together. On my bench it hit 6 of 20 with the mend and 9 of 20 without it; my bench is slower than the real thing, so the true share is lower and not known. They have paid for Pro and see Plus until Pro renews, a year later on a yearly plan. **A cure without SQL:** an event about Plus writes only `plus_until` and `plus_source`, never `pro_until`.
+1. **A Pro just bought can be wiped off the row, and I would mend this next.** `app/api/billing/revenuecat/route.ts:157` reads the row, `:169` writes all of it back. When two events of one member cross, the one about Plus puts back the "no Pro" it had read.
+   - **When:** at a step up from Plus to Pro in the App Store. RevenueCat's page says that the word of the change and the word of the payment are sent together. (This holds if Plus and Pro stand in one group there, as `docs/IOS_BUILD_SETUP.md` has it.) In Google Play the app sells Pro as a plan of its own, so nothing "changes". For the website I can not say.
+   - **How near:** the payment first and the change right behind it, within about a third of the time one event takes: the Pro was lost **142 times of 144** (here one event takes 190 milliseconds, and up to 60 behind was near enough). Further apart, or the other way round, hardly ever. How they really arrive I can not see.
+   - **What it costs them:** they paid for Pro, and keep Plus to the end of the plan they came from. **Then they have nothing at all, until Pro renews:** on a yearly plan, most of a year. Only a store's own word writes that row, so nothing puts it right in between.
+   - **A cure without SQL:** an event about Plus writes only `plus_until` and `plus_source`, never `pro_until`. Then nothing can cross.
+   - **Whether it has happened:** this only reads, and it is his to say yes to. On my made-up members it finds the 48 who lost theirs and nobody else.
+     ```sql
+     select count(*) from (
+       select distinct on (user_id) user_id, expires_at from public.plus_events
+       where product_id ilike '%pro%' and environment = 'PRODUCTION' and user_id is not null
+       order by user_id, event_at desc) e
+     left join public.entitlements t using (user_id)
+     where e.expires_at > now() and (t.pro_until is null or t.pro_until < now());
+     ```
 2. **Word of a failed card that arrives after the renewal that mended it** takes the paid days back off the row until the next event, and writes to them that it failed. The event's own time (`event_timestamp_ms`) is there to compare with.
 3. **A renewal that is refused and comes again after they turned renewal off:** their page says that the plan renews. It does not.
 4. **The same event twice in one instant, for somebody who pays for both:** the money goes back once and one email goes, but it and his phone may say that the money did not go back. So he looks in RevenueCat before he refunds by hand. A second later or more, the words are right.

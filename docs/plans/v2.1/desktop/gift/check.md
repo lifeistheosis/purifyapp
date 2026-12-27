@@ -1,19 +1,23 @@
 # The gift of Plus, its box and its email: the checker's word
 
-**Tree `73c4e3f89858bdcb3878a7c5d9cb4080367524fb`: no, not as it stands. Yes, once fault 1 is mended.** December 27, 2026, by a checker who built none of it.
+**Round 2 with the mend of F-58 under the gift, tree `757db5f7c060e9cc5ce73ecbf428b84a5044012a`: yes.** December 27, 2026, 04:35 UTC, by a checker who built none of it.
 
-The newest round 2, `699f074aebc8cc6f3757802918d47ad3e6224dc7`, carries the gift's own files letter for letter, so this word is for it too.
+**Without that mend: no.** That was my word for the trees `73c4e3f8` and `699f074a`, and it stands: this patch never goes up before `../pro-beside-plus/`.
 
-**In short.** The claim, the email, the box and the two routes are sound: nobody gets what is not theirs, nobody loses what they had, nothing leaves before his tap. One thing holds it back. The new step still offers a gift of **Pro** to a member who pays for **Plus**, says something untrue about it, and that very gift is what gets their own Plus refunded and ended (F-58).
+**In short.** The claim, the email, the box and the two routes are sound: nobody gets what is not theirs, nobody loses what they had, nothing leaves before his tap. One thing held it back: the new step lets him give **Pro** to a member who pays for **Plus**, and on the site of today that gift gets their own Plus refunded and ended. With the mend beneath it does not: given through this patch's own doors, both run on through three renewals, in every store, 32 of 32. Two untrue sentences are left of it, below.
 
-## Must be mended before it goes
+**What I ran again on the new tree:** its build, and every trial that the mend or the newer first steps could touch: who may, what each keeps, once, a failed database, no email, the email, the step, the box (90 of 90), beside every other window, a new reader's first steps, the road from the email, the card. The gift's files are the same there, letter for letter. The rest was tried on `73c4e3f8`. Types, lint and the whole unit suite of the new tree are its own checker's.
 
-**1. Pro can be sent to a member who pays for Plus, with the wrong words beside it.**
+## Best mended before he uses it
 
-- **Where:** `components/admin/tabs/GiftLetterStep.tsx:24` (the words) and `:129` ("Send it anyway"). `lib/gifts/letter.ts:32` decides without looking at which of the two is given. `app/api/admin/gifts/route.ts:68` refuses nothing.
-- **What happened:** "They pay for Plus. A gift's days are lost at their next renewal, so no email goes with it." and "Send it anyway". The Pro is not lost: it runs its whole time. What is lost is the Plus they pay for, refunded and ended at a later renewal, with an email that says so (`check/pro-beside-plus.mjs`, all 21 ways).
-- **What should have:** no way to send it until the mend of F-58 is live. The refusal belongs in the route, so that all three doors obey: the older form on the Subscriptions page **starts on Pro** (`components/admin/tabs/SubscriptionsTab.tsx:215`) and warns of nothing.
-- **The words I would use**, as the route's answer and in the step, with no button to send: "They pay for a plan already. A gift of Pro beside it can get that plan refunded and ended, so it can not be sent for now."
+**1. Two sentences beside a gift to somebody who pays are not true.**
+
+- **Where:** `components/admin/tabs/GiftLetterStep.tsx:24`; `lib/gifts/letter.ts:32` decides without looking at which of the two is given.
+- **What it says:** "They pay for Plus. A gift's days are lost at their next renewal, so no email goes with it."
+- **Pro to one who pays for Plus:** no day is lost, it runs its whole time. The words: "They pay for Plus. Pro runs beside it for its whole time, and their store goes on charging them for Plus. No email goes with it."
+- **To one who pays for Pro,** it says Plus. The days are lost, and not only at the renewal (F-53). The words, for Plus to one who pays too: "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it."
+- **Which plan they pay for** is what the mend asks RevenueCat (`paysForPro`), never `pro_until`. If it can not say, "their plan" is always true.
+- **No refusal in the route is needed any more,** and "Send it anyway" may stay. The older form on the Subscriptions page starts on Pro and warns of nothing (`components/admin/tabs/SubscriptionsTab.tsx:215`): with the mend that is safe too.
 
 ## In the same go, if it can be. None of these would hold it back alone
 
@@ -41,6 +45,7 @@ The newest round 2, `699f074aebc8cc6f3757802918d47ad3e6224dc7`, carries the gift
 - **The database's own words** can reach his screen when a gift is not made (`app/api/admin/gifts/route.ts:133`).
 - **Five more things no test holds,** all right by my tries: a second tap asks once, Escape on the way does nothing, the open card is read out, the page behind is told, the card says in English that nothing is charged.
 - **Only by calling the route by hand:** an older gift's key sent with other fields answers the new length though the old gift stands (`route.ts:150`). Two different gifts of one reader opened in the same instant count as one; the page only ever shows one.
+- **The page behind still hears some keys:** Ctrl+K opens the search over the box, and an arrow turns the chapter behind it. Every window of the site has this, a priest's welcome too (`components/search/CommandPalette.tsx:301`, `components/bible/ChapterKeyNav.tsx`).
 - **A reader who was never asked the first questions,** with the box up on another page: if the page under it becomes the front page, the questions lie over it. Only the browser's own Back leads there.
 - **By reading alone:** a gift leaves no line in the activity log (a comp does), neither route has a limit, and the email's day is New York's while the card's is the reader's own.
 
@@ -53,7 +58,7 @@ The newest round 2, `699f074aebc8cc6f3757802918d47ad3e6224dc7`, carries the gift
 | F-55, Plus for life filed as a gift | Too broad. A gift of Plus leaves it "lifetime"; only a gift of Pro files it as "gift". They lose nothing | |
 | F-56, the two older doors can make two | True, by reading | |
 | F-57, a failed read costs them their time | True, and mended here: nothing is opened, nothing is written | |
-| A fourth | **Yes: F-58**, a given Pro beside a paid Plus, by a gift or by a comp. Live today, and the worst of them | Fault 1 waits for it |
+| A fourth | **Yes: F-58**, a given Pro beside a paid Plus, by a gift or by a comp. Live today, and the worst of them | Mended in `../pro-beside-plus/`, my yes is there. It goes first, or with it |
 
 **F-53 is nearer to money than P2 says.** `check/a-paying-member.mjs`, 28 of 28:
 
@@ -63,16 +68,15 @@ The newest round 2, `699f074aebc8cc6f3757802918d47ad3e6224dc7`, carries the gift
 
 The gift's patch makes no more of these and warns before ours, so it need not wait. The fault is its own job, with his yes, and I would put it next.
 
-## Once the mend of F-58 is live
+## What stays as it is, with the mend
 
-- **Changes:** Pro for one who pays for Plus. "Send it anyway" may come back, the route's refusal goes in the same push, and the words become: "They pay for Plus. Pro runs beside it for its whole time, and their store goes on charging them for Plus. No email goes with it." Which plan they pay for is the mend's own question to answer, never `pro_until`.
-- **Stays:** no email to anyone who pays. It says that nothing is charged, then or after, and their store will charge them.
-- **Stays, for as long as F-53 does:** the quiet button and the warning for Plus to one who pays, and for Pro to one who pays for Pro (`check/a-paying-member.mjs`: those days are lost, nothing is refunded). Truer words for both: "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it."
-- **The comment** at `lib/gifts/letter.ts:15` should then say the same.
+- No email to anyone who pays. It says that nothing is charged, then or after, and their store will charge them.
+- For as long as F-53 stands: the quiet button and the warning, for Plus to one who pays and for Pro to one who pays for Pro (`check/a-paying-member.mjs`: those days are lost, nothing is refunded).
+- The comment at `lib/gifts/letter.ts:15` should say the same as the new words.
 
 ## The eight questions
 
-"Tried" is on the built website of this tree, with a throwaway database holding every migration, stand-ins for the stores and the mail, and made-up people.
+"Tried" is on the built website of the tree `73c4e3f8`, and what is named at the top again on `757db5f7`, with a throwaway database holding every migration, stand-ins for the stores and the mail, and made-up people.
 
 | | Asked | Word | How |
 |---|---|---|---|
@@ -107,4 +111,4 @@ A real phone. The iPhone's own engine and the iOS export. Real mail apps, and a 
 
 ## To run it again
 
-`node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> <trial ...> [--built]`. Its head says what it needs. Each trial is a file beside it and says what it tries: `who`, `keeps`, `opened-and-written`, `a-paying-member`, `pro-beside-plus`, `once`, `none`, `mail`, `step`, `box`, `ways`, `beside`, `new-reader`, `road`, `card`, `more`. One takes from ten seconds to two minutes.
+`node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> <trial ...> [--built]`. Its head says what it needs. Each trial is a file beside it and says what it tries: `who`, `keeps`, `opened-and-written`, `a-paying-member`, `pro-beside-plus`, `once`, `none`, `mail`, `step`, `box`, `ways`, `beside`, `new-reader`, `road`, `card`, `more`; and for the mend `cannot-say`, `breaking`, `for-life`. One takes from ten seconds to two minutes.

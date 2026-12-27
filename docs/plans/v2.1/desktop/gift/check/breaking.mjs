@@ -3,7 +3,7 @@
 //
 // "must" is what the mend has to hold. "older" was so before it and is only said, with what happens. Run it on a tree
 // without the mend beside it, and the two outputs say what the mend changed.
-//   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> breaking        (or one part: breaking:once, again, refused, moves, kinds, race, life)
+//   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> breaking        (or one part: breaking:once, again, refused, moves, kinds, race, near, life)
 import { randomUUID } from "node:crypto";
 import { check, end, fault, faults, happens, logged, mood, note, person, phone, plan, rows, rung, sql, stands, tell, took, wait, wrote } from "./lib.mjs";
 
@@ -66,6 +66,18 @@ const race = (what, first, shop = WEB) => add("race", "older", what, async (p, x
   x.extra = await Promise.all(Array.from({ length: 20 }, async () => { const q = await person("Reader Example"); await plus(q, GOOGLE); const a = await first(q), b = shop === APPLE ? await happens(q, "RENEWAL", 365, { shop, pro: true }) : await paidPro(q, shop, 365); await Promise.all([tell(a), tell(b)]); await wait(1500); const r = await plan(q); return days(r.pro_until) === 365; }));
 }, (x) => { const lost = x.extra.filter((ok) => !ok).length; return lost ? [`${lost} of 20 who had just bought Pro have no Pro on their row`] : []; });
 race("a Plus renewal and the Pro they buy", (q) => renew(q, GOOGLE)); race("a step up from Plus to Pro in the App Store, which sends word of the change and of the payment together", (q) => happens(q, "PRODUCT_CHANGE", 15, { shop: APPLE, more: { new_product_id: "purify_pro" } }), APPLE);
+
+// The same step up, one person at a time, the word of the payment first: how close behind it must the word of the change
+// be, for the Pro just bought to be written off the row? About as long as one event is on its way to its own write.
+// The question that finds them in the records Purify keeps, and only reads: the last word on their Pro runs on, and their row has none.
+const WITHOUT = `select count(*) from (select distinct on (user_id) user_id, expires_at from public.plus_events where product_id ilike '%pro%' and environment = 'PRODUCTION' and user_id is not null order by user_id, event_at desc) e left join public.entitlements t using (user_id) where e.expires_at > now() and (t.pro_until is null or t.pro_until < now())`;
+add("near", "older", "a step up from Plus to Pro in the App Store, one person at a time, the payment's word first", async (p, x) => {
+  x.extra = []; const took = [], left = new Set(); let all = 0;
+  for (const gap of [0, 20, 40, 60, 80, 120, 200, 400]) { let lost = 0; for (let i = 0; i < 12; i += 1) {
+    const q = await person("Reader Example"); await plus(q, APPLE); const change = await happens(q, "PRODUCT_CHANGE", 15, { shop: APPLE, more: { new_product_id: "purify_pro" } }), paid = await happens(q, "RENEWAL", 365, { shop: APPLE, pro: true });
+    const from = Date.now(); const a = tell(paid).then(() => took.push(Date.now() - from)); if (gap) await wait(gap); await Promise.all([a, tell(change)]); const has = await plan(q); if (days(has.pro_until) !== 365) { lost += 1; left.add(days(has.plus_until)); }
+  } all += lost; x.extra.push(`${gap} ms behind, ${lost}`); } took.sort((a, b) => a - b); x.extra.push(`one event was answered here in ${took[took.length >> 1]} ms`); x.extra.push(`what they are left with is Plus for ${[...left].join(" or ")} days, the end of the plan they came from`, `the question that finds them finds ${Number(await sql(WITHOUT))} of ${all}`);
+}, (x) => [`of 12 each, these have no Pro on their row: ${x.extra.join("; ")}`]);
 
 // 6. Plus for life: as it was. Said line by line, so that two trees can be laid side by side.
 for (const [name, shop] of [["the website", WEB], ["Google", GOOGLE], ["Apple", APPLE]]) for (const [with_, begin] of Object.entries({ "no Pro": async () => {}, "a given Pro": async (p) => { await sql(`update public.entitlements set pro_until = now() + interval '90 days' where user_id = '${p.id}'`); }, "a Pro they pay for": async (p) => { const s = shop === WEB ? APPLE : WEB; await paidPro(p, s, 200); await sql(`update public.entitlements set pro_until = now() + interval '200 days', plus_source = '${WORD[s]}' where user_id = '${p.id}'`); } }))

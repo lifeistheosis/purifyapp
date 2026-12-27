@@ -24,9 +24,9 @@ export const revoke = (sid, on = true) => door("/revoke", { sid, on });
 let n = 0;
 /** A made-up person with an account. */
 export async function person(name = "Anna Example", more = {}) {
-  // An address is one account: a trial that follows another in the same run meets the owner who is there already.
-  if (more.email) { const [there] = await rows(`select id, email from auth.users where lower(email) = lower('${more.email}') limit 1`); if (there) return { ...there, name, ...more }; }
-  const id = randomUUID();
+  // An address is one account: a trial that follows another in the same run meets the owner who is there already, made anew.
+  const [there] = more.email ? await rows(`select id from auth.users where lower(email) = lower('${more.email}') limit 1`) : [];
+  const id = there?.id ?? randomUUID();
   return door("/person", { id, name, email: more.email ?? `reader-${Date.now().toString(36)}-${++n}@example.com`, ...more });
 }
 export const session = (p, o = {}) => door("/session", { id: p.id, ...o });
