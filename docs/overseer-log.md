@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:15 · Checker · **The gift with its mends: yes for round 2** (`gift/check.md`). Two things left, neither holds the round: a gift of Plus opened in the same quarter second as a Pro just bought writes that Pro off the row (F-60 by another door; with the chat that mends F-60), and one sentence of the admin's that is not true of somebody who turned the renewal off (with the gift's builder).
+- 06:13 · Checker · **The names' SQL: not yet,** for three places, each proved on a made-up database. Its builder has them. Ven sees it only when it is right.
+- 06:11 · Suggestions · **Today's first screen in three looks** (cd208b26, note 21), on a phone and a computer: a morning, an evening and the Nativity. Looked at: right. On Ven's page as one pick, with A advised. Next in that chat: the Bible's front.
+- 06:11 · Overseer · **The two small fixes are pushed to the live website** (`711110531`), at Ven's typed yes of 05:14 UTC and their checker's yes: a reader who chose no name goes by their handle, and a saint's events stand under "In Orthodox History".
+- 06:10 · Updates · The front page, as built, has no error in any of the 21 languages (80a01d46). Today's page has one, in Georgian and Nepali: a date turns into English after it opens. Written down for after 2.1.
 - 06:08 · Checker · **The ten saints, with Share: yes, as they stand** (`ten-saints/check.md`). Fourteen saints, three of them new, lose their icon on the cards readers send, because it is held in Greece or Italy: his own rule. To say to Ven when the round is shown.
 - 06:08 · Checker · **A new reader's first steps, on every width: yes,** together with the week's card on the website's Today and not before it (`round-2.md`). That card is one picture for Ven first.
 - 06:08 · Updates · The profile's mends and the notifications' eight are finished (ef3b99d10) and stand in `round-2.json`, tree b3271e02. The notifications go back to round 2's checker, the profile's to round 1's.
@@ -16,8 +21,6 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 - 05:46 · Theology · The bishops of twelve Churches are finished, 1,408 of them, each held against its sources twice. The chat's hand-over is read and it is closed. It says plainly that early on a script of a helper asked one site for 28 more pages after the site had refused; that was put right the same night, and the site is on the list of those left alone.
 - 05:46 · Updates · The front page, whole: looked at in Claude's own viewer by its builder, and its six pictures by the Overseer. It waits for Ven's scroll, on his page and in the chat.
 - 05:41 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
-- 05:40 · Admin · The query on the stores' words is ready for Ven: it reads only and names nobody. Found on the way, live and older than all our mends: a paid year of Plus is cut short by a month of Pro on top (F-61, P1). A small mend, built next, before the lost gifts. F-62 to F-65 are smaller.
-- 05:42 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
 - 05:40 · Admin · The query on the stores' words is ready for Ven: it reads only and names nobody. Found on the way, live and older than all our mends: a paid year of Plus is cut short by a month of Pro on top (F-61, P1). A small mend, built next, before the lost gifts. F-62 to F-65 are smaller.
 - 05:39 · Checker · Traffic on a phone: not yet, for eight small mends, which its builder has (`docs/plans/v2.1/desktop/traffic/check.md`). Nothing in it harms a reader, money or the gate, and a computer's admin is the same as before.
 - 05:38 · Shop · The blurred picture behind a piece's facts is out (46abbf93). Looked at: right. All three mends are in round 2, tree a48adc3c, and go to round 1's checker.
