@@ -10,7 +10,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 const trees = process.argv.slice(2, 4).map((t) => resolve(t)); if (trees.length < 2) { console.error("two trees, please"); process.exit(2); }
 const words = (names) => names.map((n) => `export const ${n} = (x) => ({ subject: "${n} " + JSON.stringify(x), html: "", text: "" });`).join("\n"); const idle = (names) => names.map((n) => `export const ${n} = async () => null;`).join("\n");
-const STAND_INS = { "server-only": "export {};", "@/lib/admin/accountEmails": idle(["emailByUserId"]), "@/lib/admin/activityLog": idle(["logActivity"]), "@/lib/admin/ownerAlert": idle(["notifyOwner"]), "@/lib/admin/tableAbsent": "export const isTableAbsent = () => false;", "@/lib/email/ledger": idle(["sendEmailOnce"]), "@/lib/email/templates/account": words(["lifetimeChargedEmail", "lifetimeReminderEmail", "lifetimeThanksEmail", "plusOffForProEmail"]) };
+const STAND_INS = { "server-only": "export {};", "@/lib/admin/accountEmails": idle(["emailByUserId"]), "@/lib/admin/activityLog": idle(["logActivity"]), "@/lib/admin/ownerAlert": idle(["notifyOwner"]), "@/lib/admin/tableAbsent": "export const isTableAbsent = () => false;", "@/lib/email/ledger": idle(["sendEmailOnce"]), "@/lib/email/templates/account": words(["lifetimeChargedEmail", "lifetimeReminderEmail", "lifetimeThanksEmail", "plusOffForProEmail", "plusTrialOffEmail"]) };
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec in STAND_INS) return { url: `data:text/javascript,${encodeURIComponent(STAND_INS[spec])}`, shortCircuit: true };
