@@ -54,3 +54,16 @@ Android export at 320, 360, 375, 390, 430 and 1280: 252 looks at each size of le
 
 Types 0, no lint error, 2,097 and 2,399 tests near it pass. Not run: the sheet opened in the app with a store's answer (the export
 holds no store key), a real phone. Round 2's website builds with this patch, `rows.round.patch` and `larger-letters-2` in it.
+
+## A council's facts, and a prayer's minutes
+
+`rows-3.patch`, one file for the branch and round 2, after the ones above. The changes are the checker's, tried in its own walk of
+21 languages (`check.md`); no second walk was made here.
+
+- A council's page, the two facts side by side: a long word divides in its own half. The words take the page's own language,
+  which the apps set on `<html>` by script (`components/i18n/MessagesProvider.tsx`); nothing nearer sets another.
+- Prayers, a prayer's row: the minutes go under the name where one long word needs the row.
+
+One test each, both red on the lines of today. Two older tests held the row's old classes and now hold the new ones. Types 0, lint
+0, the tests near them pass (3,446 on the branch, 2,319 in round 2). `front-page.patch` goes on over it in round 1's tree and in round 2's. On the
+bare branch it does not, with or without this: six languages' words there wait for a change that comes with the rounds.

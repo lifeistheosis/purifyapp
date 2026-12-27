@@ -1,0 +1,103 @@
+diff --git a/app/(app)/councils/[slug]/page.tsx b/app/(app)/councils/[slug]/page.tsx
+index a1d61b8a0a51d79a9b17e2ca597a66a67917fbc4..9a45d60b039af94bd444e670619d9e5bfdbb2f98 100644
+--- a/app/(app)/councils/[slug]/page.tsx
++++ b/app/(app)/councils/[slug]/page.tsx
+@@ -185,7 +185,8 @@ export default async function CouncilProfilePage({
+  >
+  {facts.map((f) => (
+  <div key={f.key} className="min-w-0 px-3.5 py-2.5">
+- <dt className="text-[13px] font-semibold text-paper/50">
++ {/* One long word stays in its own half: Russian's ran over the fact beside it. */}
++ <dt className="break-words hyphens-auto text-[13px] font-semibold text-paper/50">
+  <T k={f.key} />
+  </dt>
+  <dd lang="en" dir="ltr" className="mt-0.5 text-[13.5px] font-semibold leading-snug text-paper">{f.value}</dd>
+diff --git a/components/prayers/PrayerBookContents.tsx b/components/prayers/PrayerBookContents.tsx
+index 9d818920229df7445319df3dd3569e90f0f78bdf..5352630cb2d9347a4f78e80aa320356128edd656 100644
+--- a/components/prayers/PrayerBookContents.tsx
++++ b/components/prayers/PrayerBookContents.tsx
+@@ -316,10 +316,11 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
+       >
+         {/* Two points inside the row: the rows stand edge to edge, and two new ones would touch (build 106 note 2). */}
+         <NewGlow href={href} className="inset-[2px] rounded-[10px]" />
+-        {/* The length sits on the name's last line. */}
+-        <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
+-          <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+-          <NewUntilOpened href={href} className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">
++        {/* The length sits on the name's last line, and under the name where one long word needs the row (a phone's
++            larger letters). */}
++        <span className="flex min-w-0 flex-1 flex-wrap items-baseline-last gap-x-2">
++          <span className="flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
++          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-[13px] tabular-nums text-paper/55">
+             {length ? <span data-book-length="">{length}</span> : null}
+           </NewUntilOpened>
+         </span>
+diff --git a/lib/councils/__tests__/pages.test.ts b/lib/councils/__tests__/pages.test.ts
+index 0420edc53cd604b2fd4fd49848361005aa3fc502..c29e33fbbd68cf42804efaf06cb744130fc1e0f1 100644
+--- a/lib/councils/__tests__/pages.test.ts
++++ b/lib/councils/__tests__/pages.test.ts
+@@ -93,6 +93,12 @@ describe("a council's page (C, at a glance)", () => {
+     expect(page).toContain("href={`/reading/councils/${c.slug}`}");
+   });
+ 
++  it("keeps a fact's name in its own half: one long word divides, and never runs over the fact beside it", () => {
++    // Russian's word for who presided is wider than half a phone, at everybody's letters (2.1).
++    const name = /<dt className="([^"]*)">\s*<T k=\{f\.key\} \/>/.exec(page)?.[1].split(" ");
++    expect(name).toEqual(expect.arrayContaining(["break-words", "hyphens-auto"]));
++  });
++
+   it("keeps its bar clear over the icon, and solid with the council's name once the name has gone up", () => {
+     // Solid from its ordinal line, the head's first words (build 90 note 3, lib/ui/__tests__/clearBar.test.ts).
+     expect(page).toMatch(/<MobileTopBar\s+title=\{c\.byname\}\s+back\s+backFallback="\/councils"\s+revealTitleOn="council-name"\s+solidFrom="council-ordinal"\s+overlay=\{Boolean\(picture\)\}/);
+diff --git a/lib/prayers/__tests__/bookCarry.test.ts b/lib/prayers/__tests__/bookCarry.test.ts
+index 79733158fe0df7168dbf631368ee44d197c93817..0e7638db3ce018df3d33277de6c17dc0383fb57e 100644
+--- a/lib/prayers/__tests__/bookCarry.test.ts
++++ b/lib/prayers/__tests__/bookCarry.test.ts
+@@ -70,3 +70,18 @@ describe("the prayer book's icon rows carry their icon into the page they open",
+     expect(rowOf(draw(h(PrayerBookContents, { hourNow: null })), "/prayers/hours")).not.toContain("<img");
+   });
+ });
++
++describe("a prayer's row at a phone's larger letters", () => {
++  it("puts the minutes under a name whose one long word needs the row, and never over it", () => {
++    const book = draw(h(PrayerBookContents, { hourNow: "third-hour" }));
++    const rows = [...book.matchAll(/<span class="([^"]*)"><span class="([^"]*)">[^<]*<\/span><span class="([^"]*)"><span data-book-length="">/g)];
++    expect(rows.length).toBeGreaterThan(10);
++    for (const [, row, name, length] of rows) {
++      expect(row.split(" ")).toEqual(expect.arrayContaining(["flex-wrap", "gap-x-2"]));
++      // A name that may shrink below its longest word never sends the minutes down.
++      expect(name.split(" ")).toContain("flex-1");
++      expect(name.split(" ")).not.toContain("min-w-0");
++      expect(length.split(" ")).toContain("ms-auto");
++    }
++  });
++});
+diff --git a/lib/prayers/__tests__/prayersHome.test.ts b/lib/prayers/__tests__/prayersHome.test.ts
+index 3aefe60ae9a3940dbdb2f109ed68930e2990bc3d..976c378b48d04dae78889d4eb18b701733355498 100644
+--- a/lib/prayers/__tests__/prayersHome.test.ts
++++ b/lib/prayers/__tests__/prayersHome.test.ts
+@@ -436,7 +436,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
+     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
+     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
+     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
+-    expect(src).toMatch(/className="shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
++    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
+     expect(src).not.toContain("book-leader");
+     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
+     expect(src).toContain('t("notFound.todaysPrayer")');
+diff --git a/lib/ui/__tests__/round12.test.ts b/lib/ui/__tests__/round12.test.ts
+index 6f63dafd4b5fc0adae59df46f9daa7432832a4a0..f296dcc2682338a2048ed5d822b89c65932e56d4 100644
+--- a/lib/ui/__tests__/round12.test.ts
++++ b/lib/ui/__tests__/round12.test.ts
+@@ -84,9 +84,9 @@ describe("6. The prayer book as a plain list", () => {
+   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
+     const book = read("components/prayers/PrayerBookContents.tsx");
+     // Its name, and nothing over it.
+-    expect(book).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
++    expect(book).toContain('<span className="flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
+     // A new prayer says New there until it is opened (2.1).
+-    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
++    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-[13px] tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
+     expect(book).not.toMatch(/book-leader|\bLeader\b/);
+     expect(read("app/globals.css")).not.toContain(".book-leader");
+   });
