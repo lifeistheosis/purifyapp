@@ -2447,11 +2447,14 @@ findings:
       that Pro runs and can not say who pays for it. RevenueCat can, so the mend
       asks it before anything is refunded or ended; when it can not say, nothing
       is, and the owner is told once for each charge. Mended in
-      docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch, which waits
-      for a fresh checker and is not laid on yet. No SQL. Until it is live, do
-      not give Pro to a member who pays for Plus.
+      docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch. A fresh
+      checker said yes on 2026-12-27 (check.md beside it), so it goes up with
+      the website's next push. No SQL. Until it is live, do not give Pro to a
+      member who pays for Plus. One narrow hole is left for its builder: a Pro
+      already charged for its next month reads as not paid for in its last day,
+      so a Plus that renews in those hours is neither given back nor told.
     evidence: lib/premium/lifetimeBilling.ts (proPaidThrough, paysForProAhead) and app/api/billing/revenuecat/route.ts; docs/plans/v2.1/desktop/gift/check/pro-beside-plus.mjs; lib/billing/__tests__/givenPro.test.ts in the patch
-    action: check the patch, then the owner's "put it live"; it goes on over round 1, round 2 or main alone. Then read the audit log's plus.double_charge lines, each a true second payment or this fault
+    action: the owner's "put it live". Then read the audit log's plus.double_charge lines, each a true second payment or this fault, and plus.charge_not_checked, which means a RevenueCat key is missing or it did not answer. The hole goes in the mend of F-60
     safe_to_automate: false
     review: owner
 
@@ -2471,6 +2474,27 @@ findings:
       left.
     evidence: lib/premium/lifetime.ts (creditFor reads plus_source and pro_until together); lib/premium/lifetimeServer.ts (memberCredit)
     action: the owner's word first; then the credit follows the plan RevenueCat says they pay for (paysForPro, in the patch of F-58)
+    safe_to_automate: false
+    review: owner
+
+  - id: F-60
+    title: A Pro just bought can be written off the row by an event about Plus
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of F-58, older than that mend and not
+      changed by it. The webhook reads the member's row and then writes the
+      whole of it back. At a step up from Plus to Pro in the App Store two
+      events come together, and the one about Plus can put back the "no Pro" it
+      read a moment before. The member has paid for Pro and sees Plus until
+      RevenueCat's next word on Pro. It happened 6 times in 20 on a bench that
+      is slower than the real thing, so the true share is lower and not known.
+      Cure without SQL: an event about Plus writes only the days and the source
+      of Plus, and never the day of Pro.
+    evidence: app/api/billing/revenuecat/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Older than the mend"
+    action: the builder of F-58, with that mend's narrow hole in the same patch, then the same checker, then the owner's "put it live"
     safe_to_automate: false
     review: owner
 
