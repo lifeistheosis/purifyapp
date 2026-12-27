@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 23:09 · Updates · "Begin" on the apps' first screen is mended (`a55e337eb`): whole and clear of the phone's bars in all 21 languages, on eleven screens. Found beside it, older than this build: on a tablet the same screen stretches the church and the moon 2.2 times too wide. The Overseer's word: it is mended now, to the shape of the website's front page, and the checker opens the new look on tablets too
 - 22:51 · Checker · **A fault that holds the apps:** a new reader's first screen. On a phone with its own bars its only button, "Begin", is cut by the screen's foot, in some languages out of sight. Seen by the Overseer too, on build 120. The builder mends it, and the walk is taught to look with the bars on. Builds 119 and 41 have no such screen, so the safety net is free of it
 - 22:45 · Updates · The tour's bar is mended (`074feb3eb`): whole at every letter size, in all 21 languages, at 320, 360 and 390 wide
 - 22:25 · Checker · The apps' gate run is through, 84 of 84 walks. One more small find, older than the new look: with a phone's largest letters the 2.1 tour's "Next" runs past the edge in ten languages. The builder mends it now, since the final commit moves anyway
