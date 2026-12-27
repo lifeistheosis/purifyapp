@@ -1077,7 +1077,7 @@ index 0000000000000000000000000000000000000000..146d4d38999099ed3ae1f81ebf8b47d2
 +}
 diff --git a/components/marketing/front/path/PathApostles.tsx b/components/marketing/front/path/PathApostles.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..de70f7309ec1eed7baef2a8dd482f88712a669b0
+index 0000000000000000000000000000000000000000..ed4827cfef2cb189c4a375478fec5b898cd3a3e5
 --- /dev/null
 +++ b/components/marketing/front/path/PathApostles.tsx
 @@ -0,0 +1,103 @@
@@ -1087,8 +1087,8 @@ index 0000000000000000000000000000000000000000..de70f7309ec1eed7baef2a8dd482f887
 +import { CHURCHES, type ChurchId } from "@/lib/history/churches";
 +import { t, type Messages } from "@/lib/i18n";
 +import { PATH_ASK, PATH_FOUR } from "@/lib/marketing/frontPath";
-+import { ENGLISH, IN_PLACE, PathHead, PathLink } from "./bits";
-+import { LABEL, QUIET, comes } from "./look";
++import { PathHead, PathLink } from "./bits";
++import { ENGLISH, IN_PLACE, LABEL, QUIET, comes } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +
 +/** Where a language's names are long, all of them are set a little smaller, so that on a phone each pair keeps its one line. */
@@ -1430,7 +1430,7 @@ index 0000000000000000000000000000000000000000..4baada2e846f6092c060e2ae2cf6fe04
 +}
 diff --git a/components/marketing/front/path/PathDiscover.tsx b/components/marketing/front/path/PathDiscover.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0b187d10c9a6c2b3416c289cafb5f27430b5c517
+index 0000000000000000000000000000000000000000..0c197b42525cec9acbdc10a2da924d5b09e44ea3
 --- /dev/null
 +++ b/components/marketing/front/path/PathDiscover.tsx
 @@ -0,0 +1,188 @@
@@ -1445,8 +1445,8 @@ index 0000000000000000000000000000000000000000..0b187d10c9a6c2b3416c289cafb5f274
 +import type { PathSaint } from "@/lib/marketing/frontPath.server";
 +import { SAINT_FACES, coverFile, smallPicture } from "@/lib/today/saintFaces";
 +import { scrollBehavior } from "@/lib/ui/motion";
-+import { ENGLISH, IN_PLACE, Held, PathHead, PathLink, Said } from "./bits";
-+import { LABEL, QUIET, comes } from "./look";
++import { Held, PathHead, PathLink, Said } from "./bits";
++import { ENGLISH, IN_PLACE, LABEL, QUIET, comes } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useTurn } from "./useTurn";
 +
@@ -1624,7 +1624,7 @@ index 0000000000000000000000000000000000000000..0b187d10c9a6c2b3416c289cafb5f274
 +}
 diff --git a/components/marketing/front/path/PathLearn.tsx b/components/marketing/front/path/PathLearn.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6baac8581e2f657c4adaceb06b8749472837097d
+index 0000000000000000000000000000000000000000..75d0dee50a19943b5c31d33c49c1f92fb0c23c08
 --- /dev/null
 +++ b/components/marketing/front/path/PathLearn.tsx
 @@ -0,0 +1,112 @@
@@ -1636,8 +1636,8 @@ index 0000000000000000000000000000000000000000..6baac8581e2f657c4adaceb06b874947
 +import { cn } from "@/lib/cn";
 +import { PATH_CHURCH } from "@/lib/marketing/frontPath";
 +import type { PathPictures } from "@/lib/marketing/frontPath.server";
-+import { ENGLISH, IN_PLACE, Held, PathHead, PathLink, Said } from "./bits";
-+import { QUIET, comes, headSize } from "./look";
++import { Held, PathHead, PathLink, Said } from "./bits";
++import { ENGLISH, IN_PLACE, QUIET, comes, headSize } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useNear } from "./useNear";
 +import { useTurn } from "./useTurn";
@@ -2384,10 +2384,10 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 +}
 diff --git a/components/marketing/front/path/bits.tsx b/components/marketing/front/path/bits.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..9c95664d0ab48781144da4b2ee9743285f020b90
+index 0000000000000000000000000000000000000000..2e4946410d256f9ec50ad602057a7a295b74186a
 --- /dev/null
 +++ b/components/marketing/front/path/bits.tsx
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,80 @@
 +"use client";
 +
 +import Link from "next/link";
@@ -2396,12 +2396,8 @@ index 0000000000000000000000000000000000000000..9c95664d0ab48781144da4b2ee974328
 +import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 +import { cn } from "@/lib/cn";
 +import { TRIM } from "../trim";
-+import { comes, headSize } from "./look";
++import { ENGLISH, IN_PLACE, comes, headSize } from "./look";
 +import type { Turn } from "./useTurn";
-+
-+/** Words that stand in English in every language, as his priest has yet to read them: said as English, and set at the page's own side. */
-+export const ENGLISH = { lang: "en", dir: "ltr" } as const;
-+export const IN_PLACE = "rtl:text-right";
 +
 +/**
 + * A piece's heading: his one word, always in the same place, and under it, in the same size, the real thing it opens
@@ -2474,10 +2470,10 @@ index 0000000000000000000000000000000000000000..9c95664d0ab48781144da4b2ee974328
 +}
 diff --git a/components/marketing/front/path/look.ts b/components/marketing/front/path/look.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..25a5e946cd89af91a42c81a11e94fb3090d7fa0e
+index 0000000000000000000000000000000000000000..8d6f61076a4cdba24c29222edcc6444db37cc62d
 --- /dev/null
 +++ b/components/marketing/front/path/look.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,30 @@
 +import type { CSSProperties } from "react";
 +
 +import { cn } from "@/lib/cn";
@@ -2504,12 +2500,16 @@ index 0000000000000000000000000000000000000000..25a5e946cd89af91a42c81a11e94fb30
 +      : "text-[min(32px,8.5vw)] md:text-[40px] xl:[@media(min-height:760px)]:text-[48px]",
 +    "font-sans font-semibold text-balance leading-[1.1] tracking-[-0.03em] [hyphens:manual] [overflow-wrap:break-word] rtl:leading-[1.3] rtl:tracking-normal",
 +  );
++
++/** Words that stand in English in every language, as his priest has yet to read them: said as English, and set at the page's own side. */
++export const ENGLISH = { lang: "en", dir: "ltr" } as const;
++export const IN_PLACE = "rtl:text-right";
 diff --git a/components/marketing/front/path/path.css b/components/marketing/front/path/path.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..cce65c9824b942792f32d2c8bc775caaecf49daa
+index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82284fd416
 --- /dev/null
 +++ b/components/marketing/front/path/path.css
-@@ -0,0 +1,1068 @@
+@@ -0,0 +1,1079 @@
 +/*
 + * The front page under its first screen (2.1; components/marketing/front/path/, and
 + * docs/plans/v2.1/suggestions/notes/64-front-page-rest/): one night with the picture over it, on every palette.
@@ -3555,7 +3555,9 @@ index 0000000000000000000000000000000000000000..cce65c9824b942792f32d2c8bc775caa
 + margin-inline: auto;
 + padding: 0 var(--path-side) 2.5rem;
 +}
-+@media (min-width: 1024px) {
++/* Beside the door where the window is wide enough for both; a tablet held upright has them as a phone has, the door over the
++   words. */
++@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
 + .path-close {
 +  display: flex;
 +  flex-direction: column;
@@ -3574,8 +3576,17 @@ index 0000000000000000000000000000000000000000..cce65c9824b942792f32d2c8bc775caa
 +  width: auto;
 +  height: 100%;
 + }
++ /* It turns with the page: the opening stands as far from the words whichever side they are. It holds no cross and no letter. */
++ :where([dir="rtl"]) .path-door img {
++  transform: scaleX(-1);
++ }
 + .path-close-words {
++  /* How far in from its own side of the picture the opening begins, by the picture's height: no word lies on the light. */
++  --opening: 0.669;
 +  padding-bottom: 0;
++ }
++ .path-close-words > * {
++  max-width: calc(100vw - 2rem - var(--path-side) - max(0px, (100vw - 1240px) / 2) - var(--path-row) * var(--opening));
 + }
 +}
 diff --git a/components/marketing/front/path/useNear.ts b/components/marketing/front/path/useNear.ts
@@ -42295,10 +42306,10 @@ index e4dc66130450361966bc6e77669531cd425efe0a..0ef989baf56fbe005c62af5682c4903e
    const blocks: { where: string; b: Block }[] = [];
 diff --git a/lib/history/churches.ts b/lib/history/churches.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..9437b19e6c056d8da15daa8418788d662126a375
+index 0000000000000000000000000000000000000000..e3da8323c4d57d5b30e1c8eb670ffb35aa3d422f
 --- /dev/null
 +++ b/lib/history/churches.ts
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,78 @@
 +// The Churches of "From Christ to today" (note 76). His word, 2026-12-27: "we're going to do all the canonical ones ... Just
 +// do the major canonical ones, put their lineage", and of these twelve: "Use these twelve".
 +//
@@ -42327,6 +42338,11 @@ index 0000000000000000000000000000000000000000..9437b19e6c056d8da15daa8418788d66
 +  saint: string;
 +  /** When, for the Churches that came after the Apostles' own. */
 +  year?: string;
++  /**
++   * That saint was not its bishop: a teacher, a king, a prince. So the saint stands before its first bishop, with the year and
++   * with what History tells of it, where it has the event; `says` it in words that do not name the saint a second time.
++   */
++  begins?: { event?: string; says?: string };
 +  /** The Church its line goes back through (docs/plans/v2.0/patriarchs-lineages.md, "Back to"): a door to that line stands before its own. */
 +  from?: ChurchId;
 +  /** Its first bishop today. */
@@ -42354,9 +42370,9 @@ index 0000000000000000000000000000000000000000..9437b19e6c056d8da15daa8418788d66
 +  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens".
 +  { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
 +  // Socrates, Church History I.20: "In what Manner the Iberians were converted to Christianity".
-+  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", today: "Shio III" },
-+  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", from: "constantinople", today: "Daniel" },
-+  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", from: "constantinople", today: "Kirill" },
++  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
++  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniel" },
++  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
 +  { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
 +  // No icon of St. Hyacinth with known rights was found, so a church of Curtea de Argeș, his see, stands for its line.
 +  {
@@ -43926,11 +43942,11 @@ index 7563c6bf8eb1688e6b34cfa86c6fadb10409cf21..a54c8006d0c5d470bdecc9739dcb19d2
    "study.florilegium.backToYours": "اپنے مجموعوں پر واپس",
 diff --git a/lib/marketing/__tests__/frontPath.test.ts b/lib/marketing/__tests__/frontPath.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..4ac9e96d5d9f0f2f755ba3c5fdd44433c2dcd4dd
+index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea6d365102
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontPath.test.ts
-@@ -0,0 +1,231 @@
-+import { existsSync, readFileSync } from "node:fs";
+@@ -0,0 +1,242 @@
++import { existsSync, readFileSync, readdirSync } from "node:fs";
 +import { join } from "node:path";
 +
 +import { describe, expect, it, vi } from "vitest";
@@ -44159,6 +44175,17 @@ index 0000000000000000000000000000000000000000..4ac9e96d5d9f0f2f755ba3c5fdd44433
 +      expect(bare(verses.find(([at]) => at === n)?.[1] ?? ""), locale).toContain(come(locale));
 +      if (locale !== "el") expect(PATH_COME.said[locale] ?? PATH_COME.from, locale).toBe(n);
 +    }
++  });
++});
++
++describe("The page's own files", () => {
++  // A plain value a file of the browser's exports reaches a part drawn on the server as nothing at all, and says so nowhere:
++  // the first sentence stood in Arabic with its full stop on the wrong side.
++  it("keep plain values out of the files of the browser", () => {
++    const dir = join(process.cwd(), "components/marketing/front/path");
++    const browser = readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && readFileSync(join(dir, f), "utf8").startsWith('"use client"'));
++    expect(browser.length).toBeGreaterThan(5);
++    for (const f of browser) expect(readFileSync(join(dir, f), "utf8").match(/^export (?:const|let) .*/gm), f).toBeNull();
 +  });
 +});
 diff --git a/lib/marketing/frontPath.server.ts b/lib/marketing/frontPath.server.ts
@@ -44473,10 +44500,20 @@ index 1267bc767b91378e9c89f59e79a1538235a37206..08063e9ecee448dca49cc5166c1e438c
      );
      const opens = ["app/page.tsx", ...parts].filter((f) => /<h1[\s>]/.test(read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")));
 diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
-index e54b3e977fb1a1fcf17b8d9fc34519b7eb9f56e5..828361e98fba1cee1ca77208ade5cdff1a1df4d8 100644
+index e54b3e977fb1a1fcf17b8d9fc34519b7eb9f56e5..c20541230f3f1bf89e493240acf604d6a07c44aa 100644
 --- a/lib/ui/__tests__/lookSurfaces.test.ts
 +++ b/lib/ui/__tests__/lookSurfaces.test.ts
-@@ -142,9 +142,6 @@ const NAMED: Named = {
+@@ -102,9 +102,6 @@ const NAMED: Named = {
+   "components/desktop/DiscordPreviewCard.tsx: bg-[#1b1c1f]": "Discord's own colours: a picture of a message in Discord, on the website",
+   "components/desktop/DiscordPreviewCard.tsx: bg-[#111214]": "Discord's own colours: a picture of a message in Discord, on the website",
+   "components/desktop/DiscordPreviewCard.tsx: bg-[#4e5058]": "Discord's own colours: a picture of a message in Discord, on the website",
+-  "components/marketing/storeBits.tsx: bg-[#0d0d0f]": "a phone's own frame, drawn round a store picture on the website",
+-  "components/marketing/storeBits.tsx: bg-[#101013]": "a phone's own screen behind a store picture on the website",
+-  "components/marketing/storeBits.tsx: bg-black": "a phone's camera and its island, drawn on the website",
+   "components/mobile/BookSpine.tsx: bg-[#c4c4c9]": "a book's spine band in its group's own colour: " + PICTURE,
+   "components/mobile/BookSpine.tsx: bg-[#eaeaec]": "a book's spine band in its group's own colour: " + PICTURE,
+   "components/mobile/BookSpine.tsx: bg-[#6b85b5]": "a book's spine band in its group's own colour: " + PICTURE,
+@@ -142,9 +139,6 @@ const NAMED: Named = {
    "components/ui/Graphite.tsx: #26262b": LM_CARD,
    "components/ui/Graphite.tsx: #1a1a1d": LM_CARD,
    "components/ui/Graphite.tsx: #151518": LM_CARD,
@@ -44486,7 +44523,7 @@ index e54b3e977fb1a1fcf17b8d9fc34519b7eb9f56e5..828361e98fba1cee1ca77208ade5cdff
    "components/prayers/PrayerBookContents.tsx: #26262b": LM_CARD,
    "components/prayers/PrayerBookContents.tsx: #1b1b1e": LM_CARD,
    "components/prayers/PrayerBookContents.tsx: #161619": LM_CARD,
-@@ -266,7 +263,7 @@ describe("the stylesheet draws no surface in a fixed colour that a look cannot r
+@@ -266,7 +260,7 @@ describe("the stylesheet draws no surface in a fixed colour that a look cannot r
    });
  });
  
@@ -44495,7 +44532,7 @@ index e54b3e977fb1a1fcf17b8d9fc34519b7eb9f56e5..828361e98fba1cee1ca77208ade5cdff
  
  describe("the first launch's dialogs stand on the look's own ground", () => {
    // Every lm-hero is cleared under a look, which is right for the website's
-@@ -289,47 +286,6 @@ describe("the first launch's dialogs stand on the look's own ground", () => {
+@@ -289,47 +283,6 @@ describe("the first launch's dialogs stand on the look's own ground", () => {
    });
  });
  
@@ -44559,6 +44596,18 @@ index c40778033f4e86b536851794508877959d3bd756..5a3cdcc198537a261de7d63f50823c06
      expect(phones).not.toMatch(/from "@\/lib\/ui\/motion/);
      expect(phones).not.toMatch(/motion-reduce:|data-motion/);
    });
+diff --git a/lib/ui/__tests__/textFloor.test.ts b/lib/ui/__tests__/textFloor.test.ts
+index b8dee85c03ae0a0968bc064871c7b6ceaa32d833..6392bef95a334336fb27cc24bd35f8331180a761 100644
+--- a/lib/ui/__tests__/textFloor.test.ts
++++ b/lib/ui/__tests__/textFloor.test.ts
+@@ -12,7 +12,6 @@ const ROOT = process.cwd();
+ const SMALL = /text-\[(\d+(?:\.\d+)?)px\]/g;
+ 
+ const KEPT: Record<string, { lines: string[]; why: string }> = {
+-  "components/marketing/storeBits.tsx": { lines: ["text-[9px]"], why: "the store pictures' drawn phone's status bar" },
+   "components/saints/web/WebConstellation.tsx": { lines: ["NAME_CLASS", "TAG_CLASS"], why: "the names among the web's lines, sized to the drawing" },
+   "components/saints/CenturyTimeline.tsx": { lines: ["tabular-nums"], why: "the century scale's ticks" },
+   "components/share/PictureSheet.tsx": { lines: ["line-clamp-2", "data-look-name"], why: "a look's name under its swatch, in the grid" },
 diff --git a/public/front/apostles-2x.v1.avif b/public/front/apostles-2x.v1.avif
 new file mode 100644
 index 0000000000000000000000000000000000000000..3bb897464aef0827d2f5fe02738d078fb40068fc
