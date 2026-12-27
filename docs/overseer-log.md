@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:10 · Overseer · First steps on a computer: both ways of the first step looked at. The builder goes straight to the prayer; he sees it with the whole before it goes up, since he chose the church on December 26.
 - 01:08 · Overseer · The website's new profile is built (`docs/plans/v2.1/desktop/profile/`), looked at and sent to him. Round 1 has its file and a fresh checker: the profile, the shop's front page and the small mends, one tree. The edit's study is done: the voice says what is written, and it can be lifted off the music.
 - 00:55 · Overseer · His "yes to both" (00:54 UTC): the edit opens on how an Orthodox Christian is laid to rest, with the Resurrection as the drop, in a style very close to his reference, dark, with clean transitions; and the shop's new card stands in every list of the shop. Both written down and told to their chats' records.
 - 00:51 · Overseer · The shop's front page is built and pushed as a patch (`docs/plans/v2.1/desktop/shop-front/`); looked at, before and after, and sent to him. One thing for his word: the same new card in the shop's other lists. New tool, `scripts/overseer/round.mjs`: it makes a round's tree from a file, and made yesterday's live tree again exactly.
