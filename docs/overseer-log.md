@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 20:19 · Overseer · The apps promise a free account what only Plus carries, in four places, the welcome's own words the worst of them ("A free account keeps your bookmarks, highlights"). Each gets a true sentence that stands in all 21 languages, in the store build (121) and on the website with its next push
+- 20:18 · Updates · The new bottom bar is laid and stands right (`14c55a0d4`), with the whole suite, types and lint. The iPhone's packing is proved: every file the same in our own Swift and in Apple's simulator, 95 MB on the phone where it was about 250. Android's build 120 is being made (run 52165708039), not published, so 119 stays on the download page
 - 19:48 · Overseer · **The 2.1 trailer begins.** Posts' chat is open (session_01VuYTwa8hbGBS4Ppc9LqYqY) with a brief of one page, `docs/plans/promo-edits/edit-9/PLAN.md`: one version, stills first
 - 19:46 · Overseer · The order is turned round at his word: the APK reaches him first (number 120, kept as the run's own file, so 119 stays on the download page), the gate and the fresh checker come after. The store's Android build is 121 then
 - 19:45 · Ven · "and new apk? and the trailer edit?", and at once: "send the new apk once it's done and then do thd checks after"
