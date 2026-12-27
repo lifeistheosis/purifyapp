@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:03 · Updates · The app's sheet on a small phone opens at its own height: both of its actions are in sight (`docs/plans/v2.1/desktop/small-sheet/`). It lies in round 1 now, with the one line that holds the lilies' new drawing back for a priest.
+- 02:03 · Updates · A new reader's first steps are built for the website (`docs/plans/v2.1/desktop/first-steps/`): one prayer, the account, three questions, a first week with its Liturgy on the Sunday. They lie in round 2 without a clash, open for half of new readers, and go up only once Edgar has seen the whole way.
 - 01:49 · Theology · The first three lines of bishops are saved: Jerusalem 141, Antioch 165, Alexandria 124, each from its own Church's list or the best named one, and checked against a second. Sixteen short questions for his priest wait beside them. Cyprus, Greece, Rome and Georgia are next.
 - 01:49 · Overseer · His page's answers now reach the chat by his own taps: four between 01:36:02 and 01:36:38, heard at 01:38:32. Two checkers more: the gift, and round 2 as readers meet it, which begins with a chapter's end.
 - 01:48 · Commentaries · A chapter's own end is built for the website (`docs/plans/v2.1/desktop/chapter-end/`): the chapter closes as it opened, and one quiet line leads on. The pull opens and refuses as today. It lies in `round-2.json` beside the gift, without a clash.

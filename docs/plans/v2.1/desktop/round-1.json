@@ -1,9 +1,11 @@
 {
-  "what": "Round 1 of the website: the new profile and the shop's new front page. The two prayers wait for his yes, and the lilies for a priest.",
-  "base": "a78bfa34",
+  "what": "Round 1 of the website: the new profile, the shop's new front page and the app's sheet on a small phone. The two prayers wait for his yes, and the lilies' new drawing for a priest.",
+  "base": "8b3a9dcd",
   "of": [
     "-docs/plans/v2.1/website-early/two-prayers.patch",
     "docs/plans/v2.1/desktop/profile/profile.patch",
+    "docs/plans/v2.1/desktop/profile/lilies-wait.patch",
+    "docs/plans/v2.1/desktop/small-sheet/small-sheet.patch",
     "docs/plans/v2.1/desktop/shop-front/shop-front.patch"
   ]
 }
