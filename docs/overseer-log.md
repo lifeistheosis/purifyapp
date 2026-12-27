@@ -4,6 +4,13 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 19:31 · Overseer · Two chats are closed: names and saved bookmarks, and 2.1's old final build. Each hand-over is read, and nothing of theirs was unpushed
+- 19:31 · Overseer · **2.1's app gets everything.** The plan is `docs/plans/v2.1/with-everything.md`; Updates' fresh chat builds it (session_01VuYTwdiKzvgGYq41TyBmBi) as Android's 120 and the iPhone's 42. Builds 119 and 41 wait as the safety net. The week's limit stands at 84%, Ven's own reading of 19:10
+- 19:27 · Overseer · The whole gate runs over the new look at GitHub (run 52159678100, on `27856a31f`). The walks start by hand on our own branch now, so no helper branch is wanted any more
+- 19:03 · Ven · With five pictures of Google Play's Android vitals: "and while you are at it ensure all of this is fixed and optimize and improved in this update. the size too."
+- 19:01 · Ven · "add EVERYTHING into v2.1"
+- 18:58 · Ven · With two pictures of his iPhone app: "where is the new design we agreed on?" It was on the website alone, and the Overseer had not said so plainly
+- 18:54 · Overseer · Android's build 119 went to Ven as a file, as he asked
 - 18:52 · Overseer · **All of 2.1 is live on the website** (`64789f652`), with the mend for saved bookmarks on the database (its check: success, 18:45). What was seen: `docs/plans/v2.1/desktop/last-part-live.md`. The site says 2.0 until January 1, as agreed. The way back: `419bd40d1`.
 - 18:51 · Ven · With a sound and two of our own videos: "make a v2.1 trailer/edit video based off our 2 reference style from our previous trailer edits". Posts' job.
 - 18:44 · Overseer · Pushed to `main` at Ven's typed yes of 17:50, over a fresh checker's yes and a whole proof (19,698 tests). That yes is used up.

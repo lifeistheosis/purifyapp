@@ -28,14 +28,14 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 82% on December 27, 16:03 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until both builds are cut, Updates' chat alone puts app code on it.
+Cards: `docs/roles/`. The week's limit: 84% on December 27, 19:10 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until both builds are cut, Updates' chat alone puts app code on it.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1 with everything: its chat opens tonight | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | 2.1 with everything: session_01VuYTwdiKzvgGYq41TyBmBi | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
 | Posts | None. The Orthodox edit (note 77) is with him; the 2.1 trailer waits for the new build's screens and his go | |

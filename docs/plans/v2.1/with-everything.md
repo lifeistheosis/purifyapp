@@ -31,7 +31,7 @@ Builds 119 and 41 (`build-119.md`, `build-41.md`) stay whole, as the safety net.
 
 1. **"DEX code optimization is below our threshold" (red): mended already.** It is about 2.0, whose number is 0. Build 119's own store file says about 49 percent for each of the three, and Google wants 25 (`BUNDLE-METADATA/com.android.tools/r8.json`: not optimized 51.08, not renamed 50.47, not removed 50.68). Read the same file in build 120. The card leaves once Google has 2.1.
 2. **"Edge-to-edge may not display for all users".** The app turns it on since June 20 (`MainActivity`, `EdgeToEdge.enable`). R8 gives that class another name, so a check that looks for the name cannot find it. A keep rule for `androidx.activity.EdgeToEdge` in `android/app/proguard-rules.pro`: harmless. Whether the card leaves is not certain; other developers say that it stays a while.
-3. **His second card is not in his pictures.** Likely "Your app uses deprecated APIs or parameters for edge-to-edge". In build 119 the old calls come from Capacitor's own status bar plugin (`setStatusBarColor`, `setSystemUiVisibility`), which `components/native/NativeBridge.tsx` asks for its strip's colour. From Android 15 on they do nothing. They go only if Android 14 and 16 can be looked at: a job at GitHub that starts the APK in Android's own emulator (its Linux machines have KVM). If that takes more than about an hour, it waits for 2.2 and is named.
+3. **His second card is not in his pictures, and waits for one.** Likely "Your app uses deprecated APIs or parameters for edge-to-edge". In build 119 the old calls come from Capacitor's own status bar plugin (`setStatusBarColor`, `setSystemUiVisibility`), which `components/native/NativeBridge.tsx` asks for its strip's colour. From Android 15 on they do nothing. **Not in this build:** a phone on Android 14 or lower still shows that colour, and nothing here can look at one. If it is that card, it goes with 2.2, tried in Android's own emulator at GitHub first.
 4. **The rest of his pictures are lists** (slow frames, wakeups, wake locks, Wi-Fi scans, background network, memory, start), with no warning on any. 2.1 opens pages two to four times faster than 2.0 (`smooth.md`). Nothing more is changed without a number over Google's line.
 5. **From April 2027** Google wants an app with sign-in to sign its reader in by itself on a new phone ("Zero-Tap Sign-In"). A piece of work of its own, after 2.1: `after.md`.
 
@@ -69,7 +69,7 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 A run on GitHub's Mac takes about half an hour, so the size's proof is started early and read while the bar is laid.
 
 1. Read the gate's first run. Lay the bar, mend what is red, each its own commit. Types, the whole suite, lint, both exports (one after the other), the walk's sections above.
-2. Google's points 2 and 3.
+2. Google's point 2, the one keep rule.
 3. The size: the two files, the workflow's step, the proof at GitHub (the workflow started by hand on this branch, `upload` off).
 4. **The commit is named here,** and its gate is started: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
 5. **A fresh checker, at max,** who built none of it: the gate's five parts and a release candidate's list (`.claude/rules/release.md`), on both exports, with the last gate's own page as the map (`gate-final.md`). What changed since `b52827f4b` is looked at first.
@@ -89,4 +89,4 @@ A run on GitHub's Mac takes about half an hour, so the size's proof is started e
 
 **The safety net.** If the new builds have not passed by **Tuesday, 6 PM New York**, the gate does not move: he says whether the day does, or 119 and 41 go to the stores that evening and the new look follows in the next version. The Overseer's advice then: 119 and 41.
 
-**Two risks, told to him:** January 1 gets tighter, since Apple took one to two days for 2.0; and the week's limit (82 percent at 16:03 UTC, new on January 1) has to carry a whole gate more. If it runs out first, 119 and 41 are the release.
+**Two risks, told to him:** January 1 gets tighter, since Apple took one to two days for 2.0; and the week's limit (84 percent at 19:10 UTC, his own reading; new on January 1) has to carry a whole gate more. If it runs out first, 119 and 41 are the release.
