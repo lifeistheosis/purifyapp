@@ -8,7 +8,7 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 
 **In short.** A Pro just bought is not lost any more: 0 times of 136, at every distance, where today's live code loses it 142 times of 144 at the worst one, on made-up members. Whatever two words of a store cross on one member's row, both are kept. A free trial of Plus begun beside a paid Pro or Plus for life is turned off before it charges, and they read what really happened. Nothing I tried takes a day or a payment from anybody. Three small things are left; the first is worth its two lines before it goes up, and none holds it.
 
-It also lies clean on round 2's newest tree (`c1695601`).
+**In round 2, with the gift, tree `14260a58b3931ce44b518eb9947f009c963cef4a`: yes, too.** It builds, and every money trial went the same way there: the ones below, and the gift's `who`, `once`, `none`, `opened-and-written`, `keeps`, `truth` and `crossing`. What fails in them is named here or in `../gift/check.md`, and nothing is new.
 
 ### Left, worst first
 
