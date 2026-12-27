@@ -1,0 +1,315 @@
+{
+ "what": "The mend of F-61, pro-beside-plus/longer-plus.patch at edfb450c2, over after-check.patch.",
+ "files": {
+  "write": "lib/billing/webhookGrant.ts",
+  "server": "lib/premium/lifetimeBilling.server.ts",
+  "rules": "lib/premium/lifetimeBilling.ts",
+  "hook": "app/api/billing/revenuecat/route.ts"
+ },
+ "tests": [
+  "lib/billing",
+  "lib/premium"
+ ],
+ "breaks": [
+  [
+   "a gift's or a comp's day counts as a Plus they pay for",
+   "write",
+   "  if (!storeOfSource(row.plus_source ?? \"\")) return null;\n",
+   ""
+  ],
+  [
+   "Pro's own day counts as a Plus of theirs",
+   "write",
+   "return row.pro_until && Date.parse(row.pro_until) === plus ? null : plus;",
+   "return plus;"
+  ],
+  [
+   "Plus given for good is not their own",
+   "write",
+   "  if (forGood(row)) return plus;\n",
+   ""
+  ],
+  [
+   "a first Pro in the App Store leaves the Plus it replaced",
+   "write",
+   "const tookItsPlace = source === \"apple\" && row.plus_source === \"apple\" && row.pro_until === null;",
+   "const tookItsPlace = false;"
+  ],
+  [
+   "any Pro in the App Store takes the place, though they had one before",
+   "write",
+   "row.plus_source === \"apple\" && row.pro_until === null;",
+   "row.plus_source === \"apple\";"
+  ],
+  [
+   "a first Pro in the App Store takes the place of a Plus of another store",
+   "write",
+   "source === \"apple\" && row.plus_source === \"apple\" && row.pro_until === null;",
+   "source === \"apple\" && row.pro_until === null;"
+  ],
+  [
+   "a first Pro of another store takes the place of an App Store Plus",
+   "write",
+   "source === \"apple\" && row.plus_source === \"apple\" && row.pro_until === null;",
+   "row.plus_source === \"apple\" && row.pro_until === null;"
+  ],
+  [
+   "a Pro that runs writes both days, whatever Plus runs longer",
+   "write",
+   "(runs && pro >= own)",
+   "runs"
+  ],
+  [
+   "a longer Pro does not carry its own day of Plus",
+   "write",
+   "(runs && pro >= own)",
+   "false"
+  ],
+  [
+   "a Pro that is over writes its day over a Plus that was over before it",
+   "write",
+   "(runs && pro >= own)",
+   "pro >= own"
+  ],
+  [
+   "while Pro runs the row does not name its store",
+   "write",
+   "const name = runs ? storeOfSource(source) && source : forGood(row) && \"legacy\";",
+   "const name = !runs && forGood(row) && \"legacy\";"
+  ],
+  [
+   "a Pro of test money puts its name on a Plus they pay for",
+   "write",
+   "runs ? storeOfSource(source) && source :",
+   "runs ? source :"
+  ],
+  [
+   "Plus given for good does not have its name back",
+   "write",
+   "runs ? storeOfSource(source) && source : forGood(row) && \"legacy\";",
+   "runs ? storeOfSource(source) && source : false;"
+  ],
+  [
+   "the row is written though its day of Plus has moved",
+   "write",
+   "      if (before) change = before.plus_until === null ? change.is(\"plus_until\", null) : change.eq(\"plus_until\", before.plus_until);\n",
+   ""
+  ],
+  [
+   "it is looked at once and never again",
+   "write",
+   "tries < 3",
+   "tries < 1"
+  ],
+  [
+   "a row that can not be read is taken for no row",
+   "write",
+   "      if (error) return failed(error);\n      before = data",
+   "      void error;\n      before = data"
+  ],
+  [
+   "RevenueCat is asked for one with Plus for life",
+   "hook",
+   "if (isPro && !forLife && (type",
+   "if (isPro && (type"
+  ],
+  [
+   "a Pro taken back is not over until its last word",
+   "hook",
+   "(type === \"EXPIRATION\" || event.expiration_at_ms <= now.getTime())",
+   "type === \"EXPIRATION\""
+  ],
+  [
+   "the last word is not enough, its day must be past",
+   "hook",
+   "(type === \"EXPIRATION\" || event.expiration_at_ms <= now.getTime())",
+   "event.expiration_at_ms <= now.getTime()"
+  ],
+  [
+   "nobody asks when a Pro is over",
+   "hook",
+   "later(() => plusAfterPro(admin, appUserId, written, proKey));",
+   "void plusAfterPro;"
+  ],
+  [
+   "a word about Plus looks at the row and leaves a longer day",
+   "hook",
+   "isPro ? (row) => proColumns(says, row, now) : grantColumns({ isPro, ...says })",
+   "(row) => (isPro ? proColumns(says, row, now) : grantColumns({ isPro, ...says }))"
+  ],
+  [
+   "Plus given for good is asked of RevenueCat",
+   "server",
+   "  if (forGood(row)) return;\n",
+   ""
+  ],
+  [
+   "it writes though the day of Plus has moved since",
+   "server",
+   "      .eq(\"plus_until\", row.plus_until)\n      .eq(\"pro_until\"",
+   "      .eq(\"pro_until\""
+  ],
+  [
+   "it writes though the day of Pro has moved since",
+   "server",
+   "      .eq(\"pro_until\", row.pro_until)\n",
+   ""
+  ],
+  [
+   "RevenueCat's list is believed at once",
+   "server",
+   "const justHeard = !!before",
+   "const justHeard = false && !!before"
+  ],
+  [
+   "its list is believed after a minute",
+   "server",
+   "const LIST_LAG_MS = 3_600_000;",
+   "const LIST_LAG_MS = 60_000;"
+  ],
+  [
+   "its list is not believed for a day",
+   "server",
+   "const LIST_LAG_MS = 3_600_000;",
+   "const LIST_LAG_MS = 86_400_000;"
+  ],
+  [
+   "any word within the hour makes the list doubted",
+   "server",
+   " && (ownPlus(before) !== null || !proRuns(before, now));",
+   ";"
+  ],
+  [
+   "a word of that Plus within the hour does not make it doubted",
+   "server",
+   "(ownPlus(before) !== null || !proRuns(before, now))",
+   "!proRuns(before, now)"
+  ],
+  [
+   "a word of Pro's end within the hour does not make it doubted",
+   "server",
+   "(ownPlus(before) !== null || !proRuns(before, now))",
+   "ownPlus(before) !== null"
+  ],
+  [
+   "with nothing of theirs standing it writes all the same, over a free week too",
+   "server",
+   "  if (left === \"none\" && !stands) return;\n",
+   ""
+  ],
+  [
+   "a Plus that Pro had replaced stands on",
+   "server",
+   "if (left === \"none\" && !stands) return;",
+   "if (left === \"none\") return;"
+  ],
+  [
+   "a later day on the row is cut to RevenueCat's",
+   "server",
+   "later(row.plus_until, left.until)",
+   "left.until"
+  ],
+  [
+   "the store of the Plus is not put back",
+   "server",
+   ", plus_source: left.source, auto_renew",
+   ", auto_renew"
+  ],
+  [
+   "whether it renews is not put back",
+   "server",
+   "plus_source: left.source, auto_renew: left.renews };",
+   "plus_source: left.source };"
+  ],
+  [
+   "not known, and the owner is not told",
+   "server",
+   "    return tellOnce(admin, userId, \"plus.after_pro_not_checked\", { chargeKey, plusUntil: row.plus_until }, body, d);",
+   "    void body; void tellOnce; void chargeKey; return Promise.resolve();"
+  ],
+  [
+   "not known, and the year stays under Pro's store",
+   "server",
+   "    if (name) await write(name);\n",
+   "    void name;\n"
+  ],
+  [
+   "a write that failed is called done",
+   "server",
+   "  if (error) return notKnown();\n",
+   "  void error;\n"
+  ],
+  [
+   "the log does not say what was put back",
+   "server",
+   "  if (data.length) void d.log({ actorEmail: \"billing\", action: \"plus.after_pro\"",
+   "  if (!data) void d.log({ actorEmail: \"billing\", action: \"plus.after_pro\""
+  ],
+  [
+   "a Plus that gives no access is given back",
+   "rules",
+   "if (!sub.gives_access || planOf(sub) === \"pro\") continue;",
+   "if (planOf(sub) === \"pro\") continue;"
+  ],
+  [
+   "another Pro is taken for something not known",
+   "rules",
+   "if (!sub.gives_access || planOf(sub) === \"pro\") continue;",
+   "if (!sub.gives_access) continue;"
+  ],
+  [
+   "one that is not named is passed over",
+   "rules",
+   "if (planOf(sub) !== \"plus\" || until <= now.getTime()) known = false;",
+   "if (planOf(sub) !== \"plus\" || until <= now.getTime()) continue;"
+  ],
+  [
+   "one that gives access and has no day ahead gives a day that is past",
+   "rules",
+   "if (planOf(sub) !== \"plus\" || until <= now.getTime()) known = false;",
+   "if (planOf(sub) !== \"plus\") known = false;"
+  ],
+  [
+   "of two, the shorter",
+   "rules",
+   "until > left.until) left",
+   "until < left.until) left"
+  ],
+  [
+   "a period paid ahead is not counted",
+   "rules",
+   "(chargedAhead(sub) && !sub.changes_product ? sub.ends_at : sub.current_period_ends_at) ?? 0",
+   "sub.current_period_ends_at ?? 0"
+  ],
+  [
+   "a period paid ahead for another product counts",
+   "rules",
+   "(chargedAhead(sub) && !sub.changes_product ? sub.ends_at",
+   "(chargedAhead(sub) ? sub.ends_at"
+  ],
+  [
+   "an empty list says that they have none",
+   "rules",
+   "if (!subs?.length) return \"not known\";",
+   "if (!subs) return \"not known\";"
+  ],
+  [
+   "not known is said to be none",
+   "rules",
+   "if (!left) return known ? \"none\" : \"not known\";",
+   "if (!left) return \"none\";"
+  ],
+  [
+   "test money passes for a store",
+   "rules",
+   "sourceForStore(left.sub.store.toUpperCase(), left.sub.environment.toUpperCase())",
+   "sourceForStore(left.sub.store.toUpperCase())"
+  ],
+  [
+   "a Plus that was turned off is said to renew",
+   "rules",
+   "renews: left.sub.auto_renewal_status !== \"will_not_renew\"",
+   "renews: true"
+  ]
+ ]
+}

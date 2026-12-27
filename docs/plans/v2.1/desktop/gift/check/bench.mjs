@@ -199,7 +199,7 @@ async function revenuecat(c, u) {
   const of = (key) => (subs) => { const s = subs.filter((x) => live(x) && (key === "plus" || x.pro)).sort((a, b) => b.pro - a.pro)[0]; return s && mood !== "no names" ? { [key]: { expires_date: iso(s.until), product_identifier: s.product } } : {}; };
   if (v1) { const subs = BOUGHT.get(v1[1]) ?? []; return [200, { subscriber: { original_app_user_id: v1[1], entitlements: { ...of("plus")(subs), ...of("pro")(subs) }, subscriptions: Object.fromEntries(subs.map((s) => [s.product, { store: s.store, expires_date: iso(s.until), unsubscribe_detected_at: s.renewing ? null : iso(Date.now()), refunded_at: s.refunded ? iso(Date.now()) : null, store_transaction_id: s.id, period_type: s.status === "trialing" ? "trial" : s.store === "promotional" ? "promotional" : "normal", is_sandbox: s.environment === "sandbox", ownership_type: s.ownership === "family_shared" ? "FAMILY_SHARED" : "PURCHASED", billing_issues_detected_at: s.status === "in_grace_period" ? iso(Date.now()) : null }])) } }]; }
   const names = (s) => (mood === "no names" ? {} : { entitlements: { object: "list", items: live(s) ? (s.named ?? (s.pro ? ["plus", "pro"] : ["plus"])).map((lookup_key) => (mood === "names by number" ? { id: `entl${lookup_key.length}a1b2` } : { object: "entitlement", id: `entl_${lookup_key}`, lookup_key })) : [], next_page: null } });
-  if (v2) return [200, { object: "list", items: (BOUGHT.get(v2[1]) ?? []).map((s) => ({ object: "subscription", id: s.id, customer_id: v2[1], store: s.store, status: live(s) ? (s.status ?? "active") : "expired", gives_access: live(s), auto_renewal_status: s.renewal ?? (s.renewing && live(s) ? "will_renew" : "will_not_renew"), current_period_ends_at: s.until, ends_at: s.nextUntil ?? s.until, environment: s.environment ?? "production", ownership: s.ownership ?? "purchased", pending_payment: s.pending ?? false, pending_changes: s.changes ? { product: { object: "product", id: "prod_next", store_identifier: s.changes } } : null, ...names(s) })), next_page: null }];
+  if (v2) return [200, { object: "list", items: (BOUGHT.get(v2[1]) ?? []).map((s) => ({ object: "subscription", id: s.id, customer_id: v2[1], store: s.store, status: live(s) ? (s.status ?? "active") : "expired", gives_access: live(s), auto_renewal_status: s.renewal ?? (s.renewing && live(s) ? "will_renew" : "will_not_renew"), current_period_ends_at: s.periodEnd ?? s.until, ends_at: s.nextUntil ?? s.until, environment: s.environment ?? "production", ownership: s.ownership ?? "purchased", pending_payment: s.pending ?? false, pending_changes: s.changes ? { product: { object: "product", id: "prod_next", store_identifier: s.changes } } : null, ...names(s) })), next_page: null }];
   return [404, { code: 7000, message: "not here" }];
 }
 let rung = []; // what the owner's phone was sent, still sealed: the trial holds its key (lib.mjs)
@@ -224,9 +224,10 @@ const control = http.createServer(async (req, res) => {
     if (u.pathname === "/asked") return answer(asked);
     if (u.pathname === "/rung") return answer(rung);
     if (u.pathname === "/mood") { MOOD.set(body.user, body); return answer(body); }
+    if (u.pathname === "/owned") return answer(Object.fromEntries(BOUGHT)); // what RevenueCat remembers of everybody, what we turned off or gave back included
     if (u.pathname === "/bought") { // one event of a store, or (days) every period moved back, or (down) no answer at all
       if (body.down !== undefined) rcDown = body.down;
-      else if (body.days) for (const s of [...BOUGHT.values()].flat()) s.until -= body.days * 86_400_000;
+      else if (body.days) for (const s of [...BOUGHT.values()].flat()) { s.until -= body.days * 86_400_000; if (s.periodEnd) s.periodEnd -= body.days * 86_400_000; }
       else { const all = BOUGHT.get(body.user) ?? []; const was = all.find((s) => s.product === body.product && s.store === body.store); if (was) Object.assign(was, body); else all.push({ id: body.store === "play_store" ? `GPA.${all.length}-${body.user.slice(0, 8)}` : `sub_${all.length}_${body.user.slice(0, 8)}`, ...body }); BOUGHT.set(body.user, all); }
       return answer(BOUGHT.get(body.user) ?? null);
     }

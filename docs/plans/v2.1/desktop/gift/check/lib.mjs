@@ -17,6 +17,8 @@ export const mailMode = (mode, more = {}) => door("/mail", { mode, ...more });
 /** What the website asked of the world outside, RevenueCat above all; answered on this machine. */
 export const asked = () => door("/asked");
 export const revenuecatSilent = (down) => door("/bought", { down });
+/** Everything RevenueCat remembers, by member. */
+export const owned = () => door("/owned");
 export const calls = () => door("/calls");
 export const clearCalls = () => door("/calls", undefined, "DELETE");
 export const revoke = (sid, on = true) => door("/revoke", { sid, on });
