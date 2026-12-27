@@ -41,6 +41,10 @@ Each has a test that is red on the code before it (`lib/theology/__tests__/wide.
 
 **Seen on the website's own build of `dd125f22`,** in Chromium: by address, by Next from the ninth step, and by the button of one who has walked all nine, at 1440 and 390; the first two at 1024 and 1023 too. All land at Go deeper. Job without a script: 42 of 42 seen at 1440 and 390, and chapter 42 opens. With one: 2 seen, layout shift 0, the page as tall before React as after, a part opens and closes with nothing moved.
 
+**On round 3 whole (`d8bce91d`), `prove.mjs --no-build`:** nothing private, types 0, lint 0 errors, the apps in readers' hands still served, 19,666 tests pass. Its one NO is the page dates. The website was not built on that tree.
+
+**In the apps' export** (Android, `dd125f22`): built, 81.5 MB packed of 85.0. `export-walk.mjs` sections 38, 65, 66 and 67 pass; the other eight named below, and `checks/app.mjs`, were not run again.
+
 **What stays:** on a computer without any script, `/theology#go-deeper` opens the page at its top. The width is known only on the device.
 
 ## St. George on what is sent out
