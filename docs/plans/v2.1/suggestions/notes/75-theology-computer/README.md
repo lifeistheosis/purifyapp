@@ -209,7 +209,7 @@ I walked each road that is a tap on a phone and on a computer: every one opens W
 1. `git apply --3way --index held.patch`, then `held-job.patch`. Both lie on the branch's newest without a clash (`bba069a8`), and so do History's two over them. **Theology alone** is the first patch by itself. **Job alone** takes the frame out of it first: `git apply --3way --index --include='components/page/*' held.patch`.
 2. **The export's own walk reads the old page** (`scripts/export-walk.mjs`, section 38). What follows: `/walkthroughs/` answers with `h1#walk-book-title`, and there is no row to tap; the icon with no signal is the plate with the cross and no name; that cross is not a drawing (`[data-cover="plate"]`); `[data-walk-done]` begins with "1 of 42 chapters walked" and may go on with the days; there is no switch, the ledger is `#walk-ledger` at the foot. The forty-two rows are all still there, hidden until their part is open.
 3. The list that comes back with a second book is today's page. It wants a drawing of its own then, when there are two to show.
-4. Pictures and checks again: `look.mjs`, `check.mjs` and `axe.mjs`, with `WALK` for how far a reader is.
+4. Pictures and checks again: `look.mjs`, `check.mjs` and `axe.mjs`, with `WALK` for how far a reader is. The reader's hand, every door and the 21 languages: `hand.mjs`, `door.mjs`, `langs.mjs`.
 
 ### Found on the way
 
