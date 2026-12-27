@@ -109,6 +109,28 @@ index efd63bb9..e8138c87 100644
    return (
      <>
        <MobileTopBar titleKey="walk.hubTitle" back backFallback="/discover" revealTitleOn="walk-hub-title" />
+diff --git a/app/sitemap.ts b/app/sitemap.ts
+index b08cd333..5e26580f 100644
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -6,6 +6,7 @@ import { publishedEvents } from "@/lib/history/events";
+ import { SITE_URL as SITE } from "@/lib/site";
+ import { liveChants } from "@/lib/chants/registry.server";
+ import { WALKTHROUGHS } from "@/lib/walkthroughs";
++import { onlyWalk } from "@/lib/walkthroughs/bookPage";
+ import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
+ import { isTestWeb } from "@/lib/testWeb";
+ import { studyPaths } from "@/lib/theology/studyPaths";
+@@ -62,7 +63,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+     "/saved",
+     "/account",
+     ...(walkthroughsEnabled()
+-      ? ["/walkthroughs", ...Object.values(WALKTHROUGHS).flatMap((w) => [`/walkthroughs/${w.book}`, ...w.chapters.map((c) => `/walkthroughs/${w.book}/${c.n}`)])]
++      ? // While there is one walk, /walkthroughs is that walk's own page under a second address, and says so (its canonical).
++        [...(onlyWalk() ? [] : ["/walkthroughs"]), ...Object.values(WALKTHROUGHS).flatMap((w) => [`/walkthroughs/${w.book}`, ...w.chapters.map((c) => `/walkthroughs/${w.book}/${c.n}`)])]
+       : []),
+   ];
+ 
 diff --git a/components/page/frame.css b/components/page/frame.css
 index 1a05cc95..44fda73a 100644
 --- a/components/page/frame.css
@@ -142,7 +164,7 @@ index 1a05cc95..44fda73a 100644
      taller, never lie over the second. */
   .pf-wall {
 diff --git a/components/walkthrough/BookWalkClient.tsx b/components/walkthrough/BookWalkClient.tsx
-index fabb9346..0936d8a1 100644
+index fabb9346..1ea05d22 100644
 --- a/components/walkthrough/BookWalkClient.tsx
 +++ b/components/walkthrough/BookWalkClient.tsx
 @@ -1,148 +1,151 @@
@@ -312,7 +334,7 @@ index fabb9346..0936d8a1 100644
 -                {tn("walk.streakDays", streak)}
 +    <section className="pf wk bg-night" aria-labelledby="walk-book-title">
 +      <div className="pf-in">
-+        <div className="pf-row">
++        <div className="pf-row wk-walk">
 +          <header className="pf-stay wk-head">
 +            <Icon src={meta.cover} />
 +            <div className="wk-words">
@@ -416,12 +438,125 @@ index fabb9346..0936d8a1 100644
 +    </div>
 +  );
 +}
+diff --git a/components/walkthrough/ChapterList.tsx b/components/walkthrough/ChapterList.tsx
+index f6dd6a2c..4bf3b05b 100644
+--- a/components/walkthrough/ChapterList.tsx
++++ b/components/walkthrough/ChapterList.tsx
+@@ -1,11 +1,12 @@
+ "use client";
+ 
+-// A walk's chapters in its movements (1.7): the book page's list, and the same
+-// list in the chapter page's Chapters sheet. A row is the chapter's number,
+-// its title and, once it has been walked, the drawn check; the chapter to walk
+-// next says so. Clean rows parted by hairlines, as Start here and the guide's
+-// parts are: no card around them and no drawing beside them (the owner's note
+-// 24 of 2026-10-16 retired the road of stations this list replaces).
++// A walk's chapters in its movements (1.7), in the chapter page's Chapters
++// sheet. A row is the chapter's number, its title and, once it has been
++// walked, the drawn check; the chapter to walk next says so. Clean rows parted
++// by hairlines, as Start here and the guide's parts are: no card around them
++// and no drawing beside them (the owner's note 24 of 2026-10-16 retired the
++// road of stations this list replaces). The book's own page tells the walk as
++// a story in place of a list (./WalkStory.tsx, note 74).
+ 
+ import { useEffect, useRef } from "react";
+ import Link from "next/link";
+@@ -24,7 +25,6 @@ export function ChapterList({
+   walked,
+   next,
+   current,
+-  inSheet = false,
+   onPick,
+ }: {
+   book: string;
+@@ -34,46 +34,37 @@ export function ChapterList({
+   walked: ReadonlySet<number>;
+   /** The chapter to walk next, which says so; null once every one is walked. */
+   next: number | null;
+-  /** The chapter open now, in the sheet. */
+-  current?: number;
+-  /** In the Chapters sheet: smaller headings, and the open chapter brought into view. */
+-  inSheet?: boolean;
+-  onPick?: () => void;
++  /** The chapter open now. */
++  current: number;
++  onPick: () => void;
+ }) {
+   const { t } = useTranslate();
+   const box = useRef<HTMLDivElement>(null);
+   const titleOf = new Map(chapters.map((c) => [c.n, c.title]));
+ 
+-  // In the sheet, the open chapter stands a third of the way down its list,
+-  // at once: a long book opened at chapter 30 should not start at chapter 1.
++  // The open chapter stands a third of the way down its list, at once: a long
++  // book opened at chapter 30 should not start at chapter 1.
+   useEffect(() => {
+-    if (!inSheet) return;
+     const row = box.current?.querySelector<HTMLElement>("[aria-current='page']");
+     const scroller = row?.closest<HTMLElement>(".overflow-y-auto");
+     if (!row || !scroller) return;
+     scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 3;
+-  }, [inSheet]);
++  }, []);
+ 
+   return (
+-    <div ref={box} className={inSheet ? "space-y-5" : "space-y-9"}>
++    <div ref={box} className="space-y-5">
+       {movements.map((m) => {
+         const ns: number[] = [];
+         for (let n = m.from; n <= m.to; n++) if (titleOf.has(n)) ns.push(n);
+         if (ns.length === 0) return null;
+-        const headingId = `walk-${inSheet ? "sheet" : "book"}-${m.id}`;
++        const headingId = `walk-sheet-${m.id}`;
+         return (
+           <section key={m.id} aria-labelledby={headingId}>
+-            {inSheet ? (
+-              // A list's own label inside the sheet, not a heading of the page.
+-              <p id={headingId} lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/55">
+-                {m.title}
+-              </p>
+-            ) : (
+-              <h2 id={headingId} lang="en" dir="ltr" className="text-title-sm font-bold leading-tight text-paper">
+-                {m.title}
+-              </h2>
+-            )}
+-            <ol start={ns[0]} className={cn("divide-y divide-paper/[0.07]", inSheet ? "mt-1" : "mt-3 border-y border-paper/[0.08]")}>
++            {/* A list's own label inside the sheet, not a heading of the page. */}
++            <p id={headingId} lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/55">
++              {m.title}
++            </p>
++            <ol start={ns[0]} className="mt-1 divide-y divide-paper/[0.07]">
+               {ns.map((n) => {
+                 const done = walked.has(n);
+                 const here = current === n;
+@@ -92,8 +83,7 @@ export function ChapterList({
+                       <span
+                         lang="en" dir="ltr"
+                         className={cn(
+-                          "min-w-0 flex-1 leading-snug",
+-                          inSheet ? "font-sans text-ui" : "font-serif text-body",
++                          "min-w-0 flex-1 font-sans text-ui leading-snug",
+                           here ? "font-semibold text-paper" : "text-paper/85 group-hover:text-paper",
+                         )}
+                       >
+diff --git a/components/walkthrough/WalkSheets.tsx b/components/walkthrough/WalkSheets.tsx
+index 37bf2107..d325c8df 100644
+--- a/components/walkthrough/WalkSheets.tsx
++++ b/components/walkthrough/WalkSheets.tsx
+@@ -172,7 +172,6 @@ export function ChaptersSheet({
+         walked={walked}
+         next={next}
+         current={current}
+-        inSheet
+         onPick={onClose}
+       />
+     </Sheet>
 diff --git a/components/walkthrough/WalkStory.tsx b/components/walkthrough/WalkStory.tsx
 new file mode 100644
-index 00000000..d174c39d
+index 00000000..badcb9a0
 --- /dev/null
 +++ b/components/walkthrough/WalkStory.tsx
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,172 @@
 +"use client";
 +
 +import { useId, useRef, useState } from "react";
@@ -432,6 +567,9 @@ index 00000000..d174c39d
 +import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 +import { movePage } from "@/lib/ui/inPageMove";
 +import { foldAt, standsAt, type Stands, type StoryPart } from "@/lib/walkthroughs/story";
++
++/** What the reader opened or closed by hand, by the book, kept for the visit: back from a chapter, the part it is in stands as it did. */
++const BY_HAND = new Map<string, Readonly<Record<string, boolean>>>();
 +
 +/**
 + * The walk as the story it is (note 74): the book's parts in order, each a name and one line that says what happens in it. The
@@ -456,8 +594,13 @@ index 00000000..d174c39d
 +  // Walked in full, the story is told whole again, each part with its line and its check.
 +  const whole = stands.every((s) => s === "behind");
 +  const fold = foldAt(parts.map((p, i) => ({ stands: whole ? "ahead" : stands[i], chapters: p.chapters.length })));
-+  // What the reader opened or closed by hand; the part in hand is open until they close it.
-+  const [byHand, setByHand] = useState<Record<string, boolean>>({});
++  // The part in hand is open until the reader closes it, and the others are closed until they open one.
++  const [byHand, setByHand] = useState(() => BY_HAND.get(book) ?? {});
++  const turn = (part: string, open: boolean) => {
++    const now = { ...byHand, [part]: open };
++    BY_HAND.set(book, now);
++    setByHand(now);
++  };
 +
 +  const column = (from: number, to: number) => (
 +    <ol className="wk-parts">
@@ -471,7 +614,7 @@ index 00000000..d174c39d
 +          open={byHand[p.id] ?? stands[from + i] === "here"}
 +          walked={walked}
 +          next={next}
-+          onToggle={(open) => setByHand((was) => ({ ...was, [p.id]: open }))}
++          onToggle={(open) => turn(p.id, open)}
 +        />
 +      ))}
 +    </ol>
@@ -497,7 +640,7 @@ index 00000000..d174c39d
 +  book: string;
 +  part: StoryPart;
 +  stands: Stands;
-+  /** Whether it says its line: what is behind is its name alone. */
++  /** Whether it says its line while it is closed: what is behind is its name alone. */
 +  told: boolean;
 +  open: boolean;
 +  walked: ReadonlySet<number>;
@@ -510,7 +653,11 @@ index 00000000..d174c39d
 +  const line = useRef<HTMLParagraphElement>(null);
 +  const first = part.chapters[0].n;
 +  const last = part.chapters[part.chapters.length - 1].n;
-+  // The arrow stands on the line the name's last word stands on.
++  // Every open part says one line: the part in hand how its next chapter begins, any other its own, which stays where it was
++  // while the chapters are let down under it.
++  const says = open ? stands !== "here" : told;
++  // The arrow stands on the line the name's last word stands on. On a page read from the right it stands before the name, so
++  // that the name's edge is its line's edge there too.
 +  const [, words, word] = /^(.*?)\s*(\S+)$/.exec(part.title)!;
 +
 +  return (
@@ -525,10 +672,11 @@ index 00000000..d174c39d
 +          className="wk-part-door"
 +        >
 +          <span lang="en" dir="ltr" className="wk-part-name">
++            <ChevronDown size={18} className="wk-turn wk-turn-rtl" />
 +            {words}{" "}
 +            <span className="whitespace-nowrap">
 +              {word}
-+              <ChevronDown size={18} className="wk-turn" />
++              <ChevronDown size={18} className="wk-turn wk-turn-ltr" />
 +            </span>
 +          </span>
 +          {stands === "behind" ? (
@@ -544,12 +692,10 @@ index 00000000..d174c39d
 +          )}
 +        </button>
 +      </h2>
-+      {told && part.line ? (
-+        <p ref={line} id={`${id}-line`} lang="en" dir="ltr" hidden={open} className="wk-part-line">
-+          {part.line}
-+        </p>
-+      ) : null}
-+      <div ref={chapters} id={`${id}-chapters`} hidden={!open}>
++      <p ref={line} id={`${id}-line`} lang="en" dir="ltr" hidden={!says} className="wk-part-line">
++        {part.line}
++      </p>
++      <div ref={chapters} id={`${id}-chapters`} hidden={!open} className="wk-part-chapters">
 +        <ol start={first} className="wk-chapters">
 +          {part.chapters.map((c) => {
 +            const done = walked.has(c.n);
@@ -567,7 +713,8 @@ index 00000000..d174c39d
 +                      <span className="sr-only">{t("walk.walked")}</span>
 +                    </>
 +                  ) : null}
-+                  {up ? <span className="wk-up">{t("walk.upNext")}</span> : null}
++                  {/* The way on over the story already names it: here it is only seen, and said to a screen reader. */}
++                  {up ? <span className="sr-only">{t("walk.upNext")}</span> : null}
 +                  {up && c.line ? (
 +                    <span lang="en" dir="ltr" className="wk-chapter-line">
 +                      {c.line}
@@ -584,10 +731,10 @@ index 00000000..d174c39d
 +}
 diff --git a/components/walkthrough/walk.css b/components/walkthrough/walk.css
 new file mode 100644
-index 00000000..d991fff6
+index 00000000..2caa8ed4
 --- /dev/null
 +++ b/components/walkthrough/walk.css
-@@ -0,0 +1,297 @@
+@@ -0,0 +1,339 @@
 +/*
 + * A walked book's page (note 74; components/walkthrough/BookWalkClient.tsx), in the page frame (components/page/frame.css). One
 + * page for every width: on a phone the icon, the way on, then the story; on a computer the icon and the way on stay at the left
@@ -599,9 +746,13 @@ index 00000000..d991fff6
 +}
 +
 +/* The icon and the way on. */
++/* The icon is whole. Only where a phone's screen is too short for it and the way on together does it give up some of the robe
++   at its foot. */
 +.wk-icon {
 + position: relative;
++ width: 100%;
 + aspect-ratio: 1;
++ max-height: max(240px, 100svh - var(--inset-top, 0px) - var(--tab-bar-h) - var(--inset-bottom, 0px) - 300px);
 + overflow: hidden;
 + border-radius: 16px;
 +}
@@ -611,6 +762,7 @@ index 00000000..d991fff6
 + width: 100%;
 + height: 100%;
 + object-fit: cover;
++ object-position: top;
 +}
 +.wk-words {
 + margin-top: 1.25rem;
@@ -699,17 +851,23 @@ index 00000000..d991fff6
 + font-family: var(--font-sans);
 + font-weight: 600;
 +}
++/* The door is wider and taller than its words by as much as it is drawn back, so a thumb has its 44 and the keyboard's ring
++   stands round the name without touching the line under it. */
 +.wk-part-door {
 + display: flex;
 + align-items: flex-start;
-+ width: 100%;
-+ margin-block: -0.5rem;
-+ padding-block: 0.5rem;
++ width: calc(100% + 1rem);
++ margin: -0.5rem;
++ padding: 0.5rem;
 + gap: 0.75rem;
 + color: var(--color-paper);
 + font-size: 24px;
 + line-height: 30px;
 + text-align: start;
++}
++.wk-part-door:focus-visible {
++ outline-offset: -5px;
++ border-radius: 10px;
 +}
 +/* A closed part opens wherever it is tapped, its line too. */
 +.wk-part:not([data-open]) .wk-part-door::after {
@@ -729,9 +887,17 @@ index 00000000..d991fff6
 +}
 +.wk-turn {
 + display: inline;
-+ margin-inline-start: 0.375rem;
++ margin-left: 0.375rem;
 + vertical-align: -0.1em;
 + color: var(--quiet);
++}
++.wk-turn-rtl,
++[dir="rtl"] .wk-turn-ltr {
++ display: none;
++}
++[dir="rtl"] .wk-turn-rtl {
++ display: inline;
++ margin: 0 0.375rem 0 0;
 +}
 +.wk-part[data-open] .wk-turn {
 + rotate: 180deg;
@@ -758,6 +924,13 @@ index 00000000..d991fff6
 + line-height: 1.5;
 + color: var(--soft);
 + text-wrap: pretty;
++}
++
++/* The part in hand closed by hand: its line takes the chapters' place, and on a ground of its own each passes over the other
++   without being read through it. */
++.wk-part-line,
++.wk-part-chapters {
++ background: var(--color-night);
 +}
 +
 +/* The chapters of an open part. */
@@ -789,11 +962,7 @@ index 00000000..d991fff6
 + font-weight: 600;
 + line-height: 1.25;
 + letter-spacing: -0.02em;
-+}
-+.wk-up {
-+ color: var(--color-paper);
-+ font-size: 15px;
-+ font-weight: 600;
++ text-wrap: balance;
 +}
 +.wk-chapter-line {
 + grid-column: 2 / -1;
@@ -840,6 +1009,9 @@ index 00000000..d991fff6
 +
 +/* A tablet: the icon and the words side by side, the story in two columns. */
 +@media (min-width: 720px) {
++ .wk-icon {
++  max-height: none;
++ }
 + .wk-head {
 +  display: grid;
 +  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -857,13 +1029,20 @@ index 00000000..d991fff6
 + }
 +}
 +
-+/* A computer: the icon and the way on stay in sight, whole at any height of the window. */
++/* A computer: the icon and the way on stay in sight, whole at any height of the window. The icon has the frame's first two
++   columns; in a low window it is smaller, and the story takes the room it leaves. */
 +@media (min-width: 1024px) {
++ .wk-walk {
++  grid-template-columns: min(40% - 0.6 * var(--gap), max(240px, 100svh - var(--bar) - 4rem - 220px)) minmax(0, 1fr);
++ }
++ .wk-walk > .pf-stay {
++  grid-column: 1;
++ }
++ .wk-walk > .pf-rest {
++  grid-column: 2;
++ }
 + .wk-head {
 +  display: block;
-+ }
-+ .wk-icon {
-+  width: min(100%, max(240px, 100svh - var(--bar) - 4rem - 220px));
 + }
 + .wk-words {
 +  margin-top: 1.25rem;
@@ -885,6 +1064,224 @@ index 00000000..d991fff6
 +  gap: 1rem 2.75rem;
 + }
 +}
++/* A small computer, and a tablet on its side: the names stand on one line where they can. */
++@media (min-width: 1024px) and (max-width: 1279.98px) {
++ .wk-part-door {
++  gap: 0.5rem;
++  font-size: 22px;
++ }
++ .wk-story {
++  column-gap: 2.25rem;
++ }
++}
+diff --git a/lib/walkthroughs/__tests__/screens.test.ts b/lib/walkthroughs/__tests__/screens.test.ts
+index c8b406b3..deedc901 100644
+--- a/lib/walkthroughs/__tests__/screens.test.ts
++++ b/lib/walkthroughs/__tests__/screens.test.ts
+@@ -56,6 +56,7 @@ describe("the walkthroughs' screens", () => {
+     for (const f of [
+       "components/walkthrough/WalkthroughsHub.tsx",
+       "components/walkthrough/BookWalkClient.tsx",
++      "components/walkthrough/WalkStory.tsx",
+       "components/walkthrough/ChapterWalkClient.tsx",
+       "components/walkthrough/ChapterList.tsx",
+       "components/walkthrough/WalkProgress.tsx",
+@@ -92,8 +93,11 @@ describe("the walkthroughs' screens", () => {
+       expect(src, file).not.toMatch(/<svg\b|<path\b|<circle\b/);
+       expect(src, file).not.toMatch(/deviceorientation|requestPermission|walk-art|walk-peek|Tapestry|Glyph\b/);
+     }
+-    // Nothing is left in the stylesheet for them.
++    // Nothing is left in the stylesheet for them, and the book's page (note 74) brings none of it back: no gradient, no glow, no
++    // line down a side and none from part to part.
+     expect(read("app", "globals.css")).not.toMatch(/\.walk-[a-z]/);
++    const sheet = read("components", "walkthrough", "walk.css").replace(/\/\*[\s\S]*?\*\//g, "");
++    expect(sheet).not.toMatch(/gradient|box-shadow|drop-shadow|blur\(|border-(left|right|inline|block|top|bottom)|uppercase|serif/);
+     // The notes carry no drawing to show.
+     for (const w of Object.values(WALKTHROUGHS)) {
+       for (const c of w.chapters) for (const card of c.cards) expect(Object.keys(card), card.id).not.toContain("art");
+@@ -152,11 +156,14 @@ describe("the walkthroughs' screens", () => {
+       }
+     }
+     expect(walkCoverSrc(null, true)).toBeNull();
+-    // Through the one cover system, which shows the plate with the title
+-    // when the picture cannot load.
+-    for (const file of ["components/walkthrough/WalkthroughsHub.tsx", "components/walkthrough/BookWalkClient.tsx"]) {
+-      expect(code(file), file).toMatch(/<WorkCover\b[^>]*imageUrl=/);
+-    }
++    // In the list, through the one cover system, which shows the plate with the
++    // title when the picture cannot load. On the book's own page the icon stands
++    // alone with its name under it (note 74), and the plate waits behind it.
++    expect(code("components/walkthrough/WalkthroughsHub.tsx")).toMatch(/<WorkCover\b[^>]*imageUrl=/);
++    const book = code("components/walkthrough/BookWalkClient.tsx");
++    expect(book).toMatch(/<Icon src=\{meta\.cover\} \/>/);
++    expect(book.indexOf("<CrossPlate")).toBeGreaterThan(-1);
++    expect(book.indexOf("<ArrivingImage src={src}")).toBeGreaterThan(book.indexOf("<CrossPlate"));
+   });
+ 
+   it("have every word in every language, and none of the old design's", () => {
+diff --git a/lib/walkthroughs/__tests__/screensRender.test.ts b/lib/walkthroughs/__tests__/screensRender.test.ts
+index 2cacd23a..8f5359bc 100644
+--- a/lib/walkthroughs/__tests__/screensRender.test.ts
++++ b/lib/walkthroughs/__tests__/screensRender.test.ts
+@@ -10,6 +10,7 @@ import { ChapterWalkClient } from "@/components/walkthrough/ChapterWalkClient";
+ import { WalkthroughsHub } from "@/components/walkthrough/WalkthroughsHub";
+ import { getMessages } from "@/lib/i18n";
+ import { BOOK_CHAPTERS, getChapterWalk, movementOf } from "@/lib/walkthroughs";
++import { bookMeta } from "@/lib/walkthroughs/bookPage";
+ import { JOB } from "@/lib/walkthroughs/job";
+ 
+ // What the server writes for the walkthroughs (1.7): the HTML the website sends
+@@ -52,32 +53,34 @@ describe("the server's first drawing of a walk", () => {
+     }
+   });
+ 
+-  it("of a book is its cover, its name, Begin, and every chapter in its movements", () => {
+-    const words = getMessages("en");
+-    const out = render(
+-      createElement(BookWalkClient, {
+-        meta: {
+-          book: "job",
+-          title: JOB.title,
+-          intro: JOB.intro,
+-          total: BOOK_CHAPTERS.job,
+-          cover: JOB.cover,
+-          chapters: JOB.chapters.map((c) => ({ n: c.n, title: c.title })),
+-          movements: JOB.movements,
+-        },
+-      }),
+-      "en",
+-    );
+-    expect(out).toContain('id="walk-book-title"');
+-    expect(out).toContain(`src="${JOB.cover}"`);
+-    expect(out).toContain(html(words["walk.begin"]));
+-    expect(out).toContain('href="/walkthroughs/job/1"');
+-    for (const c of JOB.chapters) expect(out, `chapter ${c.n}`).toContain(`href="/walkthroughs/job/${c.n}"`);
+-    for (const m of JOB.movements) expect(out, m.id).toContain(html(m.title));
+-    // The first chapter is the one to walk next.
+-    expect(out).toContain(html(words["walk.upNext"]));
+-    expect(out).not.toMatch(/walk\.[a-zA-Z]/);
+-    expect(out).not.toMatch(/<svg[^>]*viewBox="0 0 (360|320)/);
++  it("of a book is its icon, its name, Begin, and the story in its parts with every chapter", () => {
++    for (const code of ["en", "ka", "ar"]) {
++      const words = getMessages(code);
++      const out = render(createElement(BookWalkClient, { meta: bookMeta(JOB) }), code);
++      // What a reader reads: a part's arrow stands inside its name's last line, so the tags are taken out first.
++      const said = out.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "");
++      expect(out, code).toContain('id="walk-book-title"');
++      expect(out, code).toContain(`src="${JOB.cover}"`);
++      expect(said, code).toContain(html(words["walk.begin"]));
++      for (const c of JOB.chapters) {
++        expect(out, `chapter ${c.n}`).toContain(`href="/walkthroughs/job/${c.n}"`);
++        expect(said, `chapter ${c.n}`).toContain(html(c.title));
++      }
++      for (const p of bookMeta(JOB).parts) {
++        expect(said, p.id).toContain(html(p.title));
++        expect(said, p.id).toContain(html(p.line));
++      }
++      expect(said, code).toContain(html(JOB.intro));
++      expect(said, code).toContain(html(JOB.how));
++      // The part in hand is open and the others are closed: one of ten.
++      expect((out.match(/aria-expanded="true"/g) ?? []).length, code).toBe(1);
++      expect((out.match(/aria-expanded="false"/g) ?? []).length, code).toBe(JOB.movements.length - 1);
++      // The first chapter is the one to walk next, and a screen reader hears it.
++      expect(said, code).toContain(html(words["walk.upNext"]));
++      // The reader's own sentences are not there before there are any.
++      expect(out, code).not.toContain("walk-ledger");
++      expect(out, code).not.toMatch(/walk\.[a-zA-Z]/);
++    }
+   });
+ 
+   it("of a chapter is its verses, each note's name under its verse, then the steps", () => {
+diff --git a/lib/walkthroughs/__tests__/story.test.ts b/lib/walkthroughs/__tests__/story.test.ts
+new file mode 100644
+index 00000000..25fc18eb
+--- /dev/null
++++ b/lib/walkthroughs/__tests__/story.test.ts
+@@ -0,0 +1,84 @@
++import { Children, type ReactElement } from "react";
++import { describe, expect, it } from "vitest";
++
++import WalkthroughsPage, { generateMetadata } from "@/app/(app)/walkthroughs/page";
++import { BookWalkClient } from "@/components/walkthrough/BookWalkClient";
++import { WALKTHROUGHS } from "@/lib/walkthroughs";
++
++import { bookMeta, onlyWalk } from "../bookPage";
++import { JOB } from "../job";
++import { foldAt, standsAt, storyOf } from "../story";
++
++// A walk one can see (note 74, 2026-12-26): the book in its parts, each with one line that says what happens in it, and the
++// reader's place among them. The words are the walk's own, so nothing here is a new word about Scripture.
++
++const PARTS = storyOf(JOB);
++/** Where the reader stands once the first `n` chapters are walked in order. */
++const after = (n: number) => {
++  const walked = new Set(JOB.chapters.slice(0, n).map((c) => c.n));
++  const next = n < JOB.chapters.length ? JOB.chapters[n].n : null;
++  return PARTS.map((p) => standsAt(p, walked, next));
++};
++
++describe("a walk as a story", () => {
++  it("holds every chapter once, in the book's order", () => {
++    expect(PARTS.flatMap((p) => p.chapters.map((c) => c.n))).toEqual(JOB.chapters.map((c) => c.n));
++    expect(PARTS.map((p) => p.title)).toEqual(JOB.movements.map((m) => m.title));
++  });
++
++  it("says each part in a line of the walk's own, from a chapter of that part", () => {
++    for (const p of PARTS) {
++      const hooks = JOB.chapters.filter((c) => c.n >= p.from && c.n <= p.to).map((c) => c.cards[0].hook);
++      expect(hooks, p.id).toContain(p.line);
++      expect(p.line.length, p.id).toBeGreaterThan(30);
++      expect(p.line.length, p.id).toBeLessThan(130);
++    }
++    expect(new Set(PARTS.map((p) => p.line)).size).toBe(PARTS.length);
++    for (const m of JOB.movements) if (m.told) expect(m.told >= m.from && m.told <= m.to, m.id).toBe(true);
++  });
++
++  it("knows what is behind, what is in hand and what is ahead", () => {
++    expect(after(0)).toEqual(["here", ...Array(9).fill("ahead")]);
++    // Five walked: the trial and the lament are behind, the first round is in hand.
++    expect(after(5)).toEqual(["behind", "behind", "here", ...Array(7).fill("ahead")]);
++    expect(after(42)).toEqual(Array(10).fill("behind"));
++    // At every step of the way there is one part in hand, all before it behind and all after it ahead.
++    for (let n = 0; n < 42; n++) expect(after(n).join(" "), `${n} walked`).toMatch(/^(behind )*here( ahead)*$/);
++    // A reader who went ahead: the chapter passed over is the one in hand, and a part half walked is still ahead.
++    const walked = new Set([1, 2, 4, 5]);
++    expect(PARTS.map((p) => standsAt(p, walked, 3)).slice(0, 4)).toEqual(["behind", "here", "ahead", "ahead"]);
++  });
++
++  it("stands in two columns that are about as tall, wherever the reader is", () => {
++    // The heights the page has, in pixels: a name alone, a name and its line, a name over its chapters.
++    const tall = { behind: 60, ahead: 128, here: 116 };
++    for (let n = 0; n <= 42; n++) {
++      const stands = after(n);
++      const parts = PARTS.map((p, i) => ({ stands: n === 42 ? ("ahead" as const) : stands[i], chapters: p.chapters.length }));
++      const at = foldAt(parts);
++      expect(at, `${n} walked`).toBeGreaterThan(0);
++      expect(at, `${n} walked`).toBeLessThan(PARTS.length);
++      const sum = (list: typeof parts) => list.reduce((a, p) => a + tall[p.stands] + (p.stands === "here" ? p.chapters * 44 : 0), 0);
++      const [first, second] = [sum(parts.slice(0, at)), sum(parts.slice(at))];
++      // Never one column more than a long part taller than the other.
++      expect(Math.abs(first - second), `${n} walked: ${first} and ${second}`).toBeLessThan(420);
++    }
++  });
++});
++
++describe("the door", () => {
++  it("opens the walk itself while there is one, and the list with the second", () => {
++    expect(onlyWalk({ job: JOB })).toBe(JOB);
++    expect(onlyWalk({ job: JOB, ruth: { ...JOB, book: "ruth" } })).toBeNull();
++    expect(onlyWalk({})).toBeNull();
++  });
++
++  it("is Job today: his page at the walkthroughs' own address, told to search engines as his", () => {
++    if (Object.keys(WALKTHROUGHS).length !== 1) return;
++    const page = WalkthroughsPage() as ReactElement<{ children: ReactElement[] }>;
++    const shown = Children.toArray(page.props.children) as ReactElement<{ meta?: unknown }>[];
++    const walk = shown.find((e) => e.type === BookWalkClient);
++    expect(walk?.props.meta).toEqual(bookMeta(JOB));
++    expect(generateMetadata()).toMatchObject({ title: JOB.title, alternates: { canonical: "/walkthroughs/job" } });
++  });
++});
 diff --git a/lib/walkthroughs/bookPage.ts b/lib/walkthroughs/bookPage.ts
 new file mode 100644
 index 00000000..63992017
