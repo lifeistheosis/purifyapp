@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
-- 00:12 · Overseer · The line from Christ to today is drawn (Suggestions, `notes/72-orthodox-history/`), looked at and sent to him as a first look. Asked of it: every icon sharp or smaller, a closer cut of St. Onesimos, Shop in the pictures' top bar. Next from that chat: History's front and one patriarch's page, then the three for his yes
+- 00:11 · Overseer · The line from Christ to today is drawn (Suggestions, `notes/72-orthodox-history/`), looked at and sent to him as a first look. Asked of it: every icon sharp or smaller, a closer cut of St. Onesimos, Shop in the pictures' top bar. Next from that chat: History's front and one patriarch's page, then the three for his yes
 
 ## 2026-12-26
 
