@@ -1,3 +1,51 @@
+diff --git a/app/globals.css b/app/globals.css
+index ead953500..0c73eff65 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -3792,10 +3792,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+   from { opacity: 0; transform: translateY(32px); }
+   to { opacity: 1; transform: none; }
+  }
+- @keyframes eikon-drift {
+-  from { transform: translateY(-8%); }
+-  to { transform: translateY(8%); }
+- }
+  @keyframes eikon-macro {
+   from { opacity: 0.35; transform: scale(1.18); }
+   to { opacity: 1; transform: none; }
+@@ -3818,10 +3814,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+     size, four times slower: 145 ms of style and layout over six swipes with
+     it, 37 without). The grid now stands still everywhere, as it always did
+     on the iPad. EIKON's own pages keep theirs. */
+- .eikon-drift {
+-  animation: eikon-drift linear both;
+-  animation-timeline: view();
+- }
+  .eikon-macro {
+   animation: eikon-macro linear both;
+   animation-timeline: view();
+@@ -3837,7 +3829,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+    every piece whole and in its place (the arbiter's call, 2026-11-14; the gate's
+    reduced pass read "transform with the scroll" on three pieces). After the
+    @supports block, so at the same weight it wins. */
+-:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-drift, .eikon-macro, .eikon-hero) {
++:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-macro, .eikon-hero) {
+  animation: none;
+ }
+ 
+diff --git a/components/plans/PlanPath.tsx b/components/plans/PlanPath.tsx
+index d3dba12eb..3d65f9063 100644
+--- a/components/plans/PlanPath.tsx
++++ b/components/plans/PlanPath.tsx
+@@ -21,7 +21,7 @@
+ // into view, the scroll driving them (.path-rise, globals.css), and the day
+ // just read fills its mark when the finish lands (.path-fill). The long
+ // list does not move: a scroll-driven animation per row is what made the
+-// shop's grid stutter on Android (globals.css, the note above .eikon-drift).
++// shop's grid stutter on Android (globals.css, the note above .eikon-macro).
+ 
+ import Link from "next/link";
+ import { useId, useState } from "react";
 diff --git a/components/shop/ShopHomeClient.tsx b/components/shop/ShopHomeClient.tsx
 index c0532ec5c..0b5c11237 100644
 --- a/components/shop/ShopHomeClient.tsx
@@ -30,18 +78,24 @@ index c0532ec5c..0b5c11237 100644
    // Nothing is picked until the catalogue has answered, so the featured icon
    // is never swapped for another under the reader's eye, and New in and the
 diff --git a/components/shop/eikon/EikonStory.tsx b/components/shop/eikon/EikonStory.tsx
-index 7d339b5df..49e1a1d41 100644
+index 7d339b5df..6de2311e1 100644
 --- a/components/shop/eikon/EikonStory.tsx
 +++ b/components/shop/eikon/EikonStory.tsx
-@@ -14,7 +14,7 @@ import type { ShopProductFull } from "@/lib/shop/types";
+@@ -14,10 +14,10 @@ import type { ShopProductFull } from "@/lib/shop/types";
   * Four frames, then the ordinary product page underneath, where the buy bar,
   * the details, the reviews and the policies all still live:
   *
 - *   1. THE PIECE. The photograph alone on obsidian, the title, one line.
+- *   2. ITS MAKING. The same photograph, blurred and huge, drifting behind
+- *      the facts the listing already holds: who made it, how, from what,
+- *      where. Nothing is written that the listing does not say.
 + *   1. THE PIECE. The photograph alone on the shop's plate, the title, one line.
-  *   2. ITS MAKING. The same photograph, blurred and huge, drifting behind
-  *      the facts the listing already holds: who made it, how, from what,
-  *      where. Nothing is written that the listing does not say.
++ *   2. ITS MAKING. The facts the listing already holds, on the plain plate:
++ *      who made it, how, from what, where. Nothing is written that the
++ *      listing does not say, and nothing stands behind the words (no glow).
+  *   3. UP CLOSE. The listing's own photographs, enlarged, one after another.
+  *      Skipped when the photograph is marked representative: a close look at
+  *      a stand-in would be a close look at something the buyer is not getting.
 @@ -59,7 +59,12 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
      // overflow-clip, never overflow-hidden: hidden makes this a scroll
      // container, and every view() timeline inside would then follow a box
@@ -56,7 +110,7 @@ index 7d339b5df..49e1a1d41 100644
        {/* 1. The piece. */}
        {/* On a phone the buy bar is fixed along the foot of the screen, so
            the first frame is sized to the space above it, not the whole
-@@ -79,20 +84,22 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+@@ -79,20 +84,16 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
            {product.title}
          </h1>
          {hook ? <p className="relative mt-4 max-w-[36ch] text-pretty font-serif text-lede italic text-paper/80">{hook}</p> : null}
@@ -66,25 +120,21 @@ index 7d339b5df..49e1a1d41 100644
  
        {/* 2. Its making. */}
        {facts.length > 0 ? (
-         <section aria-label={t("shop.details")} className="relative flex min-h-[80svh] items-center overflow-clip px-6 py-24">
+-        <section aria-label={t("shop.details")} className="relative flex min-h-[80svh] items-center overflow-clip px-6 py-24">
 -          <div aria-hidden className="eikon-drift absolute inset-[-12%]">
 -            <Image src={hero.media_url} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-35 blur-2xl" />
-+          {/* It fades out at its head and foot into the plate, by its own edges: nothing is laid over it. */}
-+          <div aria-hidden className="absolute inset-0 [mask-image:linear-gradient(transparent,black,transparent)]">
-+            <div className="eikon-drift absolute inset-[-12%]">
-+              <Image src={hero.media_url} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-20 blur-2xl" />
-+            </div>
-           </div>
+-          </div>
 -          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/40 to-[#0a0a0a]" />
++        <section aria-label={t("shop.details")} className="relative px-6 py-24">
            <dl className="relative mx-auto grid w-full max-w-[560px] gap-10">
              {facts.map((f) => (
                <div key={f.term} className="eikon-rise text-center">
 -                <dt className="font-sans text-caption text-paper/55">{f.term}</dt>
-+                <dt className="font-sans text-caption text-paper/90">{f.term}</dt>
++                <dt className="font-sans text-caption text-paper/75">{f.term}</dt>
                  <dd className="mt-2 text-balance font-serif text-title leading-snug text-paper">{f.value}</dd>
                </div>
              ))}
-@@ -118,11 +125,11 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+@@ -118,11 +119,11 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
  
        {/* 4. The close: the page carries on into the buy bar below. */}
        <section className="relative px-6 pb-20 pt-16 text-center">
@@ -217,3 +267,29 @@ index e54b3e977..9df378b51 100644
  };
  
  /**
+diff --git a/lib/ui/__tests__/motionDoctrine.test.ts b/lib/ui/__tests__/motionDoctrine.test.ts
+index c40778033..c6d7f1707 100644
+--- a/lib/ui/__tests__/motionDoctrine.test.ts
++++ b/lib/ui/__tests__/motionDoctrine.test.ts
+@@ -163,7 +163,7 @@ describe("motion doctrine", () => {
+     while ((m = re.exec(src))) {
+       if (m[1].includes(SWITCH)) escapes.push({ selector: m[1], body: m[2], at: m.index });
+     }
+-    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-drift", "eikon-macro", "eikon-hero"]) {
++    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-macro", "eikon-hero"]) {
+       const given = [...src.matchAll(new RegExp(`\\.${cls}\\s*\\{[^}]*animation`, "g"))];
+       expect(given.length, `.${cls} gives an animation`).toBeGreaterThan(0);
+       const last = given[given.length - 1].index ?? 0;
+diff --git a/scripts/gate/frames.mjs b/scripts/gate/frames.mjs
+index addb9453f..f687ac8f8 100644
+--- a/scripts/gate/frames.mjs
++++ b/scripts/gate/frames.mjs
+@@ -1280,7 +1280,7 @@ function plant(kind) {
+ 
+ /** What a planted change needs standing before the recording: the swap's bar and the route's box. */
+ function prepare(kind) {
+-  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-drift):
++  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-macro):
+   // a view timeline, which runs as long as the picture is on the screen and moves only as the page scrolls.
+   if (kind.startsWith("scrolldriven")) {
+     const st = document.createElement("style");
