@@ -2,7 +2,7 @@
 
 **May it go live: yes, for my part, the tree `bcf41d033c5f31a2ec01fb4c1030316a234b642e`.** Two words are still wanted, and neither is mine: his priest's on the lines about the Church, and Edgar's own "put it live".
 
-Second look closed at 11:24 UTC on December 27, 2026. My first word, at 08:30 UTC on the tree `71f1c296f949`, was no, for two faults. Both are mended, with the two small ones, in the patch as committed in `1838512ff` (its file is the blob `e55c39784818`). The yes holds for a later tree too, as long as that file is the same and what round 2 takes in does not touch the page's own files. **So it holds for the round as made again at 11:29 UTC, `f5a619e41d56b974584dd7eb7f43fe8459d5f5c2`:** eleven files differ, and none of them is this page's.
+Second look closed at 11:24 UTC on December 27, 2026. My first word, at 08:30 UTC on the tree `71f1c296f949`, was no, for two faults. Both are mended, with the two small ones, in the patch as committed in `1838512ff` (its file is the blob `e55c39784818`). The yes holds for a later tree too, as long as that file is the same and what round 2 takes in does not touch the page's own files. **So it holds for the round as made again at 11:28 UTC, `f5a619e41d56b974584dd7eb7f43fe8459d5f5c2`:** eleven files differ, and none of them is this page's.
 
 ## The ten points
 
