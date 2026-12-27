@@ -558,7 +558,7 @@ def folds(y, f, much=.5):
 
 @frame(197)
 def _(f):
-    y = folds(base(f), f, .8)
+    y = folds(base(f), f, .3)
     y = np.clip(y + .5 * white_dust(200, 120, 0, .5, 1.4) * step(.40, .30, YY / H), 0, 1)
     return toned(set_on(at_map(y, XX + 12 * (cloud(211, (20, 45)) - .5), YY), words_at(f), .4), f)
 
@@ -656,8 +656,8 @@ def thick_lines(l, gap=23, wide=9, rise=70, soft=16):
 def _(f):
     b = next_shot()
     n = cloud(206, (3, 6, 12, 25)) - .5
-    left = thick_lines(np.clip(b + .30 * cloud(205, (3, 7)), 0, 1)) * step(.52, .47, XX / W + .34 * n)
-    white = rows_shifted(step(.60, .63, .55 * fine(208, 16) + .45 * cloud(209, (5, 11, 23)) + .30 * np.exp(-(((XX / W - .36) / .16) ** 2 + ((YY / H - .28) / .07) ** 2))), 10, 207, 0, 1, (3, 8))
+    left = thick_lines(np.clip(b + .30 * cloud(205, (3, 7)), 0, 1), wide=6) * step(.50, .45, XX / W + .34 * n)
+    white = rows_shifted(step(.655, .685, .55 * fine(208, 16) + .45 * cloud(209, (5, 11, 23)) + .30 * np.exp(-(((XX / W - .36) / .16) ** 2 + ((YY / H - .28) / .07) ** 2))), 10, 207, 0, 1, (3, 8))
     left = np.maximum(left, white * step(.60, .5, XX / W) * step(.10, .2, XX / W))
     torn = rows_shifted(np.clip(b * 1.1, 0, 1), 26, 205, 0, 1, (3, 9))
     v = torn - .34 - .9 * step(.60, .52, XX / W + .25 * n) - .9 * step(.36, .28, YY / H)
@@ -766,7 +766,7 @@ def _(f):
 
 @frame(270)
 def _(f):
-    return np.clip(cards.played(tone(270, 266)) + grain(f, .014)[..., None], 0, 1)
+    return np.clip(cards.played(.20 + .66 * tone(270, 266)) + grain(f, .014)[..., None], 0, 1)
 
 
 @frame(271)
@@ -799,9 +799,12 @@ def net(seed=272):
 
 @frame(272)
 def _(f):
-    b = np.clip((tone(272, 266) - .30) * 2.1, 0, 1)
+    y = tone(272, 266)
+    n = fine(275, 1.6)
+    b = np.clip((y - .16) * 1.9, 0, 1) + .9 * step(.42, .74, cloud(276, (3, 6, 12, 25)) + .25 * y)      # the light burns into it in lumps
+    b = b * (.62 + .76 * n)                                                                         # and it breaks up as a worn tape does
     x = fringe(np.maximum(b, net() * .97), 2, 0)
-    return toned(np.clip(x + .06, 0, 1), f)
+    return toned(np.clip(x + .10, 0, 1), f)
 
 
 @frame(273)
@@ -893,7 +896,7 @@ def white_light(f, a, b, t, seed):
 
 @frame(404)
 def _(f):
-    return toned(white_light(f, tone(403), tone(405), .5, 404), f, amount=.55)
+    return toned(white_light(f, tone(403), tone(405), .5, 404), f, amount=.95)
 
 
 @frame(431, 432, 433, 434, 435, 436, 437, 438)
@@ -913,12 +916,17 @@ def _(f):
 
 @frame(443)
 def _(f):
-    return toned(white_light(f, tone(442, 440), tone(446), .30, 443), f, amount=.5)
+    # the light of theirs, two white places above and the dark below, but smoke where theirs is smeared
+    n = cloud(443, (3, 7, 15, 31, 63))
+    u, v = XX / W, YY / H
+    two = np.exp(-(((u - .42) / .13) ** 2 + ((v - .06) / .24) ** 2)) + .9 * np.exp(-(((u - .82) / .17) ** 2 + ((v - .16) / .22) ** 2)) + .34 * np.exp(-(((u - .10) / .10) ** 2 + ((v - .52) / .42) ** 2))
+    x = blur(tone(442, 440), 9) * .35 * step(.75, .35, v) + 1.5 * two * np.clip(.15 + 1.35 * n, 0, 1.3) + .10 * n
+    return toned(np.clip(x, 0, 1), f, amount=.8)
 
 
 @frame(444)
 def _(f):
-    return toned(white_light(f, tone(442, 440), tone(446), .52, 444), f, amount=.35)
+    return toned(white_light(f, tone(442, 440), tone(446), .52, 444), f, amount=.95)
 
 
 @frame(445)

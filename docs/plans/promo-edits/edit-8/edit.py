@@ -31,8 +31,7 @@ from skull import skull
 STILLS = os.path.join(OUT, "stills")
 
 
-def frame(f):
-    """The film at a frame. f may stand between two of the reference's frames where a thing moves."""
+def drawn(f):
     n = int(f)
     if n <= 162:
         return skull(f)
@@ -41,6 +40,11 @@ def frame(f):
     if n <= 207 or n in treated.FRAMES:
         return treated.treated(n)
     return shots.picture(f)
+
+
+def frame(f):
+    """The film at a frame. f may stand between two of the reference's frames where a thing moves."""
+    return their_ends(np.clip(drawn(f), 0, 1).astype(np.float32), f)
 
 
 if __name__ == "__main__":

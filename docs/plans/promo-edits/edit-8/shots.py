@@ -69,7 +69,7 @@ def lid(i=196):
     return (cv2.warpPerspective(x, m, (W, H), flags=cv2.INTER_CUBIC), cv2.warpPerspective(k, m, (W, H)))
 
 
-@shot(227, 231, "church", clear=.5)
+@shot(227, 231, "church", clear=.8)
 def _(f):
     k = (f - 227) * .0025
     x = square("cells", 3, .735, .33, .92 - k, turn=-15, to=(.40, .28), beyond="turned")      # the church is in three pictures only
@@ -185,14 +185,17 @@ def through_light(a, b, t):
 
 @shot(247, 253, "logs", clear=.25)
 def _(f):
-    # the church between black logs and hanging fir branches, as their house between its leaves
+    # the church between black logs and hanging branches, as their house between its leaves
     k = 1 + .004 * (f - 247)
     x, up = under_sky("logs", int(round(at(f, 247, 160))), .8)
     x = square(x, 1, .400, up + .44 * (1 - up), 1.26 / k * (1 - up), to=(.52, .53), beyond="dark", fade=40)
-    x = lit(x, (.46, .20), .36, .55, fall=1.4, puff=.5, seed=47)
-    near = np.maximum(np.maximum(tree((1.10, -.26), 1.05 * k, 1.6, True, turn=222), tree((.80, -.40), .86 * k, 1.4, turn=188)), np.maximum(tree((-.10, -.18), .95 * k, 1.8, turn=136), tree((.22, -.50), .74 * k, 1.4, True, turn=172)))
-    near = np.maximum(near, step(.86, .99, YY / H + .10 * (cloud(49, (9, 19, 41, 90)) - .5)))
-    return over(x, x * .05, np.clip(near * 1.5, 0, 1))
+    x = lit(x, (.05, .36), .30, .60, fall=1.5, puff=.5, seed=47)
+    x = x * (1 - .45 * np.exp(-(((XX / W - .52) / .20) ** 2 + ((YY / H - .16) / .16) ** 2)) * step(.30, .55, x @ PLAIN))[..., None]     # the sky behind the domes stays darker than they are
+    near = twigs(247, (1.03, .10, 168, .50, 13), (1.03, -.02, 140, .50, 8), (.90, -.03, 112, .40, 6), (.60, -.03, 80, .22, 4), (.42, -.03, 84, .28, 5), (.33, -.03, 100, .34, 5), (.24, -.03, 84, .42, 6), (.14, -.03, 80, .52, 7),
+                 (.04, -.03, 62, .60, 9), (-.03, .22, 26, .50, 9), (-.03, .46, 34, .44, 7), (-.03, .30, 60, .40, 6), (1.03, .36, 160, .30, 7), (1.03, .52, 168, .34, 6), (1.03, .24, 130, .46, 8), (1.03, .70, 190, .26, 5))
+    near = np.maximum(near, np.maximum(corner(248, -.02, -.02, .30, .17), corner(249, 1.04, .16, .20, .24)))
+    near = np.maximum(nearer(near, 1 + .009 * (f - 247)), step(.86, .99, YY / H + .10 * (cloud(49, (9, 19, 41, 90)) - .5)))
+    return over(x, x * .05, near)
 
 
 @shot(254, 256, "whitechurch", clear=.2)
@@ -201,7 +204,8 @@ def _(f):
     x = dim(dim(x * .8, "foot", .55, .80, .12), "right", .30, 1.0, .40)
     x = lit(x, (.16, .16), .42, 1.1, fall=1.3, puff=.55, seed=55)
     far = np.maximum(tree((.94, .06), .86, 1.4), tree((1.02, -.10), 1.05, 1.8, True))
-    return over(x, x * .22, far * .9)
+    near = twigs(254, (1.03, .36, 200, .36, 4), (1.03, .20, 170, .30, 3), (-.03, .52, -34, .22, 5), (-.03, .40, 8, .18, 4), (-.03, .60, -8, .24, 5), (-.03, .30, 40, .16, 4), leaf=1.6, small=1.3, soft=1.6)
+    return over(over(x, x * .22, far * .9), x * .04, nearer(near, 1 + .009 * (f - 254)))
 
 
 @shot(257, 260, "roak", clear=.1)
@@ -209,16 +213,19 @@ def _(f):
     x = square("roak", at(f, 257, 106, 1.2), .635, .30, .56, to=(.72, .56), beyond="turned")
     for _ in range(2):                                              # the film's grain, large at this nearness, is not leaves
         x = cv2.bilateralFilter(x, 13, .16, 7)
+    x = x * (1 - .55 * step(.55, .30, x @ PLAIN) * step(.42, .52, YY / H))[..., None]                # he and the oak stand black before the light, as theirs do
     x = lit(x, (.60, .30), .26, .55, fall=1.5, puff=.45, seed=57)
-    leaves = np.maximum(tree((.30, -.34), .74, 1.6, turn=164), np.maximum(tree((1.04, -.30), .80, 1.6, True, turn=205), tree((.70, -.52), .72, 1.4, turn=183)))
-    x = over(x, x * .16, leaves * .9)
+    leaves = twigs(257, (.33, .32, -148, .44, 10), (.33, .16, 208, .40, 8), (.34, .06, 196, .36, 7), (.33, .22, 150, .30, 7), (.30, -.03, 100, .30, 6), (.44, .10, -34, .24, 7), (.47, .16, -14, .30, 6), (.56, -.03, 60, .16, 4), (.72, -.03, 96, .14, 4),
+                   (1.03, -.02, 156, .34, 7), (1.03, .12, 176, .20, 5), (1.03, .24, 170, .16, 5), (-.03, .44, 6, .28, 6), (-.03, .56, -12, .22, 5), (-.03, .10, 20, .30, 6), (-.03, .26, 10, .30, 6), leaf=1.7, soft=1.1)
+    leaves = np.maximum(leaves, np.maximum(corner(258, -.02, -.04, .34, .15), corner(259, 1.02, -.04, .26, .10)))
+    x = over(x, x * .10, nearer(leaves, 1 + .006 * (f - 257)) * .95)
     return dim(x, "foot", .72, 1.0, .35)
 
 
-@shot(261, 265, "rocks", clear=.2)
+@shot(261, 265, "rocks", clear=.1, sharp=.0)
 def _(f):
     # from straight above: a boat on black water, white stone over it, as their diver under the light
-    x = square("rocks", at(f, 261, 186), .585, .5, .97, turn=90, to=(.5, .43))
+    x = blur(square("rocks", at(f, 261, 186), .585, .5, .97, turn=90, to=(.5, .43)), 1.2)
     x = lit(x, (.40, .02), .20, .55, fall=1.5, puff=.5, seed=61)
     return dim(x, "foot", .66, 1.0, .40)
 
@@ -229,11 +236,17 @@ def _(f):
 
 
 def coffin(f):
-    """Fr Anatoly laid in his coffin, from above, the foot of the picture lost in the dark (words stand there in the film)."""
-    return square("laid", at(f, 273, 84), .545, .46, 1.04, turn=-30, to=(.42, .42), beyond="dark", foot=.885, fade=110)
+    """Fr Anatoly laid in his coffin, from above."""
+    x = square("laid", at(f, 273, 124), .550, .47, 1.02, turn=-30, to=(.44, .43), beyond="dark")
+    u, v = XX / W, YY / H
+    face = np.exp(-(((u - .42) / .13) ** 2 + ((v - .33) / .15) ** 2) ** 1.5)      # more light on his face than on the shroud
+    down = (u - .44) * .5 + (v - .43) * .866                                       # how far down his body: the light gives out toward the feet
+    l = x @ PLAIN
+    x = x * (np.minimum(l, .46 + .25 * np.maximum(0, l - .46)) / np.maximum(l, 1e-3))[..., None]
+    return x * ((1 + .9 * face) * step(.50, .16, down))[..., None]
 
 
-@shot(273, 281, "laid", clear=.25)
+@shot(273, 281, "laid", clear=.30, amount=.95, steep=5.0)
 def _(f):
     return coffin(f)
 
@@ -312,7 +325,9 @@ def _(f):
 @shot(311, 315, "winb", clear=.2)
 def _(f):
     # half his face at the left edge, all white beyond it, as their man in the open door
-    return square("winb", at(f, 311, 47, 1.25), .80, .50, 1.02 - .004 * (f - 311), mirror=True, to=(.06, .52))
+    x = square("winb", at(f, 311, 47, 1.25), .72, .50, .97 - .004 * (f - 311), mirror=True, to=(.155, .50))
+    sky = step(.44, .53, XX / W + .10 * step(.40, .20, YY / H) * -1 + .03) * step(.36, .46, x @ PLAIN)
+    return x + np.maximum(step(.56, .70, x @ PLAIN), sky)[..., None] * .6       # all of the sky one white, so that no rim stands round him
 
 
 def firs():
@@ -342,6 +357,74 @@ def tree(at_, high, soft=0.0, mirror=False, turn=0.0):
     t[1, 2] = at_[1] * H - t[1, 0] * .48 * w
     y = cv2.warpAffine(m, t, (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
     return np.clip(blur(y, soft), 0, 1)
+
+
+def twigs(seed, *stems, soft=.9, leaf=1.0, droop=.05, fork=.24, small=1.0, wind=1.0):
+    """Bare dark branches with small leaves, grown from the edge of the frame inward, as those that hang before their pictures.
+    stems: (x, y, way in degrees, length in parts of the frame, thickness in pixels[, forks])."""
+    def make():
+        r = rng(seed)
+        k = 2
+        im = np.zeros((H * k, W * k), np.uint8)
+        d = .0085 * W * k
+
+        def blade(x, y, b):
+            ln, wd = r.uniform(.006, .017) * W * k * small, r.uniform(.0020, .0042) * W * k * small
+            wd *= abs(math.cos(r.uniform(0, 1.35)))                   # leaves turn: some are seen on their edge
+            c, q = math.cos(b), math.sin(b)
+            e = [(0, 0), (.3 * ln, wd), (.65 * ln, .8 * wd), (ln, 0), (.65 * ln, -.8 * wd), (.3 * ln, -wd)]
+            cv2.fillPoly(im, [np.int32([((x + u * c - v * q) * 8, (y + u * q + v * c) * 8) for u, v in e])], 255, cv2.LINE_AA, 3)
+
+        def grow(x, y, a, long_, w, deep):
+            n = max(3, int(long_ * W * k / d))
+            side = r.choice([-1, 1])
+            pts = [(x, y)]
+            turn = r.normal(0, .02)
+            for i in range(n):
+                turn = .75 * turn + r.normal(0, .055 * wind)
+                a += turn + droop * math.cos(a) * (1 - min(1, w / 14))
+                x, y = x + d * math.cos(a), y + d * math.sin(a)
+                pts.append((x, y))
+                t = i / n
+                if deep and t > .10 and r.random() < fork:
+                    side = -side if r.random() < .8 else side
+                    grow(x, y, a + side * r.uniform(.40, 1.05), long_ * r.uniform(.22, .60) * (1 - .5 * t), max(.7, w * r.uniform(.34, .58)), deep - 1)
+                if leaf and w < 5 and r.random() < .42 * leaf:
+                    blade(x, y, a + r.choice([-1, 1]) * r.uniform(.3, 1.3))
+            if leaf and w < 5:
+                for _ in range(3):
+                    blade(x, y, a + r.uniform(-.9, .9))
+            for i in range(n):
+                cv2.line(im, tuple(np.int32(np.float32(pts[i]) * 8)), tuple(np.int32(np.float32(pts[i + 1]) * 8)), 255, max(1, int(round(k * w * (1 - .80 * i / n)))), cv2.LINE_AA, 3)
+        for st in stems:
+            x, y, way, long_, w = st[:5]
+            grow(x * W * k, y * H * k, math.radians(way), long_, w, st[5] if len(st) > 5 else 3)
+        return blur(cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, soft)
+    return once(("twigs", seed), make)
+
+
+def limb(*points, soft=1.6):
+    """A bare limb or root through given places of the frame, thick at its first end: (x, y, thickness in pixels)."""
+    im = np.zeros((H, W), np.uint8)
+    p = np.float32(points)
+    p = np.concatenate([2 * p[:1] - p[1:2], p, 2 * p[-1:] - p[-2:-1]])
+    for i in range(1, len(p) - 2):
+        t = np.linspace(0, 1, 40)[:, None]
+        q = .5 * (2 * p[i] + (p[i + 1] - p[i - 1]) * t + (2 * p[i - 1] - 5 * p[i] + 4 * p[i + 1] - p[i + 2]) * t ** 2 + (3 * p[i] - p[i - 1] - 3 * p[i + 1] + p[i + 2]) * t ** 3)
+        for (x0, y0, w0), (x1, y1, _) in zip(q, q[1:]):
+            cv2.line(im, (int(x0 * W * 16), int(y0 * H * 16)), (int(x1 * W * 16), int(y1 * H * 16)), 255, max(1, int(round(w0))), cv2.LINE_AA, 4)
+    return blur(im.astype(np.float32) / 255, soft)
+
+
+def corner(seed, cx, cy, rx, ry, rough=.5):
+    """A dark mass near the lens at a corner of the frame, its edge broken, out of focus."""
+    d = np.hypot((XX / W - cx) / rx, (YY / H - cy) / ry)
+    return step(1.12, .84, d + rough * (cloud(seed, (5, 11, 23, 47, 95)) - .5))
+
+
+def nearer(m, k, at_=(.5, .5)):
+    """A thing that stands in front comes on a little as the picture does."""
+    return cv2.warpAffine(m, np.float32([[k, 0, at_[0] * W * (1 - k)], [0, k, at_[1] * H * (1 - k)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def bolt(seed, a, b, wide=3.0, forks=3):
@@ -499,36 +582,44 @@ def bridge():
 
 
 def footbridge():
-    """The other half of the same footbridge: its rail, its two tall posts that stand in the water, its braces. 1 where wood is."""
-    def make():
-        x = still("sky2", 91)
-        l = blur(x @ PLAIN, .8)
-        h, w = l.shape
-        k = np.zeros((h, w), np.uint8)
-        for a, b, c, d, t in ((.52, .345, 1.0, .305, .045), (.635, .26, .640, .99, .040), (.665, .22, .672, .99, .045), (.50, .36, .64, .60, .035), (.62, .36, .50, .60, .035), (.665, .35, .73, .60, .035), (.52, .585, 1.0, .600, .030)):
-            cv2.line(k, (int(a * w), int(b * h)), (int(c * w), int(d * h)), 255, int(t * h), cv2.LINE_AA)
-        m = step(.24, .13, l) * (k.astype(np.float32) / 255)
-        return m[:, int(.52 * w):].astype(np.float32)
-    return once("footbridge", make)
+    """The film's footbridge where the man has already gone by: its rail, its crossed braces, its two posts that stand in the water."""
+    x = still("sky2", 176)
+    h, w = x.shape[:2]
+    return x[:int(.79 * h), :int(.3735 * w)]                           # words stand below this in the film, he stands right of it
 
 
 @shot(393, 403, "down", clear=.1)
 def _(f):
-    k = 1 + .004 * (f - 393)
-    top = .535
-    x = square("down", at(f, 393, 178, 2.0), .400, .24, 2.10 / k, to=(.45, .645), beyond="edge", fade=30)
-    sky = np.clip(.62 * clouds() ** 2.2 + .22, 0, 1.2)
+    # a man from behind at the foot of the frame, a footbridge across behind him, dark boughs in at the upper right
+    k = 1 + .003 * (f - 393)
+    i = int(round(at(f, 393, 178, 2.0)))
+    a = dict(cx=.400, cy=.24, size=1.90 / k, to=(.47, .74))
+    x = square("down", i, beyond="edge", fade=30, **a)
     b = footbridge()
-    h, w = b.shape
-    s = .86 * W / w * k
-    b = cv2.warpAffine(b, np.float32([[-s, -.03 * s, .74 * W], [-.03 * s, s, .285 * H]]), (W, H), flags=cv2.INTER_CUBIC)
-    sky = lit(sky, (.30, .40), .40, .75, puff=.35, seed=39)
-    sky = sky * (1 - .8 * tree((.93, -.55), 1.5, 5, True, turn=170))
-    t = step(top - .012, top + .012, YY / H)[..., None]
-    x = np.repeat(sky[..., None], 3, -1).astype(np.float32) * (1 - t) + x * t
-    man = square("down", at(f, 393, 178, 2.0), .400, .24, 2.10 / k, to=(.45, .645), beyond="edge", fade=30) @ PLAIN
-    before = step(.10, .05, blur(man, 1.5)) * step(top - .02, top + .02, YY / H)                       # he stands before it
-    return x * (1 - .90 * np.clip(b, 0, 1) * (1 - before))[..., None]
+    h, w = b.shape[:2]
+    s = .745 * W / w * k
+    m = np.float32([[s, .035 * s, -.035 * s * .73 * h], [-.035 * s, s, .590 * H - .74 * h * s + .035 * s * .5 * w]])
+    far = cv2.warpAffine(b, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    l = far @ PLAIN
+    wood = step(.44, .22, l)
+    sky = np.clip(.62 * clouds() ** 2.2 + .22, 0, 1.2)
+    sky = lit(sky, (.26, .34), .42, .80, puff=.4, seed=39)
+    air = step(.545, .525, YY / H)                                    # above the far shore: a sky of the same film, and the bridge on it
+    far = np.where(air[..., None] > 0, far * (1 - air[..., None]) + np.repeat((sky * (1 - .92 * wood))[..., None], 3, -1) * air[..., None], far)
+    t = step(.665, .735, YY / H)[..., None]
+    x = far.astype(np.float32) * (1 - t) + x * t
+    man = square("down", i, mask=dark_figure("down", i, .20, .53, .20), **a)
+    x = over(x, square("down", i, beyond="dark", **a) * .4, man)
+    def make():
+        rough = .75 * (cloud(93, (4, 9, 19, 41, 83)) - .5) + .35 * (cloud(95, (60, 130, 260)) - .5)
+        rock = step(-.015, .015, .72 * (XX / W - .53) - YY / H + .12 * rough)                          # the overhang at the upper right, and the bank at the right edge
+        rock = np.maximum(rock, step(-.02, .02, XX / W - .86 - .10 * np.clip(YY / H - .55, 0, 1) + .16 * rough) * step(1.0, .86, YY / H))
+        roots = np.maximum(np.maximum(limb((.655, .06, 17), (.69, .19, 15), (.675, .33, 15), (.715, .46, 14), (.80, .56, 13), (1.03, .63, 12)), limb((.80, .15, 14), (.87, .27, 13), (.95, .34, 12), (1.03, .37, 11))),
+                           np.maximum(limb((.70, .43, 13), (.80, .455, 12), (.90, .52, 11), (1.03, .56, 10)), limb((.83, .10, 9), (.80, .30, 7), (.835, .52, 6), (.815, .78, 4))))
+        leaves = twigs(394, (.665, .10, 130, .16, 4, 2), (.78, .16, 100, .30, 4, 2), (.93, .30, 120, .34, 5, 2), (1.03, .66, 190, .24, 5, 2), (.97, .55, 130, .34, 5, 2), soft=1.4)
+        return np.maximum(rock, np.maximum(roots, leaves))
+    vines = once("overhang", make)
+    return over(x, np.full_like(x, .012), nearer(vines, 1 + .006 * (f - 393), (.5, .8)))
 
 
 @shot(405, 411, "nbell", clear=.25)
@@ -546,17 +637,19 @@ def _(f):
 def _(f):
     x = square("embrace", at(f, 415, 150), .530, .58, .60, to=(.50, .56))
     x = x * (.35 + .85 * np.exp(-(((XX / W - .52) / .36) ** 2)))[..., None]
-    return lit(dim(x, "top", .60, 1.0, .35), (.48, .10), .34, .30, squash=1.2, puff=.5, seed=415)
+    x = x * (.04 + .96 * step(.13, .30, blur(x @ PLAIN, 2.2)))[..., None]            # they are two black shapes, as theirs are
+    return lit(dim(x, "top", .60, 1.0, .35), (.48, .02), .16, .70, squash=1.6, puff=.6, seed=415)
 
 
-@shot(419, 423, "drag", clear=.25)
+@shot(419, 423, "drag", clear=.0, sharp=.15, g=.030)
 def _(f):
-    return square("drag", at(f, 419, 285), .62, .62, .74)
+    return blur(square("drag", at(f, 419, 285), .62, .62, .74), 1.1)
 
 
-@shot(424, 428, "rhood", clear=.1, sharp=0)
+@shot(424, 428, "bowed", clear=.2, sharp=0)
 def _(f):
-    return blur(square("rhood", at(f, 424, 26, 1.2), .52, .5, 1.0), 6)
+    """His face in his hand, his arm across the dark: he weeps by the spring."""
+    return blur(square("bowed", at(f, 424, 282, 1.5), .50, .36, .56, turn=-14, to=(.18, .42)), 3.5)
 
 
 @shot(429, 430, "sil", clear=.05)
@@ -569,7 +662,7 @@ def _(f):
     x = square("light2", at(f, 431, 180), .765, .50, .86, to=(.58, .52))
     dark = step(.30, .16, x @ PLAIN)[..., None]
     white = lit(x, (.40, .14), .44, .95, fall=1.7, puff=.75, seed=433)
-    return white * (1 - dark) + x * .5 * dark
+    return dim(white * (1 - dark) + x * .5 * dark, "right", .76, .93, .02)
 
 
 def lattice():
@@ -588,10 +681,25 @@ def lattice():
     return once("lattice", make)
 
 
+LAMPS = ((.5745, .2265, .022),)                                    # where it is in the photograph, and how wide
+
+
+def plain_lamps():
+    """The tower by night, its lamps without the star that the lens drew round them."""
+    def make():
+        x = still("art:lavratower", 1).copy()
+        for cx, cy, r in LAMPS:
+            h, w = x.shape[:2]
+            k = np.exp(-((np.hypot(np.arange(w)[None] - cx * w, np.arange(h)[:, None] - cy * h) / (r * w)) ** 4)).astype(np.float32)[..., None]
+            x = x * (1 - k) + np.minimum(cv2.medianBlur((x * 255).astype(np.uint8), 41).astype(np.float32) / 255, x) * k
+        return x.astype(np.float32)
+    return once("plain-lamps", make)
+
+
 @shot(445, 462, "lavratower", clear=.45)
 def _(f):
     k = 1 + .0025 * (f - 445)
-    x = square("art:lavratower", 1, .555, .50, .90 / k, to=(.62, .5))
+    x = square(plain_lamps(), 1, .555, .50, .90 / k, to=(.62, .5))
     b = lattice()
     h, w = b.shape
     s = .235 * W / w * k
@@ -605,27 +713,43 @@ def _(f):
 
 @shot(463, 467, "moss", clear=.2)
 def _(f):
-    x = square("moss", at(f, 463, 120), .60, .60, .86, to=(.56, .56))
-    x = dim(dim(x, "top", .74, .92, .05), "foot", .62, .95, .35)
+    x = square("moss", at(f, 463, 99), .56, .50, .94, to=(.55, .50))
+    x = dim(x, "foot", .62, .95, .35)
     x = x * (.35 + .65 * np.exp(-(((XX / W - .30) / .40) ** 2)))[..., None]
     return lit(x, (.03, .55), .16, 1.4, squash=3.2)
 
 
-@shot(468, 472, "ladder", clear=.3)
+@shot(468, 472, "ladder", clear=.0, sharp=.0, amount=.7)
 def _(f):
     # a monk on a slope that falls to the right, the tower behind him: the ground takes the place of their tower's edge
     x = square("ladder", at(f, 468, 2), .612, .47, 1.12, turn=38, to=(.60, .54), beyond="turned")
     l = x @ PLAIN
-    y = l * .5 + step(.42, .70, l) * .5 + 1.2 * np.clip(l - blur(l, 7), 0, 1)
+    y = blur(l, 1.2) * .9
     return np.repeat(np.clip(dim(y, "right", .60, .95, .35), 0, 1)[..., None], 3, -1).astype(np.float32)
 
 
-@shot(473, 482, "rballoon", clear=.6, steep=8)
+FLIER = [(.340, 1.0), (.342, .93), (.352, .90), (.352, .80), (.360, .70), (.375, .64), (.400, .598), (.440, .575), (.468, .555), (.490, .525), (.510, .480), (.535, .430), (.565, .385), (.585, .350), (.605, .345),
+         (.612, .315), (.625, .302), (.640, .308), (.648, .330), (.650, .360), (.662, .400), (.668, .440), (.668, .480), (.660, .510), (.657, .545), (.660, .565), (.652, .580), (.650, .600), (.640, .630), (.652, .655),
+         (.680, .660), (.700, .645), (.715, .640), (.730, .600), (.748, .575), (.760, .585), (.758, .640), (.742, .680), (.742, .740), (.730, .775), (.705, .775), (.690, .790), (.690, .830), (.668, .850), (.655, .868),
+         (.640, .870), (.610, .830), (.585, .765), (.560, .790), (.530, .850), (.530, .870), (.548, .905), (.548, .95), (.540, 1.0)]
+
+
+@shot(473, 482, "rfly", clear=.6, steep=8)
 def _(f):
-    # straight down the wall of a church from the air, and the people at its foot (Andrei Rublev, the man who flies)
-    x = square("rballoon", at(f, 473, 6, 3.4), .545 + .004 * (f - 473), .5, 1.0, turn=-6, to=(.5, .5), beyond="turned")
-    x = cv2.bilateralFilter(x, 9, .10, 5)
-    return np.clip(x + 1.6 * np.clip(x - .62, 0, 1), 0, 1.2)
+    # a walled monastery and its churches from the air, and the man of the film who flies over them (Andrei Rublev)
+    t = f - 473
+    x = square("rfly", 42 + t * 1.2, .615, .40, .80 / (1 + .004 * t), turn=-22, to=(.62, .40), beyond="turned")
+    x = cv2.bilateralFilter(x, 7, .08, 4)
+    x = np.clip(x * .8 + 1.5 * np.clip(x - .50, 0, 1), 0, 1.2)
+    a = dict(cx=.640, cy=.45, size=1.50 / (1 + .006 * t), turn=30 + .35 * t, to=(.36 + .0035 * t, .500 + .001 * t))
+    man = still("rman", 52)
+    h, w = man.shape[:2]
+    k = square(man, 1, mask=polygon(FLIER, h, w, 2), **a)
+    ropes = np.maximum(limb((.02, .52, 6), (.03, .25, 6), (.055, -.05, 6)), np.maximum(limb((.115, .46, 7), (.14, .20, 7), (.175, -.05, 7)), limb((.185, .44, 6), (.23, .19, 6), (.275, -.05, 6))))
+    x = x * (1 - .93 * ropes * (1 - k))[..., None]
+    y = square(man, 1, beyond="dark", **a)
+    y = np.clip((y - .03) * .95, 0, 1) + .8 * np.clip(y - blur(y, 9), 0, 1)                         # his straps, his hood and his hands are seen
+    return over(x, y, k)
 
 
 def walkway(f):
@@ -772,7 +896,12 @@ def _(f):
 
 
 # ------------------------------------------------------------------
+BLACK = (369, 370, 372, 373)                                         # theirs are black there: the face comes out of the dark twice
+
+
 def picture(f):
     """The shot that stands at a frame, in the reference's light and colour of that moment."""
+    if int(f) in BLACK:
+        return np.clip(NIGHT + grain(f, .004)[..., None], 0, 1).astype(np.float32)
     s = next(s for s in SHOTS if s[0] <= int(f) <= s[1])
     return graded(s[3](f), f, **s[4])
