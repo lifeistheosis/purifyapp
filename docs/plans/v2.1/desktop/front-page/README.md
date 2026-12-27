@@ -6,7 +6,9 @@
 |---|---|---|
 | `phone.jpg` | `tablet.jpg` | `desk.jpg` |
 
-The readers and the counts in the pictures are made up.
+`stills/` has six: the opening, the four Apostles and "Take Purify with you", on a phone and on a computer. The readers and the counts in all of them are made up.
+
+**To start it:** put this patch last in `of` in a copy of `round-1.json`, `node scripts/overseer/round.mjs <that copy> --at <folder>`, then in that folder `npm ci && npm run build && npm run start`, and open `/`. Without the database's keys it shows the committed store numbers.
 
 ## What it is
 
@@ -18,6 +20,10 @@ The first screen stays. Under it, in this order: where the Church of the Apostle
 - **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
 - The link under the Apostles takes its words from `study.history.succession.title`: "From Bartholomew back to Christ" today, and note 72's words when that goes up.
 - "Open Purify" is left as the first steps (round 2) have it.
+
+## For whoever puts it up: the store numbers
+
+Under "Take Purify with you" the numbers are read when the page is asked for, by the same `getStoreProof()` as today's front page. The App Store's comes from Apple itself, kept an hour. Google Play's is what was last saved in the Admin (`site_settings`, `store_ratings`), and so are the readers' words. The date is the older of the two readings, so **an old Google Play reading keeps the date old: read the listing again in the Admin and save it on the day.** The page then has it within a minute. "October 18, 2026" on the live page would mean that one of the two was not read and the number in `lib/marketing/storeRatings.ts` stands in its place.
 
 ## What waits for his priest
 
@@ -35,7 +41,9 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 | The motion (`comes`, `first`, `jump`, `stays`) | As drawn, on a phone, a tablet on its side and a computer. The phone never covers the heading under it. Nothing takes the scroll away, and nothing shifts by itself |
 | Keyboard and screen reader (`tab`, `kbd`, `axe`, `covered`, `back`) | Everything is reached and seen, in order. `axe` has one finding, in the site's footer, there before |
 | Speed (`speed.mjs`, a slow phone) | The first picture stands at 3.3 s, as today. 1,518 KB travel, before 1,464. A computer: 0.6 s, as today |
-| Smoothness (`glide.mjs`) | A phone made four times slower: 58 pictures a second. A computer: 60; **made four times slower, 32 to 36 on the first way down**, where today's page has 58, and 55 after that |
+| Smoothness (`glide.mjs`) | A phone made four times slower: 58 pictures a second. A computer: 60; made twice slower, 53 on the first way down and 59 after; **made four times slower, 36 on the first way down**, where today's page has 58, and 57 to 58 after that |
+
+**Why the first way down is slower on a slow computer.** It is worse there than today's page, and there was no one plain thing to mend, so it was left. Measured at four times slower (`trace.mjs`, `sel.mjs`): the browser is busy about 70% of the way, settling styles (1.2 s of 5.3), painting and layering. Unpacking pictures is not it (0.1 s, on another thread). Taking out one motion at a time (`fps.mjs`) moved it little, from 34 to 37 as it is, to 31 to 40: the icons settling, the wall's drift, the phone's rise, the mist, or a fade in place of the arrival. Only with no arrivals at all did it reach 48 to 49. So it is the parts arriving one after another, each a little. Fewer of them arriving is the only thing that would help, and that changes how it moves.
 
 Mended on the way: long words at 320 wide, the app's words on low laptops, the closing links over the bright door on narrow computers, the door over the words on an upright large tablet, and English full stops in Arabic. In Arabic and Urdu the door's picture is turned, so its opening stands away from the words.
 
@@ -45,7 +53,8 @@ Mended on the way: long words at 320 wide, the app's words on low laptops, the c
 
 - **No real iPhone, no Safari, no real phone of any kind.** Everything ran in Chromium.
 - **No native reader has read the names.** `names.md` has each one's source, and which want a reader most.
-- The motion, smoothness and speed were measured before the last small mends, none of which touches the motion.
+- Smoothness on a computer and the motion there were run again on the final build. The phone's motion and smoothness, and the speed, were measured before the last small mends, none of which touches them.
+- Round 2 still grows. What is said of it here holds for the tree named above.
 - On a computer the wall's edge cuts some icons and their keyboard ring, and one face is half under the top bar when the keyboard reaches it, as in the version he took. On low, wide windows the wall can end with a strip of night beside it.
 - With a phone's letters doubled, the top bar's menu button runs past the edge. The live site does the same.
 - Sing's button opens the chant's own page, and plays nothing here, until its singers have said yes (`PATH_CHANT.plays`).
