@@ -3,7 +3,7 @@
 1. **What was wrong.** With Plus, a phone sends its whole list of bookmarks. If the account already had one of them, the database refused the whole list, so new bookmarks stayed on the phone. Highlights and notes sent together, a hundred at a time, had the same fault; one made or changed on its own arrived.
 2. **What it changes.** The database passes over what the account has and takes the rest. Nothing there is changed or removed, and no app needs an update.
 3. **What a reader notices.** What they saved on one phone turns up on their other one, the next time each opens Purify.
-4. **The risk.** A bookmark or highlight removed on one phone, and still on another, is sent back by the other. The phone that removed it keeps it away for 30 days, then it can return there; a new phone shows it at once. That is worse than today, when such a list was mostly refused.
+4. **The risk.** A bookmark or highlight removed on one phone, and still on another, is sent back by the other. The phone that removed it keeps it away for 30 days from the removal, then it can return there; a new phone shows it at once. So something removed more than 30 days before this goes live, and still on another phone, can come back on the first day. That is worse than today, when such a list was mostly refused.
 5. **How to take it back.** Two lines, at the top of `saved-places.sql`. No row is lost.
 
 **The files.** `saved-places.sql` goes into `supabase/migrations/` as `<time>_saved_places.sql` at his yes, and `savedPlaces.test.patch` with it. `proof.sh` tries it on a made-up house: 34 checks, all right.
