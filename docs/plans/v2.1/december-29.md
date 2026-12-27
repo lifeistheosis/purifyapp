@@ -2,6 +2,18 @@
 
 Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Updates chat, its checker, Posts, and the Overseer of the day. How each step works: `docs/RELEASE.md` and `RELEASE.md` beside this. What is ready: `node scripts/herald.mjs`.
 
+## A day to spare: the work starts on December 28
+
+Written by the Overseer on December 27. Apple took one to two days for 2.0 (built December 6, in the App Store on December 8, `data/release/live-apps.json`). A build handed in on December 29 leaves no day for a refusal before January 1. So a fresh Updates chat begins on **December 28**, once the names' fix for the apps is on the branch (`desktop/names/for-the-apps.patch`, its checker first):
+
+- It does steps 1 to 3 below on the commit of that hour, the walks on GitHub first, since they cost the least.
+- **The gate passes and nothing more lands:** that is the final build, and step 4 follows at once, a day early.
+- **His priest's answers or his yes to the two prayers come later:** the commit moves, and what changed is walked again. December 29 stays the last day for it.
+- **The gate finds a fault:** there is a day to mend it. The day moves before the gate does, as always.
+- Its first small job is the Herald's third NO (`home.heroH1`, below), so that he says yes to a note with nothing missing.
+
+The website's rounds of `desktop/` keep clear of the day on which the final commit is named.
+
 ## What waits on him, and what happens without it
 
 | By | His | Yes | No, or no answer |
