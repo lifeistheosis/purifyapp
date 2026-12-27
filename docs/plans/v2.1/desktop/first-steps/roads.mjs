@@ -121,6 +121,14 @@ const ROADS = {
     await v.tap("Layman"); await at(v.page, "intent"); await looking(v, "The councils"); await v.tap("Begin"); await v.page.waitForTimeout(1200);
     is(!said(v).some((x) => /clergy/i.test(x)), "the counts say who is ordained");
   },
+  "a priest who thinks again": async (v) => {
+    await toWhere(v); await where(v, "Orthodox"); await church(v, "oca");
+    await v.page.getByRole("button", { name: /priest or deacon/ }).click(); await at(v.page, "role"); await v.page.waitForTimeout(300);
+    await v.tap("Priest"); await at(v.page, "clergyWhere"); await v.page.waitForTimeout(300);
+    await v.tap("Back"); await at(v.page, "role"); await v.tap("Back"); await at(v.page, "church"); await church(v, "back");
+    await v.tap("Continue"); await at(v.page, "intent"); await looking(v, "The councils"); await v.tap("Begin"); await v.page.waitForTimeout(1200);
+    is((await v.page.evaluate(() => localStorage.getItem("purify:role"))) === null, "a request for the seal is still waiting");
+  },
   "a Church on the Old Calendar": async (v) => {
     await toWhere(v); await where(v, "Catholic"); const before = await line(v);
     await v.page.locator('[data-first-screen="church"] input').fill("serb"); await v.page.waitForTimeout(200);

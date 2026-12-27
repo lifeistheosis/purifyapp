@@ -1,5 +1,5 @@
 diff --git a/app/api/admin/onboarding/route.ts b/app/api/admin/onboarding/route.ts
-index e0913929c10f1bb3084bb1405b6cc3b6c34e57b8..41c4b452af364f87902d65755ef7771ebadaa046 100644
+index e0913929c..41c4b452a 100644
 --- a/app/api/admin/onboarding/route.ts
 +++ b/app/api/admin/onboarding/route.ts
 @@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
@@ -31,7 +31,7 @@ index e0913929c10f1bb3084bb1405b6cc3b6c34e57b8..41c4b452af364f87902d65755ef7771e
    return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
  }
 diff --git a/app/globals.css b/app/globals.css
-index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fea1e058b4 100644
+index dc7640803..da79cfd07 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -6958,10 +6958,9 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
@@ -127,7 +127,7 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fe
  .ob-pick[aria-pressed="true"]::after {
   box-shadow: inset 0 0 0 2px var(--color-paper);
  }
-@@ -7065,13 +7046,84 @@ html[data-reading-mode="parchment"] .ob-says-ln {
+@@ -7065,13 +7046,253 @@ html[data-reading-mode="parchment"] .ob-says-ln {
  .ob-pick[aria-pressed="false"] img.art-gray {
   filter: grayscale(1) brightness(0.75);
  }
@@ -140,10 +140,7 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fe
 +   lights anything from behind. */
 +@keyframes fs-in {
 + from { opacity: 0; }
- }
--html[data-reading-mode="parchment"] .ob-pick[aria-pressed="true"],
--html[data-reading-mode="parchment"] .ob-pick-n {
-- box-shadow: none;
++}
 +.fs-in { animation: fs-in 360ms ease-out backwards; }
 +.fs-ground { animation: fs-in 900ms ease-out backwards; }
 +.fs-top {
@@ -184,10 +181,13 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fe
 +@media (max-height: 700px) {
 + .fs-room { --over: -1.25rem; }
 + [data-first-screen="background"] .ob-wf-cross { display: none; }
-+}
+ }
+-html[data-reading-mode="parchment"] .ob-pick[aria-pressed="true"],
+-html[data-reading-mode="parchment"] .ob-pick-n {
+- box-shadow: none;
 +@media (min-width: 640px) {
 + .fs-room { --over: 0.375rem; }
-+}
+ }
 +/* The week's picture has little room on a short phone, so there it keeps the whole width and shows the face alone. */
 +@media (max-width: 639px) {
 + .fs-room-short { --over: -1rem; }
@@ -208,17 +208,186 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fe
 +}
 +[dir="rtl"] .fs-part { transform-origin: right; }
 +.fs-part-ahead { transform: scaleX(0); }
++/* The Churches: the list takes the room the step leaves it and scrolls inside itself, never lower than three of its rows.
++   On a low window (a phone on its side, text made large) a list of its own would take every finger, so there the step
++   scrolls whole, as every other does, and the answer and its button stand at the foot, beside each other where they fit. */
++.fs-church { flex: 1 0 auto; }
++.fs-list { flex: 1 1 0px; min-height: 176px; }
++@media (min-width: 768px) {
++ .fs-church { justify-content: center; }
++ .fs-list { max-height: 440px; }
++}
 +.fs-list {
 + -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
 + mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
- }
-+:where([data-motion="reduce"]) :is(.fs-in, .fs-ground) { animation: none; }
++}
++@media (max-height: 599px) {
++ .fs-list { flex: none; min-height: 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
++ .fs-list button { scroll-margin-block: 1rem 11rem; }
++ .fs-church > :first-child { padding-top: 0.25rem; }
++}
++/* Text at twice its size on a phone: the head of a step in the longest language. */
++@media (max-width: 240px) {
++ .fs-top { gap: 0; padding-inline: 0.25rem; }
++}
++@media (min-height: 320px) and (max-height: 599px) {
++ .fs-list-foot { position: sticky; bottom: 0; background: var(--color-night); }
++ .fs-list-foot::before { content: ""; position: absolute; inset: -1.5rem 0 100%; background: linear-gradient(to top, var(--color-night), transparent); pointer-events: none; }
++}
++@media (min-width: 560px) and (max-height: 599px) {
++ .fs-list-foot { position: sticky; bottom: 0; background: var(--color-night); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 1rem; padding-block: 0.75rem; }
++ .fs-list-foot > p { margin: 0; text-align: start; }
++ .fs-list-foot > p + button { grid-column: 2; grid-row: 1 / span 2; }
++ .fs-list-foot > p + button + button { margin: 0; padding-inline: 0; justify-content: flex-start; text-align: start; }
++}
++/* No pale light behind the first steps' horizon: its line alone (his yes, 2026-12-27). The intro and the welcome keep it. */
++[data-first-steps] .ob-wf-horizon svg > :is(circle:nth-of-type(1), ellipse, circle:nth-of-type(2), circle:nth-of-type(4)) { display: none; }
++/* The eleven and their button in one look on a small tablet too. */
++@media (min-width: 768px) and (max-height: 820px) {
++ .fs-all li > button { height: 6rem; }
++}
++/* A computer's own way through the first steps: the picture stands on the left the whole height of the screen, and the
++   words, the choice and the one white button keep their places on the right. */
++.fs-side { display: none; }
++@media (min-width: 1024px) and (min-height: 600px) {
++ [data-fs-wide] {
++  --side: 47vw;
++  --col: min(clamp(440px, 35vw, 620px), 53vw - 112px);
++  --col-at: calc(var(--side) + (53vw - var(--col)) / 2);
++  --way: clamp(92px, 13svh, 136px);
++  overflow-x: hidden;
++ }
++ [data-fs-wide] :is(.text-caption, .text-detail, .text-\[14\.5px\], .text-\[15px\]) { font-size: 16px; }
++ [data-fs-wide] .text-ui { font-size: 17px; }
++ [data-fs-wide] .fs-room { display: none; }
++ .fs-side {
++  display: block;
++  position: fixed;
++  inset-block: 0;
++  inset-inline-start: 0;
++  width: var(--side);
++  z-index: 0;
++  transition: opacity 700ms ease-out;
++ }
++ .fs-side[data-off] { opacity: 0; pointer-events: none; }
++ .fs-side-picture {
++  --to: to right;
++  position: absolute;
++  inset: 0;
++  -webkit-mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
++  mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
++ }
++ [dir="rtl"] .fs-side-picture { --to: to left; }
++ .fs-side-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fs-in 900ms ease-out backwards; }
++ .fs-side-day { position: absolute; z-index: 1; inset-inline: 56px 72px; bottom: calc(var(--way) - 40px); display: flex; align-items: flex-end; gap: 24px; }
++ /* The page's own ground under the day's words, as tall as they are in any language. */
++ .fs-side-day::before {
++  content: "";
++  position: absolute;
++  z-index: -1;
++  inset-block: -112px -96px;
++  inset-inline: -56px -72px;
++  background: linear-gradient(to top, var(--color-night) 96px, color-mix(in srgb, var(--color-night) 84%, transparent) calc(100% - 112px), transparent);
++ }
++
++ /* The bar over the right side; over the whole screen where a step has it all. */
++ [data-fs-wide] .fs-top { margin-inline-start: calc(var(--col-at) - 14px); width: calc(var(--col) + 28px); min-height: 84px; padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0; }
++ [data-fs-wide]:is([data-first-steps="background"], [data-first-steps="intent"]) .fs-top { margin-inline: 50px; width: auto; }
++
++ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) {
++  margin-inline-start: var(--col-at);
++  width: var(--col);
++  flex: 1 0 auto;
++  padding-bottom: var(--way);
++ }
++ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="week"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"]) > div:not(.fs-room) {
++  display: flex; flex-direction: column; flex: 1 1 auto; max-width: none; max-height: none; margin: 0; padding: clamp(12px, 6svh, 72px) 0 0; text-align: start;
++ }
++ [data-fs-wide] .fs-way { position: relative; margin-top: auto; padding-top: 32px; }
++ [data-fs-wide] [data-first-screen="prayer"] .fs-way > button + button,
++ [data-fs-wide] [data-first-screen="account"] .fs-way > div > button:last-child { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
++ [data-fs-wide] [data-first-screen="prayer"] h1 { margin-top: auto; font-size: 18px; }
++ [data-fs-wide] [data-first-screen="prayer"] p { font-size: clamp(38px, 3.1vw, 58px); line-height: 1.24; margin-top: 18px; margin-bottom: auto; text-wrap: balance; }
++ [data-fs-wide] :is([data-first-screen="account"], [data-first-screen="church"], [data-first-screen="week"], [data-first-screen="role"], [data-first-screen^="clergy"]) :is(h1, h2) { font-size: clamp(36px, 3vw, 46px); line-height: 1.08; }
++ [data-fs-wide] [data-first-screen="account"] h1 { margin-top: auto; }
++ [data-fs-wide] [data-first-screen="account"] h1 + p { margin-top: 18px; margin-bottom: auto; font-size: 18px; }
++
++ [data-fs-wide] [data-first-screen="church"] > div { padding-top: 8px; }
++ [data-fs-wide] [data-first-screen="church"] > div > div { padding: 0; position: relative; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child { padding-top: 16px; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > p { display: none; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > button + button { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
++ [data-fs-wide] .fs-list { flex: 1 1 0px; min-height: 132px; max-height: none; margin-inline: -16px; padding-inline: 0; }
++
++ [data-fs-wide] [data-first-screen="week"] ol { order: 1; margin-top: clamp(14px, 3svh, 32px); }
++ [data-fs-wide] [data-first-screen="week"] .fs-way { order: 2; padding-top: 16px; }
++ [data-fs-wide] [data-first-screen="week"] li { font-size: 18px; min-height: clamp(38px, 6.4svh, 62px); }
++ [data-fs-wide] [data-first-screen="week"] li > span:first-child { width: 72px; }
++ [data-fs-wide] [data-first-screen="week"] h1 + p { font-size: 18px; margin-top: 14px; }
++
++ /* A priest's or a deacon's parish: its button where every step has it. */
++ [data-fs-wide] [data-ob-clergy="parish"] { flex: 1 1 auto; }
++ [data-fs-wide] [data-ob-clergy="parish"] .ob-foot { margin-top: auto; padding-top: 32px; }
++
++ [data-fs-wide] .fs-all li .words-halo { font-size: 18px; inset-inline: 18px; bottom: 16px; }
++ /* Where from: one or two rows over the horizon, and the button well clear of its line. */
++ [data-fs-wide] [data-first-screen="background"] > div { max-width: 1112px; padding: 0 24px calc(16svh + 92px); justify-content: stretch; }
++ [data-fs-wide] [data-first-screen="background"] > div > div { flex: 1 1 auto; }
++ [data-fs-wide] [data-first-screen="background"] .ob-wf-cross { margin-top: auto; }
++ [data-fs-wide] [data-first-screen="background"] h2 { font-size: clamp(36px, 3vw, 46px); }
++ [data-fs-wide] [data-first-screen="background"] h2 + p { max-width: none; font-size: 18px; margin-top: 12px; }
++ [data-fs-wide] [data-first-screen="background"] [role="group"] { margin-top: clamp(20px, 4svh, 38px); gap: 12px; }
++ @media (max-width: 1199px) { .fs-side-day bdi { font-size: 28px; } .fs-side-day { inset-inline: 40px 48px; } }
++ @media (max-width: 1199px) {
++  [data-fs-wide] [data-first-screen="background"] > div { padding-bottom: calc(16svh + 78px); }
++  [data-fs-wide] [data-first-screen="background"] [role="group"] { max-width: 640px; }
++  [data-fs-wide] .fs-all li .words-halo { font-size: 16px; inset-inline: 14px; }
++ }
++ [data-fs-wide] .ob-pill { font-size: 17px; min-height: 50px; padding-inline: 24px; background: var(--color-night); }
++ [data-fs-wide] .ob-pill[aria-pressed="true"] { background: var(--color-paper); }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] { min-height: 74px; margin-bottom: auto; }
++ [data-fs-wide] [data-first-screen="background"] .ob-says { max-width: none; font-size: 18px; margin-top: clamp(14px, 3svh, 26px); }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ div { order: 1; width: 340px; min-height: 52px; margin-top: 12px; padding-top: 0; }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ button { position: absolute; bottom: calc(16svh + 34px); margin: 0; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
++
++ /* What they are looking for: four across, all eleven in one look. */
++ [data-fs-wide] .fs-all { max-width: none; padding: 4px 64px var(--way); justify-content: stretch; }
++ [data-fs-wide] .fs-all > div { flex: 1 1 auto; }
++ [data-fs-wide] .fs-all h2 { font-size: clamp(36px, 3vw, 46px); }
++ [data-fs-wide] .fs-all h2 + p { font-size: 18px; }
++ [data-fs-wide] .fs-all ul { flex: 1 1 0; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; margin-top: clamp(14px, 3svh, 28px); }
++ [data-fs-wide] .fs-all li > button { height: 100%; min-height: 104px; }
++ [data-fs-wide] .fs-all .ob-foot { width: var(--col); margin: clamp(14px, 2.6svh, 24px) 0 0 auto; margin-inline: auto 0; padding: 0; background: none; }
++
++ @media (max-height: 760px) {
++  [data-fs-wide] [data-first-screen="background"] > div { padding-bottom: calc(9svh + 92px); }
++  [data-fs-wide] [data-first-screen="background"] [aria-live] ~ button { bottom: calc(9svh + 34px); }
++ }
++ /* A low window, as a small laptop's browser leaves: every step still in one look. */
++ @media (max-height: 719px) {
++  [data-fs-wide] { --way: 60px; }
++  [data-fs-wide] .fs-top { min-height: 68px; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
++  [data-fs-wide] [data-first-screen]:not([data-first-screen="prayer"]) :is(h1, h2) { font-size: 32px; }
++  [data-fs-wide] :is([data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) > div:not(.fs-room) { padding-top: 8px; }
++  [data-fs-wide] [data-first-screen="week"] { padding-bottom: 32px; }
++  [data-fs-wide] [data-first-screen="week"] li { min-height: 34px; padding-block: 2px; }
++  [data-fs-wide] [data-first-screen="church"] > div { padding-top: 0; }
++  [data-fs-wide] [data-first-screen="church"] label { margin-top: 12px; }
++  [data-fs-wide] [data-first-screen="church"] .fs-list { padding-block: 8px; }
++  [data-fs-wide] .fs-all { padding-bottom: 28px; }
++  [data-fs-wide] .fs-all ul { gap: 10px; }
++  [data-fs-wide] .fs-all li > button { min-height: 88px; }
++  [data-fs-wide] .fs-all .ob-foot { margin-top: 14px; }
++ }
++}
++:where([data-motion="reduce"]) :is(.fs-in, .fs-ground, .fs-side-img) { animation: none; }
++:where([data-motion="reduce"]) .fs-side { transition: none; }
 +:where([data-motion="reduce"]) .fs-part { transition: none; }
  
  /* The moment reminders turn on (1.8, the owner's pick C of round 3, sheet
     r3-08: the reminders themselves as Purify's cards,
 diff --git a/components/admin/tabs/OnboardingTab.tsx b/components/admin/tabs/OnboardingTab.tsx
-index 296fcdc9e05eb094f327169ac1fce3c9ca7e9158..06e72b32e425a727d56dafb5447c7c9e8de70318 100644
+index 296fcdc9e..06e72b32e 100644
 --- a/components/admin/tabs/OnboardingTab.tsx
 +++ b/components/admin/tabs/OnboardingTab.tsx
 @@ -3,7 +3,7 @@
@@ -350,7 +519,7 @@ index 296fcdc9e05eb094f327169ac1fce3c9ca7e9158..06e72b32e425a727d56dafb5447c7c9e
            comes back, from the answers each count already carries. Nothing
            new is sent by any reader. */}
 diff --git a/components/onboarding/FirstRunGate.tsx b/components/onboarding/FirstRunGate.tsx
-index 9e0c0c5ce14666edc6a6c5166b43a9d8022af54e..eba2e15dd07f51717dcc894d0dee91fb7946b0dd 100644
+index 9e0c0c5ce..eba2e15dd 100644
 --- a/components/onboarding/FirstRunGate.tsx
 +++ b/components/onboarding/FirstRunGate.tsx
 @@ -1,12 +1,14 @@
@@ -507,7 +676,7 @@ index 9e0c0c5ce14666edc6a6c5166b43a9d8022af54e..eba2e15dd07f51717dcc894d0dee91fb
    return (
      <OnboardingFlow
 diff --git a/components/onboarding/FirstStepsNudge.tsx b/components/onboarding/FirstStepsNudge.tsx
-index f4cff370a7c8e320fe63563c3ee3ccf84a54e544..d63970d2b6ec8265553769e6c445c91d8a3c036d 100644
+index f4cff370a..d63970d2b 100644
 --- a/components/onboarding/FirstStepsNudge.tsx
 +++ b/components/onboarding/FirstStepsNudge.tsx
 @@ -20,7 +20,7 @@ import { DAY_ONE_KEYS, dayOneFor, type DayOneKey } from "@/lib/onboarding/space"
@@ -529,7 +698,7 @@ index f4cff370a7c8e320fe63563c3ee3ccf84a54e544..d63970d2b6ec8265553769e6c445c91d
          <CloseCard
            eyebrow={t("onboard.week.kept", { n: WEEK_LENGTH })}
 diff --git a/components/onboarding/LookingFor.tsx b/components/onboarding/LookingFor.tsx
-index 892e775ec77cdc669ffe95e8232245036a86f8b1..e1d29107b59220678566cfe32d470986d70614f1 100644
+index 892e775ec..e1d29107b 100644
 --- a/components/onboarding/LookingFor.tsx
 +++ b/components/onboarding/LookingFor.tsx
 @@ -23,10 +23,9 @@ import { PrimaryButton } from "./PrimaryButton";
@@ -571,7 +740,7 @@ index 892e775ec77cdc669ffe95e8232245036a86f8b1..e1d29107b59220678566cfe32d470986
            // Its place in the order tapped, from 1; 0 when it is not picked.
            const n = picks.indexOf(intent) + 1;
 diff --git a/components/onboarding/OnboardingFlow.tsx b/components/onboarding/OnboardingFlow.tsx
-index 96ffee692089d56ce028dc8054ae08ffd62d54f9..3a0892631976d02d60ab6c255be9af21b6a480b9 100644
+index 96ffee692..3a0892631 100644
 --- a/components/onboarding/OnboardingFlow.tsx
 +++ b/components/onboarding/OnboardingFlow.tsx
 @@ -1073,8 +1073,21 @@ export function OnboardingFlow({
@@ -623,7 +792,7 @@ index 96ffee692089d56ce028dc8054ae08ffd62d54f9..3a0892631976d02d60ab6c255be9af21
    onClick,
    title,
 diff --git a/components/onboarding/RoadCards.tsx b/components/onboarding/RoadCards.tsx
-index 755aef3311aa2d022bfffdc0c34b86ca8fd518a6..d3bfa38d4128c96e398423cb7fe0a4dc3ff62426 100644
+index 755aef331..d3bfa38d4 100644
 --- a/components/onboarding/RoadCards.tsx
 +++ b/components/onboarding/RoadCards.tsx
 @@ -200,7 +200,9 @@ export function KeepCard({ className }: { className?: string }) {
@@ -638,10 +807,10 @@ index 755aef3311aa2d022bfffdc0c34b86ca8fd518a6..d3bfa38d4128c96e398423cb7fe0a4dc
      // The account, to a reader with none, once a step of the week is behind
      // them. A reader who is signed in and never came by this card met the
 diff --git a/components/onboarding/WhereFrom.tsx b/components/onboarding/WhereFrom.tsx
-index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..2507936d5948fcc5d4822a2f649042933d363844 100644
+index dce072c29..a484c3873 100644
 --- a/components/onboarding/WhereFrom.tsx
 +++ b/components/onboarding/WhereFrom.tsx
-@@ -29,9 +29,8 @@ import { PrimaryButton } from "./PrimaryButton";
+@@ -29,13 +29,13 @@ import { PrimaryButton } from "./PrimaryButton";
   *     once a pill is chosen; "Prefer not to say" is an answer and moves on at
   *     once.
   *
@@ -653,7 +822,58 @@ index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..2507936d5948fcc5d4822a2f64904293
   */
  export function WhereFrom({
    answer,
-@@ -120,7 +119,7 @@ export function WhereFrom({
+   pills = BACKGROUND_PILLS,
++  preferLast = false,
+   onChoose,
+   onContinue,
+   onPreferNot,
+@@ -44,6 +44,8 @@ export function WhereFrom({
+   answer: Background | null;
+   /** The pills offered, in order. With the roads on (1.9), ROAD_PILLS: one more, "Another Christian tradition". */
+   pills?: readonly Background[];
++  /** "Prefer not to say" under Continue, where the first steps draw it on a computer, so that Tab goes as the eye does. */
++  preferLast?: boolean;
+   onChoose: (background: Background) => void;
+   onContinue: () => void;
+   onPreferNot: () => void;
+@@ -54,6 +56,20 @@ export function WhereFrom({
+   const says = answer && answer !== "prefer-not" ? answer : null;
+   const [before, after = ""] = t("onboard.background.startWith").split("{what}");
+ 
++  const preferNot = (
++    <button
++      type="button"
++      aria-pressed={answer === "prefer-not"}
++      onClick={onPreferNot}
++      className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-paper ${
++        says ? "mt-0.5" : "mt-2"
++      } ${answer === "prefer-not" ? "text-paper" : "text-paper/50"}`}
++      style={{ animationDelay: "560ms" }}
++    >
++      {t("onboard.background.prefer-not")}
++    </button>
++  );
++
+   return (
+     <div className="flex flex-1 flex-col items-center text-center md:flex-none">
+       <span aria-hidden className="ob-wf-cross onboard-step-in mb-[22px] text-paper" style={{ animationDelay: "40ms" }}>
+@@ -105,26 +121,17 @@ export function WhereFrom({
+         ) : null}
+       </div>
+ 
+-      <button
+-        type="button"
+-        aria-pressed={answer === "prefer-not"}
+-        onClick={onPreferNot}
+-        className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-paper ${
+-          says ? "mt-0.5" : "mt-2"
+-        } ${answer === "prefer-not" ? "text-paper" : "text-paper/50"}`}
+-        style={{ animationDelay: "560ms" }}
+-      >
+-        {t("onboard.background.prefer-not")}
+-      </button>
++      {preferLast ? null : preferNot}
+ 
        {/* The way on, at the foot over the horizon, once there is a line to have read. */}
        <div className="mt-auto w-full pt-8 md:mt-8">
          {says ? (
@@ -662,9 +882,14 @@ index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..2507936d5948fcc5d4822a2f64904293
              <PrimaryButton onClick={onContinue}>{t("onboard.continue")}</PrimaryButton>
            </div>
          ) : null}
+       </div>
++      {preferLast ? preferNot : null}
+     </div>
+   );
+ }
 diff --git a/components/onboarding/first/ClergyRole.tsx b/components/onboarding/first/ClergyRole.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..3cc1cee4313790d1faf0bb86c42ec0a5a1373b3c
+index 000000000..3cc1cee43
 --- /dev/null
 +++ b/components/onboarding/first/ClergyRole.tsx
 @@ -0,0 +1,27 @@
@@ -697,10 +922,10 @@ index 0000000000000000000000000000000000000000..3cc1cee4313790d1faf0bb86c42ec0a5
 +}
 diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c0c363754
+index 000000000..bb21d8adf
 --- /dev/null
 +++ b/components/onboarding/first/FirstSteps.tsx
-@@ -0,0 +1,464 @@
+@@ -0,0 +1,514 @@
 +"use client";
 +
 +import { usePathname, useRouter } from "next/navigation";
@@ -711,7 +936,7 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +import { LookingFor } from "@/components/onboarding/LookingFor";
 +import { WhereFrom, WhereFromSky } from "@/components/onboarding/WhereFrom";
 +import { reached as abReached } from "@/lib/ab/device";
-+import { markAccountFrom } from "@/lib/analytics/moreCount";
++import { countAccountIfNew, markAccountFrom } from "@/lib/analytics/moreCount";
 +import { writeCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 +import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 +import { useChurch, useCourseOrder } from "@/lib/calendar/useChurch";
@@ -724,7 +949,8 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +import { fileClergyRequest } from "@/lib/onboarding/clergyRequest";
 +import { beginCountRun, countFinished, countOnboarding, countPicks } from "@/lib/onboarding/count";
 +import { FIRST_STEPS_COUNT_VERSION as V, routeFor, type CountQuestion } from "@/lib/onboarding/counting";
-+import { countedStep, firstSteps, questionOf, readFirstMark, stepBefore, writeFirstMark, type FirstStart, type FirstStep } from "@/lib/onboarding/firstSteps";
++import { countedStep, firstSteps, leaveFirstSteps, questionOf, readFirstMark, readSeen, stepBefore, writeFirstMark, type FirstStart, type FirstStep } from "@/lib/onboarding/firstSteps";
++import { firstDayPicture } from "@/lib/onboarding/firstPictures";
 +import { FIRST_STEPS_CHURCH } from "@/lib/onboarding/flags";
 +import { leanOf, roadOf } from "@/lib/onboarding/road";
 +import { ROAD_PILLS, depthFor, focusesFor, togglePick, type Background, type Intent, type Level } from "@/lib/onboarding/space";
@@ -758,16 +984,37 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +import { clearReminderWish } from "@/lib/push/wish";
 +import { createClient } from "@/lib/supabase/client";
 +import { readLocalSessionUser } from "@/lib/supabase/localSession";
++import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 +import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 +
 +import { ClergyRole } from "./ClergyRole";
 +import { Account, Finish, FirstWeek, HEADING, OnePrayer, PRAYER_PICTURE, TodayChurch } from "./Screens";
++import { Side, daySide } from "./Side";
++import { useWideSteps } from "./useWideSteps";
 +import { YourChurch } from "./YourChurch";
 +
 +/** One tap that answers and moves on: long enough to see the answer taken. */
 +const AUTO_ADVANCE_MS = 420;
 +
 +const hasAccount = () => !!readLocalSessionUser() && !previewSignedOut();
++
++const ASKS: Partial<Record<FirstStep, string>> = {
++  background: "onboard.background.title",
++  intent: "onboard.intent.lookingFor",
++  clergyWhere: "onboard.clergy.whereTitle",
++  clergyJurisdiction: "onboard.clergy.jurisdictionTitle",
++  clergyParish: "onboard.clergy.parishTitle",
++};
++
++/** Tab goes round inside the steps, and never out into the page that lies under them. The website's word about less motion
++ *  (components/ui/MotionNotice.tsx) stands over them, so its two buttons are part of the round. */
++function keepTab(root: HTMLElement | null, e: KeyboardEvent) {
++  if (e.key !== "Tab" || !root) return;
++  const note = document.querySelector<HTMLElement>("[data-foot-bar][role='status']");
++  const stops = [...focusablesIn(root), ...(note ? focusablesIn(note) : [])].filter((el) => getComputedStyle(el).visibility !== "hidden");
++  e.preventDefault();
++  stops[nextIndex(stops.length, stops.indexOf(document.activeElement as HTMLElement), e.shiftKey)]?.focus();
++}
 +
 +/** Where the reader goes as the steps close: their first day, Today, a page they chose, or back to where they were. */
 +export type FirstStepsEnd = { to: "first-day"; key: string; href: string } | { to: "today" } | { to: "back" };
@@ -818,7 +1065,8 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  });
 +  const [dir, setDir] = useState<"fwd" | "back">("fwd");
 +  const [exiting, setExiting] = useState(false);
-+  const seen = useRef<FirstStep[]>([...(kept?.seen ?? [])]);
++  const [seenBefore] = useState(readSeen);
++  const seen = useRef<FirstStep[]>(seenBefore);
 +  // One answer, one advance: a second tap during the pause must not skip the next step.
 +  const advancing = useRef(false);
 +  const scroller = useRef<HTMLDivElement>(null);
@@ -827,7 +1075,9 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  const today = useTodayAtOnce();
 +  const [style] = useCalendarStyleDefault();
 +  const order = useCourseOrder();
-+  const needsDay = step === "today" || step === "church";
++  // Their Church's day, on the Church's step and, beside a priest's or a deacon's own questions, on a computer.
++  const onDay = step === "church" || step === "role" || isClergyStep(step);
++  const needsDay = step === "today" || onDay;
 +  const day = useMemo(() => (today && needsDay ? frontDay(localDay(today), style, order) : null), [today, needsDay, style, order]);
 +
 +  const answer = churchAnswerKept({ church: level ? church : null, level, returning }, background);
@@ -837,7 +1087,12 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  useEffect(() => {
 +    lockBodyScroll();
 +    beginCountRun();
-+    return unlockBodyScroll;
++    const onKey = (e: KeyboardEvent) => keepTab(scroller.current, e);
++    document.addEventListener("keydown", onKey);
++    return () => {
++      document.removeEventListener("keydown", onKey);
++      unlockBodyScroll();
++    };
 +  }, []);
 +
 +  // Each step: kept on the device, counted once in a whole run (a page loaded again is the same reader), opened at its
@@ -887,7 +1142,7 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  const back = () => {
 +    if (before) go(before, true);
 +    else if (leaves) {
-+      writeFirstMark(null);
++      leaveFirstSteps(seen.current);
 +      close({ to: "back" });
 +    }
 +  };
@@ -912,9 +1167,11 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  // callback: an auth call made inside onAuthStateChange never returns.
 +  useEffect(() => {
 +    if (step !== "account") return;
-+    const { data } = createClient().auth.onAuthStateChange((event) => {
++    const { data } = createClient().auth.onAuthStateChange((event, session) => {
 +      if (event !== "SIGNED_IN" || (sent.current && !onFront)) return;
 +      countAnswer("account", "signed-in");
++      // Said at once: this page may never be loaded again (FirstRunGate.tsx says it on a page load).
++      countAccountIfNew(session?.user.created_at);
 +      setSignedIn(true);
 +      go("background");
 +    });
@@ -954,7 +1211,12 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +    // came back here goes on through their own screens.
 +    const ordained = clergyOpen && isClergyRole(role) && mayBeClergy(answer, background);
 +    countAnswer("level", setSays(answer, background, ordained).level);
-+    if (!ordained) setClergyOpen(false);
++    if (!ordained) {
++      setClergyOpen(false);
++      // What they said of being a priest goes with it, so no request for the seal is sent for them (clergyRequest.ts).
++      setRole(null);
++      writeRole(null);
++    }
 +    go(ordained ? "role" : "intent");
 +  }
 +
@@ -1025,30 +1287,43 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +  }
 +  const skip = () => finish(step === "week", { to: "today" });
 +
++  // A computer's left side: the icon beside the prayer and the account, the day beside the Church, day one's beside the week.
++  const wide = useWideSteps();
++  const lead = week[0] ? firstDayPicture(week[0].key, intent) : null;
++  const side =
++    step === "prayer" || step === "account" ? { src: PRAYER_PICTURE, alt: t("onboard.first.icon"), focus: "50% 0%" }
++    : onDay ? daySide(day)
++    : step === "week" && lead ? { ...lead, alt: "" }
++    : null;
++
 +  const question = questionOf(step);
 +  // The prayer and the account have their own way past, and the finish passes by itself.
 +  const skippable = step !== "prayer" && step !== "account" && step !== "finish";
 +  const bare = step === "today" || step === "finish";
++  // The welcome's own screens keep their headings' names to themselves, so here the question itself names the step.
++  const asks = ASKS[step];
 +
 +  return (
 +    <div
 +      ref={scroller}
 +      role="dialog"
 +      aria-modal="true"
-+      aria-labelledby={isClergyStep(step) || step === "background" || step === "intent" ? undefined : HEADING}
-+      aria-label={isClergyStep(step) || step === "background" || step === "intent" ? t("onboard.welcome.eyebrow") : undefined}
++      aria-labelledby={asks ? undefined : HEADING}
++      aria-label={asks ? t(asks) : undefined}
 +      tabIndex={-1}
 +      data-first-steps={step}
 +      data-sans-headings=""
++      data-fs-wide=""
 +      className={cn(
 +        "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",
-+        // The list of Churches scrolls inside its step; every other step scrolls whole, when it must.
-+        step === "church" ? "overflow-hidden" : "overflow-y-auto",
++        // Every step scrolls whole when the window is lower than what it holds: a phone on its side, or text made large.
++        "overflow-y-auto",
 +        step !== "today" && "safe-pb-edge",
 +        exiting && "ob-exit",
 +      )}
 +    >
 +      {step === "background" ? <WhereFromSky /> : null}
++      {wide ? <Side picture={side} day={onDay ? day : null} /> : null}
 +      {bare ? null : (
 +        <div className="fs-top relative z-10 flex shrink-0 items-center gap-3 px-3">
 +          <button
@@ -1078,7 +1353,7 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +          </button>
 +        </div>
 +      )}
-+      <div key={step} data-first-screen={step} className={cn("relative flex flex-1 flex-col", step === "church" ? "min-h-0" : "shrink-0 basis-auto", bare || step === "prayer" || step === "week" ? null : dir === "fwd" ? "ob-step-fwd" : "ob-step-back")}>
++      <div key={step} data-first-screen={step} className={cn("relative flex flex-1 shrink-0 basis-auto flex-col", bare || step === "prayer" || step === "week" ? null : dir === "fwd" ? "ob-step-fwd" : "ob-step-back")}>
 +        {step === "today" && <TodayChurch day={day} onBegin={next} onSkip={skip} />}
 +        {step === "prayer" && <OnePrayer onAmen={next} onNotNow={() => go(signedIn ? "background" : "account")} />}
 +        {step === "finish" && <Finish onPass={() => go(signedIn ? "background" : "account")} />}
@@ -1097,6 +1372,7 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +            <WhereFrom
 +              answer={background}
 +              pills={ROAD_PILLS}
++              preferLast={wide}
 +              onChoose={chooseBackground}
 +              onContinue={() => {
 +                if (!background) return;
@@ -1144,7 +1420,7 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +          </div>
 +        ) : null}
 +        {step === "intent" && (
-+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5 md:max-w-2xl md:justify-center md:py-6">
++          <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5 md:max-w-2xl md:justify-center md:py-6 fs-all">
 +            <LookingFor
 +              roomy
 +              picks={picks}
@@ -1164,10 +1440,9 @@ index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c
 +    </div>
 +  );
 +}
-+
 diff --git a/components/onboarding/first/Screens.tsx b/components/onboarding/first/Screens.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d234fdc6b8
+index 000000000..8b5d0efe9
 --- /dev/null
 +++ b/components/onboarding/first/Screens.tsx
 @@ -0,0 +1,238 @@
@@ -1212,7 +1487,7 @@ index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d2
 +
 +/** The words of a step under a picture: at the foot, where a thumb is. */
 +function Foot({ children, className }: { children: ReactNode; className?: string }) {
-+  return <div className={cn("relative mx-auto w-full max-w-md shrink-0 px-6 pb-5 md:pb-[8svh]", className)}>{children}</div>;
++  return <div className={cn("relative mx-auto w-full max-w-md shrink-0 px-6 pb-5 md:pb-[8svh] fs-foot", className)}>{children}</div>;
 +}
 +
 +const longDay = (at: Date, locale: string) => new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(at);
@@ -1312,7 +1587,7 @@ index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d2
 +        <p className="onboard-step-in mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper" style={{ animationDelay: "220ms" }}>
 +          {t("prayers.today.jesusPrayerText")}
 +        </p>
-+        <div className="onboard-step-in mt-8" style={{ animationDelay: "420ms" }}>
++        <div className="fs-way onboard-step-in mt-8" style={{ animationDelay: "420ms" }}>
 +          <PrimaryButton onClick={onAmen}>{t("community.respond.amen")}</PrimaryButton>
 +          <button type="button" onClick={onNotNow} className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70 transition-colors hover:text-paper">
 +            {t("onboard.reminders.notNow")}
@@ -1359,7 +1634,7 @@ index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d2
 +      <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "120ms" }}>
 +        {t("onboard.account.body")}
 +      </p>
-+      <div className="onboard-step-in mt-auto pt-10" style={{ animationDelay: "200ms" }}>
++      <div className="fs-way onboard-step-in mt-auto pt-10" style={{ animationDelay: "200ms" }}>
 +        <AccountStep onSkip={onWithout} skipLabel={t("onboard.account.skip")} onSend={onSend} onSignedIn={onSignedIn} />
 +      </div>
 +    </div>
@@ -1391,7 +1666,7 @@ index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d2
 +            {t(lead.bodyKey)}
 +          </p>
 +        ) : null}
-+        <div className="onboard-step-in mt-5" style={{ animationDelay: "260ms" }}>
++        <div className="fs-way onboard-step-in mt-5" style={{ animationDelay: "260ms" }}>
 +          <PrimaryButton onClick={onBegin}>{t("onboard.day1.open")}</PrimaryButton>
 +        </div>
 +        <ol className="mt-5">
@@ -1409,9 +1684,86 @@ index 0000000000000000000000000000000000000000..769eae8bdd0ff20d94624584740525d2
 +    </>
 +  );
 +}
+diff --git a/components/onboarding/first/Side.tsx b/components/onboarding/first/Side.tsx
+new file mode 100644
+index 000000000..f3c7b6f44
+--- /dev/null
++++ b/components/onboarding/first/Side.tsx
+@@ -0,0 +1,71 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { dateLocale } from "@/lib/i18n/deviceDates";
++import type { FrontDay } from "@/lib/marketing/frontDays";
++import { plainPictureUrl } from "@/lib/media/streamed";
++
++/** What stands at the start of a computer's screen: a picture, and where its middle is. */
++export type SidePicture = { src: string; alt: string; focus: string };
++/** The front page's church, under the name the apps carry it by: that page's own pictures stay out of their build. */
++export const CHURCH_PICTURE = "/onboarding/church.v1.avif";
++
++/** The day's portrait where there is one large enough to stand the height of a screen, and otherwise the church. */
++export function daySide(day: FrontDay | null): SidePicture {
++  const face = day?.face;
++  if (face?.picture.kind === "cover") return { src: face.picture.src, alt: "", focus: "50% 20%" };
++  return { src: CHURCH_PICTURE, alt: "", focus: "50% 50%" };
++}
++
++const FADE_MS = 900;
++
++/**
++ * The left of a computer's screen (1024 px and wider): one picture the whole height of it, which stays while the right side
++ * changes. A new one fades in over the last. A step that has the whole screen has none.
++ */
++export function Side({ picture, day }: { picture: SidePicture | null; day: FrontDay | null }) {
++  const { t, locale } = useTranslate();
++  const [layers, setLayers] = useState<SidePicture[]>(picture ? [picture] : []);
++  const top = layers[layers.length - 1];
++  if (picture && picture.src !== top?.src) setLayers([...layers.slice(-1), picture]);
++  useEffect(() => {
++    if (layers.length < 2) return;
++    const id = window.setTimeout(() => setLayers((l) => l.slice(-1)), FADE_MS + 100);
++    return () => window.clearTimeout(id);
++  }, [layers]);
++  const small = day?.face?.picture.kind === "icon" ? day.face.picture.src : null;
++  return (
++    <div className="fs-side" data-off={picture ? undefined : ""}>
++      <div className="fs-side-picture">
++        {layers.map((l) => (
++          // eslint-disable-next-line @next/next/no-img-element
++          <img key={l.src} src={plainPictureUrl(l.src)} alt={l.alt} draggable={false} className="fs-side-img" style={{ objectPosition: l.focus }} />
++        ))}
++      </div>
++      {/* Read out as it changes: a Church chosen on the other side brings its own calendar's day. */}
++      <div aria-live="polite">
++        {day ? (
++          <div className="fs-side-day" data-wide-day="">
++            {small ? (
++              // eslint-disable-next-line @next/next/no-img-element
++              <img key={small} src={plainPictureUrl(small)} alt="" className="ob-says h-[132px] w-auto shrink-0 rounded-xl" />
++            ) : null}
++            <p key={`${day.day}${day.name}`} className="ob-says min-w-0">
++              <span className="block font-sans text-[18px] font-medium leading-[1.4] text-paper/85">
++                {new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.at)}
++                {day.fast ? ` · ${t(`calendar.fast.${day.fast}.label`)}` : null}
++              </span>
++              {day.name ? (
++                <bdi lang="en" dir="ltr" className="mt-2 block text-balance font-sans text-[34px] font-bold leading-[1.12] tracking-[-0.025em] text-paper rtl:text-right">
++                  {day.name}
++                </bdi>
++              ) : null}
++            </p>
++          </div>
++        ) : null}
++      </div>
++    </div>
++  );
++}
 diff --git a/components/onboarding/first/YourChurch.tsx b/components/onboarding/first/YourChurch.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..c4378ddf376908e50b3316f3631e254a6154cff3
+index 000000000..f84f4c900
 --- /dev/null
 +++ b/components/onboarding/first/YourChurch.tsx
 @@ -0,0 +1,143 @@
@@ -1498,8 +1850,8 @@ index 0000000000000000000000000000000000000000..c4378ddf376908e50b3316f3631e254a
 +  };
 +
 +  return (
-+    <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col md:my-auto md:max-h-[760px]">
-+      <div className="px-6 pt-5">
++    <div className="fs-church mx-auto flex w-full max-w-md flex-col">
++      <div className="shrink-0 px-6 pt-5">
 +        <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper rtl:leading-[1.3] rtl:tracking-normal [@media(max-height:700px)]:text-[26px]" style={{ animationDelay: "60ms" }}>
 +          {t("onboard.church.title")}
 +        </h1>
@@ -1525,14 +1877,14 @@ index 0000000000000000000000000000000000000000..c4378ddf376908e50b3316f3631e254a
 +          />
 +        </label>
 +      </div>
-+      <ul ref={list} aria-labelledby={HEADING} className="fs-list relative min-h-[116px] flex-1 overflow-y-auto overscroll-contain px-2 pb-6 pt-3">
++      <ul ref={list} aria-labelledby={HEADING} className="fs-list relative overflow-y-auto px-2 pb-6 pt-3">
 +        {wanted
 +          ? null
 +          : row(none, t(none === "back" ? "onboard.where.returning" : "onboard.been.notYet"), t(none === "back" ? "onboard.where.returningSub" : "onboard.church.notYetSub"), 0)}
 +        {found.map(({ c, name }, i) => row(c.id, name, <Keeps church={c} />, i + 1))}
 +        {found.length ? null : <li className="px-4 py-4 font-sans text-ui text-paper/75">{t("bible.noMatches")}</li>}
 +      </ul>
-+      <div className="px-6 pb-5 pt-3">
++      <div className="fs-list-foot shrink-0 px-6 pb-5 pt-3">
 +        <p aria-live="polite" className="mb-3 min-h-[1.45em] text-center font-sans text-caption font-medium leading-[1.45] text-paper/80">
 +          {day ? (
 +            <span key={`${day.day}${day.name}`} className="ob-says block">
@@ -1558,8 +1910,29 @@ index 0000000000000000000000000000000000000000..c4378ddf376908e50b3316f3631e254a
 +    </div>
 +  );
 +}
+diff --git a/components/onboarding/first/useWideSteps.ts b/components/onboarding/first/useWideSteps.ts
+new file mode 100644
+index 000000000..dd5a9f633
+--- /dev/null
++++ b/components/onboarding/first/useWideSteps.ts
+@@ -0,0 +1,15 @@
++"use client";
++
++import { useSyncExternalStore } from "react";
++
++/** A computer's window, wide and tall enough for a picture beside the words: the same line app/globals.css draws for [data-fs-wide]. */
++export const WIDE_STEPS = "(min-width: 1024px) and (min-height: 600px)";
++
++function subscribe(onChange: () => void) {
++  const query = window.matchMedia(WIDE_STEPS);
++  query.addEventListener("change", onChange);
++  return () => query.removeEventListener("change", onChange);
++}
++
++/** Whether the steps stand side by side, so that a phone never fetches the picture for the side nor hears its words. */
++export const useWideSteps = () => useSyncExternalStore(subscribe, () => window.matchMedia(WIDE_STEPS).matches, () => false);
 diff --git a/components/settings/ChurchRow.tsx b/components/settings/ChurchRow.tsx
-index 5aac4ee3977898834bb1827a389ec836ba4b6f77..642081199f8de5ef8cbfcaafd26e7da73bb27555 100644
+index 5aac4ee39..642081199 100644
 --- a/components/settings/ChurchRow.tsx
 +++ b/components/settings/ChurchRow.tsx
 @@ -26,7 +26,7 @@ import { Row } from "./LitPanel";
@@ -1572,7 +1945,7 @@ index 5aac4ee3977898834bb1827a389ec836ba4b6f77..642081199f8de5ef8cbfcaafd26e7da7
    const parts = [church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar")];
    if (church.pascha === "western") parts.push(t("settings.churchWesternPascha"));
 diff --git a/components/start/liturgy/GuideSteps.tsx b/components/start/liturgy/GuideSteps.tsx
-index 094f88a045e4a05efc70d5f1f7c436117d588b26..41925f789da4b8b24aa430a01af150fffa601f0b 100644
+index 094f88a04..41925f789 100644
 --- a/components/start/liturgy/GuideSteps.tsx
 +++ b/components/start/liturgy/GuideSteps.tsx
 @@ -13,6 +13,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -1606,7 +1979,7 @@ index 094f88a045e4a05efc70d5f1f7c436117d588b26..41925f789da4b8b24aa430a01af150ff
    );
  }
 diff --git a/docs/plans/reader-map.json b/docs/plans/reader-map.json
-index 7300b75ad780d6cf5abb9b8bb59ef1ef90e26bba..f9e9f9f4b961decbd9935b97a4863a4c4437cd7a 100644
+index 7300b75ad..f9e9f9f4b 100644
 --- a/docs/plans/reader-map.json
 +++ b/docs/plans/reader-map.json
 @@ -11,7 +11,7 @@
@@ -1619,7 +1992,7 @@ index 7300b75ad780d6cf5abb9b8bb59ef1ef90e26bba..f9e9f9f4b961decbd9935b97a4863a4c
    "backgrounds": [
      {
 diff --git a/lib/admin/__tests__/onboardingSummary.test.ts b/lib/admin/__tests__/onboardingSummary.test.ts
-index 558d5b5677923f1fcc6d60560ce91023d5023f2f..21179024a8a78fea034aba12aca06d44661873ac 100644
+index 558d5b567..21179024a 100644
 --- a/lib/admin/__tests__/onboardingSummary.test.ts
 +++ b/lib/admin/__tests__/onboardingSummary.test.ts
 @@ -1,6 +1,6 @@
@@ -1666,7 +2039,7 @@ index 558d5b5677923f1fcc6d60560ce91023d5023f2f..21179024a8a78fea034aba12aca06d44
 +  });
 +});
 diff --git a/lib/admin/onboardingSummary.ts b/lib/admin/onboardingSummary.ts
-index 02abeae957e6dfd21f6a1bd0f2f8544fa21564d7..78c832d9289a9b23dd92c67a866bb7acf4df946f 100644
+index 02abeae95..78c832d92 100644
 --- a/lib/admin/onboardingSummary.ts
 +++ b/lib/admin/onboardingSummary.ts
 @@ -11,6 +11,7 @@
@@ -1743,7 +2116,7 @@ index 02abeae957e6dfd21f6a1bd0f2f8544fa21564d7..78c832d9289a9b23dd92c67a866bb7ac
          break;
        }
 diff --git a/lib/errors/__tests__/staleReload.test.ts b/lib/errors/__tests__/staleReload.test.ts
-index 8bc891e49799c79d4935301568dc6d19b95e724e..1a1a06df9e1e75692ea53ab24a6bc3bcfa1ce4dc 100644
+index 8bc891e49..1a1a06df9 100644
 --- a/lib/errors/__tests__/staleReload.test.ts
 +++ b/lib/errors/__tests__/staleReload.test.ts
 @@ -477,6 +477,7 @@ describe("a part of a screen loaded when it is wanted", () => {
@@ -1764,7 +2137,7 @@ index 8bc891e49799c79d4935301568dc6d19b95e724e..1a1a06df9e1e75692ea53ab24a6bc3bc
        const src = read(file);
        const part = /const (\w+) = dynamic\((\w+), \{ ssr: false \}\);/.exec(src);
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 6145885af7d0b07bb0a4d5a21127b959582434d0..ea177ef89b77d767b4370e26804f9d79daa0df78 100644
+index 6145885af..ea177ef89 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
 @@ -1339,7 +1339,7 @@
@@ -1788,7 +2161,7 @@ index 6145885af7d0b07bb0a4d5a21127b959582434d0..ea177ef89b77d767b4370e26804f9d79
    "onboard.rule.clergy": "أنا كاهن أو شمّاس",
    "onboard.week.title": "أسبوعك الأول",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 798079ccac9155cacd67aaff1e55828d00b5e4df..6950d5501762199aac527ba96d0e2f7fd3649c86 100644
+index 798079cca..6950d5501 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
 @@ -1288,7 +1288,7 @@
@@ -1812,7 +2185,7 @@ index 798079ccac9155cacd67aaff1e55828d00b5e4df..6950d5501762199aac527ba96d0e2f7f
    "onboard.rule.clergy": "Свещеник или дякон съм",
    "onboard.week.title": "Вашата първа седмица",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index ea419e08e250fafe69a48a458c16fd3791e58831..53eabda1edfff38b27834f9eb94698a79e91c6c6 100644
+index ea419e08e..53eabda1e 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
 @@ -1288,7 +1288,7 @@
@@ -1836,7 +2209,7 @@ index ea419e08e250fafe69a48a458c16fd3791e58831..53eabda1edfff38b27834f9eb94698a7
    "onboard.rule.clergy": "Ich bin Priester oder Diakon",
    "onboard.week.title": "Deine erste Woche",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 0c8ccc1716920231e43c732a723ca69cd6e4f633..0dcd03cdf632f1f9536777987a97d7e31138439c 100644
+index 0c8ccc171..0dcd03cdf 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
 @@ -1288,7 +1288,7 @@
@@ -1860,7 +2233,7 @@ index 0c8ccc1716920231e43c732a723ca69cd6e4f633..0dcd03cdf632f1f9536777987a97d7e3
    "onboard.rule.clergy": "Είμαι ιερέας ή διάκονος",
    "onboard.week.title": "Η πρώτη σας εβδομάδα",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 36aff00c7f9bd6920ef813f1119f1ad7a69e6095..ac9c99ccbb414e2be1179bbaba0bb04113e098f6 100644
+index 36aff00c7..ac9c99ccb 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -1288,7 +1288,7 @@
@@ -1884,7 +2257,7 @@ index 36aff00c7f9bd6920ef813f1119f1ad7a69e6095..ac9c99ccbb414e2be1179bbaba0bb041
    "onboard.rule.clergy": "I am a priest or deacon",
    "onboard.week.title": "Your first week",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index d1fd79c3fe2988deb99217851c04c1386f1f5f3a..9537dd68fdc1f99550453437f60e1177eda6e0e8 100644
+index d1fd79c3f..9537dd68f 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
 @@ -1290,7 +1290,7 @@
@@ -1908,7 +2281,7 @@ index d1fd79c3fe2988deb99217851c04c1386f1f5f3a..9537dd68fdc1f99550453437f60e1177
    "onboard.rule.clergy": "Soy sacerdote o diácono",
    "onboard.week.title": "Tu primera semana",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index 1ff04b9b32f46fd3d5815bb515d7b5a1cc6bfed2..d7a8e2243e6ecfccb6b3473fb466188a89f72bf6 100644
+index 1ff04b9b3..d7a8e2243 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
 @@ -1288,7 +1288,7 @@
@@ -1932,7 +2305,7 @@ index 1ff04b9b32f46fd3d5815bb515d7b5a1cc6bfed2..d7a8e2243e6ecfccb6b3473fb466188a
    "onboard.rule.clergy": "Ako ay pari o diyakono",
    "onboard.week.title": "Ang iyong unang linggo",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index e90c7f120b535a28d31022a6736df0d5c8782d29..a1f8f2863d10226d747d9db40cb46e79f0ba2644 100644
+index e90c7f120..a1f8f2863 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -1290,7 +1290,7 @@
@@ -1956,7 +2329,7 @@ index e90c7f120b535a28d31022a6736df0d5c8782d29..a1f8f2863d10226d747d9db40cb46e79
    "onboard.rule.clergy": "Je suis prêtre ou diacre",
    "onboard.week.title": "Votre première semaine",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 18c397ebea2d6e4b0c5386cbec0cf170d51175c4..7788f0889ab3d6b2088a8ad78b4bce9d81494dba 100644
+index 18c397ebe..7788f0889 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
 @@ -1288,7 +1288,7 @@
@@ -1980,7 +2353,7 @@ index 18c397ebea2d6e4b0c5386cbec0cf170d51175c4..7788f0889ab3d6b2088a8ad78b4bce9d
    "onboard.rule.clergy": "Pap vagy diakónus vagyok",
    "onboard.week.title": "Az első heted",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index d5df26abcf624065b4bf356f6454274a9f0ff550..dd1d066a7745e25a2635b88d72ed2a9e688cf21e 100644
+index d5df26abc..dd1d066a7 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
 @@ -1286,7 +1286,7 @@
@@ -2004,7 +2377,7 @@ index d5df26abcf624065b4bf356f6454274a9f0ff550..dd1d066a7745e25a2635b88d72ed2a9e
    "onboard.rule.clergy": "Saya imam atau diakon",
    "onboard.week.title": "Minggu pertama Anda",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 3d026d501dec276e8e2b3d29d4d9a8048f495e3f..8c4793a2a5b333d67ef9e97ab74469a7f7fb9886 100644
+index 3d026d501..8c4793a2a 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
 @@ -1290,7 +1290,7 @@
@@ -2028,7 +2401,7 @@ index 3d026d501dec276e8e2b3d29d4d9a8048f495e3f..8c4793a2a5b333d67ef9e97ab74469a7
    "onboard.rule.clergy": "Sono sacerdote o diacono",
    "onboard.week.title": "La tua prima settimana",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index 72615aa427c9d832c2ad3db59fb5dca184769140..185cec2483ae788e5fed6d7e90f860abd69ef12d 100644
+index 72615aa42..185cec248 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
 @@ -1288,7 +1288,7 @@
@@ -2052,7 +2425,7 @@ index 72615aa427c9d832c2ad3db59fb5dca184769140..185cec2483ae788e5fed6d7e90f860ab
    "onboard.rule.clergy": "მღვდელი ან დიაკონი ვარ",
    "onboard.week.title": "თქვენი პირველი კვირა",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index a419cf173248d4d71dfc34843f3fface7ff7db8f..8784aa70d3d607b022ab53aa265ac255f0912609 100644
+index a419cf173..8784aa70d 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
 @@ -1288,7 +1288,7 @@
@@ -2076,7 +2449,7 @@ index a419cf173248d4d71dfc34843f3fface7ff7db8f..8784aa70d3d607b022ab53aa265ac255
    "onboard.rule.clergy": "म पुरोहित वा डिकन हुँ",
    "onboard.week.title": "तपाईंको पहिलो हप्ता",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index 0854ca108dc41009d9317ff2f2d7ae61b3018a96..a98ec03336567c7511f021bf38018a4a82ade44b 100644
+index 0854ca108..a98ec0333 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
 @@ -1322,7 +1322,7 @@
@@ -2100,7 +2473,7 @@ index 0854ca108dc41009d9317ff2f2d7ae61b3018a96..a98ec03336567c7511f021bf38018a4a
    "onboard.rule.clergy": "Jestem kapłanem lub diakonem",
    "onboard.week.title": "Twój pierwszy tydzień",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index d482af7d8de28c77222699b0730e16370b9c0c9f..aea6b873f2c91ec8268d59a16e4977cd64e635b1 100644
+index d482af7d8..aea6b873f 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
 @@ -1290,7 +1290,7 @@
@@ -2124,7 +2497,7 @@ index d482af7d8de28c77222699b0730e16370b9c0c9f..aea6b873f2c91ec8268d59a16e4977cd
    "onboard.rule.clergy": "Sou sacerdote ou diácono",
    "onboard.week.title": "Sua primeira semana",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 70b4355081949a9136a4e28787ef6ef880afe9aa..caa1dc7dad87e67e2cab4ae1b096bf0c43af6d6c 100644
+index 70b435508..caa1dc7da 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -1312,7 +1312,7 @@
@@ -2148,7 +2521,7 @@ index 70b4355081949a9136a4e28787ef6ef880afe9aa..caa1dc7dad87e67e2cab4ae1b096bf0c
    "onboard.rule.clergy": "Sunt preot sau diacon",
    "onboard.week.title": "Prima ta săptămână",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 8d17eb3801a06f1e150ff0fac68e6f7a2956dc0e..aabb0e58ffa6dd481c913cb735dbaf3ad8de2e18 100644
+index 8d17eb380..aabb0e58f 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
 @@ -1320,7 +1320,7 @@
@@ -2172,7 +2545,7 @@ index 8d17eb3801a06f1e150ff0fac68e6f7a2956dc0e..aabb0e58ffa6dd481c913cb735dbaf3a
    "onboard.rule.clergy": "Я священник или диакон",
    "onboard.week.title": "Ваша первая неделя",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 055210059e7b68e85a17a9d036c69b4cc40acff0..7d20dad25ffa69ef16708f7d3b0fcee205ffdad9 100644
+index 055210059..7d20dad25 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
 @@ -1306,7 +1306,7 @@
@@ -2196,7 +2569,7 @@ index 055210059e7b68e85a17a9d036c69b4cc40acff0..7d20dad25ffa69ef16708f7d3b0fcee2
    "onboard.rule.clergy": "Ја сам свештеник или ђакон",
    "onboard.week.title": "Ваша прва седмица",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index b4ecce001ffe66e7ffb1b735f735c43fc6cc6c1d..45fbcc25c594c6cee84b48eed42521c484ae4d7c 100644
+index b4ecce001..45fbcc25c 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
 @@ -1288,7 +1288,7 @@
@@ -2220,7 +2593,7 @@ index b4ecce001ffe66e7ffb1b735f735c43fc6cc6c1d..45fbcc25c594c6cee84b48eed42521c4
    "onboard.rule.clergy": "Papazım ya da diyakozum",
    "onboard.week.title": "İlk haftanız",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index f2d0c5ccf6dde551f740e4f89818a6e83e573d22..dac2e3b60ceeb35826266a746dfadb2db9287f0c 100644
+index f2d0c5ccf..dac2e3b60 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
 @@ -1319,7 +1319,7 @@
@@ -2244,7 +2617,7 @@ index f2d0c5ccf6dde551f740e4f89818a6e83e573d22..dac2e3b60ceeb35826266a746dfadb2d
    "onboard.rule.clergy": "Я священник або диякон",
    "onboard.week.title": "Ваш перший тиждень",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index bc119e5b3310838547c6a932e73a8fd4e9151dcc..42bd2df3fa94eab3e4b1fe93a263c374a2057793 100644
+index bc119e5b3..42bd2df3f 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
 @@ -1288,7 +1288,7 @@
@@ -2268,7 +2641,7 @@ index bc119e5b3310838547c6a932e73a8fd4e9151dcc..42bd2df3fa94eab3e4b1fe93a263c374
    "onboard.rule.clergy": "میں کاہن یا شماس ہوں",
    "onboard.week.title": "آپ کا پہلا ہفتہ",
 diff --git a/lib/marketing/__tests__/frontDays.test.ts b/lib/marketing/__tests__/frontDays.test.ts
-index 9eefdbbde39908747652d10b4c4839d8870c9ba4..45c17bc67bf47b7bb4ab820afde6014187d70cfc 100644
+index 9eefdbbde..45c17bc67 100644
 --- a/lib/marketing/__tests__/frontDays.test.ts
 +++ b/lib/marketing/__tests__/frontDays.test.ts
 @@ -53,6 +53,9 @@ describe("a day on the front page", () => {
@@ -2282,7 +2655,7 @@ index 9eefdbbde39908747652d10b4c4839d8870c9ba4..45c17bc67bf47b7bb4ab820afde60141
      expect(frontDay("2027-05-23", "new").name).not.toBeNull();
      expect(movingDay(new Date("2027-05-23T12:00:00Z"))).toBeNull();
 diff --git a/lib/marketing/frontDays.ts b/lib/marketing/frontDays.ts
-index a4491712b528188d5b7ee39f68f750581154d937..b2d92fd78ca75fb5e36ed8a40768b4102a389bc6 100644
+index a4491712b..b2d92fd78 100644
 --- a/lib/marketing/frontDays.ts
 +++ b/lib/marketing/frontDays.ts
 @@ -5,7 +5,9 @@
@@ -2334,7 +2707,7 @@ index a4491712b528188d5b7ee39f68f750581154d937..b2d92fd78ca75fb5e36ed8a40768b410
    return {
      day,
 diff --git a/lib/onboarding/__tests__/dayFrame.test.ts b/lib/onboarding/__tests__/dayFrame.test.ts
-index 7b0972c9244c496d94ee2e10fd01b6b95bf493dc..6cf140d3fd588161b5c3617d7953640d3cdd592e 100644
+index 7b0972c92..6cf140d3f 100644
 --- a/lib/onboarding/__tests__/dayFrame.test.ts
 +++ b/lib/onboarding/__tests__/dayFrame.test.ts
 @@ -20,7 +20,7 @@ import { WEEK_STEPS, type WeekStepKey } from "../week";
@@ -2356,7 +2729,7 @@ index 7b0972c9244c496d94ee2e10fd01b6b95bf493dc..6cf140d3fd588161b5c3617d7953640d
      expect(dayOfPage(practicing({ kept: 3 }), "/calendar")).toEqual({ index: 3, kept: true, tomorrow: days[4] });
      // On any other day of theirs the calendar wears nothing.
 diff --git a/lib/onboarding/__tests__/dayStep.test.ts b/lib/onboarding/__tests__/dayStep.test.ts
-index 447c161ce7bb5bb877d86d54f18de78d4d9fbba3..711ac5c102d5b75a4f8d61383eba43799c4c261d 100644
+index 447c161ce..711ac5c10 100644
 --- a/lib/onboarding/__tests__/dayStep.test.ts
 +++ b/lib/onboarding/__tests__/dayStep.test.ts
 @@ -181,7 +181,7 @@ describe("how such a day is kept", () => {
@@ -2369,7 +2742,7 @@ index 447c161ce7bb5bb877d86d54f18de78d4d9fbba3..711ac5c102d5b75a4f8d61383eba4379
      expect(dayOfPage(week({ kept: 3 }), "/saints/nicholas-the-wonderworker")).toEqual({ index: 3, kept: true, tomorrow: steps[4] });
      expect(dayOfPage(week({ waiting: 3 }), "/saints/leo-the-great")).toBeNull();
 diff --git a/lib/onboarding/__tests__/faithAnswers.test.ts b/lib/onboarding/__tests__/faithAnswers.test.ts
-index 9a5d09a10d52beb96c842b7c430fef20728852bf..cdc31633cef527a43d806b882202db79b9c7400e 100644
+index 9a5d09a10..cdc31633c 100644
 --- a/lib/onboarding/__tests__/faithAnswers.test.ts
 +++ b/lib/onboarding/__tests__/faithAnswers.test.ts
 @@ -199,7 +199,9 @@ describe("a second device of the same account", () => {
@@ -2385,10 +2758,10 @@ index 9a5d09a10d52beb96c842b7c430fef20728852bf..cdc31633cef527a43d806b882202db79
  
 diff --git a/lib/onboarding/__tests__/firstSteps.test.ts b/lib/onboarding/__tests__/firstSteps.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..b75a28602b561fe550b72c5eac0117f108bb4bf6
+index 000000000..48b467e2c
 --- /dev/null
 +++ b/lib/onboarding/__tests__/firstSteps.test.ts
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,139 @@
 +// A new reader's first steps (2.1; his note 26): which steps, who meets them, and what a device keeps of where it stands.
 +
 +import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -2398,7 +2771,7 @@ index 0000000000000000000000000000000000000000..b75a28602b561fe550b72c5eac0117f1
 +
 +import { OTHER } from "../clergy";
 +import { FIRST_STEPS_COUNT_VERSION, eventBody } from "../counting";
-+import { countedStep, firstSteps, meetsFirstSteps, parseFirstMark, questionOf, readFirstMark, stepBefore, writeFirstMark, type FirstStep } from "../firstSteps";
++import { countedStep, firstSteps, meetsFirstSteps, parseFirstMark, parseSeen, questionOf, readFirstMark, stepBefore, writeFirstMark, type FirstStep } from "../firstSteps";
 +import { FIRST_STEPS_CHURCH, FIRST_STEPS_SHARE } from "../flags";
 +import { markOnboarded } from "../state";
 +
@@ -2518,12 +2891,22 @@ index 0000000000000000000000000000000000000000..b75a28602b561fe550b72c5eac0117f1
 +    expect(parseFirstMark('{"at":"church","from":"welcome","route":"new","seen":["prayer","elsewhere"]}')?.seen).toEqual(["prayer"]);
 +  });
 +});
++
++describe("all the way back to the front page", () => {
++  it("stands on no step, and what was seen stays seen, so one reader is never counted as two", () => {
++    const left = JSON.stringify({ seen: ["prayer", "account", "elsewhere"] });
++    expect(parseFirstMark(left)).toBeNull();
++    expect(parseSeen(left)).toEqual(["prayer", "account"]);
++    expect(parseSeen(JSON.stringify({ at: "church", from: "welcome", route: "new", seen: ["church"] }))).toEqual(["church"]);
++    for (const raw of [null, "", "{", "[]", '{"seen":3}']) expect(parseSeen(raw)).toEqual([]);
++  });
++});
 diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603adb0a9ab
+index 000000000..12503b96e
 --- /dev/null
 +++ b/lib/onboarding/__tests__/firstWeek.test.ts
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,148 @@
 +// The seven days shown at the end of the first steps (2.1): the ones the reader is given, with the Liturgy on its Sunday.
 +
 +import fs from "node:fs";
@@ -2555,7 +2938,7 @@ index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603
 +);
 +
 +describe("the days they are shown", () => {
-+  it("are seven, no two alike, with the Liturgy on the coming Sunday, or its eve for someone who begins on one", () => {
++  it("are seven, no two alike, with the Liturgy on the coming Sunday, or at the week's end where that Sunday comes too soon", () => {
 +    for (const who of everyone) {
 +      for (const today of DAYS) {
 +        const days = plan(who, today);
@@ -2564,12 +2947,11 @@ index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603
 +        expect(new Set(days).size, said).toBe(WEEK_LENGTH);
 +        expect(new Set(days.map((k) => WEEK_STEPS[k].href)).size, said).toBe(WEEK_LENGTH);
 +        const at = days.indexOf("firstLiturgy");
-+        expect(weekday(dayAfter(today, at)), said).toBe(weekday(today) === 0 ? 6 : 0);
++        expect(weekday(dayAfter(today, at)), said).toBe(weekday(today) === 0 ? 6 : weekday(today) === 6 && !who.inParish ? 5 : 0);
 +        expect(at, said).toBeGreaterThan(0);
 +        // Whoever has not been finds a parish before it; whoever named a Church has one.
 +        if (who.inParish) expect(days, said).not.toContain("parish");
-+        else if (at > 1) expect(days[at - 1], said).toBe("parish");
-+        else expect(days, said).toContain("parish");
++        else expect(days[at - 1], said).toBe("parish");
 +      }
 +    }
 +  });
@@ -2609,6 +2991,20 @@ index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603
 +        }
 +      }
 +    }
++  });
++
++  it("begun on a Saturday by someone with no parish, looks for the parish before the Liturgy, and stays so", () => {
++    const saturday = "2027-01-16";
++    expect(weekday(saturday)).toBe(6);
++    let w = begun(saturday);
++    const plan0 = [...w.plan!];
++    expect(plan0.slice(-2)).toEqual(["parish", "firstLiturgy"]);
++    for (let today = saturday; w.at < WEEK_LENGTH; today = dayAfter(today)) {
++      w = stepTaken(w, today);
++      expect(w.plan, today).toEqual(plan0);
++    }
++    // With a Church named there is nothing to look for, and the Liturgy is the very next day.
++    expect(plan({ ...who, inParish: true }, saturday)[1]).toBe("firstLiturgy");
 +  });
 +
 +  it("is kept on the device and through every change, and an old week has none", () => {
@@ -2660,7 +3056,7 @@ index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603
 +  });
 +});
 diff --git a/lib/onboarding/__tests__/lookingFor.test.ts b/lib/onboarding/__tests__/lookingFor.test.ts
-index ec88f62ee094b08825ee34d031075676e2d1f697..eb8efe14ddd22920e47e4f9bb47dadb921621a3a 100644
+index ec88f62ee..eb8efe14d 100644
 --- a/lib/onboarding/__tests__/lookingFor.test.ts
 +++ b/lib/onboarding/__tests__/lookingFor.test.ts
 @@ -60,7 +60,7 @@ describe("What are you looking for?", () => {
@@ -2691,7 +3087,7 @@ index ec88f62ee094b08825ee34d031075676e2d1f697..eb8efe14ddd22920e47e4f9bb47dadb9
  
    it("stills every move when Purify's motion is off", () => {
 diff --git a/lib/onboarding/__tests__/openPurify.test.ts b/lib/onboarding/__tests__/openPurify.test.ts
-index 2a42e7761a4898cddb7d488b7c99e917c427dcc1..17d242397b0906ba866c9283e93ad0ce58f4b8f2 100644
+index 2a42e7761..17d242397 100644
 --- a/lib/onboarding/__tests__/openPurify.test.ts
 +++ b/lib/onboarding/__tests__/openPurify.test.ts
 @@ -15,9 +15,12 @@ const at = vi.hoisted(() => ({
@@ -2875,7 +3271,7 @@ index 2a42e7761a4898cddb7d488b7c99e917c427dcc1..17d242397b0906ba866c9283e93ad0ce
 +  });
 +});
 diff --git a/lib/onboarding/__tests__/weekClose.test.ts b/lib/onboarding/__tests__/weekClose.test.ts
-index 4b117fa030cb3468f72b8aa02b7b9fe2d2eb3e6d..76a4188170fbfb530155ea7174f59d595123dd77 100644
+index 4b117fa03..76a418817 100644
 --- a/lib/onboarding/__tests__/weekClose.test.ts
 +++ b/lib/onboarding/__tests__/weekClose.test.ts
 @@ -187,7 +187,8 @@ describe("the close on Today", () => {
@@ -2889,7 +3285,7 @@ index 4b117fa030cb3468f72b8aa02b7b9fe2d2eb3e6d..76a4188170fbfb530155ea7174f59d59
    });
  
 diff --git a/lib/onboarding/__tests__/whereFrom.test.ts b/lib/onboarding/__tests__/whereFrom.test.ts
-index 95af8748b40434e952516860bb8f59bb94e54570..6fb5827168b6d42b733061ad2ed050271932e5ab 100644
+index 95af8748b..6fb582716 100644
 --- a/lib/onboarding/__tests__/whereFrom.test.ts
 +++ b/lib/onboarding/__tests__/whereFrom.test.ts
 @@ -144,11 +144,10 @@ describe("its night and its light", () => {
@@ -2908,9 +3304,80 @@ index 95af8748b40434e952516860bb8f59bb94e54570..6fb5827168b6d42b733061ad2ed05027
    });
  
    it("stills every move when Purify's motion is off", () => {
+diff --git a/lib/onboarding/__tests__/wideSteps.test.ts b/lib/onboarding/__tests__/wideSteps.test.ts
+new file mode 100644
+index 000000000..071373cfd
+--- /dev/null
++++ b/lib/onboarding/__tests__/wideSteps.test.ts
+@@ -0,0 +1,65 @@
++// The first steps on a computer (2.1; docs/plans/v2.1/desktop/first-steps/README.md): the picture at the start of the
++// screen, and what a phone must never pay for it.
++
++import fs from "node:fs";
++import path from "node:path";
++
++import { createElement } from "react";
++import { renderToString } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { WhereFrom } from "@/components/onboarding/WhereFrom";
++import { CHURCH_PICTURE, Side, daySide } from "@/components/onboarding/first/Side";
++import { WIDE_STEPS } from "@/components/onboarding/first/useWideSteps";
++import { getMessages } from "@/lib/i18n";
++import type { FrontDay } from "@/lib/marketing/frontDays";
++
++type ProviderProps = Parameters<typeof MessagesProvider>[0];
++const noop = () => {};
++const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
++const inEnglish = (child: Parameters<typeof createElement>[2]) => renderToString(createElement(MessagesProvider, { locale: "en", messages: getMessages("en") } as ProviderProps, child));
++
++type Face = NonNullable<FrontDay["face"]>;
++const day = (picture: Face["picture"] | null): FrontDay => ({
++  day: "2026-12-26",
++  at: new Date("2026-12-26T12:00:00Z"),
++  name: "A saint",
++  href: "/calendar",
++  fast: null,
++  face: picture ? { picture, cover: null } : null,
++  readings: [],
++});
++const cover = { kind: "cover", src: "/saints/large.jpg" } as Face["picture"];
++const icon = { kind: "icon", src: "/saints/small.jpg" } as Face["picture"];
++
++describe("the picture at the start of a computer's screen", () => {
++  it("is the day's own where it is large, and otherwise the church: never a small icon drawn large", () => {
++    expect(daySide(day(cover)).src).toBe("/saints/large.jpg");
++    for (const d of [day(icon), day(null), null]) expect(daySide(d).src).toBe(CHURCH_PICTURE);
++    expect(fs.existsSync(path.join(process.cwd(), "public", CHURCH_PICTURE))).toBe(true);
++  });
++
++  it("says the day beside it, with the small icon small, and says it aloud when it changes", () => {
++    const html = inEnglish(createElement(Side, { picture: daySide(day(icon)), day: day(icon) }));
++    expect(html).toMatch(/aria-live="polite"[\s\S]*Saturday, December 26[\s\S]*A saint/);
++    expect(html).toContain("/saints/small.jpg");
++    expect(inEnglish(createElement(Side, { picture: null, day: null }))).toMatch(/^<div class="fs-side" data-off="">/);
++  });
++
++  it("is there only where the stylesheet has room for it, so that a phone fetches none of it", () => {
++    expect(read("app/globals.css")).toContain(`@media ${WIDE_STEPS} {\n [data-fs-wide]`);
++    expect(read("components/onboarding/first/FirstSteps.tsx")).toMatch(/\{wide \? <Side /);
++  });
++});
++
++describe("'Prefer not to say' on a computer", () => {
++  it("comes after Continue, where it is drawn, and before it everywhere else", () => {
++    const order = (preferLast?: boolean) => {
++      const html = inEnglish(createElement(WhereFrom, { answer: "catholic", preferLast, onChoose: noop, onContinue: noop, onPreferNot: noop }));
++      return html.indexOf("Prefer not to say") > html.indexOf(">Continue<");
++    };
++    expect(order(true)).toBe(true);
++    expect(order()).toBe(false);
++  });
++});
 diff --git a/lib/onboarding/__tests__/yourChurch.test.ts b/lib/onboarding/__tests__/yourChurch.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..b9e1938d1c4214439f831bf5848310df0114428b
+index 000000000..b9e1938d1
 --- /dev/null
 +++ b/lib/onboarding/__tests__/yourChurch.test.ts
 @@ -0,0 +1,61 @@
@@ -2976,7 +3443,7 @@ index 0000000000000000000000000000000000000000..b9e1938d1c4214439f831bf5848310df
 +  });
 +});
 diff --git a/lib/onboarding/count.ts b/lib/onboarding/count.ts
-index bd2ad67d10dd969f3f72c0c5919927f5b1e43fc7..1fd5a131ed81f9fd47624c77b626619ffb511c65 100644
+index bd2ad67d1..1fd5a131e 100644
 --- a/lib/onboarding/count.ts
 +++ b/lib/onboarding/count.ts
 @@ -130,12 +130,14 @@ function door(): string | undefined {
@@ -3072,7 +3539,7 @@ index bd2ad67d10dd969f3f72c0c5919927f5b1e43fc7..1fd5a131ed81f9fd47624c77b626619f
    }
  }
 diff --git a/lib/onboarding/counting.ts b/lib/onboarding/counting.ts
-index 3f2fea2e3f1a2b3ff304f852a81561d5ca8d7864..012ab6b3b26b639b80e21225e2581f2c42236584 100644
+index 3f2fea2e3..012ab6b3b 100644
 --- a/lib/onboarding/counting.ts
 +++ b/lib/onboarding/counting.ts
 @@ -38,6 +38,16 @@ import { BACKGROUNDS, FASTING_RULES, INTENTS, LEVELS, type Background, type Inte
@@ -3107,7 +3574,7 @@ index 3f2fea2e3f1a2b3ff304f852a81561d5ca8d7864..012ab6b3b26b639b80e21225e2581f2c
  
 diff --git a/lib/onboarding/firstPictures.ts b/lib/onboarding/firstPictures.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..90b2110e0b0c3dd737eed639f347394e8fed6822
+index 000000000..90b2110e0
 --- /dev/null
 +++ b/lib/onboarding/firstPictures.ts
 @@ -0,0 +1,32 @@
@@ -3145,10 +3612,10 @@ index 0000000000000000000000000000000000000000..90b2110e0b0c3dd737eed639f347394e
 +}
 diff --git a/lib/onboarding/firstSteps.ts b/lib/onboarding/firstSteps.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..da9f3a592f4a6b51192789524a9a597c3b6e6db4
+index 000000000..2b4fafe39
 --- /dev/null
 +++ b/lib/onboarding/firstSteps.ts
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,124 @@
 +// A new reader's first steps (2.1's website; his note 26; docs/plans/v2.1/desktop/first-steps/): one short prayer, its
 +// finish, the account, three questions, and their first week. What each step is and why it stands where it does is
 +// docs/plans/v2.1/suggestions/notes/26-first-steps/README.md; the screens are components/onboarding/first/.
@@ -3241,6 +3708,19 @@ index 0000000000000000000000000000000000000000..da9f3a592f4a6b51192789524a9a597c
 +export const readFirstMark = (): FirstMark | null => parseFirstMark(readFirstStepsMark());
 +export const writeFirstMark = (mark: FirstMark | null): void => writeFirstStepsMark(mark && JSON.stringify(mark));
 +
++/** All the way back to the front page: they stand on no step, and the screens they saw stay seen, so that coming in again is
++ *  not a second reader to the count. */
++export const leaveFirstSteps = (seen: readonly FirstStep[]): void => writeFirstStepsMark(JSON.stringify({ seen }));
++export function parseSeen(raw: string | null): FirstStep[] {
++  try {
++    const { seen } = JSON.parse(raw ?? "{}") as { seen?: unknown };
++    return Array.isArray(seen) ? seen.filter((v): v is FirstStep => STEPS.includes(v as FirstStep)) : [];
++  } catch {
++    return [];
++  }
++}
++export const readSeen = (): FirstStep[] => parseSeen(readFirstStepsMark());
++
 +// --- Who meets them ---------------------------------------------------------
 +
 +/**
@@ -3261,7 +3741,7 @@ index 0000000000000000000000000000000000000000..da9f3a592f4a6b51192789524a9a597c
 +  return seed !== "" && fraction(seed, "first-steps") < share;
 +}
 diff --git a/lib/onboarding/flags.ts b/lib/onboarding/flags.ts
-index fe495ff4a33828194f694ba6c8130c34438da5a4..4a549fcccd228519b19e2814cc03fe852f708671 100644
+index fe495ff4a..4a549fccc 100644
 --- a/lib/onboarding/flags.ts
 +++ b/lib/onboarding/flags.ts
 @@ -37,6 +37,27 @@ export function roadsEnabled(): boolean {
@@ -3293,7 +3773,7 @@ index fe495ff4a33828194f694ba6c8130c34438da5a4..4a549fcccd228519b19e2814cc03fe85
   * Plus, introduced once (1.9, his 111): one calm card on Today after a new
   * reader's first week (lib/onboarding/plusIntro.ts), run as a test against
 diff --git a/lib/onboarding/keepDay.ts b/lib/onboarding/keepDay.ts
-index 4c2eb6ac065f0e4d000d5f845280c10697dda0a8..bff3feaddce2a5dc3e3a82484445ed82e566f996 100644
+index 4c2eb6ac0..bff3feadd 100644
 --- a/lib/onboarding/keepDay.ts
 +++ b/lib/onboarding/keepDay.ts
 @@ -13,7 +13,7 @@ import { countWeekStep } from "@/lib/analytics/moreCount";
@@ -3319,7 +3799,7 @@ index 4c2eb6ac065f0e4d000d5f845280c10697dda0a8..bff3feaddce2a5dc3e3a82484445ed82
    return week[index]?.key === key ? keepDay(index, now) : false;
  }
 diff --git a/lib/onboarding/state.ts b/lib/onboarding/state.ts
-index 25d914bfb147ac309d2999f5923c273336eeee95..632e50a8b6fdbfaf9d87135f45db55fe8cff7da2 100644
+index 25d914bfb..632e50a8b 100644
 --- a/lib/onboarding/state.ts
 +++ b/lib/onboarding/state.ts
 @@ -94,6 +94,9 @@ const SECOND_CHANCE_KEY = "purify:secondchance.done";
@@ -3364,7 +3844,7 @@ index 25d914bfb147ac309d2999f5923c273336eeee95..632e50a8b6fdbfaf9d87135f45db55fe
  
  function readString(key: string): string | null {
 diff --git a/lib/onboarding/useWeek.ts b/lib/onboarding/useWeek.ts
-index 2d0fb2144c4eebf9621de538eb7d41ea411b2e11..a03c450f4178c01dc21cf5c9a3c71424aabb06d8 100644
+index 2d0fb2144..a03c450f4 100644
 --- a/lib/onboarding/useWeek.ts
 +++ b/lib/onboarding/useWeek.ts
 @@ -28,7 +28,7 @@ import {
@@ -3429,7 +3909,7 @@ index 2d0fb2144c4eebf9621de538eb7d41ea411b2e11..a03c450f4178c01dc21cf5c9a3c71424
  }
  
 diff --git a/lib/onboarding/week.ts b/lib/onboarding/week.ts
-index e7ccb36c90805143e94e9eaee31c0bbf4c3838b1..889b60ebbeeb86060118b4a36620546137a7c6b7 100644
+index e7ccb36c9..27751d7d8 100644
 --- a/lib/onboarding/week.ts
 +++ b/lib/onboarding/week.ts
 @@ -261,7 +261,12 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
@@ -3484,7 +3964,7 @@ index e7ccb36c90805143e94e9eaee31c0bbf4c3838b1..889b60ebbeeb86060118b4a366205461
  }
  
  // --- After the week (2.0, the week's close) ------------------------------
-@@ -354,7 +365,87 @@ export function afterToday(w: WeekState, today: string): boolean {
+@@ -354,7 +365,90 @@ export function afterToday(w: WeekState, today: string): boolean {
  
  /** The reader opened the step after the week, or closed it unopened: behind them either way. */
  export function afterMet(w: WeekState, today: string, passed: boolean): WeekState {
@@ -3512,7 +3992,8 @@ index e7ccb36c90805143e94e9eaee31c0bbf4c3838b1..889b60ebbeeb86060118b4a366205461
 + * The road's own week, the first pick leading it, with these changes on every road outside the Church's own:
 + *   - the Liturgy stands on the Sunday (planOn). Someone who begins on a Sunday meets its guide on the Saturday, its eve;
 + *   - someone who named a Church is not asked to find a parish: their road's next step stands there;
-+ *   - someone who has not been yet finds a parish the day before the Liturgy, not after it;
++ *   - someone who has not been yet finds a parish the day before the Liturgy, not after it, so a week begun on a Saturday
++ *     has both at its end;
 + *   - "The Liturgy", picked first by someone new, begins with the Trisagion Prayers, as it does for a reader who is
 + *     learning, since the Liturgy itself has its own day.
 + * The practicing, and those coming back, have been to the Liturgy: their week is the road's as it is.
@@ -3547,10 +4028,12 @@ index e7ccb36c90805143e94e9eaee31c0bbf4c3838b1..889b60ebbeeb86060118b4a366205461
 +  // The next step is today's, or tomorrow's once today's is behind them.
 +  const next = w.day === today ? dayAfter(today) : today;
 +  let sunday = (7 - weekday(next)) % 7;
-+  // The very first day is the reader's own first pick, on a Sunday too.
-+  if (w.at === 0 && sunday === 0) sunday = 7;
++  // The very first day is the reader's own first pick, on a Sunday too. And nobody is sent to the Liturgy before they have
++  // a parish to go to: with no day left before this Sunday to look for one, both stand at the week's end, before the next.
++  const first = w.at === 0 ? 1 : 0;
++  if (sunday < first + (parish ? 1 : 0)) sunday += 7;
 +  const at = Math.min(sunday, ahead.length - 1);
-+  const eve = parish ? (at - 1 >= (w.at === 0 ? 1 : 0) ? at - 1 : at + 1) : -1;
++  const eve = parish ? at - 1 : -1;
 +  const days: WeekStepKey[] = [];
 +  for (let i = 0; i < ahead.length; i++) days.push(i === at ? "firstLiturgy" : i === eve ? "parish" : rest.shift()!);
 +  return [...behind, ...days];
@@ -3575,7 +4058,7 @@ index e7ccb36c90805143e94e9eaee31c0bbf4c3838b1..889b60ebbeeb86060118b4a366205461
  /** The device's own day, YYYY-MM-DD: a week turns over at the reader's midnight, not Greenwich's. */
 diff --git a/lib/onboarding/yourChurch.ts b/lib/onboarding/yourChurch.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..cba72a85518727206e770bc48cf9a6744b163742
+index 000000000..cba72a855
 --- /dev/null
 +++ b/lib/onboarding/yourChurch.ts
 @@ -0,0 +1,44 @@
