@@ -103,7 +103,7 @@ Further down on a computer: `line-computer-middle.jpg`, `line-computer-end.jpg`.
 
 ### The other Churches in the same design
 
-Tried with all seven lists that Theology has gathered (`docs/plans/theology/lines/`), in my copy alone, and taken out again. In all eight lines nothing runs into its neighbor or off the page, at ten widths from 320 to 1920.
+Tried with all seven lists that Theology has gathered (`docs/plans/theology/lines/`), in my copy alone, and taken out again. In all eight lines nothing runs into its neighbor or off the page, at ten widths from 320 to 1920. Who is a saint in them is Theology's to say, and the pictures and counts follow its correction of December 27 (`be5c7700e`).
 
 | A phone | A computer |
 |---|---|
@@ -111,9 +111,9 @@ Tried with all seven lists that Theology has gathered (`docs/plans/theology/line
 
 | Church | Bishops | Saints | With an icon | What it showed |
 |---|---|---|---|---|
-| Jerusalem | 141 | 14 | 5 | Holds. Where the list gives one stretch for several men ("between 111 and 134"), the years stand over them once |
+| Jerusalem | 141 | 24 | 5 | Holds. Where the list gives one stretch for several men ("between 111 and 134"), the years stand over them once |
 | Antioch | 165 | 16 | 5 | Holds. After 381 it is names alone for long stretches |
-| Alexandria | 124 | 19 | 7 | Reads very well. Two of its icons need another choice: St. Anianos stands in a crowded Western painting, St. Alexander in a grey engraving |
+| Alexandria | 124 | 21 | 7 | Reads very well. Two of its icons need another choice: St. Anianos stands in a crowded Western painting, St. Alexander in a grey engraving |
 | Georgia | 150 | 16 | 0 | The hardest case, since no icon of its bishops is known to us, and it holds: St. Nino in color, then white names |
 | Russia | 65 | 23 | 2 | The door to Constantinople, then St. Vladimir and 988, reads at once |
 | Cyprus | 76 | 15 | 2 | Holds. Its years are the longest ("before 783–after 787"): on a narrow phone they take two lines, and the name keeps one |
@@ -282,7 +282,7 @@ So 24 of the 62 had an icon of their own, not 26.
 ## Found on the way, for others
 
 - **Theology:** the Holy Synod of Constantinople glorified **Jeremias I** (1522 to 1545) on January 10, 2023, with his day on January 13 ([OrthoChristian](https://orthochristian.com/150439.html)). The Patriarchate's list does not mark him. It is the same question as Gregory V's, and the list is not corrected here. And the doubt on St. Boris's picture, above.
-- **Saint Additions:** the fresco archive can give these saints' own pages an icon too, and other Churches' saints. Saints of the gathered lines without a page yet: Jerusalem 9, Antioch 11, Alexandria 12, Georgia 16, Russia 21, Cyprus 14, Serbia 16.
+- **Saint Additions:** the fresco archive can give these saints' own pages an icon too, and other Churches' saints. Saints of the gathered lines without a page yet: Jerusalem 19, Antioch 11, Alexandria 14, Georgia 16, Russia 21, Cyprus 14, Serbia 16.
 - **Every page of the website** asks a phone for six pictures of the sound player that nobody sees until it is opened (`/audio/ambience/*.jpg`, 98 KB).
 - **History's event titles write "St"** without its period ("St Nino and the Conversion of Georgia"). The rest of the app writes "St."
 - **St. James's icon in the app's covers** is from the Benaki Museum in Athens, and is not on the heritage list.
