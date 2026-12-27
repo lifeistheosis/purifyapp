@@ -787,10 +787,10 @@ index 0000000000000000000000000000000000000000..58e43a96488062caf2a30fb238564a02
 +}
 diff --git a/components/history/SuccessionChurches.tsx b/components/history/SuccessionChurches.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0f3616bee669a78d2b0c59badf861ef6a67c387f
+index 0000000000000000000000000000000000000000..9a8cfa84a6235f3e01331def156bec612047711a
 --- /dev/null
 +++ b/components/history/SuccessionChurches.tsx
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,123 @@
 +// "From Christ to today": Christ, the Churches of His Apostles and those that came from them, each with the saint it began
 +// with and its first bishop today (note 76; his word of 2026-12-27: "we're going to do all the canonical ones ... put their
 +// lineage"). A Church is the door to its own line (components/history/SuccessionLine.tsx), and the two pages are one room:
@@ -804,6 +804,7 @@ index 0000000000000000000000000000000000000000..0f3616bee669a78d2b0c59badf861ef6
 +
 +import { T } from "@/components/i18n/T";
 +import { churchHref, CHURCHES, type Church } from "@/lib/history/churches";
++import { GATHERED } from "@/lib/history/lines";
 +import { HE_SAID } from "@/lib/history/lineWords";
 +
 +import { asked, ChristIcon, En } from "./LineParts";
@@ -811,11 +812,23 @@ index 0000000000000000000000000000000000000000..0f3616bee669a78d2b0c59badf861ef6
 +
 +import "./succession-churches.css";
 +
++/** The door to its line, or its place alone while its list is not in. */
++const Way = ({ id, children }: { id: Church["id"]; children: ReactNode }) =>
++  GATHERED.includes(id) ? (
++    <Link href={churchHref(id)} className="line-church tap-press" data-church={id}>
++      {children}
++    </Link>
++  ) : (
++    <div className="line-church" data-church={id}>
++      {children}
++    </div>
++  );
++
 +function ChurchDoor({ church, eager }: { church: Church; eager: boolean }) {
 +  const { id, name, saint, year, today, last } = church;
 +  return (
 +    <li>
-+      <Link href={churchHref(id)} className="line-church tap-press" data-church={id}>
++      <Way id={id}>
 +        <ChurchIcon id={id} eager={eager} />
 +        <span className="line-church-words">
 +          <En className="line-church-name">{name}</En>
@@ -831,7 +844,7 @@ index 0000000000000000000000000000000000000000..0f3616bee669a78d2b0c59badf861ef6
 +            )}
 +          </span>
 +        </span>
-+      </Link>
++      </Way>
 +    </li>
 +  );
 +}
@@ -1491,7 +1504,7 @@ index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..e384db845d787a27fd619b41ec4e93f4
    );
 diff --git a/components/history/SuccessionMan.tsx b/components/history/SuccessionMan.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..3afb8939dc116bd58883ae2febd035d5c5895238
+index 0000000000000000000000000000000000000000..e661d630637ae7ded289afb08362f09d0a77f21b
 --- /dev/null
 +++ b/components/history/SuccessionMan.tsx
 @@ -0,0 +1,150 @@
@@ -1593,7 +1606,7 @@ index 0000000000000000000000000000000000000000..3afb8939dc116bd58883ae2febd035d5
 +              {man.name}
 +            </h1>
 +            <p>
-+              <T k="study.history.succession.bishopOf" replacements={{ church: door.name }} />
++              <T k={door.land ? "study.history.succession.inLine" : "study.history.succession.bishopOf"} replacements={{ church: door.name }} />
 +            </p>
 +            {man.served.length || man.within ? (
 +              <p className="man-years">
@@ -2036,7 +2049,7 @@ index 0000000000000000000000000000000000000000..72a7a70d95f24d4181407426124ce58d
 +}
 diff --git a/components/history/manView.ts b/components/history/manView.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a24cdd04b8bd0cf8a7ce7165c87199034817279
+index 0000000000000000000000000000000000000000..37600dd8187a548fd8590e968172fc492dc72ff6
 --- /dev/null
 +++ b/components/history/manView.ts
 @@ -0,0 +1,49 @@
@@ -2059,7 +2072,7 @@ index 0000000000000000000000000000000000000000..3a24cdd04b8bd0cf8a7ce7165c871990
 +/** The door to his Church's line, in the words the line's own page opens with. */
 +export function doorView(b: Bishop): DoorView {
 +  const c = churchOf(b);
-+  return { id: c.id, name: c.name, ...ledeOf(c) };
++  return { id: c.id, name: c.name, ...(c.land ? { land: true } : {}), ...ledeOf(c) };
 +}
 +
 +const near = (b: Bishop | undefined): NearView | undefined => {
@@ -4882,29 +4895,47 @@ index 64e8a4a7143dc35bc7bd5fc352f68260f8eacbfc..c8febdf28c5e575c1ac81aef8e0b9720
      expect(cls).not.toMatch(/\binline-block\b/);
    });
 diff --git a/lib/history/churches.ts b/lib/history/churches.ts
-index e3da8323c4d57d5b30e1c8eb670ffb35aa3d422f..0ca3e9617971da09f1541d0dc4cecace0f22498b 100644
+index e3da8323c4d57d5b30e1c8eb670ffb35aa3d422f..c9996c1b40d0fff194468b98a59be1261e816150 100644
 --- a/lib/history/churches.ts
 +++ b/lib/history/churches.ts
-@@ -55,16 +55,18 @@ export const CHURCHES: readonly Church[] = [
+@@ -22,6 +22,11 @@ export interface Church {
+   id: ChurchId;
+   /** Its name, and its line's title. */
+   name: string;
++  /**
++   * It is named after a land and not after its bishop's city, so a man of its line is not called "Bishop of" it: his page says
++   * "In the line of the Church of" (the Overseer, December 27, 2026). It is true of every man, and gives nobody a title.
++   */
++  land?: true;
+   /** The saint it began with, whose icon stands for it. */
+   saint: string;
+   /** When, for the Churches that came after the Apostles' own. */
+@@ -54,17 +59,19 @@ export const CHURCHES: readonly Church[] = [
+   // The Ecumenical Patriarchate's own list (data/history/succession/constantinople.json).
    { id: "constantinople", name: "Constantinople", saint: "St. Andrew", today: "Bartholomew" },
    // Acts 13:4 and 15:39: Barnabas "sailed unto Cyprus", his own country (Acts 4:36).
-   { id: "cyprus", name: "Cyprus", saint: "St. Barnabas", today: "Georgios" },
+-  { id: "cyprus", name: "Cyprus", saint: "St. Barnabas", today: "Georgios" },
 -  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens".
+-  { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
++  { id: "cyprus", name: "Cyprus", land: true, saint: "St. Barnabas", today: "Georgios" },
 +  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens". The Church's own calendar has St. Hierotheus before
 +  // him, and so has its line (docs/plans/theology/lines/for-a-priest.md, "Who stands first").
-   { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
++  { id: "greece", name: "Greece", land: true, saint: "St. Dionysius", today: "Ieronymos II" },
    // Socrates, Church History I.20: "In what Manner the Iberians were converted to Christianity".
-   { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
+-  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
 -  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniel" },
-+  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniil" },
-   { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
-   { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
+-  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
+-  { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
 -  // No icon of St. Hyacinth with known rights was found, so a church of Curtea de Argeș, his see, stands for its line.
++  { id: "georgia", name: "Georgia", land: true, saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
++  { id: "bulgaria", name: "Bulgaria", land: true, saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniil" },
++  { id: "russia", name: "Russia", land: true, saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
++  { id: "serbia", name: "Serbia", land: true, saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
 +  // Iachint is Hyacinth in Romanian, and his name in his own Church's English. No icon of him with known rights was found, so a
 +  // church of Curtea de Argeș, where he lived, stands for its line.
    {
 -    id: "romania", name: "Romania", saint: "St. Hyacinth", year: "1359", from: "constantinople", today: "Daniel",
-+    id: "romania", name: "Romania", saint: "St. Iachint", year: "1359", from: "constantinople", today: "Daniel",
++    id: "romania", name: "Romania", land: true, saint: "St. Iachint", year: "1359", from: "constantinople", today: "Daniel",
      credit: {
        says: "The church of St. Nicholas, Curtea de Argeș. Photograph by fusion-of-horizons, shown in part.",
        licence: "CC BY 2.0",
@@ -4994,10 +5025,10 @@ index 0000000000000000000000000000000000000000..f9312e9898134b8f90d429a7a3840bee
 +}
 diff --git a/lib/history/lines.ts b/lib/history/lines.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..7e69d82f7c47dba737708daa8e9552b9c23daf87
+index 0000000000000000000000000000000000000000..8fd648e4020686521c4e0ca6ce0c247bf53a406f
 --- /dev/null
 +++ b/lib/history/lines.ts
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,169 @@
 +// Every Church's line, in one shape (note 76). Constantinople's list is read in succession.ts, which sets its rows in order and
 +// makes one man of his several terms. Every other Church's list is gathered with that done: one row for each man, newest
 +// first, and in order (docs/plans/theology/lines/README.md, "The shape"). Those lists are the record: the files here are written
@@ -5131,7 +5162,8 @@ index 0000000000000000000000000000000000000000..7e69d82f7c47dba737708daa8e9552b9
 +/** How far back a Church's list is sure, one sentence at its line's foot. Constantinople's is the one its page has always had. */
 +export const sureKey = (see: ChurchId) => `study.history.succession.${see === "constantinople" ? "tradition" : `sure.${see}`}`;
 +
-+export const GATHERED: readonly ChurchId[] = CHURCHES.map((c) => c.id);
++/** The Churches whose list is in. One whose list is not has its place among the twelve, and no door (note 72, "For the build", 5). */
++export const GATHERED: readonly ChurchId[] = CHURCHES.map((c) => c.id).filter((id) => LINES[id].sources.length > 0);
 +const read = new Map<ChurchId, Bishop[]>();
 +/** One Church's bishops, newest first. A list is read once: a saint's page and a man's ask for all of them. */
 +export function lineOf(see: ChurchId): Bishop[] {
@@ -5168,10 +5200,10 @@ index 0000000000000000000000000000000000000000..7e69d82f7c47dba737708daa8e9552b9
 +export const menOf = (see: ChurchId) => lineOf(see).filter((b) => !b.page);
 diff --git a/lib/history/man.ts b/lib/history/man.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..bef74e2c0e5d2cfcca1a4cb1041c6ed7d33e8950
+index 0000000000000000000000000000000000000000..06256933690ead9c7e3d64fdea018ae4114f7c2a
 --- /dev/null
 +++ b/lib/history/man.ts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,43 @@
 +// A man's page as plain data (components/history/manView.ts makes it, SuccessionMan.tsx draws it), and the file the apps read
 +// a Church's men from.
 +
@@ -5187,6 +5219,8 @@ index 0000000000000000000000000000000000000000..bef74e2c0e5d2cfcca1a4cb1041c6ed7
 +export interface DoorView {
 +  id: ChurchId;
 +  name: string;
++  /** The Church is named after a land (churches.ts). */
++  land?: true;
 +  first: string;
 +  last: string;
 +  until?: string;
@@ -5370,8 +5404,220 @@ index b3a7767fb10e0520f695cfedd2632a8d48ce11f5..87220215f997ba989a21f186eab11b1b
        id: idOf(name),
        name,
        ...(title ? { title } : {}),
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index e1bb82740002d071c75c5c2d337a8dff304c3178..3d3620ed8eb5792aee370537ea180fee1d565bbb 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -2547,8 +2547,12 @@
+   "study.history.pictureOf": "{index} من {total}",
+   "study.history.viewInHistory": "اعرض في التاريخ",
+   "study.history.succession.bar": "الخلافة الرسولية",
+-  "study.history.succession.title": "من برثلماوس رجوعًا إلى المسيح",
+-  "study.history.succession.lede": "أساقفة القسطنطينية واحدًا تلو الآخر، رجوعًا إلى الرسول أندراوس الذي دعاه المسيح. والقائمة هي قائمة البطريركية المسكونية نفسها.",
++  "study.history.succession.title": "من المسيح إلى اليوم",
++  "study.history.succession.lede": "كل كنيسة، والقديس الذي بدأت به، وأسقفها اليوم.",
++  "study.history.succession.lineLede": "أساقفتها واحدًا تلو الآخر، من {first} إلى {last} اليوم.",
++  "study.history.succession.lineLedeUntil": "أساقفتها واحدًا تلو الآخر، من {first} إلى {last}، حتى {year}.",
++  "study.history.succession.nameToday": "{name} اليوم",
++  "study.history.succession.nameUntil": "{name}، حتى {year}",
+   "study.history.succession.today": "اليوم",
+   "study.history.succession.since": "منذ {year}",
+   "study.history.succession.tradition": "قبل ميتروفانيس، هذه السلسلة من تقليد الكنيسة: أساقفتها معروفون من قوائم لاحقة، لا من كتابات من زمنهم.",
+@@ -2565,7 +2569,32 @@
+   "study.history.succession.now.antioch": "يوحنا العاشر",
+   "study.history.succession.now.alexandria": "ثيودوروس الثاني",
+   "study.history.succession.now.constantinople": "برثلماوس",
+-  "study.history.succession.door": "كل أساقفة القسطنطينية، رجوعًا إلى الرسول أندراوس",
++  "study.history.succession.door": "كنائس الرسل، وأساقفتها اليوم",
++  "study.history.succession.bishopOf": "أسقف {church}",
++  "study.history.succession.inLine": "في سلسلة كنيسة {church}",
++  "study.history.succession.through": "سلسلة {church} تعود من هنا",
++  "study.history.succession.before": "قبله",
++  "study.history.succession.after": "بعده",
++  "study.history.succession.sure.jerusalem": "من نحو 107 إلى 185 تأتي أسماء أساقفتها من أوسابيوس، أول مؤرخ للكنيسة، ولم تكن لديه سنواتهم.",
++  "study.history.succession.sure.antioch": "في القرون الثلاثة الأولى معظم السنوات تقدير من الباحثين، ومن 742 إلى 1543 تحفظ كنيستها عدًّا قديمًا سنواته غير مؤكدة.",
++  "study.history.succession.sure.alexandria": "لا يكاد يُعرف شيء عن بطاركتها من 652 إلى 727، ومن أواخر القرن الحادي عشر إلى الخامس عشر كثير من السنوات، بل بعض الأسماء، غير مؤكد.",
++  "study.history.succession.sure.rome": "في القرنين الأولين السنوات التي بدأ فيها كل أسقف وانتهى غير مؤكدة، كما تقول قائمة روما نفسها.",
++  "study.history.succession.sure.cyprus": "تسمّي الكنيسة كل رئيس أساقفة وُجد في المصادر، فالفترة الخالية لا تعني أنه لم يكن هناك أحد.",
++  "study.history.succession.sure.greece": "قليل من أساقفة أثينا قبل 693 معروف بالاسم. ومن ذلك الحين إلى 1182 يُعرفون من كلمات مكتوبة على البارثينون، وكان حينها كاتدرائيتهم، وهي صعبة القراءة.",
++  "study.history.succession.sure.georgia": "حتى القرن الثاني عشر معظم السنوات تقريبية، وكثير من الأساقفة لا يُعرف من تاريخهم سوى العقد.",
++  "study.history.succession.sure.bulgaria": "أسماء كثير من بطاركتها قبل 1394 مفقودة، كما تقول الكنيسة نفسها، ومعظم السنوات قبل ذلك غير مؤكد.",
++  "study.history.succession.sure.russia": "أول متروبوليت لها، القديس ميخائيل، معروف من تقليد الكنيسة، وبعض السنوات قبل 1281 غير مؤكد.",
++  "study.history.succession.sure.serbia": "لا يُعرف عن البطاركة بين 1391 و1463 إلا القليل غير أسمائهم.",
++  "study.history.succession.sure.romania": "قليل من وثائق القرن الخامس عشر يذكر متروبوليتيها، لذلك بعض أسمائهم وسنواتهم غير مؤكد.",
++  "study.history.succession.gap.antioch": "مدة أربعين سنة، في عهد الخلفاء، لم يكن ممكنًا اختيار بطريرك.",
++  "study.history.succession.gap.cyprus": "في سنة 1260 ألغى البابا كرسي رئيس الأساقفة. وأُقيم من جديد في سنة 1571.",
++  "study.history.succession.gap.georgia": "في سنة 1811 أُلغي منصب الكاثوليكوس البطريرك، وأدار الكنيسة إكسرخوسات تحت المجمع المقدس لروسيا حتى 1917.",
++  "study.history.succession.gap.ohrid": "في سنة 1018 أخذ الإمبراطور أوخريد، وأقام هناك رئيس أساقفة. وتستمر السلسلة في تارنوفو سنة 1186.",
++  "study.history.succession.gap.tarnovo": "كان العثمانيون قد أخذوا تارنوفو، ونُفي القديس أفتيميوس. ولم يكن بعد ذلك بطريرك أو إكسرخوس بلغاري حتى 1872.",
++  "study.history.succession.gap.synod": "أدار المجمع المقدس الكنيسة، برئاسة من كان ينتخبه.",
++  "study.history.succession.gap.peter": "لم يُختر بطريرك، بمشيئة القيصر بطرس. وحفظ الكرسي قائم مقام حتى 1721، ثم أدار المجمع الأقدس الكنيسة.",
++  "study.history.succession.gap.tikhon": "بعد القديس تيخون لم يُختر بطريرك حتى 1943. وكان القديس بطرس (بوليانسكي)، الشهيد في الكهنة، قائم مقام الكرسي، وأُعدم رميًا بالرصاص سنة 1937. وعيده في 27 سبتمبر.",
++  "study.history.succession.gap.serbia": "أُلغيت البطريركية، وعاشت الكنيسة الصربية في أجزاء عدة، لكل منها رئيسه.",
+   "study.florilegium.addTo": "أضف إلى مختارات",
+   "study.florilegium.backToYours": "العودة إلى مجموعاتك",
+   "study.florilegium.beginNew": "ابدأ مجموعة جديدة",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 67a2ea90cf2307322fc1f88c8713aa0f417c5e9a..caa2b9bbb3d2c74b7e152341173dd3d7b656a565 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} от {total}",
+   "study.history.viewInHistory": "Вижте в Историята",
+   "study.history.succession.bar": "Апостолско приемство",
+-  "study.history.succession.title": "От Вартоломей назад до Христос",
+-  "study.history.succession.lede": "Епископите на Константинопол един след друг, назад до апостол Андрей, когото Христос призова. Списъкът е на самата Вселенска патриаршия.",
++  "study.history.succession.title": "От Христос до днес",
++  "study.history.succession.lede": "Всяка Църква, светецът, с когото е започнала, и нейният епископ днес.",
++  "study.history.succession.lineLede": "Нейните епископи един след друг, от {first} до {last} днес.",
++  "study.history.succession.lineLedeUntil": "Нейните епископи един след друг, от {first} до {last}, до {year} г.",
++  "study.history.succession.nameToday": "{name} днес",
++  "study.history.succession.nameUntil": "{name}, до {year} г.",
+   "study.history.succession.today": "Днес",
+   "study.history.succession.since": "От {year}",
+   "study.history.succession.tradition": "Преди Митрофан приемството е предание на Църквата: епископите му са известни от по-късни списъци, а не от писания от тяхното време.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "Йоан X",
+   "study.history.succession.now.alexandria": "Теодор II",
+   "study.history.succession.now.constantinople": "Вартоломей",
+-  "study.history.succession.door": "Всички епископи на Константинопол, назад до апостол Андрей",
++  "study.history.succession.door": "Църквите на апостолите и техните епископи днес",
++  "study.history.succession.bishopOf": "Епископ на {church}",
++  "study.history.succession.inLine": "В приемството на Църквата на {church}",
++  "study.history.succession.through": "Приемството на {church} минава назад оттук",
++  "study.history.succession.before": "Преди него",
++  "study.history.succession.after": "След него",
++  "study.history.succession.sure.jerusalem": "От около 107 до 185 г. имената на нейните епископи идват от Евсевий, първия историк на Църквата, който не е имал години за тях.",
++  "study.history.succession.sure.antioch": "През първите три века повечето години са предположение на учените, а от 742 до 1543 г. нейната Църква пази старо броене, чиито години не са сигурни.",
++  "study.history.succession.sure.alexandria": "За нейните патриарси от 652 до 727 г. не се знае почти нищо, а от края на XI до XV век много години и дори някои имена не са сигурни.",
++  "study.history.succession.sure.rome": "През първите два века годините, когато всеки епископ е започнал и завършил, не са сигурни, както казва самият списък на Рим.",
++  "study.history.succession.sure.cyprus": "Църквата назовава всеки архиепископ, намерен в изворите, затова празен промеждутък не означава, че не е имало такъв.",
++  "study.history.succession.sure.greece": "Малко от епископите на Атина преди 693 г. са известни по име. Оттогава до 1182 г. те са известни от думи, написани върху Партенона, тогава тяхна катедрала, които трудно се четат.",
++  "study.history.succession.sure.georgia": "До XII век повечето години са приблизителни, а много от епископите са датирани само с точност до десетилетие.",
++  "study.history.succession.sure.bulgaria": "Имената на много от нейните патриарси преди 1394 г. са изгубени, както казва самата Църква, и повечето години преди това не са сигурни.",
++  "study.history.succession.sure.russia": "Първият ѝ митрополит, св. Михаил, е известен от преданието на Църквата, а някои от годините преди 1281 г. не са сигурни.",
++  "study.history.succession.sure.serbia": "За патриарсите между 1391 и 1463 г. се знае малко освен имената им.",
++  "study.history.succession.sure.romania": "Малко документи от XV век назовават нейните митрополити, затова някои от имената и годините им не са сигурни.",
++  "study.history.succession.gap.antioch": "Четиридесет години, под властта на халифите, не е можело да бъде избран патриарх.",
++  "study.history.succession.gap.cyprus": "През 1260 г. папата премахва архиепископския престол. Той е възстановен през 1571 г.",
++  "study.history.succession.gap.georgia": "През 1811 г. санът католикос-патриарх е премахнат и до 1917 г. Църквата управляват екзарси под Светия синод на Русия.",
++  "study.history.succession.gap.ohrid": "През 1018 г. императорът превзема Охрид и поставя там архиепископ. Приемството продължава в Търново през 1186 г.",
++  "study.history.succession.gap.tarnovo": "Османците са превзели Търново и св. Евтимий е изпратен в изгнание. До 1872 г. няма отново български патриарх или екзарх.",
++  "study.history.succession.gap.synod": "Църквата управлява Светият синод под председател, когото той избира.",
++  "study.history.succession.gap.peter": "Патриарх не е избиран по волята на руския цар Петър. До 1721 г. местоблюстител пази престола, а след това Църквата управлява Светейшият синод.",
++  "study.history.succession.gap.tikhon": "След св. Тихон не е избиран патриарх до 1943 г. Свещеномъченик Петър (Полянски) е местоблюстител на престола и е разстрелян през 1937 г. Денят му е 27 септември.",
++  "study.history.succession.gap.serbia": "Патриаршията е премахната и Сръбската църква живее в няколко части, всяка със свой предстоятел.",
+   "study.florilegium.addTo": "Добавяне към флорилегиум",
+   "study.florilegium.backToYours": "Обратно към вашите сбирки",
+   "study.florilegium.beginNew": "Започнете нова сбирка",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index be615ef2c5c1fb7b1e66fd54d4bfaf68f3a80a49..61b952ccc5cbb63c50ddcd618462b0b81b5359fb 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} von {total}",
+   "study.history.viewInHistory": "In der Geschichte ansehen",
+   "study.history.succession.bar": "Apostolische Sukzession",
+-  "study.history.succession.title": "Von Bartholomäus zurück zu Christus",
+-  "study.history.succession.lede": "Jeder Bischof von Konstantinopel der Reihe nach, zurück bis zum Apostel Andreas, den Christus berief. Die Liste ist die des Ökumenischen Patriarchats selbst.",
++  "study.history.succession.title": "Von Christus bis heute",
++  "study.history.succession.lede": "Jede Kirche, der Heilige, mit dem sie begann, und ihr Bischof heute.",
++  "study.history.succession.lineLede": "Ihre Bischöfe der Reihe nach, von {first} bis zu {last} heute.",
++  "study.history.succession.lineLedeUntil": "Ihre Bischöfe der Reihe nach, von {first} bis zu {last}, bis {year}.",
++  "study.history.succession.nameToday": "{name} heute",
++  "study.history.succession.nameUntil": "{name}, bis {year}",
+   "study.history.succession.today": "Heute",
+   "study.history.succession.since": "Seit {year}",
+   "study.history.succession.tradition": "Vor Metrophanes ist die Reihe Überlieferung der Kirche: Ihre Bischöfe kennt man aus späteren Listen, nicht aus Schriften ihrer eigenen Zeit.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "Johannes X.",
+   "study.history.succession.now.alexandria": "Theodoros II.",
+   "study.history.succession.now.constantinople": "Bartholomäus",
+-  "study.history.succession.door": "Alle Bischöfe von Konstantinopel, zurück bis zum Apostel Andreas",
++  "study.history.succession.door": "Die Kirchen der Apostel und ihre Bischöfe heute",
++  "study.history.succession.bishopOf": "Bischof von {church}",
++  "study.history.succession.inLine": "In der Reihe der Kirche von {church}",
++  "study.history.succession.through": "Die Reihe von {church} führt hier zurück",
++  "study.history.succession.before": "Vor ihm",
++  "study.history.succession.after": "Nach ihm",
++  "study.history.succession.sure.jerusalem": "Von etwa 107 bis 185 stammen die Namen seiner Bischöfe von Eusebius, dem ersten Geschichtsschreiber der Kirche, der für sie keine Jahre hatte.",
++  "study.history.succession.sure.antioch": "In den ersten drei Jahrhunderten sind die meisten Jahre eine Vermutung der Forscher, und von 742 bis 1543 führt die Kirche eine alte Zählung, deren Jahre nicht sicher sind.",
++  "study.history.succession.sure.alexandria": "Über seine Patriarchen von 652 bis 727 ist fast nichts bekannt, und vom späten 11. bis zum 15. Jahrhundert sind viele Jahre und sogar einige Namen nicht sicher.",
++  "study.history.succession.sure.rome": "In den ersten zwei Jahrhunderten sind die Jahre, in denen jeder Bischof begann und endete, nicht sicher, wie Roms eigene Liste sagt.",
++  "study.history.succession.sure.cyprus": "Die Kirche nennt jeden Erzbischof, der in den Quellen zu finden ist. Eine leere Strecke bedeutet also nicht, dass es keinen gab.",
++  "study.history.succession.sure.greece": "Von den Bischöfen Athens vor 693 sind nur wenige mit Namen bekannt. Von da an bis 1182 kennt man sie aus Inschriften am Parthenon, damals ihre Kathedrale, die schwer zu lesen sind.",
++  "study.history.succession.sure.georgia": "Bis zum 12. Jahrhundert sind die meisten Jahre ungefähr, und viele der Bischöfe sind nur auf ein Jahrzehnt datiert.",
++  "study.history.succession.sure.bulgaria": "Die Namen vieler seiner Patriarchen vor 1394 sind verloren, wie die Kirche selbst sagt, und die meisten Jahre davor sind nicht sicher.",
++  "study.history.succession.sure.russia": "Sein erster Metropolit, der hl. Michael, ist aus der Überlieferung der Kirche bekannt, und einige der Jahre vor 1281 sind nicht sicher.",
++  "study.history.succession.sure.serbia": "Von den Patriarchen zwischen 1391 und 1463 ist außer ihren Namen wenig bekannt.",
++  "study.history.succession.sure.romania": "Nur wenige Urkunden des 15. Jahrhunderts nennen seine Metropoliten, daher sind einige ihrer Namen und Jahre nicht sicher.",
++  "study.history.succession.gap.antioch": "Vierzig Jahre lang konnte unter den Kalifen kein Patriarch gewählt werden.",
++  "study.history.succession.gap.cyprus": "Im Jahr 1260 schaffte der Papst den Sitz des Erzbischofs ab. 1571 wurde er wieder errichtet.",
++  "study.history.succession.gap.georgia": "Im Jahr 1811 wurde das Amt des Katholikos-Patriarchen abgeschafft, und bis 1917 leiteten Exarchen unter dem Heiligen Synod von Russland die Kirche.",
++  "study.history.succession.gap.ohrid": "Im Jahr 1018 nahm der Kaiser Ohrid ein und setzte dort einen Erzbischof ein. Die Reihe geht 1186 in Tarnowo weiter.",
++  "study.history.succession.gap.tarnovo": "Die Osmanen hatten Tarnowo eingenommen, und der hl. Euthymius wurde in die Verbannung geschickt. Bis 1872 gab es keinen bulgarischen Patriarchen oder Exarchen mehr.",
++  "study.history.succession.gap.synod": "Der Heilige Synod leitete die Kirche unter einem Vorsitzenden, den er wählte.",
++  "study.history.succession.gap.peter": "Nach dem Willen des Zaren Peter wurde kein Patriarch gewählt. Bis 1721 verwaltete ein Locum tenens den Sitz, danach leitete der Heiligste Synod die Kirche.",
++  "study.history.succession.gap.tikhon": "Nach dem hl. Tichon wurde bis 1943 kein Patriarch gewählt. Der hl. Petrus (Poljanski), Hieromärtyrer, war der Locum tenens des Sitzes und wurde 1937 erschossen. Sein Tag ist der 27. September.",
++  "study.history.succession.gap.serbia": "Das Patriarchat wurde abgeschafft, und die serbische Kirche lebte in mehreren Teilen, jeder mit einem eigenen Oberhaupt.",
+   "study.florilegium.addTo": "Zu einem Florilegium hinzufügen",
+   "study.florilegium.backToYours": "Zurück zu deinen Sammlungen",
+   "study.florilegium.beginNew": "Eine neue Sammlung beginnen",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 4b7c72390acdf09f7adbfc6bf5d6ab06bae6c274..7246f09582279feb7c64e53032ad2a2a61973daf 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} από {total}",
+   "study.history.viewInHistory": "Δείτε στην Ιστορία",
+   "study.history.succession.bar": "Αποστολική διαδοχή",
+-  "study.history.succession.title": "Από τον Βαρθολομαίο πίσω στον Χριστό",
+-  "study.history.succession.lede": "Κάθε επίσκοπος της Κωνσταντινούπολης με τη σειρά, πίσω ως τον Απόστολο Ανδρέα, που τον κάλεσε ο Χριστός. Ο κατάλογος είναι του ίδιου του Οικουμενικού Πατριαρχείου.",
++  "study.history.succession.title": "Από τον Χριστό ως σήμερα",
++  "study.history.succession.lede": "Κάθε Εκκλησία, ο άγιος με τον οποίο άρχισε και ο επίσκοπός της σήμερα.",
++  "study.history.succession.lineLede": "Οι επίσκοποί της με τη σειρά: από {first} ως {last} σήμερα.",
++  "study.history.succession.lineLedeUntil": "Οι επίσκοποί της με τη σειρά: από {first} ως {last}, μέχρι το {year}.",
++  "study.history.succession.nameToday": "{name} σήμερα",
++  "study.history.succession.nameUntil": "{name}, μέχρι το {year}",
+   "study.history.succession.today": "Σήμερα",
+   "study.history.succession.since": "Από το {year}",
+   "study.history.succession.tradition": "Πριν από τον Μητροφάνη, η διαδοχή είναι παράδοση της Εκκλησίας: οι επίσκοποί της είναι γνωστοί από μεταγενέστερους καταλόγους, όχι από γραπτά της εποχής τους.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "Ιωάννης Ι΄",
+   "study.history.succession.now.alexandria": "Θεόδωρος Β΄",
+   "study.history.succession.now.constantinople": "Βαρθολομαίος",
+-  "study.history.succession.door": "Όλοι οι επίσκοποι της Κωνσταντινούπολης, πίσω ως τον Απόστολο Ανδρέα",
++  "study.history.succession.door": "Οι Εκκλησίες των Αποστόλων και οι επίσκοποί τους σήμερα",
++  "study.history.succession.bishopOf": "Επίσκοπος: {church}",
++  "study.history.succession.inLine": "Στη διαδοχή της Εκκλησίας: {church}",
++  "study.history.succession.through": "Η διαδοχή της Εκκλησίας {church} ανάγεται από εδώ",
++  "study.history.succession.before": "Πριν από αυτόν",
++  "study.history.succession.after": "Μετά από αυτόν",
++  "study.history.succession.sure.jerusalem": "Από το 107 περίπου ως το 185 τα ονόματα των επισκόπων της προέρχονται από τον Ευσέβιο, τον πρώτο ιστορικό της Εκκλησίας, που δεν είχε χρονολογίες γι’ αυτούς.",
++  "study.history.succession.sure.antioch": "Στους τρεις πρώτους αιώνες οι περισσότερες χρονολογίες είναι εικασία των μελετητών, και από το 742 ως το 1543 η Εκκλησία της κρατά μια παλαιά αρίθμηση, της οποίας τα έτη δεν είναι βέβαια.",
++  "study.history.succession.sure.alexandria": "Σχεδόν τίποτε δεν είναι γνωστό για τους Πατριάρχες της από το 652 ως το 727, και από τα τέλη του 11ου αιώνα ως τον 15ο πολλές χρονολογίες, ακόμη και μερικά ονόματα, δεν είναι βέβαια.",
++  "study.history.succession.sure.rome": "Στους δύο πρώτους αιώνες τα έτη που άρχισε και τελείωσε κάθε επίσκοπος δεν είναι βέβαια, όπως λέει ο ίδιος ο κατάλογος της Ρώμης.",
++  "study.history.succession.sure.cyprus": "Η Εκκλησία ονομάζει κάθε Αρχιεπίσκοπο που βρίσκεται στις πηγές, ώστε ένα κενό διάστημα δεν σημαίνει ότι δεν υπήρχε κανείς.",
++  "study.history.succession.sure.greece": "Λίγοι από τους επισκόπους των Αθηνών πριν από το 693 είναι γνωστοί με το όνομά τους. Από τότε ως το 1182 είναι γνωστοί από λόγια γραμμένα στον Παρθενώνα, τότε καθεδρικό τους ναό, που διαβάζονται δύσκολα.",
++  "study.history.succession.sure.georgia": "Ως τον 12ο αιώνα οι περισσότερες χρονολογίες είναι κατά προσέγγιση, και πολλοί από τους επισκόπους χρονολογούνται μόνο ανά δεκαετία.",
++  "study.history.succession.sure.bulgaria": "Τα ονόματα πολλών Πατριαρχών της πριν από το 1394 έχουν χαθεί, όπως λέει η ίδια η Εκκλησία, και οι περισσότερες προγενέστερες χρονολογίες δεν είναι βέβαιες.",
++  "study.history.succession.sure.russia": "Ο πρώτος της Μητροπολίτης, ο άγιος Μιχαήλ, είναι γνωστός από την παράδοση της Εκκλησίας, και μερικές χρονολογίες πριν από το 1281 δεν είναι βέβαιες.",
++  "study.history.succession.sure.serbia": "Για τους Πατριάρχες ανάμεσα στο 1391 και το 1463 λίγα είναι γνωστά πέρα από τα ονόματά τους.",
++  "study.history.succession.sure.romania": "Λίγα έγγραφα του 15ου αιώνα ονομάζουν τους Μητροπολίτες της, γι’ αυτό μερικά ονόματα και χρονολογίες τους δεν είναι βέβαια.",
++  "study.history.succession.gap.antioch": "Επί σαράντα χρόνια, κάτω από τους χαλίφες, δεν μπορούσε να εκλεγεί Πατριάρχης.",
++  "study.history.succession.gap.cyprus": "Το 1260 ο Πάπας κατάργησε την έδρα του Αρχιεπισκόπου. Ιδρύθηκε και πάλι το 1571.",
++  "study.history.succession.gap.georgia": "Το 1811 καταργήθηκε το αξίωμα του Καθολικού Πατριάρχη, και έξαρχοι υπό την Ιερά Σύνοδο της Ρωσίας κυβέρνησαν την Εκκλησία ως το 1917.",
++  "study.history.succession.gap.ohrid": "Το 1018 ο Αυτοκράτορας πήρε την Αχρίδα και εγκατέστησε εκεί αρχιεπίσκοπο. Η διαδοχή συνεχίζεται στο Τίρνοβο το 1186.",
++  "study.history.succession.gap.tarnovo": "Οι Οθωμανοί είχαν πάρει το Τίρνοβο, και ο άγιος Ευθύμιος στάλθηκε στην εξορία. Δεν υπήρξε πάλι Βούλγαρος Πατριάρχης ή Έξαρχος ως το 1872.",
++  "study.history.succession.gap.synod": "Την Εκκλησία κυβερνούσε η Ιερά Σύνοδος, υπό πρόεδρο που η ίδια εξέλεγε.",
++  "study.history.succession.gap.peter": "Δεν εκλέχθηκε Πατριάρχης, με τη θέληση του τσάρου Πέτρου. Τοποτηρητής κράτησε τον θρόνο ως το 1721, και έπειτα την Εκκλησία κυβέρνησε η Αγιωτάτη Σύνοδος.",
++  "study.history.succession.gap.tikhon": "Μετά τον άγιο Τύχωνα δεν εκλέχθηκε Πατριάρχης ως το 1943. Ο άγιος Πέτρος (Πολιάνσκι), ιερομάρτυρας, ήταν τοποτηρητής του θρόνου και τουφεκίστηκε το 1937. Η μνήμη του είναι στις 27 Σεπτεμβρίου.",
++  "study.history.succession.gap.serbia": "Το Πατριαρχείο καταργήθηκε, και η Σερβική Εκκλησία ζούσε σε πολλά μέρη, το καθένα με τη δική του κεφαλή.",
+   "study.florilegium.addTo": "Προσθήκη σε ανθολόγιο",
+   "study.florilegium.backToYours": "Πίσω στις συλλογές σας",
+   "study.florilegium.beginNew": "Ξεκινήστε μια νέα συλλογή",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..45b3fe94aa9fa33150ed7fa7816041e4dd068354 100644
+index 5f0fd45332733ad329bfcf7f5540fe1e4ed02276..9ce3b78ccc2bf3b4833106375a3c00dc7227494d 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -2484,8 +2484,12 @@
@@ -5389,13 +5635,14 @@ index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..45b3fe94aa9fa33150ed7fa7816041e4
    "study.history.succession.today": "Today",
    "study.history.succession.since": "Since {year}",
    "study.history.succession.tradition": "Before Metrophanes, the line is the Church's tradition: its bishops are known from later lists, not from writings of their own time.",
-@@ -2502,7 +2506,31 @@
+@@ -2502,7 +2506,32 @@
    "study.history.succession.now.antioch": "John X",
    "study.history.succession.now.alexandria": "Theodoros II",
    "study.history.succession.now.constantinople": "Bartholomew",
 -  "study.history.succession.door": "Every bishop of Constantinople, back to the Apostle Andrew",
 +  "study.history.succession.door": "The Churches of the Apostles, and their bishops today",
 +  "study.history.succession.bishopOf": "Bishop of {church}",
++  "study.history.succession.inLine": "In the line of the Church of {church}",
 +  "study.history.succession.through": "The line of {church} goes back through here",
 +  "study.history.succession.before": "Before him",
 +  "study.history.succession.after": "After him",
@@ -5422,6 +5669,860 @@ index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..45b3fe94aa9fa33150ed7fa7816041e4
    "study.florilegium.addTo": "Add to a florilegium",
    "study.florilegium.backToYours": "Back to your gatherings",
    "study.florilegium.beginNew": "Begin a new gathering",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index c157410623f95446d024ce20086d94339219bb6f..4915987069cb2b602a851cd5093e2131a19cf64e 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -2486,8 +2486,12 @@
+   "study.history.pictureOf": "{index} de {total}",
+   "study.history.viewInHistory": "Ver en la Historia",
+   "study.history.succession.bar": "Sucesión apostólica",
+-  "study.history.succession.title": "De Bartolomé hasta Cristo",
+-  "study.history.succession.lede": "Cada obispo de Constantinopla, uno tras otro, hasta el apóstol Andrés, a quien Cristo llamó. La lista es la del propio Patriarcado Ecuménico.",
++  "study.history.succession.title": "De Cristo hasta hoy",
++  "study.history.succession.lede": "Cada Iglesia, el santo con quien comenzó y su obispo hoy.",
++  "study.history.succession.lineLede": "Sus obispos, uno tras otro, desde {first} hasta {last} hoy.",
++  "study.history.succession.lineLedeUntil": "Sus obispos, uno tras otro, desde {first} hasta {last}, hasta {year}.",
++  "study.history.succession.nameToday": "{name} hoy",
++  "study.history.succession.nameUntil": "{name}, hasta {year}",
+   "study.history.succession.today": "Hoy",
+   "study.history.succession.since": "Desde {year}",
+   "study.history.succession.tradition": "Antes de Metrófanes, la línea es tradición de la Iglesia: sus obispos se conocen por listas posteriores, no por escritos de su propio tiempo.",
+@@ -2504,7 +2508,32 @@
+   "study.history.succession.now.antioch": "Juan X",
+   "study.history.succession.now.alexandria": "Teodoro II",
+   "study.history.succession.now.constantinople": "Bartolomé",
+-  "study.history.succession.door": "Todos los obispos de Constantinopla, hasta el apóstol Andrés",
++  "study.history.succession.door": "Las Iglesias de los Apóstoles y sus obispos hoy",
++  "study.history.succession.bishopOf": "Obispo de {church}",
++  "study.history.succession.inLine": "En la línea de la Iglesia de {church}",
++  "study.history.succession.through": "La línea de {church} se remonta por aquí",
++  "study.history.succession.before": "Antes de él",
++  "study.history.succession.after": "Después de él",
++  "study.history.succession.sure.jerusalem": "Desde cerca de 107 hasta 185, los nombres de sus obispos vienen de Eusebio, el primer historiador de la Iglesia, que no tenía años para ellos.",
++  "study.history.succession.sure.antioch": "En los tres primeros siglos la mayoría de los años son una conjetura de los estudiosos, y de 742 a 1543 su Iglesia conserva un antiguo cómputo cuyos años no son seguros.",
++  "study.history.succession.sure.alexandria": "Casi nada se sabe de sus Patriarcas de 652 a 727, y desde finales del siglo XI hasta el XV muchos años, e incluso algunos nombres, no son seguros.",
++  "study.history.succession.sure.rome": "En los dos primeros siglos no son seguros los años en que cada obispo comenzó y terminó, como dice la propia lista de Roma.",
++  "study.history.succession.sure.cyprus": "La Iglesia nombra a cada Arzobispo hallado en las fuentes, así que un tramo vacío no significa que no hubiera ninguno.",
++  "study.history.succession.sure.greece": "De los obispos de Atenas anteriores a 693 se conocen pocos por su nombre. Desde entonces hasta 1182 se conocen por palabras escritas en el Partenón, entonces su catedral, difíciles de leer.",
++  "study.history.succession.sure.georgia": "Hasta el siglo XII la mayoría de los años son aproximados, y muchos de los obispos solo están fechados por década.",
++  "study.history.succession.sure.bulgaria": "Los nombres de muchos de sus Patriarcas anteriores a 1394 se han perdido, como dice la propia Iglesia, y la mayoría de los años anteriores no son seguros.",
++  "study.history.succession.sure.russia": "Su primer Metropolita, san Miguel, se conoce por la tradición de la Iglesia, y algunos de los años anteriores a 1281 no son seguros.",
++  "study.history.succession.sure.serbia": "De los Patriarcas entre 1391 y 1463 se sabe poco más que sus nombres.",
++  "study.history.succession.sure.romania": "Pocos documentos del siglo XV nombran a sus Metropolitas, así que algunos de sus nombres y años no son seguros.",
++  "study.history.succession.gap.antioch": "Durante cuarenta años, bajo los califas, no se pudo elegir Patriarca.",
++  "study.history.succession.gap.cyprus": "En 1260 el Papa abolió la sede del Arzobispo. Fue restablecida en 1571.",
++  "study.history.succession.gap.georgia": "En 1811 fue abolido el oficio de Católicos-Patriarca, y exarcas bajo el Santo Sínodo de Rusia gobernaron la Iglesia hasta 1917.",
++  "study.history.succession.gap.ohrid": "En 1018 el Emperador tomó Ohrid y puso allí a un arzobispo. La línea continúa en Tarnovo en 1186.",
++  "study.history.succession.gap.tarnovo": "Los otomanos habían tomado Tarnovo, y san Eutimio fue enviado al exilio. No volvió a haber Patriarca ni Exarca búlgaro hasta 1872.",
++  "study.history.succession.gap.synod": "El Santo Sínodo gobernó la Iglesia, bajo un presidente que él mismo elegía.",
++  "study.history.succession.gap.peter": "No se eligió Patriarca, por voluntad del zar Pedro. Un locum tenens guardó la sede hasta 1721, y después el Santísimo Sínodo gobernó la Iglesia.",
++  "study.history.succession.gap.tikhon": "Después de san Tijon no se eligió Patriarca hasta 1943. San Pedro (Polianski), hieromártir, fue el locum tenens de la sede y fue fusilado en 1937. Su día es el 27 de septiembre.",
++  "study.history.succession.gap.serbia": "El Patriarcado fue abolido, y la Iglesia serbia vivió en varias partes, cada una con su propia cabeza.",
+   "study.florilegium.addTo": "Añadir a un florilegio",
+   "study.florilegium.backToYours": "Volver a tus recopilaciones",
+   "study.florilegium.beginNew": "Comenzar una nueva recopilación",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index a549fa6a30ece4b4e98dfa2ed3cc19bf04a54534..088d6e2da17edcf3eb47664b484f408572a84efb 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} sa {total}",
+   "study.history.viewInHistory": "Tingnan sa Kasaysayan",
+   "study.history.succession.bar": "Apostolikong paghahalili",
+-  "study.history.succession.title": "Mula kay Bartolome pabalik kay Kristo",
+-  "study.history.succession.lede": "Bawat obispo ng Constantinople nang sunud-sunod, pabalik hanggang kay Apostol Andres, na tinawag ni Kristo. Ang listahan ay mula mismo sa Ekumenikong Patriyarkado.",
++  "study.history.succession.title": "Mula kay Kristo hanggang ngayon",
++  "study.history.succession.lede": "Bawat Simbahan, ang santong pinagmulan nito, at ang obispo nito ngayon.",
++  "study.history.succession.lineLede": "Ang mga obispo nito nang sunud-sunod, mula kay {first} hanggang kay {last} ngayon.",
++  "study.history.succession.lineLedeUntil": "Ang mga obispo nito nang sunud-sunod, mula kay {first} hanggang kay {last}, hanggang {year}.",
++  "study.history.succession.nameToday": "{name} ngayon",
++  "study.history.succession.nameUntil": "{name}, hanggang {year}",
+   "study.history.succession.today": "Ngayon",
+   "study.history.succession.since": "Mula {year}",
+   "study.history.succession.tradition": "Bago si Metrophanes, tradisyon ng Simbahan ang linya: kilala ang mga obispo nito mula sa mga listahang isinulat kalaunan, hindi mula sa mga sulat ng kanilang sariling panahon.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "Juan X",
+   "study.history.succession.now.alexandria": "Teodoro II",
+   "study.history.succession.now.constantinople": "Bartolome",
+-  "study.history.succession.door": "Lahat ng obispo ng Constantinople, pabalik hanggang kay Apostol Andres",
++  "study.history.succession.door": "Ang mga Simbahan ng mga Apostol, at ang kanilang mga obispo ngayon",
++  "study.history.succession.bishopOf": "Obispo ng {church}",
++  "study.history.succession.inLine": "Nasa linya ng Simbahan ng {church}",
++  "study.history.succession.through": "Dito dumaraan pabalik ang linya ng {church}",
++  "study.history.succession.before": "Bago siya",
++  "study.history.succession.after": "Pagkatapos niya",
++  "study.history.succession.sure.jerusalem": "Mula bandang 107 hanggang 185, ang mga pangalan ng mga obispo nito ay galing kay Eusebio, ang unang mananalaysay ng Simbahan, na walang mga taon para sa kanila.",
++  "study.history.succession.sure.antioch": "Sa unang tatlong siglo, karamihan sa mga taon ay hula ng mga iskolar, at mula 742 hanggang 1543 ay iniingatan ng Simbahan nito ang isang lumang bilang na hindi tiyak ang mga taon.",
++  "study.history.succession.sure.alexandria": "Halos walang nalalaman tungkol sa mga Patriyarka nito mula 652 hanggang 727, at mula sa huling bahagi ng ika-11 siglo hanggang ika-15, maraming taon, at pati ilang pangalan, ang hindi tiyak.",
++  "study.history.succession.sure.rome": "Sa unang dalawang siglo, hindi tiyak ang mga taon kung kailan nagsimula at nagtapos ang bawat obispo, gaya ng sinasabi ng sariling listahan ng Roma.",
++  "study.history.succession.sure.cyprus": "Pinangangalanan ng Simbahan ang bawat Arsobispong natagpuan sa mga sanggunian, kaya ang puwang ay hindi nangangahulugang walang naroon.",
++  "study.history.succession.sure.greece": "Kaunti lamang sa mga obispo ng Atenas bago ang 693 ang kilala sa pangalan. Mula noon hanggang 1182, kilala sila mula sa mga salitang nakasulat sa Parthenon, na noon ay katedral nila, na mahirap basahin.",
++  "study.history.succession.sure.georgia": "Hanggang ika-12 siglo, tinatayang taon lamang ang karamihan, at marami sa mga obispo ang napepetsahan lamang ayon sa dekada.",
++  "study.history.succession.sure.bulgaria": "Nawala na ang mga pangalan ng marami sa mga Patriyarka nito bago ang 1394, gaya ng sinasabi mismo ng Simbahan, at karamihan sa mga taon bago noon ay hindi tiyak.",
++  "study.history.succession.sure.russia": "Ang unang Metropolitan nito, si San Miguel, ay kilala mula sa tradisyon ng Simbahan, at ang ilan sa mga taon bago ang 1281 ay hindi tiyak.",
++  "study.history.succession.sure.serbia": "Kaunti lamang ang nalalaman sa mga Patriyarka sa pagitan ng 1391 at 1463 bukod sa kanilang mga pangalan.",
++  "study.history.succession.sure.romania": "Kaunting dokumento ng ika-15 siglo ang nagpapangalan sa mga Metropolitan nito, kaya hindi tiyak ang ilan sa kanilang mga pangalan at taon.",
++  "study.history.succession.gap.antioch": "Sa loob ng apatnapung taon, sa ilalim ng mga kalipa, walang Patriyarkang maaaring piliin.",
++  "study.history.succession.gap.cyprus": "Noong 1260, inalis ng Papa ang luklukan ng Arsobispo. Muli itong itinatag noong 1571.",
++  "study.history.succession.gap.georgia": "Noong 1811, inalis ang tungkulin ng Katolikos-Patriyarka, at mga eksarko sa ilalim ng Banal na Sinodo ng Rusya ang namahala sa Simbahan hanggang 1917.",
++  "study.history.succession.gap.ohrid": "Noong 1018, kinuha ng Emperador ang Ohrid at naglagay roon ng isang arsobispo. Nagpapatuloy ang linya sa Tarnovo noong 1186.",
++  "study.history.succession.gap.tarnovo": "Nakuha na ng mga Otomano ang Tarnovo, at ipinatapon si San Eutimio. Wala nang Bulgarong Patriyarka o Eksarko hanggang 1872.",
++  "study.history.succession.gap.synod": "Ang Banal na Sinodo ang namahala sa Simbahan, sa ilalim ng isang pangulong inihalal nito.",
++  "study.history.succession.gap.peter": "Walang Patriyarkang pinili, ayon sa kalooban ni Tsar Pedro. Isang locum tenens ang nag-ingat sa luklukan hanggang 1721, at pagkatapos ay ang Kabanal-banalang Sinodo ang namahala sa Simbahan.",
++  "study.history.succession.gap.tikhon": "Pagkatapos ni San Tikhon, walang Patriyarkang pinili hanggang 1943. Si San Pedro (Polyansky), hieromartir, ang locum tenens ng luklukan, at binaril siya noong 1937. Ang araw niya ay Setyembre 27.",
++  "study.history.succession.gap.serbia": "Inalis ang Patriyarkado, at namuhay ang Simbahang Serbiyo sa ilang bahagi, na bawat isa ay may sariling pinuno.",
+   "study.florilegium.addTo": "Idagdag sa isang florilegium",
+   "study.florilegium.backToYours": "Balik sa iyong mga tipon",
+   "study.florilegium.beginNew": "Magsimula ng bagong tipon",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 29559d763c3df1300b7b69e75cbf1415150e79bd..bbcc047319e51e673f75bfa90d580c57b24fcf83 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -2487,8 +2487,12 @@
+   "study.history.pictureOf": "{index} sur {total}",
+   "study.history.viewInHistory": "Voir dans l’Histoire",
+   "study.history.succession.bar": "Succession apostolique",
+-  "study.history.succession.title": "De Bartholomée jusqu’au Christ",
+-  "study.history.succession.lede": "Chaque évêque de Constantinople, l’un après l’autre, jusqu’à l’apôtre André, que le Christ a appelé. La liste est celle du Patriarcat œcuménique lui-même.",
++  "study.history.succession.title": "Du Christ à aujourd’hui",
++  "study.history.succession.lede": "Chaque Église, le saint avec qui elle a commencé, et son évêque aujourd’hui.",
++  "study.history.succession.lineLede": "Ses évêques, l’un après l’autre, de {first} à {last} aujourd’hui.",
++  "study.history.succession.lineLedeUntil": "Ses évêques, l’un après l’autre, de {first} à {last}, jusqu’en {year}.",
++  "study.history.succession.nameToday": "{name} aujourd’hui",
++  "study.history.succession.nameUntil": "{name}, jusqu’en {year}",
+   "study.history.succession.today": "Aujourd’hui",
+   "study.history.succession.since": "Depuis {year}",
+   "study.history.succession.tradition": "Avant Métrophane, la lignée relève de la tradition de l’Église : ses évêques sont connus par des listes plus tardives, non par des écrits de leur temps.",
+@@ -2505,7 +2509,32 @@
+   "study.history.succession.now.antioch": "Jean X",
+   "study.history.succession.now.alexandria": "Théodore II",
+   "study.history.succession.now.constantinople": "Bartholomée",
+-  "study.history.succession.door": "Tous les évêques de Constantinople, jusqu’à l’apôtre André",
++  "study.history.succession.door": "Les Églises des Apôtres, et leurs évêques aujourd’hui",
++  "study.history.succession.bishopOf": "Évêque de {church}",
++  "study.history.succession.inLine": "Dans la lignée de l’Église de {church}",
++  "study.history.succession.through": "La lignée de {church} remonte par ici",
++  "study.history.succession.before": "Avant lui",
++  "study.history.succession.after": "Après lui",
++  "study.history.succession.sure.jerusalem": "D’environ 107 à 185, les noms de ses évêques viennent d’Eusèbe, le premier historien de l’Église, qui n’avait pas d’années pour eux.",
++  "study.history.succession.sure.antioch": "Pour les trois premiers siècles, la plupart des années sont une supposition des savants, et de 742 à 1543 son Église garde un ancien compte dont les années ne sont pas certaines.",
++  "study.history.succession.sure.alexandria": "On ne sait presque rien de ses Patriarches de 652 à 727, et de la fin du XIe siècle au XVe, beaucoup d’années, et même quelques noms, ne sont pas certains.",
++  "study.history.succession.sure.rome": "Pour les deux premiers siècles, les années où chaque évêque a commencé et fini ne sont pas certaines, comme le dit la liste même de Rome.",
++  "study.history.succession.sure.cyprus": "L’Église nomme chaque Archevêque trouvé dans les sources. Un intervalle vide ne veut donc pas dire qu’il n’y en avait pas.",
++  "study.history.succession.sure.greece": "Peu d’évêques d’Athènes avant 693 sont connus par leur nom. De là jusqu’en 1182, on les connaît par des mots écrits sur le Parthénon, alors leur cathédrale, qui sont difficiles à lire.",
++  "study.history.succession.sure.georgia": "Jusqu’au XIIe siècle, la plupart des années sont approximatives, et beaucoup d’évêques ne sont datés qu’à dix ans près.",
++  "study.history.succession.sure.bulgaria": "Les noms de beaucoup de ses Patriarches avant 1394 sont perdus, comme l’Église elle-même le dit, et la plupart des années d’avant ne sont pas certaines.",
++  "study.history.succession.sure.russia": "Son premier Métropolite, saint Michel, est connu par la tradition de l’Église, et quelques-unes des années avant 1281 ne sont pas certaines.",
++  "study.history.succession.sure.serbia": "Des Patriarches entre 1391 et 1463, on ne connaît guère que les noms.",
++  "study.history.succession.sure.romania": "Peu de documents du XVe siècle nomment ses Métropolites. Quelques-uns de leurs noms et de leurs années ne sont donc pas certains.",
++  "study.history.succession.gap.antioch": "Pendant quarante ans, sous les califes, aucun Patriarche ne put être choisi.",
++  "study.history.succession.gap.cyprus": "En 1260, le Pape abolit le siège de l’Archevêque. Il fut rétabli en 1571.",
++  "study.history.succession.gap.georgia": "En 1811, la charge de Catholicos-Patriarche fut abolie, et des exarques sous le Saint-Synode de Russie gouvernèrent l’Église jusqu’en 1917.",
++  "study.history.succession.gap.ohrid": "En 1018, l’Empereur prit Ohrid et y établit un archevêque. La lignée continue à Tarnovo en 1186.",
++  "study.history.succession.gap.tarnovo": "Les Ottomans avaient pris Tarnovo, et saint Euthyme fut envoyé en exil. Il n’y eut plus de Patriarche ni d’Exarque bulgare jusqu’en 1872.",
++  "study.history.succession.gap.synod": "Le Saint-Synode gouverna l’Église, sous un président qu’il élisait.",
++  "study.history.succession.gap.peter": "Aucun Patriarche ne fut choisi, par la volonté du tsar Pierre. Un locum tenens garda le siège jusqu’en 1721, puis le Très-Saint-Synode gouverna l’Église.",
++  "study.history.succession.gap.tikhon": "Après saint Tikhon, aucun Patriarche ne fut choisi jusqu’en 1943. Saint Pierre (Polianski), hiéromartyr, était le locum tenens du siège et fut fusillé en 1937. Son jour est le 27 septembre.",
++  "study.history.succession.gap.serbia": "Le Patriarcat fut aboli, et l’Église serbe vécut en plusieurs parties, chacune avec son propre chef.",
+   "study.florilegium.addTo": "Ajouter à un florilège",
+   "study.florilegium.backToYours": "Retour à vos recueils",
+   "study.florilegium.beginNew": "Commencer un nouveau recueil",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index a9177b6776cdcefb18905a0a5a565238be27d5a6..81a7baa2ab4899906904322441b0d37ce2e30795 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} / {total}",
+   "study.history.viewInHistory": "Megtekintés a Történelemben",
+   "study.history.succession.bar": "Apostoli folytonosság",
+-  "study.history.succession.title": "Bartholomaiosztól vissza Krisztusig",
+-  "study.history.succession.lede": "Konstantinápoly minden püspöke sorban, vissza egészen András apostolig, akit Krisztus elhívott. A lista magáé az Egyetemes Patriarchátusé.",
++  "study.history.succession.title": "Krisztustól máig",
++  "study.history.succession.lede": "Minden Egyház, a szent, akivel kezdődött, és a mai püspöke.",
++  "study.history.succession.lineLede": "Püspökei sorban: az első {first}, ma {last}.",
++  "study.history.succession.lineLedeUntil": "Püspökei sorban: az első {first}, az utolsó {last}, {year}-ig.",
++  "study.history.succession.nameToday": "{name} ma",
++  "study.history.succession.nameUntil": "{name}, {year}-ig",
+   "study.history.succession.today": "Ma",
+   "study.history.succession.since": "{year} óta",
+   "study.history.succession.tradition": "Metrophanész előtt a sor az Egyház hagyománya: püspökeit későbbi listákból ismerjük, nem saját koruk írásaiból.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "X. János",
+   "study.history.succession.now.alexandria": "II. Teodór",
+   "study.history.succession.now.constantinople": "Bartholomaiosz",
+-  "study.history.succession.door": "Konstantinápoly minden püspöke, vissza András apostolig",
++  "study.history.succession.door": "Az apostolok Egyházai és mai püspökeik",
++  "study.history.succession.bishopOf": "Püspök: {church}",
++  "study.history.succession.inLine": "Az Egyház sorában: {church}",
++  "study.history.succession.through": "{church} Egyházának sora innen vezet vissza",
++  "study.history.succession.before": "Előtte",
++  "study.history.succession.after": "Utána",
++  "study.history.succession.sure.jerusalem": "Körülbelül 107-től 185-ig püspökeinek neve Euszebiosztól, az Egyház első történetírójától származik, akinek nem voltak évszámai róluk.",
++  "study.history.succession.sure.antioch": "Az első három században a legtöbb évszám a tudósok feltevése, 742 és 1543 között pedig Egyháza egy régi számítást őriz, amelynek évei nem biztosak.",
++  "study.history.succession.sure.alexandria": "A 652 és 727 közötti pátriárkáiról szinte semmit sem tudunk, a 11. század végétől a 15. századig pedig sok évszám, sőt néhány név sem biztos.",
++  "study.history.succession.sure.rome": "Az első két században nem biztosak az évek, amikor az egyes püspökök szolgálata kezdődött és véget ért, ahogy Róma saját listája is mondja.",
++  "study.history.succession.sure.cyprus": "Az Egyház minden érseket megnevez, akit a forrásokban talált, ezért egy üres szakasz nem jelenti azt, hogy nem volt senki.",
++  "study.history.succession.sure.greece": "A 693 előtti athéni püspökök közül keveset ismerünk név szerint. Attól kezdve 1182-ig a Parthenónra, akkori székesegyházukra írt szavakból ismerjük őket, amelyek nehezen olvashatók.",
++  "study.history.succession.sure.georgia": "A 12. századig a legtöbb évszám hozzávetőleges, és sok püspök csak évtizedre pontosan datálható.",
++  "study.history.succession.sure.bulgaria": "Sok 1394 előtti pátriárkájának neve elveszett, ahogy maga az Egyház mondja, és a korábbi évszámok többsége nem biztos.",
++  "study.history.succession.sure.russia": "Első metropolitáját, Szent Mihályt az Egyház hagyományából ismerjük, és az 1281 előtti évszámok némelyike nem biztos.",
++  "study.history.succession.sure.serbia": "Az 1391 és 1463 közötti pátriárkákról a nevükön kívül keveset tudunk.",
++  "study.history.succession.sure.romania": "A 15. századból kevés irat nevezi meg metropolitáit, ezért néhány nevük és évszámuk nem biztos.",
++  "study.history.succession.gap.antioch": "A kalifák alatt negyven éven át nem lehetett pátriárkát választani.",
++  "study.history.succession.gap.cyprus": "1260-ban a pápa eltörölte az érseki széket. 1571-ben állították fel újra.",
++  "study.history.succession.gap.georgia": "1811-ben eltörölték a katolikosz-pátriárka hivatalát, és 1917-ig az Orosz Szent Szinódus alá rendelt exarchák kormányozták az Egyházat.",
++  "study.history.succession.gap.ohrid": "1018-ban a császár bevette Ohridot, és érseket állított oda. A sor 1186-ban Tarnovóban folytatódik.",
++  "study.history.succession.gap.tarnovo": "Az oszmánok bevették Tarnovót, Szent Euthimioszt pedig száműzték. 1872-ig nem volt többé bolgár pátriárka vagy exarcha.",
++  "study.history.succession.gap.synod": "Az Egyházat a Szent Szinódus kormányozta, az általa választott elnök alatt.",
++  "study.history.succession.gap.peter": "Péter cár akaratából nem választottak pátriárkát. 1721-ig helytartó őrizte a széket, azután a Legszentebb Szinódus kormányozta az Egyházat.",
++  "study.history.succession.gap.tikhon": "Szent Tyihon után 1943-ig nem választottak pátriárkát. Szent Péter (Poljanszkij) hieromártír volt a szék helytartója, és 1937-ben agyonlőtték. Emléknapja szeptember 27.",
++  "study.history.succession.gap.serbia": "A Patriarchátust eltörölték, és a Szerb Egyház több részben élt, mindegyik a maga fejével.",
+   "study.florilegium.addTo": "Hozzáadás egy florilégiumhoz",
+   "study.florilegium.backToYours": "Vissza a gyűjteményeihez",
+   "study.florilegium.beginNew": "Új gyűjtemény kezdése",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 35a909726c683fce44fb6d62fdadbe6cc02c69b4..9172deabc5874e203de31ea16fa382dc3b7de6a6 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -2482,8 +2482,12 @@
+   "study.history.pictureOf": "{index} dari {total}",
+   "study.history.viewInHistory": "Lihat di Sejarah",
+   "study.history.succession.bar": "Suksesi apostolik",
+-  "study.history.succession.title": "Dari Bartolomeus kembali kepada Kristus",
+-  "study.history.succession.lede": "Setiap uskup Konstantinopel secara berurutan, kembali sampai kepada Rasul Andreas, yang dipanggil oleh Kristus. Daftar ini milik Patriarkat Ekumenis sendiri.",
++  "study.history.succession.title": "Dari Kristus sampai hari ini",
++  "study.history.succession.lede": "Setiap Gereja, orang kudus yang mengawalinya, dan uskupnya hari ini.",
++  "study.history.succession.lineLede": "Uskup-uskupnya secara berurutan, dari {first} sampai {last} hari ini.",
++  "study.history.succession.lineLedeUntil": "Uskup-uskupnya secara berurutan, dari {first} sampai {last}, hingga {year}.",
++  "study.history.succession.nameToday": "{name} hari ini",
++  "study.history.succession.nameUntil": "{name}, hingga {year}",
+   "study.history.succession.today": "Hari ini",
+   "study.history.succession.since": "Sejak {year}",
+   "study.history.succession.tradition": "Sebelum Metrofanes, garis ini adalah tradisi Gereja: para uskupnya dikenal dari daftar yang lebih kemudian, bukan dari tulisan pada zaman mereka sendiri.",
+@@ -2500,7 +2504,32 @@
+   "study.history.succession.now.antioch": "Yohanes X",
+   "study.history.succession.now.alexandria": "Teodoros II",
+   "study.history.succession.now.constantinople": "Bartolomeus",
+-  "study.history.succession.door": "Semua uskup Konstantinopel, kembali sampai kepada Rasul Andreas",
++  "study.history.succession.door": "Gereja-Gereja para Rasul, dan uskup-uskupnya hari ini",
++  "study.history.succession.bishopOf": "Uskup {church}",
++  "study.history.succession.inLine": "Dalam garis Gereja {church}",
++  "study.history.succession.through": "Garis {church} kembali melalui sini",
++  "study.history.succession.before": "Sebelum dia",
++  "study.history.succession.after": "Sesudah dia",
++  "study.history.succession.sure.jerusalem": "Dari sekitar tahun 107 sampai 185, nama para uskupnya berasal dari Eusebius, sejarawan pertama Gereja, yang tidak mempunyai tahun mereka.",
++  "study.history.succession.sure.antioch": "Dalam tiga abad pertama kebanyakan tahun adalah perkiraan para ahli, dan dari 742 sampai 1543 Gerejanya menyimpan hitungan kuno yang tahunnya tidak pasti.",
++  "study.history.succession.sure.alexandria": "Hampir tidak ada yang diketahui tentang para Patriarknya dari 652 sampai 727, dan dari akhir abad ke-11 sampai abad ke-15 banyak tahun, bahkan beberapa nama, tidak pasti.",
++  "study.history.succession.sure.rome": "Dalam dua abad pertama, tahun ketika setiap uskup mulai dan berakhir tidak pasti, seperti dikatakan daftar Roma sendiri.",
++  "study.history.succession.sure.cyprus": "Gereja menyebut setiap Uskup Agung yang ditemukan dalam sumber-sumber, jadi rentang yang kosong tidak berarti tidak ada seorang pun.",
++  "study.history.succession.sure.greece": "Hanya sedikit uskup Athena sebelum 693 yang dikenal namanya. Sejak itu sampai 1182 mereka dikenal dari kata-kata yang ditulis di Parthenon, waktu itu katedral mereka, yang sulit dibaca.",
++  "study.history.succession.sure.georgia": "Sampai abad ke-12 kebanyakan tahun adalah perkiraan, dan banyak uskup hanya diketahui dasawarsanya.",
++  "study.history.succession.sure.bulgaria": "Nama banyak Patriarknya sebelum 1394 telah hilang, seperti dikatakan Gereja sendiri, dan kebanyakan tahun sebelum itu tidak pasti.",
++  "study.history.succession.sure.russia": "Metropolit pertamanya, Santo Mikhael, dikenal dari tradisi Gereja, dan beberapa tahun sebelum 1281 tidak pasti.",
++  "study.history.succession.sure.serbia": "Tentang para Patriark antara 1391 dan 1463, sedikit yang diketahui selain nama mereka.",
++  "study.history.succession.sure.romania": "Hanya sedikit naskah abad ke-15 yang menyebut para Metropolitnya, sehingga beberapa nama dan tahun mereka tidak pasti.",
++  "study.history.succession.gap.antioch": "Selama empat puluh tahun, di bawah para khalifah, tidak ada Patriark yang dapat dipilih.",
++  "study.history.succession.gap.cyprus": "Pada tahun 1260 Paus menghapus takhta Uskup Agung. Takhta itu didirikan lagi pada tahun 1571.",
++  "study.history.succession.gap.georgia": "Pada tahun 1811 jabatan Katolikos-Patriark dihapus, dan para eksark di bawah Sinode Suci Rusia memimpin Gereja sampai 1917.",
++  "study.history.succession.gap.ohrid": "Pada tahun 1018 Kaisar merebut Ohrid dan menempatkan seorang uskup agung di sana. Garis ini berlanjut di Tarnovo pada tahun 1186.",
++  "study.history.succession.gap.tarnovo": "Kesultanan Utsmaniyah telah merebut Tarnovo, dan Santo Eutimius dibuang ke pengasingan. Tidak ada lagi Patriark atau Eksark Bulgaria sampai 1872.",
++  "study.history.succession.gap.synod": "Sinode Suci memimpin Gereja, di bawah seorang ketua yang dipilihnya.",
++  "study.history.succession.gap.peter": "Tidak ada Patriark yang dipilih, atas kehendak Tsar Petrus. Seorang locum tenens menjaga takhta itu sampai 1721, lalu Sinode Mahakudus memimpin Gereja.",
++  "study.history.succession.gap.tikhon": "Setelah Santo Tikhon tidak ada Patriark yang dipilih sampai 1943. Santo Petrus (Polyansky), hieromartir, adalah locum tenens takhta itu, dan ditembak mati pada tahun 1937. Harinya adalah 27 September.",
++  "study.history.succession.gap.serbia": "Patriarkat dihapus, dan Gereja Serbia hidup dalam beberapa bagian, masing-masing dengan pemimpinnya sendiri.",
+   "study.florilegium.addTo": "Tambahkan ke florilegium",
+   "study.florilegium.backToYours": "Kembali ke kumpulan Anda",
+   "study.florilegium.beginNew": "Mulai kumpulan baru",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 73a362679524f82423bf98b43b49b93621446e08..7b35743e5d35dbb81e85bb13910b944c1c9fcfd4 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -2486,8 +2486,12 @@
+   "study.history.pictureOf": "{index} di {total}",
+   "study.history.viewInHistory": "Vedi nella Storia",
+   "study.history.succession.bar": "Successione apostolica",
+-  "study.history.succession.title": "Da Bartolomeo fino a Cristo",
+-  "study.history.succession.lede": "Ogni vescovo di Costantinopoli, uno dopo l’altro, fino all’apostolo Andrea, che Cristo chiamò. L’elenco è quello del Patriarcato ecumenico stesso.",
++  "study.history.succession.title": "Da Cristo a oggi",
++  "study.history.succession.lede": "Ogni Chiesa, il santo con cui ebbe inizio e il suo vescovo oggi.",
++  "study.history.succession.lineLede": "I suoi vescovi, uno dopo l’altro, da {first} a {last} oggi.",
++  "study.history.succession.lineLedeUntil": "I suoi vescovi, uno dopo l’altro, da {first} a {last}, fino al {year}.",
++  "study.history.succession.nameToday": "{name} oggi",
++  "study.history.succession.nameUntil": "{name}, fino al {year}",
+   "study.history.succession.today": "Oggi",
+   "study.history.succession.since": "Dal {year}",
+   "study.history.succession.tradition": "Prima di Metrofane, la linea è tradizione della Chiesa: i suoi vescovi sono noti da elenchi più tardi, non da scritti del loro tempo.",
+@@ -2504,7 +2508,32 @@
+   "study.history.succession.now.antioch": "Giovanni X",
+   "study.history.succession.now.alexandria": "Teodoro II",
+   "study.history.succession.now.constantinople": "Bartolomeo",
+-  "study.history.succession.door": "Tutti i vescovi di Costantinopoli, fino all’apostolo Andrea",
++  "study.history.succession.door": "Le Chiese degli Apostoli e i loro vescovi oggi",
++  "study.history.succession.bishopOf": "Vescovo di {church}",
++  "study.history.succession.inLine": "Nella linea della Chiesa di {church}",
++  "study.history.succession.through": "La linea di {church} risale attraverso qui",
++  "study.history.succession.before": "Prima di lui",
++  "study.history.succession.after": "Dopo di lui",
++  "study.history.succession.sure.jerusalem": "Dal 107 circa al 185 i nomi dei suoi vescovi vengono da Eusebio, il primo storico della Chiesa, che per loro non aveva gli anni.",
++  "study.history.succession.sure.antioch": "Nei primi tre secoli la maggior parte degli anni è una congettura degli studiosi, e dal 742 al 1543 la sua Chiesa conserva un antico computo i cui anni non sono certi.",
++  "study.history.succession.sure.alexandria": "Dei suoi Patriarchi dal 652 al 727 non si sa quasi nulla, e dalla fine dell’XI secolo al XV molti anni, e perfino alcuni nomi, non sono certi.",
++  "study.history.succession.sure.rome": "Nei primi due secoli gli anni in cui ogni vescovo cominciò e finì non sono certi, come dice l’elenco stesso di Roma.",
++  "study.history.succession.sure.cyprus": "La Chiesa nomina ogni Arcivescovo trovato nelle fonti, perciò un tratto vuoto non significa che non ce ne fosse nessuno.",
++  "study.history.succession.sure.greece": "Pochi dei vescovi di Atene prima del 693 sono noti per nome. Da allora al 1182 sono noti da parole scritte sul Partenone, allora la loro cattedrale, difficili da leggere.",
++  "study.history.succession.sure.georgia": "Fino al XII secolo la maggior parte degli anni è approssimativa, e molti dei vescovi sono datati solo a un decennio.",
++  "study.history.succession.sure.bulgaria": "I nomi di molti dei suoi Patriarchi prima del 1394 sono perduti, come dice la Chiesa stessa, e la maggior parte degli anni precedenti non è certa.",
++  "study.history.succession.sure.russia": "Il suo primo Metropolita, san Michele, è noto dalla tradizione della Chiesa, e alcuni degli anni prima del 1281 non sono certi.",
++  "study.history.succession.sure.serbia": "Dei Patriarchi tra il 1391 e il 1463 si sa poco oltre ai nomi.",
++  "study.history.succession.sure.romania": "Pochi documenti del XV secolo nominano i suoi Metropoliti, perciò alcuni dei loro nomi e anni non sono certi.",
++  "study.history.succession.gap.antioch": "Per quarant’anni, sotto i califfi, non si poté scegliere alcun Patriarca.",
++  "study.history.succession.gap.cyprus": "Nel 1260 il Papa abolì la sede dell’Arcivescovo. Fu ristabilita nel 1571.",
++  "study.history.succession.gap.georgia": "Nel 1811 fu abolito l’ufficio di Catholicos-Patriarca, e degli esarchi sotto il Santo Sinodo di Russia governarono la Chiesa fino al 1917.",
++  "study.history.succession.gap.ohrid": "Nel 1018 l’Imperatore prese Ocrida e vi pose un arcivescovo. La linea continua a Tarnovo nel 1186.",
++  "study.history.succession.gap.tarnovo": "Gli Ottomani avevano preso Tarnovo, e sant’Eutimio fu mandato in esilio. Non ci fu più un Patriarca o un Esarca bulgaro fino al 1872.",
++  "study.history.succession.gap.synod": "Il Santo Sinodo governò la Chiesa, sotto un presidente che esso stesso eleggeva.",
++  "study.history.succession.gap.peter": "Nessun Patriarca fu scelto, per volontà dello zar Pietro. Un locum tenens custodì la sede fino al 1721, poi il Santissimo Sinodo governò la Chiesa.",
++  "study.history.succession.gap.tikhon": "Dopo san Tichon nessun Patriarca fu scelto fino al 1943. San Pietro (Poljanskij), ieromartire, era il locum tenens della sede e fu fucilato nel 1937. Il suo giorno è il 27 settembre.",
++  "study.history.succession.gap.serbia": "Il Patriarcato fu abolito, e la Chiesa serba visse in più parti, ciascuna con il proprio capo.",
+   "study.florilegium.addTo": "Aggiungi a un florilegio",
+   "study.florilegium.backToYours": "Torna alle tue raccolte",
+   "study.florilegium.beginNew": "Inizia una nuova raccolta",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index d98799d3cae74f1242a5e1cea2db521a57e585e3..5fdb9c303edb75631d977609a0929402f4034323 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} / {total}",
+   "study.history.viewInHistory": "იხილეთ ისტორიაში",
+   "study.history.succession.bar": "სამოციქულო მემკვიდრეობა",
+-  "study.history.succession.title": "ბართლომედან ქრისტემდე",
+-  "study.history.succession.lede": "კონსტანტინოპოლის ყოველი ეპისკოპოსი რიგრიგობით, ანდრია მოციქულამდე, რომელიც ქრისტემ მოუწოდა. სია თავად მსოფლიო საპატრიარქოსია.",
++  "study.history.succession.title": "ქრისტედან დღემდე",
++  "study.history.succession.lede": "ყოველი ეკლესია, წმინდანი, რომლითაც ის დაიწყო, და მისი ეპისკოპოსი დღეს.",
++  "study.history.succession.lineLede": "მისი ეპისკოპოსები რიგრიგობით: პირველი {first}, დღეს {last}.",
++  "study.history.succession.lineLedeUntil": "მისი ეპისკოპოსები რიგრიგობით: პირველი {first}, ბოლო {last}, {year} წლამდე.",
++  "study.history.succession.nameToday": "{name} დღეს",
++  "study.history.succession.nameUntil": "{name}, {year} წლამდე",
+   "study.history.succession.today": "დღეს",
+   "study.history.succession.since": "{year} წლიდან",
+   "study.history.succession.tradition": "მიტროფანემდე ეს რიგი ეკლესიის გადმოცემაა: მისი ეპისკოპოსები ცნობილია გვიანდელი სიებიდან და არა თავიანთი დროის წერილობითი წყაროებიდან.",
+@@ -2497,12 +2501,37 @@
+   "study.history.succession.saint.constantinople": "წმ. ანდრია",
+   "study.history.succession.church.jerusalem": "იერუსალიმი",
+   "study.history.succession.church.alexandria": "ალექსანდრია",
+-  "study.history.succession.church.constantinople": "კონსტანტინო\u00adპოლი",
++  "study.history.succession.church.constantinople": "კონსტანტინო­პოლი",
+   "study.history.succession.now.jerusalem": "თეოფილე III",
+   "study.history.succession.now.antioch": "იოანე X",
+   "study.history.succession.now.alexandria": "თეოდორე II",
+   "study.history.succession.now.constantinople": "ბართლომე",
+-  "study.history.succession.door": "კონსტანტინოპოლის ყველა ეპისკოპოსი, ანდრია მოციქულამდე",
++  "study.history.succession.door": "მოციქულთა ეკლესიები და მათი ეპისკოპოსები დღეს",
++  "study.history.succession.bishopOf": "ეპისკოპოსი: {church}",
++  "study.history.succession.inLine": "ეკლესიის რიგში: {church}",
++  "study.history.succession.through": "ეკლესიის რიგი აქედან მიდის უკან: {church}",
++  "study.history.succession.before": "მის წინ",
++  "study.history.succession.after": "მის შემდეგ",
++  "study.history.succession.sure.jerusalem": "დაახლოებით 107 წლიდან 185 წლამდე მისი ეპისკოპოსების სახელები მოდის ევსევისგან, ეკლესიის პირველი ისტორიკოსისგან, რომელსაც მათი წლები არ ჰქონდა.",
++  "study.history.succession.sure.antioch": "პირველ სამ საუკუნეში წლების უმეტესობა მკვლევართა ვარაუდია, ხოლო 742 წლიდან 1543 წლამდე მისი ეკლესია ინახავს ძველ ათვლას, რომლის წლებიც არ არის ზუსტი.",
++  "study.history.succession.sure.alexandria": "652 წლიდან 727 წლამდე მის პატრიარქებზე თითქმის არაფერია ცნობილი, ხოლო XI საუკუნის ბოლოდან XV საუკუნემდე ბევრი წელი და ზოგი სახელიც კი არ არის ზუსტი.",
++  "study.history.succession.sure.rome": "პირველ ორ საუკუნეში წლები, როცა თითოეულმა ეპისკოპოსმა დაიწყო და დაასრულა, არ არის ზუსტი, როგორც თავად რომის სია ამბობს.",
++  "study.history.succession.sure.cyprus": "ეკლესია ასახელებს წყაროებში ნაპოვნ ყოველ მთავარეპისკოპოსს, ამიტომ ცარიელი მონაკვეთი არ ნიშნავს, რომ არავინ იყო.",
++  "study.history.succession.sure.greece": "693 წლამდე ათენის ეპისკოპოსთაგან ცოტაა ცნობილი სახელით. იქიდან 1182 წლამდე ისინი ცნობილია პართენონზე, მაშინ მათ საკათედრო ტაძარზე, დაწერილი სიტყვებიდან, რომელთა წაკითხვაც ძნელია.",
++  "study.history.succession.sure.georgia": "XII საუკუნემდე წლების უმეტესობა მიახლოებითია და ბევრი ეპისკოპოსი მხოლოდ ათწლეულის სიზუსტით თარიღდება.",
++  "study.history.succession.sure.bulgaria": "1394 წლამდე მისი ბევრი პატრიარქის სახელი დაკარგულია, როგორც თავად ეკლესია ამბობს, და უფრო ადრეული წლების უმეტესობა არ არის ზუსტი.",
++  "study.history.succession.sure.russia": "მისი პირველი მიტროპოლიტი, წმინდა მიქაელი, ცნობილია ეკლესიის გადმოცემით, ხოლო 1281 წლამდე ზოგი წელი არ არის ზუსტი.",
++  "study.history.succession.sure.serbia": "1391 და 1463 წლებს შორის პატრიარქებზე მათი სახელების გარდა ცოტა რამ არის ცნობილი.",
++  "study.history.succession.sure.romania": "XV საუკუნის ცოტა საბუთი ასახელებს მის მიტროპოლიტებს, ამიტომ მათი ზოგი სახელი და წელი არ არის ზუსტი.",
++  "study.history.succession.gap.antioch": "ორმოცი წლის განმავლობაში, ხალიფების დროს, პატრიარქის არჩევა შეუძლებელი იყო.",
++  "study.history.succession.gap.cyprus": "1260 წელს რომის პაპმა მთავარეპისკოპოსის კათედრა გააუქმა. ის კვლავ დაარსდა 1571 წელს.",
++  "study.history.succession.gap.georgia": "1811 წელს კათოლიკოს-პატრიარქის პატივი გაუქმდა და 1917 წლამდე ეკლესიას განაგებდნენ რუსეთის წმინდა სინოდს დაქვემდებარებული ეგზარქოსები.",
++  "study.history.succession.gap.ohrid": "1018 წელს იმპერატორმა აიღო ოხრიდი და იქ მთავარეპისკოპოსი დაადგინა. რიგი გრძელდება ტირნოვოში 1186 წელს.",
++  "study.history.succession.gap.tarnovo": "ოსმალებს ტირნოვო აღებული ჰქონდათ და წმინდა ეფთვიმე გადაასახლეს. 1872 წლამდე ბულგარელი პატრიარქი ან ეგზარქოსი აღარ ყოფილა.",
++  "study.history.succession.gap.synod": "ეკლესიას განაგებდა წმინდა სინოდი, მის მიერ არჩეული თავმჯდომარით.",
++  "study.history.succession.gap.peter": "პატრიარქი არ აურჩევიათ მეფე პეტრეს ნებით. 1721 წლამდე კათედრას მოსაყდრე იცავდა, შემდეგ კი ეკლესიას უწმინდესი სინოდი განაგებდა.",
++  "study.history.succession.gap.tikhon": "წმინდა ტიხონის შემდეგ 1943 წლამდე პატრიარქი არ აურჩევიათ. მღვდელმოწამე პეტრე (პოლიანსკი) კათედრის მოსაყდრე იყო და 1937 წელს დახვრიტეს. მისი დღეა 27 სექტემბერი.",
++  "study.history.succession.gap.serbia": "საპატრიარქო გაუქმდა და სერბეთის ეკლესია რამდენიმე ნაწილად ცხოვრობდა, თითოეული თავისი მეთაურით.",
+   "study.florilegium.addTo": "დამატება ფლორილეგიუმში",
+   "study.florilegium.backToYours": "დაბრუნება თქვენს კრებულებში",
+   "study.florilegium.beginNew": "ახალი კრებულის დაწყება",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index db26fb33f20fc3c8803d369e300eb91a18c01038..cca3a9b54d9b0d19a7c2e6b4a5f8708ff713255a 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{total} मध्ये {index}",
+   "study.history.viewInHistory": "इतिहासमा हेर्नुहोस्",
+   "study.history.succession.bar": "प्रेरितीय उत्तराधिकार",
+-  "study.history.succession.title": "बार्थोलोमाइदेखि ख्रीष्टसम्म",
+-  "study.history.succession.lede": "कन्स्टान्टिनोपलका प्रत्येक बिशप क्रमशः, ख्रीष्टले बोलाउनुभएका प्रेरित अन्द्रियाससम्म। यो सूची विश्वव्यापी पेट्रियार्केटको आफ्नै हो।",
++  "study.history.succession.title": "ख्रीष्टदेखि आजसम्म",
++  "study.history.succession.lede": "प्रत्येक मण्डली, त्यो सुरु भएको सन्त, र आजका यसका बिशप।",
++  "study.history.succession.lineLede": "यसका बिशपहरू क्रमशः, {first} देखि आज {last} सम्म।",
++  "study.history.succession.lineLedeUntil": "यसका बिशपहरू क्रमशः, {first} देखि {last} सम्म, {year} सम्म।",
++  "study.history.succession.nameToday": "आज {name}",
++  "study.history.succession.nameUntil": "{name}, {year} सम्म",
+   "study.history.succession.today": "आज",
+   "study.history.succession.since": "{year} देखि",
+   "study.history.succession.tradition": "मेट्रोफेनसभन्दा अघि यो वंश मण्डलीको परम्परा हो: यसका बिशपहरू पछिका सूचीहरूबाट चिनिन्छन्, आफ्नै समयका लेखहरूबाट होइन।",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "यूहन्ना दशौँ",
+   "study.history.succession.now.alexandria": "थियोडोरस दोस्रो",
+   "study.history.succession.now.constantinople": "बार्थोलोमाइ",
+-  "study.history.succession.door": "कन्स्टान्टिनोपलका सबै बिशपहरू, प्रेरित अन्द्रियाससम्म",
++  "study.history.succession.door": "प्रेरितहरूका मण्डलीहरू, र आजका तिनका बिशपहरू",
++  "study.history.succession.bishopOf": "{church} का बिशप",
++  "study.history.succession.inLine": "{church} को मण्डलीको वंशमा",
++  "study.history.succession.through": "{church} को वंश यहीँबाट पछाडि जान्छ",
++  "study.history.succession.before": "उहाँभन्दा अघि",
++  "study.history.succession.after": "उहाँपछि",
++  "study.history.succession.sure.jerusalem": "करिब १०७ देखि १८५ सम्म यसका बिशपहरूका नाम मण्डलीका पहिलो इतिहासकार युसेबियसबाट आएका हुन्, जससँग तिनका वर्षहरू थिएनन्।",
++  "study.history.succession.sure.antioch": "पहिलो तीन शताब्दीका धेरैजसो वर्ष विद्वानहरूको अनुमान हुन्, र ७४२ देखि १५४३ सम्म यसको मण्डलीले एउटा पुरानो गणना राख्छ, जसका वर्षहरू निश्चित छैनन्।",
++  "study.history.succession.sure.alexandria": "६५२ देखि ७२७ सम्मका यसका पेट्रियार्कहरूबारे लगभग केही थाहा छैन, र ११औँ शताब्दीको अन्त्यदेखि १५औँ शताब्दीसम्म धेरै वर्ष, र केही नामसमेत, निश्चित छैनन्।",
++  "study.history.succession.sure.rome": "पहिलो दुई शताब्दीमा प्रत्येक बिशपले सुरु र अन्त्य गरेका वर्षहरू निश्चित छैनन्, जसो रोमको आफ्नै सूचीले भन्छ।",
++  "study.history.succession.sure.cyprus": "मण्डलीले स्रोतहरूमा भेटिएका प्रत्येक आर्चबिशपको नाम दिन्छ, त्यसैले खाली अवधिको अर्थ कोही थिएन भन्ने होइन।",
++  "study.history.succession.sure.greece": "६९३ अघिका एथेन्सका थोरै बिशपहरू मात्र नामले चिनिन्छन्। त्यसबेलादेखि ११८२ सम्म तिनीहरू पार्थेनन, त्यतिबेला तिनको क्याथेड्रल, मा लेखिएका पढ्न गाह्रा शब्दहरूबाट चिनिन्छन्।",
++  "study.history.succession.sure.georgia": "१२औँ शताब्दीसम्म धेरैजसो वर्ष अन्दाजी हुन्, र धेरै बिशपहरूको मिति दशकसम्म मात्र थाहा छ।",
++  "study.history.succession.sure.bulgaria": "मण्डली आफैँले भनेझैँ १३९४ अघिका यसका धेरै पेट्रियार्कहरूका नाम हराएका छन्, र त्यसअघिका धेरैजसो वर्ष निश्चित छैनन्।",
++  "study.history.succession.sure.russia": "यसका पहिला मेट्रोपोलिटन, सन्त माइकल, मण्डलीको परम्पराबाट चिनिन्छन्, र १२८१ अघिका केही वर्ष निश्चित छैनन्।",
++  "study.history.succession.sure.serbia": "१३९१ र १४६३ बीचका पेट्रियार्कहरूबारे तिनका नामबाहेक थोरै थाहा छ।",
++  "study.history.succession.sure.romania": "१५औँ शताब्दीका थोरै कागजातले यसका मेट्रोपोलिटनहरूको नाम दिन्छन्, त्यसैले तिनका केही नाम र वर्ष निश्चित छैनन्।",
++  "study.history.succession.gap.antioch": "चालीस वर्षसम्म, खलिफाहरूको शासनमा, कुनै पेट्रियार्क छान्न सकिएन।",
++  "study.history.succession.gap.cyprus": "१२६० मा पोपले आर्चबिशपको आसन हटाए। १५७१ मा त्यो फेरि स्थापित भयो।",
++  "study.history.succession.gap.georgia": "१८११ मा क्याथोलिकोस-पेट्रियार्कको पद हटाइयो, र १९१७ सम्म रूसको पवित्र सिनोडमुनिका एक्सार्कहरूले मण्डली चलाए।",
++  "study.history.succession.gap.ohrid": "१०१८ मा सम्राटले ओह्रिड लिए, र त्यहाँ एक आर्चबिशप राखे। वंश ११८६ मा टार्नोभोमा अघि बढ्छ।",
++  "study.history.succession.gap.tarnovo": "ओटोमनहरूले टार्नोभो लिएका थिए, र सन्त युथिमियसलाई निर्वासनमा पठाइयो। १८७२ सम्म फेरि कुनै बुल्गेरियाली पेट्रियार्क वा एक्सार्क भएनन्।",
++  "study.history.succession.gap.synod": "पवित्र सिनोडले आफैँले चुनेको अध्यक्षमुनि मण्डली चलायो।",
++  "study.history.succession.gap.peter": "जार पिटरको इच्छाले कुनै पेट्रियार्क छानिएन। १७२१ सम्म एक कार्यवाहकले आसन सम्हाले, र त्यसपछि परमपवित्र सिनोडले मण्डली चलायो।",
++  "study.history.succession.gap.tikhon": "सन्त टिखोनपछि १९४३ सम्म कुनै पेट्रियार्क छानिएन। पुरोहित-शहीद सन्त पिटर (पोल्यान्स्की) आसनका कार्यवाहक थिए, र १९३७ मा उहाँलाई गोली हानियो। उहाँको दिन सेप्टेम्बर २७ हो।",
++  "study.history.succession.gap.serbia": "पेट्रियार्केट हटाइयो, र सर्बियाली मण्डली धेरै भागमा बाँच्यो, प्रत्येकको आफ्नै प्रमुखसहित।",
+   "study.florilegium.addTo": "फ्लोरिलेजियममा थप्नुहोस्",
+   "study.florilegium.backToYours": "आफ्ना सङ्ग्रहहरूमा फर्कनुहोस्",
+   "study.florilegium.beginNew": "नयाँ सङ्ग्रह सुरु गर्नुहोस्",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 22c73a35bd928c3ff87befe73d7c63eb20aab325..b9732e3929a2dc4ccd93f53f47527f2f47849a1c 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -2524,8 +2524,12 @@
+   "study.history.pictureOf": "{index} z {total}",
+   "study.history.viewInHistory": "Zobacz w Historii",
+   "study.history.succession.bar": "Sukcesja apostolska",
+-  "study.history.succession.title": "Od Bartłomieja wstecz do Chrystusa",
+-  "study.history.succession.lede": "Każdy biskup Konstantynopola po kolei, aż do apostoła Andrzeja, którego powołał Chrystus. Lista pochodzi od samego Patriarchatu Ekumenicznego.",
++  "study.history.succession.title": "Od Chrystusa do dziś",
++  "study.history.succession.lede": "Każdy Kościół, święty, od którego się zaczął, i jego biskup dziś.",
++  "study.history.succession.lineLede": "Jego biskupi po kolei, od {first} do {last} dziś.",
++  "study.history.succession.lineLedeUntil": "Jego biskupi po kolei, od {first} do {last}, do roku {year}.",
++  "study.history.succession.nameToday": "{name} dziś",
++  "study.history.succession.nameUntil": "{name}, do roku {year}",
+   "study.history.succession.today": "Dziś",
+   "study.history.succession.since": "Od {year}",
+   "study.history.succession.tradition": "Przed Metrofanesem linia jest tradycją Kościoła: jej biskupów znamy z późniejszych list, nie z pism ich własnych czasów.",
+@@ -2542,7 +2546,32 @@
+   "study.history.succession.now.antioch": "Jan X",
+   "study.history.succession.now.alexandria": "Teodor II",
+   "study.history.succession.now.constantinople": "Bartłomiej",
+-  "study.history.succession.door": "Wszyscy biskupi Konstantynopola, aż do apostoła Andrzeja",
++  "study.history.succession.door": "Kościoły Apostołów i ich biskupi dziś",
++  "study.history.succession.bishopOf": "Biskup: {church}",
++  "study.history.succession.inLine": "W sukcesji Kościoła: {church}",
++  "study.history.succession.through": "Linia Kościoła {church} biegnie wstecz przez to miejsce",
++  "study.history.succession.before": "Przed nim",
++  "study.history.succession.after": "Po nim",
++  "study.history.succession.sure.jerusalem": "Od około 107 do 185 roku imiona jego biskupów pochodzą od Euzebiusza, pierwszego historyka Kościoła, który nie miał dla nich lat.",
++  "study.history.succession.sure.antioch": "W pierwszych trzech wiekach większość lat to przypuszczenie uczonych, a od 742 do 1543 roku Kościół ten zachowuje dawną rachubę, której lata nie są pewne.",
++  "study.history.succession.sure.alexandria": "O jego patriarchach od 652 do 727 roku nie wiadomo prawie nic, a od końca XI do XV wieku wiele lat, a nawet niektóre imiona, nie są pewne.",
++  "study.history.succession.sure.rome": "W pierwszych dwóch wiekach lata, w których każdy biskup zaczął i zakończył posługę, nie są pewne, jak mówi sama lista Rzymu.",
++  "study.history.succession.sure.cyprus": "Kościół wymienia każdego arcybiskupa znalezionego w źródłach, więc pusty odcinek nie znaczy, że nie było żadnego.",
++  "study.history.succession.sure.greece": "Niewielu biskupów Aten sprzed 693 roku znamy z imienia. Odtąd do 1182 roku znamy ich ze słów wypisanych na Partenonie, wówczas ich katedrze, które trudno odczytać.",
++  "study.history.succession.sure.georgia": "Do XII wieku większość lat jest przybliżona, a wielu biskupów datuje się tylko z dokładnością do dziesięciolecia.",
++  "study.history.succession.sure.bulgaria": "Imiona wielu jego patriarchów sprzed 1394 roku zaginęły, jak mówi sam Kościół, a większość wcześniejszych lat nie jest pewna.",
++  "study.history.succession.sure.russia": "Jego pierwszy metropolita, św. Michał, jest znany z tradycji Kościoła, a niektóre lata sprzed 1281 roku nie są pewne.",
++  "study.history.succession.sure.serbia": "O patriarchach między 1391 a 1463 rokiem niewiele wiadomo poza ich imionami.",
++  "study.history.succession.sure.romania": "Niewiele dokumentów z XV wieku wymienia jego metropolitów, więc niektóre ich imiona i lata nie są pewne.",
++  "study.history.succession.gap.antioch": "Przez czterdzieści lat, pod rządami kalifów, nie można było wybrać patriarchy.",
++  "study.history.succession.gap.cyprus": "W 1260 roku papież zniósł stolicę arcybiskupa. Ustanowiono ją ponownie w 1571 roku.",
++  "study.history.succession.gap.georgia": "W 1811 roku zniesiono urząd katolikosa-patriarchy i do 1917 roku Kościołem rządzili egzarchowie podlegli Świętemu Synodowi Rosji.",
++  "study.history.succession.gap.ohrid": "W 1018 roku cesarz zajął Ochrydę i ustanowił tam arcybiskupa. Linia biegnie dalej w Tyrnowie w 1186 roku.",
++  "study.history.succession.gap.tarnovo": "Osmanowie zajęli Tyrnowo, a św. Eutymiusza zesłano na wygnanie. Aż do 1872 roku nie było znów bułgarskiego patriarchy ani egzarchy.",
++  "study.history.succession.gap.synod": "Kościołem rządził Święty Synod pod przewodnictwem tego, kogo sam wybrał.",
++  "study.history.succession.gap.peter": "Patriarchy nie wybrano z woli cara Piotra. Do 1721 roku stolicy strzegł locum tenens, a potem Kościołem rządził Najświętszy Synod.",
++  "study.history.succession.gap.tikhon": "Po św. Tichonie patriarchy nie wybrano aż do 1943 roku. Św. Piotr (Polański), hieromęczennik, był locum tenens tej stolicy i został rozstrzelany w 1937 roku. Jego dzień to 27 września.",
++  "study.history.succession.gap.serbia": "Patriarchat zniesiono, a Kościół serbski żył w kilku częściach, z których każda miała własnego zwierzchnika.",
+   "study.florilegium.addTo": "Dodaj do florilegium",
+   "study.florilegium.backToYours": "Powrót do twoich zbiorów",
+   "study.florilegium.beginNew": "Rozpocznij nowy zbiór",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index e3338ed380a29ca60d44791f8c7dd4f1fb71176d..5662b0a0d55a50c199fd1bdb0e88aaff7f39fb51 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -2486,8 +2486,12 @@
+   "study.history.pictureOf": "{index} de {total}",
+   "study.history.viewInHistory": "Ver na História",
+   "study.history.succession.bar": "Sucessão apostólica",
+-  "study.history.succession.title": "De Bartolomeu até Cristo",
+-  "study.history.succession.lede": "Cada bispo de Constantinopla, um após o outro, até o apóstolo André, a quem Cristo chamou. A lista é a do próprio Patriarcado Ecumênico.",
++  "study.history.succession.title": "De Cristo até hoje",
++  "study.history.succession.lede": "Cada Igreja, o santo com quem ela começou e o seu bispo hoje.",
++  "study.history.succession.lineLede": "Seus bispos, um após o outro, de {first} até {last} hoje.",
++  "study.history.succession.lineLedeUntil": "Seus bispos, um após o outro, de {first} até {last}, até {year}.",
++  "study.history.succession.nameToday": "{name} hoje",
++  "study.history.succession.nameUntil": "{name}, até {year}",
+   "study.history.succession.today": "Hoje",
+   "study.history.succession.since": "Desde {year}",
+   "study.history.succession.tradition": "Antes de Metrófanes, a linha é tradição da Igreja: seus bispos são conhecidos por listas posteriores, não por escritos de seu próprio tempo.",
+@@ -2504,7 +2508,32 @@
+   "study.history.succession.now.antioch": "João X",
+   "study.history.succession.now.alexandria": "Teodoro II",
+   "study.history.succession.now.constantinople": "Bartolomeu",
+-  "study.history.succession.door": "Todos os bispos de Constantinopla, até o apóstolo André",
++  "study.history.succession.door": "As Igrejas dos Apóstolos e os seus bispos hoje",
++  "study.history.succession.bishopOf": "Bispo de {church}",
++  "study.history.succession.inLine": "Na linha da Igreja de {church}",
++  "study.history.succession.through": "A linha de {church} remonta por aqui",
++  "study.history.succession.before": "Antes dele",
++  "study.history.succession.after": "Depois dele",
++  "study.history.succession.sure.jerusalem": "De cerca de 107 até 185, os nomes de seus bispos vêm de Eusébio, o primeiro historiador da Igreja, que não tinha anos para eles.",
++  "study.history.succession.sure.antioch": "Nos três primeiros séculos a maioria dos anos é uma suposição dos estudiosos, e de 742 a 1543 sua Igreja guarda uma contagem antiga cujos anos não são certos.",
++  "study.history.succession.sure.alexandria": "Quase nada se sabe de seus Patriarcas de 652 a 727, e do fim do século XI até o XV muitos anos, e até alguns nomes, não são certos.",
++  "study.history.succession.sure.rome": "Nos dois primeiros séculos não são certos os anos em que cada bispo começou e terminou, como diz a própria lista de Roma.",
++  "study.history.succession.sure.cyprus": "A Igreja nomeia cada Arcebispo encontrado nas fontes, por isso um trecho vazio não significa que não houvesse nenhum.",
++  "study.history.succession.sure.greece": "Poucos dos bispos de Atenas antes de 693 são conhecidos pelo nome. Desde então até 1182 são conhecidos por palavras escritas no Partenon, então sua catedral, difíceis de ler.",
++  "study.history.succession.sure.georgia": "Até o século XII a maioria dos anos é aproximada, e muitos dos bispos são datados apenas por década.",
++  "study.history.succession.sure.bulgaria": "Os nomes de muitos de seus Patriarcas antes de 1394 se perderam, como diz a própria Igreja, e a maioria dos anos anteriores não é certa.",
++  "study.history.succession.sure.russia": "Seu primeiro Metropolita, São Miguel, é conhecido pela tradição da Igreja, e alguns dos anos antes de 1281 não são certos.",
++  "study.history.succession.sure.serbia": "Dos Patriarcas entre 1391 e 1463 pouco se sabe além dos nomes.",
++  "study.history.succession.sure.romania": "Poucos documentos do século XV nomeiam seus Metropolitas, por isso alguns de seus nomes e anos não são certos.",
++  "study.history.succession.gap.antioch": "Durante quarenta anos, sob os califas, nenhum Patriarca pôde ser escolhido.",
++  "study.history.succession.gap.cyprus": "Em 1260 o Papa aboliu a sede do Arcebispo. Ela foi restabelecida em 1571.",
++  "study.history.succession.gap.georgia": "Em 1811 o cargo de Católico-Patriarca foi abolido, e exarcas sob o Santo Sínodo da Rússia governaram a Igreja até 1917.",
++  "study.history.succession.gap.ohrid": "Em 1018 o Imperador tomou Ohrid e pôs ali um arcebispo. A linha continua em Tarnovo em 1186.",
++  "study.history.succession.gap.tarnovo": "Os otomanos haviam tomado Tarnovo, e Santo Eutímio foi enviado ao exílio. Não houve de novo um Patriarca ou Exarca búlgaro até 1872.",
++  "study.history.succession.gap.synod": "O Santo Sínodo governou a Igreja, sob um presidente que ele mesmo elegia.",
++  "study.history.succession.gap.peter": "Nenhum Patriarca foi escolhido, por vontade do czar Pedro. Um locum tenens guardou a sede até 1721, e depois o Santíssimo Sínodo governou a Igreja.",
++  "study.history.succession.gap.tikhon": "Depois de São Tikhon nenhum Patriarca foi escolhido até 1943. São Pedro (Polianski), hieromártir, era o locum tenens da sede e foi fuzilado em 1937. Seu dia é 27 de setembro.",
++  "study.history.succession.gap.serbia": "O Patriarcado foi abolido, e a Igreja sérvia viveu em várias partes, cada uma com seu próprio chefe.",
+   "study.florilegium.addTo": "Adicionar a um florilégio",
+   "study.florilegium.backToYours": "Voltar às suas coletâneas",
+   "study.florilegium.beginNew": "Começar uma nova coletânea",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 50736a9bc923e7ab4c9fb3350610d60f48b63209..b4e34b4cf1702df93e3c2d16d107fd13f92107cb 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -2511,8 +2511,12 @@
+   "study.history.pictureOf": "{index} din {total}",
+   "study.history.viewInHistory": "Vedeți în Istorie",
+   "study.history.succession.bar": "Succesiunea apostolică",
+-  "study.history.succession.title": "De la Bartolomeu înapoi la Hristos",
+-  "study.history.succession.lede": "Fiecare episcop al Constantinopolului, unul după altul, până la Apostolul Andrei, pe care l-a chemat Hristos. Lista este chiar a Patriarhiei Ecumenice.",
++  "study.history.succession.title": "De la Hristos până astăzi",
++  "study.history.succession.lede": "Fiecare Biserică, sfântul cu care a început și episcopul ei de astăzi.",
++  "study.history.succession.lineLede": "Episcopii ei, unul după altul, de la {first} până la {last} astăzi.",
++  "study.history.succession.lineLedeUntil": "Episcopii ei, unul după altul, de la {first} până la {last}, până în {year}.",
++  "study.history.succession.nameToday": "{name} astăzi",
++  "study.history.succession.nameUntil": "{name}, până în {year}",
+   "study.history.succession.today": "Astăzi",
+   "study.history.succession.since": "Din {year}",
+   "study.history.succession.tradition": "Înainte de Mitrofan, linia este tradiția Bisericii: episcopii ei sunt cunoscuți din liste mai târzii, nu din scrieri ale vremii lor.",
+@@ -2529,7 +2533,32 @@
+   "study.history.succession.now.antioch": "Ioan al X-lea",
+   "study.history.succession.now.alexandria": "Teodor al II-lea",
+   "study.history.succession.now.constantinople": "Bartolomeu",
+-  "study.history.succession.door": "Toți episcopii Constantinopolului, până la Apostolul Andrei",
++  "study.history.succession.door": "Bisericile Apostolilor și episcopii lor de astăzi",
++  "study.history.succession.bishopOf": "Episcop de {church}",
++  "study.history.succession.inLine": "În linia Bisericii din {church}",
++  "study.history.succession.through": "Linia din {church} urcă prin acest loc",
++  "study.history.succession.before": "Înaintea lui",
++  "study.history.succession.after": "După el",
++  "study.history.succession.sure.jerusalem": "De pe la 107 până în 185, numele episcopilor ei vin de la Eusebiu, primul istoric al Bisericii, care nu avea anii lor.",
++  "study.history.succession.sure.antioch": "În primele trei secole, cei mai mulți ani sunt o presupunere a cercetătorilor, iar din 742 până în 1543 Biserica ei păstrează o numărătoare veche, ai cărei ani nu sunt siguri.",
++  "study.history.succession.sure.alexandria": "Despre Patriarhii ei dintre 652 și 727 nu se știe aproape nimic, iar de la sfârșitul secolului al XI-lea până în al XV-lea mulți ani, și chiar unele nume, nu sunt siguri.",
++  "study.history.succession.sure.rome": "În primele două secole, anii în care a început și a încheiat fiecare episcop nu sunt siguri, așa cum spune chiar lista Romei.",
++  "study.history.succession.sure.cyprus": "Biserica numește fiecare Arhiepiscop găsit în izvoare, așa că un interval gol nu înseamnă că nu a fost niciunul.",
++  "study.history.succession.sure.greece": "Puțini dintre episcopii Atenei dinainte de 693 sunt cunoscuți pe nume. De atunci până în 1182 sunt cunoscuți din cuvinte scrise pe Partenon, pe atunci catedrala lor, care sunt greu de citit.",
++  "study.history.succession.sure.georgia": "Până în secolul al XII-lea cei mai mulți ani sunt aproximativi, iar mulți dintre episcopi sunt datați doar cu o aproximație de un deceniu.",
++  "study.history.succession.sure.bulgaria": "Numele multora dintre Patriarhii ei dinainte de 1394 s-au pierdut, așa cum spune Biserica însăși, iar cei mai mulți ani de dinainte nu sunt siguri.",
++  "study.history.succession.sure.russia": "Primul ei Mitropolit, Sfântul Mihail, este cunoscut din tradiția Bisericii, iar unii dintre anii dinainte de 1281 nu sunt siguri.",
++  "study.history.succession.sure.serbia": "Despre Patriarhii dintre 1391 și 1463 se știe puțin în afară de numele lor.",
++  "study.history.succession.sure.romania": "Puține documente din secolul al XV-lea îi numesc pe Mitropoliții ei, așa că unele nume și unii ani nu sunt siguri.",
++  "study.history.succession.gap.antioch": "Timp de patruzeci de ani, sub califi, nu s-a putut alege niciun Patriarh.",
++  "study.history.succession.gap.cyprus": "În 1260 Papa a desființat scaunul Arhiepiscopului. A fost așezat din nou în 1571.",
++  "study.history.succession.gap.georgia": "În 1811 demnitatea de Catolicos-Patriarh a fost desființată, iar exarhi sub Sfântul Sinod al Rusiei au condus Biserica până în 1917.",
++  "study.history.succession.gap.ohrid": "În 1018 Împăratul a luat Ohrida și a așezat acolo un arhiepiscop. Linia continuă la Târnovo în 1186.",
++  "study.history.succession.gap.tarnovo": "Otomanii luaseră Târnovo, iar Sfântul Eftimie a fost trimis în exil. Nu a mai fost un Patriarh sau un Exarh bulgar până în 1872.",
++  "study.history.succession.gap.synod": "Sfântul Sinod a condus Biserica, sub un președinte pe care îl alegea.",
++  "study.history.succession.gap.peter": "Nu a fost ales niciun Patriarh, prin voia țarului Petru. Un locțiitor a păstrat scaunul până în 1721, iar apoi Preasfântul Sinod a condus Biserica.",
++  "study.history.succession.gap.tikhon": "După Sfântul Tihon nu a fost ales niciun Patriarh până în 1943. Sfântul Petru (Polianski), sfințit mucenic, era locțiitorul scaunului și a fost împușcat în 1937. Ziua lui este 27 septembrie.",
++  "study.history.succession.gap.serbia": "Patriarhia a fost desființată, iar Biserica Sârbă a trăit în mai multe părți, fiecare cu întâistătătorul ei.",
+   "study.florilegium.addTo": "Adaugă într-un florilegiu",
+   "study.florilegium.backToYours": "Înapoi la culegerile dumneavoastră",
+   "study.florilegium.beginNew": "Începeți o culegere nouă",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index b6f15bade2d2cb7a5eb6f04abd0bb78c2d988d46..ee1a9dd88d4a196b1e3ecfc7e523e97c5153f269 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -2522,8 +2522,12 @@
+   "study.history.pictureOf": "{index} из {total}",
+   "study.history.viewInHistory": "Смотреть в Истории",
+   "study.history.succession.bar": "Апостольское преемство",
+-  "study.history.succession.title": "От Варфоломея назад ко Христу",
+-  "study.history.succession.lede": "Все епископы Константинополя один за другим, вплоть до апостола Андрея, которого призвал Христос. Список составлен самим Вселенским Патриархатом.",
++  "study.history.succession.title": "От Христа до наших дней",
++  "study.history.succession.lede": "Каждая Церковь, святой, с которого она началась, и ее епископ сегодня.",
++  "study.history.succession.lineLede": "Ее епископы один за другим, от {first} до {last} сегодня.",
++  "study.history.succession.lineLedeUntil": "Ее епископы один за другим, от {first} до {last}, до {year} года.",
++  "study.history.succession.nameToday": "{name} сегодня",
++  "study.history.succession.nameUntil": "{name}, до {year} года",
+   "study.history.succession.today": "Сегодня",
+   "study.history.succession.since": "С {year} года",
+   "study.history.succession.tradition": "До Митрофана преемство известно по преданию Церкви: его епископы известны из более поздних списков, а не из писаний своего времени.",
+@@ -2540,7 +2544,32 @@
+   "study.history.succession.now.antioch": "Иоанн X",
+   "study.history.succession.now.alexandria": "Феодор II",
+   "study.history.succession.now.constantinople": "Варфоломей",
+-  "study.history.succession.door": "Все епископы Константинополя, вплоть до апостола Андрея",
++  "study.history.succession.door": "Церкви апостолов и их епископы сегодня",
++  "study.history.succession.bishopOf": "Епископ: {church}",
++  "study.history.succession.inLine": "В преемстве Церкви: {church}",
++  "study.history.succession.through": "Преемство Церкви {church} восходит через это место",
++  "study.history.succession.before": "До него",
++  "study.history.succession.after": "После него",
++  "study.history.succession.sure.jerusalem": "Примерно со 107 по 185 год имена ее епископов известны от Евсевия, первого историка Церкви, у которого не было для них годов.",
++  "study.history.succession.sure.antioch": "В первые три века большинство годов предположены учеными, а с 742 по 1543 год ее Церковь хранит древний счет, годы которого не точны.",
++  "study.history.succession.sure.alexandria": "О ее Патриархах с 652 по 727 год почти ничего не известно, а с конца XI до XV века многие годы и даже некоторые имена не точны.",
++  "study.history.succession.sure.rome": "В первые два века годы, когда каждый епископ начал и закончил служение, не точны, как говорит сам список Рима.",
++  "study.history.succession.sure.cyprus": "Церковь называет каждого Архиепископа, найденного в источниках, поэтому пустой промежуток не значит, что никого не было.",
++  "study.history.succession.sure.greece": "Из епископов Афин до 693 года немногие известны по имени. С того времени до 1182 года их знают по надписям на Парфеноне, тогда их кафедральном соборе, которые трудно прочесть.",
++  "study.history.succession.sure.georgia": "До XII века большинство годов приблизительны, а многие епископы датированы лишь с точностью до десятилетия.",
++  "study.history.succession.sure.bulgaria": "Имена многих ее Патриархов до 1394 года утрачены, как говорит сама Церковь, и большинство более ранних годов не точны.",
++  "study.history.succession.sure.russia": "Ее первый Митрополит, святитель Михаил, известен по преданию Церкви, а некоторые годы до 1281 не точны.",
++  "study.history.succession.sure.serbia": "О Патриархах между 1391 и 1463 годами мало что известно, кроме их имен.",
++  "study.history.succession.sure.romania": "Немногие документы XV века называют ее Митрополитов, поэтому некоторые их имена и годы не точны.",
++  "study.history.succession.gap.antioch": "Сорок лет, при халифах, Патриарха нельзя было избрать.",
++  "study.history.succession.gap.cyprus": "В 1260 году Папа упразднил кафедру Архиепископа. Она была восстановлена в 1571 году.",
++  "study.history.succession.gap.georgia": "В 1811 году сан Католикоса-Патриарха был упразднен, и до 1917 года Церковью управляли экзархи под Святейшим Синодом России.",
++  "study.history.succession.gap.ohrid": "В 1018 году Император взял Охрид и поставил там архиепископа. Преемство продолжается в Тырнове в 1186 году.",
++  "study.history.succession.gap.tarnovo": "Османы взяли Тырново, и святитель Евфимий был отправлен в изгнание. До 1872 года не было больше ни болгарского Патриарха, ни Экзарха.",
++  "study.history.succession.gap.synod": "Церковью управлял Святейший Синод под председательством того, кого он избирал.",
++  "study.history.succession.gap.peter": "Патриарх не избирался по воле царя Петра. До 1721 года кафедру хранил местоблюститель, а затем Церковью управлял Святейший Синод.",
++  "study.history.succession.gap.tikhon": "После святителя Тихона Патриарх не избирался до 1943 года. Священномученик Петр (Полянский) был местоблюстителем кафедры и был расстрелян в 1937 году. Его день 27 сентября.",
++  "study.history.succession.gap.serbia": "Патриаршество было упразднено, и Сербская Церковь жила в нескольких частях, у каждой из которых был свой предстоятель.",
+   "study.florilegium.addTo": "Добавить во флорилегий",
+   "study.florilegium.backToYours": "К вашим собраниям",
+   "study.florilegium.beginNew": "Начать новое собрание",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 4f30e44b84b7976755d8a0734ecddbc330fdb800..a7a7e42e3751f8f43a288647438f5f692a6c225b 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -2505,8 +2505,12 @@
+   "study.history.pictureOf": "{index} од {total}",
+   "study.history.viewInHistory": "Погледајте у Историји",
+   "study.history.succession.bar": "Апостолско прејемство",
+-  "study.history.succession.title": "Од Вартоломеја натраг до Христа",
+-  "study.history.succession.lede": "Сваки епископ Цариграда редом, све до апостола Андреја, кога је Христос позвао. Списак потиче од саме Васељенске патријаршије.",
++  "study.history.succession.title": "Од Христа до данас",
++  "study.history.succession.lede": "Свака Црква, светитељ са којим је почела и њен епископ данас.",
++  "study.history.succession.lineLede": "Њени епископи редом, од {first} до {last} данас.",
++  "study.history.succession.lineLedeUntil": "Њени епископи редом, од {first} до {last}, до {year}.",
++  "study.history.succession.nameToday": "{name} данас",
++  "study.history.succession.nameUntil": "{name}, до {year}.",
+   "study.history.succession.today": "Данас",
+   "study.history.succession.since": "Од {year}.",
+   "study.history.succession.tradition": "Пре Митрофана, низ је предање Цркве: његови епископи познати су из каснијих спискова, а не из списа свог времена.",
+@@ -2523,7 +2527,32 @@
+   "study.history.succession.now.antioch": "Јован X",
+   "study.history.succession.now.alexandria": "Теодор II",
+   "study.history.succession.now.constantinople": "Вартоломеј",
+-  "study.history.succession.door": "Сви епископи Цариграда, све до апостола Андреја",
++  "study.history.succession.door": "Цркве апостола и њихови епископи данас",
++  "study.history.succession.bishopOf": "Епископ: {church}",
++  "study.history.succession.inLine": "У прејемству Цркве: {church}",
++  "study.history.succession.through": "Низ Цркве {church} враћа се овуда",
++  "study.history.succession.before": "Пре њега",
++  "study.history.succession.after": "После њега",
++  "study.history.succession.sure.jerusalem": "Од око 107. до 185. имена њених епископа долазе од Јевсевија, првог историчара Цркве, који за њих није имао године.",
++  "study.history.succession.sure.antioch": "У прва три века већина година је претпоставка научника, а од 742. до 1543. њена Црква чува старо бројање чије године нису сигурне.",
++  "study.history.succession.sure.alexandria": "О њеним патријарсима од 652. до 727. не зна се готово ништа, а од краја XI до XV века многе године, па и нека имена, нису сигурни.",
++  "study.history.succession.sure.rome": "У прва два века године када је сваки епископ почео и завршио нису сигурне, како каже и сам списак Рима.",
++  "study.history.succession.sure.cyprus": "Црква именује сваког архиепископа нађеног у изворима, па празан размак не значи да га није било.",
++  "study.history.succession.sure.greece": "Мало је епископа Атине пре 693. познато по имену. Од тада до 1182. познати су из речи исписаних на Партенону, тада њиховој катедрали, које је тешко прочитати.",
++  "study.history.succession.sure.georgia": "До XII века већина година је приближна, а многи епископи датирани су само на деценију.",
++  "study.history.succession.sure.bulgaria": "Имена многих њених патријараха пре 1394. изгубљена су, како каже и сама Црква, а већина година пре тога није сигурна.",
++  "study.history.succession.sure.russia": "Њен први митрополит, свети Михаило, познат је из предања Цркве, а неке године пре 1281. нису сигурне.",
++  "study.history.succession.sure.serbia": "О патријарсима између 1391. и 1463. мало се зна осим њихових имена.",
++  "study.history.succession.sure.romania": "Мало списа из XV века помиње њене митрополите, па нека њихова имена и године нису сигурни.",
++  "study.history.succession.gap.antioch": "Четрдесет година, под калифима, није се могао изабрати патријарх.",
++  "study.history.succession.gap.cyprus": "Године 1260. папа је укинуо архиепископску столицу. Поново је успостављена 1571.",
++  "study.history.succession.gap.georgia": "Године 1811. укинуто је звање католикоса-патријарха, и до 1917. Црквом су управљали егзарси под Светим синодом Русије.",
++  "study.history.succession.gap.ohrid": "Године 1018. византијски цар је заузео Охрид и тамо поставио архиепископа. Низ се наставља у Трнову 1186.",
++  "study.history.succession.gap.tarnovo": "Османлије су заузеле Трново, а свети Јевтимије послат је у изгнанство. До 1872. није поново било бугарског патријарха ни егзарха.",
++  "study.history.succession.gap.synod": "Црквом је управљао Свети синод, под председником кога је сам бирао.",
++  "study.history.succession.gap.peter": "Патријарх није биран по вољи цара Петра. До 1721. престо је чувао местобљуститељ, а затим је Црквом управљао Најсветији синод.",
++  "study.history.succession.gap.tikhon": "После светог Тихона патријарх није биран до 1943. Свештеномученик Петар (Пољански) био је местобљуститељ престола и стрељан је 1937. Његов дан је 27. септембар.",
++  "study.history.succession.gap.serbia": "Патријаршија је укинута, и Српска Црква живела је у више делова, сваки са својим поглаваром.",
+   "study.florilegium.addTo": "Додај у флорилегијум",
+   "study.florilegium.backToYours": "Назад на ваше збирке",
+   "study.florilegium.beginNew": "Започни нову збирку",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 14a6a0f87c902ca43f85de6fb132a96de780569d..7329358d3dede3a0bca856fff2cb7a79e633a2f3 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{index} / {total}",
+   "study.history.viewInHistory": "Tarih'te görüntüle",
+   "study.history.succession.bar": "Havarisel ardıllık",
+-  "study.history.succession.title": "Bartholomeos'tan Mesih'e",
+-  "study.history.succession.lede": "Konstantinopolis'in her piskoposu sırayla, Mesih'in çağırdığı Havari Andreas'a kadar. Liste, Ekümenik Patrikhanenin kendi listesidir.",
++  "study.history.succession.title": "Mesih'ten bugüne",
++  "study.history.succession.lede": "Her Kilise, başladığı aziz ve bugünkü piskoposu.",
++  "study.history.succession.lineLede": "Sırayla piskoposları: ilki {first}, bugün {last}.",
++  "study.history.succession.lineLedeUntil": "Sırayla piskoposları: ilki {first}, sonuncusu {last}, {year} yılına kadar.",
++  "study.history.succession.nameToday": "Bugün {name}",
++  "study.history.succession.nameUntil": "{name}, {year} yılına kadar",
+   "study.history.succession.today": "Bugün",
+   "study.history.succession.since": "{year} yılından beri",
+   "study.history.succession.tradition": "Metrofanis'ten önceki dizi Kilise'nin geleneğidir: piskoposları kendi zamanlarının yazılarından değil, sonraki listelerden bilinir.",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "X. Yuhanna",
+   "study.history.succession.now.alexandria": "II. Theodoros",
+   "study.history.succession.now.constantinople": "Bartholomeos",
+-  "study.history.succession.door": "Konstantinopolis'in tüm piskoposları, Havari Andreas'a kadar",
++  "study.history.succession.door": "Havarilerin Kiliseleri ve bugünkü piskoposları",
++  "study.history.succession.bishopOf": "Piskopos: {church}",
++  "study.history.succession.inLine": "Kilisenin silsilesinde: {church}",
++  "study.history.succession.through": "{church} Kilisesi'nin silsilesi buradan geriye gider",
++  "study.history.succession.before": "Ondan önce",
++  "study.history.succession.after": "Ondan sonra",
++  "study.history.succession.sure.jerusalem": "Yaklaşık 107'den 185'e kadar piskoposlarının adları, Kilise'nin ilk tarihçisi Eusebios'tan gelir; onların yılları elinde yoktu.",
++  "study.history.succession.sure.antioch": "İlk üç yüzyılda yılların çoğu araştırmacıların tahminidir ve 742'den 1543'e kadar Kilisesi, yılları kesin olmayan eski bir sayımı korur.",
++  "study.history.succession.sure.alexandria": "652'den 727'ye kadarki patrikleri hakkında neredeyse hiçbir şey bilinmez; 11. yüzyılın sonundan 15. yüzyıla kadar da birçok yıl, hatta bazı adlar kesin değildir.",
++  "study.history.succession.sure.rome": "İlk iki yüzyılda her piskoposun başladığı ve bitirdiği yıllar, Roma'nın kendi listesinin de söylediği gibi, kesin değildir.",
++  "study.history.succession.sure.cyprus": "Kilise, kaynaklarda bulunan her başpiskoposun adını verir; bu yüzden boş bir aralık, kimsenin olmadığı anlamına gelmez.",
++  "study.history.succession.sure.greece": "693'ten önceki Atina piskoposlarının pek azı adıyla bilinir. O tarihten 1182'ye kadar, o zaman katedralleri olan Parthenon'a yazılmış, okunması güç sözlerden bilinirler.",
++  "study.history.succession.sure.georgia": "12. yüzyıla kadar yılların çoğu yaklaşıktır ve piskoposların birçoğu yalnızca on yıllık dönemlere tarihlenir.",
++  "study.history.succession.sure.bulgaria": "Kilise'nin kendisinin de söylediği gibi, 1394'ten önceki patriklerinin birçoğunun adı kayıptır ve daha önceki yılların çoğu kesin değildir.",
++  "study.history.succession.sure.russia": "İlk metropoliti Aziz Mihail, Kilise'nin geleneğinden bilinir ve 1281'den önceki yılların bazıları kesin değildir.",
++  "study.history.succession.sure.serbia": "1391 ile 1463 arasındaki patrikler hakkında adlarından başka pek az şey bilinir.",
++  "study.history.succession.sure.romania": "15. yüzyıldan pek az belge metropolitlerinin adını verir; bu yüzden bazı adlar ve yıllar kesin değildir.",
++  "study.history.succession.gap.antioch": "Halifeler döneminde kırk yıl boyunca patrik seçilemedi.",
++  "study.history.succession.gap.cyprus": "1260'ta Papa, başpiskoposluk makamını kaldırdı. Makam 1571'de yeniden kuruldu.",
++  "study.history.succession.gap.georgia": "1811'de Katolikos Patrik makamı kaldırıldı ve 1917'ye kadar Kilise'yi Rusya Kutsal Sinodu'na bağlı eksarhlar yönetti.",
++  "study.history.succession.gap.ohrid": "1018'de İmparator Ohri'yi aldı ve oraya bir başpiskopos atadı. Silsile 1186'da Tırnova'da devam eder.",
++  "study.history.succession.gap.tarnovo": "Osmanlılar Tırnova'yı almıştı ve Aziz Euthymios sürgüne gönderildi. 1872'ye kadar bir daha Bulgar patriği ya da eksarhı olmadı.",
++  "study.history.succession.gap.synod": "Kilise'yi, kendi seçtiği bir başkanın altında Kutsal Sinod yönetti.",
++  "study.history.succession.gap.peter": "Çar Petro'nun isteğiyle patrik seçilmedi. 1721'e kadar makamı bir vekil korudu, sonra Kilise'yi En Kutsal Sinod yönetti.",
++  "study.history.succession.gap.tikhon": "Aziz Tihon'dan sonra 1943'e kadar patrik seçilmedi. Ruhban şehit Aziz Petrus (Polyanski) makamın vekiliydi ve 1937'de kurşuna dizildi. Günü 27 Eylül'dür.",
++  "study.history.succession.gap.serbia": "Patrikhane kaldırıldı ve Sırp Kilisesi, her birinin kendi başı olan birkaç parça halinde yaşadı.",
+   "study.florilegium.addTo": "Bir florilegium'a ekle",
+   "study.florilegium.backToYours": "Derlemelerinize dön",
+   "study.florilegium.beginNew": "Yeni bir derleme başlat",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 7fc94068eec8428e75f7c9f67c35ae361278c09b..b193914fb369251d46d3632ccd4aea09781d8ffa 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -2521,8 +2521,12 @@
+   "study.history.pictureOf": "{index} з {total}",
+   "study.history.viewInHistory": "Дивитися в Історії",
+   "study.history.succession.bar": "Апостольська спадкоємність",
+-  "study.history.succession.title": "Від Варфоломія назад до Христа",
+-  "study.history.succession.lede": "Кожен єпископ Константинополя по черзі, аж до апостола Андрія, якого покликав Христос. Список уклав сам Вселенський Патріархат.",
++  "study.history.succession.title": "Від Христа до сьогодні",
++  "study.history.succession.lede": "Кожна Церква, святий, з якого вона почалася, і її єпископ сьогодні.",
++  "study.history.succession.lineLede": "Її єпископи один за одним, від {first} до {last} сьогодні.",
++  "study.history.succession.lineLedeUntil": "Її єпископи один за одним, від {first} до {last}, до {year} року.",
++  "study.history.succession.nameToday": "{name} сьогодні",
++  "study.history.succession.nameUntil": "{name}, до {year} року",
+   "study.history.succession.today": "Сьогодні",
+   "study.history.succession.since": "З {year} року",
+   "study.history.succession.tradition": "До Митрофана лінія є переданням Церкви: її єпископів знають із пізніших списків, а не з писань їхнього часу.",
+@@ -2539,7 +2543,32 @@
+   "study.history.succession.now.antioch": "Іоанн X",
+   "study.history.succession.now.alexandria": "Феодор II",
+   "study.history.succession.now.constantinople": "Варфоломій",
+-  "study.history.succession.door": "Усі єпископи Константинополя, аж до апостола Андрія",
++  "study.history.succession.door": "Церкви апостолів та їхні єпископи сьогодні",
++  "study.history.succession.bishopOf": "Єпископ: {church}",
++  "study.history.succession.inLine": "У спадкоємстві Церкви: {church}",
++  "study.history.succession.through": "Лінія Церкви {church} сходить через це місце",
++  "study.history.succession.before": "До нього",
++  "study.history.succession.after": "Після нього",
++  "study.history.succession.sure.jerusalem": "Приблизно зі 107 до 185 року імена її єпископів відомі від Євсевія, першого історика Церкви, який не мав для них років.",
++  "study.history.succession.sure.antioch": "У перші три століття більшість років є припущенням учених, а з 742 до 1543 року її Церква зберігає давній лік, роки якого не певні.",
++  "study.history.succession.sure.alexandria": "Про її Патріархів з 652 до 727 року майже нічого не відомо, а з кінця XI до XV століття багато років і навіть деякі імена не певні.",
++  "study.history.succession.sure.rome": "У перші два століття роки, коли кожен єпископ почав і закінчив служіння, не певні, як каже сам список Рима.",
++  "study.history.succession.sure.cyprus": "Церква називає кожного Архієпископа, знайденого в джерелах, тож порожній проміжок не означає, що нікого не було.",
++  "study.history.succession.sure.greece": "З єпископів Афін до 693 року небагато відомі на ім’я. Відтоді до 1182 року їх знають із написів на Парфеноні, тоді їхньому кафедральному соборі, які важко прочитати.",
++  "study.history.succession.sure.georgia": "До XII століття більшість років приблизні, а багатьох єпископів датовано лише з точністю до десятиліття.",
++  "study.history.succession.sure.bulgaria": "Імена багатьох її Патріархів до 1394 року втрачено, як каже сама Церква, і більшість раніших років не певні.",
++  "study.history.succession.sure.russia": "Її перший Митрополит, святитель Михаїл, відомий з передання Церкви, а деякі роки до 1281 не певні.",
++  "study.history.succession.sure.serbia": "Про Патріархів між 1391 і 1463 роками мало що відомо, крім їхніх імен.",
++  "study.history.succession.sure.romania": "Небагато документів XV століття називають її Митрополитів, тож деякі їхні імена й роки не певні.",
++  "study.history.succession.gap.antioch": "Сорок років, за халіфів, Патріарха не можна було обрати.",
++  "study.history.succession.gap.cyprus": "У 1260 році Папа скасував кафедру Архієпископа. Її було відновлено 1571 року.",
++  "study.history.succession.gap.georgia": "У 1811 році сан Католикоса-Патріарха було скасовано, і до 1917 року Церквою управляли екзархи під Святішим Синодом Росії.",
++  "study.history.succession.gap.ohrid": "У 1018 році Імператор узяв Охрид і поставив там архієпископа. Лінія продовжується в Тирнові 1186 року.",
++  "study.history.succession.gap.tarnovo": "Османи взяли Тирново, і святителя Євфимія було відправлено у вигнання. До 1872 року не було більше ні болгарського Патріарха, ні Екзарха.",
++  "study.history.succession.gap.synod": "Церквою управляв Святий Синод під проводом голови, якого він обирав.",
++  "study.history.succession.gap.peter": "Патріарха не обирали з волі царя Петра. До 1721 року кафедру беріг місцеблюститель, а потім Церквою управляв Святіший Синод.",
++  "study.history.succession.gap.tikhon": "Після святителя Тихона Патріарха не обирали до 1943 року. Священномученик Петро (Полянський) був місцеблюстителем кафедри і був розстріляний 1937 року. Його день 27 вересня.",
++  "study.history.succession.gap.serbia": "Патріархат було скасовано, і Сербська Церква жила в кількох частинах, кожна зі своїм предстоятелем.",
+   "study.florilegium.addTo": "Додати до флорилегію",
+   "study.florilegium.backToYours": "Назад до ваших зібрань",
+   "study.florilegium.beginNew": "Розпочати нове зібрання",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index e71345a2935f79247a08bb2f1a368ebf17bac1e1..2401f814739a036c5845ae991ccd96a9de60ff5c 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -2484,8 +2484,12 @@
+   "study.history.pictureOf": "{total} میں سے {index}",
+   "study.history.viewInHistory": "تاریخ میں دیکھیں",
+   "study.history.succession.bar": "رسولی جانشینی",
+-  "study.history.succession.title": "برتلمائی سے مسیح تک",
+-  "study.history.succession.lede": "قسطنطنیہ کا ہر اسقف باری باری، رسول اندریاس تک، جنہیں مسیح نے بلایا۔ یہ فہرست خود مسکونی بطریرکیہ کی ہے۔",
++  "study.history.succession.title": "مسیح سے آج تک",
++  "study.history.succession.lede": "ہر کلیسیا، وہ مقدس جن سے اس کا آغاز ہوا، اور آج اس کے اسقف۔",
++  "study.history.succession.lineLede": "اس کے اسقف باری باری، {first} سے آج {last} تک۔",
++  "study.history.succession.lineLedeUntil": "اس کے اسقف باری باری، {first} سے {last} تک، سنہ {year} تک۔",
++  "study.history.succession.nameToday": "آج {name}",
++  "study.history.succession.nameUntil": "{name}، سنہ {year} تک",
+   "study.history.succession.today": "آج",
+   "study.history.succession.since": "{year} سے",
+   "study.history.succession.tradition": "میتروفانیس سے پہلے یہ سلسلہ کلیسیا کی روایت ہے: اس کے اسقف بعد کی فہرستوں سے معلوم ہیں، اپنے زمانے کی تحریروں سے نہیں۔",
+@@ -2502,7 +2506,32 @@
+   "study.history.succession.now.antioch": "یوحنا دہم",
+   "study.history.succession.now.alexandria": "تھیوڈورس دوم",
+   "study.history.succession.now.constantinople": "برتلمائی",
+-  "study.history.succession.door": "قسطنطنیہ کے تمام اسقف، رسول اندریاس تک",
++  "study.history.succession.door": "رسولوں کی کلیسیائیں، اور آج ان کے اسقف",
++  "study.history.succession.bishopOf": "{church} کے اسقف",
++  "study.history.succession.inLine": "{church} کی کلیسیا کے سلسلے میں",
++  "study.history.succession.through": "{church} کا سلسلہ یہیں سے پیچھے جاتا ہے",
++  "study.history.succession.before": "ان سے پہلے",
++  "study.history.succession.after": "ان کے بعد",
++  "study.history.succession.sure.jerusalem": "تقریباً 107 سے 185 تک اس کے اسقفوں کے نام یوسیبیوس سے آتے ہیں، جو کلیسیا کے پہلے مؤرخ تھے، اور ان کے پاس ان کے سال نہیں تھے۔",
++  "study.history.succession.sure.antioch": "پہلی تین صدیوں میں زیادہ تر سال علما کا اندازہ ہیں، اور 742 سے 1543 تک اس کی کلیسیا ایک پرانی گنتی رکھتی ہے جس کے سال یقینی نہیں۔",
++  "study.history.succession.sure.alexandria": "652 سے 727 تک اس کے بطریرکوں کے بارے میں تقریباً کچھ معلوم نہیں، اور گیارہویں صدی کے آخر سے پندرہویں تک بہت سے سال، بلکہ کچھ نام بھی، یقینی نہیں۔",
++  "study.history.succession.sure.rome": "پہلی دو صدیوں میں ہر اسقف کے آغاز اور اختتام کے سال یقینی نہیں، جیسا کہ روم کی اپنی فہرست کہتی ہے۔",
++  "study.history.succession.sure.cyprus": "کلیسیا ماخذوں میں ملنے والے ہر آرچ بشپ کا نام دیتی ہے، اس لیے خالی عرصے کا مطلب یہ نہیں کہ کوئی نہیں تھا۔",
++  "study.history.succession.sure.greece": "693 سے پہلے ایتھنز کے چند ہی اسقف نام سے معلوم ہیں۔ تب سے 1182 تک وہ پارتھینون پر، جو اس وقت ان کا کیتھیڈرل تھا، لکھے ہوئے الفاظ سے معلوم ہیں، جنہیں پڑھنا مشکل ہے۔",
++  "study.history.succession.sure.georgia": "بارہویں صدی تک زیادہ تر سال اندازاً ہیں، اور بہت سے اسقفوں کی تاریخ صرف دہائی تک معلوم ہے۔",
++  "study.history.succession.sure.bulgaria": "1394 سے پہلے اس کے بہت سے بطریرکوں کے نام کھو چکے ہیں، جیسا کہ کلیسیا خود کہتی ہے، اور اس سے پہلے کے زیادہ تر سال یقینی نہیں۔",
++  "study.history.succession.sure.russia": "اس کے پہلے میٹروپولیٹن، مقدس میکائیل، کلیسیا کی روایت سے معلوم ہیں، اور 1281 سے پہلے کے کچھ سال یقینی نہیں۔",
++  "study.history.succession.sure.serbia": "1391 اور 1463 کے درمیان کے بطریرکوں کے بارے میں ان کے ناموں کے سوا کم ہی معلوم ہے۔",
++  "study.history.succession.sure.romania": "پندرہویں صدی کی چند ہی دستاویزیں اس کے میٹروپولیٹنوں کے نام دیتی ہیں، اس لیے ان کے کچھ نام اور سال یقینی نہیں۔",
++  "study.history.succession.gap.antioch": "چالیس سال تک، خلفا کے دور میں، کوئی بطریرک نہ چنا جا سکا۔",
++  "study.history.succession.gap.cyprus": "1260 میں پوپ نے آرچ بشپ کی نشست ختم کر دی۔ 1571 میں وہ دوبارہ قائم ہوئی۔",
++  "study.history.succession.gap.georgia": "1811 میں کیتھولیکوس بطریرک کا عہدہ ختم کر دیا گیا، اور 1917 تک روس کے مقدس سنڈ کے ماتحت ایکسارکوں نے کلیسیا کا انتظام کیا۔",
++  "study.history.succession.gap.ohrid": "1018 میں شہنشاہ نے اوہرڈ لے لیا، اور وہاں ایک آرچ بشپ مقرر کیا۔ سلسلہ 1186 میں تارنووو میں آگے بڑھتا ہے۔",
++  "study.history.succession.gap.tarnovo": "عثمانی تارنووو لے چکے تھے، اور مقدس یوتھیمیوس کو جلاوطن کر دیا گیا۔ 1872 تک پھر کوئی بلغاری بطریرک یا ایکسارک نہ ہوا۔",
++  "study.history.succession.gap.synod": "مقدس سنڈ نے اپنے منتخب کردہ صدر کے تحت کلیسیا کا انتظام کیا۔",
++  "study.history.succession.gap.peter": "زار پیٹر کی مرضی سے کوئی بطریرک نہ چنا گیا۔ 1721 تک ایک قائم مقام نے نشست سنبھالی، اور پھر مقدس ترین سنڈ نے کلیسیا کا انتظام کیا۔",
++  "study.history.succession.gap.tikhon": "مقدس تیخون کے بعد 1943 تک کوئی بطریرک نہ چنا گیا۔ کاہن شہید مقدس پطرس (پولیانسکی) نشست کے قائم مقام تھے، اور 1937 میں انہیں گولی مار دی گئی۔ ان کا دن 27 ستمبر ہے۔",
++  "study.history.succession.gap.serbia": "بطریرکیہ ختم کر دی گئی، اور سربیائی کلیسیا کئی حصوں میں رہی، ہر ایک کا اپنا سربراہ تھا۔",
+   "study.florilegium.addTo": "کسی فلوریلیگیم میں شامل کریں",
+   "study.florilegium.backToYours": "اپنے مجموعوں پر واپس",
+   "study.florilegium.beginNew": "نیا مجموعہ شروع کریں",
 diff --git a/lib/library/newMarks.ts b/lib/library/newMarks.ts
 index acd33ba66870b85e9f6a0be5314a2132966dca17..2596f02ee9bef51b41036afc713a5b4f4698c566 100644
 --- a/lib/library/newMarks.ts
