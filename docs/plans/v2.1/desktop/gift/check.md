@@ -1,5 +1,19 @@
 # The gift of Plus, its box and its email: the checker's word
 
+**Round 2's newest tree `c1695601d084caa5cbebe8455b0c0a4e3690d93b`, with the three small mends (`after-check.patch`): yes.** December 27, 2026, 07:12 UTC. Only what this patch changes was looked at.
+
+| | Word | How I know |
+|---|---|---|
+| Pro for one who turned their Plus off goes with its email, and the email is true | **Yes** | `truth.mjs` 37 of 38 (it was 35). The rule before and the rule now were asked the same thing 761,544 times, over every kind of plan RevenueCat may name, one and two at a time: they differ in this one way and no other (`letters.mjs`). That only "will not renew" counts as off is right: a paused or changing plan charges again |
+| Our box stays off `/gift/card`, and comes on the next page | **Yes** | `card.mjs` 12 of 12, `more.mjs` 7 of 7 |
+| The older form says the whole sentence | **Yes** | Read on a phone and a computer, the same at both doors, nothing made and nothing sent (`nobody.mjs`, 9 of 9) |
+
+It builds, types with it. `step` 11 of 11, `told` 31 of 31, and the 2,696 tests nearest to it pass. Of 12 guards broken once each, 7 turn a test red; the other five change nothing that he or a reader would meet.
+
+**The one left may wait for after 2.1:** Pro for one with Plus for life whose old Plus still renews. "Nothing is charged, then or after" is true of the gift, and of the old plan we have written to them ourselves.
+
+---
+
 **Round 2's tree `307094877de1b0a57689e0862e4b772df190cbe1`, with the mends: yes.** December 27, 2026, 06:15 UTC, by a checker who built none of it.
 
 It stands over the mend of F-58, which is live, and never goes up without it. My first word, the same yes, was for the tree `757db5f7`; what it asked for is mended, below.

@@ -49,3 +49,5 @@ His own phone and the iPhone's engine (Chromium alone, with a finger made up by 
 ## The walks
 
 `node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> ../../traffic/check/<walk> --built`, each about a minute or two: `figures` (and `figures:heavy`, past 40,000), `ranges`, `hands`, `gate`, `look`. `before.mjs` and `compare.mjs` lay two trees' computer screens over one another. The tree wants its build made with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`.
+
+**For its next checker, December 27: the mends (README, "The checker's list") change what three walks should ask, and the walks are not changed.** `tag` in `hands` reads a place's whole count, and the page now shows the website's own; `gate` asks that a tablet's point opens its reader at once, and it now opens the country's card, which names them; `figures:heavy` holds the countries against every visit, and the page now says that it counts the first 40,000. So a red line from these three is to be read, not believed.
