@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 09:13 · Overseer · The search found the same fault with larger letters in the tab bar and the top bar's title, on every screen, and in four smaller places. By his rule (a fault found before the drop goes into the release) they go into 2.1: the names' builder makes the two bars, the tiles' builder the rest, round 1's checker compares and looks once. 2.1's commit is named after that. A title cut on narrow phones at the normal size ("Praye…", so in 2.0 too) is a choice of design: one still comes for him.
+- 09:11 · Overseer · The website's second round, tried whole as it stands (tree `c15df831`): every check says yes but the pages' dates, which come last. 19,534 tests pass and the website builds.
+- 09:11 · Checker, round 1 · Yes to the last mends of the names, to the profile's one line and to the kept tiles.
+- 09:03 · Overseer · A long name stays whole on an Android phone with larger letters: on the branch for 2.1 (`29ce8ae6c`), at its checker's yes.
 - 08:57 · Overseer · The names' two small mends are laid on for 2.1 (`a9d057181`) at their checker's yes: 18,918 tests pass on the branch with everything in it. Two small statements for the ropes that were kept stand ready (`desktop/page-true/`), one that counts and one that clears, tried on made-up rows.
 - 08:55 · Checker, round 1 · One more line before 2.1's commit is named: where an Android phone's own letters are set larger, the size set for a long name is multiplied once more, and it breaks in two. The names' builder makes it.
 - 08:45 · Overseer · The second round is tree `09db0e98`: with the kept tiles' names, the money mend F-61 and the privacy page's mend. Its last checks run once it is whole.
