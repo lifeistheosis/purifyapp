@@ -7,6 +7,7 @@ and after, side by side.
 |---|---|
 | `rows.patch` | the branch, for the apps |
 | `rows.round.patch` | the end of `round-2.json`: the same three rows, without Discover, whose new tiles are other lines |
+| `rows-2.patch` | both, after the ones above: the year or the month on the Plus sheet (`rows-2.jpg`) |
 
 ## Measured
 
@@ -32,3 +33,22 @@ the browser divides at a hyphen (German's "Gemeinde", Russian's "Начните"
 
 Types 0, lint 0, the tests near it pass on both trees (3,599 and 3,471), and round 2's website builds with these and
 `larger-letters-2` in it. Not run: a real phone, a real iPhone.
+
+## The year or the month, on the Plus sheet
+
+Where Plus for life is not offered, both names keep their whole width, and the month stands under the year when the two no
+longer fit side by side. No price, word or order changed, and nothing of what a tap does. With Plus for life the row is
+as it was, class for class.
+
+The sheet's own foot, rendered by its component in 21 languages with made-up prices, each plan chosen in turn, put into the
+Android export at 320, 360, 375, 390, 430 and 1280: 252 looks at each size of letters.
+
+| Letters | Cut before | Cut now | Moved, though whole before |
+|---|---|---|---|
+| normal | 8, all at 320 (bg, el, fil, pl) | 0 | none |
+| 1.15 | 28 | 0 | Romanian at 320 |
+| 1.3 | 62 | 0 | Hungarian at 320 |
+| 1.5 | 112 | 2 (Bulgarian at 320) | none |
+
+Types 0, no lint error, 2,097 and 2,399 tests near it pass. Not run: the sheet opened in the app with a store's answer (the export
+holds no store key), a real phone, a website build with this one patch.
