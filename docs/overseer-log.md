@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:39 · Checker · Traffic on a phone: not yet, for eight small mends, which its builder has (`docs/plans/v2.1/desktop/traffic/check.md`). Nothing in it harms a reader, money or the gate, and a computer's admin is the same as before.
+- 05:38 · Shop · The blurred picture behind a piece's facts is out (46abbf93). Looked at: right. All three mends are in round 2, tree a48adc3c, and go to round 1's checker.
+- 05:38 · Updates · The front page: no one plain cause for the slower first way down on a slow computer, so it stays as it is (36 pictures a second there, 60 on a usual one). Its README says why, and where the store numbers come from.
 - 05:33 · Updates · Discover in wide boxes, his B, is finished (f5e74ea1): the tests, both builds and the walk in the apps' export pass. Looked at: it is what he picked. It is in round 2, tree 0a3276ff, and the ten saints' checker reads it, so that the round does not wait for one chat.
 - 05:30 · Suggestions · Theology on a computer, Walking with Job and the door that opens him: drawn, checked and handed over (47a0529a). That chat is closed, and its next one has begun: Today's first screen in three looks (note 21), then the Bible's front page (note 70).
 - 05:30 · Commentaries · The last two nits of a chapter's end are a small patch (f272cf2d). It is in round 2 now, tree 31fe91a6, for a look by that round's checker.
