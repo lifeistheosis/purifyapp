@@ -1,6 +1,6 @@
 # The heritage list, read again
 
-Saint Additions, December 27, 2026, at the Overseer's word of that day. **Built and checked here: `heritage-list.patch` beside this page. A fresh checker has not looked at it yet.** Nothing of it is on the branch as code. It lands after 2.1's final build is cut, and after the ten saints.
+Saint Additions, December 27, 2026, at the Overseer's word of that day. **Built: `heritage-list.patch` beside this page. A fresh checker's word is yes, as it stands (`check.md`, December 27, 13:07 UTC).** Nothing of it is on the branch as code yet. It goes up after the ten saints, with round 2 or with the front page, as the Overseer says, and before Sunday, January 17.
 
 **What the list is.** Works held in Greece and Italy, whose laws can ask a fee for a picture of them, however old they are. The app shows them. An advert, a card, a letter, the front page, a store picture and anything sold do not (Edgar's word of November 11). The list was made that day, and icons have come in since.
 
@@ -47,13 +47,13 @@ If the test names a picture that came in meanwhile, read its page for where the 
 
 ## For others
 
-On December 27 the Overseer was told of the first, and each chat of its own: 2, 3, 4 and 6. The third is done. The fifth is nobody's yet.
+On December 27 the Overseer was told of the first, and each chat of its own: 2, 3, 4 and 6. The third is done. The checker told the Overseer of the fifth.
 
 1. **Edgar's to decide: Purify Plus.** The window that offers Plus, and the apps' own page of it, show three of them: St. Prochorus of Venice as the picture, and St. Catherine and St. Anthony among the journal's covers. The note of November said to keep the paid tier clear of them. One picture of our own is made (`ART.plus`, `lib/art/art.ts`); the Overseer has it drawn three ways for his yes.
 2. **First steps** (`lib/onboarding/firstPictures.ts` in its patch): behind a first week that begins at Nicaea stands the icon of Heraklion, on the list since November 11, while the file's own words keep St. Ignatius out for that reason. The least change: take the `nicaea` row out, and that day shows the picture of the reader's own answer. The answer "study" shows St. Prochorus of Venice.
 3. **Orthodox History** (note 72), **done:** its new picture for Cyprus is St. Barnabas of Hosios Loukas, under a name the list did not know. His row, with his four files, is in that page's own patch (09e5b90c7), and by its chat's trial the two patches go on in either order and make the same tree. The front's small Nicaea (`history/front/first-council-of-nicaea.v1`) is a listed work too, and its name guards it already.
 4. **Posts:** the picture editor does not read the list (`docs/brand/kit/editor/draw.mjs`), and some cards made there hold listed pictures: St. Ignatius's posts and stories, Nicaea in St. Spyridon's, the old map in St. Daniel's and in the week of December 16. The names to leave out stand first in its hand-over for December 29 (`docs/handoffs/posts.md`).
-5. **Link previews:** a History page and a shared journal page send their own picture with a link, whichever it is.
+5. **A pasted link shows them:** a History page, a shared journal page, 51 of the library's 266 works with a picture, and Nicaea's three documents send a listed work as the small picture of their link (`check.md`, "Small", 1). It was so before this list, and the patch does not change it. Whether that counts as going out is Edgar's to decide; the Overseer has it.
 6. **The shop:** its three are pictures of the first trial goods, and the live shop showed none of them on December 27. The archive in Greece gives the Bridegroom's record for no commercial use, where our own page says "Public domain".
 
 ## Checked
@@ -73,3 +73,5 @@ On round 2's whole tree with this patch laid on last, by the round's own tool (`
 | The credits page | The same, word for word |
 
 **Not checked.** The apps' own export with it: it changes no page and no CSS. No lawyer has read the list: it is the careful way of November, not advice. Two sites that could say more did not open to us (the note, "What could not be opened").
+
+**For whoever opens the test next:** it knows the places in English letters only. A record that gives its place in Greek or Russian letters alone would pass unseen. None does today (`check.md`, "Small", 2).
