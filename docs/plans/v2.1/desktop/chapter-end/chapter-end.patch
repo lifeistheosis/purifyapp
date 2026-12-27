@@ -41,10 +41,10 @@ index c38c28fc..3b63869f 100644
     // each beside parts of its own, and an element that reaches the browser
     // a moment after the screen does (the page arrives in pieces) is checked
 diff --git a/app/globals.css b/app/globals.css
-index dc764080..4a14999a 100644
+index dc764080..e678259e 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -721,10 +721,27 @@ html.is-native .below-topbar {
+@@ -721,10 +721,35 @@ html.is-native .below-topbar {
     drawn and then taken away. The element names lift these over the apps'
     own `native-md-block`. */
  html[data-bible-intro-seen] details[data-before-you-read],
@@ -54,26 +54,34 @@ index dc764080..4a14999a 100644
   display: none;
  }
  
-+/* ── A chapter's room, on a tablet in the apps ──
-+   The website has its footer under a chapter; an app's page ends with the chapter. Under the last verse there is room
-+   for it to come up to where the place is kept (KEPT_AT, lib/ui/readingPlace.ts), or a tall screen would stop at
-+   "v 19 of 21". And a chapter that fits on one screen (Psalm 116) still scrolls a little, or its first swipe would be
-+   a pull past the end and open the next (lib/reader/pullOnward.ts). Until 2026-12-27 the half screen that named the
-+   next chapter a second time gave both (docs/plans/v2.1/desktop/chapter-end/). No phone is this tall, and on every
-+   phone the end itself is room enough. */
++/* ── A chapter's room ──
++   At the page's end the last verse has left the screen. Else a reader still on it, in a tall window or on a tablet,
++   turns the page with one more notch or key, for a pull begins at the end (lib/reader/pullOnward.ts). It is also the
++   room the kept place needs (KEPT_AT, lib/ui/readingPlace.ts), and it lets a chapter as short as Psalm 116 scroll
++   before it turns. So what stands under the verses is at least the screen's height, less what always follows it: the
++   website's footer (500px and more on a phone, 870 and more from a tablet up), or the bars' room in the apps (240).
++   Until 2026-12-27 the half screen that named the next chapter a second time gave it
++   (docs/plans/v2.1/desktop/chapter-end/). On the usual phone and computer the end is taller than this, and nothing changes. */
++@media (min-height: 900px) {
++ html:not(.is-native) [data-chapter-foot] {
++  min-height: calc(100dvh - 500px);
++ }
++}
++@media (min-width: 768px) {
++ html:not(.is-native) [data-chapter-foot] {
++  min-height: calc(100dvh - 800px);
++ }
++}
 +@media (min-height: 1000px) {
 + html.is-native [data-chapter-foot] {
-+  min-height: 40dvh;
-+ }
-+ html.is-native [data-chapter-page] {
-+  min-height: 110dvh;
++  min-height: calc(100dvh - 240px);
 + }
 +}
 +
  /* ── One bar on a phone's browser, the tabs too (2.1) ──
     His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
     row with Plus/search/bell". On a phone's browser the tabs (Prayers, the
-@@ -13615,7 +13632,7 @@ html[data-candle-season] .prayer-light-breath {
+@@ -13615,7 +13640,7 @@ html[data-candle-season] .prayer-light-breath {
  }
  
  /* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
@@ -82,7 +90,7 @@ index dc764080..4a14999a 100644
     middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
     owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
     2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
-@@ -13670,6 +13687,27 @@ html[data-candle-season] .prayer-light-breath {
+@@ -13670,6 +13695,27 @@ html[data-candle-season] .prayer-light-breath {
  @keyframes rule-words-settle {
   from { opacity: 0; transform: translateY(8px); }
  }
@@ -125,7 +133,7 @@ index 28a72260..4033cf84 100644
   * off or was never reached draws nothing: offline nobody knows that no one
 diff --git a/components/bible/ChapterEnd.tsx b/components/bible/ChapterEnd.tsx
 new file mode 100644
-index 00000000..52c07145
+index 00000000..cb9d8756
 --- /dev/null
 +++ b/components/bible/ChapterEnd.tsx
 @@ -0,0 +1,93 @@
@@ -196,7 +204,7 @@ index 00000000..52c07145
 +  const line = useFirstLine(from, to, english, Boolean(licensed));
 +  return (
 +    <div className="mt-12">
-+      <WayOn href={`/bible/${to.slug}/${to.chapter}${licensed}`} name={`${t(`bible.books.${to.slug}`)} ${to.chapter}`} line={line} pull={keepScrolling} onCarried={markCarriedOn} />
++      <WayOn href={`/bible/${to.slug}/${to.chapter}${licensed}`} name={`${t(`bible.books.${to.slug}`)}\u00a0${to.chapter}`} line={line} pull={keepScrolling} onCarried={markCarriedOn} />
 +    </div>
 +  );
 +}
@@ -358,7 +366,7 @@ index 2a6e35f7..00000000
 - );
 -}
 diff --git a/components/bible/ChapterScreen.tsx b/components/bible/ChapterScreen.tsx
-index aca864c2..51fa2f40 100644
+index aca864c2..4a17a121 100644
 --- a/components/bible/ChapterScreen.tsx
 +++ b/components/bible/ChapterScreen.tsx
 @@ -9,11 +9,10 @@ import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
@@ -391,22 +399,13 @@ index aca864c2..51fa2f40 100644
    /** The phone's bar over the chapter. The page mounts it; see below. */
    topBar: ReactNode;
    reader: ReactNode;
-@@ -239,7 +241,7 @@ export function ChapterScreen({
-         {/* On a phone and a tablet the page starts under the round plates
-             (under-plates, globals.css): the plates' row and the design's
-             space under it. The computer's header is 72px tall and fixed. */}
--        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0">
-+        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0" data-chapter-page="">
-           <div className="mx-auto max-w-[1200px] w-full">
-             {/* The computer's toolbar: one row of the reader's pills in two
-                 groups, "which scripture" on the left (Translation, Book,
 @@ -500,44 +502,47 @@ export function ChapterScreen({
                      (components/onboarding/DayFrame.tsx). */}
                  <DayKeptAt />
  
 -                <ChapterPager slug={slug} chapter={chapter} v={licensedId ?? undefined} />
-+                {/* Everything under the last verse. On a tablet in the apps it has a least height, so the last verse can come up
-+                    to where the place is kept (app/globals.css, [data-chapter-foot]). */}
++                {/* Everything under the last verse. It has a least height, so that the last verse has left the screen before the
++                    page's end can turn it (app/globals.css, "A chapter's room"). */}
 +                <div data-chapter-foot="">
 +                  {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
 +                      end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
@@ -854,10 +853,10 @@ index e944ddf1..2b88cdd7 100644
  //
 diff --git a/lib/bible/__tests__/chapterEnd.test.ts b/lib/bible/__tests__/chapterEnd.test.ts
 new file mode 100644
-index 00000000..c2e1a25e
+index 00000000..eac6069d
 --- /dev/null
 +++ b/lib/bible/__tests__/chapterEnd.test.ts
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,113 @@
 +// A chapter's own end (his yes of 2026-12-26, docs/plans/chapter-end/): "Chapter read", and the next chapter as the one
 +// way on. What a reader would notice if this broke: a word of Scripture cut in half, the old cards back under it, a
 +// finish over a reading that is only part of a chapter, or a next chapter named in words that are not that chapter's.
@@ -953,11 +952,16 @@ index 00000000..c2e1a25e
 +    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n opacity: 0.6;\n transition: opacity ${hold}ms linear;`);
 +  });
 +
-+  it("leaves a tablet's page in the apps the room to keep the last verse, and to scroll before it turns", () => {
++  it("lets the last verse leave the screen before the page's end can turn it, in a tall window and on a tablet", () => {
 +    expect(screen).toContain('<div data-chapter-foot="">');
-+    expect(screen).toMatch(/<section className="[^"]*" data-chapter-page="">/);
 +    const css = read("app/globals.css");
-+    expect(css).toContain("@media (min-height: 1000px) {\n html.is-native [data-chapter-foot] {\n  min-height: 40dvh;\n }\n html.is-native [data-chapter-page] {\n  min-height: 110dvh;\n }\n}");
++    expect(css).toContain("@media (min-height: 900px) {\n html:not(.is-native) [data-chapter-foot] {\n  min-height: calc(100dvh - 500px);");
++    expect(css).toContain("@media (min-width: 768px) {\n html:not(.is-native) [data-chapter-foot] {\n  min-height: calc(100dvh - 800px);");
++    expect(css).toContain("@media (min-height: 1000px) {\n html.is-native [data-chapter-foot] {\n  min-height: calc(100dvh - 240px);");
++  });
++
++  it("keeps the number beside the last word of a long name", () => {
++    expect(end).toContain("name={`${t(`bible.books.${to.slug}`)}\\u00a0${to.chapter}`}");
 +  });
 +
 +  it("is said in every language, each in its own words", () => {
@@ -1109,10 +1113,10 @@ index 2ccd0969..b2de331d 100644
      expect(screen).toContain(
        "{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} fathersVerses={commentaryVerses} railShown={!!railShown} /> : reader}",
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 6145885a..63d3840f 100644
+index 6145885a..26993577 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
-@@ -4811,6 +4811,7 @@
+@@ -4811,14 +4811,15 @@
    "bible.discussedNone": "لم يتحدّث أحد عن {chapter} بعد.",
    "bible.discussedStart": "ابدأ محادثة",
    "bible.discussedTitle": "يُناقَش في المجتمع",
@@ -1120,6 +1124,17 @@ index 6145885a..63d3840f 100644
    "bible.psalm.hebrew.one": "المزمور {n} في الترقيم العبري",
    "bible.psalm.hebrew.two": "المزموران {a} و{b} في الترقيم العبري",
    "bible.psalm.hebrew.part": "جزء من المزمور {n} في الترقيم العبري",
+   "bible.psalm.hebrew.none": "ليس في المزامير العبرية",
+   "bible.minLeft": "متبقٍّ {min} د",
+-  "bible.keepScrolling.hint": "يُفتح الإصحاح التالي حين تواصل التمرير بعد النهاية.",
+-  "bible.keepScrolling.going": "يُفتح الإصحاح التالي",
+-  "bible.keepScrolling.setting": "التمرير إلى الإصحاح التالي",
++  "bible.keepScrolling.hint": "يُفتح الأصحاح التالي حين تواصل التمرير بعد النهاية.",
++  "bible.keepScrolling.going": "يُفتح الأصحاح التالي",
++  "bible.keepScrolling.setting": "التمرير إلى الأصحاح التالي",
+   "bible.beforeYouRead": "قبل أن تقرأ",
+   "bible.introBy": "كتبه",
+   "bible.introWhen": "متى",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
 index 798079cc..36210b91 100644
 --- a/lib/i18n/messages/bg.json
