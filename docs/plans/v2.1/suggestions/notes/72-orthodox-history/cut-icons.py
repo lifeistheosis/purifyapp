@@ -14,7 +14,6 @@ W, H = 440, 587
 # it: its own size, or 960 wide where the original is larger (Andrew)
 CUTS = {
     "andrew.v1": (ORIGINALS, "apostle-andrew.jpg", 400, 118, 690),
-    "onesimos.v2": (ORIGINALS, "apostle-onesimus.jpg", 1488, 700, 320),
     "alexandros.v1": (APP, "patriarchs-alexander-john-paul.jpg", 137, 4, 206),
     "paul-i.v1": (ORIGINALS, "paul-the-confessor.jpg", 395, 16, 720),
     "nicholas-i-mysticos.v1": (ORIGINALS, "nicholas-mystikos-of-constantinople.jpg", 198, 22, 216),

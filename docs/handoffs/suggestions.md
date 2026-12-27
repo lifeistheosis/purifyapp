@@ -14,7 +14,7 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 | 49, Pray Together | `49-pray-together/` | Yes to all three |
 | 54, the profile's ten pieces | `54-profile-pieces/` | Yes to the tiles, the star and the lilies: the first two are in the new profile, and the lilies wait for a priest to read their source. No to seven of the rest, twice, and maybe to the Paschal light. **No third round:** the app keeps its own until he shows a look he likes |
 | 66 and 67, Discover's boxes and the notifications | `66-discover-boxes/`, `67-notifications-computer/` | His pick B for the boxes, on a phone and a computer, and yes to the notifications, both December 27. Updates builds the boxes; the notifications are built, round 2 |
-| 71 to 73, Orthodox History | `72-orthodox-history/` | Drawn, and he has seen it. His word on the line is with its own chat, session_01VuYTwbeaDovVwDNf4QbggE |
+| 71 to 73, Orthodox History | `72-orthodox-history/` | Drawn, and he has seen it. At his word "just keep the line clear early on" the line is drawn again (December 27), and waits for his second look. Its own chat: session_01VuYTwbeaDovVwDNf4QbggE |
 | 74 and 75, Theology on a computer, Walking with Job, and the door that opens him | `75-theology-computer/` | **Drawn and checked, December 27.** Two patches, one on the other. For the Overseer to look at, then two asks for him: the words and the pictures are in its README. Not one is built before his yes |
 | 21, the player's looks and Today's first screen | `21-looks/`, to make | **The next chat's.** It waits for the Overseer's word |
 

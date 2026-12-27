@@ -135,6 +135,10 @@ async function settled(page, first = null) {
 const wordsOn = (page) => page.evaluate(() => {
   const said = [];
   const hiddenByClip = (e) => { for (; e; e = e.parentElement) if (getComputedStyle(e).clipPath === "inset(50%)") return true; return false; };
+  const goesOnAtOurs = (node, m) => {
+    const letters = [...m[0]].map((letter, k) => { const r = document.createRange(); r.setStart(node, m.index + k); r.setEnd(node, m.index + k + 1); return { letter, k, top: [...r.getClientRects()].findLast((q) => q.width > 0)?.top }; }).filter((l) => l.letter !== "\u00AD" && l.top !== undefined);
+    return letters.every((l, i) => i === 0 || l.top - letters[i - 1].top <= 4 || m[0][l.k - 1] === "\u00AD");
+  };
   const side = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   if (side > 0) said.push(`the page is ${side}px too wide`);
   const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
@@ -153,9 +157,11 @@ const wordsOn = (page) => page.evaluate(() => {
       range.setStart(node, m.index);
       range.setEnd(node, m.index + m[0].length);
       const parts = [...range.getClientRects()].filter((r) => r.width > 0);
-      // Where the browser may hyphenate, a word can go on with a hyphen. Never an English one that begins with a capital, unless it holds soft hyphens.
-      const hyphened = getComputedStyle(box).hyphens === "auto" && (box.closest("[lang]").lang !== "en" || /^[^\p{L}]*\p{Ll}/u.test(m[0]) || m[0].includes("\u00AD"));
-      if (new Set(parts.map((r) => Math.round(r.top / 4))).size > 1 && !hyphened) said.push(`"${m[0]}" is broken in two`);
+      // Where the browser may hyphenate, a word can go on with a hyphen. Never an English one that begins with a capital.
+      // A word with our own soft hyphens, a long name in the month's squares, goes on at one of them and nowhere else
+      // (that it could not stand whole is --month's to say).
+      const hyphened = m[0].includes("\u00AD") ? goesOnAtOurs(node, m) : getComputedStyle(box).hyphens === "auto" && (box.closest("[lang]").lang !== "en" || /^[^\p{L}]*\p{Ll}/u.test(m[0]));
+      if (new Set(parts.map((r) => Math.round(r.top / 4))).size > 1 && !hyphened) said.push(`"${m[0].replaceAll("\u00AD", "-")}" is broken in two`);
       for (const r of parts) if (r.right > edge.right + 1 || r.left < edge.left - 1) said.push(`"${m[0]}" runs over by ${Math.round(Math.max(r.right - edge.right, edge.left - r.left))}px`);
     }
   }

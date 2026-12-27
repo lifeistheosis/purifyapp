@@ -1,6 +1,6 @@
 # The share button of a saint's page
 
-**His yes on 2026-12-26, 02:40 UTC, on his page. Built as `held.patch`, and waiting for a fresh checker.** It goes up on the website with round 2, beside the ten saints, and the apps get it with their version after 2.1: `../../v2.1/desktop/ten-saints/README.md`. It does not need the ten saints, nor they it.
+**His yes on 2026-12-26, 02:40 UTC, on his page. Built as `held.patch`, and a fresh checker's last word is yes** (`../../v2.1/desktop/ten-saints/check.md`, December 27). It goes up on the website with round 2, beside the ten saints, and the apps get it with their version after 2.1: `../../v2.1/desktop/ten-saints/README.md`. It does not need the ten saints, nor they it.
 
 His words, on his page, 2026-12-26: "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)"
 

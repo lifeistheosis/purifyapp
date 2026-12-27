@@ -29,7 +29,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | **3** | Pray Together (note 49) | Updates | The largest. The privacy page before anything is counted, a priest on the icons and two prayers, the moderators ready. It opens to everyone at once, and one switch closes it |
 | | A page for each day (note 44) | Theology | His priest on the fasts. Six new lines in 20 languages. Eight great feasts want an icon with its rights |
 | **Live with round 1** | A Pro that was given is never read as one paid for (F-58, found by the gift's checker) | Admin | Its checker's yes, December 27, 04:09 UTC |
-| **Small things, before round 2** | The heading over a saint's events in History, and two Theodoras told apart (`docs/plans/saints/saint-in-history.patch`); a reader who chose no name goes by their handle (`names/`) | Saint Additions, Updates | A checker on the difference, and his typed yes |
+| **Small things, before round 2** | The heading over a saint's events in History, and two Theodoras told apart (`docs/plans/saints/saint-in-history.patch`); a reader who chose no name goes by their handle (`names/`) | Saint Additions, Updates | **Live since December 27, 06:19 UTC** (`two-small-live.md`), at his typed yes and the checker's |
 | **Beside them** | Traffic on a phone, in the admin | Admin | |
 | **At a typed yes each** | "My saint is not here" (32, one column), why members leave (8, one table), the leaderboard (36, two tables) | Updates, Admin | New SQL: each wants its own yes |
 | **Later, 2.3** | The Reading Room (18) | Commentaries | Large. It is a version of its own |

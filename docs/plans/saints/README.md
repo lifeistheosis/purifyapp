@@ -1,6 +1,6 @@
 # The next ten saints
 
-Saint Additions, 2026-12-25 to 27. **Whole, in all 21 languages, and waiting for a fresh checker.** The work is `ten-saints.patch` beside this page. It goes up on the website first, with the second round, and is not in 2.1, whose apps are cut on December 29. How it goes up, how it sits beside 2.1 and how it was checked: `../v2.1/desktop/ten-saints/README.md`.
+Saint Additions, 2026-12-25 to 27. **Whole, in all 21 languages, and a fresh checker's last word is yes, as it stands** (`../v2.1/desktop/ten-saints/check.md`). It waits for round 2 of the website and Edgar's typed "put it live". The work is `ten-saints.patch` beside this page. It goes up on the website first and is not in 2.1, whose apps are cut on December 29. How it goes up, how it sits beside 2.1 and how it was checked: `../v2.1/desktop/ten-saints/README.md`.
 
 ## What readers asked for, and where each stands
 
@@ -43,7 +43,7 @@ Where every fact was read, where the sources disagree, and what was left out and
 
 On the website with round 2, at his "put it live", and before February 10 and 11, 2027, the first two of the ten feasts. The order, the files and the steps for whoever puts it up: `../v2.1/desktop/ten-saints/README.md`.
 
-1. `git apply --3way docs/plans/saints/ten-saints.patch`. It was made on `3ff46251` and tried on `8b3a9dcd` and `a9c8aaded`, all of December 27.
+1. `git apply --3way docs/plans/saints/ten-saints.patch`. It was made on `3ff46251` and tried on `8b3a9dcd` and on round 2 whole (tree `6914b35bb6ce`), all of December 27.
 2. **Only if other saints have landed since,** written again and never by hand: `node --experimental-strip-types scripts/emit-saint-briefs.mjs`, `node scripts/saint-names.mjs`, `node --experimental-strip-types scripts/reading-stats.mjs`. `node scripts/new-in-release.mjs --check` stays clean: the ten stand in `data/release/ahead.json`, so 2.1's list does not count them, and `seenSync.test.ts` keeps its counts.
 3. The clergy item (`clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number.
 4. The checks of `AGENTS.md`, "Done". Two counts may have moved with other saints: the webs in `webTags.test.ts` and `gateConfirmRun.test.ts` (133 with the ten), and the small labels in `smallLabels.test.ts`.
@@ -54,6 +54,9 @@ On the website with round 2, at his "put it live", and before February 10 and 11
 - A fault: the reading room counted the second and the fifth Sunday of Great Lent a week early, so St. Gregory Palamas and St. Mary of Egypt would have stood at its top on the wrong Sunday. Mended, with a test (`lib/reading/__tests__/movableFeasts.test.ts`).
 - St. Gregory of Nyssa's page called him the youngest of the brothers. St. Peter of Sebaste was, by St. Gregory's own words in the new Life. St. Basil's page said that his family gave five saints and named six. Both mended, in English and German.
 - St. Lupus's page called St. Demetrius a deacon, which no source of the Church says of him, and put August 23 a day after the leavetaking of the Dormition, which is that day. Both mended, and his master's name there opens the new page.
+- **Three of the nine icons are held on Mount Athos** (Sts. Demetrius, John Climacus and Andrew), so they stand on the heritage list (`lib/marketing/heritagePictures.ts`): the app shows them, and the front page, the Sunday letter and a card a reader sends do not.
+- **A card a reader sends shows no picture of that list, old or new** (`lib/share/cardFace.ts`).
+- The computer's month names every day whole where the name fits its square, and the pinned row of tabs on a saint's page no longer stays over the name: the page above, "Also in the first patch".
 
 ## Rights to know
 
