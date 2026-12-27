@@ -61,7 +61,7 @@ on:
       pack:
         description: "Ship the bundle's texts packed. Proved against the plain bundle before the archive."
         type: boolean
-        default: false
+        default: true
       # No build at all: the packed bundle's proof on this machine, by the
       # app's own Swift and then by the app in Apple's simulator. It signs,
       # sends and publishes nothing, and needs no secret.

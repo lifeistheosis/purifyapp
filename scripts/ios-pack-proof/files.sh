@@ -10,4 +10,6 @@ cd "$WORK"
 swiftc -O -parse-as-library -emit-library -static -emit-module -module-name Capacitor \
   -o libCapacitor.a "$ROOT/node_modules/@capacitor/ios/Capacitor/Capacitor/Router.swift"
 swiftc -O -I . -L . -lCapacitor -o proof "$ROOT/ios/App/App/PackedRouter.swift" "$ROOT/scripts/ios-pack-proof/main.swift"
-./proof "$PLAIN" "$PACKED"
+# Asked from the root, where an iPhone's app stands too: an empty address is read against this folder, and a temporary
+# folder's name ends in a dot and letters, which Capacitor's router takes for a file.
+cd / && "$WORK/proof" "$PLAIN" "$PACKED"

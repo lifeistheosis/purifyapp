@@ -241,3 +241,17 @@ as their AVIF alone (2.8 MB; `lib/media/carried.ts`, with `plainPictureUrl`
 for the pictures drawn alone). Packed, the Bible's pages went from 11.2 to
 7.2 MB, the saints from 16.0 to 13.8, the covers from 5.9 to 3.1. The walk
 and the rest of the record: `docs/plans/v2.1/size.md`, "Built".
+
+## 2.1's last build: the iPhone keeps its texts packed (2026-12-27)
+
+The export with the new look and the new bar: 226.3 MB on disk in 7,969 files, 82.7 MB packed, under both ceilings (this
+tool counts 1 MB as 1024 by 1024).
+
+An Android phone keeps an app's files packed, an iPhone keeps them open, so the same app stood at about 250 MB on an
+iPhone. 203 MB of it is text. From build 42 the iPhone's texts ship packed and are opened as they are asked for
+(`docs/RELEASE.md`, "The iPhone keeps its texts packed"): **95 MB of files in the app where there were about 250**
+(measured in the app as built for Apple's simulator, run 52161007402). A text opens in 0.45 ms on GitHub's Mac, the slowest,
+a chapter of the Bible, in 27. What the App Store shows for it is read on its page once it is served.
+
+Android stays as it is: Brotli would take about 12 MB off a first download, and every later update would then send whole
+pages where Google's patches send only what changed inside them.
