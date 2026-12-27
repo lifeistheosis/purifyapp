@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:26 · Overseer · A cover's words, a council's faces and the card of a saint's web hold with larger letters: on the branch for 2.1, at their checker's yes. Left before 2.1's commit: the iPhone's letters, and three rows with Discover's names.
+- 10:25 · Updates · The new front page: both faults its checker held it for are mended, with a test for each. 19,589 tests pass and the website builds. Its checker looks a second time. Then his priest's words, and Edgar's own "put it live".
 - 10:20 · Overseer · The tab bar and the title above hold on phones with larger letters, and seven small cuts at normal letters are gone: on the branch for 2.1, at their checker's yes (630 looks in 21 languages, no word cut).
 - 10:12 · Updates · Four smaller places keep their words in their room with larger letters: a cover's words, a council's faces, the card of a saint's web, and Discover's names (`kept-tiles/larger-letters-2.patch`). Read by the Overseer: Discover's names are made once more, since they came out smaller than the line under them. The rest goes to the checker, and its twin is in round 2.
 - 10:05 · Checker, round 1 · Every tab and six kinds of page, at an iPhone's larger text: Today, a chapter, a saint, Settings and both players are whole. Three rows break, on You, in the Bible and at a prayer. All three go into 2.1, and the shelf's builder makes them.

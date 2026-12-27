@@ -125,11 +125,15 @@ const pct = (n: number) => `${+n.toFixed(3)}%`;
  * A size on the poster: `px` plus `cqw` hundredths of its width, times `fit`.
  * The pixel size for the size's narrowest poster rides along as a variable,
  * the fallback for a browser that drops a length in container units.
+ *
+ * The words are a part of the poster, as its picture is, so a phone's larger
+ * letters (`--letters`, lib/ui/lettersPrepaint.ts) are taken out of them: at 1.3
+ * a line ran past the poster's edge.
  */
 function typeSize([px, cqw]: readonly [number, number], fit: number, narrowest: number): CSSProperties {
   return {
-    ["--cover-px" as string]: `${+((px + (cqw * narrowest) / 100) * fit).toFixed(2)}px`,
-    fontSize: `calc(${+(px * fit).toFixed(3)}px + ${+(cqw * fit).toFixed(3)}cqw)`,
+    ["--cover-px" as string]: `calc(${+((px + (cqw * narrowest) / 100) * fit).toFixed(2)}px / var(--letters, 1))`,
+    fontSize: `calc((${+(px * fit).toFixed(3)}px + ${+(cqw * fit).toFixed(3)}cqw) / var(--letters, 1))`,
   } as CSSProperties;
 }
 
