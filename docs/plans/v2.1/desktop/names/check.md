@@ -5,7 +5,7 @@ Written December 27, 2026, by a fresh checker, who built none of it and mended n
 | | The word | For what |
 |---|---|---|
 | The code | **Yes** | Tree `983016c996fe385717caf68017daac5628aba6c9`, against `main` at `46d83cb2c`. It is live since 06:11 UTC as `711110531e` |
-| The SQL | **Not yet.** Three of its four places are mended and right; the fourth is open | `names.sql` and `look.sql` at `0d9ea46c9` |
+| The SQL | **Yes**, since its four places are mended | `names.sql` and `look.sql` at `59fd380cf` |
 
 The tree I walked is `69318a40be`. It differs from the one that went up in one file, three dates in `data/seo/page-dates.json`; I looked at that difference and at nothing else in it.
 
@@ -37,11 +37,20 @@ Both sites built and served side by side on a database of my own: the repository
 6. Once a profile's row holds no name, moderators read "A reader @handle" for a reported or held profile, where the handle alone would do (`lib/community/moderation.ts:147`, `:216`).
 7. By reading only: while a reader without a name types a new handle, the card beside the editor shows the old one until it is saved (`components/community/profile/ProfileEditor.tsx:361`).
 
-## The SQL: four places
+## The SQL: four places, all mended
 
 Each was seen on my own database, and each mend tried there. The line numbers are those of the file as it first stood.
 
-**Looked at again, `0d9ea46c9`:** 1, 2 and 3 are mended. Run beside my own mended copy on equal databases, all 150 tables came out the same, `look.sql` said to the row what changed, and a second run changed nothing. 4 is still as it was.
+**Looked at again, at `59fd380cf`:**
+
+- It is, but for its remarks, word for word the version I had tried. Run beside it on equal databases, all 150 tables came out the same.
+- `look.sql` says to the row what changes, before and after. Its new line e counts right too, but for a name with an accent, which it counts once too often.
+- With a thousand made-up readers and a busy crowd: 8 runs of 8 went through in half a second, nobody's save was refused, nobody waited longer than that. With ten thousand it takes 6 s, and whoever needs a profile in those seconds waits.
+- With something long reading `profiles`: it gives up after 2 s and leaves nothing behind, and the next go is whole. The same when it is sent as one message, as an SQL editor sends it.
+
+**How to run it:** `look.sql`, then `names.sql` whole, then `look.sql` again: the last two numbers of every line are 0, but for line e, which `names.sql` leaves as it is. If it says "lock timeout", nothing has changed: once more a minute later.
+
+The four, as they were:
 
 1. **It can take away a name a reader chose earlier and has changed since** (line 56; `look.sql` line 25). It cannot be undone, and line 8 promises the opposite. The website's own rule lets that name stand.
 2. **Two kinds of shop review are passed over** (lines 82 and 85, then 83 and 86; `look.sql` line 33).
@@ -53,7 +62,7 @@ What holds:
 - Run whole it is all or nothing: refused in the middle, it left no trace. Run statement by statement, stopped after the replies and run again, every table was the same as after one run, but for `updated_at`.
 - A second run changes nothing. `look.sql` says to the row what `names.sql` changes.
 - No trigger sends a notice, a letter or anything else. Of 150 tables only the ones it names moved.
-- 0.03 ms a row: half a second for a thousand readers, 5 s for ten thousand with 190,000 rows. A like on a post, or a save of a profile, that it has just changed waits until it ends; nobody who only reads does, once 4 is mended.
+- 0.03 ms a row: half a second for a thousand readers, 5 s for ten thousand with 190,000 rows. A like on a post, or a save of a profile, that it has just changed waits until it ends.
 - New accounts of fifteen kinds start as the file says, with the same handle as before. A name of sixty letters is saved and one of sixty-one refused; neither the website's fields nor those of 1.9 and 2.0 let anyone type more than sixty when changing it.
 - Its question and the website's rule give the same answer for 216 made-up accounts times 70 kept names, once 1 is mended. What is left is a no-break space or a tab at the end of a name.
 - After it, 661 questions asked again: no field gone, nothing blank where a name stood. The site before this one runs on the new rows as well, so the way back stays open.
