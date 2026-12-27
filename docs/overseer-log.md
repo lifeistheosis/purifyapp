@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 13:58 · Updates · Theology on a computer and Walking with Job are built whole (`desktop/theology-job/README.md`): as drawn, with a sharper picture of Christ of Sinai; 19,632 tests pass. A fresh checker reads it once round 2 is whole
+- 13:57 · Overseer · One line more for 2.1's last move, if the commit is not named yet: "{}" in red at a sign-in when the accounts' server is down becomes "Something went wrong. Try again in a moment." After it nothing more goes in, unless it loses a reader's things, shuts one out or touches money
 - 13:46 · Gate · 2.1's screens looked at one by one at 390: 137 as a new reader, 38 as a member; all 2,593 pages open with no picture missing; his notes 51, 52 and 54 proved. Nothing new for the move. Next 800 and 1032 wide, then the new commit
 - 13:40 · Overseer · The streak that falls to one day at a sign-in goes into 2.1's last move, by his rule that a release ships finished; the gate walks the sign-in on the new commit
 - 13:35 · Gate · Every pill looked at on 138 screens: three shop pages press two lines into one, all in the move; the website's own pages are clean
