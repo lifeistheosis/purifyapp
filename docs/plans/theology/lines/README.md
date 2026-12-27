@@ -1,6 +1,6 @@
 # The lines of bishops of twelve Churches
 
-Every bishop of each Church, from the one who serves today back to the first. Gathered from December 27, 2026, for the design in `../../v2.1/suggestions/notes/72-orthodox-history/`. The twelve are Edgar's choice (`../../v2.0/patriarchs-lineages.md`, "Now"). They stand by age, never by rank, and nothing here says who is in communion with whom.
+Every bishop of each Church, from the one who serves today back to the first. Gathered on December 27, 2026, for the design in `../../v2.1/suggestions/notes/72-orthodox-history/`. The twelve are Edgar's choice (`../../v2.0/patriarchs-lineages.md`, "Now"). They stand by age, never by rank, and nothing here says who is in communion with whom.
 
 **Nothing goes into `data/` before 2.1's final build is named on December 29.** Constantinople's line is done and stays where it is: `data/history/succession/constantinople.json`.
 
@@ -22,6 +22,7 @@ Every bishop of each Church, from the one who serves today back to the first. Ga
    - **Where his own Church marks the saints in its list,** its list decides (Jerusalem, Constantinople, Georgia, Bulgaria, Russia, Serbia, Romania). A man whom only others call a saint stands without "St.", and is asked about. One stands with it: Gavriil of Wallachia, whom a later Synod glorified for the Orthodox Church of Moldova (question 9).
    - **A printed list can be older than the last act of a Synod,** so new glorifications were looked for in each Church, on December 27, 2026: Alexandria's Synod has glorified two of its Patriarchs since its list was made (2009, 2025), and that of Georgia, three days before, six hymn writers, none of them a Catholicos.
 5. **An empty field is right, and a guess never is.**
+6. **Held against its pages once more, at the end** (December 27, 2026): every `own` letter for letter, or by its numbers where the page is a scan, and the years of every `second`. Nothing was wrong. Of Bishop Sava's book, Serbia's second list, whose pages are pictures, 28 of the 54 entries were read a second time.
 
 ## The shape
 

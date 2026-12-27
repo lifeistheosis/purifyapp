@@ -16,7 +16,7 @@ The first screen stays. Under it, in this order: where the Church of the Apostle
 
 ## Laying it on
 
-- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 05:15 UTC on December 27.
+- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 05:44 UTC on December 27. Round 1 with it is the tree `44129d00c0d3`.
 - **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
 - The link under the Apostles takes its words from `study.history.succession.title`: "From Bartholomew back to Christ" today, and note 72's words when that goes up.
 - "Open Purify" is left as the first steps (round 2) have it.
@@ -33,8 +33,8 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 
 | What | Result |
 |---|---|
-| Typecheck, unit tests, lint | Round 2 as it stood at 05:15 UTC, with the final page: 0 type errors, 19,177 tests pass. Lint: 0 errors, on round 2 before it grew at 04:43 |
-| The website's build | Stands on round 1, and on round 2 before it grew at 04:43. What it gained then was not built with this page |
+| Typecheck, unit tests, lint | Round 2 as it stood at 05:30 UTC, with this page (tree `69a5ea743043`): 0 type errors, 0 lint errors, 19,211 tests pass |
+| The website's build | Stands on round 1, and on that same round 2, where the page was looked over again at 390 and 1440 and "Next" pressed (`mock`, `next`) |
 | The apps' exports | Android and iOS both build, on round 1, before that last mend (the apps do not show this page). The shop stood on two made-up pieces. In them: 17 KB of styles that only the site's own front door loads, and Christ's icon, 224 KB in two files, which no screen of the apps shows yet |
 | Contrast, touch, mirror (`mock.mjs`) | 390, 800, 1032 and 1440, English and Arabic; six palettes at 390. All pass |
 | Room for the words (`fits.mjs`) | 21 languages, 320 to 1440 wide, low windows too: every word has its room |
@@ -54,7 +54,8 @@ Mended on the way: long words at 320 wide, the app's words on low laptops, the c
 - **No real iPhone, no Safari, no real phone of any kind.** Everything ran in Chromium.
 - **No native reader has read the names.** `names.md` has each one's source, and which want a reader most.
 - Smoothness on a computer and the motion there were run again on the final build. The phone's motion and smoothness, and the speed, were measured before the last small mends, none of which touches them.
-- Round 2 still grows. What is said of it here holds for the tree named above.
+- Round 2 grew again after that tree: the patch goes on clean, and nothing else was run on it.
+- The private page for Edgar was looked at as claude.ai shows it, whole, at a phone's and a computer's width: every part arrives, no picture is missing, "Next" turns, no errors. That is a copy of the viewer, not his own phone.
 - On a computer the wall's edge cuts some icons and their keyboard ring, and one face is half under the top bar when the keyboard reaches it, as in the version he took. On low, wide windows the wall can end with a strip of night beside it.
 - With a phone's letters doubled, the top bar's menu button runs past the edge. The live site does the same.
 - Sing's button opens the chant's own page, and plays nothing here, until its singers have said yes (`PATH_CHANT.plays`).

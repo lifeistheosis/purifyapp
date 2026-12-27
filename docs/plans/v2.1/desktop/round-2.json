@@ -19,6 +19,7 @@
     "docs/plans/saints/ten-saints.patch",
     "docs/plans/saints/share-button/held.patch",
     "docs/plans/v2.1/desktop/traffic/traffic.patch",
-    "docs/plans/v2.1/desktop/discover/discover.patch"
+    "docs/plans/v2.1/desktop/discover/discover.patch",
+    "docs/plans/v2.1/desktop/shop-front/after-check.patch"
   ]
 }
