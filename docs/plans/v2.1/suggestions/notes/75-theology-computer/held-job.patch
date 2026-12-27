@@ -164,7 +164,7 @@ index 64fbe7f2..8145209c 100644
      taller, never lie over the second. */
   .pf-wall {
 diff --git a/components/walkthrough/BookWalkClient.tsx b/components/walkthrough/BookWalkClient.tsx
-index fabb9346..34fd8cbb 100644
+index fabb9346..23605d11 100644
 --- a/components/walkthrough/BookWalkClient.tsx
 +++ b/components/walkthrough/BookWalkClient.tsx
 @@ -1,148 +1,161 @@
@@ -391,7 +391,7 @@ index fabb9346..34fd8cbb 100644
 +            <ol className="pf-beside wk-said">
 +              {ledger.map((l) => (
 +                <li key={l.n}>
-+                  <Link href={`/walkthroughs/${meta.book}/${l.n}`} prefetch={false} className="wk-sentence tap-press">
++                  <Link href={`/walkthroughs/${meta.book}/${l.n}`} prefetch={false} className="wk-sentence min-h-[44px] tap-press">
 +                    <span className="wk-sentence-words">
 +                      <bdi>{l.text}</bdi>
 +                    </span>
@@ -563,7 +563,7 @@ index 37bf2107..d325c8df 100644
      </Sheet>
 diff --git a/components/walkthrough/WalkStory.tsx b/components/walkthrough/WalkStory.tsx
 new file mode 100644
-index 00000000..c38575c2
+index 00000000..001add45
 --- /dev/null
 +++ b/components/walkthrough/WalkStory.tsx
 @@ -0,0 +1,172 @@
@@ -712,7 +712,7 @@ index 00000000..c38575c2
 +            const up = c.n === next;
 +            return (
 +              <li key={c.n} data-next={up || undefined}>
-+                <Link href={`/walkthroughs/${book}/${c.n}`} prefetch={false} className="wk-chapter tap-press">
++                <Link href={`/walkthroughs/${book}/${c.n}`} prefetch={false} className="wk-chapter min-h-[44px] tap-press">
 +                  <span className="wk-n">{c.n}</span>
 +                  <span lang="en" dir="ltr" className="wk-chapter-name">
 +                    {c.title}
@@ -741,10 +741,10 @@ index 00000000..c38575c2
 +}
 diff --git a/components/walkthrough/walk.css b/components/walkthrough/walk.css
 new file mode 100644
-index 00000000..bdfd66f0
+index 00000000..72a44bf4
 --- /dev/null
 +++ b/components/walkthrough/walk.css
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,339 @@
 +/*
 + * A walked book's page (note 74; components/walkthrough/BookWalkClient.tsx), in the page frame (components/page/frame.css). One
 + * page for every width: on a phone the icon, the way on, then the story; on a computer the icon and the way on stay at the left
@@ -950,7 +950,6 @@ index 00000000..bdfd66f0
 + grid-template-columns: 1.75rem minmax(0, 1fr) auto;
 + align-items: baseline;
 + column-gap: 0.5rem;
-+ min-height: 44px;
 + padding-block: 0.5rem;
 + color: var(--soft);
 + font-size: 17px;

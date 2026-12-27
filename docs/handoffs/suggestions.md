@@ -1,4 +1,4 @@
-# Hand-over: Suggestions, 2026-12-27, 03:24 UTC
+# Hand-over: Suggestions, 2026-12-27, 05:20 UTC
 
 His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29. **For the website alone they are built before that,** in rounds, at his word of December 26, 22:54 UTC: `docs/plans/v2.1/desktop/README.md` says which round, and whose. All of this list is Updates' to build, the front page (note 64) too since his yes of December 27, 03:16 UTC.
 
@@ -9,10 +9,13 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 | 15, the front page's opening | `15-front-page/` | Live since December 26 |
 | 64, the rest of the front page | `64-front-page-rest/` | **His yes to the whole of it, December 27, 03:16 UTC:** four Apostles with their icons, the chalice in "Learn.", the sentence under "Discover.", one phone, the church. A fresh builder under Updates makes it now, from `versions/README.md`, into `docs/plans/v2.1/desktop/front-page/`. The words about the Church wait for his priest, and the chant for its singers. It goes up at his "put it live" |
 | 26, a new reader's first steps | `26-first-steps/` | Built for the website by Updates (`docs/plans/v2.1/desktop/first-steps/`), and his yes to the wide one for a computer, December 27, 03:15 UTC. Round 2 |
-| 31, the profile | `31-profile-computer/` | Built by Updates (`docs/plans/v2.1/desktop/profile/`), with the star and the tiles of note 54. His yes to the whole of it, December 27, 01:36 UTC. Round 1 |
+| 31, the profile | `31-profile-computer/` | Built by Updates (`docs/plans/v2.1/desktop/profile/`), with the star and the tiles of note 54. His yes to the whole of it, December 27, 01:36 UTC. **Live since 04:36 UTC that day,** round 1 |
 | 32, "My saint is not here" | `32-saint-not-here/` | Yes. Its one new column wants his typed yes in the Overseer's chat |
 | 49, Pray Together | `49-pray-together/` | Yes to all three |
 | 54, the profile's ten pieces | `54-profile-pieces/` | Yes to the tiles, the star and the lilies: the first two are in the new profile, and the lilies wait for a priest to read their source. No to seven of the rest, twice, and maybe to the Paschal light. **No third round:** the app keeps its own until he shows a look he likes |
+| 66 and 67, Discover's boxes and the notifications | `66-discover-boxes/`, `67-notifications-computer/` | His pick B for the boxes, on a phone and a computer, and yes to the notifications, both December 27. Updates builds the boxes; the notifications are built, round 2 |
+| 71 to 73, Orthodox History | `72-orthodox-history/` | Drawn, and he has seen it. His word on the line is with its own chat, session_01VuYTwbeaDovVwDNf4QbggE |
+| 74 and 75, Theology on a computer, Walking with Job, and the door that opens him | `75-theology-computer/` | **Drawn and checked, December 27.** Two patches, one on the other. For the Overseer to look at, then two asks for him: the words and the pictures are in its README. Not one is built before his yes |
 | 21, the player's looks and Today's first screen | `21-looks/`, to make | **The next chat's.** It waits for the Overseer's word |
 
 **To build, in this order:** 26 (`front-day.patch`, `held.patch`, `church.patch`), 31, 32, 54, 49, then 64 (the builder's patch), each with `git apply --3way --index`. Tried so on `7054aee51`, with note 64's two patches last: no clash, no type error. Each README's "For the build", and note 64's "How the patches go on", say what else it needs.
@@ -22,7 +25,8 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 1. **Note 64 is with its builder.** This chat answers what it asks. Then the built page goes onto the page he scrolls (`make-page.mjs`), for the Overseer's look and then his, with its motion, which he has not seen. After that the last checks run once: they are named in its README, "Where it stands", and their scripts stand beside it. The patch has `PATH_CHANT.plays` false, and a small one beside it brings back the "Learn." he said yes to at 18:32, in case his priest's word is late. A fresh checker comes last.
 2. **The priest's word on the three lines:** they go into the 21 languages, out of `PATH_CHURCH` in `lib/marketing/frontPath.ts`.
 3. **Note 54, a word on the Paschal light, or a look he likes:** draw from that and nothing else. Before anything of it ships, the clergy check: its questions and sources are in its README.
-4. **The Vault:** what he turned down goes there, by Posts. Note 64's six: `versions/kept/not-taken.md`. Note 54's: its README, "For the Vault".
+4. **Theology on a computer, or Job:** a yes goes to Updates with the README's "For the build". The frame of the page (`components/page/`) is made so that Apologetics, the heresies, Topics, About, the questions and Terms wear it after: how each would, in five lines, is there too (`docs/plans/v2.1/desktop/old-pages.md` has the order).
+5. **The Vault:** what he turned down goes there, by Posts. Note 64's six: `versions/kept/not-taken.md`. Note 54's: its README, "For the Vault".
 
 ## Open, and whose
 
@@ -46,7 +50,13 @@ Two or three looks each of the player and of Today's first screen. The player: P
 - **Quiet and fine is taken, an object set on the card is not.** The two frames he took go evenly round the picture. What stood on top of the card, or leaned to one side, he turned down twice.
 - **What moves closes on itself**, cleanly: no jump, no bounce, nothing over a word.
 
+- **A computer's page is wide, with a design of its own,** never the phone's column in the middle of it. Larger pictures, fewer in a row, the words inside: small ones with words under them are "too cramped in".
+
 ## What misleads
+
+- **The palette set on `<html>` by a script is lost when the page wakes late.** Keep it as the app does, before the page opens: `purify.reader.theme` = `parchment` (`75-theology-computer/look.mjs`).
+- **A push in the background can end well while the push inside it was refused,** since someone pushed in between. Read its own line, then `git status -sb`.
+- **`checkMock` on a page full of pictures takes two minutes a width.** A shorter limit ends it with no answer, which is not a pass.
 
 - **A patch cut against the branch's newest undoes what others changed since.** Cut it from where the copy began, lay it on with `--3way`, cut it again (`notes/README.md`, step 6).
 - **A check run through `| tail` reports tail's own success.** A clean copy has no types until `npx next typegen`, and a type check that runs out of memory says so on its last line alone: give it `NODE_OPTIONS=--max-old-space-size=9000`, and read the exit code.

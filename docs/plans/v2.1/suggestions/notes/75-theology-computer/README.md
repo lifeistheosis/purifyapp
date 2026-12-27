@@ -200,7 +200,7 @@ I walked each road that is a tap on a phone and on a computer: every one opens W
 - **The door:** every road in the table above, tapped on a phone and on a computer.
 - **For readers who cannot see well** (WCAG 2.1 AA, the app's own check): passes at 390, 1024 and 1440.
 - **Theology did not move** when the frame took up what Job needs: not one dot differs at 1440 and at 1024.
-- **On the branch's newest, `7c372dd8`, with both patches:** types and lint are clean. The whole test suite and the website's build are running as this is saved.
+- **On the branch's newest with both patches:** types and lint are clean. The whole test suite caught one fault, two rows whose height the house's own test could not read, and it is mended. The suite runs once more as this is saved, and the website's build with it.
 - **Not checked:** the apps' export and its own walk through the pages, a real phone, Safari, a screen reader, a native reader of each language.
 
 ### For the build
