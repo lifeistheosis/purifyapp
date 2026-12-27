@@ -4,40 +4,39 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 
 ## F-60 and what goes with it: `after-check.patch`
 
-**Over `main` as it stands (`711110531`), tree `0f00213435d882991fb2a100cfb94990acee0526`: yes.** December 27, 2026, 06:58 UTC, by a checker who built none of it.
+**Over `main` as it stands (`711110531`), tree `5be162f865b7755bd6396c0ec26658b81894a9dd`: yes.** December 27, 2026, 08:01 UTC, by a checker who built none of it. It is the patch at `df7ac3436`.
 
-**In short.** A Pro just bought is not lost any more: 0 times of 136, at every distance, where today's live code loses it 142 times of 144 at the worst one, on made-up members. Whatever two words of a store cross on one member's row, both are kept. A free trial of Plus begun beside a paid Pro or Plus for life is turned off before it charges, and they read what really happened. Nothing I tried takes a day or a payment from anybody. Three small things are left; the first is worth its two lines before it goes up, and none holds it.
+**In round 2, with the gift, tree `e710f741070ac651b5562d426e7ea224b81dccb2`: yes, too.**
 
-**In round 2, with the gift, tree `14260a58b3931ce44b518eb9947f009c963cef4a`: yes, too.** It builds, and every money trial went the same way there: the ones below, and the gift's `who`, `once`, `none`, `opened-and-written`, `keeps`, `truth` and `crossing`. What fails in them is named here or in `../gift/check.md`, and nothing is new.
+**In short.** A Pro just bought is not lost any more: 0 times of 136, at every distance, where today's live code loses it 142 times of 144 at the worst one, on made-up members. Whatever two words of a store cross on one member's row, both are kept, on their very first plan too. A free trial of Plus begun beside a paid Pro or Plus for life is turned off before it charges, and they read what really happened. Nothing I tried takes a day or a payment from anybody. **Nothing is left of what I had found.**
 
-### Left, worst first
+### What I had left the first time, and what became of it
 
-**1. A member's very first plan can still lose its Pro, when the database fails at that very moment.**
+My first yes, at 06:58 UTC, was for the patch before this one (tree `0f002134`, and `14260a58` in round 2). Its builder then took in the three small things I had left. Five files differ, two of them code, and those I read and tried again.
 
-- **Where:** `lib/billing/webhookGrant.ts:67` to `:75`. They have no row, making it fails, and the table's own function is called instead. That function writes the whole row, "no Pro" with it.
-- **When:** two words of a store cross within a quarter second, it is the first plan they ever had, and making the row is refused, or is done and its answer lost. Made on purpose: 46 times of 120. When making the row does not fail: 0 of 210. Today's live code is wrong 48 times of 150 for a first plan, also when nothing fails.
-- **What should be:** answer that it was not written, and leave the function out. RevenueCat sends the word again, and then the row is there. I tried it in a copy: **270 of 270** right, every case where a row can be made at all, and where none can be made nothing is lost: the word waits at RevenueCat. (Trying the change once more before the function mends the lost answer alone: 39 of 120 are left.)
-- **The builder's open question,** whether the server may make a row directly on the live database, is answered by the site itself: a comp does it today (`app/api/admin/subscriptions/comp/route.ts:93`). So the function is not needed as a way out.
+| | Mended | How I know |
+|---|---|---|
+| 1. A member's very first plan could lose its Pro when making their row failed at that moment | **Yes.** The table's own function, which writes the whole row, is out. What is refused is answered 500, and RevenueCat sends the word again | **270 of 270** right wherever a row can be made; 46 of 120 were wrong before when making it failed. Where none can ever be made, 60 made-up tries, the word waits at RevenueCat and nothing half is written |
+| 2. A free trial of Pro, already charged for a next period that is Plus's, read as "they pay for Pro" | **Yes.** Of a trial its next period alone counts as paid | By its test and by breaking it: with the trial's own days counted again, a test turns red. Over 143,360 shapes of a subscription the new rule and today's differ only where the next period is charged already |
+| 3. Two things no test saw: the new email's button, and the line in his log | **Yes** | Broken once each: a test turns red now |
 
-**2. By the code alone, and no store does it today:** a free trial of Pro with more than a day left, already charged for its next period, and that period is Plus's, reads as "they pay for Pro" (`lib/premium/lifetimeBilling.ts:105`). "Not known" is right, as two lines further down. Apple charges at most 24 hours ahead.
-
-**3. Two things no test sees,** both right by my tries: the button of the new email opens the store; a trial that was turned off stands in his log (`plus.trial_off`).
+**The one thing the first of them leans on:** the server makes a new member's row itself, without that function. The site does it today when he gives a member Plus from his panel (`app/api/admin/subscriptions/comp/route.ts:93`), and no migration takes the right away. On the live database itself I did not look.
 
 ### What was asked, and what I found
 
 | | Word | How I know |
 |---|---|---|
 | A step up from Plus to Pro keeps the Pro | **Yes** | Tried at eight distances, and with both words at once: lost 0 of 96 and 0 of 40 (`breaking.mjs`) |
-| Two words on one row, the write slow, refused once, or done and its answer lost | **Yes; first plan, see 1** | Six pairs, five orders, eleven troubles: with a row **330 of 330**, a first plan 284 of 330. Today's live code: 210 of 300 (`two-words.mjs`, part `cross`) |
+| Two words on one row, the write slow, refused once, or done and its answer lost | **Yes** | Six pairs, five orders, eleven troubles: with a row **330 of 330**, a first plan **270 of 270** where a row can be made. Today's live code: 210 of 300 (`two-words.mjs`, part `cross`) |
 | A free trial of Plus beside a higher plan: turned off, and told truly | **Yes** | Tried 180 ways: paid Pro in another store and in the same one, Plus for life, given Pro, Pro on trial; the website, Google and Apple; RevenueCat well, silent, a moment behind, or refusing; the word once, twice in one instant, and again. Nothing they pay for is touched, one email each, and his phone rings only where nobody could check or a trial may still be on (part `trial`) |
-| A next period that is charged ahead and is another product's: "not known" | **Yes, but for 2** | Tried 7 ways (part `ahead`), and the old rule held against the new over 143,360 shapes of a subscription: they differ only where the next period is charged already |
+| A next period that is charged ahead and is another product's: "not known" | **Yes** | Tried 7 ways (part `ahead`), and the old rule held against the new over 143,360 shapes of a subscription: they differ only where the next period is charged already |
 | Plus for life cannot be read: nothing is written, the word comes again, then once | **Yes** | 24 of 24 (part `unread`) |
 | F-58's mend still holds | **Yes** | `pro-beside-plus` 32 of 32, `cannot-say` 56 of 56, `breaking` 32 of 32 |
 | Plus for life is untouched | **Yes** | The live code and the new were asked the same thing 747,450 times: 0 differ (`for-life.mjs`) |
-| The new write does what today's does, when nothing crosses | **Yes** | The builder's `same.mjs` with a seed of my own: 900 twins, 2,274 words, the same row each time. Four times the one corner it names itself, where the new one is right |
+| The new write does what today's does, when nothing crosses | **Yes** | With the patch before, and the line it tries has not changed: the builder's `same.mjs` with a seed of my own, 900 twins, 2,274 words, the same row each time. Four times the one corner it names itself, where the new one is right |
 | The apps in readers' hands | **Yes** | `apps-compat.mjs` passes for 1.9 and 2.0. No route they call answers otherwise |
-| Types, lint, unit suite, the website's build | **Yes** | 0 errors, 0 errors, 18,978 pass and none fails, it builds |
-| The tests hold it | **Yes, but for 3** | 50 guards broken once each: 46 turn a test red. The other two of the four change nothing real |
+| Types, lint, unit suite, the website's build | **Yes** | 0 errors, 0 errors, it builds. The whole suite ran with the patch before, 18,978 pass and none fails; with this one the 2,740 nearest: 2,734 pass, 6 are skipped, none fails |
+| The tests hold it | **Yes** | 49 guards broken once each: 46 turn a test red. The other three change nothing real (`breaks.mjs f60`) |
 
 **What RevenueCat's own pages say** bears the new reading out: `ends_at` differs from the period's end only when the next one is paid already, and `pending_changes` names what the next one will be.
 
@@ -55,7 +54,7 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 
 ### Not checked
 
-The real RevenueCat: every answer was made up after its own pages, and how near two words land in life I can not see. Whether any member lost a Pro to it before: the query below is still his to say yes to. The apps' export: the patch touches no page, style or code of theirs.
+The real RevenueCat: every answer was made up after its own pages, and how near two words land in life I can not see. Whether any member lost a Pro to it before: the query below is still his to say yes to. The apps' export: the patch touches no page, style or code of theirs. The gift's own walks in round 2 (`who`, `once`, `none`, `opened-and-written`, `keeps`, `truth`) ran on the tree before; these five files are all that differ, and none of them is the gift's.
 
 ### To see it again
 
@@ -63,6 +62,8 @@ The real RevenueCat: every answer was made up after its own pages, and how near 
 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> two-words:cross two-words:trial two-words:unread two-words:ahead --built
 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> pro-beside-plus cannot-say breaking --built
 node docs/plans/v2.1/desktop/gift/check/for-life.mjs <the tree with the mend> <the tree without it>
+node docs/plans/v2.1/desktop/gift/check/pays.mjs <the tree with the mend> <the tree without it>
+node docs/plans/v2.1/desktop/gift/check/breaks.mjs f60 <the tree with the mend>
 ```
 
 ---

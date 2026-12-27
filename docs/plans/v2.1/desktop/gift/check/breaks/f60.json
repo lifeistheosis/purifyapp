@@ -1,5 +1,5 @@
 {
- "what": "The mend of F-60, pro-beside-plus/after-check.patch.",
+ "what": "The mend of F-60, pro-beside-plus/after-check.patch at df7ac3436.",
  "files": {
   "write": "lib/billing/webhookGrant.ts",
   "route": "app/api/billing/revenuecat/route.ts",
@@ -47,30 +47,6 @@
    "write",
    "refused.code === \"23505\"",
    "refused.code === \"never\""
-  ],
-  [
-   "a row that may not be made is given up",
-   "write",
-   "  // Refused for any other reason, a new member",
-   "  if (refused) return { proUntil: null, error: refused.message };\n  // Refused for any other reason, a new member"
-  ],
-  [
-   "the function marks them a supporter",
-   "write",
-   "p_is_supporter: false",
-   "p_is_supporter: true"
-  ],
-  [
-   "the function forgets Pro",
-   "write",
-   "p_pro_until: made.proUntil",
-   "p_pro_until: null"
-  ],
-  [
-   "the function failed, and it is called done",
-   "write",
-   "return error ? { proUntil: null, error: error.message } : made;",
-   "void error; return made;"
   ],
   [
    "Pro on a new row is not told back",
@@ -211,12 +187,6 @@
    "s.status === \"trialing\""
   ],
   [
-   "a free trial already charged is nobody knows what",
-   "rules",
-   "s.status === \"active\" || s.status === \"trialing\"",
-   "s.status === \"active\""
-  ],
-  [
    "charged for a few hours more counts as a month",
    "rules",
    "else if (chargedAhead(s) && ahead(s.ends_at)) {",
@@ -317,6 +287,30 @@
    "mail",
    "const action = manage && !opts.off ? ",
    "const action = manage && !opts.off && Date.now() < 0 ? "
+  ],
+  [
+   "a row that is refused is called done",
+   "write",
+   "if (!refused) return { proUntil: columns.pro_until ?? null, error: null };",
+   "return { proUntil: columns.pro_until ?? null, error: null };"
+  ],
+  [
+   "a refused row is tried again as a change, whatever the reason",
+   "write",
+   "refused.code === \"23505\" && (await change())",
+   "await change()"
+  ],
+  [
+   "a free trial's own days count as paid",
+   "rules",
+   "else if (!trial && ahead(s.current_period_ends_at))",
+   "else if (ahead(s.current_period_ends_at))"
+  ],
+  [
+   "a free trial never counts, though its next period is paid",
+   "rules",
+   "!(trial || s.status === \"active\")",
+   "s.status !== \"active\""
   ]
  ]
 }
