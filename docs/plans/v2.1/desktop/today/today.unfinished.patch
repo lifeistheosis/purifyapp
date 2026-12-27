@@ -962,7 +962,7 @@ index b53e4a2a9..feea689c9 100644
                  <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
 new file mode 100644
-index 000000000..212d90325
+index 000000000..4d1fd4833
 --- /dev/null
 +++ b/components/today/FirstScreen.tsx
 @@ -0,0 +1,288 @@
@@ -1126,7 +1126,7 @@ index 000000000..212d90325
 +function Dot() {
 +  return (
 +    <>
-+      {" "}
++      {"\u00a0"}
 +      <span aria-hidden>·</span>{" "}
 +    </>
 +  );
@@ -1891,10 +1891,10 @@ index b9e21a755..a165b34b2 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..821fe89a1
+index 000000000..6b2fa09db
 --- /dev/null
 +++ b/components/today/first-screen.css
-@@ -0,0 +1,391 @@
+@@ -0,0 +1,402 @@
 +/*
 + * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
 + * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
@@ -2026,10 +2026,12 @@ index 000000000..821fe89a1
 +.tf .tf-title[data-long] > a {
 + display: block;
 +}
++/* At a phone's larger letters the prayer's name goes under Begin when its longest word has no room beside it. */
 +.tf-act {
 + display: flex;
++ flex-wrap: wrap;
 + align-items: center;
-+ gap: 1.125rem;
++ gap: 0.875rem 1.125rem;
 + margin-top: 1.375rem;
 +}
 +.tf-begin {
@@ -2048,8 +2050,9 @@ index 000000000..821fe89a1
 +}
 +.tf-prayer {
 + display: grid;
++ flex: 1 1 0;
 + gap: 2px;
-+ min-width: 0;
++ min-width: min-content;
 +}
 +.tf-prayer-name {
 + min-height: 1.25em;
@@ -2102,10 +2105,15 @@ index 000000000..821fe89a1
 + gap: 2px;
 + min-width: 0;
 +}
++/* Two in a line; one whose own words are wider takes a line to itself. */
 +.tf-readings {
-+ display: grid;
-+ grid-template-columns: 1fr 1fr;
++ display: flex;
++ flex-wrap: wrap;
 + gap: 1rem;
++}
++.tf-readings > * {
++ flex: 0 0 calc(50% - 0.5rem);
++ min-width: min-content;
 +}
 +
 +/* ── A computer ── */
@@ -2203,8 +2211,11 @@ index 000000000..821fe89a1
 +  min-height: calc(56px + 1.75rem);
 + }
 + .tf-readings {
-+  display: flex;
++  flex-wrap: nowrap;
 +  gap: 4.5rem;
++ }
++ .tf-readings > * {
++  flex: none;
 + }
 +}
 +
