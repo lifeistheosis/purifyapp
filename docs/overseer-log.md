@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:24 · Ven · **His pick for Today's first screen: "A, the hour"** (typed by his button in the Overseer's chat, with all three looks before him on a phone and a computer; told that on most days it is one of the same two grey drawings). Its builder began at 07:25 UTC: session_01VuYTwbyZj4V2giXPwkd5dU. B and C go to the Vault with the board's next publish.
 - 07:21 · Ven · The week's limit stands under 60 percent (his button in the Overseer's chat). So a builder begins at once for whatever drawing he says yes to next.
 - 07:15 · Ven · **Yes to Orthodox History, all four pages** ("Yes to the line", typed in the Overseer's chat, to the picture of the line as he saw it and as it is now; told that it is longer on a phone, that a yes is for all four pages, and that a priest reads the words first). Its builder began at 07:17 UTC: session_01VuYTwcXLRQ8VBzH7VknQKf. A round of its own, over the front page's.
 - 07:10 · Checker · The front page: not yet. Two faults so far: the round arrow under the opening does nothing on a tablet or a computer, and the Greek page names one verse by the number before it. The four bishops, St. John Chrysostom's words, the King James verses and St. Justin are proved right. The check goes on.

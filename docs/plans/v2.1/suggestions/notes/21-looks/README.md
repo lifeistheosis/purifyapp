@@ -1,6 +1,6 @@
 # 21. Today's first screen, in three looks
 
-**State, December 27, 2026: drawn as pictures to judge,** by session_01VuYTwZr5xsFoc15thvSfBy. Nothing is built, and no app code is on the branch. The look he takes is built out and checked in full; the other two go to the Vault. The player, the other half of note 21, comes with 2.2, Listen.
+**State, December 27, 2026: his pick is "A, the hour" (07:24 UTC).** Drawn by session_01VuYTwZr5xsFoc15thvSfBy, built for the website by session_01VuYTwbyZj4V2giXPwkd5dU (`docs/plans/v2.1/desktop/today/`). No app code is on the branch. B and C are kept as they stand here, and go to the Vault. The player, the other half of note 21, comes with 2.2, Listen.
 
 ![](looks-phone.jpg)
 
