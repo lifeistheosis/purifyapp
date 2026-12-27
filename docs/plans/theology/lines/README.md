@@ -56,6 +56,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 16 | 5 | 5 |
 | The Greek Orthodox Patriarchate of Alexandria and All Africa | St. Mark | 124 | 19 | 7 | 7 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
+| The Church of Cyprus | St. Barnabas | 76 | 15 | 1 | 1 |
 | The Georgian Orthodox Church | Its first bishop, in the time of St. Nino | 150 | 16 | 0 | 0 |
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 <!-- the twelve: end -->
@@ -70,7 +71,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 - **Also read:** [Eusebius of Caesarea, "Church History, Book IV, chapter 5; Book V, chapter 12; Book VI, chapter 10"](https://www.ccel.org/ccel/schaff/npnf201.iii.ix.v.html) ([2](https://www.ccel.org/ccel/schaff/npnf201.iii.x.xiii.html), [3](https://www.ccel.org/ccel/schaff/npnf201.iii.xi.x.html), [4](https://www.ccel.org/ccel/schaff/npnf201.iii.xvii.xxvii.html)), read 2026-12-27. Translated by A. C. McGiffert, 1890, in the public domain. For the names and the order of the first thirty-eight. He has them all in the line's order but one, Symmachos before Gaius II; the second Maximus and Antoninus only in his Chronicle, as the translator notes
 - **Also read:** [The Greek Orthodox Patriarchate of Jerusalem, "Ἁγιοταφιτικόν Ἡμερολόγιον 2025"](https://jerusalem-patriarchate.info/wp-content/uploads/2025/03/GREEK_CALENDAR_OF_PATRIARCHATE_2025_R.pdf), read 2026-12-27. Its short history of the see, and its calendar
 - **Whose mark, "jerusalem"** (8): [The Greek Orthodox Patriarchate of Jerusalem, "Ἁγιοταφιτικόν Ἡμερολόγιον 2025"](https://jerusalem-patriarchate.info/wp-content/uploads/2025/03/GREEK_CALENDAR_OF_PATRIARCHATE_2025_R.pdf), read 2026-12-27. The Patriarchate's own calendar, read whole. The days are the church's own, its second column. It names a few saints for each day, so where it is silent it denies nothing
-- **Whose mark, "greek"** (13): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27. It names a John (March 30), and an Anastasius who stood for the Council of 451 (February 10), without a number. They are taken here as John II and Anastasios I. For a priest
+- **Whose mark, "greek"** (13): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27. It names a John (March 30), and an Anastasius who stood for the Council of 451 (February 10), without a number. They are taken here as John II and Anastasios I. For a priest. It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and none has one
 - **Whose mark, "encyclopedia"** (12): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/293788.html) ([2](https://www.pravenc.ru/text/469632.html)), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Jerusalem, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees. John II is not marked in the list; its own article on him calls him a saint
 - **Of the years 107-185:** Eusebius had the names and not the years. He says of the bishops before the siege under Hadrian: "The chronology of the bishops of Jerusalem I have nowhere found preserved in writing; for tradition says that they were all short lived." Of those after it he gives the names alone (Book V, chapter 12).
 - **Of the years 638-706:** The second list says that after St. Sophronios the see was kept by locum tenentes: Sergius of Joppa, Stephen of Dor, John of Philadelphia.
@@ -254,7 +255,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 - **Also read:** [Bishop Demetri (Khoury) of the Antiochian Orthodox Archdiocese of North America, "Primates of the Apostolic See of Antioch (Orthodox Succession)"](https://almoutran.com/2021/05/5755/), read 2026-12-27. For the English form of the names. From 742 on it has the first list's own count, so it is no second witness
 - **Whose mark, "antioch"** (7): [The Greek Orthodox Patriarchate of Antioch and All the East, "Guide of the See of Antioch for 2026 (الدليل الأنطاكي)"](https://antiochpatriarchate.org/wp-content/uploads/2025/12/dalil-2026-full2025-11-23-07-04-09.pdf), read 2026-12-27. Its calendar, and its page of the feasts of the saints of Antioch. On April 20 it has "Anastasius the Confessor", taken here as the first of the two
 - **Whose mark, "encyclopedia"** (15): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/115764.html), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees; those on Theophilus and Flavian are not printed yet
-- **Whose mark, "greek"** (5): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27
+- **Whose mark, "greek"** (5): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27. It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and none has one
 - **Whose mark, "russian"** (4): [Pravoslavie.ru, "Православный Церковный календарь"](https://days.pravoslavie.ru/Days/20260420.html) ([2](https://days.pravoslavie.ru/Days/20260608.html), [3](https://days.pravoslavie.ru/Days/20261220.html)), read 2026-12-27
 - **Whose mark, "greek-books"** (1): [Orthodox Encyclopedia (Moscow), "Анастасий II Синаит"](https://www.pravenc.ru/text/114862.html), read 2026-12-27. It says that the service books of the Greek Churches keep him today, on April 20, and the Russian calendar does not
 - **Of the years 34-300:** The first list gives the bishops before 190 one year at most, with a "perhaps". The second gives years for all, and says itself that in the first three centuries they are mostly a guess of scholars.
@@ -469,7 +470,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 - **And then:** [The Greek Orthodox Patriarchate of Alexandria and All Africa, "Βιογραφικό"](https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/) ([2](https://www.patriarchateofalexandria.com/o-patriarchis/viografiko/?lang=en)), read 2026-12-27. For: Theodoros II
 - **Checked against:** [Orthodox Encyclopedia (Moscow), "Александрийская Православная Церковь: Хронологический список Александрийских Патриархов"](https://www.pravenc.ru/text/82070.html), read 2026-12-27. It rests on the lists of V. Grumel, J. M. Neale, H.-G. Beck and I. I. Sokolov, and on the Patriarchate's own printed books, so it is not wholly apart from the first
 - **Also read:** [Eusebius of Caesarea, "Church History, Book II, chapter 24"](https://www.ccel.org/ccel/schaff/npnf201.iii.vii.xxv.html) ([2](https://www.ccel.org/ccel/schaff/npnf201.iii.xvii.xxv.html)), read 2026-12-27. Translated by A. C. McGiffert, 1890, in the public domain. He names the sixteen from Anianos to Petros I, in the order of the line (the translator's table of them). He has Annianus as the first after St. Mark, in the eighth year of Nero, which is 62
-- **Whose mark, "greek"** (16): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx), read 2026-12-27
+- **Whose mark, "greek"** (16): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx) ([2](https://www.saint.gr/2128/saint.aspx), [3](https://www.synaxarion.gr/gr/m/7/d/11/sxsaintlist.aspx)), read 2026-12-27. It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and only Arsenios has one. It has him from a manuscript in Paris (Coislin 402), which has his slaying on July 11. A second one, synaxarion.gr, has him on the same day as a hieromartyr, out of the same manuscript. The encyclopedia tells that he was killed in secret by order of the caliph; its list calls him a saint, and its own article does not. For a priest
 - **Whose mark, "alexandria"** (13): [The Greek Orthodox Patriarchate of Alexandria and All Africa, "The same list"](https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/), read 2026-12-27. It says of twelve that each "is honored as a saint of the Church", and calls the first St. Mark. It gives no days. It does not say it of John the Merciful, so where it is silent it denies nothing
 - **Whose mark, "encyclopedia"** (16): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/82070.html), read 2026-12-27. It says that it marks the Patriarchs who are honored in the Orthodox Church of Alexandria. Its mark alone is followed only where its own article on the man agrees
 - **Of the years 652-727:** The list says that the see was then kept by its locum tenentes under Arab rule, and that almost nothing is known of its Patriarchs. It names two, without years.
@@ -627,6 +628,172 @@ Done, and not gathered again: `data/history/succession/constantinople.json`, `li
 ## Cyprus
 
 <!-- cyprus: written by check.mjs -->
+**76 bishops, 15 saints.** From Barnabas the Apostle, 48-57, to Georgios, 2022-.
+
+- **The line follows:** [The Church of Cyprus, "Εορτολόγιον, Τυπικαί Διατάξεις Ιερών Ακολουθιών και Διοικητική Συγκρότησις 2026"](https://immorfou.org.cy/wp-content/uploads/2025/12/%CE%A4%CE%A5%CE%A0%CE%99%CE%9A%CE%9F%CE%9D-%CE%9A%CE%A5%CE%A0%CE%A1%CE%9F%CE%A5-20262-copy.pdf), read 2026-12-27. The Church's yearbook for 2026, 543 pages, on the site of its Metropolis of Morphou. Its list of the Archbishops is on pages 23 to 25: 76 of them, numbered, put together by the Byzantinist Athanasios Papageorgiou. It says that it has every name that could be found in the historical sources, and that an empty stretch does not mean that there was no Archbishop. A short history of the Church by Andreas N. Mitsides stands before it, on pages 15 to 21
+- **Checked against:** [Orthodox Encyclopedia (Moscow), "Кипрская Православная Церковь: Предстоятели КПЦ"](https://www.pravenc.ru/text/1840111.html), read 2026-12-27. It has 70 of the 76, and some of the 7th to the 9th century in another order. It says that of many of the Byzantine time only fragments are known, some of them by seals and by lists of commemoration alone, and that scholars' dates for them differ widely. One of its articles names the first list, so it is not wholly apart from it
+- **Also read:** [The Church of Cyprus, "Εορτολόγιον, Τυπικαί Διατάξεις Ιερών Ακολουθιών και Διοικητική Συγκρότησις 2025"](https://immorfou.org.cy/wp-content/uploads/2025/01/%CE%A4%CE%A5%CE%A0%CE%99%CE%9A%CE%9F%CE%9D-2025-1.pdf) ([2](https://impaphou.org/wp-content/uploads/2024/03/%CE%94%CE%B9%CE%BF%CE%B9%CE%BA%CE%B7%CF%84%CE%B9%CE%BA%CE%AE-%CE%A3%CF%85%CE%B3%CE%BA%CF%81%CF%8C%CF%84%CE%B7%CF%83%CE%B7-2017.pdf)), read 2026-12-27. Its yearbooks for 2025 and for 2017. They print the same list, man for man and year for year, but for the two latest
+- **Also read:** [John Hackett, "A History of the Orthodox Church of Cyprus (London, 1901)"](https://archive.org/details/historyoforthodo00hack), read 2026-12-27. In the public domain. It prints the list of Philippos Georgiou, of 1875, with fifty Archbishops (pages 651 and 652), and the names that three old chronicles have (page 310)
+- **Also read:** [Leontios Machairas, "Chronique de Chypre, translated by E. Miller and C. Sathas (Paris, 1882)"](https://archive.org/details/chroniquedechypr00mach), read 2026-12-27. The chronicle of the 15th century, in the public domain. It names twenty-two bishops of Cyprus without years (page 18), and some later lists of the saints of Cyprus have names from it alone
+- **Also read:** [saint.gr, a Greek synaxarion, "Εκκλησία της Κύπρου"](https://www.saint.gr/7/hierarchesdetails.aspx), read 2026-12-27. Its own list of the Archbishops, for one thing only: it ties the saints of its calendar to men of the list, Gregory (March 4) to the one before Arkadios I, and Arkadios (March 6) to Arkadios I
+- **Also read:** [Orthodox Times, "Archbishop of Cyprus meets with Israeli Ambassador to discuss interreligious relations"](https://orthodoxtimes.com/archbishop-of-cyprus-meets-with-israeli-ambassador-to-discuss-interreligious-relations/), read 2026-12-27. Of December 3, 2026: Archbishop Georgios serves today
+- **Whose mark, "cyprus"** (6): [The Church of Cyprus, "The same yearbook"](https://immorfou.org.cy/wp-content/uploads/2025/12/%CE%A4%CE%A5%CE%A0%CE%99%CE%9A%CE%9F%CE%9D-%CE%9A%CE%A5%CE%A0%CE%A1%CE%9F%CE%A5-20262-copy.pdf) ([2](https://melodos.com/bibliothiki/wp-content/uploads/2019/07/05-10-2025-%CE%9F%CF%81%CE%B8%CF%81%CE%BF%CF%82-%CE%96-%CE%9A%CF%85%CF%81.-%CE%97%CF%87%CE%BF%CF%82-%CE%A0%CE%BB.-%CE%B4%CE%84%CE%95%CF%89%CE%B8.-%CE%A3%CF%84.-%CF%84%CF%89%CE%BD-%CE%91%CE%B3%CE%AF%CF%89%CE%BD-%CE%9A%CF%85%CF%80%CF%81%CE%AF%CF%89%CE%BD-1.pdf)), read 2026-12-27. Its calendar for 2026, pages 88 to 428, read whole. It names a few saints for each day, so where it is silent it denies nothing. On March 5 it has a Gregory, Archbishop of Constantia of Cyprus, without a number. He is taken here as the first of the two, as the list on saint.gr has him; the encyclopedia says that it is not known when he lived. For a priest. On the first Sunday of October it keeps all the saints of Cyprus together (page 370), with a service that stands in the eleventh volume of the Cypriot Menaia. We found only a part of that service, in a chant book for 2025 (the second address): it names Barnabas, Epiphanios, a Bishop Gregory and "the two Arkadioi", one of them the Bishop of Arsinoe, and none of the five who have no day here. The whole of it may name them
+- **Whose mark, "makarios"** (14): [Archbishop Makarios III of Cyprus, "Κύπρος, ἡ Ἁγία Νῆσος"](http://users.uoa.gr/~nektar/orthodoxy/agiologion/kypros_h_agia_nhsos.htm), read 2026-12-27. His book of the saints of Cyprus, 239 of them (Athens, 1968; reissued without change at Nicosia in 1997). The preface of 1997 says that he wrote it for the faithful, and not as a strict study. Many he has from the chronicle of Machairas, and he says when the calendars do not know a man. A man whom he alone calls a saint has no mark here. Of Arkadios, John, Theophanes and Eustathios too he says that the calendars do not know them; they are marked, because another source here has each of them as a saint. His note 42 ties his John to the Archbishop of the Council of 691. His Arkadios served from 626 to 642, so he is the second of the two. The day he gives him, August 29, is in the Greek calendar the day of another, Arkadios, Bishop of Arsinoe. For a priest
+- **Whose mark, "encyclopedia"** (13): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/1840111.html) ([2](https://www.pravenc.ru/text/161930.html), [3](https://www.pravenc.ru/text/166515.html), [4](https://www.pravenc.ru/text/2057032.html), [5](https://www.pravenc.ru/text/469718.html), [6](https://www.pravenc.ru/text/168746.html), [7](https://www.pravenc.ru/text/187410.html), [8](https://www.pravenc.ru/text/76050.html), [9](https://www.pravenc.ru/text/2875751.html), [10](https://www.pravenc.ru/text/2663440.html)), read 2026-12-27. Its list marks ten of them, and its own articles call Gelasios, Gregory and Constantine II saints too. Nobody here is a saint by its mark alone. Its articles on Gelasios, John I, Damianos, Constantine II and Eustathios name Archbishop Makarios III's book, so there the two are not two witnesses. The one on Constantine II says that he has no day. The one on Rheginos (https://www.pravenc.ru/text/2661582.html) does not call him a saint in its words, and is filed under the saints of Cyprus. Its Arcadius I is the line's Arkadios II
+- **Whose mark, "greek"** (7): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx) ([2](https://www.saint.gr/1815/saint.aspx), [3](https://www.saint.gr/1564/saint.aspx), [4](https://www.synaxarion.gr/gr/sid/3583/sxsaintinfo.aspx), [5](https://www.synaxarion.gr/gr/sid/3126/sxsaintinfo.aspx)), read 2026-12-27. Its index was read whole. It puts an asterisk on Plutarch and on Theophanes: it has not been able to confirm the saint, his life or his day. It has Plutarch from the chronicle of Machairas, and Theophanes from a codex of Jerusalem of the 12th or 13th century. A second one, synaxarion.gr, has the two on the same days. For a priest
+- **Whose mark, "russian"** (5): [Pravoslavie.ru, "Православный Церковный календарь"](https://days.pravoslavie.ru/name/1912.html) ([2](https://days.pravoslavie.ru/name/358.html), [3](https://days.pravoslavie.ru/name/784.html), [4](https://days.pravoslavie.ru/name/540.html), [5](https://days.pravoslavie.ru/name/2044.html)), read 2026-12-27. Its index of names was read whole. The days are the church's own, by the old calendar
+- **Of the years 57-1260:** The list says that it has every name that could be found in the historical sources, and that an empty stretch does not mean that there was no Archbishop. The second list says that of many of these men only fragments are known, and that scholars' dates for them differ widely.
+- **Of the years 478-488:** The same yearbook's history says that Archbishop Anthemios found the tomb of St. Barnabas in 478. Its list begins him in 487 or 488, after Sabinos II. The line keeps the list.
+- **Of the years 691-698:** The yearbook's history says that in the time of the Arab raids the Archbishop took his people to the country of Cyzicus, by the Hellespont, which was named New Justiniana. The Council of 691 acknowledged his seat there, and in 698 they came home. Since then his title is "of New Justiniana and All Cyprus".
+
+**The saints:** Barnabas the Apostle (June 11; January 4 also in the Russian calendar, with the Seventy) [cyprus, makarios, encyclopedia, greek, russian]; Herakleidios (September 17) [cyprus, makarios, encyclopedia, greek]; Gelasios [makarios, encyclopedia]; Epiphanios (May 12) [cyprus, makarios, encyclopedia, greek, russian]; Sabinos I (May 12) [russian, encyclopedia]; Rheginos [makarios, encyclopedia]; Gregory I (March 5; March 4 in the Greek and the Russian calendars) [cyprus, makarios, encyclopedia, greek, russian]; Plutarch (June 5) [greek, makarios]; Arkadios II (August 29; March 6 in the Greek calendar, if it means him) [makarios, encyclopedia]; John I [makarios, encyclopedia]; Damianos (December 8) [cyprus, makarios, encyclopedia]; Sophronios I (December 8; December 9 in the Russian calendar) [cyprus, makarios, encyclopedia, greek, russian]; Constantine II [makarios, encyclopedia]; Theophanes (May 12) [greek, makarios]; Eustathios [makarios, encyclopedia].
+
+**Saints with no day in a source we read:** Eustathios, Constantine II, John I, Rheginos, Gelasios.
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| Kyprianos | The Church of Cyprus, as an ethnomartyr | He was hanged on July 9, 1821, and the Church calls him an ethnomartyr, a martyr of the nation. In December 2020 one of its bishops, Porphyrios of Neapolis, wrote that the Synod would go on to name him a saint at a coming session (http://ikivotos.gr/post/14130/agiokatataksh-gia-ton-arxiepiskopo-kypriano-poy-kremasan-oi-toyrkoi-kai-enas-dromos). We found no such decision: in 2026 the Synod still set the day of his memorial service (https://www.orthodoxianewsagency.gr/aytokefales_ekklisies/ekklisia_kiprou/deyteri-taktiki-synedria-tis-ieras-synodou-tis-ekklisias-tis-kyprou/), which the same yearbook has too, page 300. For a priest. |
+| Isaiah | Archbishop Makarios III's book | He has an Archbishop Isaiah out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Barnabas II | Archbishop Makarios III's book | He has an Archbishop Barnabas, the second of the name, out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Basil | Archbishop Makarios III's book | He has an Archbishop Basil out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. The encyclopedia takes the Basil of the chronicle for another man, of the 9th century, and has that one as a saint. For a priest. |
+| Alexios | Archbishop Makarios III's book | He has an Archbishop Alexios out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Theodore II | Archbishop Makarios III's book | He has an Archbishop Theodore, the second of the name, out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Theodore I | Archbishop Makarios III's book | He has an Archbishop Theodore, the first of the name, out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Sergios | Archbishop Makarios III's book | He has an Archbishop Sergios, probably this one, out of the chronicle of Leontios Machairas, of the 15th century, and says that the calendars of saints do not know him. No one else we read has him as a saint. For a priest. |
+| Arkadios I | The Greek calendar, March 6 | It has an Arkadios, Archbishop of Cyprus (https://www.saint.gr/3858/saint.aspx), and does not say which of the two. Its own list of the Archbishops ties the day to this one; Archbishop Makarios III's book and the encyclopedia have the other as a saint. On the same day it also has a monk of this name, a venerable Arkadios of Cyprus, of the 4th century, as the Russian calendar has. For a priest. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 57-325 | Herakleidios stands here from 57, and the list does not know his last year. It has nobody else before the First Ecumenical Council. |
+| 325-368 | Gelasios stands here, and the list knows him only in 325. The second list has two other bishops here, one named in 343 and one in 346. |
+| 403-431 | Sabinos I and Troilos stand here. The list gives only the first year of the one and the last year of the other. |
+| 431-449 | Rheginos and Olympios I stand here. The list gives only the first year of the one, and knows the other first in 449. The second list has him already in 446. |
+| 487-500 | Anthemios and Olympios II stand here. The list gives only the first year of the one, and has the other at the end of the 5th century and the beginning of the 6th. |
+| 600-620 | Arkadios I and Plutarch stand here. The list has the one at the end of the 6th century and the beginning of the 7th, and knows the other first in 620. The second list has Plutarch from before 590. |
+| 900-1000 | The list has nobody in the 10th century. The second list has an Euthymius and a John. |
+| 1000-1107 | The list has nobody between Basil and Nicholas Mouzalon. The second list has two men without a name, in 1054 and in 1094. |
+| 1171-1175 | The list knows John the Cretan last in 1171, and Barnabas II in 1175. The second list has the one to 1174, and the other from 1174. |
+| 1175-1191 | The list knows Barnabas II only in 1175, and Sophronios II only in 1191. The second list has an Epiphanius between them. |
+| 1191-1195 | The list knows Sophronios II only in 1191, and Isaiah first in 1195. The second list has Sophronius still in 1196. |
+| 1209-1221 | Isaiah, Hilarion and Neophytos I stand here. The list knows Isaiah last in 1209 and Neophytos I first in 1221, and gives Hilarion no years. |
+| 1260-1572 | The list says that Pope Alexander IV abolished the Archbishop's seat in 1260 by his Bulla Cypria, that there was no Orthodox Archbishop in all the time of the Franks and the Venetians, and that the seat was set up again in 1571. The second list has the title abolished from 1274 to 1571. The first list's own book says on page 31 that the successors of Germanos I bore the title of Solea, and names fourteen of them. For a priest. |
+| 1685-1691 | Christodoulos II and James I stand here. The list knows the one last in 1685 and the other first in 1691. The second list has James I from about 1679. |
+| 1900-1909 | The second list says that the see was empty. Sophronios III had died in May 1900, and the people were divided between two Metropolitans, Cyril of Kition and Cyril of Kyrenia, until the election of April 1909. Both became Archbishop in the end, as Cyril II and Cyril III. |
+| 1933-1947 | Cyril III died in November 1933. One hierarch was left, Leontios, Metropolitan of Paphos, who kept the see as its locum tenens. The yearbook's history says that the British government of the island had put limits on the election of an Archbishop, and lifted them in 1946. |
+
+**Two at once**
+
+| Who | Why |
+|---|---|
+| Sergios, Constantine I, Theodore I, Gregory II, Epiphanios II | Of Constantine I, Theodore I and Gregory II the list says only that they were of the second half of the 7th century, in this order. Their years are not known. |
+| Damianos, Sophronios I, Theodore II, Thomas, Constantine II | Of the first four the list says only that they were of the 8th century, in this order. Their years are not known. |
+| Theophanes, Alexios | The list says only that they were of the 9th century, in this order. Their years are not known. |
+
+**Out of the order of their years**
+
+| Who | Why |
+|---|---|
+| Philoxenos | The list has Gregory I after him, and says of Gregory I only that he was of the 6th century. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| Parthenios | Aug. or Sept. 1639 - beginning of Mar. 1640 | the Orthodox Encyclopedia | Only the second list has him, between two terms of Christodoulos I. |
+| A Serbian monk without a name | Oct. - Nov. or Dec. 1571 | the Orthodox Encyclopedia | Only the second list has him, before Timothy. |
+| The bishops of Solea, Leon to Symeon | 1287-1570 | the first list's own book, page 31 | It says that the successors of Germanos I bore the title of Solea, and names these fourteen. It does not count them among the Archbishops, and says that there was none in those years. For a priest. |
+| Theophanes of Solea | before 1532-1550 | the Greek calendar, May 17 | He is one of the fourteen. The Greek calendar (https://www.saint.gr/506/saint.aspx) calls him Bishop of Solea and Archbishop of Cyprus. The Church's own calendar and its list of the bishops of Solea call him Bishop of Solea. |
+| Marinos | 1395-1396 | the first list's own book, page 32 | Its list of the bishops of Constantia and Famagusta calls him "of Karpasia, Famagusta and Constantia, and Archbishop of Cyprus". Its list of the Archbishops does not have him. |
+| George II | elected in 1251 | the Orthodox Encyclopedia | Only the second list has him. It says that the Pope did not confirm him. |
+| Simeon | no years, after Isaiah | the Orthodox Encyclopedia | The second list says that historians today do not accept that there was such a man. The first list does not have him. |
+| Epiphanius IV | 2nd half of the 12th century | the Orthodox Encyclopedia | Only the second list has him, between Barnabas II and Sophronius II. |
+| A man without a name, of 1094 | named in 1094 | the Orthodox Encyclopedia | Only the second list has him. It says that he and its Basil II may be one man. |
+| A man without a name, of 1054 | named in 1054 | the Orthodox Encyclopedia | Only the second list has him. It says that he was perhaps a Porphyrius. |
+| John III | 10th century | the Orthodox Encyclopedia | Only the second list has him. |
+| Euthymius I | end of the 9th, beginning of the 10th, or end of the 10th - beginning of the 11th century | the Orthodox Encyclopedia | Only the second list has him, as a saint. Archbishop Makarios III's book has him too, from the chronicle of Machairas. No calendar we read has him. |
+| Basil I, of the encyclopedia | named in 867 | the Orthodox Encyclopedia | Only the second list has him. Its own article on him (https://www.pravenc.ru/text/150745.html) calls him a saint honored locally, and has him from the chronicle of Machairas. No calendar we read has him. |
+| George I | named in 750-754 | the Orthodox Encyclopedia | Only the second list has him, as a saint. Its article on St. Gregory (https://www.pravenc.ru/text/166515.html) thinks that this is the Gregory whom the calendars have in March. |
+| Arcadius II, of the encyclopedia | before 680 | the Orthodox Encyclopedia | Only the second list has him. Its Arcadius I is the line's Arkadios II. |
+| Hilary | end of the 6th century (?) | the Orthodox Encyclopedia | Only the second list has him, as a saint. Archbishop Makarios III's book has him too. Both have him from one book of the 16th century, that of Stephen of Lusignan. No calendar we read has him. |
+| Dometios | 6th or 7th century (?) | the Orthodox Encyclopedia | Only the second list has him, as a saint. Archbishop Makarios III's book has him too, from the chronicle of Machairas. No calendar we read has him. |
+| Theodoros, before Rheginos | before 431 | the list of Philippos Georgiou, 1875, in Hackett's book | Hackett (page 305) has him after Troilos, out of the acts of the Council of Ephesus. Neither list has him. |
+| Ophellius of Salamis | named in 346 | the Orthodox Encyclopedia | Only the second list has him. |
+| Auxibius or Photius of Paphos | named in 343 | the Orthodox Encyclopedia | Only the second list has him. |
+| Cyril or Cyriacus of Paphos | named in 325 | the Orthodox Encyclopedia | The second list has him where the first has Gelasios. The first list's own book has him among the bishops of Paphos, page 25. |
+| Niphon | 4th century | the Russian calendar, December 23 | It calls him Bishop of Constantia on Cyprus (https://days.pravoslavie.ru/Life/life3169.htm). The Greek calendar (https://www.saint.gr/3308/saint.aspx) has him, out of old Greek books, as Bishop of Constantiana by Alexandria. No list and no calendar of Cyprus has him. The app has a page for him, niphon-of-cyprus. |
+| Epaphras, Tychikos and Auxibios | no years | the first list's own book, pages 25, 30 and 31 | It has them as the first bishops of Paphos, Neapolis and Soloi. |
+| Philagrios, Therapon, Isaac and Mnason | no years | the Greek calendar, February 9, May 14, September 21 and October 18 | It calls each of them Bishop of Cyprus, and does not name his city. The first list's own book has the first at Paphos, the next two at Kition and the last at Tamassos (pages 25, 27 and 33). |
+| Aprion and Meletios | no years | the Greek calendar, February 7 and September 20 | It calls each of them Bishop of Cyprus, and does not name his city. No list we read has them. |
+| Akakios | no years | the chronicle of Florio Boustron, in Hackett's book, page 310 | Neither list has him. The encyclopedia (https://www.pravenc.ru/text/63770.html) has a saint of this name, "Bishop of Cyprus (?)", September 21. |
+| Another Barnabas, Neilos, another Neophytos and Porphyrios | no years | Archbishop Makarios III's book | He has them out of the chronicle of Machairas, and says that the calendars of saints do not know them. Neither list has them. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Sophronios III, 1865-1900 | 68. Σωφρόνιος Β΄ 1865–1900 | The list prints "the Second" twice, in 1191 and here. The second list has this one as the Third, and so does a page of the Metropolis of Trimythous (https://imtrimythountos.org.cy/i-simvuli-tou-arxiepiskou-kiprou-sofroniou-g-18865-1900-sti-diatirisi-tis-ellinikis-pedias-stin-kipro-to-19o-aiona-ena-istoriko-paradigma-gia-ton-episkopo-tou-21ou-aiona/). |
+| Athanasios of Antioch, 1705-1708 | 55. Ἀθανάσιος Ἀντιοχείας, Πρόεδρος Κύπρου 1705–1708 | The list calls him "Athanasios of Antioch, President of Cyprus": he was Patriarch of Antioch before and after, and stands in Antioch's line as Athanasius IV. |
+| Theodoretos, after 1110-before 1150 | 36. Θεοδώρητος α΄ ἥμισυ 12ου αἰ. | The list says "first half of the 12th century", and has him after Nicholas Mouzalon, who ends in 1110. |
+| Basil, c. 1000 | 34. Βασίλειος τέλη τοῦ 10ου – ἀρχαὶ τοῦ 11ου αἰ. | The list says "end of the 10th - beginning of the 11th century". The second list has a Basil in the same place, the last before Nicholas Mouzalon, a hundred years later. |
+| John II, c. 800 | 29. Ἰωάννης Β΄ 8ος – 9ος αἰ. | The list says only "8th - 9th century", and has him after Constantine II, whom it knows still in 787. |
+| Christopher, c. 800 | 28. Χριστοφόρος 8ος – 9ος αἰ. | The list says only "8th - 9th century", and has him after Constantine II, whom it knows still in 787. |
+| Gregory II, after 650-before 700 | 20. Γρηγόριος Β΄ β΄ ἥμισυ τοῦ 7ου αἰ. | The list says only "second half of the 7th century". |
+| Theodore I, after 650-before 700 | 19. Θεόδωρος Α΄ β΄ ἥμισυ τοῦ 7ου αἰ. | The list says only "second half of the 7th century". |
+| Constantine I, after 650-before 700 | 18. Κωνσταντῖνος Α΄ β΄ ἥμισυ τοῦ 7ου αἰ. | The list says only "second half of the 7th century". |
+| Arkadios I, c. 600 | 14. Ἀρκάδιος Α΄ τέλη τοῦ 6ου – ἀρχαὶ τοῦ 7ου αἰ. | The list says "end of the 6th - beginning of the 7th century". |
+| Olympios II, c. 500 | 11. Ὀλύμπιος Β΄ τέλη τοῦ 5ου – ἀρχαὶ τοῦ 6ου αἰ. | The list says "end of the 5th - beginning of the 6th century". |
+| Sabinos II, 451-487 | 9. Σαβῖνος 451–487 | The list prints "Sabinos" twice, here and in 403, without a number. The second list has them as the First and the Second. |
+| Sabinos I, 403-? | 5. Σαβῖνος 403–; | The list prints "Sabinos" twice, here and in 451, without a number. The second list has them as the First and the Second. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Georgios, 2022- | Georgios III (Papachrysostomou), from 24 Dec. 2022 |
+| Joachim, 1821-1824 | Joachim II, 1821-1824 |
+| James II, 1709-1718 | James II, 1707-1718 |
+| Athanasios of Antioch, 1705-1708 | Athanasios II Dabbas, 1705-1707 (Athanasius III, Patriarch of Antioch, 1685 or 1686-1694, 1720-1724) |
+| Germanos II, before 1695-1705 | Germanos II, c. 1690-1705 |
+| James I, before 1691-after 1692 | James I, c. 1679 - c. 1689 |
+| Christodoulos II, 1682-after 1685 | Christodoulos II, (?) |
+| Hilarion Kigalas, 1674-1682 | Hilarion (Kigalas), 1674-1679 |
+| Christodoulos I, 1606-1640 | Christodoulos I (Lusignan?), 1606/07-1639; 1640-1641 |
+| Athanasios, 1592-1600 | Athanasios I, 1592-1602 |
+| Neophytos II, ?-1592 | Neophytos II (Ursinios Doukatarios), 1587-1592 |
+| Laurentios, c. 1590 | Laurentios (Palaiologos), 1587 (?) |
+| Germanos I Pesimandros, 1251-after 1260 | Germanos I Pesimandros, 1254-1274 |
+| Isaiah, before 1195-after 1209 | Isaiah, not later than 1204 - between 17 June 1209 and 14 Sept. 1222 |
+| Sophronios II, c. 1191 | Sophronios II, named in 1190/91 and 1196 |
+| Barnabas II, c. 1175 | Barnabas II, 1174-? |
+| John the Cretan, before 1151-after 1171 | John IV the Cretan, 1152-1174 (?) (not before 1170) |
+| Theodoretos, after 1110-before 1150 | Theodoretos, after 1110/11 - 1152 |
+| Nicholas Mouzalon, 1107-1110 | Nicholas Mouzalon, 1106/07-1110/11 (later Patriarch of Constantinople, 1147-1151) |
+| Basil, c. 1000 | Basil II, before 1106/07 |
+| Eustathios, c. 890 | Eustathios, 888-? |
+| Epiphanios III, c. 870 | Epiphanios III, named in 869-870 |
+| Alexios, 9th century | Alexios, named in 849 |
+| Theophanes, 9th century | Theophanes, after 754, before Damianos |
+| John II, c. 800 | John II, end of the 8th - beginning of the 9th century, named in 805/6 (?) |
+| Christopher, c. 800 | Christopher, 8th century, before Constantine II |
+| John I, c. 691 | John I, before 691 - after 698 |
+| Epiphanios II, before 681-after 685 | Epiphanios II, named in 680-681 |
+| Gregory II, after 650-before 700 | Gregory, after the middle of the 7th century |
+| Theodore I, after 650-before 700 | Theodore, the 680s, after Epiphanios II |
+| Constantine I, after 650-before 700 | Constantine I, middle of the 7th century |
+| Sergios, c. 641-after 655 | Sergios, 642 - after 655 |
+| Arkadios II, 627-641 | Arkadios I, 625/6-641/2 |
+| Plutarch, before 620-627 | Plutarch, before 590 - 625/6 |
+| Anthemios, c. 487-? | Anthemios, named in 488 |
+| Sabinos II, 451-487 | Sabinos II, 457-? |
+| Olympios I, before 449-451 | Olympios I, named in 446, 449, 451 |
+| Herakleidios, 57-? | Herakleidios, hieromartyr, Bishop of Tamassos, c. 57 or c. 68 - end of the 1st century |
+| Barnabas the Apostle, 48-57 | Barnabas the Apostle, died c. 57 or c. 68 |
+
+**Not in the second list:** Hilarion; Theodore II, 8th century; Arkadios I, c. 600; Gregory I, 6th century; Olympios II, c. 500; Gelasios, c. 325.
 <!-- cyprus: end -->
 
 ## Greece (Athens)

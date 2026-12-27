@@ -45,7 +45,12 @@
    "publisher": "saint.gr, a Greek synaxarion",
    "title": "Ορθόδοξος Συναξαριστής",
    "url": "https://www.saint.gr/searchalphabet.aspx",
-   "read": "2026-12-27"
+   "alsoAt": [
+    "https://www.saint.gr/2128/saint.aspx",
+    "https://www.synaxarion.gr/gr/m/7/d/11/sxsaintlist.aspx"
+   ],
+   "read": "2026-12-27",
+   "of": "It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and only Arsenios has one. It has him from a manuscript in Paris (Coislin 402), which has his slaying on July 11. A second one, synaxarion.gr, has him on the same day as a hieromartyr, out of the same manuscript. The encyclopedia tells that he was killed in secret by order of the caliph; its list calls him a saint, and its own article does not. For a priest"
   },
   "alexandria": {
    "publisher": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
