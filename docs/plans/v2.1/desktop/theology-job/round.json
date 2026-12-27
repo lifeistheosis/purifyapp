@@ -1,8 +1,9 @@
 {
-  "what": "Theology on a computer, and Walking with Job with its door (note 74), over round 2 whole as it stands. Edgar's yes to both drawings: December 27, 2026, 12:34 UTC. It goes up on a day of its own after round 2 is live, once a fresh checker has said yes, at his typed \"put it live\". Job's page wears the frame that Theology's patch brings, so the two go in this order.",
+  "what": "Theology on a computer, and Walking with Job with its door (note 74), over round 2 whole as it stands. Edgar's yes to both drawings: December 27, 2026, 12:34 UTC. It goes up on a day of its own after round 2 is live, once a fresh checker has said yes, at his typed \"put it live\". Job's page wears the frame that Theology's patch brings, so the two go in this order. Last, St. George on what is sent out: Edgar's yes, December 27, 2026, 14:05 UTC, a tap on his page.",
   "over": "docs/plans/v2.1/desktop/round-2.json",
   "of": [
     "docs/plans/v2.1/desktop/theology-job/theology.patch",
-    "docs/plans/v2.1/desktop/theology-job/job.patch"
+    "docs/plans/v2.1/desktop/theology-job/job.patch",
+    "docs/plans/v2.1/desktop/theology-job/saint-george.patch"
   ]
 }

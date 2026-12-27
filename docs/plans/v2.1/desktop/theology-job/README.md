@@ -6,12 +6,13 @@ Edgar said yes to both drawings on December 27, 2026, 12:34 UTC (note 75's folde
 |---|---|
 | `theology.patch` | Theology from 1024 wide, and the frame both pages wear |
 | `job.patch` | Job's page, its door, and the export's walk of it. It needs `theology.patch` before it |
-| `round.json` | Both, over `../round-2.json` |
+| `saint-george.patch` | St. George on what is sent out, below |
+| `round.json` | All three, over `../round-2.json` |
 | `checks/` | The scripts this was measured with. The note's own stay in its folder |
 | `theology-built.jpg`, `job-built.jpg` | Both pages on the website's own build, at 1440 and 390 |
 | `differs.jpg` | What differs from the drawing, seen |
 
-Laid on December 27, 13:44 UTC: both clean, tree `43fd1784`.
+Laid on December 27, 14:16 UTC: all three clean, tree `c3ba0520`. The two pages were checked on `43fd1784`, the same tree without St. George.
 
 ## What differs from the drawing, and why
 
@@ -29,7 +30,22 @@ At the usual letters, on the website, Job's page is the drawing to the dot in th
 
 No word is new, and the design is as drawn. The heritage list's test passes: Christ is held at Sinai, in Egypt, and Job's icon, painted in northern Russia, is not on the list. Where it is held today was not looked for.
 
+## St. George on what is sent out
+
+Edgar's yes, December 27, 14:05 UTC, a tap on his page. His own icon names no painter, date or home, so it stays on his page and in the app. **The Sunday letter shows his board of 1497 from Kirillo-Belozersky in its place** (`st-george-letter.jpg`, before and after).
+
+| What | How it stands |
+|---|---|
+| The table | `lib/saints/sentPictures.ts`: one picture goes out as another, with the face's point. His row in `lib/saints/iconRights.ts` says so too (`sentAs`) |
+| The letter | `lib/email/saintCard.ts`. Every other saint is as he was: a test holds each. By the calendar as it is, the first letter with St. George on its card is October 28, 2029 |
+| A reader's card | **Nobody can make one with him today:** the app has no words of his, and no saying, council or Father's passage wears his face. So `cardFace.ts` is not touched. A test fails on the day he gets words, and says what to do |
+| Not touched, for the Overseer | The website's front page shows the day's saint, and would show his own icon on April 23 (`frontFace`, `lib/marketing/frontDays.ts`) |
+
+The letter's test is red on the old code. The card's guard was seen red with words given to him for a moment.
+
 ## What was checked
+
+**On `c3ba0520`, St. George in:** types 0, lint 0 errors, 19,635 tests pass, nothing private. The page dates say NO, as below.
 
 **On `43fd1784`:** `prove.mjs`: nothing private, types 0, lint 0 errors, the apps in readers' hands still served, 19,632 tests pass, the website builds. Its one NO is the page dates, below.
 
@@ -53,5 +69,6 @@ No word is new, and the design is as drawn. The heritage list's test passes: Chr
 - **A real phone or tablet, Safari, and the iPhone's export.** Larger letters are an imitation in Chromium.
 - A screen reader, and a native reader of any language.
 - The website's roads, contrast and languages were not walked again on `43fd1784`: there both pages were only looked at, at 1440 and 390. What round 2 gained since is money, gifts and the list of works held in Greece and Italy, and no file of these pages.
+- The website and the export were not built again with St. George in. He changes an email and no page. The letter was looked at in Chromium, not in a mail program.
 - **The page dates.** `prove.mjs` says NO to them: round 2's own dates come last, and these two pages want theirs with them.
 - The export was built twice: once before round 2 gained the heritage list, and once with it. A try before those stopped at once, for want of the shop's stand-in.
