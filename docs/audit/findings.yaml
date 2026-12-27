@@ -2342,6 +2342,94 @@ findings:
     safe_to_automate: false
     review: none (library behaviour, read in its source)
 
+  - id: F-53
+    title: A gift to a member who pays is lost at their next renewal
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found again and rehearsed 2026-12-27 on a made-up database. A member with
+      12 days left opened a gift of 90 and had 102; the next renewal's event
+      left 42. The store's event carries its own last day, and the route writes
+      that day over the row, so the gift's days are gone. What a reader loses is
+      the whole gift, from the day they are next charged. The admin's step
+      warns before such a gift and sends no email (docs/plans/v2.1/desktop/
+      gift/gift.patch); nothing stops the gift itself.
+    evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/rehearse.mjs
+    action: a plan and the owner's yes first, since it is billing; until then do not give to a member who pays
+    safe_to_automate: false
+    review: owner
+
+  - id: F-54
+    title: A gift is marked as opened before its days are written
+    area: billing
+    severity: P2
+    confidence: high
+    status: confirmed
+    status_notes: >-
+      claim_gift marks the gift and returns it, and upsert_entitlement writes
+      the days in a second call. If the second fails, the reader is told the
+      gift is still waiting, while it is spent and can not be opened again, and
+      they have no days. The server's log names the account, and the days are
+      put back by hand. Read in the code, not seen to happen.
+    evidence: app/api/gifts/claim/route.ts (claim_gift, then upsert_entitlement)
+    action: a plan and the owner's yes first; one database function that does both would close it, and that is SQL
+    safe_to_automate: false
+    review: owner
+
+  - id: F-55
+    title: Opening a gift files Plus for life as a gift
+    area: billing/reporting
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Rehearsed 2026-12-27. The claim writes the source "gift" over whatever
+      stood there, "lifetime" included. The reader loses nothing: their
+      plan still has no end. The owner's own count of members for life is one
+      short for each, and the gifts' count one over. A member who pays reads
+      "gift" the same way until their next renewal.
+    evidence: app/api/gifts/claim/route.ts (p_plus_source is always "gift"); lib/entitlements/adminStats.ts (counts by source)
+    action: a plan and the owner's yes first; keep the source when the plan already held outlives the gift
+    safe_to_automate: false
+    review: owner
+
+  - id: F-56
+    title: The two older ways to give Plus can still make a gift twice
+    area: admin
+    severity: P3
+    confidence: high
+    status: confirmed
+    status_notes: >-
+      A gift made from the console's sheet or from Subscriptions carries no name
+      of its own. When the server's answer is lost on the way and the button is
+      pressed again, a second gift is made, and the reader finds two boxes. No
+      email goes from either. The new step on the reader's card names its gift
+      once and is safe (docs/plans/v2.1/desktop/gift/gift.patch, rehearsed);
+      these two were read, not tried.
+    evidence: components/admin/needed/ConsoleSheets.tsx:60; components/admin/tabs/SubscriptionsTab.tsx:230; app/api/admin/gifts/route.ts
+    action: after gift.patch lands, send giftId from both as GiftLetterStep.tsx does
+    safe_to_automate: false
+    review: owner
+
+  - id: F-57
+    title: A failed read while a gift is opened can cost a member the time they had
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      The claim reads the reader's plan after it marks the gift, and takes a
+      failed read for "no plan". A member who pays, or has Plus for life, is
+      then left with the gift's days alone. Found 2026-12-27, live today, and
+      mended in docs/plans/v2.1/desktop/gift/gift.patch, where the plan is read
+      first and a failed read opens nothing and writes nothing.
+    evidence: app/api/gifts/claim/route.ts (the select's error is not looked at); lib/gifts/__tests__/claim.test.ts in the patch
+    action: lands with the gift's patch in round 2 of docs/plans/v2.1/desktop/README.md
+    safe_to_automate: false
+    review: owner
+
 corrections:
   - id: C-01
     fixes: F-02
