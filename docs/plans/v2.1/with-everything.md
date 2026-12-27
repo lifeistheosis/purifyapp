@@ -57,8 +57,8 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 
 ## What readers are told
 
-- **One new line in the note,** and his typed yes for it (sent to readers). Suggested: "Today, the Bible's first page and the bar at the foot have a calmer look." Discover's pictures have their line.
-- `data/changelog/checklists/2.1.json` gives the reason "only the website has it" to the gift's words, the first steps, their list of Churches and wide Theology. With this build that is no longer true: give each its true one. The front page's title keeps it.
+- **One line of the note changes,** at his typed yes (it is sent to readers). "Better" holds ten lines at most and has ten, and a line holds 60 letters. So the new look takes the place of Discover's own line: "Today, Discover, the Bible and the bottom bar are redrawn." Tried against `noteProblems`: right. `drop.json` keeps its words on Discover, which stay true.
+- `data/changelog/checklists/2.1.json` gives the reason `site` to the gift's words, the first steps, their list of Churches and wide Theology. With this build that is no longer true. Each becomes `few`: a gift's reader alone, half of the new readers, an iPad held wide. The front page's title keeps `site`.
 - The website needs the same note before January 1: it goes with the one push that he is asked for anyway (`december-29.md`, step 5).
 - The tour's own bar and its pictures show the new one.
 
