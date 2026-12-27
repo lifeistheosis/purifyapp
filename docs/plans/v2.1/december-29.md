@@ -1,5 +1,7 @@
 # December 29: 2.1's final build
 
+**Changed on December 27, 19:01 UTC, by his word "add EVERYTHING into v2.1":** 2.1 is built once more, with the new look, Google's list and a smaller iPhone app, as Android's 120 and the iPhone's 42. **`with-everything.md` is the plan now**, with its own days and safety net. What stands below holds for the steps it names, and as the record of builds 119 and 41.
+
 Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Updates chat, its checker, Posts, and the Overseer of the day. How each step works: `docs/RELEASE.md` and `RELEASE.md` beside this. What is ready: `node scripts/herald.mjs`.
 
 ## A day to spare: the work starts on December 28

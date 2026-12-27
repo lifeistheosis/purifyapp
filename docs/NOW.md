@@ -1,10 +1,10 @@
 # Now
 
-One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-27, evening.
+One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-27, 19:35 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
-**Calm until January 1.** Edgar, December 27: "one this last push is done we calm down and archive chats". Everything that is ready is live. No new work, design or chat begins but what 2.1 needs. Finished chats are closed; what each left stands in its folder under `docs/plans/` and in `docs/handoffs/`.
+**2.1's app gets everything.** Edgar, December 27, 19:01 UTC: "add EVERYTHING into v2.1", then Google's list and "the size too". The plan, its order and its safety net: `docs/plans/v2.1/with-everything.md`. Beside it, calm until January 1: no new work, design or chat but what 2.1 needs or he asks.
 
 ## The next day that matters: 2.1, on January 1, 2027
 
@@ -15,8 +15,8 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 28 | His typed yes to the fasts of January, in Theology's chat | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **Both builds are made** from `b52827f4b`, after the gate's yes: Android's 119 and the iPhone's 41 (`docs/plans/v2.1/build-119.md`, `build-41.md`). He walks each on a phone (`docs/PHONE-WALK.md`) | His |
-| Dec 29 | 2.1's pictures and words. The two stores' privacy forms, read against `docs/plans/v2.1/store-forms.md`. Then he submits to both stores | Posts and him |
+| Dec 28 | **Android's build 120 and the iPhone's 42**, with the new look, after the gate and a fresh checker. Builds 119 and 41 wait as the safety net, and he need not walk them | Updates |
+| Dec 29 | He walks 120 and 42 (`docs/PHONE-WALK.md`). 2.1's pictures and words from them. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores, December 30 in the morning at the latest | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
@@ -28,17 +28,17 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 82% on December 27, 16:03 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **2.1 is cut from its named commit, never from the branch's head**, which holds the live website's code. App code may land on the branch, at its checker's yes.
+Cards: `docs/roles/`. The week's limit: 82% on December 27, 16:03 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until both builds are cut, Updates' chat alone puts app code on it.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E, for what his phone finds. | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | 2.1 with everything: its chat opens tonight | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
-| Posts | The Orthodox edit (note 77), with him, session_01VuYTwdj9cZW5SxevdV8Ubz | |
+| Posts | None. The Orthodox edit (note 77) is with him; the 2.1 trailer waits for the new build's screens and his go | |
 | Saint Additions, Commentaries, Shop, Suggestions | None | His list of saints; the bracelet's main type |
 | Company | Quiet; its chat holds private notes | |
 
@@ -47,6 +47,7 @@ Older things that waited on him: `docs/history/NOW-to-2026-12-25.md`.
 ## Live today
 
 - **Website:** main `64789f652` since 18:52 UTC on December 27 (`docs/plans/v2.1/desktop/last-part-live.md`; the way back is `419bd40d1`). All of 2.1 is in it; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **The gate's walks** start by hand on this branch, with no helper branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

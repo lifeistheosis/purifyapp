@@ -2,7 +2,7 @@
 
 His word, December 26, 2026, 22:54 UTC, in the Overseer's chat: "Can we launch like version 2.1 on desktop? Like make sure it's recent. Everything we already agreed on, make it recent. Especially that series of yes and no's we went through yesterday. Make sure all that's up live."
 
-It takes the place of his earlier word for these ("build after December 29", `docs/plans/his-notes/all-in-2026-12-25.md`) **for the website alone**. The apps' 2.1 stays as it was tried.
+It takes the place of his earlier word for these ("build after December 29", `docs/plans/his-notes/all-in-2026-12-25.md`) **for the website alone**. The apps' 2.1 stayed as it was tried, until his word of December 27, 19:01 UTC: "add EVERYTHING into v2.1". What is live here goes into the apps' 2.1 too: `../with-everything.md`.
 
 ## What is live already
 
@@ -47,7 +47,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 
 **Since the push the chats rest** (his word, December 27, about 16:07 UTC: "one this last push is done we calm down and archive chats"). Only what 2.1 needs goes on.
 
-**The bottom bar (note 65) is not here:** the website on a phone has none. It goes into the apps' next version.
+**The bottom bar (note 65) is not here:** the website on a phone has none. It goes into the apps' 2.1, since his word of December 27 (`../with-everything.md`).
 
 ## How it goes up without touching the apps' 2.1
 
