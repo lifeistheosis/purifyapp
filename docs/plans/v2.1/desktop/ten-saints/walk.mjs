@@ -7,6 +7,7 @@
 //                                                                         --words    the ten pages in all 21 languages: each its own words, nothing cut or run over
 //                                                                         --look     checkMock with pixels on the seven palettes, at four widths, English and Arabic
 //                                                                         --doors    Life, Writings, Web and Hymns in all 21 languages: each word whole, at ten widths
+//                                                                         --month    the computer's month, all twelve, at six widths: a name goes on to the next line with a hyphen
 //                                                                         --share    Share tapped, and the link it gives opened
 //                                                                         --marks    what is told as new on the server's day, and what the pages count
 //   --only <text> keeps the cases whose name holds it; --shots <folder> keeps a picture of each case of --see and --share.
@@ -102,6 +103,18 @@ async function reader({ w = 390, h = w < 700 ? 844 : 1000, l = "en", desk = w >=
   return { ctx, page, errors };
 }
 
+/**
+ * Back at the top the pinned row of doors goes, in a quarter of a second. It is counted in frames the page has drawn, not
+ * in seconds: with eight pages open at once one can go for seconds without drawing, and nothing on it moves until it does.
+ */
+const rowGoes = (page) => page.evaluate(async () => {
+  const row = document.querySelector(".saint-doors-pin");
+  const gone = () => !row || (!row.hasAttribute("data-pinned") && Number(getComputedStyle(row).opacity) === 0);
+  const drawn = () => new Promise((r) => { requestAnimationFrame(() => r(true)); setTimeout(() => r(false), 15_000); });
+  for (let frames = 0; !gone() && frames < 120; frames++) if (!(await drawn())) return "the page drew nothing for 15 seconds, so it is not judged: run it again";
+  return gone() ? null : "the pinned row of doors stays at the top of the page";
+});
+
 /** Every picture that shows has come, the words of the reader's language too; the page at its top. */
 async function settled(page, first = null) {
   if (first) await page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, " ").includes(t), first, { timeout: 15_000 }).catch(() => {});
@@ -112,8 +125,7 @@ async function settled(page, first = null) {
   let left = await missing();
   for (let i = 0; i < 60 && left.length; i++) { await page.waitForTimeout(150); left = await missing(); }
   await page.evaluate(() => document.fonts.ready);
-  // Back at the top the pinned row of doors goes, in a quarter of a second. With eight pages at once a frame can be late.
-  await page.waitForFunction(() => { const row = document.querySelector(".saint-doors-pin"); return !row || (!row.hasAttribute("data-pinned") && Number(getComputedStyle(row).opacity) === 0); }, null, { timeout: 8_000 }).catch(() => {});
+  await rowGoes(page);
   await page.waitForTimeout(400);
   return left;
 }
@@ -140,7 +152,9 @@ const wordsOn = (page) => page.evaluate(() => {
       range.setStart(node, m.index);
       range.setEnd(node, m.index + m[0].length);
       const parts = [...range.getClientRects()].filter((r) => r.width > 0);
-      if (new Set(parts.map((r) => Math.round(r.top / 4))).size > 1 && getComputedStyle(box).hyphens !== "auto") said.push(`"${m[0]}" is broken in two`);
+      // Where the browser may hyphenate, a word can go on with a hyphen. Never an English one that begins with a capital, unless it holds soft hyphens.
+      const hyphened = getComputedStyle(box).hyphens === "auto" && (box.closest("[lang]").lang !== "en" || /^[^\p{L}]*\p{Ll}/u.test(m[0]) || m[0].includes("\u00AD"));
+      if (new Set(parts.map((r) => Math.round(r.top / 4))).size > 1 && !hyphened) said.push(`"${m[0]}" is broken in two`);
       for (const r of parts) if (r.right > edge.right + 1 || r.left < edge.left - 1) said.push(`"${m[0]}" runs over by ${Math.round(Math.max(r.right - edge.right, edge.left - r.left))}px`);
     }
   }
@@ -195,7 +209,8 @@ async function saintPage(o) {
   const own = OWN[o.l]?.[o.s];
   const pictures = await settled(page, own ? flat(own.shortBio).slice(0, 80) : null);
   if (pictures.length) wrong.push(`no picture: ${pictures[0]}`);
-  if (await page.locator(".saint-doors-pin[data-pinned]").count()) wrong.push("the pinned row of doors stays at the top of the page");
+  const row = await rowGoes(page);
+  if (row) wrong.push(row);
   const seen = await headOf(page);
   if (seen.lang !== o.l) wrong.push(`the page is in "${seen.lang}"`);
   if ((seen.dir === "rtl") !== ["ar", "ur"].includes(o.l)) wrong.push(`it runs ${seen.dir}`);
@@ -305,6 +320,47 @@ async function doorsOn(o) {
   return wrong;
 }
 const doors = () => each(TONGUES.flatMap((l) => ["demetrius-of-thessalonica", "john-climacus"].map((s) => ({ s, l }))), (o) => `${o.s}, ${o.l}`, doorsOn);
+
+/** The computer's month: a name too wide for its square goes on to the next line with a hyphen, and a cut one is cut at its end. */
+async function monthOn(o) {
+  const { ctx, page } = await reader({ w: 1440, l: o.l });
+  const wrong = new Set();
+  await page.goto(`${SITE}/calendar?m=${o.m}&d=${o.m}-01&style=new`, { waitUntil: "load", timeout: 60_000 });
+  await page.locator('main a[href*="d="] .hyphens-auto:visible').first().waitFor({ state: "visible", timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  for (const w of [1024, 1032, 1180, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width: w, height: 1000 });
+    await page.waitForTimeout(120);
+    const { n, said } = await page.evaluate(() => {
+      const said = [], names = [...document.querySelectorAll('main a[href*="d="] .hyphens-auto')].filter((e) => e.getClientRects().length);
+      for (const name of names) {
+        if (getComputedStyle(name).direction !== "ltr") said.push(`"${name.textContent}" is cut at its beginning`);
+        const node = name.firstChild, under = name.getBoundingClientRect().bottom;
+        for (const m of node.textContent.matchAll(/[^\s-]+/g)) {
+          // Letter by letter: does the word go on to the next line where no soft hyphen stands?
+          let line = null;
+          for (let i = 0; i < m[0].length; i++) {
+            const letter = document.createRange();
+            letter.setStart(node, m.index + i);
+            letter.setEnd(node, m.index + i + 1);
+            const at = [...letter.getClientRects()].findLast((r) => r.width > 0);
+            if (!at) continue;
+            if (at.top > under - 4) break;
+            // A small word the browser hyphenates by itself ("mar-tyr").
+            if (line !== null && at.top - line > 4) { if (m[0][i - 1] !== "\u00AD" && !/^\p{Ll}/u.test(m[0])) said.push(`"${m[0]}" is broken in two`); break; }
+            line = at.top;
+          }
+        }
+      }
+      return { n: names.length, said };
+    });
+    if (n < 25) wrong.add(`${w}: ${n} names`);
+    for (const s of said) wrong.add(`${w}: ${s}`);
+  }
+  await ctx.close();
+  return [...wrong];
+}
+const months = () => each(["en", "ar", "ka"].flatMap((l) => Array.from({ length: 12 }, (_, m) => ({ l, m: `2027-${String(m + 1).padStart(2, "0")}` }))), (o) => `${o.m}, ${o.l}`, monthOn);
 
 /** checkMock on the page and on its bar, on the seven palettes. */
 async function look(o) {
@@ -429,7 +485,7 @@ async function marks() {
   return ok;
 }
 
-const jobs = { "--see": see, "--words": words, "--doors": doors, "--look": looks, "--share": shares, "--marks": marks };
+const jobs = { "--see": see, "--words": words, "--doors": doors, "--month": months, "--look": looks, "--share": shares, "--marks": marks };
 const asked = Object.keys(jobs).filter(has);
 if (!asked.length) throw new Error(`say what: ${Object.keys(jobs).join(" ")}`);
 let ok = true;
