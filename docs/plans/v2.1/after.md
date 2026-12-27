@@ -25,6 +25,7 @@ Small things seen while 2.1 was made, and in no section's hand-over. Each sectio
 | Theology | "By this evening" in Urdu ("شام تک") wants a native reader | `push-2026-12-26/README.md` |
 | Saint Additions | The ten saints' lives want a native Orthodox reader, first in Urdu, Nepali, Filipino, Turkish, Georgian and Indonesian | `docs/plans/saints/languages/checked.md`, "For a native reader" |
 | Theology | Where the picture of St. John with St. Prochorus comes from: the online collection of the Hellenic Institute in Venice, by its own page. Read that collection's terms, then keep the picture, ask for it, or take another | The covers, his saint's page and, in grey, the Plus page: `docs/licensing/COVER_ICONS.md` |
+| Posts | The picture editor does not read the list of works held in Greece and Italy, and some cards made there hold one: St. Ignatius's posts and stories, Nicaea in St. Spyridon's, the old map in St. Daniel's and in the week of December 16. Do not post those again as they are | `docs/brand/kit/editor/draw.mjs`; `docs/plans/saints/heritage-list/README.md`, "For others", 4 |
 | Posts | The stores' pages stand in English alone. An idea, not asked for | `docs/launch/STORE-LISTINGS.md` |
 
 **To say to him, his to decide:** `/api/community/clergy` is a new public address, made for 2.1's "Ask a Priest". It gives two counts and nothing else: how many verified clergy there are, and how many answered this month.

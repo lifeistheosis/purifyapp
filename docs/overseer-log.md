@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:05 · Checker · **The shop's last mends: yes,** as they stand (`shop-front/check.md`). One look in them Ven has not seen: the top of a piece's own page is a grey plate now, where it was black. Looked at by the Overseer: a black prayer rope can be seen at last. It is shown to him with the round.
+- 07:07 · Overseer · Round 2's newest tree, `14260a58`, stands on this machine: 0 type errors with the money mend and the names' last patch in it. That Traffic's test had a wrong type was so until 06:04 UTC and is no more.
+- 07:04 · Overseer · The share sheet's first word breaks in two on most phones, in the apps too (found by Saint Additions). Given to Updates, for the round and for 2.1's final build. With it, a picture only: what could stand in the window that offers Plus in place of an icon held in Venice, for one question to Ven.
+- 07:03 · Saint Additions · The list of works held in Greece and Italy, read again: 27 more, each read at its own page, and a test that finds the next one (16438da3b). Built and proved; a fresh checker reads it after Traffic. To be live before January 17.
 - 06:58 · Checker · **The first money mend, F-60: yes** over what is live (`pro-beside-plus/check.md`): no Pro just bought was lost in 136 tries, where today's code loses it nearly each time at the worst distance. It is in `round-2.json` now. Before it goes up Ven sees one new email and one changed line of a rule. One small wish of two lines comes after.
 - 06:58 · Updates · What was left of the names is ready: `names/after.patch`, in `round-2.json`, and `names/for-the-apps.patch` for 2.1's build (782e62b40). Round 1's checker reads both after the shop's and the profile's. A shop review without a chosen name reads "Anonymous", so that a purchase is never tied to who somebody is in Community.
 - 06:55 · Checker · **The names' step in the database: yes,** as it stands at 59fd380cf, for `look.sql` and `names.sql` (`names/check.md`). It waits for Ven alone: first the one that only reads, then his typed yes.
