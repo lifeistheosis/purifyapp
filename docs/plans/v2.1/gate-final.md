@@ -29,13 +29,13 @@ Checker: a fresh chat that built none of it. Nothing here was mended by me.
 ## 2. The gate's five parts
 
 GitHub's run on `8c84d4a1c`: https://github.com/lifeistheosis/purifyapp/actions/runs/52107165394. Each job's log is read
-to its end and held against build 118's run, line by line.
+to its end and held against build 118's run, line by line. All 84 jobs are through.
 
 | Job | Result |
 |---|---|
 | exportwalk 1 to 4 | 1 and 4 clean. 2: five known lines. 3: the known fragment's highlight, and one line of the walk's own: it still expects "reader" where the app now rightly says "Reader" (`scripts/export-walk.mjs:3106`) |
 | herald, gift, rtl, rope, now playing, the sound under load, the unit tests, the scripts' tests | clean |
-| taps, English 1 to 8, Arabic 1 to 4, 7, 8 | nothing failed. Arabic 5 and 6 still running at 13:44 UTC |
+| taps, English 1 to 8, Arabic 1 to 8 | 137 screens in each language, nothing failed. Arabic 6 lost its machine once and was run again: through at 14:17 UTC |
 | looks (guard), English and Arabic, 1 to 8 | one line only, find 2 |
 | light looks, English and Arabic, 1 to 8 | nothing failed |
 | motion, with it on and with less of it, 1 to 8 | build 118's own lines, and the plans' names of "For after 2.1" |
@@ -46,7 +46,7 @@ to its end and held against build 118's run, line by line.
 | Looks | the walks above; and by hand every pill's words on 138 screens at 360 and 390, English, German and Russian | in English the shop's three pages of find 5 alone | with find 5 |
 | Pictures | every page opened, below; the thumbs and the list of permissions awaited, by their tests | none missing | yes |
 | Words | every English line changed since build 118, read against the code | true, what is free and what is Plus too | yes |
-| His notes on build 118 | 51 the bar's fade, 52 the floating "Saved.", 54 the tiles' names and dates: their three test files run on 118's own code, then here; then each used by touch | red there, green here (22 tests). The bar turns solid in 215 ms, "Saved." stands on the tab bar and leaves after 2.8 s. 53 waits for 2.2, as he set it | yes |
+| His notes on build 118 | 51 the bar's fade, 52 the floating "Saved.", 54 the tiles' names and dates: their three test files run on 118's own code, then here; then each used by touch | red there, green here (22 tests). The bar turns solid in 215 ms, "Saved." stands on the tab bar and leaves after 2.8 s. 53 waits for 2.2, as Edgar set it | yes |
 
 ## 3. The candidate's own line, seen early on `8c84d4a1c`
 
@@ -55,6 +55,8 @@ It counts on the new commit only. What is here was done early, so that a real br
 | What | How | Seen | Good? |
 |---|---|---|---|
 | Every page the walks do not reach | all 2,593 pages of the export opened at 390, as a new reader | every page came; no error, no waiting box left, no picture missing, no words over words but where a text is folded | yes |
+| The looks at 800 and 1032 wide, a new reader, no network | `guardrail-walk.mjs`, all 137 screens at each | at 800: "Hymns of praise" on `/prayers/` a hair under its contrast on two looks. At 1032: the same, and "Plays with a connection" over the dimmed play button of a chant. Both for after 2.1. The shop's "mirror" line is no fault: the edges mirror to the point | yes |
+| Every state of what is new | 36 pictures: Your Church in seven, Today, the calendar and the fasts on both calendars and with no network, the prayers in modern English and in German, the rope, the bell in five, what reaches the phone, Discover in an own order, the chants, the shop and Community with no network, the parishes, the cart | all as they should be, but for the member with no signal (find 9) and the cart's count (after 2.1) | with find 9 |
 
 ## 4. Three things that could hurt a reader
 
@@ -89,13 +91,19 @@ Into this move:
    390; the chip "Purify Plus" on a gathering in German and Russian at 360. `gate-final/thank-you.jpg`.
 6. The gift page's musical notes where the pen is meant, and the bar that stays on a gift not found.
 7. The walk's own word, above.
+8. **"{}" and nothing else** on Sign in, Create an account and Reset your password when the accounts' server itself is down
+   (502, 503, 504). With no network they say it plainly. `lib/auth/friendlyError.ts`.
+9. **A member on Plus is told they have none when the signal goes** within the hour after the phone last had one, or when the
+   database does not answer: the Plus button is back, a plan they are in the middle of opens "Join Plus", their collections are
+   closed. Nothing is lost or charged. `lib/entitlements/client.ts`, `lib/entitlements/usePlusFeatures.ts`,
+   `components/florilegium/FlorilegiumGate.tsx`, and `components/premium/PlanScreen.tsx`, which sends them on to the prices.
 
 All are older than 2.1.
 
-For after 2.1, as rows in `after.md`: a feast with no icon is a plain dark band; the bell's sheet on a short phone; the plans'
+For after 2.1, as rows in `after.md`: **"Sign out" with no signal does not sign out and says nothing**; a feast with no icon is a plain dark band; the bell's sheet on a short phone; the plans'
 names step up as the chip comes; a book's note passes the card's edge at larger letters; "Last synced never" on the Data page
-and its wide gaps; cut names under "In Orthodox History"; a bar without the page's name on nine screens; two lines cut short.
-Pictures: `gate-final/`.
+and its wide gaps; cut names under "In Orthodox History"; a bar without the page's name on nine screens; two lines cut short;
+the two of the wider looks; the cart that counts lines for pieces. Pictures: `gate-final/`.
 
 Waits on his priest, no fault of the build: "No fast" on January 5, and "Wednesday fast, wine and oil" on January 6
 (`december-29.md`, `theophany-fast/`).
