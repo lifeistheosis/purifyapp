@@ -28,10 +28,10 @@ As Constantinople's file, newest first, with these differences: one row for each
 | `source`, `second` | The list the line follows, and the list or lists it was checked against: publisher, title, address, the day it was read |
 | `then`, `also` | Only where they are needed: the list followed for the rows the first does not have, and which rows; a list read for the names alone |
 | `marks` | Whose marks the saints carry: a short key, and its source |
-| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "748-?" where it knows one end; "before 1313-1334" where it says only that; "" where it gives no years. `feast` ("June 29") only where a source gives it: the first day the first mark names |
+| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "748-?" where it knows one end; "before 1313-1334" where it says only that; "" where it gives no years. `feast` ("June 29") only where a source gives it: his own day in the calendar of his first mark, the day he died where it keeps that one. The day of a synaxis only where he has no day of his own |
 | `rows[].within` | Only where the list gives one stretch of years for several men together: that stretch. `served` is then empty |
 | `rows[].mark` | For a saint: the keys of those who mark him, the first being the one his day comes from |
-| `rows[].elsewhere` | A saint's day in another calendar, where it is not the same |
+| `rows[].elsewhere` | A saint's other days: the translation of his relics, a synaxis, or his day in another calendar where it is not the same |
 | `rows[].page` | A saint's page in the app, where he has one already |
 | `rows[].own` | What the first list prints for him, letter for letter |
 | `rows[].second` | What the second list prints for him, his name in English letters, its months and its "about" in English; "" where it does not have him |
@@ -39,12 +39,13 @@ As Constantinople's file, newest first, with these differences: one row for each
 | `gaps` | The years when nobody is named, and why |
 | `overlaps` | Two men at once, and why |
 | `outOfOrder` | A man who stands out of the order of his years, and why |
+| `sameName` | Two men of one name, to whom the lists give no number: who they are |
 | `left` | Men a list names who are not in the line, and why |
 | `notMarked` | A man whom somebody marks as a saint and the line does not: whose mark, and why it was not taken |
 | `sure` | What a source itself says of a stretch of years: how sure its men and years are, or that they lived in another city |
 | `ends` | Only where a line stops before today: the year, and why |
 
-`own`, `second`, `why`, `overlaps`, `outOfOrder`, `left` and `notMarked` are the record. The page needs none of them.
+`own`, `second`, `why`, `overlaps`, `outOfOrder`, `sameName`, `left` and `notMarked` are the record. The page needs none of them.
 
 ## The twelve
 
@@ -55,6 +56,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 16 | 5 | 5 |
 | The Greek Orthodox Patriarchate of Alexandria and All Africa | St. Mark | 124 | 19 | 7 | 7 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
+| The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 <!-- the twelve: end -->
 
 ## Jerusalem
@@ -644,6 +646,130 @@ Done, and not gathered again: `data/history/succession/constantinople.json`, `li
 ## Russia
 
 <!-- russia: written by check.mjs -->
+**65 bishops, 23 saints.** From Michael, 988-992, to Kirill, 2009-.
+
+- **The line follows:** [Sretensky Monastery, Moscow, "Митрополиты Древней Руси (X-XVI века)"](https://pravoslavie.ru/97818.html), read 2026-12-27. For: the metropolitans, Michael to Dionysius II. The contents of a book by Archimandrite Makary (Veretennikov), Moscow, 2016, on every head of the Russian Church from 988 to 1586, by the publisher's own words. 49 of them
+- **And then:** [The Moscow Patriarchate, 1988, "Русская Православная Церковь, 988-1988. Очерки истории I-XIX вв.: Московское Патриаршество 1589-1700"](https://www.sedmitza.ru/lib/text/436360/), read 2026-12-27. For: the patriarchs, Job to Adrian. Ten of them, with the years each served
+- **And then:** [Orthodox Encyclopedia (Moscow), "Патриарх"](https://www.pravenc.ru/text/2579748.html) ([2](https://www.pravenc.ru/text/64694.html), [3](https://www.pravenc.ru/text/2580616.html), [4](https://www.pravenc.ru/text/64696.html), [5](https://www.pravenc.ru/text/1840307.html)), read 2026-12-27. For: the patriarchs, Tikhon to Kirill. Six of them. It calls Kirill the sixteenth Patriarch, and so are they counted here. The years are its own articles' on each man
+- **Checked against:** [Church center "Orthodox Encyclopedia" (Moscow), "Архиереи Русской Православной Церкви (кон. X - сер. XIII в.)"](https://www.sedmitza.ru/lib/text/443844/), read 2026-12-27. For: Michael to Cyril II. By A. V. Nazarenko, after A. V. Poppe, 1995. It has only those who are surely enough attested, it says, and puts names from late sources in brackets
+- **Checked against:** [P. M. Stroev, St. Petersburg, 1877, "Списки иерархов и настоятелей монастырей Российския церкви"](https://archive.org/details/Stroyev_Spiski-iyerarhov-i-nastoyateley-monastyrey-Rossiyskoy-tserkvi_1877), read 2026-12-27. For: Cyril II to Adrian. Of its list of metropolitans the numbers 20 to 32 were read for this line, and of its list of metropolitans and patriarchs of Moscow 1 to 27. In the public domain
+- **Checked against:** [The Orthodox Church in America, "Protopresbyter Thomas Hopko, The Orthodox Faith, Volume III: The Orthodox Church in Russia"](https://www.oca.org/orthodoxy/the-orthodox-faith/church-history/twentieth-century/the-orthodox-church-in-russia), read 2026-12-27. For: Tikhon to Kirill
+- **Also read:** [The Moscow Patriarchate, 1988, "Русская Православная Церковь, 988-1988. Очерки истории I-XIX вв.: Русская Православная Церковь под управлением митрополитов 988-1589"](https://www.sedmitza.ru/lib/text/436357/), read 2026-12-27. Its list for 988 to 1240 has 27 men, four of whom the first list does not have
+- **Also read:** [Y. N. Shchapov, Moscow, 1989, "Государство и Церковь Древней Руси X-XIII вв.: Приложение I. Митрополиты киевские и всея Руси (988-1305 гг.)"](https://a-nevsky.ru/library/gosudarstvo-i-cerkov-drevney-rusi-x-xiii-vv24.html), read 2026-12-27. By A. V. Poppe: 24 men, from Theophylact to St. Maximus. The second list is made from it
+- **Whose mark, "synod"** (22): [The Holy Synod of the Russian Orthodox Church, "October 22, 2026, journal No. 67"](https://pravoslavie.ru/181043.html), read 2026-12-27. October 5 is the Synaxis of the First Hierarchs of the Russian Church, with the names of all its heads who are glorified among the saints: 19 metropolitans, 3 patriarchs, and the locum tenens St. Peter (Polyansky). It gives no numbers: John is taken here as John II, Constantine as Constantine I, and Cyril as Cyril II, whom the first list calls holy
+- **Whose mark, "list"** (20): [Sretensky Monastery, Moscow, "Митрополиты Древней Руси (X-XVI века)"](https://pravoslavie.ru/97818.html), read 2026-12-27. The first list itself, where it calls a metropolitan holy (Святой) or a wonderworker (Чудотворец)
+- **Whose mark, "russian"** (17): [Sretensky Monastery, Moscow, "Православный Церковный календарь"](https://days.pravoslavie.ru/) ([2](https://orthochristian.com/calendar/)), read 2026-12-27. The Russian calendar, by the church's own date. St. Maximus stands only in its English one
+- **Of the years 988-1035:** The Orthodox Encyclopedia says of St. Michael that he is honored as the first Metropolitan, and that his life as it is told has the nature of a legend. The second list has John I only as named in the 1020s.
+- **Of the years 988-1281:** The second list has only those who are surely enough attested, it says, and some of its years are hypothetical.
+
+**The saints:** Michael (June 15; September 30 and October 5 also) [russian, synod, list]; Hilarion (October 5; September 28, with the fathers of the Near Caves, in the encyclopedia) [synod, list]; John II (October 5) [synod, list]; Constantine I (June 5; October 5 also) [russian, synod, list]; Cyril II (October 5) [synod, list]; Maximus (December 6; October 5 also) [russian, synod, list]; Peter (December 21; August 24 (the translation of his relics) and October 5 also) [russian, synod, list]; Theognostus (March 14; October 5 also) [russian, synod, list]; Alexis (February 12; May 20 (the finding of his relics) and October 5 also) [russian, synod, list]; Cyprian (September 16; May 27 (the translation of his relics) and October 5 also) [russian, synod, list]; Dionysius I (June 26) [russian, list]; Photius (July 2; May 27 (the translation of his relics) and October 5 also) [russian, synod, list]; Jonah (March 31; May 27 (the translation of his relics), June 15 and October 5 also) [russian, synod, list]; Theodosius (October 5) [synod, list]; Philip I (October 5) [synod, list]; Gerontius (May 28; October 5 also) [russian, synod, list]; Simon (October 5) [synod, list]; Joasaph (July 27; October 5 also) [russian, synod, list]; Macarius (December 30; October 5 also) [russian, synod, list]; Philip II (January 9; July 3 (the translation of his relics) and October 5 also) [russian, synod, list]; Job (June 19; April 5 (the translation of his relics) and October 5 also) [russian, synod]; Hermogenes (February 17; May 12 (his glorification) and October 5 also) [russian, synod]; Tikhon (March 25; February 9 (the finding of his relics), September 26 (his glorification) and October 5 also) [russian, synod].
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| Nicholas | The first list and the second | Both call him holy, and the Orthodox Encyclopedia says that the service to All Saints of Russia names him (https://www.pravenc.ru/text/2565942.html). The Synod's list of all the heads of the Church who are glorified does not have him. For a priest. |
+| Nicephorus I | The Orthodox Encyclopedia, in its article on Nicholas | In passing. Its own heading for him has no such mark, and the Synod's list does not have him. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 1008-1018 | The list ends Leontius in 1008, and has John I from before 1018. The second list names John in the 1020s. |
+| 1047-1051 | The list ends Theopemptus in 1047 and begins St. Hilarion in 1051. The second list has a Cyril between them, in brackets, from late sources. |
+| 1091-1093 | The list ends John III in 1091 and begins Nicholas in 1093. The second list names Nicholas only from 1097. |
+| 1126-1130 | The list ends Nicetas in 1126 and begins Michael II in 1130, and the second list has the same years. |
+| 1145-1147 | The list ends Michael II in 1145 and begins Clement in 1147. The second list has Michael until 1145 or 1146, and Clement from July 27, 1147. |
+| 1159-1161 | The list ends St. Constantine I in 1159 and begins Theodore in 1161. The second list has Theodore from August 1160. |
+| 1202-1209 | The list ends Nicephorus II in 1202 and begins Matthew in 1209. The second list has Matthew from before July 1201. |
+| 1220-1225 | The list ends Matthew in 1220 and begins Cyril I in 1225. The second list has Cyril consecrated in 1224, and enthroned on January 6, 1225. |
+| 1233-1236 | The list ends Cyril I in 1233 and begins Joseph in 1236, and the second list has the same years. |
+| 1240-1242 | The list ends Joseph in 1240, and names St. Cyril II from 1242. The second list does not say when Joseph ended, and has St. Cyril named to the see before 1242 or 1243. |
+| 1281-1283 | The list ends St. Cyril II in 1281 and begins St. Maximus in 1283, and P. M. Stroev has the same years. |
+| 1305-1308 | St. Maximus died in 1305 and St. Peter began in 1308, by both lists. |
+| 1326-1328 | St. Peter died in 1326 and St. Theognostus began in 1328, by both lists. |
+| 1406-1408 | The list ends St. Cyprian in 1406 and begins St. Photius in 1408. The second list says too that in 1408 there was no metropolitan. |
+| 1431-1433 | St. Photius died in 1431 and Gerasimus began in 1433, by both lists. |
+| 1441-1448 | Isidore had signed the union of Florence, and the Church in Russia did not receive it. He was deposed in Moscow, and fled in 1441. The Russian bishops made St. Jonah Metropolitan on December 15, 1448. |
+| 1612-1619 | Seven years between Patriarchs, as both lists say. Philaret was a prisoner in Poland, and was made Patriarch in June 1619, when he came back. |
+| 1640-1642 | By the second list Joasaph I died on November 28, 1640, and Joseph was made Patriarch on March 27, 1642. |
+| 1658-1667 | The list ends Nikon in 1658, when he was driven to leave his service and the city. The second list has him until December 12, 1666, when he was deposed, and begins Joasaph II on February 10, 1667. |
+| 1700-1917 | After Patriarch Adrian died no Patriarch was chosen, by the will of Tsar Peter. Metropolitan Stephen (Yavorsky) of Ryazan kept the see as its locum tenens until 1721, and from 1721 the Most Holy Synod governed the Church. The Council of 1917 chose a Patriarch again. |
+| 1925-1943 | After St. Tikhon died the Church was led by the locum tenens of the see, St. Peter (Polyansky), and by deputies. He was arrested in December 1925, and shot on October 10, 1937. His deputies were Metropolitan Sergius and, for a time, Metropolitan Joseph (Petrovykh) and Archbishop Seraphim (Samoilovich). In September 1943 a Council of bishops chose Sergius as Patriarch. |
+
+**Two at once**
+
+| Who | Why |
+|---|---|
+| Cyprian, Alexis | By the Orthodox Encyclopedia, Patriarch Philotheus of Constantinople consecrated Cyprian on December 2, 1375, while St. Alexis lived, so that the whole metropolis would be his when Alexis died (1378). |
+| Cyprian, Pimen, Dionysius I | The list prints these years, and they cross. Constantinople made Pimen Metropolitan in 1380 and Dionysius in 1384, while Cyprian lived. Pimen died in 1389, and Cyprian came to Moscow on March 6, 1390. |
+
+**Two men of one name**
+
+| Name | Who they are |
+|---|---|
+| Pimen | Two men: the Metropolitan of 1380 and the Patriarch of 1971. The lists give them no number. |
+| Joseph | Two men: the Metropolitan of 1236 and the Patriarch of 1642. The lists give them no number. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| Peter (Polyansky), hieromartyr | 1925-1936 | the Holy Synod's list of October 22, 2026 | He was the locum tenens of the see after St. Tikhon, and not its Patriarch. The Synod names him with the saints who led the Church, and his own day is September 27. For a priest. |
+| Stephen (Yavorsky) | 1700-1721 | the second list (P. M. Stroev) | He kept the see as its locum tenens after Adrian, and was not its Patriarch. |
+| Ignatius | 1605-1606 | the second list (P. M. Stroev), and a note in the outline of 1988 | The outline does not count him among the Patriarchs: he was set up by the False Dmitry, it says, and deprived of the rank. The Church counts them without him, since Kirill is its sixteenth. For a priest. |
+| Gregory Tsamblak | 1415-1419 | the second list (P. M. Stroev) | Only the second list has him, beside St. Photius. |
+| Michael (Mityai) | 1378-1379 | the first list | The list has him as a candidate for the see. By the Orthodox Encyclopedia he was named to it, and died in 1379 on the way to Constantinople, before he was consecrated. |
+| Roman | 1354-1362 | the second list (P. M. Stroev) | Only the second list has him, beside St. Alexis. |
+| Dionysius, before 1224 | no years | the outline of 1988 | Only the outline has him, between Matthew and Cyril I. |
+| Gabriel | no years | the outline of 1988 | Only the outline has him, between Nicephorus II and Matthew. |
+| Cyril, of 1043 | 1043-1046 | the outline of 1988 | The outline has him as the first of the name. The second list has him in brackets, from late sources, and the first list does not have him. |
+| Theophylact | from 990 | the outline of 1988, and A. V. Poppe's list | The outline says that he was probably the second, moved from Sebaste in 990. A. V. Poppe has him as the first, from 988 to before 1018, and has neither Michael nor Leontius. The first list does not have him. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Job, 1587-1605 | Последним (перед учреждением Патриаршества на Руси) Митрополитом Московским был святитель Иов (с 1587 г.) … Иов (1589—1605) | The outline has him as Metropolitan from 1587, and as the first Patriarch from 1589. One row holds both. |
+| Photius, 1408-1431 | Святой Митрополит Фотий (1408–1410–1431) | The list prints three years, 1408, 1410 and 1431. The first and the last are kept. |
+| Cyprian, 1375-1406 | Cвятой Митрополит Киприан (1375–1390–1406) | The list prints three years, 1375, 1390 and 1406. The first and the last are kept: the encyclopedia has him consecrated on December 2, 1375, and come to Moscow on March 6, 1390. |
+| Cyril II, 1242-1281 | Святой Митрополит Кирилл II (уп. 1242–1281) | The list says that he is named from 1242. |
+| Nicephorus II, c. 1175-1202 | Митрополит Никифор II (1175/76–1202) | The list says 1175/76. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Kirill, 2009- | Kirill (Gundyayev), elected a month after December 2008 |
+| Alexy II, 1990-2008 | Alexei II, after Pimen - Dec. 2008 |
+| Pimen, 1971-1990 | Pimen (Izvekov), 1971-1989 |
+| Nikon, 1652-1658 | Nikon, 25 July 1652 - 12 Dec. 1666, when he was deposed |
+| Hermogenes, 1606-1612 | Hermogenes, 3 June 1606 - 17 Feb. 1612, from 1 May 1611 a prisoner |
+| Job, 1587-1605 | Job, Metropolitan from 11 Dec. 1586, Patriarch from 1589 - June 1605 |
+| Philip II, 1566-1568 | Philip (Kolychev), a saint, 25 July 1566 - 4 Nov. 1568, killed 23 Dec. 1569 |
+| Simon, 1495-1511 | Simon, 22 Sept. 1495 - 30 Apr. 1511, died 28 Jan. 1512 |
+| Jonah, 1448-1461 | Jonah, a saint, chosen 1433, 15 Dec. 1448 - 31 Mar. 1461 |
+| Isidore, 1436-1441 | Isidore, Apr. 1437 - 1441, when he fled; died 1463 in Rome |
+| Photius, 1408-1431 | Photius, a saint, came 1409-1410 - 8 July 1431 |
+| Cyprian, 1375-1406 | Cyprian, a saint, 1376, in Moscow from 1380 - 16 Sept. 1409, or 1406 by another chronicle |
+| Theognostus, 1328-1353 | Theognostus, a saint, 1328 - Mar. 1352 or 1353 |
+| Cyril II, 1242-1281 | Cyril II (III?), a saint, named to the see before 1242/43, consecrated c. 1246/47, in Rus from 1250 - 1287; by the next list named from 1243, died 7 Dec. 1281 |
+| Joseph, 1236-1240 | Joseph, 1236-? |
+| Cyril I, 1225-1233 | Cyril I (II?), consecrated 1224, 6 Jan. 1225 - 1233 |
+| Matthew, 1209-1220 | Matthew, before July 1201 (probably 1200) - Aug. 1220 |
+| Nicephorus II, c. 1175-1202 | Nicephorus II, named 1183 - after Jan. 1198 |
+| Michael III, 1171-1174 | Michael II, consecrated before 24 Mar. 1171, in Rus before July 1171 (?) |
+| Constantine II, 1167-1170 | Constantine II, named 1167-1169 |
+| John IV, 1164-1166 | John IV, 1163-1166 |
+| Theodore, 1161-1163 | Theodore, Aug. 1160 - 1161/62 |
+| Constantine I, 1156-1159 | Constantine I, a saint, consecrated end of 1155, in Kiev from summer 1156 - Mar. 1159 |
+| Clement Smolyatich, 1147-1155 | Clement Smolyatich, 27 July 1147 - Mar. 1159, driven from Kiev from 1155 to Dec. 1158 |
+| Nicholas, 1093-1104 | Nicholas, a saint, named 1097-1101 |
+| John II, 1076-1089 | John II, a saint, before 1077/78 - 1089 |
+| George, 1062-1076 | George, came to Kiev 1062, named 1072-1073 |
+| Hilarion, 1051-1054 | Hilarion, a saint, 1051 - before 1055 |
+| Theopemptus, 1035-1047 | Theopemptus, named 1039 |
+| John I, before 1018-1035 | John I, named in the 1020s |
 <!-- russia: end -->
 
 ## Serbia

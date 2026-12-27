@@ -66,7 +66,7 @@ function yearsIn(s) {
 export function check(line) {
   const bad = [];
   const say = (m) => bad.push(m);
-  const { rows = [], marks = {}, gaps = [], overlaps = [], left = [], notMarked = [], outOfOrder = [], sure = [] } = line;
+  const { rows = [], marks = {}, gaps = [], overlaps = [], left = [], notMarked = [], outOfOrder = [], sure = [], sameName = [] } = line;
   const source = (s, where) => {
     for (const k of ["publisher", "title", "url", "read"]) if (!s?.[k]) say(`${where} has no ${k}`);
     if (/wiki/i.test(`${s?.publisher} ${s?.url}`)) say(`${where} is a wiki, which never stands as a source`);
@@ -86,7 +86,7 @@ export function check(line) {
     const who = `${r.name || "row " + (i + 1)}`;
     if (typeof r.saint !== "boolean" || typeof r.name !== "string" || !r.name.trim() || typeof r.served !== "string" || typeof r.feast !== "string") say(`${who}: saint, name, served and feast are not all there`);
     if (/^(St\.?|Saint)\s/.test(r.name)) say(`${who}: "St." belongs to the mark, not to the name`);
-    if (seen.has(r.name)) say(`${who} stands twice`);
+    if (seen.has(r.name) && !sameName.some((s) => s.name === r.name && s.why)) say(`${who} stands twice`);
     seen.add(r.name);
     if (typeof r.own !== "string") say(`${who}: his words in the first list are missing`);
     else if (!r.own.trim() && !r.why) say(`${who}: the first list does not have him, and no reason is given`);
@@ -127,6 +127,10 @@ export function check(line) {
     }
   }
   if (rows.length && !line.ends && !/-$/.test(rows[0].served)) say("the first row does not serve today, and the line does not say where it ends");
+  for (const s of sameName) {
+    const two = rows.filter((r) => r.name === s.name);
+    if (!s.why || two.length < 2 || new Set(two.map((r) => r.served)).size < two.length) say(`${s.name} is said to be the name of two men: the reason is missing, or there are not two`);
+  }
   for (const o of outOfOrder) if (!o.why || !seen.has(o.name)) say(`${o.name} is said to stand out of order: his reason or his row is missing`);
   for (const s of sure) if (!terms(s.years)?.length || !s.say) say(`what is said of ${s.years || "a stretch"}: its years or its words are missing`);
 
@@ -218,6 +222,7 @@ function section(line) {
   table("Years with nobody", ["Years", "Why"], (line.gaps ?? []).map((g) => [g.years, g.why]));
   table("Two at once", ["Who", "Why"], (line.overlaps ?? []).map((o) => [o.of.join(", "), o.why]));
   table("Out of the order of their years", ["Who", "Why"], (line.outOfOrder ?? []).map((o) => [o.name, o.why]));
+  table("Two men of one name", ["Name", "Who they are"], (line.sameName ?? []).map((s) => [s.name, s.why]));
   table("Named in a list, and not in the line", ["Who", "Years", "In", "Why he is not in the line"], (line.left ?? []).map((l) => [l.name, l.served, l.from, l.why]));
   table("Where the line does not keep the first list's own words", ["In the line", "The list prints", "Why"], line.rows.filter((r) => r.why).map((r) => [named(r), r.own || "nothing", r.why]));
   table("Where the second list differs", ["The line", "The second list"], line.rows.filter((r) => r.second && (compare(r.served, r.second) !== "same" || r.differs)).map((r) => [`${r.name}, ${r.served || (r.within ? `within ${r.within}` : "no years")}`, r.second]));

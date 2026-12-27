@@ -75,3 +75,37 @@ We recommend: **yes.**
 **16. Peter (524 to 552) and Anastasios II (to 706).** The Greek calendar has a Peter, Bishop of Jerusalem, on November 26, and does not say when he lived. The encyclopedia's list marks Anastasios II as a saint of Jerusalem, and its own article on him does not. Do we leave both without "St."?
 We recommend: **yes, without it.**
 ☐ Yes ☐ No: ____
+
+## Russia
+
+**17. The first Metropolitan.** The Russian Church's list begins with St. Michael (988 to 992), and honors him as its first Metropolitan. The encyclopedia says that his life as it is told has the nature of a legend, and one scholar begins the list with a Theophylact. Do we begin with St. Michael?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**18. Three Metropolitans at once, 1380 to 1390.** The list has Cyprian, Pimen and Dionysius together, as Constantinople consecrated each in his turn. Do we keep the three?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**19. Dionysius (1384 to 1385).** The list calls him holy, and the Russian calendar has him on June 26, as Archbishop of Suzdal. The Synod's list of October 22, 2026, of the heads of the Church who are glorified, does not name him. Do we show him as "St."?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**20. Nicholas (1093 to 1104).** The list calls him holy, and the service to All Saints of Russia names him. The Synod's list does not. Do we leave him without "St."?
+We recommend: **yes, without it.**
+☐ Yes ☐ No: ____
+
+**21. Isidore (1436 to 1441).** He signed the union of Florence, and was deposed in Moscow. The Church's list keeps him, and calls him the Metropolitan and cardinal. Do we keep him, without "St."?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**22. Ignatius (1605 to 1606).** The False Dmitry made him Patriarch, and he lost the rank. The Church counts its Patriarchs without him: Kirill is the sixteenth. Do we leave him out?
+We recommend: **yes, leave him out.**
+☐ Yes ☐ No: ____
+
+**23. The years 1700 to 1917.** There was no Patriarch. A locum tenens kept the see until 1721, and then the Holy Synod governed the Church. Do we name nobody for these years, and say why in one line?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**24. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
