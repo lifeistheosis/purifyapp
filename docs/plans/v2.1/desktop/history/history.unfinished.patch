@@ -350,10 +350,10 @@ index 0000000000000000000000000000000000000000..bd8e32d7daa345d875ba6ae94fa8fd65
 +}
 diff --git a/app/history-data/[file]/route.ts b/app/history-data/[file]/route.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..cf0e7db2762b7aa2098bac75898534c76710db1e
+index 0000000000000000000000000000000000000000..3c12ff553be51d76818b66ec4dcc12ff8982850c
 --- /dev/null
 +++ b/app/history-data/[file]/route.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +import { manView } from "@/components/history/manView";
 +import { GATHERED, menOf } from "@/lib/history/lines";
 +import type { MenFile } from "@/lib/history/man";
@@ -375,7 +375,10 @@ index 0000000000000000000000000000000000000000..cf0e7db2762b7aa2098bac75898534c7
 +  const { door, sources } = views[0];
 +  const list = views.reduce((least, v) => (v.sources.length < least.length ? v.sources : least), sources);
 +  const men: MenFile["men"] = {};
-+  for (const { door: _door, sources: his, ...man } of views) men[man.id] = { ...man, ...(his.length > list.length ? { sources: his } : {}) };
++  for (const view of views) {
++    const { sources: his, ...man } = { ...view, door: undefined };
++    men[man.id] = { ...man, ...(his.length > list.length ? { sources: his } : {}) };
++  }
 +  return Response.json({ door, sources: list, men } satisfies MenFile, {
 +    headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" },
 +  });
@@ -899,7 +902,7 @@ index 0000000000000000000000000000000000000000..0f3616bee669a78d2b0c59badf861ef6
 +  );
 +}
 diff --git a/components/history/SuccessionLine.tsx b/components/history/SuccessionLine.tsx
-index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..04b13014d52c66bc0e57dc8b00703067141b39ee 100644
+index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..e384db845d787a27fd619b41ec4e93f49693271b 100644
 --- a/components/history/SuccessionLine.tsx
 +++ b/components/history/SuccessionLine.tsx
 @@ -1,273 +1,366 @@
@@ -953,7 +956,7 @@ index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..04b13014d52c66bc0e57dc8b00703067
  import { getSaint } from "@/lib/saints/saints";
 -import { DESKTOP_READING } from "@/lib/ui/desktopReading";
 +
-+import { asked, ChristIcon, En, Icon, LineLede, Served, whole } from "./LineParts";
++import { asked, ChristIcon, En, Icon, Served, whole } from "./LineParts";
 +
 +import "./succession-line.css";
  
@@ -1488,10 +1491,10 @@ index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..04b13014d52c66bc0e57dc8b00703067
    );
 diff --git a/components/history/SuccessionMan.tsx b/components/history/SuccessionMan.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6264e433cfddb3db05c19dd92bc31bb81feeb491
+index 0000000000000000000000000000000000000000..3afb8939dc116bd58883ae2febd035d5c5895238
 --- /dev/null
 +++ b/components/history/SuccessionMan.tsx
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,150 @@
 +// One bishop's own page, for the men of the line who are not saints (note 73; his word of 2026-12-26: "listing all of the
 +// patriarchs, but actually having their profiles, because I noticed that we don't actually have all of their profiles").
 +//
@@ -1564,7 +1567,6 @@ index 0000000000000000000000000000000000000000..6264e433cfddb3db05c19dd92bc31bb8
 +              <span className="man-event-pic dark-island">
 +                <picture>
 +                  {e.avif ? <source type="image/avif" srcSet={e.avif} /> : null}
-+                  {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
 +                  <img src={e.src} alt="" loading="lazy" decoding="async" />
 +                </picture>
 +              </span>
@@ -5369,7 +5371,7 @@ index b3a7767fb10e0520f695cfedd2632a8d48ce11f5..87220215f997ba989a21f186eab11b1b
        name,
        ...(title ? { title } : {}),
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..5d5ddfb4d7bdb0fdea06fb6f5031509c3297c0ce 100644
+index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..45b3fe94aa9fa33150ed7fa7816041e4dd068354 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -2484,8 +2484,12 @@
@@ -5387,7 +5389,7 @@ index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..5d5ddfb4d7bdb0fdea06fb6f5031509c
    "study.history.succession.today": "Today",
    "study.history.succession.since": "Since {year}",
    "study.history.succession.tradition": "Before Metrophanes, the line is the Church's tradition: its bishops are known from later lists, not from writings of their own time.",
-@@ -2502,7 +2506,11 @@
+@@ -2502,7 +2506,31 @@
    "study.history.succession.now.antioch": "John X",
    "study.history.succession.now.alexandria": "Theodoros II",
    "study.history.succession.now.constantinople": "Bartholomew",
@@ -5397,6 +5399,26 @@ index d8ce1b8cc16aff3ae010eaf1a85531451b33a732..5d5ddfb4d7bdb0fdea06fb6f5031509c
 +  "study.history.succession.through": "The line of {church} goes back through here",
 +  "study.history.succession.before": "Before him",
 +  "study.history.succession.after": "After him",
++  "study.history.succession.sure.jerusalem": "From about 107 to 185 the names of its bishops come from Eusebius, the Church's first historian, who had no years for them.",
++  "study.history.succession.sure.antioch": "In the first three centuries most of the years are a guess of scholars, and from 742 to 1543 its Church keeps an old count whose years are not certain.",
++  "study.history.succession.sure.alexandria": "Almost nothing is known of its Patriarchs from 652 to 727, and from the late 11th century to the 15th many years, and even some names, are not certain.",
++  "study.history.succession.sure.rome": "In the first two centuries the years when each bishop began and ended are not certain, as Rome's own list says.",
++  "study.history.succession.sure.cyprus": "The Church names every Archbishop found in the sources, so an empty stretch does not mean that there was none.",
++  "study.history.succession.sure.greece": "Few of the bishops of Athens before 693 are known by name. From then to 1182 they are known from words written on the Parthenon, then their cathedral, which are hard to read.",
++  "study.history.succession.sure.georgia": "Until the 12th century most of the years are approximate, and many of the bishops are dated only to a decade.",
++  "study.history.succession.sure.bulgaria": "The names of many of its Patriarchs before 1394 are lost, as the Church itself says, and most of the years before then are not certain.",
++  "study.history.succession.sure.russia": "Its first Metropolitan, St. Michael, is known from the Church's tradition, and some of the years before 1281 are not certain.",
++  "study.history.succession.sure.serbia": "Of the Patriarchs between 1391 and 1463 little is known beyond their names.",
++  "study.history.succession.sure.romania": "Few papers of the 15th century name its Metropolitans, so some of their names and years are not certain.",
++  "study.history.succession.gap.antioch": "For forty years, under the caliphs, no Patriarch could be chosen.",
++  "study.history.succession.gap.cyprus": "In 1260 the Pope abolished the Archbishop's seat. It was set up again in 1571.",
++  "study.history.succession.gap.georgia": "In 1811 the office of Catholicos-Patriarch was abolished, and exarchs under the Holy Synod of Russia governed the Church until 1917.",
++  "study.history.succession.gap.ohrid": "In 1018 the Emperor took Ohrid, and set an archbishop there. The line goes on in Tarnovo in 1186.",
++  "study.history.succession.gap.tarnovo": "The Ottomans had taken Tarnovo, and St. Euthymius was sent into exile. There was no Bulgarian Patriarch or Exarch again until 1872.",
++  "study.history.succession.gap.synod": "The Holy Synod governed the Church, under a president whom it elected.",
++  "study.history.succession.gap.peter": "No Patriarch was chosen, by the will of Tsar Peter. A locum tenens kept the see until 1721, and then the Most Holy Synod governed the Church.",
++  "study.history.succession.gap.tikhon": "After St. Tikhon no Patriarch was chosen until 1943. St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was shot in 1937. His day is September 27.",
++  "study.history.succession.gap.serbia": "The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head.",
    "study.florilegium.addTo": "Add to a florilegium",
    "study.florilegium.backToYours": "Back to your gatherings",
    "study.florilegium.beginNew": "Begin a new gathering",
