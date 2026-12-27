@@ -1,14 +1,20 @@
 diff --git a/app/(app)/prayers/today/loading.tsx b/app/(app)/prayers/today/loading.tsx
-index 5f5ba5c59..d4afe7d44 100644
+index 5f5ba5c59..ed1008ae7 100644
 --- a/app/(app)/prayers/today/loading.tsx
 +++ b/app/(app)/prayers/today/loading.tsx
-@@ -1,74 +1,15 @@
+@@ -1,74 +1,28 @@
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
  import { AfterAMoment } from "@/components/ui/AfterAMoment";
 -import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
++import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
  
  /**
 - * Covers the server leg of /prayers/today.
-- *
++ * The server leg of /prayers/today. Its first screen is one dark picture that comes with its words already in it
++ * (components/today/FirstScreen.tsx), so what stands for it is the same dark, as tall as a screen: grey bars in the shape
++ * of something else would be one more thing to see change. Without this file the route falls back to
++ * app/(app)/prayers/loading.tsx, which is shaped for the Prayers index.
+  *
 - * Without this file the route falls back to app/(app)/prayers/loading.tsx,
 - * which is shaped for the mobile /prayers index: a centred plate at
 - * `aspect-[16/9] w-full`, which on a 1440px desktop is a 1383x778 pulsing
@@ -18,13 +24,12 @@ index 5f5ba5c59..d4afe7d44 100644
 - * The container and grid class strings here are copied from
 - * PrayersTodayClient on purpose, so the placeholder occupies the same
 - * columns the real page will.
-+ * The server leg of /prayers/today. Its first screen is one dark picture that comes with its words already in it
-+ * (components/today/FirstScreen.tsx), so what stands for it is the same dark, as tall as a screen: grey bars in the shape
-+ * of something else would be one more thing to see change. Without this file the route falls back to
-+ * app/(app)/prayers/loading.tsx, which is shaped for the Prayers index.
++ * On the website it carries the page's own phone bar, clear as it is over the picture. Without it the site's taller bar
++ * stood there while the page came and then left, and the page moved up 73px. The unseen line is what the bar looks to:
++ * with nothing to look to it turns solid.
   */
  function TodayOutline() {
--  return (
+   return (
 -    <div className="bg-night">
 -      <div className="mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24">
 -        {/* Masthead: eyebrow, two heading lines, the tone hairline. */}
@@ -71,10 +76,14 @@ index 5f5ba5c59..d4afe7d44 100644
 -            ))}
 -          </div>
 -        </div>
--      </div>
++    <>
++      {IS_STATIC_EXPORT ? null : <MobileTopBar titleKey="prayers.tabs.today" brand revealTitleOn="today-outline-line" overlay />}
++      <div className="min-h-screen bg-night">
++        <div id="today-outline-line" aria-hidden className="h-px translate-y-[50vh]" />
+       </div>
 -    </div>
--  );
-+  return <div className="min-h-screen bg-night" />;
++    </>
+   );
  }
  
 -// The outline waits a moment before it shows, so a page that is ready at
@@ -1854,10 +1863,10 @@ index b9e21a755..bfa7ea6a1 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..bc7216952
+index 000000000..c12db920a
 --- /dev/null
 +++ b/components/today/first-screen.css
-@@ -0,0 +1,386 @@
+@@ -0,0 +1,390 @@
 +/*
 + * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
 + * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
@@ -2184,8 +2193,9 @@ index 000000000..bc7216952
 +.tf-week {
 + padding-inline: 1.25rem;
 +}
++/* As much as the card has under itself, so its place, held before it comes, ends where the card does. */
 +.tf-week > * {
-+ margin-bottom: 0;
++ margin-bottom: 1rem;
 +}
 +:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
 + padding-top: 1.25rem;
@@ -2206,6 +2216,9 @@ index 000000000..bc7216952
 +  max-width: 1240px;
 +  margin-inline: auto;
 +  padding-inline: 2rem;
++ }
++ .tf-week > * {
++  margin-bottom: 0;
 + }
 + :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
 +  padding-top: 1.5rem;
@@ -3104,6 +3117,295 @@ index c2cd32803..ed5132483 100644
 -    expect(src).not.toContain('<span lang="en" dir="ltr">{byline}</span>');
 -  });
 -});
+diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
+new file mode 100644
+index 000000000..5ab17e016
+--- /dev/null
++++ b/lib/today/__tests__/firstPaint.test.ts
+@@ -0,0 +1,283 @@
++// The script that fills Today's first screen before the first paint (../firstPaint.ts), run against the words the screen
++// itself writes (components/today/FirstScreen.tsx). Where the two differ, a reader sees the page change as it wakes.
++
++import { describe, expect, it } from "vitest";
++
++import { churchDayOf } from "@/lib/calendar/churchDay";
++import { CHURCH_KEY } from "@/lib/calendar/churchChoice";
++import { CHURCHES } from "@/lib/calendar/churches";
++import type { CourseOrder } from "@/lib/calendar/course";
++import { paschaReckoningFor } from "@/lib/calendar/pascha";
++import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
++import { getMessages, t, tn } from "@/lib/i18n";
++import type { LocaleCode } from "@/lib/i18n/locales";
++import { parseSpaceSnapshot } from "@/lib/onboarding/state";
++import { MY_RULE_KEY, parseMyRule, todayRuleCard } from "@/lib/prayers/myRule";
++import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
++import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { FIRST_ID, carriedDays, firstPaint, firstTable, type FirstTable } from "../firstPaint";
++import { HOUR_PICTURES, daysAround, daysFrom, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf } from "../firstScreen";
++
++/* ── A page small enough to hold in the hand ── */
++
++const PLACES = ["date", "old", "julian", "fast", "fast-is", "pascha", "pascha-is", "nameday", "feast", "feast-door", "title", "greet", "begin", "prayer", "minutes", "prayed", "picture", "wide", "day"] as const;
++const UNSEEN = new Set(["julian", "fast-is", "pascha-is", "nameday", "feast-door", "prayed"]);
++
++type Place = {
++  textContent: string;
++  hidden: boolean;
++  complete: boolean;
++  style: Record<string, string>;
++  attrs: Record<string, string>;
++  setAttribute(k: string, v: string): void;
++  removeAttribute(k: string): void;
++  querySelector(s: string): Place;
++  /** What was asked for within it. */
++  inside: Record<string, Place>;
++};
++
++function place(hidden = false): Place {
++  const attrs: Record<string, string> = {};
++  const inside: Record<string, Place> = {};
++  return {
++    textContent: "",
++    hidden,
++    complete: false,
++    style: {},
++    attrs,
++    setAttribute: (k, v) => void (attrs[k] = v),
++    removeAttribute: (k) => void delete attrs[k],
++    querySelector: (s) => (inside[s] ??= place(true)),
++    inside,
++  };
++}
++
++type Reader = { at: string; kept?: Record<string, string>; cookie?: string; dir?: "rtl" | "ltr" };
++
++/** Read once for each table: some are asked four hundred times. */
++const scripts = new WeakMap<FirstTable, (...given: unknown[]) => void>();
++function scriptOf(table: FirstTable) {
++  const was = scripts.get(table);
++  if (was) return was;
++  const made = new Function("document", "localStorage", "Date", firstPaint(table)) as (...given: unknown[]) => void;
++  scripts.set(table, made);
++  return made;
++}
++
++/** What the first screen says once the script has run, at a wall-clock time on the reader's own device. */
++function painted(table: FirstTable, { at, kept = {}, cookie = "", dir = "ltr" }: Reader) {
++  const places = Object.fromEntries(PLACES.map((k) => [k, place(UNSEEN.has(k))])) as Record<(typeof PLACES)[number], Place>;
++  places.day.attrs["data-held"] = "";
++  const root = { attrs: {} as Record<string, string>, setAttribute: (k: string, v: string) => void (root.attrs[k] = v), querySelector: (s: string) => places[/data-f="([^"]+)"/.exec(s)![1] as (typeof PLACES)[number]] };
++  const [y, m, d, h] = at.split(/[-T:]/).map(Number);
++  class Clock {
++    static UTC = Date.UTC;
++    static parse = Date.parse;
++    getHours = () => h;
++    getFullYear = () => y;
++    getMonth = () => m - 1;
++    getDate = () => d;
++  }
++  const doc = { getElementById: (id: string) => (id === FIRST_ID ? root : null), documentElement: { dir }, cookie };
++  scriptOf(table)(doc, { getItem: (k: string) => kept[k] ?? null }, Clock);
++  const seen = (k: (typeof PLACES)[number], door?: (typeof PLACES)[number]) => (door && places[door].hidden ? null : places[k].textContent || null);
++  const shown = (kind: string) =>
++    Object.entries(places.day.inside).filter(([s, p]) => s.startsWith(`[data-${kind}=`) && !p.hidden).map(([s]) => Number(/"(\d+)"/.exec(s)![1]));
++  return {
++    date: seen("date"),
++    old: seen("old", "julian"),
++    fast: seen("fast", "fast-is"),
++    pascha: seen("pascha", "pascha-is"),
++    nameday: !places.nameday.hidden,
++    title: seen("feast", "feast-door") ?? places.greet.textContent,
++    long: "data-long" in places.title.attrs,
++    door: places["feast-door"].hidden ? null : places["feast-door"].attrs.href,
++    begin: places.begin.attrs.href,
++    prayer: places.prayer.textContent,
++    minutes: places.minutes.textContent,
++    prayed: !places.prayed.hidden,
++    picture: places.picture.attrs.src,
++    wide: places.wide.attrs.srcset ?? null,
++    focus: places.picture.style.objectPosition ?? "",
++    part: root.attrs["data-part"],
++    saints: shown("saint"),
++    readings: shown("readings"),
++    held: "data-held" in places.day.attrs,
++  };
++}
++
++/** The same, as the screen writes it: its own lines, from the same places it takes them. */
++function written(locale: LocaleCode, { at, kept = {}, dir = "ltr" }: Reader, name = "") {
++  const messages = getMessages(locale);
++  const ymd = at.slice(0, 10);
++  const hour = Number(at.slice(11, 13));
++  const style = kept[CALENDAR_STYLE_KEY] === "old" ? "old" : "new";
++  const order: CourseOrder = CHURCHES.find((c) => c.id === kept[CHURCH_KEY])?.order ?? "slavic";
++  const reckoning = paschaReckoningFor(order, style);
++  const day = churchDayOf(new Date(`${ymd}T12:00:00Z`), style, order);
++  const { fasting } = parseSpaceSnapshot(`${kept["purify:level"] ?? ""}||${kept["purify:fasting-rule"] ?? "strict"}|${kept["purify:background"] ?? ""}|${kept["purify:returning"] ?? ""}|`);
++  const part = ruleIdForHour(hour);
++  const own = todayRuleCard(parseMyRule(kept[MY_RULE_KEY] ?? null), part);
++  const prayer = hourPrayer(part, own);
++  const feast = firstFeast(day, style, reckoning);
++  const fast = firstFastKey(day, fasting);
++  const count = paschaCount(day.pascha.daysAway);
++  const saint = firstSaint(day, style, reckoning);
++  const says = (d: Date, weekday: boolean) => new Intl.DateTimeFormat(locale, { ...(weekday ? { weekday: "long" as const } : {}), month: "long", day: "numeric", timeZone: "UTC" }).format(d);
++  const greeting = { morning: "today.greetingMorning", afternoon: "today.greetingAfternoon", evening: "today.greetingEvening" }[greetingPartAt(hour)];
++  const picture = feast?.picture ?? HOUR_PICTURES[part];
++  return {
++    style,
++    order,
++    saint,
++    day,
++    says: {
++      date: says(day.today, true),
++      old: style === "old" ? says(new Date(day.today.getTime() - 13 * 86_400_000), false) : null,
++      fast: fast ? t(messages, fast) : null,
++      pascha: count ? ("count" in count ? tn(messages, locale, count.key, count.count) : t(messages, count.key)) : null,
++      title: feast ? feast.name : `${t(messages, greeting)}${name ? `, ${name}` : ""}.`,
++      long: !!feast,
++      door: feast?.href ?? null,
++      begin: prayer.href,
++      prayer: t(messages, prayer.titleKey),
++      minutes: prayer.minutes ? t(messages, "today.minRead", { count: prayer.minutes }) : "",
++      picture: picture.src,
++      wide: (dir === "rtl" ? picture.wideRtl : picture.wide) ?? picture.wide ?? null,
++      focus: picture.focus ?? "",
++      part: feast?.picture ? "feast" : part,
++    },
++  };
++}
++
++const tableFor = (days: string[], locale: LocaleCode = "en", rows = true, name = true) => {
++  const messages = getMessages(locale);
++  return firstTable({ days, locale, t: (k, r) => t(messages, k, r), tn: (k, n) => tn(messages, locale, k, n), name, rows: rows ? firstRows(days) : null });
++};
++
++const NEW = {};
++const OLD = { [CALENDAR_STYLE_KEY]: "old", [CHURCH_KEY]: "serbia" };
++
++describe("the first screen before the page wakes", () => {
++  it("says at every hour what the screen says", () => {
++    const table = tableFor(daysAround(new Date("2027-01-27T15:00:00Z")));
++    for (let h = 0; h < 24; h++) {
++      const reader = { at: `2027-01-27T${String(h).padStart(2, "0")}:20` };
++      expect(painted(table, reader), reader.at).toMatchObject(written("en", reader).says);
++    }
++  });
++
++  it("says it from the apps' own table, on every day a build carries", () => {
++    const days = carriedDays(new Date("2026-12-27T00:00:00Z"));
++    const carried = tableFor(days, "en", false, false);
++    for (const [i, day] of days.entries()) {
++      const reader = { at: `${day}T${i % 2 ? "20" : "09"}:10`, kept: i % 3 ? NEW : OLD };
++      expect(painted(carried, reader), day).toMatchObject(written("en", reader).says);
++    }
++  });
++
++  it.each(["ar", "ur", "de", "ru", "el"] as const)("says it in the reader's language: %s", (locale) => {
++    const dir = locale === "ar" || locale === "ur" ? "rtl" : "ltr";
++    for (const day of ["2026-12-25", "2027-01-27", "2027-03-31", "2027-05-02"]) {
++      const table = tableFor(daysAround(new Date(`${day}T12:00:00Z`)), locale);
++      for (const at of [`${day}T08:00`, `${day}T14:00`, `${day}T21:00`]) for (const kept of [NEW, OLD]) expect(painted(table, { at, kept, dir }), `${locale} ${at}`).toMatchObject(written(locale, { at, kept, dir }).says);
++    }
++  });
++
++  // Every order there is on each calendar, by one Church that reads it.
++  const kinds = CHURCHES.filter((c, n) => CHURCHES.findIndex((d) => d.order === c.order && d.calendar === c.calendar) === n);
++  const year = daysFrom("2026-12-27", 380);
++  const rows = firstRows(year);
++  const table = tableFor(year);
++  it.each(kinds.map((c) => [c.name, c] as const))("says it, and shows the day's own saint and readings, on every day of a year: %s", (_, c) => {
++    const kept = { [CHURCH_KEY]: c.id, [CALENDAR_STYLE_KEY]: c.calendar };
++    for (const [i, day] of year.entries()) {
++      const reader = { at: `${day}T${i % 2 ? "20" : "09"}:00`, kept };
++      const own = written("en", reader);
++      const seen = painted(table, reader);
++      expect(seen, day).toMatchObject(own.says);
++      expect(seen.held, day).toBe(false);
++      expect(seen.saints.map((n) => rows.saints[n].row.name), day).toEqual(own.saint ? [own.saint.name] : []);
++      expect(seen.readings.map((n) => rows.readings[n].row.map((r) => r.label)), day).toEqual([firstReadings(own.day).map((r) => r.label)]);
++    }
++  });
++
++  it("leaves the row held where the page has no row for the reader", () => {
++    const days = daysAround(new Date("2027-01-27T12:00:00Z"));
++    // Finland's order with the old calendar set by hand: no Church has the two.
++    const seen = painted(tableFor(days), { at: "2027-01-27T09:00", kept: { [CHURCH_KEY]: "finland", [CALENDAR_STYLE_KEY]: "old" } });
++    expect(seen).toMatchObject({ held: true, saints: [], readings: [] });
++    expect(painted(tableFor(days, "en", false), { at: "2027-01-27T09:00" })).toMatchObject({ held: true, saints: [], readings: [] });
++  });
++
++  it("keeps the reader's own fast, on every road", () => {
++    const table = tableFor(daysAround(new Date("2027-03-31T12:00:00Z")));
++    for (const rule of ["", "strict", "modified", "hidden"])
++      for (const level of ["", "inquirer", "learning", "practicing"])
++        for (const background of ["", "orthodox", "catholic", "protestant", "other", "none"])
++          for (const returning of ["", "1"]) {
++            const kept = Object.fromEntries(Object.entries({ "purify:fasting-rule": rule, "purify:level": level, "purify:background": background, "purify:returning": returning }).filter(([, v]) => v));
++            const reader = { at: "2027-03-31T09:00", kept };
++            expect(painted(table, reader).fast, JSON.stringify(kept)).toBe(written("en", reader).says.fast);
++          }
++  });
++
++  it("begins the reader's own rule, with its minutes, in the part that has one", () => {
++    const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
++    const names = { kind: "names" };
++    for (const mine of [{ morning: [names], evening: [], minutes: { morning: 6 } }, { morning: [], evening: [names], minutes: { evening: 11.6 } }, { morning: [names], evening: [names] }, { morning: [], evening: [] }])
++      for (const h of ["09", "20"]) {
++        const reader = { at: `2027-01-27T${h}:00`, kept: { [MY_RULE_KEY]: JSON.stringify(mine) } };
++        expect(painted(table, reader), JSON.stringify(mine)).toMatchObject(written("en", reader).says);
++      }
++  });
++
++  it("says that it is prayed, and only of the prayer behind Begin and of this day", () => {
++    const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
++    const prayed = (kept: Record<string, string>, h = "09") => painted(table, { at: `2027-01-27T${h}:00`, kept }).prayed;
++    const morning = "purify.prayers.morning.dates";
++    expect(prayed({ [morning]: '["2027-01-27"]' })).toBe(true);
++    expect(prayed({ [morning]: '["2027-01-26"]' })).toBe(false);
++    expect(prayed({ [morning]: '["2027-01-27"]' }, "20")).toBe(false);
++    expect(prayed({ [morning]: "not json" })).toBe(false);
++    const mine = { [MY_RULE_KEY]: JSON.stringify({ morning: [{ kind: "names" }], evening: [] }) };
++    expect(prayed({ ...mine, [morning]: '["2027-01-27"]' })).toBe(false);
++    expect(prayed({ ...mine, "purify.prayers.mine-morning.dates": '["2027-01-27"]' })).toBe(true);
++  });
++
++  it("says a name day on the day itself alone", () => {
++    const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
++    const says = (patron: object) => painted(table, { at: "2027-01-27T09:00", kept: { [TODAY_PATRON_KEY]: JSON.stringify(patron) } }).nameday;
++    expect(says({ day: "2027-01-27", on: true })).toBe(true);
++    expect(says({ day: "2027-01-26", on: true })).toBe(false);
++    expect(says({ day: "2027-01-27", on: false })).toBe(false);
++  });
++
++  it("greets by the first name this browser's session holds, in one piece or in parts", () => {
++    const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
++    const session = (display_name: unknown) => `base64-${Buffer.from(JSON.stringify({ user: { id: "1", user_metadata: { display_name } } })).toString("base64url")}`;
++    const greets = (cookie: string, on = table) => painted(on, { at: "2027-01-27T09:00", cookie }).title;
++    const one = session("Αικατερίνη of Sinai");
++    expect(greets(`a=b; sb-x-auth-token=${one}`)).toBe("Good morning, Αικατερίνη.");
++    expect(greets(`sb-x-auth-token.1=${one.slice(40)}; sb-x-auth-token.0=${one.slice(0, 40)}`)).toBe("Good morning, Αικατερίνη.");
++    for (const none of ["", "sb-x-auth-token=broken", `sb-x-auth-token=${session(undefined)}`, `sb-x-auth-token=${session("  ")}`]) expect(greets(none), none).toBe("Good morning.");
++    // The apps greet without one.
++    expect(greets(`sb-x-auth-token=${one}`, tableFor(["2027-01-27"], "en", false, false))).toBe("Good morning.");
++  });
++
++  it("holds every day it can be on earth while a page made now is opened", () => {
++    for (let h = 0; h < 24; h++) {
++      const now = new Date(Date.UTC(2027, 0, 27, h, 30));
++      const days = daysAround(now);
++      for (const zone of [-12, 0, 14]) expect(days).toContain(ymdOf(new Date(now.getTime() + zone * 3_600_000)));
++    }
++  });
++
++  it("cannot end its own script, and is written for the oldest phone", () => {
++    const days = ["2027-01-27"];
++    const table = firstTable({ days, locale: "en", t: () => "</script><b>", tn: () => "x", name: true, rows: null });
++    expect(firstPaint(table)).not.toContain("</");
++    expect(firstPaint(tableFor(days))).not.toMatch(/=>|\b(?:let|const)\b|\?\.|\?\?|`/);
++  });
++});
 diff --git a/lib/today/__tests__/greeting.test.ts b/lib/today/__tests__/greeting.test.ts
 index d7c379679..49d4b8171 100644
 --- a/lib/today/__tests__/greeting.test.ts
@@ -3539,7 +3841,7 @@ index 96a8c6747..bdcb1b58d 100644
      expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 new file mode 100644
-index 000000000..35ca7ed5c
+index 000000000..73700867f
 --- /dev/null
 +++ b/lib/today/firstPaint.ts
 @@ -0,0 +1,191 @@
@@ -3725,7 +4027,7 @@ index 000000000..35ca7ed5c
 +  "if(!img.complete){img.setAttribute('data-coming','');img.onload=img.onerror=come}",
 +  "R.setAttribute('data-part',part);",
 +  // The saint and the readings, on the website: the rows are in the page, unseen, and the day's own are shown.
-+  "if(T.a){var s=T.a[style][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",
++  "if(T.a){var s=T.a[K][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",
 +  "if(l>=0){if(s>=0&&!G)row.querySelector('[data-saint=\"'+s+'\"]').hidden=false;row.querySelector('[data-readings=\"'+l+'\"]').hidden=false;row.removeAttribute('data-held')}}",
 +  "}catch(e){}",
 +  // The session's own name, as lib/supabase/localSession.ts reads it.
@@ -3736,10 +4038,10 @@ index 000000000..35ca7ed5c
 +].join("");
 diff --git a/lib/today/firstScreen.ts b/lib/today/firstScreen.ts
 new file mode 100644
-index 000000000..18f084879
+index 000000000..5d952537f
 --- /dev/null
 +++ b/lib/today/firstScreen.ts
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,144 @@
 +// Today's first screen, "The hour" (2.1, his pick of 2026-12-27): what it says, worked out once.
 +//
 +// Two readers of this: the screen itself, on the reader's device (components/today/FirstScreen.tsx), and the table the
@@ -3849,24 +4151,25 @@ index 000000000..18f084879
 +export type FirstRows = {
 +  saints: { key: string; row: FirstSaint }[];
 +  readings: { key: string; row: ReadingRef[]; day: ChurchDay }[];
-+  /** For each calendar, one figure a day: which of `saints` is that day's, or -1. */
-+  saintAt: Record<CalStyle, number[]>;
++  /** For each calendar, and Finland's own ("fin": its Pascha is another day, and so the days that are a great feast), one figure a day: which of `saints` is that day's, or -1. */
++  saintAt: Record<CalStyle | "fin", number[]>;
 +  /** The same of `readings`, for each calendar and order ("new/greek"). */
 +  readingsAt: Record<string, number[]>;
 +};
 +
 +/** Every saint and every set of readings a reader may have on these days, each once. */
 +export function firstRows(days: readonly string[]): FirstRows {
-+  const rows: FirstRows = { saints: [], readings: [], saintAt: { new: [], old: [] }, readingsAt: {} };
++  const rows: FirstRows = { saints: [], readings: [], saintAt: { new: [], old: [], fin: [] }, readingsAt: {} };
 +  for (const style of ["new", "old"] as const) {
 +    for (const order of ordersOf(style)) {
 +      const reckoning = paschaReckoningFor(order, style);
 +      const at: number[] = [];
++      const saintsAt = order === "slavic" ? rows.saintAt[style] : reckoning === "western" ? rows.saintAt.fin : null;
 +      for (const ymd of days) {
 +        const day = churchDayOf(noonOf(ymd), style, order);
-+        if (order === "slavic") {
++        if (saintsAt) {
 +          const saint = firstSaint(day, style, reckoning);
-+          rows.saintAt[style].push(saint ? place(rows.saints, `${saint.href}|${saint.name}`, saint) : -1);
++          saintsAt.push(saint ? place(rows.saints, `${saint.href}|${saint.name}`, saint) : -1);
 +        }
 +        // Which day it is goes with the readings: a tap on one begins that day's walk.
 +        const key = [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
@@ -21530,3 +21833,126 @@ UsHue(%)BRek_Es37=Qo(04}#g00000
 literal 0
 HcmV?d00001
 
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 30a1d923b..a9bbd4cc8 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -1849,14 +1849,14 @@ await section(23, async () => {
+         // The fast in words, never in pills (1.9, the fifteen screens: ChurchTodayRail's fastBody).
+         pills: rail?.querySelectorAll("[data-fast-mark]").length ?? 0,
+         fastWords: (rail?.querySelector('[data-today-band="fast"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
+-        read: !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/1-thessalonians/5"]') && !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/luke/13"]'),
++        // Named once, in the first screen's own row (components/today/FirstScreen.tsx).
++        read: ["/bible/1-thessalonians/5", "/bible/luke/13"].every((to) => !!document.querySelector(`#today-first a[href*="${to}"]`) && !rail?.querySelector(`[data-today-band="readings"] a[href*="${to}"]:not([data-read-all])`)),
+         path: rail?.querySelector('[data-today-band="fast"] [data-nativity-path]')?.getAttribute("href") ?? "",
+         fold: fold ? { line: (fold.textContent ?? "").replace(/\s+/g, " ").trim(), open: fold.getAttribute("aria-expanded") } : null,
+         all: all ? { words: (all.textContent ?? "").trim(), href: all.getAttribute("href") ?? "" } : null,
+         listen: !!rail?.querySelector("[data-listen]"),
+-        // On a saint's day the count to Pascha stands under the saint's name in the day's lead, so no
+-        // word is left alone on the date line (GreetingHeader.tsx, 1.9's fifteen screens).
+-        under: (document.querySelector("header[data-day-lead] h2 + p")?.textContent ?? "").trim(),
++        // The count to Pascha stands on the day's line, over the greeting (components/today/FirstScreen.tsx).
++        under: (document.getElementById("today-first-line")?.innerText ?? "").replace(/\s+/g, " ").trim(),
+       };
+     });
+     must(bands.order.join(",") === "saint,fast,readings", `The Church today is three bands, the saint, the fast and the readings (${bands.order.join(", ")})`);
+@@ -1868,11 +1868,11 @@ await section(23, async () => {
+     must(bands.share && /^\/saints\/john-chrysostom\/paschal-homily\/?#p-1-4$/.test(bands.source) && /^\/saints\/john-chrysostom\/?$/.test(bands.page) && bands.tour === "quote-picture", `with Share as a picture, the source line at the homily (${bands.source || "none"}), his page from the band (${bands.page || "none"}), and the tour's mark on it`);
+     must(bands.pills === 0 && bands.fastWords.includes(en["calendar.fast.not.wineOil"]), `the Friday's fast is in words, never pills: wine and oil, and no fish or meat ("${bands.fastWords.slice(0, 120)}", ${bands.pills} pills)`);
+     must(/^\/reading\/paths\/nativity\/?$/.test(bands.path), `the Nativity path stands at the foot of the fast in the week before it (${bands.path || "none"})`);
+-    must(bands.read, "the readings card opens 1 Thessalonians 5 and Luke 13");
++    must(bands.read, "the first screen opens 1 Thessalonians 5 and Luke 13, and the readings band does not name them again");
+     must(bands.fold?.line === `${en["bible.readForCommemoration"]} · 2 more` && bands.fold.open === "false", `his two readings are one line, shut ("${bands.fold?.line ?? "none"}")`);
+     must(bands.all?.words === "Read all 4" && bands.all.href.includes("/bible/1-thessalonians/5") && bands.listen, `Read all 4 walks from the day's Epistle, and Listen is beside it (${bands.all?.words ?? "none"}, ${bands.all?.href ?? ""})`);
+     // 170 days out: no count before the Triodion (2.1, the fifty, 12, his yes of 2026-12-14).
+-    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha under the saint's name 170 days out, before the Triodion ("${bands.under}")`);
++    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha on the day's line 170 days out, before the Triodion ("${bands.under}")`);
+     // The readings band's start corners are as dark as its shade, with no
+     // line of the manuscript round them: the shade lay over the page and was
+     // clipped to the curve on its own (found with the owner's build 80 note
+@@ -5481,7 +5481,7 @@ await section(39, async () => {
+     // Today leads with the reader's rule for the part the hour calls for: an
+     // evening part too, so either hour finds one. Since 1.9's fifteen screens
+     // the hour's prayer and its one white Begin are in the day's lead
+-    // (components/today/GreetingHeader.tsx), and Pray under it lists the rest
++    // (components/today/FirstScreen.tsx since 2.1), and Pray under it lists the rest
+     // of the day's prayers, the day's rule for the hour first (it was the
+     // first card of Pray's own list in 1.8, the owner's pick B of round 13).
+     await page.evaluate(() => {
+@@ -5490,13 +5490,13 @@ await section(39, async () => {
+       localStorage.setItem("purify.prayers.mine", JSON.stringify(rule));
+     });
+     await go(page, "/");
+-    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
++    await page.waitForFunction(() => !!document.querySelector("#today-first a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(1200);
+     const first = await page.evaluate(() => {
+-      const a = document.querySelector("header[data-day-lead] a[data-pray-hour]");
++      const a = document.querySelector("#today-first a[data-pray-hour]");
+       const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:first-child a');
+-      // The hour's name stands over its Begin, in the same block.
+-      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.parentElement?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
++      // The hour's name stands beside its Begin, in the same block.
++      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
+     });
+     must(
+       first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
+@@ -11809,7 +11809,7 @@ await section(78, async () => {
+         if (r.width < 2 || r.height < 2) continue;
+         places.add(el);
+       }
+-      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("header[data-day-lead]") ? "lead" : el.tagName.toLowerCase())));
++      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("#today-first") ? "lead" : el.tagName.toLowerCase())));
+     }, phrase);
+ 
+   // Today on a day of the Nativity Fast: 14 December 2026, its thirtieth day.
+@@ -11817,20 +11817,18 @@ await section(78, async () => {
+     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+     await page.clock.setFixedTime(new Date("2026-12-14T10:30:00"));
+     await go(page, "/");
+-    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] .day-lead-star") && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
++    await page.waitForFunction(() => !!document.querySelector('#today-first [data-f="fast-is"]:not([hidden])') && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(900);
+     const content = page.locator("[data-route-content]").first();
+-    // Once, and in one place: The Fast's title. The line under it says only what the title does not
++    // Once, and in one place: the day's line, over the greeting. The Fast's band says only what the line does not
+     // ("On weekdays, except Wednesday and Friday."), his word "do recommended" on the walk's own finding.
+     const fast = await seen(content, "Nativity Fast");
+-    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast once, in The Fast's title (${fast.join(", ") || "nowhere"})`);
+-    const star = ((await page.locator("header[data-day-lead] .day-lead-star").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
+-    must(star.startsWith(en["plans.dayOf"].replace("{day}", "30").replace("{total}", "40")), `the star counts the day, "Day 30 of 40" ("${star.slice(0, 60)}")`);
+-    const lead = ((await page.locator("header[data-day-lead]").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ");
++    must(fast.length === 1 && fast[0] === "lead", `Today names the Nativity Fast once, on the day's line (${fast.join(", ") || "nowhere"})`);
++    const lead = ((await page.locator("#today-first").first().innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
+     must(!lead.includes("until Pascha"), "no count to Pascha in December, before the Triodion");
+     // The generic check: no line of three words or more stands twice on the screen's lead and its Church today.
+     const lines = await page.evaluate(() =>
+-      [...document.querySelectorAll("header[data-day-lead], [data-church-today]")]
++      [...document.querySelectorAll("#today-first, [data-church-today]")]
+         .flatMap((el) => (el instanceof HTMLElement ? el.innerText : "").split("\n"))
+         .map((l) => l.replace(/\s+/g, " ").trim())
+         .filter((l) => l.split(" ").length >= 3),
+diff --git a/scripts/theme-pictures.mjs b/scripts/theme-pictures.mjs
+index 58249f9ad..c44116127 100644
+--- a/scripts/theme-pictures.mjs
++++ b/scripts/theme-pictures.mjs
+@@ -352,7 +352,7 @@ function stitchHead(color = "#b21f2d", dark = "#2a2320") {
+ 
+ /**
+  * Night sky's small stars, by the arithmetic of the Nativity card's night
+- * (lib/reading/nativityStar.ts, NIGHT_STARS), carried over a whole screen:
++ * (gone with it in 2.1), carried over a whole screen:
+  * each star's place, size and brightness from its number alone, so the sky is
+  * the same every time. Thicker toward the top, thinning toward the foot.
+  */
+@@ -373,8 +373,8 @@ function stars() {
+ }
+ 
+ /**
+- * Night sky's star over the horizon, as components/today/NativityStarCard.tsx
+- * draws it: the star of Bethlehem's eight points (the Octogram's two squares,
++ * Night sky's star over the horizon, as the Nativity card
++ * drew it: the star of Bethlehem's eight points (the Octogram's two squares,
+  * components/ui/icons/Octogram.tsx), the same halo and the same lit edge,
+  * laid along the short rule at the head of a chapter.
+  *
