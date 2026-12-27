@@ -26,6 +26,8 @@ In the Android export, before and after, 21 languages at 360, 390 and 430, lette
   In French the card is 125px high, where it was 222 with one word to a line.
 - At 320, 820 and 1280 in English, German, Georgian and Arabic only broken or squeezed rows at 320 moved.
 - Arabic was looked at, right to left, in all three rows.
+- The Bible's row (`IndexRow`) is used in three places, all on the Bible page: Continue, the day's readings, the books. All
+  are in the count above.
 
 **Discover's names** (`rows.patch` alone): a name grows with the letters as far as its longest word fits the tile, and is
 never smaller than today. At 1.3 "Walkthroughs" is whole, and so is every word that fits at normal letters but for three that
@@ -51,4 +53,4 @@ Android export at 320, 360, 375, 390, 430 and 1280: 252 looks at each size of le
 | 1.5 | 112 | 2 (Bulgarian at 320) | none |
 
 Types 0, no lint error, 2,097 and 2,399 tests near it pass. Not run: the sheet opened in the app with a store's answer (the export
-holds no store key), a real phone, a website build with this one patch.
+holds no store key), a real phone. Round 2's website builds with this patch, `rows.round.patch` and `larger-letters-2` in it.

@@ -69,9 +69,8 @@ Discover and the web card at 360 with letters at 1.3, before and after.
 | The saints' web card, 78px high | 29 of 42 looks over its edge, 18 at 1.15 | 0. The short card's words keep their size; the tall card's grow |
 | Discover's tiles, on the branch alone | 31 of 504 names broken | 13, the same 13 as at normal letters |
 
-- **To weigh, Discover:** the names keep their normal size (15 to 17px), so at 1.3 they are no larger than the line under
-  them. Without this part a name grows, and a long word breaks in some languages. It is one part of the patch,
-  `components/discover/DoorTiles.tsx`, and can be left out.
+- **Discover was left out on the branch.** A name kept its normal size there, smaller than the line under it at 1.3. Its
+  place is taken by `larger-letters/rows.patch`, where a name grows as far as its longest word fits.
 - The 13 names that break at normal letters too are in Bulgarian, Greek, Spanish, Italian and Georgian.
 - Round 2's new Discover breaks two names at normal letters (Greek, Georgian at 360) and three at 1.3 (German,
   Georgian), each at a hyphen or inside its tile. Left as it is.
