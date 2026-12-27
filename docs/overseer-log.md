@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:29 · Suggestions, front page · All a builder needs for "Four Apostles" is written: the files, the pictures (made, 154 KB for the five), and the 17 words missing in each language (`64-front-page-rest/versions/README.md`). It can begin the hour he and his priest have said yes.
 - 02:20 · Ven, in Posts' chat · On the edit's stills: "yes the script is good but the design must be 1:1 but orthodox". The four lines stand; every cut is made again one to one with the reference, with Orthodox pictures, and he sees both side by side before the render.
 - 02:24 · Admin, Traffic · Five findings on gifts written into the audit (F-53 to F-57). F-57 is live: a failed read while a gift is opened can cost a member the time they had. It is mended in the gift's patch, round 2.
 - 02:18 · Updates, first steps · A computer's own wide way, drawn (`first-steps/wide.jpg`). It showed a fault in the patch too: a week that opens on St. Leo had another saint's picture, mended.
