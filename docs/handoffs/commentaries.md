@@ -2,7 +2,7 @@
 
 Written by the chat that drew the Reading Room, and the chapter's end a second time (session_01VuYTweHaF7vCKPNj37giaK). **He said yes to all four drawings that night.** Nothing of it is on the website. The next chat of this section begins on December 30, once 2.1's final build is cut: until then no app code or data of ours goes on the branch.
 
-**Since then, December 27: step 1, a chapter's own end, is built whole for the website, as a patch** (session_01VuYTwbyprkPrptCjPwMsuB): `docs/plans/v2.1/desktop/chapter-end/README.md`. It waits for a fresh checker, then for round 2 at his "put it live". The same patch is the apps' step 1 after December 29, tried in their export. What it leaves: a History story's end (that section's, with a line and a picture he has not seen). Its finish and its way on are pieces of their own (`components/reader/ReadingFinish.tsx`, `WayOn.tsx`), so the one reader of step 2 takes them as they are.
+**Since then, December 27: step 1, a chapter's own end, is built whole for the website, as a patch** (session_01VuYTwbyprkPrptCjPwMsuB): `docs/plans/v2.1/desktop/chapter-end/README.md`. Round 2's checker found four things and all are mended; it checks the mends, then it waits for round 2 at his "put it live". The same patch is the apps' step 1 after December 29, tried in their export. What it leaves: a History story's end (that section's, with a line and a picture he has not seen). Its finish and its way on are pieces of their own (`components/reader/ReadingFinish.tsx`, `WayOn.tsx`), so the one reader of step 2 takes them as they are.
 
 ## Done
 
@@ -16,7 +16,7 @@ The drawings are the measure. `node docs/plans/reading-room/mock.mjs` draws them
 
 | | The step | It is done when |
 |---|---|---|
-| 1 | **Built December 27, waits for its checker (above).** A chapter's own end, in the Bible (`docs/plans/chapter-end/README.md`, "The chapter, after December 29"). It stands alone, and the one reader takes it whole | The pull into the next chapter feels as it does today, tried with a finger, at Revelation's last chapter too |
+| 1 | **Built December 27, mended after its checker (above).** A chapter's own end, in the Bible (`docs/plans/chapter-end/README.md`, "The chapter, after December 29"). It stands alone, and the one reader takes it whole | The pull into the next chapter feels as it does today, tried with a finger, at Revelation's last chapter too |
 | 2 | **The frame, with the Fathers' works in it.** It is taken out of `components/bible/ChapterScreen.tsx` as a piece of its own: the left column, the text, an empty right column, the bars, the settings, the kept place, and step 1. `components/saints/WritingReader.tsx` moves into it. The Bible is not touched yet | A Father's first line stands at 196 px on a phone at 390, and at 237 on a computer at 1440. Listening, notes, marks, copying and the kept place work as before |
 | 3 | **The five cards,** a person first, with the switch that turns the lines off. `segmentNames` (`lib/saints/nameLinks.ts`) finds the names already, and the card takes the place of today's link. Then a word, a verse, a place, a council | No name opens a saint the text does not mean: the short names stand in one list, made by one chat and read by another with the book open, and one in doubt wears no line. A card's words are fetched, so no page grows |
 | 4 | **The councils, theology and history,** one at a time | Each has the frame and the cards, and no address has changed |

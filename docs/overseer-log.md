@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 03:53 · Updates · Round 1's checker says yes, for tree 89199b98: the new profile, the shop's front page, the app's sheet. Five small mends go into round 2. The push waits for the money mend's checker, then for Ven's "put it live".
+- 03:55 · Overseer · My mistake: Discover was given to two chats. The profile's builder keeps it. The other now makes the name of a reader who chose none.
 - 03:50 · Overseer · Our own places in the App Store, December 27: a little up in the United States, Romania and Australia, down in Greece and Cyprus. "orthodox calendar" finds us in the United States for the first time (`docs/plans/v2.1/leaderboard/README.md`).
 - 03:42 · Saint Additions · The ten saints and Share in a saint's top bar are ready for the website, walked in all 21 languages on a phone and a computer (`docs/plans/v2.1/desktop/ten-saints/README.md`). In round 2 since 03:44 (tree ce435844); a checker of their own reads them. Not read by a priest or by a native reader. The heritage list is next.
 - 03:44 · Overseer · A fresh Suggestions chat draws Theology on a computer, then Walking with Job, with one page frame for the old pages: session_01VuYTwawKktPZDxS1cuYpV7.
