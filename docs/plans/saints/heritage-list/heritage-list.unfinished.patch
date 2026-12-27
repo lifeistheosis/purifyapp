@@ -1,0 +1,588 @@
+diff --git a/docs/1.9-build/notes/pictures-heritage-law.md b/docs/1.9-build/notes/pictures-heritage-law.md
+index 908e505c1..100f4d5bd 100644
+--- a/docs/1.9-build/notes/pictures-heritage-law.md
++++ b/docs/1.9-build/notes/pictures-heritage-law.md
+@@ -272,3 +272,109 @@ the best old public-domain picture is taken wherever it is held. The
+ questions under "What cannot be settled without a lawyer" stay open; his
+ decision is made knowing them.
+ 
++## Read again, 2026-12-27
++
++Saint Additions, on the Overseer's word of December 27: the list was made on
++November 11, and icons have come in since. **No picture in the app is changed
++by this**, and the law above was not read again.
++
++**What was read.** The 82 icons added or changed since November 11, 81 of
++them at their own pages, for where the work is held and not where its
++photograph is. (The last, the Empress Irene's coin, is the Art Institute of
++Chicago's by its own record. The museum's site was closed to us.) Then every
++other picture under `public/`: by its record, and at its page wherever the
++record named Greece or Italy, or named no home for a Greek or an Italian
++work. And by eye, the pictures that go out: the website's screens of the app
++and the letters' pictures.
++
++**They are kept as the first 31 are kept.** The app shows them all, by his
++word above. None goes into an advertisement, a card, a letter, the front page,
++a store picture or merchandise. Each has its row in
++`lib/marketing/heritagePictures.ts`, under the name it has here.
++
++### Greece, read again (16)
++
++| Where | Work | The app's pictures | Read at |
++|---|---|---|---|
++| Vatopedi Monastery, Mount Athos | icon, about 1300 | St Demetrius the Myrrh-Streaming | [Commons](https://commons.wikimedia.org/wiki/File:Saint_Demetrios,_icon_from_Vatopedi.png) |
++| Vatopedi Monastery, Mount Athos | miniature, Codex 47, folio 82, 1763 | St Symeon of Thessalonica | [Commons](https://commons.wikimedia.org/wiki/File:Symeon_of_Thessaloniki.jpg) |
++| Hilandar Monastery, Mount Athos | icon of a Deesis, 14th century | the Apostle Matthew (also the cover of his Gospel) | Our photograph's page names no home. [Another photograph of it](https://commons.wikimedia.org/wiki/File:Evangelist_Math%C3%A4us_Deesis_Ikone_14_Jh._Hilandar.jpg) does, and [a third](https://www.traditions-monastiques.com/en/first-names-de-m-to-o/544-saint-matthew-apostle-ic-216.html). Laid beside ours: the same letters, the same crack and paint loss |
++| Hilandar Monastery, Mount Athos | icon, late 16th or early 17th century | St Eutychius of Constantinople | [the Orthodox Encyclopedia](https://www.pravenc.ru/text/187544.html) |
++| Dionysiou Monastery, Mount Athos | frescoes of 1547 | St John Climacus, St Metrophanes of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Ioannes_Klimakos_Dionysiou.jpg), [Commons](https://commons.wikimedia.org/wiki/File:Agios_Metrophanes_Konstantinoupoleos_Dionysiou.jpg) |
++| Stavronikita Monastery, Mount Athos | fresco of 1545 | St Andrew of Crete | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Andreas_Krites_Stavronikita.jpg) |
++| "Athonite" (neither page names the church) | wall paintings, 14th to 15th century | St Sophronius of Jerusalem, and St Anthony the Great (his page's icon), which Commons files under Dionysiou | [Commons](https://commons.wikimedia.org/wiki/File:Athonite_Fresco_Icon_of_Saint_Sophronios_of_Jerusalem.jpg), [Commons](https://commons.wikimedia.org/wiki/File:Saint_Anthony_the_Great_Athonite_Icon_2.jpg) |
++| Simonos Petra Monastery, Mount Athos | the monastery itself, photographed in 2024 | the sea's picture among the ambience sounds | [Commons](https://commons.wikimedia.org/wiki/File:Simonopetra_Monastery,_Mount_Athos.jpg) |
++| The Benaki Museum, Athens | icon by Stephanos Tzangarolas, 1688, once a side door of the Holy Trinity, Corfu | St James the Brother of the Lord (also the cover of his Epistle) | [the museum's entry at Google Arts](https://artsandculture.google.com/asset/oQHsqkzypQ-kFw), [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
++| The Benaki Museum, Athens | icon by Andreas Ritzos, 1449 to 1450 | the reading room's cover for Love (St John the Theologian) | [Commons](https://commons.wikimedia.org/wiki/File:Ritzos_Andreas_-_St_John_the_Theologian_writing_his_Revelations_on_an_open_scroll_-_Google_Art_Project.jpg) |
++| The Benaki Museum, Athens | icon by Emmanuel Tzanes, 1657 | the cover of St Mark's Gospel | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
++| The Byzantine and Christian Museum, Athens | icon, 14th century | the shop's print of the Archangel Michael | [Commons](https://commons.wikimedia.org/wiki/File:Icon_of_Saint_Michael_(14th_c.,_Byzantine_museum).jpg) |
++| The Ephorate of Antiquities of the City of Thessaloniki | icon of 1845 | the shop's mounted icon of Christ the Bridegroom | [the National Archive of Monuments, at searchculture.gr](https://www.searchculture.gr/aggregator/edm/mnam/000150-248435) |
++| Greek, place not recorded | icon, 19th century | St Niphon II of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Nephon_II_of_Constantinople_Icon.jpg) |
++
++### Italy, read again (6)
++
++| Where | Work | The app's pictures | Read at |
++|---|---|---|---|
++| The Museum of Icons, the Hellenic Institute, Venice | icon by Emmanuel Lambardos, 1602 | St Prochorus (also the cover of the Revelation, and Purify Plus's picture) | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
++| The Museum of Icons, the Hellenic Institute, Venice | icon by Emmanuel Lambardos, first decades of the 17th century | St Menas of Egypt | [Commons](https://commons.wikimedia.org/wiki/File:S.Menas_by_E.Lambardos_(17th_c.).jpg) |
++| Biblioteca Estense, Modena | Mutinensis gr. 122, 15th century | History's portrait of Constantine XI | [Commons](https://commons.wikimedia.org/wiki/File:162_-_Constantine_XI_Palaiologos_(Mutinensis_-_color).png) |
++| Biblioteca Nazionale Marciana, Venice | Buondelmonti's Liber insularum, 1420s to 1430s | History's old map of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Constantinople_mediaeval_map.jpg) |
++| Palazzo Medici Riccardi, Florence | fresco by Benozzo Gozzoli, 1459 to 1461 | History's picture for the Council of Florence | [Commons](https://commons.wikimedia.org/wiki/File:Gozzoli,_Benozzo_-_Cavalcata_dei_Re_Magi_-_Ioannes_VIII_Palaiologus.jpg) |
++| The Arian Baptistery, Ravenna | mosaic, about 500 | the shop's mounted icon of the Theophany | [Commons](https://commons.wikimedia.org/wiki/File:Baptistery.Arians06.jpg) |
++
++### Not known (5)
++
++Each is a Greek or an Italian work, and nothing that was read names its home.
++**None is guessed.** They stand on the list as not known, the careful way, and
++a row comes off on the day its home is found in another country.
++
++| Work | The app's pictures | What was read |
++|---|---|---|
++| Icon signed by Konstantinos Tzanes, 1670 | the Apostle Thomas | [Its page](https://commons.wikimedia.org/wiki/File:Saint_Thomas_K._Tzanes.png), and three searches. Its record in Wikidata (Q113240317) did not open to us |
++| Cretan icon, 16th to 17th century | St Cyril of Alexandria | [Its page](https://commons.wikimedia.org/wiki/File:Cretan_Icon_of_Saint_Kyrillos_and_Saint_Athanasios_of_Alexandria.jpg), and the page it was taken from |
++| A fresco, used with permission | St Lupus of Thessaloniki | Its record names no place. The same painting stands at johnsanidopoulos.com, which names none either. Pages of his day at four more sites did not help |
++| Panagiotis Zografos for General Makriyannis | History's painting of the fall of Constantinople | [Its page](https://commons.wikimedia.org/wiki/File:Zografos-Makriyannis_02_The_fall_of_Konstantinople.jpg): a scan from an album. One set is in the Gennadius Library, Athens, another at Windsor, and the page does not say which this is |
++| The decree of July 6, 1439 | History's picture of the union decree of 1439 | [Its page](https://commons.wikimedia.org/wiki/File:Union_1439.jpg): from a book of facsimiles, no keeper named. More than one original was signed at Florence |
++
++### Read, and held somewhere else
++
++So that nobody has to read them for this again. The name or the record says
++Greece or Italy, and the work is not there:
++
++- **Not in Greece:** the Ten Martyrs of Crete (the Petit Palais, Paris), St
++  Gregory Palamas (the Pushkin Museum, Moscow), St Cosmas of Aetolia (the
++  monastery at Kolkondas, Albania), St Anthony's cover (an icon of the
++  Levant), St Nektarios of Aegina (a photograph of before 1908), St
++  Nikodemos the Hagiorite (an engraving, of which there are many copies), St
++  Titus and St Myron of Crete (icons of our own time, used with permission),
++  the shop's Portaitissa (a Russian icon, by Ivan Stefanov), the look called
++  Holy Mountain (drawn from a plate in a London book of 1887), and the bell
++  among the ambience sounds (a chapel's bell gable in Euboea, photographed in
++  2016: its page names no monument).
++- **Not in Italy:** St Clement of Rome (a mosaic of St Sophia, Kyiv), St
++  Sixtus (Botticelli, in the Sistine Chapel, which is the Vatican's), St
++  Agatho, St Onesimus and St Stachys (the Vatican Library), St Eugenia of
++  Rome (a Russian print), St Celestine of Rome (the Getty Research
++  Institute's book), St Leo's cover (the Prado, Madrid), the Emperor
++  Theodosius's cover (the National Gallery, London), St Anianus and his cover
++  (the Gemäldegalerie, Berlin), and Pisanello's drawing at the Council of
++  Florence (the Louvre, Paris).
++
++### Two uses the list does not see
++
++- **Purify Plus.** The window that offers Plus, and the apps' own page of it,
++  show three of them: St Prochorus of Venice as the picture
++  (`premium/scribe.v1.webp`), and St Catherine and St Anthony among the
++  journal's covers (`lib/premium/plusParts.ts`). "Keep the paid tier clear of
++  them", above, speaks of this. His to decide.
++- **The shop.** Its three stand among the pictures of the first trial goods
++  (`data/shop/seed-products.json`). The live shop showed none of the three on
++  December 27. The National Archive of Monuments gives its record of the
++  Bridegroom under CC BY-NC 4.0, no commercial use, where
++  `docs/licensing/SHOP_MEDIA.md` has "Public domain" from Commons.
++
++### What could not be opened
++
++Wikidata, Wikipedia and Commons' picture host answered "too many requests"
++and were left alone. The Archive's own page of the Bridegroom came without its
++words, so its record was read at searchculture.gr.
+diff --git a/docs/licensing/COVER_ICONS.md b/docs/licensing/COVER_ICONS.md
+index d66071bef..04dd7a318 100644
+--- a/docs/licensing/COVER_ICONS.md
++++ b/docs/licensing/COVER_ICONS.md
+@@ -96,11 +96,11 @@ picture (`WORK_COVERS` in `lib/reading/authorCovers.ts`).
+ | `meletius-of-antioch.v1.jpg` | Fresco of St Meletius of Antioch, the church of St George, Staro Nagoričane | Unknown | 1317 | Public domain | [Saint Meletios of Antioch Staro Nagoričane.jpg](https://commons.wikimedia.org/wiki/File:Saint_Meletios_of_Antioch_Staro_Nagori%C4%8Dane.jpg) |
+ | `eustathius-of-antioch.v1.jpg` | Fresco of St Eustathius of Antioch, named on its page as from the church of the Theotokos Peribleptos, Ohrid | Unknown | 14th century | Public domain | [Saint Eustathios of Antioch Fresco Peribleptos.jpg](https://commons.wikimedia.org/wiki/File:Saint_Eustathios_of_Antioch_Fresco_Peribleptos.jpg) |
+ | `ephraim-the-syrian.v1.jpg` | Mosaic of St Ephraim the Syrian, Nea Moni, Chios | Unknown | 11th century | Public domain | [Ephrem the Syrian (mosaic in Nea Moni).jpg](https://commons.wikimedia.org/wiki/File:Ephrem_the_Syrian_(mosaic_in_Nea_Moni).jpg) |
+-| `apostle-matthew.v1.jpg` | The Apostle Matthew, icon | Unknown | Not given on its page | CC0 | [The Apostle Matthew.jpg](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
++| `apostle-matthew.v1.jpg` | Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos (the place and the date from other photographs of it, read 2026-12-27) | Unknown | 14th century | CC0 | [The Apostle Matthew.jpg](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
+ | `apostle-thomas.v1.jpg` | Icon of St Thomas the Apostle, signed by Konstantinos Tzanes | Konstantinos Tzanes | 1670 | Public domain | [Saint Thomas K. Tzanes.png](https://commons.wikimedia.org/wiki/File:Saint_Thomas_K._Tzanes.png) |
+ | `apostle-philip.v1.jpg` | Fresco of the Apostle Philip, the church of the Theotokos Peribleptos, Ohrid | Michael and Eutychios | 14th century | Public domain | [Paintings in the Church of the Theotokos Peribleptos of Ohrid 037.jpg](https://commons.wikimedia.org/wiki/File:Paintings_in_the_Church_of_the_Theotokos_Peribleptos_of_Ohrid_037.jpg) |
+ | `apostle-bartholomew.v1.jpg` | Fresco of the Apostle Bartholomew, the church of St Nicholas, Stavronikita monastery, Mount Athos | Theophanes the Cretan and Symeon | 1546 | Public domain | [Apostle Bartholomew. Fresco of the Church of Agios Nikolaos. Stavronikita Monastery. Athos.jpg](https://commons.wikimedia.org/wiki/File:Apostle_Bartholomew._Fresco_of_the_Church_of_Agios_Nikolaos._Stavronikita_Monastery._Athos.jpg) |
+-| `prochorus-the-deacon.v1.jpg` | Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos: St Prochorus alone, under his name | Emmanuel Lambardos | 1602 | Public domain | [John the Evangelist and Prochorus by E.Lambardos (1602).jpg](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
++| `prochorus-the-deacon.v1.jpg` | Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos, the Museum of Icons of the Hellenic Institute, Venice: St Prochorus alone, under his name | Emmanuel Lambardos | 1602 | Public domain | [John the Evangelist and Prochorus by E.Lambardos (1602).jpg](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
+ | `jerome-of-stridon.v1.jpg` | Saint Jerome as Scholar by El Greco, the Metropolitan Museum of Art | El Greco | c. 1610 | Public domain | [Saint Jerome as Scholar MET DT3103.jpg](https://commons.wikimedia.org/wiki/File:Saint_Jerome_as_Scholar_MET_DT3103.jpg) |
+ | `gregory-the-dialogist.v1.jpg` | Icon of St Gregory the Dialogist, from the Savvathiana monastery, the collection of St Catherine, Heraklion | Unknown Cretan painter (the photograph is C. Messier's, CC0) | Second half of the 17th century | CC0 | [Άγιος Γρηγόριος ο Διάλογος 0633.jpg](https://commons.wikimedia.org/wiki/File:%CE%86%CE%B3%CE%B9%CE%BF%CF%82_%CE%93%CF%81%CE%B7%CE%B3%CF%8C%CF%81%CE%B9%CE%BF%CF%82_%CE%BF_%CE%94%CE%B9%CE%AC%CE%BB%CE%BF%CE%B3%CE%BF%CF%82_0633.jpg) |
+ | `leo-the-great.v1.jpg` | Saint Leo the Great by Francisco de Herrera the Younger, the Prado, Madrid | Francisco de Herrera the Younger | 17th century | Public domain | [Herrera mozo San León magno Lienzo. Óvalo. 164 x 105 cm. Museo del Prado.jpg](https://commons.wikimedia.org/wiki/File:Herrera_mozo_San_Le%C3%B3n_magno_Lienzo._%C3%93valo._164_x_105_cm._Museo_del_Prado.jpg) |
+@@ -119,7 +119,7 @@ picture (`WORK_COVERS` in `lib/reading/authorCovers.ts`).
+ | `apostle-simon-zealot.v1.jpg` | Saint Simon by Simone Martini, the National Gallery of Art, Washington | Simone Martini | c. 1315 to 1320 | Public domain | [Saint Simon A17838.jpg](https://commons.wikimedia.org/wiki/File:Saint_Simon_A17838.jpg) |
+ | `apostle-mark.v1.jpg` | Icon of the Apostle Mark, wood and tempera, Central Russia, Museum of Christian Culture, St Petersburg | Unknown Russian icon painter | Second half of the 18th century | Public domain | [0163Hb. Apostle Mark, 2nd half of the 18th century.jpg](https://commons.wikimedia.org/wiki/File:0163Hb._Apostle_Mark,_2nd_half_of_the_18th_century.jpg) |
+ | `apostle-luke.v1.jpg` | Icon of St Luke the Evangelist, Russian, wood and tempera, private collection, the Netherlands | Unknown Russian icon painter | 18th century | Public domain | [Saint Luke the Evangelist - icon.jpeg](https://commons.wikimedia.org/wiki/File:Saint_Luke_the_Evangelist_-_icon.jpeg) |
+-| `apostle-james-brother-of-the-lord.v1.jpg` | St James the Brother of the Lord, icon (Google Art Project) | Stephanos Tzangarolas | 1688 | Public domain | [Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
++| `apostle-james-brother-of-the-lord.v1.jpg` | Icon of St James the Brother of the Lord, the Benaki Museum, Athens (Google Art Project) | Stephanos Tzangarolas | 1688 | Public domain | [Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
+ | `apostle-matthias.v1.jpg` | Saint Matthias by Simone Martini and his workshop, the Metropolitan Museum of Art, New York | Simone Martini and workshop | c. 1317 to 1319 | CC0 (the Met's open access) | [Saint Matthias MET DP168805.jpg](https://commons.wikimedia.org/wiki/File:Saint_Matthias_MET_DP168805.jpg) |
+ | `theodosius-the-great.v1.jpg` | St Ambrose barring Theodosius from Milan Cathedral by Anthony van Dyck, the National Gallery, London: the emperor before the bishop | Anthony van Dyck | 1619 to 1620 | Public domain | [Anthonis van Dyck 005.jpg](https://commons.wikimedia.org/wiki/File:Anthonis_van_Dyck_005.jpg) |
+ | `way-of-a-pilgrim.v1.jpg` | The Wanderer (Strannik) by Vasily Perov, the Tretyakov Gallery, Moscow, on the Way of a Pilgrim (a work's own cover) | Vasily Perov | 1870 | Public domain | [Перов Странник(ГТГ).jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%80%D0%BE%D0%B2_%D0%A1%D1%82%D1%80%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA(%D0%93%D0%A2%D0%93).jpg) |
+diff --git a/docs/licensing/READ_COVERS.md b/docs/licensing/READ_COVERS.md
+index cc5df62a9..b9072a8e3 100644
+--- a/docs/licensing/READ_COVERS.md
++++ b/docs/licensing/READ_COVERS.md
+@@ -99,13 +99,13 @@ to build anything. Squares are in `scripts/fetch-read-covers.mjs`.
+ | `isaiah.v1.jpg` | The Prophet Isaiah | Isaiah | the same, board 05 (middle) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_05._Ezekiel,_Isaiah,_Jacob.jpg) |
+ | `ezekiel.v1.jpg` | The Prophet Ezekiel | Ezekiel | the same, board 05 (left) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_05._Ezekiel,_Isaiah,_Jacob.jpg) |
+ | `daniel.v1.jpg` | The Prophet Daniel | Daniel | the same, board 04 (left) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_04._Daniel,_David,_Solomon.jpg) |
+-| `matthew.v1.jpg` | St Matthew the Evangelist | Matthew | The Apostle Matthew, icon | Unknown | Not given on the page | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
+-| `mark.v1.jpg` | St Mark the Evangelist | Mark | St Mark the Evangelist | Emmanuel Tzanes | 1657 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
++| `matthew.v1.jpg` | St Matthew the Evangelist | Matthew | Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos (the place and the date from other photographs of it, read 2026-12-27) | Unknown | 14th century | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
++| `mark.v1.jpg` | St Mark the Evangelist | Mark | St Mark the Evangelist, the Benaki Museum, Athens | Emmanuel Tzanes | 1657 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
+ | `luke.v1.jpg` | St Luke the Evangelist | Luke, Acts | St Luke, miniature in the Ostromir Gospels | Unknown | 1050s | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ostromir_luke.jpg) |
+ | `john.v1.jpg` | St John the Theologian | John, 1 to 3 John | Kirillo-Belozersky iconostasis, deesis row, no. 07 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_07_-_John_Evangelist.jpg) |
+-| `johnPatmos.v1.jpg` | St John the Theologian, on Patmos | Revelation | St John the Evangelist and Prochorus on Patmos | Emmanuel Lambardos | 1602 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
++| `johnPatmos.v1.jpg` | St John the Theologian, on Patmos | Revelation | St John the Evangelist and Prochorus on Patmos, the Museum of Icons of the Hellenic Institute, Venice | Emmanuel Lambardos | 1602 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
+ | `paul.v1.jpg` | St Paul the Apostle | Romans to Philemon, Hebrews | Kirillo-Belozersky iconostasis, deesis row, no. 14 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_14_-_Paul.jpg) |
+-| `james.v1.jpg` | St James, brother of the Lord | James | St James the Brother of the Lord | Stephanos Tzangarolas | 1688 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
++| `james.v1.jpg` | St James, brother of the Lord | James | St James the Brother of the Lord, the Benaki Museum, Athens | Stephanos Tzangarolas | 1688 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
+ | `peter.v1.jpg` | St Peter the Apostle | 1 and 2 Peter | Kirillo-Belozersky iconostasis, deesis row, no. 08 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_08_-_Peter.jpg) |
+ 
+ Notes, by file:
+diff --git a/lib/marketing/__tests__/heritagePictures.test.ts b/lib/marketing/__tests__/heritagePictures.test.ts
+index b080af6b5..38f69519d 100644
+--- a/lib/marketing/__tests__/heritagePictures.test.ts
++++ b/lib/marketing/__tests__/heritagePictures.test.ts
+@@ -6,13 +6,28 @@
+ // A screen of a page that shows one is not a file name, so it is looked at by
+ // eye before it is used (scripts/promo/README.md, and the release pictures'
+ // own header).
++//
++// And no picture comes in past the list: every record the app keeps of a
++// picture is asked where the work is (2026-12-27, when the list was found six
++// weeks behind the icons).
+ 
+ import { existsSync, readdirSync, readFileSync } from "node:fs";
+ import { join } from "node:path";
+ 
+ import { describe, expect, it } from "vitest";
+ 
++import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
++import { COUNCIL_PICTURES } from "@/lib/councils/pictures";
++import { HISTORY_EVENTS } from "@/lib/history/events";
+ import { HERITAGE_PICTURES, heritageNamedIn } from "@/lib/marketing/heritagePictures";
++import { SECTION_MEDIA } from "@/lib/media/sections";
++import { PRAYER_ICONS } from "@/lib/prayers/icons";
++import { FIGURES } from "@/lib/readAloud/covers";
++import { AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS } from "@/lib/reading/authorCovers";
++import { COVER_ART, WORK_ART } from "@/lib/reading/coverArt";
++import { SAINT_HEROES } from "@/lib/saints/heroes";
++import { ICON_RIGHTS } from "@/lib/saints/iconRights";
++import { largeOf } from "@/lib/share/largePictures";
+ 
+ const root = process.cwd();
+ const read = (path: string) => readFileSync(join(root, path), "utf8");
+@@ -48,8 +63,13 @@ describe("the heritage list", () => {
+       if (picture.why) expect(picture.why.length, picture.named).toBeGreaterThan(60);
+       else expect(note, picture.named).toContain(picture.named);
+     }
+-    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(31);
+-    for (const place of ["Dionysiou", "Stavronikita", "Protaton", "Hosios Loukas", "Nea Moni", "Loutraki", "Veria", "Loverdos", "Heraklion", "San Vitale", "Sant'Apollinare Nuovo", "Sancta Sanctorum"]) {
++    // The note's 31 and the Joshua cover beside them; then the 27 of "Read again".
++    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(59);
++    const places = [
++      ...["Dionysiou", "Stavronikita", "Protaton", "Hosios Loukas", "Nea Moni", "Loutraki", "Veria", "Loverdos", "Heraklion", "San Vitale", "Sant'Apollinare Nuovo", "Sancta Sanctorum"],
++      ...["Vatopedi", "Hilandar", "Simonos Petra", "Benaki Museum", "Byzantine and Christian Museum", "Ephorate of Antiquities", "Museum of Icons", "Biblioteca Estense", "Marciana", "Palazzo Medici Riccardi", "Arian Baptistery"],
++    ];
++    for (const place of places) {
+       expect(note, place).toContain(place);
+       expect(HERITAGE_PICTURES.some((p) => p.place.includes(place)), place).toBe(true);
+     }
+@@ -61,6 +81,14 @@ describe("the heritage list", () => {
+     }
+   });
+ 
++  it("holds each file once, and a picture's larger copy with it", () => {
++    const files = HERITAGE_PICTURES.flatMap((picture) => picture.files);
++    expect(files.filter((file, i) => files.indexOf(file) !== i)).toEqual([]);
++    const larger = files.map((file) => largeOf(`/${file}`, false)?.slice(1)).filter((file) => file !== undefined);
++    expect(larger.length).toBeGreaterThan(0);
++    expect(larger.filter((file) => !files.includes(file))).toEqual([]);
++  });
++
+   it("knows a listed file however it is written, and nothing else for one", () => {
+     expect(heritageNamedIn(`<img src="../art/john-chrysostom.v2.jpg">`)).toEqual({ "john-chrysostom.v2": 1 });
+     expect(heritageNamedIn(`"public/covers/authors/justin-martyr.v1.avif", 'history/media/martyrdom-of-polycarp.v1.jpg'`)).toEqual({
+@@ -73,6 +101,71 @@ describe("the heritage list", () => {
+   });
+ });
+ 
++/** A place in Greece, or in Italy, as a picture's record can say it: the country, a monastery, a church, a museum, a town. */
++const GREECE =
++  /\b(?:Greece|Greek state|Athos|Athonite|Holy Mountain|Dionysiou|Stavronikita|Vatopedi|Hilandar|C?helandari?|Protaton|Karyes|Iviron|Great Lavra|Philotheou|Xenophontos|Xeropotamou|Docheiariou|Koutloumousiou|Esphigmenou|Simonopetra|Simonos Petra|Athens|Benaki|Byzantine Museum|Byzantine and Christian Museum|Loverdos|Kanellopoulos|Heraklion|Rethymno|Chania|Crete|Patmos|Chios|Nea Moni|Daphni|Hosios Loukas|Osios Loukas|Meteora|Kastoria|Veria|Thessaloniki|Rotunda|Kavala|Corfu|Zakynthos|Zante|Kythera|Cephalonia|Rhodes|Lesbos|Naxos|Mystras|Mistra|Arta|Ioannina|Loutraki|Boeotia|Euboea)\b/i;
++const ITALY =
++  /\b(?:Italy|Rome|Lateran|Sancta Sanctorum|Ravenna|San Vitale|Sant'Apollinare|Venice|Marciana|San Marco|Torcello|Florence|Laurentian|Laurenziana|Uffizi|Siena|Pisa|Milan|Ambrosiana|Naples|Palermo|Monreale|Cefal[uù]|Sicily|Assisi|Orvieto|Padua|Bologna|Modena|Estense|Turin|Verona|Vicenza|Bergamo|Brera|Bari|Grottaferrata|Santa Maria|San Clemente|Santa Prassede|Capitoline|Borghese|Barberini|Accademia|Rossano)\b/i;
++
++/** Records that name such a place, of a work that is not held there (the note, "Read, and held somewhere else"). */
++const ELSEWHERE: Readonly<Record<string, string>> = {
++  "saints/icons/titus-of-crete.jpg": "an icon of our own time, used with permission",
++  "saints/icons/myron-of-crete.jpg": "an icon of our own time, used with permission",
++  "saints/icons/ten-martyrs-of-crete.v2.jpg": "the Petit Palais, Paris",
++  "saints/icons/nektarios-of-aegina.v2.jpg": "a photograph of before 1908",
++  "saints/icons/nikodemos-the-hagiorite.v2.jpg": "an engraving, of which there are many copies",
++  "saints/icons/agatho-of-rome.jpg": "the Vatican Library",
++  "covers/authors/agatho-of-rome.v1.jpg": "the Vatican Library",
++  "saints/icons/clement-of-rome.jpg": "St Sophia, Kyiv",
++  "saints/icons/eugenia-of-rome.jpg": "a Russian print",
++  "saints/icons/celestine-of-rome.v2.jpg": "a book of the Getty Research Institute",
++  "covers/authors/theodosius-the-great.v1.jpg": "the National Gallery, London",
++  "history/media/hesychast-councils.v1.jpg": "the Pushkin Museum, Moscow",
++  "audio/ambience/bell.jpg": "a chapel's bell gable, photographed in 2016: its page names no monument",
++};
++
++/** Every picture that has a record in the app: its file under public/, and what the record says of the work. */
++function records(): { file: string; says: string }[] {
++  const out = Object.entries(ICON_RIGHTS).map(([file, { work, artist, source }]) => ({ file: `saints/icons/${file}`, says: [work, artist, source].join(" | ") }));
++  const seen = new Set<unknown>();
++  const walk = (value: unknown) => {
++    if (!value || typeof value !== "object" || seen.has(value)) return;
++    seen.add(value);
++    const { file, src, hero, work, artist, source } = value as Record<string, unknown>;
++    const picture = [file, src, hero].find((at) => typeof at === "string");
++    if (typeof picture === "string" && typeof source === "string") {
++      out.push({ file: picture.replace(/^\//, ""), says: [work, artist, source].filter((said) => typeof said === "string").join(" | ") });
++    }
++    Object.values(value).forEach(walk);
++  };
++  [AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS, COVER_ART, WORK_ART, FIGURES, SAINT_HEROES, SECTION_MEDIA, COUNCIL_PICTURES, AMBIENCE_TRACKS, HISTORY_EVENTS, PRAYER_ICONS].forEach(walk);
++  return out;
++}
++
++describe("a picture's own record", () => {
++  it("that names a place in Greece or Italy has its row on the list, or its reason here", () => {
++    const all = records();
++    expect(all.length).toBeGreaterThan(450);
++    for (const kept of ["saints/icons/", "covers/authors/", "covers/councils/", "covers/feelings/", "covers/saints/", "history/media/", "audio/ambience/", "sections/", "icons/prayer/"]) {
++      expect(all.some(({ file }) => file.startsWith(kept)), kept).toBe(true);
++    }
++    const listed = new Set(HERITAGE_PICTURES.flatMap((picture) => picture.files));
++    const named = all.filter(({ says }) => GREECE.test(says) || ITALY.test(says));
++    const missing = named.filter(({ file }) => !listed.has(file) && !(file in ELSEWHERE));
++    expect(missing, "each names a place in Greece or Italy: give it a row in lib/marketing/heritagePictures.ts and in its note, or say in ELSEWHERE where the work is").toEqual([]);
++    // A reason stays only while its record needs one, and never for a listed picture.
++    expect(Object.keys(ELSEWHERE).filter((file) => listed.has(file) || !named.some((one) => one.file === file))).toEqual([]);
++  });
++
++  it("says where the work is, for each one the first reading missed", () => {
++    const says = new Map(records().map((one) => [one.file, one.says]));
++    for (const file of ["saints/icons/apostle-james-brother-of-the-lord.jpg", "covers/james.v1.jpg", "covers/mark.v1.jpg", "saints/icons/apostle-matthew.v2.jpg", "saints/icons/metrophanes-of-constantinople.jpg", "saints/icons/symeon-of-thessalonica.jpg"]) {
++      expect(says.get(file), file).toMatch(GREECE);
++    }
++    for (const file of ["saints/icons/prochorus-the-deacon.v2.jpg", "covers/johnPatmos.v1.jpg", "saints/icons/menas-of-egypt.jpg"]) expect(says.get(file), file).toMatch(ITALY);
++  });
++});
++
+ describe("what can go out", () => {
+   it("names no picture on the heritage list, the Vault's three kept as they are", () => {
+     expect(OUTGOING.length).toBeGreaterThan(10);
+diff --git a/lib/marketing/heritagePictures.ts b/lib/marketing/heritagePictures.ts
+index 7067962e5..2ba669100 100644
+--- a/lib/marketing/heritagePictures.ts
++++ b/lib/marketing/heritagePictures.ts
+@@ -11,11 +11,17 @@
+ // held to the note by lib/marketing/__tests__/heritagePictures.test.ts), with
+ // every file under public/ the app shows that work in: the saint's icon, and
+ // where the same work is also a book's cover, a read-aloud cover or History's
+-// picture, those files too. The note's count is 31; it also names the
++// picture, those files too. The note's first count is 31; it also names the
+ // reading room's Joshua cover and History's picture for St Justin's Apologies
+ // beside them, and both are here. Two more the note does not name were added
+ // at the arbiter's word of 2026-11-11 ("the careful way costs nothing"), and
+ // each of those rows says why it is there.
++//
++// The note was read again on 2026-12-27 ("Read again"): what came in since,
++// what the first pass had missed, and five whose home nobody names, which
++// stand here as not known. A new picture's record names where the work is
++// held, and the test asks every record: one that names a place in Greece or
++// Italy has its row here, or its reason there.
+ 
+ export type HeritagePicture = {
+   /** The picture as the note names it, word for word; for one the note does not name, what it is. */
+@@ -33,6 +39,10 @@ const STAVRONIKITA = "Stavronikita Monastery, Mount Athos";
+ const PROTATON = "The Protaton, Karyes, Mount Athos";
+ const HOSIOS_LOUKAS = "Hosios Loukas, Boeotia";
+ const NEA_MONI = "Nea Moni, Chios";
++const VATOPEDI = "Vatopedi Monastery, Mount Athos";
++const HILANDAR = "Hilandar Monastery, Mount Athos";
++const BENAKI = "The Benaki Museum, Athens";
++const VENICE_ICONS = "The Museum of Icons, the Hellenic Institute, Venice";
+ 
+ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
+   // Greece: wall paintings and mosaics still in their buildings.
+@@ -76,32 +86,60 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
+   {
+     named: "St Gregory the Dialogist",
+     place: "The collection of St Catherine, Heraklion",
+-    files: ["saints/icons/gregory-the-dialogist.v2.jpg", "covers/authors/gregory-the-dialogist.v1.jpg"],
++    files: ["saints/icons/gregory-the-dialogist.v2.jpg", "covers/authors/gregory-the-dialogist.v1.jpg", "covers/share/authors/gregory-the-dialogist.v1.jpg"],
+   },
+   // Italy.
+   { named: "the Emperor Justinian", place: "San Vitale, Ravenna", files: ["saints/icons/justinian-the-great.v2.jpg"] },
+   { named: "History's picture for the martyrdom of St Polycarp", place: "Sant'Apollinare Nuovo, Ravenna", files: ["history/media/martyrdom-of-polycarp.v1.jpg"] },
+   { named: "St Augustine", place: "The Sancta Sanctorum, the Lateran, Rome", files: ["saints/icons/augustine-of-hippo.v2.jpg"] },
+-  // Beyond the note.
+-  // Of the ten saints of December 26, 2026 (docs/plans/saints/README.md), the three whose pictures are held on Mount Athos.
++  // Read again, 2026-12-27. Greece: Mount Athos.
+   {
+-    named: "St Demetrius the Myrrh-Streaming, an icon of about 1300",
+-    place: "Vatopedi Monastery, Mount Athos",
++    named: "St Demetrius the Myrrh-Streaming",
++    place: VATOPEDI,
+     files: ["saints/icons/demetrius-of-thessalonica.jpg", "saints/icons/demetrius-of-thessalonica-book.jpg"],
+-    why: "Came in after the note, which is of November 11; his icon is held at Vatopedi on Mount Athos (lib/saints/iconRights.ts).",
+   },
++  { named: "St Symeon of Thessalonica", place: VATOPEDI, files: ["saints/icons/symeon-of-thessalonica.jpg"] },
+   {
+-    named: "St John Climacus, a fresco of 1547",
+-    place: DIONYSIOU,
+-    files: ["saints/icons/john-climacus.jpg"],
+-    why: "Came in after the note, which is of November 11; his picture is a wall painting of Dionysiou on Mount Athos (lib/saints/iconRights.ts).",
++    named: "the Apostle Matthew (also the cover of his Gospel)",
++    place: HILANDAR,
++    files: ["saints/icons/apostle-matthew.v2.jpg", "covers/authors/apostle-matthew.v1.jpg", "covers/share/authors/apostle-matthew.v1.jpg", "covers/matthew.v1.jpg"],
+   },
++  { named: "St Eutychius of Constantinople", place: HILANDAR, files: ["saints/icons/eutychius-of-constantinople.v2.jpg"] },
++  { named: "St John Climacus", place: DIONYSIOU, files: ["saints/icons/john-climacus.jpg"] },
++  { named: "St Metrophanes of Constantinople", place: DIONYSIOU, files: ["saints/icons/metrophanes-of-constantinople.jpg"] },
++  { named: "St Andrew of Crete", place: STAVRONIKITA, files: ["saints/icons/andrew-of-crete.jpg"] },
++  { named: "St Sophronius of Jerusalem", place: "A fresco of Mount Athos", files: ["saints/icons/sophronius-of-jerusalem.v2.jpg"] },
++  { named: "St Anthony the Great (his page's icon)", place: "A fresco of Mount Athos, filed under Dionysiou", files: ["saints/icons/anthony-the-great.jpg"] },
++  { named: "the sea's picture among the ambience sounds", place: "Simonos Petra Monastery, Mount Athos: the monastery itself", files: ["audio/ambience/sea.jpg", "audio/ambience/stage/sea.jpg"] },
++  // Read again. Greece: museums, and one place not recorded.
+   {
+-    named: "St Andrew of Crete, a fresco of 1545",
+-    place: STAVRONIKITA,
+-    files: ["saints/icons/andrew-of-crete.jpg"],
+-    why: "Came in after the note, which is of November 11; his picture is a wall painting of Stavronikita on Mount Athos (lib/saints/iconRights.ts).",
++    named: "St James the Brother of the Lord (also the cover of his Epistle)",
++    place: BENAKI,
++    files: ["saints/icons/apostle-james-brother-of-the-lord.jpg", "covers/authors/apostle-james-brother-of-the-lord.v1.jpg", "covers/james.v1.jpg"],
+   },
++  { named: "the reading room's cover for Love (St John the Theologian)", place: BENAKI, files: ["covers/feelings/love.v1.jpg"] },
++  { named: "the cover of St Mark's Gospel", place: BENAKI, files: ["covers/mark.v1.jpg"] },
++  { named: "the shop's print of the Archangel Michael", place: "The Byzantine and Christian Museum, Athens", files: ["shop/media/archangel-michael-print.jpg"] },
++  { named: "the shop's mounted icon of Christ the Bridegroom", place: "The Ephorate of Antiquities of the City of Thessaloniki", files: ["shop/media/christ-the-bridegroom-mounted.jpg"] },
++  { named: "St Niphon II of Constantinople", place: "Greece, the place not recorded", files: ["saints/icons/niphon-ii-of-constantinople.jpg"] },
++  // Read again. Italy.
++  {
++    named: "St Prochorus (also the cover of the Revelation, and Purify Plus's picture)",
++    place: VENICE_ICONS,
++    files: ["saints/icons/prochorus-the-deacon.v2.jpg", "covers/authors/prochorus-the-deacon.v1.jpg", "covers/johnPatmos.v1.jpg", "premium/scribe.v1.webp"],
++  },
++  { named: "St Menas of Egypt", place: VENICE_ICONS, files: ["saints/icons/menas-of-egypt.jpg"] },
++  { named: "History's portrait of Constantine XI", place: "Biblioteca Estense, Modena", files: ["history/media/fall-of-constantinople-constantine-xi.v1.jpg"] },
++  { named: "History's old map of Constantinople", place: "Biblioteca Nazionale Marciana, Venice", files: ["history/media/fall-of-constantinople-buondelmonti.v1.jpg"] },
++  { named: "History's picture for the Council of Florence", place: "Palazzo Medici Riccardi, Florence", files: ["history/media/council-of-florence.jpg"] },
++  { named: "the shop's mounted icon of the Theophany", place: "The Arian Baptistery, Ravenna", files: ["shop/media/theophany-mounted.jpg"] },
++  // Read again. A Greek or an Italian work whose home nobody names. Never guessed, and it goes out nowhere until it is known.
++  { named: "the Apostle Thomas", place: "Not known: an icon signed by Konstantinos Tzanes, 1670", files: ["saints/icons/apostle-thomas.v2.jpg", "covers/authors/apostle-thomas.v1.jpg"] },
++  { named: "St Cyril of Alexandria", place: "Not known: a Cretan icon", files: ["saints/icons/cyril-of-alexandria.v2.jpg", "covers/authors/cyril-of-alexandria.v1.jpg"] },
++  { named: "St Lupus of Thessaloniki", place: "Not known: a fresco with his name in Greek", files: ["saints/icons/lupus-of-thessaloniki.jpg"] },
++  { named: "History's painting of the fall of Constantinople", place: "Not known: Athens or Windsor", files: ["history/media/fall-of-constantinople-zografos.v1.jpg"] },
++  { named: "History's picture of the union decree of 1439", place: "Not known: one of the originals signed at Florence", files: ["history/media/council-of-florence-decree.jpg"] },
++  // Beyond the note.
+   {
+     named: "St Antony the Great, a Cretan icon of the 16th century",
+     place: DIONYSIOU,
+@@ -111,7 +149,7 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
+   {
+     named: "The First Ecumenical Council, by Michael Damaskinos, 1591",
+     place: "The collection of St Catherine, Heraklion (from the Vrontisi monastery)",
+-    files: ["covers/councils/first-nicaea.v1.jpg", "history/media/first-council-of-nicaea.v1.jpg"],
++    files: ["covers/councils/first-nicaea.v1.jpg", "history/media/first-council-of-nicaea.v1.jpg", "covers/share/councils/first-council-of-nicaea.v1.jpg"],
+     why: "Not in the note's first pass; added at the arbiter's word of 2026-11-11 because the First Council's cover and History's picture of the council are this icon, held in the Heraklion collection where the note puts St Gregory the Dialogist's (lib/reading/authorCovers.ts, lib/history/events.ts).",
+   },
+ ];
+diff --git a/lib/readAloud/covers.ts b/lib/readAloud/covers.ts
+index a6ecd7ef2..744ec747f 100644
+--- a/lib/readAloud/covers.ts
++++ b/lib/readAloud/covers.ts
+@@ -321,9 +321,9 @@ export const FIGURES: Partial<Record<FigureId, Figure>> = {
+     nameKey: "readAloud.cover.matthew",
+     file: "/covers/matthew.v1.jpg",
+     alt: "St Matthew, dark-haired with a long grey-streaked beard, looking down, the faint ring of a halo behind him.",
+-    work: "The Apostle Matthew, icon",
++    work: "Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos",
+     artist: "Unknown",
+-    workDate: "Not given on its page",
++    workDate: "14th century",
+     source: "File:The Apostle Matthew.jpg",
+     license: "CC0",
+     evidenceUrl: commons("File:The Apostle Matthew.jpg"),
+@@ -334,7 +334,7 @@ export const FIGURES: Partial<Record<FigureId, Figure>> = {
+     nameKey: "readAloud.cover.mark",
+     file: "/covers/mark.v1.jpg",
+     alt: "St Mark, curly-haired and bearded, looking up, in a red tunic and a dark blue mantle, inside a gilded halo.",
+-    work: "St Mark the Evangelist",
++    work: "St Mark the Evangelist, the Benaki Museum, Athens",
+     artist: "Emmanuel Tzanes",
+     workDate: "1657",
+     source: "File:Tzanes Emmanuel - St Mark the Evangelist - Google Art Project.jpg",
+@@ -369,7 +369,7 @@ export const FIGURES: Partial<Record<FigureId, Figure>> = {
+     nameKey: "readAloud.cover.johnPatmos",
+     file: "/covers/johnPatmos.v1.jpg",
+     alt: "St John the Theologian in the cave on Patmos, white-bearded in a red cloak, looking up, the scroll of the Revelation beside him.",
+-    work: "St John the Evangelist and Prochorus on Patmos",
++    work: "St John the Evangelist and Prochorus on Patmos, the Museum of Icons of the Hellenic Institute, Venice",
+     artist: "Emmanuel Lambardos",
+     workDate: "1602",
+     source: "File:John the Evangelist and Prochorus by E.Lambardos (1602).jpg",
+@@ -391,7 +391,7 @@ export const FIGURES: Partial<Record<FigureId, Figure>> = {
+     nameKey: "readAloud.cover.james",
+     file: "/covers/james.v1.jpg",
+     alt: "St James, brother of the Lord, with long dark hair and beard, his head bowed, in a white bishop's omophorion with red flowers.",
+-    work: "St James the Brother of the Lord",
++    work: "St James the Brother of the Lord, the Benaki Museum, Athens",
+     artist: "Stephanos Tzangarolas",
+     workDate: "1688",
+     source: "File:Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg",
+diff --git a/lib/reading/authorCovers.ts b/lib/reading/authorCovers.ts
+index 3597ea254..34dbdc32d 100644
+--- a/lib/reading/authorCovers.ts
++++ b/lib/reading/authorCovers.ts
+@@ -162,9 +162,9 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
+     alt: "A mosaic of a monk with short grey hair and a short grey beard in a dark olive cloak, on a field of gold tesserae with parts of dark Greek letters at both edges.",
+   }),
+   "apostle-matthew": art("apostle-matthew", FULL, 35, "File:The Apostle Matthew.jpg", "CC0", {
+-    work: "The Apostle Matthew, icon",
++    work: "Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos",
+     artist: "Unknown",
+-    workDate: "Not given on its page",
++    workDate: "14th century",
+     alt: "The Apostle Matthew with dark hair and a long grey-brown beard, his head bowed, turning the pages of a jewelled Gospel, on a worn gold ground with his name in red and a pale stripe of paint loss at the left.",
+   }),
+   "apostle-thomas": art("apostle-thomas", FULL, 29, "File:Saint Thomas K. Tzanes.png", "Public domain", {
+@@ -193,7 +193,7 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
+     },
+   ),
+   "prochorus-the-deacon": art("prochorus-the-deacon", FULL, 34, "File:John the Evangelist and Prochorus by E.Lambardos (1602).jpg", "Public domain", {
+-    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos: St Prochorus alone, under his name",
++    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos, the Museum of Icons of the Hellenic Institute, Venice: St Prochorus alone, under his name",
+     artist: "Emmanuel Lambardos",
+     workDate: "1602",
+     alt: "A young, beardless scribe with short brown curly hair in a gold halo, his head bowed as he writes with a reed pen, in a blue tunic under an olive cloak, before the dark cave of Patmos.",
+@@ -337,7 +337,7 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
+     alt: "The Evangelist Luke, dark-haired and bearded in a green tunic and a red mantle, holding his open Gospel, his winged ox beside him on a cloud, under a gold halo on a pale green ground.",
+   }, "2026-12-12"),
+   "apostle-james-brother-of-the-lord": art("apostle-james-brother-of-the-lord", FULL, 35, "File:Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg", "Public domain", {
+-    work: "St James the Brother of the Lord, icon (Google Art Project)",
++    work: "Icon of St James the Brother of the Lord, the Benaki Museum, Athens (Google Art Project)",
+     artist: "Stephanos Tzangarolas",
+     workDate: "1688",
+     alt: "St. James the Brother of the Lord as a bishop, bearded with long dark hair, in a patterned sakkos and omophorion, his right hand raised, on a gold ground with his name in Greek.",
+diff --git a/lib/saints/iconRights.ts b/lib/saints/iconRights.ts
+index 45563bd76..8e5729baf 100644
+--- a/lib/saints/iconRights.ts
++++ b/lib/saints/iconRights.ts
+@@ -884,7 +884,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+     status: "verified",
+     inspectedOn: "2026-11-10",
+     alt: "An icon of a soldier with dark curly hair and a short dark beard, a small dark mark on his brow, within a thin gold halo ring on a gold ground, in a red cloak over a gilded cuirass worked with a lion's head and a bearded face; his Greek name in red letters at either side.",
+-    work: "Icon of St Menas with scenes of his miracles and martyrdom, signed by Emmanuel Lambardos: the saint's head and shoulders",
++    work: "Icon of St Menas with scenes of his miracles and martyrdom, signed by Emmanuel Lambardos, the Museum of Icons of the Hellenic Institute, Venice: the saint's head and shoulders",
+     artist: "Emmanuel Lambardos",
+     workDate: "First decades of the 17th century",
+     source: "Wikimedia Commons",
+@@ -1174,9 +1174,9 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+     status: "verified",
+     inspectedOn: "2026-11-10",
+     alt: "An apostle with dark hair and a long grey-brown beard, in a brown mantle, turning the pages of an open Gospel bound in red and gold, under red Greek letters naming him Matthew, on a pale ground streaked with old paint loss.",
+-    work: "The Apostle Matthew, icon (the picture on his books' covers, lib/reading/authorCovers.ts)",
++    work: "Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos (the picture on his books' covers, lib/reading/authorCovers.ts)",
+     artist: "Unknown icon painter",
+-    workDate: "Not given on its page",
++    workDate: "14th century",
+     source: "Wikimedia Commons",
+     license: "CC0",
+     evidenceUrl: "https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg",
+@@ -1499,7 +1499,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+     status: "verified",
+     inspectedOn: "2026-11-10",
+     alt: "A young, beardless scribe with short brown curly hair in a gold halo, his head bowed as he writes with a reed pen, in a blue tunic under an olive cloak, before the dark cave of Patmos.",
+-    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos: St Prochorus alone, under his name (the picture on his books' covers, lib/reading/authorCovers.ts)",
++    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos, the Museum of Icons of the Hellenic Institute, Venice: St Prochorus alone, under his name (the picture on his books' covers, lib/reading/authorCovers.ts)",
+     artist: "Emmanuel Lambardos",
+     workDate: "1602",
+     source: "Wikimedia Commons",
+@@ -1641,7 +1641,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+     status: "verified",
+     inspectedOn: "2026-12-12",
+     alt: "A full-length icon of St. James the Brother of the Lord as a bishop, bearded with long dark hair, in a patterned sakkos and omophorion, holding an open scroll, on a gold ground under a red border, with his name in Greek and the painter's inscription at the foot.",
+-    work: "St James the Brother of the Lord, icon (Google Art Project)",
++    work: "Icon of St James the Brother of the Lord, the Benaki Museum, Athens (Google Art Project)",
+     artist: "Stephanos Tzangarolas",
+     workDate: "1688",
+     source: "Wikimedia Commons",
+diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
+index 6c421d75a..b26c7a417 100644
+--- a/lib/today/saintFaces.ts
++++ b/lib/today/saintFaces.ts
+@@ -225,7 +225,6 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
+   "hilarion-the-great.jpg",
+   "job-of-pochaev.jpg",
+   "lawrence-the-archdeacon.jpg",
+-  "lupus-of-thessaloniki.jpg",
+   "maccabean-martyrs.jpg",
+   "macarius-the-great.jpg",
+   "myron-of-crete.jpg",
+@@ -274,6 +273,8 @@ export const APP_ONLY_ICONS: ReadonlySet<string> = new Set([
+   "demetrius-of-thessalonica.jpg",
+   "john-climacus.jpg",
+   "andrew-of-crete.jpg",
++  // A fresco with his name in Greek, its home not known: never guessed, and it goes out nowhere until it is.
++  "lupus-of-thessaloniki.jpg",
+ ]);
+ 
+ /**
+diff --git a/scripts/promo/README.md b/scripts/promo/README.md
+index 0b0904b77..8cc635ed7 100644
+--- a/scripts/promo/README.md
++++ b/scripts/promo/README.md
+@@ -47,11 +47,12 @@ stills, the clips and the reels.
+   the app no longer draws it. The promo test reads every script for the
+   glyphs, the icon and the shape (`scripts/lib/four-point-star.mjs`
+   measures a drawn one).
+-- **Not the pictures on the heritage list.** None of the 31 pictures in
+-  `docs/1.9-build/notes/pictures-heritage-law.md`, nor the two covers the
+-  arbiter added beside them (frescoes, mosaics and icons held in Greece and
+-  Italy: Mount Athos, Hosios Loukas, Nea Moni, Heraklion, Ravenna and the
+-  rest), goes into a frame, a card, a video, a post, a store
++- **Not the pictures on the heritage list.** None of the pictures in
++  `lib/marketing/heritagePictures.ts` (frescoes, mosaics and icons held in
++  Greece and Italy: Mount Athos, Hosios Loukas, Nea Moni, Heraklion, Athens,
++  Ravenna, Venice and the rest, and a few whose home nobody names; the reasons
++  are in `docs/1.9-build/notes/pictures-heritage-law.md`)
++  goes into a frame, a card, a video, a post, a store
+   picture or merchandise, and neither does a screen of the app that shows
+   one, until he lifts it (his word of 2026-11-11 on that note: "let's use all
+   the photos", kept in the app and never in ads). Greek and Italian law can
+@@ -60,7 +61,6 @@ stills, the clips and the reels.
+   with one: look 3 (St John Chrysostom's mosaic at Hosios Loukas), and edit
+   frames 1 (the saint web, on that mosaic) and 9 (the wall of saints, with
+   St Moses the Ethiopian of Dionysiou, Justinian of Ravenna and Chrysostom).
+-  The list of their files is `lib/marketing/heritagePictures.ts`, and
+   `lib/marketing/__tests__/heritagePictures.test.ts` fails any promo, card
+   or store-picture script outside the Vault that names one. A screen that
+   shows one is not a file name: look at every screen in a frame before it is
