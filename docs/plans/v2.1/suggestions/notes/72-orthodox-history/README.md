@@ -1,8 +1,50 @@
 # 71, 72, 73. Orthodox History, the line to Christ, and a patriarch's own page
 
-**State, December 26, 2026, 23:30 UTC. To draw.** The brief is the Overseer's. Nothing is drawn, and nothing is built before his yes.
+**State, December 27, 2026. The line is drawn, for a phone and a computer. History's own front and one patriarch's page are next.** Nothing is built before his yes. The drawing is `held.patch`; no app code is on the branch.
 
-His words, December 26, 22:48 UTC:
+## 1. The line: "From Christ to today"
+
+| A phone | A computer |
+|---|---|
+| ![](line-phone.jpg) | ![](line-computer.jpg) |
+
+Further down on a computer, then the end of it: `line-computer-middle.jpg`, `line-computer-end.jpg`.
+
+**In one look:** Christ, large, and His call. Then the Apostle He called, then the men who followed, one after another, down to today. Who is a saint is seen before a word is read: he has his icon, or a large white name. The others stand between them, small and grey.
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **Christ first, the largest.** His icon of Sinai, His name, "Follow me, and I will make you fishers of men." | His word: "some people might not know the apostles" | A newcomer starts with the One they know |
+| **He stands apart from the line.** On a computer He stays at the left while all 268 go by. No number and no year stand by Him, and nothing calls a bishop His successor | He is not the first of a row of bishops. He is with them | Wherever you are in the line, you see whose it is. At the end Christ and today's Patriarch stand on one screen |
+| **A new title, "From Christ to today".** The old one was "From Bartholomew back to Christ" | The line is turned, and a newcomer does not know Bartholomew, or takes him for the Apostle | Two words everyone knows, a beginning and an end |
+| **The saints lead.** 24 icons, each large enough to see a face | "show all the saints, but also show all their icons" | Colour comes from the icons alone. The page has no other |
+| **A saint with no icon keeps the same large name,** his years at the right. No frame, no empty box, no drawn face | No face is ever made up | Nothing looks broken or unfinished |
+| **The men between, all of them, small,** in the list's own words. A phone runs them together with their years at the right; a computer sets them in columns | "nobody scrolls past a hundred names" | The last 99 take a screen and a half on a phone, where today they are the first 99 rows |
+| **Every name is a door:** a saint to his page, every other man to his own (drawing 3) | "actually having their profiles" | One tap on any name answers "who was he?" |
+| **No feast days and no ages in the line** | "November 30" says nothing by itself, and headings cut a line in pieces. Both stand on the men's own pages | One unbroken line |
+| **His promise ends it:** "I am with you alway, even unto the end of the world." | A finish is a moment of its own | Nineteen centuries of names, and why they did not break off |
+| **A computer has its own design,** a wall read across, four wide | The phone's column in a wide window wasted the width | The first screen shows Christ and four saints; the whole line is eight screens |
+
+**Its new words,** each waiting for his yes: the title; the line under it ("Every bishop of Constantinople in turn, from the Apostle Andrew, whom Christ called, to Bartholomew today."); the promise, Matthew 28:20 in the King James Version, word for word; and History's row to it ("Every bishop of Constantinople, from the Apostle Andrew").
+
+**For the clergy check:** the title; that Christ stands over the line and not in it; and His promise at its end, which He gave to the Eleven for the whole Church and not to one city's bishops. It stands apart from Bartholomew's name for that reason.
+
+**The risk.** It is one city's line. The Russian Church has not been in communion with this Patriarch since 2018, and some readers will say so. The page claims only what the list says. The other nine lines (`docs/plans/v2.0/patriarchs-lineages.md`) are the real answer, and this design takes them as it is.
+
+**Quick on a phone.** 268 rows are plain words, written once. A first visit loads six pictures, 286 KB, and the rest as the finger comes near. Today's page loads none of them so early, because it opens on names.
+
+### Two faults found on today's page
+
+Proved on the live site on December 27. The drawing mends both.
+
+- **One face stands beside three men.** St. Alexander's icon also stands beside St. John IV the Faster and beside Paul IV, because the three share one page.
+- **St. Nectarius's picture is not of him.** It is the Council of 381, as its own record says.
+
+So 24 of the 62 have an icon of their own, not 26, and 38 have none. A lead for one more: St. Anatolios's icon is cut from a painted column at Staro Nagoričane that carries St. Gennadios too, the next saint in the line.
+
+## His words
+
+December 26, 22:48 UTC:
 
 - "one of the major tasks I want done is listing all of the patriarchs, but actually having their profiles, because I noticed that we don't actually have all of their profiles."
 - "I want to revamp the design in the Orthodox history. So the Orthodox history section, I want to revamp, like the UI"
