@@ -40,7 +40,7 @@ From the chat session_01VuYTwcbbAavMnHAbopxiuV to a fresh one, at his "yes to th
 
 **To put to him, one at a time, when there is room:** one sentence of the privacy page, on who gives /pricing its prices, now asked before sign-in under a number that names nobody; Purify's own words about itself, "steward" on one page and "company" on another; the way to "Delete account", which the privacy page gives wrongly; `/api/community/clergy` (`docs/plans/v2.1/after.md`); after the release, the lights his rule refuses.
 
-**On the days the Overseer wakes:** our own places in the App Store, by hand, until the recording is built (`docs/plans/v2.1/leaderboard/`, `look.mjs`; December 26 is done; only our own places are saved); and the Community tags. Open there: `b4a0520e-2887-475f-8162-64c2b98c209d` and `7f4f1372-2c8e-4182-87e2-08ecb631f70b`, which go with note 32, and `339ca22f-c5e3-49e6-86b7-76e5ed6f2497`, a book for the library, Theology's after 2.1.
+**On the days the Overseer wakes:** our own places in the App Store, by hand, until the recording is built (`docs/plans/v2.1/leaderboard/`, `look.mjs`; December 27 is done; only our own places are saved); and the Community tags. Open there: `b4a0520e-2887-475f-8162-64c2b98c209d` and `7f4f1372-2c8e-4182-87e2-08ecb631f70b`, which go with note 32, and `339ca22f-c5e3-49e6-86b7-76e5ed6f2497`, a book for the library, Theology's after 2.1.
 
 ## His words still in force
 

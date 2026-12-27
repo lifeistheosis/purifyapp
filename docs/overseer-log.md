@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 03:50 · Overseer · Our own places in the App Store, December 27: a little up in the United States, Romania and Australia, down in Greece and Cyprus. "orthodox calendar" finds us in the United States for the first time (`docs/plans/v2.1/leaderboard/README.md`).
 - 03:42 · Saint Additions · The ten saints and Share in a saint's top bar are ready for the website, walked in all 21 languages on a phone and a computer (`docs/plans/v2.1/desktop/ten-saints/README.md`). In round 2 since 03:44 (tree ce435844); a checker of their own reads them. Not read by a priest or by a native reader. The heritage list is next.
 - 03:44 · Overseer · A fresh Suggestions chat draws Theology on a computer, then Walking with Job, with one page frame for the old pages: session_01VuYTwawKktPZDxS1cuYpV7.
 - 03:41 · Overseer · Orthodox History (notes 71 to 73), drawn whole by Suggestions (0562e1a4), looked at and shown to Ven: Christ first, the twelve Churches by age, History's front in ten pictures, one Church's line with 31 of 62 saints' icons, a patriarch's own page. One ask on his page. It goes up only when all twelve lines are in and a priest has read the words.
