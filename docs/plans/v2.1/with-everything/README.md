@@ -12,7 +12,7 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | **`9495a1bd98515dfd6198a55930bd10fb13be931f`**, December 27, 20:53 UTC. Its gate: run 52169966404, started by hand the same minute. No app code goes on the branch until the checker has answered |
+| 4. The named commit | **`9495a1bd98515dfd6198a55930bd10fb13be931f`**, December 27, 20:53 UTC. Its gate: run 52169966404, started by hand the same minute. No app code goes on the branch until the checker has answered. After it came one test alone, `lib/premium/__tests__/freeAccountPromise.test.ts` (the true sentences stay true); the app is the same |
 | 5. The checker | Not opened yet: the Overseer's, with `checker.md` |
 | 6. The store's builds | After the yes: Android 121 (`publish` on), then the iPhone's 42 (`inputs[build_number]=42`, `pack` on) |
 
