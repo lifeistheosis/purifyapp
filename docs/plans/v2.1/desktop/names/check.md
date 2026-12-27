@@ -1,13 +1,15 @@
 # The checker's word: a reader without a name goes by their handle
 
-Written December 27, 2026, by a fresh checker, who built none of it and mended nothing. Two words, one for the code and one for the SQL.
+Written December 27, 2026, by a fresh checker, who built none of it and mended nothing. One word for each piece.
 
 | | The word | For what |
 |---|---|---|
 | The code | **Yes** | Tree `983016c996fe385717caf68017daac5628aba6c9`, against `main` at `46d83cb2c`. It is live since 06:11 UTC as `711110531e` |
 | The SQL | **Yes**, since its four places are mended | `names.sql` and `look.sql` at `59fd380cf` |
+| `for-the-apps.patch` | **Yes** | As pushed in `782e62b403`. What lies on the branch as `df4122921d` is the same, 57 files of 57 |
+| `after.patch` | **Yes** | As pushed in `782e62b403`, over what `names.patch` makes |
 
-The tree I walked is `69318a40be`. It differs from the one that went up in one file, three dates in `data/seo/page-dates.json`; I looked at that difference and at nothing else in it.
+The tree I walked for the code is `69318a40be`. It differs from the one that went up in one file, three dates in `data/seo/page-dates.json`; I looked at that difference and at nothing else in it.
 
 ## How I looked
 
@@ -36,6 +38,49 @@ Both sites built and served side by side on a database of my own: the repository
 5. A reader whose chosen name is the very word "Reader" goes by their handle.
 6. Once a profile's row holds no name, moderators read "A reader @handle" for a reported or held profile, where the handle alone would do (`lib/community/moderation.ts:147`, `:216`).
 7. By reading only: while a reader without a name types a new handle, the card beside the editor shows the old one until it is saved (`components/community/profile/ProfileEditor.tsx:361`).
+
+## The apps of 2.1: `for-the-apps.patch`
+
+**How I looked.** Read whole. Laid on the branch, its Android export built, and that export opened in a browser the way the app's shell opens it, signed in as made-up readers, answered by my own server under the website's real rule of who may call it.
+
+| Looked at | What I did | What I saw |
+|---|---|---|
+| What it is | Its 57 files beside `names.patch` and `after.patch` | Fifty are those two, whole. The other seven differ only where round 1 does. Nothing else on the branch gives a reader a name |
+| The code | Types, lint, the whole unit suite, the Android export, `scripts/apps-compat.mjs` | 0 errors, 0 errors, 18,893 passed and none failed, it builds, 1.9 and 2.0 are served as before |
+| The apps in readers' hands | What 1.9 and 2.0 do with a review that has no name | Both say "Anonymous" |
+| A new phone | A good network, a slow one, one that refuses, breaks, never answers, and none | Profile says the handle at once. You says "Reader" for 0.3 s and then the handle. With no answer, "Reader" |
+| Every later start | The same six | The handle from the first paint, offline too |
+| A phone that kept an older answer | The same six, with a kept card and without | See 1 and 2 below |
+| Changing the name | Edit, Save with nothing changed, a new name, a cold start without a network | Edit opens with the handle. Save alone keeps no name. A new name shows at once everywhere, and offline |
+| A new campaign | Its form, for a reader without a name and one with | "Reader" for 0.2 s, then the handle; a chosen name from the start |
+| Long names | 242 made-up handles at ten widths from 320 to 430, English, Greek, Arabic; 15 long names; a member's cross | Whole, but for what the README names. See 3 |
+
+**Yes, and three small things are better in before the store build,** since an app cannot be changed after. They come as `for-the-apps-after.patch`; I tried the lines in an export of my own.
+
+1. On a phone that kept an older answer, the reader's own card on Profile says the older word for a name until the network answers, and for as long as there is none (`lib/profile/myCard.ts:65`, `readKept`). Its reader alone sees it. With the lines: the handle from the first paint, and whoever chose a name keeps it.
+2. The same word at the top of You where no card was kept: 0.1 s on a good network, up to 4.8 s on a slow one (`lib/profile/myPicture.ts:129`). With the line: nowhere.
+3. `clientWidth` is rounded up (`components/profile/nameFits.ts:43`, `:49`). So a member's cross falls under four in ten of the names that were set smaller to keep it beside them, and now and then a last letter falls to a line of its own. With the lines: none of either. `after.patch` carries the same file, so the website wants the same two lines.
+
+**One look Ven has not been shown:** on a phone, a name of one word from about nineteen letters on stands under the picture, on a line of its own, where it broke in the middle before.
+
+**These can follow.** All are older or rare.
+
+- A handle changed on another device stays the old one on You until Profile is opened, or ten minutes have passed.
+- A name chosen on another device reaches the top of Profile only when the session is renewed (`components/profile/ProfileHero.tsx` reads it once).
+- A start without a network empties `purify.myPicture`; the kept card still says the handle.
+- A name that has room at its full size, but not with a member's cross beside it, drops the cross under it, as before.
+
+## The website: `after.patch`
+
+| Looked at | What I did | What I saw |
+|---|---|---|
+| The shop's two lists of reviews | 27 made-up writers on each, their names as the older forms kept them; asked before and after | The same fields, count and stars. 14 names as they were, 13 now none, which reads "Anonymous". Nobody who chose a name lost it. No handle and no writer's id is said. The team's own additions stay |
+| Accounts that do not answer | Community's feed, its replies and the shop's list, on a server just started | Never answering: 2.1 s. Three seconds each: 2.1 s, and the late answers are in the next list. Refusing: 0.05 to 0.2 s. Always whole |
+| The form of a review | On a piece's page, for a buyer without a name and one with | "Shown as: Anonymous", and the chosen name. A store's own form is not drawn anywhere today, since EIKON's page has none: by reading only |
+| The moderators' desk | A reported profile without a name, before and after | "A reader @handle" before, the handle once now |
+| The campaign's form, the staff's list | The first as in the apps; the second by reading | Right |
+
+What was 1, 2, 3 and 6 in the code's list above is mended by it.
 
 ## The SQL: four places, all mended
 
@@ -69,7 +114,7 @@ What holds:
 
 ## Not checked
 
-- A real phone, Safari, and an installed app: I read the code of 1.9 and 2.0 and compared what they are answered.
+- A real phone, Safari, and an installed app: I read the code of 1.9 and 2.0 and compared what they are answered. The export of 2.1 was opened in Chromium; the one for iOS I did not build.
 - The real accounts service. Mine imitates it, so its own limits and its pace are not known from here.
 - A push arriving on a device; only its words.
 - The live database: how many rows, and how busy it is.
