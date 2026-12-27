@@ -32,7 +32,7 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's three ways, the front page's versions; the SQL of notes 8, 32 and 36 |
+| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's three ways, the front page, whole; the SQL of notes 8, 32 and 36 |
 | Updates | The wide notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. Checkers: round 1 session_01VuYTwZfG5iFTRMysFcymcd, round 2 session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints' languages: session_01VuYTwdzPto6VKh34BoiptX | His list of saints |
 | Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | Its front page, built: session_01VuYTwcBezUJUUesbf9SGnD | |
 | Posts | An Orthodox edit (note 77), its stills with him: session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | Traffic: session_01VuYTwdjzxUSLd4AhtedL78. The gift, built; its checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
-| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64), its first part drawn again with pictures: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
+| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64), whole, its icons in, with him: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.

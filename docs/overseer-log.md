@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:10 · Overseer · The front page's first part, with its icons (note 64), looked at and sent to Ven: the phone, the computer, and the chalice that takes the first place under "Learn.". His page asks one thing now, "The front page: like this?", whole. Up only after his priest's word.
+- 02:11 · Overseer · To Saint Additions, after the ten saints: every icon that came in since November 11 read against the heritage list, St. James the Brother of the Lord first (Benaki Museum, Athens). A patch, after December 29.
+- 02:13 · Updates, first steps · Its patch saved again at `9f2b2ad09`: in the apps' own build two pictures would never have shown, mended. Round 2's tree with it: `18f3f494bf21`. The checker reads the roads now, and the look on a computer once the wide way is drawn.
 - 02:08 · Posts · The Orthodox edit's board of stills is with Edgar: "Facing East", 72 stills of 28.65 seconds, every cut in order beside the reference (`docs/plans/promo-edits/edit-8/`). Nothing is rendered until his yes. One still is drawn again to compare, a loud Western one, and the four lines are put on a card in case he reads them in his own voice.
 - 02:08 · Overseer · The first steps were drawn for a phone when he said yes, and the website shows them on a computer: its builder draws a computer's own wide way first, so that he picks between the two.
 - 02:03 · Updates · The app's sheet on a small phone opens at its own height: both of its actions are in sight (`docs/plans/v2.1/desktop/small-sheet/`). It lies in round 1 now, with the one line that holds the lilies' new drawing back for a priest.
