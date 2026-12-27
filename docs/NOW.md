@@ -32,8 +32,8 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's boxes, the wide notifications, the front page's versions; the SQL of notes 8, 32 and 36 |
-| Updates | The new profile, built: session_01VuYTwbPjzfiNZ9Dumn4is4. Round 1's checker: session_01VuYTwZfG5iFTRMysFcymcd. First steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's three ways, the front page's versions; the SQL of notes 8, 32 and 36 |
+| Updates | The new profile, built, then the wide notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. Round 1's checker: session_01VuYTwZfG5iFTRMysFcymcd. First steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints' languages: session_01VuYTwdzPto6VKh34BoiptX | His list of saints |
 | Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end: session_01VuYTwbyprkPrptCjPwMsuB | |

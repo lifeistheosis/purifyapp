@@ -1,6 +1,6 @@
 # 66. Discover's boxes, with the words inside
 
-**State, December 26, 23:36 UTC. Three ways are with him, for his pick, on a phone since 23:01 and B on a computer since 23:35. The Overseer recommends B.** Nothing is built.
+**State, December 27, 01:44 UTC. All three ways are with him, for his pick, on a phone (`ways.jpg`) and on a computer (`computer-ways.jpg`).** Asked about B alone, he said "Maybe": "show me the other variants" (01:36 UTC). The Overseer recommends **B on a phone and A on a computer**: a phone's cramped look ends only with B, and a computer has the room for A's tall pictures, four doors in a row and twelve without an empty place. Nothing is built.
 
 His words, on a picture of Discover in the app: "For this section, can you remove the text for Orthodox Christians, but for everyone else, either inquiring or part of a different faith, put the text in the box and then make the box bigger rather than under. and make the text that explains it super simplified. So it's not too big." Then: "For the discover, let's do variant designs because just looks too cramped in."
 
@@ -41,6 +41,7 @@ His words, on a picture of Discover in the app: "For this section, can you remov
 
 - `ways.patch` holds the three with a switch for looking at them (`?doors=a`, `b` or `c`). The build keeps the one he picks and takes the switch out.
 - The twelve lines are in English alone. The other 20 languages come in the same commit (`discover.tile.*`, `community.subtitle`).
+- **A on a computer** is four across, each box 283 by 354 at 1440: every name on one line at 1024, 1440 and 1920, and `checkMock` with pixels passes at 1440 and 1024 (December 27).
 - **On a computer** B is three across, the words inside too, where today it is four across with the words under (`computer.jpg`, sent to him at 23:35 UTC with the rest). A tile is 385 by 217 at 1440 and 285 by 160 at 1024. `checkMock` with pixels passes at both on the app's own palette; every tile keeps its dark ground on the others. `computer.mjs` takes the pictures again.
 - Not looked at: B on the Light palette by eye, and the website's Discover in a phone's browser.
 - No unit test fails with the three ways laid on (18,847 tests, December 26, 23:20 UTC). ESLint has one error in `components/discover/DoorTiles.tsx`, `react-hooks/set-state-in-effect`: see whether it stands there today or came with the switch.
