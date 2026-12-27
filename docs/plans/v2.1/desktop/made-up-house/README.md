@@ -35,5 +35,10 @@ bash walk/serve.sh $TREE 3100                                       the tree; to
 | `house/shop.mjs <state>` | The shop sold out, with one left, on sale, with no offer, with many pieces. `as` puts it back |
 | `POST /__mode` at the door | Answers that fail, wait or never come. `GET /__log` names every write and who made it |
 | `walk/serve.sh <folder> <port> <day>` | The site with its clock on another day |
+| `walk/app.mjs`, `openApp()` | The app's own export (`TREE`'s `out/`), opened as the Android shell opens it, as one reader. `letters: 1.3` draws it as a phone with larger letters does |
+| `walk/fits.mjs 1,1.3 p360 en,de /discover/,/prayers/` | Words that are fitted to their room (the two bars, covers, Discover's tiles, the councils' faces): cut, broken or out of it |
+| `walk/apptiles.mjs <reader> p360 en,de 1,1.3` | You's kept tiles the same way |
 
 **Good to know.** The shop's pages keep an answer for 60 seconds (`walk/warm.sh` waits for it). Two runs at a time on four cores, no more, and never two as one reader: what the door is told to refuse, it refuses to everyone.
+
+**A phone's larger letters.** Android's view makes every size of letters larger once more, also one a script or a width has just worked out, and leaves the boxes. `letters` imitates that in Chromium; it is no real phone. Give the app's build the house's `env.sh` too, or it has no accounts.
