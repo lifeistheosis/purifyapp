@@ -1,4 +1,4 @@
-# Hand-over: Suggestions, 2026-12-27, 05:20 UTC
+# Hand-over: Suggestions, 2026-12-27, 05:28 UTC
 
 His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29. **For the website alone they are built before that,** in rounds, at his word of December 26, 22:54 UTC: `docs/plans/v2.1/desktop/README.md` says which round, and whose. All of this list is Updates' to build, the front page (note 64) too since his yes of December 27, 03:16 UTC.
 
@@ -49,7 +49,6 @@ Two or three looks each of the player and of Today's first screen. The player: P
 - **Nothing glows, and nothing darkens to point.** Look at each picture for it, large.
 - **Quiet and fine is taken, an object set on the card is not.** The two frames he took go evenly round the picture. What stood on top of the card, or leaned to one side, he turned down twice.
 - **What moves closes on itself**, cleanly: no jump, no bounce, nothing over a word.
-
 - **A computer's page is wide, with a design of its own,** never the phone's column in the middle of it. Larger pictures, fewer in a row, the words inside: small ones with words under them are "too cramped in".
 
 ## What misleads
@@ -57,7 +56,6 @@ Two or three looks each of the player and of Today's first screen. The player: P
 - **The palette set on `<html>` by a script is lost when the page wakes late.** Keep it as the app does, before the page opens: `purify.reader.theme` = `parchment` (`75-theology-computer/look.mjs`).
 - **A push in the background can end well while the push inside it was refused,** since someone pushed in between. Read its own line, then `git status -sb`.
 - **`checkMock` on a page full of pictures takes two minutes a width.** A shorter limit ends it with no answer, which is not a pass.
-
 - **A patch cut against the branch's newest undoes what others changed since.** Cut it from where the copy began, lay it on with `--3way`, cut it again (`notes/README.md`, step 6).
 - **A check run through `| tail` reports tail's own success.** A clean copy has no types until `npx next typegen`, and a type check that runs out of memory says so on its last line alone: give it `NODE_OPTIONS=--max-old-space-size=9000`, and read the exit code.
 - **The dev website keeps an old stylesheet** after an edit: stop it, clear `.next`, start it again. A served build does too, if an old server still holds the port.

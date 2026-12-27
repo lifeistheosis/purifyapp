@@ -93,12 +93,12 @@ No new picture. All are in the app with their rights recorded. The mosaic is `fo
 - **Its by-eye list.** Built from the app's own pieces: its icons, its council pictures, its portraits, its search, its New numbers. The three icons drawn, the arrow, the check and the glass, are the app's own (`components/ui/icons`). Plus is named nowhere on the page. No sample word: every line is the app's.
 - **By eye** at 1024 by 768, 1180 by 820, 1280 by 720 and 800, 1366 by 650, 1440 by 720 and 900, and 1920 by 1000; new, begun, with one of the longest titles among its readings, and with all nine walked; in Light, Arabic, Georgian, Russian and German. Nothing runs off its side. From 720 high, both rows of icons are whole on the first screen.
 - **The keyboard** reaches every door in order and its ring is seen. The app's own check for readers who cannot see well (WCAG 2.1 AA) passes at 1440, 1024 and 390.
-- **Types and lint:** clean. **The tests of Theology, of the look, of the tour and of moving between pages:** all pass that this change touches. Two of History's fail in this copy, because its drawing lies there too, and its README names them.
-- **Not checked yet:** the website's build and the apps' export with this change, the whole test suite, a real computer, a built app, a screen reader.
+- **With both patches on the branch's newest** (`ee7d0241`): types and lint are clean, the whole test suite passes, none failing, and the website builds. On that built site the page is as drawn at 390, 1024 and 1440, with no error of its own, and a reader's download of it grows by 3 KB.
+- **Not checked:** the apps' export, a real computer, a built app, a screen reader.
 
 ### For the build
 
-1. `git apply --3way held.patch`. Cut against `be5c7700`, and it lies on `f8d9043b` without a clash, with or without History's.
+1. `git apply --3way --index held.patch`. It lies on the branch's newest without a clash (`bba069a8`), with or without History's.
 2. When Orthodox History is built too, its front can wear the same frame: `.hf`, `.hf-inner` and their two rules for Arabic and for Light say what `.pf` and `.pf-in` say, but for two spaces. Over the page, from 1024 to 1360 wide, History leaves 3rem and Theology 2rem; under it, 4rem and 5rem.
 3. The tour finds its two stops here as it does on a phone: it takes the first one that is drawn (`lib/whatsNew/tourDom.ts`).
 4. The same pictures and checks again: `look.mjs`, `check.mjs`, `axe.mjs` in this folder.
@@ -200,12 +200,13 @@ I walked each road that is a tap on a phone and on a computer: every one opens W
 - **The door:** every road in the table above, tapped on a phone and on a computer.
 - **For readers who cannot see well** (WCAG 2.1 AA, the app's own check): passes at 390, 1024 and 1440.
 - **Theology did not move** when the frame took up what Job needs: not one dot differs at 1440 and at 1024.
-- **On the branch's newest with both patches:** types and lint are clean. The whole test suite caught one fault, two rows whose height the house's own test could not read, and it is mended. The suite runs once more as this is saved, and the website's build with it.
+- **With both patches on the branch's newest** (`ee7d0241`): types and lint are clean, the whole test suite passes, none failing, and the website builds. The suite's first run caught one fault, two rows whose height the house's own test could not read, and it is mended.
+- **On that built site** the page is the drawn one, on a phone and on a computer: not one dot differs. The reader's hand, every door and the search were walked there once more.
 - **Not checked:** the apps' export and its own walk through the pages, a real phone, Safari, a screen reader, a native reader of each language.
 
 ### For the build
 
-1. `git apply --3way --index held.patch`, then `held-job.patch`. Both lie on `7c372dd8` without a clash, and so does History's newest over them. **Theology alone** is the first patch by itself. **Job alone** needs the frame from it: `components/page/`.
+1. `git apply --3way --index held.patch`, then `held-job.patch`. Both lie on the branch's newest without a clash (`bba069a8`), and so do History's two over them. **Theology alone** is the first patch by itself. **Job alone** takes the frame out of it first: `git apply --3way --index --include='components/page/*' held.patch`.
 2. **The export's own walk reads the old page** (`scripts/export-walk.mjs`, section 38). What follows: `/walkthroughs/` answers with `h1#walk-book-title`, and there is no row to tap; the icon with no signal is the plate with the cross and no name; that cross is not a drawing (`[data-cover="plate"]`); `[data-walk-done]` begins with "1 of 42 chapters walked" and may go on with the days; there is no switch, the ledger is `#walk-ledger` at the foot. The forty-two rows are all still there, hidden until their part is open.
 3. The list that comes back with a second book is today's page. It wants a drawing of its own then, when there are two to show.
 4. Pictures and checks again: `look.mjs`, `check.mjs` and `axe.mjs`, with `WALK` for how far a reader is.
