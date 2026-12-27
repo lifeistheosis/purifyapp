@@ -1,6 +1,6 @@
 diff --git a/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..1d7fc7afa7b6002622349be7d0a38134d535f54f
+index 0000000000000000000000000000000000000000..c1dc52fb2dfa549531ba3a6e46706d37c2eda152
 --- /dev/null
 +++ b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
 @@ -0,0 +1,43 @@
@@ -29,7 +29,7 @@ index 0000000000000000000000000000000000000000..1d7fc7afa7b6002622349be7d0a38134
 +export async function generateMetadata(p: Params): Promise<Metadata> {
 +  const { c, b } = await manOf(p);
 +  const years = b.served.join(", ") || stretchOf(b);
-+  const title = `${b.name}, bishop of ${c.name}${years ? ` (${years})` : ""}`;
++  const title = `${b.name}, ${c.land ? "in the line of the Church of" : "bishop of"} ${c.name}${years ? ` (${years})` : ""}`;
 +  const description = `${b.name} in the line of the bishops of ${c.name}: when he served, who came before him and who after.`;
 +  const url = `${churchHref(c.id)}/${b.id}`;
 +  return {
@@ -88,7 +88,7 @@ index 0000000000000000000000000000000000000000..725f515bafbde7b36c56a3a14b0ddb25
 +}
 diff --git a/app/(app)/history/apostolic-succession/[church]/page.tsx b/app/(app)/history/apostolic-succession/[church]/page.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..d2d9a9254541226208b6cdd131fb42fc81af83f1
+index 0000000000000000000000000000000000000000..5b2e4e7585ca9b27a3bbbe65f82c847ed5a9dec0
 --- /dev/null
 +++ b/app/(app)/history/apostolic-succession/[church]/page.tsx
 @@ -0,0 +1,62 @@
@@ -115,7 +115,7 @@ index 0000000000000000000000000000000000000000..d2d9a9254541226208b6cdd131fb42fc
 +  const c = await churchOf(p);
 +  const to = c.last ? `${c.last.name}, until ${c.last.year}` : `${c.today} today`;
 +  const title = `${c.name}: its bishops, from ${firstOf(c)} to ${to}`;
-+  const description = `The line of the bishops of ${c.name}, from ${firstOf(c)} to ${to}: every name with the years they served, and the saints with their icons.`;
++  const description = `The line of the bishops of ${c.name}, from ${firstOf(c)} to ${to}: every name in turn, with the years they served.`;
 +  return {
 +    title,
 +    description,
@@ -348,6 +348,36 @@ index 0000000000000000000000000000000000000000..bd8e32d7daa345d875ba6ae94fa8fd65
 +    </>
 +  );
 +}
+diff --git a/app/globals.css b/app/globals.css
+index e7b889f1754f18ec86a9e278921a1ef848c9a337..eba7c4954d7bb9e06ed0c81f3f76720691b2f99c 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -11732,25 +11732,6 @@ html.is-native .event-thread {
+  background-color: var(--color-night);
+ }
+ 
+-/* The line of Constantinople's bishops ends in Christ's call of Andrew
+-   (2026-12-02, components/history/SuccessionLine.tsx). With the app's motion
+-   on, the call rises softly into its place as it comes into view: one steady
+-   move with the scroll, whole by the time it is fully in view, no overshoot
+-   (his word of 2026-11-22: a finish is a moment of its own). Only where the
+-   browser runs scroll-driven animations; anywhere else, and with motion
+-   reduced, it stands in its place. */
+-@supports (animation-timeline: view()) {
+- @keyframes succession-call-rise {
+-  from { opacity: 0; transform: translateY(24px); }
+-  to { opacity: 1; transform: none; }
+- }
+- :where([data-motion="full"]) .succession-call {
+-  animation: succession-call-rise linear both;
+-  animation-timeline: view();
+-  animation-range: entry 0% entry 100%;
+- }
+-}
+-
+ /* Every row of the timeline is drawn at its own height (1.9, the gate's
+    final run of 2026-11-12). The rows were windowed (content-visibility:
+    auto), each undrawn row standing in at one height for its width; but a
 diff --git a/app/history-data/[file]/route.ts b/app/history-data/[file]/route.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..3c12ff553be51d76818b66ec4dcc12ff8982850c
@@ -384,20 +414,21 @@ index 0000000000000000000000000000000000000000..3c12ff553be51d76818b66ec4dcc12ff
 +  });
 +}
 diff --git a/app/sitemap.ts b/app/sitemap.ts
-index b08cd333be1fd98112080b03f1f5a39bb156ad3f..ffc1be0742800eab50f141eb6e18a787a2a95564 100644
+index b08cd333be1fd98112080b03f1f5a39bb156ad3f..469969875fc933d24b493c28dd12c820907e1301 100644
 --- a/app/sitemap.ts
 +++ b/app/sitemap.ts
-@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
+@@ -2,7 +2,10 @@ import type { MetadataRoute } from "next";
  import { allChapterParams } from "@/lib/bible/books";
  import { SAINTS } from "@/lib/saints/saints";
  import { COUNCILS } from "@/lib/councils/councils";
-+import { churchHref, CHURCHES } from "@/lib/history/churches";
++import { churchHref } from "@/lib/history/churches";
++import { GATHERED } from "@/lib/history/lines";
  import { publishedEvents } from "@/lib/history/events";
 +import { WRITTEN } from "@/lib/history/men";
  import { SITE_URL as SITE } from "@/lib/site";
  import { liveChants } from "@/lib/chants/registry.server";
  import { WALKTHROUGHS } from "@/lib/walkthroughs";
-@@ -128,8 +130,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+@@ -128,8 +131,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      entries.push({ url: `${SITE}${p}`, changeFrequency: "monthly", priority: 0.6 });
    }
  
@@ -406,7 +437,7 @@ index b08cd333be1fd98112080b03f1f5a39bb156ad3f..ffc1be0742800eab50f141eb6e18a787
 +  // other man's page says noindex until his is (lib/history/men.ts).
 +  entries.push({ url: `${SITE}/history/timeline`, changeFrequency: "monthly", priority: 0.6 });
    entries.push({ url: `${SITE}/history/apostolic-succession`, changeFrequency: "monthly", priority: 0.6 });
-+  for (const c of CHURCHES) entries.push({ url: `${SITE}${churchHref(c.id)}`, changeFrequency: "monthly", priority: 0.6 });
++  for (const c of GATHERED) entries.push({ url: `${SITE}${churchHref(c)}`, changeFrequency: "monthly", priority: 0.6 });
 +  for (const { church, man } of WRITTEN) entries.push({ url: `${SITE}/history/apostolic-succession/${church}/${man}`, changeFrequency: "monthly", priority: 0.5 });
  
    // What the lists above had left out, found by a crawl of the website for Search Console (2026-12-19, his "let's fix
@@ -4881,6 +4912,237 @@ index 5b28a1108e12c4ce23fdeae7f1ed6b1cb1f17f30..29d3909ad282effbc7f5bb93893c049f
    ["/heresies", "heresies"],
    ["/heresies/*", "heresy"],
  
+diff --git a/lib/history/__tests__/calmHistory.test.ts b/lib/history/__tests__/calmHistory.test.ts
+index f0b9fe02c6d140aca1b47aa3adbe4d4a923990c6..9dee704b63bef998aac969ad2f64ddfece48a7e1 100644
+--- a/lib/history/__tests__/calmHistory.test.ts
++++ b/lib/history/__tests__/calmHistory.test.ts
+@@ -195,9 +195,9 @@ describe("an event's page", () => {
+     // On a computer each grows with the window (2.0, lib/ui/desktopReading.ts), so the class may be a template.
+     expect(article).toMatch(/<blockquote className=\{?[`"]font-serif text-body italic/);
+     expect(article).toMatch(/<p data-mk-text=\{at \? "" : undefined\} className=\{?[`"]font-sans text-body/);
+-    // One h1, the event's title.
++    // One h1, the event's title. (A bishop's page has its own in SuccessionMan.tsx, which both of his pages draw.)
+     expect((article.match(/<h1\b/g) ?? []).length).toBe(1);
+-    for (const file of FILES.filter((f) => f !== "components/history/EventArticle.tsx" && f !== "app/(app)/history/page.tsx")) {
++    for (const file of FILES.filter((f) => f !== "components/history/EventArticle.tsx" && f !== "app/(app)/history/page.tsx" && f !== "components/history/SuccessionMan.tsx")) {
+       expect(code(file), file).not.toMatch(/<h1\b/);
+     }
+   });
+diff --git a/lib/history/__tests__/lines.test.ts b/lib/history/__tests__/lines.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..47ff25c7c0034bfe7e14eb4c9e6ba331303961ed
+--- /dev/null
++++ b/lib/history/__tests__/lines.test.ts
+@@ -0,0 +1,141 @@
++// The twelve Churches' lines (note 72 and note 76; his yes of 2026-12-27: "Yes to the line").
++//
++// What a reader would notice if this broke: a Church with no line behind its door, a bishop missing or out of his turn, a
++// sentence about empty years standing beside the wrong man, a door that opens nothing, or a man's bare page offered by a
++// search engine as if his life were told there.
++
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { GET as menFileOf } from "@/app/history-data/[file]/route";
++import sitemap from "@/app/sitemap";
++import { doorOf } from "@/components/history/SuccessionLine";
++import { doorView, manView } from "@/components/history/manView";
++import { churchHref, CHURCHES, type ChurchId } from "@/lib/history/churches";
++import { eventBySlug } from "@/lib/history/events";
++import { gapAfter, GAPS, GATHERED, lineOf, menOf, nearHim, saintOf, sourcesOf, sureKey } from "@/lib/history/lines";
++import type { MenFile } from "@/lib/history/man";
++import { isWritten, MEN, WRITTEN } from "@/lib/history/men";
++import { getSaint } from "@/lib/saints/saints";
++
++const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
++const en = JSON.parse(read("lib/i18n/messages/en.json")) as Record<string, string>;
++
++/** Every Church's men and its saints, as its list has them: a number that moves is a name gained or lost. */
++const MEN_AND_SAINTS: Record<ChurchId, [number, number]> = {
++  jerusalem: [141, 24],
++  antioch: [165, 18],
++  alexandria: [124, 20],
++  rome: [150, 70],
++  constantinople: [268, 62],
++  cyprus: [76, 10],
++  greece: [119, 8],
++  georgia: [150, 16],
++  bulgaria: [33, 2],
++  russia: [65, 23],
++  serbia: [57, 17],
++  romania: [60, 7],
++};
++
++describe("the twelve Churches' lines", () => {
++  it("are all in, by age, each with every man of its list", () => {
++    expect(GATHERED).toEqual(CHURCHES.map((c) => c.id));
++    expect(Object.fromEntries(CHURCHES.map((c) => [c.id, [lineOf(c.id).length, lineOf(c.id).filter((b) => b.saint).length]]))).toEqual(MEN_AND_SAINTS);
++    expect(Object.values(MEN_AND_SAINTS).reduce((n, [men]) => n + men, 0)).toBe(1408);
++  });
++
++  it.each(CHURCHES.map((c) => [c.id, c] as const))("%s: each man has a place of his own, and the last is the bishop its door names", (id, c) => {
++    const line = lineOf(id);
++    expect(new Set(line.map((b) => b.id)).size).toBe(line.length);
++    expect(line.every((b) => b.see === id && b.name.trim() === b.name && b.name)).toBe(true);
++    expect(line.filter((b) => b.today).map((b) => b.name)).toEqual(c.today ? [c.today] : []);
++    if (c.last) expect(line[0].name).toBe(c.last.name);
++    expect(line.filter((b) => b.first).length).toBe(c.begins ? 0 : 1);
++    expect(sourcesOf(id).length).toBeGreaterThan(0);
++    for (const s of sourcesOf(id)) expect(s.url).toMatch(/^https:\/\//);
++    expect(en[sureKey(id)], sureKey(id)).toBeTruthy();
++  });
++
++  it("names no man in Rome's line after 1054", () => {
++    expect(lineOf("rome")[0]).toMatchObject({ name: "Leo IX", served: ["1049–1054"] });
++    expect(lineOf("rome").some((b) => b.today)).toBe(false);
++  });
++
++  it("goes from a man to the ones beside him, and back", () => {
++    for (const { id } of CHURCHES)
++      for (const b of lineOf(id)) {
++        const { before, after } = nearHim(b);
++        if (before) expect(nearHim(before).after).toBe(b);
++        if (after) expect(nearHim(after).before).toBe(b);
++      }
++  });
++});
++
++describe("the years without a head", () => {
++  const all = Object.entries(GAPS).flatMap(([see, gaps]) => gaps!.map((g) => ({ see: see as ChurchId, ...g })));
++
++  it("stand once each, right after the last man before them and before the next", () => {
++    expect(all).toHaveLength(10);
++    const years = (served: readonly string[]) => served.flatMap((s) => (s.match(/\d{3,4}/g) ?? []).map(Number));
++    for (const g of all) {
++      const his = lineOf(g.see).filter((b) => gapAfter(b)?.years === g.years);
++      expect(his.map((b) => b.name), g.years).toEqual([g.after]);
++      const [from, to] = g.years.split("–").map(Number);
++      // His last year and the next man's first year close on them, by two years at most: a list writes some of them a year apart.
++      expect(Math.abs(Math.max(...years(his[0].served)) - from), `${g.see} ${g.years}, before`).toBeLessThanOrEqual(2);
++      const next = nearHim(his[0]).after!;
++      expect(Math.abs(Math.min(...years(next.served)) - to), `${g.see} ${g.years}, after ${next.name}`).toBeLessThanOrEqual(2);
++      expect(en[`study.history.succession.gap.${g.say}`], g.say).toBeTruthy();
++    }
++  });
++
++  it("use every sentence the catalog holds for them, and no other", () => {
++    const held = Object.keys(en).flatMap((k) => k.match(/^study\.history\.succession\.gap\.(.+)$/)?.[1] ?? []);
++    expect(new Set(all.map((g) => g.say))).toEqual(new Set(held));
++  });
++});
++
++describe("a man's page", () => {
++  it("is among the saints for a saint the app has a page for, and beside his line for everyone else", () => {
++    for (const { id } of CHURCHES)
++      for (const b of lineOf(id)) {
++        if (b.page) expect(getSaint(b.page), `${id} ${b.name}`).not.toBeNull();
++        expect(doorOf(b)).toBe(b.page ? `/saints/${b.page}` : `${churchHref(id)}/${b.id}`);
++      }
++  });
++
++  it("asks no search engine to send anyone to it until his life is written", async () => {
++    expect(WRITTEN.length).toBeGreaterThan(0);
++    for (const { church, man } of WRITTEN) {
++      expect(isWritten(church as ChurchId, man)).toBe(true);
++      expect(menOf(church as ChurchId).some((b) => b.id === man), man).toBe(true);
++      for (const f of MEN[church as ChurchId]![man].facts) if (f.event) expect(eventBySlug(f.event), f.event).toBeTruthy();
++    }
++    const listed = (await sitemap()).map((e) => new URL(e.url).pathname).filter((p) => p.startsWith("/history/"));
++    for (const p of ["/history/timeline", "/history/apostolic-succession", ...CHURCHES.map((c) => churchHref(c.id))]) expect(listed).toContain(p);
++    expect(listed.filter((p) => /^\/history\/apostolic-succession\/[^/]+\/./.test(p)).sort()).toEqual(WRITTEN.map((w) => `${churchHref(w.church as ChurchId)}/${w.man}`).sort());
++    expect(read("app/(app)/history/apostolic-succession/[church]/[man]/page.tsx")).toContain("...(isWritten(c.id, b.id) ? {} : { robots: { index: false, follow: true } })");
++  });
++
++  it("calls a man Bishop of a city, and never Bishop of a land", () => {
++    expect(CHURCHES.filter((c) => !c.land).map((c) => c.id)).toEqual(["jerusalem", "antioch", "alexandria", "rome", "constantinople"]);
++    for (const { id, land } of CHURCHES) expect(manView(menOf(id)[0]).door.land, id).toBe(land);
++  });
++
++  it("gives a saint of two lines both doors and no neighbors", () => {
++    expect(saintOf("apostle-peter").map((b) => b.see)).toEqual(["antioch", "rome"]);
++    expect(saintOf("apostle-peter").map((b) => doorView(b).name)).toEqual(["Antioch", "Rome"]);
++    // One page that tells of several saints is no one man's.
++    expect(saintOf("patrobas-hermas-linus-gaius-and-philologus")).toEqual([]);
++  });
++
++  it("is in the apps' own file of his Church, whole", async () => {
++    const res = await menFileOf(new Request("https://purifyapp.net"), { params: Promise.resolve({ file: "russia.json" }) });
++    const file = (await res.json()) as MenFile;
++    expect(Object.keys(file.men)).toEqual(menOf("russia").map((b) => b.id));
++    expect(file.door).toEqual(JSON.parse(JSON.stringify(doorView(menOf("russia")[0]))));
++    expect((await menFileOf(new Request("https://purifyapp.net"), { params: Promise.resolve({ file: "nowhere.json" }) })).status).toBe(404);
++  });
++});
+diff --git a/lib/history/__tests__/succession.test.ts b/lib/history/__tests__/succession.test.ts
+index 6c78f050fe9c81a0b727f1946d1602a3a97efacf..b08919fe0dd368fc2ac62221866d1f82ad8f6f4e 100644
+--- a/lib/history/__tests__/succession.test.ts
++++ b/lib/history/__tests__/succession.test.ts
+@@ -3,6 +3,7 @@ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+ import { HISTORY_ERAS } from "@/lib/history/events";
++import { sureKey } from "@/lib/history/lines";
+ import {
+   FIRST_ATTESTED,
+   PAGES,
+@@ -148,39 +149,34 @@ describe("the line's page", () => {
+     expect(build).not.toContain('["app", "(app)", "history", "apostolic-succession"],');
+     // Its old slot stays, empty, so the entries after it keep their places.
+     expect(build).toMatch(/\("yes this next build include everything and also include the lineage"\)\.[\s\S]{0,300}\n  null,\n/);
+-    const history = read("app/(app)/history/page.tsx");
+-    expect(history).toContain('\n      <SuccessionDoor className="mt-5" />');
+-    expect(history).not.toContain("IS_STATIC_EXPORT");
++    expect(read("components/history/HistoryFront.tsx")).toContain("<SuccessionDoor />");
++    expect(read("components/history/SuccessionChurches.tsx")).toContain('<Link href="/history/apostolic-succession" data-succession-door=""');
+     expect(read("app/sitemap.ts")).toContain("`${SITE}/history/apostolic-succession`");
+   });
+ 
+-  it("names each era as the timeline does, pinned under the bar, and says once where the tradition begins", () => {
+-    expect(view).toContain('className="history-line ');
+-    expect(view).toContain('<div className="history-era-head ');
+-    expect(view).toContain('<T k={eraKey(era, "label")} />');
++  it("says once, at its foot, how far back the list is sure", () => {
+     expect(view.match(/data-succession-tradition=""/g)).toHaveLength(1);
+-    expect(view).toContain('<T k="study.history.certainty.traditional-account.label" />');
++    expect(sureKey("constantinople")).toBe("study.history.succession.tradition");
+   });
+ 
+-  it("writes a saint's feast day as the device writes a date, and English words as English", () => {
+-    expect(view).toContain("<FeastDays days={[feast]} />");
+-    // Names and years are the list's English, marked so for a reader in Arabic or Urdu.
+-    expect(view.match(/lang="en" dir="ltr"/g)!.length).toBeGreaterThanOrEqual(6);
++  it("marks names and years as the English they are, for a reader in Arabic or Urdu", () => {
++    expect(read("components/history/LineParts.tsx")).toContain('lang="en" dir="ltr"');
++    expect(view.match(/<En\b/g)!.length).toBeGreaterThanOrEqual(4);
+   });
+ 
+   it("has its words in every language", () => {
+-    const keys = ["bar", "title", "lede", "today", "since", "tradition", "calledBy", "christ", "door"].map((k) => `study.history.succession.${k}`);
++    const en = JSON.parse(read("lib/i18n/messages/en.json")) as Record<string, string>;
++    const keys = Object.keys(en).filter((k) => k.startsWith("study.history.succession."));
++    const holes = (t: string) => (t.match(/\{\w+\}/g) ?? []).sort();
+     const dir = "lib/i18n/messages";
+     for (const file of fs.readdirSync(path.join(process.cwd(), dir)).filter((f) => f.endsWith(".json"))) {
+       const catalog = JSON.parse(read(`${dir}/${file}`)) as Record<string, string>;
+-      for (const k of keys) expect(catalog[k], `${file} ${k}`).toBeTruthy();
+-      expect(catalog["study.history.succession.since"]).toContain("{year}");
++      for (const k of keys) {
++        expect(catalog[k], `${file} ${k}`).toBeTruthy();
++        expect(holes(catalog[k]), `${file} ${k}`).toEqual(holes(en[k]));
++      }
++      // Its three words that changed their meaning with the twelve Churches: none still names Constantinople alone.
++      if (file !== "en.json") for (const k of ["title", "lede", "door"]) expect(catalog[`study.history.succession.${k}`], `${file} ${k}`).not.toContain(catalog["study.history.succession.church.constantinople"].replace("\u00ad", "").slice(0, 8));
+     }
+   });
+-
+-  it("rises into its place at the end only with the app's motion on", () => {
+-    const css = read("app/globals.css");
+-    expect(css).toContain(':where([data-motion="full"]) .succession-call {');
+-    expect(view).toContain('className="succession-call ');
+-  });
+ });
 diff --git a/lib/history/__tests__/timelineLink.test.ts b/lib/history/__tests__/timelineLink.test.ts
 index 64e8a4a7143dc35bc7bd5fc352f68260f8eacbfc..c8febdf28c5e575c1ac81aef8e0b9720931ac8de 100644
 --- a/lib/history/__tests__/timelineLink.test.ts
@@ -6312,7 +6574,7 @@ index b6f15bade2d2cb7a5eb6f04abd0bb78c2d988d46..ee1a9dd88d4a196b1e3ecfc7e523e97c
    "study.florilegium.backToYours": "К вашим собраниям",
    "study.florilegium.beginNew": "Начать новое собрание",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 4f30e44b84b7976755d8a0734ecddbc330fdb800..a7a7e42e3751f8f43a288647438f5f692a6c225b 100644
+index 4f30e44b84b7976755d8a0734ecddbc330fdb800..cde6907c2a6257a0b88f95bbc44fc3fd1d78e197 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
 @@ -2505,8 +2505,12 @@
@@ -6343,15 +6605,15 @@ index 4f30e44b84b7976755d8a0734ecddbc330fdb800..a7a7e42e3751f8f43a288647438f5f69
 +  "study.history.succession.after": "После њега",
 +  "study.history.succession.sure.jerusalem": "Од око 107. до 185. имена њених епископа долазе од Јевсевија, првог историчара Цркве, који за њих није имао године.",
 +  "study.history.succession.sure.antioch": "У прва три века већина година је претпоставка научника, а од 742. до 1543. њена Црква чува старо бројање чије године нису сигурне.",
-+  "study.history.succession.sure.alexandria": "О њеним патријарсима од 652. до 727. не зна се готово ништа, а од краја XI до XV века многе године, па и нека имена, нису сигурни.",
++  "study.history.succession.sure.alexandria": "О њеним патријарсима од 652. до 727. не зна се готово ништа, а од краја 11. до 15. века многе године, па и нека имена, нису сигурни.",
 +  "study.history.succession.sure.rome": "У прва два века године када је сваки епископ почео и завршио нису сигурне, како каже и сам списак Рима.",
 +  "study.history.succession.sure.cyprus": "Црква именује сваког архиепископа нађеног у изворима, па празан размак не значи да га није било.",
 +  "study.history.succession.sure.greece": "Мало је епископа Атине пре 693. познато по имену. Од тада до 1182. познати су из речи исписаних на Партенону, тада њиховој катедрали, које је тешко прочитати.",
-+  "study.history.succession.sure.georgia": "До XII века већина година је приближна, а многи епископи датирани су само на деценију.",
++  "study.history.succession.sure.georgia": "До 12. века већина година је приближна, а многи епископи датирани су само на деценију.",
 +  "study.history.succession.sure.bulgaria": "Имена многих њених патријараха пре 1394. изгубљена су, како каже и сама Црква, а већина година пре тога није сигурна.",
 +  "study.history.succession.sure.russia": "Њен први митрополит, свети Михаило, познат је из предања Цркве, а неке године пре 1281. нису сигурне.",
 +  "study.history.succession.sure.serbia": "О патријарсима између 1391. и 1463. мало се зна осим њихових имена.",
-+  "study.history.succession.sure.romania": "Мало списа из XV века помиње њене митрополите, па нека њихова имена и године нису сигурни.",
++  "study.history.succession.sure.romania": "Мало списа из 15. века помиње њене митрополите, па нека њихова имена и године нису сигурни.",
 +  "study.history.succession.gap.antioch": "Четрдесет година, под калифима, није се могао изабрати патријарх.",
 +  "study.history.succession.gap.cyprus": "Године 1260. папа је укинуо архиепископску столицу. Поново је успостављена 1571.",
 +  "study.history.succession.gap.georgia": "Године 1811. укинуто је звање католикоса-патријарха, и до 1917. Црквом су управљали егзарси под Светим синодом Русије.",
@@ -6611,6 +6873,29 @@ index edf68fae8613a75b3dd0440ca1ea0e8ae830e332..2522ca21f7a291cd1efb36cb6f99b87d
        .map((r) => ({ from: r.source, to: r.destination, permanent: "permanent" in r ? r.permanent : false }));
      expect(plan.redirects).toEqual(plain);
      // 2.1: the rope is back at a new address, and its old one goes there (his yes of 2026-12-19).
+diff --git a/lib/theology/__tests__/round12.test.ts b/lib/theology/__tests__/round12.test.ts
+index 20b34597faa1fcc344fcb81723d47d4fc28f09cc..bfa7c978f5616c5e9088cf57ed3d85cee5597db0 100644
+--- a/lib/theology/__tests__/round12.test.ts
++++ b/lib/theology/__tests__/round12.test.ts
+@@ -31,13 +31,16 @@ describe("round 12, items 14 and 15: History and the Councils", () => {
+     expect(councils).not.toContain('<T k="councils.h1" />');
+     const history = code("app/(app)/history/page.tsx");
+     expect(history).toMatch(/id="history-title"[\s\S]{0,200}<T k="nav.discoverMenu.history" \/>\s*<\/h1>/);
+-    expect(history).not.toContain('<T k="study.history.lead" />');
++    // Its own line stands under the name since History has a front (note 71): one line, and no label over the name.
++    expect(history.indexOf('<T k="study.history.lead" />')).toBeGreaterThan(history.indexOf('<T k="nav.discoverMenu.history" />'));
+   });
+ 
+   it("open on one quiet line, not a paragraph", () => {
+     expect(code("app/(app)/councils/page.tsx")).not.toContain('<T k="study.beyondTheSevenTheEarly" />');
+     const history = code("app/(app)/history/page.tsx");
+-    expect(history).toContain("study.history.countLine");
++    // The count is the timeline's, and stands on it and on the door to it.
++    expect(code("app/(app)/history/timeline/page.tsx")).toContain("study.history.countLine");
++    expect(code("components/history/HistoryFront.tsx")).toContain("study.history.countLine");
+     expect(history).not.toContain('<T k="study.theHistoryTheSourcesAnd" />');
+   });
+ });
 diff --git a/lib/ui/routeMotion.ts b/lib/ui/routeMotion.ts
 index a8297faf3b4ff838c5cf79d6ad679281bb3106f9..5d7fde0be563a0f3783b1ed1fdec112998752682 100644
 --- a/lib/ui/routeMotion.ts
