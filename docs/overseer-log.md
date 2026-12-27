@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:08 · Checker · **The gift's three small mends: yes** (`gift/check.md`). What Ven is told in the admin is true for 37 of 38 kinds of reader; the last kind, Plus for life with an old Plus that still renews, waits for after 2.1. It tries F-60's mend over the whole round now, then F-61.
 - 07:05 · Checker · **The shop's last mends: yes,** as they stand (`shop-front/check.md`). One look in them Ven has not seen: the top of a piece's own page is a grey plate now, where it was black. Looked at by the Overseer: a black prayer rope can be seen at last. It is shown to him with the round.
 - 07:07 · Overseer · Round 2's newest tree, `14260a58`, stands on this machine: 0 type errors with the money mend and the names' last patch in it. That Traffic's test had a wrong type was so until 06:04 UTC and is no more.
 - 07:04 · Overseer · The share sheet's first word breaks in two on most phones, in the apps too (found by Saint Additions). Given to Updates, for the round and for 2.1's final build. With it, a picture only: what could stand in the window that offers Plus in place of an icon held in Venice, for one question to Ven.
