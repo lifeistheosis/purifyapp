@@ -47,12 +47,12 @@ If the test names a picture that came in meanwhile, read its page for where the 
 
 ## For others
 
-On December 27 the Overseer was told of the first, and each chat of its own: 2, 3, 4 and 6. The fifth is nobody's yet.
+On December 27 the Overseer was told of the first, and each chat of its own: 2, 3, 4 and 6. The third is done. The fifth is nobody's yet.
 
-1. **Edgar's to decide: Purify Plus.** The window that offers Plus, and the apps' own page of it, show three of them: St. Prochorus of Venice as the picture, and St. Catherine and St. Anthony among the journal's covers. The note of November said to keep the paid tier clear of them. One picture of our own is made and waits for his yes (`ART.plus`, `lib/art/art.ts`).
+1. **Edgar's to decide: Purify Plus.** The window that offers Plus, and the apps' own page of it, show three of them: St. Prochorus of Venice as the picture, and St. Catherine and St. Anthony among the journal's covers. The note of November said to keep the paid tier clear of them. One picture of our own is made (`ART.plus`, `lib/art/art.ts`); the Overseer has it drawn three ways for his yes.
 2. **First steps** (`lib/onboarding/firstPictures.ts` in its patch): behind a first week that begins at Nicaea stands the icon of Heraklion, on the list since November 11, while the file's own words keep St. Ignatius out for that reason. The least change: take the `nicaea` row out, and that day shows the picture of the reader's own answer. The answer "study" shows St. Prochorus of Venice.
-3. **Orthodox History** (note 72): its new picture for Cyprus is St. Barnabas of Hosios Loukas, under a name the list does not know (`history/churches/cyprus.v1` and `cyprus-s.v1`). It wants its row when that page goes up. The front's small Nicaea (`history/front/first-council-of-nicaea.v1`) is a listed work too, and its name guards it already.
-4. **Posts:** the picture editor does not read the list (`docs/brand/kit/editor/draw.mjs`), and some cards made there hold listed pictures: St. Ignatius's posts and stories, Nicaea in St. Spyridon's, the old map in St. Daniel's and in the week of December 16.
+3. **Orthodox History** (note 72), **done:** its new picture for Cyprus is St. Barnabas of Hosios Loukas, under a name the list did not know. His row, with his four files, is in that page's own patch (09e5b90c7), and by its chat's trial the two patches go on in either order and make the same tree. The front's small Nicaea (`history/front/first-council-of-nicaea.v1`) is a listed work too, and its name guards it already.
+4. **Posts:** the picture editor does not read the list (`docs/brand/kit/editor/draw.mjs`), and some cards made there hold listed pictures: St. Ignatius's posts and stories, Nicaea in St. Spyridon's, the old map in St. Daniel's and in the week of December 16. The names to leave out stand first in its hand-over for December 29 (`docs/handoffs/posts.md`).
 5. **Link previews:** a History page and a shared journal page send their own picture with a link, whichever it is.
 6. **The shop:** its three are pictures of the first trial goods, and the live shop showed none of them on December 27. The archive in Greece gives the Bridegroom's record for no commercial use, where our own page says "Public domain".
 
