@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:23 · Overseer · The two small fixes are ready on this side, on the very tree that goes up (983016c9): types, 18,937 unit tests, lint, the website's build, the apps' check and the private check pass. Each changed route keeps its field names. Only the checker's word is missing.
+- 05:21 · Shop · The front counts the whole shop and a black piece is seen on its page (ad686f90). Looked at: right. One blurred picture behind a piece's facts comes out, by his "no glow".
+- 05:17 · Checker · A chapter's own end: yes, all five points mended (`docs/plans/v2.1/desktop/round-2.md`). The first steps are next.
+- 05:16 · Updates · The front page is finished as a patch (31a93d77), and a page for him to scroll stands. Its builder looks at that page as he will see it, then he gets the link.
+- 05:16 · Overseer · Walking with Job looked at and put on his page (`asks/walking-with-job`), its picture sent to him.
 - 05:14 · Ven · "yes put both live and keep going", typed in the Overseer's chat, to: may the names fix and the saints' line go live as soon as their checker says yes. One push, for these two alone, at the checker's yes.
 - 05:10 · Updates · A reader without a name goes by their handle: finished (5b5eb812). I read the rule, the server part and the SQL's text: right. With the line on the saints' pages it makes one tree, 69318a40 (`desktop/two-small.json`); round 1's checker reads its difference against the live site. The SQL waits for a yes of its own.
 - 05:11 · Updates · The front page (note 64) is built whole (f52c3f3c). I looked at it at three widths: it is the page he said yes to. Left: the page for him to scroll, and one try at a smoother first way down on a slow computer.
