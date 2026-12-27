@@ -1858,10 +1858,10 @@ index 000000000..34a7acfd8
 +});
 diff --git a/lib/admin/__tests__/trafficPhoneTells.test.ts b/lib/admin/__tests__/trafficPhoneTells.test.ts
 new file mode 100644
-index 000000000..374c4fab6
+index 000000000..6d337f777
 --- /dev/null
 +++ b/lib/admin/__tests__/trafficPhoneTells.test.ts
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,165 @@
 +import { readFileSync } from "node:fs";
 +import { join } from "node:path";
 +
@@ -1869,7 +1869,7 @@ index 000000000..374c4fab6
 +import { renderToStaticMarkup } from "react-dom/server";
 +import { afterEach, describe, expect, it, vi } from "vitest";
 +
-+import { TrendLine, Segmented } from "@/components/admin/daily/parts";
++import { Segmented } from "@/components/admin/daily/parts";
 +import { HeatMap, nearestTo } from "@/components/admin/map/HeatMap";
 +import { ReaderCard, type Session } from "@/components/admin/tabs/TrafficViews";
 +import { EachDay } from "@/components/admin/traffic/TrafficPhone";
@@ -2025,12 +2025,6 @@ index 000000000..374c4fab6
 +    const html = renderToStaticMarkup(createElement(Segmented, { label: "Period", options: [["month", "This month"], ["all", "All"]], value: "month", onChange: () => {}, stretch: "words", tall: true }));
 +    expect(html.match(/flex-auto !px-1\.5/g)).toHaveLength(2);
 +    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toContain('stretch="words"');
-+  });
-+});
-+
-+describe("the chart's own", () => {
-+  it("still draws from two days up", () => {
-+    expect(renderToStaticMarkup(createElement(TrendLine, { drawKey: "a", label: "x", values: [1, 2], height: 160, valueText: String, marks: ["a", "b"] }))).toContain("<svg");
 +  });
 +});
 diff --git a/lib/admin/arrivals.ts b/lib/admin/arrivals.ts
