@@ -1,12 +1,12 @@
 # Hand-over: Updates, 2026-12-26
 
-From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. No build is cut yet.
+From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. **The gate said yes, and Android's build 119 is made (December 27, 17:27 UTC): `docs/plans/v2.1/build-119.md`.**
 
 ## The final build, step by step
 
 - **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
 - **Named:** `b52827f4b51475594da4a7c45e13504e364b840a` (December 27, 15:42 UTC), with what was checked on it, and what was not, in `december-29.md`. 80.0 MB packed against 85.0. It took the place of `cb1075f42`, on which the second 83 walks run, and that one of `8c84d4a1c`.
-- **Next:** the Overseer pushes `gate/2.1-8` once more, and the 83 walks run on GitHub on the new commit (`actions/TREE` holds it). The gate's checker reads them and tries by hand the sign-in and the member with no signal. Then `build/119`.
+- **Gated:** 84 of 84 walks on the named commit, and by hand on both apps' exports (`gate-final.md`). **Next:** he walks build 119 on his phone; then the iPhone's build 41, at his typed yes.
 - **The website's copy of the last move** is two patches in `docs/plans/v2.1/desktop/last-mends/`: `last-mends.round.patch`, in round 2, and `after.round.patch`, what its checkers found, both in round 2 with the checker's yes. **One waits for the push after it:** `sent-only-if-taken.round.patch`, small, last in the list.
 - **This chat can be archived once build 119 is cut** (Edgar, December 27: after this last push, calm, and the chats are archived). Nothing lives on its machine alone: the named commit is on the branch, and a folder of it is made again with `git worktree add --detach <folder> b52827f4b`.
 - **A mend after this** is made on top of the named commit, in a folder of its own, never on the branch's line. What is found and is not broken goes into `after.md`.

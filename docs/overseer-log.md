@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 17:29 · Overseer · **Android's build 119 of 2.1 is made** and on his download page (`build-119.md`): the file is whole, signed, and says 2.1. He walks it on his phone
+- 17:28 · Ven, on his page at 16:03 UTC · The week's limit stands at 82%, his own reading. Seen by the Overseer only now; what is left is 2.1's
 - 17:27 · Overseer · Twelve finished chats are closed, at Ven's word of 16:07: five checkers, six builders and Theology's first chat. Each one's hand-over was read, and nothing of theirs was unpushed. Open: 2.1's final build and its gate, the fasts, names and saved verses, lost gifts, the edit, and his own (Company, SSM, the Overseer editor)
 - 17:23 · Overseer · The live website's code is in the branch (`4bfc6e8a5`): 19 places joined by hand, 19,707 tests pass
 - 17:19 · Overseer · Android's build 119 of 2.1 is being cut from `b52827f4b`, by Ven's "Yes, push both" of 12:16

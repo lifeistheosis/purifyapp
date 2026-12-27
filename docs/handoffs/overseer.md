@@ -7,7 +7,7 @@ Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in f
 ## Done
 
 - **The website, three pushes on December 27, each at his typed word:** `46d83cb2c` at 04:36 UTC (the profile, the shop's front page, a money mend), `711110531` at 06:19 (names, a saint's events in History), `419bd40d1` at 16:54 (rounds 2 and 3, with four money mends), at his "yes I want everything live on the website". What was seen: `round-1-live.md`, `two-small-live.md` and `rounds-2-and-3-live.md` in `docs/plans/v2.1/desktop/`. The branch holds `main` since 17:23 UTC. **Every yes for `main` is used up.**
-- **2.1's gate:** yes to `b52827f4b`, 17:14 UTC (`docs/plans/v2.1/gate-final.md`). By his "Yes, push both" (12:16 UTC) Android's build 119 was started from `build/119` at once.
+- **2.1's gate:** yes to `b52827f4b`, 17:14 UTC (`docs/plans/v2.1/gate-final.md`). By his "Yes, push both" (12:16 UTC) Android's **build 119 is made** from `build/119`, 17:27 UTC (`docs/plans/v2.1/build-119.md`).
 - **His yes to the note of 2.1** (06:50 UTC, also without a new chant) and to the two prayers (12:20), which are live.
 - **His notes 63 to 77** are written down, and each row says what is live (`docs/plans/his-notes.md`). The list he made before the bigger plan, line by line: `docs/plans/his-notes/old-list-2026-12-26.md`.
 

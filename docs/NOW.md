@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 28 | His typed yes to the fasts of January, in Theology's chat | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **The gate said yes** to `b52827f4b` (`docs/plans/v2.1/gate-final.md`), and Android's build 119 is cut from it. He walks it on his phone (`docs/PHONE-WALK.md`). Then the iPhone's build, at his typed yes | His |
+| Dec 28 | **The gate said yes** to `b52827f4b` (`docs/plans/v2.1/gate-final.md`), and **Android's build 119 is made** (`docs/plans/v2.1/build-119.md`). He walks it on his phone (`docs/PHONE-WALK.md`). Then the iPhone's build, at his typed yes | His |
 | Dec 29 | 2.1's part of the website, at his "put it live" (`docs/plans/v2.1/december-29.md`, step 6), and 2.1's pictures and words. Then he submits to both stores | Overseer, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
@@ -28,14 +28,14 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 78% on December 27, 14:05 UTC, his own reading; it starts anew on January 1, 08:00 UTC. **2.1 is cut from its named commit, never from the branch's head**, which holds the live website's code. App code may land on the branch, at its checker's yes.
+Cards: `docs/roles/`. The week's limit: 82% on December 27, 16:03 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **2.1 is cut from its named commit, never from the branch's head**, which holds the live website's code. App code may land on the branch, at its checker's yes.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1's final build, session_01VuYTwZYnuFcnSo29xwUN3E, and its gate, session_01VuYTwcRedLF8SJitXJ4pvq, until the build is cut. Names and saved verses (`docs/plans/v2.1/saved-places/`), session_01VuYTwbr8kLr4eT5G61mBaV, until he has chosen | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | 2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E, for what his phone finds. Names and saved verses (`docs/plans/v2.1/saved-places/`), session_01VuYTwbr8kLr4eT5G61mBaV, until he has chosen | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | Lost gifts, saved for January (`docs/plans/v2.1/desktop/gift-days/`), session_01VuYTwaCYHDZArUP9hDjLUR, until it is written down | |
 | Posts | The Orthodox edit (note 77), with him, session_01VuYTwdj9cZW5SxevdV8Ubz | |
