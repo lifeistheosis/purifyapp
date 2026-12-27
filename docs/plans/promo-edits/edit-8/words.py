@@ -148,11 +148,11 @@ def words_at(f):
         m = mask(s, 500, SMALL)
     h, line = heavy(f)
     if h and f not in (43, 150):
-        big = mask(h, 900, HEAVY, 1.6 if line else 0)
-        m = np.maximum(m * (1 - (mask(h, 900, HEAVY) if not line else 0)), big * (.80 if line else 1))
+        big = mask(h, 900, HEAVY, 2.4 if line else 0)
+        m = np.maximum(m * (1 - (mask(h, 900, HEAVY) if not line else 0)), big)
     # how each phrase goes: a few specks, then its letters in pieces, one frame dark between
     if f == 42:
-        m = np.maximum(m * 0, flung(small(41), 42, 6))
+        m = np.maximum(mask(h, 900, HEAVY, 2.4), flung(small(41), 42, 6))
     if f in (44, 46):
         m = np.maximum(tumbled(heavy(42)[0], f), flung(small(41), f, 70 if f == 44 else 150))
     if f in (89, 91):

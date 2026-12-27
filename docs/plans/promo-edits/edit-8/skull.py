@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from look import *
+from words import set_on, words_at
 
 
 def bone():
@@ -109,11 +110,12 @@ def specks(f, n=26):
 
 
 def skull(f):
-    """The opening: the skull in the reference's light of that moment."""
+    """The opening: the skull in the reference's light of that moment, and the words on it."""
     l = paint_skull(f)
     soft = 3.4 * np.exp(-((f - 31) / 4.0) ** 2)                                     # their one breath out of focus
     if soft > .3:
         l = blur(l, soft)
     l = np.clip(l + specks(f) * (1 - blur(l, 6)), 0, 1)
     q = light(l, min(f, 162), amount=.88, clear=.0, sharp=.35, steep=12, con=6, mid=.45)
+    q = set_on(q, words_at(f))
     return tint(np.clip(q + grain(f, .010), 0, 1), min(f, 162))
