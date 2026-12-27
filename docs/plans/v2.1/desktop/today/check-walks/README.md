@@ -19,3 +19,6 @@ What `../check.md` and `../../bible-front/check.md` were looked at with, Decembe
 | `bible.mjs` to `bible4.mjs`, `biblewalk.mjs`, `six.mjs`, `six2.mjs`, `last-bible.mjs` | The Bible's page: every link before and after, its readings, Begin, the reader's place, days of six readings, Back |
 | `guards.mjs <set> [tree]` | Breaks each guard once, sees it red, puts it back: `guards-today*.mjs`, `guards-greeting.mjs`, `guards-bible.mjs` |
 | `pw/` | The repository's own browser tests against each of the two trees |
+| `offline.mjs`, `blankline2.mjs`, `menu.mjs`, `preload.mjs`, `title.mjs`, `dbg.mjs` | Smaller looks along the way: the first try of `offline2.mjs`; the mend for the blank line tried on the page before the builder made it; the header's menu on a short phone; what each page fetches ahead; the Bible's title in every language; the page with its scripts held back |
+
+**Nothing outside was asked.** No walk opened the plans page or a paywall, which open only at a tap; in the free week's window they read, and pressed "Not now". Since then the house's own `walk/lib.mjs` shuts every outside host besides.
