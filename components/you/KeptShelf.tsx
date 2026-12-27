@@ -32,6 +32,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Star } from "@/components/ui/icons/Star";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { cn } from "@/lib/cn";
+import type { LocaleCode } from "@/lib/i18n/locales";
 import type { JournalItem } from "@/lib/journal/feed";
 import type { SavedItem } from "@/lib/saved/feed";
 import { saintNameOf } from "@/lib/saved/passages";
@@ -102,7 +103,7 @@ export function KeptShelf({
   }
 
   return (
-    <section data-you-kept="" aria-labelledby="you-kept-title" className={className}>
+    <section ref={readLetters} data-you-kept="" aria-labelledby="you-kept-title" className={className}>
       <div className="flex items-baseline justify-between gap-3 px-1">
         {heading}
         {total > 0 ? (
@@ -155,14 +156,28 @@ export function KeptShelf({
 }
 
 /**
- * The widest word among the shelf's names, in ems of its face, for each language where it is wider than the narrowest
- * phone's tile takes at 16px: Greek's Readings is 109px, and a tile at 390 has 91. Greek is measured by its journal's
- * first two words, so that the name keeps to two lines. Measured on 2026-12-27; tests/smoke/kept-tiles.spec.ts catches
- * a changed name. One size for every tile of a language, so that they stay alike.
+ * The widest word among the shelf's names, in ems of its face, for each language: Greek's Readings is 109px at 16px, and
+ * a tile at 390 has 91. Greek is measured by its journal's first two words, so that the name keeps to two lines.
+ * Measured on 2026-12-27; tests/smoke/kept-tiles.spec.ts catches a changed name. One size for every tile of a language,
+ * so that they stay alike.
  */
-const WIDEST: Partial<Record<string, number>> = {
-  bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, hu: 6.37, it: 4.7, ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29,
+const WIDEST: Record<LocaleCode, number> = {
+  en: 4.33, ar: 3.53, bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, fr: 4.19, hu: 6.37, id: 3.56, it: 4.7,
+  ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29, ur: 3.08,
 };
+
+/**
+ * An Android phone whose letters are set larger multiplies every size of letters once more, the ones we work out too, and
+ * leaves the boxes. The shelf reads by how much, as it comes and before it is painted: a name's size is then divided by
+ * it where its tile has no room for more, and the tile grows with it, so the count, the picture and the words keep apart.
+ */
+function readLetters(shelf: HTMLElement | null) {
+  if (!shelf) return;
+  shelf.style.fontSize = "100px";
+  const larger = parseFloat(getComputedStyle(shelf).fontSize) / 100;
+  shelf.style.fontSize = "";
+  if (larger > 1) shelf.style.setProperty("--letters", String(larger));
+}
 
 /** One cover on the shelf: the picture, its count in the corner, its name and its newest thing at the foot. */
 function Tile({
@@ -181,20 +196,19 @@ function Tile({
   data: string;
 }) {
   const { locale } = useTranslate();
-  const widest = WIDEST[locale];
   return (
     <li className="w-[calc((100%_-_18px)/3)] md:w-[168px]">
       <Link
         href={href}
         data-kept={data}
-        className="you-tile dark-island tap-press @container relative block h-[130px] overflow-hidden rounded-2xl bg-night-soft"
+        className="you-tile dark-island tap-press @container relative block h-[calc(130px*var(--letters,1))] overflow-hidden rounded-2xl bg-night-soft"
       >
         <CoverArt
           src={cover?.src ?? null}
           fallback={cover?.fallback}
           size={130}
           // With no picture it is the cross: on a phone a small one, between the count and a name of two lines.
-          className={cn("absolute inset-0 h-full w-full object-cover", !cover && "max-md:pb-[48px] max-md:[&_.cross-plate-mark]:size-6")}
+          className={cn("absolute inset-0 h-full w-full object-cover", !cover && "max-md:pb-[calc(48px*var(--letters,1))] max-md:[&_.cross-plate-mark]:size-6")}
           style={{ objectPosition: cover?.focus }}
         />
         <span aria-hidden className="you-tile-shade absolute inset-0" />
@@ -203,7 +217,7 @@ function Tile({
         </span>
         <span className="absolute inset-x-2.5 bottom-2.5 text-start">
           {/* Two lines where it needs them, and never cut: "Your journal" lost its end at 390. */}
-          <span className="-me-1 block break-words max-[340px]:-me-2 max-[340px]:tracking-[-0.02em] font-heading text-[16px] font-bold leading-[1.15] text-paper" style={widest ? { fontSize: `clamp(11px, calc((100cqw - 17px) / ${widest}), 16px)` } : undefined}>
+          <span className="-me-1 block break-words max-[340px]:-me-2 max-[340px]:tracking-[-0.02em] font-heading text-[16px] font-bold leading-[1.15] text-paper" style={{ fontSize: `clamp(11px / var(--letters, 1), (100cqw - 17px) / (${WIDEST[locale]} * var(--letters, 1)), 16px)` }}>
             {name}
           </span>
           <span className="mt-[3px] line-clamp-2 font-sans text-[11px] leading-[1.25] text-paper/75">{detail}</span>
