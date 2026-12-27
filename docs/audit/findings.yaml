@@ -2488,7 +2488,7 @@ findings:
   - id: F-60
     title: A Pro just bought can be written off the row by an event about Plus
     area: billing
-    severity: P2
+    severity: P1
     confidence: confirmed
     status: confirmed
     status_notes: >-
@@ -2496,9 +2496,13 @@ findings:
       changed by it. The webhook reads the member's row and then writes the
       whole of it back. At a step up from Plus to Pro in the App Store two
       events come together, and the one about Plus can put back the "no Pro" it
-      read a moment before. The member has paid for Pro and sees Plus until
-      RevenueCat's next word on Pro. It happened 6 times in 20 on a bench that
-      is slower than the real thing, so the true share is lower and not known.
+      read a moment before. The member has paid for Pro and keeps Plus to the
+      end of the plan they came from; then they have nothing until Pro renews,
+      most of a year on a yearly plan. Measured again at 04:30 UTC: when the
+      event about Plus lands within about a third of the time that one event
+      takes behind the payment, the Pro was lost 142 times of 144; further
+      apart, or the other way round, hardly ever. How near the two land in
+      life is not known here. Raised to P1 for what it costs.
       Cure without SQL: an event about Plus writes only the days and the source
       of Plus, and never the day of Pro.
     evidence: app/api/billing/revenuecat/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Older than the mend"

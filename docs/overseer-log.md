@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:31 · Overseer · Theology on a computer looked at and shown to Ven, on his page (`asks/theology-computer`): all nine subjects on the first screen, no new word, a phone unchanged.
+- 04:30 · Checker · The gift: yes, now that the mend of F-58 lies under it. Two sentences of its step left to mend. And F-60, an older fault that is live, costs more than first told: raised to P1. Its owner stands since 04:15, and its mend goes first.
+- 04:24 · Admin · Two things. Traffic on a phone is finished, and goes to a checker (`docs/plans/v2.1/desktop/traffic/`). And the plan for the gifts that get lost is in (F-53, `docs/plans/v2.1/desktop/gift-days/`): a gift's day is used only on a day that nobody paid for, without SQL. Read by the Overseer: right, and it may be built.
+- 04:24 · Suggestions · Theology on a computer is drawn, with the page frame the old pages wear next (`docs/plans/v2.1/suggestions/notes/75-theology-computer/`). Job is being drawn.
+- 04:23 · Ven, in this chat · "put it live and keep going". His word for one push: round 1 with the money mend, `46d83cb2c`, tree f1b47061.
+- 04:22 · Ven · On his page: Yes, a reader with no name goes by their handle. Yes to mending the gifts that get lost. On Orthodox History, Maybe: "just keep the line clear early on" (04:23), passed on in his own words; it is drawn again and he sees it once more.
 - 04:15 · Updates · The chapter's end is mended for the apps' 2.1 too (`5bb952d87`): a scroll in an open sheet no longer opens the next chapter behind it. Walked in the app's own export; not on a real iPhone.
 - 04:17 · Theology · All twelve lines of bishops are in: Bulgaria (33, back to 870) and Romania (60, back to 1359) were the last. Each passes its check. Next, one page of questions for a priest.
 - 04:19 · Overseer · The saints' three icons of Mount Athos leave a reader's own card too, with three older ones that stood on both lists.
