@@ -4,8 +4,8 @@ For the Overseer, on the day the tree is whole. He gets a few lines and one shee
 
 ## Asked, each typed in the chat
 
-1. **The four money mends** (`pro-beside-plus/`). F-60 brings two things to look at: one new short email, "You already have Plus" (`pro-beside-plus/after-check-emails.jpg`, subject "About your free trial of Plus", with one changed sentence in another), and one line of `.claude/rules/data.md`: "Entitlements are written by the service role alone. An event or a grant writes only the columns it speaks for." F-61 brings one new line on his own phone. F-66 and F-64 bring nothing to see. Before the push his one paste must say that the server may mark a gift (`one-sitting/`).
-2. **"Put it live."**
+1. **The four money mends** (`pro-beside-plus/`). F-60 brings two things to look at: one new short email, "You already have Plus" (`pro-beside-plus/after-check-emails.jpg`, subject "About your free trial of Plus", with one changed sentence in another), and one line of `.claude/rules/data.md`: "Entitlements are written by the service role alone. An event or a grant writes only the columns it speaks for." F-61 brings one new line on his own phone. F-66 and F-64 bring nothing to see. That the server may mark a gift was seen from outside on December 27 (`README.md`, day 1), so the push does not wait for his paste. **Answered December 27, 14:46 UTC, with 2: "yes I want everything live on the website".**
+2. **"Put it live."** Answered, the same words: one push, round 2 and all of round 3 that has its checker's yes.
 3. **Small, and it can wait:** a pasted link of 51 works and of Nicaea's three documents shows a listed work as its small picture, today already. Advice: leave it, since the page itself shows the same picture (`docs/plans/saints/heritage-list/check.md`, "Small", 1).
 
 ## Shown
