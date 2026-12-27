@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 14:22 · Gate, then Overseer · A member on Plus with no signal is told they have no Plus: found by touch, older than 2.1 (1.9 and 2.0 have it). It shuts out a reader who pays, so it goes into 2.1's last move, small or not at all; the gate walks it both ways. The first full run of the gate on `8c84d4a1c` is over, all green
+- 14:20 · Overseer · The Bible's front page is a round of its own (`desktop/bible-front/`, tree `97ac8cb2`): proved whole but for the page dates, 19,636 tests, the website builds. The drawing's chat is closed. Orthodox History is whole with its app build and walk (14:15)
+- 14:13 · Overseer · St. George on what readers send out: given to Theology and Job's builder as one small patch of its round (`theology-job/saint-george.patch`)
+- 14:05 · Ven, on his page · Yes to the Bible's front page as drawn. Yes to the old icon of St. George on readers' cards
 - 14:06 · Checker · The one paste that gives lost paid days back (`pro-beside-plus/give-back.sql`): yes, after 900 made-up lives; nobody gets a day too many. It writes, so it waits for his own typed yes once the mends are live
 - 13:58 · Updates · Theology on a computer and Walking with Job are built whole (`desktop/theology-job/README.md`): as drawn, with a sharper picture of Christ of Sinai; 19,632 tests pass. A fresh checker reads it once round 2 is whole
 - 13:57 · Overseer · One line more for 2.1's last move, if the commit is not named yet: "{}" in red at a sign-in when the accounts' server is down becomes "Something went wrong. Try again in a moment." After it nothing more goes in, unless it loses a reader's things, shuts one out or touches money

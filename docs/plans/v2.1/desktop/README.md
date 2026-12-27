@@ -44,7 +44,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 2. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores.
 3. **December 30: Theology on a computer and Walking with Job,** at their checker's yes.
 4. **December 31: nothing.** The free week ends and 2.1 opens that night.
-5. **After January 1,** each on a day of its own: the front page (his priest's words, then 20 languages), Today's first screen, the Bible's front page (at his yes), Orthodox History (over the front page).
+5. **After January 1,** each on a day of its own: the front page (his priest's words, then 20 languages), Today's first screen, the Bible's front page (his yes, December 27, 14:05 UTC: `bible-front/`), Orthodox History (over the front page).
 
 So the checkers of Today and of Orthodox History start once 2.1's build is cut: neither can go up before January 1, and until then the last fifth of his week is 2.1's.
 
