@@ -5651,6 +5651,9 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  display: inline-grid;
  grid-template-columns: minmax(4px, 14px) auto minmax(4px, 14px);
  padding: 0;
+ /* Its words step down together where the phone's larger letters are wider
+    than the bar (lib/whatsNew/tourBarFit.ts); 1 everywhere else. */
+ font-size: calc(15px * var(--tour-letters, 1));
 }
 .tour-bar-card .tour-next {
  grid-template-columns: minmax(12px, 18px) auto minmax(12px, 18px);
@@ -5661,11 +5664,11 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 @media (max-width: 340px) {
  .tour-bar-card .tour-next,
  .tour-bar-card .tour-quiet {
-  font-size: 14px;
+  font-size: calc(14px * var(--tour-letters, 1));
  }
 }
 .tour-count {
- font-size: 13px;
+ font-size: calc(13px * var(--tour-letters, 1));
  font-weight: 500;
  line-height: 18px;
  white-space: nowrap;
