@@ -39,8 +39,8 @@ const WHO = {
 };
 const NAMES = Object.keys(WHO).filter((n) => !only || n.includes(only));
 
-// ── What each thing does, one after the other: worked out here ──
-const near = (a, b, by = 0.004) => (a === null || b === null ? a === b : Math.abs(a - b) < by);
+// ── What each thing does, one after the other: worked out here. Half an hour is no difference: the last ones play minutes after they were made ──
+const near = (a, b, by = 0.02) => (a === null || b === null ? a === b : Math.abs(a - b) < by);
 const start = (e) => ({ plus: e?.plus_until ? (new Date(e.plus_until).getUTCFullYear() >= 2900 ? LIFE : daysFrom(e.plus_until)) : null, pro: e?.pro_until ? daysFrom(e.pro_until) : null, src: e?.plus_source ?? null });
 /** The guards of the table: Plus for life stays, and a free week stands in when both plans are over. */
 const guard = (s, w) => { if (w.life) s.plus = LIFE; if (Math.max(s.plus ?? -1, s.pro ?? -1) < 0.04) { if (w.week === "running") { s.plus = WEEK; s.src = "comp"; } else if (w.week === "kept") { s.plus = 7; s.src = "comp"; w.week = "begun"; } else if (w.week === "begun") { s.plus = 7; s.src = "comp"; } } };
@@ -60,8 +60,10 @@ function does(s, op, w) {
 }
 const orders = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((r) => [x, ...r])));
 const both = (list) => { const i = list.findIndex((o) => o.is === "word" && o.pro && o.until < 0.01 && o.followed === undefined); return i < 0 ? [list] : [true, false].flatMap((followed) => both(list.map((o, k) => (k === i ? { ...o, followed } : o)))); };
+/** What RevenueCat knows of them: all of it from the start, whichever word lands first (lib.mjs, happens). */
+const knows = (ops, w) => ops.filter((o) => o.is === "word").at(-1)?.after ?? w.pays;
 /** Every row that these things leave, in any order. */
-const ends = (from, ops, w) => orders(ops).flatMap(both).map((list) => { const s = { ...from }, now = { week: w.week, life: from.plus === LIFE, pays: w.pays }; for (const op of list) { if (op.is === "word") now.pays = op.after ?? now.pays; does(s, op, now); } return s; });
+const ends = (from, ops, w) => orders(ops).flatMap(both).map((list) => { const s = { ...from }, now = { week: w.week, life: from.plus === LIFE, pays: knows(ops, w) }; for (const op of list) does(s, op, now); return s; });
 const like = (a, b) => near(Math.max(0, a.plus ?? 0) >= 20_000 ? 1 : Math.max(0, a.plus ?? 0), Math.max(0, b.plus ?? 0) >= 20_000 ? 1 : Math.max(0, b.plus ?? 0)) && near(Math.max(0, a.pro ?? 0), Math.max(0, b.pro ?? 0)) && (a.plus === LIFE) === (b.plus === LIFE);
 const says = (s) => `plus ${s.plus === LIFE ? "for life" : s.plus === null ? "none" : s.plus > 20_000 ? "for good" : s.plus.toFixed(1)}, pro ${s.pro === null ? "none" : s.pro.toFixed(1)}, "${s.src}"`;
 
@@ -117,9 +119,9 @@ for (const x of plays) {
   if (x.open.some((c) => !c)) x.lie ??= "a gift could not be opened in the end"; const right = ends(x.from, x.ops, w); x.right = right;
   if (!x.lie && right.some((s) => like(s, x.is))) { tally.good += 1; continue; }
   // One gift written, written over by a store, and written again.
-  const words = x.ops.some((o) => o.is === "word"); const again = words && x.ops.filter((o) => o.is === "gift").some((g) => orders([...x.ops, g]).flatMap(both).some((list) => { const s = { ...x.from }, now = { week: w.week, life: x.from.plus === LIFE, pays: w.pays }; let seen = 0, wiped = false; for (const op of list) { if (op === g && ++seen === 2 && !wiped) return false; if (op.is === "word") { now.pays = op.after ?? now.pays; } const was = s[g.tier]; does(s, op, now); if (seen === 1 && op.is === "word" && (s[g.tier] ?? 0) < was) wiped = true; } return like(s, x.is); }));
+  const words = x.ops.some((o) => o.is === "word"); const again = words && x.ops.filter((o) => o.is === "gift").some((g) => orders([...x.ops, g]).flatMap(both).some((list) => { const s = { ...x.from }, now = { week: w.week, life: x.from.plus === LIFE, pays: knows(x.ops, w) }; let seen = 0, wiped = false; for (const op of list) { if (op === g && ++seen === 2 && !wiped) return false; const was = s[g.tier]; does(s, op, now); if (seen === 1 && op.is === "word" && (s[g.tier] ?? 0) < was) wiped = true; } return like(s, x.is); }));
   if (!x.lie && again) { tally.wiped += 1; continue; }
-  const gone = x.ops.filter((o) => o.is === "gift"); const lost = gone.find((o) => ends(x.from, x.ops.filter((y) => y !== o), w).some((s) => like(s, x.is)));
+  const gone = x.ops.filter((o) => o.is === "gift" && ends(x.from, x.ops.filter((y) => y !== o), w).some((s) => like(s, x.is))); const lost = gone.find((o) => named(o) || doubted(o)) ?? gone[0]; // Of two gifts as long as each other either may be the one: the log says which.
   if (!x.lie && lost && named(lost)) { tally.named += 1; continue; }
   if (!x.lie && lost && doubted(lost)) { tally.doubt += 1; x.why = `the gift of ${lost.days} of ${lost.tier} is gone: it was taken as written already, and the log says "may be there"`; wrong.push(x); continue; }
   tally.bad += 1; K.bad += 1; x.why = lost ? `the gift of ${lost.days} of ${lost.tier} is gone, and nobody is told` : "none of the orders"; wrong.push(x);

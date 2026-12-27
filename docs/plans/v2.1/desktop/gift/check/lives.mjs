@@ -16,7 +16,8 @@
 //
 //   LIVES=240 DAYS=100 SEED=1 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> lives[:part] --built
 //   One plan of each kind at a time, as the app sells them: two of one kind are F-69. SHOW=n prints n wrong lives in full,
-//   ONLY=274,296 lives those alone, and SQLS=<a folder> takes the count and the statement from there.
+//   ONLY=274,296 lives those alone, SQLS=<a folder> takes the count and the statement from there, and CROSS=1 lets the
+//   words of two plans land in the same instant in any part.
 import { readFileSync } from "node:fs";
 import { call, check, claim, end, faults, gift, happens, later, logged, mails, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
 
@@ -37,7 +38,7 @@ const word = async (l, type, s, { more = {}, known = {}, quiet = false } = {}) =
   if (!quiet) l.said.push(`day ${day}: ${type.toLowerCase()} of ${s.kind} by ${NAME[s.shop]}${s.trial ? ", on trial" : ""}, to ${days(s.until)} days from then`); return { plan: s.kind, e };
 };
 const buys = (l, kind, shop, len, trial = false) => { const s = { kind, shop, len: trial ? 30 : len, trial, start: Date.now(), until: Date.now() + (trial ? 7 : len) * DAY, renewing: true, live: true }; l.subs = l.subs.filter((x) => x.live || x.kind !== kind || x.shop !== shop); l.subs.push(s); return s; };
-const back = async (l, s) => { s.live = false; s.refunded = true; s.renewing = false; s.until = Date.now() - 1000; return [await word(l, "CANCELLATION", s, { more: { cancel_reason: "CUSTOMER_SUPPORT", price: -5 } }), await word(l, "EXPIRATION", s, { more: { expiration_reason: "CUSTOMER_SUPPORT" } })]; };
+const back = async (l, s) => { l.back = day; s.live = false; s.refunded = true; s.renewing = false; s.until = Date.now() - 1000; return [await word(l, "CANCELLATION", s, { more: { cancel_reason: "CUSTOMER_SUPPORT", price: -5 } }), await word(l, "EXPIRATION", s, { more: { expiration_reason: "CUSTOMER_SUPPORT" } })]; };
 
 /** What comes on this day, by itself and by chance. */
 async function today(l) {
@@ -74,7 +75,7 @@ async function today(l) {
 /** The website is told, and told again while it refuses. In `crossed` two plans' words go off together, and some come twice. */
 const tellIt = async (w) => { for (let i = 0; i < 5; i += 1) { words += 1; const r = await tell(w.e); if (r.status === 200) return; refused += 1; await wait(100); } throw new Error(`${w.e.type} was never taken`); };
 async function deliver(l, out) {
-  if (part !== "crossed") { for (const w of out) await tellIt(w); return; }
+  if (part !== "crossed" && !process.env.CROSS) { for (const w of out) await tellIt(w); return; }
   const lane = (kind) => out.filter((w) => w.plan === kind), run = async (ws) => { for (const w of ws) { await wait(l.r() * 40); await tellIt(w); } };
   await Promise.all([run(lane("plus")), run(lane("pro"))]); for (const kind of ["plus", "pro"]) { const w = lane(kind).at(-1); if (w && chance(l, 0.25)) { l.said.push(`        (word of ${kind} once more)`); await tellIt(w); } }
 }
@@ -132,19 +133,20 @@ async function giveBack() {
   const twice = (await sql(here("pro-beside-plus/give-back.sql").replace(/;\s*$/, ""))).split("\n").filter(Boolean); check(!twice.length, `a second time it finds nobody: ${twice.length}`); end(); process.exit();
 }
 
-/** The day's own emails, and who had a reason to get one. */
+/** The day's own emails, and who had a reason to get one. A letter is remembered by the last day it speaks of, so that day moves too. */
 async function emails() {
+  await sql(`update public.email_sends set dedupe_key = '~' || left(dedupe_key, length(dedupe_key) - 10) || (right(dedupe_key, 10)::date - 1)::text where dedupe_key ~ '^(plus_ending|plus_ended|trial_ending):.*[0-9]{4}-[0-9]{2}-[0-9]{2}$'; update public.email_sends set dedupe_key = substr(dedupe_key, 2) where left(dedupe_key, 1) = '~'`);
   const r = await call("/api/cron/lifecycle", { method: "GET", headers: { "x-cron-secret": process.env.CRON_SECRET ?? "" }, timeout: 240_000 }); if (r.status !== 200) throw new Error(`the day's emails were answered ${r.status}: ${r.text.slice(0, 200)}`);
   const all = await mails(), fresh = all.slice(seen.mails ?? 0); seen.mails = all.length; const of2 = new Map(); for (const m of fresh) for (const to of [m.body.to].flat()) of2.set(to, [...(of2.get(to) ?? []), m.body]);
   const now = await rows("select user_id, plus_until, pro_until, auto_renew, billing_issue_at from public.entitlements"), by = new Map(now.map((x) => [x.user_id, x]));
   for (const l of lives) { if (l.wrong) continue; const row = by.get(l.p.id), plus = of(l, "plus"), pro = of(l, "pro"), top = pro ?? plus, T = Date.now(), calm = (s) => s && s.trouble === undefined; const say = (k, what) => { seen[k] = (seen[k] ?? 0) + 1; (l.odd ??= []).push(`day ${day}: ${what}`); (oddly[k] ??= []).push(l); };
     for (const m of of2.get(l.p.email) ?? []) {
-      if (/tell us why/i.test(m.subject)) { seen.asks = (seen.asks ?? 0) + 1; const own = l.subs.filter((s) => s.off && day - s.off.day <= 3 && !s.off.asked); if (own.length) own[0].off.asked = true; else say("askedWrong", "asked why they leave, and they turned nothing off themselves"); }
+      if (/tell us why/i.test(m.subject)) { seen.asks = (seen.asks ?? 0) + 1; const own = l.subs.filter((s) => s.off && day - s.off.day <= 3 && !s.off.asked); for (const s of own) s.off.asked = true; if (!own.length) say(day - (l.back ?? -9) <= 3 ? "askedBack" : "askedWrong", "asked why they leave, and they turned nothing off themselves"); }
       const told = m.subject.match(/^Your (Plus|Pro) ends in three days$/); if (told) { seen.tolds = (seen.tolds ?? 0) + 1; const s = told[1] === "Pro" ? pro : plus; if (s) s.told = true; if (!s || s.renewing || s.until - T > 3.2 * DAY) say("toldWrong", `told that ${told[1]} ends in three days, and ${s ? `it ${s.renewing ? "renews" : `runs ${days(s.until)} days`}` : "they have none"}`); }
     }
     // Asked within three days of turning off the highest plan they have; told in its last three days.
     if (top?.off && !top.off.trial && !top.off.asked && calm(top) && day - top.off.day === 3 && !top.renewing && !(pro && plus && top === plus)) say("notAsked", `not asked, three days after they turned off the ${top.kind} they have`);
-    if (calm(top) && !top.renewing && top.until - T < DAY * 1.01 && !top.told && !(pro && plus && plus.until > pro.until)) say("notTold", `not told that ${top.kind} ends`);
+    if (calm(top) && !top.renewing && top.until - T < DAY * 1.01 && !top.told && !(pro && plus && plus.until > pro.until)) say(l.subs.some((s) => s.gone && Math.abs(s.gone - Date.parse(row?.plus_until ?? 0)) < CLOSE) ? "notToldOld" : "notTold", `not told that ${top.kind} ends`);
     if (pro && calm(pro)) { seen.marks = (seen.marks ?? 0) + 1; if (row?.auto_renew !== pro.renewing) say(pro.until - T < DAY ? "markLastDay" : "markWrong", `Pro ${pro.renewing ? "renews" : "is off"}, and the row says ${row?.auto_renew}`); if (row?.billing_issue_at) say("cardWrong", "no card of Pro failed, and the row says that one did"); }
     if (!pro && plus && calm(plus) && row?.billing_issue_at) say("cardPlus", "their Plus is paid, and the row says that a card failed");
     if (!pro && plus && !calm(plus) && !row?.billing_issue_at) say("cardMissed", "the card of their Plus failed, and the row does not say so");
@@ -153,7 +155,7 @@ async function emails() {
 
 // ── What came of it ──
 if (part === "stays") {
-  const K = { askedWrong: "asked why they leave, who turned nothing off", toldWrong: "told that a plan ends, which goes on", notAsked: "not asked, who turned their highest plan off", notTold: "not told that their plan ends", markWrong: "days on which the row was wrong about Pro's renewal", markLastDay: "the same, in Pro's last day", cardWrong: "days with a failed card on the row, and Pro is paid", cardPlus: "days with a failed card on the row, and their Plus is paid", cardMissed: "days on which a failed card of their Plus is not on the row" };
+  const K = { askedWrong: "asked why they leave, who turned nothing off", askedBack: "the same, but they had just had their money back for Pro, and the Plus beneath it is off", toldWrong: "told that a plan ends, which goes on", notAsked: "not asked, who turned their highest plan off", notTold: "not told that their plan ends", notToldOld: "the same, while the row holds the day of the Plus that Pro took the place of in the App Store", markWrong: "days on which the row was wrong about Pro's renewal", markLastDay: "the same, in Pro's last day", cardWrong: "days with a failed card on the row, and Pro is paid", cardPlus: "days with a failed card on the row, and their Plus is paid", cardMissed: "days on which a failed card of their Plus is not on the row" };
   check(!["askedWrong", "toldWrong", "notAsked", "notTold", "markWrong"].some((k) => seen[k]), `the day's emails, ${LAST} times: ${seen.asks ?? 0} times asked why they leave, ${seen.tolds ?? 0} times told that a plan ends, ${seen.marks ?? 0} days of a Pro`);
   for (const [k, what] of Object.entries(K)) if (seen[k]) { note(`  ${seen[k]} times: ${what}`); for (const l of [...new Set(oddly[k])].slice(0, SHOW)) note(`life ${l.n} of seed ${SEED}: ${l.odd.slice(0, 4).join("; ")}\n        ${l.said.slice(-16).join("\n        ")}`); }
 }

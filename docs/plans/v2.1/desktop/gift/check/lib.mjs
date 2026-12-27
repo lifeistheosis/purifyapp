@@ -99,7 +99,7 @@ export const phone = (owner) => sql(`delete from public.push_subscriptions where
 export const rung = async () => { const ece = createRequire(`${process.env.TREE}/package.json`)("http_ece"); return (await door("/rung")).filter((r) => r.to === mine).map((r) => ({ at: r.at, ...JSON.parse(ece.decrypt(Buffer.from(r.sealed, "base64"), { version: "aes128gcm", privateKey: browser, authSecret: seal }).toString()) })); };
 /** The clock goes on by so many days: every date in these tables goes back by as many, with no trigger woken. */
 export const later = async (days) => { await door("/bought", { days }); return sql(`begin; set local session_replication_role = replica;
-  update public.entitlements set plus_until = case when plus_until < '2900-01-01' then plus_until - interval '${days} days' else plus_until end, pro_until = pro_until - interval '${days} days', updated_at = updated_at - interval '${days} days';
+  update public.entitlements set plus_until = case when plus_until < '2900-01-01' then plus_until - interval '${days} days' else plus_until end, pro_until = pro_until - interval '${days} days', billing_issue_at = billing_issue_at - interval '${days} days', updated_at = updated_at - interval '${days} days';
   update public.plus_weeks set starts_at = starts_at - interval '${days} days', ends_at = ends_at - interval '${days} days', prior_plus_until = prior_plus_until - interval '${days} days', settled_at = settled_at - interval '${days} days';
   update public.gifts set created_at = created_at - interval '${days} days', claimed_at = claimed_at - interval '${days} days'; commit;`); };
 
