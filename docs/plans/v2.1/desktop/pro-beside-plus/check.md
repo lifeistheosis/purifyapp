@@ -2,6 +2,71 @@
 
 Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as it was.
 
+## F-61, a longer Plus under a shorter Pro: `longer-plus.patch`
+
+**Over `main` as it stands, on top of `after-check.patch`, tree `0dfb8acfe0c35a5caf80dd06c0b8e4f64da42c82`: yes.** December 27, 2026, 11:03 UTC, by a checker who built none of it. It is the patch at `edfb450c2`.
+
+**In round 2, tree `9b1eff86425d45697e9625ab0cbbdddbd4306ce7`: yes, too.** Its eight files are the same there, letter for letter, and so they are in the round's newest tree, `b9efb9a39c6e9aec3139da30dd4798a29a112156`.
+
+**In short.** Whoever pays for Plus and takes a shorter Pro on top of it keeps their Plus when that Pro is over, to its own last day. I let made-up members live day after day through the real webhook: they buy, renew, turn off, get their money back, have a card that fails, step up and down, in three stores. On every single day their row was held against what they had paid for. **1,480 lives, and nobody lost a paid day, or was given one too many, without his phone ringing.** On today's live site 27 of 80 such lives lose some, and nobody hears of it.
+
+### What was asked, and what I found
+
+| | Word | How I know |
+|---|---|---|
+| Pro is over: the Plus they paid for stands, by its own store, with its own renewal | **Yes** | 530 lives of 60 to 100 days, each word as it happens; 350 more where two plans' words land in the same instant, in any order, some of them twice (`lives.mjs`, `well` and `crossed`). My older trial of a plan's end, in eight moods of RevenueCat: 256 of 256 (`plan-ends`, `ends`) |
+| RevenueCat is silent on that very day | **Yes** | 300 lives, silent seven times in ten: no paid day went that his phone did not ring for (`silent`) |
+| Nothing comes back that was given back, or that Pro took the place of in the App Store | **Yes** | The same lives hold it, and its builder's own trial on my bench: 12 of 12 |
+| Something newer lands a moment after the end: a renewal, a refund, a gift, Plus for life, a second Pro | **Yes** | The newer one stands, 16 of 16 each (`plan-ends`, `cross`) |
+| A free week that waits | **Yes** | 200 lives. It began 120 times, 11 of them beside a Plus that was put back a moment later. That week is wasted, no day is lost, and its builder names it |
+| What they read on their own plan page | **Yes** | In a browser, on round 2's build: Pro and its day while it runs, then Plus and its own last day (`plan-page.mjs`, 6 of 6). The apps in readers' hands take each day for its own plan too: read in their code |
+| The day's emails | **Yes** | None says that everything has ended (`plan-ends`, `mail`) |
+| F-58 and F-60 still hold | **Yes** | `two-words` 330 of 330 with a row and 270 of 270 for a first plan, `trial` 15, `unread` 24, `ahead` 7; `pro-beside-plus` 32, `cannot-say` 56, `breaking` 32 |
+| Everywhere else the new write does what today's does | **Yes** | `same.mjs` with a seed of my own: 3,000 members and their twins, 6,847 words, the same row each time but for this mend |
+| Plus for life is untouched | **Yes** | Asked 747,450 times: 0 differ (`for-life.mjs`) |
+| The gift, in round 2 | **Yes** | My walks of the gift on that build: `who`, `once`, `none`, `keeps`, `truth` and `crossing` stand where they stood before it. What fails there is named already: a Pro bought, or a second gift opened, in the same moment (F-66, next on my list), gift days under a store's next word (F-53), and one line of `truth` that may wait |
+| The apps in readers' hands | **Yes** | `apps-compat.mjs` passes for 1.9 and 2.0 |
+| Types, lint, unit suite, the website's build, in round 2's tree | **Yes** | 0 errors, 0 errors, 19,534 pass and none fails, it builds |
+| The tests hold it | **Yes** | 50 guards broken once each: 48 turn a test red. The other two only make its one hour longer or shorter (`breaks.mjs f61`) |
+
+**Three of the 1,480 lost something, and not by this patch:** Plus given for good, before the paywall, to readers who then bought Plus after all. The store's day takes its place, as today. That is F-53's.
+
+### What its builder asked me to look at
+
+**A Plus given back in the very hour that Pro ends, of which no word reached us:** right as it is. RevenueCat sends two words of a refund, and a refused one again, so it takes all of them lost, and Pro over within that hour. Then no day is changed and his phone rings. After the hour its list is followed (40 of 40).
+
+The rest of my ten lines: test money gives Plus by the website's own rule, so that testing works. Two plans of one kind (F-69) fail in the same six lines on today's live code, so not by this patch.
+
+### Left, and small. None holds it
+
+1. **The plan page names the wrong store for Pro.** We turn their old Plus off, its store sends word of it, and the page then says "Access via Google Play" of a Pro billed on the website, until Pro renews. The email three days before an end sends them to that store as well. So it is on the live site today. `not-leaving.patch` (F-64) stops that same word from touching the renewal and the failed card: the store's name belongs with those two.
+2. **"Would you tell us why?"** names the later of the two days (`lib/email/lifecyclePlan.ts:190`). Whoever turns Pro off with a longer Plus beneath it reads that their Plus "is set to end" on the last day of Plus, and nothing of Pro. True when that Plus is off as well, and beside the point.
+3. **One ring for nothing.** A Pro from the App Store that took the place of a Plus is given back: two words come in one moment, the first settles it, the second finds the row just written and rings. Once in the 421 ends of the longest run.
+4. No test holds the hour itself (`LIST_LAG_MS`).
+5. If the server stops between its answer and the look at RevenueCat, that look is lost and nobody is told. The day kept on the row stands. So it is with every such step here.
+
+### The count and the statement for those hit before (`what-the-stores-say.sql`, `give-back.sql`)
+
+**It gives nobody a day too many, and may be pasted once the mends are live, at Edgar's own typed yes, since it writes on production.** I would change one line first, or it can pass somebody by.
+
+- **Tried over today's live code,** on random lives and not on cases picked for it. 300 lives of 70 days: 60 had lost paid days, it found the 60, put all right and touched none of the other 240. 300 lives of 100 days: 35 of 37. A second time it finds nobody.
+- **The two it missed** had stepped down from Pro to Plus inside the App Store, and word of that Pro's end came with the payment for Plus. Both queries take any word of Pro in that hour for "Pro took the place of this Plus". Which of the two began later tells them apart: in both files `coalesce(w.paid_from, w.event_at) >= n.paid_from - interval '1 hour'` in place of `w.event_at >= n.event_at - interval '1 hour'`. With that line the missed ones are found, and in a third set of 300 lives 50 of 50, with nobody else touched.
+- **How often it can happen:** RevenueCat's own page names only the payment for the new plan at a step down, so perhaps never. The line costs nothing.
+- A plan that moved to another account is in no kept word (`TRANSFER` is not kept). Its old account could be given its days as well, if a Pro there had written over them. Each name is in the answer he gets.
+
+### Not checked
+
+The real RevenueCat, above all how far its list comes behind its own words in life. Whether the App Store and Google do what its pages say. Production: whether anybody was hit. The apps' export: the patch touches no page, style or code of theirs.
+
+### To see it again
+
+```
+LIVES=300 DAYS=100 SEED=11 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> lives:well --built      (or crossed, silent, weeks, forever)
+LIVES=300 DAYS=70 SEED=21 node docs/plans/v2.1/desktop/gift/check/run.mjs <a tree without the mends> lives:give-back --built
+node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> plan-ends plan-page --built
+node docs/plans/v2.1/desktop/gift/check/breaks.mjs f61 <the tree>
+```
+
 ## F-60 and what goes with it: `after-check.patch`
 
 **Over `main` as it stands (`711110531`), tree `5be162f865b7755bd6396c0ec26658b81894a9dd`: yes.** December 27, 2026, 08:01 UTC, by a checker who built none of it. It is the patch at `df7ac3436`.
