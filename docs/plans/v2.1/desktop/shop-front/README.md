@@ -20,7 +20,7 @@ His yes and the plan, with the reason for each choice: `docs/plans/shop/front-pa
 
 ## Where it differs from the drawing
 
-- **The other lists' card changed too** (`img/list.jpg`). The plan's point 4 asks for it, but the drawing he said yes to showed the front page alone. **Show him that picture.**
+- **The other lists' card changed too** (`img/list.jpg`). The plan's point 4 asks for it, but the drawing he said yes to showed the front page alone. **He saw that picture and said yes to it** (December 27, 00:54 UTC, in the Overseer's chat).
 - **"Email me"** is a quiet button in the last row. The drawing showed guests only.
 - **The icon at the top says "Last one"** when it is the last, as its card does everywhere else. The drawing's shop had no such case.
 - **Past four stores** one row, "All stores", opens the list. Today there is one store.

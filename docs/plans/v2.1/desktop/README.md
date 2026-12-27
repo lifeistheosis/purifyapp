@@ -62,7 +62,7 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | Thing | Builder | State |
 |---|---|---|
 | Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
-| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. The card of the other lists (`shop-front/img/list.jpg`) is with him since 00:49 UTC |
+| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. The card of the other lists has his yes too (00:54 UTC) |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/` |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |
