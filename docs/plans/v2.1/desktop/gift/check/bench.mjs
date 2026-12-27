@@ -52,7 +52,7 @@ const REVOKED = new Set(); // sessions ended at the auth server
 async function person(p) {
   const u = { aud: "authenticated", role: "authenticated", user_metadata: { full_name: p.name }, app_metadata: { provider: "google", providers: ["google"] }, identities: [{ provider: "google" }], factors: [], created_at: "2026-10-14T00:00:00Z", last_sign_in_at: "2026-12-26T12:00:00Z", ...p };
   PEOPLE.set(u.id, u);
-  const r = await run(`insert into auth.users (id, email, created_at) values (${lit(u.id)}, ${lit(u.email)}, '2026-10-14') on conflict (id) do update set email = excluded.email; insert into public.profiles (id, display_name) values (${lit(u.id)}, ${lit(p.name)}) on conflict (id) do update set display_name = excluded.display_name;`);
+  const r = await run(`insert into auth.users (id, email, created_at) values (${lit(u.id)}, ${lit(u.email)}, ${lit(u.created_at)}) on conflict (id) do update set email = excluded.email; insert into public.profiles (id, display_name) values (${lit(u.id)}, ${lit(p.name)}) on conflict (id) do update set display_name = excluded.display_name;`);
   if (r.error) console.log("person:", r.error[2]);
   return u;
 }

@@ -4,7 +4,7 @@
 //
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> <trial ...> [--built]
 //
-//   A trial is a file beside this one, such as pro-beside-plus. It ends with "n pass, n fail", and with 1 if any failed.
+//   A trial is a file beside this one, such as pro-beside-plus, or a part of one: new-reader:steps. It ends with "n pass, n fail", and with 1 if any failed.
 //   --built   serves the tree's finished build instead (made with NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321).
 //   A bench already up: BENCH_PORT=55321 SITE_PORT=3223 before the command. The tree needs its node_modules.
 //   It wants a cloud chat's machine: root, and Postgres 16. No key of ours is read.
@@ -39,5 +39,5 @@ const said = (name) => fs.readFileSync(path.join(logs, `${name}.txt`), "utf8");
 for (let i = 0; ; i++) { if (/^up$/m.test(said("bench")) && !(await free(PORT))) break; if (i > 90) { console.log(`not up after 90 s:\n${said("bench")}\n${said("site").slice(-2000)}`); process.exit(2); } await new Promise((r) => setTimeout(r, 1000)); }
 console.log(said("bench").split("\n").filter((l) => /^(migrations|  missed)/.test(l)).join("\n"));
 let bad = 0;
-for (const t of trials) { console.log(`\n== ${t}`); const r = spawnSync(process.execPath, [path.join(HERE, `${t.replace(/\.mjs$/, "")}.mjs`)], { stdio: "inherit", env: { ...env, SITE: `http://localhost:${PORT}` } }); if (r.status) bad = 1; }
+for (const t of trials) { console.log(`\n== ${t}`); const [name, part] = t.split(":"); const r = spawnSync(process.execPath, [path.join(HERE, `${name.replace(/\.mjs$/, "")}.mjs`), ...(part ? [part] : [])], { stdio: "inherit", env: { ...env, TREE, SITE: `http://localhost:${PORT}` } }); if (r.status) bad = 1; }
 process.exit(bad);

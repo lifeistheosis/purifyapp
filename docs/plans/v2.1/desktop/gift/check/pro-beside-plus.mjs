@@ -38,6 +38,7 @@ const all = []; const add = (what, shop, start, more = {}) => all.push({ what, s
 for (const [name, shop] of Object.entries(SHOPS)) {
   for (const [way, give] of Object.entries(WAYS)) add(`pays for Plus through ${name}; ${way}`, shop, async (p) => { await store(p, "INITIAL_PURCHASE", 20, { shop }); return give(p, shop); }, { safe: true });
   add(`has no plan; a gift of Pro, opened; then buys Plus through ${name}`, shop, async (p) => { const g = await gift(p, { tier: "pro" }); await claim(p, g); await store(p, "INITIAL_PURCHASE", 20, { shop }); }, { safe: true });
+  add(`pays for Plus through ${name}, and was given nothing`, shop, async (p) => { await store(p, "INITIAL_PURCHASE", 20, { shop }); }, { alone: true });
   // What must stay: they do pay for both.
   add(`pays for Pro and for Plus through ${name}`, shop, async (p) => { await store(p, "INITIAL_PURCHASE", 20, { shop }); await store(p, "INITIAL_PURCHASE", 365, { shop, pro: true }); }, { twice: true });
 }
@@ -57,7 +58,7 @@ for (const x of all) { x.wrote = (await wrote(x.p)).slice(x.before[0]); x.took =
 await each((x) => store(x.p, "BILLING_ISSUE", 30, { shop: x.shop })); await wait(2500);
 for (const x of all) x.failed = (await wrote(x.p)).slice(x.before[0] + x.wrote.length);
 
-const CHARGE = /charge/i; const PAYMENT = /payment/i; const list = (a) => a.join(", ") || "nothing";
+const CHARGE = /charge/i; const PAYMENT = /renewal did not go through/i; const list = (a) => a.join(", ") || "nothing";
 console.log("\nWhat must hold once it is mended\n");
 for (const x of all.filter((y) => y.safe)) {
   const faulty = []; if (x.wrong) faulty.push(x.wrong);
@@ -67,6 +68,10 @@ for (const x of all.filter((y) => y.safe)) {
   check(!faulty.length, `${x.what}${x.refused ? ` (refused: "${x.refused}")` : ""}: ${faulty.join("; ") || "two renewals later nothing is taken, and a failed card is told"}`);
 }
 console.log("\nWhat holds today and must go on\n");
+for (const x of all.filter((y) => y.alone)) { // the measure's own check: were this wrong, the lines above would say nothing
+  const faulty = x.wrong ? [x.wrong] : []; if (x.took.length) faulty.push(`RevenueCat was asked for ${list(x.took)}`); if (x.wrote.some((s) => CHARGE.test(s))) faulty.push("they were written of a second charge"); if (days(x.has?.plus_until) !== 30) faulty.push(`their Plus has ${days(x.has?.plus_until)} days of 30`);
+  if (x.failed.filter((s) => PAYMENT.test(s)).length !== 1) faulty.push(`their card failed, and they were written ${list(x.failed)}`); check(!faulty.length, `${x.what}: ${faulty.join("; ") || `two renewals, nothing taken; a failed card is told once ("${x.failed[0]}")`}`);
+}
 for (const x of all.filter((y) => y.twice)) {
   const faulty = x.wrong ? [x.wrong] : []; const google = x.shop === "PLAY_STORE", apple = x.shop === "APP_STORE";
   const right = apple ? x.took.length === 0 : x.took.length > 0 && x.took.every((t) => (google ? t === "purify_plus/revoke" : t === "sub_0/refund")); if (!right) faulty.push(`RevenueCat was asked for ${list(x.took)}`);
