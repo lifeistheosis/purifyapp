@@ -11,6 +11,11 @@ import UIKit
 /// capacitorDidLoad, which runs before the page loads: a plugin registered
 /// later would be missing from the page's first run.
 class PurifyBridgeViewController: CAPBridgeViewController {
+    /// The texts of the bundle ship packed, and this opens each as it is asked for (PackedRouter.swift).
+    override open func router() -> Router {
+        return PackedRouter()
+    }
+
     override open func capacitorDidLoad() {
         // Home screen widgets: docs/WIDGETS.md, section 2.
         bridge?.registerPluginInstance(WidgetBridgePlugin())

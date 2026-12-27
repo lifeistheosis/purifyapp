@@ -12,6 +12,7 @@
 		26F74503823E2564BA116229 /* LookIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58E9020BDE6B1392C945217 /* LookIntents.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		369B4227C3E74744302CF2E7 /* PurifyBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E950FABE25F99C56F30571 /* PurifyBridgeViewController.swift */; };
+		7C5E21A9D04B4F63A8E1B730 /* PackedRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A94D7F1B6C4820958DF162 /* PackedRouter.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -79,6 +80,7 @@
 		55F3E1BDFBA3E44CEA5F5AEB /* WidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimeline.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		96E950FABE25F99C56F30571 /* PurifyBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurifyBridgeViewController.swift; sourceTree = "<group>"; };
+		E3A94D7F1B6C4820958DF162 /* PackedRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackedRouter.swift; sourceTree = "<group>"; };
 		C4C67FF447D5157EDDE57A43 /* PurifyWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurifyWidgets.swift; sourceTree = "<group>"; };
 		D56A88722404FA9CAEFA35F7 /* PurifyWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PurifyWidgets.entitlements; sourceTree = "<group>"; };
 		E5990BF33BCD0835F7F31C5F /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
@@ -151,6 +153,7 @@
 				D987421B37C0F8EE5C34C588 /* PurifySpeechPlugin.swift */,
 				DC93D1F6FD1AC01162B8F870 /* DownloadNoticePlugin.swift */,
 				96E950FABE25F99C56F30571 /* PurifyBridgeViewController.swift */,
+				E3A94D7F1B6C4820958DF162 /* PackedRouter.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -320,6 +323,7 @@
 				45ECB7FEB5AEB5A2957C9BE7 /* PurifySpeechPlugin.swift in Sources */,
 				D274041EB6981C50098C8911 /* DownloadNoticePlugin.swift in Sources */,
 				369B4227C3E74744302CF2E7 /* PurifyBridgeViewController.swift in Sources */,
+				7C5E21A9D04B4F63A8E1B730 /* PackedRouter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
