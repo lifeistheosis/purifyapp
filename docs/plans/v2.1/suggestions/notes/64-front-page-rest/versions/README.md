@@ -1,6 +1,6 @@
 # Note 64, the evening's round: each part more than one way, to mix
 
-**State: with him since 23:01 UTC, December 26. Since 02:07 UTC, December 27, his page shows the whole front page as it would stand, each of its three parts changed with one tap, and "Four Apostles" has its icons, at his word. To "one phone, and the church, with the sentence under Discover" he said "Maybe" at 01:36, with no words. Our pick: four Apostles, one phone, the church. It waits for his: one name for each part.** What the build of it needs is all below, under "For the build of what he takes".
+**State: with him since 23:01 UTC, December 26. Since 02:07 UTC, December 27, his page shows the whole front page as it would stand, each of its three parts changed with one tap, and "Four Apostles" has its icons, at his word. To "one phone, and the church, with the sentence under Discover" he said "Maybe" at 01:36, with no words. Our pick: four Apostles, one phone, the church. It waits for his: one name for each part.** What the build of it needs is all below, under "For the build of what he takes": for "Four Apostles" every file, picture and word is named, and its pictures are made.
 
 2026-12-26, from 21:44 UTC. Drawn from what he said once he had tried the page himself (21:43 UTC, in the README of the folder over this one), and from his words since. **Still pictures, nothing moving yet.** A private page of his own shows the whole front page from top to foot, as on a phone or as on a computer. A bar at its foot holds the versions of the part he is looking at, and one tap changes it there. Nothing here is on the branch as app code: `versions.patch` goes on after `held.patch` and `reveals.patch`, and is only for drawing.
 
@@ -145,7 +145,7 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 | **Four Apostles with its icons, and the chalice under it**, December 27, 00:50 to 02:08 UTC: `checkMock` with pixels on everything under the opening | Passes at 320, 360, 390, 768, 1024, 1440 and 1920, dark, and at 390 and 1440 in Light and with the fallback. It found one fault before, now mended: the four links were too low for a thumb |
 | The same, looked at large | At 320, 360, 390, 768, 1024, 1440 and 1920 wide, in Light, in Arabic, with the fallback, and in windows only 720 high, where all of it still shows |
 | The keyboard and the hand (`icons/ring.mjs`) | Tab goes by age, and the ring stands round icon, name and Church. All three open the Apostle's page, and the bishop's name opens nothing |
-| The longest names of ten languages in it, stand-ins to measure with (`icons/four-room.mjs`) | From 360 wide every pair keeps its one line, Arabic turned round. One word does not fit: Georgian's for Constantinople, 9 to 14 pixels over the edge on a computer |
+| The longest names of ten languages in it, stand-ins to measure with (`icons/four-room.mjs`) | From 360 wide every pair keeps its one line, Arabic turned round. One word does not fit: Georgian's for Constantinople, 9 to 14 pixels over the edge on a computer. A soft hyphen in it is enough, tried since at ten sizes |
 | "Next" in "Learn." with the chalice (`icons/learn-look.mjs`) | Each of the three pictures comes, and the page stands still, at 390 and 1440 |
 | The same: 282 test files (the page, the words, the motion, the prayers, the covers), the types, the lint | The same 8 tests fall as without it, named below, and the same one type. The lint adds its own words, typed into the page |
 
@@ -169,14 +169,14 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 - **The old phones leave:** `PathApp.tsx`, `app-today.v3.webp`, `app-matthew.v1.webp`, `home.apps.phoneAltToday`. Its `useRise` moves to the new phones first: they rise with the scroll and follow no motion setting (his word of September 27).
 - **`looks/` leaves,** and so do the four cookies in `FrontPath.tsx`. What he takes gets its own file and its own place in `path.css`. The other versions stay in this folder.
 - **"Discover."** `opening()` is gone, so its test goes, and a new one holds each fact in `PATH_WHO` to that saint's own page. St. Clement's picture (`covers/authors/clement-of-rome.v1.jpg`) wants its AVIF (`node scripts/covers-avif.mjs`), a row in `docs/licensing/COVER_ICONS.md`, and an entry in `scripts/fetch-author-covers.mjs` and in `lib/today/saintFaces.ts`.
-- **"Sing."** Its picture still has the mask, and gets the door's fade. `PATH_CHANT.plays` stays false until the singers say yes.
+- **"Sing."** Its picture still has the mask, and gets the door's fade and the door's grain (`door/grain.py`): most of it is dark, and in 0.81 of that a pixel is the same as the one beside it, where the door has 0.19. `PATH_CHANT.plays` stays false until the singers say yes.
 - **Two addresses of today's page fall,** the same in all versions: `/bible/psalms/1` and `/bible/nahum/1`. They may (the Overseer, December 26, 23:44 UTC): `/bible` is still linked, and leads to both.
 
 ### What goes with each pick
 
 | He takes | It needs | How it comes in, planned and not yet seen by him |
 |---|---|---|
-| **Four Apostles** | His priest's yes to Christ first (or the fallback, which is drawn), and to "The Apostles" over these four. The four pairs from History's own list of the twelve (`CHURCHES` in `lib/history/churches.ts`, in note 72's patch), which has the same four today, word for word: so a name is changed once, for both pages, and one place is looked at when a patriarch dies. If this page goes up before History's, that one file goes with it. The link says the title of the page it opens, "From Christ to today", which is History's to give (note 72). If this goes up first, it says what that page is called on the day. The five icons and the chalice as files of their own in `public/front/`, WebP and AVIF, the chalice at both widths (`icons/chalice-files.mjs`); a row for each in `docs/licensing/SECTION_MEDIA.md`, St. James's among them; and a test that none is on the heritage list. The chalice then is `PATH_CHURCH`'s first picture, and `cup` in `PathLearn.tsx` goes. `PathIcons.tsx` on the list in `serverWords.test.ts`, as `PathClose.tsx` is | His icon first and alone, then His name. Then the four by age, one a little after the other, each icon with its name; from each the line is drawn to today, and today's name comes as the line reaches it. All there within a second and a half, and whole at once for whoever asks for less motion |
+| **Four Apostles** | His priest's yes to Christ first (or the fallback, which is drawn), and to "The Apostles" over these four. His own yes to the chalice in "Learn.". The files, the pictures and the words: "Four Apostles, for whoever builds it", below | His icon first and alone, then His name. Then the four by age, one a little after the other, each icon with its name; from each the line is drawn to today, and today's name comes as the line reaches it. All there within a second and a half, and whole at once for whoever asks for less motion |
 | **The names** | His priest's yes to Christ first, or the fallback (`called`), which is drawn. `PathNames.tsx` on the list in `serverWords.test.ts`, as `PathClose.tsx` is | From the top down, in the order of the line: His name first and alone, then St. Andrew, then name after name into the dark and out of it, to today. 40 ms apart, all there within a second and a half |
 | **The years** | The dot. Each link its 44 in its classes, where the test looks. "c." from the event's own date. The same list as above for `PathYears.tsx` | From the top down, 80 ms apart, today last |
 | **The Our Father** | It follows the English the reader has picked (`usePrayerEnglish`, or `useModernRule`) and, in German, our German prayer book (`morning.de.json`) with line breaks of its own. The priest reads "The prayer every Christian knows." | Line after line, as it is prayed. The first two are white: how the others turn white is still to be made, by the scroll and never by a clock |
@@ -187,6 +187,66 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 | **The door alone** | `door-night.v2`, its WebP cut again with `floor` (`door/grain.py`), or its dark is darker than the page's | The same |
 
 Each phone's picture gets its AVIF beside the WebP, a row in `docs/licensing/`, words for whoever cannot see it, and a test that no icon in it is on the heritage list. They are 970 pixels wide, which holds everywhere but in **one phone** on a large phone: there it stands 357 wide, 1,071 pixels, and is stretched by a tenth. For that one the body is rendered again a tenth larger (`phone/phone.py`).
+
+### Four Apostles, for whoever builds it
+
+**It can begin the hour his priest has answered.** One new file of code, six that change, twelve small pictures (made, in `icons/files/`), and 17 words in each language. How hard: easy, but for the words, which are names and the Church's own. The risk: small, since nothing else on the site shows any of it.
+
+**1. The files**
+
+| File | What changes in it |
+|---|---|
+| `components/marketing/front/path/PathApostles.tsx`, **new** | `looks/PathIcons.tsx` under a name of its own. It takes `messages`, as `PathClose.tsx` does. The four are read from `CHURCHES` by their ids, in its order; this page adds only each Apostle's own page and his icon. Each picture is AVIF over WebP, as the door is. The link's words are the key `study.history.succession.title`, which is the title of the page it opens: so it is right whichever of the two pages goes up first. `called` leaves with the priest's yes |
+| `components/marketing/front/path/path.css` | The block "A5" of `looks/looks.css` moves in as it is. Under "What comes" one rule more: the line that is drawn from each Apostle to today |
+| `components/marketing/front/path/FrontPath.tsx` | `PathApostles` where `First` stands. `PathLearn` loses `cup` |
+| `components/marketing/front/path/PathLearn.tsx` | `CUP` and `cup` leave |
+| `lib/marketing/frontPath.ts`, `frontPath.server.ts` | `PATH_CHURCH`'s first picture is `chalice`, `wide: 1190`. In `pathPictures()` the words of `CUP` take the place of `pantocrator`'s |
+| `lib/history/churches.ts` and `public/history/line/christ.v1.*` | Note 72's own. If this page goes up first, these go with it, whole: `git apply --include='lib/history/churches.ts'` from its `held.patch`, `--include='public/history/line/christ.v1.*'` from its `held-pictures.patch` |
+| `public/front/`, `docs/brand/art/path/`, `scripts/art/front-path.mjs`, `docs/licensing/SECTION_MEDIA.md` | The pictures, their two sources, the rows to paste and the four lines that make the chalice: `icons/rows.md`. `door/grain.py` goes to `scripts/art/`. `pantocrator`'s four files and its rows leave, since nothing shows them then |
+| `lib/i18n/messages/*.json` | The 17 words, in all 21 in one commit |
+| `lib/i18n/__tests__/serverWords.test.ts` | `PathApostles.tsx` on its list, with `PathClose.tsx`'s reason |
+| `lib/marketing/__tests__/frontPath.test.ts` | New: his question and its answer, word for word. The four are the list's, by age, each with his page, a bishop today and an icon in both kinds. No icon is on the heritage list, by its own name or its source's. Christ stands in no list, and the word "successor" nowhere in the part |
+
+**2. The pictures.** Christ and the four stand five wide by six tall, the chalice as its file is. Sizes in points of the screen, measured on the drawing at 14 widths (at 600, the widest before a tablet's layout: 263, 68 and 543):
+
+| | On a phone (320 to 430) | On a tablet (640 to 834) | On a computer (1024 and wider) | The file, and its weight (AVIF, WebP) |
+|---|---|---|---|---|
+| Jesus Christ | 123 to 178 wide | 282 to 330 | 214 to 291 | `/history/line/christ.v1`, 640 by 674: 87 KB, 132 KB |
+| St. James | 54 to 68 | 131 to 155 | 100 to 136 | `/front/st-james.v1`, 320 by 384: 14 KB, 22 KB |
+| St. Peter | the same | the same | the same | `/front/st-peter.v1`, the same: 10 KB, 16 KB |
+| St. Mark | the same | the same | the same | `/front/st-mark.v1`, the same: 34 KB, 46 KB |
+| St. Andrew | the same | the same | the same | `/front/st-andrew.v1`, the same: 9 KB, 14 KB |
+| The chalice, in "Learn." | 263 to 373 | 270 to 354 | 476 to 602 | `/front/chalice.v1`, 640 by 674: 29 KB, 39 KB. `-2x`, 1190 by 1253: 67 KB, 83 KB |
+
+- **Christ's picture is History's own file.** The same icon, larger and sharper than the one drawn with. Its frame is a little wider than ours, and the stylesheet already cuts it to five by six: what is left is the drawing's own cut, to within a few pixels. A visitor who goes on to History has it by then.
+- **The four are this page's own.** History shows more of each icon, and on a phone nearly three times as large. At 54 wide a face has to be close.
+- **One file for each is enough.** A tablet asks for 310 real pixels of an Apostle and gets 320. Of Christ it asks for 660 and gets 562, the one place where a picture is stretched, by a sixth. Held against History's larger file (`christ-2x.v1`, 211 KB) in the page, it does not show.
+- **The chalice keeps its grain, as the door does.** The drawing's file left faint steps in its smooth dark ground, seen only when the dark was made lighter to look for them. Made with the door's tool the AVIF has none, and it is lighter too. The WebP still has them, and only a browser too old for AVIF is given it.
+- **Seen in the page with exactly these files,** on a phone, a tablet and a computer: it looks as the drawing does. The five weigh 154 KB, where the drawing's weighed 327, and they are fetched as they come near.
+
+**3. The words.** The same 17 are missing in each of the 20 other languages. What each of them says already, name by name with its key, is in `icons/words.md`.
+
+| Key (a proposal) | English | In the other languages today |
+|---|---|---|
+| `home.path.ask` | Where did the Church of the Apostles go? | Nothing |
+| `home.path.stayed` | She never left. | Nothing |
+| `home.path.same` | The Orthodox Church is that same Church, continued to this day. | Nothing |
+| `home.path.apostles` | The Apostles | "Apostles" (`saints.group.apostles`). In a language with no "the" it may be the same word |
+| `home.path.bishops` | The bishops today | Nothing |
+| `home.path.lands` | And the Churches of Cyprus, Greece, Georgia, Bulgaria, Russia, Serbia, Romania and other lands. | Each Church's name, but not the sentence |
+| `study.history.succession.saint.` with `jerusalem`, `antioch`, `alexandria`, `constantinople` | St. James, St. Peter, St. Mark, St. Andrew | Every name, inside a longer one |
+| `study.history.succession.church.` with `jerusalem`, `alexandria`, `constantinople` | Jerusalem, Alexandria, Constantinople | Every name, inside a longer one. Antioch alone stands by itself: `reading.tradition.antioch` |
+| `study.history.succession.now.` with the same four as the saints | Theophilos III, John X, Theodoros II, Bartholomew | Bartholomew, inside a sentence. The other three nowhere |
+
+"Jesus Christ" and "Today" are there. The names go under History's own keys, by the ids of `CHURCHES`, so that its page can say them in each language too, and a new patriarch is one change for both pages. The chalice's words for whoever cannot see it stand beside those of the two other pictures in "Learn.", in English for everyone, as the opening's picture has its own (`docs/plans/v2.1/after.md`). All three go into the catalogs if that is mended in the same go.
+
+**Whoever writes them should know:**
+
+- **A bishop's name and his number are one word, never put together from two.** Hungarian and Turkish set the number first, and Greek and Arabic have numbers of their own. Each is written as his own Church, or that language's own, writes it, with the source beside it.
+- **"St." once.** Spanish and Filipino "Santiago" and Portuguese "São Tiago" have it inside the name. In most languages the app says "the Apostle Peter": under the heading "The Apostles" that would say it five times, so one short way for all four.
+- **The line of lands is one sentence,** since the names change their endings in it.
+- **One spelling.** German says "Antiochia" for the city and "Antiochien" for its Church, Nepali spells Antioch two ways, and Turkish has two words for "Apostle". The page takes one of each, the same as on History's page.
+- **Georgian's Constantinople** has no room on one line on a computer and on a small tablet. A soft hyphen in the word is enough (`კონსტანტინო\u00ADპოლი`): tried at ten sizes, it keeps to its column, stays whole on a phone, and the row stays even. Nothing is made smaller.
 
 ### The tests that fall
 
@@ -211,7 +271,7 @@ Nothing is translated before his priest has read it, and before Edgar's yes to t
 | | New, in every language | There already |
 |---|---|---|
 | Always | "Learn.": three lines, three sentences. "Discover.": its line and its sentence. One line for each phone's picture | |
-| Four Apostles | The question, "She never left.", "The Orthodox Church is that same Church, continued to this day.", "The Apostles", "The bishops today", the small line, and twelve names: four Apostles with their "St.", four cities, four bishops as that language's own Church writes them. One line for the chalice, for whoever cannot see it. The icons need none: each one's name stands beside it | "Jesus Christ", "Called by" (`study.history.succession.*`), "Antioch" (`reading.tradition.antioch`). Each Church's name stands in `onboard.church.*` ("Church of Cyprus"), so the lands in the small line are said as they are there |
+| Four Apostles | 17: the table above | "Jesus Christ", "Today", "Antioch", and the link, which says the title of the page it opens |
 | The names | The question, "She never left.", and "The Orthodox Church is that same Church, continued to this day." | "Apostolic succession", "Called by", "Jesus Christ", "Today" (`study.history.succession.*`). The small line under the names is the first sentence of `study.history.succession.lede`: cut it from each language's own |
 | The years | The same three | "The Church's history" (`onboard.day1.history.title`), "Today", "Find a parish" (`parishes.title`) |
 | The Our Father | "The prayer every Christian knows.", "The Lord's Prayer" | "Pray.", "Morning prayers" (`prayers.rule.morning.title`) |
@@ -222,7 +282,7 @@ Nothing is translated before his priest has read it, and before Edgar's yes to t
 
 If he takes the years, their five sentences are the same question, and larger: ask before building.
 
-Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`), and the two long lists in Arabic. "Four Apostles" was tried with stand-in names (above), and is measured again with the true ones: where an Apostle's name and a bishop's have more than 23 letters together, all of them are set a little smaller (`TIGHT`), and Georgian's Constantinople wants its own smaller size on a computer.
+Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`), and the two long lists in Arabic. "Four Apostles" was tried with stand-in names (above), and is measured again with the true ones: where an Apostle's name and a bishop's have more than 23 letters together, all of them are set a little smaller (`TIGHT`). Georgian's Constantinople takes a soft hyphen.
 
 ### Before it goes up
 
@@ -237,7 +297,7 @@ Never tried in any language but English: the question at its size in German, Geo
 
 - **Pictures:** `whole64.mjs` (each page whole), `cut64.mjs`, `cut64b.mjs` and `cut64four.mjs` (its parts), `parts.py` (the sheets above). The readers, the counts and the day of the counts are made up in them.
 - **The private page:** `page/index.html`, `page/make.mjs` (puts it together with the pictures the three `cut64` scripts make), `page/look.mjs` (opens it at five widths and uses every switch).
-- **The icons and the chalice:** `icons/cut-four.py`, `icons/chalice.py` and `icons/chalice-files.mjs` make the files; `icons/icons.mjs` photographs the part, `icons/learn-look.mjs` "Learn." under it.
+- **The icons and the chalice:** `icons/cut-four.py`, `icons/chalice.py` and `icons/chalice-files.mjs` make the files of the drawing; those of the build are in `icons/files/`, by the rows in `icons/rows.md`; `icons/words.mjs` reads what the 21 languages say already; `icons/icons.mjs` photographs the part, `icons/learn-look.mjs` "Learn." under it.
 - **The phones:** `phone/phone.py` draws the body in Blender, front or turned to its side; `phone/dress.py` lays a page of the app into it; `phone/look.py` runs it for one. Both bodies and the three pages are kept beside them, without loss, so that a phone can be dressed again without Blender (`dress.py` wants them as PNG). `screens.mjs` photographs the app's export; `stand-in.mjs` lets that export be built with no shop behind it.
 - **The door:** `door/make.py`, one run for both versions, which are kept beside it at 2400 pixels without loss; `door/grain.py` for the files a browser gets.
 - **Checks:** `mockjar.mjs` (`checkMock` with any of the cookies), `icons/four-room.mjs` (the part with the longest names), `icons/ring.mjs`, `stays.mjs`, `mist.mjs` with `mist.py`, and `mist-film.mjs`.
