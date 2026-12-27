@@ -75,6 +75,15 @@
 # No rule here may keep it. Its manifest's <queries> stays, which is what
 # lets the sign-in plugin find a browser for Custom Tabs.
 
+# ── Edge to edge, by its own name ────────────────────────────────────────
+# MainActivity turns edge to edge on with androidx's EdgeToEdge.enable, the
+# way Google asks for. R8 gave that class another name, so Play, which looks
+# for the call by its name, could not see it and said "Edge-to-edge may not
+# display for all users". The name stays now, and nothing on a phone changes.
+-keep class androidx.activity.EdgeToEdge {
+    public static void enable(...);
+}
+
 # ── Classes repackaged ───────────────────────────────────────────────────
 # Every class R8 renames is moved into one package, which makes the DEX
 # smaller (2.1; Play's "Repackage Classes", on by default from AGP 9.1). Only

@@ -63,6 +63,15 @@ describe("the Android release build", () => {
 
   // Play's card: "Upgrade to AGP version 9.0 to get the best performance". AGP 9's R8 filters the global
   // options libraries put in their keep rules, and refuses the old default file, which one plugin named.
+  it("keeps the call that turns edge to edge on under its own name, where Play looks for it", () => {
+    const main = settings("android/app/src/main/java/net/purifyapp/purify/MainActivity.java");
+    expect(main).toContain("import androidx.activity.EdgeToEdge;");
+    expect(main).toContain("EdgeToEdge.enable(this);");
+    expect(settings("android/app/proguard-rules.pro")).toMatch(
+      /-keep class androidx\.activity\.EdgeToEdge \{\s*public static void enable\(\.\.\.\);\s*\}/,
+    );
+  });
+
   it("is built with AGP 9 on Gradle 9.1, the plugins' one old default file patched", () => {
     const agp = /com\.android\.tools\.build:gradle:(\d+)\.(\d+)\.(\d+)/.exec(settings("android/build.gradle"));
     expect(agp, "AGP on the build's classpath").not.toBeNull();
