@@ -26,9 +26,14 @@ against the house, then `APP_TREE=<that folder> WEB_PORT=<the website's port> no
 | `s8-form.mjs`, `s8-form2.mjs`, `s8-signup.mjs 503` | What the three sign-in forms say with no network and when the accounts' server is down |
 | `n1-bars.mjs`, `n1-plus.mjs`, `s1-profile.mjs`, `s5-days.mjs`, `s3-saint-days.mjs`, `s2-opened.mjs`, `pills.mjs` | The last move's own places: the bar's name, the picture over "Join Plus", the patron's name, the bands on Today, the two ways back, buttons in two lines |
 | `s3-every.mjs`, `s3-read.mjs` | Every page of the export opened once |
+| `n13-again.sh`, `n13-touched.sh` | The screens GitHub's run named once, walked again alone; and the 16 screens the last moves touched, measured again as a new reader and as a member |
 | `pages.py` | Every page file of two exports held against each other: words, pictures, data. The folders stand at its top |
 | `n13-hours.mjs <slower> <HH:MM>...` | The Hours as they come in, frame by frame, at a time of the day |
 | `shot.mjs` with `states/*.json`, `all.mjs` | The states of what is new, and any list of screens, on one sheet |
 | `fetch-run.sh <run> <folder>`, `compare.mjs <old> <new>`, `moves.mjs` | A GitHub run's logs, two runs held against each other, and every finding on movement over four runs. GitHub keeps them 14 days |
 | `s1-*.mjs`, `s2-*.mjs`, `s4-*.mjs`, `s5-*.mjs`, `s6-*.mjs`, `faults.mjs` | One look each, named in the first line of the file |
 | `looks-new-800.txt`, `looks-new-1032.txt`, `looks-member-390.txt`, `looks-member-800.txt`, `looks-member-1032.txt` | The looks as a new reader at 800 and 1032 wide, and as a member at 390 and 800, on `8c84d4a1c`; as a member at 1032 on `b52827f4b` |
+
+**The logs of the last run** (52132440526, every job) and of the last looks by hand on `b52827f4b` lie in `../logs.tar.xz`, since GitHub
+keeps its own for 14 days only: `tar -xJf logs.tar.xz` in an empty folder. One part of the unit tests is
+left out on purpose; the Overseer has the reason.
