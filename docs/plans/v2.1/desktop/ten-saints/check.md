@@ -12,7 +12,7 @@ December 27, 2026, by a fresh checker who built none of it and mends nothing. Ch
 - **What happens:** `lib/marketing/heritagePictures.ts` does not name them. The front page's row of the day (`lib/marketing/frontDays.ts`, `frontFace`) and the Sunday letter (`lib/email/saintCard.ts`, `saintCardOf`) leave a picture out only when that list has it. So St. Demetrius stands on the front page on October 26, 2027, St. Andrew on July 4 and St. John on March 30 (thirteen days later for the Old Calendar), and each goes into the letter. The rule (`.claude/rules/posts.md`): works held in Greece and Italy stay in the app, never in a post, a letter or an advert.
 - **Mend:** three rows in the list, each with its `why` (more than 60 characters, or `heritagePictures.test.ts` refuses it).
 - **See it:** ask `frontDay("2027-10-26")` for its face, and `saintCardOf()` for the three: each gives a picture's address, where St. Justin, who is on the list, gives none.
-- **To weigh with it:** the same three were added to `SHAREABLE_ICONS` (`lib/today/saintFaces.ts`), the pictures a reader's own quote card may show. Three of the pictures already on the heritage list are there today, twenty-seven are not. That one is a question for the Overseer, not a fault.
+- **To weigh with it:** the same three were added to `SHAREABLE_ICONS` (`lib/today/saintFaces.ts`), the pictures a reader's own quote card may show. Three of the pictures already on the heritage list are there today, twenty-seven are not. That one was a question, and the Overseer has answered it at 04:18 UTC: they leave that list too, with St. John Chrysostom, St. Justinian and St. Moses the Black, who stood on both, and a test holds that the two lists share nothing.
 
 **F2. St. Olga's page puts an event of 988 "during this saint's life". She reposed in 969.** Must be mended: it is an untrue statement about a saint, in every language, and it contradicts the date on the same page.
 
@@ -139,6 +139,21 @@ On the live site today, and not this work's.
 - **The pinned row of tabs that the builder saw once:** seen here too, and the cause is found. On a busy page the browser hands over "left" and "came back" together, and `components/saints/SaintDoors.tsx:129` reads the first of the two, so the row stays over the saint's name until the next scroll. `components/nav/MobileTopBar.tsx:202` and `:217` do the same with the bar over a picture. Reading the last one (`entries.at(-1)`) mends the three. In ordinary use it leaves within a third of a second, 32 tries of 32.
 - **"Born" and "Reposed" are said of a man on every woman's page** in Russian, Ukrainian, Bulgarian, Serbian, Arabic, French, Spanish and Italian (`saints.born`, `saints.reposed`). St. Olga and St. Macrina join them. Greek and Polish use a noun, "birth" and "falling asleep", which fits everyone.
 - **Three older icons of Mount Athos** are not on the heritage list either: `eutychius-of-constantinople.v2.jpg` (Hilandar), `metrophanes-of-constantinople.jpg` (Dionysiou), `symeon-of-thessalonica.jpg` (a book of Vatopedi).
+
+- **Ten saints whom the stories of our history name have a page, and no link to it**, in twelve places of `data/history/*.json` (`people`): Sts. Theodore the Studite (two stories), Germanus (two), Nicephorus, Methodius and Ignatius of Constantinople, Flavian, Stephen the New ("the Younger"), Peter of Alexandria, Clement of Rome and the Apostle Timothy. A door each, for whoever takes it.
+
+## The third patch: the saint in our history
+
+`saint-in-history.patch`, whose code is commit `78fd62eb5` on the branch. It mends F2 for every saint, and one more fault, the builder's find with the Overseer: the story of Hagia Sophia opened the wrong Theodora.
+
+**Right by reading, not yet seen in a browser** (it is looked at in one tree with the mended ten saints).
+
+- **The fault, seen on the live site at 04:41 UTC:** St. Theodora, "born about 812", has "Events during this saint's life: 532 to 537, Justinian Builds Hagia Sophia". That was Justinian's wife, who reposed in 548 and has no page.
+- **The heading** is now "In Orthodox History", true of every saint, and there in all 21 languages: read in each file.
+- **The right Theodora:** she stands under the Triumph of Orthodoxy (843), and both stories of the icons open her page. Her Connections, and those of Sts. Justinian, Menas and Eutychius, lost the wrong tie with it.
+- **All 92 links from our 42 stories to a saint's page, read one by one:** each goes to the right person. No other place in the app leads to her by mistake.
+- **Tests:** 27 files of history and saints, 418 passed. The new one refuses a link to an event that was over before the saint was born, with St. Theophan (the Philokalia of 1782) as the one named exception.
+- **Small:** the old heading, `saints.eventsDuringLife`, stays in 21 files and nobody reads it any more.
 
 ## Two risks to know
 
