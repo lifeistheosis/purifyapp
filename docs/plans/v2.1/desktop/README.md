@@ -20,7 +20,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | | The shop's front page (note 4) | Shop | Its nineteen words are in every language already (counted December 26, 23:28 UTC) |
 | | The small mends the branch holds since the last push | Overseer | |
 | **2** | The notifications on a computer (note 67) | Updates | His yes on December 27, 01:36 UTC |
-| | Discover's boxes (note 66) | Updates | His pick of A, B or C |
+| | Discover's boxes (note 66), way B | Updates | His pick on December 27, 02:37 UTC |
 | **2** | A new reader's first steps (note 26) | Updates | Every new reader passes here: its checker walks each path |
 | | The rest of the front page (note 64) | Suggestions | His pick of the versions, and his priest's word on the lines about the Church |
 | | A chapter's own end | Commentaries | "Chapter read" is written in 21 languages; the pull onward must feel as it does today |
@@ -64,7 +64,7 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | **built** (December 27, 01:06 UTC): `profile/`, one patch. **His yes to the whole of it, 01:36 UTC.** It goes up with the lilies' old drawing until a priest has read their source |
 | Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. The card of the other lists has his yes too (00:54 UTC) |
 | Notifications (67) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | **his yes on December 27, 01:36 UTC**: being built on round 1's tree, into `notifications/`, for round 2 |
-| Discover (66) | the same, after it | he asked to see the other ways. All three, on a phone and on a computer, are with him since December 27, 01:44 UTC |
+| Discover (66) | the same, after it | **his pick is B, on both** (December 27, 02:37 UTC: "b for discovers design"): into `discover/`, for round 2 |
 | **Round 1, whole** | session_01VuYTwZfG5iFTRMysFcymcd, a fresh checker | started December 27, 01:08 UTC, on the tree of `round-1.json`. Its word comes in `round-1.md`. The two small patches came in at 02:02: the app's sheet on a small phone, and the lilies' line. The tree to check since then: `89199b988f846833e1883eb9db0d8212227a0eb0` |
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | **built** (December 27, 02:01 UTC): `first-steps/`, one patch, in `round-2.json`, open for half of new readers. On the website the tap on "Open Purify" goes straight to the prayer, since the church would only repeat the page just left; he chose the church on December 26, so he is shown this with the whole of it, and one line (`FIRST_STEPS_CHURCH`) turns it back. The apps keep the church |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | **built** (December 27, 01:47 UTC): `chapter-end/`, one patch, in `round-2.json`. The pull onward opens and refuses in the same cases as today. A History story's own end is left to the History chat |

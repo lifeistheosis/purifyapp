@@ -2,7 +2,7 @@
 
 From the chat session_01VuYTwcbbAavMnHAbopxiuV to a fresh one, at his "yes to the fresh overseer chat" of 18:59 UTC. What is in flight is in `docs/NOW.md` and is not said again here. What must stay private is in the fresh chat's starting message alone.
 
-**Since then, in session_01VuYTwcJCPrC3T3E2SEebVH, the same evening.** He sent eleven notes, 65 to 75 (`docs/plans/his-notes.md`), and asked for everything he said yes to, live on the website. The plan, its rounds and who builds what: `docs/plans/v2.1/desktop/README.md`. The list he made before the bigger plan, each line checked: `docs/plans/his-notes/old-list-2026-12-26.md`. The rows below are true as of 23:39 UTC.
+**Since then, in session_01VuYTwcJCPrC3T3E2SEebVH, the same evening.** He sent eleven notes, 65 to 75 (`docs/plans/his-notes.md`), and asked for everything he said yes to, live on the website. The plan, its rounds and who builds what: `docs/plans/v2.1/desktop/README.md`. The list he made before the bigger plan, each line checked: `docs/plans/his-notes/old-list-2026-12-26.md`. The rows below are true as of December 27, 02:40 UTC.
 
 ## Done in the chat before
 
@@ -16,14 +16,17 @@ From the chat session_01VuYTwcbbAavMnHAbopxiuV to a fresh one, at his "yes to th
 
 | By | What | Next step |
 |---|---|---|
-| Now | The website's first round: the profile (session_01VuYTwbPjzfiNZ9Dumn4is4) and the shop's front page (session_01VuYTwcBezUJUUesbf9SGnD), each saved as a patch under `docs/plans/v2.1/desktop/` | A fresh checker on the whole round, he sees the profile once more, then up at his "put it live" |
-| Now | Orthodox History and the line to Christ, being drawn: session_01VuYTwbeaDovVwDNf4QbggE | The Overseer looks first, then he does. After it a fresh chat for Theology on a computer and Job (`docs/plans/v2.1/suggestions/notes/75-theology-computer/`) |
-| His pick | The front page's three parts, three ways each (note 64). The page's address is in the Overseer's chat | His pick goes to Suggestions, session_01VuYTwdPq1Hx5Rh66DXTVzg, which finishes `held.patch`. Its words about the Church wait for his priest too |
-| His pick | Discover's boxes, three ways (note 66), B recommended; the notifications on a computer (note 67) | Each picture is on his page. At his yes the profile's builder builds them (`notes/66-discover-boxes/`, `notes/67-notifications-computer/`) |
+| Now | The website's first round, whole: the profile and the shop's front page. His yes to both. The tree is in `docs/plans/v2.1/desktop/round-1.json` | Its checker (session_01VuYTwZfG5iFTRMysFcymcd) writes its word in `round-1.md`. At its yes put `"tree"` in the file, then ask him for "put it live". The profile's new lilies are not in it until a priest has read their source |
+| Now | **Live, money:** a member who pays for Plus and is given Pro loses their own Plus at the second renewal | The mend: session_01VuYTwaCYHDZArUP9hDjLUR, into `docs/plans/v2.1/desktop/pro-beside-plus/`. The gift's checker (session_01VuYTwZZws1t3H9SjrYs8Ec) reads it with `gift/check/run.mjs`. Then up with the next push, or alone, at his typed yes. Until then he gives no Pro to anyone who pays. He was asked whether he already did |
+| Now | The second round: a chapter's end, the first steps, the gift, ten saints, the wide notifications, Discover (B), Traffic | `round-2.json` grows as each is finished; `node scripts/overseer/round.mjs` makes the tree again. Its checker: session_01VuYTwbrKAGNiygog9pZDox. The gift has a checker of its own |
+| Now | The edit from his TikTok (note 77), made again one to one | session_01VuYTwdj9cZW5SxevdV8Ubz shows him theirs and ours side by side. One render, at his yes |
+| Now | Orthodox History and the line to Christ, being drawn: session_01VuYTwbeaDovVwDNf4QbggE. Its twelve lines of bishops: session_01VuYTwazuZ9vCxwhT68ULc4, `docs/plans/theology/lines/` | The Overseer looks first, then he does. After it a fresh chat for Theology on a computer and Job (`docs/plans/v2.1/suggestions/notes/75-theology-computer/`) |
+| His yes | The front page, whole (note 64), on his page (`asks/front-page-whole`) | Then his priest's word, and Suggestions (session_01VuYTwdPq1Hx5Rh66DXTVzg) builds it from "Four Apostles, for whoever builds it" (`64-front-page-rest/versions/README.md`). A round of its own |
+| His yes | A new reader's first steps, wide on a computer (`asks/first-steps-wide`) | At his yes the builder (session_01VuYTwbShMM1jFWxXjianh3) lays `first-steps/wide.patch` in, then the checker looks at a computer |
 | The next app version | The apps' bottom bar, A, sized (note 65): his yes | `notes/65-bottom-bar/held.patch`, after 2.1's final build, with a checker. B and C go to the Vault |
 | His words | The Paschal light, his Maybe without words. Of the other nine pieces the star and the lilies have his yes, seven his no | No third round: the app keeps the ones it has until he shows a look he likes |
 | His words | A note he could send to the singers of Psalm 135, for the front page. Until they say yes, Sing opens the chant's own page | Offered on December 26, not answered. Written only if he wants it, and he sends it. The risk he was told: a no would mean looking at their chants in the app too |
-| Dec 27 | His priest: the nine fasts, then the study on the Papacy, then the five questions on the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7, which lands the fasts. The study waits for his yes typed to the Overseer too |
+| Dec 27 | His priest, on one print of ten pages sent to him at 02:16 UTC: the nine fasts, one sheet of eight questions (the front page, the edit's four lines, the lilies), the study on the Papacy, the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7, which lands the fasts. The study waits for his yes typed to the Overseer too |
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |
 | Dec 28 | His yes on the whole note of 2.1 | Asked by the Overseer. `node scripts/herald.mjs` says what is still missing |
 | Dec 29 | The final build, then the website | A fresh Updates chat, its checker, and Posts for the pictures. The Overseer editor, session_01VuYTwc1qekL8Gg5GoJmqaf, is told the build's commit. The six story cards, and January 1's words and email, are asked again that day, last |
