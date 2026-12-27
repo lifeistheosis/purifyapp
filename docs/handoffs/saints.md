@@ -33,7 +33,7 @@
 
 ## Waits on him
 
-His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. John of the Ladder** stay out: he was "unsure" (2026-12-26), and they go in only on his word. **St. George's icon** (`saint-george.jpg`, his own, used with his word of August 12) has no painter, no date and no home in its record, and only he can say where it came from.
+His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. John of the Ladder** stay out: he was "unsure" (2026-12-26), and they go in only on his word. **St. George's icon** (`saint-george.jpg`, his own, used with his word of August 12) has no painter, no date and no home in its record, and only he can say where it came from. If he does not know, the icon of 1497 that is already the saint's cover (`covers/saints/saint-george.v1.jpg`, public domain) can stand on readers' cards in its place, at his yes, and his own stays on the saint's page. Asked on December 27.
 
 ## Seen, and not mended
 
