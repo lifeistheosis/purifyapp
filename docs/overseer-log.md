@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 09:24 · Updates, the tiles · The names on the shelf of kept things hold on phones with larger letters too, whole in 21 languages (`1b0db84a2`): the tiles grow with the letters. Read and tried by the Overseer (types 0, 2,083 tests); it goes on the branch at its checker's yes. Its twin is in the website's second round (tree `9b1eff86`).
 - 09:13 · Overseer · The search found the same fault with larger letters in the tab bar and the top bar's title, on every screen, and in four smaller places. By his rule (a fault found before the drop goes into the release) they go into 2.1: the names' builder makes the two bars, the tiles' builder the rest, round 1's checker compares and looks once. 2.1's commit is named after that. A title cut on narrow phones at the normal size ("Praye…", so in 2.0 too) is a choice of design: one still comes for him.
 - 09:11 · Overseer · The website's second round, tried whole as it stands (tree `c15df831`): every check says yes but the pages' dates, which come last. 19,534 tests pass and the website builds.
 - 09:11 · Checker, round 1 · Yes to the last mends of the names, to the profile's one line and to the kept tiles.
