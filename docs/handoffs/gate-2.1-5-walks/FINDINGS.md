@@ -112,3 +112,26 @@ Run 51719833623 (`gate/2.1-7`, the tree `16071a6ed`, build 118's):
   name in Arabic at 360px, the step that reads a folder GitHub does not have. The sixth depth map is asked for here, every time.
 - **The motion walk's own self-test** misses the same two planted cases on GitHub's machine in each gate that ran it since 2.1-5; here all 80
   are measured as they should be.
+
+## The final build: gate 2.1-8, three times
+
+Runs 52107165394 (`8c84d4a1c`, whole), 52127165378 (`cb1075f42`, stopped at 73 of 84 for the last commit, all 73 green) and
+52132440526 (`b52827f4b`, whole). The word and every line: `docs/plans/v2.1/gate-final.md`.
+
+- **Taps**: 2,986 controls in English and 2,986 in Arabic, none failed. **Tests**: 18,983 passed and the scripts' 991, none
+  failed. **Measured**: every screen clean in both languages, on the dark palettes and on Light. The first run named one line,
+  the small words under the day's saint over his picture; it is mended, and gone from the two runs after it.
+- **With a chant or a sound playing**: 80 of 80.
+- **Motion**: the two long lists of 116, and the shop's thank-you page, which opens on its ring alone. New in this gate's walks:
+  - The plan page's opening counts 220 to 300 ms as empty since the new picture over "Join Plus": it is lighter, so its first
+    faint frames count as nothing drawn. The page's own fading has the same pace (`gate-final/checks/n11-fade.mjs`).
+  - The Hours: in the afternoon the row of the present hour opens just after the page, and what is under it steps down 43
+    points. At noon it is 4 points, and the walk names nothing: so it hangs on the hour of the run.
+  - Reading plans: the names step up 31 points as the page opens.
+- **Once each on GitHub's machine, and passing here**: the councils' reading page, the councils' years, and the arrivals at Books,
+  Doctrine and "Who said it". "About the Saints" is named here too, in one opening of two: it is the rising sheet's own words,
+  passing by.
+- **With less motion**: 118's lines, and the shop's and Community's bar, where the search makes room for the "i" at once.
+- **The sixth depth map** was late again in one run of three. Section 70 walked alone asks for all six.
+- **A job can hang at GitHub's own checkout**: the third part of the unit tests stood there for 48 minutes, then ran and passed.
+  No other job can be started again while it stands.
