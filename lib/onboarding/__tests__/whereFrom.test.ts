@@ -144,11 +144,10 @@ describe("its night and its light", () => {
     }
   });
 
-  it("lights a pill and the line's rule in white, softly, and plainly in ink on Parchment", () => {
-    expect(/\.ob-pill\[aria-pressed="true"\]\s*\{([^}]*)\}/.exec(CSS)?.[1]).toMatch(/rgb\(255 255 255 \/ 0\.\d+\)/);
-    expect(/\.ob-says-ln\s*\{([^}]*)\}/.exec(CSS)?.[1]).toMatch(/rgb\(255 255 255 \/ 0\.\d+\)/);
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.ob-pill\[aria-pressed="true"\],\s*html\[data-reading-mode="parchment"\] \.ob-says-ln\s*\{\s*box-shadow: none;/);
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.ob-wf-cross \{ filter: none; \}/);
+  it("marks a chosen pill by its own colour, and nothing glows: not the pill, the line's rule or the cross", () => {
+    // White on the night and ink on Parchment, from the palette's own two tokens (he took the glow out, 2026-12-26).
+    expect(/<button[^>]*aria-pressed="true"[^>]*>/.exec(draw("catholic"))?.[0]).toMatch(/\bbg-paper\b/);
+    for (const [rule] of CSS.matchAll(/^[^\n{}@]*\.(?:ob-pill|ob-says|ob-wf-)[^{}]*\{[^}]*\}/gm)) expect(rule).not.toMatch(/box-shadow|drop-shadow|text-shadow/);
   });
 
   it("stills every move when Purify's motion is off", () => {

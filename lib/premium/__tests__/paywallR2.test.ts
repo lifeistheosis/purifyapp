@@ -263,7 +263,7 @@ describe("every legal line the paywall had", () => {
 });
 
 describe("kept by those it helps", () => {
-  it("is the headline and the app's own line over the scribe", () => {
+  it("is the headline and the app's own line over the library", () => {
     const hero = bare("components/billing/KeptPaywall.tsx");
     expect(hero).toContain('t("plus.kept.title")');
     expect(hero).toContain('t("plus.footer")');

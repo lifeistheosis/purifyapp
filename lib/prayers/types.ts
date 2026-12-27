@@ -49,6 +49,13 @@ export type Prayer = {
   */
  cross?: string[];
  /**
+  * Where `text` prints "NN." for the names of the departed (2.1): the names a
+  * reader keeps for theirs are set there, and `instruction`, which then only
+  * says what NN. stands for, is left out (lib/prayers/commemoration.ts,
+  * withDepartedNames).
+  */
+ names?: "departed";
+ /**
   * A step brought in from another rule (Your rule, 1.7): the edition its
   * words come from, shown under it, since the rule it now stands in has no
   * one source of its own.

@@ -123,7 +123,9 @@ export function AppNav() {
       // non-notched devices, so this is a no-op there; the native shell uses
       // safe-pt instead and never renders this web nav.
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-      className="sticky top-0 z-40 border-b border-transparent"
+      // Today brings a bar of its own on a phone. It is written after this one, so a page that came in two pieces was
+      // painted with this bar first, and moved up 73px when the other came: here this one never stands.
+      className={cn("sticky top-0 z-40 border-b border-transparent", pathname === "/prayers/today" && "max-md:hidden")}
     >
       {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
           website's bar comes in"): the line fades, and the ground covers before a word can reach it. On the front page
@@ -297,8 +299,18 @@ export function AppNav() {
         </div>
       </div>
 
+      {/* No taller than the room under the row (72px and the notch), and it scrolls inside itself: the bar stays at the
+          top of the screen, so on a short phone no swipe could reach the rows below the edge. */}
       {open && (
-        <div className={cn("absolute left-0 right-0 top-full bg-night border-b border-white/8", !compact && "lg:hidden")}>
+        <div
+          data-appnav-menu=""
+          className={cn(
+            "absolute left-0 right-0 top-full overflow-y-auto overscroll-contain bg-night border-b border-white/8",
+            "max-h-[calc(100vh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
+            "supports-[height:100dvh]:max-h-[calc(100dvh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
+            !compact && "lg:hidden",
+          )}
+        >
           <nav className="flex flex-col px-5 py-4 gap-1">
             {MENU.map(
               (it) => (

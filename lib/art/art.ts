@@ -11,9 +11,11 @@
 //
 // Discover's doors wear theirs for every reader since 2.1 (his word, 2026-12-24:
 // "can you make this design the standard?"; components/discover/DoorTiles.tsx).
-// ART_LIVE is the rest of the set, dark: onboarding's answer cards and the Plus
-// pages' library, until his yes, and the tops of the places' own pages, which
-// are never lit ("no to the top pictures", his word, 2026-12-24). Testers mode does not light it any more: it had shown him the app as no
+// The Plus pages show theirs, the library, for every reader since 2.1 too (his yes
+// of 2026-12-27; components/billing/KeptPaywall.tsx, components/premium/PlanScreen.tsx).
+// ART_LIVE is the rest of the set, dark: onboarding's answer cards, until his
+// yes, and the tops of the places' own pages, which are never lit ("no to the
+// top pictures", his word, 2026-12-24). Testers mode does not light it any more: it had shown him the app as no
 // reader sees it, every icon in grey with it ("it's all grey? what's up with
 // that", the same day), and the grey itself is gone.
 
@@ -21,7 +23,7 @@ export const ART_LIVE: boolean = false;
 
 export type PlaceKey =
   | "parish" | "history" | "councils" | "chants" | "shop" | "start" | "reading" | "quiet" | "rule"
-  | "saints" | "theology" | "calendar" | "walkthroughs" | "chat" | "plus";
+  | "saints" | "theology" | "calendar" | "walkthroughs" | "chat" | "plus" | "bible";
 
 export type Art = {
   /** The picture, in public/art: the WebP, with an AVIF beside it. */
@@ -31,15 +33,15 @@ export type Art = {
   height: number;
   /** Says what is in the picture, not what the place is. */
   alt: string;
-  /** Where a cut to another shape keeps the subject (a 16:9 picture on a 4:3 door). */
+  /** Where a cut to another shape keeps the subject whole: on Discover's wide doors, the cross over the church, the moon, the light. */
   focus?: string;
 };
 
 const art = (key: PlaceKey, width: number, height: number, alt: string, focus?: string): Art => ({ webp: `/art/${key}.webp`, avif: `/art/${key}.avif`, width, height, alt, ...(focus ? { focus } : {}) });
 
 export const ART: Readonly<Record<PlaceKey, Art>> = {
-  parish: art("parish", 1024, 765, "A small Orthodox church in black silhouette on a misty hill under a full moon, its windows lit."),
-  history: art("history", 1024, 765, "A Byzantine city across the water at night, a great dome under the full moon and a ship with one sail."),
+  parish: art("parish", 1024, 765, "A small Orthodox church in black silhouette on a misty hill under a full moon, its windows lit.", "50% 20%"),
+  history: art("history", 1024, 765, "A Byzantine city across the water at night, a great dome under the full moon and a ship with one sail.", "50% 20%"),
   councils: art("councils", 1024, 765, "Bishops seen from behind in a domed hall, gathered around an open book in a pool of light."),
   chants: art("chants", 1024, 765, "Two chanters seen from behind at a stand with an open music book and a candle, in a misty church."),
   shop: art("shop", 1024, 765, "An open wooden box glowing from within on a dark table, mist around it."),
@@ -48,11 +50,12 @@ export const ART: Readonly<Record<PlaceKey, Art>> = {
   quiet: art("quiet", 768, 574, "A monk in silhouette on a rock above a sea of mist, a prayer rope in his hand."),
   rule: art("rule", 768, 574, "A shelf with a prayer book, a candle and a prayer rope under a hanging lamp, an icon on the wall."),
   saints: art("saints", 1024, 572, "A line of saints in robes, each with a soft halo, walking along a misty mountain ridge at first light.", "70% 50%"),
-  theology: art("theology", 1024, 572, "A spiral stone staircase seen from below, winding up into a soft white light."),
+  theology: art("theology", 1024, 572, "A spiral stone staircase seen from below, winding up into a soft white light.", "50% 0%"),
   calendar: art("calendar", 1024, 572, "Four arched windows, each showing the same church in winter, spring, summer and autumn."),
   walkthroughs: art("walkthroughs", 1024, 572, "A traveler with a staff crossing an old stone bridge over a misty river toward the hills."),
   chat: art("chat", 1024, 572, "Monks talking on benches under a great tree in a monastery courtyard at dusk, a lantern in its branches."),
   plus: art("plus", 1024, 572, "A long library aisle between tall shelves, lamps hanging along it and one reader walking in the mist."),
+  bible: art("bible", 1024, 506, "An open book on the stone sill of an arched window at night, the full moon beyond it."),
 };
 
 /** The picture of the place a Discover door opens, by the door's address; null where none is made yet. */

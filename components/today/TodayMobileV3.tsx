@@ -5,7 +5,7 @@ import { PrayRail } from "./PrayNowCard";
 import { ChurchTodayRail } from "./ChurchTodayRail";
 import { RememberCard } from "./RememberCard";
 import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
-import { TodayGreeting } from "./TodayGreeting";
+import { FirstScreen } from "./FirstScreen";
 import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
 import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
 import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
@@ -29,8 +29,8 @@ import { T } from "@/components/i18n/T";
  * The top bar is the one every tab wears (MobileHeader, 1.7, his note of
  * 2026-10-16 that the five tabs each drew it differently): "Today" on the
  * left; the Premium pill, search and the bell on the right. Today had a bar
- * of its own with the pill on the left and no title. The greeting under it
- * is an h2 now, because the bar's title is the screen's h1.
+ * of its own with the pill on the left and no title. The first screen's own
+ * title is an h2, because the bar's title is the screen's h1.
  *
  * The upgrade sheet is mounted here because Today is app/page.tsx, outside
  * the (app) group whose frame mounts it everywhere else. Without it, the
@@ -38,10 +38,9 @@ import { T } from "@/components/i18n/T";
  * while the same pill on the other four tabs opened the sheet.
  *
  * This is LAYOUT ONLY. Everything derived from "what day is it" lives in
- * client children (GreetingHeader, ChurchTodayRail), because a server
+ * client children (FirstScreen, ChurchTodayRail), because a server
  * component under `output: "export"` renders once at build time and freezes
- * its answer into the APK. Do not reintroduce a `new Date()` here: it was
- * the cause of the app reading a stale day for the whole life of a build.
+ * its answer into the APK.
  * See lib/calendar/useToday.ts.
  *
  * Every user-facing string is rendered by client children (useTranslate) or
@@ -56,17 +55,20 @@ export function TodayMobileV3() {
       <div data-arrives-whole="" className="flex flex-col bg-night">
         <MobileHeader titleKey="nav.today" />
 
+        {/* A new reader's step for today, first on the screen while one is
+            up (2026-11-22): whole, and its Begin clear of the tab bar. Under
+            the greeting it stood at the fold with its button under the bar. */}
+        <div className="tf-week cascade cascade-tight cascade-rise">
+          <FirstStepsNudge />
+        </div>
+
+        {/* The first screen, "The hour" (his pick of 2026-12-27), the website's own: the picture, the day and its fast,
+            the greeting or the feast, one Begin, and the day's saint and readings. */}
+        <FirstScreen app />
+
         {/* `cascade` is what a later part of the screen comes in by (the welcome's question, RoadCards), and what the
             rest of the page no longer plays. */}
-        <div className="cascade cascade-tight cascade-rise px-5 pt-3 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
-          {/* A new reader's step for today, first on the screen while one is
-              up (2026-11-22): whole, and its Begin clear of the tab bar. Under
-              the greeting it stood at the fold with its button under the bar. */}
-          <FirstStepsNudge />
-
-          {/* The greeting, one design for each type of reader (1.8, the
-              owner's round 14, transitionary). */}
-          <TodayGreeting />
+        <div className="cascade cascade-tight cascade-rise px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
 
           {/* The streak stands at the top right of the bar (2.0, his word of
               2026-12-05), so its rope leaves Today (each thing once) and keeps
@@ -81,10 +83,6 @@ export function TodayMobileV3() {
           <KeepCard className="mt-4" />
           <SecondChanceCard className="mt-4" />
           <PlusIntroCard className="mt-4" />
-
-          {/* The Nativity Fast's day (1.8, his pick C of round 9): during the
-              fast only, under the streak, its star a little higher each day. */}
-          {/* The Nativity Fast's star stands in the lead now (1.9, the fifteen screens): one night on the screen. */}
 
           {/* Your name day (1.8): the patron's icon, name and words, on that
               day only, above the day's word because it is the reader's. */}
@@ -135,7 +133,7 @@ export function TodayMobileV3() {
           <p className="mt-8 mb-3 font-sans text-caption text-paper/55">
             <T k="today.churchToday" />
           </p>
-          <ChurchTodayRail />
+          <ChurchTodayRail said />
 
           {/* A saved verse to say from memory, once a day (1.7, Plus). */}
           <RememberCard className="mt-6" />

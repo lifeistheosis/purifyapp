@@ -8,7 +8,7 @@
 //
 // Three things are returned exactly as the profile wrote them:
 //  - English. The profile's own words are the English.
-//  - What is not a plain month and day. The four movable feasts ("Fifth
+//  - What is not a plain month and day. The five movable feasts ("Fifth
 //    Sunday of Great Lent") are words, not dates, and the device cannot
 //    write words. Their translations are in the message catalogs, under the
 //    keys in MOVABLE_FEAST_KEYS below, and the screen that draws a saint's
@@ -59,7 +59,7 @@ export function feastDayIn(feast: string, locale: string, style: FeastDayStyle =
 }
 
 /**
- * The four feasts that move with Pascha, exactly as the profiles write them
+ * The five feasts that move with Pascha, exactly as the profiles write them
  * (lib/saints/saints.ts), and the catalog key that holds each one's words.
  * The English here has to stay the same, letter for letter, as en.json under
  * that key: lib/i18n/__tests__/smallLabels.test.ts holds the two together,
@@ -67,6 +67,7 @@ export function feastDayIn(feast: string, locale: string, style: FeastDayStyle =
  */
 export const MOVABLE_FEAST_KEYS: ReadonlyMap<string, string> = new Map([
   ["Second Sunday of Great Lent", "saints.movableFeast.secondSundayOfLent"],
+  ["Fourth Sunday of Great Lent", "saints.movableFeast.fourthSundayOfLent"],
   ["Fifth Sunday of Great Lent", "saints.movableFeast.fifthSundayOfLent"],
   ["Antipascha (Thomas Sunday)", "saints.movableFeast.antipascha"],
   ["Third Sunday of Pascha", "saints.movableFeast.thirdSundayOfPascha"],
@@ -78,7 +79,7 @@ export const MOVABLE_FEAST_KEYS: ReadonlyMap<string, string> = new Map([
  * `t` is the catalog of the reader's language (`t` from useTranslate). With
  * it, a movable feast is said in that language. Without it, a movable feast
  * stays as the profile wrote it, which is what every caller got before the
- * four had translations.
+ * five had translations.
  */
 export function feastDaysIn(
   feasts: readonly string[],

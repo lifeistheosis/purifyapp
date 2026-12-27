@@ -35,6 +35,9 @@ export function followPhoneTextSize(): () => void {
     const scale = textScaleFor(px);
     document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
     document.documentElement.dataset.textScale = String(Math.round(scale * 100));
+    // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
+    if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
+    else document.documentElement.style.removeProperty("--letters");
   };
   apply();
   // A size chosen in Settings while the app was away is read on its return.

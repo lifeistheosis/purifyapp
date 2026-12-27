@@ -7,7 +7,7 @@ import { syncJournal } from "@/lib/sync/journal";
 import { syncKept } from "@/lib/sync/kept";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
-import { getClientEntitlements } from "@/lib/entitlements/client";
+import { askClientEntitlements } from "@/lib/entitlements/client";
 import { onEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { deviceDateLocale } from "@/lib/i18n/deviceDates";
 
@@ -112,9 +112,10 @@ export function ProfileSyncStatus() {
   useEffect(() => {
     let alive = true;
     const read = () => {
-      void getClientEntitlements()
-        .then((e) => {
-          if (alive) setAllowed(e.sync);
+      void askClientEntitlements()
+        .then(({ entitlements, heard }) => {
+          // No signal is a failed lookup too.
+          if (alive) setAllowed(heard ? entitlements.sync : true);
         })
         .catch(() => {
           // A failed lookup must not invent a lock.
@@ -140,6 +141,15 @@ export function ProfileSyncStatus() {
     }
     setBusy(true);
     try {
+      // Asked again here, since "allowed" may only be the benefit of the doubt: unheard, or without
+      // Plus, each call below returns early as well, so no time is stamped.
+      const { entitlements, heard } = await askClientEntitlements();
+      if (!heard) throw new Error(t("whoSaidIt.error"));
+      if (!entitlements.sync) {
+        setAllowed(false);
+        upgrade.open("sync");
+        return;
+      }
       // Each pushes its removals and changes, pulls, and pushes what is newer
       // here (lib/sync/*), the journal's entries among them.
       await Promise.all([syncBookmarks(), syncAnnotations(), syncJournal(), syncKept()]);

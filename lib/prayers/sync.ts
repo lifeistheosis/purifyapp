@@ -12,6 +12,7 @@
 
 import { apiFetch } from "@/lib/api/client";
 import { createClient } from "@/lib/supabase/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import {
   readIntentions,
   readPrayedDates,
@@ -54,12 +55,13 @@ function syncedRuleIds(): string[] {
 type SyncPayload = {
   completions: { ruleId: string; date: string }[];
   intentions: { living: Intention[]; departed: Intention[] };
-  // The prayer rope came down in 1.6 and records nothing new. The field
+  // The prayer rope came down in 1.6, and since it came back in 2.1 it keeps
+  // no record of a rope prayed (readRopeSessions, ./storage.ts). The field
   // stays for two reasons: /api/prayer/sync refuses a body without it, which
   // would stop the completions and the diptychs syncing too, and the sessions
   // a reader recorded before are their own, so a device that still holds some
   // goes on handing them to that reader's account. Nothing is pulled back
-  // down: there is no screen left to show them.
+  // down: no screen shows them.
   rope: { sessions: RopeSession[] };
   // The names carried from the prayer wall (1.7.1, lib/prayers/wallNames.ts),
   // those that have left included until their days are out, so another device
@@ -182,12 +184,74 @@ export async function syncPrayersFromServer(): Promise<void> {
 }
 
 /**
- * Called from PostSignInBridge after a fresh sign-in. Pushes whatever the
- * user has locally up to the server, then pulls down to absorb other devices.
+ * After a fresh sign-in (the bridge below): sends whatever the reader has on
+ * the device, says so, then takes in what their other devices sent.
  */
-export async function pushOnFirstSignIn(): Promise<void> {
+export async function pushOnFirstSignIn(sent?: () => void): Promise<void> {
   await pushAllLocalPrayerState();
+  sent?.();
   await syncPrayersFromServer();
+}
+
+/** The device's days on their way to the account that has just signed in. */
+let onTheirWay: Promise<void> | null = null;
+/** The account the device's days have gone to since it signed in; none once it signs out. The device's own (ownership.ts). */
+const SENT_TO_KEY = "purify.accounts.daysSentTo";
+
+/** Send the days to `account`, on a timer: this may be called inside the auth lock (lib/profile/myPicture.ts). */
+function sendTo(account: string): void {
+  onTheirWay = new Promise((sent) =>
+    setTimeout(() => {
+      void pushOnFirstSignIn(() => {
+        noteSentTo(deviceMatchesAccount() ? account : null);
+        sent();
+      });
+    }, 0),
+  );
+}
+
+function noteSentTo(account: string | null): void {
+  try {
+    if (account) window.localStorage.setItem(SENT_TO_KEY, account);
+    else window.localStorage.removeItem(SENT_TO_KEY);
+  } catch {
+    /* no storage: sent once more on the next page */
+  }
+}
+
+let looked = false;
+/**
+ * A sign-in that comes back as a new page (Google, Apple, a link in an email)
+ * is never told as one: the page opens signed in. So the first to ask, the
+ * streak or the bridge, looks whether this account has had the days yet.
+ */
+function lookOnce(): void {
+  if (looked || typeof window === "undefined") return;
+  looked = true;
+  const account = readLocalSessionUser()?.id ?? null;
+  let had: string | null = null;
+  try {
+    had = window.localStorage.getItem(SENT_TO_KEY);
+  } catch {
+    /* read as not sent */
+  }
+  if (!account) noteSentTo(null);
+  else if (had !== account) sendTo(account);
+}
+/** No longer than this is their sending waited for. */
+const SENT_WAIT_MS = 4_000;
+
+/**
+ * Settles once the device's days are with the account that has just signed in,
+ * or could not be sent; at any other time, at once. The streak waits for it
+ * (lib/streak/useStreak.ts): asked first, the server knew none of the days
+ * kept without an account, and "6 days" fell to "1 day" at the sign-in.
+ */
+export async function deviceDaysSent(): Promise<void> {
+  lookOnce();
+  if (!onTheirWay) return;
+  await Promise.race([onTheirWay, new Promise((late) => setTimeout(late, SENT_WAIT_MS))]);
+  onTheirWay = null;
 }
 
 // ── Background bridge (mounted once in the (app) layout) ────────────────────
@@ -219,6 +283,19 @@ export function installPrayerSyncBridge(): () => void {
   }
   checkAuth();
 
+  // An account that signs in while the app is open: the days go up at once, and what is prayed after it follows.
+  // Said again at each return to the app, so only an account that was not in before sends.
+  let account = readLocalSessionUser()?.id ?? null;
+  lookOnce();
+  const { data } = createClient().auth.onAuthStateChange((event, session) => {
+    const now = session?.user?.id ?? null;
+    const came = event === "SIGNED_IN" && now !== null && now !== account;
+    account = now;
+    signedIn = now !== null;
+    if (came) sendTo(now);
+    if (event === "SIGNED_OUT") noteSentTo(null);
+  });
+
   function maybePush() {
     if (signedIn !== true) return;
     if (timer) clearTimeout(timer);
@@ -232,6 +309,7 @@ export function installPrayerSyncBridge(): () => void {
   window.addEventListener(WALL_EVENT, maybePush);
 
   return () => {
+    data.subscription.unsubscribe();
     window.removeEventListener("purify:prayer-completed", maybePush);
     window.removeEventListener("purify:intentions", maybePush);
     window.removeEventListener(WALL_EVENT, maybePush);

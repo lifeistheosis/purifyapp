@@ -199,7 +199,9 @@ describe("a second device of the same account", () => {
     // The faith answers are not in the account, so there is nothing to start this device from without asking.
     expect(gate).not.toContain("markOnboardedSilently");
     // Answered this version elsewhere: the first question, and never "We updated our onboarding", which would not be true.
-    expect(gate).toMatch(/accountAnsweredThisVersion\(space\)[^;]*\)\s*\{\s*setResumeStage\("assessment"\);\s*if \(alive\) setStart\("level"\);/);
+    expect(gate).toMatch(/accountAnsweredThisVersion\(space\)[^;]*\)\s*\{\s*setResumeStage\("assessment"\);\s*if \(alive\) setStart\("level", accountAnsweredThisVersion\(space\)\);/);
+    // And by the welcome they know, not a new reader's first steps: the second word says they are not new (firstSteps.ts).
+    expect(gate).toContain("const setStart = useCallback((at: OnboardingStart | null, midway = false) => {");
   });
 });
 

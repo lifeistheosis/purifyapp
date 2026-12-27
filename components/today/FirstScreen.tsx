@@ -1,0 +1,311 @@
+"use client";
+
+// Today's first screen, "The hour" (2.1, his pick of 2026-12-27; the drawing: docs/plans/v2.1/suggestions/notes/21-looks/):
+// one great picture that turns with the hour's prayer, the day and its fast in one quiet line, a greeting or the great
+// feast's name, one white Begin, and under it the day's saint and its readings.
+//
+// The page is drawn before anyone knows the reader's clock, so every word that waits for it is a marked place
+// (data-f), blank in the server's drawing. A script beside this markup fills them before the first paint
+// (lib/today/firstPaint.ts), and this component writes the same words over them once it wakes: both take them from
+// lib/today/firstScreen.ts. suppressHydrationWarning stands on each place for that reason alone, and a blank one is "",
+// never null: React lets a text it wrote be another by then, and throws the page away over one where it wrote none.
+
+import Link from "next/link";
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+
+import { Reference } from "@/components/bible/Reference";
+import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useBarOverPicture } from "@/components/mobile/barOverPicture";
+import { SaintFace } from "@/components/today/SaintFace";
+import { useKeptToday } from "@/components/today/PrayNowCard";
+import { PictureCreditNote } from "@/components/saints/PictureCredit";
+import { FacePlate } from "@/components/ui/CrossPlate";
+import { localBookNames, referenceIn } from "@/lib/bible/books";
+import type { ReadingRef } from "@/lib/calendar/orthodox";
+import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
+import { useChurchDay, type ChurchDay } from "@/lib/calendar/useChurchDay";
+import { dateLocale } from "@/lib/i18n/deviceDates";
+import { getLocale } from "@/lib/i18n/locales";
+import { useSpace } from "@/lib/onboarding/useSpace";
+import { isNativeClient } from "@/lib/platform/native";
+import { todayRuleCard } from "@/lib/prayers/myRule";
+import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { useHour } from "@/lib/prayers/useHour";
+import { useMyRule } from "@/lib/prayers/useMyRule";
+import { useNameDayToday } from "@/lib/profile/useNameDayToday";
+import { dayWalk, goToReading, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
+import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
+import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+import { hourPrayer, paschaCount } from "@/lib/today/greeting";
+import { COVER_FACES, saintPicture } from "@/lib/today/saintFaces";
+import { useFirstName } from "@/lib/today/useFirstName";
+import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
+
+import "./first-screen.css";
+
+const GREETING = { morning: "today.greetingMorning", afternoon: "today.greetingAfternoon", evening: "today.greetingEvening" } as const;
+
+/**
+ * `app`: the apps' Today, under their own bar, which holds the screen's h1; the greeting has no name there, as before.
+ * `days`: on the website, the days the page may be opened on: their saints and readings are in the page, unseen, for the
+ * script to show the reader's own. `paint`: that script, which stands right after what it fills.
+ */
+export function FirstScreen({ app = false, days, paint }: { app?: boolean; days?: readonly string[]; paint?: ReactNode }) {
+  const [turned, setTurned] = useState(false);
+  return (
+    <>
+      <Screen key={turned ? "turned" : "first"} app={app} days={days} onTurned={setTurned} />
+      {paint}
+    </>
+  );
+}
+
+function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[]; onTurned: (turned: true) => void }) {
+  const { locale, t, tn } = useTranslate();
+  const hour = useHour();
+  const day = useChurchDay();
+  const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
+  const { fasting } = useSpace();
+  const mine = useMyRule();
+  const kept = useKeptToday();
+  const name = useFirstName(!app);
+  const nameDay = useNameDayToday();
+  const screen = useRef<HTMLElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
+  useBarOverPicture(picture, line);
+
+  // The clock and the day are known together, on the device; until then every place is as the script left it.
+  const known = hour !== null && day !== null ? { hour, day } : null;
+  const at = known ? firstAt(known.day.today, known.hour) : null;
+  // The hour or the day turned while the page woke, or the script did not know the day (a page kept offline). React knows nothing of what the script showed, so it would leave
+  // standing what is no longer so ("Prayed today", yesterday's feast): the screen is drawn anew, before the paint.
+  useIsoLayoutEffect(() => {
+    const said = screen.current?.getAttribute(FIRST_AT);
+    if (at === null || !said) return;
+    screen.current?.removeAttribute(FIRST_AT);
+    if (said !== at) onTurned(true);
+  }, [at, onTurned]);
+  const ruleId = known ? ruleIdForHour(known.hour) : null;
+  const own = ruleId ? todayRuleCard(mine, ruleId) : null;
+  const prayer = ruleId ? hourPrayer(ruleId, own) : null;
+  const feast = known ? firstFeast(known.day, style, reckoning) : null;
+  const fastKey = known ? firstFastKey(known.day, fasting) : null;
+  const pascha = known ? paschaCount(known.day.pascha.daysAway) : null;
+  const says = (at: Date, weekday: boolean) =>
+    new Intl.DateTimeFormat(dateLocale(locale), { ...(weekday ? { weekday: "long" } : {}), month: "long", day: "numeric", timeZone: "UTC" }).format(at);
+  const greeting = known ? t(GREETING[greetingPartAt(known.hour)]) : "";
+  const shown = feast?.picture ?? (ruleId ? HOUR_PICTURES[ruleId] : null);
+  const Title = app ? "h2" : "h1";
+
+  return (
+    <section ref={screen} id={FIRST_ID} className="tf" data-app={app || undefined} data-part={(feast?.picture ? "feast" : ruleId) ?? undefined} data-sans-headings="" suppressHydrationWarning>
+      <div className="tf-stage dark-island">
+        <Picture picture={shown} rtl={getLocale(locale).dir === "rtl"} hold={picture} />
+        <div className="tf-words">
+          <div className="tf-in">
+            <p ref={line} id="today-first-line" className="tf-line">
+              <Link href="/calendar" data-f="date" className="hit-44" suppressHydrationWarning>
+                {known ? says(known.day.today, true) : ""}
+              </Link>
+              <span data-f="fast-is" hidden={!fastKey} suppressHydrationWarning>
+                <Dot />
+                <Link href="/fasting" data-f="fast" className="hit-44" suppressHydrationWarning>
+                  {fastKey ? t(fastKey) : ""}
+                </Link>
+              </span>
+              <span data-f="pascha-is" hidden={!pascha} suppressHydrationWarning>
+                <Dot />
+                <span data-f="pascha" suppressHydrationWarning>
+                  {pascha ? ("count" in pascha ? tn(pascha.key, pascha.count) : t(pascha.key)) : ""}
+                </span>
+              </span>
+              <span data-f="nameday" hidden={!known || !nameDay} suppressHydrationWarning>
+                <Dot />
+                {t("profile.nameDayToday")}
+              </span>
+            </p>
+            {/* A reader on the Old Calendar sees its own date too: the saint and the fast are looked up on it. */}
+            <p data-f="julian" hidden={!known || style !== "old"} className="tf-line" suppressHydrationWarning>
+              {t("calendar.reckoning.old")}
+              <Dot />
+              <span data-f="old" suppressHydrationWarning>
+                {known && style === "old" ? says(new Date(known.day.today.getTime() - 13 * 86_400_000), false) : ""}
+              </span>
+            </p>
+            <Title id="today-dateline" data-f="title" className="tf-title" data-long={feast ? "" : undefined} suppressHydrationWarning>
+              <Link href={feast?.href ?? "/"} data-f="feast-door" className="hit-44" hidden={!feast} suppressHydrationWarning>
+                {/* The calendar's names are English, and read from the left. */}
+                <span lang="en" dir="ltr" data-f="feast" suppressHydrationWarning>
+                  {feast?.name ?? ""}
+                </span>
+              </Link>
+              <span data-f="greet" suppressHydrationWarning>
+                {known && !feast ? `${greeting}${name ? ", " : "."}` : ""}
+              </span>
+              <span data-f="who" className="tf-who" suppressHydrationWarning>
+                {known && !feast && name ? `${name}.` : ""}
+              </span>
+            </Title>
+            <div className="tf-act">
+              <Link href={prayer?.href ?? "/prayers"} data-f="begin" data-pray-hour="" className="tf-begin tap-press" suppressHydrationWarning>
+                {t("today.prayNow.begin")}
+              </Link>
+              <p className="tf-prayer">
+                <span data-f="prayer" className="tf-prayer-name" suppressHydrationWarning>
+                  {prayer ? t(prayer.titleKey) : ""}
+                </span>
+                <span className="tf-soft">
+                  <span data-f="minutes" suppressHydrationWarning>
+                    {prayer?.minutes ? t("today.minRead", { count: prayer.minutes }) : ""}
+                  </span>
+                  <span data-f="prayed" hidden={!ruleId || !kept(own ? own.id : ruleId)} suppressHydrationWarning>
+                    <Dot />
+                    {t("shop.prayedToday")}
+                  </span>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Day day={known?.day ?? null} saint={known ? firstSaint(known.day, style, reckoning) : null} days={days} />
+    </section>
+  );
+}
+
+function Dot() {
+  return (
+    <>
+      {"\u00a0"}
+      <span aria-hidden>·</span>{" "}
+    </>
+  );
+}
+
+/**
+ * The one picture. Its address is written by hand, by the script and then here, and only when it is another: React would
+ * write the same address over the script's, and the browser would fetch and draw it a second time.
+ */
+function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: boolean; hold: RefObject<HTMLDivElement | null> }) {
+  const wide = useRef<HTMLSourceElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  useIsoLayoutEffect(() => {
+    const el = img.current;
+    if (!picture || !el) return;
+    const across = (rtl ? picture.wideRtl : picture.wide) ?? picture.wide ?? null;
+    if ((wide.current?.getAttribute("srcset") ?? null) !== across) {
+      if (across) wide.current?.setAttribute("srcset", across);
+      else wide.current?.removeAttribute("srcset");
+    }
+    el.style.objectPosition = picture.focus ?? "";
+    if (el.getAttribute("src") !== picture.src) el.setAttribute("src", picture.src);
+    if (el.complete) return;
+    // It comes in with a short fade when it has to be waited for.
+    const come = () => el.removeAttribute("data-coming");
+    el.setAttribute("data-coming", "");
+    el.addEventListener("load", come);
+    el.addEventListener("error", come);
+    return () => {
+      el.removeEventListener("load", come);
+      el.removeEventListener("error", come);
+    };
+  }, [picture, rtl]);
+  return (
+    <div ref={hold} className="tf-pic">
+      <picture>
+        <source ref={wide} media="(min-width: 768px)" data-f="wide" suppressHydrationWarning />
+        <img ref={img} alt="" data-f="picture" decoding="async" fetchPriority="high" suppressHydrationWarning />
+      </picture>
+    </div>
+  );
+}
+
+/** Whom the day is of, and what is read: one quiet row on a computer. */
+function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint | null; days?: readonly string[] }) {
+  const waiting = day === null;
+  // Only the drawing the server made, and the one that wakes it, hold every day the page may be opened on.
+  const rows = useMemo(() => (waiting && days ? firstRows(days) : null), [waiting, days]);
+  const saints = rows ? rows.saints : saint ? [{ key: `${saint.href}|${saint.name}`, row: saint }] : [];
+  const readings = rows ? rows.readings : day ? [{ key: readingsKey(day), row: firstReadings(day), day }] : [];
+  return (
+    <div data-f="day" data-held={waiting ? "" : undefined} className="tf-day" suppressHydrationWarning>
+      {saints.map(({ key, row }, i) => (
+        <Saint key={key} saint={row} at={i} hidden={waiting} />
+      ))}
+      {readings.map((r, i) => (
+        <Readings key={r.key} list={r.row} day={r.day} at={i} hidden={waiting} />
+      ))}
+    </div>
+  );
+}
+
+const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
+
+function Saint({ saint, at, hidden }: { saint: FirstSaint; at: number; hidden: boolean }) {
+  const { t } = useTranslate();
+  const native = isNativeClient();
+  const picture = saintPicture(saint.saint, native);
+  const face = saint.saint ? COVER_FACES[saint.saint.slug] : undefined;
+  return (
+    <Link href={saint.href} data-saint={at} hidden={hidden} className="tf-saint" suppressHydrationWarning>
+      <span className="tf-face">
+        <FacePlate size="disc" />
+        {picture ? (
+          <SaintFace
+            picture={picture}
+            {...(picture.kind === "cover" ? { centred: { cover: face ? ([face[0], face[1]] as const) : null } } : { zoom: 1.7 })}
+            // Unseen rows ask for nothing; the website's comes at the size of the circle.
+            lazy
+            width={native ? undefined : 256}
+            className="absolute inset-0"
+          />
+        ) : null}
+        <PictureCreditNote src={picture?.src ?? null} />
+      </span>
+      <span className="tf-part">
+        <span className="tf-label">{t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}</span>
+        <span className="tf-white">
+          <span lang="en" dir="ltr">
+            {saint.name}
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+const KIND = { epistle: "bible.kindEpistleLong", gospel: "bible.kindGospelLong", ot: "bible.kindOtLong" } as const;
+
+function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDay; at: number; hidden: boolean }) {
+  const { t } = useTranslate();
+  const books = localBookNames(t);
+  // A tap on one begins the day's readings as one walk, at that one, as "Read all" does from the first.
+  const walk = dayWalk(day);
+  return (
+    <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
+      {list.map((r, i) => (
+        <Link
+          key={r.label}
+          href={hrefOf(walk[i])}
+          onClick={
+            leadsOn(walk)
+              ? () => {
+                  startReadingsFlow(walk);
+                  goToReading(i);
+                }
+              : undefined
+          }
+          className="tf-part"
+        >
+          <span className="tf-label">{t(KIND[r.kind])}</span>
+          <span className="tf-white">
+            <Reference>{referenceIn(r.label, r.book, books)}</Reference>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}

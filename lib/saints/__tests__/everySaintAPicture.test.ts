@@ -85,10 +85,10 @@ const WAITING: Record<string, string> = {
   // The Elders of Optina were glorified from 1996, and every icon of the
   // fourteen together is modern.
   "optina-elders": "permission: the Optina Monastery (Vvedensky Optina Pustyn), for its icon of the Synaxis",
-  // A reader asked for him (2026-12-18). Every icon of him is modern (glorified 1994); the photograph of him as a
-  // priest at Tsarskoye Selo (1916) may be free, and its rights are read on Commons, which refused this machine
-  // that day for too many requests.
-  "john-kochurov": "search: his photograph of 1916 at Tsarskoye Selo, its rights to be read on Commons",
+  // A reader asked for him (2026-12-18). Every icon of him is modern (glorified 1994). Commons marks the photograph
+  // of him as a priest at Tsarskoye Selo (1916) as free and names no photographer, so nothing there proves it
+  // (docs/plans/saints/icons/README.md).
+  "john-kochurov": "search: his photograph of 1916 at Tsarskoye Selo, until who took it is known; St Catherine's Cathedral there is the one to ask",
   "thomas-i-of-constantinople": "search: no public-domain icon of him found yet",
   "thomas-ii-of-constantinople": "search: no public-domain icon of him found yet",
   "constantine-i-of-constantinople": "search: no public-domain icon of him found yet",
@@ -112,6 +112,8 @@ const WAITING: Record<string, string> = {
   "athanasius-i-of-constantinople": "search: no public-domain icon of him alone found yet (the Menaion icon of October is too small to cut)",
   "philotheus-kokkinos-of-constantinople": "search: no public-domain icon of him found yet",
   "dionysius-i-of-constantinople": "search: no public-domain icon of him found yet",
+  // The ten great saints (docs/plans/saints/README.md): those whose picture is still looked for.
+  "macrina-the-younger": "search: one found, the 11th-century fresco in St Sophia, Kiev (public domain on Commons), too small to cut to her face as it stands and her name on it not read yet (docs/plans/saints/icons/README.md)",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

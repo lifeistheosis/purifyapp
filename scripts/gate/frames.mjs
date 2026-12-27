@@ -1280,7 +1280,7 @@ function plant(kind) {
 
 /** What a planted change needs standing before the recording: the swap's bar and the route's box. */
 function prepare(kind) {
-  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-drift):
+  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-macro):
   // a view timeline, which runs as long as the picture is on the screen and moves only as the page scrolls.
   if (kind.startsWith("scrolldriven")) {
     const st = document.createElement("style");

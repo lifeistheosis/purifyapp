@@ -227,7 +227,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
   const reader = dir.readers.find((r) => r.id === id);
   if (!reader) return NextResponse.json({ error: "No reader with that id." }, { status: 404 });
 
-  const [ent, badges, check, seal, orders] = await Promise.all([
+  const [ent, badges, check, seal, orders, gifts] = await Promise.all([
     admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew, billing_issue_at").eq("user_id", id).maybeSingle(),
     admin.from("user_badges").select("badge, granted_at, granted_by, note").eq("user_id", id).order("granted_at", { ascending: false }).limit(20),
     admin.from("user_verification").select("status, claim, requested_at, decided_at, decided_by, note").eq("user_id", id).maybeSingle(),
@@ -242,6 +242,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
       .eq("user_id", id)
       .order("created_at", { ascending: false })
       .limit(5),
+    admin.from("gifts").select("tier, days, created_at").eq("user_id", id).is("claimed_at", null).order("created_at", { ascending: false }).limit(20),
   ]);
 
   const unread: string[] = [];
@@ -259,6 +260,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
       check: read(check, "the blue check"),
       seal: read(seal, "the clergy seal"),
       orders: read(orders, "the orders") ?? [],
+      giftsWaiting: read(gifts, "the gifts that wait") ?? [],
       unread,
     },
     NO_STORE,

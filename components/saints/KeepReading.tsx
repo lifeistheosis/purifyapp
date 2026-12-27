@@ -15,8 +15,8 @@ const HOLD_MS = 450;
 
 /**
  * The next chapter of a work, waiting under the last line (1.8, the owner's
- * pick A of r3-29), as the Bible's next chapter waits (components/bible/
- * KeepScrolling.tsx): its name, its own title in italic, and, for a reader
+ * pick A of r3-29), as the Bible's next chapter waited until 2026-12-27
+ * (components/bible/ChapterEnd.tsx has its new end): its name, its own title in italic, and, for a reader
  * who keeps scrolling past the end, the turn of the page with no tap, in the
  * same page (its address, #sN). The Bible's setting turns it off for both
  * (lib/reader/readingFlow.ts); the pill's arrow and the contents still turn

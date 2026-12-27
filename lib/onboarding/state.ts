@@ -22,6 +22,7 @@ import { roadsBuilt } from "./flags";
 import { fastApplies, roadOf } from "./road";
 import { SIGNED_OUT_PREVIEW_KEY, isTesting } from "./testing";
 import { NEW_WEEK, localDay, parseWeek, type WeekState } from "./week";
+import { HOLD_KEY } from "./weekHold";
 
 /**
  * The flow a reader finished, stored when they finish it.
@@ -94,6 +95,9 @@ const SECOND_CHANCE_KEY = "purify:secondchance.done";
 const KEEP_KEY = "purify:keep";
 // "1" once the one card that introduces Plus has been tapped or closed (./plusIntro.ts).
 const PLUS_INTRO_KEY = "purify:plusintro";
+// Where a new reader stands in their first steps (./firstSteps.ts), so a page loaded again in the middle of them, and a
+// sign-in that leaves it, go on at that very step. Gone once they are finished or left with Skip.
+const FIRST_STEPS_KEY = "purify:onboarding.first";
 
 /**
  * Every key above: the answers and the flow's own marks. Testers mode
@@ -117,10 +121,12 @@ export const SPACE_KEYS: readonly string[] = [
   AGAIN_KEY,
   RETURNING_KEY,
   WEEK_KEY,
+  HOLD_KEY,
   ONBOARDED_DAY_KEY,
   SECOND_CHANCE_KEY,
   KEEP_KEY,
   PLUS_INTRO_KEY,
+  FIRST_STEPS_KEY,
   SIGNED_OUT_PREVIEW_KEY,
 ];
 
@@ -244,9 +250,11 @@ export function markOnboarded(opts: { again?: boolean } = {}): void {
     window.localStorage.setItem(ONBOARDED_KEY, String(ONBOARDING_VERSION));
     window.localStorage.setItem(NUDGE_ELIGIBLE_KEY, "1");
     window.localStorage.removeItem(STAGE_KEY);
+    window.localStorage.removeItem(FIRST_STEPS_KEY);
     // A fresh Day 1 card for a fresh answer, and a first week from its first day.
     window.localStorage.removeItem(NUDGE_DISMISSED_KEY);
     window.localStorage.removeItem(WEEK_KEY);
+    window.localStorage.removeItem(HOLD_KEY);
     window.localStorage.setItem(ONBOARDED_DAY_KEY, localDay(new Date()));
     if (opts.again) window.localStorage.setItem(AGAIN_KEY, "1");
     else window.localStorage.removeItem(AGAIN_KEY);
@@ -318,6 +326,14 @@ export function clearResumeStage(): void {
   } catch {
     /* ignore */
   }
+}
+
+/** What is kept of the first steps, as it was written (./firstSteps.ts reads it), or null for a device not in them. */
+export function readFirstStepsMark(): string | null {
+  return readString(FIRST_STEPS_KEY);
+}
+export function writeFirstStepsMark(mark: string | null): void {
+  writeString(FIRST_STEPS_KEY, mark);
 }
 
 // --- Your space: level, intent, fasting rule ----------------------------

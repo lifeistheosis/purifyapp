@@ -177,7 +177,7 @@ describe("when it opens", () => {
     expect(host).toContain('const loadWindow = () => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome"));');
     expect(host).toContain("if (!card) return null;");
     expect(host).toContain("inbox.clergy !== null && !inbox.clergy.welcomed && welcomeMayOpenOn(pathname)");
-    for (const asked of ["isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "tourUp()", "document.querySelector(OVER_THE_PAGE) !== null", "questionsFirst(pathname)"]) expect(host).toContain(asked);
+    for (const asked of ["isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "tourUp()", "document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null", "questionsFirst(pathname)"]) expect(host).toContain(asked);
     expect(host).toContain("onClose={done}");
   });
 

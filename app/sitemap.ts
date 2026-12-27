@@ -6,6 +6,7 @@ import { publishedEvents } from "@/lib/history/events";
 import { SITE_URL as SITE } from "@/lib/site";
 import { liveChants } from "@/lib/chants/registry.server";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
+import { onlyWalk } from "@/lib/walkthroughs/bookPage";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { isTestWeb } from "@/lib/testWeb";
 import { studyPaths } from "@/lib/theology/studyPaths";
@@ -62,7 +63,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/saved",
     "/account",
     ...(walkthroughsEnabled()
-      ? ["/walkthroughs", ...Object.values(WALKTHROUGHS).flatMap((w) => [`/walkthroughs/${w.book}`, ...w.chapters.map((c) => `/walkthroughs/${w.book}/${c.n}`)])]
+      ? // While there is one walk, /walkthroughs is that walk's own page under a second address, and says so (its canonical).
+        [...(onlyWalk() ? [] : ["/walkthroughs"]), ...Object.values(WALKTHROUGHS).flatMap((w) => [`/walkthroughs/${w.book}`, ...w.chapters.map((c) => `/walkthroughs/${w.book}/${c.n}`)])]
       : []),
   ];
 

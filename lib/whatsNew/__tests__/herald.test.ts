@@ -90,7 +90,11 @@ describe("what joined the library is told, all of it", () => {
   const saints = (text: string): NoteItem => ({ category: "saints", title: "Saints", text, href: "/saints" });
   const prayer: NoteItem = { category: "library", title: "Prayers for the departed", text: "The prayer book", href: "/prayers/departed" };
 
-  it("holds this version's own", () => expect(libraryProblems(own.items, SECTIONS)).toEqual([]));
+  it("holds this version's own, its two prayers by name", () => {
+    expect(libraryProblems(own.items, SECTIONS)).toEqual([]);
+    const without = own.items.filter((it) => typeof it === "string" || !["/prayers/thanksgiving", "/prayers/departed"].includes(it.href ?? ""));
+    expect(libraryProblems(without, SECTIONS)).toEqual(expect.arrayContaining([expect.stringContaining("/prayers/thanksgiving is new"), expect.stringContaining("/prayers/departed is new")]));
+  });
 
   it("passes many by their number and few by name, a row of New already told", () => expect(libraryProblems([rope, saints("4 new"), prayer], sections)).toEqual([]));
 

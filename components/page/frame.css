@@ -1,0 +1,243 @@
+/*
+ * The page frame: one width, one edge, one type and one set of greys, so that a page on a computer is made once and reads as
+ * one work with the others (notes 71 and 74). The numbers are Orthodox History's own (components/history/history-front.css).
+ *
+ * From 1024 wide a page counts in five columns. The first holds its words: a name, one quiet line, what to do. The other four
+ * hold what the words are about. A wall runs under the words to the page's edge, so nothing is cut there.
+ *
+ *   .pf        the page: its ground, its type, its greys
+ *   .pf-in     its width and its edges
+ *   .pf-row    a part of the page: five columns
+ *   .pf-words  the first column: a heading (components/page/FrameHeading.tsx) and one quiet line
+ *   .pf-tile   a picture that opens something, its name inside it
+ *   .pf-door   the same without a picture: a name and one quiet line
+ *   .pf-stay   the first two columns, which stay in sight while .pf-rest, the other three, passes
+ */
+.pf {
+ /* The bar over the page: the website's on a computer, and the app's own, which is lower. */
+ --bar: 72px;
+ --side: 1.25rem;
+ --gap: 14px;
+ --soft: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ --quiet: color-mix(in srgb, var(--color-paper) 58%, transparent);
+ /* The pixel its letters are measured in. In five columns it is smaller where a reader's phone draws every letter larger. */
+ --px: 1px;
+ font-family: var(--font-sans);
+ overflow-x: clip;
+}
+html.is-native .pf {
+ --bar: calc(3rem + var(--inset-top, 0px));
+}
+/* On the Light palette the same greys want more ink. */
+html[data-reading-mode="parchment"] .pf {
+ --soft: color-mix(in srgb, var(--color-paper) 78%, transparent);
+ --quiet: color-mix(in srgb, var(--color-paper) 69%, transparent);
+}
+/* A name the app holds in English alone stands, on a page read from the right, where the page's own words stand. */
+[dir="rtl"] .pf [dir="ltr"] {
+ text-align: end;
+}
+.pf-in {
+ width: 100%;
+ max-width: 1440px;
+ margin-inline: auto;
+ padding: 1.5rem var(--side) 4rem;
+}
+
+/* The words. A heading is never wider than its column: a long word makes the whole heading smaller. --word is how many letters
+   the longest one has, and --wide of the type's size what a letter takes, measured: Georgian's are the widest. A phone's own
+   larger letters are taken out of what must fit (--letters, lib/ui/lettersPrepaint.ts). A page's name never falls under the
+   headings below it: Georgian's Theology, fifteen letters, is divided at a syllable instead. */
+.pf-words {
+ --wide: 0.61;
+ container-type: inline-size;
+ min-width: 0;
+}
+.pf-words:lang(fr) {
+ --wide: 0.63;
+}
+.pf-words:lang(ka) {
+ --wide: 0.72;
+}
+.pf-words h1,
+.pf-words h2 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+ line-height: 1.1;
+ letter-spacing: -0.03em;
+ color: var(--color-paper);
+ text-wrap: balance;
+ overflow-wrap: anywhere;
+}
+.pf-words h1 {
+ font-size: clamp(var(--name-least, 36px) / var(--letters, 1), 100cqi / (var(--word, 8) * var(--wide) * var(--letters, 1)), 52px);
+}
+.pf-words h2 {
+ font-size: min(34px, 100cqi / (var(--word, 8) * var(--wide) * var(--letters, 1)));
+ /* Its longest word fits, so none is divided (app/globals.css divides German's and Georgian's). */
+ hyphens: manual;
+}
+.pf-line {
+ margin-top: 0.75rem;
+ font-size: calc(17 * var(--px));
+ line-height: 1.5;
+ color: var(--soft);
+ text-wrap: pretty;
+}
+
+/* A picture that opens something. The ring and the check are the page's; the picture is dark on every palette. */
+.pf-tile {
+ position: relative;
+ display: block;
+ border-radius: 14px;
+}
+.pf-tile-in {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ border-radius: inherit;
+ background: var(--color-night-soft);
+}
+.pf-tile-pic {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ border-radius: inherit;
+}
+.pf-tile-pic img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+/* The ground the words stand on: the picture going dark at its foot, whole under as many lines as the words take and fading
+   out over --fade above them, so that a year or a second line is read as well as the last. */
+.pf-tile-words {
+ --fade: 4.5rem;
+ --words: calc(100% - var(--fade));
+ position: absolute;
+ inset: auto 0 0;
+ padding-block: var(--fade) 1rem;
+ padding-inline: 1.125rem 1rem;
+ background: linear-gradient(
+  to top,
+  rgb(8 8 10 / 0.9),
+  rgb(8 8 10 / 0.8) var(--words),
+  rgb(8 8 10 / 0.58) calc(100% - var(--fade) * 0.72),
+  rgb(8 8 10 / 0.26) calc(100% - var(--fade) * 0.38),
+  rgb(8 8 10 / 0.07) calc(100% - var(--fade) * 0.12),
+  transparent
+ );
+}
+.pf-tile-in::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 9%, transparent);
+ pointer-events: none;
+}
+.pf-name {
+ display: block;
+ font-size: calc(20 * var(--px));
+ font-weight: 600;
+ line-height: 1.2;
+ letter-spacing: -0.02em;
+ color: var(--color-paper);
+ text-wrap: balance;
+}
+.pf-says {
+ display: block;
+ font-size: calc(15 * var(--px));
+ line-height: 1.5;
+ color: var(--soft);
+ text-wrap: balance;
+}
+.pf-tile .pf-says {
+ color: color-mix(in srgb, var(--color-paper) 88%, transparent);
+}
+
+@media (hover: hover) {
+ .pf-tile:hover .pf-name,
+ .pf-door:hover .pf-name,
+ .pf-words a:hover h2,
+ .pf-words a:hover .pf-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+ }
+}
+
+@media (min-width: 640px) {
+ .pf {
+  --side: 2rem;
+  --gap: 20px;
+ }
+ .pf-in {
+  padding-top: 2.5rem;
+ }
+}
+
+/* A small computer, and a tablet on its side. */
+@media (max-width: 1279.98px) {
+ .pf {
+  --name-least: 29px;
+ }
+}
+
+/* A computer: five columns. In the apps, on a tablet whose letters are set larger, they grow as far as a column is wider than the
+   narrowest, which holds every language at the drawn size, so no word leaves its place (--letters, lib/ui/lettersPrepaint.ts).
+   At the drawn size this is one pixel at every width. */
+@media (min-width: 1024px) {
+ .pf {
+  --px: clamp(1px / var(--letters, 1), (100vw - 9rem) / 880 / var(--letters, 1), 1px);
+ }
+ .pf-in {
+  padding: 2rem var(--side) 5rem;
+ }
+ .pf-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gap);
+ }
+ .pf-row + .pf-row {
+  margin-top: 5.5rem;
+ }
+ .pf-words {
+  grid-area: 1 / 1;
+ }
+ /* What the words are about, beside them. */
+ .pf-beside {
+  grid-column: 2 / -1;
+ }
+ /* What stays in sight while the rest passes: the first two columns, and the other three beside them. */
+ .pf-stay {
+  position: sticky;
+  top: calc(var(--bar) + 2rem);
+  align-self: start;
+  grid-column: 1 / span 2;
+  min-width: 0;
+ }
+ .pf-rest {
+  grid-column: 3 / -1;
+  min-width: 0;
+  padding-inline-start: 1.5rem;
+ }
+ /* A wall of ten places, two rows of five: its first place is the words', and words that need more room make the first row
+    taller, never lie over the second. */
+ .pf-wall {
+  display: grid;
+  grid-area: 1 / 1 / span 2 / -1;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: subgrid;
+  gap: var(--gap);
+ }
+ .pf-wall > :first-child {
+  grid-column-start: 2;
+ }
+ .pf-row > .pf-words {
+  z-index: 1;
+  align-self: start;
+ }
+}

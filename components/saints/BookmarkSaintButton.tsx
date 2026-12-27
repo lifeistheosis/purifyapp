@@ -26,7 +26,8 @@ import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
  *
  * In the top bar on a phone (1.8, round 3b D: the bookmark beside the way
  * back, on a round plate over the picture), `variant="bar"` draws it the size
- * and weight of the bar's other buttons; the bar gives it its plate.
+ * and weight of the bar's other buttons, in the ink of its search and its
+ * menu; the bar gives it its plate.
  */
 export function BookmarkSaintButton({
   slug,
@@ -63,7 +64,7 @@ export function BookmarkSaintButton({
         variant === "bar"
           ? saved
             ? "text-paper"
-            : "text-paper/80 hover:text-paper"
+            : "text-paper/70 hover:text-paper"
           : saved
             ? "border-paper/50 text-paper"
             : "border-paper/15 text-paper/75 hover:border-paper/35 hover:text-paper",

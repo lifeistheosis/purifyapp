@@ -220,9 +220,17 @@ photograph) was opened, then dropped for the Tretyakov panel below.
 | `last-judgment.jpg` | The Last Judgment, Tretyakov Gallery; cut inside the dark board edge at top and bottom | anonymous Russian icon painter | first half of the 16th century | Public domain (PD-Art, PD-old-100) | [Commons](https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D1%80%D0%B0%D1%88%D0%BD%D1%8B%D0%B9_%D0%A1%D1%83%D0%B4_-_Google_Art_Project.jpg) |
 | `triumph-of-orthodoxy.jpg` | The Triumph of Orthodoxy, British Museum: a smaller copy of the history picture `triumph-of-orthodoxy.v1.jpg` (see HISTORY_MEDIA.md) | anonymous | between 1375 and 1425 | Public domain (PD-Art, PD-old-100-expired) | [Commons](https://commons.wikimedia.org/wiki/File:Triumph_orthodoxy.jpg) |
 
-The other five subjects use icons the prayer pages already carry, recorded
-in `lib/prayers/icons.ts`: Christ Pantocrator, the Theotokos of Vladimir,
-Pentecost, the Anastasis and the Three Hierarchs.
+Four of the other five subjects use icons the prayer pages already carry,
+recorded in `lib/prayers/icons.ts`: the Theotokos of Vladimir, Pentecost, the
+Anastasis and the Three Hierarchs.
+
+**Christ, since Theology on a computer (note 74), is a larger copy of the same
+photograph.** The prayers' own file, `christ-pantocrator.v2.jpg`, is 392 by
+766, and the place on a computer's wall is wider than that on a sharp screen.
+
+| File | Work | Artist | Date | Licence, read 2026-12-27 | Source |
+| --- | --- | --- | --- | --- | --- |
+| `public/icons/prayer/christ-pantocrator.v3.jpg` | Christ Pantocrator, Saint Catherine's Monastery, Sinai; 749 by 1463 at 27, 38 of the photograph, the very cut of `v2`, found by laying the two over each other; not enlarged | unknown | 6th century | Public domain (PD-Art, PD-old-100-expired) | [Commons](https://commons.wikimedia.org/wiki/File:Christ_Icon_Sinai_6th_century.jpg), 801 by 1528 |
 
 ## Silver Night: Purify's own pictures (2.0)
 
@@ -243,6 +251,7 @@ From 2.1 the twelve places' pictures are the doors of Discover, on a phone and o
 | `public/art/rule.{webp,avif}` | Onboarding, A daily rule | `mist/picked/onboarding-daily-rule.jpg` |
 | `public/art/saints.{webp,avif}` | Saints | `mist/picked/discover-saints.jpg` |
 | `public/art/theology.{webp,avif}` | Theology | `mist/picked/discover-theology.jpg` |
+| `public/art/bible.{webp,avif}` | The Bible's front page | `mist/picked/email-left-off.jpg` |
 | `public/art/calendar.{webp,avif}` | Calendar | `mist/picked/discover-calendar.jpg` |
 | `public/art/walkthroughs.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
 | `public/art/chat.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |

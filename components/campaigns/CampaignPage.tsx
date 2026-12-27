@@ -43,8 +43,9 @@ import { updateCarried, useCarried } from "@/lib/campaigns/useCarried";
 import { campaignPicture, dayText, forWhomLabel, lengthTo, placeText, prayerName, setIn, standingLabel } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
 import { blockCommunityAuthor } from "@/lib/community/client";
-import { DEPARTED_PRAYER, departedPrayer } from "@/lib/prayers/commemoration";
+import { departedIn, departedPrayer, livingLine } from "@/lib/prayers/commemoration";
 import { getPrayerIcon } from "@/lib/prayers/icons";
+import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
 import { SUPPORT_EMAIL } from "@/lib/legal/entity";
 import { goBack } from "@/lib/nav/goBack";
 import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
@@ -180,6 +181,8 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
           banner: campaign.banner ?? null,
         }
       : null;
+  // The prayer on this page in the English the reader picked in Settings, Prayers (2.1), as it is prayed.
+  const [english] = usePrayerEnglish();
   const psalm = useCampaignPrayer(pick?.prayer ?? (campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null));
   // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its kind's.
   const icon = getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner));
@@ -375,19 +378,19 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
       {campaign.for_whom === "departed" ? (
         <>
           <div lang="en" dir="ltr" className="mt-3">
-            {departedPrayer([name]).map((line, i) => (
+            {departedPrayer([name], english).map((line, i) => (
               <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-paper/90", i > 0 && "mt-2")}>
                 {line}
               </p>
             ))}
           </div>
           <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
-            {t("prayers.reader.sourceLabel")} {DEPARTED_PRAYER.source}
+            {t("prayers.reader.sourceLabel")} {departedIn(english).source}
           </p>
         </>
       ) : (
         <div className="mt-3">
-          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{t("prayers.commemorate.living")}</p>
+          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
           <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-paper">{name}</p>
         </div>
       )}

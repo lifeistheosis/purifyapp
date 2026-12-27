@@ -28,7 +28,7 @@ describe("the page a /go/ address names", () => {
 
 describe("an email's link through /go/", () => {
   it("goes through /go/ for a page the app shows, the slash kept on the home page", () => {
-    expect(APP_GO_PAGES).toEqual(["/", "/whats-new"]);
+    expect(APP_GO_PAGES).toEqual(["/", "/whats-new", "/account/profile"]);
     expect(goHref(`${SITE}/whats-new?via=${TAG}`, SITE)).toBe(`${SITE}/go/whats-new?via=${TAG}`);
     expect(goHref(`${SITE}/whats-new/?via=${TAG}#top`, SITE)).toBe(`${SITE}/go/whats-new?via=${TAG}#top`);
     expect(goHref(`${SITE}/?via=${TAG}`, SITE)).toBe(`${SITE}/go/?via=${TAG}`);

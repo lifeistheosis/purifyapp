@@ -54,7 +54,6 @@ import {
   ROPE_LINES,
   lineOf,
   placeFor,
-  recordRopePrayed,
   ARC_COMPUTER,
   ROPE_ARC,
   ropeArcArt,
@@ -108,9 +107,7 @@ export function PrayerRope() {
   const countLine = useRef<HTMLParagraphElement>(null);
   const handY = useHandLine(section, countLine);
   useRoomToSpare(section);
-  const startedAt = useRef<string>("");
-  // The count the next tap reads, kept beside the state so the tap's own work (the rope prayed, kept once) is done in
-  // the handler and never inside a state update, which React may run twice.
+  // The count the next tap reads, kept beside the state, so a tap never works from a count that is out of date.
   const countRef = useRef(0);
   const line = lineOf(choice.line);
   const done = ropeDone(count, choice.knotCount);
@@ -120,15 +117,12 @@ export function PrayerRope() {
     // where the website's browser has one.
     haptic("light");
     const c = countRef.current;
-    // A rope's first knot, or the first of the next rope after one prayed, marks when this rope began.
-    if (c === 0 || ropeDone(c, choice.knotCount)) startedAt.current = new Date().toISOString();
+    // After a rope prayed to its end, the next tap is the next rope's first knot. Nothing of it is kept.
     const n = ropeDone(c, choice.knotCount) ? 1 : c + 1;
-    // The rope's last knot: the rope prayed, kept once in the reader's own record.
-    if (ropeDone(n, choice.knotCount)) recordRopePrayed(choice, startedAt.current);
     countRef.current = n;
     setCount(n);
     setTravel((x) => x + 1);
-  }, [choice]);
+  }, [choice.knotCount]);
 
   const pick = (patch: Partial<{ knotCount: KnotCount; line: string }>) => {
     writeRopeChoice({ ...choice, ...patch } as typeof choice);

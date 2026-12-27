@@ -60,19 +60,14 @@ describe("words over pictures, mended", () => {
     // The hour card's morning line ("Begin the day with God...") ran furthest under the card's picture:
     // 4.28 to 4.50:1 on seven light looks at 80% (the gate's final run of 2026-11-12), so it was inked
     // at 80% on paper and 90% on the light looks. Since the fifteen screens' round 1 (1.9) the card and
-    // its line are gone, and the hour stands in the day's lead: a night of its own on every palette
+    // its line are gone, and the hour stood in the day's lead: a night of its own on every palette
     // (dark-island, its own night and paper), so a light look cannot lift the ground under its words.
     const pray = read("components/today/PrayNowCard.tsx");
     expect(pray).not.toContain("hour.lineKey");
     expect(pray).not.toMatch(/<img\b|ArrivingImage|plan-tile-picture/);
-    const lead = read("components/today/GreetingHeader.tsx");
-    expect(lead).toContain('<header data-day-lead="" className="day-lead dark-island ');
-    expect(read("app/globals.css")).toMatch(/\n\.day-lead \{\s*--color-night: #05070d;\s*--color-night-deep: #020308;\s*--color-paper: #edf0f6;/);
-    // The hour's words: "Now" at 65% at the faintest, the prayer's name in the paper itself.
-    const hour = lead.slice(lead.indexOf("{/* The hour's prayer"), lead.indexOf('data-pray-hour=""'));
-    expect(hour).toContain('font-sans text-caption font-semibold leading-[18px] text-paper/65"');
-    expect(hour).toContain('font-serif text-[21px] font-bold leading-[27px] text-paper"');
-    expect([...hour.matchAll(/text-paper\/(\d+)/g)].map((m) => Number(m[1])).every((n) => n >= 65)).toBe(true);
+    // Since 2.1 the hour stands in Today's first screen, on a night of its own too.
+    expect(read("components/today/FirstScreen.tsx")).toContain('<div className="tf-stage dark-island">');
+    expect(read("components/today/first-screen.css")).toMatch(/--soft: color-mix\(in srgb, var\(--color-paper\) 74%, transparent\);/);
   });
 
   it("An event's Thread map: its home city in the corner at 80% on every palette", () => {
@@ -119,7 +114,7 @@ describe("words over pictures, mended", () => {
     expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
   });
 
-  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the scribe's foot (Arabic)", () => {
+  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the picture's foot (Arabic)", () => {
     // "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks at 390, 800
     // and 1032; English, under a title of two lines, stands on the page and passed. At 75 it still read 4.20.
     const src = read("components/billing/KeptPaywall.tsx");

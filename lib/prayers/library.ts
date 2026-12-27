@@ -19,6 +19,7 @@ import beforeMeals from "@/data/prayers/rules/before-meals.json";
 import beforeSleep from "@/data/prayers/rules/before-sleep.json";
 import creed from "@/data/prayers/rules/creed.json";
 import creedDe from "@/data/prayers/rules/creed.de.json";
+import departed from "@/data/prayers/rules/departed.json";
 import evening from "@/data/prayers/rules/evening.json";
 import eveningDe from "@/data/prayers/rules/evening.de.json";
 import lentEphrem from "@/data/prayers/rules/lent-ephrem.json";
@@ -29,6 +30,7 @@ import pascha from "@/data/prayers/rules/pascha.json";
 import preCommunion from "@/data/prayers/rules/pre-communion.json";
 import protection from "@/data/prayers/rules/protection.json";
 import repentance from "@/data/prayers/rules/repentance.json";
+import thanksgiving from "@/data/prayers/rules/thanksgiving.json";
 import uponWaking from "@/data/prayers/rules/upon-waking.json";
 
 /** Every rule file the registry points at. lib/prayers/__tests__/library.test.ts keeps it whole. */
@@ -37,6 +39,7 @@ export const RULE_FILES: Record<string, Rule> = {
   "rules/before-meals.json": beforeMeals as Rule,
   "rules/before-sleep.json": beforeSleep as Rule,
   "rules/creed.json": creed as Rule,
+  "rules/departed.json": departed as Rule,
   "rules/evening.json": evening as Rule,
   "rules/lent-ephrem.json": lentEphrem as Rule,
   "rules/midday.json": midday as Rule,
@@ -45,6 +48,7 @@ export const RULE_FILES: Record<string, Rule> = {
   "rules/pre-communion.json": preCommunion as Rule,
   "rules/protection.json": protection as Rule,
   "rules/repentance.json": repentance as Rule,
+  "rules/thanksgiving.json": thanksgiving as Rule,
   "rules/upon-waking.json": uponWaking as Rule,
 };
 

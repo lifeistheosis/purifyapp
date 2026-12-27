@@ -1,4 +1,7 @@
 import "server-only";
+
+import { createHmac, randomBytes } from "node:crypto";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -11,7 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * limiter never takes the site down.
  *
  * Use:
- *   if (await rateLimited(`track:${ip}`, 60, 120)) return new Response(null, { status: 429 });
+ *   if (await rateLimited(`track:${ipKey(req.headers)}`, 60, 120)) return new Response(null, { status: 429 });
  */
 export async function rateLimited(
   key: string,
@@ -37,18 +40,28 @@ export async function rateLimited(
   }
 }
 
+const PURPOSE = "purify:ratelimit:address:v1";
+
+/** For a server with no key (a developer's copy): made once, gone when it stops. */
+let ownKey: Buffer | null = null;
+
+/** A key for this one purpose, made from the service role key as lib/email/retention/firstWeekAsk.ts makes its own. */
+function purposeKey(): Buffer {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (secret) return createHmac("sha256", secret).update(PURPOSE).digest();
+  return (ownKey ??= randomBytes(32));
+}
+
 /**
- * Extract a stable client IP for keying. Trusts the platform proxy's
- * X-Forwarded-For (Render and most managed hosts set this); falls back
- * to a constant so unknown clients all share one bucket (defensive).
+ * What a limiter's key knows a caller by: a scramble of their address that only this server can make, and another one
+ * each UTC day. Never the address: the key is written into public.rate_limits, and the privacy page says that the
+ * address is not stored. Every window divides a day, so no window is cut in two by the day's turn.
+ *
+ * The address is the platform proxy's X-Forwarded-For (Render and most managed hosts set this). A caller with none is
+ * "unknown", so all of them share one bucket (defensive).
  */
-export function ipKey(headers: Headers): string {
-  const xff = headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const real = headers.get("x-real-ip");
-  if (real) return real.trim();
-  return "unknown";
+export function ipKey(headers: Headers, now: Date = new Date()): string {
+  const address = headers.get("x-forwarded-for")?.split(",")[0].trim() || headers.get("x-real-ip")?.trim();
+  if (!address) return "unknown";
+  return createHmac("sha256", purposeKey()).update(`${now.toISOString().slice(0, 10)}|${address}`).digest("base64url").slice(0, 22);
 }

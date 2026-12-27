@@ -35,7 +35,7 @@ function nameKeyOf(label: ReactNode): string {
 
 /**
  * The library's doors, the phone's and the computer's (app/(app)/discover/page.tsx
- * lays the same doors three across since 2.0): one list, so the two never disagree.
+ * lays the same doors since 2.0): one list, so the two never disagree.
  */
 export function discoverEntries(): DiscoverEntry[] {
   // The library. Order reads like a menologion table of contents: people
@@ -44,8 +44,8 @@ export function discoverEntries(): DiscoverEntry[] {
   // the year, then the ways in from outside the library.
   //
   // Every line is Discover's own (a discover.tile key, or Community's subtitle,
-  // which only this screen draws), short enough to stand whole under its
-  // picture on a 360px phone in every language (the owner's build 86 note 76:
+  // which only this screen draws), two to four words that stand whole inside
+  // the picture on a 360px phone in every language (the owner's build 86 note 76:
   // "ensure the sections bios isnt too long to the point where it gets cut
   // off"). scripts/export-walk.mjs, section 45, reads every line in every
   // language on the built app.
@@ -155,11 +155,9 @@ export function discoverTiles(): TileDoor[] {
 /**
  * Discover on a phone: the library's front door.
  *
- *   1. The twelve doors as tiles two across, each its place's own picture and its name, with the app's
- *      line under it for a reader who has not said they are Orthodox (components/discover/DoorTiles.tsx).
- *      His word of 2026-12-24, on this design as Testers mode showed it: "can you make this design the
- *      standard? just remove the text for orthodox christians since they already know it". The record of
- *      it, with the reason for each choice: docs/plans/v2.1/discover-pictures.md.
+ *   1. The twelve doors as tiles one across, each its place's own picture, wide, its name in it, and
+ *      two to four words under the name for a reader who has not said they are Orthodox (note 66, his
+ *      pick of 2026-12-27; components/discover/DoorTiles.tsx).
  *   2. Arrange sections, which turns the tiles into a list of bands to move them, and Done back.
  *   3. The closing colophon.
  *

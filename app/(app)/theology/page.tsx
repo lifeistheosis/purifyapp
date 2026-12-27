@@ -4,6 +4,8 @@ import { COUNCILS } from "@/lib/councils/councils";
 import { councilFocus, councilPicture } from "@/lib/councils/page";
 import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
 import { HERESIES } from "@/lib/heresies/heresies";
+import { eventBySlug } from "@/lib/history/events";
+import { eventPicture } from "@/lib/history/media";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { getSaint } from "@/lib/saints/saints";
 import { loadTopicBody, saintsCitedIn } from "@/lib/theology/load";
@@ -17,6 +19,7 @@ import { T } from "@/components/i18n/T";
 import { FathersShelf } from "@/components/theology/FathersShelf";
 import { RecentStudies, type RecentStudy } from "@/components/theology/RecentStudies";
 import { TheologyHub } from "@/components/theology/TheologyHub";
+import { TheologyWide } from "@/components/theology/TheologyWide";
 import { CouncilFilm, CreedRow, WaysRows, WaysTiles, type FilmCouncil, type WayCounts } from "@/components/theology/TheologyLibrary";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 
@@ -29,6 +32,8 @@ export const metadata = {
 export const revalidate = 3600;
 
 const HISTORY_PICTURE = "/discover/tiles/history.v2.webp";
+/** Orthodox History's door on a computer: the mosaic over Hagia Sophia's door, the one picture of History's own that is as wide as its place. */
+const HISTORY_MOSAIC = "foundation-of-constantinople";
 
 /**
  * Theology (1.8, round 3 r3-13): the owner's pick of 2026-10-30, a hybrid of
@@ -100,11 +105,14 @@ export default async function TheologyHubPage() {
     if (!body) continue;
     for (const s of saintsCitedIn(body)) if (!fatherSlugs.includes(s.saintSlug)) fatherSlugs.push(s.saintSlug);
   }
-  const fathers = fatherSlugs
+  const cited = fatherSlugs
     .map((slug) => getSaint(slug))
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
-    .slice(0, 8)
     .map((s) => ({ slug: s.slug, name: s.name, ...(s.iconUrl ? { iconUrl: s.iconUrl } : {}) }));
+  const fathers = cited.slice(0, 8);
+  // On a computer, the six the most studies quote; those quoted by as many keep the order they are first quoted in (note 74).
+  const quotedIn = (slug: string) => doctrine.filter(({ body }) => body && saintsCitedIn(body).some((s) => s.saintSlug === slug)).length;
+  const mostQuoted = [...cited].sort((a, b) => quotedIn(b.slug) - quotedIn(a.slug)).slice(0, 6);
 
   const seven: FilmCouncil[] = COUNCILS.filter((c) => c.kind !== "local")
     .sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
@@ -125,7 +133,11 @@ export default async function TheologyHubPage() {
   return (
     <>
       <MobileTopBar titleKey="nav.discoverMenu.theology" back backFallback="/discover" searchPlace="theology" trailing={<SectionInfo section="theology" />} />
-      <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14">
+      {/* On a computer the page has its own design (note 74, components/theology/TheologyWide.tsx). */}
+      <div className="hidden lg:block">
+        <TheologyWide steps={steps} counts={counts} councils={seven} fathers={mostQuoted} history={eventPicture(eventBySlug(HISTORY_MOSAIC)!, IS_STATIC_EXPORT)!} />
+      </div>
+      <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14 lg:hidden">
         <div className="mx-auto w-full max-w-[640px]">
           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
           <ArtHead place="theology" />
@@ -158,7 +170,7 @@ export default async function TheologyHubPage() {
                       focus="50% 40%"
                       preview={TILE_PREVIEWS[HISTORY_PICTURE]?.src}
                       title={<T k="nav.discoverMenu.history" />}
-                      line={<T k="discover.tile.historyBlurb" />}
+                      line={<T k="theology.historyLine" />}
                     />
                   </div>
                 </>

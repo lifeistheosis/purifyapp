@@ -93,6 +93,12 @@ describe("a council's page (C, at a glance)", () => {
     expect(page).toContain("href={`/reading/councils/${c.slug}`}");
   });
 
+  it("keeps a fact's name in its own half: one long word divides, and never runs over the fact beside it", () => {
+    // Russian's word for who presided is wider than half a phone, at everybody's letters (2.1).
+    const name = /<dt className="([^"]*)">\s*<T k=\{f\.key\} \/>/.exec(page)?.[1].split(" ");
+    expect(name).toEqual(expect.arrayContaining(["break-words", "hyphens-auto"]));
+  });
+
   it("keeps its bar clear over the icon, and solid with the council's name once the name has gone up", () => {
     // Solid from its ordinal line, the head's first words (build 90 note 3, lib/ui/__tests__/clearBar.test.ts).
     expect(page).toMatch(/<MobileTopBar\s+title=\{c\.byname\}\s+back\s+backFallback="\/councils"\s+revealTitleOn="council-name"\s+solidFrom="council-ordinal"\s+overlay=\{Boolean\(picture\)\}/);

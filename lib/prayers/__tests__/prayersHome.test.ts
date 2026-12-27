@@ -405,7 +405,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     for (const c of book) expect(c, c.category).not.toHaveProperty("numeral");
     expect(book.map((c) => c.nameKey)).toEqual(["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"]);
     expect(FIRST_OPEN).toBe(0);
-    expect(code(BOOK)).toContain("useState<Open>({ at: FIRST_OPEN, snap: null })");
+    expect(code(BOOK)).toContain('useOpenKept<number | null>("prayer-book", FIRST_OPEN)');
   });
 
   it("holds the daily rule's prayers to their length, then Today's prayer, then the Hours as one row", () => {
@@ -418,8 +418,8 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
   it("closes Devotional on the akathists, keeps what is planned in its data alone, and leaves Your rule's names to its tile", () => {
     expect(kinds(1)).toEqual(["upon-waking", "before-meals", "after-meals", "before-sleep"]);
     expect(kinds(2)).toEqual(["lent-ephrem", "pascha"]);
-    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "akathists"]);
-    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs", "thanksgiving"]]);
+    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "thanksgiving", "departed", "akathists"]);
+    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs"]]);
     for (const c of book) {
       for (const l of c.lines) if (l.kind === "prayer") expect(l.rule.planned, l.rule.id).toBeFalsy();
       expect([...kinds(book.indexOf(c)), ...c.planned.map((r) => r.id)]).not.toContain("intercessory");
@@ -436,7 +436,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
-    expect(src).toMatch(/className="shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
+    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
     expect(src).not.toContain("book-leader");
     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
     expect(src).toContain('t("notFound.todaysPrayer")');

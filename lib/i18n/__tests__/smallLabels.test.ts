@@ -1,5 +1,6 @@
 // The small labels that had no catalog key until 1.6 (forty-five), and the
-// FAQ's gift question since (2.0).
+// FAQ's gift question since (2.0), and St. John of the Ladder's Sunday since the
+// ten great saints (docs/plans/saints/README.md).
 //
 // The palette names and their one lines, the saints' groups, the four feasts
 // that move with Pascha, the FAQ's questions, two lines of the support screen
@@ -112,15 +113,15 @@ const writtenOut: Pair[] = [
 const ALL: Pair[] = [...palettes, ...groups, ...feasts, ...questions, ...writtenOut];
 
 describe("the small labels", () => {
-  it("are forty-six, each with a key of its own", () => {
+  it("are forty-seven, each with a key of its own", () => {
     expect(palettes.length).toBe(10);
     expect(groups.length).toBe(14);
-    expect(feasts.length).toBe(4);
+    expect(feasts.length).toBe(5);
     // Fifteen from 2.0: the gift of Plus, asked on the website only.
     expect(questions.length).toBe(15);
-    expect(ALL.length).toBe(46);
+    expect(ALL.length).toBe(47);
     for (const { key, from } of ALL) expect(key, from).toMatch(/^[a-z]+(\.[A-Za-z]+)+$/);
-    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(46);
+    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(47);
   });
 
   it("say in English exactly what the source says", () => {

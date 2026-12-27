@@ -59,6 +59,13 @@ export const KNOWN_FORMS: Record<string, string[]> = {
   "ivan-of-bohemia": ["Ivan the Hermit"],
   "philaret-of-moscow": ["Philaret Drozdov"],
   "optina-elders": ["Optina Elders", "Elders of Optina"],
+  "demetrius-of-thessalonica": ["Demetrius of Thessaloniki", "Demetrios of Thessaloniki", "Demetrios of Thessalonica", "Demetrius of Salonica", "Demetrius the Myrrh-streaming", "Demetrius the Myrrh-gusher", "Demetrios the Myrrh-gusher"],
+  "panteleimon-the-healer": ["Panteleimon of Nicomedia", "Panteleimon the Great Martyr", "Panteleimon the Unmercenary", "Panteleemon the Healer", "Pantoleon of Nicomedia"],
+  "john-climacus": ["John of the Ladder"],
+  "vladimir-of-kiev": ["Vladimir the Great"],
+  "andrew-of-crete": ["Andrew, Archbishop of Crete"],
+  "charalampus-of-magnesia": ["Charalampos of Magnesia", "Charalambos of Magnesia", "Charalampius of Magnesia", "Haralampus of Magnesia", "Haralambos of Magnesia", "Haralampos of Magnesia", "Charalampus, Bishop of Magnesia", "Haralampus, Bishop of Magnesia"],
+  "blaise-of-sebaste": ["Blaise, Bishop of Sebaste", "Bishop Blaise of Sebaste", "Blaise of Sebasteia", "Blaise of Sebastea"],
 };
 
 /**
@@ -79,6 +86,16 @@ const TYPED_FORMS: Record<string, string[]> = {
   "nino-of-georgia": ["Nina of Georgia"],
   // The Elders share one page, and he is the one most asked for.
   "optina-elders": ["Ambrose of Optina"],
+  "demetrius-of-thessalonica": ["Dimitrios of Thessaloniki", "Dimitri of Thessaloniki", "Dimitri of Salonika", "Dmitri of Thessalonica", "Dmitry of Thessalonica", "Demetrius the Great Martyr", "Demetrius the Myrrh-bearer", "Demetrios Myrovlitis", "Dimitrie Izvoratorul de Mir", "Dimitar Solunski", "Dimitrije Solunski", "Dmitriy of Thessalonica", "Dmitrii of Thessalonica", "Dumitru of Thessalonica"],
+  "panteleimon-the-healer": ["Pantaleon of Nicomedia", "Pantaleon", "Pantoleon", "Panteleemon", "Pantelimon", "Pantelimon Tamaduitorul", "Pandeleimon", "Panteleymon", "Pantelejmon", "Pantaleimon", "Pantelei", "Panteleimon the All-merciful", "Panteleimon the Physician", "Panteleimonas", "Panteley"],
+  "john-climacus": ["John Klimakos", "John of Sinai"],
+  "macrina-the-younger": ["Makrina the Younger", "Macrina of Cappadocia"],
+  "joachim-and-anna": ["Joachim and Anne", "Joakim and Anna", "Anna the Mother of the Theotokos", "Anne the Mother of the Virgin", "Ioachim and Ana", "Ioakim and Anna"],
+  "olga-of-kiev": ["Princess Olga", "Olga of Kyiv", "Olga of Russia", "Helga of Kiev", "Olha of Kyiv"],
+  "vladimir-of-kiev": ["Prince Vladimir", "Vladimir of Kyiv", "Volodymyr of Kyiv", "Volodymyr the Great", "Volodimir of Kiev"],
+  "andrew-of-crete": ["Andreas of Crete", "Andrew of Jerusalem", "Andrew the Jerusalemite", "Andrew of Gortyna"],
+  "charalampus-of-magnesia": ["Charalampus", "Charalampos", "Charalambos", "Charalampius", "Charalampes", "Charilampes", "Haralampus", "Haralampos", "Haralambos", "Haralambus", "Haralampius", "Haralambie", "Haralampie", "Haralampije", "Haralampi", "Haralampy", "Harlampy", "Harlampi", "Harlampii", "Kharlampy", "Kharlampi", "Kharlampii", "Kharalampy", "Kharalampii", "Kharalampos", "Hieromartyr Charalampus", "Hieromartyr Haralambos", "Charalampus the Wonderworker", "Haralambos the Wonderworker"],
+  "blaise-of-sebaste": ["Blaise", "Blasius", "Blase", "Blasios", "Blaze", "Vlasios", "Vlassios", "Vlasius", "Vlasie", "Vlasy", "Vlasii", "Vlasiy", "Vlas", "Vlasije", "Vlaho", "Blas", "Biagio", "Blasius of Sebaste", "Blasius of Sebastea", "Blase of Sebaste", "Vlasios of Sebaste", "Vlassios of Sebasteia", "Vlasie of Sebaste", "Vlasije of Sebaste", "Vlasios the Hieromartyr", "Hieromartyr Blaise", "Hieromartyr Vlasios", "Hieromartyr Blasius"],
 };
 
 /** Every other form a saint may be asked for by, in a search or a chooser. */
@@ -93,6 +110,7 @@ export function askedAs(slug: string): string[] {
 export const NOT_BY_NAME: Record<string, string> = {
   "theodosius-the-great": "this card is the emperor, and St Theodosius the Cenobiarch is also called Theodosius the Great",
   "theotokos": "the registry name is a title of praise, not how texts name her",
+  "vladimir-of-kiev": "the New Martyr Metropolitan Vladimir of Kiev (1918) is written with the same words",
 };
 
 /** "St. Leo the Great" to "Leo the Great": the honorific before a name. */

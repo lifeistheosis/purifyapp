@@ -45,4 +45,5 @@ export const PAIRS: ReadonlySet<string> = new Set([
   "patriarchs-john-and-george",
   "hermylas-and-stratonicus",
   "cyrus-and-john",
+  "joachim-and-anna",
 ]);

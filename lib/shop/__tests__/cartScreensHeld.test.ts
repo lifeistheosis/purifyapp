@@ -129,3 +129,19 @@ describe("the cart's colours on every palette", () => {
     for (const src of [cart, bump]) expect(src).not.toMatch(/text-paper\/40 line-through/);
   });
 });
+
+describe("a pill's words in one line on a phone", () => {
+  // Side by side at 360 and 390 each broke into two lines, in a pill made for one.
+  it.each(["CheckoutSuccessClient.tsx", "CheckoutCancelledClient.tsx"])("%s: one under the other on a phone, side by side from 430 where both have room", (file) => {
+    const page = read(file);
+    expect(page).toMatch(/mt-8 flex flex-col justify-center gap-3 min-\[430px\]:flex-row min-\[430px\]:flex-wrap">/);
+    expect(page.match(/inline-flex min-h-\[48px\] items-center justify-center rounded-pill/g)).toHaveLength(2);
+  });
+  it("the same on the shop's support page", () => {
+    expect(read("ShopSupportClient.tsx")).toMatch(/mt-4 flex flex-col gap-3 text-center min-\[430px\]:flex-row min-\[430px\]:flex-wrap min-\[430px\]:items-center min-\[430px\]:gap-4">/);
+  });
+
+  it("and the Plus chip on the florilegium's Keep never breaks", () => {
+    expect(read("../florilegium/StarterPage.tsx")).toContain('cn(PREMIUM_CHIP, "shrink-0 whitespace-nowrap")');
+  });
+});

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
+import { phoneLetters } from "@/lib/ui/phoneLetters";
 import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
 import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
@@ -35,7 +36,9 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
  * first in the row (components/streak/TopBarStreak.tsx), and the rope keeps
  * the You tab. A name too long for the
  * room still steps down in size until it fits (lib/ui/titleFit.ts) rather
- * than being cut.
+ * than being cut. Where even its smallest would be cut beside the round "i"
+ * (Bible and Prayers), the flame steps aside: the streak stands on Today and
+ * on You, and the "i" nowhere else.
  *
  * The title is the screen's one h1, in the app's sans since 2.1 (the computer's
  * bar and the phone's were redrawn together, docs/plans/v2.1/topbar-revamp/):
@@ -89,6 +92,8 @@ export function MobileHeader({
   // Typed by `as`: the one-bar test reads every <Capitalised token here as a
   // drawn component, a type argument included.
   const nameRef = useRef(null as HTMLHeadingElement | null);
+  const rowRef = useRef(null as HTMLDivElement | null);
+  const hasInfo = Boolean(info);
 
   // The name is measured at the bar's own size, then drawn as large as the
   // room left for it allows (lib/ui/titleFit.ts): again whenever that room
@@ -98,11 +103,27 @@ export function MobileHeader({
     const h1 = nameRef.current;
     if (!h1) return;
     let room = -1;
-    const fit = () => {
+    const word = document.createRange();
+    word.selectNodeContents(h1);
+    const draw = () => {
       h1.style.fontSize = "";
       const full = parseFloat(getComputedStyle(h1).fontSize) || TITLE_MAX_PX;
-      const size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
-      if (size < full) h1.style.fontSize = `${size}px`;
+      // Worked out as it is drawn; the phone's larger letters multiply what is set (lib/ui/phoneLetters.ts).
+      const phone = phoneLetters(h1);
+      const wide = word.getBoundingClientRect().width;
+      const left = h1.getBoundingClientRect().width;
+      let size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
+      // Those are whole pixels, and took a word half a pixel too wide for one that fits.
+      if ((wide * size) / full > left) size = fitTitle(wide, left, full);
+      if (size < full) h1.style.fontSize = `${size / phone}px`;
+    };
+    const fit = () => {
+      const row = hasInfo ? rowRef.current : null;
+      row?.removeAttribute("data-streak-aside");
+      draw();
+      if (!row || word.getBoundingClientRect().width <= h1.getBoundingClientRect().width + 0.05) return;
+      row.setAttribute("data-streak-aside", "");
+      draw();
     };
     fit();
     const watch = new ResizeObserver(([entry]) => {
@@ -118,7 +139,8 @@ export function MobileHeader({
       watch.disconnect();
       fonts?.removeEventListener?.("loadingdone", fit);
     };
-  }, [resolvedTitle]);
+    // The pill leaving (`holds`) gives its room back, and the flame its place.
+  }, [resolvedTitle, hasInfo, holds]);
 
   return (
     <header
@@ -132,7 +154,10 @@ export function MobileHeader({
           tablet. The end padding is short by the bell's own margin, so the
           bell's line ends where the body's text does, its 44px touch box
           reaching into the gutter. */}
-      <div className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
+      <div
+        ref={rowRef}
+        className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px] [&[data-streak-aside]_:is([data-bar-streak],[data-bar-streak-hold])]:hidden"
+      >
         {/* `title-in` lifts the title a few px as the screen arrives. Transform
             only: the opacity is already owned by `.route-fade` above it. */}
         <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight tracking-[-0.01em] text-paper", !info && "flex-1")}>

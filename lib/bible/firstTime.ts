@@ -6,6 +6,9 @@
 //   - the line under the title that says the verse numbers marked in red open the Fathers, now shown on
 //     the first chapter that has them, and not again.
 //
+// A third since 2026-12-27, at a chapter's end (components/reader/WayOn.tsx): the line that says the next
+// chapter opens when a reader keeps scrolling, shown until it has once carried them on.
+//
 // What this device has seen is kept in its storage and read before the first paint (BIBLE_PREPAINT, in
 // app/layout.tsx, as lib/streak/streakPrepaint.ts does), so neither is drawn and then taken away: the page
 // never moves under the reader. A chapter opened from another (a page change in the app) reads it again
@@ -16,8 +19,10 @@ import { READING_FLOW_PREPAINT_LINE } from "@/lib/reader/flowDefault";
 
 export const HINT_KEY = "purify.bible.hintSeen";
 export const INTROS_KEY = "purify.bible.introsSeen";
+export const ONWARD_KEY = "purify.bible.onwardSeen";
 export const HINT_SEEN = "data-bible-hint-seen";
 export const INTRO_SEEN = "data-bible-intro-seen";
+export const ONWARD_SEEN = "data-bible-onward-seen";
 
 /** The books whose introduction this device has shown, read safely. */
 export function readIntrosSeen(): string[] {
@@ -38,10 +43,29 @@ export function readHintSeen(): boolean {
   }
 }
 
+/** Whether a pull past a chapter's end has carried this device's reader on. */
+export function readCarriedOn(): boolean {
+  try {
+    return window.localStorage.getItem(ONWARD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** A pull past the end has carried the reader on: the line that says so is not shown from the next chapter on. */
+export function markCarriedOn(): void {
+  try {
+    window.localStorage.setItem(ONWARD_KEY, "1");
+  } catch {
+    // A device that keeps nothing shows it again.
+  }
+}
+
 /** Before a chapter paints: mark <html> with what this device has already seen, for this chapter. */
 export function applySeen(book: string, chapter: number): void {
   const root = document.documentElement;
   root.toggleAttribute(HINT_SEEN, readHintSeen());
+  root.toggleAttribute(ONWARD_SEEN, readCarriedOn());
   root.toggleAttribute(INTRO_SEEN, chapter === 1 && readIntrosSeen().includes(book));
 }
 
@@ -69,6 +93,7 @@ export const BIBLE_PREPAINT = [
   "var s=window.localStorage,d=document.documentElement;",
   READING_FLOW_PREPAINT_LINE,
   "if(s.getItem('purify.bible.hintSeen')==='1')d.setAttribute('data-bible-hint-seen','');",
+  "if(s.getItem('purify.bible.onwardSeen')==='1')d.setAttribute('data-bible-onward-seen','');",
   "var m=/^\\/bible\\/([a-z0-9-]+)\\/1\\/?$/.exec(location.pathname);",
   "if(m){var a=JSON.parse(s.getItem('purify.bible.introsSeen')||'[]');",
   "if(Array.isArray(a)&&a.indexOf(m[1])>=0)d.setAttribute('data-bible-intro-seen','');}",

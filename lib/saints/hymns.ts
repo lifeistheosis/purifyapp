@@ -33,10 +33,22 @@ export const HYMNS: Readonly<Record<string, readonly HymnRef[]>> = {
     { work: "the-vision-and-the-council", section: 4 },
   ],
   "cyril-of-jerusalem": [{ work: "the-catechist-of-jerusalem", section: 5 }],
+  "demetrius-of-thessalonica": [{ work: "martyrdom-of-demetrius", section: 3 }],
   "eustathius-of-antioch": [{ work: "the-confessor-of-antioch", section: 5 }],
   "gregory-palamas": [{ work: "the-holy-hesychast", section: 2 }],
+  "joachim-and-anna": [
+    { work: "life-of-joachim-and-anna", section: 4 },
+    { work: "life-of-joachim-and-anna", section: 5 },
+    { work: "life-of-joachim-and-anna", section: 6 },
+    { work: "life-of-joachim-and-anna", section: 7 },
+  ],
+  "john-climacus": [
+    { work: "hymns-to-john-climacus", section: 1 },
+    { work: "hymns-to-john-climacus", section: 2 },
+  ],
   "meletius-of-antioch": [{ work: "the-confessor-and-the-funeral", section: 4 }],
   "nicholas-the-wonderworker": [{ work: "stories-and-prayers", section: 2 }],
+  "panteleimon-the-healer": [{ work: "panteleimon-in-the-witnesses", section: 3 }],
   "spyridon-of-trimythous": [{ work: "the-brick-and-the-flood", section: 5 }],
 };
 

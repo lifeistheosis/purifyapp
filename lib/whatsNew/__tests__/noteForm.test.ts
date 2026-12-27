@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "@/data/library/new.json";
 import { HISTORY_EVENTS } from "@/lib/history/events";
+import { tileCrop } from "@/lib/prayers/iconCrops";
+import { getPrayerIcon } from "@/lib/prayers/icons";
 import { RULES } from "@/lib/prayers/rules";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 import { libraryProblems } from "@/lib/whatsNew/herald";
@@ -107,6 +109,9 @@ describe("every note from 2.1 is in the one form", () => {
     const entry = ENTRIES.find((e) => e.version === manifest.release);
     const pictures = rowPictures(manifest.release, entry?.items ?? []);
     for (const row of boardOf(entry?.items ?? [])?.library ?? []) expect(pictures[row.href ?? ""], row.title).toBeTruthy();
+    for (const [href, icon] of [["/prayers/thanksgiving", "christ-pantocrator"], ["/prayers/departed", "anastasis"]]) {
+      expect(pictures[href], href).toEqual({ icon: getPrayerIcon(icon)?.src, crop: tileCrop(icon) });
+    }
     expect(read("components/whats-new/ReleaseBoard.tsx")).toContain("style={crop ? cropStyle(crop) : undefined}");
   });
 

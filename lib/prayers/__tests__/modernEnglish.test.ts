@@ -163,8 +163,8 @@ describe("the prayers in modern English", () => {
         if (PRINTED.test(p.instruction ?? "")) lines += 1;
       });
     }
-    // Four About texts, the line over St. Ephrem's prayer, and those over fifteen psalms.
-    expect(lines).toBeGreaterThanOrEqual(20);
+    // Six About texts, the line over St. Ephrem's prayer, and those over fifteen psalms.
+    expect(lines).toBeGreaterThanOrEqual(22);
   });
 
   it("keeps the Church's own words, prayer by prayer, and the Creed's procession from the Father alone", () => {

@@ -102,14 +102,14 @@ describe("the tab bar on a look", () => {
   });
 
   it("leaves its ground clear only over a page's own picture, until the picture has gone up under it", () => {
-    // The one place the bar is clear on purpose (Prayers' Pantocrator, You's Ladder): data-bar-solid ends it.
+    // The one place the bar is clear on purpose (Prayers' Pantocrator, You's Ladder, Today's first screen): data-bar-solid ends it.
     // A bar named inside :not() is a bar left alone, not one cleared.
     const bare = (selector: string) => selector.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, "");
     const clear = [...CSS.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(
       ([, selector, body]) => /\[data-tab-topbar\]|\.tab-topbar/.test(bare(selector)) && /background-color:\s*transparent/.test(body),
     );
     expect(clear.length).toBe(1);
-    for (const selector of clear[0][1].split(",")) expect(selector).toMatch(/:has\(\.(prayers|you)-hero\):not\(\[data-bar-solid\]\)/);
+    for (const selector of clear[0][1].split(",")) expect(selector).toMatch(/:has\((\.(prayers|you)-hero|\.tf\[data-app\])\).*:not\(\[data-bar-solid\]\)/);
   });
 });
 

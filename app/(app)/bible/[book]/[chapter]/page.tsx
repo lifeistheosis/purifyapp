@@ -6,8 +6,9 @@ import { LicensedChapterReader } from "@/components/bible/LicensedChapterReader"
 import { MobileReaderActions } from "@/components/bible/MobileReaderActions";
 import { StudyRail } from "@/components/bible/StudyRail";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { NAMED_PASSAGES, allChapterParams, getBook, passageForChapter } from "@/lib/bible/books";
+import { NAMED_PASSAGES, allChapterParams, getBook, nextChapter, passageForChapter } from "@/lib/bible/books";
 import { hasCommentary as hasBookCommentary } from "@/lib/bible/commentary-index";
+import { firstWords } from "@/lib/bible/firstWords";
 import { loadChapter, loadIntro, loadIntroFacts, loadIntroQuotes, loadCommentary, loadParagraphStarts, type IntroQuote } from "@/lib/bible/load";
 import type { ListedSource } from "@/components/citations/Marked";
 import { shownCite } from "@/lib/citations/shown";
@@ -101,7 +102,8 @@ export default async function BibleChapterPage({
  // reader any more. Each is a static file it fetches when it is asked for
  // (app/bible-data/; lib/bible/chapterExtras.ts says why and what it saved).
  // The page says only which verses have something behind them.
- const [data, intro, introFacts, introQuotes, commentary, refVerses, paragraphStarts] = await Promise.all([
+ const onward = nextChapter(book, chapterNum);
+ const [data, intro, introFacts, introQuotes, commentary, refVerses, paragraphStarts, nextData] = await Promise.all([
  usingLicensed ? Promise.resolve(null) : loadChapter(book, chapterNum),
  chapterNum === 1 ? loadIntro(book) : Promise.resolve(null),
  chapterNum === 1 ? loadIntroFacts(book) : Promise.resolve(null),
@@ -112,6 +114,8 @@ export default async function BibleChapterPage({
  usingLicensed ? Promise.resolve([] as number[]) : crossRefVerses(book, chapterNum),
  // Paragraph view (1.7): where this chapter's paragraphs begin.
  usingLicensed ? Promise.resolve([] as number[]) : loadParagraphStarts(book, chapterNum),
+ // The next chapter's first words, at this one's end (components/bible/ChapterEnd.tsx): a line of it, and no more.
+ onward ? loadChapter(onward.slug, onward.chapter) : Promise.resolve(null),
  ]);
  if (!usingLicensed && !data) notFound();
  const totalVerses = usingLicensed ? licensed!.verseCount : data!.verses.length;
@@ -168,6 +172,7 @@ export default async function BibleChapterPage({
     id: p.id,
     verse: p.verse!,
    }))}
+   nextLine={nextData?.verses[0] ? firstWords(nextData.verses[0].text) : null}
    // The three parts handed over below each carry a key. The screen sets
    // each beside parts of its own, and an element that reaches the browser
    // a moment after the screen does (the page arrives in pieces) is checked

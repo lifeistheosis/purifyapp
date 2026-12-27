@@ -12,7 +12,8 @@
  * clergy seal (/api/admin/clergy), a badge (/api/admin/badges), comped Plus
  * (/api/admin/subscriptions/comp, which writes the entitlement through the
  * service role) and a gift (/api/admin/gifts, which writes nothing until the
- * reader claims it). Comping and gifting ask once more before they go.
+ * reader claims it). Comping and gifting ask once more before they go, and a
+ * gift shows the email it sends first (GiftLetterStep.tsx).
  */
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -25,6 +26,8 @@ import { GRANTED_BADGES, type GrantedBadge } from "@/lib/profile/badges";
 import { patchJson } from "../adminFetch";
 import { Chevron, Quiet, Segmented } from "../daily/parts";
 import { StatusDot } from "../primitives";
+import { cardButton as btn } from "./cardButton";
+import { GiftLetterStep } from "./GiftLetterStep";
 import { SENSITIVE } from "@/lib/admin/streamer";
 
 type CardPayload = {
@@ -43,6 +46,8 @@ type CardPayload = {
     decided_by: string | null;
   } | null;
   orders: { total_cents: number; payment_status: string; created_at: string }[];
+  /** Sent, and not opened yet: so a second is never sent for want of knowing. */
+  giftsWaiting?: { tier: "plus" | "pro"; days: number; created_at: string }[];
   unread: string[];
 };
 
@@ -70,26 +75,6 @@ function Kv({ k, children }: { k: string; children: ReactNode }) {
     </div>
   );
 }
-
-const btn = (primary: boolean) =>
-  ({
-    className: "adm-control inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[6px] border px-3 font-sans text-[12.5px] md:min-h-[32px]",
-    style: primary
-      ? ({
-          "--_bg": "var(--adm-accent)",
-          "--_bg-hover": "color-mix(in oklab, var(--adm-accent), var(--adm-bg) 14%)",
-          borderColor: "var(--adm-accent)",
-          color: "var(--adm-on-accent)",
-          fontWeight: 600,
-          boxShadow: "var(--adm-lit-soft)",
-        } as React.CSSProperties)
-      : ({
-          "--_bg": "transparent",
-          "--_bg-hover": "var(--adm-panel-2)",
-          borderColor: "var(--adm-line-strong)",
-          color: "var(--adm-ink-2)",
-        } as React.CSSProperties),
-  });
 
 const Check = () => (
   <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -155,6 +140,10 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
       setSaid({ ok: false, text: err });
       return;
     }
+    finish(done);
+  }
+
+  function finish(done: string) {
     setSaid({ ok: true, text: done });
     setPanel(null);
     setConfirming(false);
@@ -234,6 +223,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
             ? "none given"
             : data.badges.map((b) => `${badgeLabel(b.badge)}, given ${date(b.granted_at, false)}`).join("; ")}
         </Kv>
+        {data.giftsWaiting?.length ? (
+          <Kv k="Gift waiting">{data.giftsWaiting.map((g) => `${g.days} days of ${g.tier === "pro" ? "Pro" : "Plus"}, sent ${date(g.created_at, false)}`).join("; ")}</Kv>
+        ) : null}
       </div>
 
       {/* The requests, each with its decision in it. */}
@@ -547,6 +539,8 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
         <div className="mt-3 space-y-2.5 border-t pt-3" style={{ borderColor: "var(--adm-line)" }}>
           {!r.email ? (
             <Quiet>This account has no email, and comps and gifts are sent to one.</Quiet>
+          ) : panel === "gift" && confirming ? (
+            <GiftLetterStep gift={{ email: r.email, tier, days: Number(days), message: message.trim() || null }} onSent={finish} onBack={() => setConfirming(false)} />
           ) : (
             <>
               <Quiet>
@@ -586,7 +580,7 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
               {confirming ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={"font-sans text-[12.5px] " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
-                    {panel === "comp" ? "Comp" : "Send"} {tier === "pro" ? "Pro" : "Plus"} for {days} days to {r.email}?
+                    Comp {tier === "pro" ? "Pro" : "Plus"} for {days} days to {r.email}?
                   </span>
                   <button
                     type="button"
@@ -594,15 +588,12 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                     {...btn(true)}
                     onClick={() =>
                       void act(
-                        () =>
-                          panel === "comp"
-                            ? patchJson("/api/admin/subscriptions/comp", { email: r.email, tier, days: Number(days) }, "POST")
-                            : patchJson("/api/admin/gifts", { email: r.email, tier, days: Number(days), message: message.trim() || null }, "POST"),
-                        panel === "comp" ? `Comped ${tier === "pro" ? "Pro" : "Plus"} for ${days} days.` : "The gift is waiting for them.",
+                        () => patchJson("/api/admin/subscriptions/comp", { email: r.email, tier, days: Number(days) }, "POST"),
+                        `Comped ${tier === "pro" ? "Pro" : "Plus"} for ${days} days.`,
                       )
                     }
                   >
-                    Yes, {panel === "comp" ? "comp it" : "send it"}
+                    Yes, comp it
                   </button>
                   <button type="button" {...btn(false)} onClick={() => setConfirming(false)}>
                     Not yet

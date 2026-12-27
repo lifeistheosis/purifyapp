@@ -226,7 +226,7 @@ function Chip({
         // A plain outlined control. The dash that says "warning" is on the box
         // around the chips and on nothing inside it: dashed chips in a dashed
         // box was the same thing said twice, and noisier for it.
-        className="adm-control adm-outline flex min-h-11 max-w-full items-center gap-2 rounded-[var(--adm-radius-sm)] border px-3 py-2 text-left"
+        className="adm-control adm-outline flex min-h-11 max-w-full items-center gap-2 rounded-[var(--adm-radius-sm)] border px-3 py-2 text-start"
         style={
           {
             "--_bd": "var(--adm-line-strong)",
@@ -245,7 +245,7 @@ function Chip({
         {/* What pressing the chip does. Underlined, the panel's mark for a
             link, so the one action in the chip does not read as a caption. */}
         <span
-          className="ml-1 shrink-0 font-sans text-[11.5px] font-medium underline decoration-1 underline-offset-[3px]"
+          className="ms-1 shrink-0 font-sans text-[11.5px] font-medium underline decoration-1 underline-offset-[3px]"
           style={{ color: "var(--adm-ink-2)", textDecorationColor: "var(--adm-line-strong)" }}
         >
           {action}

@@ -75,7 +75,7 @@ export type LetterDay = EmailDay & {
  * the step of the first week; the book, the work or the saint of "where you
  * left off" (a saint's own icon, unless the heritage list holds it back,
  * lib/marketing/heritagePictures.ts); the fast, its day and its length (the
- * Nativity card's star stands higher each day, lib/reading/nativityStar.ts),
+ * Nativity card's star stood higher each day, until 2.1),
  * and the reader's own reckoning, which the dates and fasts follow (a look
  * that names the calendar names this one). Nothing in here is said to the
  * reader unless a look says it.

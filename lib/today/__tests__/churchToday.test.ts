@@ -395,6 +395,35 @@ describe("The Church today, before the device knows the day", () => {
 // seven palettes, Today in the Nativity Fast. The English stands at the
 // reader's start, as Heresies' names do; on Today by its own run's end
 // (rtl:text-end on a left-to-right run), since Today names no side.
+// A long small line ran into the picture at the full 64% ("The last of the Twelve Minor Prophets", January 3: 2.6 to
+// 3.2:1 at 360 on six of the seven looks), so the words end where the shade is still solid.
+describe("the words on the saint's band and on History's beside it", () => {
+  it("call a feast a feast: January 1 and Theophany read \"Today's Saint\"", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
+    // Only where no saint of the day is the band's own: a saint's band keeps its word on a feast too.
+    expect(src).toMatch(/headline\.note \? \{ plain: headline\.note \} : null, picture: null, href: "\/calendar", feast: headline\.kind === "feast" \}/);
+    expect(src).toContain('{t(saint.feast ? "community.feastDay" : "today.saintEyebrow")}');
+  });
+
+  it("end where the shade over his picture is still solid, on a phone and in a computer's row", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
+    const at = src.indexOf("function SaintBand(");
+    const band = src.slice(at, src.indexOf("const look =", at));
+    const n = (re: RegExp) => Number(re.exec(band)?.[1]);
+    // The band is 328 wide on the smallest phone, and the words keep 16 from their own end.
+    expect(n(/"max-w-\[(\d+)%\]"/) - (16 / 328) * 100).toBeLessThanOrEqual(n(/ from-\[(\d+)%\]/));
+    expect(n(/"lg:max-w-\[(\d+)%\]"/)).toBeLessThanOrEqual(n(/lg:from-\[(\d+)%\]/));
+    // The same three numbers: History's fell short too, on each of its five days (3.4 to 4.5:1).
+    const history = readFileSync(`${process.cwd()}/components/today/HistoryDayBand.tsx`, "utf8");
+    for (const part of ["max-w-[58%]", "from-[54%]", "to-[78%]"]) {
+      expect(band).toContain(part);
+      expect(history).toContain(part);
+    }
+  });
+});
+
 describe("the saint's band in a right-to-left language", () => {
   it("keeps the saint's English name and line at the reader's start, off his picture", async () => {
     const { readFileSync } = await import("node:fs");
@@ -406,17 +435,5 @@ describe("the saint's band in a right-to-left language", () => {
     // By the run's own end, never a side: Today sets no words left or right
     // (todayMirror.test.ts; the whole suite found rtl:text-right, Updates 33).
     expect(band).not.toMatch(/\btext-(?:left|right)\b/);
-  });
-});
-
-// Seen on the same export: in Arabic the Nativity star's line read "St. Hymns on
-// the Nativity · Ephraim the Syrian", the byline's own English run set left of
-// the title's. The title and its byline are one English run.
-describe("the Nativity star's reading in a right-to-left language", () => {
-  it("keeps the work's name and its Father's in one English run, in their order", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(`${process.cwd()}/components/today/NativityStarCard.tsx`, "utf8");
-    expect(src).toMatch(/<span lang="en" dir="ltr">\s*<b className="font-semibold text-paper">\{reading\.title\}<\/b>\s*\{byline\}\s*<\/span>/);
-    expect(src).not.toContain('<span lang="en" dir="ltr">{byline}</span>');
   });
 });

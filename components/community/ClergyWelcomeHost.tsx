@@ -19,7 +19,7 @@ import type { ClergyMark } from "@/lib/profile/clergy";
 import { ownName } from "@/lib/profile/myPicture";
 import { onlyTheHashChanges } from "@/lib/push/open";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
-import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
+import { OPEN_MENU, OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 import { endTurn, mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
@@ -71,7 +71,7 @@ function busy(): boolean {
     isRouteExiting() ||
     launchCoverUp() ||
     tourUp() ||
-    document.querySelector(OVER_THE_PAGE) !== null
+    document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null
   );
 }
 

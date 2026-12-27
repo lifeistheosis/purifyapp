@@ -352,7 +352,7 @@ function stitchHead(color = "#b21f2d", dark = "#2a2320") {
 
 /**
  * Night sky's small stars, by the arithmetic of the Nativity card's night
- * (lib/reading/nativityStar.ts, NIGHT_STARS), carried over a whole screen:
+ * (gone with it in 2.1), carried over a whole screen:
  * each star's place, size and brightness from its number alone, so the sky is
  * the same every time. Thicker toward the top, thinning toward the foot.
  */
@@ -373,8 +373,8 @@ function stars() {
 }
 
 /**
- * Night sky's star over the horizon, as components/today/NativityStarCard.tsx
- * draws it: the star of Bethlehem's eight points (the Octogram's two squares,
+ * Night sky's star over the horizon, as the Nativity card
+ * drew it: the star of Bethlehem's eight points (the Octogram's two squares,
  * components/ui/icons/Octogram.tsx), the same halo and the same lit edge,
  * laid along the short rule at the head of a chapter.
  *

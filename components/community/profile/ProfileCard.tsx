@@ -260,8 +260,10 @@ export function ProfileFace({
         style={{ fontWeight: 600 }}
         {...(nameAs === "p" ? { role: "heading", "aria-level": 2 } : {})}
       >
-        {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. */}
-        <span {...READERS_WORDS} className={cn("-mb-[0.15em] pb-[0.15em]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
+        {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. A long
+            name of one word goes over lines: as a flex item it kept its whole width, was cut at both sides on the reader's
+            own card, and in the editor pushed Save off a phone's screen (round 1's checker, 2026-12-27). */}
+        <span {...READERS_WORDS} className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
         {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={20} /> : null}
       </Name>
       {at || afterHandle ? (

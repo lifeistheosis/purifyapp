@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { byGroup, countedRoad, shareBack, summarizeOnboarding, weekOf, type OnboardingRow } from "../onboardingSummary";
+import { byGroup, byShape, countedRoad, shareBack, summarizeOnboarding, weekOf, type OnboardingRow } from "../onboardingSummary";
 
 // The admin's sums of the onboarding's counts (1.8), and the week said in
 // plain sentences, the owner's "a Catholic finished" way.
@@ -181,5 +181,36 @@ describe("by road and by first pick", () => {
     expect(shareBack({ count: 2, of: 4 })).toBeNull();
     expect(shareBack({ count: 0, of: 0 })).toBeNull();
     expect(shareBack({ count: 19, of: 20 })).toBeCloseTo(0.95);
+  });
+});
+
+// Two shapes at once (2.1): the welcome, and the first steps a part of new readers meets. Never added together.
+describe("the welcome and the first steps", () => {
+  const rows = [
+    row("onboarding_step", "2026-11-28", { route: "new", step: "welcome", v: 6, platform: "web" }),
+    row("onboarding_step", "2026-11-28", { route: "new", step: "prayer", v: 7, platform: "web" }),
+    row("onboarding_step", "2026-11-28", { route: "new", step: "week", v: 7, platform: "web" }),
+    // The apps open on the church, then the prayer: one reader, who began once.
+    row("onboarding_step", "2026-11-28", { route: "new", step: "today", v: 7, platform: "ios" }),
+    row("onboarding_step", "2026-11-28", { route: "new", step: "prayer", v: 7, platform: "ios" }),
+    row("onboarding_skipped", "2026-11-28", { route: "new", at: "church", v: 7, platform: "ios" }),
+    row("onboarding_finished", "2026-11-28", { route: "new", account: false, background: "catholic", level: "inquirer", v: 7, platform: "web" }),
+    // The first counts of all said no version.
+    row("onboarding_finished", "2026-11-28", { route: "new", account: false, level: "inquirer" }),
+  ];
+  const shapes = byShape(rows);
+
+  it("stand apart, every row in one of the two", () => {
+    expect(shapes.welcome).toHaveLength(2);
+    expect(shapes.firstSteps).toHaveLength(6);
+  });
+
+  it("are each summed alone, and a reader begins once", () => {
+    const old = summarizeOnboarding(shapes.welcome, NOW, 30);
+    const now = summarizeOnboarding(shapes.firstSteps, NOW, 30);
+    expect([old.began, old.finished, old.skipped]).toEqual([1, 1, 0]);
+    expect([now.began, now.finished, now.skipped]).toEqual([2, 1, 1]);
+    expect(now.steps.new.week).toBe(1);
+    expect(now.sentences.join(" ")).toContain("Most skipped at their Church (1).");
   });
 });

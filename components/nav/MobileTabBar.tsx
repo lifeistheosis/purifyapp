@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { fitTabRow, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
+import { phoneLetters } from "@/lib/ui/phoneLetters";
+import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
 import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
 // Two library glyphs (Today's sun, You's head and shoulders) and three
 // bespoke tab glyphs.
@@ -352,6 +353,11 @@ export function MobileTabBar() {
       if (labels.length < 2 || !bar || cells.some((c) => !c)) return;
       const lefts = cells.map((c) => c!.left);
       const words = document.createRange();
+      // Everything here is as it is drawn: the reader's own caption size is
+      // the largest, and the phone's larger letters multiply what is set
+      // (lib/ui/phoneLetters.ts).
+      const phone = phoneLetters(list);
+      const most = TAB_LABEL_MAX_PX * phone;
       const fit = fitTabRow({
         // Each word's own width, to a fraction of a pixel and whether or not
         // it is cut. This read scrollWidth and clientWidth, which are whole
@@ -359,20 +365,21 @@ export function MobileTabBar() {
         // 66.03 px wide at 11.5 px, "fitted" it and was drawn "Ανακαλύψ…".
         // Half a pixel is added for the same reason it is no longer rounded.
         naturals: labels.map((label) => {
-          const current = parseFloat(getComputedStyle(label).fontSize) || TAB_LABEL_MAX_PX;
+          const current = parseFloat(getComputedStyle(label).fontSize) || most;
           words.selectNodeContents(label);
           const drawn = words.getBoundingClientRect().width || label.scrollWidth;
-          return (drawn * TAB_LABEL_MAX_PX) / current + 0.5;
+          return (drawn * most) / current + 0.5;
         }),
         cell: cells[0]!.width,
         // Absolute, so a right-to-left bar measures the same.
         pitch: Math.abs(lefts[1] - lefts[0]),
         // The bar's own padding beside its end cells, less a pixel for its border.
         edge: Math.min(Math.min(...lefts) - bar.left, bar.right - Math.max(...cells.map((c) => c!.right))) - 1,
-      });
-      list.style.setProperty("--tab-label-size", `${fit.size}px`);
+      }, most);
+      list.style.setProperty("--tab-label-size", `${fit.size / phone}px`);
       labels.forEach((label, i) => {
-        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i]}px` : "";
+        // The lit word is bolder than when the row was measured: it may take half the space kept between two words.
+        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i] + TAB_LABEL_GAP_PX / 2}px` : "";
       });
     };
     measure();

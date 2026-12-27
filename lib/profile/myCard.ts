@@ -8,6 +8,7 @@ import { fetchMyProfile } from "./client";
 import { PATRON_EVENT, type PatronChange } from "./patronEvent";
 import { patronFor } from "./patrons";
 import type { MyProfile, PublicProfile } from "./publicProfile";
+import { keptName, nameFacts, shownName, type Named } from "./readerName";
 
 /**
  * The signed-in reader's own card, kept on the device (1.9, build 98 note 11:
@@ -36,6 +37,11 @@ const CACHE_KEY = "purify.myCard";
 const REREAD_MS = 10 * 60_000;
 /** An answer this new is the answer: two pieces of one page, or a page come back to from a save, ask once. */
 const JUST_NOW_MS = 3_000;
+/**
+ * How long a first visit waits for its card. An answer that never comes left two grey boxes on the page for good (round
+ * 1's checker, 2026-12-27): past this the page draws what it knows without one, and an answer that still comes is drawn.
+ */
+export const CARD_WAIT_MS = 4_000;
 
 type Kept = { uid: string; card: MyCard; at: number };
 
@@ -80,6 +86,13 @@ function readKept(): Kept | null {
   }
 }
 
+/** The card kept for this reader. An older version may have kept a name they never chose: their own session says so. */
+function keptFor(user: Named & { id: string }): Kept | null {
+  const read = readKept();
+  if (!read || read.uid !== user.id) return null;
+  return { ...read, card: { ...read.card, name: shownName(keptName(read.card.name, nameFacts(user)), read.card.handle) } };
+}
+
 function writeKept(next: Kept) {
   try {
     window.localStorage.setItem(CACHE_KEY, JSON.stringify(next));
@@ -101,20 +114,31 @@ export function rememberMyCard(profile: MyProfile): void {
   if (uid) keep(uid, profile);
 }
 
+/** Offline, before profiles are open, or no word in time: what is kept stands. */
+function withoutAnAnswer() {
+  unanswered = true;
+  emit(kept ?? null);
+}
+
 function ask(uid: string) {
-  asking ??= fetchMyProfile()
+  if (asking) return;
+  const asked: Promise<void> = fetchMyProfile()
     .then((res) => {
-      // Offline, or before profiles are open: what is kept stands.
-      if (!res.ok) {
-        unanswered = true;
-        emit(kept ?? null);
-        return;
-      }
-      keep(uid, res.profile);
+      // A late answer is still the reader's, unless another has signed in on the device since.
+      if (res.ok && (readLocalSessionUser()?.id ?? null) === uid) keep(uid, res.profile);
+      else withoutAnAnswer();
     })
-    .finally(() => {
-      asking = null;
-    });
+    .finally(over);
+  const limit = setTimeout(() => {
+    over();
+    withoutAnAnswer();
+  }, CARD_WAIT_MS);
+  function over() {
+    clearTimeout(limit);
+    // The next visit may ask again: one that never answers holds nobody up.
+    if (asking === asked) asking = null;
+  }
+  asking = asked;
 }
 
 /** A patron saved on this device is on the card at once (./patronEvent.ts). */
@@ -141,9 +165,8 @@ function subscribe(listener: () => void) {
 /** What is kept for the reader signed in on this device, read once, before the first paint. */
 function snapshot(): Kept | null {
   if (kept === undefined) {
-    const uid = readLocalSessionUser()?.id ?? null;
-    const read = uid ? readKept() : null;
-    kept = read && read.uid === uid ? read : null;
+    const user = readLocalSessionUser();
+    kept = user ? keptFor(user) : null;
   }
   return kept;
 }
@@ -156,8 +179,9 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
   const now = useSyncExternalStore(subscribe, snapshot, () => null);
 
   useEffect(() => {
-    const uid = readLocalSessionUser()?.id ?? null;
-    if (!uid) {
+    const user = readLocalSessionUser();
+    const uid = user?.id ?? null;
+    if (!user || !uid) {
       if (kept) emit(null);
       return;
     }
@@ -165,8 +189,8 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
     // Another reader has signed in since the card was read.
     if (kept && kept.uid !== uid) emit(null);
     if (!kept) {
-      const read = readKept();
-      if (read && read.uid === uid) emit(read);
+      const read = keptFor(user);
+      if (read) emit(read);
     }
     const age = kept ? Date.now() - kept.at : Infinity;
     if (age >= (fresh ? JUST_NOW_MS : REREAD_MS)) ask(uid);

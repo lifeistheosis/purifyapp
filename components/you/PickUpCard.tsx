@@ -228,11 +228,13 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             {/* The hairline between the rows, set in from both sides. */}
             <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.07]" />
             <Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />
-            <span className="min-w-0 flex-1">
-              <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
-              {r.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
+            {/* As wide as its longest word at the least: with a phone's larger letters the note gives way and wraps, where it
+                kept all its width and broke the name inside a word. The small line asks for no room of its own. */}
+            <span className="flex-1">
+              <span className="block break-words font-sans text-ui font-semibold leading-snug text-paper">{r.title}</span>
+              {r.detail ? <span className="mt-0.5 block w-0 min-w-full truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
             </span>
-            <span className="shrink-0 font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
+            <span className="text-end font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
           </Link>
         ))}
       </div>

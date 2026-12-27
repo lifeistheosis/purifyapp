@@ -34,7 +34,8 @@
 // where no checked picture stands, never a stand-in. Who stands beside which
 // saying is one small map, lib/today/saintFaces.ts SAYING_FACES, so a picture
 // checked later is one entry there; the picture of the saying shares the same
-// face.
+// face, unless its work is held in Greece or Italy, as St. Moses's is
+// (lib/share/cardFace.ts).
 
 import { useMemo, useState } from "react";
 

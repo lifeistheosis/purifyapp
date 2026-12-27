@@ -60,7 +60,7 @@ describe("What are you looking for?", () => {
   it("asks the question with its line, and draws every answer as a picture card, two across", () => {
     const drawn = draw([]);
     expect(drawn).toContain("What are you looking for?");
-    expect(drawn).toContain("Pick as many as you like. The order you tap is the order Purify puts them in.");
+    expect(drawn).toContain("Pick as many as you like. You begin with the first.");
     expect(drawn).toContain("grid-cols-2");
     // Every answer in its order, each with its picture: the mockup's eight
     // (its "The services" being the app's "The Liturgy"), then the app's
@@ -160,11 +160,13 @@ describe("its light", () => {
     expect(html).toMatch(/ob-pick-n[^"]*\bbg-paper\b[^"]*\btext-night\b/);
   });
 
-  it("lights a pick in white, softly, and plainly in ink on Parchment", () => {
-    const pick = /\.ob-pick\[aria-pressed="true"\]\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
-    expect(pick).toMatch(/rgb\(255 255 255 \/ 0\.\d+\)/);
+  it("rings a pick in the page's ink, on every palette, and nothing glows round it or its number", () => {
     expect(/\.ob-pick\[aria-pressed="true"\]::after\s*\{([^}]*)\}/.exec(CSS)?.[1]).toContain("var(--color-paper)");
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.ob-pick\[aria-pressed="true"\],\s*html\[data-reading-mode="parchment"\] \.ob-pick-n\s*\{\s*box-shadow: none;/);
+    // The ring is the card's one shadow, and it is drawn inside its edge (he took the glow out, 2026-12-26).
+    for (const [rule, selector, body] of CSS.matchAll(/^([^\n{}@]*\.ob-pick[^{}]*)\{([^}]*)\}/gm)) {
+      if (/::after/.test(selector)) expect(body.replace(/inset 0 0 0 [\d.]+px/g, ""), rule).not.toMatch(/box-shadow:\s*(?!none)[^;v]*\d/);
+      else expect(body, rule).not.toMatch(/box-shadow|drop-shadow|text-shadow/);
+    }
   });
 
   it("stills every move when Purify's motion is off", () => {

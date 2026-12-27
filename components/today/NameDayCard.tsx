@@ -24,13 +24,15 @@ import { apiFetch } from "@/lib/api/client";
 import { readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { cn } from "@/lib/cn";
 import { useMyPicture } from "@/lib/profile/myPicture";
-import { PATRON_EVENT, TODAY_PATRON_KEY, type PatronChange } from "@/lib/profile/patronEvent";
+import { NAME_DAY_EVENT, PATRON_EVENT, TODAY_PATRON_KEY, type PatronChange } from "@/lib/profile/patronEvent";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import type { SaintBrief } from "@/lib/saints/brief";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { saintWordsFor } from "@/lib/today/saintWords";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
 
-type Kept = { day: string; who: string; slug: string | null };
+/** `who`: the reader's account. `on`: the day was found to be their name day, for the line at the head of Today (lib/profile/useNameDayToday.ts). */
+type Kept = { day: string; who: string; slug: string | null; on?: boolean };
 
 function readKept(day: string, who: string): Kept | null {
   try {
@@ -53,7 +55,8 @@ export function NameDayCard({ className }: { className?: string }) {
   const { t } = useTranslate();
   const me = useMyPicture();
   const [slug, setSlug] = useState<string | null>(null);
-  const who = me.state === "in" ? me.name : null;
+  // By the account and not by the name: two readers of one device can share a name.
+  const who = me.state === "in" ? (readLocalSessionUser()?.id ?? me.name) : null;
 
   useEffect(() => {
     // Signed out: nothing to ask, and the card hides below.
@@ -66,11 +69,16 @@ export function NameDayCard({ className }: { className?: string }) {
     async function show(patron: string | null, day: string) {
       if (!patron) {
         if (alive) setSlug(null);
+        window.dispatchEvent(new Event(NAME_DAY_EVENT));
         return;
       }
       const { patronFacts } = await import("@/lib/widget/state");
       const facts = patronFacts({ kind: "saint", slug: patron }, day, readCalendarStyleDefault());
-      if (alive) setSlug(facts?.daysToNameDay === 0 ? facts.slug : null);
+      if (!alive) return;
+      const on = facts?.daysToNameDay === 0;
+      setSlug(on ? facts.slug : null);
+      if (who !== null) keep({ day, who, slug: patron, on });
+      window.dispatchEvent(new Event(NAME_DAY_EVENT));
     }
 
     void (async () => {

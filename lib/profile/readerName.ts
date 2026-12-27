@@ -71,12 +71,15 @@ export function mayBeFromAddress(name: string): boolean {
   return !/\s/.test(name) && name === name.toLowerCase();
 }
 
-/** The same name as it may have been kept: cut to what is shown, and with a listed word masked (lib/moderation). */
+/** The shop's review form sends a one-word name cut to this. */
+export const REVIEW_NAME_CUT = 24;
+
+/** The same name as it may have been kept: cut to what is shown or to what the review form sends, and with a listed word masked (lib/moderation). */
 function keptAs(kept: string, whole: string): boolean {
   const k = kept.toLowerCase();
   const w = whole.toLowerCase().slice(0, NAME_SHOWN_MAX).trim();
   if (!w) return false;
-  if (k === w) return true;
+  if (k === w || k === w.slice(0, REVIEW_NAME_CUT).trim()) return true;
   if (!k.includes("*")) return false;
   const parts = k.split(/\*+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return new RegExp(`^${parts.join(".+")}$`, "s").test(w);
@@ -110,5 +113,5 @@ export function reviewerName(sent: string | null | undefined, account: Named | n
   const name = (sent ?? "").trim();
   if (!name) return null;
   const { chosen, starts } = nameFacts(account);
-  return !chosen && starts.some((s) => s.slice(0, 24) === name.toLowerCase()) ? null : name;
+  return !chosen && starts.some((s) => s.slice(0, REVIEW_NAME_CUT) === name.toLowerCase()) ? null : name;
 }

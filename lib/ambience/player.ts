@@ -207,8 +207,8 @@ function bufferFor(ac: AudioContext, src: string): Promise<AudioBuffer> {
  * bug 237322; the reading voice, an <audio> element, plays as media and is
  * heard). So while a sound the reader chose plays, the session is
  * "playback", as for the voice; once the last has faded, it is given back,
- * so the gift's chime (lib/gifts/chime.ts), which a reader in church keeps
- * on silent, still obeys the switch.
+ * so a sound they did not choose still obeys the switch, for a reader who is
+ * in church with the phone on silent.
  */
 type AudioSessionLike = { type: string };
 let sessionBefore: string | null = null;

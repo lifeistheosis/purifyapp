@@ -89,7 +89,8 @@ export function WriteStoreReviewForm({
   const shown = hover || stars;
   const postingAs = anonymous
     ? "Anonymous · ?"
-    : `${name || "You"}${location.trim() ? ` · ${location.trim()}` : ""}`;
+    : // Without a name, what others read (StoreReviewsSection.tsx).
+      `${name || "Anonymous"}${location.trim() ? ` · ${location.trim()}` : ""}`;
 
   return (
     <form

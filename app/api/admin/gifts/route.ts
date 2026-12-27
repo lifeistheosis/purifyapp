@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { emailsByUserId, userIdByEmail } from "@/lib/admin/accountEmails";
 import { getAdminUser } from "@/lib/admin/access";
+import { sendEmailOnce } from "@/lib/email/ledger";
+import { readGiftLetter, type GiftLetter } from "@/lib/gifts/letter";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -15,12 +17,22 @@ export const dynamic = "force-dynamic";
  * entitlement: it queues a row the reader opens themselves, and the claim
  * route grants the tier at that point. So a gift that is never claimed never
  * costs anything, and the grant extends rather than replaces their time.
+ *
+ * WITH `letter`, the reader is emailed too (his note 6, 2026-12-25). Only a door
+ * that has just shown him that email asks for it (the reader's card, through
+ * ./letter). A gift that goes beside a reply, a refund or a second parcel does
+ * not: there the reply tells them.
+ *
+ * WITH `giftId`, the door names its gift once, so a tap made again because the first answer was lost on the way finds
+ * the gift it made and makes no second one, nor a second email.
  */
 const giftSchema = z.object({
   email: z.string().email(),
   tier: z.enum(["plus", "pro"]),
   days: z.number().int().min(1).max(3650),
   message: z.string().max(280).optional().nullable(),
+  letter: z.boolean().optional(),
+  giftId: z.string().uuid().optional(),
 });
 
 export async function GET() {
@@ -89,22 +101,59 @@ export async function POST(req: Request) {
     );
   }
 
-  const { error } = await admin.from("gifts").insert({
-    user_id: userId,
-    tier: parsed.tier,
-    days: parsed.days,
-    message: parsed.message?.trim() || null,
-    created_by_email: adminUser.email ?? null,
-  });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  // The letter is written before the gift is made, so a plan that cannot be read stops both.
+  let letter: GiftLetter | null = null;
+  if (parsed.letter) {
+    try {
+      letter = await readGiftLetter(admin, { id: userId, email: target }, parsed);
+    } catch (e) {
+      return NextResponse.json({ error: (e as Error).message }, { status: 503 });
+    }
   }
+
+  const { data, error } = await admin
+    .from("gifts")
+    .insert({
+      ...(parsed.giftId ? { id: parsed.giftId } : {}),
+      user_id: userId,
+      tier: parsed.tier,
+      days: parsed.days,
+      message: parsed.message?.trim() || null,
+      created_by_email: adminUser.email ?? null,
+    })
+    .select("id")
+    .single();
+
+  let made = data as { id: string } | null;
+  // Its id is taken: the first tap made it. Only this reader's own gift is taken for it.
+  if (error?.code === "23505" && parsed.giftId) {
+    made = (await admin.from("gifts").select("id").eq("id", parsed.giftId).eq("user_id", userId).maybeSingle()).data as { id: string } | null;
+  }
+  if (!made) {
+    // The database's own words stay in the log.
+    console.error("[gifts] a gift was not made", error?.code, error?.message);
+    return NextResponse.json({ error: "The gift was not made. Nothing was sent. Try again." }, { status: 500 });
+  }
+
+  // Once for each gift, whatever is tapped twice. The gift stands even when the email does not go, and the answer says
+  // which of the two happened.
+  const sent = letter?.email
+    ? await sendEmailOnce(admin, {
+        dedupeKey: `gift_given:${made.id}`,
+        kind: "gift_given",
+        userId,
+        to: target,
+        subject: letter.email.subject,
+        html: letter.email.html,
+        text: letter.email.text,
+      })
+    : null;
 
   return NextResponse.json({
     ok: true,
     email: target,
     tier: parsed.tier,
     days: parsed.days,
+    letter: sent?.status ?? "none",
   });
 }

@@ -1,11 +1,13 @@
 // The reader's card on a first visit, and after a save (his note 31): the page holds the card's outline while the
 // website is asked, stops when it cannot answer, asks once for two pieces of one page, and shows a saved change at once.
+import { readFileSync } from "node:fs";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MyProfile } from "../publicProfile";
 
 const UID = "00000000-0000-4000-8000-000000000031";
-const site = vi.hoisted(() => ({ asked: 0, answer: (() => {}) as (v: unknown) => void }));
+const site = vi.hoisted(() => ({ asked: 0, answer: (() => {}) as (v: unknown) => void, uid: "" }));
 /** React's two hooks, stood in for, so that these run here as they are: a draw reads the store, then runs its effects. */
 vi.mock("react", () => ({
   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
@@ -17,7 +19,7 @@ vi.mock("../client", () => ({
     return new Promise((r) => (site.answer = r));
   },
 }));
-vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => ({ id: UID }) }));
+vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => ({ id: site.uid }) }));
 
 const PROFILE = { handle: "anna", name: "Anna", avatar: null, status: null, cosmetics: {}, badges: [], patronSaint: null, tier: null } as unknown as MyProfile;
 
@@ -43,6 +45,7 @@ describe("the reader's card, first seen from a device", () => {
   beforeEach(() => {
     vi.resetModules();
     site.asked = 0;
+    site.uid = UID;
     held = new Map();
     vi.stubGlobal("window", {
       addEventListener: () => {},
@@ -65,6 +68,46 @@ describe("the reader's card, first seen from a device", () => {
     expect(shows()).toBe("outline");
     await answered({ ok: false, status: 0, code: "offline", error: "" });
     expect(shows()).toBe("plain");
+  });
+
+  it("waits a few seconds and no more: then the plain top, and an answer that still comes is drawn", async () => {
+    vi.useFakeTimers();
+    try {
+      const { m, shows } = await page();
+      expect(shows()).toBe("outline");
+      vi.advanceTimersByTime(m.CARD_WAIT_MS - 1);
+      expect(shows()).toBe("outline");
+      vi.advanceTimersByTime(1);
+      expect(m.useMyCardAwaited(), "no outline for good").toBe(false);
+      const late = site.answer;
+      expect(shows(), "the next look may ask again").toBe("plain");
+      expect(site.asked).toBe(2);
+      late({ ok: true, profile: PROFILE });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(shows()).toBe("Anna");
+      // The second question's own limit takes nothing back.
+      await vi.advanceTimersByTimeAsync(m.CARD_WAIT_MS * 2);
+      expect(shows()).toBe("Anna");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("is never another reader's, when one has signed in before a late answer", async () => {
+    const { shows } = await page();
+    expect(shows()).toBe("outline");
+    site.uid = "00000000-0000-4000-8000-000000000032";
+    await answered({ ok: true, profile: PROFILE });
+    expect(shows()).toBe("plain");
+    expect(held.has("purify.myCard")).toBe(false);
+  });
+
+  it("holds back neither the days nor the way to the account", () => {
+    const page = readFileSync("components/profile/ProfileTabClient.tsx", "utf8");
+    const [after] = page.split("{awaited ? (")[1].split("{/* A computer:");
+    expect(after.indexOf("<LifeKeptHere")).toBeGreaterThan(after.indexOf(")}"));
+    expect(after).toContain('data-profile-account=""');
+    expect(page).toContain("if (!known) return outlines;");
   });
 
   it("is there with the page on every later visit, and takes a saved change at once", async () => {

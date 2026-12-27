@@ -55,10 +55,13 @@ import { readRoad } from "@/lib/onboarding/useWeek";
 import { localDay } from "@/lib/onboarding/week";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
+import { pushSupported } from "@/lib/push/client";
 import { EVENING_DEFAULT, MORNING_DEFAULT, enableReminders, remindersStatus, type EnableWhy } from "@/lib/push/reminders";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { movePage } from "@/lib/ui/inPageMove";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
+
+import { todayHref } from "@/lib/onboarding/today";
 
 import { WhereFrom, WhereFromSky } from "./WhereFrom";
 
@@ -200,7 +203,9 @@ export function KeepCard({ className }: { className?: string }) {
 
   if (!roads || !keep || keep === "done") return null;
 
-  // Back from the card's sign-in: the reminders, one tap.
+  // Back from the card's sign-in, or signed in during the first steps (./first/FirstSteps.tsx), which do not ask about
+  // reminders: one tap, once a step of the week is behind them.
+  if (keep === "in" && Number(behind) < 1) return null;
   if (keep !== "in") {
     // The account, to a reader with none, once a step of the week is behind
     // them. A reader who is signed in and never came by this card met the
@@ -211,8 +216,9 @@ export function KeepCard({ className }: { className?: string }) {
         id="keep-card"
         title={t("onboard.account.title")}
         body={t("onboard.account.body")}
-        // Reminders are promised only where one has been seen to arrive (lib/onboarding/reminderPromise.ts).
-        note={mayPromiseReminders(nativePlatform()) ? t("onboard.reminders.needsAccount") : null}
+        // Reminders are promised only where one has been seen to arrive (lib/onboarding/reminderPromise.ts), and on the
+        // website only by a browser that can hold them: an iPhone's cannot until Purify is on its Home Screen.
+        note={mayPromiseReminders(nativePlatform()) && (isNativeClient() || pushSupported()) ? t("onboard.reminders.needsAccount") : null}
         onClose={() => {
           countTodayCard("keep", "closed");
           writeKeep("done");
@@ -220,7 +226,7 @@ export function KeepCard({ className }: { className?: string }) {
         className={className}
       >
         <Link
-          href="/signin?next=/"
+          href={`/signin?next=${todayHref()}`}
           onClick={() => {
             markAccountFrom("card");
             countTodayCard("keep", "answered");

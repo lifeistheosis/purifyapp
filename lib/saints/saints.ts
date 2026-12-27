@@ -848,7 +848,7 @@ export const SAINTS: Saint[] = [
  shortBio:
  "The Cappadocian father who gave the Eastern Church its monastic rule, its eucharistic liturgy, and the decisive defense of the divinity of the Holy Spirit.",
  life: [
- "Basil came of a family that gave five saints to the Church: his grandmother Macrina the Elder, his parents Basil and Emmelia, his sister Macrina the Younger, and his brothers Gregory of Nyssa and Peter of Sebaste. He studied at Constantinople and Athens, where he formed a lifelong friendship with Gregory the Theologian.",
+ "Basil came of a family that gave six more saints to the Church: his grandmother Macrina the Elder, his parents Basil and Emmelia, his sister Macrina the Younger, and his brothers Gregory of Nyssa and Peter of Sebaste. He studied at Constantinople and Athens, where he formed a lifelong friendship with Gregory the Theologian.",
  "Returning to Cappadocia he was baptized and withdrew to a hermitage on the river Iris with his sister and brother. There he wrote, with Gregory, the Philokalia of Origen and his own Longer and Shorter Rules, the foundation of all later Eastern monasticism.",
  "Made bishop of Caesarea in 370, he confronted both the Arian emperor Valens and a famine that gripped his city. He sold the family estates to build a hospital, almshouse, and school complex outside the walls, the Basileiad, one of the first such institutions in history.",
  "His treatise On the Holy Spirit is the patristic charter for the Spirit's divinity. The Divine Liturgy that bears his name is still served in Orthodox churches on the Sundays of Great Lent, on his own feast, and on the eves of Nativity and Theophany. He reposed at forty-nine, worn out by ascetic labor and a chronic illness.",
@@ -1778,7 +1778,7 @@ export const SAINTS: Saint[] = [
  shortBio:
  "The youngest of the great Cappadocians, brother of St. Basil and St. Macrina, a profound mystical theologian whose works on the soul and the vision of God shaped all later Orthodox thought.",
  life: [
- "Gregory was born around 335 at Caesarea in Cappadocia, into a family that gave more saints to the Church than perhaps any other: his grandmother Macrina the Elder, his parents Basil and Emmelia, his elder brother Basil the Great, his sister Macrina the Younger, and his brother Peter of Sebaste are all numbered among the saints. He was the youngest of the brothers, and in his early life leaned toward the career of a rhetorician rather than the service of the Church.",
+ "Gregory was born around 335 at Caesarea in Cappadocia, into a family that gave more saints to the Church than perhaps any other: his grandmother Macrina the Elder, his parents Basil and Emmelia, his elder brother Basil the Great, his sister Macrina the Younger, and his brother Peter of Sebaste are all numbered among the saints. In his early life he leaned toward the career of a rhetorician rather than the service of the Church.",
  "Drawn back to the things of God by the example of his sister Macrina and the urging of his brother Basil, he was eventually ordained, and around the year 372 Basil consecrated him bishop of the small town of Nyssa, needing a trustworthy ally in the struggle against the Arians. Gregory was no administrator, Basil himself complained of his brother's unworldliness, and the Arian party soon contrived his deposition and exile.",
  "He returned in triumph at the death of the Arian emperor Valens, and after the repose of Basil he came into his own as a theologian of the first rank. At the Second Ecumenical Council in Constantinople in 381 he was a leading defender of the divinity of the Holy Spirit, and the council named him a touchstone of orthodoxy for the churches of Pontus.",
  "His writings, the great catechetical oration, the treatise on the soul and the resurrection composed as a dialogue with the dying Macrina, the Life of Moses, the homilies on the Song of Songs, and his works against Eunomius, explore the endless ascent of the soul toward a God who can never be exhausted. He reposed around 395, and the Church honors him on the tenth of January among the great Fathers and teachers of the Cappadocian age.",
@@ -5725,10 +5725,10 @@ export const SAINTS: Saint[] = [
     shortBio:
       "The servant of St. Demetrius of Thessaloniki, who was with him at the end. He dipped his master's ring and the hem of his garment in the blood, and the accounts say that everything he touched with them afterward was healed, until the authorities understood where it was coming from and took him too.",
     life: [
-      "Demetrius, deacon and later patron of Thessaloniki, was speared in the baths of the city in the persecution under Maximian. Lupus was his servant and was present.",
+      "St. Demetrius of Thessaloniki was speared in the baths of the city in the persecution under Maximian. Lupus was his servant and was present.",
       "He took his master's ring and dipped it, and the hem of his own garment, in the blood. With them, the account says, he healed the sick of Thessaloniki in numbers, and the city knew about it quickly.",
       "The emperor was still in Thessaloniki. Lupus was arrested, and the tradition says the first attempts on him failed and that he asked for and received baptism before the end. He was beheaded, about the year 306.",
-      "The Church keeps him on the twenty third of August, the day after the leavetaking of the Dormition. He is one of the small number of saints whose whole recorded story is his relation to another saint, and the Church has never regarded that as a lesser thing.",
+      "The Church keeps him on the twenty third of August, the day of the leavetaking of the Dormition. He is one of the small number of saints whose whole recorded story is his relation to another saint, and the Church has never regarded that as a lesser thing.",
     ],
     works: [],
   },
@@ -9962,6 +9962,256 @@ export const SAINTS: Saint[] = [
     shortBio:
       "A village priest's son of Ryazan who asked to serve as a missionary in America, and from 1895 shepherded the Orthodox of Chicago and of Streator, Illinois, raising Chicago's Holy Trinity Church, which St. Tikhon consecrated in 1903. Back in Russia from 1907, he taught and served in Narva, and from 1916 at St. Catherine's Cathedral in Tsarskoye Selo, where on October 31, 1917, a mob seized him in his home and shot him outside the town, the first priest martyred in the Russian revolution.",
     entrySource: "The Orthodox Church in America, Lives of the Saints, October 31 (Priestmartyr John Kochurov); the facts are theirs and the words are ours",
+    life: [],
+    works: [],
+  },
+
+  // Ten great saints the library lacked, at his yes of 2026-12-18 to all six suggestions, this one the fifth
+  // (docs/plans/v2.1/suggestions/round-1.md). Their feasts, their sources and who was left out:
+  // docs/plans/saints/README.md.
+  {
+    slug: "demetrius-of-thessalonica",
+    iconUrl: "/saints/icons/demetrius-of-thessalonica.jpg",
+    name: "St. Demetrius of Thessalonica",
+    epithet: "Great-martyr · The Myrrh-streaming",
+    reposed: "c. 306 (Thessalonica)",
+    feastDays: ["October 26"],
+    pronoun: "his",
+    shortBio:
+      "A Christian of Thessalonica who, as the Church tells it, taught the faith openly and was imprisoned when the emperor Maximian Galerius came to the city. The young Nestor, with Demetrius's blessing, overcame the emperor's champion, Lyaeus, in the arena; for this, Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306. A church was built over his grave, and from the fragrant myrrh found there he is called the Myrrh-streaming.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, October 26 (Demetrios the Myrrh-gusher of Thessaloniki), whose facts are theirs and the words ours; Hapgood, Service Book (1906), pp. 342 and 608-609; Baring-Gould, The Lives of the Saints XI (1898), October 8",
+    life: [],
+    works: [
+      {
+        slug: "martyrdom-of-demetrius",
+        title: "The Martyrdom of St. Demetrius",
+        subtitle: "As Baring-Gould and Hapgood tell it, with his hymn",
+        year: "1898 and 1906",
+        blurb:
+          "Baring-Gould's account of the martyr of Thessalonica, from the oldest of his Passions; Isabel Hapgood's note on him and St. Nestor; and the Church's hymn to him. In the public-domain English of 1898 and 1906.",
+        topics: ["Martyrdom", "Persecution", "Hymnography"],
+      },
+    ],
+  },
+
+  {
+    slug: "panteleimon-the-healer",
+    iconUrl: "/saints/icons/panteleimon-the-healer.jpg",
+    name: "St. Panteleimon the Healer",
+    epithet: "Great-martyr · Unmercenary · Physician of Nicomedia",
+    reposed: "c. 305 (Nicomedia)",
+    feastDays: ["July 27"],
+    pronoun: "his",
+    shortBio:
+      "A physician of Nicomedia, born Pantoleon of a pagan father and a Christian mother, St. Euboula, he was taught the faith and baptized by the priest St. Hermolaus. Pantoleon took no payment from the sick and healed them in Christ's name, until other physicians denounced him to the emperor Maximian, who had him tortured and beheaded about 305. The Church calls him Panteleimon, “all-merciful,” and asks his prayers in the Anointing of the Sick.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, July 27, whose facts are theirs and the words ours; Hapgood, Service Book (1906), pp. 73, 342, 346 and 609; for the year, the Russian Church's calendar at Pravoslavie.ru, July 27",
+    life: [],
+    works: [
+      {
+        slug: "panteleimon-in-the-witnesses",
+        title: "The Church and Hymn of St. Panteleimon",
+        subtitle: "From Procopius and the Church's Service Book",
+        year: "c. 560 and 1906",
+        blurb:
+          "Isabel Hapgood's note on the physician of Nicomedia and his martyrdom; Procopius on the church of his name on the Bosphorus, which Justinian built anew; and the Church's hymn to him. In the public-domain English of 1888 and 1906.",
+        topics: ["Martyrdom", "Healing", "Hymnography"],
+      },
+    ],
+  },
+
+  {
+    slug: "john-climacus",
+    iconUrl: "/saints/icons/john-climacus.jpg",
+    name: "St. John Climacus",
+    byname: "Of the Ladder",
+    epithet: "Abbot of Mount Sinai · Author of The Ladder",
+    reposed: "6th or 7th century",
+    feastDays: ["March 30", "Fourth Sunday of Great Lent"],
+    pronoun: "his",
+    shortBio:
+      "He came to Mount Sinai at sixteen and lived nineteen years in obedience to his elder, Abba Martyrius, then forty as a hermit at Thola; in old age he was chosen abbot of Sinai. At the request of St. John, abbot of Raithu, he wrote The Ladder, thirty steps that begin with renouncing the world and end with love; from the book he is called Climacus. The Church also keeps his memory on the fourth Sunday of Great Lent.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, March 30, whose facts are theirs and the words ours; the Church of Greece (Apostoliki Diakonia), calendar of feasts, March 30; A Dictionary of Christian Biography III (1882), under Joannes (504), surnamed Climacus",
+    life: [],
+    works: [
+      {
+        slug: "hymns-to-john-climacus",
+        title: "Hymns to St. John Climacus",
+        subtitle: "For March 30 and his Sunday of Great Lent",
+        year: "Byzantine, traditional",
+        blurb:
+          "The Church's apolytikion and kontakion to him, for March 30 and the fourth Sunday of Great Lent, in the public-domain English of The Divine Liturgy of St John Chrysostom, Greek and English (1914) and of G. V. Shann's Euchology (1891).",
+        topics: ["Hymnography", "Liturgy", "Asceticism", "Tears"],
+      },
+    ],
+  },
+
+  {
+    slug: "macrina-the-younger",
+    name: "St. Macrina the Younger",
+    epithet: "Abbess in Pontus · Sister of St. Basil the Great",
+    reposed: "379 or 380 (Pontus)",
+    feastDays: ["July 19"],
+    pronoun: "her",
+    shortBio:
+      "The eldest of ten children, and sister of St. Basil the Great, St. Gregory of Nyssa and St. Peter of Sebaste. When her betrothed died, she would marry no one else. She drew St. Basil to the ascetic life, brought up St. Peter, and with her mother, St. Emmelia, made their household in Pontus a monastery. St. Gregory was with her when she reposed, some months after St. Basil; he buried her with their parents and wrote her Life.",
+    entrySource:
+      "St. Gregory of Nyssa, The Life of St. Macrina, tr. W. K. Lowther Clarke (1916), with the translator's introduction; the Orthodox Church in America, Lives of the Saints, January 9 and July 19, whose facts are theirs and the words ours; A Dictionary of Christian Biography III (1882), under Macrina (2)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-macrina",
+        title: "The Life of St. Macrina",
+        subtitle: "Written by her brother, St. Gregory of Nyssa",
+        year: "c. 380",
+        blurb:
+          "A letter to the monk Olympius on her childhood and betrothal, the life of prayer and work she led with her mother and their household, which St. Gregory calls philosophy, and their last two days together, to her dying prayer and her burial. The whole Life, in the public-domain English of W. K. Lowther Clarke (1916).",
+        topics: ["Monasticism", "Virginity", "Asceticism", "Death"],
+      },
+    ],
+  },
+
+  {
+    slug: "joachim-and-anna",
+    iconUrl: "/saints/icons/joachim-and-anna.jpg",
+    name: "Sts. Joachim and Anna",
+    byname: "The Ancestors of God",
+    epithet: "Ancestors of God · Parents of the Theotokos",
+    reposed: "Before the Annunciation, by tradition",
+    feastDays: ["September 9", "July 25"],
+    pronoun: "their",
+    shortBio:
+      "Joachim and Anna are the parents of the Theotokos. The Gospels do not name them; by the tradition of the Church, Joachim was of the line of David and Anna a priest's daughter, they were childless into old age, and in answer to their prayer a daughter was born to them, Mary, whom they offered to God in the Temple. The Church keeps their feast on September 9, and the repose of St. Anna on July 25.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, September 9 and July 25, whose facts are theirs and the words ours; St. John of Damascus, Sermon I on the Dormition, tr. Mary H. Allies (1898), and An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-joachim-and-anna",
+        title: "The Life of Sts. Joachim and Anna",
+        subtitle: "From St. John of Damascus, with their hymns",
+        year: "8th century",
+        blurb:
+          "St. John of Damascus on Joachim, who kept watch over his thoughts, on Anna, who was barren and prayed, and on the birth of their daughter, with the Church's hymns for September 9 and July 25. In the public-domain English of 1898, 1899 and 1914.",
+        topics: ["Theotokos", "Marriage", "Prayer", "Feasts"],
+      },
+    ],
+  },
+
+  {
+    slug: "olga-of-kiev",
+    iconUrl: "/saints/icons/olga-of-kiev.jpg",
+    name: "St. Olga of Kiev",
+    byname: "Equal-to-the-Apostles",
+    epithet: "Equal-to-the-Apostles · Princess of Kiev · Grandmother of St. Vladimir",
+    born: "Tradition: near Pskov",
+    reposed: "July 11, 969 (Kiev)",
+    feastDays: ["July 11"],
+    pronoun: "her",
+    shortBio:
+      "The wife of Prince Igor of Kiev, she governed for their young son Svyatoslav after Igor was killed in 945. She was baptized with the name Helena, at Constantinople according to the Russian Primary Chronicle, and urged her son to be baptized, but he refused. She reposed on July 11, 969, and a priest buried her; under her grandson, St. Vladimir, her relics were moved to the church of the Mother of God that he built at Kiev.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, July 11, whose facts are theirs and the words ours; The Russian Primary Chronicle, s.a. 6453 to 6477 (945 to 969), tr. S. H. Cross (1930)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-olga-of-kiev",
+        title: "The Life of St. Olga of Kiev",
+        subtitle: "Passages from the Russian Primary Chronicle",
+        year: "Early 12th century",
+        blurb:
+          "The Russian Primary Chronicle on her baptism at Constantinople, the son who would not be baptized, her repose in 969, and its praise of her. In the public-domain English of 1930.",
+        topics: ["Baptism", "Conversion", "Wisdom"],
+      },
+    ],
+  },
+
+  {
+    slug: "vladimir-of-kiev",
+    iconUrl: "/saints/icons/vladimir-of-kiev.jpg",
+    name: "St. Vladimir of Kiev",
+    byname: "Equal-to-the-Apostles",
+    epithet: "Equal-to-the-Apostles · Great Prince of Kiev · Enlightener of Rus",
+    reposed: "July 15, 1015 (Berestovo, near Kiev)",
+    feastDays: ["July 15"],
+    pronoun: "his",
+    shortBio:
+      "Grandson of St. Olga, he became prince of Kiev about 980 and set up idols there. Baptized about 988 with the name Basil, at ancient Kherson in the Crimea according to the Russian Primary Chronicle, he had the people of Kiev baptized in the Dnieper, built a church of the Mother of God, and sent food through the city to the poor and sick. He died on July 15, 1015, at Berestovo near Kiev, and was buried in that church.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, July 15, whose facts are theirs and the words ours; The Russian Primary Chronicle, s.a. 6486 to 6523 (978 to 1015), tr. S. H. Cross (1930)",
+    life: [],
+    works: [
+      {
+        slug: "life-of-vladimir-of-kiev",
+        title: "The Life of St. Vladimir of Kiev",
+        subtitle: "Passages from the Russian Primary Chronicle",
+        year: "Early 12th century",
+        blurb:
+          "The Russian Primary Chronicle on what his envoys saw at Constantinople, his baptism at Kherson and the baptism of Kiev, his church and his alms, his death in 1015, and its praise of him. In the public-domain English of 1930.",
+        topics: ["Baptism", "Conversion", "Mission", "Almsgiving"],
+      },
+    ],
+  },
+
+  {
+    slug: "andrew-of-crete",
+    iconUrl: "/saints/icons/andrew-of-crete.jpg",
+    name: "St. Andrew of Crete",
+    epithet: "Archbishop of Crete · Author of the Great Canon",
+    born: "Damascus",
+    reposed: "8th century (Lesbos)",
+    feastDays: ["July 4"],
+    see: "Gortyna",
+    pronoun: "his",
+    shortBio:
+      "Born at Damascus in the seventh century, he went to Jerusalem as a boy and became a monk. The patriarchate there, whose secretary he was, sent him to Constantinople on the business of the Sixth Ecumenical Council. He became a deacon of Hagia Sophia, then bishop of Gortyna in Crete. He wrote the Great Canon of Repentance, sung in the first and fifth weeks of Great Lent, and many other hymns. He reposed on Lesbos, returning to Crete from Constantinople.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, July 4, whose facts are theirs and the words ours; A Dictionary of Christian Biography I (1877), under Andreas Cretensis; The Catholic Encyclopedia I (1907), under St. Andrew of Crete",
+    life: [],
+    works: [
+      {
+        slug: "great-canon-and-other-hymns",
+        title: "From the Great Canon and Other Hymns",
+        subtitle: "For Great Lent and the Nativity of Christ",
+        year: "Late 7th or early 8th century",
+        blurb:
+          "The irmoi that open the odes of his Great Canon of Repentance, most of the eighth ode of its first part, and his four hymns for the Praises of Christmas Day. In the public-domain English of G. V. Shann (1891), H. J. W. Tillyard (1923) and R. F. Littledale (1863).",
+        topics: ["Repentance", "Lent", "Hymnography", "Nativity"],
+      },
+    ],
+  },
+
+  {
+    slug: "charalampus-of-magnesia",
+    iconUrl: "/saints/icons/charalampus-of-magnesia.jpg",
+    name: "St. Charalampus of Magnesia",
+    epithet: "Hieromartyr · Wonderworker",
+    reposed: "c. 202, under Septimius Severus",
+    feastDays: ["February 10"],
+    pronoun: "his",
+    shortBio:
+      "A priest of Magnesia by the Greek tradition, its bishop by the Russian, tried in great old age under Septimius Severus for preaching Christ. Two soldiers, Porphyrius and Baptus, and three women who saw his tortures confessed Christ and were martyred; he was condemned to the sword about 202. Part of his skull is kept at the Monastery of St. Stephen, Meteora, and his day also recalls how Zakynthos, after asking his prayers, was delivered from the plague in 1728.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, February 10, whose facts are theirs and the words ours; the Church of Greece (Apostoliki Diakonia), calendar of feasts, February 10; for the year, the Russian Church's calendar at Pravoslavie.ru, February 10",
+    life: [],
+    works: [],
+  },
+
+  {
+    slug: "blaise-of-sebaste",
+    iconUrl: "/saints/icons/blaise-of-sebaste.jpg",
+    name: "St. Blaise of Sebaste",
+    epithet: "Hieromartyr · Bishop of Sebaste in Armenia",
+    reposed: "c. 316, under Licinius",
+    feastDays: ["February 11"],
+    see: "Sebaste in Armenia",
+    pronoun: "his",
+    shortBio:
+      "Bishop of Sebaste in Armenia, and before that, by the Greek account, a physician who took no payment. In the persecution under Licinius he hid in a cave, where wild beasts came for his blessing, until the governor's servants found him; he was tortured and beheaded about 316, and two boys and seven women were martyred with him. The Church asks his prayers for the health of animals, and the West keeps his memory on February 3.",
+    entrySource:
+      "The Orthodox Church in America, Lives of the Saints, February 11, whose facts are theirs and the words ours; the Church of Greece (Apostoliki Diakonia), calendar of feasts, February 11; A Dictionary of Christian Biography I (1877), under Blasius",
     life: [],
     works: [],
   },

@@ -126,11 +126,11 @@ export function ShopSupportClient() {
           </p>
         ) : null}
 
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex flex-col gap-3 text-center min-[430px]:flex-row min-[430px]:flex-wrap min-[430px]:items-center min-[430px]:gap-4">
           <button
             type="submit"
             disabled={busy || !body.trim()}
-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+            className="tap-press inline-flex min-h-[44px] items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
           >
             {busy ? "Starting…" : "Start a conversation"}
           </button>

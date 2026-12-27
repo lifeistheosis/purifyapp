@@ -11,16 +11,24 @@ import path from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import ahead from "@/data/release/ahead.json";
 import baseline from "@/data/release/content-baseline.json";
 import entries from "@/data/changelog/entries.json";
 import manifest from "@/data/library/new.json";
 import { prayerBook } from "@/lib/prayers/book";
-import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
+import { hrefOf, isAhead, ownIds } from "@/lib/release/ahead.mjs";
+import { SAINTS } from "@/lib/saints/saints";
+import { CURRENT_VERSION, compareVersions, featureRelease } from "@/lib/whatsNew/version";
 import { contentIds, fromTree } from "@/scripts/lib/content-ids.mjs";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const has = (dir: string, slug: string) => fs.readdirSync(path.join(process.cwd(), dir)).some((f) => f.replace(/\.[^.]+$/, "") === slug);
 const sections = manifest.sections as Record<string, string[]>;
+/** What the version's own build carries: the tree, less what was put on the website after that build was cut (data/release/ahead.json). */
+const own = () => ownIds(contentIds(fromTree(process.cwd())) as Record<string, string[]>, ahead, manifest.release);
+/** The stores serve this very version, so the last store build is its own, and its list stands as it was made. */
+const served = baseline.version === manifest.release;
+const carried = Object.entries(baseline.ids).flatMap(([kind, ids]) => ids.map((id) => hrefOf(kind, id)));
 /** What the note tells as New: the app's own new parts. */
 const rows = (entries.find((e) => e.version === manifest.release)?.items ?? []).flatMap((it) => (typeof it === "object" && "title" in it && !("category" in it) ? [(it as { href: string }).href] : []));
 
@@ -68,25 +76,56 @@ describe("what is new in this version (data/library/new.json, written by scripts
   // 2.1 came to its website push still outlining 2.0's things, and none of its own thirty saints (found 2026-12-25).
   it("is this version's, since the last store build, on the day its note is dated", () => {
     expect(manifest.release, "run node scripts/new-in-release.mjs").toBe(featureRelease(CURRENT_VERSION));
-    expect(manifest.since).toEqual({ version: baseline.version, commit: baseline.commit });
+    if (served) expect(compareVersions(manifest.since.version, manifest.release)).toBe(-1);
+    else expect(manifest.since).toEqual({ version: baseline.version, commit: baseline.commit });
     const note = entries.find((e) => e.version === manifest.release);
     expect(new Date(`${note?.date} 12:00 UTC`).toISOString().slice(0, 10)).toBe(manifest.day);
   });
 
   it("holds every saint, chant and story the last store build did not have, and no other", () => {
-    const ids = contentIds(fromTree(process.cwd())) as Record<string, string[]>;
+    const ids = own();
     for (const kind of ["saints", "chants", "history"] as const) {
-      expect(sections[kind], `${kind}: run node scripts/new-in-release.mjs`).toEqual(ids[kind].filter((id) => !baseline.ids[kind].includes(id)).map((id) => `/${kind}/${id}`));
+      if (served) expect(sections[kind].filter((href) => !carried.includes(href)), `${kind}: told of, and not in the build the stores serve`).toEqual([]);
+      else
+        expect(sections[kind], `${kind}: run node scripts/new-in-release.mjs. What is for the website alone, after the version's build was cut, goes into data/release/ahead.json first`).toEqual(
+          ids[kind].filter((id) => !baseline.ids[kind].includes(id)).map((id) => `/${kind}/${id}`),
+        );
     }
+  });
+
+  // Ten saints reached the website days before 2.1's own day, and after its last build (December 2026).
+  it("leaves out what the website has and the version's build has not: no mark, no number, no word of it in the note", () => {
+    if (ahead.notIn !== manifest.release) return; // The next version finds it new by itself, and the list is not read.
+    const tree = Object.entries(contentIds(fromTree(process.cwd())) as Record<string, string[]>).flatMap(([kind, ids]) => ids.map((id) => hrefOf(kind, id)));
+    const note = JSON.stringify(entries.find((e) => e.version === manifest.release));
+    expect(new Set(ahead.things).size).toBe(ahead.things.length);
+    for (const href of ahead.things) {
+      if (/^\/(saints|chants|history|prayers)\/[^/]+$/.test(href)) expect(tree, `${href} is not on the website`).toContain(href);
+      expect(carried, `${href} is in the stores already`).not.toContain(href);
+      const name = SAINTS.find((s) => `/saints/${s.slug}` === href)?.name;
+      expect(note.includes(name ?? href), `the note names ${href}`).toBe(false);
+    }
+    expect(Object.values(sections).flat().filter((href) => isAhead(ahead, manifest.release, href))).toEqual([]);
+  });
+
+  it("counts them for the version after it, with what stands under each", () => {
+    const list = { notIn: "2.1", things: ["/saints/olga-of-kiev", "/prayers/thanksgiving"] };
+    expect(isAhead(list, "2.1", "/saints/olga-of-kiev")).toBe(true);
+    expect(isAhead(list, "2.1", "/saints/olga-of-kiev/life")).toBe(true);
+    expect(isAhead(list, "2.1", "/saints/olga-of-kiev-the-other")).toBe(false);
+    const ids = { saints: ["olga-of-kiev", "prophet-moses"], prayers: ["rules/thanksgiving", "hours/sixth"] };
+    expect(ownIds(ids, list, "2.1")).toEqual({ saints: ["prophet-moses"], prayers: ["hours/sixth"] });
+    expect(ownIds(ids, list, "2.2")).toEqual(ids);
   });
 
   // 2.1's two prayers were counted for his minimum and nowhere else: no outline, no line in the note (Posts, 2026-12-25).
   it("holds every prayer that joined the book, at the address the app opens it by", () => {
-    const ids = (contentIds(fromTree(process.cwd())) as Record<string, string[]>).prayers.filter((id) => !baseline.ids.prayers.includes(id));
     const joined = sections.prayers.filter((href) => !rows.includes(href));
+    const ids = own().prayers.filter((id) => (served ? joined.includes(hrefOf("prayers", id)) : !baseline.ids.prayers.includes(id)));
     expect(joined).toHaveLength(ids.length);
     const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
     for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
+    if (manifest.release === "2.1") expect(joined).toEqual(["/prayers/departed", "/prayers/thanksgiving"]);
   });
 
   it("names only things that are there, each once", () => {
@@ -193,16 +232,15 @@ describe("one look and it is done", () => {
 
   it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
     updater();
-    const [one, two] = sections.reading;
-    const chapter = ["/prayers/repentance", `${one}/`, two];
+    const chapter = ["/prayers/repentance", "/prayers/thanksgiving/", "/prayers/departed"];
     expect(now().shut(chapter)).toBe(2);
     // Opened, and one of the two has stood on the screen: outlined still, and no longer counted.
-    const release = marks.holdNew(one);
+    const release = marks.holdNew("/prayers/thanksgiving");
     await settled();
-    expect([now().isNew(one), now().shut(chapter)]).toEqual([true, 1]);
+    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([true, 1]);
     release();
-    expect([now().isNew(one), now().shut(chapter)]).toEqual([false, 1]);
-    marks.markSeen(two);
+    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([false, 1]);
+    marks.markSeen("/prayers/departed");
     expect(now().shut(chapter)).toBe(0);
   });
 

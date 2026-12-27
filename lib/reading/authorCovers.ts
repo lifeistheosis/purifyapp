@@ -162,9 +162,9 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
     alt: "A mosaic of a monk with short grey hair and a short grey beard in a dark olive cloak, on a field of gold tesserae with parts of dark Greek letters at both edges.",
   }),
   "apostle-matthew": art("apostle-matthew", FULL, 35, "File:The Apostle Matthew.jpg", "CC0", {
-    work: "The Apostle Matthew, icon",
+    work: "Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos",
     artist: "Unknown",
-    workDate: "Not given on its page",
+    workDate: "14th century",
     alt: "The Apostle Matthew with dark hair and a long grey-brown beard, his head bowed, turning the pages of a jewelled Gospel, on a worn gold ground with his name in red and a pale stripe of paint loss at the left.",
   }),
   "apostle-thomas": art("apostle-thomas", FULL, 29, "File:Saint Thomas K. Tzanes.png", "Public domain", {
@@ -193,7 +193,7 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
     },
   ),
   "prochorus-the-deacon": art("prochorus-the-deacon", FULL, 34, "File:John the Evangelist and Prochorus by E.Lambardos (1602).jpg", "Public domain", {
-    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos: St Prochorus alone, under his name",
+    work: "Icon of St John the Theologian and St Prochorus by Emmanuel Lambardos, the Museum of Icons of the Hellenic Institute, Venice: St Prochorus alone, under his name",
     artist: "Emmanuel Lambardos",
     workDate: "1602",
     alt: "A young, beardless scribe with short brown curly hair in a gold halo, his head bowed as he writes with a reed pen, in a blue tunic under an olive cloak, before the dark cave of Patmos.",
@@ -337,7 +337,7 @@ export const AUTHOR_COVERS: Readonly<Record<string, StreamedArt>> = {
     alt: "The Evangelist Luke, dark-haired and bearded in a green tunic and a red mantle, holding his open Gospel, his winged ox beside him on a cloud, under a gold halo on a pale green ground.",
   }, "2026-12-12"),
   "apostle-james-brother-of-the-lord": art("apostle-james-brother-of-the-lord", FULL, 35, "File:Tzangarolas Stephanos - St James the Brother of the Lord - Google Art Project.jpg", "Public domain", {
-    work: "St James the Brother of the Lord, icon (Google Art Project)",
+    work: "Icon of St James the Brother of the Lord, the Benaki Museum, Athens (Google Art Project)",
     artist: "Stephanos Tzangarolas",
     workDate: "1688",
     alt: "St. James the Brother of the Lord as a bishop, bearded with long dark hair, in a patterned sakkos and omophorion, his right hand raised, on a gold ground with his name in Greek.",

@@ -1,0 +1,73 @@
+{
+  "id": "thanksgiving",
+  "title": "Prayers after Communion",
+  "subtitle": "The Post-Communion Prayers, as printed in the Service Book",
+  "intro": "The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and her words.",
+  "estimatedMinutes": 8,
+  "source": "Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 123 to 126. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
+  "jurisdiction": "Pan-Orthodox",
+  "prayers": [
+    {
+      "id": "i-thank-thee",
+      "title": "I thank thee, O Lord my God",
+      "text": "Glory to thee, O God. (Thrice.)\n\nI thank thee, O Lord my God, that thou hast not rejected me, a sinner, but hast deemed me worthy to become a partaker of thy Holy Things. I thank thee that thou hast graciously granted unto me, though unworthy, to receive thy pure and heavenly Gifts. But, O Master who lovest mankind, who for our sake didst die, and didst rise again, and hast graciously bestowed upon us these terrible and life-giving Mysteries, for the blessing and sanctification of our souls and bodies: Vouchsafe that they may be efficacious for me also unto the healing of my soul and body, unto the averting of everything contrary thereto; unto the enlightenment of the eyes of my heart; unto the peace of my spiritual powers; unto faith invincible; unto love unfeigned; unto the fulfilling of wisdom; unto the keeping of thy commandments; unto the increase of thy divine grace and the attainment of thy kingdom: that by thee preserved in thy holiness I may ever bear in mind thy grace, and live not unto myself, but unto thee, our Master and Benefactor. And so, this life ended in the hope of life everlasting, I may come unto that rest eternal, where the voice of those who keep high festival ceaseth never, and where endless is the sweetness of those who behold the beauty inexpressible of thy countenance. For thou art the true desire and the happiness unutterable of those who love thee, O Christ our God, and every created being shall laud thee unto ages of ages. Amen."
+    },
+    {
+      "id": "st-basil",
+      "title": "A Prayer of St. Basil the Great",
+      "text": "O Lord Christ, God, King of the Ages, and Maker of all men, I thank thee for all the good things which thou hast bestowed upon me, and for this Communion of thy most pure and life-giving Mysteries. Therefore I entreat thee, O Good One who lovest mankind, keep me in thy tabernacle and under the shadow of thy wings; and grant that, with a pure conscience, even unto my uttermost breath, I may worthily partake of thy Holy Things, unto the remission of my sins, and unto life eternal. For thou art the Bread of Life, the Fountain of all holiness, the Giver of good things; and unto thee we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen."
+    },
+    {
+      "id": "st-simeon",
+      "title": "A Prayer of St. Simeon Metaphrastis",
+      "text": "O thou who, of thine own good will, dost give me thy body as my food; thou who art a Fire consuming the unworthy: Consume me not, O my Creator. But enter thou rather into my members, into my whole being, all my joints, my reins, my heart. Consume thou the thorns of all mine iniquities. Cleanse my soul. Sanctify my thoughts. Make stable my knees, and my bones likewise. Enlighten my five simple senses. Knit me wholly to the fear of thee. Ever cover me, guard me and keep me from every word and deed which may hurt the soul. Purify me and wash me clean, and bring me into concord. Adorn me, give me understanding and enlighten me. Manifest me as the dwelling of thy one Spirit, and in nowise as the dwelling of sin. That being made thy tabernacle through the reception of thy holy Communion every evil thing, every carnal passion may flee away from me. I offer unto thee as intercessors all the Saints, the Chieftains of the Bodiless Powers, thy Forerunner, the wise Apostles, and joined with them thy Mother pure and undefiled; whose prayers do thou accept, in thy tender loving-kindness, O my Christ, and make thy servant to be a child of the light. For thou art the only sanctification and splendour of our souls, O Good One, and unto thee, as God and Lord over all, do we, as it behooveth us, every day ascribe all glory."
+    },
+    {
+      "id": "thy-holy-body",
+      "title": "May thy holy Body",
+      "text": "May thy holy Body, O Lord Jesus Christ our God, profit me unto life eternal, and thy precious Blood unto the remission of my sins. May this Eucharist be unto me for joy, and health, and gladness, and render me, a sinner, worthy to stand at the right hand of thy glory in thy terrible and second Coming-again; through the intercessions of thine all-pure Mother, and of all the Saints."
+    },
+    {
+      "id": "to-the-birth-giver",
+      "title": "Another Prayer, to the Most Holy Birth-giver of God",
+      "text": "O all-holy Lady, Birth-giver of our God, of my darkened soul the light, hope, shelter, refuge, the consolation and the joy: I thank thee that thou hast deemed me, all unworthy as I am, worthy to be a partaker of the pure Body and precious Blood of thy Son. O thou who didst bring forth the true Light, enlighten the intellectually-discerning eyes of my heart; O thou who didst bear the Fountain of Immortality, quicken thou me, who lie dead in sin. O compassionately loving Mother of the merciful God, have mercy upon me, and grant unto me repentance and contrition of heart, and humbleness of mind, and deliverance from bondage to evil thoughts. And vouchsafe that even unto my last breath I may, without condemnation, receive the sanctification of these Holy Mysteries, unto the healing of both soul and body. And grant me tears of penitence and of confession, that I may laud and glorify thee all the days of my life. For blessed art thou and all-glorified unto all the ages. Amen."
+    },
+    {
+      "id": "now-lettest-thou",
+      "title": "Lord, now lettest thou thy servant",
+      "text": "Lord, now lettest thou thy servant depart in peace, according to thy word. For mine eyes have seen thy salvation, which thou hast prepared before the face of all people. To be a light to lighten the Gentiles, and to be the glory of thy people Israel."
+    },
+    {
+      "id": "trisagion",
+      "title": "The Trisagion",
+      "text": "O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen.\n\nO all-holy Trinity, have mercy upon us. O Lord, wash away our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for thy Name's sake."
+    },
+    {
+      "id": "our-father",
+      "title": "The Lord's Prayer",
+      "instruction": "The priest says the last words, from “For thine is the kingdom.”",
+      "text": "Our Father, who art in heaven, Hallowed be thy Name. Thy kingdom come. Thy will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation; But deliver us from the Evil One:\n\nFor thine is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and unto ages of ages. Amen."
+    },
+    {
+      "id": "st-john-chrysostom",
+      "title": "Troparion and Kontakion of St. John Chrysostom",
+      "text": "The grace of thy lips, shining forth like a beacon-fire, hath illumined the universe, and hath bestowed upon the world the treasure of non-avariciousness, and hath shown us the height of humility. But as thou instructest us with thy words, O Father John Chrysostom, so also intercede thou with Christ our God, that our souls may be saved.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n\nFrom heaven hast thou received grace divine, and with thy lips dost thou teach all men to adore the One God in three Persons. O John Chrysostom, all-blessed Saint, we rightly praise thee: for thou art our Teacher, in that thou dost reveal things divine.\n\nNow, and ever, and unto ages of ages. Amen."
+    },
+    {
+      "id": "st-basil-hymns",
+      "title": "Troparion and Kontakion of St. Basil the Great",
+      "instruction": "But if the Liturgy of St. Basil the Great hath been used:",
+      "text": "Thy voice is gone out into all the world, in that it hath received thy word, wherewith thou hast taught in manner well pleasing unto God, hast expounded the nature of existing things, and hast adorned the customs of mankind. O Royal Priesthood, Sainted Father, pray thou unto Christ our God that our souls may be saved.\n\nThou hast shown thyself a foundation immovable of the Church, dispensing unto all men the dominion inviolate, sealing it with thy decrees, O Saint Basil, who wast manifested from heaven."
+    },
+    {
+      "id": "o-protection",
+      "title": "Hymn to the Holy Birth-giver of God",
+      "text": "O Protection of Christians that maketh not ashamed, O Mediatrix never-failing with the Creator: Despise not the sinners' voice of supplication; but in that thou art good, come speedily to the aid of us who faithfully call upon thee; make haste to our petition and further our prayer, O Birth-giver of God, who ever protectest them that do thee honour."
+    },
+    {
+      "id": "more-honourable",
+      "title": "More honourable than the Cherubim",
+      "text": "Lord, have mercy. (Twelve times.)\n\nMore honourable than the Cherubim, and beyond compare more glorious than the Seraphim, thou who without defilement barest God the Word, true Birth-giver of God, we magnify thee.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen."
+    }
+  ]
+}

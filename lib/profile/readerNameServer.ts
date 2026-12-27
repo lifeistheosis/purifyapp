@@ -22,11 +22,24 @@ import { NO_NAME, keptName, mayBeFromAddress, nameFacts, shownName, type NameFac
  */
 const KEEP_MS = 10 * 60_000;
 const KEEP_MAX = 5_000;
+/** How long an answer is waited for: a list of words never hangs on its writers' names. */
+export const ASK_MS = 2_000;
 
 const known = new Map<string, { facts: NameFacts; at: number }>();
 
-/** What the account says, or null when it cannot be read. Never throws. */
+/** What the account says, or null when it cannot be read or does not answer in time. Never throws. */
 async function ask(admin: SupabaseClient, id: string): Promise<NameFacts | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((done) => {
+    timer = setTimeout(() => done(null), ASK_MS);
+  });
+  // An answer that comes later is still kept, for the next list.
+  const answer = await Promise.race([read(admin, id), late]);
+  clearTimeout(timer);
+  return answer;
+}
+
+async function read(admin: SupabaseClient, id: string): Promise<NameFacts | null> {
   try {
     const { data, error } = await admin.auth.admin.getUserById(id);
     if (error || !data?.user) return null;
@@ -108,6 +121,33 @@ export async function tidyNames<R extends object>(admin: SupabaseClient, rows: r
   const own = (r: R) => (keys.handle && !(keys.handleAsWritten && !byHandle.has(at(r, keys.handle))) ? at(r, keys.handle) : "");
   const handles = await handlesOf(admin, without.filter((r) => !own(r)).map((r) => at(r, keys.id)));
   for (const r of without) (r as Record<string, unknown>)[keys.name] = shownName(NO_NAME, own(r) || handles.get(at(r, keys.id)));
+}
+
+type Review = { id: string; display_name: string | null; order_id: string | null };
+
+/**
+ * The shop's reviews, in place. One without a name its writer chose reads "Anonymous", never their handle: what someone
+ * bought is not tied to who they are in Community. The team's own additions carry no order and stay as they are. The
+ * list is read with the reader's own key, which may not see whose a review is, so that is asked here and never sent.
+ */
+export async function tidyReviewNames(admin: () => SupabaseClient, table: "shop_reviews" | "shop_store_reviews", rows: readonly Review[]): Promise<void> {
+  const unsure = rows.filter((r) => r.order_id && r.display_name?.trim() && mayBeFromAddress(r.display_name.trim()));
+  if (unsure.length === 0) return;
+  const writers = new Map<string, string>();
+  const names = unsure.map((r) => ({ of: r.id, id: "", name: r.display_name }));
+  try {
+    const client = admin();
+    const { data } = await client.from(table).select("id, user_id").in("id", names.map((n) => n.of));
+    for (const w of (data ?? []) as { id: string; user_id: string | null }[]) if (w.user_id) writers.set(w.id, w.user_id);
+    for (const n of names) n.id = writers.get(n.of) ?? "";
+    await tidyNames(client, names, { name: "name", id: "id", toKeep: true });
+  } catch {
+    // Nobody could be asked: none of these names is taken for theirs.
+    for (const n of names) n.name = NO_NAME;
+  }
+  unsure.forEach((r, i) => {
+    r.display_name = names[i].name === NO_NAME ? null : names[i].name;
+  });
 }
 
 /** Readers' handles as they are today, by id, a hundred to a request. Never throws: who is not found has none here. */

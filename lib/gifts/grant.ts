@@ -9,18 +9,24 @@
 //     window; a gift must not, or gifting someone a week would shorten a
 //     paid year.)
 //   * Pro implies Plus, so a Pro gift carries plus_until forward to at least
-//     the new Pro expiry.
+//     the new Pro expiry. A longer Plus of theirs is not cut, nor is it one of
+//     the gift's days: it may be refunded while the gift is opened.
 //   * A Plus gift NEVER touches pro_until. Comp clears the other tier so the
 //     grant is exactly what the admin picked; a gift is additive and must not
 //     silently demote a Pro member who is handed a Plus gift.
-//   * is_supporter is preserved by the caller (upsert_entitlement overwrites
-//     it), same as the RevenueCat webhook does.
+//   * Only the gift's own days are written, and each only where it is later
+//     than the one that stands on the row at that moment (giftColumns). A plan
+//     bought as the gift is opened is never written away (audit F-66).
+
+import { forGood, type GrantColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
+import { storeOfSource } from "@/lib/premium/lifetimeBilling";
 
 export type EntitlementDates = {
   plus_until?: string | null;
   pro_until?: string | null;
 };
 
+/** The last days a gift itself comes to. A gift of Plus says nothing of Pro: null. */
 export type GiftGrant = {
   plusUntil: string;
   proUntil: string | null;
@@ -54,21 +60,34 @@ export function computeGiftGrant(
 
   if (tier === "pro") {
     // Stack on whatever Pro time is left, not on `now`.
-    const proBase = latest(nowMs, row?.pro_until);
-    const proEnd = proBase + span;
-    // Pro includes Plus: carry Plus to at least the new Pro expiry, but never
-    // pull an already-longer Plus window back.
-    const plusEnd = latest(proEnd, row?.plus_until);
-    return {
-      proUntil: new Date(proEnd).toISOString(),
-      plusUntil: new Date(plusEnd).toISOString(),
-    };
+    const proEnd = new Date(latest(nowMs, row?.pro_until) + span).toISOString();
+    return { proUntil: proEnd, plusUntil: proEnd };
   }
 
   const plusBase = latest(nowMs, row?.plus_until);
-  return {
-    plusUntil: new Date(plusBase + span).toISOString(),
-    // Untouched. A Plus gift must not demote a Pro member.
-    proUntil: row?.pro_until ?? null,
-  };
+  return { plusUntil: new Date(plusBase + span).toISOString(), proUntil: null };
+}
+
+/**
+ * Whether a gift's days may stand on the row already, asked when an answer was
+ * lost and nobody knows. Not where an earlier day stands. And not for a gift of
+ * Plus where a store is named, since every word of a store writes over it. Only
+ * a Plus given for good stays where it is under a word of Pro, which puts its
+ * own store's name beside it (proColumns).
+ */
+export function mayBeThere(grant: GiftGrant, row: HeldPlans): boolean {
+  if (!grant.proUntil && storeOfSource(row.plus_source ?? "") && !forGood(row)) return false;
+  const [day, stands] = grant.proUntil ? [grant.proUntil, row.pro_until] : [grant.plusUntil, row.plus_until];
+  return stands !== null && Date.parse(stands) >= Date.parse(day);
+}
+
+/**
+ * What a gift writes on the row that stands there now: its own days, each only
+ * where it is later, and its own name with them. Nothing when both are there.
+ */
+export function giftColumns(grant: GiftGrant, row: Pick<HeldPlans, "plus_until" | "pro_until">): Partial<GrantColumns> {
+  const later = (day: string | null, is: string | null) => day !== null && (!is || Date.parse(day) > Date.parse(is));
+  const plus = later(grant.plusUntil, row.plus_until) && { plus_until: grant.plusUntil };
+  const pro = later(grant.proUntil, row.pro_until) && { pro_until: grant.proUntil as string };
+  return plus || pro ? { ...plus, ...pro, plus_source: "gift" } : {};
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { Bell } from "@/components/ui/icons/Bell";
 import { arrivalLine } from "@/lib/admin/arrivals";
 import { trafficUrl } from "@/lib/admin/trafficChart";
 import { useLiveData } from "@/lib/admin/useLiveData";
@@ -174,7 +175,8 @@ function newestArrivals(sessions: Stats["sessions"]): Record<string, string> {
   return Object.fromEntries([...newest].map(([code, v]) => [code, v.line]));
 }
 
-export function ActivityFeed({ strip: showStrip = true }: { strip?: boolean } = {}) {
+/** bar: in the phone's own bar (PhoneFrame.tsx), where the bell is the app's bell. */
+export function ActivityFeed({ strip: showStrip = true, bar = false }: { strip?: boolean; bar?: boolean } = {}) {
   const reduced = useReducedMotion();
   const stats = useLiveData<Stats>("/api/admin/stats", 20_000);
   const overview = useLiveData<Overview>("/api/admin/overview", 30_000);
@@ -316,7 +318,7 @@ export function ActivityFeed({ strip: showStrip = true }: { strip?: boolean } = 
         </div>
       </div>
       ) : null}
-      <ActivityBell reduced={reduced} />
+      <ActivityBell reduced={reduced} bar={bar} />
 
       {/* ── The phone ────────────────────────────────────────────────────
           The strip above is md and up, because a 232px pill cannot sit in a
@@ -533,7 +535,7 @@ function openTab(tab: string) {
  * it is. It is also the shape that fits under a top bar without covering the
  * screen the operator is working on.
  */
-function ActivityBell({ reduced }: { reduced: boolean }) {
+function ActivityBell({ reduced, bar }: { reduced: boolean; bar: boolean }) {
   const [open, setOpen] = useState(false);
   const tl = useTimeline();
   const seenAt = useBellSeenAt();
@@ -609,22 +611,28 @@ function ActivityBell({ reduced }: { reduced: boolean }) {
           } as React.CSSProperties
         }
       >
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M10 3a4.6 4.6 0 0 0-4.6 4.6c0 3.2-1.1 4.3-1.6 4.9-.2.2 0 .6.3.6h11.8c.3 0 .5-.4.3-.6-.5-.6-1.6-1.7-1.6-4.9A4.6 4.6 0 0 0 10 3Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path d="M8.3 15.4a1.8 1.8 0 0 0 3.4 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+        {bar ? (
+          <Bell size={24} filled={unseen > 0} />
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M10 3a4.6 4.6 0 0 0-4.6 4.6c0 3.2-1.1 4.3-1.6 4.9-.2.2 0 .6.3.6h11.8c.3 0 .5-.4.3-.6-.5-.6-1.6-1.7-1.6-4.9A4.6 4.6 0 0 0 10 3Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path d="M8.3 15.4a1.8 1.8 0 0 0 3.4 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        )}
         {unseen > 0 && (
           <span
             aria-hidden
-            className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-[var(--adm-radius-pill)] px-1 font-sans text-[10px] font-bold tabular-nums"
+            // On the phone it stands on the bell's own shoulder, as in the app, parted from it by the ground.
+            className={`absolute ${bar ? "end-[3px] top-[5px]" : "-right-0.5 -top-0.5"} grid h-4 min-w-4 place-items-center rounded-[var(--adm-radius-pill)] px-1 font-sans text-[10px] font-bold tabular-nums`}
             style={{
               background: "var(--adm-accent)",
               color: "var(--adm-bg)",
+              boxShadow: bar ? "0 0 0 2px var(--adm-bg)" : undefined,
               // Only on arrival, and only once: a badge that pulses forever is
               // a thing operators learn to stop seeing.
               animation: reduced ? undefined : "adm-badge-pop 420ms cubic-bezier(0.16,1,0.3,1)",

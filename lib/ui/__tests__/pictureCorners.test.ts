@@ -18,8 +18,8 @@
 //
 // What a reader would notice if this broke: a thin bright line round the foot
 // corners of the Bible and You pictures, or round the start corners of
-// Today's readings. The export walk measures those corners (sections 23, 27
-// and 28, cornerLift in scripts/export-walk.mjs); this holds the source.
+// Today's readings. The export walk measures Today's (section 23,
+// cornerLift in scripts/export-walk.mjs); this holds the source.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -147,12 +147,12 @@ describe("Today's readings band", () => {
   });
 
   it("leaves the band of a saint with no words of his own as it is: its wash lies over no picture at a corner", () => {
-    // His face fills the end 54% of the band and the wash is opaque only up
-    // to 46%, where the face begins, and clear by 76%, so at the start
+    // His face fills the end 54% of the band and the wash is opaque up to 54%,
+    // a little past where the face begins, and clear by 78%, so at the start
     // corners there is no picture under it and at the end corners nothing
     // over the face.
     expect(rail).toContain('className={cn("pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden", row && "lg:w-[48%]")}');
-    expect(rail).toContain('"pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",');
+    expect(rail).toContain('"pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l",');
     // In Today's row on a computer (2.1, designs-2) the face is narrower and the wash longer, the same way round:
     // opaque up to where the face begins (100 - 48 = 52), clear by 80, so still no picture under it at a corner.
     expect(rail).toContain('row && "lg:from-[52%] lg:to-[80%]"');

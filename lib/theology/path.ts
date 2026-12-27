@@ -149,6 +149,12 @@ export function currentStepIndex(steps: readonly Pick<PathStep, "id" | "reads">[
   return steps.findIndex((s) => !isWalked(s, p));
 }
 
+/** The step a head shows: the one in hand, or the ninth once all are walked. */
+export function stepInHand<S extends Pick<PathStep, "id" | "reads">>(steps: readonly S[], p: PathProgress): { step: S; done: boolean } {
+  const at = currentStepIndex(steps, p);
+  return at < 0 ? { step: steps[steps.length - 1], done: true } : { step: steps[at], done: false };
+}
+
 export type StepState = "walked" | "current" | "ahead";
 
 /** Each step's state on the path: walked, the one in hand, or still ahead. */

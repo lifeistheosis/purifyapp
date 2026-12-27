@@ -93,6 +93,9 @@ export function shell(
      * design to make it minimal and clean and optimized"); false alone draws the old serif letter.
      */
     sans?: boolean;
+    /** The letter's language, and its way across the page. English, left to right, when absent, as every email sent is. */
+    lang?: string;
+    dir?: "rtl";
   },
 ): string {
   const sans = opts.sans !== false;
@@ -100,8 +103,10 @@ export function shell(
   // The cross is the app's own mark. The wordmark beside it is live text, so
   // a letter with every picture blocked still says Purify.
   const cross = `<img class="only-dark" src="${esc(opts.assets.cross)}" width="15" height="26" alt="" style="display:block;border:0;outline:none">`;
+  // On the page's own table too: a mail app that keeps only the body's inside drops the html tag and what it says.
+  const dir = opts.dir ? ` dir="${opts.dir}"` : "";
   return `<!doctype html>
-<html lang="en">
+<html lang="${opts.lang ?? "en"}"${dir}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -115,7 +120,7 @@ ${sheet(sans)}
 </head>
 <body${c({ bg: "ground" }, "margin:0;padding:0;")}>
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(opts.preheader)}</div>
-<table ${TABLE} width="100%"${bgcolor("ground")}${c({ bg: "ground" })}><tr><td style="padding:24px 16px 44px">
+<table ${TABLE} width="100%"${dir}${bgcolor("ground")}${c({ bg: "ground" })}><tr><td style="padding:24px 16px 44px">
 <!--[if mso]><table ${TABLE} width="600" align="center"><tr><td><![endif]-->
 <table ${TABLE} width="100%" align="center" style="max-width:600px;margin:0 auto">
 <tr><td style="padding:0 0 ${sans ? 4 : 16}px">
@@ -191,9 +196,10 @@ export const footLink = (p: Pen, href: string, text: string) =>
  * The three lines every email ends on (lib/email/identity.ts, his word of 2026-12-08 with Uber's foot as the
  * model): what kind of email it is and who sent it, the postal address, and the site.
  */
-export const identity = (p: Pen, o: { kind: EmailKind; address?: string | null; site: string }) =>
-  `<p style="margin:20px 0 0">${esc(senderLine(o.kind))}</p>` +
-  (o.address ? `\n  <p style="margin:0">${esc(o.address)}</p>` : "") +
+export const identity = (p: Pen, o: { kind: EmailKind; address?: string | null; site: string; line?: string }) =>
+  `<p style="margin:20px 0 0">${esc(o.line ?? senderLine(o.kind))}</p>` +
+  // An address is read from the left in every language: beside Arabic its number went to the far end.
+  (o.address ? `\n  <p${o.line ? ` dir="ltr"` : ""} style="margin:0">${esc(o.address)}</p>` : "") +
   `\n  <p style="margin:0">${footLink(p, o.site, o.site.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</p>`;
 
 /** A quiet button, outlined: Unsubscribe, Hold. 44 tall. */

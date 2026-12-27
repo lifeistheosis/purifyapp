@@ -28,6 +28,7 @@ const ART: Record<string, string> = {
   "before-sleep": "theotokos-of-vladimir",
   pascha: "anastasis",
   creed: "three-hierarchs", // the Fathers who confessed the Symbol of Faith
+  departed: "anastasis", // Christ raising Adam and Eve from their tombs
   // The akathist, and the lessons.
   "akathist-theotokos": "theotokos-of-vladimir",
   learning: "three-hierarchs",

@@ -3,10 +3,9 @@
 // Sound for the admin panel: a register ka-ching when money moves, a soft tick
 // when any other number does.
 //
-// MOSTLY SYNTHESIZED. The register and the tick are oscillators, for the reasons
-// lib/gifts/chime.ts gives: the ambience MP3s were pulled over provenance, the
-// Android bundle is already too large, and a sample cannot be tuned once it is
-// in the tree.
+// MOSTLY SYNTHESIZED. The register and the tick are oscillators, for three
+// reasons: the ambience MP3s were pulled over provenance, the Android bundle is
+// already too large, and a sample cannot be tuned once it is in the tree.
 //
 // The reel ratchet is the one exception, and it is an exception on the owner's
 // instruction: a specific recording, asked for by name. Since 2026-09-13 it is

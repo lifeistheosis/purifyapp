@@ -45,7 +45,7 @@ describe("a reader's own words on their profile", () => {
   });
 
   it("the name they chose, their parish and where they serve are marked too", () => {
-    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] pb-\[0\.15em\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
+    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] min-w-0 max-w-full pb-\[0\.15em\] \[overflow-wrap:anywhere\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
     expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className="min-w-0">\{profile\.parish\}<\/span>/);
     expect(card).toMatch(/\{clergyWhere \? <span \{\.\.\.READERS_WORDS\} className="block text-paper\/65">\{clergyWhere\}<\/span> : null\}/);
   });

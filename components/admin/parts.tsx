@@ -267,7 +267,7 @@ export function Bar({ share, className = "" }: { share: number; className?: stri
 }
 
 /** One measure across a few things, each value said beside its bar. */
-export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: readonly { name: string; n: number; note?: string }[]; say?: (n: number) => string }) {
+export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: readonly { name: string; n: number; note?: string; under?: string }[]; say?: (n: number) => string }) {
   const most = Math.max(...rows.map((r) => r.n), 1);
   return (
     <ul className="grid gap-3.5 pt-1">
@@ -285,6 +285,11 @@ export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: r
             </span>
           </span>
           <Bar share={(r.n / most) * 100} className="mt-1.5" />
+          {r.under ? (
+            <span className="mt-1.5 block font-sans text-[12.5px] leading-[17px]" style={ink3}>
+              {r.under}
+            </span>
+          ) : null}
         </li>
       ))}
     </ul>

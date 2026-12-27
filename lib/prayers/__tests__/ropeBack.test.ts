@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import arcMap from "@/data/prayers/rope-arc.json";
 import upCloseGeometry from "@/data/prayers/rope-up-close.json";
@@ -29,6 +29,7 @@ import {
   upCloseFrame,
   upCloseFraming,
 } from "../rope";
+import { readRopeSessions } from "../storage";
 
 // The prayer rope, back in 2.1 (his yes of 2026-12-19 to docs/plans/v2.1/suggestions/rope-3d-2.md: "beautiful. add
 // haptic feedback every time the person clicks also", and the same morning "yes free for everyone, ambience stays
@@ -63,13 +64,11 @@ describe("a reader's old rope, read back", () => {
     expect([...KNOT_COUNTS]).toEqual([33, 50, 100]);
   });
 
-  it("keeps the choice and each rope prayed where the old rope kept them, and adds nothing up", () => {
+  it("keeps the choice where the old rope kept it, and adds nothing up", () => {
     const lib = read("lib/prayers/rope.ts");
     expect(lib).toContain('const SETTINGS_KEY = "purify.rope.settings";');
-    expect(lib).toContain('const SESSIONS_KEY = "purify.rope.sessions";');
-    // Its other fields left as they were, and the sessions in the old shape the sync carries.
+    // Its other fields left as they were.
     expect(lib).toContain("JSON.stringify({ ...(readKept() ?? {}), ...choice })");
-    expect(lib).toContain("list.push({ id, startedAt, knots: choice.knotCount, line: choice.line });");
     // No total of ropes or knots anywhere on the screen (the old rope's header: a number that only goes up is a score).
     expect(screen).not.toMatch(/readRopeSessions|sessions\.length|total(Knots|Ropes)/);
   });
@@ -83,6 +82,25 @@ describe("a reader's old rope, read back", () => {
   });
 });
 
+describe("the ropes a device still holds", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const held = (sessions: unknown) =>
+    vi.stubGlobal("window", { localStorage: { getItem: (k: string) => (k === "purify.rope.sessions" ? JSON.stringify(sessions) : null) } });
+  const rope = (id: string, startedAt: unknown) => ({ id, startedAt, knots: 33, line: ROPE_LINES[0].id });
+
+  it("hands on those from before 1.6, and none begun since the rope came back", () => {
+    const old = [rope("a", "2026-06-01T05:00:00.000Z"), rope("b", "2026-12-18T23:59:59.999Z")];
+    held([...old, rope("c", "2026-12-19T00:00:00.000Z"), rope("d", "2026-12-26T12:00:00.000Z"), rope("e", "2027-01-01T06:00:00.000Z")]);
+    expect(readRopeSessions()).toEqual(old);
+    held([rope("f", ""), rope("g", undefined)]);
+    expect(readRopeSessions()).toEqual([]);
+  });
+
+  it("is what the prayer sync sends, and all it sends of the rope", () => {
+    expect(read("lib/prayers/sync.ts")).toContain("rope: { sessions: readRopeSessions() },");
+  });
+});
+
 describe("the rope slides a knot at a tap", () => {
   it("passes a bead after every ten knots, so the next knot comes into the hand", () => {
     expect([0, 1, 9, 10, 11, 19, 20, 21, 32].map(placeFor)).toEqual([0, 1, 9, 11, 12, 20, 22, 23, 35]);
@@ -92,11 +110,12 @@ describe("the rope slides a knot at a tap", () => {
     expect(ropeDone(33, 33)).toBe(true);
   });
 
-  it("keeps a rope prayed once, from the tap itself, never from inside a state update React may run twice", () => {
-    const next = screen.slice(screen.indexOf("const next = useCallback("), screen.indexOf("const pick ="));
-    expect(next).not.toMatch(/setCount\(\(/);
-    expect(next.match(/recordRopePrayed\(/g)).toHaveLength(1);
-    expect(next).toContain("if (ropeDone(n, choice.knotCount)) recordRopePrayed(choice, startedAt.current);");
+  // The privacy page says of the rope's sessions "Nothing new is recorded", and from December 19 a finished rope was.
+  it("keeps no record of a rope prayed, as the privacy page says", () => {
+    const lib = read("lib/prayers/rope.ts");
+    expect(`${lib}${screen}`).not.toMatch(/recordRopePrayed|SESSIONS_KEY|startedAt/);
+    expect(lib.match(/localStorage\.setItem\((\w+)/g)).toEqual(["localStorage.setItem(SETTINGS_KEY"]);
+    expect(screen).not.toMatch(/localStorage|apiFetch|fetch\(/);
   });
 
   it("ticks under the thumb on every tap (his word), in the apps and where a browser can", () => {

@@ -12,6 +12,7 @@ import { SAINT_WORDS_SLUGS } from "@/lib/today/saintWords";
 import { allSayings } from "@/lib/today/saying";
 
 import {
+  APP_ONLY_ICONS,
   BAND_PORTRAIT,
   COVER_FACES,
   DESERT_FATHERS,
@@ -33,6 +34,8 @@ import {
 // the app carries, else no picture.
 
 const BRIEFS = rows as SaintBrief[];
+/** Every carried icon that may stand beside words: on a card too, or on the app's own screen alone. */
+const RECORDED: ReadonlySet<string> = new Set([...SHAREABLE_ICONS, ...APP_ONLY_ICONS]);
 const brief = (slug: string) => BRIEFS.find((s) => s.slug === slug)!;
 
 describe("the faces Today knows", () => {
@@ -134,7 +137,7 @@ describe("his face on the picture of his words", () => {
   });
 
   it("falls back only to a carried icon whose rights are recorded, never one in the debt", () => {
-    for (const file of SHAREABLE_ICONS) {
+    for (const file of RECORDED) {
       expect(ICON_RIGHTS[file], file).toBeDefined();
       expect(MISSING_ATTRIBUTION, file).not.toContain(file);
     }
@@ -144,7 +147,7 @@ describe("his face on the picture of his words", () => {
     // St Cyprian has no cover; his icon's rights are recorded, so it is his face.
     expect(quoteFace(brief("cyprian-of-carthage"), true)).toEqual({ src: "/saints/icons/cyprian-of-carthage.jpg", point: [0.49, 0.32], looks: "ahead", fallback: null });
     // A saint with neither a cover nor a recorded icon has none.
-    const none = BRIEFS.find((s) => !(s.slug in SAINT_FACES) && !(s.iconUrl && SHAREABLE_ICONS.has(s.iconUrl.replace("/saints/icons/", ""))))!;
+    const none = BRIEFS.find((s) => !(s.slug in SAINT_FACES) && !(s.iconUrl && RECORDED.has(s.iconUrl.replace("/saints/icons/", ""))))!;
     expect(quoteFace(none, false)).toBeNull();
     expect(quoteFace(null, false)).toBeNull();
   });
@@ -262,7 +265,7 @@ describe("the Fathers beside their sayings", () => {
         expect(face.cover in COVER_FACES && face.cover in SAINT_FACES, who).toBe(true);
         continue;
       }
-      expect(SHAREABLE_ICONS.has(face.icon), who).toBe(true);
+      expect(RECORDED.has(face.icon), who).toBe(true);
       const row = ICON_RIGHTS[face.icon];
       expect(row?.status, who).toBe("verified");
       expect(row?.license, who).toBe("Public domain");
@@ -315,7 +318,7 @@ describe("the faces for the saints' words", () => {
       expect(row?.status, slug).toBe("verified");
       expect(row?.license, slug).toBe("Public domain");
       expect(row && "evidenceUrl" in row ? (row.evidenceUrl ?? "").startsWith("https://commons.wikimedia.org/wiki/File:") : false, slug).toBe(true);
-      expect(SHAREABLE_ICONS.has(file), slug).toBe(true);
+      expect(RECORDED.has(file), slug).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons", file.replace(".v2.jpg", ".jpg"))), `${slug}: the old file is gone`).toBe(false);
     }
   });

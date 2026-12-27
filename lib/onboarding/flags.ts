@@ -38,6 +38,27 @@ export function roadsEnabled(): boolean {
 }
 
 /**
+ * A new reader's first steps (2.1's website; his note 26, his yes of 2026-12-26; docs/plans/v2.1/desktop/first-steps/):
+ * one short prayer, then the account, three questions and their first week, in place of the welcome.
+ *
+ * THIS LINE OPENS IT. The part of new readers who meet it:
+ *
+ *   0     nobody: everyone meets the welcome there was, and anyone in the middle of these steps goes on in its questions
+ *   0.5   half of them
+ *   1     every one of them
+ *
+ * Each device draws its place once (./firstSteps.ts), so raising the number only ever adds readers. Whoever has been
+ * through the old welcome, or stands in the middle of it, is never moved to this one, whatever the number.
+ */
+export const FIRST_STEPS_SHARE: number = 0.5;
+
+/**
+ * Whether they open on the church, with "Begin" under it. On the website a visitor has just left that very church by
+ * tapping "Open Purify", so there the tap goes straight to the prayer. The apps have no front page and open on it.
+ */
+export const FIRST_STEPS_CHURCH = { website: false, apps: true } as const;
+
+/**
  * Plus, introduced once (1.9, his 111): one calm card on Today after a new
  * reader's first week (lib/onboarding/plusIntro.ts), run as a test against
  * Purify as it is (lib/ab/tests.ts, PLUS_INTRODUCED).

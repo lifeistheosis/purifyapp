@@ -15,9 +15,12 @@ const at = vi.hoisted(() => ({
   pathname: "/",
   push: vi.fn(),
   user: null as null | { created_at: string; user_metadata: Record<string, unknown> },
+  /** Whether the first steps' code comes when it is asked for. */
+  here: true,
   /** How the welcome came up, each time it did, and the end of the last. */
   began: [] as string[],
   tapped: false,
+  over: (() => {}) as (end: FirstStepsEnd) => void,
   end: (() => {}) as (dayOne: { key: string; href: string } | null, elsewhere?: boolean) => void,
 }));
 
@@ -30,15 +33,40 @@ vi.mock("@/components/onboarding/OnboardingFlow", () => ({
     return null;
   },
 }));
+vi.mock("@/lib/errors/partIsHere", () => ({ partIsHere: async () => at.here }));
+// The steps are a part loaded on its own, and React's own wait for one is not what is asked here.
+vi.mock("next/dynamic", async () => {
+  const { useState, useEffect, createElement: draw } = await import("react");
+  return {
+    default: (load: () => Promise<React.ComponentType<object>>) =>
+      function Loaded(props: object) {
+        const [Part, setPart] = useState<React.ComponentType<object> | null>(null);
+        useEffect(() => void load().then((P) => setPart(() => P)), []);
+        return Part && draw(Part, props);
+      },
+  };
+});
+vi.mock("@/components/onboarding/first/FirstSteps", () => ({
+  FirstSteps: ({ startAt, tapped, onDone }: { startAt: string; tapped: boolean; onDone: typeof at.over }) => {
+    if (at.began.at(-1) !== `first:${startAt}`) at.began.push(`first:${startAt}`);
+    at.tapped = tapped;
+    at.over = onDone;
+    return null;
+  },
+}));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { getSession: async () => ({ data: { session: at.user && { user: at.user } } }) } }) }));
 vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => at.user }));
 vi.mock("@/lib/ab/device", () => ({ abTick: () => {} }));
 vi.mock("@/lib/analytics/moreCount", () => ({ countAccountIfNew: () => {} }));
 vi.mock("@/lib/onboarding/count", () => ({ countReturns: () => {} }));
 
+import type { FirstStepsEnd } from "@/components/onboarding/first/FirstSteps";
 import { FirstRunGate } from "@/components/onboarding/FirstRunGate";
 import { askToOpen, isOpening, markOpening } from "@/lib/onboarding/openPurify";
-import { markOnboarded, setResumeStage } from "@/lib/onboarding/state";
+import { fraction } from "@/lib/ab/assign";
+import { writeFirstMark } from "@/lib/onboarding/firstSteps";
+import { FIRST_STEPS_SHARE } from "@/lib/onboarding/flags";
+import { markOnboarded, readWeek, setResumeStage } from "@/lib/onboarding/state";
 import { resetTurnsForTests } from "@/lib/ui/windowTurns";
 
 function storage() {
@@ -54,6 +82,15 @@ function storage() {
   };
 }
 
+/** A device whose own draw meets a new reader's first steps, or the welcome there was (lib/onboarding/firstSteps.ts). */
+const drawn = (firstSteps: boolean) => {
+  let n = 0;
+  while (fraction(`device${n}`, "first-steps") < FIRST_STEPS_SHARE !== firstSteps) n++;
+  const kept = storage();
+  kept.setItem("purify:ab.seed", `device${n}`);
+  return kept;
+};
+
 /** Turns of the loop and not a time: on a busy machine one wait is over before React has drawn. */
 const settle = async () => {
   for (let turn = 0; turn < 8; turn++) await new Promise((resolve) => setTimeout(resolve, 3));
@@ -61,7 +98,7 @@ const settle = async () => {
 let leave: () => void = () => {};
 
 /** A visitor's browser. What it keeps stays from one visit to the next; `sameTab` keeps the tab's own too. */
-let device = storage();
+let device = drawn(false);
 let tab = storage();
 
 async function visit({ path = "/", agent = CHROME, more = {}, sameTab = false }: { path?: string; agent?: string; more?: object; sameTab?: boolean } = {}) {
@@ -97,7 +134,7 @@ const tap = async () => {
 };
 
 beforeEach(() => {
-  device = storage();
+  device = drawn(false);
   at.user = null;
   at.tapped = false;
 });
@@ -173,7 +210,7 @@ describe("as before", () => {
     await visit();
     expect(at.began).toEqual(["level"]);
     at.user = account(90 * 86_400_000);
-    device = storage();
+    device = drawn(false);
     await visit();
     expect(at.began).toEqual(["returning"]);
   });
@@ -200,5 +237,83 @@ describe("as before", () => {
     markOpening();
     await visit();
     expect(at.began).toEqual([]);
+  });
+});
+
+describe("a new reader's first steps, for the part of them who meet them", () => {
+  beforeEach(() => {
+    device = drawn(true);
+  });
+
+  it("come up at the tap in place of the welcome, and a skip takes them in to Today", async () => {
+    await visit();
+    expect(at.began).toEqual([]);
+    expect(await tap()).toBe(true);
+    expect(at.began).toEqual(["first:welcome"]);
+    expect(at.tapped).toBe(true);
+    markOnboarded();
+    at.over({ to: "today" });
+    await settle();
+    expect(at.push.mock.calls).toEqual([["/prayers/today"]]);
+    expect(readWeek().at).toBe(0);
+    expect(await tap()).toBe(false);
+  });
+
+  it("end on their first day, which going to it takes", async () => {
+    await visit();
+    await tap();
+    markOnboarded();
+    at.over({ to: "first-day", key: "jesusPrayer", href: "/prayers/jesus-prayer" });
+    expect(at.push.mock.calls).toEqual([["/prayers/jesus-prayer"]]);
+    expect(readWeek().at).toBe(1);
+  });
+
+  it("go back to the front page with one step back, and come up again at the next tap", async () => {
+    await visit();
+    await tap();
+    // They had been as far as the account, and came all the way back: the next tap begins at the beginning.
+    setResumeStage("assessment");
+    at.over({ to: "back" });
+    await settle();
+    expect(at.push).not.toHaveBeenCalled();
+    expect(isOpening()).toBe(false);
+    expect(await tap()).toBe(true);
+    expect(at.began.at(-1)).toBe("first:welcome");
+  });
+
+  it("are gone on with where they were left, whatever the draw says by then", async () => {
+    await visit();
+    writeFirstMark({ at: "background", from: "welcome", route: "new", seen: ["prayer", "account", "background"] });
+    device.setItem("purify:ab.seed", drawn(false).getItem("purify:ab.seed")!);
+    setResumeStage("assessment");
+    await visit();
+    await tap();
+    expect(at.began).toEqual(["first:level"]);
+  });
+
+  it("whose code does not come leave the welcome in their place", async () => {
+    at.here = false;
+    await visit();
+    expect(await tap()).toBe(true);
+    expect(at.began).toEqual(["welcome"]);
+    at.here = true;
+  });
+
+  it("never take over from the welcome: whoever stands in the middle of it finishes it", async () => {
+    await visit();
+    setResumeStage("assessment");
+    await visit();
+    await tap();
+    expect(at.began).toEqual(["level"]);
+  });
+
+  it("are not for an account that has been here before, and are for a new one", async () => {
+    at.user = account(90 * 86_400_000);
+    await visit();
+    expect(at.began).toEqual(["returning"]);
+    at.user = account(1000);
+    device = drawn(true);
+    await visit();
+    expect(at.began).toEqual(["first:level"]);
   });
 });

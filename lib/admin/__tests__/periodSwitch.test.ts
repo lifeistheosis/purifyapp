@@ -28,6 +28,6 @@ describe("the period switches on a phone", () => {
 
   it("are the tall switch on Traffic, the Map and Money", () => {
     expect(read("components/admin/tabs/TrafficViews.tsx").match(/label="Period"[^\n]*stretch tall/g)).toHaveLength(2);
-    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toMatch(/<Segmented<MoneyPeriod>[\s\S]{0,300}?stretch\s+tall/);
+    expect(read("components/admin/tabs/MoneyOverviewTab.tsx")).toMatch(/<Segmented<MoneyPeriod>[\s\S]{0,300}?stretch="words"\s+tall/);
   });
 });

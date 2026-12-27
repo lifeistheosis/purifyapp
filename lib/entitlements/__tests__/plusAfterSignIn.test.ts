@@ -22,7 +22,7 @@ const world = vi.hoisted(() => ({
 
 vi.mock("@/lib/entitlements/client", () => ({
   clientSurface: () => "android",
-  getClientEntitlements: vi.fn(async () => ({ plusFeatures: world.plus })),
+  askClientEntitlements: vi.fn(async () => ({ entitlements: { plusFeatures: world.plus }, heard: true })),
 }));
 vi.mock("@/lib/entitlements/entitlements", () => ({ plusEnforcedFor: () => true }));
 vi.mock("@/lib/supabase/client", () => ({
@@ -68,13 +68,13 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
   // signing in, for this same stale answer (note 3).
   it("a sign-in with Plus is asked again at once, not after the minute, so the themes change (build 93 note 21)", async () => {
     const { plusFeaturesNow } = await import("@/lib/entitlements/usePlusFeatures");
-    const { getClientEntitlements } = await import("@/lib/entitlements/client");
+    const { askClientEntitlements } = await import("@/lib/entitlements/client");
     expect(await plusFeaturesNow()).toBe(false);
     world.plus = true;
     world.authCb?.("SIGNED_IN", { user: { id: "u" } });
     await tick();
     expect(await plusFeaturesNow()).toBe(true);
-    expect(vi.mocked(getClientEntitlements)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(askClientEntitlements)).toHaveBeenCalledTimes(2);
   });
 
   it("a sign-out takes Plus away at once", async () => {
@@ -89,7 +89,7 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
 
   it("a refreshed token asks nothing again, and the callback makes no auth call of its own", async () => {
     const { plusFeaturesNow } = await import("@/lib/entitlements/usePlusFeatures");
-    const { getClientEntitlements } = await import("@/lib/entitlements/client");
+    const { askClientEntitlements } = await import("@/lib/entitlements/client");
     await plusFeaturesNow();
     world.authCb?.("TOKEN_REFRESHED");
     world.authCb?.("SIGNED_IN", { user: { id: "u" } });
@@ -99,6 +99,6 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
     await tick();
     await plusFeaturesNow();
     // Once at first, once after the sign-in; the refreshed tokens added none.
-    expect(vi.mocked(getClientEntitlements)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(askClientEntitlements)).toHaveBeenCalledTimes(2);
   });
 });

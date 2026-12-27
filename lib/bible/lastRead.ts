@@ -78,8 +78,8 @@ export function subscribeLastRead(listener: () => void): () => void {
 // ---------------------------------------------------------------------------
 // The Bible tab's way in (1.8, r3-20 A): the tab is the chapter. It opens the
 // chapter the reader left, at the verse; with nothing read yet, John 1, where
-// the Church begins its Gospel (John 1:1-17 is the Gospel of Pascha) and the
-// first door of the website's Begin where you stand (StartHereStrip).
+// the Church begins its Gospel (John 1:1-17 is the Gospel of Pascha). The
+// Bible's front page offers the same place (components/bible/front/).
 
 /** The first chapter, for a reader who has read nothing yet. */
 export const FIRST_PLACE: Place = { book: "john", chapter: 1, verse: 1 };

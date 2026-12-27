@@ -70,8 +70,8 @@ const BOOK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Where Continue reading goes: the chapter the reader was in, at the verse,
- * the same address the Bible tab's own "Continue reading" row builds
- * (components/mobile/BibleMobileContinue.tsx). With nothing read yet, or a
+ * the same address the Bible's front page gives the reader's own place
+ * (components/bible/front/BibleFront.tsx). With nothing read yet, or a
  * pointer that does not look like one, it is the list of books to begin
  * from, /bible. (The Bible tab itself opens John 1 then, since 1.8:
  * lib/bible/lastRead.ts, bibleTabHref.)

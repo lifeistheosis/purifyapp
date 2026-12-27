@@ -213,8 +213,7 @@ describe("the look", () => {
     expect(own).toContain("--color-festal: #b01d2b;");
   });
 
-  it("makes Today's lead an evergreen night, the Nativity star's too, and the tab bar's lit tab red, in this look alone", () => {
-    expect(CSS).toContain('html[data-look="christmas2026"] .day-lead,\nhtml[data-look="christmas2026"] .day-lead .dark-island {\n --color-night: #0f2c1d;');
+  it("makes the tab bar's lit tab red, in this look alone", () => {
     expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link="lit"] {\n color: var(--color-festal);');
     expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link={active ? "lit" : ""}');
   });

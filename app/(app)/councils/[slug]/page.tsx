@@ -185,7 +185,8 @@ export default async function CouncilProfilePage({
  >
  {facts.map((f) => (
  <div key={f.key} className="min-w-0 px-3.5 py-2.5">
- <dt className="text-[13px] font-semibold text-paper/50">
+ {/* One long word stays in its own half: Russian's ran over the fact beside it. */}
+ <dt className="break-words hyphens-auto text-[13px] font-semibold text-paper/50">
  <T k={f.key} />
  </dt>
  <dd lang="en" dir="ltr" className="mt-0.5 text-[13.5px] font-semibold leading-snug text-paper">{f.value}</dd>

@@ -74,6 +74,7 @@ const MIXED: Record<string, string> = {
   "adrian-and-natalia": "Adrian and his wife",
   "galaction-and-episteme": "Galaction and his wife",
   "irenarchus-and-the-seven-women": "Irenarchus with the seven women",
+  "joachim-and-anna": "Joachim and his wife",
 };
 
 describe("a saint page's closing petition", () => {

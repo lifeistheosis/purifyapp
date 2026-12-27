@@ -333,7 +333,7 @@ describe("components/bible/ChapterScreen.tsx", () => {
       "ReaderFocusButton",
       "RestoreTranslation",
       "GreekNumberingNote",
-      "ChapterPager",
+      "ChapterEnd",
       "ChapterDiscussions",
       // The computer's translation popover and Reader pill (1.7). A phone
       // has neither: the round Aa and ••• buttons over the page open the
@@ -360,7 +360,7 @@ describe("components/bible/ChapterScreen.tsx", () => {
     expect(at("{topBar}")).toBeLessThan(at("<ChapterKeyNav"));
     // The page's reader, or a Bible the reader downloaded in its place (1.9).
     expect(at(" : reader}")).toBeGreaterThan(at('id="chapter-title"'));
-    expect(at(" : reader}")).toBeLessThan(at("<ChapterPager"));
+    expect(at(" : reader}")).toBeLessThan(at("<ChapterEnd"));
     // With the Fathers beside the World English Bible (2.0, his word of 2026-12-01): the verses they comment on, and whether the rail stands beside.
     expect(screen).toContain(
       "{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} fathersVerses={commentaryVerses} railShown={!!railShown} /> : reader}",

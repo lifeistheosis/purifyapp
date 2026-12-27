@@ -25,6 +25,7 @@
 //
 // Pure, so every rule is tested (lib/premium/__tests__/lifetimeBilling.test.ts).
 
+import { sourceForStore } from "@/lib/billing/plusSource";
 import type { GoogleSub } from "@/lib/billing/revenuecatGoogle";
 import type { RcSubscription } from "@/lib/billing/revenuecatV2";
 
@@ -68,8 +69,11 @@ export function planOf(s: Pick<RcSubscription, "entitlements">): "pro" | "plus" 
   return s.entitlements?.includes("plus") ? "plus" : null;
 }
 
-/** One this member does not pay for: granted in RevenueCat's own dashboard, test money, paid by someone in their family, or a free trial. */
-const notTheirPayment = (s: RcSubscription) => s.store === "promotional" || s.environment === "sandbox" || s.ownership === "family_shared" || s.status === "trialing";
+/** The next period is paid for before it begins: the App Store charges up to a day early, and RevenueCat then gives a later `ends_at`. */
+const chargedAhead = (s: RcSubscription) => s.current_period_ends_at !== null && s.ends_at !== null && s.ends_at > s.current_period_ends_at;
+
+/** One this member does not pay for: granted in RevenueCat's own dashboard, test money, paid by someone in their family, or a free trial not charged for yet. */
+const notTheirPayment = (s: RcSubscription) => s.store === "promotional" || s.environment === "sandbox" || s.ownership === "family_shared" || (s.status === "trialing" && !chargedAhead(s));
 
 export type PaysForPro = "yes" | "no" | "not known";
 
@@ -77,12 +81,14 @@ export type PaysForPro = "yes" | "no" | "not known";
  * Whether a member pays for Pro, on RevenueCat's word alone.
  *
  *   yes        it names one of their subscriptions Pro, "active, in a paid
- *              period", that runs a day ahead or more.
+ *              period", that runs a day ahead or more, the next period counted
+ *              once it is charged for.
  *   no         it names everything that gives them access, and none of it is a
  *              Pro they pay for.
  *   not known  it was not read, it shows nothing at all, or one is left unnamed
  *              or unsettled: a grace period, a payment still pending, a store
- *              Purify does not sell through.
+ *              Purify does not sell through, a next period charged for that is
+ *              another product's (it may be the step down to this very Plus).
  *
  * `google` is what API v1 says of Google Play, asked when `subs` (API v2) does
  * not settle it. It speaks for that store alone, so it can say yes and never no.
@@ -93,18 +99,64 @@ export function paysForPro(subs: readonly RcSubscription[] | null, google: reado
   let known = live.length > 0;
   for (const s of live) {
     if (notTheirPayment(s) || planOf(s) === "plus") continue;
-    const ends = s.current_period_ends_at;
+    const ahead = (at: number | null) => at !== null && at - now.getTime() > DAY_MS;
     const sold = storeOf(s.store) !== null || s.store === "stripe";
-    if (planOf(s) !== "pro" || s.status !== "active" || s.pending_payment || !sold || ends === null) known = false;
-    else if (ends - now.getTime() > DAY_MS) return "yes";
+    const trial = s.status === "trialing"; // It comes this far only once its next period is charged for: that one alone is paid.
+    if (planOf(s) !== "pro" || !(trial || s.status === "active") || s.pending_payment || !sold || s.current_period_ends_at === null) known = false;
+    else if (!trial && ahead(s.current_period_ends_at)) return "yes";
+    else if (chargedAhead(s) && ahead(s.ends_at)) {
+      if (!s.changes_product) return "yes";
+      known = false;
+    }
   }
   return known ? "no" : "not known";
 }
 
-/** A subscription that will charge again: set to renew, and not over. */
-export function willCharge(s: Pick<RcSubscription, "auto_renewal_status" | "status">): boolean {
-  return s.auto_renewal_status === "will_renew" && s.status !== "expired";
+/** A Plus that runs on: its last day, where it was bought (in Purify's word, lib/billing/plusSource.ts), and whether its renewal is on. */
+export type PlusLeft = { until: string; source: string; renews: boolean };
+
+/**
+ * What a member has left of Plus once a Pro on top of it is over, on
+ * RevenueCat's word alone (audit F-61).
+ *
+ *   its day    it names a subscription Plus that gives them access, and a day
+ *              ahead when that ends, the next period counted once it is charged
+ *              for. Of two, the later one.
+ *   none       it names everything that gives them access, and no Plus is among
+ *              it. One that was refunded gives none.
+ *   not known  it was not read, it shows nothing at all, not even the Pro that
+ *              is over, or one that gives access is left unnamed or has no day
+ *              ahead.
+ */
+export function plusLeft(subs: readonly RcSubscription[] | null, now: Date): PlusLeft | "none" | "not known" {
+  if (!subs?.length) return "not known";
+  let known = true;
+  let left: { until: number; sub: RcSubscription } | null = null;
+  for (const sub of subs) {
+    if (!sub.gives_access || planOf(sub) === "pro") continue;
+    const until = (chargedAhead(sub) && !sub.changes_product ? sub.ends_at : sub.current_period_ends_at) ?? 0;
+    if (planOf(sub) !== "plus" || until <= now.getTime()) known = false;
+    else if (!left || until > left.until) left = { until, sub };
+  }
+  if (!left) return known ? "none" : "not known";
+  return {
+    until: new Date(left.until).toISOString(),
+    source: sourceForStore(left.sub.store.toUpperCase(), left.sub.environment.toUpperCase()),
+    renews: left.sub.auto_renewal_status !== "will_not_renew",
+  };
 }
+
+/**
+ * A subscription that will charge again: set to renew, or charged for its next
+ * period already, and not over. One set to become another product is left out:
+ * that may be the Pro they chose (audit F-65).
+ */
+export function willCharge(s: Pick<RcSubscription, "auto_renewal_status" | "status">): boolean {
+  return (s.auto_renewal_status === "will_renew" || s.auto_renewal_status === "has_already_renewed") && s.status !== "expired";
+}
+
+/** When it charges next: the end of what is paid for. */
+export const chargesNext = (s: RcSubscription) => (chargedAhead(s) ? s.ends_at : s.current_period_ends_at);
 
 export type OtherBilling = {
   /** Website Plus subscriptions to turn off now (RevenueCat API v2). */
@@ -165,7 +217,7 @@ export function planOtherBilling(
       continue;
     }
     if (where === "web") plan.cancel.push(s.id);
-    else plan.remind.push({ id: s.id, store: where, chargeOn: day(s.current_period_ends_at) });
+    else plan.remind.push({ id: s.id, store: where, chargeOn: day(chargesNext(s)) });
   }
   return plan;
 }

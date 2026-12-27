@@ -62,6 +62,15 @@ const LABEL: Record<SaintDoor, string> = {
 // The doors' classes are shared with making a post in Community and with a
 // reader's profile, both built like this page (components/ui/doors.ts).
 
+/**
+ * From 360 wide up each door's word stands whole. A column is never narrower than its word, and is wider than its
+ * neighbours only where a word needs it: in five languages "Hymns" was broken in two (Песнопени-я, საგალობ-ლები), on a
+ * computer too. On a narrower phone a long word still breaks, and nothing runs past the track.
+ */
+const WHOLE_TRACK = "min-[360px]:![grid-template-columns:repeat(var(--set-cols),minmax(min-content,1fr))]";
+const WHOLE_DOOR = "min-[360px]:!px-0.5 min-[380px]:!px-1";
+const DOOR_NAME = "max-w-full text-center leading-[1.15] max-[360px]:line-clamp-2 max-[360px]:[overflow-wrap:anywhere]";
+
 const DOOR_EVENT = "purify:saint-door";
 
 function subscribe(onChange: () => void): () => void {
@@ -117,7 +126,10 @@ export function SaintDoors({
       io?.disconnect();
       const top = Math.round(parseFloat(window.getComputedStyle(strip).top) || 0);
       io = new IntersectionObserver(
-        ([entry]) => {
+        (entries) => {
+          // The newest: on a busy page "gone up" and "come back" are handed over together, and the first of the two
+          // kept the row over the saint's name until the next scroll.
+          const entry = entries[entries.length - 1];
           const edge = entry.rootBounds?.top ?? top;
           setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= edge + 1);
         },
@@ -164,7 +176,7 @@ export function SaintDoors({
         ref={doorsRef}
         role="group"
         aria-label={t("saints.sectionSwitcher")}
-        className={cn("saint-head-in mx-auto max-w-[420px] md:mx-0", DOOR_COLS[shown.length])}
+        className={cn("saint-head-in mx-auto max-w-[420px] md:mx-0", DOOR_COLS[shown.length], WHOLE_TRACK)}
         style={{ "--i": 3 } as CSSProperties}
       >
         {shown.map((door) =>
@@ -176,9 +188,9 @@ export function SaintDoors({
               aria-label={t("saints.door.webAria", { name: saintName })}
               // What the release's tour lights for the saint web (lib/whatsNew/tour.ts).
               data-tour="saint-web"
-              className={cn(DOOR, DOOR_OFF)}
+              className={cn(DOOR, WHOLE_DOOR, DOOR_OFF)}
             >
-              <span className="line-clamp-2 max-w-full text-center leading-[1.15] [overflow-wrap:anywhere]">{t(LABEL[door])}</span>
+              <span className={DOOR_NAME}>{t(LABEL[door])}</span>
             </Link>
           ) : (
             <button
@@ -188,9 +200,9 @@ export function SaintDoors({
               aria-pressed={door === current}
               aria-controls={`saint-panel-${door}`}
               onClick={() => select(door, false)}
-              className={cn(DOOR, door === current ? DOOR_ON : DOOR_OFF)}
+              className={cn(DOOR, WHOLE_DOOR, door === current ? DOOR_ON : DOOR_OFF)}
             >
-              <span className="line-clamp-2 max-w-full text-center leading-[1.15] [overflow-wrap:anywhere]">{t(LABEL[door])}</span>
+              <span className={DOOR_NAME}>{t(LABEL[door])}</span>
             </button>
           ),
         )}

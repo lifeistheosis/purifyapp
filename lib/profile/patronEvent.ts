@@ -37,6 +37,9 @@ export const PATRON_HOME = `/account/profile#${PATRON_ANCHOR}`;
  */
 export const TODAY_PATRON_KEY = "purify:nameday.patron";
 
+/** Heard when Today has found whether the day is the reader's name day, kept with the patron as `on` (./useNameDayToday.ts). */
+export const NAME_DAY_EVENT = "purify:nameday";
+
 /** What the server saved: the saint's slug, or null when the reader cleared it. */
 export type PatronChange = { slug: string | null };
 

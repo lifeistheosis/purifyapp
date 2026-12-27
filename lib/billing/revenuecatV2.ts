@@ -33,6 +33,10 @@ export type RcSubscription = {
   auto_renewal_status: string;
   /** Milliseconds since the epoch, or null. */
   current_period_ends_at: number | null;
+  /** The end of the last period charged for. Later than the one above only when the next period is paid already ("has_already_renewed"). */
+  ends_at: number | null;
+  /** The next period is another product's: a step up or down that waits for this one to end. */
+  changes_product: boolean;
   gives_access: boolean;
   /** The entitlements' lookup keys ("plus", "pro"), when RevenueCat includes them; null when it does not. */
   entitlements: string[] | null;
@@ -76,7 +80,7 @@ export async function listSubscriptions(customerId: string, fetchImpl: typeof fe
     // A member RevenueCat has never seen has no subscriptions.
     if (res.status === 404) return [];
     if (!res.ok) return null;
-    const body = (await res.json()) as { items?: (Partial<Omit<RcSubscription, "entitlements">> & { entitlements?: RawEntitlements })[] };
+    const body = (await res.json()) as { items?: (Partial<Omit<RcSubscription, "entitlements">> & { entitlements?: RawEntitlements; pending_changes?: { product?: unknown } | null })[] };
     // An answer without its list is no answer, never "they have nothing".
     if (!Array.isArray(body.items)) return null;
     return body.items.flatMap((it) =>
@@ -88,6 +92,8 @@ export async function listSubscriptions(customerId: string, fetchImpl: typeof fe
               status: String(it.status ?? "unknown"),
               auto_renewal_status: String(it.auto_renewal_status ?? "unknown"),
               current_period_ends_at: typeof it.current_period_ends_at === "number" ? it.current_period_ends_at : null,
+              ends_at: typeof it.ends_at === "number" ? it.ends_at : null,
+              changes_product: it.pending_changes?.product != null,
               gives_access: it.gives_access === true,
               entitlements: entitlementKeys(it.entitlements),
               environment: String(it.environment ?? "unknown"),

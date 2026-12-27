@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NotificationsSheet } from "@/components/nav/NotificationsSheet";
@@ -23,6 +23,18 @@ import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
  *  is never drawn lit and then put out by the first frame on the device. */
 const seenOnServer = () => CURRENT_VERSION;
 const NONE: ReadonlySet<string> = new Set();
+
+/** What was new as the bell was opened: read once, then marked as seen, so it is handed on and never read again. */
+type Opened = {
+  signedIn: boolean;
+  account: string | null;
+  fresh: ReadonlySet<string>;
+  whatsNewFresh: boolean;
+  freshDownloads: ReadonlySet<string>;
+  freshOrderIds: ReadonlySet<string>;
+};
+type BarBell = { inSight: () => boolean; take: (was: Opened) => void };
+const barBells = new Set<BarBell>();
 
 /**
  * The bell in the phone tab bar (MobileHeader), on all five tabs, and from 2.1
@@ -149,11 +161,52 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
     });
   }
 
+  // The top bar has two bells, one for each width (AppNav). As a tablet turns, or a window is dragged across 1024, the one
+  // whose panel is up is hidden and took the panel with it: the bell now in sight takes it over, as it stands.
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!desktop) return;
+    const me: BarBell = {
+      inSight: () => (button.current?.getClientRects().length ?? 0) > 0,
+      take: (was) => {
+        setSignedIn(was.signedIn);
+        setAccount(was.account);
+        setFresh(was.fresh);
+        setWhatsNewFresh(was.whatsNewFresh);
+        setFreshDownloads(was.freshDownloads);
+        setFreshOrderIds(was.freshOrderIds);
+        setOpen(true);
+      },
+    };
+    barBells.add(me);
+    const el = button.current;
+    const seen = new ResizeObserver(() => {
+      if (!open || me.inSight()) return;
+      const other = [...barBells].find((b) => b !== me && b.inSight());
+      if (!other) return;
+      other.take({ signedIn, account, fresh, whatsNewFresh, freshDownloads, freshOrderIds });
+      setOpen(false);
+    });
+    if (el) seen.observe(el);
+    return () => {
+      barBells.delete(me);
+      seen.disconnect();
+    };
+  }, [desktop, open, signedIn, account, fresh, whatsNewFresh, freshDownloads, freshOrderIds]);
+
+  function close() {
+    // An end that came while the sheet was up was seen there.
+    markDownloadsSeen();
+    setOpen(false);
+  }
+
   return (
     <>
       <button
+        ref={button}
         type="button"
-        onClick={openSheet}
+        // Nothing covers the bell while its panel hangs from it (note 67): it closes what it opened.
+        onClick={open ? close : openSheet}
         aria-label={lit ? t("nav.notificationsNew") : t("settings.notifications")}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -178,11 +231,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
       </button>
       <NotificationsSheet
         open={open}
-        onClose={() => {
-          // An end that came while the sheet was up was seen there.
-          markDownloadsSeen();
-          setOpen(false);
-        }}
+        onClose={close}
         signedIn={signedIn}
         account={account}
         fresh={fresh}

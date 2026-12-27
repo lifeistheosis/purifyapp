@@ -12,7 +12,9 @@
 // screen at /pricing (components/billing/PlusPaywall.tsx) and the website's
 // /pricing (components/billing/WebPaywall.tsx).
 //
-//   KeptHero         the scribe of St Prochorus's icon, and why Plus exists:
+//   KeptHero         our own picture of the library (public/art/plus.webp;
+//                    the scribe of St Prochorus's icon stood here until
+//                    2.1), and why Plus exists:
 //                    "Purify is kept by those it helps", with the app's own
 //                    line under it (plus.footer).
 //   PlusFeatureRows  every Plus feature, each with a small working picture,
@@ -37,7 +39,6 @@
 // reader came for, it is white with a soft white glow.
 
 import { ART } from "@/lib/art/art";
-import { useArt } from "@/lib/art/useArt";
 import Link from "next/link";
 import { useId, type CSSProperties, type ReactNode } from "react";
 
@@ -55,27 +56,26 @@ import { plusRowsLedBy, rowLeads, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { LegalLink } from "@/components/legal/LegalLink";
 
-/* ── The scribe, and why ─────────────────────────────────────────────────── */
+/* ── The library, and why ────────────────────────────────────────────────── */
 
 /**
- * The scribe in black and white, falling into the page. Carried in the apps
- * (public/premium), so it is there the moment the screen is.
+ * The library at night and one reader walking in it, falling into the page
+ * (2.1, at his yes of 2026-12-27). Carried in the apps (public/art), so it is
+ * there the moment the screen is. `crop` says where the picture stands in its
+ * box, so that the walker is clear of the words.
  */
-export function ScribePicture({ className, focus = "50% 27%" }: { className?: string; focus?: string }) {
-  // Silver Night's picture of the whole library where it is on (2.0, lib/art/art.ts).
-  const artOn = useArt();
+export function LibraryPicture({ className, crop = "inset-0 h-full object-bottom", children }: { className?: string; crop?: string; children?: ReactNode }) {
   return (
     <div aria-hidden className={cn("relative overflow-hidden", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
       <img
-        src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}
+        src={ART.plus.webp}
         alt=""
-        width={600}
-        height={750}
+        width={ART.plus.width}
+        height={ART.plus.height}
         decoding="async"
         fetchPriority="high"
-        className="paywall-glow-in absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: focus }}
+        className={cn("paywall-glow-in absolute w-full object-cover", crop)}
       />
       <div
         className="absolute inset-0"
@@ -88,12 +88,29 @@ export function ScribePicture({ className, focus = "50% 27%" }: { className?: st
         className="absolute inset-0 hidden sm:block"
         style={{ background: "linear-gradient(to right, var(--color-night), transparent 16%, transparent 84%, var(--color-night))" }}
       />
+      {children}
     </div>
   );
 }
 
 /**
- * "Purify is kept by those it helps", over the scribe. In the sheet it runs
+ * The sheet's strip is low and its words stand on the lower half, so on a phone
+ * the picture is drawn larger than the strip, from its foot: the walker above
+ * the words in every language, and beside the aisle's middle, away from where a
+ * line begins (from the other side in Arabic and Urdu). On a computer the
+ * strip is tall enough for the whole aisle.
+ */
+const SHEET_CROP = "inset-x-0 -top-[40%] h-[140%] object-[8%_50%] rtl:object-[92%_50%] lg:inset-0 lg:h-full lg:object-[50%_60%] lg:rtl:object-[50%_60%]";
+
+/**
+ * On the light palettes the sheet is paper and its words are ink, which the dark
+ * library under them would hide: there the page rises over the picture's foot
+ * before the words begin.
+ */
+const PAPER_RISES = "linear-gradient(to top, var(--color-night) 24px, color-mix(in srgb, var(--color-night) 68%, transparent) 92px, transparent 160px)";
+
+/**
+ * "Purify is kept by those it helps", over the library. In the sheet it runs
  * from edge to edge of the sheet; on the apps' screen it is held to a phone's
  * width. `eyebrow` names the plan above it where nothing else on the screen
  * does (the apps' screen; the sheet's own title bar says Purify Plus).
@@ -114,12 +131,14 @@ export function KeptHero({
   const sheet = place === "sheet";
   return (
     <div className={cn("relative", sheet ? "-mx-5" : "mx-auto w-full max-w-[600px]", className)}>
-      {/* On a computer, where the sheet's paywall is wide (2.0), the scribe fills what the plans
+      {/* On a computer, where the sheet's paywall is wide (2.0), the picture fills what the plans
           leave of the column, so the plans stand whole at any height of screen. */}
-      <ScribePicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} />
+      <LibraryPicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} crop={sheet ? SHEET_CROP : undefined}>
+        {sheet ? <div className="absolute inset-0 hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }} /> : null}
+      </LibraryPicture>
       <div className={cn("relative -mt-[88px] px-5", !sheet && "mx-auto max-w-[520px] sm:px-6")}>
         {eyebrow ? (
-          // Over the scribe's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
+          // Over the picture's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
           // Candlelight there (the gate's final run, 2026-11-12); at 75 it is 4.85:1 at its least
           // on the five palettes and the seventeen looks.
           <p className="paywall-in font-sans text-caption font-semibold text-paper/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]" style={{ animationDelay: "80ms" }}>
@@ -133,7 +152,7 @@ export function KeptHero({
           {t("plus.kept.title")}
         </Heading>
         {/* Where the title takes one line (Arabic), this line rises onto the
-            scribe's grey foot: on paper it read 3.77 to 4.04:1 there, on
+            picture's foot (the scribe's, then): on paper it read 3.77 to 4.04:1 there, on
             Light and the light looks, at 390, 800 and 1032. On paper it is
             inked at 80 (75 still read 4.20); the dark palettes passed and
             keep 70. */}
@@ -409,6 +428,8 @@ function PlanSwitch({
   // saving, is given the room for its whole name (checkMock's cut rule, 360 wide).
   // With two, the row is halved, and Yearly grows past its half where its
   // whole name needs it: a phone cut it in fourteen of the 21 languages.
+  // Monthly keeps its whole name too, and at a phone's larger letters stands
+  // under Yearly where the two no longer fit side by side (2.1).
   const choice = (on: boolean, wide = false, whole = false) =>
     cn(
       "paywall-choice flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
@@ -418,7 +439,7 @@ function PlanSwitch({
       on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
     );
   return (
-    <div className="flex gap-1 rounded-pill bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10">
+    <div className={cn("flex gap-1 bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10", life ? "rounded-pill" : "flex-wrap rounded-[26px]")}>
       {plans.map((p) => {
         const on = p === plan && !life?.on;
         return (
@@ -430,7 +451,7 @@ function PlanSwitch({
               onPlan(p);
             }}
             aria-pressed={on}
-            className={choice(on, !!life && p === "yearly" && !!save, !life && p === "yearly" && !!save)}
+            className={choice(on, !!life && p === "yearly" && !!save, !life && !!save)}
           >
             <span className="truncate">{t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly")}</span>
             {p === "yearly" && save ? (

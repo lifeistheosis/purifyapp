@@ -374,6 +374,39 @@ export function tabViews(page: AdminPage): AdminPageView[] {
   return page.views.filter((v) => !v.folded);
 }
 
+/**
+ * The views a page shows on a phone, where a row holds four names and not seven (docs/plans/v2.1/traffic-phone).
+ * `holds` are the views each stands for, so a link to Live opens Now.
+ */
+export type PhoneView = { tab: string; label: string; holds: readonly string[] };
+const ON_A_PHONE: Record<string, readonly (PhoneView & { sentence: string })[]> = {
+  traffic: [
+    { tab: "traffic", label: "Now", holds: ["traffic-map", "traffic-live"], sentence: "Who is here, where they are, and each day." },
+    { tab: "sources", label: "Where from", holds: [], sentence: "How they found us, their countries, and what they read on." },
+    { tab: "onboarding", label: "New readers", holds: [], sentence: "What they say when they begin, and who comes back." },
+    { tab: "screens", label: "In use", holds: ["in-use"], sentence: "What is opened, where readers leave, and what they use." },
+  ],
+};
+export function phoneViews(page: AdminPage): readonly PhoneView[] {
+  return ON_A_PHONE[page.id] ?? tabViews(page).map((v) => ({ tab: v.tab, label: v.label, holds: [] }));
+}
+/** The phone's view that shows a tab: its own, or the one that holds it. */
+export function phoneViewOf(page: AdminPage, tab: string): string {
+  return phoneViews(page).find((v) => v.tab === tab || v.holds.includes(tab))?.tab ?? tab;
+}
+
+/** What the search lists of a page: on a phone the names the phone has, each still found by the rail's (`also`). */
+export function searchViews(page: AdminPage, phone: boolean): { id: string; label: string; eyebrow: string; also?: string }[] {
+  const own = phone ? ON_A_PHONE[page.id] : undefined;
+  if (!own) return page.views.map((v) => ({ id: v.tab, label: viewName(page, v), eyebrow: headingOf(page, v.tab).sentence }));
+  return own.map((v) => ({
+    id: v.tab,
+    label: `${page.label}: ${v.label}`,
+    eyebrow: v.sentence,
+    also: page.views.filter((w) => w.tab === v.tab || v.holds.includes(w.tab)).map((w) => w.label).join(" "),
+  }));
+}
+
 /** The page a tab id is a view of, or null for an id no page holds. */
 export function pageOf(tab: string): AdminPage | null {
   return ADMIN_PAGES.find((p) => p.views.some((v) => v.tab === tab)) ?? null;

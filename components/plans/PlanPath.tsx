@@ -21,7 +21,7 @@
 // into view, the scroll driving them (.path-rise, globals.css), and the day
 // just read fills its mark when the finish lands (.path-fill). The long
 // list does not move: a scroll-driven animation per row is what made the
-// shop's grid stutter on Android (globals.css, the note above .eikon-drift).
+// shop's grid stutter on Android (globals.css, the note above .eikon-macro).
 
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { dayLabel, type ReadingPlan } from "@/lib/plans/plans";
 import type { PlanProgress } from "@/lib/plans/progress";
 import { hrefOfReading } from "@/lib/plans/session";
+import { useOpenKept } from "@/lib/ui/openKept";
 
 /** Days read shown before today, and days after it. */
 const BEHIND = 2;
@@ -57,7 +58,9 @@ export function PlanPath({
   onToggle: (index: number, read: boolean, pressed: Element) => void;
 }) {
   const { t } = useTranslate();
-  const [all, setAll] = useState(false);
+  // Open still for a reader who opened a day's chapter from it and came back.
+  const { begin, keep } = useOpenKept(`days of ${plan.id}`, false);
+  const [all, setAll] = useState(begin);
   const listId = useId();
   const done = (i: number) => Boolean(progress?.done[String(i)]);
 
@@ -143,7 +146,10 @@ export function PlanPath({
 
       <button
         type="button"
-        onClick={() => setAll((v) => !v)}
+        onClick={() => {
+          keep(!all);
+          setAll(!all);
+        }}
         aria-expanded={all}
         aria-controls={listId}
         className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-semibold text-paper/70 hover:text-paper"

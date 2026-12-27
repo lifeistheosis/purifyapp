@@ -77,7 +77,7 @@ describe("the week's card on Today", () => {
       expect(i, part).toBeGreaterThan(-1);
       return i;
     };
-    expect(at("<FirstStepsNudge />")).toBeLessThan(at("<TodayGreeting />"));
+    expect(at("<FirstStepsNudge />")).toBeLessThan(at("<FirstScreen app"));
   });
 });
 

@@ -155,7 +155,7 @@ describe("the day, under the Ladder", () => {
     // Its own width in the rail; on a computer's grid the place gives it one.
     expect(shelf).toContain('className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}');
     // A set piece, dark on every palette, so the words on a picture stay white.
-    expect(shelf).toContain("you-tile dark-island tap-press relative block h-[130px]");
+    expect(shelf).toContain("you-tile dark-island tap-press @container relative block h-[calc(130px*var(--letters,1))]");
     expect(shelf).toContain('t("saved.emptyLine")');
   });
 

@@ -18,7 +18,7 @@
 export const GO_PREFIX = "/go/";
 
 /** The pages an email's link sends into the app through /go/: the ones the app shows as the website does. */
-export const APP_GO_PAGES: readonly string[] = ["/", "/whats-new"];
+export const APP_GO_PAGES: readonly string[] = ["/", "/whats-new", "/account/profile"];
 
 /** A path without its trailing slash, the root's kept. */
 function plainPath(pathname: string): string {

@@ -11,8 +11,10 @@ import { RootFrame } from "@/components/layout/RootFrame";
 import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { DESKTOP_HOME_PREPAINT } from "@/lib/desktop/homeRedirect";
+import { LETTERS_PREPAINT } from "@/lib/ui/lettersPrepaint";
 import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
+import { WEEK_HOLD_PREPAINT } from "@/lib/onboarding/weekHold";
 import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
 import { PLUS_PREPAINT } from "@/lib/entitlements/plusPrepaint";
 import { BIBLE_PREPAINT } from "@/lib/bible/firstTime";
@@ -249,6 +251,26 @@ export default async function RootLayout({
  nonce={nonce}
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: LANGUAGE_PREPAINT }}
+ />
+ ) : null}
+ {/* A new reader's first week, before Today paints: the words of the card that is due, on <html>, so its place is held
+     at its own height and the page does not move as it comes. The website only: the apps' Today has its own.
+     lib/onboarding/weekHold.ts. */}
+ {IS_STATIC_EXPORT ? null : (
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: WEEK_HOLD_PREPAINT }}
+ />
+ )}
+ {/* A phone's larger letters, before anything paints: sets --letters on
+     <html>, which a size worked out from its box is divided by. The apps
+     only. lib/ui/lettersPrepaint.ts. */}
+ {IS_STATIC_EXPORT ? (
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: LETTERS_PREPAINT }}
  />
  ) : null}
  {/* The door to Pray together, before Community paints: sets

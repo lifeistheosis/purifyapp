@@ -273,7 +273,7 @@ export function MoneyOverviewView({
           options={MONEY_PERIODS.map(([id, l]) => [id, id === "12m" ? "12 mo" : id === "all" ? "All" : l] as const)}
           value={period}
           onChange={setPeriod}
-          stretch
+          stretch="words"
           tall
         />
       </div>

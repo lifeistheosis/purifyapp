@@ -27,8 +27,9 @@ export async function POST(req: NextRequest) {
     }
     const r = parsed.data["csp-report"];
 
-    // sha256(ip || daily-salt) — bind to a stable-per-day pseudonym so we
-    // can correlate bursts without retaining a raw IP.
+    // The address is scrambled already (ipKey), and once more with the day
+    // here: a pseudonym that is stable for a day, so a burst can be seen as
+    // one, and no raw IP is kept.
     const day = new Date().toISOString().slice(0, 10);
     const enc = new TextEncoder().encode(`${ip}|${day}|csp`);
     const digest = await crypto.subtle.digest("SHA-256", enc);

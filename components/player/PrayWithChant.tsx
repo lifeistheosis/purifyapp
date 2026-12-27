@@ -371,7 +371,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
           move(0);
         }}
         className={cn(
-          "mx-auto flex max-w-md touch-none items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+          "mx-auto flex max-w-md touch-none flex-wrap items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
           // Faded, not unmounted, as the tab bar is; and no taps while it is.
           covered ? "pointer-events-none" : "pointer-events-auto",
           "transition-[transform,translate,scale,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] [:where([data-motion=reduce])_&]:transition-none",
@@ -381,24 +381,27 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper/[0.08] text-paper">
           <Note size={19} />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="flex-1">
           <span className="block font-sans text-ui font-semibold leading-tight text-paper">{t("chant.ask.title")}</span>
           <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{t("chant.ask.body")}</span>
         </span>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
-        >
-          {t("chant.ask.notNow")}
-        </button>
-        <button
-          type="button"
-          onClick={onChoose}
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
-        >
-          {t("chant.ask.choose")}
-        </button>
+        {/* The two together: where a phone's larger letters leave a word of the question no room, both go down a line. */}
+        <span className="ms-auto flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
+          >
+            {t("chant.ask.notNow")}
+          </button>
+          <button
+            type="button"
+            onClick={onChoose}
+            className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+          >
+            {t("chant.ask.choose")}
+          </button>
+        </span>
       </div>
     </div>
   );

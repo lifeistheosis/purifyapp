@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import ahead from "@/data/release/ahead.json";
 import baseline from "@/data/release/content-baseline.json";
 import live from "@/data/release/live-apps.json";
 import { allChants } from "@/lib/chants/registry.server";
 import { HISTORY_EVENTS } from "@/lib/history/events";
+import { ownIds } from "@/lib/release/ahead.mjs";
 import { currentContentIds } from "@/lib/release/contentIds.server";
 import { listAkathists } from "@/lib/prayers/akathists";
 import { RULE_FILES } from "@/lib/prayers/library";
@@ -67,10 +69,11 @@ describe("the minimum every update keeps", () => {
   // before then, so a test build says what it will be (his word, 2026-12-18: "send me the new v2.1 version", then
   // "Yes, name it 2.1"): the store release is held, here, by the update prompt, which is raised past the last store
   // build only when a store serves the next (lib/appUpdate/release.ts).
+  // By what its own build carries: what was put on the website after it (data/release/ahead.json) is not the update's.
   it("holds the store release to it", () => {
     expect(nextVersion("2.0")).toBe("2.1");
     const newest = live.builds[live.builds.length - 1];
     const served = RELEASE.androidVersionCode > newest.android || RELEASE.iosBuildNumber > newest.ios;
-    expect(served ? bumpRefusal(RELEASE.versionName, baseline.version, minimumProgress(was, now)) : null).toBeNull();
+    expect(served ? bumpRefusal(RELEASE.versionName, baseline.version, minimumProgress(was, ownIds(now, ahead, RELEASE.versionName))) : null).toBeNull();
   });
 });

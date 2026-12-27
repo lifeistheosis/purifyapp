@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
+import { tidyReviewNames } from "@/lib/profile/readerNameServer";
 import { shopEnabled } from "@/lib/shop/flags";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -62,7 +64,8 @@ export async function GET(req: Request) {
     ({ data, error } = await fetchRows(false));
   }
   // Cast: the dynamic column string defeats supabase-js's select parser.
-  const reviews = (data ?? []) as unknown as { stars: number }[];
+  const reviews = (data ?? []) as unknown as { id: string; stars: number; display_name: string | null; order_id: string | null }[];
+  await tidyReviewNames(createAdminClient, "shop_store_reviews", reviews);
   const reviewCount = reviews.length;
   const total = reviews.reduce((sum, r) => sum + (r.stars as number), 0);
   const avgStars = reviewCount > 0 ? total / reviewCount : null;

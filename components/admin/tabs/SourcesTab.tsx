@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react";
 
 import { adminJson } from "@/lib/admin/fetchJson";
+import { PLACE_KIND } from "@/lib/admin/trafficFigures";
 
 import { BarChart, Donut, SERIES_COLORS } from "../charts";
 import { Card, DataTable, StatCard, Toolbar, ToolbarButton } from "../primitives";
@@ -28,7 +29,7 @@ type Sources = {
   sources: Tally[];
   /** The same for the website alone. Absent from an answer cached before it existed. */
   websiteSources?: Tally[];
-  places: (Tally & { kind: string })[];
+  places: (Tally & { kind: string; website: { count: number } })[];
   platforms: Tally[];
   appSessions: number;
   websiteSessions: number;
@@ -47,14 +48,6 @@ const RANGES: readonly (readonly [Range, string])[] = [
   // From the first session (the owner, 2026-11-11: "set up a all time option for the charts").
   ["all", "All time"],
 ];
-
-const KIND_WORD: Record<string, string> = {
-  search: "Search",
-  social: "Social",
-  email: "Email",
-  assistant: "AI assistant",
-  site: "Another site",
-};
 
 /** A share of the whole. A place that sent a few visits is "under 1%", never a flat zero. */
 function share(part: number, whole: number): string {
@@ -148,14 +141,15 @@ export function SourcesTab() {
               csvFilename={`sources-${range}.csv`}
               columns={[
                 { key: "place", label: "Place", render: (p) => p.label, csv: (p) => p.label },
-                { key: "kind", label: "Kind", render: (p) => KIND_WORD[p.kind] ?? p.kind, csv: (p) => KIND_WORD[p.kind] ?? p.kind },
+                { key: "kind", label: "Kind", render: (p) => PLACE_KIND[p.kind] ?? p.kind, csv: (p) => PLACE_KIND[p.kind] ?? p.kind },
                 { key: "count", label: "Visits", align: "right", render: (p) => p.count.toLocaleString(), csv: (p) => p.count },
                 {
                   key: "share",
                   label: "Of website visits",
                   align: "right",
-                  render: (p) => share(p.count, data.websiteSessions),
-                  csv: (p) => share(p.count, data.websiteSessions),
+                  // The website's own part of them: a visit in an app that kept an email's name is no website visit.
+                  render: (p) => share(p.website.count, data.websiteSessions),
+                  csv: (p) => share(p.website.count, data.websiteSessions),
                 },
               ]}
             />

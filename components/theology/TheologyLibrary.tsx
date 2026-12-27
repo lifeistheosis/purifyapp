@@ -25,7 +25,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
 /** The four ways into the study library, each the kind of writing it holds. */
 /** Where each way's new things live, for its number (data/library/new.json's addresses). */
-const WAY_NEW: Record<(typeof WAYS)[number]["key"], string> = { doctrine: "/theology/", topics: "/topics/", heresies: "/heresies/", apologetics: "/apologetics/" };
+export const WAY_NEW: Record<(typeof WAYS)[number]["key"], string> = { doctrine: "/theology/", topics: "/topics/", heresies: "/heresies/", apologetics: "/apologetics/" };
 
 export const WAYS: readonly { key: "doctrine" | "topics" | "heresies" | "apologetics"; label: string; kicker: string; href: string; Icon: Icon }[] = [
   { key: "doctrine", label: "study.doctrine", kicker: "study.theology.kicker.doctrine", href: "/theology/doctrine", Icon: Cross },

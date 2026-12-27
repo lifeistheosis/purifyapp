@@ -17,7 +17,7 @@
 // so on a surface where Plus cannot be bought yet it is true and nothing is
 // locked.
 //
-// ONE request for the page, not one per caller. getClientEntitlements reads
+// ONE request for the page, not one per caller. askClientEntitlements reads
 // the session and a table row each time it is called, and a Bible chapter
 // mounts a VerseRow per verse (176 in Psalm 118/119), every one of which
 // asks. The answer is shared for a minute and dropped the moment the
@@ -25,13 +25,13 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { clientSurface, getClientEntitlements } from "@/lib/entitlements/client";
+import { askClientEntitlements, clientSurface } from "@/lib/entitlements/client";
 import { plusEnforcedFor } from "@/lib/entitlements/entitlements";
 import { emitEntitlementsChanged, onEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { createClient } from "@/lib/supabase/client";
 
 const TTL_MS = 60_000;
-let shared: { at: number; answer: Promise<boolean | null> } | null = null;
+let shared: { at: number; answer: Promise<{ plus: boolean | null; heard: boolean }> } | null = null;
 let listening = false;
 
 /**
@@ -50,8 +50,23 @@ export function followSignInForPlus(client: Pick<ReturnType<typeof createClient>
   });
 }
 
-/** The Plus answer, shared by every caller on the page. */
-export function plusFeaturesNow(): Promise<boolean | null> {
+/**
+ * The Plus answer, shared by every caller on the page. When the server could
+ * not be asked (no signal), what this device last heard stands, and nothing is
+ * kept from it: a member is not locked out of what is on their own phone. A
+ * device that never had an answer stays shut.
+ */
+export async function plusFeaturesNow(): Promise<boolean | null> {
+  return (await sharedAnswer()).plus;
+}
+
+/** Only a yes the server gave just now: for what is fetched unasked (lib/readAloud/week.ts). */
+export async function plusFeaturesHeard(): Promise<boolean> {
+  const { plus, heard } = await sharedAnswer();
+  return heard && plus === true;
+}
+
+function sharedAnswer() {
   if (typeof window !== "undefined" && !listening) {
     listening = true;
     onEntitlementsChanged(() => {
@@ -66,22 +81,24 @@ export function plusFeaturesNow(): Promise<boolean | null> {
   if (!shared || Date.now() - shared.at > TTL_MS) {
     shared = {
       at: Date.now(),
-      answer: getClientEntitlements()
-        .then((e) => {
-          rememberPlusFeatures(e.plusFeatures);
-          return e.plusFeatures;
+      answer: askClientEntitlements()
+        .then(({ entitlements, heard }) => {
+          if (!heard) return { plus: expectedPlusFeatures() ?? false, heard };
+          rememberPlusFeatures(entitlements.plusFeatures);
+          return { plus: entitlements.plusFeatures, heard };
         })
-        .catch(() => null),
+        .catch(() => ({ plus: null, heard: false })),
     };
   }
   return shared.answer;
 }
 
-// The answer as far as it can be known before it comes, for one use only:
+// The answer as far as it can be known before it comes, for two uses. With no
+// signal it stands in for the live one (plusFeaturesNow above). And it is for
 // keeping the place of a lock that may come, so a control does not move when
 // the answer arrives after the first frame (the owner's note 6 of build 80:
-// on opening Pray my rule, the Ambience button and its lock moved). It never
-// draws a lock and never lets a reader in: that is the live answer's alone,
+// on opening Pray my rule, the Ambience button and its lock moved). There it
+// draws no lock and lets no reader in: that is the live answer's alone,
 // so the posture above holds, and a reader who has just subscribed elsewhere
 // meets no lock while the answer loads, only a place kept for one.
 const LAST_KEY = "purify:plusFeatures";
@@ -98,7 +115,7 @@ function rememberPlusFeatures(answer: boolean): void {
 
 /**
  * What the Plus answer will be, before it is asked: yes where this build
- * cannot sell Plus (getClientEntitlements answers OPEN_ENTITLEMENTS there,
+ * cannot sell Plus (askClientEntitlements answers OPEN_ENTITLEMENTS there,
  * every time), otherwise the last answer this device had, or null if it has
  * never had one.
  */

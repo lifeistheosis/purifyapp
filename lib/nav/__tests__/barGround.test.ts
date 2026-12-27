@@ -396,7 +396,7 @@ describe("the bar that wears it", () => {
     expect(bar).toContain('data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8"');
     // The line after the ground, or it lies under it.
     expect(bar.indexOf("data-bar-line")).toBeGreaterThan(bar.indexOf("data-bar-ground"));
-    expect(bar).toContain('className="sticky top-0 z-40 border-b border-transparent"');
+    expect(bar).toContain('className={cn("sticky top-0 z-40 border-b border-transparent", pathname === "/prayers/today" && "max-md:hidden")}');
     expect(bar).toContain("const barRef = useRef<HTMLElement>(null);");
     expect(bar).toContain("useBarGround(barRef, open);");
     expect(bar).toMatch(/<header\s+ref=\{barRef\}/);
@@ -408,10 +408,12 @@ describe("the bar that wears it", () => {
     expect(hook).not.toMatch(/useState|setState/);
   });
 
-  it("covers on every page but two: the front page, whose picture runs up under the bar, and the EIKON store, black on every palette", () => {
+  it("covers on every page but three: the front page and Today, whose pictures run up under the bar, and the EIKON store, black on every palette", () => {
     expect(rules("[data-bar-ground]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual([
       "[data-bar-ground] { opacity: var(--bar-cover, 0); }",
-      "html:has(.mist-hero, .eikon-veil-in) [data-bar-ground] { opacity: var(--bar-in, 0); }",
+      "html:has(.mist-hero, .eikon-veil-in) [data-bar-ground], " +
+        // Today's lies under it but in Light, whose bar is light, and under a new reader's card.
+        'html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.tf-week > [data-week-slot="asks"])) [data-bar-ground] { opacity: var(--bar-in, 0); }',
     ]);
     expect(rules("[data-bar-line]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual(["[data-bar-line] { opacity: var(--bar-in, 0); }"]);
     expect(code("components/marketing/front/FrontOpening.tsx")).toContain('className="mist-hero"');
@@ -419,11 +421,13 @@ describe("the bar that wears it", () => {
     expect(code("components/shop/eikon/EikonBoutique.tsx")).toMatch(/className="eikon-veil-in [^"]*\bfixed inset-0 -z-10 bg-\[#0a0a0a\]"/);
   });
 
-  it("is blurred with the ground that covers, over what the hook wrote, and those two keep the hook's, in Safari too", () => {
+  it("is blurred with the ground that covers, over what the hook wrote, and those three keep the hook's, in Safari too", () => {
     const blur = rules("[data-appnav]").filter(([, b]) => /backdrop-filter:/.test(b));
     // A variable in it, and Safari on macOS 14 shows no blur at all (components/nav/useBarGround.ts).
     expect(blur.map(([s, b]) => [s, b.match(/(-webkit-)?backdrop-filter:[^;]*/g)])).toEqual([
-      ["html:not(:has(.mist-hero, .eikon-veil-in)) [data-appnav][data-bar-covers]", [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
+      [
+        "html:not(:has(.mist-hero, .eikon-veil-in, .tf)) [data-appnav][data-bar-covers], " +
+          'html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-appnav][data-bar-covers]', [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
     ]);
     // Nothing of it moves by itself: the page and the driver say where it stands.
     expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);

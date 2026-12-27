@@ -6,6 +6,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { tellOfApprovedNote } from "@/lib/campaigns/notices";
 import { takeDownPicture } from "@/lib/community/avatarFile";
 import { deleteBannerFiles } from "@/lib/profile/bannerFile";
+import { NO_NAME } from "@/lib/profile/readerName";
 import { tidyNames } from "@/lib/profile/readerNameServer";
 import { identity } from "@/lib/profile/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
@@ -144,6 +145,8 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
   if (ids.length > 0) {
     const { data } = await admin.from("profiles").select("id, handle, display_name, prayer_request_intention").in("id", ids);
     const people = (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[];
+    // A row with no name reads as the reader's handle, as everywhere.
+    for (const p of people) p.display_name ||= NO_NAME;
     await tidyNames(admin, people, { name: "display_name", id: "id" });
     for (const p of people) byId.set(p.id, p);
   }
@@ -213,6 +216,7 @@ async function withReportedProfiles<T extends { profile_id?: string | null }>(ad
     prayer_request_intention?: string | null;
   };
   const people = (data ?? []) as unknown as P[];
+  for (const p of people) p.display_name ||= NO_NAME;
   await tidyNames(admin, people, { name: "display_name", id: "id" });
   const byId = new Map(people.map((p) => [p.id, p]));
   return rows.map((r) => {

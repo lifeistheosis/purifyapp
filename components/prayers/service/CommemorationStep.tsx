@@ -6,7 +6,8 @@ import { LINE_SIZE, PRAYER_LABEL, PRAYER_STEP, lineFont } from "@/components/pra
 import type { CarriedCampaign } from "@/lib/campaigns/carried";
 import { dayText, setIn } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
-import { DEPARTED_PRAYER, departedPrayer, wallLine } from "@/lib/prayers/commemoration";
+import { departedIn, departedPrayer, livingLine, wallLine } from "@/lib/prayers/commemoration";
+import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
 import type { WallName } from "@/lib/prayers/wallNames";
 
 type Named = { id: string; name: string };
@@ -20,7 +21,8 @@ type Named = { id: string; name: string };
  * Over the living, a line of our own in the first person; each name on a line
  * of its own, and under a name from the wall, plainer and smaller, the words
  * it asked with. Over the departed, the Church's prayer, Hapgood's "O God of
- * spirits", with their names where the edition prints NN.
+ * spirits", with their names where the edition prints NN. Both in the English
+ * the reader picked in Settings, Prayers (2.1), as the prayers around them.
  *
  * Nothing is ticked under it since 1.9 (build 89 note 7, the arbiter's yes of
  * 2026-11-10): the Amen at the end of the page marks it with the rule, and
@@ -49,6 +51,7 @@ export function CommemorationStep({
   campaigns?: readonly CarriedCampaign[];
 }) {
   const { t, locale } = useTranslate();
+  const [english] = usePrayerEnglish();
   const { size, font, leadingValue } = useReaderPrefs();
   const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-paper");
   const leading = { lineHeight: leadingValue ?? 1.5 };
@@ -74,7 +77,7 @@ export function CommemorationStep({
       {hasLiving ? (
         <div className="mt-5" style={leading}>
           <span data-line className={cn("block", lineClass)}>
-            {t("prayers.commemorate.living")}
+            {livingLine(t("prayers.commemorate.living"), locale, english)}
           </span>
           <ul className="mt-[0.6em]">
             {living.map((n) => (
@@ -109,7 +112,7 @@ export function CommemorationStep({
       {hasDeparted ? (
         <div className={hasLiving ? "mt-[1.6em]" : "mt-5"} style={leading}>
           <div lang="en" dir="ltr">
-            {departedPrayer([...departed.map((n) => n.name), ...campaignDeparted.map((c) => c.name)]).map((line, i) => (
+            {departedPrayer([...departed.map((n) => n.name), ...campaignDeparted.map((c) => c.name)], english).map((line, i) => (
               <span key={i} data-line className={cn("block break-words", i > 0 && "mt-[0.35em]", lineClass)}>
                 {line}
               </span>
@@ -118,7 +121,7 @@ export function CommemorationStep({
           <p className="mt-4 font-sans text-caption text-paper/50">
             {t("prayers.reader.sourceLabel")}{" "}
             <span lang="en" dir="ltr">
-              {DEPARTED_PRAYER.source}
+              {departedIn(english).source}
             </span>
           </p>
           {campaignDeparted.map((c) => (

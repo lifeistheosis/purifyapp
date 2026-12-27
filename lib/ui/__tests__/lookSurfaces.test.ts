@@ -86,7 +86,6 @@ const SCRIM = "a picture's scrim, fading into the page's own night (var(--color-
 const LM_CARD = "Dark's graphite under lm-card, which every look paints with its own surface (--surface-card), and Light and True black with theirs (app/globals.css, the lm-* surfaces)";
 const LM_FEATURE = "Dark's graphite under lm-feature, which every look paints with its own band (--surface-band), and Light and True black with theirs (app/globals.css)";
 const LM_HERO = "Dark's own ground under lm-hero, which every look and Light paint over (app/globals.css, the lm-* surfaces)";
-const GIFT = "the gift's reveal, a set piece dark by design on every palette (app/globals.css, the dark-island's note), and its own warm light";
 const EIKON_ROOM =
   "EIKON's room: obsidian on every palette by his word of 2026-09-30 (components/shop/eikon/EikonBoutique.tsx), so walking into it reads as another room. On a look it ignores the look, as the feast card did: whether the room follows the look too is his to say (build 95 note 20)";
 
@@ -151,12 +150,6 @@ const NAMED: Named = {
   "components/mobile/SoftTiles.tsx: #34343a": LM_FEATURE,
   "components/mobile/SoftTiles.tsx: #232327": LM_FEATURE,
   "components/mobile/SoftTiles.tsx: #1a1a1d": LM_FEATURE,
-  "components/gifts/GiftBox.tsx: #101013": GIFT,
-  "components/gifts/GiftBox.tsx: rgba(234,234,236,0.10)": GIFT,
-  "components/gifts/GiftBox.tsx: rgba(234,234,236,0.18)": GIFT,
-  "components/gifts/GiftBox.tsx: rgba(234,234,236,0.42)": GIFT,
-  "components/gifts/GiftBox.tsx: rgba(247,236,217,0.55)": GIFT,
-  "components/gifts/GiftBox.tsx: rgba(247,236,217,${ 0.55 + light.floodScale * 0.18 })": GIFT,
   "components/player/NowPlayingSheet.tsx: rgba(11,11,14,0.55)": SCRIM,
   "components/billing/KeptPaywall.tsx: rgb(16 16 19 / 0.4)": SCRIM,
   "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.5)": SCRIM,
@@ -165,10 +158,6 @@ const NAMED: Named = {
   "components/ui/ConfirmDialog.tsx: rgba(183,176,163,0.45)": "a hairline in the confirm dialog that fades at both ends: a warm grey that reads on every palette",
   "components/shop/eikon/EikonBoutique.tsx: bg-[#0a0a0a]": EIKON_ROOM,
   "components/shop/eikon/EikonBoutique.tsx: bg-[#141414]": EIKON_ROOM,
-  "components/shop/eikon/EikonStory.tsx: bg-[#0a0a0a]": EIKON_ROOM,
-  "components/shop/eikon/EikonStory.tsx: from-[#0a0a0a]": EIKON_ROOM,
-  "components/shop/eikon/EikonStory.tsx: via-[#0a0a0a]/40": EIKON_ROOM,
-  "components/shop/eikon/EikonStory.tsx: to-[#0a0a0a]": EIKON_ROOM,
 };
 
 /**
@@ -238,6 +227,7 @@ function lookRule(selector: string): boolean {
 
 const PRINTED = "a printed thing, black on every palette (app/globals.css, the shop's own note: EIKON's seal and its box are printed things)";
 const ATLAS = "the councils' atlas, Purify's own dark on every palette by his pick of 2026-10-24 (app/globals.css, the atlas's note)";
+const GIFT = "the gift's box, a thing of its own: graphite outside, the Church's red within, and a dark card, on every palette (app/globals.css, the gift box's note)";
 const EFFECT = "a speck of a profile's effect (gold dust, embers) over the reader's own banner";
 
 /** The stylesheet's solid literal grounds with no look rule, each with its reason. */
@@ -249,6 +239,18 @@ const RULES: Named = {
   ".atlas-door": ATLAS,
   ".atlas-door-foot": ATLAS,
   ".atlas-panel": ATLAS,
+  ".giftbox-back": GIFT,
+  ".giftbox-card": GIFT,
+  ".giftbox-dark": GIFT,
+  ".giftbox-floor": GIFT,
+  ".giftbox-front": GIFT,
+  ".giftbox-left": GIFT,
+  ".giftbox-lid-front": GIFT,
+  ".giftbox-lid-left": GIFT,
+  ".giftbox-lid-top": GIFT,
+  ".giftbox-outer-front": GIFT,
+  ".giftbox-outer-left": GIFT,
+  ".giftbox-right": GIFT,
   ".pfx-gold-dust .pfx-p": EFFECT,
   ".pfx-paschal-embers .pfx-p": EFFECT,
   ".pfx-paschal-embers .pfx-p.pfx-alt": EFFECT,

@@ -7,13 +7,12 @@
 // are sent on to the Plus page (noPlan below: /pricing in the apps).
 //
 // Redrawn 2026-10-19 (1.7.2, the owner's pick B of three paywall directions;
-// the gold "Your plan" he sent was where it began): the paywall's scribe, in
-// black and white, with the plan's name on him; the plan in three quiet
+// the gold "Your plan" he sent was where it began): the paywall's picture, in
+// black and white, with the plan's name on it; the plan in three quiet
 // tiles; what it opens as the paywall's posters. No gold, and none of it in
 // DM Serif Display, which the owner asked to keep out. Dark on every palette.
 
 import { ART } from "@/lib/art/art";
-import { useArt } from "@/lib/art/useArt";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -21,6 +20,7 @@ import { forgetHold, useSignedHold } from "@/lib/auth/signedHold";
 import { cn } from "@/lib/cn";
 import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
 import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
+import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -112,15 +112,17 @@ export function PlanScreen() {
     let alive = true;
     (async () => {
       // Retry a couple of times if the read times out ("unknown") before
-      // giving up and treating it as free.
-      for (let i = 0; i < 3; i++) {
+      // giving up and treating it as free. A phone that last knew a plan is
+      // never sent to the offer on a guess (no signal): it waits and goes on asking.
+      const holds = (cachedPremiumTier() ?? "free") !== "free";
+      for (let i = 0; i < 3 || holds; i++) {
         const p = await getClientPlan();
         if (!alive) return;
         if (p !== "unknown") {
           setPlan(p);
           return;
         }
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, i < 3 ? 600 : 5_000));
       }
       if (alive) setPlan(FREE);
     })();
@@ -168,23 +170,20 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
   const bill = billing(plan, t);
   const source = sourceLabel(plan.source, t);
   const delay = (i: number) => ({ animationDelay: `${i * 90}ms` });
-  // Silver Night's picture of the whole library where it is on (2.0, lib/art/art.ts).
-  const artOn = useArt();
 
   return (
     <div className="dark-island relative min-h-[calc(100dvh-72px)] overflow-hidden bg-night pb-14 md:pb-20">
-      {/* The paywall's scribe, black and white, falling into the page, with the plan's name on him. */}
+      {/* The paywall's library, black and white, falling into the page, with the plan's name on it and the walker beside it. */}
       <div className="relative mx-auto h-[300px] w-full max-w-[680px] overflow-hidden md:h-[340px]">
         {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
         <img
-          src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}
+          src={ART.plus.webp}
           alt=""
-          width={600}
-          height={750}
+          width={ART.plus.width}
+          height={ART.plus.height}
           decoding="async"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: "50% 20%" }}
+          className="absolute inset-0 h-full w-full object-cover object-[20%_100%] rtl:object-[100%_100%] md:object-bottom md:rtl:object-bottom"
         />
         <div
           aria-hidden

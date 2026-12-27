@@ -163,7 +163,7 @@ describe("motion doctrine", () => {
     while ((m = re.exec(src))) {
       if (m[1].includes(SWITCH)) escapes.push({ selector: m[1], body: m[2], at: m.index });
     }
-    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-drift", "eikon-macro", "eikon-hero"]) {
+    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-macro", "eikon-hero"]) {
       const given = [...src.matchAll(new RegExp(`\\.${cls}\\s*\\{[^}]*animation`, "g"))];
       expect(given.length, `.${cls} gives an animation`).toBeGreaterThan(0);
       const last = given[given.length - 1].index ?? 0;

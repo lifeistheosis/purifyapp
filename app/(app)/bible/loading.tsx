@@ -1,43 +1,66 @@
+import { MobileHeader } from "@/components/mobile/MobileHeader";
 import { AfterAMoment } from "@/components/ui/AfterAMoment";
 import { OwnOutline } from "@/components/ui/OwnOutline";
 import { Skeleton } from "@/components/ui/Skeleton";
 
+import "@/components/page/frame.css";
+import "@/components/bible/front/front.css";
+
+/** A column of books: a group's name, and as many rows as the first screen shows, each where a book's name will stand. */
+function Column() {
+  return (
+    <div className="bf-group">
+      <Skeleton weight="faint" className="mb-2 h-3 w-20" />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <div key={i} className="flex h-[44px] items-center">
+          <Skeleton weight="mid" className="h-4 w-3/4" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The page's own shape, on the page's own grid (components/bible/front/front.css): the picture's place, the name and the day's
+ * readings; then the books, two columns on a phone and three from a tablet up. The bar is the page's own, so in the apps it does
+ * not change when the page arrives. It is a screen tall at least, so that the site's foot never shows under it and then drops away.
+ */
 function BibleOutline() {
   return (
-    <div className="bg-night">
-      {/* Centered hero, mirroring the Bible index. */}
-      <section className="px-5 md:px-8 pt-14 md:pt-20 pb-8 md:pb-12">
-        <div className="mx-auto max-w-[860px] w-full cascade flex flex-col items-center">
-          <Skeleton weight="strong" className="h-3 w-20" />
-          <Skeleton weight="strong" className="mt-4 h-10 md:h-12 w-72" />
-          <Skeleton weight="faint" className="mt-5 h-4 w-[80%] max-w-[520px]" />
-          <Skeleton
-            weight="mid"
-            rounded="rounded-pill"
-            className="mt-8 h-12 w-full max-w-[640px]"
-          />
-        </div>
-      </section>
-
-      {/* Book lists (two testament columns). */}
-      <section className="px-5 md:px-8 py-12 md:py-16">
-        <div className="mx-auto max-w-[1100px] w-full grid md:grid-cols-2 gap-10">
-          {Array.from({ length: 2 }).map((_, col) => (
-            <div key={col} className="space-y-4">
-              <Skeleton weight="strong" className="h-3 w-28" />
-              {/* Not cascaded: 12 identical chips in a grid have no reading
-                  order to reinforce, and the 12th would sit at opacity 0 for
-                  770ms, which makes the loading state feel slower than the
-                  load it is covering. */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <Skeleton key={i} weight="faint" className="h-10" />
-                ))}
+    <div className="pf bf min-h-[100svh] bg-night">
+      <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
+      <div className="pf-in">
+        <div className="pf-row">
+          <div className="pf-stay bf-head">
+            <div className="bf-pic" />
+            <Skeleton weight="strong" className="mt-2 h-8 w-60 max-w-full lg:h-10 lg:w-80" />
+            <Skeleton weight="faint" className="mt-4 hidden h-10 lg:block" />
+            <div className="mt-6 grid grid-cols-2 gap-[14px]">
+              <Skeleton weight="faint" className="h-11" />
+              <Skeleton weight="faint" className="h-11" />
+            </div>
+            <Skeleton weight="mid" rounded="rounded-pill" className="mt-5 h-[50px] w-32" />
+          </div>
+          <div className="pf-rest">
+            <Skeleton weight="faint" rounded="rounded-pill" className="hidden h-[48px] lg:block" />
+            <div className="bf-books">
+              <div className="bf-old">
+                <Skeleton weight="strong" className="h-5 w-32 max-w-full" />
+                <div className="bf-halves">
+                  <Column />
+                  <div className="hidden sm:block">
+                    <Column />
+                  </div>
+                </div>
+              </div>
+              <div className="bf-new">
+                <Skeleton weight="strong" className="h-5 w-32 max-w-full" />
+                <Column />
               </div>
             </div>
-          ))}
+          </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

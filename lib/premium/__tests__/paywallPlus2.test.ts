@@ -172,7 +172,10 @@ describe("the two plans' names", () => {
     const [yearly, monthly] = ["plus.plan.yearly", "plus.plan.monthly"].map((k) => out.match(new RegExp(`<button[^>]*class="([^"]*)"[^>]*><span class="truncate">${html(EN[k])}<`))?.[1] ?? "");
     expect(yearly).toMatch(/\bmin-w-fit\b/);
     expect(yearly).not.toMatch(/\bmin-w-0\b/);
-    expect(monthly).toMatch(/\bmin-w-0\b/);
+    // And Monthly its own, under Yearly where a phone's larger letters leave no room beside it (2.1).
+    expect(monthly).toMatch(/\bmin-w-fit\b/);
+    expect(monthly).not.toMatch(/\bmin-w-0\b/);
+    expect(out).toMatch(/<div class="[^"]*\bflex-wrap\b[^"]*rounded-\[26px\][^"]*"><button[^>]*aria-pressed/);
   });
 });
 

@@ -148,6 +148,7 @@ export function ProfileHero({
     <header data-profile-hero="">
       <ReaderIdentity
         name={displayName}
+        wholeWord
         picture={picture}
         patron={card?.patronSaint ?? null}
         badges={badges}

@@ -12,9 +12,8 @@ import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { useMounted } from "@/lib/useMounted";
 
-import { GiftBox, type PendingGift } from "@/components/gifts/GiftBox";
+import { GiftBox, PILL, type PendingGift } from "@/components/gifts/GiftBox";
 import { GiftFeatures } from "@/components/gifts/GiftFeatures";
-import { PILL } from "@/components/gifts/OrderGiftClient";
 
 type Card = { fromName: string; toName: string; message: string | null; days: number; opened: boolean };
 type Read = { state: "card"; card: Card } | { state: "missing" } | { state: "error" };
@@ -29,7 +28,8 @@ const codeNow = () => (new URLSearchParams(window.location.search).get("code") ?
  * (docs/plans/gift/): the gift's ticket with who it is from and their line,
  * then Sign in to receive it, or, signed in, Open your gift. Opening it puts
  * the gift on their account (app/api/gifts/card/redeem) and the app's own
- * gift box opens it there and then, the box whose claim grants the year.
+ * gift box opens it there and then, by itself: the box whose claim grants the
+ * year.
  */
 export function CardGiftClient() {
   const { t } = useTranslate();
@@ -111,7 +111,7 @@ export function CardGiftClient() {
     body = t("cardGift.errGeneric");
   } else if (!card) {
     body = <Skeleton className="h-4 w-56" />;
-    action = <Skeleton className="h-12 w-full rounded-pill" />;
+    action = <Skeleton className="h-[52px] w-full rounded-pill" />;
   } else if (card.opened) {
     body = t("cardGift.opened");
     action = (
@@ -129,24 +129,25 @@ export function CardGiftClient() {
   } else {
     body = t("cardGift.signedInBody");
     action = (
-      <button type="button" onClick={() => void open()} disabled={busy} className={PILL}>
+      <button type="button" onClick={() => void open()} disabled={busy} className={`${PILL} disabled:opacity-60`}>
         {t("cardGift.open")}
       </button>
     );
   }
 
   return (
-    <section className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
+    <section data-sans-headings="" className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
       <div className="relative mx-auto w-full max-w-md px-[18px]">
         <div className="set-panel">
           <div>
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
               {card ? (
                 <p className="gift-eyebrow text-paper/62">{t("cardGift.eyebrow", { name: card.fromName })}</p>
-              ) : (
+              ) : missing || read ? null : (
+                // Only while the answer is awaited: a gift not found has no giver to wait for.
                 <Skeleton className="h-3.5 w-32" />
               )}
-              <h1 id="gift-title" className="gift-title mt-[7px] font-serif text-[30px] font-bold leading-[1.05] text-paper">
+              <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] tracking-[-0.015em] text-paper">
                 {t("orderGift.title")}
               </h1>
               <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{t("cardGift.meta")}</p>
@@ -155,7 +156,7 @@ export function CardGiftClient() {
             <div className="px-[18px] pb-4 pt-3.5" role="status">
               {/* Their line in their own words; the browser sets the quote marks for the reader's language. */}
               {card?.message ? (
-                <p className="gift-caption mb-2.5 text-paper/62">
+                <p className="mb-2.5 text-pretty font-sans text-body leading-6 text-paper/80">
                   <q dir="auto">{card.message}</q>
                 </p>
               ) : null}
@@ -163,7 +164,8 @@ export function CardGiftClient() {
             </div>
           </div>
         </div>
-        {action ? <div className="gift-after mt-4">{action}</div> : null}
+        {/* Over the ticket, or the shade under the ticket falls on the button. */}
+        {action ? <div className="gift-after relative mt-4">{action}</div> : null}
         {note ? (
           <p role="alert" className="mt-3 px-1 font-sans text-detail leading-[1.5] text-paper">
             {note}
@@ -171,7 +173,7 @@ export function CardGiftClient() {
         ) : null}
         <GiftFeatures />
       </div>
-      {gift ? <GiftBox gift={gift} onDone={() => router.push("/")} /> : null}
+      {gift ? <GiftBox gift={gift} onPage onDone={() => router.push("/")} /> : null}
     </section>
   );
 }

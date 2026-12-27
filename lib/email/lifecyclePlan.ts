@@ -1,3 +1,5 @@
+import { forGood } from "@/lib/billing/webhookGrant";
+
 import { isNewAccount } from "./newAccount";
 import { lapsedAt, plusState, type EntitlementDates } from "./segments";
 
@@ -179,14 +181,15 @@ export function planLifecycle(input: {
   // One question after a member turns renewal off, within three days, once per
   // cancellation, and only while their renewal is still off (a member who
   // turned it back on is not asked). Not to a trial's cancel: that member
-  // never paid, and the trial's own email says how it ends.
+  // never paid, and the trial's own email says how it ends. Nor to anyone who
+  // has Plus for life: the question says that their Plus is set to end.
   {
     const byUser = new Map(rows.map((r) => [r.user_id, r]));
     for (const c of input.cancels ?? []) {
       const at = Date.parse(c.at);
       const row = byUser.get(c.userId);
       if (!Number.isFinite(at) || t - at < 0 || t - at > CANCEL_QUESTION_MS) continue;
-      if (row && row.auto_renew === true) continue;
+      if (row && (row.auto_renew === true || forGood(row))) continue;
       const until = Math.max(Date.parse(row?.plus_until ?? "") || 0, Date.parse(row?.pro_until ?? "") || 0);
       out.push({
         kind: "cancel_question",

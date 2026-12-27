@@ -25,6 +25,7 @@ import { avatarSrc } from "@/lib/community/avatarSrc";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
 import nextConfig from "../../../next.config";
+import { GIFT_PICTURE } from "../giftGiven";
 import { EMAIL_THEMES } from "../theme";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -70,6 +71,7 @@ function emailPictures(): { what: string; src: string }[] {
   for (const point of RELEASE_EMAIL.points) {
     if (point.picture) out.push({ what: `the picture under "${point.name}"`, src: point.picture.src });
   }
+  out.push({ what: "the gift's box", src: GIFT_PICTURE.src });
   return out;
 }
 

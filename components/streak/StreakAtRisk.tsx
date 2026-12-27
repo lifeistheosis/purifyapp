@@ -19,14 +19,14 @@ import { keepDayLinks } from "./StreakSheet";
  * because a hidden save may catch it; it says what keeps it.
  *
  * On Today it waits while the Day 1 card shows (`waitsForDayOne`), as the
- * rope does (lib/streak/rope.ts). /prayers/today has no Day 1 card, so there
- * it shows whenever the evening asks.
+ * rope does (lib/streak/rope.ts). On the website's Today it waits while the
+ * page's own card of the week is up (`waits`).
  */
-export function StreakAtRisk({ className, waitsForDayOne = false }: { className?: string; waitsForDayOne?: boolean }) {
+export function StreakAtRisk({ className, waitsForDayOne = false, waits = false }: { className?: string; waitsForDayOne?: boolean; waits?: boolean }) {
   const { t, tn } = useTranslate();
   const view = useStreak();
   const dayOne = useStreakWaits();
-  if (!atRiskShown(view, waitsForDayOne && dayOne)) return null;
+  if (!atRiskShown(view, waits || (waitsForDayOne && dayOne))) return null;
   const links = keepDayLinks();
   const week = ropeWeek(view.strip, todayKey(), view.keptToday);
   return (
