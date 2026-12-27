@@ -22,11 +22,12 @@ It is his own rule twice already: the free week waits for the end of a paid plan
 
 A given Pro runs at once beside a paid Plus and waits behind a paid Pro. A given Plus waits behind either. **A member with no opened gift never meets the rule:** today's lines write their row.
 
-**Three things found since, which the build covers with the same reading of the words:**
+**Four things found since, which the build covers. The first three need the same reading of the words:**
 
 - **Two plans of one kind in two stores (F-69).** Each store's own newest word counts, and the longest plan stands. Today the older one's end, or its late refund, takes the newer one's paid days. This one is for every member, so those with two such plans meet the rule as well.
 - **A word that comes late (F-62, F-63),** for every member. RevenueCat sends a refused word again for more than an hour, and today the last to come counts as the newest: a failed card takes back days that were paid for since. A late word is passed over only where a newer one of the same product in the same store is kept, and its day is not later than the one that stands.
 - **Plus given for good** to readers from before the paywall (`legacy`) is a gift without an end. Pro no longer takes it (F-61), but a store's word about Plus itself still does.
+- **What F-66 leaves in doubt.** The answer to a gift's first write is lost, and in that same moment a longer plan is there: the gift is taken as written, and its days are lost. For a gift of Pro beside a longer Pro just bought, no new column is needed: where a store is named, the gift is there only if the day of Pro is the gift's own, to the second. Two lines in `mayBeThere`, tried by the checker in a copy (all 96 kinds of moment end right), and the test at `grant.test.ts:84` turns round with it. The other half, two gifts at once, stays, and only the server's log hears of it: his phone should.
 
 ## How it is exact without SQL
 

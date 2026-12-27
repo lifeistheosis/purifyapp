@@ -2562,7 +2562,7 @@ findings:
       docs/plans/v2.1/desktop/pro-beside-plus/give-back.sql, which writes, and
       wants a typed yes of its own.
     evidence: lib/billing/webhookGrant.ts (an event about Pro writes plus_until too); lib/email/templates/account.ts (plusOffForProEmail); components/billing/PlusPaywall.tsx:178 (a member with Plus is shown Pro); docs/plans/v2.1/desktop/pro-beside-plus/longer-plus.md
-    action: the checker of F-58 and F-60, then the owner's "put it live", best in one push with F-60
+    action: its checker's yes, 2026-12-27 11:03 UTC. Then the owner's "put it live", with round 2, behind F-60's patch
     safe_to_automate: false
     review: owner
 
@@ -2639,7 +2639,7 @@ findings:
       is up, and a row that was marked before keeps the mark until Pro's next
       word.
     evidence: app/api/billing/revenuecat/route.ts (writeLifecycleState, before anybody asks which plan the word is about); lib/email/lifecyclePlan.ts (cancel_question, plus_ending)
-    action: the checker of F-60, then the owner's "put it live", with the mends of F-60 and F-61 or after them
+    action: its checker's yes, 2026-12-27 13:17 UTC. Then the owner's "put it live", with round 2, behind gift-door.patch
     safe_to_automate: false
     review: owner
 
@@ -2693,7 +2693,7 @@ findings:
       own mark from another device's, and no days are added twice. The fault is
       live until the patch is up.
     evidence: app/api/gifts/claim/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/gift/check.md, "New, worst first", number 1; docs/plans/v2.1/desktop/gift/check/crossing.mjs, part "store"
-    action: the gift's checker, then the owner's "put it live", with the gift of round 2 or after it, since the patch lies over gift/gift.patch and the mends of F-60 and F-61
+    action: its checker's yes, 2026-12-27 13:17 UTC. Then the owner's "put it live", with round 2, since the patch lies over gift/gift.patch and the mends of F-60 and F-61
     safe_to_automate: false
     review: owner
 
@@ -2752,7 +2752,7 @@ findings:
       Cure without SQL, in the rule planned for F-53: each store's own newest
       word counts, and the longest plan stands.
     evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"
-    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Three things found since")
+    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Four things found since")
     safe_to_automate: false
     review: owner
 
@@ -2818,6 +2818,33 @@ findings:
       and that plan's name and day are the ones to give.
     evidence: lib/email/templates/account.ts (cancelQuestionEmail); lib/email/lifecyclePlan.ts (cancel_question takes the later of plus_until and pro_until); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Left, and small", number 2
     action: with F-71, after round 2. A sentence that names Pro is a new word for a reader, so it is shown to the owner first
+    safe_to_automate: false
+    review: owner
+
+  - id: F-73
+    title: After a step up to Pro, three words to a member can still be missing or beside the point
+    area: billing/email
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of F-64, in random lives. All three are
+      older than its mend, and no day and no money is lost by them. (1) Inside
+      the App Store word of the change can come after the payment for Pro, and
+      puts the old Plus's far day back on the row. If they then turn Pro off,
+      "ends in three days" stays away, since the row says months. It comes right
+      when Pro is over, by the mend of F-61. (2) A card that failed for a Pro
+      which is over since stays on the row beside the Plus that goes on, until
+      that Plus renews. The admin's panel then says that a renewal failed, and
+      "ends in three days" stays away for a month. (3) Whoever is given their
+      money back for Pro within three days of the step up is asked why they
+      leave, by the word of the Plus that we turned off for them, and nobody
+      tells them that this Plus will not renew. Cure, a line or two each: a
+      change from Plus to Pro writes no day of Plus; what writes the Plus that
+      is left after a Pro takes the failed card off; and the end of a Plus that
+      we turned off ourselves is not asked about.
+    evidence: docs/plans/v2.1/desktop/pro-beside-plus/check.md, F-64, "Left, and small"; lib/billing/webhookGrant.ts (grantColumns); lib/premium/lifetimeBilling.server.ts (plusAfterPro, settleOnPro); lib/email/lifecyclePlan.ts (cancel_question, plus_ending)
+    action: one small patch with F-71 and F-72, after round 2
     safe_to_automate: false
     review: owner
 

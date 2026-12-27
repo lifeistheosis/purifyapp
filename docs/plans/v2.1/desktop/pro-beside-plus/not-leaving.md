@@ -1,6 +1,6 @@
 # Who steps up to Pro is not leaving
 
-**State: built and proved, December 27, 2026. It is with the gift's checker since 10:50 UTC.** Finding F-64, and the safe half of F-65. One patch for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+**State: its checker's yes, December 27, 2026, 13:17 UTC (`check.md`), for round 2 as it stands then, tree `5a87742faa21`.** Not live: it waits for Edgar's typed yes. Finding F-64, and the safe half of F-65. One patch for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
 
 - **What a member sees today:** they have Plus and step up to Pro, so we turn that Plus off for them. Within a day an email asks "Would you tell us why?", since their membership "is set to end". Three days before Pro renews, a second one says that it ends. In the admin they count as leaving.
 - **What they see with it:** neither. When they do turn Pro off, both come, as they should.
@@ -29,6 +29,7 @@ The row has one place for "it renews" and one for "their card failed". Once they
 ## What stays as it was
 
 - **Who stepped up before this is live keeps the wrong mark until Pro's next word,** at the latest its next renewal. On a yearly Pro that is one wrong "ends in three days" within the year. I left it: a statement that writes needs a yes of its own, and this is one email.
+- **Three small things that the checker saw beside it,** all older: an end that is not told inside the App Store, a failed card that outlives its Pro, and one "why?" after money given back (F-73). With the store's name (F-71) and the plan's name in that email (F-72) they are one small patch, after round 2.
 - **His counts of who is leaving** still take in whoever has Plus for life once the old plan is off (F-70, in the admin's own code).
 - **A Pro bought before we kept the stores' words** (November 2026) has no word of its own yet, so it is taken for a given one until its next renewal, and a word about the Plus beneath it is written as today. A Pro on a free trial counts as bought: they chose it.
 
