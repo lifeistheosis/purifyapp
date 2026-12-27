@@ -46,13 +46,14 @@ add("pays for Pro through Apple and for Plus through Google", "PLAY_STORE", asyn
 add("was given Pro, and then bought Pro through Google beside their Plus", "PLAY_STORE", async (p) => { await store(p, "INITIAL_PURCHASE", 20); await opened(p); await left(p, "gift", 110, 90); await store(p, "INITIAL_PURCHASE", 365, { pro: true }); }, { twice: true });
 add("has Plus for life, and a Plus through Google", "PLAY_STORE", async (p) => { await store(p, "INITIAL_PURCHASE", 20); await sql(`select * from public.grant_plus_lifetime('${p.id}', 'cs_${p.id}', 'pi_${p.id}', 100, null, null)`); }, { twice: true });
 
-// Everybody lives the same fifty days: the plan, what was given, then two renewals of their Plus, then a card that fails.
+// Everybody lives the same eighty days: the plan, what was given, then three renewals of their Plus, then a card that fails.
 const each = async (f, list = all) => { const q = [...list]; await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const x = q.shift(); try { await f(x); } catch (e) { x.wrong ??= String(e).split("\n")[0].slice(0, 200); } } })); };
 const wrote = async (p) => (await mails()).filter((m) => [m.body.to].flat().includes(p.email)).map((m) => m.body.subject); const took = async (p) => (await asked()).filter((c) => c.method === "POST" && c.path.includes(p.id.slice(0, 8))).map((c) => c.path.replace("/actions", "").split("/").slice(-2).join("/").replace(/^(GPA\.|sub_)(\d)[^/]*/, "$1$2"));
 await each(async (x) => { x.p = await person("Reader Example"); x.wrong = (await x.start(x.p)) ?? undefined; });
 await wait(2500); for (const x of all) x.before = [(await wrote(x.p)).length, (await took(x.p)).length];
 const renew = (x) => store(x.p, "RENEWAL", 30, { shop: x.shop });
 await later(20); await each(renew); await wait(1500);
+await later(30); await each(renew); await wait(1500);
 await later(30); await each(renew); await wait(2500);
 for (const x of all) { x.wrote = (await wrote(x.p)).slice(x.before[0]); x.took = (await took(x.p)).slice(x.before[1]); x.has = await plan(x.p); }
 await each((x) => store(x.p, "BILLING_ISSUE", 30, { shop: x.shop })); await wait(2500);
@@ -63,14 +64,14 @@ console.log("\nWhat must hold once it is mended\n");
 for (const x of all.filter((y) => y.safe)) {
   const faulty = []; if (x.wrong) faulty.push(x.wrong);
   if (x.took.length) faulty.push(`RevenueCat was asked for ${list(x.took)}, their own Plus`); if (x.wrote.some((s) => CHARGE.test(s))) faulty.push(`they were written "${x.wrote.find((s) => CHARGE.test(s))}"`);
-  if (days(x.has?.plus_until) < 30) faulty.push(`their Plus has ${days(x.has?.plus_until)} days, and they paid for 30`); if (!x.refused && days(x.has?.pro_until) !== 40) faulty.push(`the Pro given has ${days(x.has?.pro_until)} days left of 40`);
+  if (days(x.has?.plus_until) < 30) faulty.push(`their Plus has ${days(x.has?.plus_until)} days, and they paid for 30`); if (!x.refused && days(x.has?.pro_until) !== 10) faulty.push(`the Pro given has ${days(x.has?.pro_until)} days left of 10`);
   if (!x.failed.some((s) => PAYMENT.test(s))) faulty.push("their card failed, and no email told them");
-  check(!faulty.length, `${x.what}${x.refused ? ` (refused: "${x.refused}")` : ""}: ${faulty.join("; ") || "two renewals later nothing is taken, and a failed card is told"}`);
+  check(!faulty.length, `${x.what}${x.refused ? ` (refused: "${x.refused}")` : ""}: ${faulty.join("; ") || "three renewals later nothing is taken, and a failed card is told"}`);
 }
 console.log("\nWhat holds today and must go on\n");
 for (const x of all.filter((y) => y.alone)) { // the measure's own check: were this wrong, the lines above would say nothing
   const faulty = x.wrong ? [x.wrong] : []; if (x.took.length) faulty.push(`RevenueCat was asked for ${list(x.took)}`); if (x.wrote.some((s) => CHARGE.test(s))) faulty.push("they were written of a second charge"); if (days(x.has?.plus_until) !== 30) faulty.push(`their Plus has ${days(x.has?.plus_until)} days of 30`);
-  if (x.failed.filter((s) => PAYMENT.test(s)).length !== 1) faulty.push(`their card failed, and they were written ${list(x.failed)}`); check(!faulty.length, `${x.what}: ${faulty.join("; ") || `two renewals, nothing taken; a failed card is told once ("${x.failed[0]}")`}`);
+  if (x.failed.filter((s) => PAYMENT.test(s)).length !== 1) faulty.push(`their card failed, and they were written ${list(x.failed)}`); check(!faulty.length, `${x.what}: ${faulty.join("; ") || `three renewals, nothing taken; a failed card is told once ("${x.failed[0]}")`}`);
 }
 for (const x of all.filter((y) => y.twice)) {
   const faulty = x.wrong ? [x.wrong] : []; const google = x.shop === "PLAY_STORE", apple = x.shop === "APP_STORE";

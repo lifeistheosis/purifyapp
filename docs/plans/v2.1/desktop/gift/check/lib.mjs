@@ -1,6 +1,7 @@
 // What every trial of the gift shares: the bench's switches, made-up people, their sessions, and the routes as they are
 // really called (by the website with its cookie, by the store apps with a bearer and their own origin).
-import { randomUUID } from "node:crypto";
+import { createECDH, randomBytes, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
 
 export const SITE = process.env.SITE ?? "http://localhost:3123";
 const BENCH = Number(process.env.BENCH_PORT ?? 54321);
@@ -23,6 +24,8 @@ export const revoke = (sid, on = true) => door("/revoke", { sid, on });
 let n = 0;
 /** A made-up person with an account. */
 export async function person(name = "Anna Example", more = {}) {
+  // An address is one account: a trial that follows another in the same run meets the owner who is there already.
+  if (more.email) { const [there] = await rows(`select id, email from auth.users where lower(email) = lower('${more.email}') limit 1`); if (there) return { ...there, name, ...more }; }
   const id = randomUUID();
   return door("/person", { id, name, email: more.email ?? `reader-${Date.now().toString(36)}-${++n}@example.com`, ...more });
 }
@@ -53,13 +56,33 @@ export const say = (e) => (e ? `plus ${left(e.plus_until)}, pro ${left(e.pro_unt
 
 const RC = { PLAY_STORE: "play_store", APP_STORE: "app_store", RC_BILLING: "rc_billing" };
 /** One event as RevenueCat sends it; its own memory of what they pay for is written first (`until`: days from now, or a day). */
-export async function store(p, type, until, { shop = "PLAY_STORE", pro = false, period = "NORMAL", start = Date.now(), product = pro ? "purify_pro" : "purify_plus", id = randomUUID() } = {}) {
-  const ends = typeof until === "number" ? Date.now() + until * DAY : Date.parse(until);
-  await door("/bought", { user: p.id, product, store: RC[shop] ?? shop.toLowerCase(), until: ends, pro, renewing: !["CANCELLATION", "EXPIRATION"].includes(type), ...(["INITIAL_PURCHASE", "RENEWAL"].includes(type) ? { refunded: false } : {}) });
-  const r = await call("/api/billing/revenuecat", { headers: { authorization: "rehearsal" }, body: { event: { type, id, app_user_id: p.id, store: shop, environment: "PRODUCTION", product_id: product, entitlement_ids: pro ? ["pro", "plus"] : ["plus"], purchased_at_ms: start, expiration_at_ms: ends, event_timestamp_ms: Date.now(), period_type: period } } });
+export async function store(p, type, until, how = {}) {
+  const e = await happens(p, type, until, how); const r = await tell(e);
   if (r.status !== 200) throw new Error(`the store's event was refused: ${r.status} ${r.text.slice(0, 200)}`);
   return r.json;
 }
+/** The same in two steps, for a trial that sends an event late, twice, or beside another. First it happens at the store: RevenueCat's memory, and the event it will send. `known`: what else its API says of the plan (bench.mjs), `more`: what else the event says. */
+export async function happens(p, type, until, { shop = "PLAY_STORE", pro = false, period = "NORMAL", start = Date.now(), product = pro ? "purify_pro" : "purify_plus", id = randomUUID(), known = {}, more = {} } = {}) {
+  const ends = typeof until === "number" ? Date.now() + until * DAY : Date.parse(until);
+  await door("/bought", { user: p.id, product, store: RC[shop] ?? shop.toLowerCase(), until: ends, pro, renewing: !["CANCELLATION", "EXPIRATION"].includes(type), ...(["INITIAL_PURCHASE", "RENEWAL"].includes(type) ? { refunded: false } : {}), ...known });
+  return { type, id, app_user_id: p.id, store: shop, environment: "PRODUCTION", product_id: product, entitlement_ids: pro ? ["pro", "plus"] : ["plus"], purchased_at_ms: start, expiration_at_ms: ends, event_timestamp_ms: Date.now(), period_type: period, ...more };
+}
+/** ...then the website is told of it. */
+export const tell = (event) => call("/api/billing/revenuecat", { headers: { authorization: "rehearsal" }, body: { event } });
+/** How RevenueCat answers a question about this one person, by the names in bench.mjs; its older door the same way, unless said. */
+export const mood = (p, v2, v1 = v2) => door("/mood", { user: p.id, v2, v1 });
+/** What stands on their row, written as the code before wrote it: days from now, and the store's name. */
+export const stands = (p, { source, plus, pro = null }) => sql(`insert into public.entitlements (user_id, plus_source, plus_until, pro_until) values ('${p.id}', '${source}', now() + interval '${plus} days', ${pro === null ? "null" : `now() + interval '${pro} days'`}) on conflict (user_id) do update set plus_source = excluded.plus_source, plus_until = excluded.plus_until, pro_until = excluded.pro_until`);
+/** What was asked of the stores for them (their own words: revoke, refund, cancel), and what they were written, in order. */
+export const took = async (p) => (await asked()).filter((c) => c.method === "POST" && c.path.includes(p.id.slice(0, 8))).map((c) => `${c.path.split("/").pop()} ${decodeURIComponent(c.path).split("/").at(-2) === "actions" ? decodeURIComponent(c.path).split("/").at(-3).replace(/^(GPA\.|sub_)(\d)[^/]*/, "$1$2") : decodeURIComponent(c.path).split("/").at(-2)}${c.status === 200 ? "" : ` (${c.status})`}`);
+export const wrote = async (p) => (await mails()).filter((m) => [m.body.to].flat().includes(p.email)).map((m) => m.body.subject);
+export const logged = async (p, action) => (await rows(`select detail from public.admin_activity_log where entity_id = '${p.id}' and action = '${action}'`)).map((r) => r.detail);
+
+const browser = createECDH("prime256v1"); browser.generateKeys(); const seal = randomBytes(16).toString("base64url");
+/** The owner's made-up phone: what rings on it can be read here, and nowhere else. */
+const mine = `/${randomBytes(6).toString("hex")}`; // each trial has a phone of its own, and hears no other's
+export const phone = (owner) => sql(`delete from public.push_subscriptions where user_id = '${owner.id}'; insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://push.example.com${mine}', '${owner.id}', '${browser.getPublicKey("base64url")}', '${seal}')`);
+export const rung = async () => { const ece = createRequire(`${process.env.TREE}/package.json`)("http_ece"); return (await door("/rung")).filter((r) => r.to === mine).map((r) => ({ at: r.at, ...JSON.parse(ece.decrypt(Buffer.from(r.sealed, "base64"), { version: "aes128gcm", privateKey: browser, authSecret: seal }).toString()) })); };
 /** The clock goes on by so many days: every date in these tables goes back by as many, with no trigger woken. */
 export const later = async (days) => { await door("/bought", { days }); return sql(`begin; set local session_replication_role = replica;
   update public.entitlements set plus_until = case when plus_until < '2900-01-01' then plus_until - interval '${days} days' else plus_until end, pro_until = pro_until - interval '${days} days', updated_at = updated_at - interval '${days} days';

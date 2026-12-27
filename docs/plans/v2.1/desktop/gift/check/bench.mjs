@@ -73,6 +73,7 @@ function condition(col, value) {
   if (op === "not") return `not (${condition(col, v)})`;
   if (op === "is") return `${id(col)} is ${v === "null" ? "null" : v === "true" ? "true" : "false"}`;
   if (op === "in") return v === "()" ? "false" : `${id(col)}::text in (${split(v.slice(1, -1)).map((x) => lit(x.replace(/^"|"$/g, ""))).join(",")})`;
+  if (op === "cs") return `${id(col)} @> ${lit(v)}::jsonb`;
   if (!COMPARE[op]) throw new Error(`not understood: ${col}=${value}`);
   return `${id(col)} ${COMPARE[op]} ${lit(/like/.test(op) ? v.replace(/\*/g, "%") : v)}`;
 }
@@ -177,23 +178,33 @@ const post = http.createServer(async (req, res) => {
 
 // ── Everybody else: the website's server asks nothing of the world but this (preload.mjs) ────────────────
 // RevenueCat answers as its documents say, from what the trial says each person bought (lib.mjs store()).
-let asked = []; let rcDown = false; const BOUGHT = new Map(); // person -> [{ product, store, until, pro, renewing, refunded }]
+let asked = []; let rcDown = false; const BOUGHT = new Map(); // person -> [{ product, store, until, pro, renewing, refunded, and, when a trial says so: named, status, environment, ownership, pending, nextUntil, renewal }]
+const MOOD = new Map(); // person -> { v1, v2 }: how RevenueCat answers a question about them; nothing said, it answers well
 const iso = (ms) => new Date(ms).toISOString(); const live = (s) => s.until > Date.now() && !s.refunded;
-function revenuecat(c, u) {
-  if (rcDown) return [503, { code: 7225, message: "made-up silence" }];
+const MOODS = {
+  "503": () => [503, { code: 7225, message: "made-up silence" }], "500": () => [500, { code: 7000, message: "made-up error" }], "wrong key": () => [401, { code: 7225, message: "Invalid API Key." }], "too many questions": () => [429, { type: "rate_limit_error", message: "Rate limit exceeded", retryable: true, backoff_ms: 1000 }],
+  "never seen them": () => [404, { type: "resource_missing", message: "not found" }], "words, not JSON": () => [200, undefined, "<html>down for a moment</html>"], "no list": () => [200, { object: "list" }], "an empty list": (v) => [200, v === "v2" ? { object: "list", items: [], next_page: null } : { subscriber: { entitlements: {}, subscriptions: {} } }],
+};
+async function revenuecat(c, u) {
   const v1 = u.pathname.match(/^\/v1\/subscribers\/([^/]+)(?:\/subscriptions\/([^/]+)\/(cancel|revoke))?$/); const v2 = u.pathname.match(/^\/v2\/projects\/[^/]+\/(?:customers\/([^/]+)\/subscriptions|subscriptions\/([^/]+)\/actions\/(cancel|refund))$/);
-  const end = (s, how) => { if (!s) return [404, { code: 7259 }]; s.renewing = false; if (how !== "cancel") s.refunded = true; return [200, {}]; };
+  const who = v1?.[1] ?? v2?.[1] ?? [...BOUGHT].find(([, subs]) => subs.some((s) => s.id === v2?.[2]))?.[0]; const mood = MOOD.get(who)?.[v1 ? "v1" : "v2"];
+  if (rcDown) return MOODS["503"]();
+  if (mood === "slow") await wait(9_000); if (mood === "hangs up") return null; if (MOODS[mood]) return MOODS[mood](v1 ? "v1" : "v2");
+  const end = (s, how) => { if (!s) return [404, { code: 7259 }]; if (how !== "cancel" && !live(s)) return [422, { code: 7000, message: "nothing to give back" }]; s.renewing = false; if (how !== "cancel") s.refunded = true; return [200, {}]; };
   if (v1 && c.method === "POST") return end((BOUGHT.get(v1[1]) ?? []).find((s) => s.store === "play_store" && [s.product, s.id].includes(decodeURIComponent(v1[2]))), v1[3]);
   if (v2 && c.method === "POST") return end([...BOUGHT.values()].flat().find((s) => s.id === v2[2]), v2[3]);
-  const of = (key) => (subs) => { const s = subs.filter((x) => live(x) && (key === "plus" || x.pro)).sort((a, b) => b.pro - a.pro)[0]; return s ? { [key]: { expires_date: iso(s.until), product_identifier: s.product } } : {}; };
-  if (v1) { const subs = BOUGHT.get(v1[1]) ?? []; return [200, { subscriber: { original_app_user_id: v1[1], entitlements: { ...of("plus")(subs), ...of("pro")(subs) }, subscriptions: Object.fromEntries(subs.map((s) => [s.product, { store: s.store, expires_date: iso(s.until), unsubscribe_detected_at: s.renewing ? null : iso(Date.now()), refunded_at: s.refunded ? iso(Date.now()) : null, store_transaction_id: s.id, period_type: "normal" }])) } }]; }
-  if (v2) return [200, { object: "list", items: (BOUGHT.get(v2[1]) ?? []).map((s) => ({ object: "subscription", id: s.id, customer_id: v2[1], store: s.store, status: live(s) ? "active" : "expired", gives_access: live(s), auto_renewal_status: s.renewing && live(s) ? "will_renew" : "will_not_renew", current_period_ends_at: s.until, entitlements: { object: "list", items: live(s) ? (s.pro ? ["plus", "pro"] : ["plus"]).map((lookup_key) => ({ lookup_key })) : [] } })), next_page: null }];
+  const of = (key) => (subs) => { const s = subs.filter((x) => live(x) && (key === "plus" || x.pro)).sort((a, b) => b.pro - a.pro)[0]; return s && mood !== "no names" ? { [key]: { expires_date: iso(s.until), product_identifier: s.product } } : {}; };
+  if (v1) { const subs = BOUGHT.get(v1[1]) ?? []; return [200, { subscriber: { original_app_user_id: v1[1], entitlements: { ...of("plus")(subs), ...of("pro")(subs) }, subscriptions: Object.fromEntries(subs.map((s) => [s.product, { store: s.store, expires_date: iso(s.until), unsubscribe_detected_at: s.renewing ? null : iso(Date.now()), refunded_at: s.refunded ? iso(Date.now()) : null, store_transaction_id: s.id, period_type: s.status === "trialing" ? "trial" : s.store === "promotional" ? "promotional" : "normal", is_sandbox: s.environment === "sandbox", ownership_type: s.ownership === "family_shared" ? "FAMILY_SHARED" : "PURCHASED", billing_issues_detected_at: s.status === "in_grace_period" ? iso(Date.now()) : null }])) } }]; }
+  const names = (s) => (mood === "no names" ? {} : { entitlements: { object: "list", items: live(s) ? (s.named ?? (s.pro ? ["plus", "pro"] : ["plus"])).map((lookup_key) => (mood === "names by number" ? { id: `entl${lookup_key.length}a1b2` } : { object: "entitlement", id: `entl_${lookup_key}`, lookup_key })) : [], next_page: null } });
+  if (v2) return [200, { object: "list", items: (BOUGHT.get(v2[1]) ?? []).map((s) => ({ object: "subscription", id: s.id, customer_id: v2[1], store: s.store, status: live(s) ? (s.status ?? "active") : "expired", gives_access: live(s), auto_renewal_status: s.renewal ?? (s.renewing && live(s) ? "will_renew" : "will_not_renew"), current_period_ends_at: s.until, ends_at: s.nextUntil ?? s.until, environment: s.environment ?? "production", ownership: s.ownership ?? "purchased", pending_payment: s.pending ?? false, ...names(s) })), next_page: null }];
   return [404, { code: 7000, message: "not here" }];
 }
+let rung = []; // what the owner's phone was sent, still sealed: the trial holds its key (lib.mjs)
 const others = http.createServer(async (req, res) => {
-  const c = await read(req); const u = new URL(c.url); const [status, body] = c.refused ? [503, null] : u.hostname === "api.revenuecat.com" ? revenuecat(c, u) : [503, { error: "nothing leaves this machine" }];
-  asked.push({ at: new Date().toISOString(), method: c.method, host: u.hostname, path: u.pathname, status });
-  res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ status, body }));
+  const c = await read(req); const u = new URL(c.url); if (u.hostname === "push.example.com") rung.push({ at: Date.now(), to: u.pathname, sealed: c.sealed });
+  const said = u.hostname === "push.example.com" ? [201, null] : c.refused ? [503, null] : u.hostname === "api.revenuecat.com" ? await revenuecat(c, u) : [503, { error: "nothing leaves this machine" }];
+  asked.push({ at: new Date().toISOString(), method: c.method, host: u.hostname, path: u.pathname, status: said?.[0] ?? "hung up" }); if (!said) return req.socket.destroy();
+  res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ status: said[0], body: said[1], text: said[2] }));
 });
 
 // ── The switches' own door ───────────────────────────────────────────────
@@ -208,6 +219,8 @@ const control = http.createServer(async (req, res) => {
     if (u.pathname === "/mail") { mail = body ?? { mode: "ok" }; return answer(mail); }
     if (u.pathname === "/calls") { const c = calls; if (req.method === "DELETE") calls = []; return answer(c); }
     if (u.pathname === "/asked") return answer(asked);
+    if (u.pathname === "/rung") return answer(rung);
+    if (u.pathname === "/mood") { MOOD.set(body.user, body); return answer(body); }
     if (u.pathname === "/bought") { // one event of a store, or (days) every period moved back, or (down) no answer at all
       if (body.down !== undefined) rcDown = body.down;
       else if (body.days) for (const s of [...BOUGHT.values()].flat()) s.until -= body.days * 86_400_000;
