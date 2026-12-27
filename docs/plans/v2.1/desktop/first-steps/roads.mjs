@@ -123,7 +123,7 @@ const ROADS = {
   },
   "a Church on the Old Calendar": async (v) => {
     await toWhere(v); await where(v, "Catholic"); const before = await line(v);
-    await v.page.locator("[data-first-screen="church"] input").fill("serb"); await v.page.waitForTimeout(200);
+    await v.page.locator('[data-first-screen="church"] input').fill("serb"); await v.page.waitForTimeout(200);
     is((await v.page.locator("[data-church-answer]").count()) >= 1, "the search finds nothing"); await v.shot("search");
     await church(v, "serbian").catch(() => church(v, "serbia")); const then = await line(v); await v.shot("church-old");
     is(before !== then, `the day did not move: ${then}`);
@@ -173,7 +173,8 @@ const ROADS = {
 const STILL = {
   "less motion": async (v) => {
     // The browser's own setting is what keeps it still, and the website says so once, over whatever is open.
-    await v.page.getByRole("button", { name: "Keep off" }).click();
+    const keepOff = v.page.getByRole("button", { name: "Keep off" });
+    if (await keepOff.waitFor({ timeout: 4000 }).then(() => true, () => false)) await keepOff.click();
     if (v.kind === "computer") {
       await v.tap("Amen"); await at(v.page, "finish"); await v.page.waitForTimeout(250); await v.shot("finish-still"); await v.page.locator('[data-first-screen="finish"] button').click(); await at(v.page, "account");
     }

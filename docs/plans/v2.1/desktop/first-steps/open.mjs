@@ -13,7 +13,7 @@ export const SEED = { new: "walk2", old: "walk0" };
 export const launch = () => chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
 
 /** `phone`: a phone's browser, which has a finger and says so. Without it a computer, however narrow its window. */
-export async function visitor(browser, { port, w = 1440, h = 900, l = "en", phone = false, scale = 1, still = false, seed = "new", mode = null, day = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10), time = "09:20", app = false, state = null }) {
+export async function visitor(browser, { port, w = 1440, h = 900, l = "en", phone = false, scale = 1, still = false, seed = "new", mode = null, day = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10), time = "09:20", app = false, state = null, clock = true }) {
   const ctx = await browser.newContext({
     viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: "dark", timezoneId: "America/New_York", locale: l === "en" ? "en-US" : l,
     isMobile: phone || app, hasTouch: phone || app, userAgent: app ? `${PHONE} PurifyNative` : phone ? PHONE : COMPUTER, bypassCSP: true, reducedMotion: still ? "reduce" : "no-preference",
@@ -51,7 +51,7 @@ export async function visitor(browser, { port, w = 1440, h = 900, l = "en", phon
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
   page.on("console", (m) => { if (m.type() === "error" && /hydrat|did not match|Minified React|same key/i.test(m.text())) errors.push(m.text().slice(0, 200)); });
-  await page.clock.install({ time: new Date(`${day}T${time}:00-05:00`) });
+  if (clock) await page.clock.install({ time: new Date(`${day}T${time}:00-05:00`) });
   return { ctx, page, errors, counted, site: `http://localhost:${port}` };
 }
 
