@@ -2343,21 +2343,29 @@ findings:
     review: none (library behaviour, read in its source)
 
   - id: F-53
-    title: A gift to a member who pays is lost at their next renewal
+    title: Whoever pays, or begins to pay, loses a gift's days at their store's next word
     area: billing
-    severity: P2
+    severity: P1
     confidence: confirmed
     status: confirmed
     status_notes: >-
-      Found again and rehearsed 2026-12-27 on a made-up database. A member with
-      12 days left opened a gift of 90 and had 102; the next renewal's event
-      left 42. The store's event carries its own last day, and the route writes
-      that day over the row, so the gift's days are gone. What a reader loses is
-      the whole gift, from the day they are next charged. The admin's step
-      warns before such a gift and sends no email (docs/plans/v2.1/desktop/
-      gift/gift.patch); nothing stops the gift itself.
-    evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/rehearse.mjs
-    action: a plan and the owner's yes first, since it is billing; until then do not give to a member who pays
+      Live today, and wider than it was first told. Every word of a store
+      carries its own last day, and the route writes that day over the row, so
+      whatever a gift had added is gone, and nobody is told. Any word does it: a
+      renewal, the renewal turned off, one failed card. Whoever turns their plan
+      off in order to use the gift loses it by that very act. It takes gifts
+      that somebody paid for: the year given by email, which is on sale, and a
+      friend's month, which is not today. A reader with nothing who opens a gift
+      and then buys, or begins a trial, is cut back to the store's day as well.
+      A given Pro is taken by the words of a Pro plan alone. Found and rehearsed
+      2026-12-27 on made-up databases, by the gift's builder and by its checker
+      (28 of 28). The mend is planned, not built: a gift's day is used only on a
+      day that nobody paid for, and the day is worked out anew from what is
+      already kept, so without SQL. The gift's own patch, which waits
+      (docs/plans/v2.1/desktop/gift/gift.patch), warns the admin before such a
+      gift and sends no email; nothing stops the gift itself.
+    evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/check/a-paying-member.mjs, docs/plans/v2.1/desktop/gift/rehearse.mjs
+    action: the owner's typed yes to docs/plans/v2.1/desktop/gift-days/README.md, then its builder, then a checker of its own. Until then do not give to a member who pays. Who has lost one already is for the owner alone to read (who-lost-one.sql beside the plan)
     safe_to_automate: false
     review: owner
 
