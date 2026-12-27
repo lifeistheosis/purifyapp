@@ -1,0 +1,233 @@
+diff --git a/lib/accounts/__tests__/switcher.test.ts b/lib/accounts/__tests__/switcher.test.ts
+index 7bcefd21c..9cd448a58 100644
+--- a/lib/accounts/__tests__/switcher.test.ts
++++ b/lib/accounts/__tests__/switcher.test.ts
+@@ -242,7 +242,7 @@ describe("nothing of one account reaches another", () => {
+     const prayers = code("lib/prayers/sync.ts");
+     for (const fn of ["pushAllLocalPrayerState", "syncPrayersFromServer"]) {
+       const at = prayers.indexOf(`export async function ${fn}`);
+-      expect(prayers.slice(at, at + 300), fn).toMatch(/if \(!deviceMatchesAccount\(\)\) return;/);
++      expect(prayers.slice(at, at + 300), fn).toMatch(/if \(!deviceMatchesAccount\(\)\) return( false)?;/);
+     }
+     const bridge = code("components/profile/ProfilePrefsBridge.tsx");
+     expect(bridge.match(gate)?.length ?? 0).toBeGreaterThan(0);
+diff --git a/lib/prayers/__tests__/signInSends.test.ts b/lib/prayers/__tests__/signInSends.test.ts
+index 68a544ac3..ef61dc896 100644
+--- a/lib/prayers/__tests__/signInSends.test.ts
++++ b/lib/prayers/__tests__/signInSends.test.ts
+@@ -10,7 +10,7 @@ const world = vi.hoisted(() => ({
+   asked: [] as string[],
+   kept: new Set<string>(),
+   ours: true,
+-  post: "ok" as "ok" | "fails" | "hangs",
++  post: "ok" as "ok" | "fails" | "hangs" | "500",
+ }));
+ 
+ vi.mock("react", async (original) => ({
+@@ -39,6 +39,7 @@ vi.mock("@/lib/api/client", () => ({
+     world.asked.push(`${init?.method ?? "GET"} ${url.split("?")[0]}`);
+     if (init?.method === "POST") {
+       if (world.post === "hangs") return new Promise(() => {});
++      if (world.post === "500") return { ok: false };
+       if (world.post === "fails") throw new Error("offline");
+       for (const c of JSON.parse(init.body!).completions) world.kept.add(c.date);
+       return { ok: true };
+@@ -95,6 +96,8 @@ describe("days kept without an account, then a sign-in", () => {
+     await opened(null);
+     expect(world.asked).toEqual([]);
+     expect(signIn()).toBe(6);
++    // Nothing is asked from inside the auth callback, which holds the lock.
++    expect(world.asked).toEqual([]);
+     const seen = new Set<number>();
+     for (let ms = 0; ms < 6_000; ms += 100) {
+       await vi.advanceTimersByTimeAsync(100);
+@@ -140,13 +143,15 @@ describe("days kept without an account, then a sign-in", () => {
+     expect(world.asked).toContain("GET /api/streak");
+   });
+ 
+-  it.each(["fails", "hangs"] as const)("when the sending %s the server's answer stands, within a few seconds", async (how) => {
++  it.each(["fails", "hangs", "500"] as const)("when the sending %s the server's answer stands, within a few seconds", async (how) => {
+     await opened(null);
+     world.post = how;
+     expect(signIn()).toBe(6);
+     await vi.advanceTimersByTimeAsync(4_500);
+     expect(world.asked).toContain("GET /api/streak");
+     expect(streak()).toBe(1);
++    // Noted only once it was taken.
++    expect(localStorage.getItem(SENT_TO)).toBeNull();
+   });
+ 
+   it("a page that opens signed in (Google, Apple, a link in an email) sends them first too, whoever asks first", async () => {
+@@ -172,6 +177,19 @@ describe("days kept without an account, then a sign-in", () => {
+     }
+   });
+ 
++  it.each(["500", "fails"] as const)("a first sending that %s is not noted, and the next page sends them first again", async (how) => {
++    world.post = how;
++    await opened({ id: "u1" });
++    expect(sent()).toBeGreaterThan(0);
++    expect(localStorage.getItem(SENT_TO)).toBeNull();
++    vi.resetModules();
++    Object.assign(world, { tell: [], asked: [], post: "ok" });
++    await opened({ id: "u1" });
++    expect(world.asked[0]).toBe("POST /api/prayer/sync");
++    expect(streak()).toBe(6);
++    expect(localStorage.getItem(SENT_TO)).toBe("u1");
++  });
++
+   it("the next page of a reader whose days are up sends nothing of its own and does not wait", async () => {
+     localStorage.setItem(SENT_TO, "u1");
+     await opened({ id: "u1" });
+diff --git a/lib/prayers/sync.ts b/lib/prayers/sync.ts
+index 07bcf3708..d10e0cf81 100644
+--- a/lib/prayers/sync.ts
++++ b/lib/prayers/sync.ts
+@@ -91,11 +91,12 @@ function gatherLocal(): SyncPayload {
+ 
+ /**
+  * Push every local item to /api/prayer/sync. Idempotent on the server
+- * (primary key / unique-locator constraints absorb duplicates).
++ * (primary key / unique-locator constraints absorb duplicates). Answers
++ * whether the server took it.
+  */
+-export async function pushAllLocalPrayerState(): Promise<void> {
++export async function pushAllLocalPrayerState(): Promise<boolean> {
+   // Only to the account the device's things belong to (lib/accounts/gate.ts).
+-  if (!deviceMatchesAccount()) return;
++  if (!deviceMatchesAccount()) return false;
+   try {
+     const payload = gatherLocal();
+     // apiFetch, not fetch: inside the native shell a relative path resolves to
+@@ -107,9 +108,9 @@ export async function pushAllLocalPrayerState(): Promise<void> {
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify(payload),
+     });
+-    if (!r.ok) return;
++    return r.ok;
+   } catch {
+-    /* ignore */
++    return false;
+   }
+ }
+ 
+@@ -187,9 +188,9 @@ export async function syncPrayersFromServer(): Promise<void> {
+  * After a fresh sign-in (the bridge below): sends whatever the reader has on
+  * the device, says so, then takes in what their other devices sent.
+  */
+-export async function pushOnFirstSignIn(sent?: () => void): Promise<void> {
+-  await pushAllLocalPrayerState();
+-  sent?.();
++export async function pushOnFirstSignIn(sent?: (took: boolean) => void): Promise<void> {
++  const took = await pushAllLocalPrayerState();
++  sent?.(took);
+   await syncPrayersFromServer();
+ }
+ 
+@@ -202,8 +203,9 @@ const SENT_TO_KEY = "purify.accounts.daysSentTo";
+ function sendTo(account: string): void {
+   onTheirWay = new Promise((sent) =>
+     setTimeout(() => {
+-      void pushOnFirstSignIn(() => {
+-        noteSentTo(deviceMatchesAccount() ? account : null);
++      void pushOnFirstSignIn((took) => {
++        // Not taken: not noted, so the next page sends them first again.
++        noteSentTo(took ? account : null);
+         sent();
+       });
+     }, 0),
+diff --git a/lib/profile/__tests__/syncNow.test.ts b/lib/profile/__tests__/syncNow.test.ts
+new file mode 100644
+index 000000000..08e9fd830
+--- /dev/null
++++ b/lib/profile/__tests__/syncNow.test.ts
+@@ -0,0 +1,90 @@
++import type { ReactElement, ReactNode } from "react";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * "Sync now" on the Data page says "just now" only when something went (found
++ * by the checker of 2.1's last mends, December 27, 2026). The page opened
++ * while the accounts' server could not be asked, which is no lock; the signal
++ * came back, a reader without Plus tapped, every sync returned early, and the
++ * row said their notes were saved to the server.
++ *
++ * No browser here: React's hooks are run by hand, one array of state a page.
++ */
++const world = vi.hoisted(() => ({
++  answer: { entitlements: { sync: false }, heard: false },
++  state: [] as unknown[],
++  at: 0,
++  synced: 0,
++  sheets: [] as string[],
++}));
++
++vi.mock("react", async (original) => ({
++  ...(await original<typeof import("react")>()),
++  useState: (first: unknown) => {
++    const i = world.at++;
++    if (!(i in world.state)) world.state[i] = first;
++    return [world.state[i], (v: unknown) => void (world.state[i] = v)];
++  },
++  useEffect: (run: () => void) => void (world.state.length <= 2 && !world.state.includes("ran") && (run(), world.state.push("ran"))),
++  useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
++}));
++vi.mock("@/lib/entitlements/client", () => ({ askClientEntitlements: async () => world.answer }));
++vi.mock("@/lib/entitlements/refresh", () => ({ onEntitlementsChanged: () => () => {} }));
++vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k, tn: (k: string) => k }) }));
++vi.mock("@/components/billing/UpgradeModal", () => ({ useUpgradeModal: () => ({ open: (what: string) => void world.sheets.push(what) }) }));
++const sync = async () => void world.synced++;
++vi.mock("@/lib/sync/bookmarks", () => ({ syncBookmarks: sync }));
++vi.mock("@/lib/sync/annotations", () => ({ syncAnnotations: sync }));
++vi.mock("@/lib/sync/journal", () => ({ syncJournal: sync }));
++vi.mock("@/lib/sync/kept", () => ({ syncKept: sync }));
++
++const { ProfileSyncStatus } = await import("@/components/profile/ProfileSyncStatus");
++let store: Map<string, string>;
++
++type Node = ReactElement<{ children?: ReactNode; onClick?: () => Promise<void> }>;
++function button(node: ReactNode): Node | null {
++  if (Array.isArray(node)) return node.map(button).find(Boolean) ?? null;
++  if (!node || typeof node !== "object") return null;
++  const el = node as Node;
++  return el.type === "button" ? el : button(el.props.children);
++}
++const draw = () => ((world.at = 0), button(ProfileSyncStatus())!);
++const settle = () => new Promise((r) => setTimeout(r, 0));
++
++/** The Data page opened on one answer, and Sync now tapped on another. */
++async function tapped(opened: typeof world.answer, now: typeof world.answer) {
++  world.answer = opened;
++  draw();
++  await settle();
++  const first = draw();
++  world.answer = now;
++  await first.props.onClick!();
++  return { was: first.props.children, is: draw().props.children, stamped: store.has("purify.sync.last"), error: store.get("purify.sync.error") ?? null };
++}
++const UNHEARD = { entitlements: { sync: false }, heard: false };
++const FREE = { entitlements: { sync: false }, heard: true };
++const PLUS = { entitlements: { sync: true }, heard: true };
++
++beforeEach(() => {
++  Object.assign(world, { state: [], at: 0, synced: 0, sheets: [] });
++  store = new Map();
++  const localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
++  vi.stubGlobal("window", Object.assign(new EventTarget(), { localStorage }));
++});
++
++describe("Sync now", () => {
++  it("without Plus, once the signal is back: the sheet opens, the lock is drawn, and nothing is said to be saved", async () => {
++    expect(await tapped(UNHEARD, FREE)).toEqual({ was: "ui.syncNow", is: "ui.syncSeePlus", stamped: false, error: null });
++    expect(world).toMatchObject({ synced: 0, sheets: ["sync"] });
++  });
++
++  it("without a signal: no lock, no time, and it says that it did not work", async () => {
++    expect(await tapped(PLUS, UNHEARD)).toEqual({ was: "ui.syncNow", is: "ui.syncNow", stamped: false, error: "whoSaidIt.error" });
++    expect(world).toMatchObject({ synced: 0, sheets: [] });
++  });
++
++  it("with Plus: all four go, and the time is kept", async () => {
++    expect(await tapped(UNHEARD, PLUS)).toEqual({ was: "ui.syncNow", is: "ui.syncNow", stamped: true, error: null });
++    expect(world).toMatchObject({ synced: 4, sheets: [] });
++  });
++});
