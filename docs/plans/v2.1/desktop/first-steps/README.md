@@ -52,6 +52,26 @@ The last step names seven days, and the website never named one again: the apps'
 
 **For Edgar's page**, at twice the size: `today-phone-before.jpg`, `today-phone-after.jpg`, `today-computer-after.jpg`.
 
+## After the checker's walk (`after-check.patch`, after `first-steps.patch` and `today-week.patch`)
+
+**State: built and walked by its builder; not walked by a checker yet.** The checker said yes to the steps and left two things for soon after: no test held the mends, and six small ones (`../round-2.md`).
+
+**The tests** (`lib/onboarding/__tests__/firstStepsWalked.test.ts`): the real steps on a stand-in page, with their own buttons pressed. They hold the low window and its foot, Tab, every step's name, one reader counted once however often they go back, an account made by email, and the priest's request. Proved by breaking 36 things one at a time: 35 give a red light. The one that does not changes nothing: a key's listener left behind once the steps are gone, which then finds no steps to act in.
+
+**The small ones, five of six mended:**
+
+1. **The prayer breaks as it is prayed**: "Lord Jesus Christ, / Son of God, / have mercy on me, / a sinner." Each phrase stays whole up to its comma, in 21 languages; only a phrase wider than the line breaks inside (`after-check.jpg`). It is one line more than before in English, and the picture gives it the room.
+2. A picture beside the steps that never arrives leaves the page's own ground, and no broken mark.
+3. On a low window the step opens at the Church they chose, by a load and by the arrow back.
+4. "Fast-free" goes to the next line whole.
+5. The week scrolls for empty room on no window: the room under its button is what the window has left, up to what every step has there. No scroll at 1280 by 720 in any language.
+
+The week's room and "Fast-free" are measured by the walk; the others have a test.
+
+**Left as it is**: a day's large icon is a little soft at 2560 wide. It needs larger pictures of the icons, which is work of its own.
+
+**Checked, December 27:** 266 measures in 21 languages (`mends.mjs`); the walks of before once more (`keys.mjs`, `low.mjs`, `roads.mjs`, `week.mjs`, `check.mjs`), with the same two marks as before: Georgian at 200%, and "mirror" on "Glory to God."; the whole unit suite; types; lint; the website's build and the apps' build, with the steps opened in the second. It lies clean at the end of round 2 as the round stood at 07:40 UTC, with types clean there. Not on a real phone.
+
 ## What a new reader meets
 
 | Step | What it is | Why |
