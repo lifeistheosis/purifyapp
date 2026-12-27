@@ -1,34 +1,90 @@
 # Today's first screen, look A, "The hour"
 
-**State, December 27, 2026: being built, on Edgar's go-ahead typed in the builder's chat ("Go on building Today").** His pick stands: "A, the hour" (07:24 UTC). `today.unfinished.patch` is the work so far, over round 2: `git apply` it on the round's tree. It is not finished and not walked: nothing puts it anywhere yet. The drawing: `../../suggestions/notes/21-looks/`.
+Edgar's pick of December 27, 2026 (07:24 UTC): "A, the hour". Built on his go-ahead typed in the builder's chat: "Go on building Today". The drawing: `../../suggestions/notes/21-looks/`. Built, beside the drawing: `sheet-computer.jpg` (the website) and `sheet-phone.jpg` (the apps' Today).
 
-## Done
+**State, December 27, 2026: built and walked by its builder. It waits for a fresh checker. Nothing of it is live or on the branch as code.**
 
-- Round 2's tree was made from `round-2.json` (`14260a58b`) and read; every patch in it went on clean. In a fresh copy, first run `git fetch --deepen=600 origin ccr-07896cf2-bo0afd`: the clone is shallow and does not hold the round's base.
-- Everything the screen touches was read.
-- Written: the one clock (`lib/prayers/ruleForHour.ts`, `useHour.ts`), what the screen says (`lib/today/firstScreen.ts`), the script before the first paint (`lib/today/firstPaint.ts`), the screen (`components/today/FirstScreen.tsx`, `first-screen.css`), the website's page and the apps' Today, the bars, "The Church today" without what the screen has said (`said`), and the pictures at their own size (`pictures.mjs` here).
-- Taken out, last standing at round 2 (`b39cb159` in its own tree; the same files in the store builds' commits): the dark box with the stars (`GreetingHeader.tsx`, `TodayGreeting.tsx`), the Nativity star's card (`NativityFastCard.tsx`, `NativityStarCard.tsx`, `lib/reading/nativityStar.ts`), the new reader's psalm (`lib/today/hourVerse.server.ts`), the computer's band (`TodayHourRule.tsx`, `wide`).
+| File | What it is |
+|---|---|
+| `today.patch` | the change, over round 2 as it stands |
+| `round.json` | its place: a round of its own, over `../round-2.json` |
+| `pictures.mjs` | cuts Today's pictures from the repository's own files |
 
-## Found
+## Where the build differs from the drawing
 
-- **The hour.** The prayers' list begins its day at 04:00 ("on waking", `timeOfDayAt` in `lib/prayers/suggest.ts`). So four in the morning turns the page to morning, and from midnight to four it stays evening. `lib/prayers/ruleForHour.ts` is the one place: Prayers and the streak's sheet turn with it. The greetings compare the hour themselves (`TodayHourRule.tsx`, `GreetingHeader.tsx`) and need the same night. The phones' own widgets keep 17:00 alone until a native version.
-- **Settled by the Overseer, December 27, 07:34 UTC:** four in the morning, in the one place every screen asks; and Begin keeps the drawing's two prayers. So at 14:00 Begin says Morning prayers while the list lights Midday, and at 22:00 Evening prayers while it lights Small Compline, as it is live today.
-- **The apps have two pages.** The new screen belongs on their Today tab (`TodayMobileV3.tsx`) and on the website's `/prayers/today`. The apps' own `/prayers/today` keeps what it has.
-- **What the drawing leaves without a place:** the Old Calendar's own date (today on a phone's dateline), "See the day" (the calendar's door), the saint's title on a day without words of his. The Nativity star goes with the dark box; its path comes back by itself as a row in "The Church today" once the star no longer claims it (`useNativityRow`).
-- **"The Church today" is hidden whole in `held.patch`.** It wants a form without what the first screen has said: the saint's own words, the reason of the fast, "Read all", "Listen", the readings for the day's saints. On a phone the website never had this section.
-- **The page needs its h1.** The dateline is the h1 today (`today-dateline`), and the phone's bar waits for it (`revealTitleOn`).
-- **The greeting's name comes from the network** (`getUser`), so it arrives late. `readLocalSessionUser` has it at once.
-- **The drawings are stretched in `pictures.mjs`:** cut 640 and 1024 wide, written 1280 and 1920.
+- **A morning's monk on a phone in Arabic is not turned**, as in the drawing. On a computer he is.
+- **The light behind the verse** shows under the readings. The drawing hid it for its stills; it leaves with another job (`../old-pages.md`).
+- **A saint's face in the apps** is the picture the apps carry, by the house's own rule (`saintPicture`), so St John Chrysostom has another icon there than on the website.
+- **A name day** adds "Name day today" to the day's line, as it stood on the page before.
 
-## The plan
+## How it works
 
-1. **Before the first paint:** one small script beside the screen's markup, as the week's card has (`lib/onboarding/weekHold.ts`), with the page's nonce. It reads the device's clock, calendar, Church, fast, own rule, marks and session, and fills the date, the greeting, the prayer and the picture into marked places (`suppressHydrationWarning`). React then writes the same words.
-2. **What it reads:** a small table the server writes with the page. The website: yesterday, today and tomorrow, for each calendar and order. The export: the great feasts alone, for its 400 days; the saint and the readings come as the app wakes, in a place held for them.
-3. **One clock:** one hook for the hour, used by the greeting, the picture, Begin and the list's "Now", asked again as the hour turns.
-4. **The pictures** at their own size, the fade still in the file. The script takes a larger drawing as it is, so that a new file only takes the old one's place. Proposed size, to be confirmed on the built page: each drawing whole, twice as wide and twice as tall as now (2048 wide). The sentence for Edgar's Gemini comes with it.
-5. **The order below on a computer:** the verse, then "The Church today" with its heading in sight, then the day's prayers.
-6. **The bar:** `MobileTopBar`'s `overlay` on the website's phone, the fade of `lib/nav/barGround.ts` on a computer, and plain again in Light and over the week's card.
+- **The hour.** Morning begins at four, since the prayers' own list ends its night there (`timeOfDayAt`, `lib/prayers/suggest.ts`). `lib/prayers/ruleForHour.ts` is the one place and `useHour` the one clock: the greeting, the picture, the prayer behind Begin and "Now" turn together, also while the page stands open. The phones' own widgets keep 17:00 alone until a native version.
+- **The first paint, on the website.** A small script beside the screen's markup reads the device's clock, calendar, Church, fast, own rule, marks and session, and fills the marked places before anything is painted (`lib/today/firstPaint.ts`). React then writes the same words. The page carries only the days it can be on earth while it is opened (`daysAround`).
+- **The first paint, in the apps.** No script: they draw Today on the device alone, under the launch slate (`NativeOnly`). The first frame is right already.
+- **The site's bar** stands aside on a phone's Today from the first byte (`AppNav.tsx`): painted before the page's own bar, it moved the page by 73 points.
+- **"The Church today"** (`said`) keeps only what the first screen has not said: the saint's own words, the reason of the fast and what it keeps from, "Read all", "Listen", the readings for the day's saints. The fast is named once.
+- **The apps have two pages.** The new screen is on their Today tab. Their own `/prayers/today`, opened from Prayers, keeps what it has.
 
-## Next step
+## What left the first screen, and where it is now
 
-The script held against the screen's own words over many days and hours, then the walks, the weights before and after, the build and the export. How it lies beside the front page's patch and Orthodox History's is not looked at yet.
+| It was | Now |
+|---|---|
+| "Read all", "Listen", the readings for the day's saints, the reason of the fast | "The Church today", further down; on the website's phone page too, which never had it |
+| The Nativity star's card ("Day 30 of 40") | its path is a row in "The Church today" |
+| The saint's title, on a day without words of his own | his page, one tap on his name |
+| "Hymns of the feast", a link of its own | the feast's page, one tap on its name, then its Hymns |
+| Fourteen days of prayer under Begin, on the website's phone page | the streak's card on the same page has the week; the days before it are no longer on Today |
+| The new reader's psalm, and the learning reader's line | gone with the dark box |
+
+The files taken out last stood at round 2: `GreetingHeader.tsx`, `TodayGreeting.tsx`, `NativityFastCard.tsx`, `NativityStarCard.tsx`, `lib/reading/nativityStar.ts`, `lib/today/hourVerse.server.ts`, and the computer's band in `TodayHourRule.tsx`. The branch holds them as they are until 2.1's final commit is named.
+
+## Measured
+
+| | Before | Built |
+|---|---|---|
+| Today moves as it opens, on a phone | 51 points, every time | none, on a slow line too |
+| A first visit on a phone, all it loads | 2,056 KB | 2,092 KB |
+| of it Today's own picture | none | 21 KB in the morning, 17 KB in the evening |
+
+"Before" is the live website and not round 2, which adds things of its own. The feasts' icons are 170 to 317 KB, on their days alone; the apps carry them, about 750 KB in all.
+
+- **When it comes, on a slow phone line (4G at 1.6 Mbit/s):** the words with the page's first paint, the picture 0.7 to 0.8 seconds after it. On a fast line both at once.
+- **Walked on the website's own build:** 49 pages, at 360, 390, 768, 1024, 1440 and 1920, in English, Arabic, German and Urdu, in the seven palettes: morning, evening, the night, a fast day, Pascha, the Nativity on the Old Calendar, a feast without its icon, a saint without one, "Prayed today", a name day, a new reader's week, signed in and out, less motion. Each was read before the page woke and after: the same words, prayer and picture. After the last two small mends (a range of verses kept whole, the readings level) 29 of them were walked again on the final build; the palettes, less motion and the weights above are from the build before it.
+- **Walked in the apps' export:** 15 pages, the first frame against the settled page: the same, nothing moves. Larger letters at 1.3 and 1.5, in five languages at 360 and 390: nothing over another, cut or off the page.
+- **Pressed:** every control of the first screen on four days, on a phone and a computer.
+- **A screen reader** hears the day, its fast, the greeting, then Begin.
+- **`checkMock` with its pixels:** 26 pages, the morning, Lent, the Nativity and Pascha: nothing found.
+- **Tests:** `lib/today/__tests__/firstPaint.test.ts` runs the script against the screen's own words: every hour, and 380 days for one Church of each order and calendar.
+
+- **On this very patch** (the copy's tree `2cf41a41`): types, lint, the whole unit suite (19,562 passed), the website's build and the Android export.
+
+## Known, and not mended here
+
+- **On the first opening of a reader's own name day** the page moves once, by a line (22 points): the website is asked for their patron then. The day's later openings stand still.
+- **A reader whose Church and calendar match no Church's** (Finland's order with the Old Calendar set by hand) sees the saint and the readings as the page wakes, in a held place.
+- **A screen reader's name for a reading** runs the book into its chapter ("Hebrews7:26"), as wherever the house's `Reference` stands.
+- The verse of the day, below the first screen, still changes its words as the page wakes on a tablet and a computer; the account's corner of the bar grows by its bell. Both are older.
+- `scripts/export-walk.mjs`, section 39, wants a sharper Pentecost on the Third Hour's page: the file is 595 wide. Not of this job.
+- **Theophany says "Fast day" when it falls on a Wednesday or a Friday**, as on January 6, 2027. The calendar has no rule for the day itself (`lib/calendar/orthodox.ts`), and the live website says it too. Doctrine: for Edgar and the clergy check.
+
+## How it lies beside the others
+
+Over round 2 it goes on clean. Over the front page's patch and Orthodox History's it goes on by three ways without a clash; run `node scripts/overseer/round.mjs <round file> --recut` once the order is settled. Shared files: `app/globals.css`, `lib/i18n/__tests__/serverLocale.test.ts`, `serverWords.test.ts`, and with the theology job `scripts/export-walk.mjs`.
+
+## The two pictures, larger
+
+They are 1024 wide, and on a sharp screen they are drawn over about twice that. Nothing here enlarges them. Wanted, of the very same pictures:
+
+| Now | Wanted |
+|---|---|
+| `docs/brand/art/mist/picked/onboarding-quiet.jpg`, 1024 by 765 | 2048 by 1530 |
+| `docs/brand/art/mist/picked/empty-offline.jpg`, 1024 by 1024 | 2048 by 2048 |
+
+For Edgar's Gemini, with the old picture: "Give me this exact picture again at twice the size, WIDTH by HEIGHT pixels, sharper, with nothing added, moved or changed."
+
+When they come: `node docs/plans/v2.1/desktop/today/pictures.mjs <the copy>/public/today <morning> <evening>`, then raise each file's version (v2) there and in `lib/today/firstScreen.ts`.
+
+## To run it again
+
+`node scripts/overseer/round.mjs docs/plans/v2.1/desktop/today/round.json --at <folder>`. In a fresh copy first `git fetch --deepen=600 origin ccr-07896cf2-bo0afd`: the clone does not hold the round's base. The website: build with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3199` beside `node docs/plans/v2.1/suggestions/notes/reader.mjs 3199`. The export wants a shop: `node docs/plans/v2.1/desktop/shop-front/stand-in.mjs 3198`.

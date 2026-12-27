@@ -1,5 +1,5 @@
 diff --git a/app/(app)/prayers/today/loading.tsx b/app/(app)/prayers/today/loading.tsx
-index 5f5ba5c59..ed1008ae7 100644
+index 5f5ba5c5963eaf1f7db88ae2b28f265bdcfb49a7..ed1008ae7ca622d2818bfaab36a1cde89a28944d 100644
 --- a/app/(app)/prayers/today/loading.tsx
 +++ b/app/(app)/prayers/today/loading.tsx
 @@ -1,74 +1,28 @@
@@ -92,7 +92,7 @@ index 5f5ba5c59..ed1008ae7 100644
    return (
      <AfterAMoment>
 diff --git a/app/(app)/prayers/today/page.tsx b/app/(app)/prayers/today/page.tsx
-index 9e1ff26bf..8c2e7fa3a 100644
+index 9e1ff26bfc1a3a0c343358a4fc68ec9dd39bb66d..8c2e7fa3a53ffc7841fdcd598c284d284fcf2a18 100644
 --- a/app/(app)/prayers/today/page.tsx
 +++ b/app/(app)/prayers/today/page.tsx
 @@ -1,7 +1,15 @@
@@ -158,7 +158,7 @@ index 9e1ff26bf..8c2e7fa3a 100644
    );
  }
 diff --git a/app/globals.css b/app/globals.css
-index ccfc16739..939b93f61 100644
+index ccfc167393bb2b67ce353151b8e964dccd5f86c7..939b93f61810038b23ee164953b27cedb36a9468 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -2602,15 +2602,21 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
@@ -405,7 +405,7 @@ index ccfc16739..939b93f61 100644
   * The calendar the website draws for the day of the visit (lib/calendar/serverDay.server.ts) is never shown to a reader
   * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later. The
 diff --git a/components/nav/AppNav.tsx b/components/nav/AppNav.tsx
-index ac3423bd4..e958aa619 100644
+index ac3423bd4dbb4457393d4e08b885507fcfb1e606..e958aa619693a25f9ebb6998fd16c82a3079460f 100644
 --- a/components/nav/AppNav.tsx
 +++ b/components/nav/AppNav.tsx
 @@ -123,7 +123,9 @@ export function AppNav() {
@@ -420,7 +420,7 @@ index ac3423bd4..e958aa619 100644
        {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
            website's bar comes in"): the line fades, and the ground covers before a word can reach it. On the front page
 diff --git a/components/prayers/DayTimeline.tsx b/components/prayers/DayTimeline.tsx
-index ed273a450..882458c76 100644
+index ed273a450484d5c5ce652913d31e545896201c52..882458c76acb19aef293503206bbee6d9ed14152 100644
 --- a/components/prayers/DayTimeline.tsx
 +++ b/components/prayers/DayTimeline.tsx
 @@ -1,7 +1,7 @@
@@ -473,7 +473,7 @@ index ed273a450..882458c76 100644
    if (variant === "hours") {
      const slots = hoursTimeline();
 diff --git a/components/prayers/PrayersTodayClient.tsx b/components/prayers/PrayersTodayClient.tsx
-index 3297143ce..3e23455ec 100644
+index 3297143ceea55c3c9c8496b79dd1a2f6c3d6e6e8..3e23455ec02600db5d8268514ce12ed07f6da802 100644
 --- a/components/prayers/PrayersTodayClient.tsx
 +++ b/components/prayers/PrayersTodayClient.tsx
 @@ -20,7 +20,6 @@ import { TodayDiptychs } from "@/components/prayers/TodayDiptychs";
@@ -669,7 +669,7 @@ index 3297143ce..3e23455ec 100644
            <TodayHeading id="today-heart">{t("prayers.jesusPrayer")}</TodayHeading>
  
 diff --git a/components/prayers/TodayHourRule.tsx b/components/prayers/TodayHourRule.tsx
-index 189e41533..5e578ba81 100644
+index 189e415334981074d41c9c527aac40e35c37655d..5e578ba818b2add2a3b8b980b2d63e72d5bf9beb 100644
 --- a/components/prayers/TodayHourRule.tsx
 +++ b/components/prayers/TodayHourRule.tsx
 @@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
@@ -841,7 +841,7 @@ index 189e41533..5e578ba81 100644
    );
  }
 diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
-index b53e4a2a9..feea689c9 100644
+index b53e4a2a9e7b8b5902691aa4345a3437ea175ece..feea689c994f5b022ee4476de6cf289bb7d45ded 100644
 --- a/components/today/ChurchTodayRail.tsx
 +++ b/components/today/ChurchTodayRail.tsx
 @@ -21,6 +21,7 @@ import type { SaintBrief } from "@/lib/saints/brief";
@@ -962,7 +962,7 @@ index b53e4a2a9..feea689c9 100644
                  <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
 new file mode 100644
-index 000000000..352b560ef
+index 0000000000000000000000000000000000000000..352b560effa94ea9fb12695c046d4c13950b9678
 --- /dev/null
 +++ b/components/today/FirstScreen.tsx
 @@ -0,0 +1,291 @@
@@ -1259,7 +1259,7 @@ index 000000000..352b560ef
 +}
 diff --git a/components/today/GreetingHeader.tsx b/components/today/GreetingHeader.tsx
 deleted file mode 100644
-index ac5897d2f..000000000
+index ac5897d2f176f645bf1367a001daa2560f0da05a..0000000000000000000000000000000000000000
 --- a/components/today/GreetingHeader.tsx
 +++ /dev/null
 @@ -1,213 +0,0 @@
@@ -1477,7 +1477,7 @@ index ac5897d2f..000000000
 -  );
 -}
 diff --git a/components/today/NameDayCard.tsx b/components/today/NameDayCard.tsx
-index b1433ab06..99f5697b3 100644
+index b1433ab06c71a0980faabe8191e82f22a8f2d514..99f5697b3ad38f224d149e437a9aefbcea52ecb8 100644
 --- a/components/today/NameDayCard.tsx
 +++ b/components/today/NameDayCard.tsx
 @@ -24,13 +24,14 @@ import { apiFetch } from "@/lib/api/client";
@@ -1517,7 +1517,7 @@ index b1433ab06..99f5697b3 100644
      void (async () => {
 diff --git a/components/today/NativityFastCard.tsx b/components/today/NativityFastCard.tsx
 deleted file mode 100644
-index 8c85be4e4..000000000
+index 8c85be4e4c41e610699e575e41a8be13f9a29933..0000000000000000000000000000000000000000
 --- a/components/today/NativityFastCard.tsx
 +++ /dev/null
 @@ -1,20 +0,0 @@
@@ -1543,7 +1543,7 @@ index 8c85be4e4..000000000
 -}
 diff --git a/components/today/NativityStarCard.tsx b/components/today/NativityStarCard.tsx
 deleted file mode 100644
-index 4b844f22d..000000000
+index 4b844f22d1b6a8602ed5971531f5dfcb9dce1485..0000000000000000000000000000000000000000
 --- a/components/today/NativityStarCard.tsx
 +++ /dev/null
 @@ -1,200 +0,0 @@
@@ -1748,7 +1748,7 @@ index 4b844f22d..000000000
 -  );
 -}
 diff --git a/components/today/PrayNowCard.tsx b/components/today/PrayNowCard.tsx
-index bd2f68d47..897093622 100644
+index bd2f68d470ce900fed88e93655e2d3d584b020b8..897093622f51a097dbc1f88f847f0c7f3bb6f1c0 100644
 --- a/components/today/PrayNowCard.tsx
 +++ b/components/today/PrayNowCard.tsx
 @@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
@@ -1786,7 +1786,7 @@ index bd2f68d47..897093622 100644
    const now: HourRuleId = ruleId ?? "morning";
 diff --git a/components/today/TodayGreeting.tsx b/components/today/TodayGreeting.tsx
 deleted file mode 100644
-index 8857fd075..000000000
+index 8857fd075172cb7fda83e27b371e2407046e6d1d..0000000000000000000000000000000000000000
 --- a/components/today/TodayGreeting.tsx
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -1806,7 +1806,7 @@ index 8857fd075..000000000
 -  return <GreetingHeader verses={verses} star={<NativityFastCard className="day-lead-star" />} />;
 -}
 diff --git a/components/today/TodayMobileV3.tsx b/components/today/TodayMobileV3.tsx
-index b9e21a755..a165b34b2 100644
+index b9e21a755a78bd99bd7055e318501a567bacabde..a165b34b2a2d7a877b54dddc983be113dac63709 100644
 --- a/components/today/TodayMobileV3.tsx
 +++ b/components/today/TodayMobileV3.tsx
 @@ -5,7 +5,7 @@ import { PrayRail } from "./PrayNowCard";
@@ -1894,7 +1894,7 @@ index b9e21a755..a165b34b2 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..120c5cdd1
+index 0000000000000000000000000000000000000000..120c5cdd18ae83f14818a0dd683667be010c1979
 --- /dev/null
 +++ b/components/today/first-screen.css
 @@ -0,0 +1,403 @@
@@ -2302,7 +2302,7 @@ index 000000000..120c5cdd1
 + }
 +}
 diff --git a/lib/credits/__tests__/saintPictures.test.ts b/lib/credits/__tests__/saintPictures.test.ts
-index f671ac9ac..82a0a1192 100644
+index f671ac9aca366cec7cf60cf39cf5f8eebe32bf1e..82a0a1192972034c4fafa6614863c4f63467a6ed 100644
 --- a/lib/credits/__tests__/saintPictures.test.ts
 +++ b/lib/credits/__tests__/saintPictures.test.ts
 @@ -129,7 +129,7 @@ describe("the saints' pictures that ask for their maker to be named", () => {
@@ -2315,7 +2315,7 @@ index f671ac9ac..82a0a1192 100644
        "components/today/SaintWindow.tsx": "<PictureCreditNote src={picture?.src} />",
        "components/community/profile/ProfileCard.tsx": "<PictureCreditNote src={facts?.icon} />",
 diff --git a/lib/email/kitLetters.ts b/lib/email/kitLetters.ts
-index eb41b9d94..66847d58e 100644
+index eb41b9d94720addf573a485fda5a8c359b6d1a52..66847d58eb7f17f97f249390ac83629d36032e50 100644
 --- a/lib/email/kitLetters.ts
 +++ b/lib/email/kitLetters.ts
 @@ -40,9 +40,9 @@ export const KIT_ASSETS: Assets = { cross: site("/email/cross.png") };
@@ -2331,7 +2331,7 @@ index eb41b9d94..66847d58e 100644
   * redraws those two byte for byte.
   */
 diff --git a/lib/email/retention/letters.ts b/lib/email/retention/letters.ts
-index ca3b77a5f..dcdfaa430 100644
+index ca3b77a5f00d3ab65123467958a68f26f88ef407..dcdfaa4304b440b05df5f6b92bc8014f52c9ef11 100644
 --- a/lib/email/retention/letters.ts
 +++ b/lib/email/retention/letters.ts
 @@ -75,7 +75,7 @@ export type LetterDay = EmailDay & {
@@ -2344,7 +2344,7 @@ index ca3b77a5f..dcdfaa430 100644
   * that names the calendar names this one). Nothing in here is said to the
   * reader unless a look says it.
 diff --git a/lib/i18n/__tests__/serverLocale.test.ts b/lib/i18n/__tests__/serverLocale.test.ts
-index 92d1ed75a..bc9f00642 100644
+index 92d1ed75a3ff46abb576d2ab249ec465ee67c42b..bc9f00642fa9e73f6e6a2447a2704bad3044a554 100644
 --- a/lib/i18n/__tests__/serverLocale.test.ts
 +++ b/lib/i18n/__tests__/serverLocale.test.ts
 @@ -39,6 +39,7 @@ const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
@@ -2356,7 +2356,7 @@ index 92d1ed75a..bc9f00642 100644
  
  /** What the apps leave out (scripts/native-build.mjs, STASH_PATHS), as paths. */
 diff --git a/lib/i18n/__tests__/serverWords.test.ts b/lib/i18n/__tests__/serverWords.test.ts
-index 074b6dcdd..9db9354c3 100644
+index 074b6dcddd200b21a29aa5af4a243a928eda7410..9db9354c3592e85bd024d401e0c82b38668d99d2 100644
 --- a/lib/i18n/__tests__/serverWords.test.ts
 +++ b/lib/i18n/__tests__/serverWords.test.ts
 @@ -40,6 +40,7 @@ const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
@@ -2368,7 +2368,7 @@ index 074b6dcdd..9db9354c3 100644
  };
  
 diff --git a/lib/nav/__tests__/barGround.test.ts b/lib/nav/__tests__/barGround.test.ts
-index c4d9b9706..5e55a75c6 100644
+index c4d9b970697a676801319da33503dd59ebe0ebf9..5e55a75c627c22ef78db13aa599169ac1de7ff11 100644
 --- a/lib/nav/__tests__/barGround.test.ts
 +++ b/lib/nav/__tests__/barGround.test.ts
 @@ -396,7 +396,7 @@ describe("the bar that wears it", () => {
@@ -2412,7 +2412,7 @@ index c4d9b9706..5e55a75c6 100644
      // Nothing of it moves by itself: the page and the driver say where it stands.
      expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);
 diff --git a/lib/nav/__tests__/oneTopBar.test.ts b/lib/nav/__tests__/oneTopBar.test.ts
-index 1eb17f717..12744d112 100644
+index 1eb17f717c721f7cf26477344a56dada1d3c9a4a..12744d1129a0c500653fa10cbcfbd3a48e736453 100644
 --- a/lib/nav/__tests__/oneTopBar.test.ts
 +++ b/lib/nav/__tests__/oneTopBar.test.ts
 @@ -123,9 +123,8 @@ describe("the phone's tab bar", () => {
@@ -2428,7 +2428,7 @@ index 1eb17f717..12744d112 100644
  
    it("opens the upgrade sheet from Today's pill, as on the other four tabs", () => {
 diff --git a/lib/nav/__tests__/tabBarOnALook.test.ts b/lib/nav/__tests__/tabBarOnALook.test.ts
-index 5a2f60ab5..c5cf2dde5 100644
+index 5a2f60ab5b2fb8ff093cf5a6ce6fa465efb644ab..c5cf2dde5b239cac51e977441496c11858d6f6c4 100644
 --- a/lib/nav/__tests__/tabBarOnALook.test.ts
 +++ b/lib/nav/__tests__/tabBarOnALook.test.ts
 @@ -102,14 +102,14 @@ describe("the tab bar on a look", () => {
@@ -2449,7 +2449,7 @@ index 5a2f60ab5..c5cf2dde5 100644
  });
  
 diff --git a/lib/onboarding/__tests__/fastNotApplied.test.ts b/lib/onboarding/__tests__/fastNotApplied.test.ts
-index 4961389b3..3d2df867c 100644
+index 4961389b3d6770fa8ad7e16b473899113b9b06ab..3d2df867c274db198f0f34fd9ee9901b342ce6ad 100644
 --- a/lib/onboarding/__tests__/fastNotApplied.test.ts
 +++ b/lib/onboarding/__tests__/fastNotApplied.test.ts
 @@ -41,13 +41,10 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
@@ -2469,7 +2469,7 @@ index 4961389b3..3d2df867c 100644
      expect(read("components/prayers/TodayMasthead.tsx")).toContain("{!fastApplies ? null : day ? (");
      expect(read("components/prayers/PrayersTodayClient.tsx")).toContain('fast: fastApplies ? day.fast.kind : "normal",');
 diff --git a/lib/onboarding/__tests__/openStep.test.ts b/lib/onboarding/__tests__/openStep.test.ts
-index d6b2c366c..3a91ff0c5 100644
+index d6b2c366c13a5447e47c6e4bf7f9b2479480d4a6..3a91ff0c5c7ab79c5ba93983ed949aac202fd7de 100644
 --- a/lib/onboarding/__tests__/openStep.test.ts
 +++ b/lib/onboarding/__tests__/openStep.test.ts
 @@ -77,7 +77,7 @@ describe("the week's card on Today", () => {
@@ -2482,7 +2482,7 @@ index d6b2c366c..3a91ff0c5 100644
  });
  
 diff --git a/lib/onboarding/__tests__/todayAsk.test.ts b/lib/onboarding/__tests__/todayAsk.test.ts
-index 0b06f58a5..088a825cb 100644
+index 0b06f58a51a3d9f4dce5cf360d08aec27e352aeb..088a825cbe65cd9f390d7b8cc1ec39955333d55a 100644
 --- a/lib/onboarding/__tests__/todayAsk.test.ts
 +++ b/lib/onboarding/__tests__/todayAsk.test.ts
 @@ -101,7 +101,7 @@ describe("where it stands", () => {
@@ -2495,7 +2495,7 @@ index 0b06f58a5..088a825cb 100644
    });
  
 diff --git a/lib/prayers/__tests__/designsTwo.test.ts b/lib/prayers/__tests__/designsTwo.test.ts
-index 42b0516e6..58840af85 100644
+index 42b0516e6ee555ac8519a58c04116341ba1ad955..58840af855a4ab2fa05074129712ccd9dadbc23f 100644
 --- a/lib/prayers/__tests__/designsTwo.test.ts
 +++ b/lib/prayers/__tests__/designsTwo.test.ts
 @@ -76,18 +76,20 @@ describe("a prayer's page", () => {
@@ -2577,7 +2577,7 @@ index 42b0516e6..58840af85 100644
      const rail = read("components/today/ChurchTodayRail.tsx");
      expect(rail).toContain('const bone = row && "lg:min-h-[235px]";');
 diff --git a/lib/prayers/__tests__/ruleForHour.test.ts b/lib/prayers/__tests__/ruleForHour.test.ts
-index 187f67ba2..c88a5f1ef 100644
+index 187f67ba2221c1a9b79d6532d65d64815fbe4663..c88a5f1ef3cc7d3216d2ee86c32818c60b3dd8e0 100644
 --- a/lib/prayers/__tests__/ruleForHour.test.ts
 +++ b/lib/prayers/__tests__/ruleForHour.test.ts
 @@ -5,7 +5,7 @@ import path from "node:path";
@@ -2641,7 +2641,7 @@ index 187f67ba2..c88a5f1ef 100644
      "Which rule a mark is filed under, split at noon on purpose. See the header of ruleForHour.ts.",
    "lib/streak/useStreak.ts":
 diff --git a/lib/prayers/dayTimeline.ts b/lib/prayers/dayTimeline.ts
-index fe710a853..48f783b29 100644
+index fe710a85312c724c98ac234c9a2427387de629d0..48f783b299c95aec367a6e505c8a9575ec99e0d9 100644
 --- a/lib/prayers/dayTimeline.ts
 +++ b/lib/prayers/dayTimeline.ts
 @@ -91,7 +91,7 @@ export function dayTimeline(): { part: DayPart; slots: TimelineSlot[] }[] {
@@ -2655,7 +2655,7 @@ index fe710a853..48f783b29 100644
  }
 +export const litNow = (now: Date) => litAt(now.getHours());
 diff --git a/lib/prayers/ruleForHour.ts b/lib/prayers/ruleForHour.ts
-index ea6e08bd2..987d2ab6d 100644
+index ea6e08bd24d8bda297cd407625e5ce12437f089f..987d2ab6d507fe931a523ddd3dc64909e6117dec 100644
 --- a/lib/prayers/ruleForHour.ts
 +++ b/lib/prayers/ruleForHour.ts
 @@ -1,6 +1,7 @@
@@ -2694,7 +2694,7 @@ index ea6e08bd2..987d2ab6d 100644
 +  return hour < 12 ? "morning" : "afternoon";
  }
 diff --git a/lib/prayers/suggest.ts b/lib/prayers/suggest.ts
-index 7b0238fc5..f09c4b3f2 100644
+index 7b0238fc51c268251334a1096b399d9d25023cb8..f09c4b3f22077cd5ce8706604c61e37c25dc021e 100644
 --- a/lib/prayers/suggest.ts
 +++ b/lib/prayers/suggest.ts
 @@ -5,7 +5,7 @@
@@ -2717,7 +2717,7 @@ index 7b0238fc5..f09c4b3f2 100644
    if (h >= EVENING_FROM_HOUR && h < NIGHT_FROM_HOUR) return "evening";
 diff --git a/lib/prayers/useHour.ts b/lib/prayers/useHour.ts
 new file mode 100644
-index 000000000..ca3f537a6
+index 0000000000000000000000000000000000000000..ca3f537a618e8df32bfac6f5bf4c3184d4324120
 --- /dev/null
 +++ b/lib/prayers/useHour.ts
 @@ -0,0 +1,50 @@
@@ -2772,7 +2772,7 @@ index 000000000..ca3f537a6
 +  return useSyncExternalStore(subscribe, read, none);
 +}
 diff --git a/lib/profile/patronEvent.ts b/lib/profile/patronEvent.ts
-index 3195e933e..da47e5b0b 100644
+index 3195e933e9bbe500af7b58127be07a4b7f7003ad..da47e5b0b813ecdf83b2265916481ce9f5101754 100644
 --- a/lib/profile/patronEvent.ts
 +++ b/lib/profile/patronEvent.ts
 @@ -37,6 +37,9 @@ export const PATRON_HOME = `/account/profile#${PATRON_ANCHOR}`;
@@ -2787,7 +2787,7 @@ index 3195e933e..da47e5b0b 100644
  
 diff --git a/lib/profile/useNameDayToday.ts b/lib/profile/useNameDayToday.ts
 new file mode 100644
-index 000000000..61cbd0814
+index 0000000000000000000000000000000000000000..61cbd0814fb079af187c15aee849c0a13768ff10
 --- /dev/null
 +++ b/lib/profile/useNameDayToday.ts
 @@ -0,0 +1,29 @@
@@ -2821,7 +2821,7 @@ index 000000000..61cbd0814
 +  return useSyncExternalStore(subscribe, read, () => false);
 +}
 diff --git a/lib/reader/__tests__/christmas.test.ts b/lib/reader/__tests__/christmas.test.ts
-index 490c3b903..03141a8b8 100644
+index 490c3b9033160dabec5a1586dbc75b608b10c796..03141a8b8a71eb7e30bcdc431d57e6e597698166 100644
 --- a/lib/reader/__tests__/christmas.test.ts
 +++ b/lib/reader/__tests__/christmas.test.ts
 @@ -213,8 +213,7 @@ describe("the look", () => {
@@ -2835,7 +2835,7 @@ index 490c3b903..03141a8b8 100644
      expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link={active ? "lit" : ""}');
    });
 diff --git a/lib/reading/__tests__/nativity.test.ts b/lib/reading/__tests__/nativity.test.ts
-index ead93a463..3531f2906 100644
+index ead93a463c895e03c5a8ae341404656cfd56cb56..3531f290685b7d2e72073706e733c33016ee579c 100644
 --- a/lib/reading/__tests__/nativity.test.ts
 +++ b/lib/reading/__tests__/nativity.test.ts
 @@ -1,9 +1,7 @@
@@ -2969,7 +2969,7 @@ index ead93a463..3531f2906 100644
 +  expect(getPath("nativity")?.days).toHaveLength(40);
  });
 diff --git a/lib/reading/nativity.ts b/lib/reading/nativity.ts
-index d67c1f544..edfa97fdc 100644
+index d67c1f544ea8f48de443c5b2f683d7b54c7b217e..edfa97fdc7d6f1e194aa5531711a6d4e37d1a7df 100644
 --- a/lib/reading/nativity.ts
 +++ b/lib/reading/nativity.ts
 @@ -32,19 +32,6 @@ export function nativityFastAround(now: Date, style: "new" | "old"): [number, nu
@@ -2994,7 +2994,7 @@ index d67c1f544..edfa97fdc 100644
  /**
 diff --git a/lib/reading/nativityStar.ts b/lib/reading/nativityStar.ts
 deleted file mode 100644
-index 3afe43c8f..000000000
+index 3afe43c8fffb580eb53f0d756b31e71899a163b7..0000000000000000000000000000000000000000
 --- a/lib/reading/nativityStar.ts
 +++ /dev/null
 @@ -1,78 +0,0 @@
@@ -3078,7 +3078,7 @@ index 3afe43c8f..000000000
 -}));
 diff --git a/lib/reading/useNativityFastDay.ts b/lib/reading/useNativityFastDay.ts
 deleted file mode 100644
-index 2965e03bc..000000000
+index 2965e03bc4bb673de50a963a71e4ddba515357ee..0000000000000000000000000000000000000000
 --- a/lib/reading/useNativityFastDay.ts
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -3106,7 +3106,7 @@ index 2965e03bc..000000000
 -  return nativityFastDay(new Date(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 12), style);
 -}
 diff --git a/lib/reading/useNativityRow.ts b/lib/reading/useNativityRow.ts
-index da23b1c1d..aae1a2711 100644
+index da23b1c1d7e890d3a85c136c0c5924750978c17d..aae1a2711c6f74074a4bc35959eb81c3a9b98c1b 100644
 --- a/lib/reading/useNativityRow.ts
 +++ b/lib/reading/useNativityRow.ts
 @@ -1,62 +1,18 @@
@@ -3175,7 +3175,7 @@ index da23b1c1d..aae1a2711 100644
    return nativityRow(now, style, done, days);
  }
 diff --git a/lib/today/__tests__/churchToday.test.ts b/lib/today/__tests__/churchToday.test.ts
-index c2cd32803..ed5132483 100644
+index c2cd328030e440bd4c0675165f9905d360a0e0f5..ed51324838bfc7c20ad77b3524d6c2a3c41c0531 100644
 --- a/lib/today/__tests__/churchToday.test.ts
 +++ b/lib/today/__tests__/churchToday.test.ts
 @@ -408,15 +408,3 @@ describe("the saint's band in a right-to-left language", () => {
@@ -3196,7 +3196,7 @@ index c2cd32803..ed5132483 100644
 -});
 diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
 new file mode 100644
-index 000000000..efbd8bb4d
+index 0000000000000000000000000000000000000000..efbd8bb4d416738f1c13fa26c7e8f1d48308b5ef
 --- /dev/null
 +++ b/lib/today/__tests__/firstPaint.test.ts
 @@ -0,0 +1,271 @@
@@ -3472,7 +3472,7 @@ index 000000000..efbd8bb4d
 +  });
 +});
 diff --git a/lib/today/__tests__/greeting.test.ts b/lib/today/__tests__/greeting.test.ts
-index d7c379679..49d4b8171 100644
+index d7c37967906c92539dbd0a55d300f1e0b755581d..49d4b8171953f6d2bd2d38ba4aea0ddeb6e263df 100644
 --- a/lib/today/__tests__/greeting.test.ts
 +++ b/lib/today/__tests__/greeting.test.ts
 @@ -1,28 +1,19 @@
@@ -3636,7 +3636,7 @@ index d7c379679..49d4b8171 100644
    it("counts the days to the next Pascha from the Triodion, and says so on the day itself", () => {
 diff --git a/lib/today/__tests__/greetingRender.test.ts b/lib/today/__tests__/greetingRender.test.ts
 deleted file mode 100644
-index 0e74f6ea2..000000000
+index 0e74f6ea272ddf1ee06decd789a9a46525d33604..0000000000000000000000000000000000000000
 --- a/lib/today/__tests__/greetingRender.test.ts
 +++ /dev/null
 @@ -1,185 +0,0 @@
@@ -3827,7 +3827,7 @@ index 0e74f6ea2..000000000
 -});
 diff --git a/lib/today/__tests__/leadLineHalo.test.ts b/lib/today/__tests__/leadLineHalo.test.ts
 deleted file mode 100644
-index 82abe15aa..000000000
+index 82abe15aa1c0ddf99266234189b739fa4f34b77f..0000000000000000000000000000000000000000
 --- a/lib/today/__tests__/leadLineHalo.test.ts
 +++ /dev/null
 @@ -1,60 +0,0 @@
@@ -3892,7 +3892,7 @@ index 82abe15aa..000000000
 -  });
 -});
 diff --git a/lib/today/__tests__/prayRail.test.ts b/lib/today/__tests__/prayRail.test.ts
-index 96a8c6747..bdcb1b58d 100644
+index 96a8c674741143bd0bd0a7a619e440c25661ff11..bdcb1b58d587e60a9386d05f269c46445ad0a329 100644
 --- a/lib/today/__tests__/prayRail.test.ts
 +++ b/lib/today/__tests__/prayRail.test.ts
 @@ -114,7 +114,7 @@ describe("Pray, drawn", () => {
@@ -3906,7 +3906,7 @@ index 96a8c6747..bdcb1b58d 100644
      expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 new file mode 100644
-index 000000000..0d98fbce2
+index 0000000000000000000000000000000000000000..0d98fbce2f397a321d878e99ee1fff1f8887ecf3
 --- /dev/null
 +++ b/lib/today/firstPaint.ts
 @@ -0,0 +1,183 @@
@@ -4095,7 +4095,7 @@ index 000000000..0d98fbce2
 +].join("");
 diff --git a/lib/today/firstScreen.ts b/lib/today/firstScreen.ts
 new file mode 100644
-index 000000000..24cbb59d3
+index 0000000000000000000000000000000000000000..24cbb59d3a9d669597bfe26377dc6b60c549e0d1
 --- /dev/null
 +++ b/lib/today/firstScreen.ts
 @@ -0,0 +1,145 @@
@@ -4245,7 +4245,7 @@ index 000000000..24cbb59d3
 +  return was >= 0 ? was : list.push({ key, row }) - 1;
 +}
 diff --git a/lib/today/greeting.ts b/lib/today/greeting.ts
-index 52745356b..756a48274 100644
+index 52745356b05333391d413e6af7b9a191e0cadfbd..756a482740bb14fbd6fad92b9e2c56494f299c2b 100644
 --- a/lib/today/greeting.ts
 +++ b/lib/today/greeting.ts
 @@ -1,62 +1,22 @@
@@ -4387,7 +4387,7 @@ index 52745356b..756a48274 100644
  
 diff --git a/lib/today/hourVerse.server.ts b/lib/today/hourVerse.server.ts
 deleted file mode 100644
-index 9fb796a41..000000000
+index 9fb796a4196b82d656ef1587c4ad333d884b45ce..0000000000000000000000000000000000000000
 --- a/lib/today/hourVerse.server.ts
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -4419,7 +4419,7 @@ index 9fb796a41..000000000
 -}
 diff --git a/lib/today/useFirstName.ts b/lib/today/useFirstName.ts
 new file mode 100644
-index 000000000..e3949e1dc
+index 0000000000000000000000000000000000000000..e3949e1dc096b59b0a25894061e153f8ef19e33b
 --- /dev/null
 +++ b/lib/today/useFirstName.ts
 @@ -0,0 +1,18 @@
@@ -4442,7 +4442,7 @@ index 000000000..e3949e1dc
 +  return chosenName(readLocalSessionUser()).split(/\s+/)[0] || null;
 +}
 diff --git a/lib/ui/__tests__/arrivingImage.test.ts b/lib/ui/__tests__/arrivingImage.test.ts
-index 2f26fca41..4de86db01 100644
+index 2f26fca411ed949ef278ca2fd7332a274ec3a5ce..4de86db018d26939079fa5174151cf89d4edb02d 100644
 --- a/lib/ui/__tests__/arrivingImage.test.ts
 +++ b/lib/ui/__tests__/arrivingImage.test.ts
 @@ -87,7 +87,6 @@ const DRAWN = [
@@ -4462,7 +4462,7 @@ index 2f26fca41..4de86db01 100644
      // The calendar's day: the frame's size is set in the class list from the first frame, the day's first
      // saint at 72 by 96 on a computer (2.1, docs/plans/v2.1/calendar-revamp/).
 diff --git a/lib/ui/__tests__/clearBar.test.ts b/lib/ui/__tests__/clearBar.test.ts
-index 729df7910..96f55966a 100644
+index 729df791021170c341f0f9c4b5c0e0a753acb4e8..96f55966ab068603d3ce1baaf6599f065cfb8c68 100644
 --- a/lib/ui/__tests__/clearBar.test.ts
 +++ b/lib/ui/__tests__/clearBar.test.ts
 @@ -62,6 +62,7 @@ function clearBars(): Array<{ file: string; tag: string }> {
@@ -4482,7 +4482,7 @@ index 729df7910..96f55966a 100644
    "app/(app)/theology/path/[subject]/page.tsx": { file: "app/(app)/theology/path/[subject]/page.tsx", drawn: /<p\s+id="step-kicker"[\s\S]*?\{stepNumeral\(step\.n\)\}/ },
    "app/(app)/theology/[topic]/page.tsx": { file: "components/theology/TopicReader.tsx", drawn: /firstId=\{epigraph \? DOCTRINE_FIRST_WORDS : undefined\}[\s\S]*?id=\{epigraph \? undefined : DOCTRINE_FIRST_WORDS\}/ },
 diff --git a/lib/ui/__tests__/fifteenScreens.test.ts b/lib/ui/__tests__/fifteenScreens.test.ts
-index 03519df60..d9d0f0778 100644
+index 03519df60ff339c2f276cb7b4c66c2e7a3e75f58..d9d0f077875afbf6c56f8b97aabe3325b56e916b 100644
 --- a/lib/ui/__tests__/fifteenScreens.test.ts
 +++ b/lib/ui/__tests__/fifteenScreens.test.ts
 @@ -37,7 +37,7 @@ const WHITE = /(?<![\w/[-])bg-paper(?![\w/-])[^"'`]*text-night|text-night[^"'`]*
@@ -4515,7 +4515,7 @@ index 03519df60..d9d0f0778 100644
    });
  
 diff --git a/lib/ui/__tests__/gateRunOne.test.ts b/lib/ui/__tests__/gateRunOne.test.ts
-index 4c811b72b..4cd663917 100644
+index 4c811b72bee41425ec98c320f2f798868dbf4e38..4cd663917ffe84a64cdfc710d8b9061a884e5ee3 100644
 --- a/lib/ui/__tests__/gateRunOne.test.ts
 +++ b/lib/ui/__tests__/gateRunOne.test.ts
 @@ -112,7 +112,7 @@ describe("a finger's 44px", () => {
@@ -4528,7 +4528,7 @@ index 4c811b72b..4cd663917 100644
        expect(src, href).toContain(`<Link href="${href}" className={\`\${TALL} \${QUIET_LINK}\`}>`);
      }
 diff --git a/lib/ui/__tests__/wordsOnPicturesMends.test.ts b/lib/ui/__tests__/wordsOnPicturesMends.test.ts
-index 34af8f9b5..358a4c2ed 100644
+index 34af8f9b5ac1c24da3cbe195289a3a3885906a33..358a4c2edd3c4438b2413f531358d0b2fc1bbba0 100644
 --- a/lib/ui/__tests__/wordsOnPicturesMends.test.ts
 +++ b/lib/ui/__tests__/wordsOnPicturesMends.test.ts
 @@ -60,19 +60,14 @@ describe("words over pictures, mended", () => {
@@ -4557,7 +4557,7 @@ index 34af8f9b5..358a4c2ed 100644
    it("An event's Thread map: its home city in the corner at 80% on every palette", () => {
 diff --git a/lib/ui/useIsoLayoutEffect.ts b/lib/ui/useIsoLayoutEffect.ts
 new file mode 100644
-index 000000000..bdd4578af
+index 0000000000000000000000000000000000000000..bdd4578af4732866e2c471131fd2ed80aa548225
 --- /dev/null
 +++ b/lib/ui/useIsoLayoutEffect.ts
 @@ -0,0 +1,4 @@
@@ -4566,7 +4566,7 @@ index 000000000..bdd4578af
 +/** Before the paint in a browser; on the server, where there is no layout to read, nothing. */
 +export const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 diff --git a/lib/widget/__tests__/tip.test.ts b/lib/widget/__tests__/tip.test.ts
-index bdb7b5210..dcf018ce6 100644
+index bdb7b52105a80ec05336b054e7a1dd8e4e4fee95..dcf018ce6b56743542e4f4a1a4a4bc8d6b30c27c 100644
 --- a/lib/widget/__tests__/tip.test.ts
 +++ b/lib/widget/__tests__/tip.test.ts
 @@ -153,7 +153,7 @@ describe("what the tip says is true", () => {
@@ -21913,7 +21913,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
-index 30a1d923b..8ec45d733 100644
+index 30a1d923b67c66ab9a2af6aff919971a78d7fe01..8ec45d733c03095879d69b93bdd1df064655520f 100644
 --- a/scripts/export-walk.mjs
 +++ b/scripts/export-walk.mjs
 @@ -1795,9 +1795,10 @@ await section(23, async () => {
@@ -22026,7 +22026,7 @@ index 30a1d923b..8ec45d733 100644
          .map((l) => l.replace(/\s+/g, " ").trim())
          .filter((l) => l.split(" ").length >= 3),
 diff --git a/scripts/theme-pictures.mjs b/scripts/theme-pictures.mjs
-index 58249f9ad..c44116127 100644
+index 58249f9ad41e68b3a08ec47bf00fe17cfef64f5e..c44116127bbdffcc016160888bdf8acdf0f041ef 100644
 --- a/scripts/theme-pictures.mjs
 +++ b/scripts/theme-pictures.mjs
 @@ -352,7 +352,7 @@ function stitchHead(color = "#b21f2d", dark = "#2a2320") {
