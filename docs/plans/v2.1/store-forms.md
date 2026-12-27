@@ -13,7 +13,7 @@ The forms must match the page. On December 27 two of its sentences were found no
 1. **The prayer rope: "Nothing new is recorded."** Since the rope came back (December 19 in the code, December 26 on the website), each rope prayed to its end was kept on the device, and sent to the account of a reader who was signed in. Nothing ever read it. Now nothing is kept, and a session begun since December 19 is sent nowhere (`lib/prayers/rope.ts`, `readRopeSessions` in `lib/prayers/storage.ts`). The few rows that reached accounts since are the Overseer's to bring to Edgar.
 2. **The internet address: "Your IP itself is not stored."** The guard against floods wrote it into its own table for about an hour. Now it writes a scramble that only our server can make, and another one each day (`ipKey`, `lib/security/ratelimit.ts`).
 
-Both are in 2.1's build. The website has them from its next round (`desktop/page-true/page-true.patch`): **until that is live, the page is still not true there.**
+Both are in 2.1's builds, and on the website since December 27, 16:54 UTC. **So the page is true in both places, and the forms can be filled in from it.**
 
 ## Google Play: "Data safety"
 
