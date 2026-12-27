@@ -208,54 +208,94 @@ We recommend: **yes.** The Church's own list keeps him.
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
+## Bulgaria
+
+The line follows the Church of Bulgaria's own pages: 33 men, from Patriarch Daniil back to Joseph, its first archbishop, in 870.
+
+**46. The first archbishop, 870.** The Church's list and its history call him Joseph, after an old tale. The Orthodox Encyclopedia of Moscow calls him Stephen, and says that one copy of the tale has Joseph. Do we begin the line with Joseph?
+We recommend: **yes.** It is the name that his own Church prints.
+☐ Yes ☐ No: ____
+
+**47. The archbishops of Ohrid, 1019 to 1767.** The Church's list has the Patriarchs who sat in Ohrid until 1018. In that year the Emperor took the city, and set an archbishop there. The list names only the three best known of these archbishops, Theophylact among them, and it goes on in Tarnovo in 1186. Do we leave these archbishops out, as the list does, and say in one line that Ohrid had its own archbishops then?
+We recommend: **yes.** The line is the Church's own list.
+☐ Yes ☐ No: ____
+
+**48. George, John and Gregory.** The encyclopedia has a George (about 878) after the first archbishop, and a John (1018) as the last Patriarch in Ohrid. The Church's own page on the diocese of Tarnovo has a Gregory after St. Joachim I, in the 13th century. The Church's list has none of the three. Do we leave them out?
+We recommend: **yes.** Our record keeps their names, and where each one stands.
+☐ Yes ☐ No: ____
+
+**49. The years 1394 to 1872.** The Turks had taken Tarnovo, and St. Euthymius was sent into exile. There was no Bulgarian Patriarch or Exarch again until 1872. Do we name nobody for these years, and say why in one line?
+We recommend: **yes.** The Church's list names nobody.
+☐ Yes ☐ No: ____
+
+**50. The years 1915 to 1945, and 1948 to 1953.** There was no Exarch or Patriarch. The Holy Synod governed, under a president whom it elected. Do we name no head for these years, and say so in one line?
+We recommend: **yes.** The Church's pages count its Exarchs and its Patriarchs alone.
+☐ Yes ☐ No: ____
+
+**51. Metropolitan Pimen, 1996 to 1998.** Those who had separated from the Holy Synod elected him Patriarch in 1996, while Maxim was Patriarch. In 1998 he gave up the claim. Do we leave him out?
+We recommend: **yes, leave him out.** The Church does not count him.
+☐ Yes ☐ No: ____
+
+**52. Macarius (13th century) and Joachim III (about 1283 to 1300).** The Synodikon of Tsar Boril, the medieval Church's book of commemoration, calls Macarius a hieromartyr. St. Paisius of Hilandar writes that Joachim III was a true saint, unjustly accused and killed. No calendar we read has either of them. Do we leave both without "St."?
+We recommend: **yes, without it,** until a calendar in use has them.
+☐ Yes ☐ No: ____
+
+**53. A St. Gregory and a St. Joannicius.** The Church's calendar has a St. Gregory, Bishop of Bulgaria, on January 8, and does not say when he lived. A Greek calendar says that he died in 1012, and the line's Patriarch Gregory is of the 10th century. The Greek calendar also has a St. Joannicius, Archbishop of Tarnovo, of the 13th century, on January 14, and the line's two of that name are of the 14th. Do we leave all three without "St."?
+We recommend: **yes, without it.** Nothing we read says that they are the same men.
+☐ Yes ☐ No: ____
+
+**54. The picture of St. Boris, who had Bulgaria baptized.** His day is May 2. The picture meant for this line's page is from a copy of the Didactic Gospel, made in the 12th century. The encyclopedia calls it his oldest picture. Some scholars see in it another St. Boris, the brother of St. Gleb. Do we show it, and say that it is St. Boris of Bulgaria "by tradition"?
+We recommend: **yes.**
+☐ Yes ☐ No, take another picture
+
 ## Russia
 
-**46. The first Metropolitan.** The Russian Church's list begins with St. Michael (988 to 992), and honors him as its first Metropolitan. The encyclopedia says that his life as it is told has the nature of a legend, and one scholar begins the list with a Theophylact. Do we begin with St. Michael?
+**55. The first Metropolitan.** The Russian Church's list begins with St. Michael (988 to 992), and honors him as its first Metropolitan. The encyclopedia says that his life as it is told has the nature of a legend, and one scholar begins the list with a Theophylact. Do we begin with St. Michael?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**47. Three Metropolitans at once, 1380 to 1390.** The list has Cyprian, Pimen and Dionysius together, as Constantinople consecrated each in his turn. Do we keep the three?
+**56. Three Metropolitans at once, 1380 to 1390.** The list has Cyprian, Pimen and Dionysius together, as Constantinople consecrated each in his turn. Do we keep the three?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**48. Dionysius (1384 to 1385).** The list calls him holy, and the Russian calendar has him on June 26, as Archbishop of Suzdal. The Synod's list of October 22, 2026, of the heads of the Church who are glorified, does not name him. Do we show him as "St."?
+**57. Dionysius (1384 to 1385).** The list calls him holy, and the Russian calendar has him on June 26, as Archbishop of Suzdal. The Synod's list of October 22, 2026, of the heads of the Church who are glorified, does not name him. Do we show him as "St."?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**49. Nicholas (1093 to 1104).** The list calls him holy, and the service to All Saints of Russia names him. The Synod's list does not. Do we leave him without "St."?
+**58. Nicholas (1093 to 1104).** The list calls him holy, and the service to All Saints of Russia names him. The Synod's list does not. Do we leave him without "St."?
 We recommend: **yes, without it.**
 ☐ Yes ☐ No: ____
 
-**50. Isidore (1436 to 1441).** He signed the union of Florence, and was deposed in Moscow. The Church's list keeps him, and calls him the Metropolitan and cardinal. Do we keep him, without "St."?
+**59. Isidore (1436 to 1441).** He signed the union of Florence, and was deposed in Moscow. The Church's list keeps him, and calls him the Metropolitan and cardinal. Do we keep him, without "St."?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**51. Ignatius (1605 to 1606).** The False Dmitry made him Patriarch, and he lost the rank. The Church counts its Patriarchs without him: Kirill is the sixteenth. Do we leave him out?
+**60. Ignatius (1605 to 1606).** The False Dmitry made him Patriarch, and he lost the rank. The Church counts its Patriarchs without him: Kirill is the sixteenth. Do we leave him out?
 We recommend: **yes, leave him out.**
 ☐ Yes ☐ No: ____
 
-**52. The years 1700 to 1917.** There was no Patriarch. A locum tenens kept the see until 1721, and then the Holy Synod governed the Church. Do we name nobody for these years, and say why in one line?
+**61. The years 1700 to 1917.** There was no Patriarch. A locum tenens kept the see until 1721, and then the Holy Synod governed the Church. Do we name nobody for these years, and say why in one line?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**53. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
+**62. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
 ## Serbia
 
-**54. Jovan, Marko and Pavle of Smederevo, between 1463 and 1557.** The Church's printed list counts these three among its Patriarchs, and gives them their own titles: an archbishop and two metropolitans. The third was condemned by Councils at Ohrid in 1532 and 1541. A Bishop's book of all the Serbian hierarchs, and an encyclopedia, have three others as Patriarchs instead: Danilo IV (1406), Theophanes (1446) and Nikanor (1550 to 1557), and say that little is known of them. Do we keep the Church's printed list?
+**63. Jovan, Marko and Pavle of Smederevo, between 1463 and 1557.** The Church's printed list counts these three among its Patriarchs, and gives them their own titles: an archbishop and two metropolitans. The third was condemned by Councils at Ohrid in 1532 and 1541. A Bishop's book of all the Serbian hierarchs, and an encyclopedia, have three others as Patriarchs instead: Danilo IV (1406), Theophanes (1446) and Nikanor (1550 to 1557), and say that little is known of them. Do we keep the Church's printed list?
 We recommend: **yes.** By either count the Patriarch of today is the forty-sixth.
 ☐ Yes ☐ No: ____
 
-**55. The years 1766 to 1920.** The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head: the Metropolitans in Serbia and in Montenegro, and at Karlovci six who were called Serbian Patriarch (1848 to 1913). The Church's printed list names none of them in this line. Do we do the same, and say why in one line?
+**64. The years 1766 to 1920.** The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head: the Metropolitans in Serbia and in Montenegro, and at Karlovci six who were called Serbian Patriarch (1848 to 1913). The Church's printed list names none of them in this line. Do we do the same, and say why in one line?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**56. Joanikije I (1272 to 1276).** The encyclopedia's list marks him as a saint. Its own article says that no source calls him one, and the Serbian lists of saints do not have him. Do we leave him without "St."?
+**65. Joanikije I (1272 to 1276).** The encyclopedia's list marks him as a saint. Its own article says that no source calls him one, and the Serbian lists of saints do not have him. Do we leave him without "St."?
 We recommend: **yes, without it.**
 ☐ Yes ☐ No: ____
 
-**57. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
+**66. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
