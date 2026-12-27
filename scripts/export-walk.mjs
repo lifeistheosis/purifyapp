@@ -12506,6 +12506,71 @@ await section(86, async () => {
   await Promise.all([1, 2, 3].map(async () => { while (left.length) await walk(left.shift()); }));
   for (const says of wrong) console.log(`        ${says}`);
   must(looked === langs.length * PHONES.length && wrong.length === 0, `it is whole and clear of the bars, ${looked} times over: ${langs.length} languages on ${PHONES.length} screens`);
+
+  // And every step after it, walked as a reader walks them: the button at a step's foot is whole, clear of the bar, and
+  // nothing has to be scrolled to reach it. "Where are you coming from?" is asked again with its answer picked, when its
+  // line and Continue come: on the least phone Continue stood under the home line until December 27.
+  const STEPS = ["today", "prayer", "account", "background", "background, answered", "church", "church, answered", "intent, answered", "week"];
+  const PATH = [[393, 852, 59, 34], [375, 812, 50, 34], [360, 800, 32, 24], [360, 720, 32, 24]];
+  const low = [];
+  const seen = new Set();
+  const along = async (lang) => {
+    const mark = JSON.stringify({ at: "today", from: "welcome", route: "new", seen: [] });
+    const { ctx, page } = await open({ width: 393, height: 852, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
+    let step = "today";
+    try {
+      const cdp = await ctx.newCDPSession(page);
+      const on = (name) => page.locator(`[data-first-steps="${name}"]`);
+      const foot = () => page.locator("[data-first-steps] [data-first-screen] button.bg-paper:not(.ob-pill):visible").last();
+      const look = async (name) => {
+        step = name;
+        await on(name.split(",")[0]).waitFor({ state: "visible", timeout: 25000 });
+        await page.waitForTimeout(1300);
+        for (const [width, height, top, bottom] of PATH) {
+          await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(150);
+          const at = await page.evaluate(() => {
+            const steps = document.querySelector("[data-first-steps]");
+            const button = [...steps.querySelectorAll("[data-first-screen] button")].filter((b) => !b.closest(".fs-top") && b.getClientRects().length).at(-1);
+            return { says: button?.innerText.trim() ?? "", foot: button ? innerHeight - button.getBoundingClientRect().bottom : -1, scrolls: steps.scrollHeight - steps.clientHeight };
+          });
+          seen.add(`${lang} ${name} ${width}x${height}`);
+          const clear = at.foot - bottom;
+          // The eleven of "What are you looking for?" scroll by design, behind a button that stays.
+          if (name.startsWith("intent")) at.scrolls = 0;
+          if (clear < 16 || at.scrolls > 0) low.push(`${lang}, ${name}, ${width}x${height}: "${at.says}" ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
+          if (lang === "ka" && height === 720) await page.screenshot({ path: path.join(SHOTS, `first-step-${name.replace(", ", "-")}-${lang}-720.png`) });
+        }
+      };
+      await go(page, "/");
+      await look("today");
+      await foot().tap();
+      await look("prayer");
+      await foot().tap();
+      await look("account");
+      await page.locator("[data-first-steps] [data-first-screen] button:visible").last().tap();
+      await look("background");
+      await page.locator("[data-first-steps] .ob-pill").first().tap();
+      await look("background, answered");
+      await foot().tap();
+      await look("church");
+      await page.locator("[data-first-steps] .fs-list button").nth(1).tap();
+      await look("church, answered");
+      await foot().tap();
+      await on("intent").waitFor({ state: "visible", timeout: 15000 });
+      await page.locator("[data-first-steps] .fs-all li > button").first().tap();
+      await look("intent, answered");
+      await foot().tap();
+      await look("week");
+    } catch (e) {
+      low.push(`${lang}: the walk stopped at "${step}" (${firstLine(e)})`);
+    }
+    await ctx.close();
+  };
+  await Promise.all(["en", "el", "ka", "ar"].map(along));
+  for (const says of low) console.log(`        ${says}`);
+  must(seen.size === 4 * STEPS.length * PATH.length && low.length === 0, `and so is the button of every step after it, ${seen.size} times over: ${STEPS.length} steps, 4 languages, ${PATH.length} phones`);
 });
 
 await browser.close();

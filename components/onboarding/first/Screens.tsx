@@ -100,8 +100,8 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
           </div>
         </div>
         {/* As tall as the front page's button, day and readings together, so the church stands exactly where it stood. On a
-            short phone, where that page scrolls, this one closes up instead; in the apps, whose phones have bars of their
-            own, it and the picture share what the bars leave, so Begin is always whole (app/globals.css, .fs-day). */}
+            short phone, where that page scrolls, this one closes up instead, and in the apps as far as the phone's own
+            bars ask, so Begin is always whole (app/globals.css, .fs-day). */}
         <div className="fs-day mx-auto flex h-[267px] w-full max-w-[1240px] shrink-0 flex-col px-5 pb-5 pt-8 md:px-8 lg:h-auto lg:flex-row lg:items-center lg:gap-10 lg:pb-14 [@media(max-height:700px)]:h-[196px]">
           <div className="flex min-w-0 items-center gap-4">
             {day?.face ? (

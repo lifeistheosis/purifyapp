@@ -7105,15 +7105,44 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
 }
 [data-first-screen="today"] .fs-top { padding-top: env(safe-area-inset-top, 0px); }
 /* The apps open on the church, and a phone's own bars take up to 93px of the screen: Begin stands clear of them, whole, as
-   every later step's button does. The picture gives way first, from the half of the window the front page keeps for it,
-   and then the air over the button with it, down to what a short phone has. The picture is never narrower than the phone
-   (its cut is 3400 of its own pixels), or it would end at an edge inside it. */
+   every later step's button does. The church keeps the half of the window it has on the front page for as long as there is
+   room: the block under it closes up first, down to what a short phone has (its height is what the bars, the church and a
+   title of three lines leave of the window), and only then the picture gives way. The picture is never narrower than the
+   phone (its cut is 3400 of its own pixels), or it would end at an edge inside it. */
 @media (max-width: 767.98px) {
  html.is-native [data-first-screen="today"] .mist-hero-stage { grid-template-rows: minmax(calc(var(--mist-under) + 9rem), 1fr) auto; }
  @supports (width: 1cqh) {
   html.is-native [data-first-screen="today"] .mist-hero-art { --mist: max((100cqh - var(--mist-under) - 1.5rem) / 1585, 100cqw / 3390); }
  }
- html.is-native .fs-day { flex: 1 0 196px; gap: 1rem; height: auto; max-height: 267px; }
+ html.is-native .fs-day {
+  flex: none;
+  flex-basis: clamp(196px, 50svh - env(safe-area-inset-top, 0px) - var(--inset-bottom) - 1.5rem - 2.86 * min(36px, 9.6vw), 267px);
+  gap: 1.75rem;
+  height: auto;
+ }
+}
+/* "Where are you coming from?" in the apps, on a phone whose bars and language leave it too little: the air closes up
+   until Continue is whole, over the button first, then at the top, and the cross goes last; on the least phones the gaps
+   between the answers' parts are smaller too. What an answer brings (its line of two rows, and Continue) has its room
+   from the start, so the answers stay under the finger that picks one. */
+@media (max-width: 767.98px) {
+ @supports (width: 1cqh) and selector(:has(a)) {
+  html.is-native .fs-from {
+   --more: clamp(0px, 100svh - env(safe-area-inset-top, 0px) - var(--inset-bottom) - 664px, 10px);
+   padding-block: 0 1.25rem;
+  }
+  html.is-native .fs-from > div::before { content: ""; flex: 1 0 0px; max-height: 3rem; }
+  html.is-native .fs-from .ob-wf-cross { container-type: size; align-self: stretch; flex: 50 0 0px; max-height: 52px; margin: 0; }
+  html.is-native .fs-from .ob-wf-cross > svg { margin-inline: auto; }
+  html.is-native .fs-from [role="group"] { margin-top: calc(16px + var(--more)); }
+  html.is-native .fs-from .ob-says { margin-top: calc(8px + var(--more)); }
+  html.is-native .fs-from .ob-says-ln { margin-bottom: calc(6px + min(var(--more), 6px)); }
+  html.is-native .fs-from > div > :last-child { padding-top: calc(6px + var(--more)); }
+  html.is-native .fs-from > div:not(:has(.ob-says)) > :last-child { min-height: calc(110px + var(--more) * 2 + min(var(--more), 6px)); }
+  @container (max-height: 45.98px) {
+   html.is-native .fs-from .ob-wf-cross > svg { display: none; }
+  }
+ }
 }
 /* The picture takes the room the words leave it, whatever their language and however short the screen, so nothing is
    ever written across a face. It is never wider than it is tall: past that it stands in the middle and melts at its
