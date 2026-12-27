@@ -45,12 +45,12 @@ No date is added to or cut. The day is worked out anew each time from what is al
 - **The emails** need no new word. "Nothing has been lost", after a failed card, becomes true of the gift too; "ends in three days" and "has ended" come at the gift's end. One who pays still gets no gift's email, since it says that nothing is charged.
 - **They may wonder:** a payer opens a gift and their day does not move. The website's box says why; the box in those two apps can not. The same words could stand on the plan's page, one quiet line where a gift waits. The Overseer would have it: drawn with part 2, for him to see.
 
-## The files, in two parts, over the mend of F-58
+## The files, in two parts, over round 2
 
-The mends of F-60 (a word about Plus never writes the day of Pro) and F-61 (a Plus they paid for outlives a shorter Pro) touch the same lines of the webhook, for every member. They go in first; this one is laid over them.
+Four mends touch the same lines, for every member, and go up with round 2 (`../pro-beside-plus/README.md`): F-60, F-61, F-66 and F-64. This one is laid over them. F-66 has made it shorter: a gift is written by a function that sees the row as it stands, and may say that nothing is to be written.
 
-1. **The days are safe.** It needs nothing of round 2, so it can go up with the first push after his yes and its checker's. New: `lib/gifts/days.ts` (the rule), `lib/gifts/days.server.ts` (what it reads). Changed: `app/api/billing/revenuecat/route.ts`, `lib/billing/webhookGrant.ts` (its comment), `lib/billing/plusEvents.ts`, `lib/ops/maintenance.ts`, `lib/email/lifecycle.ts` (the look comes before the day's emails), `lib/premium/lifetimeServer.ts` (it takes a member's newest word, whatever it is, so it must pass over a move).
-2. **The box says so,** over the gift's patch of round 2: `app/api/gifts/claim/route.ts`, `components/gifts/GiftBox.tsx`, `lib/gifts/letter.ts`, and the admin's warning in `GiftLetterStep.tsx`: "The gift waits until their plan ends", in place of "are lost".
+1. **The days are safe.** It can go up with round 2 or with the first push after it, once he and its checker have said yes. New: `lib/gifts/days.ts` (the rule), `lib/gifts/days.server.ts` (what it reads). Changed: `app/api/billing/revenuecat/route.ts`, `lib/billing/webhookGrant.ts` (its comment), `lib/billing/plusEvents.ts`, `lib/ops/maintenance.ts`, `lib/email/lifecycle.ts` (the look comes before the day's emails), `lib/premium/lifetimeServer.ts` (it takes a member's newest word, whatever it is, so it must pass over a move).
+2. **The box says so:** `app/api/gifts/claim/route.ts`, `components/gifts/GiftBox.tsx`, `lib/gifts/letter.ts`, and the admin's warning in `GiftLetterStep.tsx`: "The gift waits until their plan ends", in place of "are lost".
 
 **Not chosen.** *The two days added up in the row at all times:* the apps would say "Renews on" a day months after the store charges. *The gift tied while they pay:* no help to whoever opens it first and buys later. *A column that counts the days down:* SQL, and wrong whenever a word is late.
 
