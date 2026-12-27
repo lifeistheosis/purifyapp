@@ -1,0 +1,64 @@
+# A gift's days are never lost to the store
+
+**State: a plan, December 27, 2026, 04:21 UTC. Nothing is built, and nothing in production was touched or read. It waits for Edgar's typed yes.** Finding F-53.
+
+- **Today, live:** somebody who pays opens a gift and has all its days, until their store writes to us again: a renewal, the renewal turned off, one failed card. Then the whole gift is gone, and nobody is told. It takes gifts that were paid for too, the year sold at purifyapp.net/give among them. Whoever opens a gift first and then buys, or starts a trial, loses the rest of it the same way.
+- **Recommended:** the rule below, without SQL. In 60,000 made-up lives it kept every gift to the day; today's code did in 18 of 100 (`trial/README.md`).
+- **Size:** middling: one new rule, and a few lines in ten files. **Hard:** yes, but the hard part is worked out and tried. **Risk:** it writes who has Plus. So nothing changes for a member without a gift, a switch turns it off, and a checker of its own reads it.
+
+## The rule
+
+> **A gift's day is used only on a day that nobody paid for.**
+
+It is his own rule twice already: the free week waits for the end of a paid plan (his word of December 25), and so does the gift that comes with an order. Say somebody pays until January 12 and opens 90 days. Today the renewal leaves them February 12, and the 90 are gone. With the rule it leaves them February 12 too, and the day they stop paying, the 90 begin.
+
+| The store says | Their row says | The gift |
+|---|---|---|
+| A purchase, a trial, a renewal, renewal on again, a change of plan | The store's own day and name, as today | Waits, whole |
+| Renewal turned off, a failed card, a pause | The store's day, and what is left of the gift after it | Follows the plan |
+| The end, or a refund | What is left of the gift, from that moment; the refunded time is not given | Runs |
+| The same word twice, late, or after a newer one | As if it had come once, in time | The same |
+| Nothing, though a renewal was due | What is left of the gift, within the hour | Runs, and gets those days back if they turn out to be paid for |
+
+A given Pro runs at once beside a paid Plus and waits behind a paid Pro. A given Plus waits behind either. **A member with no opened gift never meets the rule:** today's lines write their row.
+
+## How it is exact without SQL
+
+No date is added to or cut. The day is worked out anew each time from what is already kept: `gifts` (how long, and when opened), `plus_events` (each word of a store since November 2026, with the start and end it speaks of) and the free week. A plan older than that is known from its row and its next word.
+
+1. **The webhook,** for a member with an opened gift: keep the word first (if that fails, RevenueCat is told to send it again), work the day out, write it, and read once more, in case another word came in the same instant. A plan that moves between two accounts is kept for both, which it is not today.
+2. **Opening a gift.** If their plan renews, nothing is written, and the box says what it says of an order's gift, in all 21 languages: "Nothing changes today. The gift waits here for when your plan ends." For everybody else as today, never less.
+3. **An hourly look** at members with an opened gift. It only ever adds: after a plan that ended without a word, for a gift opened and never written (F-54), for a free week that waited behind a gift. Plus for life is left alone, and so is a Plus that he gave by hand, while it runs.
+4. **A switch** on Render brings today's code back, and the activity log keeps each row before and after.
+
+**What SQL would add,** not recommended now, is one case more: a gift opened while a Plus given by hand still runs, by somebody who buys before that ends, is counted from its opening (no worse than today). It would take `alter table public.gifts add column if not exists begins_at timestamptz;`.
+
+## What the reader is told
+
+- **Their plan's page:** "Renews on" names the day the store really charges; today, after a gift, the apps name a later one. Once they turn it off, the website says "Until" and the gift's last day. The apps 1.9 and 2.0 say "Renews on" over any gift, as they do now. Nothing they read changes.
+- **The emails** need no new word. "Nothing has been lost", after a failed card, becomes true of the gift too; "ends in three days" and "has ended" come at the gift's end. One who pays still gets no gift's email, since it says that nothing is charged.
+- **They may wonder:** a payer opens a gift and their day does not move. The website's box says why; the box in those two apps can not. The same words could stand on the plan's page. That is not in this mend unless he wants it.
+
+## The files, in two parts, over the mend of F-58
+
+1. **The days are safe.** It needs nothing of round 2, so it can go up with the first push after his yes and its checker's. New: `lib/gifts/days.ts` (the rule), `lib/gifts/days.server.ts` (what it reads). Changed: `app/api/billing/revenuecat/route.ts`, `lib/billing/webhookGrant.ts` (its comment), `lib/billing/plusEvents.ts`, `lib/ops/maintenance.ts`, `lib/email/lifecycle.ts` (the look comes before the day's emails), `lib/premium/lifetimeServer.ts` (it takes a member's newest word, whatever it is, so it must pass over a move).
+2. **The box says so,** over the gift's patch of round 2: `app/api/gifts/claim/route.ts`, `components/gifts/GiftBox.tsx`, `lib/gifts/letter.ts`, and the admin's warning in `GiftLetterStep.tsx`: "The gift waits until their plan ends", in place of "are lost".
+
+**Not chosen.** *The two days added up in the row at all times:* the apps would say "Renews on" a day months after the store charges. *The gift tied while they pay:* no help to whoever opens it first and buys later. *A column that counts the days down:* SQL, and wrong whenever a word is late.
+
+## What can go wrong
+
+- **A product whose name says neither Plus nor Pro.** A kept word has no other field for it. There today's code writes, and the log says so. **`what-the-stores-say.sql` answers this before anything is built,** and whether renewals, refunds and failed cards name the days that RevenueCat's papers say.
+- **A word that never comes,** though RevenueCat tries again. With one lost for ever in every life, 96 of 100 were still right to the day (today's code: 16); the rest were off by some weeks, as many too long as too short.
+- **Taking a gift back by hand** then means deleting it from `gifts`; if only the row is cut, the look puts the days back.
+- **The credit toward Plus for life** is none once they turn their plan off with a gift waiting, since the row then says "gift". That belongs to F-59, his to decide.
+
+## Who has lost one already
+
+`who-lost-one.sql`: one select, for him alone, in Supabase's SQL editor. It names each gift that a store's word has taken ("yes"), that the next word will take ("next"), or that was opened before the words were kept ("maybe"), and the days that were left. What it answers goes to him in the chat alone.
+
+**Those stay as they are until he has seen the list;** one date in the code sees to it. Recommended: once part 1 is live he gives the days again with the admin's own button, and for one who pays they wait. The other way is to take that date out: they come back by themselves, with no word to anyone, and twice to whoever he has already given them again.
+
+**Until it is live** more gifts can be lost, and the year is on sale. I would leave it on sale: each one will be on that list.
+
+**Not checked:** what RevenueCat really sends. It is taken from its papers ([the events](https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields), [their order](https://www.revenuecat.com/docs/integrations/webhooks/event-flows)), and the second query is there to hold it against what was kept. Who has lost a gift is not known here.
