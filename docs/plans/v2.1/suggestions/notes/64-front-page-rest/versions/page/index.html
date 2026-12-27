@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The front page, three ways</title>
-<meta name="claude:search" content="Three versions of a website's front page, shown as still pictures of a phone and of a computer. The reader picks one version for each of three parts, reads one reason and one risk for each, and then sees the page of their own choice whole. Dark, with large screenshots. Also called a design review, or a mix and match chooser.">
+<title>The front page, your pick</title>
+<meta name="claude:search" content="Several versions of a website's front page, shown as still pictures of a phone and of a computer. The reader picks one version for each of three parts, reads one reason and one risk for each, and then sees the page of their own choice whole. Dark, with large screenshots. Also called a design review, or a mix and match chooser.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 @font-face{font-family:"DM Sans";src:url(dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
@@ -81,8 +81,8 @@ legend{padding:0;color:var(--soft);font-size:15px;margin-bottom:8px}
 </head>
 <body>
 <main>
-<h1>The front page, three ways</h1>
-<p class="lead">Pick one from each part and mix them as you like. At the end your own page stands whole, on a phone and on a computer.</p>
+<h1>The front page, your pick</h1>
+<p class="lead">Pick one from each part and mix them as you like. At the end your own page stands whole. New tonight, after your word on the Churches: the first look of the first part.</p>
 <div id="parts"></div>
 <section>
 <h2>Settled, the same in all</h2>
@@ -104,41 +104,43 @@ legend{padding:0;color:var(--soft);font-size:15px;margin-bottom:8px}
 <div class="answer"><div><p id="answer" aria-live="polite"></p><button id="copy" type="button">Copy</button></div></div>
 <script>
 {
-const size = {"p-top": [1170, 2532], "p-a1": [1170, 2394], "p-b1": [1170, 3930], "p-a2": [1170, 2559], "p-b2": [1170, 3561], "p-a3": [1170, 2001], "p-b3": [1170, 2661], "p-mid": [1170, 7998], "p-said": [1170, 1209], "p-door1": [1170, 1544], "p-door2": [1170, 1544], "p-foot": [1170, 1486], "d-top": [2200, 1375], "d-a1": [2200, 1263], "d-b1": [2200, 1263], "d-a2": [2200, 1263], "d-b2": [2200, 1752], "d-a3": [2200, 1263], "d-b3": [2200, 1263], "d-mid": [2200, 5054], "d-said": [2200, 744], "d-said2": [2200, 744], "d-door1": [2200, 1263], "d-door2": [2200, 1263], "d-foot": [2200, 1230], "d-door0": [2200, 1263], "p-door0": [1170, 1544], "d-discover": [2200, 1263], "p-discover": [1170, 1854]};
+const size = {"p-top": [1170, 2532], "p-a1": [1170, 2394], "p-b1": [1170, 3930], "p-a2": [1170, 2559], "p-b2": [1170, 3561], "p-a3": [1170, 2001], "p-b3": [1170, 2661], "p-mid": [1170, 7998], "p-said": [1170, 1209], "p-door1": [1170, 1544], "p-door2": [1170, 1544], "p-foot": [1170, 1486], "d-top": [2200, 1375], "d-a1": [2200, 1263], "d-b1": [2200, 1263], "d-a2": [2200, 1263], "d-b2": [2200, 1752], "d-a3": [2200, 1263], "d-b3": [2200, 1263], "d-mid": [2200, 5054], "d-said": [2200, 744], "d-said2": [2200, 744], "d-door1": [2200, 1263], "d-door2": [2200, 1263], "d-foot": [2200, 1230], "p-a4": [1170, 2151], "d-a4": [2200, 1263], "d-door0": [2200, 1263], "p-door0": [1170, 1544], "d-discover": [2200, 1263], "p-discover": [1170, 1854]};
 const parts = [
- { id: "a", title: "Where the prayer rope stood", lead: "The first thing a visitor meets under the opening. With the names or the years, no prayer stands on the page any more.", ratio: "2200/1263", ways: [
-  ["The names", 1, "Your question, answered by a list anyone can check. It begins with Jesus Christ, as you asked, then St. Andrew, whom He called, then the bishops down to today.", "it is one city’s line, and it ends on Patriarch Bartholomew, with whom the Russian Church has not been in communion since 2018."],
-  ["The years", 0, "The same question, answered by what happened: Pentecost, Nicaea, the Slavs, 1453, Alaska, today. Each year opens its own page.", "long gaps between them, and the break with Rome in 1054 is not there. People will ask."],
-  ["The Our Father", 0, "The one prayer every visitor already knows, so nobody feels a stranger.", "it does not answer your big question. The Church of the Apostles is met only further down, in Learn."]] },
+ { id: "a", title: "Where the prayer rope stood", lead: "The first thing a visitor meets under the opening. Only with the Our Father does a prayer still stand on the page.", ratio: "2200/1263", ways: [
+  ["Four Apostles", 1, "Your word of tonight: the major Churches and their lines. Jesus Christ first, then four Apostles people know from the Bible, each with his Church and its bishop today. Seen in one look.", "Greece, Russia, Serbia and the others stand only in one small line, and people will ask where Rome is.", 4],
+  ["The names", 0, "Your question, answered by a list anyone can check. It begins with Jesus Christ, as you asked, then St. Andrew, whom He called, then the bishops down to today.", "it is one city’s line, and it ends on Patriarch Bartholomew, with whom the Russian Church has not been in communion since 2018.", 1],
+  ["The years", 0, "The same question, answered by what happened: Pentecost, Nicaea, the Slavs, 1453, Alaska, today. Each year opens its own page.", "long gaps between them, and the break with Rome in 1054 is not there. People will ask.", 2],
+  ["The Our Father", 0, "The one prayer every visitor already knows, so nobody feels a stranger.", "it does not answer your big question. The Church of the Apostles is met only further down, in Learn.", 3]] },
  { id: "b", title: "Take Purify with you", lead: "The 5.0 is far larger in all three, with today’s true counts under it. The phones are plain, solid bodies with the app’s own pages, whole and in full light.", ratio: "2200/1752", ways: [
-  ["One phone", 1, "One thing, as large as it can be, and the 5.0 beside it. Understood in one look.", "it shows a single page of the app."],
-  ["Three phones", 0, "A saint, the Gospel with a Father’s word, and history. It tells the most.", "taller than one screen on a computer, and on a phone two of the three wait behind a swipe."],
-  ["Front and side", 0, "The two ways you chose for the store pictures, so the site and the stores match. Five stars as wide as the words.", "the phones are smaller, and on a phone nobody can read them."]] },
+  ["One phone", 1, "One thing, as large as it can be, and the 5.0 beside it. Understood in one look.", "it shows a single page of the app.", 1],
+  ["Three phones", 0, "A saint, the Gospel with a Father’s word, and history. It tells the most.", "taller than one screen on a computer, and on a phone two of the three wait behind a swipe.", 2],
+  ["Front and side", 0, "The two ways you chose for the store pictures, so the site and the stores match. Five stars as wide as the words.", "the phones are smaller, and on a phone nobody can read them.", 3]] },
  { id: "door", title: "Come and see, made clean", lead: "Your own picture, cleaned with our own tools. Nothing was bought or generated.", ratio: "2200/1263", ways: [
-  ["The church", 1, "The same picture, clean: level steps, a whole arch, and the church front seen softly in the night.", "it shows more than the picture you liked."],
-  ["The door alone", 0, "Closest to what you liked: only the door, its light and the mist.", "nothing says that it is a church."],
-  ["What you saw", -1, "The sky cut off at both sides, broken marks on the arch, crooked steps.", ""]] },
+  ["The church", 1, "The same picture, clean: level steps, a whole arch, and the church front seen softly in the night.", "it shows more than the picture you liked.", 1],
+  ["The door alone", 0, "Closest to what you liked: only the door, its light and the mist.", "nothing says that it is a church.", 2],
+  ["What you saw", -1, "The sky cut off at both sides, broken marks on the arch, crooked steps.", "", 0]] },
 ];
-const now = { a: 1, b: 1, door: 1, on: matchMedia("(min-width:960px)").matches ? "computer" : "phone" };
-try { Object.assign(now, JSON.parse(localStorage.getItem("front-page-pick") || "{}")); } catch {}
+const now = { a: 4, b: 1, door: 1, on: matchMedia("(min-width:960px)").matches ? "computer" : "phone" };
+// A choice made before the new look came is kept. Only the old first one, which stood there unasked, gives way to it.
+try { const old = JSON.parse(localStorage.getItem("front-page-pick") || "{}"); if (old.a === 1) delete old.a; Object.assign(now, old, JSON.parse(localStorage.getItem("front-page-pick-2") || "{}")); } catch {}
 const file = (k, part, n) => `${k}-${part}${n}`;
 const img = (name, alt, extra = "") => `<img src="p/${name}.webp" width="${size[name][0]}" height="${size[name][1]}" alt="${alt}" ${extra}>`;
-const num = (part, i) => part.id === "door" && i === 2 ? 0 : i + 1;
+const way = (part) => part.ways.find((w) => w[4] === now[part.id]);
 const radio = (group, value, text) => `<label><input type="radio" name="${group}" value="${value}">${text}</label>`;
 document.getElementById("parts").innerHTML = parts.map((part) => `<section id="part-${part.id}">
 <div class="head"><h2>${part.title}</h2><div class="steps"><button type="button" data-row="${part.id}" data-by="-1" aria-label="Previous">←</button><button type="button" data-row="${part.id}" data-by="1" aria-label="Next">→</button></div></div><p class="lead">${part.lead}</p>
 <div class="big" style="aspect-ratio:${part.ratio}"><img id="big-${part.id}" alt=""></div><p id="cap-${part.id}"></p>
-<div class="row" id="row-${part.id}" tabindex="0" role="group" aria-label="${part.title}">${part.ways.map(([name, mine, why, risk], i) => `<article>
-<div class="words"><h3>${name}${mine === 1 ? ' <span class="pick">my pick</span>' : ""}</h3><p class="why">${why}</p>${risk ? `<p class="risk">Risk: ${risk}</p>` : ""}${mine >= 0 ? radio(part.id + "-top", i + 1, "Choose") : ""}</div>
-${img(file("d", part.id, num(part, i)), name + ", on a computer", 'class="desk" loading="lazy"')}
-${img(file("p", part.id, num(part, i)), name + ", on a phone", 'loading="lazy"')}
+<div class="row" id="row-${part.id}" tabindex="0" role="group" aria-label="${part.title}">${part.ways.map(([name, mine, why, risk, n]) => `<article>
+<div class="words"><h3>${name}${mine === 1 ? ` <span class="pick">${n === 4 ? "new, my pick" : "my pick"}</span>` : ""}</h3><p class="why">${why}</p>${risk ? `<p class="risk">Risk: ${risk}</p>` : ""}${mine >= 0 ? radio(part.id + "-top", n, "Choose") : ""}</div>
+${img(file("d", part.id, n), name + ", on a computer", 'class="desk" loading="lazy"')}
+${img(file("p", part.id, n), name + ", on a phone", 'loading="lazy"')}
 </article>`).join("")}</div></section>`).join("");
-document.getElementById("sets").innerHTML = parts.map((part) => `<fieldset><legend>${part.title}</legend><div class="set">${part.ways.filter((w) => w[1] >= 0).map((w, i) => radio(part.id + "-end", i + 1, w[0])).join("")}</div></fieldset>`).join("") + `<fieldset><legend>Seen on</legend><div class="set">${radio("on", "phone", "A phone")}${radio("on", "computer", "A computer")}</div></fieldset>`;
-const said = () => parts.map((part) => part.ways[now[part.id] - 1][0]).join(" · ");
+document.getElementById("sets").innerHTML = parts.map((part) => `<fieldset><legend>${part.title}</legend><div class="set">${part.ways.filter((w) => w[1] >= 0).map((w) => radio(part.id + "-end", w[4], w[0])).join("")}</div></fieldset>`).join("") + `<fieldset><legend>Seen on</legend><div class="set">${radio("on", "phone", "A phone")}${radio("on", "computer", "A computer")}</div></fieldset>`;
+const said = () => parts.map((part) => way(part)[0]).join(" · ");
 const draw = () => {
  for (const part of parts) {
   const i = now[part.id], name = file("d", part.id, i), big = document.getElementById("big-" + part.id);
-  if (big.dataset.name !== name) { big.dataset.name = name; big.src = `p/${name}.webp`; big.width = size[name][0]; big.height = size[name][1]; big.alt = `${part.ways[i - 1][0]}, on a computer, large`; document.getElementById("cap-" + part.id).textContent = `${part.ways[i - 1][0]}, on a computer. Choose another below and it shows here.`; }
+  if (big.dataset.name !== name) { big.dataset.name = name; big.src = `p/${name}.webp`; big.width = size[name][0]; big.height = size[name][1]; big.alt = `${way(part)[0]}, on a computer, large`; document.getElementById("cap-" + part.id).textContent = `${way(part)[0]}, on a computer. Choose another below and it shows here.`; }
  }
  for (const e of document.querySelectorAll("input[type=radio]")) { const part = e.name.split("-")[0]; e.checked = String(now[part]) === e.value; if (e.name.endsWith("-top")) e.nextSibling.data = e.checked ? "Chosen" : "Choose"; }
  const k = now.on === "phone" ? "p" : "d", whole = document.getElementById("whole-page");
@@ -147,8 +149,8 @@ const draw = () => {
  while (whole.children.length < list.length) { const i = new Image(); i.loading = "lazy"; whole.append(i); }
  list.forEach((n, i) => { const e = whole.children[i]; if (e.dataset.name === n) return; e.dataset.name = n; [e.width, e.height] = size[n]; e.alt = ""; e.src = `p/${n}.webp`; });
  whole.setAttribute("role", "img"); whole.setAttribute("aria-label", `The whole front page on a ${now.on}: ${said()}`);
- document.getElementById("answer").textContent = parts.map((part) => part.ways[now[part.id] - 1][0].replaceAll(" ", "\u00a0")).join(" · ");
- try { localStorage.setItem("front-page-pick", JSON.stringify(now)); } catch {}
+ document.getElementById("answer").textContent = parts.map((part) => way(part)[0].replaceAll(" ", "\u00a0")).join(" · ");
+ try { localStorage.setItem("front-page-pick-2", JSON.stringify(now)); } catch {}
 };
 document.addEventListener("change", (e) => { if (e.target.type !== "radio") return; const part = e.target.name.split("-")[0]; now[part] = part === "on" ? e.target.value : Number(e.target.value); draw(); });
 const step = (row, by) => { const w = row.children[0].offsetWidth + 16; row.scrollTo({ left: (Math.round(row.scrollLeft / w) + by) * w, behavior: "smooth" }); };

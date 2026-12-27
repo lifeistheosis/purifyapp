@@ -36,8 +36,8 @@ def sheet(name, cols, quality=86):
     s.save(f"{out}/{name}.jpg", quality=quality, optimize=True, progressive=True, subsampling=0)
     print(name, s.size, round(os.path.getsize(f"{out}/{name}.jpg") / 1024), "KB")
 
-A = ["The names", "The years", "The Our Father"]; B = ["One phone", "Three phones", "Front and side"]
-sheet("a", [(A[i], cut(f"{i+1}-desk", "a", "learn"), cut(f"{i+1}-phone", "a", "learn")) for i in range(3)])
+A = [("Four Apostles", 4), ("The names", 1), ("The years", 2), ("The Our Father", 3)]; B = ["One phone", "Three phones", "Front and side"]
+sheet("a", [(label, cut(f"{n}-desk", "a", "learn"), cut(f"{n}-phone", "a", "learn")) for label, n in A])
 sheet("b", [(B[i], cut(f"{i+1}-desk", "app", "said"), cut(f"{i+1}-phone", "app", "said")) for i in range(3)])
 doors = [("The church", cut("1-desk", "close", 827), cut("1-phone", "close", 514.67)), ("The door alone", cut("1-desk-night", "close", 827), cut("1-phone-night", "close", 514.67))]
 if len(old) == 2:
@@ -52,5 +52,5 @@ def columns(im, n, w):
     for i in range(n): s.paste(im.crop((0, i * h, w, min(im.height, (i + 1) * h))), (i * (w + GAP), 0))
     return s
 for k, n, w in (("phone", 6, 390), ("desk", 3, 900)):
-    s = columns(Image.open(f"{src}/1-{k}.png").convert("RGB"), n, w); f = f"{out}/whole-{'phone' if k == 'phone' else 'computer'}.jpg"
+    s = columns(Image.open(f"{src}/4-{k}.png").convert("RGB"), n, w); f = f"{out}/whole-{'phone' if k == 'phone' else 'computer'}.jpg"
     s.save(f, quality=84, optimize=True, progressive=True); print(f, s.size, round(os.path.getsize(f) / 1024), "KB")
