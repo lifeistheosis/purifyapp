@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:28 · Checker · The new front page, a second look: yes. Both faults and two small ones are mended, 54 things broken on purpose, 52 noticed. It waits for the priest's answers and for Edgar's own word.
+- 11:27 · Admin · The one paste for the database is corrected: who stepped down from Pro to Plus in the App Store is counted too. Tried by the Overseer in a made-up, read-only database: it only reads and answers in one box.
 - 11:22 · Updates · The last two rows for 2.1 are made (`larger-letters/rows-3.patch`), read by the Overseer and in round 2. With the iPhone's mend all 18,942 tests pass on a copy; both go on at the checker's word.
 - 11:20 · Overseer · Asked Edgar, with a picture: on a narrow phone the title "Prayers" is cut beside the flame, the i and Plus. Shall the flame step aside there? (`larger-letters/title-360/`, on his page.)
 - 11:13 · Overseer · Two last places for 2.1 where words lay over other words: a council's two facts in Russian, at everybody's letters, and a prayer's row in German at larger ones. Being mended now, one patch for the app and for the website's next round.
