@@ -37,7 +37,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 ## How it goes up without touching the apps' 2.1
 
 1. **Nobody puts these on the branch before 2.1's build is named** (`../december-29.md`). Each builder works in a copy of the branch, and saves the finished thing in this folder: one patch, its record, its pictures.
-2. **The website's tree** is made as the early one was: the branch's head, with the round's patches on it, less `../website-early/two-prayers.patch` while the two prayers wait. One commit on `main`.
+2. **The website's tree** is made as the early one was: the branch's head, with the round's patches on it, less `../website-early/two-prayers.patch` while the two prayers wait. One commit on `main`. `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/round-<n>.json` makes it from a file that names the commit and the patches, so the tree that was checked is the tree that goes up (tried on December 27: it made yesterday's live tree again, to the letter).
 3. **The round's checker** works on that tree, built: every changed page on a phone and a computer, in Arabic, on the seven palettes; Keep Plus and `/pricing`; `apps-compat.mjs`, and every changed route read against the store builds and against 2.1's own code; nothing of 2.1 told before January 1.
 4. **`main` is not taken into the branch before 2.1's commit is named,** or the apps' build would hold designs that no phone has tried. Right after, it is taken in, and the branch and the website are one again.
 
@@ -62,7 +62,7 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | Thing | Builder | State |
 |---|---|---|
 | Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
-| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. He has not yet seen the card of the other lists (`shop-front/img/list.jpg`) |
+| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. The card of the other lists (`shop-front/img/list.jpg`) is with him since 00:49 UTC |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/` |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |

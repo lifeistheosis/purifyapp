@@ -7,6 +7,7 @@ What the Overseer does at each waking and at each push, kept here so that a fres
 | `asks.mjs <file>` | At each waking | Prints what he has answered on his page and nobody has heard, with the version a write needs. The file is what `db_list` of `asks` saves with `as_file: true` |
 | `board-log.mjs <file>` | When something is done | Puts rows at the top of "Latest" on his page: it makes the file for `db_write_files` |
 | `log.mjs` | With each report | Puts lines in today's part of `docs/overseer-log.md` |
+| `round.mjs <round file>` | Before a round's check, and before its push | Makes the website's tree from the branch and the round's patches, in seconds and without touching a file. `--at <folder>` puts it out for the checker, and `--is <commit>` says whether what goes up is what was checked. It names what `main` has that the tree lacks |
 | `apps-answers.mjs before`, `after` | Around a push to `main` | Asks the live website what the two apps ask it, and names each answer that changed |
 | `live-look.mjs [commit]` | Once the push is live | What answers and what throws, and a picture of each page to look at by eye |
 

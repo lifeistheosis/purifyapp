@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 00:51 · Overseer · The shop's front page is built and pushed as a patch (`docs/plans/v2.1/desktop/shop-front/`); looked at, before and after, and sent to him. One thing for his word: the same new card in the shop's other lists. New tool, `scripts/overseer/round.mjs`: it makes a round's tree from a file, and made yesterday's live tree again exactly.
 - 00:44 · Overseer · Note 77, his: an Orthodox edit in the style and sound of a TikTok he sent. Looked at on a sheet of its frames and measured; Posts' next chat is started for it: the study, a board of stills for him, then one render at his yes. His word on the front page the same hour: images with "Where did the Church of the Apostles go?"; its chat draws that part once more with pictures.
 - 00:27 · Overseer · The week's limit stands at 42%, his own reading: "just keep going". He wants to see how much a whole week gives
 - 00:35 · Suggestions · The front page's new first look stands on his private page: Christ, then four Apostles, each with his Church and its bishop today (note 64)
