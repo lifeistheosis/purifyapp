@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
-- 13:15 · Overseer · The saints' chat and the heritage checker's are closed, their work saved. St. George's icon, which only Edgar can explain, stands on his page: the free icon of 1497 on readers' cards in its place, yes or no
+- 13:14 · Overseer · The saints' chat and the heritage checker's are closed, their work saved. St. George's icon, which only Edgar can explain, stands on his page: the free icon of 1497 on readers' cards in its place, yes or no
 - 13:07 · Posts · Promo edit 8, "Facing East": the film is made and with Edgar, 28.65 seconds, square, the music alone. His priest reads its four lines before he posts it
 - 13:10 · Overseer · The heritage list stands last in round 2 (tree 53c76c0a, the one its checker read). Two more listed icons were found on the page that sells Plus, the journal's covers there: two free ones take their place, in 2.1 and on the website
 - 13:07 · Checker · The heritage list, read again: yes, as it stands. All 27 rows hold and none is missing; on the app's own screens nothing changes
