@@ -167,7 +167,7 @@ def tide():
     return once("tide", make)
 
 
-SHINE = [(531, .62), (532, 3.0), (533, 2.6), (534, 2.35), (536, 2.05), (539, 1.85), (543, 1.7), (548, 1.6), (556, 1.5), (564, 1.35), (572, 1.2)]
+SHINE = [(531, 1.30), (532, 3.0), (533, 2.6), (534, 2.35), (536, 2.05), (539, 1.85), (543, 1.7), (548, 1.6), (556, 1.5), (564, 1.35), (572, 1.2)]
 
 
 def smoke_head(f):
@@ -358,12 +358,13 @@ def before(f):
         n = at_map(name(), XX, YY + 6 * np.sin(XX / 17))
         return set_name(fringe(m, 1), np.where(np.abs(YY / H - .505) < .010, n, n * .55), part=1)
     if f == 526:
-        n = cloud(526, (9, 14), fall=.7) + .10 * (cloud(527, (30,)) - .5)
-        return np.stack([step(.470, .505, at_map(n, XX + d, YY + d)) for d in (-7, 0, 7)], -1)
+        n = cloud(526, (9, 14), fall=.7) + .17 * (cloud(527, (27,)) - .5)
+        return np.stack([step(.440, .475, at_map(n, XX + d, YY + d)) for d in (-7, 0, 7)], -1)
     if f == 527:
-        n = drawn(cloud(528, (6, 11), fall=.7), curls(529, (3, 6)), 120)
+        n = drawn(cloud(528, (7, 13), fall=.7), curls(529, (3, 6)), 120)
+        wide = .016 + .110 * cloud(530, (4, 8)) ** 2.2                                                    # a line of liquid, thick and thin
         away = step(.10, .34, np.hypot(XX / W - .47, (YY / H - .46) * 1.15))
-        y = np.exp(-((n - .50) / .020) ** 2) + .9 * step(.575, .60, n)
+        y = np.exp(-((n - .515) / wide) ** 2) + .8 * np.exp(-((n - .33) / (.7 * wide)) ** 2) * step(.55, .80, YY / H + .3 * XX / W)
         return set_name(fringe(np.clip(y, 0, 1) * away, 6, 4), name(parts="PU F "+" "), part=3)
     if f == 528:
         m = branch() * step(.76, .80, XX / W)

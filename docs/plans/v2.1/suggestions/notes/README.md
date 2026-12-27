@@ -14,7 +14,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 66, Discover's boxes | `66-discover-boxes/` | **his pick: B, on a phone and on a computer** (December 27, 02:37 UTC). A builder under Updates makes it (`../../desktop/discover/`). A and C go to the Vault |
 | 67, the notifications on a computer | `67-notifications-computer/` | **yes, December 27, 01:36 UTC,** and built (`../../desktop/notifications/`): round 2 |
 | 71 to 73, Orthodox History, the line to Christ, a patriarch's own page | `72-orthodox-history/` | all drawn, 2026-12-27: the page over the twelve Churches, History's front, one Church's line, a patriarch's page. **With him since December 27, 03:41 UTC,** one ask for the four |
-| 74 and 75, Walkthroughs with Job, Theology on a computer | `75-theology-computer/` | being drawn since December 27 |
+| 74 and 75, Walkthroughs with Job, Theology on a computer | `75-theology-computer/` | Theology is drawn and checked, 2026-12-27, for the Overseer to look at. Job and the door are being drawn |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 

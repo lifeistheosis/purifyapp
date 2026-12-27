@@ -97,8 +97,9 @@ def burst(x, reach=.2, part=.010, at_=(.5, .5), n=22):
 
 def fringe(x, px, py=0):
     """Red to one side, blue to the other."""
-    x = grey3(x)
-    return np.stack([np.roll(np.roll(x[..., 0], px, 1), py, 0), x[..., 1], np.roll(np.roll(x[..., 2], -px, 1), -py, 0)], -1)
+    x = grey3(x).astype(np.float32)
+    go = lambda l, a, b: cv2.warpAffine(l, np.float32([[1, 0, a], [0, 1, b]]), (l.shape[1], l.shape[0]), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    return np.stack([go(x[..., 0], px, py), x[..., 1], go(x[..., 2], -px, -py)], -1)
 
 
 def swirled(x, at_, reach, turn):

@@ -184,7 +184,7 @@ def light(x, f, amount=.85, clear=.3, sharp=.5, film=PLAIN, steep=5.0, mid=.5, c
     """One tone of a picture, with the steps of light the reference has at that frame. amount: how closely; steep: how far a
     flat grey may be pulled apart; film: which colours the film sees."""
     l = (x @ film if x.ndim == 3 else x).astype(np.float32)
-    l = l + clear * .5 * (l - blur(l, 36)) + clear * .5 * (l - blur(l, 9)) + sharp * (l - blur(l, 1.6))
+    l = np.maximum(0, l + clear * .5 * (l - blur(l, 36)) + clear * .5 * (l - blur(l, 9)) + sharp * (l - blur(l, 1.6)))     # black is black, wide or thin
     q = np.percentile(l[::3, ::3], QS)
     q = np.maximum.accumulate(q + np.arange(len(q)) * 1e-5)
     ref = np.float32(grade_at(f)["q"])
@@ -203,6 +203,23 @@ def graded(x, f, keep=0.0, g=.012, **how):
     if keep and x.ndim == 3:
         y = y + keep * (x - (x @ PLAIN)[..., None]) * (.3 + l[..., None])
     return np.clip(y, 0, 1)
+
+
+def their_ends(x, f):
+    """A finished frame, its darkest dark and its whitest white set to the reference's own at that moment: a blue grey,
+    (13, 14, 17), and (229, 244, 246), but at the end pure black and pure white."""
+    q = lambda n: float(np.interp(n / 100, np.float32(QS) / 100, grade_at(f)["q"]))
+    low, high = np.percentile(x[::4, ::4] @ PLAIN, (2, 98))
+    want = min(.075, q(2))
+    if low < want:
+        a, b = tint(np.float32([[low, want]]), f)[0]
+        x = x + (b - a) * (1 - x)
+    if high > q(98) + .006 and q(98) > .55:
+        l = np.clip((x @ PLAIN) / high, 0, 1)[..., None]
+        s = x[::4, ::4].reshape(-1, 3)
+        own = s[s @ PLAIN >= high - 1e-4].mean(0)                               # our white, in its own colour
+        x = x * (1 - l + l * tint(np.float32([[q(98)]]), f)[0, 0] / own)
+    return x
 
 
 def over(ground, figure, mask):

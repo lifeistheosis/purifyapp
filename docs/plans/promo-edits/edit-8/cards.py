@@ -78,9 +78,11 @@ def crosses(f=189):
     d = d * (1 - np.exp(-((YY / H - .43) / .006) ** 2))
     d = np.maximum(d, .16 * step(.60, .72, cloud(77, (5, 40), (H, W))) * np.exp(-((YY / H - .52) / .10) ** 2) * (XX < .42 * W))
     d = blur(d, 1.0)
-    x = np.stack([np.clip(1 - .94 * np.roll(np.roll(d, dx, 1), dy, 0), 0, 1) for dx, dy in ((7, 7), (0, 0), (-7, -7))], -1)
-    grey = x.mean(-1, keepdims=True)
-    return (grey + (x - grey) * .62) * INK
+    go = lambda s: cv2.warpAffine(d, np.float32([[1, 0, s], [0, 1, s]]), (W, H), borderMode=cv2.BORDER_REPLICATE)[..., None]
+    x = np.ones((H, W, 3), np.float32)                                                 # three prints of it, blue to one side and clay to the other
+    for s, c in ((-13, (.62, .80, .90)), (-8, (.30, .56, .74)), (13, (.90, .82, .78)), (8, (.80, .62, .54))):
+        x = x * (1 - go(s) * (1 - np.float32(c)))
+    return x * (1 - .93 * d[..., None]) * INK
 
 
 def form(f=207):

@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:15 · Updates · The chapter's end is mended for the apps' 2.1 too (`5bb952d87`): a scroll in an open sheet no longer opens the next chapter behind it. Walked in the app's own export; not on a real iPhone.
+- 04:17 · Theology · All twelve lines of bishops are in: Bulgaria (33, back to 870) and Romania (60, back to 1359) were the last. Each passes its check. Next, one page of questions for a priest.
+- 04:19 · Overseer · The saints' three icons of Mount Athos leave a reader's own card too, with three older ones that stood on both lists.
 - 04:09 · Checker · The money mend: yes. A Pro given to a member who pays for Plus now leaves their own Plus alone, in all three stores, and nobody is wrongly paid back or cut off.
 - 04:11 · Overseer · Round 1 is ready, with that mend in it: the new profile and the shop's front page. Both checkers say yes, and it waits for his "put it live".
 - 04:11 · Overseer · Looked at the built front page, on a computer and on a phone: it is what he picked. Its builder is at its last checks.

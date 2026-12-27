@@ -1,0 +1,952 @@
+diff --git a/app/(app)/theology/page.tsx b/app/(app)/theology/page.tsx
+index 05058995..2781f97b 100644
+--- a/app/(app)/theology/page.tsx
++++ b/app/(app)/theology/page.tsx
+@@ -4,6 +4,8 @@ import { COUNCILS } from "@/lib/councils/councils";
+ import { councilFocus, councilPicture } from "@/lib/councils/page";
+ import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
+ import { HERESIES } from "@/lib/heresies/heresies";
++import { eventBySlug } from "@/lib/history/events";
++import { eventPicture } from "@/lib/history/media";
+ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+ import { getSaint } from "@/lib/saints/saints";
+ import { loadTopicBody, saintsCitedIn } from "@/lib/theology/load";
+@@ -17,6 +19,7 @@ import { T } from "@/components/i18n/T";
+ import { FathersShelf } from "@/components/theology/FathersShelf";
+ import { RecentStudies, type RecentStudy } from "@/components/theology/RecentStudies";
+ import { TheologyHub } from "@/components/theology/TheologyHub";
++import { TheologyWide } from "@/components/theology/TheologyWide";
+ import { CouncilFilm, CreedRow, WaysRows, WaysTiles, type FilmCouncil, type WayCounts } from "@/components/theology/TheologyLibrary";
+ import { SectionInfo } from "@/components/faq/SectionInfo";
+ 
+@@ -29,6 +32,8 @@ export const metadata = {
+ export const revalidate = 3600;
+ 
+ const HISTORY_PICTURE = "/discover/tiles/history.v2.webp";
++/** Orthodox History's door on a computer: the mosaic over Hagia Sophia's door, the one picture of History's own that is as wide as its place. */
++const HISTORY_MOSAIC = "foundation-of-constantinople";
+ 
+ /**
+  * Theology (1.8, round 3 r3-13): the owner's pick of 2026-10-30, a hybrid of
+@@ -100,11 +105,14 @@ export default async function TheologyHubPage() {
+     if (!body) continue;
+     for (const s of saintsCitedIn(body)) if (!fatherSlugs.includes(s.saintSlug)) fatherSlugs.push(s.saintSlug);
+   }
+-  const fathers = fatherSlugs
++  const cited = fatherSlugs
+     .map((slug) => getSaint(slug))
+     .filter((s): s is NonNullable<typeof s> => Boolean(s))
+-    .slice(0, 8)
+     .map((s) => ({ slug: s.slug, name: s.name, ...(s.iconUrl ? { iconUrl: s.iconUrl } : {}) }));
++  const fathers = cited.slice(0, 8);
++  // On a computer, the six the most studies quote; those quoted by as many keep the order they are first quoted in (note 74).
++  const quotedIn = (slug: string) => doctrine.filter(({ body }) => body && saintsCitedIn(body).some((s) => s.saintSlug === slug)).length;
++  const mostQuoted = [...cited].sort((a, b) => quotedIn(b.slug) - quotedIn(a.slug)).slice(0, 6);
+ 
+   const seven: FilmCouncil[] = COUNCILS.filter((c) => c.kind !== "local")
+     .sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
+@@ -125,7 +133,11 @@ export default async function TheologyHubPage() {
+   return (
+     <>
+       <MobileTopBar titleKey="nav.discoverMenu.theology" back backFallback="/discover" searchPlace="theology" trailing={<SectionInfo section="theology" />} />
+-      <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14">
++      {/* On a computer the page has its own design (note 74, components/theology/TheologyWide.tsx). */}
++      <div className="hidden lg:block">
++        <TheologyWide steps={steps} counts={counts} councils={seven} fathers={mostQuoted} history={eventPicture(eventBySlug(HISTORY_MOSAIC)!, IS_STATIC_EXPORT)!} />
++      </div>
++      <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14 lg:hidden">
+         <div className="mx-auto w-full max-w-[640px]">
+           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
+           <ArtHead place="theology" />
+diff --git a/components/page/FrameHeading.tsx b/components/page/FrameHeading.tsx
+new file mode 100644
+index 00000000..d1dc1071
+--- /dev/null
++++ b/components/page/FrameHeading.tsx
+@@ -0,0 +1,21 @@
++"use client";
++
++import type { CSSProperties } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++
++/**
++ * A heading in the page frame's first column (components/page/frame.css). It tells the frame how many letters its longest word
++ * has in the reader's language, so that the heading fits its column whole: "Theology" stands at 52 points, and Georgian's
++ * fifteen letters a size that holds them.
++ */
++export function FrameHeading({ k, as: Tag = "h2", id, className }: { k: string; as?: "h1" | "h2"; id?: string; className?: string }) {
++  const { t } = useTranslate();
++  const words = t(k);
++  const letters = Math.max(...words.split(/\s+/).map((w) => [...w].length));
++  return (
++    <Tag id={id} className={className} style={{ "--letters": letters } as CSSProperties}>
++      {words}
++    </Tag>
++  );
++}
+diff --git a/components/page/frame.css b/components/page/frame.css
+new file mode 100644
+index 00000000..1a05cc95
+--- /dev/null
++++ b/components/page/frame.css
+@@ -0,0 +1,207 @@
++/*
++ * The page frame: one width, one edge, one type and one set of greys, so that a page on a computer is made once and reads as
++ * one work with the others (notes 71 and 74). The numbers are Orthodox History's own (components/history/history-front.css).
++ *
++ * From 1024 wide a page counts in five columns. The first holds its words: a name, one quiet line, what to do. The other four
++ * hold what the words are about. A wall runs under the words to the page's edge, so nothing is cut there.
++ *
++ *   .pf        the page: its ground, its type, its greys
++ *   .pf-in     its width and its edges
++ *   .pf-row    a part of the page: five columns
++ *   .pf-words  the first column: a heading (components/page/FrameHeading.tsx) and one quiet line
++ *   .pf-tile   a picture that opens something, its name inside it
++ *   .pf-door   the same without a picture: a name and one quiet line
++ */
++.pf {
++ --side: 1.25rem;
++ --gap: 14px;
++ --soft: color-mix(in srgb, var(--color-paper) 70%, transparent);
++ --quiet: color-mix(in srgb, var(--color-paper) 58%, transparent);
++ font-family: var(--font-sans);
++ overflow-x: clip;
++}
++/* On the Light palette the same greys want more ink. */
++html[data-reading-mode="parchment"] .pf {
++ --soft: color-mix(in srgb, var(--color-paper) 78%, transparent);
++ --quiet: color-mix(in srgb, var(--color-paper) 69%, transparent);
++}
++/* A name the app holds in English alone stands, on a page read from the right, where the page's own words stand. */
++[dir="rtl"] .pf [dir="ltr"] {
++ text-align: end;
++}
++.pf-in {
++ width: 100%;
++ max-width: 1440px;
++ margin-inline: auto;
++ padding: 1.5rem var(--side) 4rem;
++}
++
++/* The words. A heading is never wider than its column: a long word makes the whole heading smaller. --letters is the longest
++   word's, and 0.61 of the type's size what a letter takes in the widest of the languages, measured. A page's name never
++   falls under the headings below it: Georgian's Theology, fifteen letters, is divided at a syllable instead. */
++.pf-words {
++ container-type: inline-size;
++ min-width: 0;
++}
++.pf-words h1,
++.pf-words h2 {
++ font-family: var(--font-sans);
++ font-weight: 600;
++ line-height: 1.1;
++ letter-spacing: -0.03em;
++ color: var(--color-paper);
++ text-wrap: balance;
++ overflow-wrap: anywhere;
++}
++.pf-words h1 {
++ font-size: clamp(var(--name-least, 36px), 100cqi / (var(--letters, 8) * 0.61), 52px);
++}
++.pf-words h2 {
++ font-size: min(34px, 100cqi / (var(--letters, 8) * 0.61));
++}
++.pf-line {
++ margin-top: 0.75rem;
++ font-size: 17px;
++ line-height: 1.5;
++ color: var(--soft);
++ text-wrap: pretty;
++}
++
++/* A picture that opens something. The ring and the check are the page's; the picture is dark on every palette. */
++.pf-tile {
++ position: relative;
++ display: block;
++ border-radius: 14px;
++}
++.pf-tile-in {
++ position: absolute;
++ inset: 0;
++ overflow: hidden;
++ border-radius: inherit;
++ background: var(--color-night-soft);
++}
++.pf-tile-pic {
++ position: absolute;
++ inset: 0;
++ overflow: hidden;
++ border-radius: inherit;
++}
++.pf-tile-pic img {
++ position: absolute;
++ inset: 0;
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++}
++/* The ground the words stand on: the picture going dark at its foot, whole under as many lines as the words take and fading
++   out over --fade above them, so that a year or a second line is read as well as the last. */
++.pf-tile-words {
++ --fade: 4.5rem;
++ --words: calc(100% - var(--fade));
++ position: absolute;
++ inset: auto 0 0;
++ padding-block: var(--fade) 1rem;
++ padding-inline: 1.125rem 1rem;
++ background: linear-gradient(
++  to top,
++  rgb(8 8 10 / 0.9),
++  rgb(8 8 10 / 0.8) var(--words),
++  rgb(8 8 10 / 0.58) calc(100% - var(--fade) * 0.72),
++  rgb(8 8 10 / 0.26) calc(100% - var(--fade) * 0.38),
++  rgb(8 8 10 / 0.07) calc(100% - var(--fade) * 0.12),
++  transparent
++ );
++}
++.pf-tile-in::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ border-radius: inherit;
++ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 9%, transparent);
++ pointer-events: none;
++}
++.pf-name {
++ display: block;
++ font-size: 20px;
++ font-weight: 600;
++ line-height: 1.2;
++ letter-spacing: -0.02em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++.pf-says {
++ display: block;
++ font-size: 15px;
++ line-height: 1.5;
++ color: var(--soft);
++ text-wrap: balance;
++}
++.pf-tile .pf-says {
++ color: color-mix(in srgb, var(--color-paper) 88%, transparent);
++}
++
++@media (hover: hover) {
++ .pf-tile:hover .pf-name,
++ .pf-door:hover .pf-name,
++ .pf-words a:hover h2,
++ .pf-words a:hover .pf-name {
++  text-decoration: underline;
++  text-decoration-thickness: 1px;
++  text-underline-offset: 0.2em;
++ }
++}
++
++@media (min-width: 640px) {
++ .pf {
++  --side: 2rem;
++  --gap: 20px;
++ }
++ .pf-in {
++  padding-top: 2.5rem;
++ }
++}
++
++/* A small computer, and a tablet on its side. */
++@media (max-width: 1279.98px) {
++ .pf {
++  --name-least: 29px;
++ }
++}
++
++/* A computer: five columns. */
++@media (min-width: 1024px) {
++ .pf-in {
++  padding: 2rem var(--side) 5rem;
++ }
++ .pf-row {
++  display: grid;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  gap: var(--gap);
++ }
++ .pf-row + .pf-row {
++  margin-top: 5.5rem;
++ }
++ .pf-words {
++  grid-area: 1 / 1;
++ }
++ /* What the words are about, beside them. */
++ .pf-beside {
++  grid-column: 2 / -1;
++ }
++ /* A wall of ten places, two rows of five: its first place is the words', and words that need more room make the first row
++    taller, never lie over the second. */
++ .pf-wall {
++  display: grid;
++  grid-area: 1 / 1 / span 2 / -1;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  grid-template-rows: subgrid;
++  gap: var(--gap);
++ }
++ .pf-wall > :first-child {
++  grid-column-start: 2;
++ }
++ .pf-row > .pf-words {
++  z-index: 1;
++  align-self: start;
++ }
++}
+diff --git a/components/theology/FatherTiles.tsx b/components/theology/FatherTiles.tsx
+new file mode 100644
+index 00000000..1a7cc173
+--- /dev/null
++++ b/components/theology/FatherTiles.tsx
+@@ -0,0 +1,45 @@
++"use client";
++
++import Link from "next/link";
++
++import { SaintFace } from "@/components/today/SaintFace";
++import { FacePlate } from "@/components/ui/CrossPlate";
++import { isNativeClient } from "@/lib/platform/native";
++import { medallionName } from "@/lib/theology/page";
++import { useMounted } from "@/lib/useMounted";
++
++import { fatherPicture } from "./fatherPicture";
++
++/**
++ * The Fathers the studies quote most, on a computer (note 74): each by the portrait his books wear, large enough to see his
++ * face, his name inside it, and all of them in one row. On a phone they are a shelf (./FathersShelf.tsx).
++ */
++export function FatherTiles({ fathers }: { fathers: { slug: string; name: string; iconUrl?: string }[] }) {
++  // The apps ask the website for a portrait, so the picture is chosen on the device.
++  const onDevice = useMounted();
++  const native = onDevice && isNativeClient();
++  return (
++    <ul className="pf-beside tw-faces">
++      {fathers.map((f) => {
++        const picture = onDevice ? fatherPicture({ saintSlug: f.slug, iconUrl: f.iconUrl }, native) : null;
++        return (
++          <li key={f.slug}>
++            <Link href={`/saints/${f.slug}`} prefetch={false} className="pf-tile tw-face tap-press">
++              <span className="pf-tile-in dark-island">
++                <span dir="ltr" data-carry={picture ? f.iconUrl || undefined : undefined} className="pf-tile-pic">
++                  <FacePlate size="card" />
++                  {picture ? <SaintFace key={picture.src} picture={picture} lazy /> : null}
++                </span>
++                <span data-carry-over="" className="pf-tile-words">
++                  <span lang="en" dir="ltr" className="pf-name">
++                    {medallionName(f.name)}
++                  </span>
++                </span>
++              </span>
++            </Link>
++          </li>
++        );
++      })}
++    </ul>
++  );
++}
+diff --git a/components/theology/SearchTheology.tsx b/components/theology/SearchTheology.tsx
+new file mode 100644
+index 00000000..b90fd61c
+--- /dev/null
++++ b/components/theology/SearchTheology.tsx
+@@ -0,0 +1,16 @@
++"use client";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Search } from "@/components/ui/icons/Search";
++import { openSearch } from "@/lib/search/open";
++
++/** The one search, opened turned to Theology. On a computer the bar has no magnifier, so the page's own door is the only one seen. */
++export function SearchTheology({ className }: { className?: string }) {
++  const { t } = useTranslate();
++  return (
++    <button type="button" data-theology-search="" onClick={() => openSearch("theology")} className={className}>
++      <Search size={18} aria-hidden />
++      <span className="pf-name">{t("study.theology.searchLibrary")}</span>
++    </button>
++  );
++}
+diff --git a/components/theology/TheologyHub.tsx b/components/theology/TheologyHub.tsx
+index 7deb3bd3..7889e521 100644
+--- a/components/theology/TheologyHub.tsx
++++ b/components/theology/TheologyHub.tsx
+@@ -11,10 +11,10 @@ import { Search } from "@/components/ui/icons/Search";
+ import { useSpace } from "@/lib/onboarding/useSpace";
+ import { openSearch } from "@/lib/search/open";
+ import {
+-  currentStepIndex,
+   headFor,
+   nextReadIndex,
+   started,
++  stepInHand,
+   stepStates,
+   type PathProgress,
+   type PathStep,
+@@ -140,12 +140,6 @@ export function TheologyHub({
+   );
+ }
+ 
+-/** The step a head shows: the one in hand, or the ninth once all are walked. */
+-function stepInHand(steps: PathStep[], progress: PathProgress): { step: PathStep; done: boolean } {
+-  const at = currentStepIndex(steps, progress);
+-  return at < 0 ? { step: steps[steps.length - 1], done: true } : { step: steps[at], done: false };
+-}
+-
+ const BUTTON =
+   "reader-lit tap-press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night";
+ 
+diff --git a/components/theology/TheologyLibrary.tsx b/components/theology/TheologyLibrary.tsx
+index b6d4560f..c1359b1f 100644
+--- a/components/theology/TheologyLibrary.tsx
++++ b/components/theology/TheologyLibrary.tsx
+@@ -25,7 +25,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
+ 
+ /** The four ways into the study library, each the kind of writing it holds. */
+ /** Where each way's new things live, for its number (data/library/new.json's addresses). */
+-const WAY_NEW: Record<(typeof WAYS)[number]["key"], string> = { doctrine: "/theology/", topics: "/topics/", heresies: "/heresies/", apologetics: "/apologetics/" };
++export const WAY_NEW: Record<(typeof WAYS)[number]["key"], string> = { doctrine: "/theology/", topics: "/topics/", heresies: "/heresies/", apologetics: "/apologetics/" };
+ 
+ export const WAYS: readonly { key: "doctrine" | "topics" | "heresies" | "apologetics"; label: string; kicker: string; href: string; Icon: Icon }[] = [
+   { key: "doctrine", label: "study.doctrine", kicker: "study.theology.kicker.doctrine", href: "/theology/doctrine", Icon: Cross },
+diff --git a/components/theology/TheologyWall.tsx b/components/theology/TheologyWall.tsx
+new file mode 100644
+index 00000000..f17da41f
+--- /dev/null
++++ b/components/theology/TheologyWall.tsx
+@@ -0,0 +1,111 @@
++"use client";
++
++import Link from "next/link";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { FrameHeading } from "@/components/page/FrameHeading";
++import { ArrivingImage } from "@/components/ui/ArrivingImage";
++import { Check } from "@/components/ui/icons/Check";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { nextReadIndex, started, stepInHand, stepStates, type PathStep } from "@/lib/theology/path";
++import { usePathProgress } from "@/lib/theology/usePathProgress";
++
++import { noteOpened } from "./PathRead";
++
++/**
++ * Where each icon is cut on the wall (CSS object-position): its frame is three wide by four tall, as nearly every icon is, so
++ * each stands all but whole. Named here only where the middle would lose what the icon is of.
++ */
++const CUT: Readonly<Record<string, string>> = {
++  christ: "50% 4%",
++  theotokos: "50% 22%",
++  "last-things": "50% 0%",
++};
++
++/**
++ * The faith by subject, on a computer (note 74): the nine icons in the order of the Creed, all in one look, and in the wall's
++ * first place its words: the page's name and the reader's way on. A reader who is new begins; one who has begun reads which
++ * read comes next, and goes on to it. Each icon opens its step, as the nine plates do on a phone (./PathPlates.tsx).
++ *
++ * The reader's place is kept on the device (lib/theology/usePathProgress.ts). The wall is the same before it is known: only
++ * the words' foot, the ring round the step in hand and the checks come with it, and nothing moves.
++ */
++export function TheologyWall({ steps }: { steps: PathStep[] }) {
++  const { t } = useTranslate();
++  const progress = usePathProgress();
++  const states = stepStates(steps, progress);
++  const begun = started(progress);
++  const { step, done } = stepInHand(steps, progress);
++  const at = begun && !done ? nextReadIndex(step.reads, progress) : -1;
++  const read = at >= 0 ? step.reads[at] : null;
++
++  return (
++    <section className="pf-row" aria-labelledby="theology-wide">
++      <div className="pf-words tw-first">
++        <header>
++          {/* In the apps the page's own bar names it. */}
++          <FrameHeading as="h1" id="theology-wide" k="nav.discoverMenu.theology" className="native-md-hidden" />
++          <p className="pf-line">{t("study.theology.byFaith")}</p>
++        </header>
++        <div className="tw-way">
++          <div data-tour="theology-path">
++            {/* What comes next, unless it bears its step's own name, which stands on the icon in hand. */}
++            {read && read.title !== step.title ? (
++              <p lang="en" dir="ltr" className="tw-read">
++                {read.title}
++              </p>
++            ) : null}
++            <div className="tw-on-line">
++              {done ? (
++                <a href="#go-deeper-wide" className="tw-go tap-press">
++                  {t("study.apologetics.goDeeper")}
++                </a>
++              ) : read ? (
++                <Link href={read.href} onClick={() => noteOpened(read, step.id)} className="tw-go tap-press">
++                  {t("common.continue")}
++                </Link>
++              ) : (
++                <Link href={`/theology/path/${step.id}`} className="tw-go tap-press">
++                  {t(begun ? "common.continue" : "onboard.day1.open")}
++                </Link>
++              )}
++              {begun ? <span className="tw-of">{t("readingsFlow.of", { n: done ? steps.length : step.n, total: steps.length })}</span> : null}
++            </div>
++          </div>
++          <Link href="/theology/creed" data-tour="creed" className="tw-creed tap-press">
++            <span className="pf-name">{t("creed.title")}</span>
++            <ChevronRight size={16} className="tw-on rtl:-scale-x-100" />
++          </Link>
++        </div>
++      </div>
++      <ol className="pf-wall">
++        {steps.map((s, i) => {
++          const state = states[i] ?? "ahead";
++          const here = begun && state === "current";
++          return (
++            <li key={s.id}>
++              <Link href={`/theology/path/${s.id}`} aria-current={here ? "step" : undefined} data-here={here ? "" : undefined} className="pf-tile tw-icon tap-press">
++                <span className="pf-tile-in dark-island">
++                  <span data-carry={s.picture.src} className="pf-tile-pic">
++                    <ArrivingImage src={s.picture.src} loading="lazy" decoding="async" style={{ objectPosition: CUT[s.id] ?? "50% 50%" }} />
++                  </span>
++                  <span data-carry-over="" className="pf-tile-words">
++                    <span lang="en" dir="ltr" className="pf-name">
++                      {s.title}
++                    </span>
++                  </span>
++                  {state === "walked" ? (
++                    <span className="tw-walked">
++                      <Check size={14} strokeWidth={2.4} />
++                      <span className="sr-only">{t("walk.walked")}</span>
++                    </span>
++                  ) : null}
++                </span>
++              </Link>
++            </li>
++          );
++        })}
++      </ol>
++    </section>
++  );
++}
+diff --git a/components/theology/TheologyWide.tsx b/components/theology/TheologyWide.tsx
+new file mode 100644
+index 00000000..df96f7ed
+--- /dev/null
++++ b/components/theology/TheologyWide.tsx
+@@ -0,0 +1,144 @@
++import Link from "next/link";
++
++import { T } from "@/components/i18n/T";
++import { NewCount } from "@/components/library/NewMarks";
++import { FrameHeading } from "@/components/page/FrameHeading";
++import { ArrivingImage } from "@/components/ui/ArrivingImage";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import type { PathStep } from "@/lib/theology/path";
++
++import { CouncilPicture } from "./CouncilPicture";
++import { FatherTiles } from "./FatherTiles";
++import { SearchTheology } from "./SearchTheology";
++import { WAYS, WAY_NEW, type FilmCouncil, type WayCounts } from "./TheologyLibrary";
++import { TheologyWall } from "./TheologyWall";
++
++import "@/components/page/frame.css";
++import "./theology-wide.css";
++
++/** What each way holds, in one sentence: Doctrine by its own page, the other three as Discover says them. */
++const WAY_SAYS: Record<(typeof WAYS)[number]["key"], string> = {
++  doctrine: "study.theology.doctrineLead",
++  topics: "discover.tile.topicsBlurb",
++  heresies: "discover.tile.heresiesBlurb",
++  apologetics: "discover.tile.apologeticsBlurb",
++};
++
++/**
++ * Theology on a computer (note 74; his word of 2026-12-26: "The theology on desktop could be more horizontal and with its own
++ * optimized design"). The page frame's five columns (components/page/frame.css), the same order as the phone's page: the
++ * faith by subject, then what is deeper, the councils, and the Fathers. Four parts, and each stands whole: the nine and the
++ * reader's way on fill the first screen, and nothing is cut at an edge or waits behind a scroll to the side.
++ *
++ * One page for every reader. The phone chooses its head by the answer to Familiarity (./TheologyHub.tsx) because it shows one
++ * thing at a time; here the way on, the search and the library stand together.
++ *
++ * Under 1024 wide the phone's page stands as it is.
++ */
++export function TheologyWide({
++  steps,
++  counts,
++  councils,
++  fathers,
++  history,
++}: {
++  steps: PathStep[];
++  counts: WayCounts;
++  councils: FilmCouncil[];
++  fathers: { slug: string; name: string; iconUrl?: string }[];
++  history: { src: string; avif?: string; credit?: string };
++}) {
++  return (
++    <div className="pf tw bg-night" data-theology-wide="">
++      <div className="pf-in">
++        <TheologyWall steps={steps} />
++
++        <section id="go-deeper-wide" className="pf-row tw-deeper" aria-labelledby="tw-deeper">
++          <div className="pf-words">
++            <FrameHeading id="tw-deeper" k="study.apologetics.goDeeper" />
++            <SearchTheology className="tw-search tap-press" />
++          </div>
++          <ul className="pf-beside tw-ways" data-tour="ways">
++            {WAYS.map((w) => (
++              <li key={w.key}>
++                <Link href={w.href} className="pf-door tap-press">
++                  <span className="tw-way-name">
++                    <span className="pf-name">
++                      <T k={w.label} />
++                    </span>
++                    <span className="tw-count">{counts[w.key]}</span>
++                    <NewCount section="theology" under={WAY_NEW[w.key]} />
++                  </span>
++                  <span className="pf-says">
++                    <T k={WAY_SAYS[w.key]} />
++                  </span>
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </section>
++
++        <section className="pf-row tw-councils" aria-labelledby="tw-councils">
++          <div className="pf-words">
++            <Link href="/councils" className="tw-all tap-press">
++              <FrameHeading id="tw-councils" k="study.theology.ecumenicalCouncils" />
++              <ChevronRight size={20} className="tw-on rtl:-scale-x-100" />
++            </Link>
++            <p className="pf-line">
++              <T k="discover.tile.councilsBlurb" />
++            </p>
++          </div>
++          <ul className="pf-wall">
++            {councils.map((c) => (
++              <li key={c.slug}>
++                <Link href={`/councils/${c.slug}`} className="pf-tile tw-council tap-press">
++                  <span className="pf-tile-in dark-island">
++                    {c.picture ? (
++                      <span data-carry={c.picture.src} className="pf-tile-pic">
++                        <CouncilPicture src={c.picture.src} avif={c.picture.avif} credit={c.picture.credit} focus={c.picture.focus} />
++                      </span>
++                    ) : null}
++                    <span data-carry-over="" className="pf-tile-words">
++                      <span className="pf-says">{c.year}</span>
++                      <span lang="en" dir="ltr" className="pf-name">
++                        {c.byname}
++                      </span>
++                    </span>
++                  </span>
++                </Link>
++              </li>
++            ))}
++            {/* After the Seventh Council, the rest of the story. */}
++            <li className="tw-history">
++              <Link href="/history" className="pf-tile tw-council tap-press">
++                <span className="pf-tile-in dark-island">
++                  <span className="pf-tile-pic">
++                    <picture>
++                      {history.avif ? <source type="image/avif" srcSet={history.avif} /> : null}
++                      <ArrivingImage src={history.src} title={history.credit} loading="lazy" decoding="async" style={{ objectPosition: "50% 22%" }} />
++                    </picture>
++                  </span>
++                  <span className="pf-tile-words">
++                    <span className="pf-name">
++                      <T k="nav.discoverMenu.history" />
++                    </span>
++                    <span className="pf-says">
++                      <T k="discover.tile.historyBlurb" />
++                    </span>
++                  </span>
++                </span>
++              </Link>
++            </li>
++          </ul>
++        </section>
++
++        <section className="pf-row" aria-labelledby="tw-fathers">
++          <div className="pf-words">
++            <FrameHeading id="tw-fathers" k="study.theology.fathersInStudies" />
++          </div>
++          <FatherTiles fathers={fathers} />
++        </section>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/theology/theology-wide.css b/components/theology/theology-wide.css
+new file mode 100644
+index 00000000..933f2864
+--- /dev/null
++++ b/components/theology/theology-wide.css
+@@ -0,0 +1,247 @@
++/*
++ * Theology on a computer (note 74; components/theology/TheologyWide.tsx), in the page frame (components/page/frame.css). It
++ * shows from 1024 wide; under that the phone's page stands as it is.
++ *
++ * Three shapes, each its pictures' own: an icon is tall, a council's gathering is square, a Father is his face.
++ */
++
++/* The nine. All of them and the words are seen at once on a computer's screen: a row is as tall as an icon is, or as half the
++   window leaves it, and never too short to know the icon by. Words that need more room make their whole row taller. */
++.tw {
++ --bar: 72px;
++ --col: calc((min(100vw, 1440px) - 2 * var(--side) - 4 * var(--gap)) / 5);
++ --row: min(var(--col) * 4 / 3, max(290px, (100svh - var(--bar) - 2rem - var(--gap) - 1.5rem) / 2));
++}
++.tw-icon,
++.tw-first {
++ height: 100%;
++ min-height: var(--row);
++}
++.tw-first {
++ display: flex;
++ flex-direction: column;
++ justify-content: space-between;
++ gap: 0.75rem;
++}
++/* In the apps the page's own bar names it, so on a tablet its one line is the heading. */
++html.is-native .tw-first .pf-line {
++ margin-top: 0;
++ font-size: 28px;
++ font-weight: 600;
++ line-height: 1.15;
++ letter-spacing: -0.03em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++/* The Creed's own room under it, so that its words end where the icons end. */
++.tw-way {
++ margin-bottom: -0.7rem;
++}
++.tw-of {
++ font-size: 17px;
++ color: var(--soft);
++ font-variant-numeric: tabular-nums;
++ white-space: nowrap;
++}
++.tw-read {
++ margin-bottom: 0.875rem;
++ font-size: 20px;
++ font-weight: 600;
++ line-height: 1.25;
++ letter-spacing: -0.02em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++.tw-on-line {
++ display: flex;
++ flex-wrap: wrap;
++ align-items: center;
++ gap: 0.5rem 0.875rem;
++}
++.tw-go {
++ display: inline-flex;
++ align-items: center;
++ justify-content: center;
++ min-height: 48px;
++ padding: 0.25rem 2rem;
++ border-radius: 999px;
++ background: var(--color-paper);
++ color: var(--color-night);
++ font-size: 17px;
++ font-weight: 600;
++ letter-spacing: -0.01em;
++}
++/* The arrow follows the last word, on the line that word stands on. */
++.tw-creed {
++ display: block;
++ margin-top: 0.5rem;
++ padding-block: 0.7rem;
++ line-height: 1.25;
++ text-wrap: balance;
++}
++.tw-creed .pf-name {
++ display: inline;
++ font-size: 17px;
++ letter-spacing: -0.015em;
++}
++.tw-creed .tw-on {
++ display: inline-block;
++ margin-inline-start: 0.25rem;
++ vertical-align: -0.12em;
++}
++.tw-on {
++ flex: none;
++ color: var(--quiet);
++}
++
++/* The step in hand, and the walked ones. A line round the first, no light; a check on the others, in the picture's own colours. */
++.tw-icon[data-here] {
++ box-shadow: 0 0 0 3px var(--color-night), 0 0 0 5px var(--color-paper);
++}
++.tw-walked {
++ position: absolute;
++ inset-block-start: 0.75rem;
++ inset-inline-end: 0.75rem;
++ display: grid;
++ place-items: center;
++ width: 26px;
++ height: 26px;
++ border-radius: 50%;
++ background: var(--color-paper);
++ color: var(--color-night);
++}
++
++/* What is deeper: four doors in words, each with how many it holds and what it is. */
++.tw-deeper {
++ align-items: start;
++ scroll-margin-top: 6rem;
++}
++.tw-ways {
++ display: grid;
++ grid-template-columns: repeat(4, minmax(0, 1fr));
++ gap: var(--gap);
++}
++.tw-ways .pf-door {
++ display: block;
++}
++.tw-way-name {
++ display: flex;
++ align-items: baseline;
++ flex-wrap: wrap;
++ gap: 0 0.5rem;
++}
++.tw-way-name .pf-name {
++ font-size: 24px;
++ line-height: 1.25;
++}
++.tw-count {
++ font-size: 17px;
++ color: var(--quiet);
++ font-variant-numeric: tabular-nums;
++}
++.tw-ways .pf-says {
++ margin-top: 0.375rem;
++}
++.tw-search {
++ display: flex;
++ align-items: center;
++ gap: 0.5rem;
++ line-height: 1.25;
++ min-height: 44px;
++ margin-top: 0.5rem;
++ color: var(--color-paper);
++ text-align: start;
++ cursor: pointer;
++}
++.tw-search .pf-name {
++ font-size: 17px;
++ letter-spacing: -0.015em;
++}
++@media (hover: hover) {
++ .tw-search:hover .pf-name {
++  text-decoration: underline;
++  text-decoration-thickness: 1px;
++  text-underline-offset: 0.2em;
++ }
++}
++
++/* The seven, and the door to the rest of the story, two places wide. */
++.tw-council {
++ height: 100%;
++ min-height: var(--col);
++}
++.tw-history {
++ grid-column: span 2;
++}
++.tw-history .pf-name {
++ font-size: 28px;
++ letter-spacing: -0.03em;
++ line-height: 1.15;
++}
++.tw-history .pf-says {
++ margin-top: 0.25rem;
++ font-size: 17px;
++}
++.tw-all {
++ display: block;
++}
++.tw-all h2 {
++ display: inline;
++}
++.tw-all .tw-on {
++ display: inline-block;
++ margin-inline-start: 0.375rem;
++ vertical-align: 0.05em;
++}
++
++/* The Fathers. */
++.tw-faces {
++ display: grid;
++ grid-template-columns: repeat(6, minmax(0, 1fr));
++ gap: var(--gap);
++}
++.tw-face {
++ aspect-ratio: 4 / 5;
++}
++.tw-face .pf-tile-words {
++ --fade: 3rem;
++ padding-bottom: 0.75rem;
++ padding-inline: 0.875rem 0.75rem;
++}
++.tw-face .pf-name {
++ font-size: 17px;
++ letter-spacing: -0.015em;
++}
++
++/* A small computer, and a tablet on its side. */
++@media (max-width: 1279.98px) {
++ .tw .pf-tile-words {
++  --fade: 3.5rem;
++  padding-bottom: 0.75rem;
++  padding-inline: 0.875rem 0.75rem;
++ }
++ .tw-icon .pf-name,
++ .tw-council .pf-name,
++ .tw-read {
++  font-size: 17px;
++  letter-spacing: -0.015em;
++ }
++ .tw-go {
++  padding-inline: 1.5rem;
++ }
++ .tw-history .pf-name {
++  font-size: 24px;
++ }
++ .tw-history .pf-says {
++  font-size: 15px;
++ }
++ .tw-way-name .pf-name {
++  font-size: 20px;
++ }
++ .tw-faces {
++  gap: 12px;
++ }
++ .tw-face .pf-name {
++  font-size: 15px;
++ }
++}
+diff --git a/lib/theology/path.ts b/lib/theology/path.ts
+index 980f7fd9..fdfcb294 100644
+--- a/lib/theology/path.ts
++++ b/lib/theology/path.ts
+@@ -149,6 +149,12 @@ export function currentStepIndex(steps: readonly Pick<PathStep, "id" | "reads">[
+   return steps.findIndex((s) => !isWalked(s, p));
+ }
+ 
++/** The step a head shows: the one in hand, or the ninth once all are walked. */
++export function stepInHand<S extends Pick<PathStep, "id" | "reads">>(steps: readonly S[], p: PathProgress): { step: S; done: boolean } {
++  const at = currentStepIndex(steps, p);
++  return at < 0 ? { step: steps[steps.length - 1], done: true } : { step: steps[at], done: false };
++}
++
+ export type StepState = "walked" | "current" | "ahead";
+ 
+ /** Each step's state on the path: walked, the one in hand, or still ahead. */

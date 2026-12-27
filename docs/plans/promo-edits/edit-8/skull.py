@@ -87,7 +87,11 @@ def paint_skull(f):
     # it is painted on from the top down in the first frames
     if f < 16:
         y = y * step(.02, -.05, v - (.60 + .030 * f) + .25 * (n - .5))
-    k = step(.30, .85, blur(k, 7) + .55 * (n - .5)) * k                              # its outline is a brush's too
+    # its outline is a brush's too: torn, and on the brow drawn out in upright strokes
+    up_ = cv2.resize(cloud(16, (60, 140, 300), (H // 6, W)), (W, H), interpolation=cv2.INTER_CUBIC) - .5
+    brow = step(.36, .24, v)
+    tear = .42 * (n - .5) + .30 * fine + .55 * up_ * brow
+    k = step(.60, .74, blur(k, 12) * (1 - brow) + blur(k, 30) * brow + tear) * k
     y = y * k * (1 - .96 * cm)
     # flicks of the brush at both sides, and dust in the air
     fl = cv2.resize(cloud(15, (12, 34, 90, 200), (H, W // 6)), (W, H), interpolation=cv2.INTER_CUBIC)
