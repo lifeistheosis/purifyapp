@@ -188,7 +188,7 @@ On the live site today, and not this work's.
 
 `saint-in-history.patch`, whose code is commit `78fd62eb5` on the branch. It mends F2 for every saint, and one more fault, the builder's find with the Overseer: the story of Hagia Sophia opened the wrong Theodora.
 
-**Right by reading at 04:41 UTC, and seen in a browser since** (at the top, F2).
+**Right by reading at 04:41 UTC, and seen in a browser since** (at the top, F2). It went live by itself that morning (`711110531`), and the live pages say the same: "In Orthodox History" on St. Theodora and St. Photius, and Hagia Sophia's story opens no wrong Theodora.
 
 - **The fault, seen on the live site at 04:41 UTC:** St. Theodora, "born about 812", has "Events during this saint's life: 532 to 537, Justinian Builds Hagia Sophia". That was Justinian's wife, who reposed in 548 and has no page.
 - **The heading** is now "In Orthodox History", true of every saint, and there in all 21 languages: read in each file.
