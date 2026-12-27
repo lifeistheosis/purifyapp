@@ -143,7 +143,8 @@ export function CardGiftClient() {
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
               {card ? (
                 <p className="gift-eyebrow text-paper/62">{t("cardGift.eyebrow", { name: card.fromName })}</p>
-              ) : (
+              ) : missing || read ? null : (
+                // Only while the answer is awaited: a gift not found has no giver to wait for.
                 <Skeleton className="h-3.5 w-32" />
               )}
               <h1 id="gift-title" className="gift-title mt-[7px] font-serif text-[30px] font-bold leading-[1.05] text-paper">

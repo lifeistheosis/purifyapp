@@ -33,7 +33,7 @@ let userJob: { book: string; waiting: null | "wifi" } | null = null;
 /** Called as a chapter is fetched, before it is on the phone: what a reader does meanwhile. */
 let meanwhile: ((key: string) => void) | null = null;
 
-vi.mock("@/lib/entitlements/usePlusFeatures", () => ({ plusFeaturesNow: async () => plus }));
+vi.mock("@/lib/entitlements/usePlusFeatures", () => ({ plusFeaturesHeard: async () => plus === true }));
 vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => true, isIOSClient: () => ios }));
 vi.mock("@/lib/media/streamed", () => ({ streamedUrl: (p: string) => `https://purifyapp.net${p}` }));
 vi.mock("../saving", () => ({

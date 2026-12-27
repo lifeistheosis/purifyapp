@@ -82,6 +82,30 @@ describe("a name kept on the device, before the network answers", () => {
   });
 });
 
+describe("the patron saint's name on Profile and You", () => {
+  // It broke inside a word ("St. Cathe / rine of") where the column beside the button had no room for one.
+  it.each([
+    [100.4, 100.4, false],
+    [100.5, 100.4, true],
+  ])("a longest word of %s in %s: under the picture, %s", async (need, beside, below) => {
+    vi.stubGlobal("document", {});
+    const { useNameFits: fit } = await import("@/components/profile/nameFits");
+    const line = { clientWidth: 328, getBoundingClientRect: () => ({ width: 328 }), dataset: {} as Record<string, string> };
+    const saint = { style: { width: "" }, getBoundingClientRect: () => ({ width: saint.style.width === "min-content" ? need : 328 }) };
+    at.refs = [line, { getBoundingClientRect: () => ({ width: beside }) }, {}, saint];
+    fit("Maria", false, false, "St. Catherine of Alexandria");
+    expect("patronBelow" in line.dataset).toBe(below);
+    expect(saint.style.width).toBe("");
+  });
+
+  it("breaks between words only", async () => {
+    const { readFileSync } = await import("node:fs");
+    const piece = readFileSync(`${process.cwd()}/components/profile/ReaderIdentity.tsx`, "utf8");
+    expect(piece).toMatch(/<span lang="en" dir="ltr" className="[^"]*\[overflow-wrap:break-word\][^"]*">\s*\{saint\.name\}/);
+    expect(piece).not.toContain("overflow-wrap:anywhere");
+  });
+});
+
 describe("a supporter's mark", () => {
   // A phone's larger letters (Android) multiply every size of letters, and the computed size holds that already.
   it.each([1, 1.15, 1.3])("stays beside a name set smaller, whatever part of a pixel the row has, letters times %s", async (phone) => {

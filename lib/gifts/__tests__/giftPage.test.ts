@@ -93,3 +93,16 @@ describe("the gift page's Try again", () => {
     expect(page).toMatch(/className="set-btn shrink-0"[\s\S]{0,200}?style=\{\{ minHeight: 44 \}\}\s*>\s*\{t\("orderGift\.retry"\)\}/);
   });
 });
+
+describe("the gift pages' small signs", () => {
+  it("shows a pen beside a reader's notes, not the chants' two musical notes", () => {
+    const page = read("components/gifts/OrderGiftClient.tsx");
+    expect(page).toContain('{ Icon: Pen, title: "orderGift.feat.sync"');
+    expect(page).not.toContain("icons/Note");
+  });
+
+  it("holds the giver's place only while the answer is awaited, not for a gift that is not found", () => {
+    const page = read("components/gifts/CardGiftClient.tsx");
+    expect(page).toMatch(/\) : missing \|\| read \? null : \([^<]*<Skeleton className="h-3\.5 w-32" \/>/);
+  });
+});

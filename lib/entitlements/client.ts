@@ -56,11 +56,11 @@ export function clientSurface(): Surface {
  * guess. A reader with no session on the device is a real answer: signed
  * out, heard.
  *
- * One caller reads `heard`: the reading palettes' gate
- * (lib/reader/plusModesGate.ts). A palette is cosmetic and on the phone, so
- * a device that last knew its reader to have Plus keeps their palette with
- * no signal until the server answers otherwise (the arbiter's word,
- * 2026-11-11, under CLAUDE.md's "A release ships finished").
+ * Who reads `heard`: the gates of what is on the phone already, the reading
+ * palettes (lib/reader/plusModesGate.ts) and the Plus features
+ * (usePlusFeatures.ts). A device that last knew its reader to have Plus keeps
+ * them open with no signal until the server answers otherwise: a member in a
+ * tunnel is not told that they have none.
  */
 export async function askClientEntitlements(): Promise<{ entitlements: Entitlements; heard: boolean }> {
   // Developer test-premium override. The cookie is only a hint (cheap
@@ -123,22 +123,25 @@ export type PremiumTier = "free" | "plus" | "pro";
  * entitlements row. Deliberately NOT gated on the enforcement flags: a
  * comped or paid account holds Plus/Pro regardless of whether the Plus
  * layer is enforced on this surface, and the nav "Activated" badge should
- * reflect what they actually have. Fails open to "free" and races a short
+ * reflect what they actually have. "unknown" when it could not be asked, and races a short
  * timeout so it can never hang the header (same guard as
  * hasActiveProClient — a held cross-tab auth lock must not stall the nav).
  */
 export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
-  const check = (async (): Promise<PremiumTier> => {
+  const check = (async (): Promise<PremiumTier | "unknown"> => {
     const supabase = createClient();
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
-    if (!user) return "free";
-    const { data } = await supabase
+    // Could not ask is not a no (askClientEntitlements above): no signal, or a row that could not be read.
+    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : "free";
+    const { data, error } = await supabase
       .from("entitlements")
       .select("plus_until, pro_until")
       .eq("user_id", user.id)
       .maybeSingle();
+    if (error) return "unknown";
     const now = Date.now();
     const active = (ts?: string | null) => !!ts && new Date(ts).getTime() > now;
     if (active(data?.pro_until)) return "pro";
@@ -177,17 +180,19 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
     source: null,
     supporter: false,
   };
-  const check = (async (): Promise<ClientPlan> => {
+  const check = (async (): Promise<ClientPlan | "unknown"> => {
     const supabase = createClient();
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
-    if (!user) return FREE;
-    const { data } = await supabase
+    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : FREE;
+    const { data, error } = await supabase
       .from("entitlements")
       .select("is_supporter, plus_until, plus_source, pro_until")
       .eq("user_id", user.id)
       .maybeSingle();
+    if (error) return "unknown";
     if (!data) return FREE;
     const now = Date.now();
     const active = (ts?: string | null) => !!ts && new Date(ts).getTime() > now;

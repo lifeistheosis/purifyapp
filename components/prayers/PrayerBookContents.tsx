@@ -17,6 +17,7 @@ import type { RuleMeta } from "@/lib/prayers/rules";
 import { serviceArt } from "@/lib/prayers/serviceArt";
 import { prefersReducedMotion } from "@/lib/ui/motion";
 import { canMoveInPage, movePage } from "@/lib/ui/inPageMove";
+import { useOpenKept } from "@/lib/ui/openKept";
 
 /**
  * The prayer book on a phone (1.8, note 72): the owner's pick of r3-26, "C,
@@ -111,7 +112,9 @@ export function PrayerBookContents({
   const keep = (line: ReturnType<typeof prayerBook>[number]["lines"][number]) =>
     !leaveOut.includes(line.kind === "prayer" ? line.rule.id : line.kind);
   const chapters = prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }));
-  const [open, setOpen] = useState<Open>({ at: FIRST_OPEN, snap: null });
+  // The daily rule at first; the chapter they had open, for a reader who opened a prayer and came back.
+  const { begin, keep: keepOpen } = useOpenKept<number | null>("prayer-book", FIRST_OPEN);
+  const [open, setOpen] = useState<Open>({ at: begin, snap: null });
   const book = useRef<HTMLDivElement | null>(null);
   /** The chapter just tapped and where it stood, so it stays under the finger. */
   const tapped = useRef<{ at: number; top: number } | null>(null);
@@ -140,6 +143,7 @@ export function PrayerBookContents({
     if (!canMoveInPage()) {
       if (next.snap !== null && card) card.style.minHeight = `${card.offsetHeight}px`;
     }
+    keepOpen(next.at);
     movePage(() => setOpen(next), { grows: folds });
   }
 

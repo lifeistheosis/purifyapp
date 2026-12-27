@@ -24,7 +24,7 @@
 //
 // Drawn in spans, so the whole of it can stand inside a link.
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 import { Medal } from "@/components/community/profile/ProfileBadges";
 import { SupporterMark } from "@/components/community/SupporterMark";
@@ -84,10 +84,10 @@ export function ReaderIdentity({
   /** Beside a button: the name's longest word is kept whole, smaller or on a line of its own under the picture (nameFits.ts). */
   wholeWord?: boolean;
 }) {
-  const { row, beside, word } = useNameFits(name, Boolean(tier), wholeWord);
+  const { row, beside, word, under: saint } = useNameFits(name, Boolean(tier), wholeWord, patron?.name ?? null);
   return (
     <span data-reader-identity="" className="reader-who block">
-      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto] data-[patron-below]:grid data-[patron-below]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span
           data-reader-picture=""
           data-carry={carry === "from" ? CARRY : undefined}
@@ -97,7 +97,7 @@ export function ReaderIdentity({
           <ReaderAvatar name={name} picture={picture} size={66} />
           {pictureMark ?? null}
         </span>
-        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents">
+        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents group-data-[patron-below]/who:contents">
           <span ref={word} data-reader-name="" className={cn("reader-name group-data-[own-line]/who:order-last group-data-[own-line]/who:col-span-full", nameClass)}>
             {name}
             {tier ? (
@@ -106,9 +106,9 @@ export function ReaderIdentity({
               </span>
             ) : null}
           </span>
-          {patron ? <PatronLine patron={patron} className={lineClass} /> : (under ?? null)}
+          {patron ? <PatronLine patron={patron} line={saint} className={lineClass} /> : (under ?? null)}
         </span>
-        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block">{end}</span> : null}
+        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block group-data-[patron-below]/who:col-start-3 group-data-[patron-below]/who:block">{end}</span> : null}
       </span>
       <ReaderBadges ids={badges} />
     </span>
@@ -119,13 +119,15 @@ export function ReaderIdentity({
  * The patron saint, as one quiet line under the name: his own small round
  * picture (the icon his page shows; a saint whose picture waits on a
  * permission stands by his name alone) and his name as the registry writes
- * it, in English, as the Saints list and the chooser write it.
+ * it, in English, as the Saints list and the chooser write it. It breaks
+ * between words only, and stands under the picture where its longest word has
+ * no room beside the button (nameFits.ts).
  */
-function PatronLine({ patron, className }: { patron: { slug: string; name: string }; className: string }) {
+function PatronLine({ patron, line, className }: { patron: { slug: string; name: string }; line: Ref<HTMLSpanElement>; className: string }) {
   const saint = patronFor(patron.slug, patron.name);
   if (!saint) return null;
   return (
-    <span data-reader-patron={saint.slug} className={className}>
+    <span ref={line} data-reader-patron={saint.slug} className={cn(className, "group-data-[patron-below]/who:order-last group-data-[patron-below]/who:col-span-full")}>
       {saint.icon ? (
         // The saint's icon the apps carry, at 22px, arriving whole as every face does (lib/ui/useArrivingImage.ts).
         <ArrivingImage
@@ -136,7 +138,7 @@ function PatronLine({ patron, className }: { patron: { slug: string; name: strin
           className="dark-island size-[22px] shrink-0 rounded-full border border-paper/20 bg-night-soft object-cover object-top"
         />
       ) : null}
-      <span lang="en" dir="ltr" className="min-w-0 leading-snug [overflow-wrap:anywhere] rtl:text-right">
+      <span lang="en" dir="ltr" className="min-w-0 leading-snug [overflow-wrap:break-word] rtl:text-right">
         {saint.name}
       </span>
     </span>

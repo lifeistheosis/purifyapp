@@ -55,7 +55,7 @@ import { Codex } from "@/components/ui/icons/Codex";
 import { CrossRefs } from "@/components/ui/icons/CrossRefs";
 import { Headphones } from "@/components/ui/icons/Headphones";
 import { Hourglass } from "@/components/ui/icons/Hourglass";
-import { Note } from "@/components/ui/icons/Note";
+import { Pen } from "@/components/ui/icons/Pen";
 import { Rain } from "@/components/ui/icons/Rain";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Truck } from "@/components/ui/icons/Truck";
@@ -86,7 +86,7 @@ export const FEATURES = [
   { Icon: Codex, title: "orderGift.feat.wordstudy", desc: "orderGift.feat.wordstudyDesc", href: "/bible/genesis/1" },
   { Icon: Rain, title: "orderGift.feat.ambience", desc: "orderGift.feat.ambienceDesc", href: "/bible/john/1" },
   { Icon: Headphones, title: "orderGift.feat.offline", desc: "orderGift.feat.offlineDesc", href: "/bible/john/1" },
-  { Icon: Note, title: "orderGift.feat.sync", desc: "orderGift.feat.syncDesc", href: "/saved" },
+  { Icon: Pen, title: "orderGift.feat.sync", desc: "orderGift.feat.syncDesc", href: "/saved" },
 ] as const;
 
 /** The card held up to the light while the claim is answered: never shorter,

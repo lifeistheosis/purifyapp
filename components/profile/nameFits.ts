@@ -21,28 +21,45 @@ const MARK = 25;
  * button stands under the picture, on a line of its own: the row carries
  * `data-own-line`, and its classes do the rest.
  *
+ * The patron saint's line is never drawn smaller: where the longest word of
+ * the saint's name has no room beside the button, the line stands under the
+ * picture (`data-patron-below` on the row). Its name used to break inside a
+ * word there ("St. Cathe / rine of"), in long languages and at larger letters.
+ *
  * Measured before the paint, so the full size is never seen first, and again
  * when the row's width, the letters or the phone's letter size change.
  */
-export function useNameFits(name: string, mark: boolean, on: boolean) {
+export function useNameFits(name: string, mark: boolean, on: boolean, patron: string | null = null) {
   const row = useRef<HTMLSpanElement>(null);
   const beside = useRef<HTMLSpanElement>(null);
   const word = useRef<HTMLSpanElement>(null);
+  const under = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const line = row.current;
     const column = beside.current;
     const el = word.current;
-    if (!on || !line || !column || !el) return;
+    if (!line || !column || !el || !(on || patron)) return;
     let width = -1;
     const fit = () => {
       width = line.clientWidth;
       delete line.dataset.ownLine;
+      delete line.dataset.patronBelow;
+      const room = column.getBoundingClientRect().width;
+      if (on) fitName(Math.floor(room));
+      const saint = under.current;
+      if (!patron || !saint || !room) return;
+      saint.style.width = "min-content";
+      const need = saint.getBoundingClientRect().width;
+      saint.style.width = "";
+      if (need > room) line.dataset.patronBelow = "";
+    };
+    const fitName = (beside: number) => {
       el.style.fontSize = "";
       el.style.width = "min-content";
       const need = el.offsetWidth + 1;
       el.style.width = "";
-      let room = Math.floor(column.getBoundingClientRect().width);
+      let room = beside;
       if (!room || need <= room) return;
       const full = parseFloat(getComputedStyle(el).fontSize);
       // A phone's larger letters (Android) multiply every size once more, the one set below too.
@@ -68,7 +85,7 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
       gone = true;
       watch?.disconnect();
     };
-  }, [name, mark, on]);
+  }, [name, mark, on, patron]);
 
-  return { row, beside, word };
+  return { row, beside, word, under };
 }

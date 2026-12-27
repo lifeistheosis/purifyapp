@@ -172,7 +172,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
         carry: headlineSaint.iconUrl,
       }
     : headline
-      ? { name: headline.name, line: headline.note ? { plain: headline.note } : null, picture: null, href: "/calendar" }
+      ? { name: headline.name, line: headline.note ? { plain: headline.note } : null, picture: null, href: "/calendar", feast: headline.kind === "feast" }
       : { name: t("today.noSaint"), line: null, picture: null, quiet: true };
 
   // ---- The fast, unless the reader chose to hide fasting.
@@ -441,6 +441,8 @@ type BandSaint = {
    * Saints tab's cards give it. The band's picture travels into his page.
    */
   carry?: string;
+  /** A feast and no saint: the small line says so (January 1 and Theophany read "Today's Saint"). */
+  feast?: boolean;
   /** No saint on the calendar today. */
   quiet?: boolean;
 };
@@ -530,14 +532,14 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) 
             aria-hidden
             data-carry-over=""
             className={cn(
-              "pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",
+              "pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l",
               row && "lg:from-[52%] lg:to-[80%]",
             )}
           />
         </>
       ) : null}
-      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[64%]", saint.picture && row && "lg:max-w-[52%]")}>
-        <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.saintEyebrow")}</span>
+      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[58%]", saint.picture && row && "lg:max-w-[52%]")}>
+        <span className="block font-sans text-caption font-semibold text-paper/55">{t(saint.feast ? "community.feastDay" : "today.saintEyebrow")}</span>
         {/* The saint's name is English; the quiet line in its place ("No commemoration") is the reader's.
             Its run is left to right, so in Arabic its end is the reader's start (rtl:text-end),
             off his picture; Today sets no words left or right (todayMirror.test.ts). */}

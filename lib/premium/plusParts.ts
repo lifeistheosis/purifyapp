@@ -55,9 +55,12 @@ export const PART_REFS = { ...TRY_CHAPTER, verse: 3, most: 4 } as const;
 /**
  * The journal's covers: three of the pictures its cover picker offers
  * (lib/journal/covers.ts, COVERS), by the file's name, which is what a page
- * keeps.
+ * keeps. None of a work that stands in Greece or Italy
+ * (lib/marketing/heritagePictures.ts): this is where Plus is sold. St Mary
+ * Magdalene's icon is in Clinton, Massachusetts, St Nicholas's in the
+ * Kirillo-Belozersky monastery in Russia.
  */
-export const PART_COVERS: readonly string[] = ["catherine-of-alexandria.jpg", "anthony-the-great.jpg", "alexander-nevsky.jpg"];
+export const PART_COVERS: readonly string[] = ["mary-magdalene.v2.jpg", "nicholas-the-wonderworker.v2.jpg", "alexander-nevsky.jpg"];
 
 /**
  * Listen offline: the Prayer Rope Anthem as a saved recording's row, its own

@@ -5,9 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { FlorilegiaHub } from "@/components/florilegium/FlorilegiaHub";
 import { FlorilegiumDetail } from "@/components/florilegium/FlorilegiumDetail";
 import { PlusGate } from "@/components/florilegium/PlusGate";
-import { getClientEntitlements } from "@/lib/entitlements/client";
 import { onEntitlementsChanged } from "@/lib/entitlements/refresh";
-import { useExpectedPlusFeatures } from "@/lib/entitlements/usePlusFeatures";
+import { plusFeaturesNow, useExpectedPlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { useFlorilegia } from "@/lib/florilegium/florilegium";
 import { useMounted } from "@/lib/useMounted";
 
@@ -54,8 +53,9 @@ export function FlorilegiumGate({ detailId }: { detailId?: string }) {
   useEffect(() => {
     let alive = true;
     const resolve = () =>
-      getClientEntitlements().then((e) => {
-        if (alive) setAnswer(e.plusFeatures);
+      // With no signal this is what the device last heard (usePlusFeatures.ts).
+      plusFeaturesNow().then((plus) => {
+        if (alive) setAnswer(plus);
       });
     void resolve();
     // Re-ask after a purchase, so the hub the reader just paid for is not still

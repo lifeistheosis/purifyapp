@@ -20,6 +20,7 @@ import { forgetHold, useSignedHold } from "@/lib/auth/signedHold";
 import { cn } from "@/lib/cn";
 import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
 import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
+import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -111,15 +112,17 @@ export function PlanScreen() {
     let alive = true;
     (async () => {
       // Retry a couple of times if the read times out ("unknown") before
-      // giving up and treating it as free.
-      for (let i = 0; i < 3; i++) {
+      // giving up and treating it as free. A phone that last knew a plan is
+      // never sent to the offer on a guess (no signal): it waits and goes on asking.
+      const holds = (cachedPremiumTier() ?? "free") !== "free";
+      for (let i = 0; i < 3 || holds; i++) {
         const p = await getClientPlan();
         if (!alive) return;
         if (p !== "unknown") {
           setPlan(p);
           return;
         }
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, i < 3 ? 600 : 5_000));
       }
       if (alive) setPlan(FREE);
     })();
