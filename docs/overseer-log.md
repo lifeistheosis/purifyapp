@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:46 · Theology · The bishops of twelve Churches are finished, 1,408 of them, each held against its sources twice. The chat's hand-over is read and it is closed. It says plainly that early on a script of a helper asked one site for 28 more pages after the site had refused; that was put right the same night, and the site is on the list of those left alone.
+- 05:46 · Updates · The front page, whole: looked at in Claude's own viewer by its builder, and its six pictures by the Overseer. It waits for Ven's scroll, on his page and in the chat.
 - 05:41 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
 - 05:40 · Admin · The query on the stores' words is ready for Ven: it reads only and names nobody. Found on the way, live and older than all our mends: a paid year of Plus is cut short by a month of Pro on top (F-61, P1). A small mend, built next, before the lost gifts. F-62 to F-65 are smaller.
 - 05:42 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
