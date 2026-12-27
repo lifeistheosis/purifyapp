@@ -163,6 +163,8 @@ def clouds():
 def _(f):
     i = int(round(at(f, 235, 24, 1.2)))
     x = square(alone("backman", i, (.500, .655, .042, .185)), 1, .412, .42, 1.0, mirror=True, to=(.53, .42))
+    n = int(.115 * W)
+    x[:, :n] = x[:, n:2 * n][:, ::-1]                               # the edge where he stands in the film: here he stands nearer
     sky = step(.68, .56, YY / H)
     x = x * (1 - sky * (1 - np.clip(.34 * clouds() ** 3.0, .02, 1.2)))[..., None]
     x = lit(x, (.93, .14), .34, .95, fall=1.3)
@@ -183,27 +185,42 @@ def through_light(a, b, t):
 
 @shot(247, 253, "logs", clear=.25)
 def _(f):
-    x = square("logs", at(f, 247, 160), .385, .50, 1.36, to=(.50, .52), beyond="turned")
-    return lit(x, (.36, .10), .80, .22, fall=1.2)
+    # the church between black logs and hanging fir branches, as their house between its leaves
+    k = 1 + .004 * (f - 247)
+    x, up = under_sky("logs", int(round(at(f, 247, 160))), .8)
+    x = square(x, 1, .400, up + .44 * (1 - up), 1.26 / k * (1 - up), to=(.52, .53), beyond="dark", fade=40)
+    x = lit(x, (.46, .20), .36, .55, fall=1.4, puff=.5, seed=47)
+    near = np.maximum(np.maximum(tree((1.10, -.26), 1.05 * k, 1.6, True, turn=222), tree((.80, -.40), .86 * k, 1.4, turn=188)), np.maximum(tree((-.10, -.18), .95 * k, 1.8, turn=136), tree((.22, -.50), .74 * k, 1.4, True, turn=172)))
+    near = np.maximum(near, step(.86, .99, YY / H + .10 * (cloud(49, (9, 19, 41, 90)) - .5)))
+    return over(x, x * .05, np.clip(near * 1.5, 0, 1))
 
 
 @shot(254, 256, "whitechurch", clear=.2)
 def _(f):
     x = square("whitechurch", at(f, 254, 84), .45, .52, 1.10, to=(.63, .54))
-    x = dim(dim(x * .8, "foot", .55, .80, .12), "right", .30, 1.0, .35)
-    return lit(x, (.12, .10), .62, 1.0, fall=1.7)
+    x = dim(dim(x * .8, "foot", .55, .80, .12), "right", .30, 1.0, .40)
+    x = lit(x, (.16, .16), .42, 1.1, fall=1.3, puff=.55, seed=55)
+    far = np.maximum(tree((.94, .06), .86, 1.4), tree((1.02, -.10), 1.05, 1.8, True))
+    return over(x, x * .22, far * .9)
 
 
 @shot(257, 260, "roak", clear=.1)
 def _(f):
     x = square("roak", at(f, 257, 106, 1.2), .635, .30, .56, to=(.72, .56), beyond="turned")
+    for _ in range(2):                                              # the film's grain, large at this nearness, is not leaves
+        x = cv2.bilateralFilter(x, 13, .16, 7)
+    x = lit(x, (.60, .30), .26, .55, fall=1.5, puff=.45, seed=57)
+    leaves = np.maximum(tree((.30, -.34), .74, 1.6, turn=164), np.maximum(tree((1.04, -.30), .80, 1.6, True, turn=205), tree((.70, -.52), .72, 1.4, turn=183)))
+    x = over(x, x * .16, leaves * .9)
     return dim(x, "foot", .72, 1.0, .35)
 
 
 @shot(261, 265, "rocks", clear=.2)
 def _(f):
-    x = square("rocks", at(f, 261, 186), .60, .52, 1.16, turn=90, to=(.48, .60), beyond="turned")
-    return dim(x, "foot", .70, 1.0, .35)
+    # from straight above: a boat on black water, white stone over it, as their diver under the light
+    x = square("rocks", at(f, 261, 186), .585, .5, .97, turn=90, to=(.5, .43))
+    x = lit(x, (.40, .02), .20, .55, fall=1.5, puff=.5, seed=61)
+    return dim(x, "foot", .66, 1.0, .40)
 
 
 @shot(266, 272, "boat", clear=.2)
@@ -211,9 +228,14 @@ def _(f):
     return square("boat", at(f, 266, 286), .66, .58, .84, turn=-32, to=(.52, .52), beyond="turned")
 
 
+def coffin(f):
+    """Fr Anatoly laid in his coffin, from above, the foot of the picture lost in the dark (words stand there in the film)."""
+    return square("laid", at(f, 273, 84), .545, .46, 1.04, turn=-30, to=(.42, .42), beyond="dark", foot=.885, fade=110)
+
+
 @shot(273, 281, "laid", clear=.25)
 def _(f):
-    return square("laid", at(f, 273, 280), .595, .42, 1.12, turn=-30, to=(.36, .30), beyond="edge", foot=.985, fade=24)
+    return coffin(f)
 
 
 # ------------------------------------------------------------------ 14.1 to 15.5: two pictures, one above the other
@@ -256,7 +278,7 @@ def _(f):
     a, b = SEAM.get(f, (.485 - .020 * (f - 287) / 18, .455 + .080 * (f - 287) / 18))
     y = lambda x: a + (b - a) * x
     if f < 286:
-        ground = square("laid", at(f, 273, 280), .595, .42, 1.12, turn=-30, to=(.36, .30), beyond="edge", foot=.985, fade=24)
+        ground = coffin(f)
         p, q, r, s = IN[f]
         x = lay(ground, move(book(287), p - 1), [(-1, -1), (p, -1), (p, 0), (q, y(q)), (-.1, y(-.1))])
         x = lay(x, move(angel(287), r), [(r, y(r)), (1.1, y(1.1)), (1.1, 1.1), (s, 1.1)])
@@ -371,10 +393,10 @@ def _(f):
     x = square(x, 1, .165, up + .42 * (1 - up), 1.16 / k * (1 - up), mirror=True, to=(.60, .57))
     x = x * (1 - .45 * step(.35, .7, x @ PLAIN) * step(.55, .75, XX / W))[..., None]                 # the snow of the roof, not the brightest thing
     x = lit(x, (.40, .36), .34, .22, fall=1.4, puff=.5, seed=16)
-    if f in (317, 318):                                           # their two frames of white light
+    if int(f) in (317, 318):                                           # their two frames of white light
         x = lit(lit(x, (.44, .50), .20, 1.0, squash=1.7, puff=.7, seed=17), (.46, .20), .15, .8, puff=.7, seed=18)
     if f >= 319:                                                  # in the open sky, never on the church
-        x = x + (bolt(320 + (f - 319) // 2, (.375, -.02), (.32, .37), forks=2) * [.8, 1, .5, .9, .6, .3][min(5, f - 319)])[..., None]
+        x = x + (bolt(320 + (int(f) - 319) // 2, (.375, -.02), (.32, .37), forks=2) * [.8, 1, .5, .9, .6, .3][min(5, int(f) - 319)])[..., None]
     far = np.maximum(tree((.18, .13 - .002 * (f - 316)), .90, 1.2), np.maximum(tree((.975, .10), 1.05, 1.2, True), tree((.08, .02), 1.1, 1.2, True)))
     near = np.clip(1.9 * np.maximum(np.maximum(tree((-.03, -.30), 1.9 * k, 7), tree((1.09, -.42), 2.1 * k, 7, True)),
                                     np.maximum(tree((.26, -.34), .74 * k, 5, turn=186), tree((.80, -.40), .80 * k, 5, True, turn=174))), 0, 1)
@@ -407,7 +429,7 @@ def _(f):
 
 @shot(335, 339, "shoreb", clear=.0, sharp=.3)
 def _(f):
-    x = square("shoreb", at(f, 335, 116, 1.25), .725, .13, 1.0, to=(.21, .13))
+    x = square("shoreb", at(f, 335, 116, 1.25), .680, .07, .86, to=(.20, .09))
     x = x * .62 + .34                                             # fog
     return lit(x, (.70, .10), .44, .60, fall=1.5, puff=.38, seed=37)
 
@@ -476,20 +498,37 @@ def bridge():
     return once("bridge", make)
 
 
+def footbridge():
+    """The other half of the same footbridge: its rail, its two tall posts that stand in the water, its braces. 1 where wood is."""
+    def make():
+        x = still("sky2", 91)
+        l = blur(x @ PLAIN, .8)
+        h, w = l.shape
+        k = np.zeros((h, w), np.uint8)
+        for a, b, c, d, t in ((.52, .345, 1.0, .305, .045), (.635, .26, .640, .99, .040), (.665, .22, .672, .99, .045), (.50, .36, .64, .60, .035), (.62, .36, .50, .60, .035), (.665, .35, .73, .60, .035), (.52, .585, 1.0, .600, .030)):
+            cv2.line(k, (int(a * w), int(b * h)), (int(c * w), int(d * h)), 255, int(t * h), cv2.LINE_AA)
+        m = step(.24, .13, l) * (k.astype(np.float32) / 255)
+        return m[:, int(.52 * w):].astype(np.float32)
+    return once("footbridge", make)
+
+
 @shot(393, 403, "down", clear=.1)
 def _(f):
     k = 1 + .004 * (f - 393)
     top = .535
     x = square("down", at(f, 393, 178, 2.0), .400, .24, 2.10 / k, to=(.45, .645), beyond="edge", fade=30)
     sky = np.clip(.62 * clouds() ** 2.2 + .22, 0, 1.2)
-    b = bridge()
+    b = footbridge()
     h, w = b.shape
-    s = .62 * W / w * k
-    b = cv2.warpAffine(b, np.float32([[s, -.10 * s, -.02 * W], [.10 * s, s, .06 * H]]), (W, H), flags=cv2.INTER_CUBIC)
-    sky = lit(sky, (.30, .40), .40, .75)
-    sky = sky * (1 - .93 * np.clip(b, 0, 1)) * (1 - .8 * tree((.93, -.55), 1.5, 5, True, turn=170))
+    s = .86 * W / w * k
+    b = cv2.warpAffine(b, np.float32([[-s, -.03 * s, .74 * W], [-.03 * s, s, .285 * H]]), (W, H), flags=cv2.INTER_CUBIC)
+    sky = lit(sky, (.30, .40), .40, .75, puff=.35, seed=39)
+    sky = sky * (1 - .8 * tree((.93, -.55), 1.5, 5, True, turn=170))
     t = step(top - .012, top + .012, YY / H)[..., None]
-    return np.repeat(sky[..., None], 3, -1).astype(np.float32) * (1 - t) + x * t
+    x = np.repeat(sky[..., None], 3, -1).astype(np.float32) * (1 - t) + x * t
+    man = square("down", at(f, 393, 178, 2.0), .400, .24, 2.10 / k, to=(.45, .645), beyond="edge", fade=30) @ PLAIN
+    before = step(.10, .05, blur(man, 1.5)) * step(top - .02, top + .02, YY / H)                       # he stands before it
+    return x * (1 - .90 * np.clip(b, 0, 1) * (1 - before))[..., None]
 
 
 @shot(405, 411, "nbell", clear=.25)
@@ -507,7 +546,7 @@ def _(f):
 def _(f):
     x = square("embrace", at(f, 415, 150), .530, .58, .60, to=(.50, .56))
     x = x * (.35 + .85 * np.exp(-(((XX / W - .52) / .36) ** 2)))[..., None]
-    return lit(dim(x, "top", .55, 1.0, .25), (.46, .02), .14, .8, squash=2.5)
+    return lit(dim(x, "top", .60, 1.0, .35), (.48, .10), .34, .30, squash=1.2, puff=.5, seed=415)
 
 
 @shot(419, 423, "drag", clear=.25)
@@ -581,10 +620,11 @@ def _(f):
     return np.repeat(np.clip(dim(y, "right", .60, .95, .35), 0, 1)[..., None], 3, -1).astype(np.float32)
 
 
-@shot(473, 482, "rballoon", clear=.8, steep=9)
+@shot(473, 482, "rballoon", clear=.6, steep=8)
 def _(f):
-    # straight down from the air on a church's wall and the people at its foot, their fires white
-    x = square("rballoon", at(f, 473, 64, 5), .60, .50, .92, turn=-14, to=(.46, .50), beyond="turned")
+    # straight down the wall of a church from the air, and the people at its foot (Andrei Rublev, the man who flies)
+    x = square("rballoon", at(f, 473, 6, 3.4), .545 + .004 * (f - 473), .5, 1.0, turn=-6, to=(.5, .5), beyond="turned")
+    x = cv2.bilateralFilter(x, 9, .10, 5)
     return np.clip(x + 1.6 * np.clip(x - .62, 0, 1), 0, 1.2)
 
 
@@ -729,3 +769,10 @@ def _(f):
 @shot(520, 522, "profile", clear=.25)
 def _(f):
     return square("profile", at(f, 520, 100, 1.25), .615, .5, .82)
+
+
+# ------------------------------------------------------------------
+def picture(f):
+    """The shot that stands at a frame, in the reference's light and colour of that moment."""
+    s = next(s for s in SHOTS if s[0] <= int(f) <= s[1])
+    return graded(s[3](f), f, **s[4])
