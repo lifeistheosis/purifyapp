@@ -60,7 +60,7 @@ December 27, 2026, on four trees with the patch laid on: the branch at `15d7ce81
 
 **Not run:** the apps' export, since no page, style or code of theirs is touched.
 
-**Not known:** whether the real RevenueCat always names a subscription's plan, as its published types say (if not, such a charge comes to his phone in place of a refund by itself); whether its API v1 takes the product's name as the webhook sends it (unchanged here; a refusal comes to his phone); whether any member is in this state today, which is production.
+**Not known:** whether the real RevenueCat always names a subscription's plan, as its published types say (if not, such a charge comes to his phone in place of a refund by itself); whether its API v1 takes the product's name as the webhook sends it (unchanged here; a refusal comes to his phone); whether any member is in this state today, or has been refunded this way already, which is production. His audit log can tell: each `plus.double_charge` line is either a true second payment or this fault.
 
 ## Seen, and left
 

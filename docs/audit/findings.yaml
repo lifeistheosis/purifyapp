@@ -2451,7 +2451,7 @@ findings:
       for a fresh checker and is not laid on yet. No SQL. Until it is live, do
       not give Pro to a member who pays for Plus.
     evidence: lib/premium/lifetimeBilling.ts (proPaidThrough, paysForProAhead) and app/api/billing/revenuecat/route.ts; docs/plans/v2.1/desktop/gift/check/pro-beside-plus.mjs; lib/billing/__tests__/givenPro.test.ts in the patch
-    action: check the patch, then the owner's "put it live"; it goes on over round 1, round 2 or main alone
+    action: check the patch, then the owner's "put it live"; it goes on over round 1, round 2 or main alone. Then read the audit log's plus.double_charge lines, each a true second payment or this fault
     safe_to_automate: false
     review: owner
 
