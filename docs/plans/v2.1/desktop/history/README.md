@@ -58,8 +58,8 @@ A changed line in a catalog changes in all 21.
 | What | Result |
 |---|---|
 | Types, lint | 0 errors |
-| The whole unit suite | 19,647 passed, 10 skipped, none failed |
-| The website's build | 183 seconds before, 245 after; 6,920 pages made ahead before, 6,961 after. The 1,311 men's pages are made when asked for, in about 0.03 seconds |
+| The whole unit suite | 19,651 passed, 10 skipped, none failed, on the full round of December 27 |
+| The website's build | 183 seconds before, 245 after (276 on the full round of December 27); 6,920 pages made ahead before, 6,961 after. The 1,311 men's pages are made when asked for, in about 0.03 seconds |
 | Every man's page | All 1,311 answer, one title each. Two are in the sitemap; the others say noindex and are not |
 | Every door | On each kind of page, and on two lines with a gap: 343 addresses asked, 96 taps with a finger, all open. The checker calls three taps in the timeline BAD, and they are not: there an event opens in a sheet first |
 | The style check with its pixels | Core pages and Constantinople at 360, 390, 768, 1024, 1440 and 1920, the other lines at 390 and 1440, in English and Arabic, dark and Light; four pages in all seven palettes, and in Urdu: 150 of 152 pass. The two are "Chief of the Apostles" on St. Peter's page at 360 on Light, 4.44 where 4.5 is asked. St. Paul's page has the same (4.48), and nothing here touches that line |
@@ -73,9 +73,14 @@ A changed line in a catalog changes in all 21.
 | A first visit's pictures on a phone | The twelve Churches 719 KB, the front 815, Constantinople 253, Russia 229, Nikon 184 |
 | The history smoke test | 5 of 5 |
 | The apps in readers' hands (`apps-compat.mjs`) | The same with and without this patch: no file lost or changed, no address lost |
-| The Android export | 81.5 MB packed of the 85.0 it may be, 222.0 MB on disk, with this round and the two under it. In it, by the phones' own way of opening it (`scripts/lib/shell-server.mjs`): the front, the timeline, the twelve, a line, a written life and `man?who=` open, and one man leads to the next |
+| The Android export | 81.5 MB packed of the 85.0 it may be, 222.1 MB on disk, with this round and the two under it |
+| Those pages inside the export, with no signal | `export-walk.mjs --sections 42,56,60` passes: the front, the timeline, the twelve, a line, a written life and `man?who=` open, in Arabic too, and no picture is seen broken. The walk itself is changed with this patch: it knows the timeline's new address and holds the new pages |
 
 **Not checked:** a real phone, a screen reader by ear, the built apps themselves, Safari. Church and saints' names stay in English letters in every language, as drawn. No native has read the new words in the 20 other languages.
+
+**For whoever weighs an export on a machine without the shop's keys:** `build:android` stops at the shop's pages when its list comes back empty (`docs/plans/v2.1/after.md`). It was weighed with one stand-in piece in a copy, never in the patch.
+
+**Seen beside this work, not of it:** the subtitle under a saint's name on Light at 360 (above).
 
 ## How it lies
 
