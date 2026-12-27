@@ -68,6 +68,8 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 
 ## The order of the work
 
+**The APK reaches him first, the whole checks come after.** His words, December 27, 19:45 UTC: "send the new apk once it's done and then do thd checks after". For this one build that sets aside "no test build reaches him until it passes the gate". So: the bar, the Saved page's sentence and Google's keep rule; types, tests, lint and one look; then `android-apk.yml` with `publish` off, which takes **number 120** and leaves 119 on the download page. The Overseer sends him the file. **The store's Android build is then 121**, and his notes on 120 go into it. Read "120" for the store below as 121.
+
 A run on GitHub's Mac takes about half an hour, so the size's proof is started early and read while the bar is laid.
 
 1. Read the gate's first run. Lay the bar, mend what is red, each its own commit. Types, the whole suite, lint, both exports (one after the other), the walk's sections above.

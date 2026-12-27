@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 19:48 · Overseer · **The 2.1 trailer begins.** Posts' chat is open (session_01VuYTwa8hbGBS4Ppc9LqYqY) with a brief of one page, `docs/plans/promo-edits/edit-9/PLAN.md`: one version, stills first
+- 19:46 · Overseer · The order is turned round at his word: the APK reaches him first (number 120, kept as the run's own file, so 119 stays on the download page), the gate and the fresh checker come after. The store's Android build is 121 then
+- 19:45 · Ven · "and new apk? and the trailer edit?", and at once: "send the new apk once it's done and then do thd checks after"
 - 19:31 · Overseer · Two chats are closed: names and saved bookmarks, and 2.1's old final build. Each hand-over is read, and nothing of theirs was unpushed
 - 19:31 · Overseer · **2.1's app gets everything.** The plan is `docs/plans/v2.1/with-everything.md`; Updates' fresh chat builds it (session_01VuYTwdiKzvgGYq41TyBmBi) as Android's 120 and the iPhone's 42. Builds 119 and 41 wait as the safety net. The week's limit stands at 84%, Ven's own reading of 19:10
 - 19:27 · Overseer · The whole gate runs over the new look at GitHub (run 52159678100, on `27856a31f`). The walks start by hand on our own branch now, so no helper branch is wanted any more
