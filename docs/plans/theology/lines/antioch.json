@@ -74,6 +74,20 @@
    "read": "2026-12-27",
    "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees; those on Theophilus and Flavian are not printed yet"
   },
+  "greece": {
+   "publisher": "The Church of Greece",
+   "title": "Συναξαριστής",
+   "url": "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/dekembrios",
+   "alsoAt": [
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/phebrouarios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/martios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/aprilios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/iounios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/septembrios"
+   ],
+   "read": "2026-12-27",
+   "of": "Its own calendar of saints, on its own site. The whole year was read, and it has nine of them. It has Euodius on September 7 as an Apostle of the Seventy, without a city. On April 20 it has \"the hieromartyr Anastasios, Bishop of Antioch\", taken here as the second of the two. It does not have Theophilus, Serapion, Demetrian, Flavian, Anastasius the Sinaite, Gregory and Christopher"
+  },
   "greek": {
    "publisher": "saint.gr, a Greek synaxarion",
    "title": "Ορθόδοξος Συναξαριστής",
@@ -972,7 +986,8 @@
    "feast": "April 20",
    "mark": [
     "greek-books",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "own": "(٦٠) أنسطاسيوس الثاني: ٥٩٩–٦٠٩، استشهد على يد اليهود.",
    "second": "Anastasius II, hieromartyr, beginning of 599 - Sept. 609"
@@ -1018,9 +1033,10 @@
    "mark": [
     "russian",
     "encyclopedia",
+    "greece",
     "greek"
    ],
-   "elsewhere": "March 7 in the Greek calendar",
+   "elsewhere": "March 7 in the Greek calendars",
    "own": "(٥٥) إفرام: ٥٢٧–٥٤٥، قومس الشرق سابقًا.",
    "second": "Ephraim, Apr. or May 527-545"
   },
@@ -1212,7 +1228,8 @@
    "feast": "February 12",
    "mark": [
     "antioch",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "own": "(٣٢) ملاتيوس: ٣٦٠-٣٦١. (٣٤) ملاتيوس: ٣٧٨–٣٨١.",
    "second": "Meletius, end of 360 - 381, with breaks",
@@ -1289,7 +1306,8 @@
    "feast": "February 21",
    "mark": [
     "antioch",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "own": "(٢٣) إفستاسيوس Eustathios: ٣٢٥–٣٣٠.",
    "second": "Eustathius, 324/25-330",
@@ -1301,6 +1319,7 @@
    "served": "319-324",
    "feast": "December 20",
    "mark": [
+    "greece",
     "greek",
     "russian",
     "encyclopedia"
@@ -1383,7 +1402,8 @@
    "feast": "September 4",
    "mark": [
     "antioch",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "own": "(١٣) بابيلاس (بابولا): ٢٣٨–٢٥٠.",
    "second": "Babylas, hieromartyr, 238 - c. 250"
@@ -1475,7 +1495,8 @@
    "feast": "December 20",
    "mark": [
     "antioch",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "page": "ignatius-of-antioch",
    "own": "(٣) أغناطيوس ثيوفورس المتوشح بالله: ولعله توفي بين السنة ١٠٦ والسنة ١٠٨، أو في السنة ١١٥.",
@@ -1488,6 +1509,7 @@
    "served": "",
    "feast": "September 7",
    "mark": [
+    "greece",
     "greek",
     "encyclopedia"
    ],
@@ -1501,7 +1523,8 @@
    "feast": "June 29",
    "mark": [
     "antioch",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "page": "apostle-peter",
    "own": "(١) بطرس الرسول.",
@@ -1790,7 +1813,7 @@
   {
    "name": "Heros",
    "by": "The Orthodox Encyclopedia's article on him (https://www.pravenc.ru/text/164849.html)",
-   "why": "It calls him a hieromartyr whom the Greeks keep on October 17. Two Greek calendars of today, saint.gr and synaxarion.gr, do not have him on that day. For a priest."
+   "why": "It calls him a hieromartyr whom the Greeks keep on October 17. Two Greek calendars of today, the Church of Greece's own and saint.gr, do not have him. For a priest."
   },
   {
    "name": "Stephen II",

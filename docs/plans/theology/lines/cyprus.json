@@ -73,7 +73,7 @@
    "title": "Κύπρος, ἡ Ἁγία Νῆσος",
    "url": "http://users.uoa.gr/~nektar/orthodoxy/agiologion/kypros_h_agia_nhsos.htm",
    "read": "2026-12-27",
-   "of": "His book of the saints of Cyprus, 239 of them (Athens, 1968; reissued without change at Nicosia in 1997). The preface of 1997 says that he wrote it for the faithful, and not as a strict study. Many he has from the chronicle of Machairas, and he says when the calendars do not know a man. A man whom he alone calls a saint has no mark here. Of Arkadios, John, Theophanes and Eustathios too he says that the calendars do not know them; they are marked, because another source here has each of them as a saint. His note 42 ties his John to the Archbishop of the Council of 691. His Arkadios served from 626 to 642, so he is the second of the two. The day he gives him, August 29, is in the Greek calendar the day of another, Arkadios, Bishop of Arsinoe. For a priest"
+   "of": "His book of the saints of Cyprus, 239 of them (Athens, 1968; reissued without change at Nicosia in 1997). The preface of 1997 says that he wrote it for the faithful, and not as a strict study. Many he has from the chronicle of Machairas, and he says when the calendars do not know a man. A man whom he alone calls a saint has no mark here. Of Arkadios, John, Theophanes and Eustathios too he says that the calendars do not know them; they are marked, because another source here has each of them as a saint. His note 42 ties his John to the Archbishop of the Council of 691. His Arkadios served from 626 to 642, so he is the second of the two. The day he gives him, August 29, is on saint.gr the day of another, Arkadios, Bishop of Arsinoe; the Church of Greece's own calendar has on it \"Arkadios, Bishop of Salamis in Cyprus, the wonderworker\". For a priest"
   },
   "encyclopedia": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
@@ -93,6 +93,22 @@
    "read": "2026-12-27",
    "of": "Its list marks ten of them, and its own articles call Gelasios, Gregory and Constantine II saints too. Nobody here is a saint by its mark alone. Its articles on Gelasios, John I, Damianos, Constantine II and Eustathios name Archbishop Makarios III's book, so there the two are not two witnesses. The one on Constantine II says that he has no day. The one on Rheginos (https://www.pravenc.ru/text/2661582.html) does not call him a saint in its words, and is filed under the saints of Cyprus. Its Arcadius I is the line's Arkadios II"
   },
+  "greece": {
+   "publisher": "The Church of Greece",
+   "title": "Συναξαριστής",
+   "url": "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/maios",
+   "alsoAt": [
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/martios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/iounios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/augoustos",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/septembrios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/dekembrios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/phebrouarios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/oktobrios"
+   ],
+   "read": "2026-12-27",
+   "of": "Its own calendar of saints, on its own site. The whole year was read, and it has eight of them. On May 12 it names \"the bishops Epiphanios, at Constantia of Cyprus, and Theophanes\", on March 5 a Gregory without a number, and on August 29 an Arkadios without a number. On June 5 it has a martyr Plutarch, and not the Archbishop"
+  },
   "greek": {
    "publisher": "saint.gr, a Greek synaxarion",
    "title": "Ορθόδοξος Συναξαριστής",
@@ -100,11 +116,11 @@
    "alsoAt": [
     "https://www.saint.gr/1815/saint.aspx",
     "https://www.saint.gr/1564/saint.aspx",
-    "https://www.synaxarion.gr/gr/sid/3583/sxsaintinfo.aspx",
-    "https://www.synaxarion.gr/gr/sid/3126/sxsaintinfo.aspx"
+    "https://apostoliki-diakonia.gr/eortologio/june/5-june/",
+    "https://apostoliki-diakonia.gr/eortologio/may/12-may/"
    ],
    "read": "2026-12-27",
-   "of": "Its index was read whole. It puts an asterisk on Plutarch and on Theophanes: it has not been able to confirm the saint, his life or his day. It has Plutarch from the chronicle of Machairas, and Theophanes from a codex of Jerusalem of the 12th or 13th century. A second one, synaxarion.gr, has the two on the same days. For a priest"
+   "of": "Its index was read whole. It puts an asterisk on Plutarch and on Theophanes: it has not been able to confirm the saint, his life or his day. It has Plutarch from the chronicle of Machairas, and Theophanes from a codex of Jerusalem of the 12th or 13th century. The Church of Greece's publishing house, Apostoliki Diakonia, has the two on the same days, each as Archbishop of Cyprus, out of the same two books (the last two addresses). For a priest"
   },
   "russian": {
    "publisher": "Pravoslavie.ru",
@@ -519,6 +535,7 @@
    "served": "9th century",
    "feast": "May 12",
    "mark": [
+    "greece",
     "greek",
     "makarios"
    ],
@@ -580,6 +597,7 @@
     "cyprus",
     "makarios",
     "encyclopedia",
+    "greece",
     "greek",
     "russian"
    ],
@@ -595,7 +613,8 @@
    "mark": [
     "cyprus",
     "makarios",
-    "encyclopedia"
+    "encyclopedia",
+    "greece"
    ],
    "own": "23. Δαμιανὸς 8ος αἰ.",
    "second": "Damianos, 8th century"
@@ -662,9 +681,10 @@
    "feast": "August 29",
    "mark": [
     "makarios",
+    "greece",
     "encyclopedia"
    ],
-   "elsewhere": "March 6 in the Greek calendar, if it means him",
+   "elsewhere": "March 6 on saint.gr, if it means him",
    "own": "16. Ἀρκάδιος Β΄ 627–641",
    "second": "Arkadios I, 625/6-641/2"
   },
@@ -698,10 +718,11 @@
     "cyprus",
     "makarios",
     "encyclopedia",
+    "greece",
     "greek",
     "russian"
    ],
-   "elsewhere": "March 4 in the Greek and the Russian calendars",
+   "elsewhere": "March 4 on saint.gr and in the Russian calendar",
    "own": "13. Γρηγόριος Α΄ 6ος αἰ.",
    "second": ""
   },
@@ -789,6 +810,7 @@
     "cyprus",
     "makarios",
     "encyclopedia",
+    "greece",
     "greek",
     "russian"
    ],
@@ -817,6 +839,7 @@
     "cyprus",
     "makarios",
     "encyclopedia",
+    "greece",
     "greek"
    ],
    "own": "2. Ἅγιος Ἡρακλείδιος 57–;",
@@ -831,6 +854,7 @@
     "cyprus",
     "makarios",
     "encyclopedia",
+    "greece",
     "greek",
     "russian"
    ],
@@ -1090,6 +1114,12 @@
    "served": "no years",
    "from": "the Greek calendar, February 7 and September 20",
    "why": "It calls each of them Bishop of Cyprus, and does not name his city. No list we read has them."
+  },
+  {
+   "name": "Aristos, martyr, and the Sabinos of October 15",
+   "served": "no years; died in 760",
+   "from": "the Church of Greece's calendar, February 22 and October 15",
+   "why": "It calls each of them Bishop of Cyprus, and does not name his city. No list we read has Aristos. The Russian calendar has the same Sabinos, with the same year, as Bishop of Catania (https://days.pravoslavie.ru/Days/20261015.html)."
   },
   {
    "name": "Akakios",
