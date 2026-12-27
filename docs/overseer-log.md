@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:30 · Suggestions · Theology on a computer, Walking with Job and the door that opens him: drawn, checked and handed over (47a0529a). That chat is closed, and its next one has begun: Today's first screen in three looks (note 21), then the Bible's front page (note 70).
+- 05:30 · Commentaries · The last two nits of a chapter's end are a small patch (f272cf2d). It is in round 2 now, tree 31fe91a6, for a look by that round's checker.
 - 05:23 · Overseer · The two small fixes are ready on this side, on the very tree that goes up (983016c9): types, 18,937 unit tests, lint, the website's build, the apps' check and the private check pass. Each changed route keeps its field names. Only the checker's word is missing.
 - 05:21 · Shop · The front counts the whole shop and a black piece is seen on its page (ad686f90). Looked at: right. One blurred picture behind a piece's facts comes out, by his "no glow".
 - 05:17 · Checker · A chapter's own end: yes, all five points mended (`docs/plans/v2.1/desktop/round-2.md`). The first steps are next.

@@ -36,11 +36,11 @@ What waits on him stands on his page; the last column is the rest.
 | Updates | Discover (B), after the profile and the notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. A reader without a name: session_01VuYTwbr8kLr4eT5G61mBaV. Round 1 is live. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints, built: session_01VuYTwdzPto6VKh34BoiptX. Their checker: session_01VuYTwZec9WUZQxZ43pTaUY | His list of saints |
 | Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
-| Commentaries | A chapter's own end, built: session_01VuYTwbyprkPrptCjPwMsuB | |
+| Commentaries | A chapter's own end, checked: session_01VuYTwbyprkPrptCjPwMsuB | |
 | Shop | Front page, live; its last mends: session_01VuYTwcBezUJUUesbf9SGnD | The bracelet's main type |
 | Posts | An Orthodox edit (note 77), one to one: session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift: session_01VuYTwdjzxUSLd4AhtedL78. Lost gifts: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
-| Suggestions | Theology on a computer, then Job: session_01VuYTwawKktPZDxS1cuYpV7. Orthodox History, drawn again: session_01VuYTwbeaDovVwDNf4QbggE. Next: note 21 | |
+| Suggestions | Today's first screen, then the Bible's front: session_01VuYTwZr5xsFoc15thvSfBy. Orthodox History, drawn again: session_01VuYTwbeaDovVwDNf4QbggE | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.
