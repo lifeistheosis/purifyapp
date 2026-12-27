@@ -30,7 +30,7 @@ Written December 27, 2026, 15:54 UTC, by a fresh checker under Updates, who buil
 | Weight, first visit | The network's own count | The page 23.5 to 28.5 KB, its small script 2 KB of that; scripts 6 KB more, styles 1 KB more, its picture 22 to 25 KB | Yes |
 | Nothing moves as it opens | The browser's own measure | 0 on a phone; 0.001 on a computer, where it was 0.04 | Yes |
 | Who else uses what it changes | Prayers, The Hours, a reader's own rule, Account and search, at 01:00, 10:00 and 18:00, on both sites | Word for word the same, but for the one meant: before four in the morning a reader's own rule opens on the Evening, as Today does. The two letters it touches change in their comments alone | Yes |
-| The tests hold it | 43 breaks in 19 files | 42 turn red, each for its own reason; the other is 6 below | Yes |
+| The tests hold it | 44 breaks in 19 files | 42 turn red, each for its own reason. One changed nothing a reader sees (a second lock: a great feast's day holds no saint's row); the other is 6 below | Yes |
 
 ## Small, and none of it holds the page
 
