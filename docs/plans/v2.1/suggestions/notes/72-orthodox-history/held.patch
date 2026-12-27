@@ -1,3 +1,68 @@
+diff --git a/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
+new file mode 100644
+index 000000000..a2c2618f6
+--- /dev/null
++++ b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
+@@ -0,0 +1,59 @@
++import type { Metadata } from "next";
++import { notFound } from "next/navigation";
++
++import { SectionInfo } from "@/components/faq/SectionInfo";
++import { Served } from "@/components/history/SuccessionLine";
++import { SuccessionMan } from "@/components/history/SuccessionMan";
++import { T } from "@/components/i18n/T";
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { churchHref, CHURCHES } from "@/lib/history/churches";
++import { succession } from "@/lib/history/succession";
++
++/** Every man of the line the app has no page for among the saints. A saint's page stays where it is. */
++const men = () => succession().filter((b) => !b.page);
++
++export const dynamicParams = false;
++export const generateStaticParams = () => men().map((b) => ({ church: "constantinople", man: b.id }));
++
++type Params = { params: Promise<{ church: string; man: string }> };
++const manOf = async ({ params }: Params) => {
++  const { church, man } = await params;
++  const c = CHURCHES.find((x) => x.id === church);
++  const b = men().find((x) => x.id === man);
++  return c && b ? { c, b } : notFound();
++};
++
++export async function generateMetadata(p: Params): Promise<Metadata> {
++  const { c, b } = await manOf(p);
++  const years = b.served.join(", ");
++  const title = `${b.name}, bishop of ${c.name}${years ? ` (${years})` : ""}`;
++  const description = `${b.name} in the line of the bishops of ${c.name}: the years he served, who came before him and who after, and what is told of him.`;
++  const url = `${churchHref(c.id)}/${b.id}`;
++  return { title, description, alternates: { canonical: url }, openGraph: { title, description, type: "article", url } };
++}
++
++/** One bishop's own page, for a man who is not a saint (note 73). */
++export default async function BishopPage(p: Params) {
++  const { c, b } = await manOf(p);
++  const lead = (
++    <header>
++      <h1 id="man-title" lang="en" dir="ltr">
++        {b.name}
++      </h1>
++      <p>
++        <T k="study.history.succession.bishopOf" replacements={{ church: c.name }} />
++      </p>
++      {b.served.length ? (
++        <p className="man-years">
++          <Served b={b} />
++        </p>
++      ) : null}
++    </header>
++  );
++  return (
++    <>
++      <MobileTopBar title={b.name} back backFallback={`${churchHref(c.id)}#${b.id}`} revealTitleOn="man-title" trailing={<SectionInfo section="history" />} />
++      <SuccessionMan b={b} lead={lead} />
++    </>
++  );
++}
 diff --git a/app/(app)/history/apostolic-succession/[church]/page.tsx b/app/(app)/history/apostolic-succession/[church]/page.tsx
 new file mode 100644
 index 000000000..880a664d1
@@ -139,27 +204,27 @@ index fd826863f..fa81c41e8 100644
    );
  }
 diff --git a/app/(app)/history/page.tsx b/app/(app)/history/page.tsx
-index d7bf22325..87bfa5ea3 100644
+index d7bf22325..4dbc21a87 100644
 --- a/app/(app)/history/page.tsx
 +++ b/app/(app)/history/page.tsx
-@@ -1,14 +1,9 @@
+@@ -1,14 +1,10 @@
  import type { Metadata } from "next";
  
  import { ArtHead } from "@/components/art/ArtHead";
 -import { CouncilMap } from "@/components/councils/CouncilMap";
 -import { HistoryTimelinePage } from "@/components/history/HistoryTimelinePage";
 -import { SuccessionDoor } from "@/components/history/SuccessionLine";
--import { T } from "@/components/i18n/T";
--import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { SectionInfo } from "@/components/faq/SectionInfo";
++import { HistoryFront } from "@/components/history/HistoryFront";
+ import { T } from "@/components/i18n/T";
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
 -import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
 -import { historyMap } from "@/lib/history/map";
- import { SectionInfo } from "@/components/faq/SectionInfo";
-+import { HistoryFront } from "@/components/history/HistoryFront";
-+import { MobileTopBar } from "@/components/nav/MobileTopBar";
+-import { SectionInfo } from "@/components/faq/SectionInfo";
  
  export const metadata: Metadata = {
    title: "Orthodox History, an interactive timeline of the Church",
-@@ -25,46 +20,20 @@ export const metadata: Metadata = {
+@@ -25,46 +21,31 @@ export const metadata: Metadata = {
  };
  
  /**
@@ -207,7 +272,18 @@ index d7bf22325..87bfa5ea3 100644
 -        <div className="mx-auto w-full max-w-[1440px] px-5 md:px-8">
 -          <CouncilMap {...historyMap()} titleKey="history.map.title" introKey="history.map.intro" />
 -        </div>
-+        <HistoryFront />
++        <HistoryFront
++          lead={
++            <header className="hf-lead">
++              <h1 id="history-title">
++                <T k="nav.discoverMenu.history" />
++              </h1>
++              <p>
++                <T k="study.history.lead" />
++              </p>
++            </header>
++          }
++        />
        </div>
      </>
    );
@@ -252,10 +328,10 @@ index 000000000..bd8e32d7d
 +}
 diff --git a/components/history/HistoryFront.tsx b/components/history/HistoryFront.tsx
 new file mode 100644
-index 000000000..25e4af440
+index 000000000..f606104e0
 --- /dev/null
 +++ b/components/history/HistoryFront.tsx
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,93 @@
 +// History's own front page (note 71; his word of 2026-12-26: "I want to revamp the design in the Orthodox history. So the
 +// Orthodox history section, I want to revamp, like the UI").
 +//
@@ -294,7 +370,6 @@ index 000000000..25e4af440
 +        <span className="hf-pic dark-island">
 +          <picture>
 +            {avif ? <source type="image/avif" srcSet={avif} /> : null}
-+            {/* eslint-disable-next-line @next/next/no-img-element */}
 +            <img src={src} alt="" {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })} />
 +          </picture>
 +        </span>
@@ -307,20 +382,14 @@ index 000000000..25e4af440
 +  );
 +}
 +
-+export function HistoryFront() {
++/** The front, under the lead its page hands it (the page's one h1). */
++export function HistoryFront({ lead }: { lead: ReactNode }) {
 +  const first = frontEvent(FRONT_BEGINNING);
 +  const icon = eventPicture(first, IS_STATIC_EXPORT)!;
 +  return (
 +    <section className="history-line hf bg-night" data-history-front="">
 +      <div className="hf-inner">
-+        <header className="hf-lead">
-+          <h1 id="history-title">
-+            <T k="nav.discoverMenu.history" />
-+          </h1>
-+          <p>
-+            <T k="study.history.lead" />
-+          </p>
-+        </header>
++        {lead}
 +
 +        <ol className="hf-wall">
 +          <Cell end="beginning" href={`/history/${first.slug}`} avif={icon.avif} src={icon.src} year={<En>{frontYear(first)}</En>} name={<En>{first.shortTitle ?? first.title}</En>} eager />
@@ -378,12 +447,58 @@ index b6308102f..4fa02932f 100644
        }, 300);
      },
      [isNative, router],
+diff --git a/components/history/SaintInLine.tsx b/components/history/SaintInLine.tsx
+new file mode 100644
+index 000000000..fa496cd6c
+--- /dev/null
++++ b/components/history/SaintInLine.tsx
+@@ -0,0 +1,40 @@
++// A saint of the line, on his own page among the saints (note 73): the one before him and the one after him, as two more of
++// the facts his page lists, and the door to the whole line. It is what makes the page of a saint without an icon whole: his
++// place, and Christ over it. Nothing here on the page of a saint who is not in the line.
++//
++// Server components. The other men of the line have a page in History: SuccessionMan.tsx.
++
++import Link from "next/link";
++import type { ReactNode } from "react";
++
++import { successionNear, successionSaint, type Bishop } from "@/lib/history/succession";
++
++import { doorOf, En, shownName } from "./SuccessionLine";
++import { LineDoor } from "./SuccessionMan";
++
++const Door = ({ b }: { b: Bishop }) => (
++  <Link href={doorOf(b)} className="saint-near">
++    <En>{shownName(b)}</En>
++  </Link>
++);
++
++/** His two neighbours, in the shape both lists of a saint's facts take (SaintFacts, SaintStudyRail). */
++export function lineFacts(slug: string): { labelKey: string; value: ReactNode; lang?: string }[] {
++  const b = successionSaint(slug);
++  if (!b) return [];
++  const { before, after } = successionNear(b.id);
++  return [
++    ...(before ? [{ labelKey: "study.history.succession.before", value: <Door b={before} /> }] : []),
++    ...(after ? [{ labelKey: "study.history.succession.after", value: <Door b={after} /> }] : []),
++  ];
++}
++
++/** The door to the line he stands in. */
++export function SaintInLine({ slug, className = "" }: { slug: string; className?: string }) {
++  if (!successionSaint(slug)) return null;
++  return (
++    <div className={`line saint-in-line ${className}`} data-saint-in-line="">
++      <LineDoor />
++    </div>
++  );
++}
 diff --git a/components/history/SuccessionChurches.tsx b/components/history/SuccessionChurches.tsx
 new file mode 100644
-index 000000000..68289caf8
+index 000000000..d785f77a7
 --- /dev/null
 +++ b/components/history/SuccessionChurches.tsx
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,100 @@
 +// "From Christ to today": Christ, the Churches of His Apostles and those that came from them, each with the saint it began
 +// with and its first bishop today (note 76; his word of 2026-12-27: "we're going to do all the canonical ones ... put their
 +// lineage"). A Church is the door to its own line (components/history/SuccessionLine.tsx), and the two pages are one room:
@@ -432,7 +547,6 @@ index 000000000..68289caf8
 +    <span className={`line-church-icon dark-island ${className}`}>
 +      <picture>
 +        <source type="image/avif" srcSet={`${at}-s.v1.avif 300w, ${at}.v1.avif 540w`} sizes={sizes} />
-+        {/* eslint-disable-next-line @next/next/no-img-element */}
 +        <img src={`${at}.v1.webp`} srcSet={`${at}-s.v1.webp 300w, ${at}.v1.webp 540w`} sizes={sizes} alt="" width={540} height={648} {...(eager ? {} : { loading: "lazy" as const, decoding: "async" as const })} />
 +      </picture>
 +    </span>
@@ -486,10 +600,10 @@ index 000000000..68289caf8
 +  );
 +}
 diff --git a/components/history/SuccessionLine.tsx b/components/history/SuccessionLine.tsx
-index 71e3fd5d2..edb7cf317 100644
+index 71e3fd5d2..eb8b0ffc2 100644
 --- a/components/history/SuccessionLine.tsx
 +++ b/components/history/SuccessionLine.tsx
-@@ -1,273 +1,293 @@
+@@ -1,273 +1,292 @@
 -// The line of Constantinople's bishops, from Bartholomew today back to the
 -// Apostle Andrew and Christ who called him (2.0; the website first, the apps
 -// from 2.0 at his word of 2026-12-05). His word, 2026-12-02: "i want you to make a full entire lineage
@@ -530,7 +644,7 @@ index 71e3fd5d2..edb7cf317 100644
 -import { eraKey } from "@/lib/history/labels";
 -import { SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, successionByEra, THE_CALL, type Bishop } from "@/lib/history/succession";
 +import { churchHref } from "@/lib/history/churches";
-+import { HE_SAID, succession, SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, type Bishop } from "@/lib/history/succession";
++import { CHRIST_ICON, HE_SAID, succession, SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, type Bishop } from "@/lib/history/succession";
 +import { cameIn, successionWall, type Place } from "@/lib/history/successionWall";
  import { getSaint } from "@/lib/saints/saints";
 -import { DESKTOP_READING } from "@/lib/ui/desktopReading";
@@ -539,7 +653,7 @@ index 71e3fd5d2..edb7cf317 100644
  
  /** "St." before a name the list marks with its cross. */
 -const shownName = (b: Bishop) => (b.saint ? `St. ${b.name}` : b.name);
-+const shownName = (b: Bishop) => whole(b.saint ? `St. ${b.name}` : b.name);
++export const shownName = (b: Bishop) => whole(b.saint ? `St. ${b.name}` : b.name);
  
 -function Feast({ feast }: { feast: string }) {
 -  return (
@@ -548,12 +662,12 @@ index 71e3fd5d2..edb7cf317 100644
 -    </span>
 -  );
 +/** A number stays with its name at the end of a line: "John I", "Gregory VI". */
-+const whole = (name: string) => name.replace(/ (?=[IVX]+(?: |$))/g, "\u00a0");
++export const whole = (name: string) => name.replace(/ (?=[IVX]+(?: |$))/g, "\u00a0");
 +
 +/** The picture on the page he shares with St. Alexander and St. John the Faster is St. Alexander, and not him. */
 +const NOT_HIS_ICON = new Set(["Paul IV"]);
 +
-+function iconOf(b: Bishop): string | null {
++export function iconOf(b: Bishop): string | null {
 +  if (!b.saint) return null;
 +  if (CUT[b.name]) return CUT[b.name];
 +  if (!b.page || NOT_HIS_ICON.has(b.name)) return null;
@@ -569,11 +683,11 @@ index 71e3fd5d2..edb7cf317 100644
 +);
 +
 +/** The years he served, as the list gives them; each term whole on its line. */
-+const Served = ({ b }: { b: Bishop }) => (
++export const Served = ({ b }: { b: Bishop }) => (
 +  <En className="line-when">{b.served.length > 1 ? b.served.map((term, i) => <Fragment key={term}>{i ? ", " : ""}<span>{term}</span></Fragment>) : b.served[0]}</En>
 +);
 +
-+function Icon({ b, src, sizes }: { b: Bishop; src: string; sizes: string }) {
++export function Icon({ b, src, sizes }: { b: Bishop; src: string; sizes: string }) {
    return (
 -    <span lang="en" dir="ltr" className={`font-sans text-detail leading-snug tabular-nums text-paper/65 ${className}`}>
 -      {b.served.join(", ")}
@@ -670,7 +784,7 @@ index 71e3fd5d2..edb7cf317 100644
 -/** Today's Patriarch, who opens the line. */
 -function Today({ b }: { b: Bishop }) {
 +/** A man's own page: among the saints where the app has it there (Paul IV, whom the list does not mark), or in History. */
-+const doorOf = (b: Bishop) => (b.page ? `/saints/${b.page}` : `${churchHref("constantinople")}/${b.id}`);
++export const doorOf = (b: Bishop) => (b.page ? `/saints/${b.page}` : `${churchHref("constantinople")}/${b.id}`);
 +
 +/** The men between: small, every one, in the list's own words. */
 +function Others({ men, span }: { men: Bishop[]; span: string }) {
@@ -768,7 +882,7 @@ index 71e3fd5d2..edb7cf317 100644
 +export function Said({ words, className = "" }: { words: { text: string; at: string; href: string }; className?: string }) {
 +  return (
 +    <figure className={`line-said ${className}`} lang="en" dir="ltr">
-+      <blockquote>“{words.text}”</blockquote>
++      <blockquote>{words.text}</blockquote>
 +      <figcaption>
 +        <Link href={words.href}>{words.at}</Link>
 +      </figcaption>
@@ -884,12 +998,11 @@ index 71e3fd5d2..edb7cf317 100644
 +  return (
 +    <picture className={`line-christ-icon dark-island ${className}`}>
 +      <source type="image/avif" srcSet="/history/line/christ.v1.avif 640w, /history/line/christ-2x.v1.avif 1039w" sizes={sizes} />
-+      {/* eslint-disable-next-line @next/next/no-img-element */}
 +      <img
 +        src="/history/line/christ.v1.webp"
 +        srcSet="/history/line/christ.v1.webp 640w, /history/line/christ-2x.v1.webp 1039w"
 +        sizes={sizes}
-+        alt="Christ the Pantocrator, an icon of the 1300s from Constantinople"
++        alt={CHRIST_ICON}
 +        width={640}
 +        height={674}
 +        {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })}
@@ -1002,6 +1115,146 @@ index 71e3fd5d2..edb7cf317 100644
        </div>
      </section>
    );
+diff --git a/components/history/SuccessionMan.tsx b/components/history/SuccessionMan.tsx
+new file mode 100644
+index 000000000..8c927b8c5
+--- /dev/null
++++ b/components/history/SuccessionMan.tsx
+@@ -0,0 +1,134 @@
++// One bishop's own page, for the men of the line who are not saints (note 73; his word of 2026-12-26: "listing all of the
++// patriarchs, but actually having their profiles, because I noticed that we don't actually have all of their profiles").
++//
++// His name and his years, what is told of him, who came before him and who after, and the door to the whole line. It stands
++// in the line's own frame: on a computer Christ stays where He stood in the line, now as that door, so a tap on a name
++// changes only what is beside Him. No picture stands for a man of whom none is known.
++//
++// A saint has his page among the saints, and it gets the same two neighbours and the same door (SaintInLine.tsx).
++//
++// A server component. What is told, and where it is read: lib/history/men.ts.
++
++import Link from "next/link";
++import type { ReactNode } from "react";
++
++import { T } from "@/components/i18n/T";
++import { churchHref, CHURCHES } from "@/lib/history/churches";
++import { eventBySlug } from "@/lib/history/events";
++import { eventPicture } from "@/lib/history/media";
++import { MEN, type Fact } from "@/lib/history/men";
++import { SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, successionNear, type Bishop } from "@/lib/history/succession";
++import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
++
++import { ChristIcon, doorOf, En, Icon, iconOf, Served, shownName } from "./SuccessionLine";
++
++import "./succession-man.css";
++
++function Near({ labelKey, b }: { labelKey: string; b: Bishop }) {
++  const src = iconOf(b);
++  return (
++    <Link href={doorOf(b)} className="man-near tap-press">
++      <span className="man-label">
++        <T k={labelKey} />
++      </span>
++      {src ? <Icon b={b} src={src} sizes="104px" /> : null}
++      <En className="man-near-name">{shownName(b)}</En>
++      {b.served.length ? <Served b={b} /> : null}
++    </Link>
++  );
++}
++
++/** The door to his Church's line, in the words the line's own page opens with. */
++export function LineDoor() {
++  const c = CHURCHES.find((x) => x.id === "constantinople")!;
++  return (
++    <Link href={churchHref(c.id)} className="man-line tap-press" data-man-line="">
++      <ChristIcon sizes="(min-width: 1024px) 344px, 132px" />
++      <span className="man-line-words">
++        <En className="man-line-name">{c.name}</En>
++        <span className="man-line-says">
++          <T k="study.history.succession.lineLede" replacements={{ first: c.saint, last: c.today! }} />
++        </span>
++      </span>
++    </Link>
++  );
++}
++
++function FactRow({ f }: { f: Fact }) {
++  const e = f.event ? eventBySlug(f.event) : undefined;
++  const picture = e ? eventPicture(e, IS_STATIC_EXPORT) : undefined;
++  return (
++    <li className="man-fact" lang="en" dir="ltr">
++      <span className="man-when">{f.when}</span>
++      <div className="man-told">
++        <h2>{f.what}</h2>
++        <p>{f.text}</p>
++        {e ? (
++          <Link href={`/history/${e.slug}`} className="man-event tap-press">
++            {picture ? (
++              <span className="man-event-pic dark-island">
++                <picture>
++                  {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
++                  <img src={picture.src} alt="" loading="lazy" decoding="async" />
++                </picture>
++              </span>
++            ) : null}
++            <span className="man-event-name">{e.title}</span>
++          </Link>
++        ) : null}
++      </div>
++    </li>
++  );
++}
++
++/** The page, under the lead it hands in (its one h1). */
++export function SuccessionMan({ b, lead }: { b: Bishop; lead: ReactNode }) {
++  const man = MEN[b.id];
++  const { before, after } = successionNear(b.id);
++  const sources = [...(man?.sources ?? []), { label: SUCCESSION_SOURCE_LABEL, href: SUCCESSION_SOURCE.url }];
++  return (
++    <section className="history-line line man bg-night" data-succession-man={b.id}>
++      <div className="line-inner">
++        <div className="line-lead">{lead}</div>
++        <div className="man-body">
++          {man?.judged ? (
++            <p className="man-judged" lang="en" dir="ltr">
++              {man.judged}
++            </p>
++          ) : null}
++          {b.traditional ? (
++            <p className="man-tradition">
++              <T k="study.history.succession.tradition" />
++            </p>
++          ) : null}
++          {man?.facts.length ? (
++            <ol className="man-facts">
++              {man.facts.map((f) => (
++                <FactRow key={f.what} f={f} />
++              ))}
++            </ol>
++          ) : null}
++          <div className="man-nears">
++            {before ? <Near labelKey="study.history.succession.before" b={before} /> : null}
++            {after ? <Near labelKey="study.history.succession.after" b={after} /> : null}
++          </div>
++        </div>
++        <LineDoor />
++        <section aria-labelledby="man-sources" className="line-sources">
++          <h2 id="man-sources">
++            <T k="study.history.sources" />
++          </h2>
++          <ul>
++            {sources.map((s) => (
++              <li key={s.href} lang="en" dir="ltr">
++                <a href={s.href} target="_blank" rel="noopener noreferrer">
++                  {s.label}
++                </a>
++              </li>
++            ))}
++          </ul>
++        </section>
++      </div>
++    </section>
++  );
++}
 diff --git a/components/history/history-front.css b/components/history/history-front.css
 new file mode 100644
 index 000000000..9d3e76d01
@@ -1477,10 +1730,10 @@ index 000000000..e56c4441d
 +}
 diff --git a/components/history/succession-line.css b/components/history/succession-line.css
 new file mode 100644
-index 000000000..ad0ddfac6
+index 000000000..76b8a1333
 --- /dev/null
 +++ b/components/history/succession-line.css
-@@ -0,0 +1,459 @@
+@@ -0,0 +1,465 @@
 +/*
 + * The line from Christ to today (note 72; components/history/SuccessionLine.tsx). It is the front page's line of names in
 + * full, in the same type and the same greys: the two read as one work.
@@ -1562,6 +1815,12 @@ index 000000000..ad0ddfac6
 + letter-spacing: -0.01em;
 + color: color-mix(in srgb, var(--color-paper) 88%, transparent);
 + text-wrap: balance;
++}
++.line-said blockquote::before {
++ content: "\201C";
++}
++.line-said blockquote::after {
++ content: "\201D";
 +}
 +.line-said a {
 + display: inline-flex;
@@ -1940,6 +2199,376 @@ index 000000000..ad0ddfac6
 +  grid-column: span var(--rest-5);
 + }
 +}
+diff --git a/components/history/succession-man.css b/components/history/succession-man.css
+new file mode 100644
+index 000000000..6cc9d29aa
+--- /dev/null
++++ b/components/history/succession-man.css
+@@ -0,0 +1,286 @@
++/*
++ * One bishop's page (note 73; components/history/SuccessionMan.tsx), in the line's own frame, type and greys
++ * (succession-line.css). Everything told of him stands on one ladder: the year at the left and what happened beside it, then
++ * who came before him and who after, set the same way. On a phone each year stands over its words.
++ */
++.man {
++ --when: 8.5rem;
++}
++.man .line-lead h1 {
++ font-size: min(40px, 10.2vw);
++}
++.man .line-lead p {
++ margin-top: 0.625rem;
++ font-size: 17px;
++}
++.man .line-lead .man-years {
++ margin-top: 0;
++}
++.man-years .line-when {
++ font-size: inherit;
++}
++.man-body {
++ margin-top: 2.25rem;
++}
++.man-judged,
++.man-tradition {
++ max-width: 34rem;
++ font-size: 17px;
++ line-height: 1.6;
++ text-wrap: pretty;
++}
++.man-judged {
++ margin-bottom: 2.25rem;
++ font-weight: 600;
++ color: var(--color-paper);
++}
++.man-tradition {
++ color: var(--soft);
++}
++.man-facts {
++ display: grid;
++ gap: 2rem;
++}
++.man-when,
++.man-label {
++ display: block;
++ font-size: 15px;
++ line-height: 1.45;
++ color: var(--soft);
++ font-variant-numeric: tabular-nums;
++}
++.man-told h2 {
++ margin-top: 0.125rem;
++ font-family: var(--font-sans);
++ font-size: 22px;
++ font-weight: 600;
++ line-height: 1.2;
++ letter-spacing: -0.025em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++.man-told p {
++ margin-top: 0.5rem;
++ font-size: 17px;
++ line-height: 1.6;
++ color: color-mix(in srgb, var(--color-paper) 84%, transparent);
++ text-wrap: pretty;
++}
++
++/* History's own account of it, with its picture. */
++.man-event {
++ display: grid;
++ grid-template-columns: 7.5rem minmax(0, 1fr);
++ align-items: center;
++ gap: 1rem;
++ margin-top: 1rem;
++}
++.man-event-pic {
++ position: relative;
++ aspect-ratio: 3 / 2;
++ overflow: hidden;
++ border-radius: 12px;
++ background: var(--color-night-soft);
++}
++.man-event-pic img {
++ position: absolute;
++ inset: 0;
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++ object-position: 50% 30%;
++}
++.man-event-pic::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ border-radius: inherit;
++ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 9%, transparent);
++}
++.man-event-name {
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.3;
++ letter-spacing: -0.015em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++
++/* Before him, and after him. */
++.man-nears {
++ display: grid;
++ grid-template-columns: repeat(2, minmax(0, 1fr));
++ gap: 1.25rem;
++ margin-top: 3rem;
++}
++.man-near {
++ display: block;
++ min-height: 44px;
++}
++.man-near .line-icon {
++ display: block;
++ width: 104px;
++ margin-block: 0.5rem 0.625rem;
++}
++.man-near-name {
++ display: block;
++ font-size: 20px;
++ font-weight: 600;
++ line-height: 1.25;
++ letter-spacing: -0.02em;
++ color: var(--color-paper);
++}
++.man-near .line-when {
++ display: block;
++}
++
++/* The door to the line: his words at the left edge and Christ at the right, as the line itself stands on a phone. */
++.man-line {
++ display: flex;
++ flex-direction: row-reverse;
++ align-items: center;
++ justify-content: space-between;
++ gap: 1.25rem;
++ margin-top: 3rem;
++}
++.man-line .line-christ-icon {
++ flex: none;
++ width: min(132px, 34vw);
++ border-radius: 12px;
++}
++.man-line-name {
++ display: block;
++ font-size: min(25px, 6.4vw);
++ font-weight: 600;
++ line-height: 1.14;
++ letter-spacing: -0.03em;
++ color: var(--color-paper);
++}
++.man-line-says {
++ display: block;
++ margin-top: 0.5rem;
++ font-size: 15px;
++ line-height: 1.5;
++ color: var(--soft);
++ text-wrap: pretty;
++}
++
++/* On a saint's own page (components/history/SaintInLine.tsx). */
++.saint-in-line .man-line {
++ margin-top: 0;
++}
++.saint-in-line .line-christ-icon {
++ width: 104px;
++}
++.saint-in-line .man-line-name {
++ font-size: 20px;
++}
++.saint-near {
++ display: inline-flex;
++ align-items: center;
++ min-height: 44px;
++ margin-block: -11px;
++ text-decoration: underline;
++ text-decoration-thickness: 1px;
++ text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
++ text-underline-offset: 0.25em;
++}
++
++@media (hover: hover) {
++ .saint-near:hover {
++  text-decoration-color: currentColor;
++ }
++ .man-near:hover .man-near-name,
++ .man-event:hover .man-event-name,
++ .man-line:hover .man-line-name {
++  text-decoration: underline;
++  text-decoration-thickness: 1px;
++  text-underline-offset: 0.2em;
++ }
++}
++
++@media (min-width: 640px) {
++ .man .line-lead h1 {
++  font-size: 48px;
++ }
++ .man-body {
++  margin-top: 2.25rem;
++ }
++ .man-fact {
++  display: grid;
++  grid-template-columns: var(--when) minmax(0, 36rem);
++ }
++ .man-when,
++ .man-label {
++  padding-top: 0.25rem;
++ }
++ .man-told h2 {
++  margin-top: 0;
++ }
++ .man-facts {
++  gap: 1.75rem;
++ }
++ .man-nears {
++  grid-template-columns: minmax(0, 1fr);
++  gap: 1rem;
++  margin-top: 2.25rem;
++ }
++ /* The same ladder: his label in the years' own column. */
++ .man-near {
++  display: grid;
++  grid-template-columns: var(--when) auto minmax(0, 1fr);
++  grid-template-rows: auto 1fr;
++ }
++ .man-near .man-label {
++  grid-row: 1 / 3;
++ }
++ .man-near .line-icon {
++  grid-area: 1 / 2 / 3 / 2;
++  margin-block: 0;
++  margin-inline-end: 1.25rem;
++ }
++ .man-near-name {
++  grid-column: 3;
++ }
++ .man-near .line-when {
++  grid-column: 3;
++ }
++ .man-near:not(:has(.line-icon)) .man-near-name,
++ .man-near:not(:has(.line-icon)) .line-when {
++  grid-column: 2 / 4;
++ }
++}
++
++/* A computer: Christ stays where He stood in the line, and is the door back to it. */
++@media (min-width: 1024px) {
++ .man .line-inner {
++  grid-template-rows: auto auto 1fr;
++ }
++ .man .line-lead h1 {
++  font-size: 52px;
++ }
++ .man-body {
++  grid-area: 2 / 2;
++ }
++ .man .line-sources {
++  grid-area: 3 / 2;
++  margin-top: 3rem;
++ }
++ .man .man-line {
++  display: block;
++  grid-area: 1 / 1 / 4 / 1;
++  align-self: start;
++  margin-top: 0;
++ }
++ .man .man-line .line-christ-icon {
++  width: auto;
++  border-radius: 16px;
++ }
++ .man .man-line-words {
++  display: block;
++  margin-top: 1.25rem;
++ }
++ .man .man-line-name {
++  font-size: 25px;
++ }
++}
+diff --git a/components/saints/SaintFacts.tsx b/components/saints/SaintFacts.tsx
+index 3d02b030f..a94293f01 100644
+--- a/components/saints/SaintFacts.tsx
++++ b/components/saints/SaintFacts.tsx
+@@ -1,6 +1,7 @@
+ import type { ReactNode } from "react";
+ 
+ import type { Saint } from "@/lib/saints/saints";
++import { lineFacts, SaintInLine } from "@/components/history/SaintInLine";
+ import { FeastDays } from "./FeastDays";
+ import { T } from "@/components/i18n/T";
+ import { textDir } from "@/lib/i18n/textDir";
+@@ -12,7 +13,7 @@ import { textDir } from "@/lib/i18n/textDir";
+  * here. A computer's study rail shows the same list (SaintStudyRail), so this
+  * one steps aside there.
+  */
+-export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" | "see" | "feastDays"> }) {
++export function SaintFacts({ saint }: { saint: Pick<Saint, "slug" | "born" | "reposed" | "see" | "feastDays"> }) {
+   // Born, reposed and his see are written in English (dates and places as his
+   // profile has them) and say so; the feast days are the reader's own.
+   const facts: { labelKey: string; value: ReactNode; lang?: string }[] = [];
+@@ -20,12 +21,15 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" |
+   if (saint.reposed) facts.push({ labelKey: "saints.reposed", value: saint.reposed, lang: "en" });
+   if (saint.see) facts.push({ labelKey: "saints.see", value: saint.see, lang: "en" });
+   if (saint.feastDays.length) facts.push({ labelKey: "saints.feastLabel", value: <FeastDays days={saint.feastDays} /> });
+-  if (facts.length === 0) return null;
++  // A bishop of the line: who came before him and who after, a pair on a row of its own (note 73).
++  const near = lineFacts(saint.slug);
++  if (facts.length + near.length === 0) return null;
+ 
+   return (
+-    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:hidden">
+-      {facts.map((f) => (
+-        <div key={f.labelKey} className="min-w-0">
++    <div className="lg:hidden">
++    <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
++      {[...facts, ...near].map((f) => (
++        <div key={f.labelKey} className={f === near[0] ? "col-start-1 min-w-0" : "min-w-0"}>
+           <dt className="font-sans text-caption text-paper/55">
+             <T k={f.labelKey} />
+           </dt>
+@@ -35,5 +39,7 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" |
+         </div>
+       ))}
+     </dl>
++    <SaintInLine slug={saint.slug} className="mt-8" />
++    </div>
+   );
+ }
+diff --git a/components/saints/SaintStudyRail.tsx b/components/saints/SaintStudyRail.tsx
+index 3ca956782..de580a7fa 100644
+--- a/components/saints/SaintStudyRail.tsx
++++ b/components/saints/SaintStudyRail.tsx
+@@ -1,6 +1,7 @@
+ import Link from "next/link";
+ import type { ReactNode } from "react";
+ import type { Saint } from "@/lib/saints/saints";
++import { lineFacts, SaintInLine } from "@/components/history/SaintInLine";
+ import { FeastDays } from "./FeastDays";
+ import { T } from "@/components/i18n/T";
+ import { textDir } from "@/lib/i18n/textDir";
+@@ -20,6 +21,8 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
+   if (saint.see) facts.push({ labelKey: "saints.see", value: saint.see, lang: "en" });
+   if (saint.feastDays?.length)
+     facts.push({ labelKey: "saints.feastLabel", value: <FeastDays days={saint.feastDays} /> });
++  // A bishop of the line: who came before him and who after (note 73).
++  facts.push(...lineFacts(saint.slug));
+ 
+   const greatFeasts = saint.greatFeasts ?? [];
+ 
+@@ -41,6 +44,7 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
+             </div>
+           ))}
+         </dl>
++        <SaintInLine slug={saint.slug} className="mt-8" />
+       </section>
+ 
+       {greatFeasts.length > 0 && (
 diff --git a/lib/history/churches.ts b/lib/history/churches.ts
 new file mode 100644
 index 000000000..48dcec969
@@ -2047,11 +2676,104 @@ index 000000000..c5f1758d8
 +
 +/** Its title, without the year that stands over it ("The Excommunications of 1054"). */
 +export const frontName = (e: HistoryEventMeta) => e.title.replace(` of ${e.yearStart}`, "");
+diff --git a/lib/history/men.ts b/lib/history/men.ts
+new file mode 100644
+index 000000000..2a79c628c
+--- /dev/null
++++ b/lib/history/men.ts
+@@ -0,0 +1,87 @@
++// What is told of a bishop of the line who is not a saint (note 73): three or four facts, each in date order, and each from a
++// named book in the public domain. The words are ours and plain; nothing is said that the book does not say.
++//
++// Most of the 205 have none here yet. Such a man has his page all the same: his name and his years as the Patriarchate's list
++// gives them, who came before him and who after, and the door to the whole line. Before Metrophanes the page says what the
++// line says: that its bishops are known from later lists.
++//
++// A man a council condemned has that said first, with the council (`judged`), and never softened or sharpened.
++
++export interface Fact {
++  /** The year it happened, or the years. */
++  when: string;
++  /** What he did, in a few words. */
++  what: string;
++  text: string;
++  /** History's own account of it, by its slug (lib/history/events.ts). */
++  event?: string;
++}
++export interface Man {
++  judged?: string;
++  facts: Fact[];
++  /** Where the facts are read. The list of his years is named after them on every page. */
++  sources: { label: string; href: string }[];
++}
++
++export const MEN: Record<string, Man> = {
++  // Schaff, § 13: the two professors, the Augsburg Confession in Greek and his answer of 1576 ("commending only its
++  // indorsement of the early œcumenical Synods and its view on the marriage of priests"); "twice arbitrarily deposed, saw the
++  // old patriarchal church turned into a mosque"; and "a collecting tour through Russia, where he was received with great
++  // honor, and induced to confer upon the Metropolitan of Moscow the patriarchal dignity over Russia (1589)". The years he was
++  // out are the list's own.
++  "jeremias-ii": {
++    facts: [
++      {
++        when: "1576",
++        what: "He answered the Lutherans",
++        text: "Two professors at Tübingen in Germany sent him their confession of faith in Greek and asked what he thought of it. He wrote back at length. He agreed with them on the early councils and on married priests, and on little else.",
++      },
++      {
++        when: "1579, 1584",
++        what: "Twice deposed, and twice restored",
++        text: "He was put out of his see twice without cause, and came back each time. In those years the old patriarchal church was turned into a mosque.",
++      },
++      {
++        when: "1589",
++        what: "He gave Russia its first Patriarch",
++        text: "He traveled through Russia to ask for help and was received with great honor. There he raised the Metropolitan of Moscow to be a Patriarch.",
++        event: "moscow-patriarchate-established",
++      },
++    ],
++    sources: [
++      {
++        label: "Philip Schaff, The Creeds of Christendom, vol. I (1877), § 13",
++        href: "https://www.ccel.org/ccel/schaff/creeds1.v.iii.html",
++      },
++    ],
++  },
++  // Socrates VII.29 (ordained April 10, 428; "distinguished for his excellent voice and fluency of speech"), VII.32 (Anastasius's
++  // sermon, and that Nestorius "totally rejected the epithet Theotocos") and VII.34 (deposed; "banished to the Oasis").
++  nestorius: {
++    judged: "Condemned by the Third Ecumenical Council, at Ephesus, in 431.",
++    facts: [
++      {
++        when: "428",
++        what: "Brought from Antioch",
++        text: "The emperors sent for him, a stranger to the city, because he was known for his fine voice and his speaking.",
++      },
++      {
++        when: "428 to 431",
++        what: "He refused to call Mary the Mother of God",
++        text: "A priest who had come with him preached that no one should call her Theotokos, the one who gave birth to God. Nestorius took his side, and rejected the title in sermons of his own.",
++      },
++      {
++        when: "431",
++        what: "Deposed at Ephesus",
++        text: "The bishops examined his sermons and deposed him. He was banished to the Oasis, in Egypt.",
++        event: "council-of-ephesus",
++      },
++    ],
++    sources: [
++      {
++        label: "Socrates Scholasticus, Church History VII.29, 32 and 34, tr. A. C. Zenos (1890)",
++        href: "https://www.newadvent.org/fathers/26017.htm",
++      },
++    ],
++  },
++};
 diff --git a/lib/history/succession.ts b/lib/history/succession.ts
-index b3a7767fb..7ea3fbf4d 100644
+index b3a7767fb..c5a17216a 100644
 --- a/lib/history/succession.ts
 +++ b/lib/history/succession.ts
-@@ -79,6 +79,17 @@ export const THE_CALL = {
+@@ -79,6 +79,20 @@ export const THE_CALL = {
    text: "And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers. And he saith unto them, Follow me, and I will make you fishers of men. And they straightway left their nets, and followed him.",
  } as const;
  
@@ -2066,9 +2788,29 @@ index b3a7767fb..7ea3fbf4d 100644
 +  cite: "Matthew 28:19-20, King James Version",
 +} as const;
 +
++/** What His icon is, for a reader who hears the page (components/history/SuccessionLine.tsx, ChristIcon). */
++export const CHRIST_ICON = "Christ the Pantocrator, an icon of the 1300s from Constantinople";
++
  /** The first bishop the writings of his own time know (306 to 314); every one before him is the tradition's. */
  export const FIRST_ATTESTED = "Metrophanes I";
  
+@@ -306,3 +320,16 @@ export function successionByEra(line: Bishop[] = succession()): { era: Era; bish
+   }
+   return groups;
+ }
++
++/** The one before a man in the line and the one after him. */
++export function successionNear(id: string): { before?: Bishop; after?: Bishop } {
++  const line = succession();
++  const i = line.findIndex((b) => b.id === id);
++  return i < 0 ? {} : { before: line[i + 1], after: line[i - 1] };
++}
++
++/** The saint of the line whose own page this is; none where one page tells of several (St. Alexander, St. John and St. Paul). */
++export function successionSaint(page: string): Bishop | undefined {
++  const his = succession().filter((b) => b.page === page);
++  return his.length === 1 ? his[0] : undefined;
++}
 diff --git a/lib/history/successionWall.ts b/lib/history/successionWall.ts
 new file mode 100644
 index 000000000..14d616dd8
@@ -2198,10 +2940,10 @@ index 000000000..14d616dd8
 +  return columns;
 +}
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 36aff00c7..5093e79ae 100644
+index 36aff00c7..a87af3e69 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
-@@ -2483,14 +2483,17 @@
+@@ -2483,14 +2483,20 @@
    "study.history.pictureOf": "{index} of {total}",
    "study.history.viewInHistory": "View in History",
    "study.history.succession.bar": "Apostolic succession",
@@ -2219,6 +2961,9 @@ index 36aff00c7..5093e79ae 100644
    "study.history.succession.christ": "Jesus Christ",
 -  "study.history.succession.door": "Every bishop of Constantinople, back to the Apostle Andrew",
 +  "study.history.succession.door": "The Churches of the Apostles, and their bishops today",
++  "study.history.succession.bishopOf": "Bishop of {church}",
++  "study.history.succession.before": "Before him",
++  "study.history.succession.after": "After him",
    "study.florilegium.addTo": "Add to a florilegium",
    "study.florilegium.backToYours": "Back to your gatherings",
    "study.florilegium.beginNew": "Begin a new gathering",

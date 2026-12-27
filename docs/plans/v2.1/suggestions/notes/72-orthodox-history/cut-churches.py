@@ -9,15 +9,17 @@ L = f"{D}/commons/look"
 OUT = f"{D}/draw/public/history/churches"
 # name: (file, x of the middle, top, width) in the file's own pixels
 CUTS = {
-  "jerusalem": (f"{APP}/covers/authors/apostle-james-brother-of-the-lord.v1.jpg", 322, 30, 540),
+  "jerusalem": (f"{L}/jamesflor.jpg", 620, 74, 340),
   "antioch": (f"{APP}/covers/saints/apostle-peter.v1.jpg", 610, 10, 700),
   "alexandria": (f"{APP}/covers/authors/apostle-mark.v1.jpg", 290, 0, 560),
   "rome": (f"{L}/peter-sinai.jpg", 375, 195, 640),
   "constantinople": (f"{APP}/covers/saints/apostle-andrew.v1.jpg", 440, 10, 760),
+  "cyprus": (f"{L}/barnabasluke.jpg", 410, 85, 470),
   "greece": (f"{D}/founders/dionysius.img", 1055, 210, 960),
   "bulgaria": (f"{L}/boris.jpg", 632, 385, 610),
   "russia": (f"{D}/founders/vladimir.img", 1170, 150, 800),
   "serbia": (f"{L}/sava.jpg", 460, 0, 720),
+  "romania": (f"{L}/argeshchurch.jpg", 480, 40, 900),
 }
 CUTS.update(json.load(open(f"{D}/work/cutmore.json")) if len(sys.argv) > 1 else {})
 W, H = 540, 648
@@ -31,7 +33,8 @@ for name, (src, cx, top, w) in CUTS.items():
     x = max(0, min(im.width - w, cx - w / 2)); y = max(0, min(im.height - h, top))
     c = im.crop((round(x), round(y), round(x + w), round(y + h)))
     k = W / w
-    c = c.resize((W, H), Image.LANCZOS)
+    # Never enlarged: a cut smaller than the page's largest size is served at its own.
+    if w > W: c = c.resize((W, H), Image.LANCZOS)
     c.save(f"{OUT}/{name}.v1.webp", quality=80, method=6)
     c.save(f"{OUT}/{name}.v1.avif", quality=58)
     s = c.resize((300, 360), Image.LANCZOS)
