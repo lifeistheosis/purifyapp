@@ -2,7 +2,9 @@
 
 **State: finished by its builder, December 27, 2026. Waiting for a fresh checker.** Round 1 of `../README.md`: note 31 (`../../suggestions/notes/31-profile-computer/`) with the tiles, the Nativity star and the Dormition lilies of note 54 (`../../suggestions/notes/54-profile-pieces/`). Built in a copy outside the repository; no app code of it is on the branch.
 
-**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/profile/profile.patch`. Tried on `9e749157`: it goes on whole, with no type error.
+**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/profile/profile.patch`. Tried on `3a8fbb37`: it goes on whole, with no type error.
+
+**Then, until a priest has read the lilies' source:** `git apply --3way docs/plans/v2.1/desktop/profile/lilies-wait.patch`. The round goes up with it unless the Overseer says otherwise.
 
 | Picture | What it shows |
 |---|---|
@@ -21,7 +23,7 @@ The reader is made up, and so is every number.
   "dormition-lilies": lilies,
 ```
 
-Take that line out, and a reader who wears the lilies sees them as they are in the app today. Nothing else changes. Tried both ways: types 0 errors, every frame drawn (`lib/profile/__tests__/framesDraw.test.ts`); lint then gives one warning, for the drawing nobody calls. The old drawing stays in `AvatarFrame.tsx` for this, and goes once a priest has said yes.
+`lilies-wait.patch` takes that line out, and a reader who wears the lilies sees them as they are in the app today. Nothing else changes. Tried both ways, and by eye with the line out: the tile and an open profile wear the old lilies, where `pack.jpg` shows the new ones. Types 0 errors, every unit test passes, every frame drawn (`lib/profile/__tests__/framesDraw.test.ts`); lint then gives one warning, for the drawing nobody calls. The old drawing stays in `AvatarFrame.tsx` for this, and goes once a priest has said yes.
 
 ## Where the page says its name
 
