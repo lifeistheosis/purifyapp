@@ -35,10 +35,26 @@ to its end and held against build 118's run, line by line.
 |---|---|
 | exportwalk 1 to 4 | 1 and 4 clean. 2: five known lines. 3: the known fragment's highlight, and one line of the walk's own: it still expects "reader" where the app now rightly says "Reader" (`scripts/export-walk.mjs:3106`) |
 | herald, gift, rtl, rope, now playing, the sound under load, the unit tests, the scripts' tests | clean |
-| taps, English 1 to 8, Arabic 2, 4, 7, 8 | nothing failed. Arabic 1, 3, 5 and 6 still running at 13:15 UTC |
+| taps, English 1 to 8, Arabic 1 to 4, 7, 8 | nothing failed. Arabic 5 and 6 still running at 13:44 UTC |
 | looks (guard), English and Arabic, 1 to 8 | one line only, find 2 |
 | light looks, English and Arabic, 1 to 8 | nothing failed |
 | motion, with it on and with less of it, 1 to 8 | build 118's own lines, and the plans' names of "For after 2.1" |
+
+| Part | How | Seen | Good? |
+|---|---|---|---|
+| Taps | the walks above; and by hand each control they leave for the eye (the two maps, a chant's other language, the letters in Settings, a journal's kind, a request's kind) | each does what it says | yes |
+| Looks | the walks above; and by hand every pill's words on 138 screens at 360 and 390, English, German and Russian | in English the shop's three pages of find 5 alone | with find 5 |
+| Pictures | every page opened, below; the thumbs and the list of permissions awaited, by their tests | none missing | yes |
+| Words | every English line changed since build 118, read against the code | true, what is free and what is Plus too | yes |
+| His notes on build 118 | 51 the bar's fade, 52 the floating "Saved.", 54 the tiles' names and dates: their three test files run on 118's own code, then here; then each used by touch | red there, green here (22 tests). The bar turns solid in 215 ms, "Saved." stands on the tab bar and leaves after 2.8 s. 53 waits for 2.2, as he set it | yes |
+
+## 3. The candidate's own line, seen early on `8c84d4a1c`
+
+It counts on the new commit only. What is here was done early, so that a real break shows before the walks run again.
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Every page the walks do not reach | all 2,593 pages of the export opened at 390, as a new reader | every page came; no error, no waiting box left, no picture missing, no words over words but where a text is folded | yes |
 
 ## 4. Three things that could hurt a reader
 
@@ -51,6 +67,12 @@ to its end and held against build 118's run, line by line.
 | The database at the end of the week | On a made-up database: the row goes, or is put back exactly as it was; Plus bought in the meantime stays; a member whose plan ends that night begins their own week by itself; "your Plus has ended" letters are refused | yes |
 | The Christmas look after December | Who opened the app in December keeps it, chosen or not; a new reader in January does not see it | yes |
 
+## 5. The marks a machine misses
+
+By eye at 390, on the export: all 137 screens as a new reader, each at its top and one screen lower; 38 as a signed-in
+member with things kept; and others at 360 and 390 in other languages, at larger letters and on other days. What was seen is in
+"Found".
+
 ## Found
 
 Into this move:
@@ -59,14 +81,21 @@ Into this move:
    wide, 14 of the 21 languages at Android's letters 1.3. English is whole. `PatronLine`, `components/profile/ReaderIdentity.tsx`.
 2. **The small line under the day's saint on Today runs into his picture**: 3.0 to 1 at 360 on January 3, 2.6 on some looks,
    where 4.5 is asked. December 27 to 29, January 14 and February 25 too. `SaintBand`, `components/today/ChurchTodayRail.tsx`.
+   With it "Today's Saint" over a feast becomes "Feast day".
 3. **A way back that forgets what was open**: a chapter of the prayer book on Prayers, and "Every day of the plan".
-4. The walk's own word, above.
+4. **The streak falls at sign-in**: six days kept without an account become one on the spot, until the app is opened again.
+   Nothing is lost. `gate-final/streak-after-sign-in.jpg`.
+5. **Buttons whose words fall into two lines**: the shop's thank-you page, a cancelled checkout and its support page, 360 and
+   390; the chip "Purify Plus" on a gathering in German and Russian at 360. `gate-final/thank-you.jpg`.
+6. The gift page's musical notes where the pen is meant, and the bar that stays on a gift not found.
+7. The walk's own word, above.
 
-All four are older than 2.1 (1.9 and 2.0 have the first three).
+All are older than 2.1.
 
 For after 2.1, as rows in `after.md`: a feast with no icon is a plain dark band; the bell's sheet on a short phone; the plans'
-names step up as the chip comes; a book's note passes the card's edge at larger letters; the shop's thank-you buttons; the
-gift page's musical notes; the bar that stays on a gift not found. Pictures: `gate-final/`.
+names step up as the chip comes; a book's note passes the card's edge at larger letters; "Last synced never" on the Data page
+and its wide gaps; cut names under "In Orthodox History"; a bar without the page's name on nine screens; two lines cut short.
+Pictures: `gate-final/`.
 
 Waits on his priest, no fault of the build: "No fast" on January 5, and "Wednesday fast, wine and oil" on January 6
 (`december-29.md`, `theophany-fast/`).
