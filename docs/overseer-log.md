@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:50 · Updates · A reader without a name goes by their handle: the same for 2.1's apps is ready as a patch (8fa804c3), read by the Overseer. Round 1's checker takes it after the two fixes; it goes onto the branch before December 29. Two small lines more come for round 2.
 - 05:46 · Theology · The bishops of twelve Churches are finished, 1,408 of them, each held against its sources twice. The chat's hand-over is read and it is closed. It says plainly that early on a script of a helper asked one site for 28 more pages after the site had refused; that was put right the same night, and the site is on the list of those left alone.
 - 05:46 · Updates · The front page, whole: looked at in Claude's own viewer by its builder, and its six pictures by the Overseer. It waits for Ven's scroll, on his page and in the chat.
 - 05:41 · Theology · The twelve lines of bishops: ten questions for a priest on one page (`docs/plans/theology/lines/for-a-priest.pdf`), sent to Ven for today, after the fasts. Only Orthodox History waits for it.
