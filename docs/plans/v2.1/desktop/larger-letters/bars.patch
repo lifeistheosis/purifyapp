@@ -1,5 +1,5 @@
 diff --git a/components/mobile/MobileHeader.tsx b/components/mobile/MobileHeader.tsx
-index cccb69ee8..5d8825e33 100644
+index cccb69ee8..eb9e74421 100644
 --- a/components/mobile/MobileHeader.tsx
 +++ b/components/mobile/MobileHeader.tsx
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index cccb69ee8..5d8825e33 100644
  import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
  import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
  import { NotificationsButton } from "@/components/nav/NotificationsButton";
-@@ -101,8 +102,19 @@ export function MobileHeader({
+@@ -101,8 +102,16 @@ export function MobileHeader({
      const fit = () => {
        h1.style.fontSize = "";
        const full = parseFloat(getComputedStyle(h1).fontSize) || TITLE_MAX_PX;
@@ -18,22 +18,19 @@ index cccb69ee8..5d8825e33 100644
 -      if (size < full) h1.style.fontSize = `${size}px`;
 +      // Worked out as it is drawn; the phone's larger letters multiply what is set (lib/ui/phoneLetters.ts).
 +      const phone = phoneLetters(h1);
-+      let wide = h1.scrollWidth;
-+      let left = h1.clientWidth;
-+      if (phone > 1) {
-+        // To a fraction of a pixel: whole ones took a word half a pixel too wide for one that fits.
-+        const word = document.createRange();
-+        word.selectNodeContents(h1);
-+        wide = word.getBoundingClientRect().width;
-+        left = h1.getBoundingClientRect().width;
-+      }
-+      const size = fitTitle(wide, left, full);
++      const word = document.createRange();
++      word.selectNodeContents(h1);
++      const wide = word.getBoundingClientRect().width;
++      const left = h1.getBoundingClientRect().width;
++      let size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
++      // Those are whole pixels, and took a word half a pixel too wide for one that fits.
++      if ((wide * size) / full > left) size = fitTitle(wide, left, full);
 +      if (size < full) h1.style.fontSize = `${size / phone}px`;
      };
      fit();
      const watch = new ResizeObserver(([entry]) => {
 diff --git a/components/nav/MobileTabBar.tsx b/components/nav/MobileTabBar.tsx
-index a6365adff..7ba2e5c0a 100644
+index a6365adff..e35c2cb73 100644
 --- a/components/nav/MobileTabBar.tsx
 +++ b/components/nav/MobileTabBar.tsx
 @@ -4,7 +4,8 @@ import Link from "next/link";
@@ -58,7 +55,7 @@ index a6365adff..7ba2e5c0a 100644
        const fit = fitTabRow({
          // Each word's own width, to a fraction of a pixel and whether or not
          // it is cut. This read scrollWidth and clientWidth, which are whole
-@@ -359,20 +365,23 @@ export function MobileTabBar() {
+@@ -359,20 +365,21 @@ export function MobileTabBar() {
          // 66.03 px wide at 11.5 px, "fitted" it and was drawn "Ανακαλύψ…".
          // Half a pixel is added for the same reason it is no longer rounded.
          naturals: labels.map((label) => {
@@ -80,19 +77,17 @@ index a6365adff..7ba2e5c0a 100644
 +      list.style.setProperty("--tab-label-size", `${fit.size / phone}px`);
        labels.forEach((label, i) => {
 -        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i]}px` : "";
-+        // The lit word is bolder than when the row was measured, and larger letters fill the row: it may take
-+        // half the space kept between two words.
-+        const lit = phone > 1 ? TAB_LABEL_GAP_PX / 2 : 0;
-+        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i] + lit}px` : "";
++        // The lit word is bolder than when the row was measured: it may take half the space kept between two words.
++        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i] + TAB_LABEL_GAP_PX / 2}px` : "";
        });
      };
      measure();
 diff --git a/lib/ui/__tests__/phoneLetters.test.ts b/lib/ui/__tests__/phoneLetters.test.ts
 new file mode 100644
-index 000000000..eefe4a176
+index 000000000..1288d9d98
 --- /dev/null
 +++ b/lib/ui/__tests__/phoneLetters.test.ts
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,141 @@
 +// The two bars at a phone's larger letters (lib/ui/phoneLetters.ts). Android multiplies every size of letters, one a
 +// script sets too. No browser here: React's hooks are run by hand, and a word is as wide as its size makes it.
 +import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -183,12 +178,20 @@ index 000000000..eefe4a176
 +const ROWS = [[35, 28, 50, 43, 21], [42.8, 38.6, 68.9, 62.6, 31.3], [35.7, 31.7, 67.4, 56.2, 23.5], [66.4, 28.6, 56.2, 39.8, 28.6]];
 +
 +describe("the top bar's title", () => {
-+  it("is set at normal letters as it always was, to the last digit", () => {
-+    for (let wide = 30; wide < 160; wide += 3) for (const room of [45, 69, 91, 102, 125]) {
-+      const natural = Math.max(room, wide);
-+      const size = fitTitle(natural, room);
-+      expect(title(wide, room).set).toBe(size < TITLE_MAX_PX ? `${size}px` : "");
++  it("is set at normal letters as it always was, to the last digit, wherever it was whole", () => {
++    let healed = 0;
++    for (let wide = 30; wide < 160; wide += 0.3) for (const room of [44.81, 68.58, 90.58, 102.19, 125.4]) {
++      const was = fitTitle(Math.max(Math.round(room), Math.round(wide)), Math.round(room));
++      const cut = (wide * was) / TITLE_MAX_PX > room;
++      const got = title(wide, room);
++      if (!cut || was === TITLE_MIN_PX) expect(got.set).toBe(was < TITLE_MAX_PX ? `${was}px` : "");
++      else if (got.size > TITLE_MIN_PX) expect([got.whole, ++healed > 0]).toEqual([true, true]);
 +    }
++    expect(healed).toBeGreaterThan(0);
++  });
++
++  it("is whole where a fraction of a pixel cut it: Prayers in Arabic at 390 and in Filipino at 412", () => {
++    for (const [wide, room] of [[68.95, 68.58], [97.12, 90.58]]) expect(title(wide, room).whole).toBe(true);
 +  });
 +
 +  it.each([1.15, 1.3])("at letters times %s is whole wherever the smallest size lets it be", (times) => {
@@ -203,12 +206,12 @@ index 000000000..eefe4a176
 +});
 +
 +describe("the tab bar's words", () => {
-+  it("are set at normal letters as they always were, to the last digit", () => {
++  it("are set at normal letters as they always were, to the last digit, with room for the lit word", () => {
 +    for (const widths of ROWS) for (const width of [360, 390, 412]) {
 +      const got = tabs(widths, width);
 +      const was = fitTabRow({ naturals: widths.map((w) => (w * TAB_LABEL_MAX_PX) / TAB_LABEL_MAX_PX + 0.5), ...got.row });
 +      expect(got.set).toBe(`${was.size}px`);
-+      expect(got.caps).toEqual(was.maxWidths.map((w) => `${w}px`));
++      expect(got.caps).toEqual(was.maxWidths.map((w) => `${w + TAB_LABEL_GAP_PX / 2}px`));
 +      expect(got.left).toBe("");
 +    }
 +  });
