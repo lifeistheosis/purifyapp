@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:39 · Overseer · **Live: the website's first round**, `46d83cb2c`, since 04:36 UTC: the new profile, the shop's front page, and a given Pro that stays safe beside a paid Plus. Looked at on a phone and a computer; the two apps get the same 57 answers as before; the way back is `5002467f2` (`docs/plans/v2.1/desktop/round-1-live.md`). Not seen: the profile with a real account.
+- 04:39 · Overseer · The code for a reader without a name came in with "Reader" where the handle belongs. It went back for that before a checker spends time on it.
+- 04:35 · Saint Additions · A saint's events in History no longer stand under "during this saint's life", and the two Empresses Theodora are two again: on the branch for 2.1 (`78fd62eb5`), with a test. For the website it goes up with the next push.
+- 04:34 · Checker · The ten saints, read whole: no, until three things are mended (two known, and names in the computer's month that break though they fit). All else is right.
+- 04:34 · Posts · The edit's stills are made again one to one, all 63 cuts, theirs beside ours, and are with Ven in that chat. The Overseer looked at ours: dark, clean, every cut Orthodox. Nothing is rendered before his yes.
+- 04:32 · Checker · The wide notifications: not yet, for small mends, which their builder has. On an upright tablet a note is cut before its reason, and a priest's welcome or a gift can come up over the open panel.
 - 04:31 · Overseer · Theology on a computer looked at and shown to Ven, on his page (`asks/theology-computer`): all nine subjects on the first screen, no new word, a phone unchanged.
 - 04:30 · Checker · The gift: yes, now that the mend of F-58 lies under it. Two sentences of its step left to mend. And F-60, an older fault that is live, costs more than first told: raised to P1. Its owner stands since 04:15, and its mend goes first.
 - 04:24 · Admin · Two things. Traffic on a phone is finished, and goes to a checker (`docs/plans/v2.1/desktop/traffic/`). And the plan for the gifts that get lost is in (F-53, `docs/plans/v2.1/desktop/gift-days/`): a gift's day is used only on a day that nobody paid for, without SQL. Read by the Overseer: right, and it may be built.

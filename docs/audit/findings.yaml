@@ -2443,9 +2443,9 @@ findings:
     area: billing
     severity: P1
     confidence: confirmed
-    status: confirmed
+    status: corrected-verified
     status_notes: >-
-      Found 2026-12-27 by the gift's checker, and live today. A member pays for
+      Found 2026-12-27 by the gift's checker, and live until that day's push. A member pays for
       Plus and is given Pro, as a gift or a comp. Their next Plus renewal writes
       the store's name beside the Pro they were given, and the renewal after it
       reads the two together as a Pro they pay for in that store. Their own
@@ -2455,14 +2455,14 @@ findings:
       that Pro runs and can not say who pays for it. RevenueCat can, so the mend
       asks it before anything is refunded or ended; when it can not say, nothing
       is, and the owner is told once for each charge. Mended in
-      docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch. A fresh
-      checker said yes on 2026-12-27 (check.md beside it), so it goes up with
-      the website's next push. No SQL. Until it is live, do not give Pro to a
-      member who pays for Plus. One narrow hole is left for its builder: a Pro
+      docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch, and live
+      since 2026-12-27, 04:36 UTC (46d83cb2c), after a fresh checker's yes on a
+      bench (check.md beside it). No SQL. No real member's renewal has been
+      seen on it yet. One narrow hole is left for its builder: a Pro
       already charged for its next month reads as not paid for in its last day,
       so a Plus that renews in those hours is neither given back nor told.
     evidence: lib/premium/lifetimeBilling.ts (proPaidThrough, paysForProAhead) and app/api/billing/revenuecat/route.ts; docs/plans/v2.1/desktop/gift/check/pro-beside-plus.mjs; lib/billing/__tests__/givenPro.test.ts in the patch
-    action: the owner's "put it live". Then read the audit log's plus.double_charge lines, each a true second payment or this fault, and plus.charge_not_checked, which means a RevenueCat key is missing or it did not answer. The hole goes in the mend of F-60
+    action: read the audit log's plus.double_charge lines, each a true second payment or this fault, and plus.charge_not_checked, which means a RevenueCat key is missing or it did not answer. The hole goes in the mend of F-60
     safe_to_automate: false
     review: owner
 
