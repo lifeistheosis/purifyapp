@@ -51,3 +51,5 @@ npx next typegen
 ```
 
 Commit the round's own tree before the tag, if `round.mjs` left it uncommitted: `save.sh` compares with `history-base`.
+
+To run the pages there, the tree needs `node_modules` (`cp -al ../purifyapp/node_modules .`) and a `.env.local` with any made-up `NEXT_PUBLIC_SUPABASE_URL` and key: without them every page answers 500.
