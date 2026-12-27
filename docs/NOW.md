@@ -32,14 +32,14 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. Theology on a computer and Job: session_01VuYTwcTw3PoCfD78DxrmJj. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History, built: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. Theology on a computer and Job: session_01VuYTwcTw3PoCfD78DxrmJj. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints and the heritage list: checked, in round 2. No chat open | His list of saints; St. George's icon |
 | Theology | The bishops' lines are done. Waiting for his chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked, in round 2. No chat open | |
 | Shop | Front page, live; its last mends in round 2. No chat open | The bracelet's main type |
 | Posts | An Orthodox edit (note 77): the film is with him, session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift, Traffic, money mends: checked. Lost gifts: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | His typed yes to lost gifts |
-| Suggestions | The Bible's front: session_01VuYTwZr5xsFoc15thvSfBy. Orthodox History, drawn: session_01VuYTwbeaDovVwDNf4QbggE | |
+| Suggestions | The Bible's front: session_01VuYTwZr5xsFoc15thvSfBy | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.
