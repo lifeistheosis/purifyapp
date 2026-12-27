@@ -155,6 +155,7 @@ In the line: **no "St." for the three.** Nothing we read says that they are the 
 
 **41. The picture of St. Boris (May 2), who had Bulgaria baptized.** The picture meant for this line's page is from a copy of the Didactic Gospel, made in the 12th century. An encyclopedia calls it his oldest picture. Some scholars see in it another St. Boris, the brother of St. Gleb.
 On the page: **St. Boris of Bulgaria, "by tradition".**
+**No question any more, since December 27, 2026:** the page has another picture of him, an icon with his name written on it (`docs/plans/v2.1/suggestions/notes/72-orthodox-history/`, "Bulgaria"). It says "St. Boris", without "by tradition".
 
 ## Russia
 
