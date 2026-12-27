@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 13:20 · Overseer · F-66 and F-64 stand in round 2, right behind F-61: tree `5a87742f`, the very one their checker names
+- 13:19 · Overseer · The gate's last small finds go into the move while its files are open: the shop's two buttons under each other on a phone, the pen in place of two musical notes, no grey bar on a gift not found, and "Feast day" over a feast in place of "Today's Saint". With them it is closed
+- 13:17 · Checker · Money: yes to F-66 (a gift opened in the moment a store writes) and to F-64 (who steps up to Pro is not asked why they leave), after 4,660 plays on a real database. Before the push Edgar's one paste must say that the server may mark a gift
+- 13:16 · Checker · 2.1's gate: New Year's Eve is proved on the named commit. "2.1 is here" reaches nobody on an older app before January 1, nothing is lost for them, and a member stays a member. One thing by hand: the two store numbers on the host stay until a store serves 2.1
 - 13:14 · Overseer · The saints' chat and the heritage checker's are closed, their work saved. St. George's icon, which only Edgar can explain, stands on his page: the free icon of 1497 on readers' cards in its place, yes or no
 - 13:07 · Posts · Promo edit 8, "Facing East": the film is made and with Edgar, 28.65 seconds, square, the music alone. His priest reads its four lines before he posts it
 - 13:10 · Overseer · The heritage list stands last in round 2 (tree 53c76c0a, the one its checker read). Two more listed icons were found on the page that sells Plus, the journal's covers there: two free ones take their place, in 2.1 and on the website
