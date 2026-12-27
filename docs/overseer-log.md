@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:34 · Checker, round 1 · With larger text, the Plus sheet cuts the name of the monthly plan in fifteen languages. Two classes mend it: into 2.1 with the three rows. The list for 2.1 is closed there.
 - 10:32 · Updates · Both stores under "Open Purify" on a computer: tried on the real page, and it cannot be read on the mist. The opening stays as Edgar approved it; the stores stand further down, and he is told so when the page goes up.
 - 10:26 · Overseer · A cover's words, a council's faces and the card of a saint's web hold with larger letters: on the branch for 2.1, at their checker's yes. Left before 2.1's commit: the iPhone's letters, and three rows with Discover's names.
 - 10:25 · Updates · The new front page: both faults its checker held it for are mended, with a test for each. 19,589 tests pass and the website builds. Its checker looks a second time. Then his priest's words, and Edgar's own "put it live".
