@@ -121,6 +121,12 @@ describe("a saint's page", () => {
     expect(life).toContain('<T k="saints.miracles" />');
   });
 
+  it("never says that his events in History were in his lifetime", () => {
+    // Until December 27, 2026 they stood under "Events during this saint's life", 1054 under St. Photius among them.
+    expect(code("components/saints/SaintLife.tsx")).toContain("<ViewInHistory events={events} />");
+    expect(code("components/history/ViewInHistory.tsx")).toContain('{title ?? <T k="saints.inOrthodoxHistory" />}');
+  });
+
   it("fades the icon in and brings the rest in after it, on the motion switch", () => {
     expect(code("components/saints/SaintHeroPicture.tsx")).toContain("saint-icon-in");
     expect(code("components/saints/SaintHero.tsx")).toContain("saint-head-in");

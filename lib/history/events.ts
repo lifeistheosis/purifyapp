@@ -1155,7 +1155,8 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     depth: "full",
     reviewedBy: "Purify editorial, pending review",
     rel: {
-      saints: ["justinian-the-great", "theodora-the-empress", "menas-of-constantinople", "eutychius-of-constantinople"],
+      // Theodora, his wife (reposed 548), has no page of her own: theodora-the-empress is the one who restored the icons.
+      saints: ["justinian-the-great", "menas-of-constantinople", "eutychius-of-constantinople"],
       precededBy: ["foundation-of-constantinople"],
     },
     media: {
@@ -1396,7 +1397,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     reviewedBy: "Purify editorial, pending review",
     rel: {
       scripture: ["John 1:14"],
-      saints: ["aemilian-of-cyzicus", "theodore-the-studite"],
+      saints: ["theodora-the-empress", "aemilian-of-cyzicus", "theodore-the-studite"],
       heresies: ["iconoclasm"],
       precededBy: ["second-iconoclasm"],
     },

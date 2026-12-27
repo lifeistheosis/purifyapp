@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { COUNCILS } from "@/lib/councils/councils";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { SAINTS } from "@/lib/saints/saints";
+import { dateYear } from "@/lib/saints/web";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 
 import {
@@ -178,6 +179,28 @@ describe("relationships", () => {
         expect(HERESY_SLUGS.has(h), `${e.slug} → heresy ${h}`).toBe(true);
       }
     }
+  });
+
+  // December 27, 2026: "Justinian Builds Hagia Sophia" opened the page of the Theodora who restored the icons, born
+  // about 812. Justinian's wife, who died in 548, has no page.
+  it("links nobody to an event that was over before they were born", () => {
+    let dated = 0;
+    const early: string[] = [];
+    for (const e of publishedEvents()) {
+      const people = (readBody(e.slug).people ?? []) as { saint?: string }[];
+      for (const slug of new Set([...(e.rel?.saints ?? []), ...people.flatMap((p) => p.saint ?? [])])) {
+        const saint = SAINTS.find((s) => s.slug === slug)!;
+        const reposed = dateYear(saint.reposed)?.at;
+        // Where no year of birth is known, nobody is taken to have lived past 120.
+        const born = dateYear(saint.born)?.at ?? (reposed === undefined ? undefined : reposed - 120);
+        if (born === undefined) continue;
+        dated++;
+        if ((e.yearEnd ?? e.yearStart) < born) early.push(`${e.slug} → ${slug}`);
+      }
+    }
+    // The one who is there by right: St. Theophan put the Philokalia of 1782 into Russian.
+    expect(early).toEqual(["philokalia-published → theophan-the-recluse"]);
+    expect(dated, "links with a year to stand on").toBeGreaterThanOrEqual(90);
   });
 
   it("event links resolve, published→published, and are temporally sane", () => {
