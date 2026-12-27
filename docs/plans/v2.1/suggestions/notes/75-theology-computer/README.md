@@ -1,6 +1,8 @@
 # 74 and 75. Theology on a computer, and Walking with Job
 
-**State, December 27, 2026: all three are drawn and checked,** by session_01VuYTwawKktPZDxS1cuYpV7. Nothing is built before his yes, and no app code is on the branch. Theology is `held.patch`. Job and the door are `held-job.patch`, which lies on top of it, since Job wears the same frame.
+**His yes to both, as drawn: December 27, 2026, 12:34 UTC,** on his page ("Theology on a computer: like this?" Yes. "Walking with Job: like this?" Yes). They are built since 12:38 UTC by session_01VuYTwcTw3PoCfD78DxrmJj, into `docs/plans/v2.1/desktop/theology-job/`, for a round of the website after round 2.
+
+**Drawn and checked** by session_01VuYTwawKktPZDxS1cuYpV7. No app code is on the branch. Theology is `held.patch`. Job and the door are `held-job.patch`, which lies on top of it, since Job wears the same frame.
 
 ![](before-after.jpg)
 

@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 12:38 · Overseer · The builder of both pages is started: session_01VuYTwcTw3PoCfD78DxrmJj (Updates, high effort), from the drawings' own patches, as a round of the website after round 2 (`desktop/theology-job/`). Both were tried on round 2's tree first: they go on without a clash
+- 12:34 · Ven · On his page: **Yes** to Theology on a computer, and **Yes** to Walking with Job, both as drawn
 - 12:31 · Ven · "Under 80 percent" (his button, to "What does your week's limit show now?"). So the chats that wait for his own press may go on now, the heritage list first; the last fifth stays 2.1's
 - 12:29 · 2.1's gate, its checker · walk 1 passed whole, nothing the older apps ask for is lost. One small old fault: at 360 wide the patron saint's name on Profile breaks inside a word (Greek, Georgian; 14 languages at larger letters). It is mended in the same move as Ven's two small changes
 - 12:26 · Ven · "Yes to both changes": our own picture over "Join Plus" in place of the icon held in Venice, and on a narrow phone the flame steps aside where "Prayers" or "Bible" would be cut. Both go into 2.1: the final build's chat makes them on the named commit since 12:27, round 1's checker looks, then the walks run once more

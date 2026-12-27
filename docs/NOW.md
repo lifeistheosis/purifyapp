@@ -26,14 +26,14 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 70% on December 27, 07:29 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **2.1 is cut from its named commit, never from the branch's head**, which now holds the live website's code. App code may land on the branch again, at its checker's yes.
+Cards: `docs/roles/`. The week's limit: under 80% on December 27, 12:31 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **2.1 is cut from its named commit, never from the branch's head**, which now holds the live website's code. App code may land on the branch again, at its checker's yes.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: checked. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: checked. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. Theology on a computer and Job: session_01VuYTwcTw3PoCfD78DxrmJj. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints, built: session_01VuYTwdzPto6VKh34BoiptX. Their checker: session_01VuYTwZec9WUZQxZ43pTaUY | His list of saints |
 | Theology | The bishops' lines are done. Waiting for his chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked, in round 2. No chat open | |
