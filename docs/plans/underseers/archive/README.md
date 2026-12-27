@@ -29,7 +29,7 @@
 - Nothing is drawn by hand. The bell shows a reader and names that are made up.
 - `document.json` is what the page reads, with each picture's file name where its asset id will stand. `half` names the sizes at which the line rests in the middle.
 
-**On December 29** the 2.1 pictures are taken again from the final build: `shoot/run.mjs`, `shoot/shots.mjs`, `shoot/webp.py`, in that order. The head of each says how. The 2.0 ones never change. **A later version** needs its names in `shoot/rig.mjs`, its screens in `shoot/items.mjs`, and a document of its own.
+**On December 29** the 2.1 pictures are taken again from the final build, at the commit that `../../v2.1/december-29.md` names on that day. Never from the branch's head: since December 27 it holds work that is not in 2.1. The steps: `shoot/run.mjs`, `shoot/shots.mjs`, `shoot/webp.py`, in that order. The head of each says how. The 2.0 ones never change. **A later version** needs its names in `shoot/rig.mjs`, its screens in `shoot/items.mjs`, and a document of its own.
 
 ## Changing it
 
