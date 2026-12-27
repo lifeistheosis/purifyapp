@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 21:14 · Posts · The trailer's calendar stands in February, on the Meeting of the Lord; no page of the film holds a day whose fast is in doubt. The sheet is final and with Ven. Nothing rendered
 - 21:07 · Overseer · The trailer's ten stills are with Ven, for his yes to the one render. One thing goes back whatever he says: the calendar in it showed January 18 on the Old calendar without its fast, a day that waits for his priest. It turns to February
 - 21:07 · Overseer · 2.1's last checker is at work, fresh and at full effort: the website's answer first, since its readers wait for the quicker pages, then both apps with the gate's logs
 - 21:06 · Overseer · **Ven, typed in this chat about 21:03: "Send out all the fixes for the website and the app. We'll approve on all of it."** His yes for one push of the website and for builds 121 and 42, from the named commit, each after its checker's yes. 2.1 keeps January 1, the reader comes right after. The last checker opens now, the website's answer first
