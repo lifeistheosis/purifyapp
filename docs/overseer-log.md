@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:43 · Posts · What he did not pick is written for the Vault as six cards (the edit's first board, the front page's other ways, Discover's A and C, the bottom bar's B and C), saved beside the board's code. They show on the board with its next publish.
 - 04:39 · Overseer · **Live: the website's first round**, `46d83cb2c`, since 04:36 UTC: the new profile, the shop's front page, and a given Pro that stays safe beside a paid Plus. Looked at on a phone and a computer; the two apps get the same 57 answers as before; the way back is `5002467f2` (`docs/plans/v2.1/desktop/round-1-live.md`). Not seen: the profile with a real account.
 - 04:39 · Overseer · The code for a reader without a name came in with "Reader" where the handle belongs. It went back for that before a checker spends time on it.
 - 04:35 · Saint Additions · A saint's events in History no longer stand under "during this saint's life", and the two Empresses Theodora are two again: on the branch for 2.1 (`78fd62eb5`), with a test. For the website it goes up with the next push.
