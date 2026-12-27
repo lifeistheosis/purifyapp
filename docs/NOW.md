@@ -14,7 +14,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
-| Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 28, 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
@@ -26,20 +26,20 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 42% on December 27, 00:27 UTC, his own reading. "Just keep going": every section with a job runs, and the last fifth is kept for the final build. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit: 42% on December 27, 00:27 UTC, his own reading. "Just keep going": every section with a job runs, and the last fifth is kept for the final build. **Until 2.1's final build is cut, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | Discover (B), after the profile and the notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. A reader without a name: session_01VuYTwbr8kLr4eT5G61mBaV. Round 1 is live. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | Discover (B), after the profile and the notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. A reader without a name, live, its last mends: session_01VuYTwbr8kLr4eT5G61mBaV. Round 1 is live. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt. December 28: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints, built: session_01VuYTwdzPto6VKh34BoiptX. Their checker: session_01VuYTwZec9WUZQxZ43pTaUY | His list of saints |
 | Theology | The bishops' lines are done. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked: session_01VuYTwbyprkPrptCjPwMsuB | |
 | Shop | Front page, live; its last mends: session_01VuYTwcBezUJUUesbf9SGnD | The bracelet's main type |
 | Posts | An Orthodox edit (note 77), one to one: session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | The gift: session_01VuYTwdjzxUSLd4AhtedL78. Lost gifts: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
+| Admin | The gift, checked: session_01VuYTwdjzxUSLd4AhtedL78. Lost gifts: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
 | Suggestions | Today's first screen, then the Bible's front: session_01VuYTwZr5xsFoc15thvSfBy. Orthodox History, drawn again: session_01VuYTwbeaDovVwDNf4QbggE | |
 | Company | Quiet; its chat holds private notes | |
 
@@ -47,7 +47,7 @@ Older things that waited on him, asked again when their section starts: `docs/hi
 
 ## Live today
 
-- **Website:** main `46d83cb2c` since 04:36 UTC on December 27 (`docs/plans/v2.1/desktop/round-1-live.md`; the way back is `5002467f2`), version 2.0: 2.1's website, early, the new profile and shop's front page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `711110531` since 06:19 UTC on December 27 (`docs/plans/v2.1/desktop/two-small-live.md`; the way back is `46d83cb2c`), version 2.0: 2.1's website, early, the new profile and shop's front page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

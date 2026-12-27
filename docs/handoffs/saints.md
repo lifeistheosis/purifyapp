@@ -1,6 +1,6 @@
 # Hand-over: Saint Additions, 2026-12-27
 
-**The ten saints are whole in all 21 languages, and wait with the share button for a fresh checker, then for round 2 of the website.** One page says it all: `docs/plans/v2.1/desktop/ten-saints/README.md`.
+**The ten saints are whole in all 21 languages, and a fresh checker's last word on them and on the share button is yes, as they stand.** They wait for round 2 of the website and his typed "put it live". One page says it all: `docs/plans/v2.1/desktop/ten-saints/README.md`.
 
 ## Done
 
@@ -8,15 +8,21 @@
 |---|---|---|
 | The ten saints' words in the other twenty languages: four translators, then a fresh checker, and every mend read again | `docs/plans/saints/languages/` | 600ceaa9b, 1605d06be, 824709eb4, 7196c1471, da5e1d0e5, a121a065d, 67fba9630 |
 | How they sit beside 2.1: on the website and in no app, so nothing marks or counts them as 2.1's | `data/release/ahead.json` in the patch; the page above | in the patch |
-| Five small older faults of the saint's page and of the computer's month, mended with their tests | the page above, "Also in the first patch" | in the patch |
-| The two patches, and the walk that proves them on a built website | `docs/plans/saints/ten-saints.patch`, `share-button/held.patch`, `ten-saints/walk.mjs` | 92b942e7f, and the commit of this page |
+| Six small older faults of the saint's page and of the computer's month, mended with their tests | the page above, "Also in the first patch" | in the patch |
+| **What the checker asked for:** the three icons of Mount Athos on the heritage list, and out of readers' cards with three older ones; the computer's month whole | the page above, "After the checker's word" | dbd234496 (the patch as it was checked) |
+| **A saint's events in our history,** under a heading that is true of every saint, and the two Empresses Theodora parted. On the branch already, for 2.1's final build | `docs/plans/saints/saint-in-history.patch` | 78fd62eb5 |
+| The two patches, and the walk that proves them on a built website | `docs/plans/saints/ten-saints.patch`, `share-button/held.patch`, `ten-saints/walk.mjs` | 92b942e7f, bc4ede7bd, dbd234496 |
 
 ## Next, in this order
 
-1. **A fresh checker** reads the finished work. This chat does not approve it.
-2. **Round 2 goes up** at his typed "put it live" in the Overseer's chat. The steps for whoever does it: the page above. After it, tell Edgar the ten are live, each with its link.
-3. **The heritage list** (`lib/marketing/heritagePictures.ts`): the icons held in Greece and Italy that came in since November 11 are read at their own pages, and a patch is made beside the plan. In work in this chat, after the ten.
-4. **On the day a store serves 2.1,** one test wants "2.1" changed to "2.2" by hand: `lib/admin/__tests__/nextUpdateRoute.test.ts`. In the next version the ten are found new by themselves.
+1. **Round 2 goes up** at his typed "put it live" in the Overseer's chat. The steps for whoever does it: the page above. After it, tell Edgar the ten are live, each with its link.
+2. **The heritage list** (`lib/marketing/heritagePictures.ts`): the icons held in Greece and Italy that came in since November 11, and those November missed. In work in this chat, as a patch beside the plan.
+3. **On the day a store serves 2.1,** one test wants "2.1" changed to "2.2" by hand: `lib/admin/__tests__/nextUpdateRoute.test.ts`. In the next version the ten are found new by themselves.
+4. **Icons for saints of Constantinople, already found with clear rights.** The Orthodox History chat has fifteen frescoes of them, photographs of the BLAGO Fund, CC BY 4.0, from Dečani, Gračanica, Staro Nagoričane and Banjane, each with the saint's name painted beside him (`docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md`, "The frescoes"; `cut-frescoes.py` cuts them). They can serve the saints' own pages too.
+   - **Five have no picture in the app today:** Arsacius, Atticus, Maximian, Flavian and Gennadius.
+   - **Two have one that serves them badly:** St. Nectarius has a miniature of the whole council of 381, and St. Metrophanes a wall painting of Mount Athos, which may not leave the app. His fresco of Dečani would take him off the heritage list.
+   - **Eight would be sharper:** Gregory the Theologian, Tarasius, Germanus, Proclus, Anatolius, Methodius, Nicephorus, and John IV, who shares one page with two others.
+   - Each wants a row in `lib/saints/iconRights.ts` and the photographer's credit on the credits page, since CC BY asks for the name. The Overseer's word of December 27: written down for this section's next chat, not begun.
 5. **St. Macrina's icon**, and a better photograph of Sts. Joachim and Anna's: `docs/plans/saints/icons/README.md`.
 6. **His own list of saints**, when he sends it. The way of working is written: `docs/plans/saints/tools/` for the lives, `languages/README.md` for the languages.
 7. **Two whom readers asked for are on no Church's calendar we could find**: the saint of the Community posts `b4a0520e` and `7f4f1372`, and Fr. Seraphim Rose, whose glorification is being prepared. Noted and left, to be looked at again: the plan, first table.
@@ -28,6 +34,10 @@ His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. 
 
 ## Seen, and not mended
 
+- **History:** ten saints whom its stories name have a page, and no link to it, in twelve places of `data/history/*.json` (`people`): Theodore the Studite (two stories), Germanus (two), Nicephorus, Methodius and Ignatius of Constantinople, Flavian, Stephen the New ("the Younger"), Peter of Alexandria, Clement of Rome and the Apostle Timothy. A small door each.
+- **Every woman's page says "born" and "reposed" as of a man** in Russian, Ukrainian, Bulgarian, Serbian, Arabic, French, Spanish and Italian (`saints.born`, `saints.reposed`). Greek and Polish use a noun, "birth" and "falling asleep", which fits everyone: the simple way out.
+- **Updates:** `components/nav/MobileTopBar.tsx`, lines 202 and 217, reads the first of a batch of the browser's notes where the last is the true one, so the bar over a picture can stay until the next scroll. The same was mended in `SaintDoors.tsx` with the ten.
+- **The computer's month:** a shorter name where the whole has no room ("Andrew of Crete", "Indiction") would make 13 more names whole at 1024 wide and six at 1440. "Equal-to-the-Apostles" and "Protomartyr" stand there as part of a name.
 - **Updates:** on the calendar in Georgian and Nepali, Chrome turns the month and the days into English as the page opens, since it has no words for them; in Russian, Ukrainian and Bulgarian one unseen space differs. On the live website today. Told to the Overseer on December 27.
 - **Theology:** on the Sundays of Great Lent the calendar's day names none of the saints kept that Sunday; only the season's label does (`lib/calendar/orthodox.ts`, `SUNDAYS_OF_LENT`).
 - **Theology:** in `data/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith.json`, line 1005, the English of 1899 says that Joachim was born "in the house of the Probatica". The Greek says it of his daughter. The words are the translator's, so they stand; a note under them is a priest's question.
