@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-const { chromium } = createRequire("/home/user/today-round/package.json")("playwright");
+const { chromium } = createRequire("/home/user/today-three/package.json")("playwright");
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 const [url, n = 6, slow] = process.argv.slice(2);
 const all = await Promise.all(Array.from({ length: +n }, async (_, i) => { await new Promise((r) => setTimeout(r, i * 250));

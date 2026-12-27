@@ -2,7 +2,7 @@
 //   node walk.mjs <out> [jobs.json]   PORT, SHOTS=1
 import fs from "node:fs";
 import { createRequire } from "node:module";
-const require = createRequire("/home/user/today-round/package.json");
+const require = createRequire("/home/user/today-three/package.json");
 const { chromium } = require("playwright");
 const S = "/tmp/claude-0/s/086583320301/scratchpad";
 const reader = await import("/home/user/purifyapp/docs/plans/v2.1/suggestions/notes/reader.mjs");
