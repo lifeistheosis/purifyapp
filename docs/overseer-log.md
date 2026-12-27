@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 14:27 · Today's builder · Today's first screen, look A, is built whole and walked (`desktop/today/`, tree `8e9a1abe` over round 2): 19,562 tests, the website's build and the apps' export pass, and nothing moves on a phone as it opens. Looked at by the Overseer beside the drawing: the same. A fresh checker once 2.1's build is cut
 - 14:25 · Ven, in the money chat · "yes build the mend", typed: the lost gifts (F-53) are being mended as a saved patch, nothing goes live. Part 1, the days are safe; part 2, the box says so; the gift's checker reads each
 - 14:24 · Theology and Job's builder · St. George's board of 1497 stands in the Sunday letter in place of his own icon (`theology-job/saint-george.patch`, tree `c3ba0520`, 19,635 tests). No reader can make a card with him yet: the app has no words of his. The Bible's front page lies plainly over it, tree `b6666f6b`
 - 14:22 · Gate, then Overseer · A member on Plus with no signal is told they have no Plus: found by touch, older than 2.1 (1.9 and 2.0 have it). It shuts out a reader who pays, so it goes into 2.1's last move, small or not at all; the gate walks it both ways. The first full run of the gate on `8c84d4a1c` is over, all green
