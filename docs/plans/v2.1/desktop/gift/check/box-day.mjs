@@ -1,6 +1,6 @@
 // The day that the box names as a gift is opened, against the day that stands once the hourly look has been (F-53, both
 // halves). My two other measures count the days alone, and never what the reader is told.
-//   GIFT_DAYS=2026-01-01 CRON_SECRET=rehearsal node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> box-day [--built]
+//   GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> box-day [--built]
 // Eighteen ways to stand, each with 30 days of Plus and with 30 of Pro. Where the gift waits, the row must not move.
 import { call, check, claim, end, faults, gift, laterWords, note, person, plan, say, sql, store, wait } from "./lib.mjs";
 

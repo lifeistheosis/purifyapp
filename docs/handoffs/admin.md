@@ -59,24 +59,12 @@ More: `docs/handoffs/admin-panel.md`, `docs/plans/v2.1/admin-next/`.
 
 ## For whoever reads the lost gifts' mend (F-53)
 
-To be read on or after January 1. Written on December 27 by the chat that checked the gift and the money mends. **It is no word on the mend:** I proved that these measures run, and found one small fault on the way. Read the code before its builder's record (`docs/plans/v2.1/desktop/gift-days/`).
+To be read on or after January 1. Written on December 27 by the chat that checked the gift and the money mends. **It is no word on the mend.** Read the code first, then its builder's record, which has every command: `docs/plans/v2.1/desktop/gift-days/built.md`. Here is only what stands nowhere else.
 
-**Put `GIFT_DAYS=2026-01-01` before every run.** The bench lets days go by by moving each date into the past, and the mend leaves alone a gift that was taken before December 27 (`COUNTS_FROM`). Without it 28 lines fail that are right. The switch, and that day itself, want trials of their own.
-
-`GIFT_DAYS=2026-01-01 CRON_SECRET=rehearsal node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> <trial>`, on the last tree (`d687d531`) with both halves on it, where they lie clean:
-
-| Trial | It asks | With the mend | Without |
-|---|---|---|---|
-| `a-paying-member`, a minute | Are all of a payer's gift days there once the plan is over? | 31 of 31 | 3 of 31, with `GIFT_DAYS=off` too |
-| `lives:gifts`, with `LIVES=60 DAYS=45 SEED=61` before it, five minutes | The same, every evening of made-up lives | 60 of 60 | 20 of 60 |
-| `box-day`, a minute | Is the day that the box names the day that stands? | 35 of 36: below | |
-
-The list of guards to break: `node docs/plans/v2.1/desktop/gift/check/breaks.mjs ../../../gift-days/trial/breaks <the tree>`. There are 128, about 20 seconds each. I broke one, and it was noticed.
-
-**The fault, told to its builder.** Pro is turned off and still runs, an older Plus in another store is over, and they open a gift of Plus. The box says "until 30 days from now", though Pro alone runs 52 days more. Within the hour the row has it right, 82. No day is lost; the box says what is not so. An older app's box says it beside a Pro that renews, too. One line in `computeGiftGrant` (`lib/gifts/grant.ts`) mends both: a given Plus counts from the later of the two days, Plus's and Pro's. Tried in a copy: 36 of 36, and the 917 tests beside it pass. See that it went in.
-
-- **With the mend, nobody has tried on a true Postgres,** beside an opened gift: a free week, a plan moved between two accounts, two plans of one kind (F-69), a product whose name says neither Plus nor Pro, a word that could not be kept. Its builder's tests hold them on a made-up database in memory (`daysWebhook.test.ts`).
-- **It touches every member, gift or not:** the webhook keeps each word before it answers, and passes over a late one (F-62, F-63). So the older trials run again, held against the `main` of that day: `lives:well`, `:crossed`, `:silent`, `:weeks`, `:forever`, `:stays`, then `pro-beside-plus`, `plan-ends`, `two-words`, `cannot-say`, `breaking`, `who`, `once`, `none`, `keeps`. What they gave: `docs/plans/v2.1/desktop/pro-beside-plus/check.md`.
+- **Its two numbers for my measures are right.** I ran both myself on this very code, both halves on the last tree: `a-paying-member` 31 of 31, and 3 of 31 with `GIFT_DAYS=off`, as without the mend; `lives:gifts` 60 of 60.
+- **Not run by anybody with the mend:** the lives of members without a gift, `lives:well`, `:crossed`, `:silent`, `:weeks`, `:forever` and `:stays`. They matter most: the webhook now keeps every member's word before it answers, and passes over a late one. The commands, and what they gave without the mend: `docs/plans/v2.1/desktop/pro-beside-plus/check.md`. Hold them against the `main` of that day.
+- **Tried in memory alone, never on a true Postgres,** beside an opened gift: a free week, a plan moved between two accounts, two plans of one kind (F-69), a product whose name says neither Plus nor Pro, a word that could not be kept. And what becomes of a gift taken before December 27 (`takenBefore`): on the bench the counting day is always set back to 2020.
+- **My measures count days and never hear what the reader is told.** So there is a third, `box-day`: is the day that the box names the day that stands two hours later? `GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> box-day`, a minute. Both halves: 35 of 36. Part 1 alone: 34.
+- **What fails there is one small fault, told to its builder.** They stepped up from Plus to Pro in another store, the old Plus is over, and with 52 days of Pro left they open 30 days of Plus. The box says "until 30 days from now". Within the hour the row says 82, so no day is lost. `computeGiftGrant` (`lib/gifts/grant.ts`) counts a given Plus from Plus's day alone; from the later of Plus's and Pro's it is 36 of 36, and the 917 tests beside it pass (in a copy). See that it went in, with part 1 if that goes alone. Without the mend, as live today, those 30 days are spent under the Pro. `who-lost-one.sql` names such a person and counts the gift whole.
 - **A Plus bought beside a paid Pro is given back by the website itself.** A trial that sells one must also tell the store's word of the refund, or it finds a fault that is none. I did.
-- **The bench:** one run at a time, some seconds apart. It is kinder than the true PostgREST in one thing: an upsert that names no conflict passes over every unique index. `docs/plans/v2.1/saved-places/check/run.sh` starts the true one.
-- What `gift-days/trial/README.md` asks of `a-paying-member` and its clock is done.
+- **One run at a time, some seconds apart.** The bench is kinder than the true PostgREST in one thing: an upsert that names no conflict passes over every unique index. `docs/plans/v2.1/saved-places/check/run.sh` starts the true one.
