@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
-- 13:42 · Overseer · The streak that falls to one day at a sign-in goes into 2.1's last move, by his rule that a release ships finished; the gate walks the sign-in on the new commit
+- 13:40 · Overseer · The streak that falls to one day at a sign-in goes into 2.1's last move, by his rule that a release ships finished; the gate walks the sign-in on the new commit
 - 13:35 · Gate · Every pill looked at on 138 screens: three shop pages press two lines into one, all in the move; the website's own pages are clean
 - 13:29 · Overseer · The days are put in order: round 2 on December 28, what 2.1 needs of the website on the 29th, Theology and Job on the 30th, nothing on the 31st, the rest after January 1 (`desktop/README.md`). What Ven is asked and told with round 2 stands ready (`desktop/round-2-tell.md`)
 - 13:27 · Updates · Orthodox History is built whole: 1,408 bishops of twelve Churches, 1,311 pages of their own, 19,647 tests pass (`desktop/history/README.md`). It lies plainly over the front page and waits for a fresh checker and the priest
