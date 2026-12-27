@@ -1,0 +1,230 @@
+diff --git a/components/profile/nameFits.ts b/components/profile/nameFits.ts
+index 6b45bb9c0..3ddc223b4 100644
+--- a/components/profile/nameFits.ts
++++ b/components/profile/nameFits.ts
+@@ -40,13 +40,13 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
+       el.style.width = "min-content";
+       const need = el.offsetWidth + 1;
+       el.style.width = "";
+-      let room = column.clientWidth;
++      let room = Math.floor(column.getBoundingClientRect().width);
+       if (!room || need <= room) return;
+       const full = parseFloat(getComputedStyle(el).fontSize);
+       const sized = () => Math.min(full, (full * (room - (mark ? MARK : 0))) / need);
+       if (sized() < BESIDE_MIN) {
+         line.dataset.ownLine = "";
+-        room = line.clientWidth;
++        room = Math.floor(line.getBoundingClientRect().width);
+       }
+       el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
+     };
+diff --git a/lib/auth/__tests__/accountGateKeptSession.test.ts b/lib/auth/__tests__/accountGateKeptSession.test.ts
+index d8e5f968a..109096b55 100644
+--- a/lib/auth/__tests__/accountGateKeptSession.test.ts
++++ b/lib/auth/__tests__/accountGateKeptSession.test.ts
+@@ -104,7 +104,9 @@ describe("the account gate lets in with the page only whom the session read lets
+     // A card kept on the device (lib/profile/myCard.ts) is drawn only for the reader it was kept for:
+     // after one reader signs out, the next never meets the first one's card.
+     const card = read("lib/profile/myCard.ts");
+-    expect(card).toContain("kept = read && read.uid === uid ? read : null;");
++    expect(card).toContain("if (!read || read.uid !== user.id) return null;");
++    expect(card).toContain("kept = user ? keptFor(user) : null;");
++    expect(card.match(/readKept\(\)/g)).toHaveLength(2); // where it is written, and keptFor, the one way to it
+     expect(card).toContain("if (kept && kept.uid !== uid) emit(null);");
+     // The same read resolveUser makes first, so the early way in is never the wider one.
+     expect(read("lib/supabase/resolveUser.ts")).toMatch(
+diff --git a/lib/profile/__tests__/keptOnDevice.test.ts b/lib/profile/__tests__/keptOnDevice.test.ts
+new file mode 100644
+index 000000000..671abad0a
+--- /dev/null
++++ b/lib/profile/__tests__/keptOnDevice.test.ts
+@@ -0,0 +1,105 @@
++// What a device kept from an older version, drawn before the network answers: a reader without a name goes by their
++// handle there too, and one who chose a name keeps it. And a supporter's mark stays beside a name set smaller.
++// No browser here: React's hooks are run by hand, and the row's sizes are made up as a browser would give them.
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const at = vi.hoisted(() => ({ user: null as Record<string, unknown> | null, refs: [] as unknown[] }));
++
++vi.mock("react", async (original) => ({
++  ...(await original<typeof import("react")>()),
++  useSyncExternalStore: (subscribe: (l: () => void) => void, get: () => unknown) => (subscribe(() => {}), get()),
++  useEffect: (run: () => void) => void run(),
++  useLayoutEffect: (run: () => void) => void run(),
++  useRef: () => ({ current: at.refs.shift() ?? null }),
++}));
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => at.user }));
++vi.mock("@/lib/supabase/client", () => ({
++  createClient: () => ({ auth: { getUser: () => new Promise(() => {}), onAuthStateChange: () => ({}) } }),
++}));
++vi.mock("../client", () => ({ fetchMyProfile: () => new Promise(() => {}) }));
++
++const reader = (display_name?: string) => ({ id: "u1", email: "quietlamp@example.org", user_metadata: display_name ? { display_name } : {} });
++const card = (name: string) => ({ handle: "reader123456", name, avatar: null, status: null, cosmetics: {}, badges: [], patronSaint: null, tier: null });
++
++/** The device as an older version left it. The network never answers. */
++function device(name: string) {
++  const store = new Map([
++    ["purify.myCard", JSON.stringify({ uid: "u1", at: Date.now(), card: card(name) })],
++    ["purify.myPicture", JSON.stringify({ uid: "u1", name, picture: null, handle: "reader123456" })],
++  ]);
++  vi.stubGlobal("window", {
++    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) },
++    addEventListener: () => {},
++    setTimeout: () => 0,
++  });
++}
++
++beforeEach(() => {
++  vi.resetModules();
++  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.org");
++  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "none");
++  at.user = null;
++  at.refs = [];
++});
++
++const CASES: [string, string | undefined, string, string][] = [
++  ["never chosen", undefined, "quietlamp", "reader123456"],
++  ["chosen", "Maria", "Maria", "Maria"],
++  ["chosen, one small word", "seraphim", "seraphim", "seraphim"],
++  ["chosen, as their address begins", "quietlamp", "quietlamp", "quietlamp"],
++];
++
++describe("a name kept on the device, before the network answers", () => {
++  it.each(CASES)("on the reader's own card: %s", async (_, chosen, kept, says) => {
++    device(kept);
++    at.user = reader(chosen);
++    const { useMyCard } = await import("../myCard");
++    expect(useMyCard()?.name).toBe(says);
++  });
++
++  it("on that card when the session is read after it", async () => {
++    device("quietlamp");
++    const { useMyCard } = await import("../myCard");
++    expect(useMyCard()).toBeNull();
++    at.user = reader();
++    useMyCard();
++    expect(useMyCard()?.name).toBe("reader123456");
++  });
++
++  it("never on the card of another reader", async () => {
++    device("Maria");
++    at.user = { ...reader(), id: "u2" };
++    const { useMyCard } = await import("../myCard");
++    expect(useMyCard()).toBeNull();
++    expect(useMyCard()).toBeNull();
++  });
++
++  it.each(CASES)("at the top of You: %s", async (_, chosen, kept, says) => {
++    device(kept);
++    at.user = reader(chosen);
++    const { useMyPicture } = await import("../myPicture");
++    expect(useMyPicture()).toEqual({ state: "in", name: says, picture: null });
++  });
++});
++
++describe("a supporter's mark", () => {
++  it("stays beside a name set smaller, whatever part of a pixel the row has", async () => {
++    vi.stubGlobal("document", {});
++    vi.stubGlobal("getComputedStyle", () => ({ fontSize: "30px" }));
++    const { useNameFits: fit } = await import("@/components/profile/nameFits");
++    const box = (width: number) => ({ clientWidth: Math.round(width), getBoundingClientRect: () => ({ width }), dataset: {} as Record<string, string> });
++    const under: string[] = [];
++    for (const [beside, whole] of [[145.55, 326.55], [185.75, 366.75]]) {
++      for (let wide = beside; wide < 480; wide += 0.13) {
++        const line = box(whole);
++        const word = { style: { fontSize: "", width: "" }, offsetWidth: Math.round(wide) };
++        at.refs = [line, box(beside), word];
++        fit("a_name", true, true);
++        const room = "ownLine" in line.dataset ? whole : beside;
++        const size = parseFloat(word.style.fontSize || "30");
++        if (size < 30 && (wide * size) / 30 + 25 > room) under.push(`${wide.toFixed(2)} at ${size}px in ${room}`);
++      }
++    }
++    expect(under).toEqual([]);
++  });
++});
+diff --git a/lib/profile/myCard.ts b/lib/profile/myCard.ts
+index 57e6bbc71..ac5badef0 100644
+--- a/lib/profile/myCard.ts
++++ b/lib/profile/myCard.ts
+@@ -8,6 +8,7 @@ import { fetchMyProfile } from "./client";
+ import { PATRON_EVENT, type PatronChange } from "./patronEvent";
+ import { patronFor } from "./patrons";
+ import type { MyProfile, PublicProfile } from "./publicProfile";
++import { keptName, nameFacts, shownName, type Named } from "./readerName";
+ 
+ /**
+  * The signed-in reader's own card, kept on the device (1.9, build 98 note 11:
+@@ -76,6 +77,13 @@ function readKept(): Kept | null {
+   }
+ }
+ 
++/** The card kept for this reader. An older version may have kept a name they never chose: their own session says so. */
++function keptFor(user: Named & { id: string }): Kept | null {
++  const read = readKept();
++  if (!read || read.uid !== user.id) return null;
++  return { ...read, card: { ...read.card, name: shownName(keptName(read.card.name, nameFacts(user)), read.card.handle) } };
++}
++
+ function writeKept(next: Kept) {
+   try {
+     window.localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+@@ -122,9 +130,8 @@ function subscribe(listener: () => void) {
+ /** What is kept for the reader signed in on this device, read once, before the first paint. */
+ function snapshot(): Kept | null {
+   if (kept === undefined) {
+-    const uid = readLocalSessionUser()?.id ?? null;
+-    const read = uid ? readKept() : null;
+-    kept = read && read.uid === uid ? read : null;
++    const user = readLocalSessionUser();
++    kept = user ? keptFor(user) : null;
+   }
+   return kept;
+ }
+@@ -137,8 +144,9 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
+   const now = useSyncExternalStore(subscribe, snapshot, () => null);
+ 
+   useEffect(() => {
+-    const uid = readLocalSessionUser()?.id ?? null;
+-    if (!uid) {
++    const user = readLocalSessionUser();
++    const uid = user?.id ?? null;
++    if (!user || !uid) {
+       if (kept) emit(null);
+       return;
+     }
+@@ -146,8 +154,8 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
+     // Another reader has signed in since the card was read.
+     if (kept && kept.uid !== uid) emit(null);
+     if (!kept) {
+-      const read = readKept();
+-      if (read && read.uid === uid) emit(read);
++      const read = keptFor(user);
++      if (read) emit(read);
+     }
+     if (fresh || !kept || Date.now() - kept.at >= REREAD_MS) ask(uid);
+   }, [fresh]);
+diff --git a/lib/profile/myPicture.ts b/lib/profile/myPicture.ts
+index 89240db19..3ae83a0b6 100644
+--- a/lib/profile/myPicture.ts
++++ b/lib/profile/myPicture.ts
+@@ -6,6 +6,7 @@ import { avatarSrc } from "@/lib/community/avatarSrc";
+ import { readerName, shownName } from "@/lib/profile/readerName";
+ import { signInPicture } from "@/lib/profile/signInPicture";
+ import { createClient } from "@/lib/supabase/client";
++import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ 
+ /**
+  * The signed-in reader as the app's chrome draws them: the top-right avatar
+@@ -126,7 +127,9 @@ function start() {
+   const cached = readCache();
+   if (cached) {
+     uid = cached.uid;
+-    current = { state: "in", name: cached.name, picture: cached.picture };
++    // An older version may have kept a name its reader never chose: their own session says.
++    const user = readLocalSessionUser();
++    current = { state: "in", name: user?.id === cached.uid ? ownName(user) : cached.name, picture: cached.picture };
+   }
+   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+     current = OUT;
