@@ -242,9 +242,10 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
 
   const [first, second, third] = o.picks.map((p) => WEEK_STEPS[pickStep(p, o.level, o.road, o.lean)]);
   if (first && !same(first, last)) body = [first, ...body.filter((s) => !same(s, first))];
-  const held = (s: WeekStep) => same(s, last) || body.some((b) => same(b, s));
-  if (second && !held(second)) body.splice(3, 0, second);
-  if (third && !held(third)) body.splice(4, 0, third);
+  // Held only among the six days that stay: a step further down is cut below, and the pick with
+  // it. The second is looked at again last, since the third's day can push it off the end.
+  const held = (s: WeekStep) => same(s, last) || body.slice(0, WEEK_LENGTH - 1).some((b) => same(b, s));
+  for (const [pick, at] of [[second, 3], [third, 4], [second, 3]] as const) if (pick && !held(pick)) body.splice(at, 0, pick);
 
   return [...body.slice(0, WEEK_LENGTH - 1), last];
 }

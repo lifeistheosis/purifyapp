@@ -8,7 +8,11 @@
 // "Account & security" is omitted here because the dashboard this renders
 // on *is* that destination; Security / Data / Sessions live in the tab bar.
 
-import { SettingsList, type SettingsItem } from "@/components/mobile/SettingsList";
+import Link from "next/link";
+
+import type { SettingsItem } from "@/components/mobile/SettingsList";
+import { Head } from "@/components/profile/YourLife";
+import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { SettingsGlyph as Glyph } from "@/components/mobile/SettingsGlyph";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -82,11 +86,19 @@ export function AccountSettingsLinks() {
   ];
 
   return (
-    <section className="mt-8">
-      <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
-        {t("nav.account")}
-      </p>
-      <SettingsList items={items} />
+    <section className="mt-11" aria-labelledby="life-account">
+      <Head id="life-account">{t("nav.account")}</Head>
+      <ul className="mt-3 grid grid-cols-2 gap-x-6">
+        {items.map((it) => (
+          <li key={it.label} className="relative">
+            <span aria-hidden className="absolute inset-x-1 top-0 h-px bg-paper/[0.08]" />
+            <Link href={it.href ?? "#"} className="flex min-h-12 items-center justify-between gap-3 px-1 font-sans text-ui font-medium text-paper/85 motion-safe:transition-colors hover:text-paper">
+              {it.label}
+              <ChevronLeft size={14} aria-hidden className="shrink-0 -scale-x-100 text-paper/35 rtl:scale-x-100" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

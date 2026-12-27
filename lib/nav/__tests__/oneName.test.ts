@@ -27,7 +27,7 @@ const WORDS: Record<string, Record<string, string>> = Object.fromEntries(
 const PAGES: Record<string, { name: string; in: string }> = {
   "/": { name: "nav.today", in: "components/today/TodayMobileV3.tsx" },
   "/about": { name: "nav.about", in: "app/(app)/about/page.tsx" },
-  "/account": { name: "nav.yourAccount", in: "app/(app)/account/(signed)/layout.tsx" },
+  "/account": { name: "nav.yourAccount", in: "components/account/AccountFrame.tsx" },
   "/bible": { name: "nav.bible", in: "components/mobile/BibleMobile.tsx" },
   "/calendar": { name: "nav.calendar", in: "app/(app)/calendar/page.tsx" },
   "/catechism": { name: "catechism.eyebrow", in: "components/catechism/CatechismClient.tsx" },

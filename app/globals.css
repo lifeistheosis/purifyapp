@@ -61,6 +61,10 @@
 }
 
 @theme {
+ /* A small tablet held upright (an iPad mini is 744 wide): where the shop's front page has room for its four places.
+    The app's own fork from phone to computer stays `md`. */
+ --breakpoint-tab: 45rem;
+
  /* Hybrid brand. Two committed surface palettes:
  - DARK "sacred" surfaces (home/marketing, Bible reader, prayers, calendar):
  night backgrounds + `gold` accent.
@@ -437,6 +441,12 @@ html.is-native .safe-pb-edge {
 html.is-native .now-playing-lift {
  bottom: calc(var(--inset-bottom) + var(--tab-bar-h));
  padding-bottom: 0;
+}
+/* What stands on the player in its turn (the line that says what happened, the profile's save strip, the journal's
+   Write) keeps the gap the player itself keeps from the tab bar, 3px. The room above counts the player as 56px, and it is
+   3.5rem, which on a phone (a rem of 17px) is nearer 60: each lay over its top edge (scripts/export-walk.mjs, 85). */
+html.is-native.has-now-playing .over-player {
+ margin-bottom: calc(3.5rem - 56px + 3px);
 }
 
 /* The card and its pill are one surface to the eye. Drawing in, the card's
@@ -2517,6 +2527,15 @@ html[data-reading-mode="parchment"] .words-halo {
   0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
   0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
 }
+/* On a profile's card the ground is the card's own, a theme's or the house's, so the halo is that: unseen until a flake
+   of an effect passes under the words. */
+.words-halo.words-halo-card {
+ text-shadow: 0 0 1px rgb(29 29 31 / 0.95), 0 0 3px rgb(29 29 31 / 0.9), 0 0 6px rgb(29 29 31 / 0.8);
+ text-shadow:
+  0 0 1px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 95%, transparent),
+  0 0 3px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 90%, transparent),
+  0 0 6px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 80%, transparent);
+}
 /* The same halo, closer at the letters, for small words whose strokes are
    thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
    pixel wide the three layers cover about three quarters of the ground, and
@@ -3822,44 +3841,51 @@ html[data-reading-mode="parchment"] .mist-hero-day {
  animation: none;
 }
 
-/* The shop's vitrine (components/shop/ProductCard.tsx and the shop home's
-   showcase): a piece stands on the palette's raised surface under a soft
-   white light, so a cut-out photograph reads as an object on display rather
-   than a picture in a box. The light was the house gold until 1.8 (the
-   owner: the shop "has splashes of yellow"); white now, as the Plus posters
-   are lit. The surface is tokens, so it follows every palette. */
+/* The shop's plate (components/shop/ProductCard.tsx and every photograph of a
+   piece): one flat tone, a clear step up from the page, and nothing behind the
+   piece. It held a soft pool of light until 2026-12-26 (his word: "i dont like
+   that glow/highlight design"; .claude/rules/design.md, "No spotlight, no
+   glow"). The step is what a black piece needs to be read without a light
+   behind it: at the surface's own tone the black ropes and the beanie sank
+   into it. Tokens, so it follows every palette. */
 .shop-vitrine {
- background:
-  radial-gradient(60% 48% at 50% 42%, rgb(255 255 255 / 0.08), transparent 74%),
-  linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 4%, var(--color-night-soft)) 0%, var(--color-night-soft) 100%);
+ background: color-mix(in srgb, var(--color-paper) 9%, var(--color-night-soft));
 }
 
-/* The shop home's featured icon (components/shop/FeaturedIcon.tsx, round 11
-   of the 1.8 designs, the owner's pick B): one card on the palette's raised
-   surface, lit from the side its icon stands on, the way the vitrine lights a
-   piece. Tokens only, so it follows every palette. On a phone the icon stands
-   at the card's far edge, as drawn; on a wider screen, in the middle of its
-   half. A still picture: nothing here moves. */
+/* The tray a coming feast stands on (components/shop/FeastBand.tsx) and a
+   store's door (components/shop/StoreDoor.tsx): flat, for the same word, and
+   the one tone of the shop's trays (the prayer corner set's, the ways on). */
 .shop-feature {
- background:
-  radial-gradient(46% 80% at 82% 48%, rgb(255 255 255 / 0.08), transparent 72%),
-  linear-gradient(160deg, color-mix(in srgb, var(--color-paper) 5%, var(--color-night-soft)) 0%, var(--color-night-soft) 100%);
+ background: color-mix(in srgb, var(--color-night-soft) 50%, transparent);
 }
-[dir="rtl"] .shop-feature {
- background:
-  radial-gradient(46% 80% at 18% 48%, rgb(255 255 255 / 0.08), transparent 72%),
-  linear-gradient(200deg, color-mix(in srgb, var(--color-paper) 5%, var(--color-night-soft)) 0%, var(--color-night-soft) 100%);
+
+/* The shop's front page keeps one scale of spaces (docs/plans/shop/
+   front-page.md, "The scale"), measured from what the eye sees: the top of a
+   line's capitals and its feet, never the empty air of its line-height. A line
+   gives that air up here, so a gap of 12 in the code is 12 on the screen. The
+   two numbers are DM Sans's own (its capitals stand 0.7em over the feet). */
+.shop-ink {
+ margin-block: calc(0.359em - 0.5lh) calc(0.341em - 0.5lh);
 }
-.shop-feature-icon {
- object-position: 100% 50%;
+/* The ways on at its foot (components/shop/ShopWays.tsx): rows of one tray, a
+   hairline between them at every width, and no empty half at the end. */
+.shop-way {
+ position: relative;
 }
-[dir="rtl"] .shop-feature-icon {
- object-position: 0% 50%;
+.shop-way + .shop-way::before {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: 0;
+ height: 1px;
+ background: color-mix(in srgb, var(--color-paper) 10%, transparent);
 }
-@media (min-width: 768px) {
- .shop-feature-icon,
- [dir="rtl"] .shop-feature-icon {
-  object-position: 50% 50%;
+@media (min-width: 720px) {
+ .shop-way:nth-child(2)::before {
+  content: none;
+ }
+ ul:not([data-may-grow]) > .shop-way:last-child:nth-child(odd) {
+  grid-column: span 2;
  }
 }
 
@@ -4277,26 +4303,19 @@ html[data-reading-mode="parchment"] .you-mark-lit {
  animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
 }
 
-/* Where you left off: one lit card (components/you/PickUpCard.tsx), lit
-   from its top corner, the page's raised grey falling to its ground, with a
-   breath of white glow round it; its way in a white round button and how far
-   in a white line, both glowing. Parchment and True black take their card
-   from lm-card, which it wears too; there the glow is gone, as white cannot
-   glow on paper and a halo is what True black is chosen to be rid of. */
-.you-lit {
- background:
-  radial-gradient(110% 80% at 0% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%),
-  linear-gradient(172deg, #26262a 0%, #1e1e21 50%, #19191c 100%);
- background:
-  radial-gradient(110% 80% at 0% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%),
-  linear-gradient(172deg, color-mix(in srgb, var(--color-paper) 7%, var(--color-night-soft)) 0%, var(--color-night-soft) 50%, color-mix(in srgb, var(--color-night) 45%, var(--color-night-soft)) 100%);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 26px 44px -18px rgb(0 0 0 / 0.9), 0 0 40px -18px rgb(255 255 255 / 0.18);
+/* Where you left off (components/you/PickUpCard.tsx): one flat ground and a
+   hairline, with no light on the card, on its way in or on its line (his
+   rule "No spotlight, no glow"; it was lit from its top corner until then).
+   True black takes its ground from lm-card, which it wears too; Parchment's
+   lm-card is lighter at its top, so there these cards and the kept verse
+   (.you-flat) wear its middle tone alone. */
+.you-pickup {
+ background: var(--color-night-soft);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
-.you-go {
- box-shadow: 0 0 20px rgb(255 255 255 / 0.32), 0 4px 10px rgb(0 0 0 / 0.6);
-}
-.you-progress-lit {
- box-shadow: 0 0 8px rgb(255 255 255 / 0.7);
+html[data-reading-mode="parchment"] .you-flat.lm-card {
+ background: #f4ecda !important;
 }
 .you-cover::after {
  content: "";
@@ -4306,18 +4325,8 @@ html[data-reading-mode="parchment"] .you-mark-lit {
  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
  pointer-events: none;
 }
-html[data-reading-mode="parchment"] .you-lit {
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 12px 28px -18px rgb(70 52 20 / 0.45);
-}
-html[data-reading-mode="black"] .you-lit {
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-}
-html[data-reading-mode="parchment"] .you-go,
-html[data-reading-mode="parchment"] .you-progress-lit {
- box-shadow: none;
-}
 
-/* The verse kept, in the Light (KeptVerse, as Today's verse): its two
+/* The verse kept (KeptVerse), on one flat ground: its two
    actions as one bar at its foot, a shade under the card. */
 .you-verse-foot {
  background-color: rgb(0 0 0 / 0.18);
@@ -4504,6 +4513,20 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
 :where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
 }
+/* In Arabic and Urdu an empty field with dir="auto" has no word to read its
+   side from, and the browser takes the left: its placeholder and its caret
+   stood across the field from everything else. Empty, it takes the page's
+   side; the first letter typed chooses its own. A placeholder still in
+   English stands on that side too and reads in its own order, its question
+   mark at its end. */
+html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+ direction: rtl;
+}
+html[dir="rtl"] :is(input, textarea)[dir="auto"]::placeholder {
+ text-align: right;
+ unicode-bidi: plaintext;
+}
+
 /* At rest a field's edge colour is clear, so a field whose colours move
    (transition-colors moves outline-color too) fades its fine edge in, rather
    than flashing the text's colour first. In the base layer, so a field's own
@@ -12303,10 +12326,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 /* ── The Community profile: fade and doors (1.8, r3-28 A) ───────────────
    The owner's pick of 2026-10-31 (notes 75 and 81): a reader's profile laid
    out like a saint's page (components/community/profile/ProfileCard.tsx,
-   ProfileViewer.tsx). At the top a soft light, or, for a Plus member, their
-   banner fading in: a colour drawn as vestment cloth, lit from above with a
-   faint woven cross, or their picture; then the picture centred in its
-   frame, the name, the status as one quiet line, Follow, and the doors.
+   ProfileViewer.tsx). The card is flat: no light stands behind the picture.
+   At the top, for a Plus member, their banner fading in: a colour drawn as
+   vestment cloth, lit from above with a faint woven cross, or their picture;
+   then the picture centred in its frame, the name, the status as one quiet
+   line, Follow, and the doors.
    The top is as tall as --profile-top-h (300px on the full profile), held
    behind the words, and catches no pointer. A free profile's banner is one
    of four greys (lib/profile/cosmetics.ts, GREYS); a profile with a banner,
@@ -12319,11 +12343,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  height: var(--profile-top-h, 300px);
  overflow: hidden;
  pointer-events: none;
-}
-.profile-light {
- position: absolute;
- inset: 0;
- background: radial-gradient(90% 75% at 50% -8%, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.045) 45%, rgb(255 255 255 / 0) 72%);
 }
 /* The banner fades from whole at the top to nothing under the status. */
 .profile-banner {
@@ -12363,6 +12382,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 .profile-top-in {
  animation: saint-icon-in 900ms var(--ease-house) backwards;
 }
+/* The card is flat (his word, of a light behind a picture, 2026-12-25): the open door of a profile is lit without a
+   light round it. */
+.set-track[data-profile-doors] > :is(button, a)::before {
+ box-shadow:
+  0 3px 6px rgb(0 0 0 / 0.65),
+  inset 0 -1px 0 rgb(0 0 0 / 0.12);
+}
 /* A medal tapped in the case lights; the one before goes out. */
 .profile-medal {
  filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.55));
@@ -12388,6 +12414,8 @@ html[data-reading-mode="parchment"] .history-saved-lit {
    under the motion switch every particle holds its resting place: the
    effect stays as decoration and nothing moves. Each escape repeats its
    rule's own selector weight (.pfx .pfx-p against .pfx-incense .pfx-p).
+   In a tile (.pfx-tile) the ways and the soft shapes are the card's made
+   small (--k), so a tile holds what a card holds; a speck keeps its size.
    Gold here is a Plus cosmetic's (lib/ui/__tests__/noGold.test.ts). */
 .pfx {
  position: absolute;
@@ -12407,6 +12435,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 .pfx .pfx-p.pfx-at {
  top: calc(var(--top) * 1%);
 }
+.pfx.pfx-tile {
+ --k: 0.4;
+}
 /* On a profile: whole over the picture and the name, three tenths below. */
 .pfx.pfx-quiet {
  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
@@ -12417,30 +12448,30 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 @keyframes pfx-rise {
  0% { transform: translate3d(0, 0, 0) scale(0.5, 0.7); opacity: 0; }
  25% { opacity: var(--o, 0.3); }
- 60% { transform: translate3d(calc(var(--dx, 0px) * -0.5), -150px, 0) scale(1.2, 1.4); }
- 100% { transform: translate3d(var(--dx, 0px), -300px, 0) scale(2, 2.1); opacity: 0; }
+ 60% { transform: translate3d(calc(var(--dx, 0px) * -0.5 * var(--k, 1)), calc(-150px * var(--k, 1)), 0) scale(1.2, 1.4); }
+ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-300px * var(--k, 1)), 0) scale(2, 2.1); opacity: 0; }
 }
 .pfx-incense .pfx-p {
- bottom: -60px;
- --pfx-b: -60px;
- width: calc(70px * var(--s, 1));
- height: calc(130px * var(--s, 1));
- margin-inline-start: calc(-35px * var(--s, 1));
+ bottom: calc(-60px * var(--k, 1));
+ --pfx-b: calc(-60px * var(--k, 1));
+ width: calc(70px * var(--s, 1) * var(--k, 1));
+ height: calc(130px * var(--s, 1) * var(--k, 1));
+ margin-inline-start: calc(-35px * var(--s, 1) * var(--k, 1));
  border-radius: 50%;
  background: radial-gradient(closest-side, rgb(236 232 226 / 0.62), rgb(236 232 226 / 0.2) 55%, rgb(236 232 226 / 0));
- filter: blur(9px);
+ filter: blur(calc(9px * var(--k, 1)));
  opacity: var(--o, 0.3);
  animation: pfx-rise var(--d, 8s) ease-out var(--delay, 0s) infinite backwards;
 }
 .pfx-incense .pfx-p.pfx-near {
- filter: blur(12px);
+ filter: blur(calc(12px * var(--k, 1)));
 }
 
 @keyframes pfx-fall {
- 0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+ 0% { transform: translate3d(0, calc(-24px * var(--k, 1)), 0); opacity: 0; }
  15% { opacity: 1; }
  85% { opacity: 0.9; }
- 100% { transform: translate3d(var(--dx, 0px), 320px, 0); opacity: 0; }
+ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(320px * var(--k, 1)), 0); opacity: 0; }
 }
 /* Gold dust: each speck with its own small light, the near ones larger. */
 .pfx-gold-dust .pfx-p {
@@ -12473,10 +12504,10 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 }
 /* Two pools of warm light at the foot, over a faint still ground. */
 .pfx-candlelight .pfx-p {
- bottom: -120px;
- --pfx-b: -120px;
+ bottom: calc(-120px * var(--k, 1));
+ --pfx-b: calc(-120px * var(--k, 1));
  width: 60%;
- height: 260px;
+ height: calc(260px * var(--k, 1));
  background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
  opacity: 0.95;
  animation: pfx-breathe var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite backwards;
@@ -12486,9 +12517,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  opacity: 0.85;
 }
 .pfx-candlelight .pfx-p.pfx-still {
- bottom: -150px;
- --pfx-b: -150px;
- height: 300px;
+ bottom: calc(-150px * var(--k, 1));
+ --pfx-b: calc(-150px * var(--k, 1));
+ height: calc(300px * var(--k, 1));
  background: radial-gradient(closest-side, rgb(239 190 110 / 0.16), rgb(239 190 110 / 0));
  opacity: 0.9;
  animation: none;
@@ -12500,7 +12531,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  0% { transform: translate3d(0, 0, 0); opacity: 0; }
  15% { opacity: 1; }
  70% { opacity: 0.9; }
- 100% { transform: translate3d(var(--dx, 0px), -280px, 0); opacity: 0; }
+ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-280px * var(--k, 1)), 0); opacity: 0; }
 }
 .pfx-paschal-embers .pfx-p {
  bottom: -8px;
@@ -12562,20 +12593,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  35% { transform: scale(0.94, 1.08); }
  60% { transform: scale(1.05, 0.95); }
 }
-@keyframes af-glow {
- 0%, 100% { opacity: 0.75; }
- 45% { opacity: 1; }
-}
 .af-flame {
  transform-box: fill-box;
  transform-origin: 50% 100%;
  animation: af-flame 1.6s ease-in-out infinite;
 }
-.af-flame-glow {
- animation: af-glow 2.4s ease-in-out infinite;
-}
-:where([data-motion="reduce"]) .af-flame,
-:where([data-motion="reduce"]) .af-flame-glow {
+:where([data-motion="reduce"]) .af-flame {
  animation: none;
 }
 
@@ -12783,23 +12806,11 @@ html[data-reading-mode="parchment"] .name-color-jordan:not(.dark-island *) { bac
 
 /* ── The prayer rope (components/streak/PrayerRope.tsx, 1.8) ─────────────
    The streak on Today as the owner's pick B of round 5: a knot a day, the
-   days kept filled, today's knot lit with a glowing white once it is kept,
-   and the count glowing with it. From 6 pm, while a going streak's day is
+   days kept filled, today's knot told by its size once it is kept, with no
+   glow on it or on the count (his rule "No spotlight, no glow"). From 6 pm, while a going streak's day is
    not yet kept, today's open knot breathes (StreakAtRisk): a halo's opacity
    and scale, nothing else. No red and no flame. White glows on the dark
    palettes; on Parchment the ink's soft shade, as the Premium pill's is. */
-.rope-knot-lit {
- box-shadow: 0 0 12px rgb(255 255 255 / 0.85), 0 0 26px rgb(255 255 255 / 0.3);
-}
-.rope-count-lit {
- text-shadow: 0 0 12px rgb(255 255 255 / 0.45);
-}
-html[data-reading-mode="parchment"] .rope-knot-lit {
- box-shadow: 0 0 0 3px rgb(43 35 23 / 0.14);
-}
-html[data-reading-mode="parchment"] .rope-count-lit {
- text-shadow: none;
-}
 .rope-knot-pulse {
  position: relative;
 }

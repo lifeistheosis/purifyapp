@@ -65,7 +65,7 @@ Types: no errors. Lint: clean on what changed. `checkMock` passes on the seven p
 
 The first drawing of the board on a computer failed by eye, though nobody had looked: the names lay on the icon and it cut a halo. It was drawn again as above.
 
-**Not checked:** a real phone, 412, 768 and 1024 wide, the page of someone reposed, of one that waits or of one that has ended, the unit tests, and the app's export. **Not drawn in this short round:** the quiet finish (note 26 has it: the cross and "Glory to God."), starting one, the nine o'clock screen, name days. So Pray, "Remind me daily" and Amen do nothing yet in the patch.
+**Not checked:** a real phone, 412, 768 and 1024 wide, the page of someone reposed, of one that waits or of one that has ended, and the app's export. **Not drawn in this short round:** the quiet finish (note 26 has it: the cross and "Glory to God."), starting one, the nine o'clock screen, name days. So Pray, "Remind me daily" and Amen do nothing yet in the patch.
 
 ## For the build, after his yes
 
@@ -75,6 +75,9 @@ The first drawing of the board on a computer failed by eye, though nobody had lo
 - **A reader's own prayers stand first in the list,** since "Your campaigns" goes. The prayer for the reposed is four long sentences, so that page scrolls and needs its own look.
 - **"Campaign" goes everywhere:** the menus, the start page, the link's preview. The tests that hold "nobody is counted" and the three doors change with it.
 - **Note 26 sets its prayer in the serif,** this one in DM Sans, as the rule for designs says. One of the two gives way.
+- **Every unit test was run on it on December 26.** Seventeen fail, and most only follow the design: the help shown to a writer in danger, a reader's words in their own direction, asking again and the menu on a computer are all there, in a new place, so `safety`, `ownWords`, `again` and `change` in `lib/campaigns/__tests__/` follow the new lines. `boardKind` goes with the filter, and `lib/community/__tests__/prayAndTalk.test.ts` follows.
+- **Three things the drawing leaves out, and the build has to place:** the town or country of a need (`place`), the source under the prayer for the reposed (`lib/prayers/__tests__/modernPlaces.test.ts`), and the picture or icon its asker chose (`change`, `noPicturesIn19`, `storePictures`).
+- **Two rules it meets:** nine o'clock is told to `lib/prayers/__tests__/ruleForHour.test.ts`, and the icon's caption, "The Holy Trinity, by St Andrei Rublev", comes from the catalogs.
 
 Size: large. Hard: medium. Risk: it opens to everyone at once with people's needs in it, so moderators are ready first, and its switch turns it off in one step.
 

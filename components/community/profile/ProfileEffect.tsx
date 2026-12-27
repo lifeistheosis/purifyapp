@@ -129,14 +129,14 @@ export function ProfileEffect({
   quiet = false,
 }: {
   effect: string | null | undefined;
-  /** On a profile: thin out behind the name, the status and what follows. */
+  /** On a profile: thin out behind the name, the status and what follows. Without it: in a tile, the card made small. */
   quiet?: boolean;
 }) {
   if (!isEffect(effect)) return null;
   return (
     <div
       aria-hidden="true"
-      className={cn("pfx", `pfx-${effect}`, quiet && CROSSING.includes(effect) && "pfx-quiet")}
+      className={cn("pfx", `pfx-${effect}`, quiet ? CROSSING.includes(effect) && "pfx-quiet" : "pfx-tile")}
       data-effect={effect}
       // Said to the guardrails' measure (scripts/mock-check.mjs), which reads only what the page says.
       data-mock-allow="gold mirror"

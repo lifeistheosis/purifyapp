@@ -11,10 +11,11 @@
  * numbers down.
  */
 
-import { useId, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { SENSITIVE } from "@/lib/admin/streamer";
-import { useReducedMotion } from "@/lib/ui/motion";
+import { scrollBehavior, useReducedMotion } from "@/lib/ui/motion";
+import { withinRow } from "@/lib/ui/railRange";
 
 /**
  * The switch: a well, the chosen segment solid and lit. For a period (Now,
@@ -46,6 +47,23 @@ export function Segmented<T extends string>({
    */
   tall?: boolean;
 }) {
+  // A row that scrolls slides to the lit name as it opens and as another is lit: on a phone Traffic's last names stand
+  // past the edge, so opened by the search, a link or a reload, Screens and In use were lit out of sight.
+  const row = useRef<HTMLDivElement | null>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    const el = row.current;
+    const lit = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (el && lit) {
+      const at = el.getBoundingClientRect();
+      const name = lit.getBoundingClientRect();
+      if (name.left < at.left || name.right > at.right) {
+        const left = withinRow(el.scrollLeft + name.left + name.width / 2 - (at.left + at.width / 2), el, false);
+        el.scrollTo({ left, behavior: opened.current ? scrollBehavior() : ("instant" as ScrollBehavior) });
+      }
+    }
+    opened.current = true;
+  }, [value]);
   const group = (
     <div
       role="group"
@@ -65,7 +83,7 @@ export function Segmented<T extends string>({
       ))}
     </div>
   );
-  return scroll ? <div className="adm-seg-scroll -mx-1 px-1">{group}</div> : group;
+  return scroll ? <div ref={row} className="adm-seg-scroll -mx-1 px-1">{group}</div> : group;
 }
 
 /** A card: a hairline box with a quiet title, and an optional link at the right of it. */

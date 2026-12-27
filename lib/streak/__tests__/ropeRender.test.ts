@@ -49,7 +49,7 @@ const knots = (out: string) => (out.match(/size-\[1[37]px\]/g) ?? []).length;
 const RED = /text-streak|border-streak|bg-streak|crimson|rgb\(193/;
 
 describe("the rope on Today, drawn", () => {
-  it("is the count and its line over seven knots, today lit once kept", () => {
+  it("is the count and its line over seven knots, today larger once kept, and nothing glowing", () => {
     const today = todayKey();
     const strip = view({}).strip.map((d) => (d.date === today ? { ...d, state: "kept" as const } : d));
     live.view = view({ current: 1, best: 1, keptToday: true, strip });
@@ -58,13 +58,14 @@ describe("the rope on Today, drawn", () => {
     expect(out).toContain("1 day");
     expect(out).toContain(en["streak.rope.kept"]);
     expect(knots(out)).toBe(7);
-    expect(out.match(/rope-knot-lit/g)).toHaveLength(1);
-    expect(out).toContain("rope-count-lit");
+    expect(out.match(/size-\[17px\]/g)).toHaveLength(1);
+    // Told by its size, never by light (his rule "No spotlight, no glow").
+    expect(out).not.toMatch(/-lit\b|shadow|glow/);
     expect(out).not.toMatch(RED);
     expect(out).not.toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*flame/i);
   });
 
-  it("asks for today while it is not kept, with no knot lit and no zero shown (1.9)", () => {
+  it("asks for today while it is not kept, with no knot larger and no zero shown (1.9)", () => {
     // A reader who has kept days before, and none in the run now.
     live.view = view({ best: 4 });
     live.dayOne = false;
@@ -72,7 +73,7 @@ describe("the rope on Today, drawn", () => {
     expect(out).toMatch(/<span aria-hidden="true" hidden="" class="[^"]*tabular-nums[^"]*">0 days<\/span>/);
     expect(out).toContain(en["streak.rope.keep"]);
     expect(knots(out)).toBe(7);
-    expect(out).not.toContain("rope-knot-lit");
+    expect(out).not.toContain("size-[17px]");
   });
 
   it("is not drawn for a reader with no day kept: no zero as a first sight (1.9)", () => {

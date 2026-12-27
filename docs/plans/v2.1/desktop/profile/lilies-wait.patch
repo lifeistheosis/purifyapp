@@ -1,0 +1,12 @@
+diff --git a/components/community/profile/art/frames.ts b/components/community/profile/art/frames.ts
+index b299c3e9..c932942c 100644
+--- a/components/community/profile/art/frames.ts
++++ b/components/community/profile/art/frames.ts
+@@ -227,7 +227,6 @@ function lilies(fine: boolean): Art {
+ // the lilies as they were (AvatarFrame.tsx keeps that drawing until his word); nothing else changes.
+ const DRAW: Partial<Record<Decoration, (fine: boolean) => Art>> = {
+   "nativity-star": star,
+-  "dormition-lilies": lilies,
+ };
+ const drawn = new Map<string, string>();
+ 

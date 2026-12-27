@@ -96,7 +96,7 @@ describe("the profile form's save strip (his note 52)", () => {
   it("takes the tab bar's rounded form in the apps, as the toast has it", () => {
     const at = strip.indexOf("if (native) {");
     const apps = strip.slice(at, strip.indexOf("\n  }\n", at));
-    expect(apps).toContain("now-playing-lift pointer-events-none fixed inset-x-0 bottom-0");
+    expect(apps).toContain("now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0");
     expect(apps).toContain('data-screen-edge="bottom"');
     expect(apps).not.toMatch(/border-t\b|\bbg-night\b(?!-)/);
     const form = ["mx-auto", "max-w-md", "rounded-[18px]", "bg-night-soft", "ring-1", "ring-inset", "ring-paper/10", "shadow-[0_14px_34px_rgba(0,0,0,0.5)]"];

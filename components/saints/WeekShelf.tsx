@@ -42,7 +42,7 @@ export function WeekShelf({ week }: { week: readonly WeekDay[] }) {
                 <li key={saint.slug} className="w-[96px]">
                   <Link href={`/saints/${saint.slug}`} prefetch={false} className="press-card block rounded-lg text-start">
                     <SaintIcon saint={saint} size="md" />
-                    <span lang="en" dir="ltr" className="mt-2 block font-sans text-caption font-semibold leading-snug text-paper">
+                    <span lang="en" dir="ltr" className="mt-2 block font-sans text-caption font-semibold leading-snug text-paper rtl:text-right">
                       {saint.name}
                     </span>
                   </Link>

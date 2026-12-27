@@ -1,0 +1,123 @@
+diff --git a/app/draft/first/page.tsx b/app/draft/first/page.tsx
+index d37afdda..f59d9fde 100644
+--- a/app/draft/first/page.tsx
++++ b/app/draft/first/page.tsx
+@@ -3,8 +3,10 @@ import { Suspense } from "react";
+ import { useSearchParams } from "next/navigation";
+ import { FIRST_STEPS, FirstSteps, type FirstStep } from "@/components/onboarding/first/FirstSteps";
+ function At() {
+-  const s = useSearchParams().get("s") as FirstStep | null;
+-  return <FirstSteps at={s && FIRST_STEPS.includes(s) ? s : "today"} />;
++  const q = useSearchParams();
++  const s = q.get("s") as FirstStep | null;
++  // ?s=today&ground=church: the first step on the front page's own church (note 26, his question).
++  return <FirstSteps at={s && FIRST_STEPS.includes(s) ? s : "today"} church={q.get("ground") === "church"} />;
+ }
+ export default function Page() {
+   return <Suspense fallback={null}><At /></Suspense>;
+diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
+index c8cc492b..55c729c3 100644
+--- a/components/onboarding/first/FirstSteps.tsx
++++ b/components/onboarding/first/FirstSteps.tsx
+@@ -13,7 +13,12 @@ import { PurifyMark } from "@/components/ui/PurifyMark";
+ import { CHURCHES, type Church, type ChurchId } from "@/lib/calendar/churches";
+ import { useChurchDay } from "@/lib/calendar/useChurchDay";
+ import { cn } from "@/lib/cn";
++import { SaintFace } from "@/components/today/SaintFace";
++import { FacePlate } from "@/components/ui/CrossPlate";
++import { TRIM } from "@/components/marketing/front/trim";
++import { ART } from "@/lib/art/art";
+ import { frontDay, type FrontPicture } from "@/lib/marketing/frontDay";
++import { frontDay as dayOnFront } from "@/lib/marketing/frontDays";
+ import { ANSWER_PICTURES } from "@/lib/onboarding/pictures";
+ import { ROAD_PILLS, togglePick, type Background, type Intent } from "@/lib/onboarding/space";
+ import { WEEK_STEPS, weekFor, type WeekStep } from "@/lib/onboarding/week";
+@@ -93,12 +98,12 @@ function Screen({ children, className }: { children: ReactNode; className?: stri
+   );
+ }
+ 
+-export function FirstSteps({ at }: { at: FirstStep }) {
++export function FirstSteps({ at, church = false }: { at: FirstStep; church?: boolean }) {
+   const day = useChurchDay();
+   if (!day) return <Screen>{null}</Screen>;
+   switch (at) {
+     case "today":
+-      return <TodayFirst />;
++      return church ? <TodayChurch /> : <TodayFirst />;
+     case "prayer":
+       return <OnePrayer />;
+     case "finish":
+@@ -141,6 +146,73 @@ function TodayFirst() {
+   );
+ }
+ 
++/**
++ * The front page's own church, name, line and day, each in the place it has there, so the tap on Open Purify feels like
++ * one place: the store's button goes, and Begin comes at the foot, where every later step has its button. The church is
++ * the front page's own file (public/front/), which the apps' export leaves out today: the build brings it along.
++ */
++function TodayChurch() {
++  const { t, locale } = useTranslate();
++  const day = useChurchDay();
++  if (!day) return null;
++  const front = dayOnFront(day.today.toISOString().slice(0, 10), "new");
++  const date = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(front.at);
++  return (
++    <Screen className="dark-island">
++      <div className="relative z-10 flex h-[73px] shrink-0 items-center px-5 pb-px">
++        <span className="flex flex-1 items-center gap-3 font-sans text-title-sm font-bold tracking-[-0.01em] text-paper">
++          <span className="inline-flex size-9 items-center justify-center">
++            <PurifyMark size={24} />
++          </span>
++          Purify
++        </span>
++        <button type="button" className="-me-3 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-paper">
++          {t("onboard.skip")}
++        </button>
++      </div>
++      {/* This screen is dark on every palette, so in Light too the picture runs under the bar. */}
++      <div className="mist-hero flex-1" style={{ minHeight: 0, "--mist-under": "73px" } as CSSProperties}>
++        <div className="mist-hero-stage" style={{ flexShrink: 1 }}>
++          <div className="mist-hero-picture bg-night">
++            <div className="mist-hero-art">
++              <picture>
++                <source type="image/avif" srcSet="/front/church.v1.avif 1x, /front/church-2x.v1.avif 2x" />
++                <img src="/front/church.v1.webp" srcSet="/front/church.v1.webp 1x, /front/church-2x.v1.webp 2x" alt={ART.parish.alt} />
++              </picture>
++            </div>
++          </div>
++          <div className="mist-hero-words px-5 pt-6">
++            <h1 className={cn(TRIM, "whitespace-pre-line text-[min(36px,9.6vw)] leading-[1.08] tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal")}>{t("home.heroH1")}</h1>
++          </div>
++        </div>
++        {/* As tall as the front page's button, day and readings together, so the church stands exactly where it stood. On a
++            short phone, where that page scrolls, this one closes up instead. */}
++        <div className="flex h-[267px] shrink-0 flex-col px-5 pb-9 pt-8 [@media(max-height:700px)]:h-[196px] [@media(max-height:700px)]:pb-6">
++          <div className="flex min-w-0 items-center gap-4">
++            {front.face ? (
++              <span className="relative size-14 shrink-0 overflow-hidden rounded-full">
++                <FacePlate size="disc" />
++                <SaintFace picture={front.face.picture} centred={{ cover: front.face.cover }} width={256} className="relative" />
++              </span>
++            ) : null}
++            <span className="grid min-w-0 gap-3">
++              <span className={cn(TRIM, "font-sans text-[13px] leading-[1.4] text-paper/70")}>{front.fast ? `${date} · ${t(`calendar.fast.${front.fast}.label`)}` : date}</span>
++              {front.name ? (
++                <span lang="en" dir="ltr" className={cn(TRIM, "font-sans text-[15px] font-semibold leading-[1.4] text-paper rtl:text-right")}>
++                  {front.name}
++                </span>
++              ) : null}
++            </span>
++          </div>
++          <div className="mt-auto">
++            <PrimaryButton onClick={onward}>{t("onboard.welcome.begin")}</PrimaryButton>
++          </div>
++        </div>
++      </div>
++    </Screen>
++  );
++}
++
+ function OnePrayer() {
+   const { t } = useTranslate();
+   return (

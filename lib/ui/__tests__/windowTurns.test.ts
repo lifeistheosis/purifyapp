@@ -134,6 +134,12 @@ describe("who takes turns", () => {
     expect(src, "however it is put away").toMatch(/function markSeen\(\) \{\s*endTurn\("app"\);/);
   });
 
+  it("and stands at its own height, so its two actions are seen on a small phone", () => {
+    const src = read("components/marketing/AppNudge.tsx");
+    expect(src).toMatch(/useDraggableSheet\(\{[^}]*\bhalf: 1,/);
+    expect(src).toContain("h-[72px] w-[72px] [@media(max-height:550px)]:hidden");
+  });
+
   it("Keep Plus waits while a menu of the top bar is open, and lets the page settle again after it", () => {
     const src = read("components/billing/KeepPlusHost.tsx");
     expect(OPEN_MENU).toBe('header [aria-expanded="true"]');

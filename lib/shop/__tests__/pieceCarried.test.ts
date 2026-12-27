@@ -52,18 +52,22 @@ describe("the shop's piece carries its picture into its page", () => {
   });
 
   it("the card's picture, the outline's and the gallery's first wear the one name", () => {
-    expect(code("components/shop/ProductCard.tsx")).toContain('<div data-carry={pieceCarry(product.slug)} className="absolute inset-0">');
+    expect(code("components/shop/ProductCard.tsx")).toContain('<div data-carry={pieceCarry(product.slug)} className={wide ? WIDE[wide].picture : "absolute inset-0"}>');
     const states = code("components/shop/ShopStates.tsx");
     expect(states).toContain('<div data-carry-into={carry} className="absolute inset-0">');
     expect(code("components/shop/ProductDetailClient.tsx")).toContain("<ShopDetailSkeleton picture={peekPiecePicture(slug)} carry={pieceCarry(slug)} />");
     expect(code("components/shop/ProductDetailClient.tsx")).toContain("carry={pieceCarry(product.slug)}");
     expect(code("components/shop/ProductGallery.tsx")).toContain("data-carry-into={i === 0 ? carry : undefined}");
+    // An EIKON piece opens on its story, and the gallery stands far below it: the story's picture is the one in sight, so
+    // without this nothing travelled back (2026-12-27). It is never named on what moves with the scroll.
+    expect(code("components/shop/eikon/EikonStory.tsx")).toMatch(/<div data-carry-into=\{pieceCarry\(product\.slug\)\} className="relative [^"]*">\s*<div className="eikon-hero /);
   });
 
   it("the outline's picture stands where the gallery draws its first, drawn as the gallery draws it", () => {
     const gallery = code("components/shop/ProductGallery.tsx");
     const states = code("components/shop/ShopStates.tsx");
-    const look = 'className="object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-10"';
+    // Flat since 2026-12-26: no shadow under the piece in either, or it would show and go as the page is read.
+    const look = 'className="object-contain p-5 md:p-10"';
     expect(gallery).toContain(look);
     expect(states).toContain(look);
     expect(gallery).toContain('sizes="(min-width: 768px) 560px, 100vw"');

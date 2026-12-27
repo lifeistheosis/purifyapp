@@ -36,6 +36,12 @@ export type RcSubscription = {
   gives_access: boolean;
   /** The entitlements' lookup keys ("plus", "pro"), when RevenueCat includes them; null when it does not. */
   entitlements: string[] | null;
+  /** "production", or "sandbox" for test money. */
+  environment: string;
+  /** "purchased", or "family_shared" when somebody else in the family pays. */
+  ownership: string;
+  /** A payment that has not cleared yet. */
+  pending_payment: boolean;
 };
 
 type RawEntitlements = { items?: { lookup_key?: unknown; id?: unknown }[] } | null | undefined;
@@ -71,7 +77,9 @@ export async function listSubscriptions(customerId: string, fetchImpl: typeof fe
     if (res.status === 404) return [];
     if (!res.ok) return null;
     const body = (await res.json()) as { items?: (Partial<Omit<RcSubscription, "entitlements">> & { entitlements?: RawEntitlements })[] };
-    return (body.items ?? []).flatMap((it) =>
+    // An answer without its list is no answer, never "they have nothing".
+    if (!Array.isArray(body.items)) return null;
+    return body.items.flatMap((it) =>
       typeof it.id === "string" && typeof it.store === "string"
         ? [
             {
@@ -82,6 +90,9 @@ export async function listSubscriptions(customerId: string, fetchImpl: typeof fe
               current_period_ends_at: typeof it.current_period_ends_at === "number" ? it.current_period_ends_at : null,
               gives_access: it.gives_access === true,
               entitlements: entitlementKeys(it.entitlements),
+              environment: String(it.environment ?? "unknown"),
+              ownership: String(it.ownership ?? "unknown"),
+              pending_payment: it.pending_payment === true,
             },
           ]
         : [],

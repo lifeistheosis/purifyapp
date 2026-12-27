@@ -10,7 +10,7 @@ import { streamedUrl } from "@/lib/media/streamed";
  * A piece's photograph, brought in when it has arrived.
  *
  * The shop's pictures come from storage, after the page: filmed on
- * 2026-10-05, each one popped into its lit vitrine on its own, seconds apart,
+ * 2026-10-05, each one popped onto its plate on its own, seconds apart,
  * which is most of what made the shop read as "loading in a weird way". The
  * vitrine holds the place (it always did); the photograph now fades into it
  * over a quarter of a second once it is there.

@@ -1,6 +1,6 @@
 diff --git a/app/(app)/orthodox-and-catholic/[page]/page.tsx b/app/(app)/orthodox-and-catholic/[page]/page.tsx
 new file mode 100644
-index 00000000..2234a365
+index 000000000..2234a365e
 --- /dev/null
 +++ b/app/(app)/orthodox-and-catholic/[page]/page.tsx
 @@ -0,0 +1,80 @@
@@ -85,7 +85,7 @@ index 00000000..2234a365
 +  );
 +}
 diff --git a/app/sitemap.ts b/app/sitemap.ts
-index b08cd333..c2b7617c 100644
+index b08cd333b..c2b7617cf 100644
 --- a/app/sitemap.ts
 +++ b/app/sitemap.ts
 @@ -19,6 +19,7 @@ import { planIdParams } from "@/lib/prayers/rules";
@@ -105,7 +105,7 @@ index b08cd333..c2b7617c 100644
      ...READING_PLANS.map((plan) => `/plans/${plan.id}`),
      "/fathers-on",
 diff --git a/components/citations/SourceLine.tsx b/components/citations/SourceLine.tsx
-index c9d29bb3..52719f26 100644
+index c9d29bb38..52719f264 100644
 --- a/components/citations/SourceLine.tsx
 +++ b/components/citations/SourceLine.tsx
 @@ -4,6 +4,7 @@ import Link from "next/link";
@@ -156,10 +156,10 @@ index c9d29bb3..52719f26 100644
      return (
 diff --git a/components/theology/SideBySide.tsx b/components/theology/SideBySide.tsx
 new file mode 100644
-index 00000000..c9dd2823
+index 000000000..d5aab5c88
 --- /dev/null
 +++ b/components/theology/SideBySide.tsx
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,177 @@
 +"use client";
 +
 +// One question, told by the Orthodox and by another Church side by side (his note 22, docs/plans/v2.1/side-by-side/),
@@ -185,7 +185,7 @@ index 00000000..c9dd2823
 +export type SideBySideView = Pick<SideBySidePage, "question" | "answer" | "beside"> & {
 +  shared: { say: string; saints: { href: string; name: string; short: string; icon: string }[] };
 +  parting: SideBySidePage["parting"];
-+  parts: { question: string; both: { quote: string; cite: ShownCite }; orthodox: ShownSide; beside: ShownSide }[];
++  parts: { question: string; both: { quote: string; cite: ShownCite; also?: string }; orthodox: ShownSide; beside: ShownSide }[];
 +  doors: { href: string; picture: string; titleKey?: string; title?: string }[];
 +};
 +
@@ -236,7 +236,7 @@ index 00000000..c9dd2823
 +      </header>
 +
 +      <div className="mt-6">
-+        <p {...EN} className="text-ui text-paper/70">
++        <p {...EN} className="text-balance text-ui leading-normal text-paper/70">
 +          {page.parting.say}
 +        </p>
 +        <div className="mt-2 grid grid-cols-2 gap-2 md:gap-6">
@@ -262,6 +262,11 @@ index 00000000..c9dd2823
 +              <SourceLine cite={part.both.cite} className="text-ui" />
 +            </figcaption>
 +          </figure>
++          {part.both.also && (
++            <p {...EN} className="mt-3 text-pretty text-body leading-[1.5] text-paper/85">
++              {part.both.also}
++            </p>
++          )}
 +          <div className="mt-4 grid auto-rows-fr gap-2 md:grid-cols-2 md:gap-6">
 +            {sides.map((side) => (
 +              <figure key={side.key} dir="ltr" data-side={side.key} className={cn(PANEL, "flex flex-col p-4 md:p-6")}>
@@ -280,15 +285,15 @@ index 00000000..c9dd2823
 +
 +      <section className="mt-12 md:mt-16">
 +        <h2 className="text-title-sm leading-tight text-paper md:text-title">{t("study.apologetics.goDeeper")}</h2>
-+        {/* One list on a phone; three cards in a row where there is room. */}
-+        <ul className={cn(INDEX_LIST_LOOK, "mt-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent")}>
++        {/* One list on a phone and a tablet; three cards in a row where the longest word has room. */}
++        <ul className={cn(INDEX_LIST_LOOK, "mt-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent")}>
 +          {page.doors.map((door, k) => (
-+            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "md:overflow-hidden md:rounded-2xl md:border md:border-paper/10 md:bg-paper/[0.03]")}>
-+              <Link href={door.href} className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
++            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "lg:overflow-hidden lg:rounded-2xl lg:border lg:border-paper/10 lg:bg-paper/[0.03]")}>
++              <Link href={door.href} className="flex h-full min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
 +                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
 +                  <Image src={door.picture} alt="" fill sizes="48px" className="object-cover" />
 +                </span>
-+                <span className="min-w-0 flex-1 text-balance text-body font-semibold leading-snug text-paper">
++                <span className="min-w-0 flex-1 text-balance break-words text-body font-semibold leading-snug text-paper">
 +                  {door.titleKey ? t(door.titleKey) : <span {...EN}>{door.title}</span>}
 +                </span>
 +                <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
@@ -334,17 +339,17 @@ index 00000000..c9dd2823
 +}
 diff --git a/data/side-by-side/the-pope.json b/data/side-by-side/the-pope.json
 new file mode 100644
-index 00000000..ab56dd7c
+index 000000000..312b38729
 --- /dev/null
 +++ b/data/side-by-side/the-pope.json
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,213 @@
 +{
 +  "slug": "the-pope",
 +  "beside": "catholic",
 +  "name": "The Pope",
 +  "question": "Do Orthodox Christians believe in the Pope?",
-+  "answer": "Not as Catholics do. For a thousand years East and West were one Church, and the Pope, the bishop of Rome, was first among its bishops.",
-+  "description": "What the Orthodox and Catholics both hold about the Pope of Rome, and where they differ: each side in its own words, from its own councils and catechisms.",
++  "answer": "Not as Catholics do. For about a thousand years East and West were one Church, and the Pope, the bishop of Rome, was first among its bishops.",
++  "description": "What Orthodox and Catholics both hold about the Pope, and where they differ: each side in its own words, from its own books.",
 +  "shared": {
 +    "say": "Both honor these popes as saints",
 +    "saints": [
@@ -367,7 +372,7 @@ index 00000000..ab56dd7c
 +    ]
 +  },
 +  "parting": {
-+    "say": "They differ on what “first” means",
++    "say": "Today Orthodox and Catholics are apart, and differ on what “first” meant",
 +    "orthodox": {
 +      "quote": "first among equals",
 +      "who": "1895 · Church of Constantinople"
@@ -387,10 +392,11 @@ index 00000000..ab56dd7c
 +          "book": "colossians",
 +          "chapter": 1,
 +          "from": 18
-+        }
++        },
++        "also": "St. Paul says this of Jesus Christ."
 +      },
 +      "orthodox": {
-+        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone.",
++        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone. Wherefore also, the Apostles take no higher title than that of ministers of the Church.",
 +        "bright": [
 +          "no other Head than Jesus Christ"
 +        ],
@@ -404,7 +410,7 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "beside": {
-+        "quote": "The Church has but one ruler and one governor, the invisible one, Christ, whom the eternal Father hath made head over all the Church, which is his body; the visible one, the Pope…",
++        "quote": "The Church has but one ruler and one governor, the invisible one, Christ, whom the eternal Father hath made head over all the Church, which is his body; the visible one, the Pope, who, as legitimate successor of Peter, the Prince of the Apostles, fills the Apostolic chair.",
 +        "bright": [
 +          "the invisible one, Christ",
 +          "the visible one, the Pope"
@@ -428,24 +434,25 @@ index 00000000..ab56dd7c
 +          "book": "matthew",
 +          "chapter": 16,
 +          "from": 18
-+        }
++        },
++        "also": "Both also hold that the Church stands on the faith St. Peter confessed: that Jesus is the Christ, the Son of God."
 +      },
 +      "orthodox": {
-+        "quote": "…Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
++        "quote": "…the fundamental and unshaken rock upon which the Lord has built His own Church, against which the gates of hell shall not prevail, being understood metaphorically of Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
 +        "bright": [
 +          "Peter’s true confession"
 +        ],
 +        "cite": {
 +          "kind": "text",
 +          "author": "Church of Constantinople, 1895",
-+          "work": "Answer to Pope Leo XIII",
++          "work": "Answer to the Papal Encyclical on Union",
 +          "place": "p. 39",
 +          "edition": "ed. Metallinos (1896)",
 +          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/39/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…by the will and command of God the Church rests upon St. Peter, just as a building rests on its foundation. … It is consequently the office of St. Peter to support the Church, and to guard it in all its strength and indestructible unity.",
++        "quote": "From this text it is clear that by the will and command of God the Church rests upon St. Peter, just as a building rests on its foundation. Now the proper nature of a foundation is to be a principle of cohesion for the various parts of the building. It must be the necessary conditions of stability and strength. Remove it and the whole building falls. It is consequently the office of St. Peter to support the Church, and to guard it in all its strength and indestructible unity.",
 +        "bright": [
 +          "the Church rests upon St. Peter"
 +        ],
@@ -462,7 +469,7 @@ index 00000000..ab56dd7c
 +    {
 +      "question": "What does it mean to be first?",
 +      "both": {
-+        "quote": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren.",
++        "quote": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren. Then am I truly honoured when the honour due to all and each is not denied them.",
 +        "cite": {
 +          "kind": "text",
 +          "author": "Pope St. Gregory the Great",
@@ -473,21 +480,21 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "orthodox": {
-+        "quote": "The divine Fathers, honouring the Bishop of Rome only as the bishop of the capital city of the empire, gave him the honorary prerogative of presidency, considering him simply as the bishop first in order, that is, first among equals…",
++        "quote": "The divine Fathers, honouring the Bishop of Rome only as the bishop of the capital city of the empire, gave him the honorary prerogative of presidency, considering him simply as the bishop first in order, that is, first among equals; which prerogative they also assigned afterwards to the Bishop of Constantinople, when that city became the capital of the Roman Empire…",
 +        "bright": [
 +          "first among equals"
 +        ],
 +        "cite": {
 +          "kind": "text",
 +          "author": "Church of Constantinople, 1895",
-+          "work": "Answer to Pope Leo XIII",
++          "work": "Answer to the Papal Encyclical on Union",
 +          "place": "p. 41",
 +          "edition": "ed. Metallinos (1896)",
 +          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/41/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…the Holy Apostolic See and the Roman Pontiff possesses the primacy over the whole world, and that the Roman Pontiff is the successor of Blessed Peter, Prince of the Apostles, and is true Vicar of Christ, and Head of the whole Church…",
++        "quote": "…that the Holy Apostolic See and the Roman Pontiff possesses the primacy over the whole world, and that the Roman Pontiff is the successor of Blessed Peter, Prince of the Apostles, and is true Vicar of Christ, and Head of the whole Church, and Father and Teacher of all Christians; and that full power was given to him in Blessed Peter to rule, feed, and govern the Universal Church by Jesus Christ our Lord…",
 +        "bright": [
 +          "Head of the whole Church"
 +        ],
@@ -495,14 +502,14 @@ index 00000000..ab56dd7c
 +          "kind": "text",
 +          "author": "First Vatican Council, 1870",
 +          "work": "Pastor Aeternus",
-+          "place": "Chapter III, p. 234",
++          "place": "Chapter III, renewing the Council of Florence, p. 234",
 +          "edition": "in Manning (1871)",
 +          "scan": "https://archive.org/details/thevaticancounci00mannuoft/page/234/mode/1up"
 +        }
 +      }
 +    },
 +    {
-+      "question": "How is the Church kept in the truth?",
++      "question": "Who has the last word?",
 +      "both": {
 +        "quote": "Howbeit when he, the Spirit of truth, is come, he will guide you into all truth…",
 +        "cite": {
@@ -510,26 +517,27 @@ index 00000000..ab56dd7c
 +          "book": "john",
 +          "chapter": 16,
 +          "from": 13
-+        }
++        },
++        "also": "Both also accept the first seven Ecumenical Councils, meetings of bishops held from 325 to 787, as speaking for the whole Church."
 +      },
 +      "orthodox": {
-+        "quote": "…the Church is taught indeed by the Life-giving Spirit, but through the medium of the holy Fathers and Doctors (whose rule is acknowledged to be the Holy and Œcumenical Synods; for we shall not cease to say this ten thousand times)…",
++        "quote": "Each particular self-governing Church, both in the East and West, was totally independent and self-administered in the times of the seven Oecumenical Councils. And just as the bishops of the self-governing Churches of the East, so also those of Africa, Spain, Gaul, Germany, and Britain managed the affairs of their own Churches, each by their local synods, the Bishop of Rome having no right to interfere, and he himself also was equally subject and obedient to the decrees of synods. But on important questions which needed the sanction of the universal Church an appeal was made to an Oecumenical Council, which alone was and is the supreme tribunal in the universal Church.",
 +        "bright": [
-+          "the Holy and Œcumenical Synods"
++          "an Oecumenical Council"
 +        ],
 +        "cite": {
 +          "kind": "text",
-+          "author": "Synod of Jerusalem, 1672",
-+          "work": "Decree XII",
-+          "place": "p. 131",
-+          "edition": "tr. Robertson (1899)",
-+          "scan": "https://archive.org/details/actsdecreesofsyn00orth/page/131/mode/1up"
++          "author": "Church of Constantinople, 1895",
++          "work": "Answer to the Papal Encyclical on Union",
++          "place": "p. 43",
++          "edition": "ed. Metallinos (1896)",
++          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/43/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…the Roman Pontiff, when … he defines a doctrine regarding faith or morals to be held by the Universal Church, by the divine assistance promised to him in blessed Peter, is possessed of that infallibility with which the divine Redeemer willed that His Church should be endowed…",
++        "quote": "…that the Roman Pontiff, when he speaks ex cathedra, that is, when in discharge of the office of Pastor and Doctor of all Christians, by virtue of his supreme Apostolic authority he defines a doctrine regarding faith or morals to be held by the Universal Church, by the divine assistance promised to him in blessed Peter, is possessed of that infallibility with which the divine Redeemer willed that His Church should be endowed for defining doctrine regarding faith or morals: and that therefore such definitions of the Roman Pontiff are irreformable of themselves, and not from the consent of the Church.",
 +        "bright": [
-+          "the Roman Pontiff, when … he defines a doctrine"
++          "the Roman Pontiff, when he speaks ex cathedra"
 +        ],
 +        "cite": {
 +          "kind": "text",
@@ -549,7 +557,7 @@ index 00000000..ab56dd7c
 +  ]
 +}
 diff --git a/lib/admin/screensSummary.ts b/lib/admin/screensSummary.ts
-index a753a441..76de5a51 100644
+index a753a4419..76de5a518 100644
 --- a/lib/admin/screensSummary.ts
 +++ b/lib/admin/screensSummary.ts
 @@ -87,6 +87,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
@@ -561,7 +569,7 @@ index a753a441..76de5a51 100644
    topic: "A topic",
    apologetics: "Apologetics",
 diff --git a/lib/analytics/screens.ts b/lib/analytics/screens.ts
-index 5b28a110..4ac66f72 100644
+index 5b28a1108..4ac66f72b 100644
 --- a/lib/analytics/screens.ts
 +++ b/lib/analytics/screens.ts
 @@ -76,6 +76,7 @@ export const SCREENS = [
@@ -582,7 +590,7 @@ index 5b28a110..4ac66f72 100644
    ["/topics/*", "topic"],
    ["/apologetics", "apologetics"],
 diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
-index 278edd68..6aeb73f8 100644
+index 278edd683..6aeb73f84 100644
 --- a/lib/build/__tests__/rootFrame.test.ts
 +++ b/lib/build/__tests__/rootFrame.test.ts
 @@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
@@ -628,7 +636,7 @@ index 278edd68..6aeb73f8 100644
      }
    });
 diff --git a/lib/citations/cite.ts b/lib/citations/cite.ts
-index 29a81d73..1dcaccfc 100644
+index 29a81d736..1dcaccfc2 100644
 --- a/lib/citations/cite.ts
 +++ b/lib/citations/cite.ts
 @@ -81,6 +81,8 @@ export type TextCite = {
@@ -659,7 +667,7 @@ index 29a81d73..1dcaccfc 100644
  }
  
 diff --git a/lib/citations/shown.ts b/lib/citations/shown.ts
-index 558f4c25..dfd55d22 100644
+index 558f4c25f..dfd55d22c 100644
 --- a/lib/citations/shown.ts
 +++ b/lib/citations/shown.ts
 @@ -156,7 +156,7 @@ export function shownCite(c: Cite): ShownCite | null {
@@ -672,19 +680,19 @@ index 558f4c25..dfd55d22 100644
        const of = shownCite(c.of);
        return of && (of.kind === "scripture" || of.kind === "father") ? { kind: "inexact", of } : null;
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 5988d607..36661f8a 100644
+index 5988d607b..93904dfdf 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -1416,6 +1416,7 @@
    "study.history.whatHappened": "What happened",
    "study.history.whatFlowed": "What flowed from it",
    "study.apologetics.goDeeper": "Go deeper",
-+  "sideBySide.note": "Each side speaks for itself, from its own books. The brighter words are marked by us.",
++  "sideBySide.note": "Each side speaks for itself, from its own books. Our editorial team wrote the rest, and marked the brighter words.",
    "study.theology.searchLibrary": "Search the library",
    "study.theology.featured": "Featured studies",
    "study.theology.recentlyAdded": "Recently added",
 diff --git a/lib/nav/backBar.ts b/lib/nav/backBar.ts
-index 51989b1c..152ed075 100644
+index 51989b1c3..152ed075c 100644
 --- a/lib/nav/backBar.ts
 +++ b/lib/nav/backBar.ts
 @@ -90,6 +90,10 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
@@ -700,10 +708,10 @@ index 51989b1c..152ed075 100644
    // turned to Theology. The hub leads back to Discover, a step to the hub
 diff --git a/lib/sideBySide/__tests__/pages.test.ts b/lib/sideBySide/__tests__/pages.test.ts
 new file mode 100644
-index 00000000..3a5a8e86
+index 000000000..6ee2d8abc
 --- /dev/null
 +++ b/lib/sideBySide/__tests__/pages.test.ts
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,77 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +
@@ -716,7 +724,7 @@ index 00000000..3a5a8e86
 +const pages = [...sideBySidePages("catholic"), ...sideBySidePages("protestant")];
 +const verse = (book: string, chapter: number, n: number): string =>
 +  (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "bible", book, `${chapter}.json`), "utf8")) as { verses: { n: number; text: string }[] }).verses.find((v) => v.n === n)?.text ?? "";
-+const ours = (p: SideBySidePage) => [p.name, p.question, p.answer, p.description, p.shared.say, p.parting.say, ...p.parts.map((x) => x.question)];
++const ours = (p: SideBySidePage) => [p.name, p.question, p.answer, p.description, p.shared.say, p.parting.say, ...p.parts.flatMap((x) => [x.question, x.both.also ?? ""])];
 +
 +describe("the side by side pages", () => {
 +  it("open by their own address, each once", () => {
@@ -725,12 +733,13 @@ index 00000000..3a5a8e86
 +  });
 +
 +  it.each(pages.map((p) => [p.slug, p] as const))("%s: both sides are of one length, and each names its page in the book", (_, page) => {
-+    // Neither side a fifth longer in any question, nor a tenth over the whole page.
++    // Whole thoughts first, then one length: neither side is more than a third longer in any question, nor a tenth
++    // over the whole page.
 +    const [least, most] = [page.parts.map((p) => p.orthodox.quote.length), page.parts.map((p) => p.beside.quote.length)].map((all) => all.reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
 +    expect(most / least).toBeLessThan(1.1);
 +    for (const part of page.parts) {
 +      const [short, long] = [part.orthodox.quote.length, part.beside.quote.length].sort((a, b) => a - b);
-+      expect(long / short, part.question).toBeLessThanOrEqual(1.2);
++      expect(long / short, part.question).toBeLessThanOrEqual(4 / 3);
 +      for (const side of [part.orthodox, part.beside]) {
 +        const { cite } = side;
 +        expect(cite.author).toMatch(/, \d{4}$/);
@@ -782,10 +791,10 @@ index 00000000..3a5a8e86
 +});
 diff --git a/lib/sideBySide/pages.ts b/lib/sideBySide/pages.ts
 new file mode 100644
-index 00000000..1d834585
+index 000000000..5fb2db219
 --- /dev/null
 +++ b/lib/sideBySide/pages.ts
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,55 @@
 +import type { ScriptureCite, TextCite } from "@/lib/citations/cite";
 +
 +import thePope from "@/data/side-by-side/the-pope.json";
@@ -804,8 +813,9 @@ index 00000000..1d834585
 +
 +export type Part = {
 +  question: string;
-+  /** What both keep: Scripture, or a saint of both. */
-+  both: { quote: string; cite: ScriptureCite | TextCite };
++  /** What both keep: Scripture, or a saint of both; and, where it is needed to be fair or to be plain, one short line
++      of ours under it. */
++  both: { quote: string; cite: ScriptureCite | TextCite; also?: string };
 +  orthodox: Side;
 +  beside: Side;
 +};
@@ -841,7 +851,7 @@ index 00000000..1d834585
 +  return sideBySidePages(beside).find((p) => p.slug === slug);
 +}
 diff --git a/scripts/native-build.mjs b/scripts/native-build.mjs
-index 0d617c7c..4af6f7ae 100644
+index 0d617c7c8..4af6f7ae8 100644
 --- a/scripts/native-build.mjs
 +++ b/scripts/native-build.mjs
 @@ -269,6 +269,11 @@ const STASH_PATHS = [

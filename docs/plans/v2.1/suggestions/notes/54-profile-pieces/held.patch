@@ -1,224 +1,8 @@
-diff --git a/app/draft/pieces/page.tsx b/app/draft/pieces/page.tsx
-new file mode 100644
-index 000000000..eaaf2b3b3
---- /dev/null
-+++ b/app/draft/pieces/page.tsx
-@@ -0,0 +1,210 @@
-+"use client";
-+
-+// The drawing of note 54 (docs/plans/v2.1/suggestions/notes/54-profile-pieces/):
-+// the real editor, card and feed picture, handed a made-up reader. It asks nothing of any server: every call the
-+// parts make is answered here. Not part of the build.
-+//
-+//   ?s=editor                                  the editor, in the app's own frame
-+//   ?s=card&frame=nativity-star&fx=incense     a profile as others see it (&w=358, &theme=paschal, &still=1)
-+//   ?s=face&frame=pascha-eggs                  the picture alone in its frame (&size=200, &initial=1)
-+//   ?s=viewer&fx=snowfall                      the profile opened in Community (&posts=6, &banner=%235b1a2b)
-+//   ?s=try                                     the Plus page's window to try them in
-+
-+import { useEffect, useMemo, useState, type ReactNode } from "react";
-+
-+import { useSearchParams } from "next/navigation";
-+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-+
-+import TryProfile from "@/components/billing/plusTry/TryProfile";
-+import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-+import { ProfileEditor } from "@/components/community/profile/ProfileEditor";
-+import { ProfileViewer } from "@/components/community/profile/ProfileViewer";
-+import { SharedProfile } from "@/components/community/profile/SharedProfile";
-+import { AppFrame } from "@/components/layout/AppFrame";
-+import { ArrivalBoundary } from "@/components/layout/ArrivalBoundary";
-+import { AccountTopBar } from "@/components/account/AccountTopBar";
-+import { ReaderPrefsProvider } from "@/components/reader/ReaderPrefs";
-+import { PLUS_ROWS } from "@/lib/premium/plusRows";
-+import { THEMES, type Cosmetics } from "@/lib/profile/cosmetics";
-+import type { MyProfile } from "@/lib/profile/publicProfile";
-+
-+const PLAIN: Cosmetics = {
-+  bannerColor: null,
-+  bannerUrl: null,
-+  themePrimary: null,
-+  themeAccent: null,
-+  decoration: null,
-+  effect: null,
-+  nameColor: null,
-+  bannerMotion: null,
-+};
-+
-+/** A reader who is nobody: Philip, who wears his own saint's icon (Ohrid, 14th century, public domain). */
-+function reader(over: Partial<Cosmetics>, avatar: string | null, posts: number): MyProfile {
-+  const cosmetics = { ...PLAIN, ...over };
-+  return {
-+    handle: "philip",
-+    name: "Philip",
-+    avatar,
-+    verified: false,
-+    tier: "plus",
-+    joinedAt: "2026-05-02T00:00:00Z",
-+    bio: "Learning to pray the Hours.",
-+    status: "Reading the Psalms",
-+    patronSaint: { slug: "apostle-philip", name: "Apostle Philip" },
-+    favoriteVerse: { ref: "john/1/5", label: "John 1:5", href: "/bible/john/1#v5" },
-+    cosmetics,
-+    badges: [],
-+    posts: Array.from({ length: posts }, (_, i) => ({
-+      id: `p${i}`,
-+      kind: "reflection",
-+      title: null,
-+      excerpt: "The light shineth in darkness, and the darkness comprehended it not.",
-+      quoteSource: "John 1:5",
-+      createdAt: "2026-12-20T08:00:00Z",
-+      likes: 0,
-+      replies: 0,
-+    })) as unknown as MyProfile["posts"],
-+    parish: null,
-+    private: false,
-+    postsHidden: false,
-+    nameDay: null,
-+    nowReading: null,
-+    clergy: null,
-+    links: [],
-+    saved: cosmetics,
-+    subscribed: true,
-+    handleChangedAt: null,
-+    settings: { parish: null, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
-+    nextNameDay: null,
-+    allBadges: [],
-+    hiddenBadges: [],
-+    socialLinks: [],
-+    clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
-+  };
-+}
-+
-+/** Every call is answered here, and none leaves the page; the verse's words come from this server's own Bible. */
-+function answerHere(mine: MyProfile) {
-+  let now = mine;
-+  const real = window.fetch.bind(window);
-+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
-+  window.fetch = async (input, init) => {
-+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href);
-+    if (url.pathname === "/api/profile/me") {
-+      // A save is answered as the server answers it: the profile, wearing what was sent.
-+      if (init?.method && init.method !== "GET") {
-+        const sent = JSON.parse(String(init.body ?? "{}")) as Partial<Cosmetics>;
-+        const wears = Object.fromEntries(Object.entries(sent).filter(([k]) => k in now.cosmetics));
-+        now = { ...now, cosmetics: { ...now.cosmetics, ...wears }, saved: { ...now.saved, ...wears } };
-+      }
-+      return json({ profile: now });
-+    }
-+    if (url.pathname === "/api/community/profile") return json({ profile: now });
-+    if (url.pathname === "/api/saints/patrons") return json({ patrons: [{ slug: "apostle-philip", name: "Apostle Philip" }] });
-+    if (url.pathname === "/api/bible/verse") return real(`${url.pathname}${url.search}`, init);
-+    if (url.pathname.startsWith("/api/") || url.origin !== location.origin) return json({});
-+    return real(input, init);
-+  };
-+}
-+
-+/** The head of the icon, cut square as a reader cuts a picture before it is saved. */
-+function usePicture(src: string, cut: [number, number, number]): string | null {
-+  const [data, setData] = useState<string | null>(null);
-+  const [x, y, side] = cut;
-+  useEffect(() => {
-+    const img = new Image();
-+    img.onload = () => {
-+      const c = document.createElement("canvas");
-+      c.width = c.height = side;
-+      c.getContext("2d")?.drawImage(img, x, y, side, side, 0, 0, side, side);
-+      setData(c.toDataURL("image/jpeg", 0.92));
-+    };
-+    img.src = src;
-+  }, [src, x, y, side]);
-+  return data;
-+}
-+
-+function At({ children, path }: { children: ReactNode; path: string }) {
-+  return <PathnameContext.Provider value={path}>{children}</PathnameContext.Provider>;
-+}
-+
-+function Scene() {
-+  const q = useSearchParams();
-+  const picture = usePicture("/covers/authors/apostle-philip.v1.jpg", [66, 0, 440]);
-+  const avatar = q.get("initial") ? null : picture;
-+  const mine = useMemo(() => {
-+    if (!picture) return null;
-+    const theme = THEMES.find((th) => th.id === q.get("theme"));
-+    const wears: Partial<Cosmetics> = {
-+      decoration: q.get("frame"),
-+      effect: q.get("fx"),
-+      bannerColor: q.get("banner"),
-+      themePrimary: theme?.primary ?? null,
-+      themeAccent: theme?.accent ?? null,
-+    };
-+    return reader(wears, avatar, Number(q.get("posts") ?? 0));
-+  }, [q, picture, avatar]);
-+  const [ready, setReady] = useState(false);
-+  useEffect(() => {
-+    if (!mine) return;
-+    answerHere(mine);
-+    // eslint-disable-next-line react-hooks/set-state-in-effect
-+    setReady(true);
-+  }, [mine]);
-+  if (!mine || !ready) return null;
-+
-+  const s = q.get("s") ?? "editor";
-+  if (s === "editor") {
-+    return (
-+      <At path="/account/profile/edit">
-+        <AppFrame>
-+          <ReaderPrefsProvider>
-+            <AccountTopBar />
-+            <section className="px-5 md:px-8 py-6 md:py-14 bg-night min-h-[calc(100dvh-72px)]">
-+              <article className="mx-auto max-w-[820px] w-full">
-+                <ProfileEditor />
-+              </article>
-+            </section>
-+          </ReaderPrefsProvider>
-+        </AppFrame>
-+      </At>
-+    );
-+  }
-+  if (s === "viewer") {
-+    return (
-+      <div className="min-h-dvh bg-night">
-+        <ProfileViewer handle="philip" onClose={() => {}} myHandle={null} signedIn={false} />
-+      </div>
-+    );
-+  }
-+  if (s === "try") {
-+    const row = PLUS_ROWS.find((r) => r.id === "profile");
-+    return (
-+      <div data-card className="mx-auto min-h-dvh w-full max-w-[420px] bg-night px-5 py-8">
-+        {row ? <TryProfile row={row} /> : null}
-+      </div>
-+    );
-+  }
-+  if (s === "face") {
-+    const size = Number(q.get("size") ?? 200);
-+    return (
-+      <div data-face className="grid min-h-dvh place-items-center bg-night">
-+        <CommunityAvatar name="Philip" url={avatar} size={size} decoration={q.get("frame")} />
-+      </div>
-+    );
-+  }
-+  return (
-+    <div data-card className="mx-auto min-h-dvh bg-night" style={{ width: Number(q.get("w") ?? 358) }}>
-+      <SharedProfile profile={mine} />
-+    </div>
-+  );
-+}
-+
-+export default function Page() {
-+  return (
-+    <ArrivalBoundary>
-+      <Scene />
-+    </ArrivalBoundary>
-+  );
-+}
 diff --git a/app/globals.css b/app/globals.css
-index 98cf123fe..164d70779 100644
+index dc7640803..1d32baf4e 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -2517,6 +2517,15 @@ html[data-reading-mode="parchment"] .words-halo {
+@@ -2523,6 +2523,15 @@ html[data-reading-mode="parchment"] .words-halo {
    0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
@@ -234,7 +18,7 @@ index 98cf123fe..164d70779 100644
  /* The same halo, closer at the letters, for small words whose strokes are
     thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
     pixel wide the three layers cover about three quarters of the ground, and
-@@ -11963,10 +11972,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12323,10 +12332,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  /* ── The Community profile: fade and doors (1.8, r3-28 A) ───────────────
     The owner's pick of 2026-10-31 (notes 75 and 81): a reader's profile laid
     out like a saint's page (components/community/profile/ProfileCard.tsx,
@@ -250,7 +34,7 @@ index 98cf123fe..164d70779 100644
     The top is as tall as --profile-top-h (300px on the full profile), held
     behind the words, and catches no pointer. A free profile's banner is one
     of four greys (lib/profile/cosmetics.ts, GREYS); a profile with a banner,
-@@ -11980,11 +11990,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12340,11 +12350,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   overflow: hidden;
   pointer-events: none;
  }
@@ -262,7 +46,7 @@ index 98cf123fe..164d70779 100644
  /* The banner fades from whole at the top to nothing under the status. */
  .profile-banner {
   position: absolute;
-@@ -12023,6 +12028,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12383,6 +12388,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  .profile-top-in {
   animation: saint-icon-in 900ms var(--ease-house) backwards;
  }
@@ -276,342 +60,104 @@ index 98cf123fe..164d70779 100644
  /* A medal tapped in the case lights; the one before goes out. */
  .profile-medal {
   filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.55));
-@@ -12039,15 +12051,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
- }
- 
- /* ── Profile effects and frames (Purify Plus, 2026-10-01) ─────────────
--   The light over a Community profile card (components/community/profile/
--   ProfileEffect.tsx) and the candle on the candle frame (AvatarFrame.tsx).
--   Redrawn in 1.8 as the owner's sheet r3-28b draws them (notes 75, 81):
--   near and far, the near ones larger and softer (.pfx-near), and on a
--   profile the ones that cross the card thin out below the words
--   (.pfx-quiet). Transform and opacity only, nothing fills forwards, and
--   under the motion switch every particle holds its resting place: the
--   effect stays as decoration and nothing moves. Each escape repeats its
--   rule's own selector weight (.pfx .pfx-p against .pfx-incense .pfx-p).
-+   What a Community profile card wears behind its words (components/
-+   community/profile/ProfileEffect.tsx), and the candle on the candle frame
-+   (AvatarFrame.tsx). Redrawn for note 54: a lamp, candles, the river,
-+   smoke, gold leaf and snow, each a drawn thing with its own edges; nothing
-+   here spills light round it. Transform and opacity only, nothing fills
-+   forwards, and under the motion switch each stands still at its best.
+@@ -12408,6 +12420,8 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+    under the motion switch every particle holds its resting place: the
+    effect stays as decoration and nothing moves. Each escape repeats its
+    rule's own selector weight (.pfx .pfx-p against .pfx-incense .pfx-p).
++   In a tile (.pfx-tile) the ways and the soft shapes are the card's made
++   small (--k), so a tile holds what a card holds; a speck keeps its size.
     Gold here is a Plus cosmetic's (lib/ui/__tests__/noGold.test.ts). */
  .pfx {
   position: absolute;
-@@ -12060,160 +12069,186 @@ html[data-reading-mode="parchment"] .history-saved-lit {
- .pfx .pfx-p {
-  position: absolute;
-  display: block;
-- border-radius: 999px;
-+ top: 0;
+@@ -12427,6 +12441,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+ .pfx .pfx-p.pfx-at {
+  top: calc(var(--top) * 1%);
  }
--/* A speck placed partway down: --top, in hundredths of the layer's height
--   (ProfileEffect). Where a transform can place it, it does (below). */
--.pfx .pfx-p.pfx-at {
-- top: calc(var(--top) * 1%);
-+.pfx svg {
-+ display: block;
- }
--/* On a profile: whole over the picture and the name, three tenths below. */
--.pfx.pfx-quiet {
-- -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
-- mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
-+/* What stands at the foot. Where container units are known it is put there by a transform from the layer's top: a card
-+   that grows as its profile comes then never moves it in layout (Updates 30). An older WebView knows the foot alone. */
-+.pfx .pfx-foot {
-+ top: auto;
-+ bottom: 0;
- }
--
--/* Smoke: tall soft wisps that widen, lean and thin out as they climb. */
--@keyframes pfx-rise {
-- 0% { transform: translate3d(0, 0, 0) scale(0.5, 0.7); opacity: 0; }
-- 25% { opacity: var(--o, 0.3); }
++.pfx.pfx-tile {
++ --k: 0.4;
++}
+ /* On a profile: whole over the picture and the name, three tenths below. */
+ .pfx.pfx-quiet {
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
+@@ -12437,30 +12454,30 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+ @keyframes pfx-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.5, 0.7); opacity: 0; }
+  25% { opacity: var(--o, 0.3); }
 - 60% { transform: translate3d(calc(var(--dx, 0px) * -0.5), -150px, 0) scale(1.2, 1.4); }
 - 100% { transform: translate3d(var(--dx, 0px), -300px, 0) scale(2, 2.1); opacity: 0; }
-+@supports (height: 1cqh) {
-+ .pfx {
-+  container-type: size;
-+ }
-+ .pfx .pfx-foot {
-+  --foot: calc(100cqh - 100%);
-+  top: 0;
-+  bottom: auto;
-+  translate: 0 var(--foot);
-+ }
++ 60% { transform: translate3d(calc(var(--dx, 0px) * -0.5 * var(--k, 1)), calc(-150px * var(--k, 1)), 0) scale(1.2, 1.4); }
++ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-300px * var(--k, 1)), 0) scale(2, 2.1); opacity: 0; }
  }
--.pfx-incense .pfx-p {
+ .pfx-incense .pfx-p {
 - bottom: -60px;
 - --pfx-b: -60px;
 - width: calc(70px * var(--s, 1));
 - height: calc(130px * var(--s, 1));
 - margin-inline-start: calc(-35px * var(--s, 1));
-- border-radius: 50%;
-- background: radial-gradient(closest-side, rgb(236 232 226 / 0.62), rgb(236 232 226 / 0.2) 55%, rgb(236 232 226 / 0));
++ bottom: calc(-60px * var(--k, 1));
++ --pfx-b: calc(-60px * var(--k, 1));
++ width: calc(70px * var(--s, 1) * var(--k, 1));
++ height: calc(130px * var(--s, 1) * var(--k, 1));
++ margin-inline-start: calc(-35px * var(--s, 1) * var(--k, 1));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(236 232 226 / 0.62), rgb(236 232 226 / 0.2) 55%, rgb(236 232 226 / 0));
 - filter: blur(9px);
-- opacity: var(--o, 0.3);
-- animation: pfx-rise var(--d, 8s) ease-out var(--delay, 0s) infinite backwards;
-+/* What floats beside the picture and the name is gone before what follows them (END, ProfileEffect.tsx). */
-+.pfx-air {
-+ position: absolute;
-+ inset: 0;
++ filter: blur(calc(9px * var(--k, 1)));
+  opacity: var(--o, 0.3);
+  animation: pfx-rise var(--d, 8s) ease-out var(--delay, 0s) infinite backwards;
  }
--.pfx-incense .pfx-p.pfx-near {
+ .pfx-incense .pfx-p.pfx-near {
 - filter: blur(12px);
-+.pfx-quiet .pfx-air {
-+ -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--end) - 76px), transparent var(--end));
-+ mask-image: linear-gradient(180deg, #000 calc(var(--end) - 76px), transparent var(--end));
-+}
-+.pfx-quiet.pfx-incense .pfx-air {
-+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(var(--end) - 76px), transparent var(--end));
-+ mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(var(--end) - 76px), transparent var(--end));
++ filter: blur(calc(12px * var(--k, 1)));
  }
  
-+/* A thing on its way down, from above the layer to below its end. It is placed from the layer's top by a transform, so a
-+   card that grows never moves it in layout, and it is told how far down it rests (--y). */
  @keyframes pfx-fall {
 - 0% { transform: translate3d(0, -24px, 0); opacity: 0; }
-- 15% { opacity: 1; }
-- 85% { opacity: 0.9; }
++ 0% { transform: translate3d(0, calc(-24px * var(--k, 1)), 0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 0.9; }
 - 100% { transform: translate3d(var(--dx, 0px), 320px, 0); opacity: 0; }
--}
--/* Gold dust: each speck with its own small light, the near ones larger. */
--.pfx-gold-dust .pfx-p {
-- width: 2px;
-- height: 2px;
-- background: #f3dda2;
-- box-shadow: 0 0 4px 1px rgb(214 170 88 / 0.75);
-- animation: pfx-fall var(--d, 10s) linear var(--delay, 0s) infinite backwards;
-+ 0% { transform: translate3d(calc(var(--dx, 0px) * -1), calc(var(--above) - var(--y)), 0); }
-+ 50% { transform: translate3d(var(--dx, 0px), calc((var(--above) + var(--below)) / 2 - var(--y)), 0); }
-+ 100% { transform: translate3d(calc(var(--dx, 0px) * -1), calc(var(--below) - var(--y)), 0); }
++ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(320px * var(--k, 1)), 0); opacity: 0; }
  }
--.pfx-gold-dust .pfx-p.pfx-near {
-- box-shadow: 0 0 7px 1.5px rgb(214 170 88 / 0.75);
-+@keyframes pfx-turn {
-+ 0% { transform: rotate3d(0.4, 1, 0.1, 0deg); }
-+ 50% { transform: rotate3d(0.4, 1, 0.1, 62deg) rotate(14deg); }
-+ 100% { transform: rotate3d(0.4, 1, 0.1, 0deg) rotate(0deg); }
+ /* Gold dust: each speck with its own small light, the near ones larger. */
+ .pfx-gold-dust .pfx-p {
+@@ -12493,10 +12510,10 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  }
--.pfx-snowfall .pfx-p {
-- width: 4px;
-- height: 4px;
-- background: rgb(255 255 255 / 0.88);
-- box-shadow: 0 0 4px rgb(255 255 255 / 0.45);
-- animation: pfx-fall var(--d, 13s) linear var(--delay, 0s) infinite backwards;
-+.pfx .pfx-fall {
-+ translate: -50% calc(var(--y) - 50%);
-+ animation: pfx-fall var(--d) linear var(--delay) infinite;
- }
--.pfx-snowfall .pfx-p.pfx-near {
-- background: rgb(255 255 255 / 0.7);
-- filter: blur(0.8px);
-+:where([dir="rtl"]) .pfx .pfx-fall {
-+ translate: 50% calc(var(--y) - 50%);
-+}
-+.pfx-gold-dust .pfx-turn {
-+ animation: pfx-turn calc(var(--d) * 0.3) ease-in-out var(--delay) infinite;
-+}
-+.pfx-snowfall .pfx-turn {
-+ animation: pfx-spin calc(var(--d) * 1.6) linear var(--delay) infinite;
-+}
-+@keyframes pfx-spin {
-+ to { transform: rotate(60deg); }
-+}
-+.pfx-snowfall .pfx-mid > svg {
-+ opacity: 0.72;
-+}
-+.pfx-snowfall .pfx-far > svg {
-+ opacity: 0.5;
-+}
-+/* The snow that has come down, lying at the foot. */
-+.pfx-snowfall .pfx-drift {
-+ inset-inline: 0;
-+ height: 40px;
-+}
-+.pfx-tile.pfx-snowfall .pfx-drift {
-+ height: 15px;
- }
- 
--@keyframes pfx-breathe {
-- 0%, 100% { transform: scale(1); opacity: 0.55; }
-- 30% { transform: scale(1.05); opacity: 0.85; }
-- 55% { transform: scale(0.97); opacity: 0.6; }
-- 78% { transform: scale(1.03); opacity: 0.8; }
-+/* Incense: a thread each side of the picture, going up. */
-+@keyframes pfx-climb {
-+ 0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); opacity: 1; }
-+ 50% { transform: translate3d(6px, -16px, 0) scale(1.06, 1.02); opacity: 0.66; }
-+}
-+.pfx-incense .pfx-p {
-+ width: 128px;
-+ height: 360px;
-+ inset-inline-start: calc(50% - 180px);
-+ animation: pfx-climb 11s ease-in-out infinite;
-+}
-+.pfx-incense .pfx-p.pfx-thread-b {
-+ inset-inline-start: calc(50% + 52px);
-+ animation-duration: 13s;
-+ animation-delay: -6s;
-+}
-+.pfx-tile.pfx-incense .pfx-p {
-+ width: 84px;
-+ height: 100%;
-+ inset-inline-start: calc(50% - 42px);
-+}
-+.pfx-smoke {
-+ fill: none;
-+ stroke: #f0ede7;
-+ stroke-width: 1.2px;
-+ stroke-opacity: 0.1;
-+ vector-effect: non-scaling-stroke;
-+}
-+.pfx-smoke path {
-+ vector-effect: non-scaling-stroke;
-+}
-+
-+/* Candlelight: the lamp hangs from the card's top edge, at the picture's side, and swings a little. */
-+@keyframes pfx-swing {
-+ 0%, 100% { transform: rotate(-0.9deg); }
-+ 50% { transform: rotate(0.9deg); }
- }
--/* Two pools of warm light at the foot, over a faint still ground. */
+ /* Two pools of warm light at the foot, over a faint still ground. */
  .pfx-candlelight .pfx-p {
 - bottom: -120px;
 - --pfx-b: -120px;
-- width: 60%;
++ bottom: calc(-120px * var(--k, 1));
++ --pfx-b: calc(-120px * var(--k, 1));
+  width: 60%;
 - height: 260px;
-- background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
-- opacity: 0.95;
-- animation: pfx-breathe var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite backwards;
-+ inset-inline-start: calc(50% - 158px);
-+ transform-origin: 50% 0;
-+ animation: pfx-swing 7s ease-in-out infinite;
++ height: calc(260px * var(--k, 1));
+  background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
+  opacity: 0.95;
+  animation: pfx-breathe var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite backwards;
+@@ -12506,9 +12523,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+  opacity: 0.85;
  }
--.pfx-candlelight .pfx-p.pfx-alt {
-- background: radial-gradient(closest-side, rgb(239 190 110 / 0.44), rgb(239 190 110 / 0));
-- opacity: 0.85;
-+.pfx-tile.pfx-candlelight .pfx-p {
-+ inset-inline-start: 50%;
-+ translate: -50% 0;
- }
--.pfx-candlelight .pfx-p.pfx-still {
+ .pfx-candlelight .pfx-p.pfx-still {
 - bottom: -150px;
 - --pfx-b: -150px;
 - height: 300px;
-- background: radial-gradient(closest-side, rgb(239 190 110 / 0.16), rgb(239 190 110 / 0));
-- opacity: 0.9;
-- animation: none;
-+:where([dir="rtl"]) .pfx-tile.pfx-candlelight .pfx-p {
-+ translate: 50% 0;
- }
- 
--/* Seasonal (Purify Plus, 2026-10-02). The light of Pascha rises, red and
--   gold; the waters of Theophany fall. */
--@keyframes pfx-ember {
-- 0% { transform: translate3d(0, 0, 0); opacity: 0; }
-- 15% { opacity: 1; }
-- 70% { opacity: 0.9; }
-- 100% { transform: translate3d(var(--dx, 0px), -280px, 0); opacity: 0; }
-+/* Paschal light: the candles at the foot, lit one from another, then breathing. */
-+.pfx.pfx-paschal-embers .pfx-p {
-+ translate: -50% var(--foot, 0);
- }
--.pfx-paschal-embers .pfx-p {
-- bottom: -8px;
-- --pfx-b: -8px;
-- width: 3px;
-- height: 3px;
-- background: #e0553f;
-- box-shadow: 0 0 6px 1.5px rgb(224 85 63 / 0.6);
-- animation: pfx-ember var(--d, 7s) ease-out var(--delay, 0s) infinite backwards;
-+:where([dir="rtl"]) .pfx.pfx-paschal-embers .pfx-p {
-+ translate: 50% var(--foot, 0);
- }
--.pfx-paschal-embers .pfx-p.pfx-alt {
-- background: #f3c46b;
-- box-shadow: 0 0 6px 1.5px rgb(243 196 107 / 0.6);
-+@keyframes pfx-lit {
-+ from { opacity: 0; }
- }
--.pfx-paschal-embers .pfx-p.pfx-near {
-- filter: blur(0.5px);
-+@keyframes pfx-flame {
-+ 0%, 100% { transform: scale(1, 1); }
-+ 30% { transform: scale(0.94, 1.07) skewX(1.5deg); }
-+ 62% { transform: scale(1.05, 0.95) skewX(-1.5deg); }
- }
--.pfx-theophany-drops .pfx-p {
-- width: 2px;
-- height: 12px;
-- border-radius: 2px;
-- background: linear-gradient(180deg, rgb(205 228 255 / 0), rgb(214 236 255 / 0.9));
-- animation: pfx-fall var(--d, 3.5s) linear var(--delay, 0s) infinite backwards;
-+.pfx-flame > path {
-+ transform-origin: 0 0;
-+ animation: pfx-flame 2.3s ease-in-out infinite;
-+}
-+.pfx-candle .pfx-flame {
-+ animation: pfx-lit 420ms ease-out calc(var(--i, 0) * 190ms + 300ms) backwards;
-+}
-+.pfx-candle:nth-child(3n) .pfx-flame > path {
-+ animation-duration: 2.7s;
-+ animation-delay: -0.9s;
- }
--.pfx-theophany-drops .pfx-p.pfx-near {
-- width: 2.5px;
-- height: 16px;
-+.pfx-candle:nth-child(3n + 1) .pfx-flame > path {
-+ animation-duration: 1.9s;
-+ animation-delay: -1.4s;
- }
- 
--/* Placed from the layer's top by a transform, never by top or bottom: the
--   layer grows with the profile card while the profile comes, and a speck
--   placed by `top: 40%` or `bottom: -8px` moved in layout at every step of it,
--   a jump the browser reports (Updates 30's walk of the card: 44, 60 and 63px).
--   The same place, by the layer's own height (1cqh, a hundredth of it) and the
--   speck's (100% in translate). Where container units are unknown, the rules
--   above place it as before. */
--@supports (height: 1cqh) {
-- .pfx {
--  container-type: size;
-- }
-- .pfx .pfx-p.pfx-at {
--  top: 0;
--  translate: 0 calc(var(--top) * 1cqh);
-- }
-- .pfx-incense .pfx-p,
-- .pfx-candlelight .pfx-p,
-- .pfx-paschal-embers .pfx-p {
--  top: 0;
--  translate: 0 calc(100cqh - var(--pfx-b) - 100%);
-- }
-+/* Jordan waters: the river at the foot, each row drifting at its own pace. */
-+@keyframes pfx-row {
-+ to { transform: translate3d(var(--p, 0px), 0, 0); }
-+}
-+.pfx-theophany-drops .pfx-p {
-+ left: 0;
-+}
-+.pfx-row {
-+ position: absolute;
-+ top: 0;
-+ left: 0;
-+ translate: 0 var(--at);
-+ animation: pfx-row var(--d) linear infinite;
- }
- 
--:where([data-motion="reduce"]) .pfx .pfx-p {
-+:where([data-motion="reduce"]) .pfx .pfx-p,
-+:where([data-motion="reduce"]) .pfx .pfx-turn,
-+:where([data-motion="reduce"]) .pfx .pfx-row,
-+:where([data-motion="reduce"]) .pfx .pfx-flame,
-+:where([data-motion="reduce"]) .pfx .pfx-flame > path {
++ bottom: calc(-150px * var(--k, 1));
++ --pfx-b: calc(-150px * var(--k, 1));
++ height: calc(300px * var(--k, 1));
+  background: radial-gradient(closest-side, rgb(239 190 110 / 0.16), rgb(239 190 110 / 0));
+  opacity: 0.9;
   animation: none;
+@@ -12520,7 +12537,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 0.9; }
+- 100% { transform: translate3d(var(--dx, 0px), -280px, 0); opacity: 0; }
++ 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-280px * var(--k, 1)), 0); opacity: 0; }
  }
- 
-@@ -12222,20 +12257,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+ .pfx-paschal-embers .pfx-p {
+  bottom: -8px;
+@@ -12582,20 +12599,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   35% { transform: scale(0.94, 1.08); }
   60% { transform: scale(1.05, 0.95); }
  }
@@ -647,7 +193,7 @@ index 96037ec1e..dc6855687 100644
      </div>
    );
 diff --git a/components/billing/plusTry/TryProfile.tsx b/components/billing/plusTry/TryProfile.tsx
-index 8528d313d..08d36a591 100644
+index 8528d313d..6868ec5b1 100644
 --- a/components/billing/plusTry/TryProfile.tsx
 +++ b/components/billing/plusTry/TryProfile.tsx
 @@ -2,10 +2,10 @@
@@ -665,16 +211,14 @@ index 8528d313d..08d36a591 100644
  //
  // It is the reader's own card where there is one: a signed-in reader's
  // profile is read (lib/profile/client.ts, fetchMyProfile, a read and nothing
-@@ -19,7 +19,8 @@ import { useEffect, useMemo, useState } from "react";
+@@ -19,6 +19,7 @@ import { useEffect, useMemo, useState } from "react";
  import type { TryProps } from "@/components/billing/PlusTry";
  import { CommunityAvatar } from "@/components/community/CommunityAvatar";
  import { ProfileAboutDoor, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
--import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 +import { FACE, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
-+import { ProfileEffect, effectFoot } from "@/components/community/profile/ProfileEffect";
+ import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
  import { useTranslate } from "@/components/i18n/MessagesProvider";
  import { cn } from "@/lib/cn";
- import { fetchMyProfile } from "@/lib/profile/client";
 @@ -27,14 +28,24 @@ import { DECORATIONS, EFFECTS, SEASONAL_DECORATIONS, SEASONAL_EFFECTS, THEMES, i
  import { useMyPicture } from "@/lib/profile/myPicture";
  import type { MyProfile } from "@/lib/profile/publicProfile";
@@ -702,7 +246,7 @@ index 8528d313d..08d36a591 100644
  const FIRST = { decoration: "halo", effect: "candlelight", theme: "theophany" } as const;
  
  export default function TryProfile({ row }: TryProps) {
-@@ -89,18 +100,21 @@ export default function TryProfile({ row }: TryProps) {
+@@ -89,9 +100,12 @@ export default function TryProfile({ row }: TryProps) {
      private: false,
    };
    const surface = profileSurface(cosmetics);
@@ -716,18 +260,6 @@ index 8528d313d..08d36a591 100644
        <TryWindow label={t(row.name)}>
          <div className="px-4 pb-16 pt-5">
            <div
-             className={cn("relative overflow-hidden rounded-2xl border shadow-xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
-             style={surface.style}
-           >
--            <ProfileEffect effect={cosmetics.effect} quiet />
--            <div className="relative z-10 px-4 pb-5 pt-9">
--              <ProfileTop cosmetics={cosmetics} height={220} />
-+            <ProfileTop cosmetics={cosmetics} height={220} />
-+            <ProfileEffect effect={cosmetics.effect} quiet compact />
-+            <div className="relative z-10 px-4 pb-5 pt-9" style={{ marginBottom: effectFoot(cosmetics.effect) }}>
-               <ProfileFace profile={shown} nameAs="p" compact />
-               {/* What they wrote about themselves, when there is a profile to read. */}
-               {profile ? (
 @@ -127,38 +141,50 @@ export default function TryProfile({ row }: TryProps) {
        {kind === "frame" ? (
          <TryStrip label={t("profile.frame")}>
@@ -800,7 +332,7 @@ index 8528d313d..08d36a591 100644
    );
  }
 diff --git a/components/community/profile/AvatarFrame.tsx b/components/community/profile/AvatarFrame.tsx
-index db34e991c..6229a19a9 100644
+index db34e991c..a0fd98737 100644
 --- a/components/community/profile/AvatarFrame.tsx
 +++ b/components/community/profile/AvatarFrame.tsx
 @@ -2,6 +2,7 @@
@@ -811,7 +343,7 @@ index db34e991c..6229a19a9 100644
  import { LAMPADA_PATHS } from "@/components/ui/icons/Lampada";
  import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
  
-@@ -11,22 +12,23 @@ import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
+@@ -11,22 +12,24 @@ import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
   *
   * Redrawn in 1.8 as the owner's sheet r3-28b draws them (notes 75 and 81,
   * Homebase/boards/purify-master/variants/r3-28b-plus-designs.html and its
@@ -827,8 +359,9 @@ index db34e991c..6229a19a9 100644
 + * kit, r3-28-kit.js): tooled metal lit and shaded, enamel between gold lines.
 + * The six always there: the icon's halo, a string of pearls, the martyrs'
 + * laurel, Purify's own lit candle, Paschal red with the three-bar cross, the
-+ * Theotokos' three stars. The four of the seasons are drawn in art/frames.ts
-+ * (note 54). Gold is Plus only, and this is one of its places (the owner,
++ * Theotokos' three stars. Of the four of the seasons the Paschal eggs and the
++ * Theophany dove are here; the Nativity star and the Dormition lilies are
++ * drawn in art/frames.ts (note 54). Gold is Plus only, and this is one of its places (the owner,
 + * 2026-10-31: "gold is allowed for the community profiles by the way but only
 + * exclusive to plus members"; lib/ui/__tests__/noGold.test.ts names this file).
 + *
@@ -838,7 +371,7 @@ index db34e991c..6229a19a9 100644
   * Drawn in-house as SVG over a 120 box whose middle circle (r 44) is the
   * avatar itself, so a frame never covers a face. The frame overhangs the
 - * avatar by a fifth on every side, may reach past its box (a star's rays),
-+ * avatar by a fifth on every side, may reach past its box (a dove's tail),
++ * avatar by a fifth on every side, may reach past its box (a star's points),
   * and catches no pointer, so the avatar under it stays the thing tapped.
 - * The shadows and the blur are drawn only where a frame is large enough to
 - * show them (a profile, not a feed's row of small pictures).
@@ -847,31 +380,15 @@ index db34e991c..6229a19a9 100644
   *
   * Only the candle moves: its flame breathes under the motion switch and
   * holds still without it (app/globals.css, .af-flame).
-@@ -127,23 +129,8 @@ const LAUREL = (() => {
-   return { leaves, berries, stems: [arc(99, 250, 1), arc(81, -70, 0)] };
+@@ -128,7 +131,6 @@ const LAUREL = (() => {
  })();
  
--const EGGS = ring(5, 50.5, 56, 68);
+ const EGGS = ring(5, 50.5, 56, 68);
 -const NIGHT_SPECKS = [-140, -112, -40, -68, 160, 20, 130, 50].map((a) => ring(1, 49.2, a)[0]);
  const STAR_POINTS = [ring(1, 49.2, -90)[0], ring(1, 49.2, 140)[0], ring(1, 49.2, 40)[0]];
  
--/** The waters of the Jordan round the ring: thirty small waves. */
--const JORDAN_WAVE = (() => {
--  let d = "";
--  for (let i = 0; i <= 240; i++) {
--    const a = (i / 240) * Math.PI * 2;
--    const r = 52.6 + 0.9 * Math.sin(a * 30);
--    d += `${i ? "L" : "M"}${f2(60 + r * Math.cos(a))} ${f2(60 + r * Math.sin(a))}`;
--  }
--  return `${d}Z`;
--})();
--
--const DOVE = "M0 -1.5 C -3 -6, -9 -7, -12 -3.5 C -8 -4, -5 -2.5, -3 0 C -4 2.5, -3 5, 0 6.5 C 3 5, 4 2.5, 3 0 C 5 -2.5, 8 -4, 12 -3.5 C 9 -7, 3 -6, 0 -1.5 Z";
--
- // ── The drawing ───────────────────────────────────────────────────────────
- 
- function Stops({ stops }: { stops: readonly [number, string][] }) {
-@@ -156,37 +143,18 @@ function Stops({ stops }: { stops: readonly [number, string][] }) {
+ /** The waters of the Jordan round the ring: thirty small waves. */
+@@ -156,37 +158,18 @@ function Stops({ stops }: { stops: readonly [number, string][] }) {
    );
  }
  
@@ -912,7 +429,7 @@ index db34e991c..6229a19a9 100644
              <circle cx="60" cy="60" r="49.6" fill="none" stroke={M} strokeWidth="5.4" />
              <circle cx="60" cy="60" r="46.75" fill="none" stroke={DARK} strokeWidth="0.6" opacity="0.85" />
              <circle cx="60" cy="60" r="52.45" fill="none" stroke={DARK} strokeWidth="0.55" opacity="0.8" />
-@@ -279,7 +247,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+@@ -279,7 +262,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
              <circle cx="60" cy="60" r="47.4" fill="none" stroke={DARK} strokeWidth="0.5" opacity="0.7" />
              {/* The candle at the lower right: 98.2 across, standing on 92.6, 1.75 times the icon. */}
              <g transform="translate(77.2 55.85) scale(1.75)">
@@ -920,7 +437,7 @@ index db34e991c..6229a19a9 100644
                <path d={`${LAMPADA_PATHS.taper} Z`} fill={`url(#${id}t)`} stroke="#8d8c95" strokeWidth="0.3" />
                <path d={LAMPADA_PATHS.wick} stroke="#3a3a40" strokeWidth="0.55" strokeLinecap="round" />
                <path className="af-flame" d={LAMPADA_PATHS.flame} fill="#fff" />
-@@ -303,7 +270,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+@@ -303,7 +285,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
              <circle cx="60" cy="60" r="46.1" fill="none" stroke="#2a0306" strokeWidth="0.6" opacity="0.9" />
              <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
              <circle cx="60" cy="60" r="52.6" fill="none" stroke={M} strokeWidth="0.8" />
@@ -928,7 +445,7 @@ index db34e991c..6229a19a9 100644
              <g filter={shadow}>
                <Cross3 x={60} y={10.5} h={21} fill={M} stroke={DARK} />
              </g>
-@@ -325,9 +291,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+@@ -325,9 +306,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
              <circle cx="60" cy="60" r="46.1" fill="none" stroke="#050b1c" strokeWidth="0.6" opacity="0.9" />
              <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
              <circle cx="60" cy="60" r="52.7" fill="none" stroke={M} strokeWidth="0.8" />
@@ -938,48 +455,10 @@ index db34e991c..6229a19a9 100644
              <g filter={shadow}>
                {STAR_POINTS.map((p, i) => (
                  <polygon key={i} points={star8(p.x, p.y, i === 0 ? 8.6 : 7)} fill={M} stroke={DARK} strokeWidth="0.35" />
-@@ -336,109 +299,10 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+@@ -374,29 +352,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
            </>
          ),
        };
--    case "pascha-eggs":
--      // Red eggs gathered at the foot, as they are brought to be blessed on the night of Pascha.
--      return {
--        defs: (
--          <>
--            <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1">
--              <Stops stops={[[0, "#e0525a"], [0.45, "#a71f28"], [1, "#5f0d14"]]} />
--            </linearGradient>
--            <radialGradient id={`${id}e`} cx="0.35" cy="0.3" r="0.85">
--              <Stops stops={[[0, "#f26a62"], [0.5, "#b3242b"], [1, "#5e0c12"]]} />
--            </radialGradient>
--          </>
--        ),
--        art: (
--          <>
--            <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}r)`} strokeWidth="4" />
--            <circle cx="60" cy="60" r="51.7" fill="none" stroke={M} strokeWidth="0.7" />
--            <g filter={shadow}>
--              {EGGS.map((p, i) => (
--                <g key={i} transform={`rotate(${f2(p.a - 90)} ${f2(p.x)} ${f2(p.y)})`}>
--                  <ellipse
--                    cx={f2(p.x)}
--                    cy={f2(p.y + (i === 2 ? 1.2 : 0))}
--                    rx={i === 2 ? 5.2 : 4.5}
--                    ry={i === 2 ? 6.6 : 5.8}
--                    fill={`url(#${id}e)`}
--                    stroke="#4a0a0f"
--                    strokeWidth="0.35"
--                  />
--                  <path d={`M${f2(p.x - 3.8)} ${f2(p.y + 0.6)} q1.9-1.7 3.8 0 t3.8 0`} fill="none" stroke="#f3d68a" strokeWidth="0.65" opacity="0.95" />
--                  <ellipse cx={f2(p.x - 1.4)} cy={f2(p.y - 2.6)} rx="1.1" ry="1.7" fill="#fff" opacity="0.45" />
--                </g>
--              ))}
--              <Cross3 x={60} y={10.5} h={16} fill={M} stroke={DARK} />
--            </g>
--          </>
--        ),
--      };
 -    case "nativity-star":
 -      // The star over Bethlehem at the brow of a night-blue ring, small stars along it.
 -      return {
@@ -1003,28 +482,22 @@ index db34e991c..6229a19a9 100644
 -          </>
 -        ),
 -      };
--    case "theophany-dove":
--      // The Spirit descending as a dove over the waters of the Jordan.
--      return {
--        defs: (
--          <linearGradient id={`${id}j`} x1="0" y1="0" x2="1" y2="1">
--            <Stops stops={[[0, "#d6eefc"], [0.45, "#8fc3e6"], [1, "#4f8ab7"]]} />
--          </linearGradient>
--        ),
--        art: (
--          <>
--            <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}j)`} strokeWidth="3.8" />
--            <circle cx="60" cy="60" r="46.9" fill="none" stroke="#fff" strokeWidth="0.4" opacity="0.35" />
--            <path d={JORDAN_WAVE} fill="none" stroke="#dcefff" strokeWidth="0.7" opacity="0.8" />
+     case "theophany-dove":
+       // The Spirit descending as a dove over the waters of the Jordan.
+       return {
+@@ -410,8 +365,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+             <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}j)`} strokeWidth="3.8" />
+             <circle cx="60" cy="60" r="46.9" fill="none" stroke="#fff" strokeWidth="0.4" opacity="0.35" />
+             <path d={JORDAN_WAVE} fill="none" stroke="#dcefff" strokeWidth="0.7" opacity="0.8" />
 -            <circle cx="60" cy="9" r="15" fill={W} opacity="0.5" />
 -            <path d="M60 -3 V1.5 M51.5 -.5 l2.6 3.4 M68.5 -.5 l-2.6 3.4" stroke="#fff" strokeWidth="0.6" opacity="0.55" strokeLinecap="round" />
--            <g filter={shadow} transform="translate(60 10.8) scale(1.38)">
--              <path d={DOVE} fill="#fff" stroke="#9fc4e0" strokeWidth="0.45" />
--              <circle cx="0" cy="-1.6" r="0.55" fill="#3a5a78" />
--            </g>
--          </>
--        ),
--      };
+             <g filter={shadow} transform="translate(60 10.8) scale(1.38)">
+               <path d={DOVE} fill="#fff" stroke="#9fc4e0" strokeWidth="0.45" />
+               <circle cx="0" cy="-1.6" r="0.55" fill="#3a5a78" />
+@@ -419,26 +372,10 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
+           </>
+         ),
+       };
 -    case "dormition-lilies":
 -      // The white lilies of the Theotokos rising at both sides of a soft gold ring.
 -      return {
@@ -1049,7 +522,7 @@ index db34e991c..6229a19a9 100644
  const FINE_FROM = 56;
  
  /** The frame alone, sized to sit over an avatar `size` pixels wide. */
-@@ -469,20 +333,10 @@ export function AvatarFrame({ decoration, size }: { decoration: string | null |
+@@ -469,20 +406,10 @@ export function AvatarFrame({ decoration, size }: { decoration: string | null |
          <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
            <Stops stops={GOLD} />
          </linearGradient>
@@ -1158,10 +631,10 @@ index 000000000..9594bf692
 +  );
 +}
 diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
-index 38fc0ac93..1f7857ce5 100644
+index 5d35d54a1..1ca2f1e47 100644
 --- a/components/community/profile/ProfileCard.tsx
 +++ b/components/community/profile/ProfileCard.tsx
-@@ -41,8 +41,9 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
+@@ -41,8 +41,9 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
   *
   * Laid out as the owner picked it, r3-28 A, "fade and doors" (notes 75 and
   * 81, 2026-10-31; Homebase/boards/purify-master/variants/r3-28-profile.html):
@@ -1173,7 +646,7 @@ index 38fc0ac93..1f7857ce5 100644
   * name in Lora; the status as one quiet line; Follow; then the doors
   * (ProfileDoors.tsx). No streak (refinement 4: a count of days kept, shown to
   * everyone, runs against "on prayer, no figures"), and no status bubble.
-@@ -51,7 +52,7 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
+@@ -51,7 +52,7 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
   * black, white and four greys, a Plus member's the Church's colours and gold
   * (lib/profile/cosmetics.ts). This file draws what it is given, and the
   * server gives a free reader the greys alone (visibleCosmetics); nothing
@@ -1252,7 +725,7 @@ index 38fc0ac93..1f7857ce5 100644
    const beside = Boolean(profile.handle && afterHandle);
    return (
      <div className="relative flex flex-col items-center text-center">
-@@ -231,7 +233,7 @@ export function ProfileFace({
+@@ -231,14 +233,15 @@ export function ProfileFace({
          size={compact ? 64 : 100}
          ring={5}
          decoration={profile.cosmetics.decoration}
@@ -1261,7 +734,17 @@ index 38fc0ac93..1f7857ce5 100644
        />
        <Name
          id={nameAs === "h2" ? "profile-name" : undefined}
-@@ -393,7 +395,8 @@ function usePatron(slug: string, locale: string): { icon: string | null; nameDay
+         // The size before the leading: a later text size takes a line height
+-        // with it in the class merge (lib/cn.ts).
++        // with it in the class merge (lib/cn.ts). Its capitals stand 24px under
++        // the picture (18 on a small card), and 8 or more under the lowest frame.
+         className={cn(
+-          compact ? "mt-3 text-[21px]" : "mt-4 text-[27px]",
++          compact ? "mt-[14px] text-[21px]" : "mt-[19px] text-[27px]",
+           "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 break-words font-serif leading-[1.1] tracking-[-0.2px] text-paper",
+         )}
+         // Lora at 600, as the sheet sets it: the sitewide heading rule is 700.
+@@ -393,7 +396,8 @@ function usePatron(slug: string, locale: string): { icon: string | null; nameDay
      let live = true;
      void import("@/lib/profile/patron").then((m) => {
        const facts = m.patronFacts(slug);
@@ -1272,19 +755,17 @@ index 38fc0ac93..1f7857ce5 100644
      return () => {
        live = false;
 diff --git a/components/community/profile/ProfileEditor.tsx b/components/community/profile/ProfileEditor.tsx
-index c50655c21..a5c4ea46c 100644
+index 8900915f5..574f04e23 100644
 --- a/components/community/profile/ProfileEditor.tsx
 +++ b/components/community/profile/ProfileEditor.tsx
-@@ -7,7 +7,8 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
+@@ -7,6 +7,7 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
  import { CommunityAvatar } from "@/components/community/CommunityAvatar";
  import { ProfileAboutDoor, ProfileBanner, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
  import { Medal } from "@/components/community/profile/ProfileBadges";
--import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 +import { FACE, FACE_FITS, PIECES, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
-+import { ProfileEffect, effectFoot } from "@/components/community/profile/ProfileEffect";
+ import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
  import { ClergyRequestCard } from "@/components/community/profile/ClergyRequestCard";
  import { SaveStrip } from "@/components/community/profile/SaveStrip";
- import { SocialLinkIcon } from "@/components/community/profile/SocialLinkIcon";
 @@ -122,6 +123,12 @@ const PLUS_KEYS: readonly (keyof Draft)[] = ["decoration", "effect", "nameColor"
   */
  const NO_BANNER = "#3a3a40";
@@ -1358,7 +839,7 @@ index c50655c21..a5c4ea46c 100644
        : {
            ...fresh,
            bannerColor: bannerTried ? draft.bannerColor : fresh.bannerColor,
-@@ -475,29 +503,31 @@ export function ProfileEditor() {
+@@ -475,14 +503,16 @@ export function ProfileEditor() {
    }
  
    const surface = profileSurface(cosmetics);
@@ -1377,17 +858,7 @@ index c50655c21..a5c4ea46c 100644
    const previewCard = (
      <div
        className={cn("relative overflow-hidden rounded-2xl border shadow-xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
-       style={surface.style}
-     >
--      <ProfileEffect effect={cosmetics.effect} quiet />
--      <div className="relative z-10 px-4 pb-5 pt-10">
--        <ProfileTop cosmetics={cosmetics} height={240} />
-+      <ProfileTop cosmetics={cosmetics} height={240} />
-+      <ProfileEffect effect={cosmetics.effect} quiet compact />
-+      <div className="relative z-10 px-4 pb-5 pt-10" style={{ marginBottom: effectFoot(cosmetics.effect) }}>
-         <ProfileFace profile={preview} nameAs="p" compact />
-         <div className="mt-5">
-           {/* Your own card shows all of it even while it is private: the preview shows what you are hiding. */}
+@@ -497,7 +527,7 @@ export function ProfileEditor() {
            <ProfileAboutDoor profile={{ ...preview, private: false }} />
          </div>
        </div>
@@ -1657,7 +1128,7 @@ index c50655c21..a5c4ea46c 100644
 -      )}
 -    >
 -      <span className="flex h-12 items-center justify-center">{children}</span>
--      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
+-      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80">{label}</span>
 -      {note ? <span className="w-full text-center font-sans text-eyebrow leading-tight text-paper/60">{note}</span> : null}
 -    </button>
 -  );
@@ -1667,498 +1138,28 @@ index c50655c21..a5c4ea46c 100644
  function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (on: boolean) => void }) {
    return (
 diff --git a/components/community/profile/ProfileEffect.tsx b/components/community/profile/ProfileEffect.tsx
-index 241938683..2ffdb2117 100644
+index 241938683..cbf3521eb 100644
 --- a/components/community/profile/ProfileEffect.tsx
 +++ b/components/community/profile/ProfileEffect.tsx
-@@ -1,168 +1,281 @@
- "use client";
- 
--import type { CSSProperties } from "react";
-+import { useId, type CSSProperties } from "react";
- 
-+import { candle, crystal, drift, lamp, leafFlake, river, smoke } from "@/components/community/profile/art/effects";
- import { cn } from "@/lib/cn";
- import { isEffect, type Effect } from "@/lib/profile/cosmetics";
- 
- /**
-- * Profile effects, a Purify Plus cosmetic, after Discord's: a layer of light
-- * over the whole profile card, behind the words. Incense rising, gold dust
-- * drifting down, the warm breath of candlelight, snow, and by their seasons
-- * the light of Pascha rising and the waters of the Jordan falling.
-+ * Profile effects, a Purify Plus cosmetic: something the Church knows, drawn
-+ * on the profile card behind the words. The lamp that hangs before the icons,
-+ * incense going up, gold leaf coming down, snow that lies at the foot, and by
-+ * their seasons the candles of Pascha and the waters of the Jordan.
-  *
-- * Redrawn in 1.8 as the owner's sheet r3-28b draws them (notes 75 and 81):
-- * near and far, larger and softer particles in front (`n`), small sharp ones
-- * behind, so the card has depth; and on a profile (`quiet`) the falling and
-- * rising ones thin out below the name and the status, so the words stay
-- * clean (app/globals.css, .pfx-quiet). The colours are the stylesheet's
-- * ("Profile effects"), where the Plus cosmetics keep their gold.
-+ * Redrawn for note 54 ("revamped seasonal and profile effects designs"): each
-+ * was a handful of small lit specks, and a reader saw one or two of them. Each
-+ * is a thing now, with its own edges, and none spills light round itself.
-  *
-- * Built from a handful of spans moved by CSS: transform and opacity only,
-- * behind the content and catching no pointer. Under the motion switch every
-- * particle holds still where it rests, so the effect stays as decoration
-- * and nothing moves.
-+ * On a card (`quiet`) a piece stands where the words are not: the lamp, the
-+ * smoke, the leaf and the crystals beside the picture, in front of a banner;
-+ * the candles, the river and the lying snow at the foot, in room of their own
-+ * (EFFECT_FOOT). Where the card's words scroll, the two are drawn apart
-+ * (`part`): what hangs beside the picture goes up with it, what stands at the
-+ * foot stays (ProfileViewer.tsx). In a tile it is the same piece at the
-+ * tile's own size.
-  *
-- * Positions come from a fixed table rather than Math.random, so a card looks
-- * the same on every render and in every screenshot.
-+ * SVG moved by CSS: transform and opacity only, behind the words, catching no
-+ * pointer. Still, it is the piece at its best: every candle lit, the snow
-+ * lying, the smoke whole. The places come from tables, never Math.random, so
-+ * a card looks the same on every render and in every screenshot.
-  */
- 
--type Particle = {
--  left: number;
--  top?: number;
--  /** Seconds a pass takes, and the negative delay that has it already under way. */
--  d: number;
--  delay: number;
--  dx?: number;
--  /** The peak opacity of a wisp. */
--  o?: number;
--  /** Its size in px, or a wisp's scale. */
--  s?: number;
--  /** Near: larger and softer, in front. */
--  n?: 1;
--  /** The other colour of two (Pascha's gold beside its red). */
--  c?: 1;
--  /** Held where it is: the faint ground under the candlelight. */
--  still?: 1;
-+/** The room an effect stands in at the card's foot, in px, under the last of the words. */
-+export const EFFECT_FOOT: Partial<Record<Effect, number>> = {
-+  "paschal-embers": 108,
-+  "theophany-drops": 100,
-+  snowfall: 40,
- };
- 
--// Hand-placed, not generated: spread across the width, staggered in time
--// with negative delays so the card opens with the effect already under way.
--// The counts and the times are the sheet's.
--const LAYOUT: Record<Effect, Particle[]> = {
--  // Six soft wisps rise from the foot, widening and thinning, 7 to 9 s each.
--  incense: [
--    { left: 8, d: 8.5, delay: -1, dx: 14, o: 0.6, s: 1.2 },
--    { left: 22, d: 7.2, delay: -4.5, dx: -10, o: 0.48, s: 1.6, n: 1 },
--    { left: 38, d: 9, delay: -2.6, dx: 18, o: 0.56, s: 1.35 },
--    { left: 55, d: 8, delay: -6.2, dx: -14, o: 0.44, s: 1.8, n: 1 },
--    { left: 70, d: 7.6, delay: -0.4, dx: 12, o: 0.6, s: 1.4 },
--    { left: 86, d: 8.8, delay: -3.4, dx: -16, o: 0.52, s: 1.15 },
--  ],
--  // Ten specks drift down the card, 9 to 12.5 s each, each with its own small light.
--  "gold-dust": [
--    { left: 6, top: 4, d: 9, delay: -2, dx: 10, s: 3, n: 1 },
--    { left: 15, top: 30, d: 11, delay: -7, dx: -8, s: 2 },
--    { left: 27, top: 12, d: 10, delay: -4, dx: 6, s: 3, n: 1 },
--    { left: 36, top: 52, d: 12, delay: -9, dx: -6, s: 1.6 },
--    { left: 47, top: 8, d: 9.5, delay: -1, dx: 8, s: 2.5 },
--    { left: 58, top: 38, d: 11.5, delay: -5.5, dx: -10, s: 1.6 },
--    { left: 66, top: 18, d: 10, delay: -3, dx: 6, s: 3, n: 1 },
--    { left: 77, top: 46, d: 12.5, delay: -8, dx: -4, s: 2 },
--    { left: 85, top: 6, d: 9, delay: -6, dx: 8, s: 2.5 },
--    { left: 94, top: 28, d: 11, delay: -2.5, dx: -8, s: 1.6 },
--  ],
--  // Two pools of warm light breathe at the foot, every 3.4 and 4.1 s, over a faint still ground.
--  candlelight: [
--    { left: 20, d: 0, delay: 0, still: 1 },
--    { left: -12, d: 3.4, delay: -0.6 },
--    { left: 62, d: 4.1, delay: -1.9, c: 1 },
--  ],
--  // Eleven sparks of red and gold rise from the foot, 6 to 8 s each.
--  "paschal-embers": [
--    { left: 6, d: 6.5, delay: -1, dx: 16, s: 4, n: 1 },
--    { left: 15, d: 7.5, delay: -4, dx: -12, s: 3, c: 1 },
--    { left: 24, d: 6, delay: -2.5, dx: 10, s: 2 },
--    { left: 33, d: 8, delay: -6, dx: -14, s: 4, c: 1, n: 1 },
--    { left: 42, d: 7, delay: -0.5, dx: 12, s: 3 },
--    { left: 51, d: 6.5, delay: -3.5, dx: -10, s: 2, c: 1 },
--    { left: 60, d: 7.5, delay: -5, dx: 14, s: 3 },
--    { left: 69, d: 6, delay: -1.5, dx: -12, s: 4, c: 1, n: 1 },
--    { left: 78, d: 8, delay: -4.5, dx: 10, s: 2 },
--    { left: 87, d: 7, delay: -2, dx: -14, s: 4, c: 1, n: 1 },
--    { left: 95, d: 6.5, delay: -5.5, dx: 8, s: 3 },
--  ],
--  // Eleven bright drops fall quickly, 3 to 4 s each.
--  "theophany-drops": [
--    { left: 5, top: 4, d: 3.2, delay: -0.4, n: 1 },
--    { left: 14, top: 30, d: 3.8, delay: -2.2 },
--    { left: 23, top: 12, d: 3, delay: -1.1 },
--    { left: 32, top: 48, d: 4, delay: -3, n: 1 },
--    { left: 41, top: 8, d: 3.4, delay: -0.9 },
--    { left: 50, top: 36, d: 3.6, delay: -2.6 },
--    { left: 59, top: 20, d: 3.1, delay: -1.6, n: 1 },
--    { left: 68, top: 52, d: 3.9, delay: -3.4 },
--    { left: 77, top: 6, d: 3.3, delay: -0.2 },
--    { left: 86, top: 28, d: 3.7, delay: -2.9, n: 1 },
--    { left: 95, top: 16, d: 3.2, delay: -1.3 },
--  ],
--  // Ten flakes fall slowly and lean, 11 to 15 s each.
--  snowfall: [
--    { left: 4, top: 6, d: 12, delay: -3, dx: 12, s: 4 },
--    { left: 13, top: 40, d: 14, delay: -9, dx: -10, s: 3 },
--    { left: 24, top: 18, d: 11, delay: -6, dx: 14, s: 5, n: 1 },
--    { left: 33, top: 58, d: 15, delay: -12, dx: -8, s: 3 },
--    { left: 44, top: 10, d: 12.5, delay: -1.5, dx: 10, s: 4 },
--    { left: 55, top: 34, d: 13.5, delay: -7.5, dx: -12, s: 2 },
--    { left: 64, top: 22, d: 11.5, delay: -4.5, dx: 8, s: 5, n: 1 },
--    { left: 75, top: 50, d: 14.5, delay: -10.5, dx: -6, s: 3 },
--    { left: 84, top: 8, d: 12, delay: -2, dx: 12, s: 4 },
--    { left: 93, top: 30, d: 13, delay: -8, dx: -10, s: 2 },
--  ],
--};
-+/** The room to keep at a card's foot for the effect it wears. */
-+export const effectFoot = (effect: string | null | undefined): number => (isEffect(effect) ? (EFFECT_FOOT[effect] ?? 0) : 0);
-+
-+/**
-+ * Where what falls has gone, in px from the layer's top: before the doors on a card, before the first panel on a small
-+ * one (which lets what is behind it through), and at the plate's own foot in a tile (PieceTile.tsx, 108px).
-+ */
-+const END = { card: 276, small: 214, tile: 108 };
-+/** How far above the layer a thing begins, and how far below its end it is let go. */
-+const ABOVE = 24;
-+const BELOW = 10;
-+
-+/**
-+ * A thing that falls: how far along (%), how far down it rests (px), its size, how long the whole way down takes (s),
-+ * its drawing and its sway (px). It begins at its rest, so the first moment is the still picture. Those whose lanes
-+ * touch take the same time, so none ever comes down over another, and the card is as full at any moment as at the first.
-+ */
-+type Falls = { x: number; y: number; s: number; d: number; k?: number; dx?: number };
-+
-+// Gold leaf: a large flake each side of the picture, the small ones about it.
-+const LEAF: Falls[] = [
-+  { x: 10, y: 40, s: 11, d: 25, k: 4, dx: 8 },
-+  { x: 8, y: 132, s: 7.5, d: 25, k: 16, dx: 8 },
-+  { x: 6, y: 236, s: 5.6, d: 25, k: 21, dx: 8 },
-+  { x: 27, y: 22, s: 4, d: 21, k: 3, dx: -6 },
-+  { x: 24, y: 84, s: 6, d: 21, k: 8, dx: -8 },
-+  { x: 19, y: 184, s: 4.4, d: 21, k: 12, dx: -6 },
-+  { x: 76, y: 32, s: 6.4, d: 22, k: 10, dx: -8 },
-+  { x: 75, y: 124, s: 4.6, d: 22, k: 6, dx: 6 },
-+  { x: 71, y: 206, s: 3.6, d: 22, k: 20, dx: 6 },
-+  { x: 91, y: 78, s: 10, d: 26, k: 9, dx: -8 },
-+  { x: 86, y: 168, s: 7, d: 26, k: 2, dx: -6 },
-+  { x: 95, y: 226, s: 4.4, d: 26, k: 15, dx: -6 },
-+];
-+// In a tile the last of a set rest just past its edges, out of sight, so there is always one on its way in.
-+const LEAF_TILE: Falls[] = [
-+  { x: 27, y: 29, s: 12, d: 13, k: 4, dx: 4 },
-+  { x: 66, y: 24, s: 7, d: 13, k: 10, dx: -4 },
-+  { x: 50, y: 54, s: 13, d: 13, k: 9, dx: -4 },
-+  { x: 16, y: 63, s: 5.4, d: 13, k: 12, dx: 4 },
-+  { x: 84, y: 53, s: 5, d: 13, k: 6, dx: -4 },
-+  { x: 30, y: 89, s: 8.4, d: 13, k: 16, dx: 4 },
-+  { x: 74, y: 85, s: 10.4, d: 13, k: 2, dx: -4 },
-+  { x: 52, y: 117, s: 8, d: 13, k: 20, dx: 4 },
-+  { x: 20, y: -13, s: 10, d: 13, k: 9, dx: 4 },
-+  { x: 84, y: -5, s: 4.6, d: 13, k: 3, dx: -4 },
-+];
-+
-+// Snow in three depths: crystals near, small ones behind them, and far flakes that are only round.
-+const SNOW: Falls[] = [
-+  { x: 14, y: 46, s: 11, d: 23, k: 0, dx: 12 },
-+  { x: 7, y: 152, s: 8, d: 23, k: 1, dx: 12 },
-+  { x: 11, y: 256, s: 7, d: 23, k: 2, dx: 12 },
-+  { x: 87, y: 66, s: 12, d: 24, k: 2, dx: -12 },
-+  { x: 77, y: 176, s: 9, d: 24, k: 0, dx: -12 },
-+  { x: 82, y: 276, s: 7.5, d: 24, k: 1, dx: -12 },
-+  { x: 27, y: 22, s: 5, d: 29, k: 1, dx: 8 },
-+  { x: 24, y: 112, s: 5.4, d: 29, k: 0, dx: 8 },
-+  { x: 20, y: 214, s: 5.4, d: 29, k: 2, dx: 8 },
-+  { x: 74, y: 26, s: 5.4, d: 30, k: 1, dx: -8 },
-+  { x: 95, y: 128, s: 5, d: 30, k: 0, dx: -8 },
-+  { x: 91, y: 238, s: 5, d: 30, k: 1, dx: -8 },
-+];
-+const SNOW_FAR: Falls[] = [
-+  [5, 18], [19, 74], [32, 44], [10, 98], [29, 168], [4, 208], [35, 14], [67, 12], [80, 48], [94, 30], [72, 92], [78, 146], [96, 182], [70, 222], [12, 262], [86, 274], [40, 268], [61, 286],
-+].map(([x, y], i) => ({ x, y, s: 1 + (i % 3) * 0.28, d: 36 + (i % 3) * 2, dx: i % 2 ? 6 : -6 }));
-+const SNOW_TILE: Falls[] = [
-+  { x: 28, y: 29, s: 12, d: 13, k: 0, dx: 4 },
-+  { x: 70, y: 43, s: 10.5, d: 13, k: 2, dx: -4 },
-+  { x: 42, y: 65, s: 7, d: 13, k: 1, dx: 4 },
-+  { x: 74, y: 112, s: 9, d: 13, k: 0, dx: -4 },
-+  { x: 24, y: -13, s: 10, d: 13, k: 2, dx: 4 },
-+  { x: 60, y: 15, s: 5, d: 13, k: 1, dx: 4 },
-+  { x: 14, y: 59, s: 5, d: 13, k: 0, dx: -4 },
-+  { x: 88, y: 71, s: 5, d: 13, k: 1, dx: -4 },
-+  { x: 46, y: 109, s: 5, d: 13, k: 0, dx: 4 },
-+];
-+const SNOW_TILE_FAR: Falls[] = [[12, 13], [48, 37], [84, 19], [52, 84], [24, 80], [76, 80], [92, 48], [38, 11]].map(([x, y], i) => ({ x, y, s: 1 + (i % 3) * 0.25, d: 20, dx: i % 2 ? 3 : -3 }));
- 
--/** Effects whose particles cross the whole card, and so thin out behind the words on a profile. */
--const CROSSING: readonly Effect[] = ["gold-dust", "snowfall", "theophany-drops", "paschal-embers"];
-+/** The candles of Pascha: how far along (%), how tall the wax is, and its lean. */
-+const CANDLES: readonly (readonly [number, number, number])[] = [
-+  [6.6, 64, -1], [15, 50, 0.6], [24, 58, 0], [32.8, 44, 0.8], [41.4, 52, -0.6], [50, 61, 0], [58.6, 47, 0.6], [67.4, 55, -0.8], [76.2, 43, 0], [85.2, 57, 0.8], [93.4, 49, 1],
-+];
-+const CANDLES_TILE: readonly (readonly [number, number, number])[] = [[13, 34, -1], [31.5, 48, 0], [50, 40, 0.6], [68.5, 54, 0], [87, 38, 1]];
-+
-+const Svg = ({ w, h, box, art, className, style }: { w: number | string; h: number | string; box: string; art: string; className?: string; style?: CSSProperties }) => (
-+  <svg width={w} height={h} viewBox={box} className={className} style={style} focusable="false" dangerouslySetInnerHTML={{ __html: art }} />
-+);
-+
-+/** One thing on its way down. A card grows as its profile comes, so it is placed by a transform (specksPlaced.test.ts). */
-+function Falling({ p, end, className, children }: { p: Falls; end: number; className?: string; children: React.ReactNode }) {
-+  return (
-+    <span
-+      className={cn("pfx-p pfx-fall", className)}
-+      style={
-+        {
-+          insetInlineStart: `${p.x}%`,
-+          "--y": `${p.y}px`,
-+          "--dx": `${p.dx ?? 0}px`,
-+          "--d": `${p.d}s`,
-+          "--delay": `${(-((p.y + ABOVE) / (end + ABOVE + BELOW)) * p.d).toFixed(2)}s`,
-+        } as CSSProperties
-+      }
-+    >
-+      {children}
-+    </span>
-+  );
-+}
-+
-+/** What stands at the card's foot, and what hangs beside the picture: the snow does both. */
-+const AT_FOOT: readonly Effect[] = ["paschal-embers", "theophany-drops", "snowfall"];
-+const AT_TOP: readonly Effect[] = ["candlelight", "incense", "gold-dust", "snowfall"];
-+type Part = "top" | "foot";
- 
- export function ProfileEffect({
-   effect,
+@@ -129,14 +129,14 @@ export function ProfileEffect({
    quiet = false,
-+  compact = false,
-+  part,
  }: {
    effect: string | null | undefined;
 -  /** On a profile: thin out behind the name, the status and what follows. */
-+  /** On a profile's card, behind its words. Without it: the piece in a tile, at the tile's size. */
++  /** On a profile: thin out behind the name, the status and what follows. Without it: in a tile, the card made small. */
    quiet?: boolean;
-+  /** On a small card (ProfileFace, compact), whose words begin higher. */
-+  compact?: boolean;
-+  /** Only what hangs beside the picture, or only what stands at the foot. */
-+  part?: Part;
  }) {
-+  const raw = useId();
    if (!isEffect(effect)) return null;
-+  const top = part !== "foot" && AT_TOP.includes(effect);
-+  const foot = part !== "top" && AT_FOOT.includes(effect);
-+  if (!top && !foot) return null;
-+  // React ids carry characters that url(#...) does not accept.
-+  const id = `px${raw.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-+  const tile = !quiet;
-+  const end = tile ? END.tile : compact ? END.small : END.card;
    return (
      <div
        aria-hidden="true"
 -      className={cn("pfx", `pfx-${effect}`, quiet && CROSSING.includes(effect) && "pfx-quiet")}
-+      className={cn("pfx", `pfx-${effect}`, tile ? "pfx-tile" : "pfx-quiet")}
-+      style={{ "--above": `${-ABOVE}px`, "--end": `${end}px`, "--below": `${end + BELOW}px` } as CSSProperties}
++      className={cn("pfx", `pfx-${effect}`, quiet ? CROSSING.includes(effect) && "pfx-quiet" : "pfx-tile")}
        data-effect={effect}
        // Said to the guardrails' measure (scripts/mock-check.mjs), which reads only what the page says.
        data-mock-allow="gold mirror"
--      data-mock-why="a Plus profile effect: gold is allowed on a Plus member's profile (noGold.test.ts), and its specks, placed from the start, drift as decoration, so two measures never find them in one place"
-+      data-mock-why="a Plus profile effect: gold is allowed on a Plus member's profile (noGold.test.ts), and its things, placed from the start, are drawn art and drift as decoration, so two measures never find them in one place"
-     >
--      {LAYOUT[effect].map((p, i) => (
--        <span
--          key={i}
--          className={cn("pfx-p", p.top !== undefined && "pfx-at", p.n && "pfx-near", p.c && "pfx-alt", p.still && "pfx-still")}
--          style={
--            {
--              insetInlineStart: `${p.left}%`,
--              // How far down, in hundredths of the layer: placed by a transform
--              // where the browser can (app/globals.css, .pfx-at), so a card
--              // growing under it never moves it in layout.
--              ...(p.top !== undefined ? { "--top": p.top } : {}),
--              ...(p.s !== undefined && effect !== "incense" ? { width: p.s, height: p.s } : {}),
--              "--d": `${p.d}s`,
--              "--delay": `${p.delay}s`,
--              "--dx": `${p.dx ?? 0}px`,
--              "--o": p.o ?? 0.3,
--              ...(effect === "incense" ? { "--s": p.s ?? 1 } : {}),
--            } as CSSProperties
--          }
--        />
--      ))}
-+      <Piece effect={effect} id={id} tile={tile} end={end} top={top} foot={foot} />
-     </div>
-   );
- }
-+
-+function Piece({ effect, id, tile, end, top, foot }: { effect: Effect; id: string; tile: boolean; end: number; top: boolean; foot: boolean }) {
-+  switch (effect) {
-+    case "candlelight": {
-+      const l = lamp(id);
-+      const k = tile ? 0.55 : 0.78;
-+      return (
-+        <span className="pfx-p pfx-lamp">
-+          <Svg w={l.w * k} h={l.h * k} box={`0 0 ${l.w} ${l.h}`} art={l.art} className="overflow-visible" />
-+        </span>
-+      );
-+    }
-+    case "paschal-embers":
-+      return (tile ? CANDLES_TILE : CANDLES).map(([x, h, lean], i) => {
-+        const c = candle(`${id}c${i}`, h, lean, i % 3 === 1);
-+        return (
-+          <span key={i} className="pfx-p pfx-foot pfx-candle" style={{ insetInlineStart: `${x}%`, "--i": i } as CSSProperties}>
-+            <Svg w={c.w} h={c.h} box={`0 0 ${c.w} ${c.h}`} art={c.art} className="overflow-visible" />
-+          </span>
-+        );
-+      });
-+    case "theophany-drops": {
-+      const [W, H, k] = tile ? [260, 46, 0.6] : [640, 104, 1];
-+      return (
-+        <span className="pfx-p pfx-foot pfx-river" style={{ width: W, height: H }}>
-+          {river(id, W, H, k).map((r, i) => (
-+            <Svg key={i} w={r.w} h={r.h} box={`0 ${r.y} ${r.w} ${r.h}`} art={r.art} className="pfx-row" style={{ "--at": `${r.y}px`, "--p": `${-r.P}px`, "--d": `${(7 + i * 1.6).toFixed(1)}s` } as CSSProperties} />
-+          ))}
-+        </span>
-+      );
-+    }
-+    case "incense": {
-+      const [W, H] = [128, 360];
-+      const threads = tile ? [[3, "a", 34]] : [[3, "a", 0], [11, "b", 0]];
-+      return (
-+        <span className="pfx-air">
-+          {threads.map(([seed, which], i) => (
-+            <span key={i} className={cn("pfx-p pfx-thread", `pfx-thread-${which}`)}>
-+              <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false" className="size-full overflow-visible">
-+                <g className="pfx-smoke" dangerouslySetInnerHTML={{ __html: smoke(seed as number, W, H) }} />
-+              </svg>
-+            </span>
-+          ))}
-+        </span>
-+      );
-+    }
-+    case "gold-dust":
-+      return (
-+        <span className="pfx-air">
-+          {(tile ? LEAF_TILE : LEAF).map((p, i) => (
-+            <Falling key={i} p={p} end={end}>
-+              <Svg w={p.s * 2.4} h={p.s * 2.4} box="-12 -12 24 24" art={leafFlake(p.k ?? 1, 11)} className="pfx-turn overflow-visible" />
-+            </Falling>
-+          ))}
-+        </span>
-+      );
-+    case "snowfall": {
-+      const H = tile ? 15 : 40;
-+      const W = tile ? 100 : 360;
-+      return (
-+        <>
-+          {top ? (
-+            <span className="pfx-air">
-+              {(tile ? SNOW_TILE_FAR : SNOW_FAR).map((p, i) => (
-+                <Falling key={`f${i}`} p={p} end={end} className="pfx-far">
-+                  <Svg w={p.s * 2} h={p.s * 2} box="-1 -1 2 2" art={'<circle r="1" fill="#dfe7f0"/>'} />
-+                </Falling>
-+              ))}
-+              {(tile ? SNOW_TILE : SNOW).map((p, i) => (
-+                <Falling key={i} p={p} end={end} className={p.s < 6 ? "pfx-mid" : undefined}>
-+                  <Svg
-+                    w={p.s * 2.2}
-+                    h={p.s * 2.2}
-+                    box="-11 -11 22 22"
-+                    art={`<path d="${crystal((p.k ?? 0) as 0 | 1 | 2, 10)}" fill="none" stroke="#fff" stroke-width="${p.s < 6 ? 1.5 : 1.05}" stroke-linecap="round" stroke-linejoin="round"/>`}
-+                    className="pfx-turn overflow-visible"
-+                  />
-+                </Falling>
-+              ))}
-+            </span>
-+          ) : null}
-+          {foot ? (
-+            <span className="pfx-p pfx-foot pfx-drift">
-+              <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false" className="size-full" dangerouslySetInnerHTML={{ __html: drift(W, H, tile ? 0.4 : 1) }} />
-+            </span>
-+          ) : null}
-+        </>
-+      );
-+    }
-+  }
-+}
-diff --git a/components/community/profile/ProfileViewer.tsx b/components/community/profile/ProfileViewer.tsx
-index 9e2e3b949..088607803 100644
---- a/components/community/profile/ProfileViewer.tsx
-+++ b/components/community/profile/ProfileViewer.tsx
-@@ -19,7 +19,7 @@ import {
-   surfaceClass,
- } from "@/components/community/profile/ProfileCard";
- import { ProfileDoors } from "@/components/community/profile/ProfileDoors";
--import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
-+import { ProfileEffect, effectFoot } from "@/components/community/profile/ProfileEffect";
- import { SymbolText } from "@/components/community/SymbolText";
- import { useTranslate } from "@/components/i18n/MessagesProvider";
- import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-@@ -84,6 +84,9 @@ type Loaded =
-   | { state: "ok"; profile: PublicProfile }
-   | { state: "missing" | "unavailable" | "error" };
- 
-+/** Where the card's words go out, above what an effect has at its foot. */
-+const OUT_AT_FOOT = "linear-gradient(to top, transparent 0, #000 28px)";
-+
- const NO_COSMETICS = {
-   bannerColor: null,
-   bannerUrl: null,
-@@ -414,6 +417,9 @@ export function ProfileViewer({
-   const ready = loaded.state === "ok";
-   const cosmetics = profile?.cosmetics ?? NO_COSMETICS;
-   const surface = profileSurface(cosmetics);
-+  const worn = effectReady && ready ? cosmetics.effect : null;
-+  // The room its effect stands in comes with the profile, not with the effect, so the card grows once.
-+  const foot = ready ? effectFoot(cosmetics.effect) : 0;
-   const mine = Boolean(profile && myHandle && profile.handle === myHandle);
-   const following = followingNow(chosen, relation);
- 
-@@ -570,7 +576,8 @@ export function ProfileViewer({
-         )}
-         style={{ ...surface.style, paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-       >
--        {effectReady && ready ? <ProfileEffect effect={cosmetics.effect} quiet /> : null}
-+        {/* What an effect has at the card's foot stays there; what hangs beside the picture goes up with it, in the body. */}
-+        {worn ? <ProfileEffect effect={worn} quiet part="foot" /> : null}
- 
-         {/* The grab strip over the top edge: on a phone the card drags from
-             here both ways, and from its body when scrolled up. */}
-@@ -592,10 +599,16 @@ export function ProfileViewer({
-           <Close size={15} />
-         </button>
- 
--        <div ref={bodyRef} className="relative z-10 flex-1 overflow-y-auto overscroll-contain scrollbar-thin">
--          {/* The soft light, or the banner fading in once the profile is
--              read (the seed from the feed knows no banner). */}
-+        <div
-+          ref={bodyRef}
-+          className="relative z-10 flex-1 overflow-y-auto overscroll-contain scrollbar-thin"
-+          // The words go out as they come down to the candles, the river or the snow, and never lie on them.
-+          style={foot ? { WebkitMaskImage: OUT_AT_FOOT, maskImage: OUT_AT_FOOT } : undefined}
-+        >
-+          {/* The banner, fading in once the profile is read (the seed from
-+              the feed knows no banner). */}
-           <ProfileTop cosmetics={ready ? cosmetics : NO_COSMETICS} />
-+          {worn ? <ProfileEffect effect={worn} quiet part="top" /> : null}
- 
-           {profile ? (
-             // With no seed from the feed the whole profile arrives at once, after
-@@ -691,6 +704,7 @@ export function ProfileViewer({
-             </div>
-           )}
-         </div>
-+        {foot ? <div aria-hidden className="shrink-0" style={{ height: foot }} /> : null}
-       </div>
- 
-       <ConfirmDialog
 diff --git a/components/community/profile/SaveStrip.tsx b/components/community/profile/SaveStrip.tsx
-index e4a533cfb..8e217e434 100644
+index a7d0e374e..186b1b808 100644
 --- a/components/community/profile/SaveStrip.tsx
 +++ b/components/community/profile/SaveStrip.tsx
 @@ -62,7 +62,7 @@ export function SaveStrip({
@@ -2170,375 +1171,27 @@ index e4a533cfb..8e217e434 100644
        {drawn.text}
      </p>
    );
-diff --git a/components/community/profile/SharedProfile.tsx b/components/community/profile/SharedProfile.tsx
-index fbdb3ad92..49dc35d05 100644
---- a/components/community/profile/SharedProfile.tsx
-+++ b/components/community/profile/SharedProfile.tsx
-@@ -5,15 +5,16 @@ import Link from "next/link";
- import { MedalCase } from "@/components/community/profile/ProfileBadges";
- import { ProfileAboutDoor, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
- import { ProfileDoors } from "@/components/community/profile/ProfileDoors";
--import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
-+import { ProfileEffect, effectFoot } from "@/components/community/profile/ProfileEffect";
- import { useTranslate } from "@/components/i18n/MessagesProvider";
- import { cn } from "@/lib/cn";
- import { profileDoors } from "@/lib/profile/doors";
- import type { PublicProfile } from "@/lib/profile/publicProfile";
-+import { holdStillAway } from "@/lib/ui/stillWhileAway";
- 
- /**
-  * A profile on its own page (app/(app)/u/[handle]): the same card as in
-- * Community (r3-28 A: the light or the banner at the top, the picture, the
-+ * Community (r3-28 A: the banner at the top, the picture, the
-  * name, the status, then About and Badges behind their doors), standing
-  * alone, with the way into Community underneath. The page reads no posts,
-  * so it has no Posts door; Community has them.
-@@ -23,13 +24,16 @@ export function SharedProfile({ profile }: { profile: PublicProfile }) {
-   const surface = profileSurface(profile.cosmetics);
-   return (
-     <div className="mx-auto w-full max-w-[560px]">
-+      {/* Its effect holds still while the card is off screen (lib/ui/stillWhileAway.ts). */}
-       <div
-+        ref={holdStillAway}
-         className={cn("relative overflow-hidden rounded-2xl border shadow-2xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/15")}
-         style={surface.style}
-       >
-+        <ProfileTop cosmetics={profile.cosmetics} />
-         <ProfileEffect effect={profile.cosmetics.effect} quiet />
--        <div className="relative z-10 px-5 pb-6 pt-[50px]">
--          <ProfileTop cosmetics={profile.cosmetics} />
-+        {/* What an effect has at the card's foot stands in room of its own, under the last of the words. */}
-+        <div className="relative z-10 px-5 pb-6 pt-[50px]" style={{ marginBottom: effectFoot(profile.cosmetics.effect) }}>
-           <ProfileFace profile={profile} celebrating={Boolean(profile.nameDay)} />
-           <ProfileDoors
-             doors={profileDoors(profile, { posts: false })}
-diff --git a/components/community/profile/art/effects.ts b/components/community/profile/art/effects.ts
-new file mode 100644
-index 000000000..42e997537
---- /dev/null
-+++ b/components/community/profile/art/effects.ts
-@@ -0,0 +1,298 @@
-+// The six profile effects, drawn (note 54): each a thing the Church knows, with its own edges, and no light spilled
-+// round any of them. SVG as text, worked out once; ProfileEffect.tsx places and moves it.
-+
-+import { blade, even, f, on, RAD, ribbon, seeded, smooth, stops, type Curve, type Pt } from "./strokes";
-+
-+// ── A flame ──────────────────────────────────────────────────────────────
-+
-+/** A flame standing on 0,0, one unit high: its body, the brighter part within, and the pale heart. */
-+const FLAME_BODY = "M0 0C-.13 -.01 -.205 -.12 -.2 -.27C-.192 -.47 -.05 -.62 -.012 -1C.05 -.72 .2 -.5 .205 -.28C.208 -.12 .13 -.01 0 0Z";
-+const FLAME_WITHIN = "M0 -.03C-.1 -.05 -.145 -.15 -.138 -.27C-.128 -.42 -.036 -.53 -.006 -.76C.038 -.57 .14 -.43 .142 -.27C.144 -.14 .1 -.05 0 -.03Z";
-+const FLAME_HEART = "M0 -.07C-.055 -.08 -.082 -.15 -.078 -.23C-.072 -.33 -.022 -.4 0 -.52C.024 -.41 .078 -.33 .08 -.23C.082 -.15 .055 -.08 0 -.07Z";
-+
-+export function flame(id: string, h: number, cls = ""): { defs: string; art: string } {
-+  return {
-+    defs: `<linearGradient id="${id}fa" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#e8641b"], [0.34, "#f79a2c"], [0.78, "#ffc24d"], [1, "#d98a35"]])}</linearGradient><linearGradient id="${id}fb" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#ffc551"], [0.6, "#ffe08a"], [1, "#ffcf6b"]])}</linearGradient>`,
-+    art: `<g class="${cls}" transform="scale(${f(h)})"><path d="${FLAME_BODY}" fill="url(#${id}fa)"/><path d="${FLAME_WITHIN}" fill="url(#${id}fb)"/><path d="${FLAME_HEART}" fill="#fff8e2"/></g>`,
-+  };
-+}
-+
-+// ── Candlelight: the lamp before the icons ───────────────────────────────
-+
-+/** A chain between two points: a link seen flat, the next on its edge. */
-+function chain(a: Pt, b: Pt, step = 3.6, w = 1): string {
-+  const L = Math.hypot(b.x - a.x, b.y - a.y);
-+  const ux = (b.x - a.x) / L;
-+  const uy = (b.y - a.y) / L;
-+  const n = Math.round(L / step);
-+  let d = "";
-+  for (let i = 0; i < n; i++) {
-+    const s = ((i + 0.5) * L) / n;
-+    const x = a.x + ux * s;
-+    const y = a.y + uy * s;
-+    const h = (L / n) * 0.72;
-+    if (i % 2) d += `M${f(x - ux * h)} ${f(y - uy * h)}L${f(x + ux * h)} ${f(y + uy * h)}`;
-+    else {
-+      const nx = -uy * w;
-+      const ny = ux * w;
-+      const p = (k: number, m: number) => `${f(x + ux * h * k + nx * m)} ${f(y + uy * h * k + ny * m)}`;
-+      d += `M${p(-1, 0)}C${p(-1, 1)} ${p(-0.6, 1)} ${p(0, 1)}C${p(0.6, 1)} ${p(1, 1)} ${p(1, 0)}C${p(1, -1)} ${p(0.6, -1)} ${p(0, -1)}C${p(-0.6, -1)} ${p(-1, -1)} ${p(-1, 0)}Z`;
-+    }
-+  }
-+  return d;
-+}
-+
-+/** The lamp, 84 wide and 196 high, hanging from the middle of its top edge. */
-+export function lamp(id: string): { w: number; h: number; art: string } {
-+  const fl = flame(id, 31, "pfx-flame");
-+  const defs = `<defs>${fl.defs}
-+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0">${stops([[0, "#6a4715"], [0.16, "#c6913c"], [0.33, "#fbe7b2"], [0.48, "#d9a650"], [0.72, "#96682a"], [0.9, "#d1a052"], [1, "#6a4715"]])}</linearGradient>
-+<linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0">${stops([[0, "#573a10"], [0.2, "#a87630"], [0.36, "#efcf8c"], [0.52, "#bb883b"], [0.8, "#6f4b18"], [1, "#4a310d"]])}</linearGradient>
-+<linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0">${stops([[0, "#4d060d"], [0.18, "#a31522"], [0.42, "#d8323a"], [0.6, "#b01b28"], [0.86, "#74101a"], [1, "#4d060d"]])}</linearGradient>
-+<linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#f0913a"], [0.4, "#c8322d"], [1, "#6a0a14"]])}</linearGradient></defs>`;
-+  const G = `url(#${id}g)`;
-+  const H = `url(#${id}h)`;
-+  const D = "#3b270a";
-+  // The bowl's flutes, each a leaf from the rim to the foot.
-+  let flutes = "";
-+  for (let i = -3; i <= 3; i++) {
-+    const x0 = 42 + i * 7.6 * Math.cos(i * 0.12);
-+    const P: Curve = [{ x: x0, y: 124 }, { x: x0 + i * 0.5, y: 134 }, { x: 42 + i * 4.6, y: 146 }, { x: 42 + i * 1.5, y: 155 }];
-+    const b = blade(P, (s) => (3.9 - 2.9 * s) * (0.75 + 0.25 * Math.sin(Math.PI * Math.min(1, s * 2.2))), { at: even(5) });
-+    flutes += `<path d="${b.d}" fill="${G}" stroke="${D}" stroke-width=".5" opacity="${f(1 - Math.abs(i) * 0.08)}"/>`;
-+  }
-+  let beads = "";
-+  for (let i = 0; i < 15; i++) {
-+    const a = (i / 14) * 2 - 1;
-+    const x = 42 + 27.6 * Math.sin((a * Math.PI) / 2);
-+    const y = 121.8 + 2.5 * Math.cos((a * Math.PI) / 2);
-+    beads += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.45 - 0.5 * a * a)}"/>`;
-+  }
-+  const art = `${defs}
-+<path d="${chain({ x: 42, y: 15 }, { x: 42, y: 93 }, 3.6, 0.95)}" fill="none" stroke="#7a5420" stroke-width=".8"/>
-+<ellipse cx="42" cy="93" rx="19.4" ry="2.9" fill="#3d070c"/>
-+<g transform="translate(42 97.6)"><path d="M0 2V-6" stroke="#2a1a08" stroke-width="1.5" stroke-linecap="round"/><g transform="translate(0 -4)">${fl.art}</g></g>
-+<path d="M22.6 93C24 107 26.6 117 30 124H54C57.4 117 60 107 61.4 93C57 97 27 97 22.6 93Z" fill="url(#${id}r)"/>
-+<path d="M24.6 100.5C30 103.4 54 103.4 59.4 100.5C58.4 109 56 118 53.4 124H30.6C28 118 25.6 109 24.6 100.5Z" fill="url(#${id}o)" opacity=".8"/>
-+<path d="M22.6 93C27 97 57 97 61.4 93" fill="none" stroke="#ffb3a6" stroke-width=".9" stroke-linecap="round"/><path d="M22.6 93C26 90.2 34 90 36.4 90M47.6 90C50 90 58 90.2 61.4 93" fill="none" stroke="#e0776c" stroke-width=".7" stroke-linecap="round"/>
-+<path d="M27.6 98C28.4 106 29.8 113 32 119" fill="none" stroke="#ffc7bb" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
-+<path d="M56.8 99C56 105 55 109.6 53.8 113.6" fill="none" stroke="#ff9d8f" stroke-width=".8" stroke-linecap="round" opacity=".6"/>
-+<path d="M14.6 119.4C15 133.4 27.6 146.4 38.6 155.4H45.4C56.4 146.4 69 133.4 69.4 119.4Z" fill="${H}" stroke="${D}" stroke-width=".6"/>
-+${flutes}
-+<path d="M12.8 117.2C20 122.4 64 122.4 71.2 117.2C71.6 119.4 71.4 122 70.4 124C62 128.6 22 128.6 13.6 124C12.6 122 12.4 119.4 12.8 117.2Z" fill="${G}" stroke="${D}" stroke-width=".6"/>
-+<g fill="#fdeec4" stroke="#7a5420" stroke-width=".3">${beads}</g>
-+<path d="M12.8 117.2C20 122.4 64 122.4 71.2 117.2" fill="none" stroke="#fff3d2" stroke-width=".8" opacity=".9"/>
-+<path d="M37.2 155H46.8C46.4 157.4 45.2 158.6 44.4 159.8H39.6C38.8 158.6 37.6 157.4 37.2 155Z" fill="${G}" stroke="${D}" stroke-width=".5"/>
-+<ellipse cx="42" cy="163" rx="5.4" ry="3.9" fill="${G}" stroke="${D}" stroke-width=".5"/>
-+<path d="M39.4 166.4H44.6C45 170 43.6 174.6 42 178.4C40.4 174.6 39 170 39.4 166.4Z" fill="${G}" stroke="${D}" stroke-width=".5"/>
-+<circle cx="42" cy="180.4" r="2.1" fill="${G}" stroke="${D}" stroke-width=".5"/>
-+<g fill="none" stroke="#e3b866" stroke-width=".95"><path d="${chain({ x: 40.6, y: 15 }, { x: 15.4, y: 117.4 }, 3.6, 1.15)}"/><path d="${chain({ x: 43.4, y: 15 }, { x: 68.6, y: 117.4 }, 3.6, 1.15)}"/></g>
-+<g fill="${G}" stroke="${D}" stroke-width=".5"><circle cx="14.8" cy="119" r="2.5"/><circle cx="69.2" cy="119" r="2.5"/></g>
-+<path d="${chain({ x: 42, y: -2 }, { x: 42, y: 9 }, 3.7, 1.15)}" fill="none" stroke="#e3b866" stroke-width=".95"/>
-+<path d="M35.4 15.4C35.8 11.6 38.4 8.6 42 8.6C45.6 8.6 48.2 11.6 48.6 15.4C46.4 17 37.6 17 35.4 15.4Z" fill="${G}" stroke="${D}" stroke-width=".5"/>`;
-+  return { w: 84, h: 184, art };
-+}
-+
-+// ── Paschal light: thin candles, lit one from another ────────────────────
-+
-+/** One candle, `h` of wax and its flame above, on a strip 26 wide; its foot goes below the card's edge. The run of wax is on its left, or on its right when `right`. */
-+export function candle(id: string, h: number, lean = 0, right = false): { w: number; h: number; art: string } {
-+  const top = 34;
-+  const H = h + top;
-+  const fl = flame(id, 27, "pfx-flame");
-+  const x = 13;
-+  const head = `M${x - 3.1} ${top + 1.2}C${x - 3} ${top - 0.8} ${x - 1.4} ${top - 1.5} ${x} ${top - 1.3}C${x + 1.6} ${top - 1.6} ${x + 3} ${top - 0.6} ${x + 3.1} ${top + 1.4}`;
-+  const run = `<path d="M${x - 2.6} ${top + 1}C${x - 3.9} ${top + 4} ${x - 3.9} ${top + 9} ${x - 3.3} ${top + 12.4}C${x - 2.6} ${top + 13.6} ${x - 1.9} ${top + 12.4} ${x - 2} ${top + 10.6}C${x - 2.2} ${top + 7} ${x - 1.7} ${top + 3.6} ${x - 1} ${top + 0.6}Z" fill="#ffe3aa"/>`;
-+  return {
-+    w: 26,
-+    h: H,
-+    art: `<defs>${fl.defs}<linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0">${stops([[0, "#9a5f1e"], [0.22, "#e2a552"], [0.42, "#f8d592"], [0.62, "#d39243"], [1, "#7c4814"]])}</linearGradient><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#ffe9b0", 0.95], [0.5, "#ffd07a", 0.5], [1, "#ffd07a", 0]])}</linearGradient></defs><g transform="rotate(${lean} ${x} ${H})"><path d="${head}L${x + 3.5} ${H + 2}H${x - 3.5}Z" fill="url(#${id}w)"/><path d="${head}V${top + 15}H${x - 3.15}Z" fill="url(#${id}t)"/>${right ? `<g transform="matrix(-1 0 0 1 ${2 * x} 0)">${run}</g>` : run}<path d="M${x} ${top}C${x - 0.2} ${top - 2.4} ${x + 0.5} ${top - 4} ${x + 0.2} ${top - 6.4}" fill="none" stroke="#2b1a08" stroke-width="1.15" stroke-linecap="round"/><g transform="translate(${x + 0.1} ${top - 1.5})">${fl.art}</g></g>`,
-+  };
-+}
-+
-+// ── Jordan waters: the river as the icon draws it ─────────────────────────
-+
-+type Row = { P: number; amp: number; y: number; w: number; phase: number; under: number };
-+
-+/**
-+ * One wave of a row, as wide as its period `P`: the water under it down to `foot`, its crest, a line that swells, and
-+ * the finer lines under the crest. Each is a stroke of its own, lifted between one wave and the next, as a graver lifts.
-+ */
-+function wave({ P, amp, y, w, phase, under }: Row, foot: number, tone: string): string {
-+  const x0 = (-phase / (2 * Math.PI)) * P;
-+  const at = (x: number, k: number) => {
-+    const u = (x / P) * 2 * Math.PI + phase;
-+    return y + k - amp * (Math.sin(u) + 0.28 * Math.sin(2 * u + 1.1));
-+  };
-+  const line = (k: number, half: number, gap: number) => {
-+    const pts = Array.from({ length: 15 }, (_, i) => x0 + gap * P + (P * (1 - 2 * gap) * i) / 14).map((x) => ({ x, y: at(x, k) }));
-+    return ribbon(pts, (t) => half * Math.sin(Math.PI * t) ** 0.7 + 0.05);
-+  };
-+  // The water runs a little under the next wave, which is drawn over it: no seam between the two.
-+  const edge = Array.from({ length: 14 }, (_, i) => x0 + (P * i) / 12).map((x) => ({ x, y: at(x, 0) }));
-+  const water = `${smooth(edge)}V${f(foot)}H${f(x0)}Z`;
-+  const fine = Array.from({ length: under }, (_, j) => `<path d="${line((j + 1) * (1.5 + amp * 0.38), w * (0.56 - 0.1 * j), 0.145 + 0.055 * j)}" fill="#a5d2e4" opacity="${f(0.85 - j * 0.17)}"/>`);
-+  return `<path d="${water}" fill="${tone}"/><path d="${line(0, w, 0.015)}" fill="#eaf7fd"/>${fine.join("")}`;
-+}
-+
-+/**
-+ * The river at the card's foot: `W` wide, `H` high; seven rows, the nearer ones wider, over deep blue. A row is a strip
-+ * of its own from `y`, `h` high (the rest of it is under the next), which drifts by one period `P` and is then where it
-+ * began. One wave is drawn and the others are the same one again, which keeps a card light.
-+ */
-+export function river(id: string, W: number, H: number, k = 1): { P: number; y: number; h: number; w: number; art: string }[] {
-+  const small = k <= 0.7;
-+  const R = [
-+    { P: 38, amp: 1.5, y: 7, w: 0.55, under: 1, tone: "#2b6d88" },
-+    { P: 48, amp: 2, y: 16, w: 0.62, under: 1, tone: "#235f7a" },
-+    { P: 60, amp: 2.6, y: 26, w: 0.7, under: 2, tone: "#1c526c" },
-+    { P: 76, amp: 3.2, y: 38, w: 0.8, under: 2, tone: "#16465e" },
-+    { P: 96, amp: 3.9, y: 52, w: 0.92, under: 3, tone: "#113a50" },
-+    { P: 122, amp: 4.7, y: 68, w: 1.05, under: 3, tone: "#0c2f43" },
-+    { P: 154, amp: 5.6, y: 87, w: 1.2, under: 4, tone: "#082536" },
-+  ]
-+    .filter((_, i) => !small || i % 2 === 0)
-+    .map((r, i) => {
-+      const q = small ? 0.62 : k;
-+      return { P: r.P * q, amp: r.amp * q, y: small ? 4 + i * 10.4 : r.y * k, w: small ? r.w * 0.72 : r.w, under: small ? Math.min(2, r.under) : r.under, phase: i * 1.9 + 0.4, tone: r.tone };
-+    });
-+  return R.map((r, i) => {
-+    const next = R[i + 1];
-+    const y = Math.floor(r.y - r.amp * 1.28 - r.w - 1);
-+    const h = Math.ceil(next ? next.y + next.amp * 1.28 + 2 : H) - y;
-+    const w = Math.ceil(W + r.P);
-+    const again = Array.from({ length: Math.ceil(w / r.P) + 2 }, (_, n) => `<use href="#${id}r${i}" x="${f(n * r.P)}"/>`).join("");
-+    return { P: r.P, y, h, w, art: `<defs><g id="${id}r${i}">${wave(r, y + h + 1, r.tone)}</g></defs>${again}` };
-+  });
-+}
-+
-+// ── Incense: threads of smoke ─────────────────────────────────────────────
-+
-+/**
-+ * A thread of smoke `W` wide and `H` high: a sheet of fine lines that starts as one, folds as it climbs and opens at
-+ * the top. Its foot is at the bottom, in the middle.
-+ */
-+export function smoke(seed: number, W: number, H: number, strands = 44): string {
-+  const r = seeded(seed);
-+  const p1 = r() * 1.2;
-+  const p2 = r() * 6.28;
-+  const p3 = r() * 6.28;
-+  const turn = r() < 0.5 ? -1 : 1;
-+  let s = "";
-+  for (let k = 0; k < strands; k++) {
-+    const u = (k / (strands - 1)) * 2 - 1;
-+    const pts: Pt[] = [];
-+    for (let i = 0; i <= 18; i++) {
-+      const t = i / 18; // 0 at the foot
-+      const sway = W * 0.2 * t ** 0.8 * Math.sin(2 * Math.PI * (1.35 * t ** 1.12) + p1) * turn;
-+      const wide = W * (0.008 + 0.235 * t ** 1.5);
-+      const fold = Math.sin(2 * Math.PI * (1.9 * t ** 1.15) + p2 + u * (0.3 + 1.5 * t));
-+      const curl = W * 0.075 * t ** 1.4 * Math.sin(2 * Math.PI * (3.1 * t ** 1.2) + p3 + u * 1.9);
-+      pts.push({ x: W / 2 + sway + wide * u * fold + curl, y: H - H * t });
-+    }
-+    s += `<path d="${smooth(pts)}"/>`;
-+  }
-+  return s;
-+}
-+
-+// ── Gold dust: torn leaf ──────────────────────────────────────────────────
-+
-+/** Gold by how much light a facet turns to the eye, 0 to 1. */
-+const leafTone = (v: number): string => {
-+  const ramp: readonly (readonly [number, readonly [number, number, number]])[] = [
-+    [0, [112, 72, 20]],
-+    [0.3, [168, 116, 38]],
-+    [0.55, [214, 164, 70]],
-+    [0.78, [246, 216, 138]],
-+    [1, [255, 246, 214]],
-+  ];
-+  let k = 0;
-+  while (k < ramp.length - 2 && v > ramp[k + 1][0]) k++;
-+  const [a, ca] = ramp[k];
-+  const [b, cb] = ramp[k + 1];
-+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
-+  return `rgb(${ca.map((x, i) => Math.round(x + (cb[i] - x) * t)).join(" ")})`;
-+};
-+
-+/** A flake of gold leaf about `R` from its middle to its edge: torn all round, creased along its length, every crease catching the light its own way. */
-+export function leafFlake(seed: number, R: number): string {
-+  const r = seeded(seed * 7919);
-+  const n = 8 + Math.floor(r() * 3);
-+  const squash = 0.36 + r() * 0.26;
-+  const rot = r() * 360;
-+  const bend = (r() - 0.5) * R * 0.5;
-+  // Along its length the flake curls, so its outline is a bowed one.
-+  const bow = (x: number, y: number): Pt => ({ x, y: y + bend * (1 - (x / R) ** 2) });
-+  const edge: Pt[] = [];
-+  for (let i = 0; i < n; i++) {
-+    const a = (i / n) * 360 + (r() - 0.5) * 20;
-+    const q = R * (0.7 + r() * 0.36);
-+    const p = { x: q * Math.cos(a * RAD), y: q * Math.sin(a * RAD) * squash };
-+    edge.push(bow(p.x, p.y));
-+    // Between two corners the tear bites in, or leaves a shred.
-+    const a2 = ((i + 0.5) / n) * 360 + (r() - 0.5) * 10;
-+    const q2 = R * (0.62 + r() * 0.34);
-+    edge.push(bow(q2 * Math.cos(a2 * RAD), q2 * Math.sin(a2 * RAD) * squash));
-+  }
-+  // The crease: a few points along the length, each a little off it.
-+  const spine: Pt[] = [-0.5, -0.12, 0.22, 0.56].map((x) => bow(x * R, (r() - 0.5) * R * squash * 0.7));
-+  const near = (p: Pt) => spine.reduce((best, q, i) => (Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(spine[best].x - p.x, spine[best].y - p.y) ? i : best), 0);
-+  const lightA = r() * 360;
-+  let d = "";
-+  const m = edge.length;
-+  for (let i = 0; i < m; i++) {
-+    const a = edge[i];
-+    const b = edge[(i + 1) % m];
-+    const ia = near(a);
-+    const ib = near(b);
-+    const facet = (pts: Pt[]) => {
-+      const c = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length };
-+      const o = spine[ia];
-+      const dir = Math.atan2((c.y - o.y) / squash, c.x - o.x) / RAD;
-+      const v = 0.5 + 0.36 * Math.cos((dir - lightA) * RAD) + (r() - 0.5) * 0.34;
-+      const col = leafTone(v);
-+      d += `<path d="${pts.map((p, j) => `${j ? "L" : "M"}${f(p.x)} ${f(p.y)}`).join("")}Z" fill="${col}" stroke="${col}" stroke-width=".18"/>`;
-+    };
-+    facet([a, b, spine[ia]]);
-+    // Every point of the crease between the two corners is met, so nothing shows through the flake.
-+    const step = ib > ia ? 1 : -1;
-+    for (let j = ia; j !== ib; j += step) facet([b, spine[j + step], spine[j]]);
-+  }
-+  return `<g transform="rotate(${f(rot)})" stroke-linejoin="round">${d}</g>`;
-+}
-+
-+// ── Snowfall ──────────────────────────────────────────────────────────────
-+
-+/** A snow crystal, six arms alike, `R` from its middle to a tip: one of three kinds. */
-+export function crystal(kind: 0 | 1 | 2, R: number): string {
-+  const arm = (a: number) => {
-+    const p = (r: number, off = 0): Pt => {
-+      const c = Math.cos(a * RAD);
-+      const s = Math.sin(a * RAD);
-+      return { x: r * c - off * s, y: r * s + off * c };
-+    };
-+    const L = (u: Pt, v: Pt) => `M${f(u.x)} ${f(u.y)}L${f(v.x)} ${f(v.y)}`;
-+    let d = L(p(0), p(R));
-+    const twigs = kind === 0 ? [[0.36, 0.3], [0.58, 0.27], [0.79, 0.15]] : kind === 1 ? [[0.62, 0.3]] : [[0.5, 0.2], [0.74, 0.24]];
-+    for (const [at, len] of twigs) {
-+      const b = p(R * at);
-+      for (const side of [-1, 1]) d += L(b, p(R * (at + len * 0.5), side * R * len * 0.866));
-+    }
-+    if (kind === 2) d += L(p(R * 0.3), on(R * 0.3, a + 60, 0, 0));
-+    return d;
-+  };
-+  let d = "";
-+  for (let i = 0; i < 6; i++) d += arm(-90 + i * 60);
-+  return d;
-+}
-+
-+/** The snow lying at the foot, `W` wide and `H` high: a far bank and a near one, each with its own shade. */
-+export function drift(W: number, H: number, k = 1): string {
-+  const bank = (ys: readonly number[], fill: string, shade: string | null) => {
-+    const pts = ys.map((y, i) => ({ x: (W * i) / (ys.length - 1), y: y * k }));
-+    const top = smooth(pts);
-+    const under = shade ? smooth(pts.map((p, i) => ({ x: p.x, y: p.y + (5 + 3.4 * Math.sin(i * 1.9)) * k }))) : "";
-+    return `<path d="${top}L${W} ${H + 1}L0 ${H + 1}Z" fill="${fill}"/>${shade ? `<path d="${under}L${W} ${H + 1}L0 ${H + 1}Z" fill="${shade}"/>` : ""}`;
-+  };
-+  return `${bank([17, 9, 5, 9, 16, 20, 15, 8, 4, 8, 15], "#a9bacd", "#8fa2b8")}${bank([22, 25, 22, 16, 13, 17, 24, 27, 23, 19, 21], "#ffffff", "#e3ebf4")}`;
-+}
 diff --git a/components/community/profile/art/frames.ts b/components/community/profile/art/frames.ts
 new file mode 100644
-index 000000000..53be11ce4
+index 000000000..673180b2e
 --- /dev/null
 +++ b/components/community/profile/art/frames.ts
-@@ -0,0 +1,395 @@
-+// The four frames of the seasons (note 54): each one figure on one gold ring, told by its own outline at 40 px.
-+//   Paschal eggs      red eggs from the basket blessed at Pascha, the front one etched with the three-bar cross
+@@ -0,0 +1,244 @@
++// Two of the four frames of the seasons (note 54): each one figure on one gold ring, told by its own outline at 40 px.
 +//   Nativity star     the star of the Nativity icon, in the bands of heaven: thick at the brow, thin at the foot
-+//   Theophany dove    the Spirit coming down as a dove, over the river (Matthew 3:16)
 +//   Dormition lilies  two stems of white lilies, crossed at the foot
-+// No rays and no light round a figure: what shines here is metal, wax and oil, and each shine has its own edge.
++// No rays and no light round a figure: what shines here is metal, and each shine has its own edge.
 +//
 +// Drawn as SVG text over the frame's 120 box (AvatarFrame.tsx), worked out once for each of two sizes: `fine` for a
 +// picture of 56 px and more, and a bolder, plainer one below that. "§" stands where the frame's own id goes. The gold
-+// (`§m`) and the shadow (`§s`) are the frame's. What a figure has twice, a wing or a flower, is written once and used
++// (`§m`) and the shadow (`§s`) are the frame's. What a figure has twice, a flower or a bud, is written once and used
 +// again: a page of posts carries many of these.
 +
 +import type { Decoration } from "@/lib/profile/cosmetics";
 +
 +import { RAD, bez, blade, even, f, on, ribbon, smooth, stops, type Curve, type Pt } from "./strokes";
 +
-+export type SeasonFrame = Extract<Decoration, "pascha-eggs" | "nativity-star" | "theophany-dove" | "dormition-lilies">;
++export type SeasonFrame = Extract<Decoration, "nativity-star" | "dormition-lilies">;
 +type Art = { defs: string; art: string };
 +
 +const DARK = "#5c4115";
@@ -2558,12 +1211,6 @@ index 000000000..53be11ce4
 +const ring = (w: number) =>
 +  `<circle cx="60" cy="60" r="47.3" fill="none" stroke="#2c1e08" stroke-width="${f(w + 0.9)}" opacity=".55"/><circle cx="60" cy="60" r="47.3" fill="none" stroke="url(#§m)" stroke-width="${w}"/>`;
 +
-+/** The three-bar cross of Purify's mark, `h` tall, its foot bar raised on the left. */
-+const cross3 = (y: number, h: number, fill: string) => {
-+  const k = h / 176;
-+  return `<g transform="translate(${f(-50 * k)} ${f(y - 88 * k)}) scale(${k.toFixed(4)})" fill="${fill}"><rect x="43" y="2" width="14" height="172" rx="3"/><rect x="24" y="22" width="52" height="12" rx="3"/><rect x="2" y="56" width="96" height="13" rx="3"/><rect x="24" y="131" width="52" height="12" rx="3" transform="rotate(18 50 137)"/></g>`;
-+};
-+
 +/** A ring that is thick on one side and thin on the other: the disc at `q` of the way from its inner bound to its outer. */
 +const bands = (inner: { cy: number; r: number }, outer: { cy: number; r: number }) => {
 +  const at = (q: number) => ({ cy: inner.cy + (outer.cy - inner.cy) * q, r: inner.r + (outer.r - inner.r) * q });
@@ -2573,47 +1220,6 @@ index 000000000..53be11ce4
 +  };
 +  return { at, disc };
 +};
-+
-+// ── Paschal eggs ──────────────────────────────────────────────────────────
-+
-+const INK = "#ffe6cc";
-+const eggShape = (w: number, a: number, b: number) => `M${f(-w)} 0A${f(w)} ${f(a)} 0 0 1 ${f(w)} 0A${f(w)} ${f(b)} 0 0 1 ${f(-w)} 0Z`;
-+
-+/** The shine of an egg rubbed with oil: a window's light along its shoulder, a sliver with its own edge. */
-+const eggShine = (w: number, a: number) => {
-+  const P = p4([-w * 0.76, -a * 0.14], [-w * 0.74, -a * 0.44], [-w * 0.54, -a * 0.7], [-w * 0.24, -a * 0.84]);
-+  return `<path d="${blade(P, (u) => w * 0.085 * Math.sin(Math.PI * Math.min(0.999, 0.04 + 0.96 * u) ** 1.1) ** 0.8, { at: even(5) }).d}" fill="#ffd9cc" opacity=".82"/>`;
-+};
-+
-+/** A sprig scratched into the dye under the cross, `sx` to the left or the right. */
-+const sprig = (sx: 1 | -1) => {
-+  const P = p4([0, 6.4], [2.2 * sx, 6.3], [4.4 * sx, 4.6], [5.2 * sx, 1.6]);
-+  let s = `<path d="M0 6.4C${f(2.2 * sx)} 6.3 ${f(4.4 * sx)} 4.6 ${f(5.2 * sx)} 1.6" fill="none" stroke="${INK}" stroke-width=".38" stroke-linecap="round"/>`;
-+  for (const [t, side] of [[0.3, 1], [0.5, -1], [0.66, 1], [0.84, -1], [1, 0]] as const) {
-+    const p = bez(P, t);
-+    const a = Math.atan2(p.ty, p.tx) + side * 0.85;
-+    const l = 2.1 - t * 0.5;
-+    const q = (k: number): Pt => ({ x: p.x + Math.cos(a) * l * k, y: p.y + Math.sin(a) * l * k });
-+    s += `<path d="${blade([q(0), q(0.35), q(0.7), q(1)], (u) => 0.42 * Math.sin(Math.PI * u ** 0.8), { at: even(3) }).d}" fill="${INK}"/>`;
-+  }
-+  return s;
-+};
-+
-+function eggs(fine: boolean): Art {
-+  const one = (x: number, y: number, rot: number, [w, a, b]: readonly [number, number, number], dress: string) =>
-+    `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="${eggShape(w, a, b)}" fill="url(#§e)" stroke="#36060a" stroke-width=".45"/>${dress}${eggShine(w, a)}</g>`;
-+  const front = fine ? `<g opacity=".94">${cross3(-1.6, 12.4, INK)}${sprig(1)}${sprig(-1)}</g>` : cross3(-1.2, 14, INK);
-+  // Round the two behind, a band of small arches.
-+  const side = fine
-+    ? `<g opacity=".8" fill="none" stroke="${INK}" stroke-width=".36"><path d="M-6.4 -1.4Q0 1.4 6.4 -1.4M-6.5 .8Q0 3.6 6.5 .8"/>${[-4.6, -2.6, -0.6, 1.4, 3.4]
-+        .map((x) => `<path d="M${f(x)} ${f(-0.35 + 0.9 * (1 - (x / 6.4) ** 2))}q.9 -.9 1.7 0"/>`)
-+        .join("")}</g>`
-+    : "";
-+  return {
-+    defs: `<radialGradient id="§e" cx=".36" cy=".26" r=".86" fx=".32" fy=".2">${stops([[0, "#e5574a"], [0.28, "#bf2a2a"], [0.62, "#8a1219"], [0.88, "#55070d"], [1, "#6d1015"]])}</radialGradient>`,
-+    art: `${ring(fine ? 1.6 : 2.3)}<g ${fine ? 'filter="url(#§s)" ' : ""}transform="translate(60 108) scale(${fine ? 1 : 1.22})">${one(-12.2, -2, -25, [7, 10.4, 8], side)}${one(12.2, -2, 25, [7, 10.4, 8], side)}${one(0, 0.4, 0, [8.3, 12.4, 9.3], front)}</g>`,
-+  };
-+}
 +
 +// ── Nativity star ─────────────────────────────────────────────────────────
 +
@@ -2699,106 +1305,6 @@ index 000000000..53be11ce4
 +    `<linearGradient id="§${id}" x1=".2" y1="0" x2=".8" y2="1">${stops([[0, a], [m, b], [1, c]])}</linearGradient>`;
 +  return {
 +    defs: night("n1", "#17285c", 0.45, "#0c1740", "#0a1130") + night("n2", "#2f55a4", 0.5, "#1d3a80", "#142a60") + night("n3", "#86b1e6", 0.5, "#4c7cc4", "#2c5597"),
-+    art: s,
-+  };
-+}
-+
-+// ── Theophany dove ────────────────────────────────────────────────────────
-+
-+/** Where a feather's outline is taken: few places along its vane, close together at its rounded end. */
-+const VANE = [0, 0.35, 0.72, 0.88, 0.97, 1];
-+
-+/** One feather from x, y towards `dir`: the same width along its vane, rounded off at its end. */
-+const feather = (x: number, y: number, dir: number, len: number, w: number, bend: number) => {
-+  const dx = Math.cos(dir * RAD);
-+  const dy = Math.sin(dir * RAD);
-+  const at = (t: number): Pt => ({ x: x + dx * len * t - dy * bend * len * t * t, y: y + dy * len * t + dx * bend * len * t * t });
-+  const P: Curve = [at(0), at(0.34), at(0.7), at(1)];
-+  const rib = (from: number, to: number) => smooth(even(2).map((i) => bez(P, from + (to - from) * i)));
-+  return { d: blade(P, (u) => w * (0.5 + 0.5 * Math.min(1, u * 1.8)) * Math.sqrt(Math.max(0, 1 - Math.max(0, (u - 0.74) / 0.262) ** 2.4)), { at: VANE }).d, rib };
-+};
-+
-+function dove(fine: boolean): Art {
-+  // The river: a band thick at the foot, its lines running together up the sides.
-+  const { at, disc } = bands({ cy: 60, r: 46.6 }, { cy: 63.4, r: 52.4 });
-+  let s = `<path d="${disc(1)}${disc(0)}" fill="url(#§j)" fill-rule="evenodd"/>`;
-+  (fine ? [0.2, 0.42, 0.64, 0.86] : [0.35, 0.72]).forEach((q, i) => {
-+    const c = at(q);
-+    const pts: Pt[] = [];
-+    const [from, to, N] = [14 + i * 3, 166 - i * 3, fine ? 60 : 36];
-+    for (let k = 0; k <= N; k++) {
-+      const u = k / N;
-+      const a = from + (to - from) * u;
-+      pts.push(on(c.r + (fine ? 0.62 : 1.1) * Math.sin(Math.PI * u) * Math.sin(a * (fine ? 24 : 15) * RAD + i * 1.9), a, 60, c.cy));
-+    }
-+    s += `<path d="${ribbon(pts, (t) => (fine ? 0.3 : 0.55) * Math.sin(Math.PI * t) ** 0.6 + 0.02)}" fill="#eef9ff" opacity="${fine ? 0.92 : 0.95}"/>`;
-+  });
-+  for (const [q, w] of [[0, fine ? 0.6 : 0.9], [1, fine ? 0.9 : 1.4]] as const) {
-+    const c = at(q);
-+    s += `<circle cx="60" cy="${f(c.cy)}" r="${f(c.r)}" fill="none" stroke="url(#§m)" stroke-width="${w}"/>`;
-+  }
-+
-+  // The dove, coming down head first, its back to us: the wrists lead, the long feathers sweep back.
-+  const EDGE = "#2f4a61";
-+  const LINE = "#8aa2b8";
-+  const hand = (t: number): Pt => ({ x: 71.4 + 7.6 * t, y: 11.6 - 2.2 * t });
-+  const quills: { d: string; rib: string }[] = [];
-+  const quill = (x: number, y: number, dir: number, len: number, w: number, bend: number) => {
-+    const q = feather(x, y, dir, len, w, bend);
-+    quills.push({ d: q.d, rib: q.rib(0.3, 0.95) });
-+  };
-+  // The hand's feathers, from the wing's tip inward; then the arm's, up to the body.
-+  const [nHand, nArm] = fine ? [9, 8] : [6, 5];
-+  for (let i = 0; i < nHand; i++) {
-+    const t = i / (nHand - 1);
-+    const p = hand(1 - t);
-+    quill(p.x, p.y, -17 - 58 * t ** 0.92, 21.5 - 1.2 * (t - 0.12) ** 2 * 9 - 6.2 * t, fine ? 1.62 : 2.3, -0.1 * (1 - t));
-+  }
-+  for (let i = 0; i < nArm; i++) {
-+    const t = i / (nArm - 1);
-+    quill(71 - 8.2 * t, 11 - 2.6 * t, -77 - 17 * t, 13.6 - 2.6 * t, fine ? 1.6 : 2.3, 0.02);
-+  }
-+  // The short ones that lie over them, in two rows.
-+  const over: string[] = [];
-+  const short = (x: number, y: number, dir: number, len: number, w: number, bend: number) => over.push(feather(x, y, dir, len, w, bend).d);
-+  if (fine) {
-+    for (let t = 0; t < 8; t++) short(hand(1 - (t / 7) * 0.96).x, hand(1 - (t / 7) * 0.96).y, -20 - 8 * t, 9.6 - (2.2 * t) / 7, 1.35, -0.06);
-+    for (let t = 0; t < 7; t++) short(71 - 1.3 * t, 11 - (2.6 * t) / 6, -78 - (14 * t) / 6, 7.4 - 0.2 * t, 1.35, 0);
-+    for (let t = 0; t < 6; t++) short(hand(0.9 - 0.18 * t).x, hand(0.9 - 0.18 * t).y, -24 - 10.4 * t, 5.2 - 0.16 * t, 1.15, 0);
-+    for (let t = 0; t < 6; t++) short(70.6 - 1.4 * t, 10.8 - 0.48 * t, -80 - 2 * t, 4.2 - 0.12 * t, 1.15, 0);
-+  }
-+  const ARM = "M61.4 6.2C64.4 7.4 67.6 9.4 70.6 11.9C73.4 13.2 77.4 11.8 80.6 9.2C78 9.2 75.4 9 72.6 8.4C68.6 7.4 65 5.4 62 3.2Z";
-+  const BODY =
-+    "M60 -1.4C62.2 .2 63.9 3 64 6C64.1 8.8 62.6 10.7 62.3 12.4C62.6 13.6 62.5 15 61.7 16C61.2 16.6 60.6 16.9 60 16.9C59.4 16.9 58.8 16.6 58.3 16C57.5 15 57.4 13.6 57.7 12.4C57.4 10.7 55.9 8.8 56 6C56.1 3 57.8 .2 60 -1.4Z";
-+  const BEAK = "M59.1 16.3L60 19L60.9 16.3Q60 17 59.1 16.3Z";
-+  // The tail, a fan: its outer feathers first, the middle one over them all.
-+  const nTail = fine ? 7 : 5;
-+  const half = (nTail - 1) / 2;
-+  const tailFeathers = Array.from({ length: nTail }, (_, i) => i - half)
-+    .sort((a, b) => Math.abs(b) - Math.abs(a))
-+    .map((k) => {
-+      const q = feather(60 + k * 0.42, 1.4, -90 + k * (46 / (nTail - 1)), 13.2 - Math.abs(k) * 0.55, fine ? 1.75 : 2.5, 0.015 * k);
-+      return { d: q.d, rib: q.rib(0.35, 0.95) };
-+    });
-+  // A feather takes its colours from what it is drawn in: once in one dark tone, a hair wider, for the dove's edge
-+  // against the sky, then in its own white.
-+  const line = fine ? 0.28 : 0.42;
-+  const rib = (d: string) => (fine ? `<path d="${d}" fill="none" stroke="${LINE}" stroke-width=".2" opacity=".75"/>` : "");
-+  const long = (q: { d: string; rib: string }) => `<path d="${q.d}"/>${rib(q.rib)}`;
-+  const wing = `<g id="§w">${quills.map(long).join("")}<g fill="#fff" stroke="${LINE}" stroke-width=".24">${over.map((d) => `<path d="${d}"/>`).join("")}<path d="${ARM}"/></g></g>`;
-+  const tail = `<g id="§t">${tailFeathers.map(long).join("")}</g>`;
-+  const inEdge = `fill="${EDGE}" stroke="${EDGE}" stroke-width="${fine ? 1.15 : 1.7}" stroke-linejoin="round"`;
-+  const inWhite = `fill="url(#§f)" stroke="${LINE}" stroke-width="${line}"`;
-+  const down = fine
-+    ? `<g fill="none" stroke="${LINE}" stroke-width=".24" stroke-linecap="round" opacity=".9"><path d="M58.4 3.4q.8 .9 1.6 0q.8 .9 1.6 0M57.3 5.3q.9 1 1.8 0q.9 1 1.8 0q.9 1 1.8 0M57.7 7.3q.8 .9 1.6 0q.8 .9 1.6 0q.6 .7 1.3 0M58.5 9.2q.75 .85 1.5 0q.75 .85 1.5 0"/></g><circle cx="58.5" cy="14.3" r=".42" fill="#1f3040"/><circle cx="61.5" cy="14.3" r=".42" fill="#1f3040"/>`
-+    : "";
-+  s +=
-+    `<g transform="translate(60 17.6) scale(.92) translate(-60 -17)">` +
-+    `<g${fine ? ' filter="url(#§s)"' : ""}><g ${inEdge}>${again("t")}${again("w")}${again("w", OTHER)}<path d="${BODY}"/></g></g>` +
-+    `<g ${inWhite}>${again("t")}${again("w")}${again("w", OTHER)}</g>` +
-+    `<path d="${BEAK}" fill="#d59a63" stroke="#7d5327" stroke-width=".25" stroke-linejoin="round"/><path d="${BODY}" fill="#fff" stroke="${LINE}" stroke-width="${line}"/>${down}</g>`;
-+  return {
-+    defs: `<linearGradient id="§f" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#dbe6f0"], [0.5, "#ffffff"], [1, "#eef4f9"]])}</linearGradient><linearGradient id="§j" x1="0" y1="0" x2="0" y2="1">${stops([[0, "#bfe0ea"], [0.55, "#4e97b5"], [0.8, "#1f6488"], [1, "#0f3f5f"]])}</linearGradient>${tail}${wing}`,
 +    art: s,
 +  };
 +}
@@ -2897,9 +1403,7 @@ index 000000000..53be11ce4
 +// ── Each once, for each size ──────────────────────────────────────────────
 +
 +const DRAW: Record<SeasonFrame, (fine: boolean) => Art> = {
-+  "pascha-eggs": eggs,
 +  "nativity-star": star,
-+  "theophany-dove": dove,
 +  "dormition-lilies": lilies,
 +};
 +const drawn = new Map<string, string>();
@@ -2919,10 +1423,10 @@ index 000000000..53be11ce4
 +}
 diff --git a/components/community/profile/art/strokes.ts b/components/community/profile/art/strokes.ts
 new file mode 100644
-index 000000000..72b0d7c8d
+index 000000000..286438aa8
 --- /dev/null
 +++ b/components/community/profile/art/strokes.ts
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,111 @@
 +// The strokes the profile's pieces are drawn with (note 54): a blade along a curve, as a quill or a graver leaves it,
 +// and a line that swells and thins. Plain geometry: no colour, nothing of the page.
 +
@@ -3031,26 +1535,14 @@ index 000000000..72b0d7c8d
 +  return `${smooth(L)}L${f(R[0].x)} ${f(R[0].y)}${onward(smooth(R))}Z`;
 +}
 +
-+/** The same scatter every time: a card looks the same on every render and in every screenshot. */
-+export function seeded(seed: number): () => number {
-+  let s = seed >>> 0;
-+  return () => {
-+    s = (s + 0x6d2b79f5) >>> 0;
-+    let t = s;
-+    t = Math.imul(t ^ (t >>> 15), t | 1);
-+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-+  };
-+}
-+
 +/** A gradient's stops, as text. */
 +export const stops = (s: readonly (readonly [number, string, number?])[]): string =>
 +  s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ""}/>`).join("");
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 04251be38..9479cdd23 100644
+index 798079cca..2914b1a5c 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
-@@ -3024,8 +3024,8 @@
+@@ -3018,8 +3018,8 @@
    "profile.inSeason": "Налично сега",
    "profile.returns": "Връща се на {date}",
    "profile.frameName.pascha-eggs": "Пасхални яйца",
@@ -3062,10 +1554,10 @@ index 04251be38..9479cdd23 100644
    "profile.effectName.paschal-embers": "Пасхална светлина",
    "profile.effectName.theophany-drops": "Йорданови води",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 4313cba4a..833d3ef5b 100644
+index 0c8ccc171..83aa15845 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
-@@ -3024,7 +3024,7 @@
+@@ -3018,7 +3018,7 @@
    "profile.inSeason": "Διαθέσιμο τώρα",
    "profile.returns": "Επιστρέφει στις {date}",
    "profile.frameName.pascha-eggs": "Πασχαλινά αυγά",
@@ -3075,10 +1567,10 @@ index 4313cba4a..833d3ef5b 100644
    "profile.frameName.dormition-lilies": "Κρίνα της Κοιμήσεως",
    "profile.effectName.paschal-embers": "Πασχαλινό φως",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 7abf4cf60..fee54b388 100644
+index 18c397ebe..89f1fa7c7 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
-@@ -3026,7 +3026,7 @@
+@@ -3020,7 +3020,7 @@
    "profile.frameName.pascha-eggs": "Húsvéti tojások",
    "profile.frameName.nativity-star": "Betlehemi csillag",
    "profile.frameName.theophany-dove": "Vízkereszti galamb",
@@ -3088,10 +1580,10 @@ index 7abf4cf60..fee54b388 100644
    "profile.effectName.theophany-drops": "A Jordán vizei",
    "profile.err.out_of_season": "Ez a maga idején tér vissza.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 735d616a8..1b6f66ab2 100644
+index 8d17eb380..6c61c2b95 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
-@@ -3080,8 +3080,8 @@
+@@ -3074,8 +3074,8 @@
    "profile.inSeason": "Доступно сейчас",
    "profile.returns": "Вернётся {date}",
    "profile.frameName.pascha-eggs": "Пасхальные яйца",
@@ -3103,10 +1595,10 @@ index 735d616a8..1b6f66ab2 100644
    "profile.effectName.paschal-embers": "Пасхальный свет",
    "profile.effectName.theophany-drops": "Иорданские воды",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index bb48a9cca..af20f0a54 100644
+index 055210059..6ee44623f 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
-@@ -3056,7 +3056,7 @@
+@@ -3050,7 +3050,7 @@
    "profile.returns": "Враћа се {date}",
    "profile.frameName.pascha-eggs": "Васкршња јаја",
    "profile.frameName.nativity-star": "Божићна звезда",
@@ -3116,10 +1608,10 @@ index bb48a9cca..af20f0a54 100644
    "profile.effectName.paschal-embers": "Васкршња светлост",
    "profile.effectName.theophany-drops": "Јорданске воде",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 3bd31a14d..0d1bd23b5 100644
+index f2d0c5ccf..dd5df5b94 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
-@@ -3080,7 +3080,7 @@
+@@ -3074,7 +3074,7 @@
    "profile.returns": "Повернеться {date}",
    "profile.frameName.pascha-eggs": "Пасхальні яйця",
    "profile.frameName.nativity-star": "Різдвяна зірка",
@@ -3128,34 +1620,11 @@ index 3bd31a14d..0d1bd23b5 100644
    "profile.frameName.dormition-lilies": "Успенські лілії",
    "profile.effectName.paschal-embers": "Пасхальне світло",
    "profile.effectName.theophany-drops": "Йорданські води",
-diff --git a/lib/profile/__tests__/cosmetics.test.ts b/lib/profile/__tests__/cosmetics.test.ts
-index a8765b6eb..98e7bc3d3 100644
---- a/lib/profile/__tests__/cosmetics.test.ts
-+++ b/lib/profile/__tests__/cosmetics.test.ts
-@@ -148,8 +148,16 @@ describe("the catalog", () => {
-   });
- 
-   it("every effect is drawn by a stylesheet rule, and every one holds still on the motion switch", () => {
--    for (const fx of [...EFFECTS, ...SEASONAL_EFFECTS]) expect(CSS).toContain(`.pfx-${fx} .pfx-p`);
--    expect(CSS).toContain(':where([data-motion="reduce"]) .pfx .pfx-p');
-+    for (const fx of [...EFFECTS, ...SEASONAL_EFFECTS]) expect(CSS, fx).toContain(`.pfx-${fx} .pfx-`);
-+    // Whatever a rule of theirs moves, by the last name of its selector, the switch tells to stand.
-+    const still = CSS.slice(CSS.indexOf(':where([data-motion="reduce"]) .pfx .pfx-p')).split("{")[0];
-+    const moved = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-+      .filter((m) => /\.pfx/.test(m[1]) && /\banimation: (?!none)/.test(m[2]))
-+      .flatMap((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").split(","))
-+      .map((sel) => /(\.pfx-[a-z]+(?: > path)?)$/.exec(sel.trim())?.[1] ?? sel);
-+    expect(new Set(moved)).toEqual(new Set([".pfx-fall", ".pfx-turn", ".pfx-p", ".pfx-flame", ".pfx-flame > path", ".pfx-row"]));
-+    // What falls is a .pfx-p as well (ProfileEffect.tsx, Falling).
-+    for (const name of new Set(moved)) expect(still, name).toContain(` .pfx ${name === ".pfx-fall" ? ".pfx-p" : name}`);
-     expect(CSS).toContain(':where([data-motion="reduce"]) .af-flame');
-   });
- });
 diff --git a/lib/profile/__tests__/dayWords.test.ts b/lib/profile/__tests__/dayWords.test.ts
-index ca5d47e2f..0069dd531 100644
+index 20994ba22..d3bf4db7b 100644
 --- a/lib/profile/__tests__/dayWords.test.ts
 +++ b/lib/profile/__tests__/dayWords.test.ts
-@@ -30,13 +30,24 @@ describe("a season's day, in the reader's language", () => {
+@@ -30,20 +30,31 @@ describe("a season's day, in the reader's language", () => {
    });
  });
  
@@ -3184,6 +1653,18 @@ index ca5d47e2f..0069dd531 100644
 +    }
 +    expect(editor.match(/className=\{PIECES\}/g)).toHaveLength(5);
    });
+   it("is dark enough on the light looks, and so is the letter in its picture", () => {
+-    // At 70 percent of the ink a picked tile's "None" read 4.44:1 on 2026 Christmas, and the letter of a reader with no
+-    // picture 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26).
+-    const lifted = "text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80";
+-    expect(tile).toContain(`${lifted}">{label}</span>`);
+-    expect(fs.readFileSync(path.join(process.cwd(), "components/community/CommunityAvatar.tsx"), "utf8")).toContain(lifted);
++    // At 70 percent of the ink a tile's name read 4.44:1 on 2026 Christmas, and the letter of a reader with no picture
++    // 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26). This tile takes 80 percent on every
++    // look, and a picked one all of it.
++    expect(tile).toContain('on ? "text-paper" : "text-paper/80")}>{label}</span>');
++    expect(read("components/community/CommunityAvatar.tsx")).toContain("text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80");
+   });
    it("takes its day from dayWords", () => {
      expect(editor).toMatch(/const dateLabel = \(iso: string\) => dayWords\(iso, document\.documentElement\.lang\);/);
 diff --git a/lib/profile/__tests__/profileA.test.ts b/lib/profile/__tests__/profileA.test.ts
@@ -3205,203 +1686,15 @@ index aee10216e..9aa35c844 100644
    });
  });
  
-diff --git a/lib/profile/__tests__/specksPlaced.test.ts b/lib/profile/__tests__/specksPlaced.test.ts
-index 264d27a81..285708aec 100644
---- a/lib/profile/__tests__/specksPlaced.test.ts
-+++ b/lib/profile/__tests__/specksPlaced.test.ts
-@@ -1,18 +1,29 @@
- /**
-- * A profile effect's specks are placed by a transform from the layer's top,
-- * never by top or bottom (Updates 30's walk of the profile card). The layer
-- * grows with the card while the profile comes, and a speck placed by
-- * `top: 40%` or `bottom: -8px` moved in layout at every step of it: the
-- * browser reported 44, 60 and 63px in one frame, and the gate failed the
-- * tap that opens a profile. The place is the same: a hundredth of the layer's
-- * height (1cqh) for `top: 1%`, and the speck's own height (100% in translate)
-- * for the ones that stand on the foot.
-+ * What a profile effect draws on a card is placed by a transform from the
-+ * layer's top, never by top or bottom (Updates 30's walk of the profile
-+ * card). The layer grows with the card while the profile comes, and a speck
-+ * placed by `top: 40%` or `bottom: -8px` moved in layout at every step of
-+ * it: the browser reported 44, 60 and 63px in one frame, and the gate failed
-+ * the tap that opens a profile.
-+ *
-+ * Since note 54 the effects are things and not specks. What falls beside the
-+ * picture says how far down it rests in px (--y), so a card that grows leaves
-+ * it where it is. What stands at the foot, the candles, the river and the
-+ * lying snow, is put there by the layer's own height (100cqh).
-+ *
-+ * And it is never empty: "a handful of small lit specks", of which a reader
-+ * saw one or two, is what he sent back.
-  */
- import { readFileSync } from "node:fs";
- import { join } from "node:path";
- 
-+import { createElement } from "react";
-+import { renderToStaticMarkup } from "react-dom/server";
- import { describe, expect, it } from "vitest";
- 
-+import { EFFECT_FOOT, ProfileEffect, effectFoot } from "@/components/community/profile/ProfileEffect";
-+import { EFFECTS, SEASONAL_EFFECTS } from "@/lib/profile/cosmetics";
-+
- const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
- const EFFECT = read("components/community/profile/ProfileEffect.tsx");
- const CSS = read("app/globals.css");
-@@ -24,33 +35,68 @@ function rule(css: string, selector: string, from = 0): string {
-   return css.slice(at, css.indexOf("}", at));
- }
- 
--describe("a profile effect's specks", () => {
--  it("are told how far down, never placed there by an inline top", () => {
--    expect(EFFECT).not.toMatch(/top: `\$\{p\.top\}%`/);
--    expect(EFFECT).toContain('...(p.top !== undefined ? { "--top": p.top } : {}),');
--    expect(EFFECT).toContain('p.top !== undefined && "pfx-at"');
--    expect(rule(CSS, ".pfx .pfx-p.pfx-at")).toContain("top: calc(var(--top) * 1%);");
-+describe("a profile effect's things", () => {
-+  it("that fall are told how far down they rest, never placed there by an inline top", () => {
-+    for (const effect of [...EFFECTS, ...SEASONAL_EFFECTS]) for (const quiet of [true, false]) {
-+      const html = renderToStaticMarkup(createElement(ProfileEffect, { effect, quiet }));
-+      expect(html, effect).toContain("pfx-p");
-+      expect(html, effect).not.toMatch(/[";](?:top|bottom|inset|margin[a-z-]*):/);
-+    }
-+    expect(EFFECT).toContain('"--y": `${p.y}px`,');
-+    expect(rule(CSS, "\n.pfx .pfx-fall")).toContain("translate: -50% calc(var(--y) - 50%);");
-   });
- 
--  it("are placed by a transform where container units are known, from the layer's top", () => {
--    const at = CSS.indexOf("@supports (height: 1cqh) {");
-+  it("that stand at the foot are put there by a transform where container units are known", () => {
-+    const at = CSS.indexOf("@supports (height: 1cqh) {\n .pfx {");
-     expect(at).toBeGreaterThanOrEqual(0);
-     expect(rule(CSS, " .pfx", at)).toContain("container-type: size;");
--    const placed = rule(CSS, " .pfx .pfx-p.pfx-at", at);
--    expect(placed).toContain("top: 0;");
--    expect(placed).toContain("translate: 0 calc(var(--top) * 1cqh);");
--    const foot = rule(CSS, " .pfx-paschal-embers .pfx-p", at);
--    expect(CSS.slice(at, CSS.indexOf(foot, at))).toMatch(/\.pfx-incense \.pfx-p,\s*\.pfx-candlelight \.pfx-p,\s*$/);
-+    const foot = rule(CSS, " .pfx .pfx-foot", at);
-+    expect(foot).toContain("--foot: calc(100cqh - 100%);");
-     expect(foot).toContain("top: 0;");
--    expect(foot).toContain("translate: 0 calc(100cqh - var(--pfx-b) - 100%);");
-+    expect(foot).toContain("bottom: auto;");
-+    expect(foot).toContain("translate: 0 var(--foot);");
-+    // An older WebView has no container units and stands them on the foot itself.
-+    expect(rule(CSS, "\n.pfx .pfx-foot")).toContain("bottom: 0;");
-+  });
-+
-+  it("are never placed by top or bottom in a rule: each stands at the layer's top, or on its foot", () => {
-+    const said = [...CSS.matchAll(/([^{}]*\.pfx[^{}]*)\{([^{}]*)\}/g)].flatMap((m) => [...m[2].matchAll(/(?:^|[;\s])(top|bottom): ([^;]+);/g)].map((v) => `${v[1]}: ${v[2]}`));
-+    expect(said.length).toBeGreaterThan(0);
-+    expect(new Set(said)).toEqual(new Set(["top: 0", "top: auto", "bottom: 0", "bottom: auto"]));
-   });
- 
--  it("that stand on the foot say how far below it, the same as their bottom", () => {
--    const feet = [...CSS.matchAll(/(\.pfx-[a-z-]+ \.pfx-p(?:\.pfx-[a-z]+)?) \{([^}]*)\}/g)].filter((m) => /\bbottom:/.test(m[2]));
--    expect(feet.map((m) => m[1]).sort()).toEqual([".pfx-candlelight .pfx-p", ".pfx-candlelight .pfx-p.pfx-still", ".pfx-incense .pfx-p", ".pfx-paschal-embers .pfx-p"]);
--    for (const [, selector, body] of feet) {
--      const bottom = /\bbottom: ([^;]+);/.exec(body)?.[1];
--      expect(body, selector).toContain(`--pfx-b: ${bottom};`);
-+  it("fall in lanes that never empty, on a card, on a small one and in a tile, at any moment of two minutes", () => {
-+    // Read from what is drawn, so the tables and the words that place them are both held. The far snow is not counted.
-+    const places = [["a card", { quiet: true }, 7, 38], ["a small card", { quiet: true, compact: true }, 5, 38], ["a tile", {}, 4, 0]] as const;
-+    for (const effect of ["gold-dust", "snowfall"]) for (const [where, props, few, faint] of places) {
-+      const html = renderToStaticMarkup(createElement(ProfileEffect, { effect, ...props }));
-+      const px = (style: string, name: string) => parseFloat(new RegExp(`${name}:(-?[\\d.]+)`).exec(style)?.[1] ?? "NaN");
-+      const layer = /class="pfx [^"]*"[^>]*?style="([^"]+)"/.exec(html)?.[1] ?? "";
-+      const [above, end, below] = ["--above", "--end", "--below"].map((n) => px(layer, n));
-+      const falls = [...html.matchAll(/class="pfx-p pfx-fall( pfx-far)?[^"]*" style="([^"]+)"/g)].filter((m) => !m[1]).map((m) => m[2]);
-+      expect(falls.length, effect).toBeGreaterThanOrEqual(8);
-+      let least = 99;
-+      for (let t = 0; t < 120; t += 0.25) {
-+        const seen = falls.filter((f) => {
-+          const way = (((t - px(f, "--delay")) / px(f, "--d")) % 1 + 1) % 1;
-+          const y = above + (below - above) * way;
-+          return y > 0 && y < end - faint;
-+        }).length;
-+        least = Math.min(least, seen);
-+      }
-+      expect(least, `${effect} on ${where}`).toBeGreaterThanOrEqual(few);
-+      // And the first moment is the still picture: each begins where it rests.
-+      for (const f of falls) expect(above + (below - above) * (-px(f, "--delay") / px(f, "--d"))).toBeCloseTo(px(f, "--y"), 0);
-     }
-   });
-+
-+  it("have room of their own under the words when they stand at the foot", () => {
-+    const feet = /const AT_FOOT: readonly Effect\[\] = \[([^\]]+)\]/.exec(EFFECT)?.[1].match(/[a-z-]+/g)?.sort();
-+    expect(Object.keys(EFFECT_FOOT).sort()).toEqual(feet);
-+    for (const e of [...EFFECTS, ...SEASONAL_EFFECTS]) expect(effectFoot(e) > 0, e).toBe(feet?.includes(e));
-+    expect(effectFoot(null)).toBe(0);
-+    // Each place that draws a card with an effect keeps that room.
-+    for (const file of ["ProfileEditor.tsx", "ProfileViewer.tsx", "SharedProfile.tsx"]) expect(read(`components/community/profile/${file}`), file).toMatch(/effectFoot\(/);
-+    expect(read("components/billing/plusTry/TryProfile.tsx")).toMatch(/effectFoot\(/);
-+  });
- });
-diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
-index e54b3e977..599d6c8a4 100644
---- a/lib/ui/__tests__/lookSurfaces.test.ts
-+++ b/lib/ui/__tests__/lookSurfaces.test.ts
-@@ -238,7 +238,6 @@ function lookRule(selector: string): boolean {
- 
- const PRINTED = "a printed thing, black on every palette (app/globals.css, the shop's own note: EIKON's seal and its box are printed things)";
- const ATLAS = "the councils' atlas, Purify's own dark on every palette by his pick of 2026-10-24 (app/globals.css, the atlas's note)";
--const EFFECT = "a speck of a profile's effect (gold dust, embers) over the reader's own banner";
- 
- /** The stylesheet's solid literal grounds with no look rule, each with its reason. */
- const RULES: Named = {
-@@ -249,9 +248,6 @@ const RULES: Named = {
-   ".atlas-door": ATLAS,
-   ".atlas-door-foot": ATLAS,
-   ".atlas-panel": ATLAS,
--  ".pfx-gold-dust .pfx-p": EFFECT,
--  ".pfx-paschal-embers .pfx-p": EFFECT,
--  ".pfx-paschal-embers .pfx-p.pfx-alt": EFFECT,
- };
- 
- describe("the stylesheet draws no surface in a fixed colour that a look cannot reach, unless it is named", () => {
 diff --git a/lib/ui/__tests__/noGold.test.ts b/lib/ui/__tests__/noGold.test.ts
-index ccab37ae5..2715c3fc1 100644
+index ccab37ae5..86ee569d0 100644
 --- a/lib/ui/__tests__/noGold.test.ts
 +++ b/lib/ui/__tests__/noGold.test.ts
-@@ -54,6 +54,8 @@ const ALLOWED: Record<string, string> = {
+@@ -54,6 +54,7 @@ const ALLOWED: Record<string, string> = {
      "Plus profile cosmetics: the gold banner colour (a Plus colour, bannerNeedsPlus) and the gilded theme",
    "components/community/profile/AvatarFrame.tsx":
      "Plus profile cosmetics: the frames (the laurel, the halo, the candle and its flame)",
-+  "components/community/profile/art/frames.ts": "Plus profile cosmetics: the four seasonal frames, drawn (note 54)",
-+  "components/community/profile/art/effects.ts": "Plus profile cosmetics: the effects, drawn: the lamp, the candles, the gold leaf (note 54)",
++  "components/community/profile/art/frames.ts": "Plus profile cosmetics: the Nativity star and the Dormition lilies, drawn (note 54)",
    // The quote share pictures take colour (his word of 2026-10-30), a flame's
    // among them. Their looks are listed in lib/share/verseCard.ts, whose warm
    // ones are orange and olive and so need no place here; the drawing has gold.
-@@ -75,8 +77,9 @@ const ALLOWED: Record<string, string> = {
- 
- /**
-  * Rules of app/globals.css that draw the Plus profile cosmetics, which may be
-- * gold: the profile effects (gold dust, candlelight, Paschal embers), the name
-- * colours (gold, gilded, dawn, royal) and the moving banners (shimmer, glow).
-+ * gold: the name colours (gold, gilded, dawn, royal) and the moving banners
-+ * (shimmer, glow). The profile effects' gold is in their drawings since note
-+ * 54 (components/community/profile/art/effects.ts); their rules here only move them.
-  */
- const PLUS_CSS = /\.(?:pfx|name-color|banner-motion|banner-drift)\b|@keyframes\s+(?:pfx-|bm-|af-)/;
- 
-@@ -433,7 +436,7 @@ describe("no gold, yellow or amber in the app", () => {
-     const css = hits.filter((h) => h.file === "app/globals.css");
-     expect(css.length).toBeGreaterThan(5);
-     expect(css.every((h) => PLUS_CSS.test(h.context)), css.map((h) => `${h.line} ${h.context}`).join("\n")).toBe(true);
--    for (const rule of [".pfx-gold-dust", ".name-color-gold", ".name-color-gilded", ".banner-motion-shimmer"]) {
-+    for (const rule of [".name-color-gold", ".name-color-gilded", ".banner-motion-shimmer"]) {
-       expect(css.some((h) => h.context.includes(rule)), rule).toBe(true);
-     }
-   });
-diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
-index 4d65fe8d8..7d9be1312 100644
---- a/scripts/export-walk.mjs
-+++ b/scripts/export-walk.mjs
-@@ -8892,7 +8892,7 @@ await section(50, async () => {
-     }));
-     must(p.island && Array.isArray(plus) && plus.some(gold), `${theme}: a Plus card stays dark, its gold its own (${p.island ? "dark" : "follows the palette"}, ${plus ? plus.filter(gold).length : 0} gold)`);
-     if (theme === "parchment") {
--      must(still.flame === "none" && still.dust.length === 10 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
-+      must(still.flame === "none" && still.dust.length === 12 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
-       must(still.doors.length >= 2 && still.doors.every((d) => d === "0s") && still.arrive === "none", `and the doors change at once, nothing fading in (${[...new Set(still.doors)].join(",")}; ${still.arrive})`);
-       await page.screenshot({ path: path.join(SHOTS, "profile-plus-parchment.png") });
-     }

@@ -7,6 +7,7 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { ProfileAboutDoor, ProfileBanner, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
 import { Medal } from "@/components/community/profile/ProfileBadges";
+import { FACE, FACE_FITS, PIECES, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
 import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 import { ClergyRequestCard } from "@/components/community/profile/ClergyRequestCard";
 import { SaveStrip } from "@/components/community/profile/SaveStrip";
@@ -32,6 +33,8 @@ import {
   uploadBanner,
   type ProfilePatch,
 } from "@/lib/profile/client";
+import { NAME_MAX, saveDisplayName } from "@/lib/profile/displayName";
+import { rememberMyCard } from "@/lib/profile/myCard";
 import { announcePicture } from "@/lib/profile/myPicture";
 import { announcePatron } from "@/lib/profile/patronEvent";
 import { patronList } from "@/lib/profile/patrons";
@@ -65,7 +68,12 @@ import { verseRef, type MyProfile, type PublicProfile } from "@/lib/profile/publ
  * Editing your Community profile, with the card drawn live beside the form,
  * as others will see it (r3-28 A, the owner's pick for notes 75 and 81).
  *
- * Free for everyone: picture, @handle, status line, about, patron saint,
+ * The name is the first field (his note 31, 2026-12-24): Profile had two
+ * Edits, one for the name and nothing else, one for everything but the name.
+ * It is the account's own and is saved where it always was, by itself
+ * (lib/profile/displayName.ts), and not through the profile's route.
+ *
+ * Free for everyone: name, picture, @handle, status line, about, patron saint,
  * favourite verse, and a banner and a theme in the four greys (his "two for
  * normal users", lib/profile/cosmetics.ts GREYS). With Purify Plus, like
  * Discord Nitro ("one for plus users"): the Church's colours and any colour
@@ -82,6 +90,7 @@ import { verseRef, type MyProfile, type PublicProfile } from "@/lib/profile/publ
  */
 
 type Draft = {
+  name: string;
   handle: string;
   status: string;
   bio: string;
@@ -122,6 +131,12 @@ const PLUS_KEYS: readonly (keyof Draft)[] = ["decoration", "effect", "nameColor"
  */
 const NO_BANNER = "#3a3a40";
 
+/** Said to the guardrails' measure (scripts/mock-check.mjs), which reads only what the page says. */
+const SAMPLES = {
+  "data-mock-allow": "gold palette picture",
+  "data-mock-why": "samples of a reader's own colours, shown as they are on every palette; gold is a Plus member's to wear (noGold.test.ts), and the empty ring is the choice of none",
+};
+
 /**
  * The swatch for "no colour": an empty ring in the house's quiet one, whole and
  * 1.5px (app/globals.css, .rule-node[data-quiet]). Never dashed: a dashed ring
@@ -138,6 +153,7 @@ const BIO_MAX = 190;
 function draftFrom(p: MyProfile): Draft {
   const [book = "", chapter = "", verse = ""] = p.favoriteVerse?.ref.split("/") ?? [];
   return {
+    name: p.name,
     handle: p.handle,
     status: p.status ?? "",
     bio: p.bio ?? "",
@@ -285,11 +301,32 @@ export function ProfileEditor() {
     setMessage(null);
   };
 
+  // A name left empty is the name kept: nobody goes by nothing.
+  const name = draft.name.trim() || saved.name;
+  const nameChanged = name !== saved.name;
   const handle = normalizeHandle(draft.handle);
   const handleChanged = handle !== saved.handle;
   const problem = handleChanged ? handleProblem(handle) : null;
   const verse = verseOf(draft);
   const trying = !subscribed && plusChanged(draft, saved);
+  // A season's piece put on before its day: on the card, with "Preview" over it, and never sent, since the server keeps
+  // it for its season (app/api/profile/me/route.ts). The bar at the foot says when it comes back. One already kept from
+  // its season is the reader's.
+  const early = (id: string | null, kept: string | null) => Boolean(id && id !== kept && !inSeason(id));
+  const earlyFrame = early(draft.decoration, saved.decoration);
+  const earlyEffect = early(draft.effect, saved.effect);
+  const settled: Draft = {
+    ...draft,
+    decoration: earlyFrame ? saved.decoration : draft.decoration,
+    effect: earlyEffect ? saved.effect : draft.effect,
+  };
+  const returns = (id: string | null) => t("profile.returns", { date: dateLabel(nextSeasonStart(id) ?? "") });
+  /** Under a season's name: that it is here, or its day alone, said in full to a screen reader. */
+  const dayOf = (id: string) => (inSeason(id) ? { day: t("profile.inSeason") } : { day: dateLabel(nextSeasonStart(id) ?? ""), spoken: returns(id) });
+  const ahead = [
+    earlyFrame ? `${t(`profile.frameName.${draft.decoration}`)} · ${returns(draft.decoration)}` : null,
+    earlyEffect ? `${t(`profile.effectName.${draft.effect}`)} · ${returns(draft.effect)}` : null,
+  ].filter(Boolean);
 
   // The card as it will look, with any Plus option the reader is trying on.
   // A colour outside the greys kept from before, and not being tried on now,
@@ -323,6 +360,7 @@ export function ProfileEditor() {
     : null;
   const preview: PublicProfile = {
     ...profile,
+    name,
     handle: handle || profile.handle,
     status: draft.status.trim() || null,
     bio: draft.bio.trim() || null,
@@ -336,6 +374,8 @@ export function ProfileEditor() {
   };
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  // Something that can be saved now: not a season's piece before its day.
+  const savable = JSON.stringify(settled) !== JSON.stringify(saved);
   // A banner or a theme outside the greys, tried on by a reader without Plus,
   // is a Plus option, not a free change.
   const bannerTried = !subscribed && plusBannerChanged(draft, saved);
@@ -381,7 +421,7 @@ export function ProfileEditor() {
   }
 
   async function save() {
-    if (!draft || !saved || saving) return;
+    if (!profile || !draft || !saved || saving) return;
     if (problem) return setMessage({ tone: "error", text: t(`profile.err.handle_${problem}`) });
     if (verse === null) return setMessage({ tone: "error", text: t("profile.err.verseIncomplete") });
     const patch: ProfilePatch = {};
@@ -407,18 +447,40 @@ export function ProfileEditor() {
     }
     // Plus options go only with Plus. Tried-on ones stay on the preview.
     if (subscribed) {
-      if (draft.decoration !== saved.decoration) patch.decoration = draft.decoration;
-      if (draft.effect !== saved.effect) patch.effect = draft.effect;
+      if (settled.decoration !== saved.decoration) patch.decoration = settled.decoration;
+      if (settled.effect !== saved.effect) patch.effect = settled.effect;
       if (draft.nameColor !== saved.nameColor) patch.nameColor = draft.nameColor;
       if (draft.bannerMotion !== saved.bannerMotion) patch.bannerMotion = draft.bannerMotion;
       if (draft.hiddenBadges.join(",") !== saved.hiddenBadges.join(",")) patch.hiddenBadges = draft.hiddenBadges;
     }
-    if (Object.keys(patch).length === 0) {
-      if (trying) upgrade.open("profile");
+    const nothingElse = Object.keys(patch).length === 0;
+    if (nothingElse && !nameChanged) {
+      // Only spaces were typed, or the name was emptied: the one kept stands in the field again.
+      if (draft.name !== saved.name) setDraft({ ...draft, name: saved.name });
+      else if (trying) upgrade.open("profile");
       return;
     }
     setSaving(true);
     setMessage(null);
+    if (nameChanged) {
+      try {
+        await saveDisplayName(name);
+      } catch {
+        setSaving(false);
+        return setMessage({ tone: "error", text: t("profile.err.saveFailed") });
+      }
+      // Saved by itself, so it stands whatever becomes of the rest.
+      const named = { ...profile, name };
+      setProfile(named);
+      setSaved({ ...saved, name });
+      setDraft({ ...draft, name });
+      rememberMyCard(named);
+      if (nothingElse) {
+        setSaving(false);
+        setMessage(trying ? { tone: "ok", text: t("profile.savedFreeParts"), stays: UNDO_MS } : { tone: "ok", text: t("profile.saved") });
+        return;
+      }
+    }
     const res = await saveMyProfile(patch);
     setSaving(false);
     if (!res.ok) return setMessage({ tone: "error", text: errorText(res.code) });
@@ -429,12 +491,14 @@ export function ProfileEditor() {
     // You tab's picker (note 85, lib/profile/patronEvent.ts).
     if (patch.patronSaint !== undefined) announcePatron(res.profile.patronSaint?.slug ?? null);
     setProfile(res.profile);
+    rememberMyCard(res.profile);
     setCooldownMinutes(minutesLeft(res.profile.handleChangedAt));
     const fresh = draftFrom(res.profile);
-    // Keep anything being tried on, so saving the free parts does not
-    // take the frame off the preview.
+    // Keep anything being tried on, so saving the rest does not take the
+    // frame off the preview: a Plus option without Plus, a season's piece
+    // before its day.
     const next = subscribed
-      ? fresh
+      ? { ...fresh, decoration: earlyFrame ? draft.decoration : fresh.decoration, effect: earlyEffect ? draft.effect : fresh.effect }
       : {
           ...fresh,
           bannerColor: bannerTried ? draft.bannerColor : fresh.bannerColor,
@@ -459,6 +523,7 @@ export function ProfileEditor() {
     if (res.ok && res.url) {
       const url = res.url;
       setProfile((p) => (p ? { ...p, avatar: url } : p));
+      if (profile) rememberMyCard({ ...profile, avatar: url });
       // The nav and the phone header follow at once.
       announcePicture(url);
     } else setMessage({ tone: "error", text: res.error ?? t("community.photoFailed") });
@@ -475,14 +540,16 @@ export function ProfileEditor() {
   }
 
   const surface = profileSurface(cosmetics);
+  // What every small tile stands on: this card, in its own colours. Dark on every palette, as a card that wears a piece is.
+  const plate: Plate = { className: surfaceClass({ ...surface, island: true }), style: surface.style };
   const counter = (n: number, max: number) => (
     <span className={cn("font-sans text-caption tabular-nums", n > max - 10 ? "text-paper/70" : "text-paper/45")}>
       {t("profile.charsLeft", { count: max - n })}
     </span>
   );
 
-  // The card as Community shows it (r3-28 A): the light or the banner at the
-  // top, the picture in its frame, the name, the status, and what About holds.
+  // The card as Community shows it (r3-28 A): flat, the banner at the top, the
+  // picture in its frame, the name, the status, and what About holds.
   const previewCard = (
     <div
       className={cn("relative overflow-hidden rounded-2xl border shadow-xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
@@ -497,7 +564,7 @@ export function ProfileEditor() {
           <ProfileAboutDoor profile={{ ...preview, private: false }} />
         </div>
       </div>
-      {trying ? (
+      {trying || ahead.length > 0 ? (
         <span className="absolute left-3 top-3 z-20 rounded-pill bg-black/55 px-2.5 py-1 font-sans text-eyebrow font-semibold text-white">
           {t("profile.previewing")}
         </span>
@@ -528,7 +595,7 @@ export function ProfileEditor() {
         <div className="min-w-0 space-y-5 lg:order-1">
           <Section title={t("profile.sectionYou")}>
             <div className="flex items-center gap-4">
-              <CommunityAvatar name={profile.name} url={profile.avatar} size={56} decoration={draft.decoration} />
+              <CommunityAvatar name={name} url={profile.avatar} size={56} decoration={draft.decoration} />
               <div className="min-w-0">
                 <button
                   type="button"
@@ -553,6 +620,17 @@ export function ProfileEditor() {
               />
             </div>
 
+            <Field label={t("common.displayName")} htmlFor="pe-name">
+              <input dir="auto"
+                id="pe-name"
+                value={draft.name}
+                onChange={(e) => set({ name: e.target.value })}
+                maxLength={NAME_MAX}
+                autoComplete="name"
+                className={FIELD}
+              />
+            </Field>
+
             <Field label={t("profile.handle")} htmlFor="pe-handle" hint={t("profile.handleHint")}>
               <div className="flex items-center rounded-lg border border-paper/15 bg-night focus-within:border-paper/40">
                 <span className="pl-3.5 font-sans text-ui text-paper/45" aria-hidden="true">
@@ -568,7 +646,7 @@ export function ProfileEditor() {
                   spellCheck={false}
                   aria-invalid={problem ? true : undefined}
                   aria-describedby="pe-handle-note"
-                  className="w-full bg-transparent px-1.5 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none"
+                  className="min-h-11 w-full bg-transparent px-1.5 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none"
                 />
               </div>
               <p id="pe-handle-note" className={cn("mt-1.5 font-sans text-caption", problem ? "text-rose-300" : "text-paper/45")}>
@@ -742,7 +820,7 @@ export function ProfileEditor() {
           <Section title={t("profile.sectionColors")}>
             {!subscribed ? <p className="-mt-1 font-sans text-caption leading-relaxed text-paper/55">{t("profile.colorsHint")}</p> : null}
             <Field label={t("profile.bannerColor")}>
-              <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("profile.bannerColor")}>
+              <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("profile.bannerColor")} {...SAMPLES}>
                 {/* No colour: an empty ring, the house's quiet one (1.5px, whole). It was dashed, which
                     reads as a place where something is missing (build 93 note 4), and this is a choice. */}
                 <Swatch selected={!draft.bannerColor} label={t("profile.none")} onClick={() => set({ bannerColor: null })}>
@@ -774,7 +852,7 @@ export function ProfileEditor() {
                     type="color"
                     value={draft.bannerColor ?? NO_BANNER}
                     onChange={(e) => set({ bannerColor: e.target.value })}
-                    className="absolute inset-0 cursor-pointer opacity-0"
+                    className="absolute inset-0 size-full cursor-pointer opacity-0"
                   />
                 </label>
                 {!subscribed ? <PlusTag /> : null}
@@ -782,7 +860,7 @@ export function ProfileEditor() {
             </Field>
 
             <Field label={t("profile.theme")}>
-              <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("profile.theme")}>
+              <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("profile.theme")} {...SAMPLES}>
                 <Swatch
                   selected={!draft.themePrimary || !draft.themeAccent}
                   label={t("profile.none")}
@@ -830,7 +908,7 @@ export function ProfileEditor() {
           <section ref={holdStillAway} className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-5" aria-labelledby="pe-plus">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p id="pe-plus" role="heading" aria-level={2} className="font-serif text-lede text-paper">
+                <p id="pe-plus" role="heading" aria-level={2} className="font-sans text-lede font-semibold text-paper">
                   {subscribed ? t("profile.plusTitleActive") : t("profile.plusTitle")}
                 </p>
                 <p className="mt-1 font-sans text-detail leading-relaxed text-paper/65">
@@ -886,120 +964,110 @@ export function ProfileEditor() {
               </Field>
 
               <Field label={t("profile.frame")}>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.frame")}>
-                  <OptionTile selected={!draft.decoration} label={t("profile.none")} onClick={() => set({ decoration: null })}>
-                    <CommunityAvatar name={profile.name} url={profile.avatar} size={36} />
-                  </OptionTile>
+                <div className={PIECES} role="radiogroup" aria-label={t("profile.frame")}>
+                  <PieceTile on={!draft.decoration} label={t("profile.none")} plate={plate} onClick={() => set({ decoration: null })}>
+                    <CommunityAvatar name={profile.name} url={profile.avatar} size={FACE} className={FACE_FITS} />
+                  </PieceTile>
                   {DECORATIONS.map((d) => (
-                    <OptionTile
+                    <PieceTile
                       key={d}
-                      selected={draft.decoration === d}
+                      on={draft.decoration === d}
                       label={t(`profile.frameName.${d}`)}
+                      plate={plate}
                       onClick={() => set({ decoration: d })}
                     >
-                      <CommunityAvatar name={profile.name} url={profile.avatar} size={36} decoration={d} />
-                    </OptionTile>
+                      <CommunityAvatar name={profile.name} url={profile.avatar} size={FACE} decoration={d} className={FACE_FITS} />
+                    </PieceTile>
                   ))}
                 </div>
               </Field>
 
+              {/* One of these can be on with another, a frame with an effect, and a second tap takes one off: back to what was saved. */}
               <Field label={t("profile.seasonal")}>
-                <p className="-mt-0.5 mb-2 font-sans text-caption text-paper/50">{t("profile.seasonalHint")}</p>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.seasonal")}>
-                  {SEASONAL_DECORATIONS.map((d) => {
-                    const open = inSeason(d) || saved.decoration === d;
-                    return (
-                      <OptionTile
-                        key={d}
-                        selected={draft.decoration === d}
-                        label={t(`profile.frameName.${d}`)}
-                        note={open ? t("profile.inSeason") : t("profile.returns", { date: dateLabel(nextSeasonStart(d) ?? "") })}
-                        disabled={!open}
-                        onClick={() => set({ decoration: d })}
-                      >
-                        <CommunityAvatar name={profile.name} url={profile.avatar} size={36} decoration={d} />
-                      </OptionTile>
-                    );
-                  })}
-                  {SEASONAL_EFFECTS.map((fx) => {
-                    const open = inSeason(fx) || saved.effect === fx;
-                    return (
-                      <OptionTile
-                        key={fx}
-                        selected={draft.effect === fx}
-                        label={t(`profile.effectName.${fx}`)}
-                        note={open ? t("profile.inSeason") : t("profile.returns", { date: dateLabel(nextSeasonStart(fx) ?? "") })}
-                        disabled={!open}
-                        onClick={() => set({ effect: fx })}
-                        wide
-                      >
-                        <span className="relative block h-10 w-16 overflow-hidden rounded-md bg-night">
-                          <ProfileEffect effect={fx} />
-                        </span>
-                      </OptionTile>
-                    );
-                  })}
+                <p className="-mt-0.5 mb-2 text-pretty font-sans text-caption text-paper/50">{t("profile.seasonalHint")}</p>
+                <div className={PIECES} role="group" aria-label={t("profile.seasonal")}>
+                  {SEASONAL_DECORATIONS.map((d) => (
+                    <PieceTile
+                      key={d}
+                      as="toggle"
+                      on={draft.decoration === d}
+                      label={t(`profile.frameName.${d}`)}
+                      {...dayOf(d)}
+                      plate={plate}
+                      onClick={() => set({ decoration: draft.decoration !== d ? d : saved.decoration === d ? null : saved.decoration })}
+                    >
+                      <CommunityAvatar name={profile.name} url={profile.avatar} size={FACE} decoration={d} className={FACE_FITS} />
+                    </PieceTile>
+                  ))}
+                  {SEASONAL_EFFECTS.map((fx) => (
+                    <PieceTile
+                      key={fx}
+                      as="toggle"
+                      on={draft.effect === fx}
+                      label={t(`profile.effectName.${fx}`)}
+                      {...dayOf(fx)}
+                      plate={plate}
+                      onClick={() => set({ effect: draft.effect !== fx ? fx : saved.effect === fx ? null : saved.effect })}
+                    >
+                      <ProfileEffect effect={fx} />
+                    </PieceTile>
+                  ))}
                 </div>
               </Field>
 
               <Field label={t("profile.effect")}>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.effect")}>
-                  <OptionTile selected={!draft.effect} label={t("profile.none")} onClick={() => set({ effect: null })} wide>
-                    <span className="block h-10 w-16 rounded-md bg-night" />
-                  </OptionTile>
+                <div className={PIECES} role="radiogroup" aria-label={t("profile.effect")}>
+                  <PieceTile on={!draft.effect} label={t("profile.none")} plate={plate} onClick={() => set({ effect: null })} />
                   {EFFECTS.map((fx) => (
-                    <OptionTile
+                    <PieceTile
                       key={fx}
-                      selected={draft.effect === fx}
+                      on={draft.effect === fx}
                       label={t(`profile.effectName.${fx}`)}
+                      plate={plate}
                       onClick={() => set({ effect: fx })}
-                      wide
                     >
-                      <span className="relative block h-10 w-16 overflow-hidden rounded-md bg-night">
-                        <ProfileEffect effect={fx} />
-                      </span>
-                    </OptionTile>
+                      <ProfileEffect effect={fx} />
+                    </PieceTile>
                   ))}
                 </div>
               </Field>
 
               <Field label={t("profile.nameColor")}>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.nameColor")}>
-                  <OptionTile selected={!draft.nameColor} label={t("profile.none")} onClick={() => set({ nameColor: null })} wide>
-                    <span className="font-serif text-ui text-paper">Aa</span>
-                  </OptionTile>
+                <div className={PIECES} role="radiogroup" aria-label={t("profile.nameColor")} {...SAMPLES}>
+                  <PieceTile low on={!draft.nameColor} label={t("profile.none")} plate={plate} onClick={() => set({ nameColor: null })}>
+                    <span className="font-sans text-lede font-semibold text-paper">Aa</span>
+                  </PieceTile>
                   {NAME_COLORS.map((c) => (
-                    <OptionTile
+                    <PieceTile
                       key={c}
-                      selected={draft.nameColor === c}
+                      low
+                      on={draft.nameColor === c}
                       label={t(`profile.nameColorName.${c}`)}
+                      plate={plate}
                       onClick={() => set({ nameColor: c })}
-                      wide
                     >
-                      <span className={cn("font-serif text-lede font-semibold", nameColorClass(c))}>Aa</span>
-                    </OptionTile>
+                      <span className={cn("font-sans text-lede font-semibold", nameColorClass(c))}>Aa</span>
+                    </PieceTile>
                   ))}
                 </div>
               </Field>
 
               <Field label={t("profile.bannerMotion")}>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("profile.bannerMotion")}>
-                  <OptionTile selected={!draft.bannerMotion} label={t("profile.none")} onClick={() => set({ bannerMotion: null })} wide>
-                    <span className="block h-10 w-16 rounded-md" style={{ background: normalizeHex(draft.bannerColor) ?? NO_BANNER }} />
-                  </OptionTile>
-                  {BANNER_MOTIONS.map((m) => (
-                    <OptionTile
-                      key={m}
-                      selected={draft.bannerMotion === m}
-                      label={t(`profile.bannerMotionName.${m}`)}
+                <div className={PIECES} role="radiogroup" aria-label={t("profile.bannerMotion")}>
+                  {[null, ...BANNER_MOTIONS].map((m) => (
+                    <PieceTile
+                      key={m ?? "none"}
+                      low
+                      on={draft.bannerMotion === m}
+                      label={m ? t(`profile.bannerMotionName.${m}`) : t("profile.none")}
+                      plate={plate}
                       onClick={() => set({ bannerMotion: m })}
-                      wide
                     >
                       <ProfileBanner
                         cosmetics={{ ...cosmetics, bannerMotion: m, bannerColor: normalizeHex(draft.bannerColor) ?? NO_BANNER }}
-                        className="h-10 w-16 rounded-md"
+                        className="absolute inset-0"
                       />
-                    </OptionTile>
+                    </PieceTile>
                   ))}
                 </div>
               </Field>
@@ -1048,7 +1116,8 @@ export function ProfileEditor() {
       {/* What is unsaved and the way to save it, then "Saved." for a moment (components/community/profile/SaveStrip.tsx). */}
       <SaveStrip
         line={
-          message ?? (dirty ? { tone: "unsaved", text: trying ? t("profile.tryingNote") : t("profile.unsaved") } : null)
+          message ??
+          (dirty ? { tone: "unsaved", text: ahead.length > 0 ? ahead.join("\n") : trying ? t("profile.tryingNote") : t("profile.unsaved") } : null)
         }
       >
         {dirty ? (
@@ -1068,7 +1137,7 @@ export function ProfileEditor() {
           <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "min-h-11 px-4 text-detail")}>
             {t("profile.plusUnlock")}
           </button>
-        ) : dirty ? (
+        ) : savable ? (
           <button
             type="button"
             onClick={() => void save()}
@@ -1102,7 +1171,7 @@ const FIELD =
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">
-      <p role="heading" aria-level={2} className="font-serif text-lede text-paper">
+      <p role="heading" aria-level={2} className="font-sans text-lede font-semibold text-paper">
         {title}
       </p>
       {children}
@@ -1170,47 +1239,6 @@ function Swatch({
   );
 }
 
-function OptionTile({
-  selected,
-  label,
-  note,
-  disabled = false,
-  onClick,
-  wide = false,
-  children,
-}: {
-  selected: boolean;
-  label: string;
-  /** A line under the name: a season's state. */
-  note?: string;
-  disabled?: boolean;
-  onClick: () => void;
-  wide?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex w-min flex-col items-center gap-1.5 rounded-xl border px-2 pb-2 pt-3 transition-colors disabled:cursor-default",
-        // Never narrower than its longest word, so a name is whole in every language: "Candlelight" lost its last
-        // letter (his note 54, 2026-12-25).
-        note ? "min-w-[96px]" : wide ? "min-w-[84px]" : "min-w-[76px]",
-        selected ? "border-paper/50 bg-paper/[0.08]" : "border-paper/10 hover:border-paper/30",
-        disabled && "opacity-55 hover:border-paper/10",
-      )}
-    >
-      <span className="flex h-12 items-center justify-center">{children}</span>
-      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
-      {note ? <span className="w-full text-center font-sans text-eyebrow leading-tight text-paper/60">{note}</span> : null}
-    </button>
-  );
-}
-
 /** An on/off switch with its explanation, in the house style (EmailPreferences). */
 function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -1260,23 +1288,25 @@ function ColorPair({
   const p = primary ?? "#5b3a6e";
   const a = accent ?? "#141018";
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-paper/20 p-1" role="group" aria-label={label}>
-      <label className="relative block size-7 cursor-pointer overflow-hidden rounded-full" style={{ background: p }}>
+    <span className="inline-flex items-center rounded-full border border-paper/20" role="group" aria-label={label}>
+      <label className="relative grid size-11 cursor-pointer place-items-center">
+        <span aria-hidden className="size-7 rounded-full" style={{ background: p }} />
         <span className="sr-only">{label}</span>
         <input
           type="color"
           value={p}
           onChange={(e) => onChange(e.target.value, a)}
-          className="absolute inset-0 cursor-pointer opacity-0"
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
         />
       </label>
-      <label className="relative block size-7 cursor-pointer overflow-hidden rounded-full" style={{ background: a }}>
+      <label className="relative grid size-11 cursor-pointer place-items-center">
+        <span aria-hidden className="size-7 rounded-full" style={{ background: a }} />
         <span className="sr-only">{label}</span>
         <input
           type="color"
           value={a}
           onChange={(e) => onChange(p, e.target.value)}
-          className="absolute inset-0 cursor-pointer opacity-0"
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
         />
       </label>
     </span>

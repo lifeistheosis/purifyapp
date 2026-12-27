@@ -18,7 +18,7 @@ Nothing designed ships without his yes.
 - **Mockups.** Draw from the app's own component, rendered from the app export, and change only what is proposed. Never draw interface by hand. `checkMock` (`scripts/mock-check.mjs`) passes before he sees it, and its by-eye list is answered.
 - **Phone first**, 360 to 412 wide, then wider.
 - **Every design is justified**: a short reason for each choice (what it is, why, what it does for the reader).
-- **Orthodox first, open to everyone.** What a newcomer meets (the front page, the first steps, a store picture, an advert) makes sense in one look to someone who is not Orthodox, and is no less Orthodox for it.
+- **Orthodox first, open to everyone.** What a newcomer meets (the front page, the first steps, a store picture, an advert) makes sense in one look to someone who is not Orthodox, and is no less Orthodox for it. **The front page is for everyone who comes,** and answers first what a Christian who is not Orthodox asks: who passed down the Scriptures, where the Church of the Apostles went. What only an Orthodox reader knows how to use, a prayer rope for one, does not stand on it.
 - Sample words are plain, Plus is never promised to every reader, and a string that exists is used again. A new one goes into all 21 catalogs in the same commit.
 - A page, report, card or email starts from the kit (`docs/brand/design-kit.md`), and `node docs/brand/kit/check.mjs` passes. Emails are designed in `lib/email/` itself: one heading, one quiet line, and a centred foot that always has the way to unsubscribe, who sent it, the company's registered address and the site.
 
@@ -48,6 +48,7 @@ These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkM
 
 - **Every page switch is a transition**, in the motion the app already tunes in `app/globals.css`, never an instant cut. A card that opens its own page carries its picture into it.
 - **A page arrives whole, and the tap is answered at once.** One movement brings a page in, and nothing inside it fades or waits its turn after. First pictures come with it (`READY_PICTURES`), a long list shows its first rows at once (`useRowsNow`), and nothing is written on `<html>` during a switch. The record: `docs/plans/v2.1/smooth.md`.
+- **A bar over a picture fades in and out,** on the website and in the apps, never in one step (`lib/nav/barGround.ts`; `app/globals.css`, `--bar-turn`).
 - **A finish is a moment of its own.** When a reader ends a prayer, a lesson or a reading, the end is shown, smooth and well made.
 - Reduced motion stays still.
 

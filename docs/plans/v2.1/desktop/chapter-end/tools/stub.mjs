@@ -1,0 +1,3 @@
+// A stand-in for API.Bible: no licensed words, nothing asked of the real one.
+const real = globalThis.fetch;
+globalThis.fetch = async (u, o) => { const s = String(u?.url ?? u); if (!s.startsWith("https://rest.api.bible/")) return real(u, o); const c = /chapters\/([A-Z0-9]+)\.(\d+)/.exec(s); return new Response(JSON.stringify({ data: { content: Array.from({ length: 30 }, (_, i) => `<p class="p"><span data-number="${i + 1}" class="v">${i + 1}</span>A stand-in line for a verse of a licensed translation, long enough to fill a row.</p>`).join(""), copyright: "A stand-in", reference: c.slice(1).join(" "), verseCount: 30 }, meta: {} }), { headers: { "content-type": "application/json" } }); };

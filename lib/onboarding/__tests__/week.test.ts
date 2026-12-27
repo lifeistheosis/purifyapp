@@ -173,6 +173,29 @@ describe("one reader's week", () => {
     expect(week("catholic", ["fathers", "prayer", "saints"])).toEqual(["fathersPath", "nicaea", "leo", "morningRule", "jesusPrayer", "schism", "parish"]);
   });
 
+  it("keeps every one of the first three picks: none is dropped off the end of the week", () => {
+    // A pick further down the road than the week reaches was counted as already held, and cut with
+    // the days past the sixth: a catechumen who asked for the Gospels, then a rule of prayer, got none.
+    expect(week("catechumen", ["gospels", "prayer"], "learning")[3]).toBe("morningRule");
+    const lost: string[] = [];
+    for (const road of ROADS) {
+      for (const lean of road === "protestant" ? LEANS : LEANS.slice(0, 1)) {
+        for (const level of [...LEVELS, null] as (Level | null)[]) {
+          for (const a of INTENTS) {
+            for (const b of INTENTS) {
+              for (const c of INTENTS) {
+                const picks = [...new Set([a, b, c])];
+                const hrefs = weekFor({ road, lean, level, picks }).map((s) => s.href);
+                for (const p of picks) if (!hrefs.includes(WEEK_STEPS[pickStep(p, level, road, lean)].href)) lost.push(`${road} ${lean} ${level}: ${picks.join(", ")} loses ${p}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(lost.length, lost.slice(0, 5).join("\n")).toBe(0);
+  });
+
   it("on the seeker's road a pick of the councils or of the Church's history is the road's own day: no front page is added, and no day is pushed off the week", () => {
     // A reader is a seeker because one of these three was the first thing they asked for (road.ts).
     expect(week("seeker", ["fathers"])).toEqual(["fathersPath", "ignatius", "pentecost", "nicaea", "ephesus", "trisagion", "firstLiturgy"]);

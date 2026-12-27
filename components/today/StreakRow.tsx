@@ -20,7 +20,7 @@ import { useStreak, type StreakView } from "@/lib/streak/useStreak";
  * It was the red flame, the count and a sentence (1.7, the owner's pick of
  * 2026-10-15), and the flame and count rode in the top bar too; the bar is
  * lighter now (round 15 A) and the streak lives here alone, with no flame and
- * no red. The count glows white once today is kept.
+ * no red. The count is plain white once today is kept.
  *
  * It waits while the Day 1 card shows (his pick B of round 6, "Day 1 alone")
  * and comes back once Day 1 is taken or dismissed; from 6 pm, an unkept day of
@@ -126,7 +126,7 @@ function Rope({ view, className, children, onPicture = false }: { view: StreakVi
             hidden={view.current === 0}
             className={cn(
               "shrink-0 font-sans text-[20px] font-bold leading-none tabular-nums",
-              view.keptToday ? "rope-count-lit text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
+              view.keptToday ? "text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
             )}
           >
             {tn("streak.days", view.current)}

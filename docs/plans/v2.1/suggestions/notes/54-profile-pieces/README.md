@@ -1,98 +1,79 @@
-# 54. The seasonal frames, the profile effects and their tiles
+# 54. The profile's ten pieces
 
-**His answer, 04:42 UTC on December 26, a Maybe:** "we would have to go through each design one by one then a whole pack like this". So each piece gets a card of its own on his page, moving, and the whole pack comes once more at the end. Drawn 2026-12-26 on the app's own code at `c7f86ff2`; the change is `held.patch`, and none of it is on the branch as app code.
+**State, December 26, 19:30 UTC. Answered.** Three things go in at the build: the tiles, the Nativity star and the Dormition lilies. The other eight pieces stay as the app has them today. There is no third round until he shows a look he likes. One ask stays on his page, `asks/piece-paschal-light-2`, until he says what he would change.
 
-His word: "revamped seasonal and profile effects designs", with a picture of the tiles (`docs/plans/his-notes/54-seasonal-and-effects.jpg`). So the tile was drawn first, then the ten pieces. The reader is made up: Philip, in his own saint's icon (the Peribleptos church, Ohrid, 14th century, public domain).
+His words: "revamped seasonal and profile effects designs", then "we would have to go through each design one by one then a whole pack like this".
 
-| Picture | What it shows |
-|---|---|
-| `strip.jpg` | On his page: the tiles today, the tiles new, and the six open profiles |
-| `before-profiles.jpg` | The same six profiles today, taken in motion |
-| `frames.jpg` | The four frames, large |
-| `sizes.jpg` | The tiles in Light, in Arabic, and on the smallest phone |
-
-## What is weak today
-
-- **The tiles have three widths** and stand two across: a third of the screen beside them is empty.
-- **Out of season is dimmed and cannot be tapped.** Nobody can try what is coming.
-- **An effect's tile looks empty.** It is a small window on a card five times as wide.
-- **On the card an effect is a few dots**, which cross the words, or a blur of light.
-- **The star and the dove carry small beams**, and a light stands behind every portrait.
-
-## The tile
-
-- **One grid for all five sets:** three across on a phone and beside the card on a computer, six on a tablet. All ten pieces fit one phone screen.
-- **The plate is the reader's own card, small**, in their colour and with their picture. The piece is drawn for that size, never cropped from the large one.
-- **The name is whole**, on two lines when it needs them. No name is cut in any of the 21 languages.
-- **The day alone under it:** "January 6", or "In season". A screen reader still hears "Returns January 6".
-- **Out of season at full strength, and can be tried.** The card wears it with the app's own "Preview" mark, and the bar says "Theophany dove · Returns January 6". It cannot be saved before its day.
-- **Chosen is a fine ring.** A second tap takes a season's piece off again; today that needs the "None" of another set.
-- The window where a reader tries Plus has the same tiles.
-
-## The four frames
-
-Each stands on one thin gold ring, so they are a family, and each has one figure and its own outline. Gold is here because these are Plus's.
-
-| Frame | What is drawn | Why | Source |
+| Piece | First round, 10:50 UTC | Second round, 14:16 UTC | What the app shows |
 |---|---|---|---|
-| Paschal eggs | Three red eggs at the foot; the front one carries a pale three-bar cross and two sprigs | Few and large, so they never read as red dots | The red eggs blessed at Pascha; the etching is Slavic folk craft |
-| Nativity star | Night in three blues, thick at the brow; one star of eight equal points, cut in facets | Eight equal points are a star, not a sparkle, and it needs no beam | The half circle of heaven and the star in the Nativity icon |
-| Theophany dove | A white dove coming down head first over engraved water | Wings above and water below make one outline | The Theophany icon; Matthew 3:16 |
-| Dormition lilies | Two stems that cross at the foot, white lilies and buds | White at both sides, unlike the laurel's full crown | The weakest: lilies at the feast are a custom, told from memory |
+| Nativity star | **Yes** | | The new drawing |
+| Dormition lilies | **Yes** | | The new drawing, once the clergy check has read its source |
+| Paschal light | No, without words | Maybe, without words | Today's, until his words |
+| Theophany dove | Maybe: "could be a better design" | No, without words | Today's, without the white light behind it |
+| Paschal eggs | Maybe: "unsure" | No, without words | Today's |
+| Incense | Maybe: "i see the vision its just not there right now" | No, without words | Today's |
+| Gold dust | Maybe: "unsure also could be a better design" | No, without words | Today's |
+| Snowfall | Maybe: "snow at the bottom could look way better and the snowflakes are alright" | No, without words | Today's |
+| Jordan waters | No, without words | No, without words | Today's |
+| Candlelight | No, without words | No, without words | Today's |
 
-## The six effects, and how each moves
+`now.jpg` is the whole pack as it goes in: the tiles, the star and the lilies on an open profile, and the window where Plus is tried. `held.patch` holds that and nothing more.
 
-| Effect | What is drawn | How it moves | Source |
-|---|---|---|---|
-| Paschal light | A row of thin beeswax candles at the foot | They are lit one from another, once, then the flames breathe | The flame passed at midnight on Pascha |
-| Jordan waters | Rows of engraved waves at the foot | Each row drifts at its own pace | The river in the Theophany icon |
-| Incense | One thread of smoke on each side of the picture | It climbs slowly and thins | "Let my prayer be set forth before thee as incense", Psalm 140 (141), sung at Vespers |
-| Gold dust | Twelve torn flakes of gold leaf, each with a light and a dark side | They come down and turn | The gold leaf of icons and manuscripts |
-| Candlelight | The hanging lamp before the icons, beside the picture | It swings a little, and its flame breathes | The lampada |
-| Snowfall | Crystals in three depths, and snow lying at the foot | They fall at three paces | None: it is the winter |
+**What his answers say together** (the Overseer's reading, not his words): he took the two quiet, fine frames that go round the picture, and turned down every one that put an object on the card.
 
-- **The flames are drawn flames.** No pool of light stands round them, and nothing else has one.
-- **Nothing crosses a word.** What falls keeps to the sides and ends above the tabs. Candles, river and snow have room of their own at the foot, and a long profile goes out above them as it scrolls.
-- **Never empty:** at every moment at least seven flakes are on a card, and four in a tile.
-- **With less motion asked for, all of it holds still**, whole, as in the pictures.
-- The names and ids stay, so what a reader wears now simply becomes the new drawing.
+## What goes in
 
-## What else changes, by his rule of the same night
+- **One tile for all five sets,** three across on a phone and beside the card on a computer, six on a tablet. The plate is the reader's own card, small. The name is whole, on two lines when it needs them, with the day alone under it.
+- **A season's piece can be tried before its day.** The card wears it with the app's own "Preview" mark, and the bar says "Theophany dove · Returns January 6". It cannot be saved before its day.
+- **Chosen is a fine ring.** A second tap takes a season's piece off again.
+- **An effect fills its tile.** Today the tile is a small window on a card five times as wide, and it often looks empty. Now the same specks go the same way at the tile's own size (`--k` in `app/globals.css`). On an open profile nothing of an effect changes.
+- **The star and the lilies** (`components/community/profile/art/frames.ts`): each one figure on one gold ring, a finer drawing from 56 px up and a plainer one below.
+- **The card is flat,** by his "No spotlight, no glow" (`.claude/rules/design.md`). Out are the light behind the picture, behind five of the older frames, round a name day's picture and round the profile's tabs. A name day keeps its thin ring.
+- **The picture stands in its own room:** the name's capitals are 24 px under it, 18 on a small card, so every frame stands clear.
 
-"No spotlight, no glow" (`.claude/rules/design.md`). **The card is flat:** no light behind the portrait. Out too are the light behind four older frames, the one round a name day's picture, and the one round the profile's own tabs. A name day keeps its thin ring.
+Why each: `kept/first-round.md`.
+
+## The lilies' source, for the clergy check
+
+Read on December 26. Lilies at the feast are written down as the custom of two Greek islands:
+
+- Pastra on Kefalonia, "The Miracle with the Lilies of the Panagia Gravalliotissa", August 17, 2022, no author named, "According to local tradition". Lilies cut about the Ascension are laid before the icon. "The lilies come to life and bud on August 15th for the Feast of the Dormition and Metastasis of the Mother of God." "After the Divine Liturgy of the Feast of the Dormition, the priest distributes them as a blessing to the Christians." https://www.johnsanidopoulos.com/2022/08/the-miracle-with-lilies-of-panagia.html
+- Leipsoi in the Dodecanese, by Anastasia Chaini, from the Greek Reporter, August 14, 2011: "According to the custom, held since 1943, spring lilies are placed around the icon, and then die and bloom again in August." https://www.johnsanidopoulos.com/2011/08/august-15th-customs-and-traditions-in.html
+
+**How strong it is:** a blog and a newspaper, about two parishes. Neither names a book or a bishop, and I found none that does. **What a priest is asked:** does he know the custom, and may lilies stand for the feast? If he says no, the lilies go back to today's drawing: one name less in `DRAW` (`art/frames.ts`), and today's `case` back in `AvatarFrame.tsx`.
 
 ## The risk
 
-- **A member who likes the soft specks gets a clear drawing instead.** They can take it off or choose another at once.
-- **The sources are from memory.** The clergy check reads them before anything ships, the lilies first.
-- **On the shortest phone** the candles or the river take a fifth of an open profile while it is read. The words go out above them, and nothing is lost.
+Low: it touches only profiles, and nothing on the server. A member who wears the star or the lilies gets the new drawing at the update. They can take it off or pick another.
 
 ## Checked
 
-- `checkMock` with pixels, on the seven palettes: the six cards, each effect with a frame; the tiles on a phone and on a computer; the open profile with candles and with snow; the window where Plus is tried. All pass. The whole editor fails on one thing that is there today: the two small circles of "Your own two colors" are 27 px high and need 44.
-- Tapped: the dove before its day has no Save, a second tap takes it off, the star saves and stays on. Only the star is sent.
-- In motion at four moments, and up close: no seam in the river, no flake over a word. Only what is cheap for a phone moves (`transform`, and the smoke's `opacity`).
-- By eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic, and the names in all 21 languages.
-- Types and lint: no errors. Unit tests of the profile, the Community, Plus, the languages and the looks: 4,368 pass, none fails.
-- Together with the drawings of notes 26, 31, 32 and 49: they go on without a clash, and the open profile holds on a phone and a computer.
-- By eye, `checkMock`'s list: the card, the editor, the save bar and "Preview" are the app's own; no icon is added; no word is new; the verse is the app's own King James.
+- **The patch** goes on the branch's newest (`7054aee51`) with a plain `git apply`.
+- **Types:** no error. **Lint:** no error; the four warnings in `ProfileEditor.tsx` are there today.
+- **Unit tests:** `lib/profile`, `lib/ui`, `lib/i18n`, `components/community`, `components/billing`: 2,062 pass, none fails.
+- **Tapped** (`draw.mjs <copy> <port> tap`): the dove before its day has no Save, a second tap takes it off, the star saves and stays on, and only the star is sent.
+- **By eye, large:** the tiles moving and still, in Light, in Arabic, and on a phone 360 wide; the star, the lilies, the eggs, the dove and the snow on an open profile; the window where Plus is tried.
 
-**Not checked:** a real phone and how smooth it runs there, the app's export, and its walk (`scripts/export-walk.mjs`, where the patch changes one number: twelve flakes, not ten).
+**Not checked:** the whole unit suite on this smaller patch, `checkMock` again (it passed on both rounds, whose tiles, star and lilies these are), a real phone, the app's export and its walk.
 
 ## For the build
 
-- **After note 31**, with `git apply --3way held.patch`: a plain apply stops in `ProfileCard.tsx`. Alone it goes on the branch at `fc5dd29e`.
-- **Note 31's card needs 8 px more above its picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`): the dove's tail touches the card's edge there.
-- `app/draft/pieces/` is only for looking and does not go in.
-- Gold may now stand in two more files, `art/frames.ts` and `art/effects.ts`; `noGold.test.ts` names them. Five more tests held the old look and follow the new one, each with its meaning kept.
-- Nothing changes on the server. An app a reader has now draws its own old piece for the same name.
-- Updates' two small mends of the old tile for 2.1 (`aa5c92c0`) are under this patch, and the new tile takes its place.
-- The letters of the card stay as they are: Lora, his own pick.
+1. **`git apply --3way held.patch`, after notes 26, 31 and 32.** The page that was only for looking is no longer in it. To look again: `git apply --include='app/draft/*' kept/second-round.patch`.
+2. **Note 31's card needs 8 px more above its picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`), so the star's point stands clear of its edge.
+3. **The whole pack goes on his page once more before it goes live,** as he asked: "then a whole pack like this". `now.jpg` is it.
+4. Nothing changes in `scripts/export-walk.mjs`, and there is no new picture in the app.
 
-## Left out on purpose
+Size: small. Hard: nothing. Risk: low.
 
-- "Returns January 6" written under each name: it wraps. The bar and the screen reader say it.
-- Two tiles across: larger, but the season's set alone would fill the phone.
-- Green leaves with the eggs: they read as Christmas. Smoke in engraved lines: too near the water.
+## For the Vault
 
-`draw.mjs` takes every picture again and taps the tiles. `kept/` holds the first draft of the frames in code, by the chat before, never shown.
+By Posts, on the board. Two rounds, December 26, 2026:
+
+- **The first round's** candles in a row, river and hanging lamp, three flakes-and-field pieces (gold dust, snowfall, incense), three eggs and dove: `kept/first-round.patch`, seen in `kept/strip.jpg`.
+- **The second round's** censer, dove whose wings are the frame, snow field with the white church, one egg, torn gold leaf, drops and bowl, and two brass stands: `kept/second-round.patch`, seen in `kept/rounds.jpg` and `kept/faces.jpg`.
+
+Kept because each is a whole, sourced drawing in code (`kept/second-round.md`, "Where each comes from"), and one could serve elsewhere: a feast's page, a share picture, a card. **The crown of lights is not in the Vault:** he said Maybe to it, and his words are awaited.
+
+## To draw it again
+
+In a copy (`../README.md`, "How a drawing is made") that holds `held.patch` and the page of step 1: `stills.mjs` takes any place, in any language and palette (`MOVE=1` in motion); `draw.mjs` takes the tiles and taps them; `faces.mjs` the frames at every size. `cards.mjs` made the first round's films.

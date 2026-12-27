@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Pen } from "@/components/ui/icons/Pen";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 import { LINE_ON_PAGE, ReaderIdentity } from "@/components/profile/ReaderIdentity";
+import { NAME_MAX, saveDisplayName } from "@/lib/profile/displayName";
 import { useMyBadges } from "@/lib/profile/myBadges";
 import { useMyCard } from "@/lib/profile/myCard";
 import { useMyPicture } from "@/lib/profile/myPicture";
@@ -58,28 +58,7 @@ export function ProfileHero({
   const tier = usePremiumTier();
   const picture = me.state === "in" ? me.picture : null;
 
-  /**
-   * Write the new name to BOTH places it is read from, and say so when
-   * either refuses.
-   *
-   * The name is read back in two steps by ProfileTabClient: first from the
-   * session cookie's user_metadata, then overwritten by profiles.display_name
-   * when that row arrives. So a write that lands in auth and not in the table
-   * looks, after one reload, exactly like a write that never happened. This
-   * used to be that: the whole function hung on updateUser (see AppNav, which
-   * held the auth lock against itself), so auth took the new name, the table
-   * never did, and the reader saw the old one come back.
-   *
-   * Three silent failures were underneath it, each still live once the hang
-   * was gone, so all four are fixed together:
-   *   1. postgrest returns RLS refusals in `error`, it does not throw, and
-   *      nothing here looked at `error`. A denied write reported success.
-   *   2. the row was targeted with `getUser()?.id ?? ""`, so a failed user
-   *      read updated zero rows and still reported success.
-   *   3. `catch {}` was empty, so a thrown failure also reported success.
-   * The user is told now, in all three cases, and the name stays in the box
-   * so nothing they typed is lost.
-   */
+  /** Both places a name is read from, or an error said: lib/profile/displayName.ts. */
   async function save() {
     const trimmed = draft.trim();
     if (!trimmed || trimmed === displayName) {
@@ -91,27 +70,7 @@ export function ProfileHero({
     setSaving(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data: auth, error: authErr } = await supabase.auth.updateUser({
-        data: { display_name: trimmed },
-      });
-      if (authErr) throw new Error(authErr.message);
-
-      const id = auth.user?.id;
-      if (!id) throw new Error("Not signed in.");
-
-      const { error: rowErr } = await supabase
-        .from("profiles")
-        .update({
-          display_name: trimmed,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", id);
-      // Auth already has the new name at this point. Leaving the table behind
-      // is the exact state that reads as "it did not save", so it is an error
-      // here rather than something to shrug at.
-      if (rowErr) throw new Error(rowErr.message);
-
+      await saveDisplayName(trimmed);
       setDisplayName(trimmed);
       setDraft(trimmed);
       setEditing(false);
@@ -146,7 +105,7 @@ export function ProfileHero({
                   setError(null);
                 }
               }}
-              maxLength={60}
+              maxLength={NAME_MAX}
               className="h-12 w-full min-w-0 max-w-[320px] rounded-pill border border-paper/30 bg-paper/[0.06] px-4 font-heading text-lede text-paper focus:border-paper/60 focus:outline-none"
             />
             <div className="flex gap-2">

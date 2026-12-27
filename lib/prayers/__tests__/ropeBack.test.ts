@@ -339,6 +339,8 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     // (measured: "Your rope" read 2.9 to 4.4:1 on a 9:16 phone without them).
     const words = screen.slice(screen.indexOf('<div className="rope-words doctrine-shadow">'), screen.indexOf("<Sheet open={open}"));
     for (const part of ["data-rope-name", "data-rope-prayer", "data-rope-count", "data-rope-hint", "data-rope-controls", "<PrayWith", 'k="prayers.rope.yourRope"']) expect(words).toContain(part);
+    // The room beside the controls is the rope's: on a small phone a thumb there passed no knot.
+    expect(words).toMatch(/data-rope-controls="" className="flex flex-col items-start pe-24 \[&>\*\]:pointer-events-auto"/);
     expect(css).toContain(".rope-island .text-paper\\/80 {\n color: var(--color-paper);");
     expect(css).toContain(".rope-island {\n --color-paper: #ffffff;");
     expect(css).toContain('html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
@@ -378,10 +380,14 @@ describe("the rope's door", () => {
     for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = read(rel);
       const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
-      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>');
+      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative px-4 text-detail")}>');
       expect(door, rel).toBeGreaterThan(learn);
       expect(code.slice(learn, door), rel).not.toContain("<div");
-      expect(code.slice(door, door + 200), rel).toContain('<T k="prayers.rope.title" />');
+      const inside = code.slice(door, code.indexOf("</Link>", door));
+      expect(inside, rel).toContain('<T k="prayers.rope.title" />');
+      // New in 2.1, it is marked on a computer as its tile is on a phone (December 26: only the phone's was).
+      expect(inside, rel).toContain('<NewGlow href="/prayers/prayer-rope" className="-inset-px" />');
+      expect(inside, rel).toMatch(/<NewFirst href="\/prayers\/prayer-rope" runsOn>/);
     }
   });
 });

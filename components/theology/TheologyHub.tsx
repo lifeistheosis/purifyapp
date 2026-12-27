@@ -226,7 +226,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
                 </>
               ) : null}
             </span>
-            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-serif text-[21px] font-bold leading-[1.15] text-paper">
+            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-serif text-[21px] font-bold leading-[1.15] text-paper rtl:text-right">
               {step.title}
             </span>
           </span>

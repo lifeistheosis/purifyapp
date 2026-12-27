@@ -28,9 +28,9 @@
 //      under its knots one quiet line of what this week held
 //      (../you/LifeKept); with no day kept yet, nothing (2.1, his yes of
 //      2026-12-14: no "Start your streak").
-//   3. Where you left off: one lit card, the newest place large with its
+//   3. Where you left off: one card, the newest place large with its
 //      cover and how far in, the two after it small (../you/PickUpCard).
-//   4. A verse you kept, in the Light of Today's verse, with Learn by heart
+//   4. A verse you kept, on one flat ground, with Learn by heart
 //      and Share as one bar at its foot (../you/KeptVerse).
 //   5. What you have kept, as a shelf of covers with their counts, See all
 //      with the total (../you/KeptShelf).
@@ -300,7 +300,7 @@ export function YouMobile() {
   if (reader.state === "unknown") {
     return (
       <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
-        {/* The lit card, the verse, the shelf, and the rows. */}
+        {/* The card, the verse, the shelf, and the rows. */}
         <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[178px] w-full" />
         <Skeleton weight="mid" rounded="rounded-[24px]" className="mt-6 h-[230px] w-full" />
         <div className="mt-6">

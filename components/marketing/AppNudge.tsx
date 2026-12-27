@@ -212,6 +212,8 @@ function NudgeSheet({
     open,
     onClose: onLookAround,
     reduced,
+    // It ends in its two actions: at the usual 60% of a small phone, one was cut and the other out of sight.
+    half: 1,
   });
 
   useEffect(() => {
@@ -262,8 +264,9 @@ function NudgeSheet({
           className="overflow-y-auto overscroll-contain px-6 pt-3 text-center"
           style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1.25rem)" }}
         >
-          {/* The icon the reader will look for on their home screen. */}
-          <div className="relative mx-auto h-[72px] w-[72px]">
+          {/* The icon the reader will look for on their home screen. On a very short screen it stands aside for the
+              two actions: at 320 by 480 "I'm just looking around" was below the edge in 19 of 21 languages. */}
+          <div className="relative mx-auto h-[72px] w-[72px] [@media(max-height:550px)]:hidden">
             <span
               aria-hidden
               className="absolute -inset-6 rounded-full"
@@ -277,7 +280,7 @@ function NudgeSheet({
               className="relative h-[72px] w-[72px] rounded-[18px] ring-1 ring-paper/15 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)]"
             />
           </div>
-          <p className="mt-5 font-sans text-caption font-semibold text-premium-ink">
+          <p className="mt-5 font-sans text-caption font-semibold text-premium-ink [@media(max-height:550px)]:mt-1">
             {t("appNudge.eyebrow")}
           </p>
           <h2 id={titleId} className="mt-2 text-balance text-title-sm font-bold leading-tight text-paper">

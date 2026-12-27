@@ -31,9 +31,19 @@ const INVENTORY_LABEL_KEYS: Record<ShopInventoryStatus, string> = {
   out_of_stock: "shop.outOfStock",
 };
 
+/**
+ * A wide plate and the picture in it, which keeps the size of a place: half of two places less half the space between
+ * them (12, and 24 from `md`); a quarter of a computer's row less a quarter of its three (12, 24 and 12; 24, 40 and 24).
+ */
+const WIDE = {
+  two: { plate: "", picture: "relative mx-auto aspect-square w-[calc(50%-0.375rem)] md:w-[calc(50%-0.75rem)]" },
+  half: { plate: "aspect-square tab:aspect-auto", picture: "absolute inset-0 tab:relative tab:mx-auto tab:aspect-square tab:w-[calc(50%-0.375rem)] md:w-[calc(50%-0.75rem)]" },
+  row: { plate: "", picture: "relative mx-auto aspect-square w-[calc(50%-0.375rem)] tab:w-[calc(25%-0.75rem)] md:w-[calc(25%-1.375rem)]" },
+} as const;
+
 /** The dot beside the availability line: green for in hand, gold for made
  *  to order, blue for coming, grey for gone. */
-const DOT: Record<ShopInventoryStatus, string> = {
+export const DOT: Record<ShopInventoryStatus, string> = {
   ready_to_ship: "bg-emerald-400 [html[data-reading-mode=parchment]_&]:bg-emerald-300",
   special_order: "bg-paper",
   coming_soon: "bg-sky-400 [html[data-reading-mode=parchment]_&]:bg-sky-300",
@@ -43,16 +53,21 @@ const DOT: Record<ShopInventoryStatus, string> = {
 /**
  * A piece in the shop (redrawn 2026-09-30, "elevate the dark look").
  *
- * The photograph is the card. It stands in a lit vitrine (`.shop-vitrine` in
- * app/globals.css: a soft gold light behind the piece, on the palette's own
- * raised surface) and everything else sits under it on the page, in the
- * order a buyer reads: what it is, whether it is in hand, the price and one
- * tap to the cart. No box around the words, no classification eyebrow, no
- * red badge on the photograph.
+ * The photograph is the card. It stands on a flat plate (`.shop-vitrine` in
+ * app/globals.css: one tone, a step up from the page, with no light and no
+ * shadow behind the piece) and everything else sits under it on the page, in
+ * the order a buyer reads: its name, whole; its price, with what is left
+ * beside it; when it comes. One card in every list of the shop since the front
+ * page was drawn again (docs/plans/shop/front-page.md): after the dates "Last
+ * one" and "Only 2 left" were cut off on a phone. The same space stands between
+ * each two lines, so a short name leaves no hole above its price. The cart
+ * stands on the plate, across from the heart: level with its neighbours'
+ * whatever a name's length. No box around the words, no classification
+ * eyebrow, no red badge on the photograph.
  *
- * Scarcity is still said when it is true (lib/shop/stock.ts only speaks for
- * a real count of five or fewer on a piece in hand), in the gold of the
- * availability line rather than an alarm red.
+ * Scarcity is said when it is true (lib/shop/stock.ts only speaks for a real
+ * count of five or fewer on a piece in hand), in the page's own ink rather
+ * than an alarm red.
  *
  * Icons are sacred images: never crop a face. The photograph is contained,
  * never covered.
@@ -61,19 +76,28 @@ const DOT: Record<ShopInventoryStatus, string> = {
  * stay truly interactive; a stretched Link sits beneath them and carries the
  * rest of the surface into the product page.
  *
- * Its words are the app's sans since 2.1 (docs/plans/v2.1/store-revamp/): the
- * name at 15px on a phone and 16px on a computer, in a medium weight, the
- * price beside the cart at the same size, and the line under the name at 13px
- * on a computer, where 12px read small under a picture of 264px.
+ * Its words are the app's sans since 2.1, at the front page's sizes.
  */
 export function ProductCard({
   product,
   sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw",
+  front = false,
+  wide,
   className,
   style,
 }: {
   product: ShopProductFull;
   sizes?: string;
+  /**
+   * On the shop's front page the card ends with when the piece comes. Its reviews and what it sold, which every other
+   * list shows under that, stand on the piece's own page.
+   */
+  front?: boolean;
+  /**
+   * A plate wider than its picture, which keeps its neighbours' size, so no row is left with a hole: `two` places across;
+   * on a computer alone, `half` its row or the whole `row` (lib/shop/front.ts, `fills`).
+   */
+  wide?: "two" | "half" | "row";
   className?: string;
   style?: CSSProperties;
 }) {
@@ -103,17 +127,36 @@ export function ProductCard({
     window.setTimeout(() => setAdded(false), 1600);
   }
 
+  const left = urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0);
+  // A product with types has no quick add: its type is chosen on its own page (lib/shop/variants.ts).
+  const buy =
+    !soldOut && !typed ? (
+      <button
+        type="button"
+        onClick={quickAdd}
+        aria-label={added ? t("shop.addedToCart") : t("shop.addProductToCart", { title: product.title })}
+        className={cn(
+          "hit-44 tap-press absolute bottom-2 end-2 z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors",
+          added
+            ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/60 [html[data-reading-mode=parchment]_&]:text-emerald-200"
+            : "border-paper/20 bg-night/70 text-paper hover:border-paper hover:bg-paper hover:text-night",
+        )}
+      >
+        {added ? <Check size={16} /> : <Cart size={16} />}
+      </button>
+    ) : null;
+
   return (
     <div
       style={style}
-      // h-full: fill the (equal-height) grid or rail cell so the mt-auto
-      // price row lands on one baseline across a row of cards.
+      // h-full: the stretched link fills its cell of the row, so a tap under a short name still opens the piece.
       className={cn("group relative isolate flex h-full flex-col", className)}
       data-sans-headings=""
     >
       <div
         className={cn(
-          "shop-vitrine relative aspect-square overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
+          "shop-vitrine relative overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
+          wide ? WIDE[wide].plate : "aspect-square",
           // Sold out, the vitrine is dimmed, and its opacity makes it a
           // stacking context of its own, which put the Save heart's z-20 under
           // the stretched link's z-10 (a tap on Save opened the piece; Gate 2,
@@ -125,13 +168,14 @@ export function ProductCard({
         {image ? (
           // The picture travels into the piece's page (pieceCarry; the
           // stretched link below carries its card's picture, lib/ui/routeMotion.ts).
-          <div data-carry={pieceCarry(product.slug)} className="absolute inset-0">
+          <div data-carry={pieceCarry(product.slug)} className={wide ? WIDE[wide].picture : "absolute inset-0"}>
             <VitrineImage
               src={image.media_url}
               alt={image.alt_text}
               fill
               sizes={sizes}
-              className="object-contain p-3.5 drop-shadow-[0_18px_22px_rgba(0,0,0,0.45)] transition-transform motion-reduce:transition-none duration-700 ease-house group-hover:scale-[1.04] md:p-5"
+              // Nothing behind it and nothing under it: a shadow only sank a black piece into the plate.
+              className="object-contain p-4 transition-transform motion-reduce:transition-none duration-700 ease-house group-hover:scale-[1.04] lg:p-6"
             />
           </div>
         ) : (
@@ -141,25 +185,29 @@ export function ProductCard({
         )}
 
         {/* Save heart floats above the stretched link. */}
-        <FavoriteButton
-          productSlug={product.slug}
-          title={product.title}
-          storeName={product.store.public_name}
-          priceLabel={priceLabel}
-          imageUrl={image?.media_url}
-          imageAlt={image?.alt_text}
-          // A flat tint, not frosted glass. `backdrop-blur-sm` here was
-          // half of what the shop cost to scroll on a phone: a blur over
-          // whatever is behind it is drawn again on every frame the page
-          // moves, there is one on every piece, and each piece was then
-          // moving too (the grid's rise, removed on 2026-10-14; see the note
-          // in app/globals.css). Traced on the live shop on 2026-10-05, the
-          // same six swipes down and back at a phone's size with the
-          // processor slowed four times: 1,270 ms of drawing with the blur,
-          // 633 ms without. Over the vitrine's own dark ground the two look
-          // the same.
-          className="absolute end-2 top-2 z-20 h-9 w-9 bg-night/70 pointer-events-auto hit-44"
-        />
+        <div className="absolute end-2 top-2 z-20 flex pointer-events-auto">
+          <FavoriteButton
+            productSlug={product.slug}
+            title={product.title}
+            storeName={product.store.public_name}
+            priceLabel={priceLabel}
+            imageUrl={image?.media_url}
+            imageAlt={image?.alt_text}
+            // A flat tint, not frosted glass. `backdrop-blur-sm` here was
+            // half of what the shop cost to scroll on a phone: a blur over
+            // whatever is behind it is drawn again on every frame the page
+            // moves, there is one on every piece, and each piece was then
+            // moving too (the grid's rise, removed on 2026-10-14; see the note
+            // in app/globals.css). Traced on the live shop on 2026-10-05, the
+            // same six swipes down and back at a phone's size with the
+            // processor slowed four times: 1,270 ms of drawing with the blur,
+            // 633 ms without. Over the vitrine's own dark ground the two look
+            // the same.
+            // And no circle: with one, it lay on the frame of any icon that fills its plate.
+            className="hit-44 h-8 w-8 border-transparent bg-transparent text-paper/70 hover:border-transparent"
+          />
+        </div>
+        {buy}
       </div>
 
       {/* Stretched navigation target: covers the whole card, sits below the
@@ -170,63 +218,26 @@ export function ProductCard({
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
       />
 
-      <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-        {/* Two lines held open even for a short title, so a row of cards
-            keeps one baseline. */}
-        <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 md:text-[16px]">
-          {product.title}
+      <div className="flex flex-col gap-3 pt-3">
+        {/* The name is whole, however long. Set apart, so an English name keeps its order in Arabic ("33-Knot" read "Knot-33"),
+            and is not cut by another language's hyphens ("Pantocra-tor" in German). */}
+        <h3 className="shop-ink line-clamp-4 hyphens-manual break-words text-pretty text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 lg:text-[16px]">
+          <bdi>{product.title}</bdi>
         </h3>
-
-        {/* On a phone it takes a second line where one is too narrow: at 360 wide the last day of the
-            delivery was cut (2.1's website, 2026-12-26). The dot stands by the first. */}
-        <p className="mt-1 flex min-w-0 items-start gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
-          <span aria-hidden className={cn("mt-[0.545em] h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
-          <span className="line-clamp-2 md:block md:truncate">
-            {arrives(product.inventory_status) ? arrival.short : t(INVENTORY_LABEL_KEYS[product.inventory_status])}
-            {urgency.label ? (
-              <span className="font-semibold text-paper">
-                {"\u00a0· "}
-                <span className="whitespace-nowrap">
-                  {urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}
-                </span>
-              </span>
-            ) : null}
-          </span>
+        <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
+          {priceLabel}
+          {/* What is left stands by the price: after the dates it was cut off on a phone. */}
+          {urgency.label ? <span className="text-caption font-medium text-paper/70">{left}</span> : null}
         </p>
-
-        {rating.count > 0 ? (
-          <div className="mt-1.5">
-            <RatingStars avg={rating.avg} count={rating.count} />
-          </div>
+        <p className="shop-ink flex min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-paper/60">
+          <span aria-hidden className={cn("relative -top-px h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
+          <span className="min-w-0 text-balance">{arrives(product.inventory_status) ? arrival.short : t(INVENTORY_LABEL_KEYS[product.inventory_status])}</span>
+        </p>
+        {front ? null : rating.count > 0 ? (
+          <RatingStars avg={rating.avg} count={rating.count} className="-my-1" />
         ) : sold ? (
-          <p className="mt-1.5 font-sans text-caption text-paper/50 md:text-detail">
-            {tn("shop.soldCount", product.units_sold ?? 0)}
-          </p>
+          <p className="shop-ink font-sans text-caption leading-[1.35] text-paper/60">{tn("shop.soldCount", product.units_sold ?? 0)}</p>
         ) : null}
-
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <p className="font-sans text-[15px] font-semibold tabular-nums text-paper md:text-[16px]">{priceLabel}</p>
-          {/* A product with types has no quick add: its type is chosen on its own page (lib/shop/variants.ts). */}
-          {!soldOut && !typed ? (
-            <button
-              type="button"
-              onClick={quickAdd}
-              aria-label={
-                added
-                  ? t("shop.addedToCart")
-                  : t("shop.addProductToCart", { title: product.title })
-              }
-              className={cn(
-                "hit-44 tap-press relative z-20 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors",
-                added
-                  ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/60 [html[data-reading-mode=parchment]_&]:text-emerald-200"
-                  : "border-paper/15 bg-paper/[0.06] text-paper hover:border-paper hover:bg-paper hover:text-night",
-              )}
-            >
-              {added ? <Check size={16} /> : <Cart size={16} />}
-            </button>
-          ) : null}
-        </div>
       </div>
     </div>
   );

@@ -53,7 +53,7 @@ His word, 2026-12-25: "can you send out emails also telling users that [weren't]
 
 ## Keep Plus
 
-His word, 2026-12-25: "yes add the keep plus button (or maybe a pop up? and email) ensure its a new unique email though and designed". Built on the branch for 2.1's website; **the designs wait on his yes** (`pictures/keep-plus-email.webp`, `pictures/keep-plus-website.webp`), and the email's switch is off until then.
+His word, 2026-12-25: "yes add the keep plus button (or maybe a pop up? and email) ensure its a new unique email though and designed". **His yes to all three, typed in the Overseer's chat at 08:08 UTC on December 26: "yes to keep plus"** (the window, the button, and the letter to readers on December 30 and 31; `pictures/keep-plus-email.webp`, `pictures/keep-plus-website.webp`). It goes up with 2.1's website, early if its check allows. The letter's switch is on in the code since that yes, and nothing can go before December 30.
 
 **The email** (`lib/email/keepPlus.ts`; its pictures `docs/brand/kit/email/keep-plus-art.mjs`). Its reasons:
 

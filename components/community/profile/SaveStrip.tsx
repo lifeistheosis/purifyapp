@@ -62,7 +62,7 @@ export function SaveStrip({
     ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
     : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_backwards]";
   const words = (
-    <p role="status" className={cn("min-w-0 flex-1 font-sans text-detail", TONE[drawn.tone])}>
+    <p role="status" className={cn("min-w-0 flex-1 whitespace-pre-line font-sans text-detail", TONE[drawn.tone])}>
       {drawn.text}
     </p>
   );
@@ -76,7 +76,7 @@ export function SaveStrip({
         data-foot-bar=""
         // What stands at the foot of the screen (lib/ui/readingPlace.ts).
         data-screen-edge="bottom"
-        className="now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3"
+        className="now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3"
         style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
       >
         <div

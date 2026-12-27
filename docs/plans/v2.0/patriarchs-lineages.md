@@ -2,6 +2,32 @@
 
 His word, 2026-12-05 about 22:10 UTC: "yes this next build include everything and also include the lineage of the patriarchs all the way down to the according apostles (but add all of the saints thats in their lineage)". Asked which patriarchs, he answered "add all" (the three other ancient sees, Rome to 1054, and the younger patriarchates); asked how to handle about 150 new saint pages, "Lines now, pages after": build 107 carries the lines with every saint marked, and the saints' own pages follow in batches.
 
+## Now: his word of December 27, 2026
+
+"we're going to do all the canonical ones ... Just do the major canonical ones, put their lineage" (00:17 UTC, in the Overseer's chat, once he had seen Constantinople's line drawn anew; note 76). **These twelve have his yes:** "Use these twelve", 00:21 UTC. They stand over all that is written below:
+
+| The line | Back to | Begins |
+|---|---|---|
+| Jerusalem | St. James, the Brother of the Lord | 1st century |
+| Antioch | St. Peter | 1st century |
+| Alexandria | St. Mark | 1st century |
+| Rome, until 1054 | St. Peter | 1st century |
+| Constantinople | St. Andrew | 1st century, by the Church's tradition |
+| Cyprus | St. Barnabas | 1st century |
+| Greece (Athens) | St. Dionysius, whom St. Paul converted (Acts 17:34) | 1st century |
+| Georgia | Its first bishop, in the time of St. Nino | 4th century |
+| Bulgaria | Constantinople | 870 |
+| Russia | Constantinople | 988 |
+| Serbia | Constantinople, by St. Sava | 1219 |
+| Romania | Constantinople | 1359 |
+
+- **Cyprus and Greece are new** in this list: Greece by his word, Cyprus on the Overseer's advice, and both in his yes. The smaller Churches were offered with it, and he took the twelve.
+- **By age, never by rank.** The Churches do not all keep one order among themselves, and the app takes no side: no page of the lines says who is in communion with whom. That is told in one place, History's own page on 2018.
+- **The design** is drawn anew (`../v2.1/suggestions/notes/72-orthodox-history/`): one page over the lines, "From Christ to today", and each Church's line under it. It takes the place of "The design" below.
+- **Who gathers the lists:** Theology, since December 27, 00:39 UTC, at his "yes open all five and keep going" (00:36 UTC): session_01VuYTwazuZ9vCxwhT68ULc4, a Church at a time, in `docs/plans/theology/lines/` until 2.1's build is named. Each comes from the Church's own list where there is one, and from two named sources where there is none. The names are the same whatever the design, so they do not wait for it.
+
+## What was decided on December 5
+
 Constantinople's line exists (`apostolic-succession.md`). It comes into the apps with build 107, at his word, though it was held for 2.1 (`SCOPE.md`).
 
 **Then, the same evening** (about 22:30 UTC), told that only Constantinople publishes its own full list and that the other nine need careful calls (Alexandria and Antioch had rival patriarchs from 451 to 536, and only the Orthodox line belongs on the page), and offered build 107 now with Constantinople's line in the apps or a long wait for all ten, he chose "107 now, 9 lines in 108". So build 107 carries Constantinople's line into the apps; the nine below come in build 108, checked line by line, with one still for his yes first.

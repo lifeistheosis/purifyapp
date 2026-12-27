@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
@@ -20,7 +20,9 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
  * the cards that change the password and the address.
  *
  * Read from the session the device holds (lib/supabase/localSession.ts): no
- * request, so it cannot hang, and it is there with the screen.
+ * request, so it cannot hang. Read as the screen is first drawn, which is never
+ * on the server (components/account/AccountAuthGate.tsx): read a moment after, the
+ * cards under it stood at the top and then went down by its height.
  */
 
 /** "2 hours ago", "yesterday", or the date, in the reader's own language. */
@@ -51,15 +53,10 @@ function relativeTime(iso: string, locale: string): string {
 export function AccountFacts({ className }: { className?: string }) {
   const { t, locale } = useTranslate();
   const tier = usePremiumTier();
-  const [who, setWho] = useState<{ email: string; joinedAt: string; lastSignedInAt: string } | null>(null);
-
-  useEffect(() => {
+  const [who] = useState(() => {
     const user = readLocalSessionUser();
-    if (!user) return;
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- the
-       session lives in the device's own storage, read after mount. */
-    setWho({ email: user.email ?? "", joinedAt: user.created_at ?? "", lastSignedInAt: user.last_sign_in_at ?? "" });
-  }, []);
+    return user && { email: user.email ?? "", joinedAt: user.created_at ?? "", lastSignedInAt: user.last_sign_in_at ?? "" };
+  });
 
   if (!who) return null;
 

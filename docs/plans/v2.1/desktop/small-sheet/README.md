@@ -1,0 +1,5 @@
+# "Purify is better in the app", on a small phone
+
+- **What:** on a small phone the sheet opened to 60% of the screen, so its store button was cut and "I'm just looking around" was out of sight. It opens at its own height now (`half: 1`). On a screen 550 px high or less its icon stands aside: at 320 by 480 the last action was still under the edge in 19 of 21 languages. Picture: `before-after.jpg`.
+- **Checked,** on the built website: both actions stand whole at 320 by 480, 360 by 640, 375 by 553, 390 by 844 and 820 by 1180 in the 21 languages; on a phone held sideways the last one loses at most 3 px of its own padding. Both actions tapped, a drag down by the handle and by the words, a small pull that springs back, a tap above it and Back, at the four phone sizes. Types 0, lint 0, every unit test, one of them new. Not on a real phone, nor in Safari.
+- **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/small-sheet/small-sheet.patch`, alone or after the profile's. Left as it was, for another day: the soft pool of light behind the icon, which his rule "No spotlight, no glow" speaks of.

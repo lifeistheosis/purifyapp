@@ -1,0 +1,1567 @@
+diff --git a/app/(app)/bible/[book]/[chapter]/page.tsx b/app/(app)/bible/[book]/[chapter]/page.tsx
+index c38c28fc..3b63869f 100644
+--- a/app/(app)/bible/[book]/[chapter]/page.tsx
++++ b/app/(app)/bible/[book]/[chapter]/page.tsx
+@@ -6,8 +6,9 @@ import { LicensedChapterReader } from "@/components/bible/LicensedChapterReader"
+ import { MobileReaderActions } from "@/components/bible/MobileReaderActions";
+ import { StudyRail } from "@/components/bible/StudyRail";
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
+-import { NAMED_PASSAGES, allChapterParams, getBook, passageForChapter } from "@/lib/bible/books";
++import { NAMED_PASSAGES, allChapterParams, getBook, nextChapter, passageForChapter } from "@/lib/bible/books";
+ import { hasCommentary as hasBookCommentary } from "@/lib/bible/commentary-index";
++import { firstWords } from "@/lib/bible/firstWords";
+ import { loadChapter, loadIntro, loadIntroFacts, loadIntroQuotes, loadCommentary, loadParagraphStarts, type IntroQuote } from "@/lib/bible/load";
+ import type { ListedSource } from "@/components/citations/Marked";
+ import { shownCite } from "@/lib/citations/shown";
+@@ -101,7 +102,8 @@ export default async function BibleChapterPage({
+  // reader any more. Each is a static file it fetches when it is asked for
+  // (app/bible-data/; lib/bible/chapterExtras.ts says why and what it saved).
+  // The page says only which verses have something behind them.
+- const [data, intro, introFacts, introQuotes, commentary, refVerses, paragraphStarts] = await Promise.all([
++ const onward = nextChapter(book, chapterNum);
++ const [data, intro, introFacts, introQuotes, commentary, refVerses, paragraphStarts, nextData] = await Promise.all([
+  usingLicensed ? Promise.resolve(null) : loadChapter(book, chapterNum),
+  chapterNum === 1 ? loadIntro(book) : Promise.resolve(null),
+  chapterNum === 1 ? loadIntroFacts(book) : Promise.resolve(null),
+@@ -112,6 +114,8 @@ export default async function BibleChapterPage({
+  usingLicensed ? Promise.resolve([] as number[]) : crossRefVerses(book, chapterNum),
+  // Paragraph view (1.7): where this chapter's paragraphs begin.
+  usingLicensed ? Promise.resolve([] as number[]) : loadParagraphStarts(book, chapterNum),
++ // The next chapter's first words, at this one's end (components/bible/ChapterEnd.tsx): a line of it, and no more.
++ onward ? loadChapter(onward.slug, onward.chapter) : Promise.resolve(null),
+  ]);
+  if (!usingLicensed && !data) notFound();
+  const totalVerses = usingLicensed ? licensed!.verseCount : data!.verses.length;
+@@ -168,6 +172,7 @@ export default async function BibleChapterPage({
+     id: p.id,
+     verse: p.verse!,
+    }))}
++   nextLine={nextData?.verses[0] ? firstWords(nextData.verses[0].text) : null}
+    // The three parts handed over below each carry a key. The screen sets
+    // each beside parts of its own, and an element that reaches the browser
+    // a moment after the screen does (the page arrives in pieces) is checked
+diff --git a/app/globals.css b/app/globals.css
+index dc764080..4a14999a 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -721,10 +721,27 @@ html.is-native .below-topbar {
+    drawn and then taken away. The element names lift these over the apps'
+    own `native-md-block`. */
+ html[data-bible-intro-seen] details[data-before-you-read],
+-html[data-bible-hint-seen] p[data-bible-hint] {
++html[data-bible-hint-seen] p[data-bible-hint],
++html[data-bible-onward-seen] p[data-onward-hint] {
+  display: none;
+ }
+ 
++/* ── A chapter's room, on a tablet in the apps ──
++   The website has its footer under a chapter; an app's page ends with the chapter. Under the last verse there is room
++   for it to come up to where the place is kept (KEPT_AT, lib/ui/readingPlace.ts), or a tall screen would stop at
++   "v 19 of 21". And a chapter that fits on one screen (Psalm 116) still scrolls a little, or its first swipe would be
++   a pull past the end and open the next (lib/reader/pullOnward.ts). Until 2026-12-27 the half screen that named the
++   next chapter a second time gave both (docs/plans/v2.1/desktop/chapter-end/). No phone is this tall, and on every
++   phone the end itself is room enough. */
++@media (min-height: 1000px) {
++ html.is-native [data-chapter-foot] {
++  min-height: 40dvh;
++ }
++ html.is-native [data-chapter-page] {
++  min-height: 110dvh;
++ }
++}
++
+ /* ── One bar on a phone's browser, the tabs too (2.1) ──
+    His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
+    row with Plus/search/bell". On a phone's browser the tabs (Prayers, the
+@@ -13615,7 +13632,7 @@ html[data-candle-season] .prayer-light-breath {
+ }
+ 
+ /* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
+-   RopeEndLamp.tsx), and later a chapter and a book. A page opens with its name and a short line drawn out from the
++   RopeEndLamp.tsx), a chapter (components/reader/ReadingFinish.tsx), and later a book. A page opens with its name and a short line drawn out from the
+    middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
+    owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
+    2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
+@@ -13670,6 +13687,27 @@ html[data-candle-season] .prayer-light-breath {
+ @keyframes rule-words-settle {
+  from { opacity: 0; transform: translateY(8px); }
+ }
++/* A finish below the screen waits undrawn for the reader to come to it (components/reader/ReadingFinish.tsx). */
++[data-finish][data-waiting] {
++ opacity: 0;
++}
++/* The way on under it (components/reader/WayOn.tsx): while the page is held past its end, its quiet line and its chevron
++   come up to full ink in the time the hold takes (lib/reader/usePullOnward.ts, HOLD_MS), then it opens. Let go of, they
++   go quiet again. By opacity, never by colour: a colour is painted again on every frame, under the reader's finger, and
++   made the pull slower than it was (docs/plans/v2.1/desktop/chapter-end/). Light's quiet ink is 70, as the shares above say. */
++[data-way-on] :is([data-way-line], svg) {
++ opacity: 0.6;
++ transition: opacity 450ms linear;
++}
++:where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
++ opacity: 0.7;
++}
++html [data-way-on][data-held] :is([data-way-line], svg) {
++ opacity: 1;
++}
++:where([data-motion="reduce"]) [data-way-on] :is([data-way-line], svg) {
++ transition: none;
++}
+ /* The rope's page (components/prayers/PrayerRope.tsx), Up close (his pick of 2026-12-19, "use this design") and down
+    the side since the side became a "(" that passes under the words (his word the same day: "allow the rope to go under
+    the UI it gives the UI more depth"): the page is a dark island over the wool on every palette, its words on the
+diff --git a/components/bible/ChapterDiscussions.tsx b/components/bible/ChapterDiscussions.tsx
+index 28a72260..4033cf84 100644
+--- a/components/bible/ChapterDiscussions.tsx
++++ b/components/bible/ChapterDiscussions.tsx
+@@ -24,7 +24,7 @@ import { timeAgo, type CommunityPost } from "@/lib/community/types";
+  * off.
+  *
+  * Nothing on a page moves after it arrives (Updates 97, 2026-11-15). The
+- * section stands above the chapter's foot (KeepScrolling) and its answer
++ * section stands above the chapter's foot (its sources) and its answer
+  * comes after the page, so it is drawn only from the feed's own answer and
+  * only while its place is below the screen. A feed that failed, is switched
+  * off or was never reached draws nothing: offline nobody knows that no one
+diff --git a/components/bible/ChapterEnd.tsx b/components/bible/ChapterEnd.tsx
+new file mode 100644
+index 00000000..52c07145
+--- /dev/null
++++ b/components/bible/ChapterEnd.tsx
+@@ -0,0 +1,93 @@
++"use client";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { ReadingFinish } from "@/components/reader/ReadingFinish";
++import { WayOn, type FirstLine } from "@/components/reader/WayOn";
++import { getBook, nextChapter } from "@/lib/bible/books";
++import { useBibleText, useShownBible } from "@/lib/bible/downloads/useShownBible";
++import { firstWords } from "@/lib/bible/firstWords";
++import { markCarriedOn } from "@/lib/bible/firstTime";
++import { usePlanSession } from "@/lib/plans/session";
++import { useIsNative } from "@/lib/platform/native";
++import { useReadingFlow } from "@/lib/reader/readingFlow";
++import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
++
++/** The finish's own id: the running line over the pill goes quiet once it is on the screen (ChapterVerseStatus). */
++export const CHAPTER_END = "chapter-end";
++
++/**
++ * A chapter's end (his yes of 2026-12-26, docs/plans/chapter-end/): the chapter closes as it opened, with its name and
++ * one quiet line, and the next chapter is the one way on. It took the place of two pieces: the pager (a card for the next
++ * chapter, a card for the one before, a row of books) and, under the sources, the next chapter named a second time over
++ * half an empty screen. The chapter before is the bar's arrow, and the books are the title's to open; on a computer both
++ * stand in the list beside the text, which carries every link the old end held.
++ *
++ *  - Today's readings (lib/readings/flow.ts): nothing here. A reading is often part of a chapter, so "Chapter read" would
++ *    not be true, and its own bar ends it.
++ *  - A reading plan's day (lib/plans/session.ts): the finish, and no way on: its own bar holds it.
++ *  - The last chapter of a book leads to the next book's first; the Bible's last leads nowhere.
++ */
++export function ChapterEnd({
++  slug,
++  chapter,
++  v,
++  nextLine,
++}: {
++  slug: string;
++  chapter: number;
++  /** The licensed translation asked for, carried on to the next chapter. */
++  v?: string;
++  /** The next chapter's first words in the app's own Bible. */
++  nextLine: string | null;
++}) {
++  const { t } = useTranslate();
++  const walk = useReadingsFlow();
++  const planDay = usePlanSession();
++  if (placeHere(walk, slug, chapter) >= 0) return null;
++  const reading = planDay?.items[planDay.at];
++  const planned = reading?.book === slug && reading.chapter === chapter;
++  const next = planned ? null : nextChapter(slug, chapter);
++  return (
++    <>
++      <div className="mt-14">
++        <ReadingFinish id={CHAPTER_END} name={`${t(`bible.books.${slug}`)} ${chapter}`} line={t("bible.chapterRead")} />
++      </div>
++      {next ? <NextChapter from={slug} to={next} v={v} english={nextLine} /> : null}
++    </>
++  );
++}
++
++function NextChapter({ from, to, v, english }: { from: string; to: { slug: string; chapter: number }; v?: string; english: string | null }) {
++  const { t } = useTranslate();
++  const { keepScrolling } = useReadingFlow();
++  // Licensed translations are the New Testament's alone, so ?v= is never carried into the Old.
++  const licensed = v && getBook(to.slug)?.testament === "NT" ? `?v=${v}` : "";
++  const line = useFirstLine(from, to, english, Boolean(licensed));
++  return (
++    <div className="mt-12">
++      <WayOn href={`/bible/${to.slug}/${to.chapter}${licensed}`} name={`${t(`bible.books.${to.slug}`)} ${to.chapter}`} line={line} pull={keepScrolling} onCarried={markCarriedOn} />
++    </div>
++  );
++}
++
++/**
++ * The next chapter's first words, as the reader will find them there: in the Bible they read in, when its book is at hand
++ * (the one being read, or any in the apps, where the Bible is on the phone), else in the app's English. The name stands
++ * alone where the words are not at hand: a downloaded Bible's next book on the website, a chapter it sets elsewhere, and
++ * a licensed translation, whose words are not ours to carry.
++ */
++function useFirstLine(from: string, to: { slug: string; chapter: number }, english: string | null, licensed: boolean): FirstLine | "waiting" | null {
++  const { shown } = useShownBible(to.slug);
++  const native = useIsNative();
++  const atHand = to.slug === from || native;
++  const text = useBibleText(atHand ? shown : null, to.slug, to.chapter, getBook(to.slug)?.chapters ?? 0);
++  const inEnglish = english && !licensed ? { words: english, lang: "en" } : null;
++  if (!shown) return inEnglish;
++  if (!text) return null;
++  if (text.state === "loading") return "waiting";
++  // A book that could not be read, and a chapter the Bible does not have, open in English, saying so.
++  if (text.state === "failed") return inEnglish;
++  if (text.page.elsewhere) return null;
++  const words = text.page.sections[0]?.verses[0]?.[1];
++  return words ? { words: firstWords(words), lang: shown.textLang } : inEnglish;
++}
+diff --git a/components/bible/ChapterPager.tsx b/components/bible/ChapterPager.tsx
+deleted file mode 100644
+index 2a6e35f7..00000000
+--- a/components/bible/ChapterPager.tsx
++++ /dev/null
+@@ -1,129 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-import {
+- nextChapter,
+- prevChapter,
+- nextBook,
+- prevBook,
+- getBook,
+-} from "@/lib/bible/books";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+-
+-/**
+- * End-of-chapter pager. The NEXT chapter gets a big, visually-weighted tile
+- * (this is the action most readers take), while previous-chapter and
+- * previous/next-book sit as smaller secondary links. Designed to feel like
+- * an invitation to keep reading rather than a tab-strip at the bottom.
+- */
+-export function ChapterPager({
+- slug,
+- chapter,
+- v,
+-}: {
+- slug: string;
+- chapter: number;
+- /** Active licensed translation (?v=), carried to NT targets so the
+-  * reader's choice survives next/previous without a flash. */
+- v?: string;
+-}) {
+-  const { t } = useTranslate();
+- const prev = prevChapter(slug, chapter);
+- const next = nextChapter(slug, chapter);
+- const currentBook = getBook(slug);
+- const prevBookName = prev ? t(`bible.books.${prev.slug}`) : null;
+- const nextBookName = next ? t(`bible.books.${next.slug}`) : null;
+-
+- const pBook = prevBook(slug);
+- const nBook = nextBook(slug);
+-
+- // Licensed translations are New Testament only; only append ?v= when the
+- // destination is also NT so we never carry it into the OT.
+- const vq = (targetSlug: string) =>
+- v && getBook(targetSlug)?.testament === "NT" ? `?v=${v}` : "";
+-
+- return (
+- <div className="mt-16 pt-8 border-t border-white/8">
+- {/* Big NEXT tile, the primary action at chapter end */}
+- {next && (
+- <Link
+- href={`/bible/${next.slug}/${next.chapter}${vq(next.slug)}`}
+- className="group block rounded-lg border border-paper/12 bg-paper/[0.03] hover:border-gold/55 hover:bg-gold/[0.06] transition-colors p-6 md:p-7"
+- >
+- <div className="flex items-center justify-between gap-6">
+- <div className="min-w-0">
+- <p className="font-sans text-caption font-semibold text-gold/85 mb-2">
+- {t("bible.continueReading")}
+- </p>
+- <h3 className="font-serif text-title md:text-heading text-paper leading-tight">
+- {nextBookName} {next.chapter}
+- </h3>
+- <p className="mt-2 font-sans text-caption text-paper/55">
+- {next.slug === slug
+- ? t("bible.nextChapter")
+- : t("bible.nextBookFirstChapter", {
+- book: nextBookName ?? "",
+- })}
+- </p>
+- </div>
+- <ChevronRight size={24} aria-hidden className="shrink-0 text-paper/55 group-hover:text-gold transition-colors rtl:-scale-x-100" />
+- </div>
+- </Link>
+- )}
+-
+- {/* Smaller back-link to the previous chapter */}
+- {prev && (
+- <Link
+- href={`/bible/${prev.slug}/${prev.chapter}${vq(prev.slug)}`}
+- className="mt-3 block rounded-md border border-paper/10 bg-paper/[0.02] hover:border-paper/30 hover:bg-paper/[0.04] transition-colors px-5 py-3"
+- >
+- <span className="block font-sans text-caption text-paper/55">
+- {t("bible.previousChapter")}
+- </span>
+- <span className="mt-1 flex items-center gap-1 font-sans text-ui text-paper/75">
+- <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+- {prevBookName} {prev.chapter}
+- </span>
+- </Link>
+- )}
+-
+- {/* Book pager, small footer row to hop to the first chapter of an
+- adjacent book */}
+- {(pBook || nBook) && (
+- <nav
+- aria-label={t("bible.jumpBetweenBooks")}
+- className="mt-6 pt-5 border-t border-white/5 flex items-center justify-between gap-4 font-sans text-caption text-paper/55"
+- >
+- {pBook ? (
+- <Link
+- href={`/bible/${pBook.slug}/1${vq(pBook.slug)}`}
+- // 19px of words, 44 to the touch (.hit-44): nothing else to tap within reach.
+- className="hit-44 inline-flex items-center gap-1 hover:text-paper transition-colors"
+- >
+- <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+- {t(`bible.books.${pBook.slug}`)}
+- </Link>
+- ) : (
+- <span />
+- )}
+- <span className="text-paper/55">
+- {currentBook ? t(`bible.books.${currentBook.slug}`) : null}
+- </span>
+- {nBook ? (
+- <Link
+- href={`/bible/${nBook.slug}/1${vq(nBook.slug)}`}
+- className="hit-44 inline-flex items-center gap-1 hover:text-paper transition-colors"
+- >
+- {t(`bible.books.${nBook.slug}`)}
+- <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+- </Link>
+- ) : (
+- <span />
+- )}
+- </nav>
+- )}
+- </div>
+- );
+-}
+diff --git a/components/bible/ChapterScreen.tsx b/components/bible/ChapterScreen.tsx
+index aca864c2..51fa2f40 100644
+--- a/components/bible/ChapterScreen.tsx
++++ b/components/bible/ChapterScreen.tsx
+@@ -9,11 +9,10 @@ import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
+ import { BookSwitcher } from "@/components/bible/BookSwitcher";
+ import { ChapterBookmarkButton } from "@/components/bible/ChapterBookmarkButton";
+ import { ChapterDiscussions } from "@/components/bible/ChapterDiscussions";
++import { ChapterEnd } from "@/components/bible/ChapterEnd";
+ import { ChapterKeyNav } from "@/components/bible/ChapterKeyNav";
+-import { ChapterPager } from "@/components/bible/ChapterPager";
+ import { DownloadedChapter } from "@/components/bible/DownloadedChapter";
+ import { ChapterWheel } from "@/components/bible/ReaderWheels";
+-import { KeepScrolling } from "@/components/bible/KeepScrolling";
+ import { KeptPlace } from "@/components/bible/KeptPlace";
+ import { ReadingsFlowBar } from "@/components/bible/ReadingsFlowBar";
+ import { PlanFlowBar } from "@/components/plans/PlanFlowBar";
+@@ -115,6 +114,7 @@ export function ChapterScreen({
+   commentaryVerses = [],
+   namedWhole,
+   namedInner,
++  nextLine,
+   topBar,
+   reader,
+   rail,
+@@ -151,6 +151,8 @@ export function ChapterScreen({
+   namedWhole: NamedPassageId | null;
+   /** Named passages that begin partway through the chapter. */
+   namedInner: readonly { id: NamedPassageId; verse: number }[];
++  /** The next chapter's first words, for the way on at this one's end (ChapterEnd). */
++  nextLine: string | null;
+   /** The phone's bar over the chapter. The page mounts it; see below. */
+   topBar: ReactNode;
+   reader: ReactNode;
+@@ -239,7 +241,7 @@ export function ChapterScreen({
+         {/* On a phone and a tablet the page starts under the round plates
+             (under-plates, globals.css): the plates' row and the design's
+             space under it. The computer's header is 72px tall and fixed. */}
+-        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0">
++        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0" data-chapter-page="">
+           <div className="mx-auto max-w-[1200px] w-full">
+             {/* The computer's toolbar: one row of the reader's pills in two
+                 groups, "which scripture" on the left (Translation, Book,
+@@ -500,44 +502,47 @@ export function ChapterScreen({
+                     (components/onboarding/DayFrame.tsx). */}
+                 <DayKeptAt />
+ 
+-                <ChapterPager slug={slug} chapter={chapter} v={licensedId ?? undefined} />
++                {/* Everything under the last verse. On a tablet in the apps it has a least height, so the last verse can come up
++                    to where the place is kept (app/globals.css, [data-chapter-foot]). */}
++                <div data-chapter-foot="">
++                  {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
++                      end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
++                  <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} v={licensedId ?? undefined} nextLine={nextLine} />
+ 
+-                {/* What readers are saying about this chapter in Community, and a
+-                    way to start a conversation about it. */}
+-                <ChapterDiscussions book={slug} bookName={book.name} chapter={chapter} />
++                  {/* What readers are saying about this chapter in Community, and a
++                      way to start a conversation about it. */}
++                  <ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
+ 
+-                {/* The computer's keys. A tablet in the apps reads as a phone does. */}
+-                {!usingLicensed && (
+-                  <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
+-                    ← → <T k="bible.readerShortcuts" />
+-                  </p>
+-                )}
+-
+-                {!usingLicensed && (
+-                  <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
+-                    <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
+-                    {webGreekHere && interlinearOn ? (
+-                      <>
+-                        {" "}
+-                        <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
+-                      </>
+-                    ) : null}
+-                  </p>
+-                )}
+-                {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
+-                    apps, on a line of its own under the source, so the source keeps its even lines. */}
+-                {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
+-                  <Link
+-                    href={LICENCE_PAGES[downloaded.bible.id]}
+-                    data-licence-link={downloaded.bible.id}
+-                    className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
+-                  >
+-                    <T k="credits.gpl.link" />
+-                  </Link>
+-                ) : null}
++                  {/* The computer's keys. A tablet in the apps reads as a phone does. */}
++                  {!usingLicensed && (
++                    <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
++                      ← → <T k="bible.readerShortcuts" />
++                    </p>
++                  )}
+ 
+-                {/* The next chapter, waiting at the foot: scroll on into it (1.7). */}
+-                <KeepScrolling slug={slug} chapter={chapter} v={licensedId ?? undefined} />
++                  {!usingLicensed && (
++                    <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
++                      <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
++                      {webGreekHere && interlinearOn ? (
++                        <>
++                          {" "}
++                          <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
++                        </>
++                      ) : null}
++                    </p>
++                  )}
++                  {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
++                      apps, on a line of its own under the source, so the source keeps its even lines. */}
++                  {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
++                    <Link
++                      href={LICENCE_PAGES[downloaded.bible.id]}
++                      data-licence-link={downloaded.bible.id}
++                      className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
++                    >
++                      <T k="credits.gpl.link" />
++                    </Link>
++                  ) : null}
++                </div>
+ 
+                 {/* Mobile + tablet: commentary is opened on demand via the
+                     verse-number glyph; ChapterReader owns the MobileCommentarySheet. */}
+diff --git a/components/bible/ChapterVerseStatus.tsx b/components/bible/ChapterVerseStatus.tsx
+index 6f94f324..12ec405e 100644
+--- a/components/bible/ChapterVerseStatus.tsx
++++ b/components/bible/ChapterVerseStatus.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { useEffect, useLayoutEffect, useState } from "react";
+ import { flushSync } from "react-dom";
++import { CHAPTER_END } from "@/components/bible/ChapterEnd";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { VERSE_ROWS, verseAtReadingPlace } from "@/lib/bible/verseInView";
+ import { cn } from "@/lib/cn";
+@@ -13,8 +14,8 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
+ /**
+  * "v 11 of 42 · 3 min left", a running line over the chapter's pill at the
+  * foot of the screen (1.8, MobileChapterPill), as a printed page carries its
+- * place at its foot. It opens once the chapter title has scrolled away, and
+- * follows the verse being read. It was the second line of the reader's top
++ * place at its foot. It opens once the chapter title has scrolled away,
++ * follows the verse being read, and goes as the chapter's own end comes. It was the second line of the reader's top
+  * bar from 1.7 until the bar went (the owner's pick B of round 2, "The page":
+  * no bar at all); the pill, which comes back on a scroll up, names the
+  * chapter now.
+@@ -99,7 +100,11 @@ export function ChapterVerseStatus({
+       raf = 0;
+       if (!open && gliding()) return;
+       if (!open && landingDue()) return;
+-      const nowOpen = title ? title.getBoundingClientRect().bottom < 0 : false;
++      // Quiet again once the chapter's own end is on the screen, which says that it is read ("v 51 of 51" stood over
++      // it; docs/plans/chapter-end/). Asked each time: the end leaves while today's readings are walked.
++      const end = document.getElementById(CHAPTER_END);
++      const ended = !!end && end.getBoundingClientRect().top < window.innerHeight;
++      const nowOpen = title ? title.getBoundingClientRect().bottom < 0 && !ended : false;
+       const n = verseAtReadingPlace();
+       const moved = verses.length > 0 && !!n && n !== current;
+       if (nowOpen === open && !moved) return;
+diff --git a/components/bible/KeepScrolling.tsx b/components/bible/KeepScrolling.tsx
+deleted file mode 100644
+index 2b8ffd08..00000000
+--- a/components/bible/KeepScrolling.tsx
++++ /dev/null
+@@ -1,143 +0,0 @@
+-"use client";
+-
+-// Keep scrolling (1.7, the owner's "Do all of these" of 2026-10-15): at the
+-// foot of a chapter the next one waits, named, and a reader who keeps
+-// scrolling past the end is taken into it, no tap needed. The pager above
+-// still offers the tap. A reader who would rather stop at the end turns it
+-// off in the reader's settings (lib/reader/readingFlow.ts).
+-//
+-// It moves only on the reader's own scroll: a page that opens already at
+-// its end (a short chapter, a jump to the last verse) waits for a gesture,
+-// and the end has to be held a moment, so a bounce off the bottom does not
+-// turn the page.
+-
+-import { useRouter } from "next/navigation";
+-import { useEffect, useRef, useState } from "react";
+-
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { getBook, nextChapter } from "@/lib/bible/books";
+-import { useReadingFlow } from "@/lib/reader/readingFlow";
+-import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
+-import { usePlanSession } from "@/lib/plans/session";
+-import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
+-
+-/** How long the reader rests at the end before the next chapter opens. */
+-const HOLD_MS = 450;
+-
+-export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: number; v?: string }) {
+-  const { t } = useTranslate();
+-  const router = useRouter();
+-  const flow = useReadingFlow();
+-  // Today's readings lead on to their next reading, not the next chapter, and
+-  // a reading plan's day to its own next chapter or its Done (1.7).
+-  const walk = useReadingsFlow();
+-  const planDay = usePlanSession();
+-  const walking =
+-    placeHere(walk, slug, chapter) >= 0 ||
+-    Boolean(planDay && planDay.items[planDay.at]?.book === slug && planDay.items[planDay.at]?.chapter === chapter);
+-  const keepScrolling = flow.keepScrolling && !walking;
+-  const zone = useRef<HTMLDivElement>(null);
+-  const fill = useRef<HTMLSpanElement>(null);
+-  const [going, setGoing] = useState(false);
+-
+-  const next = nextChapter(slug, chapter);
+-  const vq = next && v && getBook(next.slug)?.testament === "NT" ? `?v=${v}` : "";
+-  const href = next ? `/bible/${next.slug}/${next.chapter}${vq}` : null;
+-
+-  useEffect(() => {
+-    if (!keepScrolling || !href) return;
+-    // A pull the reader means: begun with the page at its end (lib/reader/pullOnward.ts).
+-    const pull = newPullState();
+-    let raf = 0;
+-    let hold = 0;
+-    let done = false;
+-    let prefetched = false;
+-    // A pull at the very end moves nothing, so it fires no scroll event:
+-    // the gesture itself asks for a look as well.
+-    const touchStart = () => noteTouchStart(pull, performance.now());
+-    const touchMove = () => {
+-      noteTouchMove(pull, performance.now());
+-      onScroll();
+-    };
+-    const wheel = () => {
+-      noteWheel(pull, performance.now());
+-      onScroll();
+-    };
+-    const key = () => {
+-      noteKey(pull, performance.now());
+-      onScroll();
+-    };
+-    const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+-    const check = () => {
+-      raf = 0;
+-      const el = zone.current;
+-      if (!el || done) return;
+-      const r = el.getBoundingClientRect();
+-      const seen = Math.max(0, Math.min(1, (window.innerHeight - r.top) / Math.max(1, r.height)));
+-      if (fill.current) fill.current.style.transform = `scaleX(${seen})`;
+-      if (seen > 0 && !prefetched) {
+-        prefetched = true;
+-        router.prefetch(href);
+-      }
+-      const now = performance.now();
+-      noteEnd(pull, atEnd(), now);
+-      if (pullingOnward(pull, now)) {
+-        if (!hold) {
+-          hold = window.setTimeout(() => {
+-            hold = 0;
+-            if (done || !atEnd()) return;
+-            done = true;
+-            setGoing(true);
+-            router.push(href);
+-          }, HOLD_MS);
+-        }
+-      } else if (hold && !atEnd()) {
+-        window.clearTimeout(hold);
+-        hold = 0;
+-      }
+-    };
+-    function onScroll() {
+-      if (!raf) raf = requestAnimationFrame(check);
+-    }
+-    window.addEventListener("scroll", onScroll, { passive: true });
+-    window.addEventListener("touchstart", touchStart, { passive: true });
+-    window.addEventListener("wheel", wheel, { passive: true });
+-    window.addEventListener("touchmove", touchMove, { passive: true });
+-    window.addEventListener("keydown", key);
+-    raf = requestAnimationFrame(check);
+-    return () => {
+-      cancelAnimationFrame(raf);
+-      window.clearTimeout(hold);
+-      window.removeEventListener("scroll", onScroll);
+-      window.removeEventListener("touchstart", touchStart);
+-      window.removeEventListener("wheel", wheel);
+-      window.removeEventListener("touchmove", touchMove);
+-      window.removeEventListener("keydown", key);
+-    };
+-  }, [keepScrolling, href, router]);
+-
+-  if (!keepScrolling || !next) return null;
+-  const name = `${t(`bible.books.${next.slug}`)} ${next.chapter}`;
+-
+-  return (
+-    <div ref={zone} data-keep-scrolling className="mt-12 flex min-h-[62dvh] flex-col items-center pt-10 text-center" data-reader-chrome>
+-      <span aria-hidden className="relative block h-[2px] w-24 overflow-hidden rounded-full bg-paper/10">
+-        {/* Filled from the start: from the right where the page reads right to left (lib/ui/__tests__/fillsFromStart.test.ts). */}
+-        <span
+-          ref={fill}
+-          className="absolute inset-0 origin-left [[dir=rtl]_&]:origin-right rounded-full bg-paper/70"
+-          style={{ transform: "scaleX(0)" }}
+-        />
+-      </span>
+-      <p className="mt-6 font-serif text-title text-paper/90">{name}</p>
+-      <p className="mt-2 max-w-[30ch] font-sans text-caption text-paper/50">
+-        {going ? t("bible.keepScrolling.going") : t("bible.keepScrolling.hint")}
+-      </p>
+-      {/* The home page's arrow nudge (scroller-nudge), the owner's own pick,
+-          in place of a bounce. */}
+-      <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="mt-5 text-paper/40 motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
+-        <path d="M6 9l6 6 6-6" />
+-      </svg>
+-    </div>
+-  );
+-}
+diff --git a/components/reader/ReadingFinish.tsx b/components/reader/ReadingFinish.tsx
+new file mode 100644
+index 00000000..a48b4669
+--- /dev/null
++++ b/components/reader/ReadingFinish.tsx
+@@ -0,0 +1,64 @@
++"use client";
++
++import { useLayoutEffect, useRef } from "react";
++
++import { PurifyMark } from "@/components/ui/PurifyMark";
++import { prefersReducedMotion } from "@/lib/ui/motion";
++
++/** The moment, start to finish (app/globals.css, "A finish, the same at every end"), and a little over. */
++const MOMENT_MS = 1500;
++
++/**
++ * The finish of something read (his yes of 2026-12-26, docs/plans/chapter-end/): Purify's cross, drawn from the line
++ * the page opened with, then the name of what was read and one quiet line. A chapter of the Bible wears it
++ * (components/bible/ChapterEnd.tsx); a book and a History story can take it as it is.
++ *
++ * It answers once, as the reader comes to it: out of sight below the screen it waits undrawn, and draws itself when its
++ * mark has come up over the screen's foot. A page that opens with its end already in sight (Psalm 116) shows it at rest,
++ * for a page arrives whole. With motion off, and before the page has its script, it is simply there.
++ *
++ * What it waits for is written on the element itself, not kept in state: nothing on the page is drawn again for it.
++ */
++export function ReadingFinish({ id, name, line }: { id?: string; name: string; line: string }) {
++  const root = useRef<HTMLDivElement>(null);
++  const mark = useRef<HTMLDivElement>(null);
++  useLayoutEffect(() => {
++    const el = root.current;
++    const at = mark.current;
++    if (!el || !at || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
++    if (at.getBoundingClientRect().top < window.innerHeight) return;
++    let over = 0;
++    const seen = new IntersectionObserver(
++      ([entry]) => {
++        if (!entry.isIntersecting) return;
++        seen.disconnect();
++        el.removeAttribute("data-waiting");
++        el.setAttribute("data-moment", "");
++        // At rest once drawn, so nothing later (a palette put on) begins it again.
++        over = window.setTimeout(() => el.removeAttribute("data-moment"), MOMENT_MS);
++      },
++      { rootMargin: "0px 0px -12% 0px", threshold: 1 },
++    );
++    el.setAttribute("data-waiting", "");
++    seen.observe(at);
++    return () => {
++      seen.disconnect();
++      window.clearTimeout(over);
++      el.removeAttribute("data-waiting");
++      el.removeAttribute("data-moment");
++    };
++  }, []);
++  return (
++    <div ref={root} id={id} data-finish="" className="flex flex-col items-center text-center">
++      <div ref={mark} aria-hidden className="rule-complete-lamp">
++        <PurifyMark size={30} />
++      </div>
++      <h2 data-finish-words="" className="mt-1 text-balance font-sans! text-title font-semibold leading-tight tracking-[-0.02em] text-paper">
++        {name}
++      </h2>
++      <p data-finish-after="" className="mt-1.5 font-sans text-ui text-paper/60">
++        {line}
++      </p>
++    </div>
++  );
++}
+diff --git a/components/reader/WayOn.tsx b/components/reader/WayOn.tsx
+new file mode 100644
+index 00000000..70e206a3
+--- /dev/null
++++ b/components/reader/WayOn.tsx
+@@ -0,0 +1,80 @@
++"use client";
++
++import Link from "next/link";
++import { useRouter } from "next/navigation";
++import { useCallback, useRef } from "react";
++
++import { FONT_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { cn } from "@/lib/cn";
++import { textDir } from "@/lib/i18n/textDir";
++import { usePullOnward } from "@/lib/reader/usePullOnward";
++
++/** The first words of what comes next, cut at a word (lib/bible/firstWords.ts), and their language. */
++export type FirstLine = { words: string; lang: string };
++
++/**
++ * The one way on, at the end of something read (his yes of 2026-12-26, docs/plans/chapter-end/): its name, a chevron,
++ * and one quiet line of its first words in the reader's own type. No box: it is the row Community's stands in under it,
++ * one size larger. A tap opens it; so does a pull past the page's end (lib/reader/usePullOnward.ts), and while the end
++ * is held the quiet line and the chevron come up to full ink (app/globals.css, [data-way-on]).
++ *
++ * Each word stands in a box of its own, so the line's "…" never cuts one.
++ */
++export function WayOn({
++  href,
++  name,
++  line,
++  pull,
++  onCarried,
++}: {
++  href: string;
++  name: string;
++  /** Null: the name alone. "waiting": its words are being read, and their place is kept. */
++  line: FirstLine | "waiting" | null;
++  /** Whether a pull past the end opens it ("Keep scrolling into the next chapter", the reader's settings). */
++  pull: boolean;
++  /** Told as a pull carries the reader on. Kept the same from one render to the next. */
++  onCarried?: () => void;
++}) {
++  const { t } = useTranslate();
++  const { font } = useReaderPrefs();
++  const router = useRouter();
++  const row = useRef<HTMLAnchorElement>(null);
++  const onSeen = useCallback(() => router.prefetch(href), [router, href]);
++  const onGo = useCallback(() => {
++    onCarried?.();
++    router.push(href);
++  }, [router, href, onCarried]);
++  usePullOnward(row, { on: pull, onSeen, onGo });
++  const words = line && line !== "waiting" ? line : null;
++  return (
++    <>
++      <Link ref={row} href={href} data-way-on="" className="tap-press block min-h-11 py-2 text-start">
++        <span className="flex items-center justify-between gap-3">
++          <span className="min-w-0 font-sans text-lede font-semibold text-paper">{name}</span>
++          <ChevronRight size={16} className="shrink-0 text-paper rtl:-scale-x-100" />
++        </span>
++        {line ? (
++          <span
++            data-way-line=""
++            lang={words?.lang}
++            dir={textDir(words?.lang)}
++            className={cn("mt-0.5 block truncate text-body leading-normal text-paper *:inline-block", FONT_CLASSES[font])}
++            // The one font that has every accent of it (components/bible/DownloadedChapter.tsx).
++            style={words?.lang === "grc" ? { fontFamily: "var(--font-greek), serif" } : undefined}
++          >
++            {words ? words.words.split(" ").map((w, i) => <span key={i}>{i ? `\u00a0${w}` : w}</span>) : "\u00a0"}
++          </span>
++        ) : null}
++      </Link>
++      {/* The first time alone: once a pull has carried the reader on, app/globals.css keeps it away (lib/bible/firstTime.ts). */}
++      {pull ? (
++        <p data-onward-hint="" data-reader-chrome className="font-sans text-caption text-paper/55">
++          {t("bible.keepScrolling.hint")}
++        </p>
++      ) : null}
++    </>
++  );
++}
+diff --git a/components/saints/KeepReading.tsx b/components/saints/KeepReading.tsx
+index bf0bad8f..340aa224 100644
+--- a/components/saints/KeepReading.tsx
++++ b/components/saints/KeepReading.tsx
+@@ -15,8 +15,8 @@ const HOLD_MS = 450;
+ 
+ /**
+  * The next chapter of a work, waiting under the last line (1.8, the owner's
+- * pick A of r3-29), as the Bible's next chapter waits (components/bible/
+- * KeepScrolling.tsx): its name, its own title in italic, and, for a reader
++ * pick A of r3-29), as the Bible's next chapter waited until 2026-12-27
++ * (components/bible/ChapterEnd.tsx has its new end): its name, its own title in italic, and, for a reader
+  * who keeps scrolling past the end, the turn of the page with no tap, in the
+  * same page (its address, #sN). The Bible's setting turns it off for both
+  * (lib/reader/readingFlow.ts); the pill's arrow and the contents still turn
+diff --git a/lib/bible/__tests__/chapterDiscussionsArrival.test.ts b/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
+index e944ddf1..2b88cdd7 100644
+--- a/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
++++ b/lib/bible/__tests__/chapterDiscussionsArrival.test.ts
+@@ -4,7 +4,7 @@
+ // From /history/alaska-mission/, "Matthew 28:19-20" opens /bible/matthew/28/ standing at the chapter's
+ // end. With no network the chapter's Community feed failed at once, and its failure was drawn as the
+ // quiet card ("No one has discussed ..."), above the chapter's foot: the page grew 205px and the foot
+-// (KeepScrolling) moved 83 to 91px in one frame, in 4 of 4 walks with motion on, both readers alike.
++// (the next chapter, waiting there until 2026-12-27) moved 83 to 91px in one frame, in 4 of 4 walks with motion on, both readers alike.
+ // Online the answer came after the glide, below the screen, so the walks saw nothing; but it would
+ // arrive the same way for a reader already standing at a chapter's foot.
+ //
+diff --git a/lib/bible/__tests__/chapterEnd.test.ts b/lib/bible/__tests__/chapterEnd.test.ts
+new file mode 100644
+index 00000000..c2e1a25e
+--- /dev/null
++++ b/lib/bible/__tests__/chapterEnd.test.ts
+@@ -0,0 +1,108 @@
++// A chapter's own end (his yes of 2026-12-26, docs/plans/chapter-end/): "Chapter read", and the next chapter as the one
++// way on. What a reader would notice if this broke: a word of Scripture cut in half, the old cards back under it, a
++// finish over a reading that is only part of a chapter, or a next chapter named in words that are not that chapter's.
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { LOCALES } from "@/lib/i18n/locales";
++
++import { allChapterParams, nextChapter } from "../books";
++import { FIRST_WORDS_ROOM, firstWords } from "../firstWords";
++
++const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
++const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
++
++describe("the next chapter's first words", () => {
++  it("are whole when they are few", () => {
++    expect(firstWords("Jesus wept.")).toBe("Jesus wept.");
++    expect(firstWords("  Jesus   wept. ")).toBe("Jesus wept.");
++    expect(firstWords("")).toBe("");
++  });
++
++  it("are cut at a word, never in one", () => {
++    expect(firstWords("And the third day there was a marriage", 20)).toBe("And the third day…");
++    expect(firstWords("And the third day there", 17)).toBe("And the third day…");
++    expect(firstWords("Unparted", 3)).toBe("Unparted");
++  });
++
++  it("are the Bible's own on every chapter that leads on, a line and no more", () => {
++    let led = 0;
++    for (const { book, chapter } of allChapterParams()) {
++      const next = nextChapter(book, Number(chapter));
++      if (!next) {
++        expect(`${book} ${chapter}`).toBe("revelation 22");
++        continue;
++      }
++      led += 1;
++      const verse = (JSON.parse(read(`data/bible/${next.slug}/${next.chapter}.json`)) as { verses: { text: string }[] }).verses[0].text;
++      const said = firstWords(verse);
++      expect(said.length, `${next.slug} ${next.chapter}`).toBeLessThanOrEqual(FIRST_WORDS_ROOM + 1);
++      const whole = verse.trim().replace(/\s+/g, " ");
++      if (said.endsWith("…")) expect(`${whole} `.startsWith(`${said.slice(0, -1)} `), `${next.slug} ${next.chapter}`).toBe(true);
++      else expect(said).toBe(whole);
++    }
++    expect(led).toBe(allChapterParams().length - 1);
++  });
++});
++
++describe("the end of a chapter", () => {
++  const end = code("components/bible/ChapterEnd.tsx");
++  const way = code("components/reader/WayOn.tsx");
++  const screen = code("components/bible/ChapterScreen.tsx");
++
++  it("stands after the last verse, before Community's row and the sources, once", () => {
++    expect(screen.split("<ChapterEnd ").length - 1).toBe(1);
++    expect(screen.indexOf("<ChapterEnd ")).toBeGreaterThan(screen.indexOf(" : reader}"));
++    expect(screen.indexOf("<ChapterEnd ")).toBeLessThan(screen.indexOf("<ChapterDiscussions "));
++    expect(screen.indexOf("<ChapterEnd ")).toBeLessThan(screen.indexOf('"bible.chapterSources"'));
++  });
++
++  it("says nothing over the day's readings, and leaves a plan's day its own way on", () => {
++    expect(end.indexOf("if (placeHere(walk, slug, chapter) >= 0) return null;")).toBeLessThan(end.indexOf("<ReadingFinish"));
++    expect(end).toContain("const next = planned ? null : nextChapter(slug, chapter);");
++  });
++
++  it("opens the next chapter by a pull only where the reader keeps scrolling on, and by a tap always", () => {
++    expect(end).toContain("pull={keepScrolling}");
++    expect(way).toContain("usePullOnward(row, { on: pull, onSeen, onGo });");
++    expect(way).toContain('<Link ref={row} href={href} data-way-on=""');
++  });
++
++  it("never shows our words for a licensed translation's chapter", () => {
++    expect(end).toContain('const inEnglish = english && !licensed ? { words: english, lang: "en" } : null;');
++  });
++
++  it("sets each word in a box of its own, so the line's end never cuts one", () => {
++    expect(way).toContain("*:inline-block");
++    expect(way).toContain('words.words.split(" ").map((w, i) => <span key={i}>');
++  });
++
++  it("names the chapter in the reader's language in Community's row too", () => {
++    expect(screen).toContain("<ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />");
++  });
++
++  it("puts the running line over the pill away once it is on the screen", () => {
++    expect(code("components/bible/ChapterVerseStatus.tsx")).toContain("title.getBoundingClientRect().bottom < 0 && !ended");
++  });
++
++  it("holds the ink as long as the pull is held", () => {
++    const hold = /HOLD_MS = (\d+);/.exec(read("lib/reader/usePullOnward.ts"))?.[1];
++    expect(hold).toBe("450");
++    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n opacity: 0.6;\n transition: opacity ${hold}ms linear;`);
++  });
++
++  it("leaves a tablet's page in the apps the room to keep the last verse, and to scroll before it turns", () => {
++    expect(screen).toContain('<div data-chapter-foot="">');
++    expect(screen).toMatch(/<section className="[^"]*" data-chapter-page="">/);
++    const css = read("app/globals.css");
++    expect(css).toContain("@media (min-height: 1000px) {\n html.is-native [data-chapter-foot] {\n  min-height: 40dvh;\n }\n html.is-native [data-chapter-page] {\n  min-height: 110dvh;\n }\n}");
++  });
++
++  it("is said in every language, each in its own words", () => {
++    const said = LOCALES.map(({ code: l }) => (JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>)["bible.chapterRead"]);
++    expect(said.every(Boolean)).toBe(true);
++    expect(said.filter((s) => s === "Chapter read")).toHaveLength(1);
++  });
++});
+diff --git a/lib/bible/__tests__/firstTime.test.ts b/lib/bible/__tests__/firstTime.test.ts
+index 0e0c0db4..190bb8f7 100644
+--- a/lib/bible/__tests__/firstTime.test.ts
++++ b/lib/bible/__tests__/firstTime.test.ts
+@@ -55,6 +55,21 @@ describe("the Bible's first-time words, before the first paint", () => {
+   });
+ });
+ 
++describe("the line at a chapter's end that says the next one opens by reading on", () => {
++  it("is kept away once a pull has carried the reader on, on any chapter", () => {
++    expect(prepaint("/bible/john/3/", { "purify.bible.onwardSeen": "1" })).toEqual(["data-bible-onward-seen"]);
++    expect(prepaint("/bible/john/3/", { "purify.bible.onwardSeen": "0" })).toEqual([]);
++  });
++
++  it("is marked as the pull opens the next chapter, never as it is shown, and read before a chapter paints", () => {
++    const end = read("components/bible/ChapterEnd.tsx");
++    expect(end).toContain("onCarried={markCarriedOn}");
++    expect(read("components/reader/WayOn.tsx")).toMatch(/onCarried\?\.\(\);\s*router\.push\(href\);/);
++    expect(read("lib/bible/firstTime.ts")).toContain("root.toggleAttribute(ONWARD_SEEN, readCarriedOn());");
++    expect(read("components/reader/WayOn.tsx")).toContain('<p data-onward-hint="" data-reader-chrome');
++  });
++});
++
+ describe("the chapter and the page that keep them", () => {
+   const screen = read("components/bible/ChapterScreen.tsx");
+ 
+@@ -73,7 +88,7 @@ describe("the chapter and the page that keep them", () => {
+ 
+   it("hides what was seen, over the apps' own display, and runs the pre-paint in the page's head", () => {
+     const css = read("app/globals.css");
+-    expect(css).toMatch(/html\[data-bible-intro-seen\] details\[data-before-you-read\],\s*html\[data-bible-hint-seen\] p\[data-bible-hint\] \{\s*display: none;/);
++    expect(css).toMatch(/html\[data-bible-intro-seen\] details\[data-before-you-read\],\s*html\[data-bible-hint-seen\] p\[data-bible-hint\],\s*html\[data-bible-onward-seen\] p\[data-onward-hint\] \{\s*display: none;/);
+     const layout = read("app/layout.tsx");
+     expect(layout).toContain("dangerouslySetInnerHTML={{ __html: BIBLE_PREPAINT }}");
+   });
+diff --git a/lib/bible/firstTime.ts b/lib/bible/firstTime.ts
+index bf581bdb..f8785a6c 100644
+--- a/lib/bible/firstTime.ts
++++ b/lib/bible/firstTime.ts
+@@ -6,6 +6,9 @@
+ //   - the line under the title that says the verse numbers marked in red open the Fathers, now shown on
+ //     the first chapter that has them, and not again.
+ //
++// A third since 2026-12-27, at a chapter's end (components/reader/WayOn.tsx): the line that says the next
++// chapter opens when a reader keeps scrolling, shown until it has once carried them on.
++//
+ // What this device has seen is kept in its storage and read before the first paint (BIBLE_PREPAINT, in
+ // app/layout.tsx, as lib/streak/streakPrepaint.ts does), so neither is drawn and then taken away: the page
+ // never moves under the reader. A chapter opened from another (a page change in the app) reads it again
+@@ -16,8 +19,10 @@ import { READING_FLOW_PREPAINT_LINE } from "@/lib/reader/flowDefault";
+ 
+ export const HINT_KEY = "purify.bible.hintSeen";
+ export const INTROS_KEY = "purify.bible.introsSeen";
++export const ONWARD_KEY = "purify.bible.onwardSeen";
+ export const HINT_SEEN = "data-bible-hint-seen";
+ export const INTRO_SEEN = "data-bible-intro-seen";
++export const ONWARD_SEEN = "data-bible-onward-seen";
+ 
+ /** The books whose introduction this device has shown, read safely. */
+ export function readIntrosSeen(): string[] {
+@@ -38,10 +43,29 @@ export function readHintSeen(): boolean {
+   }
+ }
+ 
++/** Whether a pull past a chapter's end has carried this device's reader on. */
++export function readCarriedOn(): boolean {
++  try {
++    return window.localStorage.getItem(ONWARD_KEY) === "1";
++  } catch {
++    return false;
++  }
++}
++
++/** A pull past the end has carried the reader on: the line that says so is not shown from the next chapter on. */
++export function markCarriedOn(): void {
++  try {
++    window.localStorage.setItem(ONWARD_KEY, "1");
++  } catch {
++    // A device that keeps nothing shows it again.
++  }
++}
++
+ /** Before a chapter paints: mark <html> with what this device has already seen, for this chapter. */
+ export function applySeen(book: string, chapter: number): void {
+   const root = document.documentElement;
+   root.toggleAttribute(HINT_SEEN, readHintSeen());
++  root.toggleAttribute(ONWARD_SEEN, readCarriedOn());
+   root.toggleAttribute(INTRO_SEEN, chapter === 1 && readIntrosSeen().includes(book));
+ }
+ 
+@@ -69,6 +93,7 @@ export const BIBLE_PREPAINT = [
+   "var s=window.localStorage,d=document.documentElement;",
+   READING_FLOW_PREPAINT_LINE,
+   "if(s.getItem('purify.bible.hintSeen')==='1')d.setAttribute('data-bible-hint-seen','');",
++  "if(s.getItem('purify.bible.onwardSeen')==='1')d.setAttribute('data-bible-onward-seen','');",
+   "var m=/^\\/bible\\/([a-z0-9-]+)\\/1\\/?$/.exec(location.pathname);",
+   "if(m){var a=JSON.parse(s.getItem('purify.bible.introsSeen')||'[]');",
+   "if(Array.isArray(a)&&a.indexOf(m[1])>=0)d.setAttribute('data-bible-intro-seen','');}",
+diff --git a/lib/bible/firstWords.ts b/lib/bible/firstWords.ts
+new file mode 100644
+index 00000000..00963116
+--- /dev/null
++++ b/lib/bible/firstWords.ts
+@@ -0,0 +1,16 @@
++/** More than the widest column holds in the reader's type, so the line always runs to its edge. */
++export const FIRST_WORDS_ROOM = 120;
++
++/**
++ * The first words of a chapter, for the way on to it at the end of the one before (components/reader/WayOn.tsx): whole
++ * when they are few, else cut at a word, with "…" on the last. The words are the Bible's own, never changed but for that.
++ */
++export function firstWords(text: string, room: number = FIRST_WORDS_ROOM): string {
++  const words = text.trim().split(/\s+/);
++  let said = words[0] ?? "";
++  for (const word of words.slice(1)) {
++    if (said.length + 1 + word.length > room) return `${said}…`;
++    said += ` ${word}`;
++  }
++  return said;
++}
+diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
+index 2ccd0969..b2de331d 100644
+--- a/lib/build/__tests__/rootFrame.test.ts
++++ b/lib/build/__tests__/rootFrame.test.ts
+@@ -333,7 +333,7 @@ describe("components/bible/ChapterScreen.tsx", () => {
+       "ReaderFocusButton",
+       "RestoreTranslation",
+       "GreekNumberingNote",
+-      "ChapterPager",
++      "ChapterEnd",
+       "ChapterDiscussions",
+       // The computer's translation popover and Reader pill (1.7). A phone
+       // has neither: the round Aa and ••• buttons over the page open the
+@@ -360,7 +360,7 @@ describe("components/bible/ChapterScreen.tsx", () => {
+     expect(at("{topBar}")).toBeLessThan(at("<ChapterKeyNav"));
+     // The page's reader, or a Bible the reader downloaded in its place (1.9).
+     expect(at(" : reader}")).toBeGreaterThan(at('id="chapter-title"'));
+-    expect(at(" : reader}")).toBeLessThan(at("<ChapterPager"));
++    expect(at(" : reader}")).toBeLessThan(at("<ChapterEnd"));
+     // With the Fathers beside the World English Bible (2.0, his word of 2026-12-01): the verses they comment on, and whether the rail stands beside.
+     expect(screen).toContain(
+       "{downloaded ? <DownloadedChapter bible={downloaded.bible} text={downloaded.text} book={slug} bookName={book.name} chapter={chapter} fathersVerses={commentaryVerses} railShown={!!railShown} /> : reader}",
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 6145885a..63d3840f 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -4811,6 +4811,7 @@
+   "bible.discussedNone": "لم يتحدّث أحد عن {chapter} بعد.",
+   "bible.discussedStart": "ابدأ محادثة",
+   "bible.discussedTitle": "يُناقَش في المجتمع",
++  "bible.chapterRead": "تمت قراءة الأصحاح",
+   "bible.psalm.hebrew.one": "المزمور {n} في الترقيم العبري",
+   "bible.psalm.hebrew.two": "المزموران {a} و{b} في الترقيم العبري",
+   "bible.psalm.hebrew.part": "جزء من المزمور {n} في الترقيم العبري",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 798079cc..36210b91 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Все още никой не е говорил за {chapter}.",
+   "bible.discussedStart": "Започнете разговор",
+   "bible.discussedTitle": "Обсъждано в общността",
++  "bible.chapterRead": "Главата е прочетена",
+   "bible.psalm.hebrew.one": "Псалом {n} в еврейската номерация",
+   "bible.psalm.hebrew.two": "Псалми {a} и {b} в еврейската номерация",
+   "bible.psalm.hebrew.part": "Част от Псалом {n} в еврейската номерация",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index ea419e08..22e34d3e 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Über {chapter} hat noch niemand gesprochen.",
+   "bible.discussedStart": "Ein Gespräch beginnen",
+   "bible.discussedTitle": "In der Gemeinschaft besprochen",
++  "bible.chapterRead": "Kapitel gelesen",
+   "bible.psalm.hebrew.one": "Psalm {n} in den meisten Bibeln",
+   "bible.psalm.hebrew.two": "Psalmen {a} und {b} in den meisten Bibeln",
+   "bible.psalm.hebrew.part": "Teil von Psalm {n} in den meisten Bibeln",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 0c8ccc17..f0c037fc 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Δεν έχει γίνει ακόμη συζήτηση σχετικά με {chapter}.",
+   "bible.discussedStart": "Ξεκινήστε μια συζήτηση",
+   "bible.discussedTitle": "Συζητήσεις στην κοινότητα",
++  "bible.chapterRead": "Το κεφάλαιο διαβάστηκε",
+   "bible.psalm.hebrew.one": "Ψαλμός {n} στην εβραϊκή αρίθμηση",
+   "bible.psalm.hebrew.two": "Ψαλμοί {a} και {b} στην εβραϊκή αρίθμηση",
+   "bible.psalm.hebrew.part": "Μέρος του Ψαλμού {n} στην εβραϊκή αρίθμηση",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 36aff00c..3cc4b3e8 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -4578,6 +4578,7 @@
+   "bible.discussedNone": "No one has talked about {chapter} yet.",
+   "bible.discussedStart": "Start a conversation",
+   "bible.discussedTitle": "Discussed in Community",
++  "bible.chapterRead": "Chapter read",
+   "bible.psalm.hebrew.one": "Psalm {n} in most Bibles",
+   "bible.psalm.hebrew.two": "Psalms {a} and {b} in most Bibles",
+   "bible.psalm.hebrew.part": "Part of Psalm {n} in most Bibles",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index d1fd79c3..1340d773 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -4563,6 +4563,7 @@
+   "bible.discussedNone": "Nadie ha hablado todavía de {chapter}.",
+   "bible.discussedStart": "Iniciar una conversación",
+   "bible.discussedTitle": "Comentado en la Comunidad",
++  "bible.chapterRead": "Capítulo leído",
+   "bible.psalm.hebrew.one": "Salmo {n} en la mayoría de las Biblias",
+   "bible.psalm.hebrew.two": "Salmos {a} y {b} en la mayoría de las Biblias",
+   "bible.psalm.hebrew.part": "Parte del Salmo {n} en la mayoría de las Biblias",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 1ff04b9b..9500d350 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Wala pang nag-usap tungkol sa {chapter}.",
+   "bible.discussedStart": "Magsimula ng usapan",
+   "bible.discussedTitle": "Pinag-uusapan sa Komunidad",
++  "bible.chapterRead": "Nabasa na ang kabanata",
+   "bible.psalm.hebrew.one": "Salmo {n} sa karamihan ng Bibliya",
+   "bible.psalm.hebrew.two": "Mga Salmo {a} at {b} sa karamihan ng Bibliya",
+   "bible.psalm.hebrew.part": "Bahagi ng Salmo {n} sa karamihan ng Bibliya",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index e90c7f12..2dc71c11 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -4582,6 +4582,7 @@
+   "bible.discussedNone": "Personne n’a encore parlé de {chapter}.",
+   "bible.discussedStart": "Lancer une conversation",
+   "bible.discussedTitle": "On en parle dans la Communauté",
++  "bible.chapterRead": "Chapitre lu",
+   "bible.psalm.hebrew.one": "Psaume {n} dans la plupart des Bibles",
+   "bible.psalm.hebrew.two": "Psaumes {a} et {b} dans la plupart des Bibles",
+   "bible.psalm.hebrew.part": "Partie du Psaume {n} dans la plupart des Bibles",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 18c397eb..cd27e86c 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Erről még senki nem beszélt: {chapter}.",
+   "bible.discussedStart": "Beszélgetés indítása",
+   "bible.discussedTitle": "Szóba került a közösségben",
++  "bible.chapterRead": "Fejezet elolvasva",
+   "bible.psalm.hebrew.one": "A legtöbb Bibliában a {n}. zsoltár",
+   "bible.psalm.hebrew.two": "A legtöbb Bibliában a {a}. és {b}. zsoltár",
+   "bible.psalm.hebrew.part": "A legtöbb Bibliában a {n}. zsoltár része",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index d5df26ab..d76e2afe 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -4550,6 +4550,7 @@
+   "bible.discussedNone": "Belum ada yang membicarakan {chapter}.",
+   "bible.discussedStart": "Mulai percakapan",
+   "bible.discussedTitle": "Dibahas di komunitas",
++  "bible.chapterRead": "Pasal sudah dibaca",
+   "bible.psalm.hebrew.one": "Mazmur {n} di sebagian besar Alkitab",
+   "bible.psalm.hebrew.two": "Mazmur {a} dan {b} di sebagian besar Alkitab",
+   "bible.psalm.hebrew.part": "Bagian dari Mazmur {n} di sebagian besar Alkitab",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 3d026d50..10da6856 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -4558,6 +4558,7 @@
+   "bible.discussedNone": "Nessuno ha ancora parlato di {chapter}.",
+   "bible.discussedStart": "Avvia una conversazione",
+   "bible.discussedTitle": "Se ne parla nella Comunità",
++  "bible.chapterRead": "Capitolo letto",
+   "bible.psalm.hebrew.one": "Salmo {n} nella maggior parte delle Bibbie",
+   "bible.psalm.hebrew.two": "Salmi {a} e {b} nella maggior parte delle Bibbie",
+   "bible.psalm.hebrew.part": "Parte del Salmo {n} nella maggior parte delle Bibbie",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 72615aa4..9c4b6719 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "{chapter}-ზე ჯერ არავის უსაუბრია.",
+   "bible.discussedStart": "დაიწყეთ საუბარი",
+   "bible.discussedTitle": "განხილული საზოგადოებაში",
++  "bible.chapterRead": "თავი წაკითხულია",
+   "bible.psalm.hebrew.one": "ფსალმუნი {n} ებრაული ნუმერაციით",
+   "bible.psalm.hebrew.two": "ფსალმუნები {a} და {b} ებრაული ნუმერაციით",
+   "bible.psalm.hebrew.part": "ფსალმუნი {n}-ის ნაწილი ებრაული ნუმერაციით",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index a419cf17..96f941bf 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "अझै कसैले {chapter} बारे कुरा गरेको छैन।",
+   "bible.discussedStart": "कुराकानी सुरु गर्नुहोस्",
+   "bible.discussedTitle": "समुदायमा छलफल",
++  "bible.chapterRead": "अध्याय पढियो",
+   "bible.psalm.hebrew.one": "धेरैजसो बाइबलमा भजन {n}",
+   "bible.psalm.hebrew.two": "धेरैजसो बाइबलमा भजन {a} र {b}",
+   "bible.psalm.hebrew.part": "धेरैजसो बाइबलमा भजन {n} को भाग",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 0854ca10..01991165 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -4696,6 +4696,7 @@
+   "bible.discussedNone": "Nikt jeszcze nie rozmawiał o rozdziale {chapter}.",
+   "bible.discussedStart": "Rozpocznij rozmowę",
+   "bible.discussedTitle": "Rozmowy w społeczności",
++  "bible.chapterRead": "Rozdział przeczytany",
+   "bible.psalm.hebrew.one": "Psalm {n} w większości Biblii",
+   "bible.psalm.hebrew.two": "Psalmy {a} i {b} w większości Biblii",
+   "bible.psalm.hebrew.part": "Część Psalmu {n} w większości Biblii",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index d482af7d..feb73897 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -4558,6 +4558,7 @@
+   "bible.discussedNone": "Ninguém falou sobre {chapter} ainda.",
+   "bible.discussedStart": "Iniciar uma conversa",
+   "bible.discussedTitle": "Comentado na Comunidade",
++  "bible.chapterRead": "Capítulo lido",
+   "bible.psalm.hebrew.one": "Salmo {n} na maioria das Bíblias",
+   "bible.psalm.hebrew.two": "Salmos {a} e {b} na maioria das Bíblias",
+   "bible.psalm.hebrew.part": "Parte do Salmo {n} na maioria das Bíblias",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 70b43550..f4b65d75 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -4635,6 +4635,7 @@
+   "bible.discussedNone": "Nimeni nu a vorbit încă despre {chapter}.",
+   "bible.discussedStart": "Începe o conversație",
+   "bible.discussedTitle": "Discutat în Comunitate",
++  "bible.chapterRead": "Capitol citit",
+   "bible.psalm.hebrew.one": "Psalmul {n} în numerotarea ebraică",
+   "bible.psalm.hebrew.two": "Psalmii {a} și {b} în numerotarea ebraică",
+   "bible.psalm.hebrew.part": "Parte din Psalmul {n} în numerotarea ebraică",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 8d17eb38..2d55ba08 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -4694,6 +4694,7 @@
+   "bible.discussedNone": "О главе {chapter} ещё никто не говорил.",
+   "bible.discussedStart": "Начать беседу",
+   "bible.discussedTitle": "Обсуждения в сообществе",
++  "bible.chapterRead": "Глава прочитана",
+   "bible.psalm.hebrew.one": "Псалом {n} в еврейской нумерации",
+   "bible.psalm.hebrew.two": "Псалмы {a} и {b} в еврейской нумерации",
+   "bible.psalm.hebrew.part": "Часть Псалма {n} в еврейской нумерации",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 05521005..439c04aa 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -4627,6 +4627,7 @@
+   "bible.discussedNone": "О глави {chapter} још нико није разговарао.",
+   "bible.discussedStart": "Започни разговор",
+   "bible.discussedTitle": "Разговори у заједници",
++  "bible.chapterRead": "Глава прочитана",
+   "bible.psalm.hebrew.one": "Псалам {n} у јеврејском нумерисању",
+   "bible.psalm.hebrew.two": "Псалми {a} и {b} у јеврејском нумерисању",
+   "bible.psalm.hebrew.part": "Део Псалма {n} у јеврејском нумерисању",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index b4ecce00..0b4eeefe 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "Henüz kimse {chapter} hakkında konuşmadı.",
+   "bible.discussedStart": "Bir sohbet başlat",
+   "bible.discussedTitle": "Toplulukta konuşulanlar",
++  "bible.chapterRead": "Bölüm okundu",
+   "bible.psalm.hebrew.one": "Çoğu Kutsal Kitap'ta Mezmur {n}",
+   "bible.psalm.hebrew.two": "Çoğu Kutsal Kitap'ta Mezmur {a} ve {b}",
+   "bible.psalm.hebrew.part": "Çoğu Kutsal Kitap'ta Mezmur {n} (bir bölümü)",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index f2d0c5cc..971f869e 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -4693,6 +4693,7 @@
+   "bible.discussedNone": "Про розділ {chapter} ще ніхто не говорив.",
+   "bible.discussedStart": "Почати розмову",
+   "bible.discussedTitle": "Обговорення в спільноті",
++  "bible.chapterRead": "Розділ прочитано",
+   "bible.psalm.hebrew.one": "Псалом {n} у єврейській нумерації",
+   "bible.psalm.hebrew.two": "Псалми {a} і {b} у єврейській нумерації",
+   "bible.psalm.hebrew.part": "Частина Псалма {n} у єврейській нумерації",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index bc119e5b..0f7ed268 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -4553,6 +4553,7 @@
+   "bible.discussedNone": "ابھی تک کسی نے {chapter} پر بات نہیں کی۔",
+   "bible.discussedStart": "گفتگو شروع کریں",
+   "bible.discussedTitle": "کمیونٹی میں زیرِ بحث",
++  "bible.chapterRead": "باب پڑھ لیا گیا",
+   "bible.psalm.hebrew.one": "زیادہ تر بائبلوں میں زبور {n}",
+   "bible.psalm.hebrew.two": "زیادہ تر بائبلوں میں زبور {a} اور {b}",
+   "bible.psalm.hebrew.part": "زیادہ تر بائبلوں میں زبور {n} کا حصہ",
+diff --git a/lib/onboarding/__tests__/dayFrame.test.ts b/lib/onboarding/__tests__/dayFrame.test.ts
+index 7b0972c9..f7c0f51a 100644
+--- a/lib/onboarding/__tests__/dayFrame.test.ts
++++ b/lib/onboarding/__tests__/dayFrame.test.ts
+@@ -347,8 +347,7 @@ describe("a day kept by its page's own end or act", () => {
+     for (const key of ["job", "psalter"] as const) expect(OWN_END_IN[key]).toBe(OWN_END_IN.gospelJohn);
+     expect(screen.split("<DayKeptAt ").length - 1).toBe(1);
+     expect(screen.indexOf("<DayKeptAt />")).toBeGreaterThan(screen.indexOf("book={slug} chapter={chapter} /> : reader}"));
+-    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<ChapterPager slug={slug}"));
+-    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<KeepScrolling slug={slug}"));
++    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<ChapterEnd key={`${slug}/${chapter}`} slug={slug}"));
+   });
+ 
+   it("the mark keeps the day only once the end has stood on the screen a moment, over the bars, while the page is seen", () => {
+diff --git a/lib/reader/__tests__/pullOnward.test.ts b/lib/reader/__tests__/pullOnward.test.ts
+index c362bd2d..255979c0 100644
+--- a/lib/reader/__tests__/pullOnward.test.ts
++++ b/lib/reader/__tests__/pullOnward.test.ts
+@@ -58,7 +58,7 @@ describe("the pull onward", () => {
+   });
+ 
+   it("is what both turns ask: the Bible's and a work's", () => {
+-    for (const p of ["components/bible/KeepScrolling.tsx", "components/saints/KeepReading.tsx"]) {
++    for (const p of ["lib/reader/usePullOnward.ts", "components/saints/KeepReading.tsx"]) {
+       const src = readFileSync(join(process.cwd(), p), "utf8");
+       expect(src, p).toContain("if (pullingOnward(pull, now)) {");
+       expect(src, p).toContain('window.addEventListener("touchstart", touchStart, { passive: true });');
+diff --git a/lib/reader/usePullOnward.ts b/lib/reader/usePullOnward.ts
+new file mode 100644
+index 00000000..2187d118
+--- /dev/null
++++ b/lib/reader/usePullOnward.ts
+@@ -0,0 +1,93 @@
++"use client";
++
++// The pull into what comes next, at the end of a page (1.7, the owner's "Do all of these" of 2026-10-15): a reader who
++// keeps scrolling past the end is taken on, no tap needed. What counts as a pull is ./pullOnward.ts's to say; this
++// listens for it. Taken out of the Bible's KeepScrolling on 2026-12-27, as it stood, when the end of a chapter was
++// drawn again: under a finger, a wheel and a key it is the same to the millisecond (docs/plans/v2.1/desktop/chapter-end/).
++//
++// It moves only on the reader's own scroll: a page that opens already at its end (a jump to the last verse) waits for a
++// gesture, and the end has to be held a moment, so a bounce off the bottom does not turn the page.
++
++import { useEffect, type RefObject } from "react";
++
++import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "./pullOnward";
++
++/** How long the reader rests at the end before the next one opens. The way on comes to full ink in the same time (app/globals.css, [data-way-on]). */
++export const HOLD_MS = 450;
++
++export function usePullOnward(
++  /** The way on: its first sight is told (`onSeen`), and it wears `data-held` while the end is held. */
++  way: RefObject<HTMLElement | null>,
++  { on, onSeen, onGo }: { on: boolean; /** Keep both the same from one render to the next. */ onSeen: () => void; onGo: () => void },
++): void {
++  useEffect(() => {
++    if (!on) return;
++    // A pull the reader means: begun with the page at its end (./pullOnward.ts).
++    const pull = newPullState();
++    let raf = 0;
++    let hold = 0;
++    let done = false;
++    let seen = false;
++    const held = (is: boolean) => way.current?.toggleAttribute("data-held", is);
++    // A pull at the very end moves nothing, so it fires no scroll event:
++    // the gesture itself asks for a look as well.
++    const touchStart = () => noteTouchStart(pull, performance.now());
++    const touchMove = () => {
++      noteTouchMove(pull, performance.now());
++      onScroll();
++    };
++    const wheel = () => {
++      noteWheel(pull, performance.now());
++      onScroll();
++    };
++    const key = () => {
++      noteKey(pull, performance.now());
++      onScroll();
++    };
++    const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
++    const check = () => {
++      raf = 0;
++      const el = way.current;
++      if (!el || done) return;
++      if (!seen && el.getBoundingClientRect().top < window.innerHeight) {
++        seen = true;
++        onSeen();
++      }
++      const now = performance.now();
++      noteEnd(pull, atEnd(), now);
++      if (pullingOnward(pull, now)) {
++        if (!hold) {
++          held(true);
++          hold = window.setTimeout(() => {
++            hold = 0;
++            if (done || !atEnd()) return held(false);
++            done = true;
++            onGo();
++          }, HOLD_MS);
++        }
++      } else if (hold && !atEnd()) {
++        window.clearTimeout(hold);
++        hold = 0;
++        held(false);
++      }
++    };
++    function onScroll() {
++      if (!raf) raf = requestAnimationFrame(check);
++    }
++    window.addEventListener("scroll", onScroll, { passive: true });
++    window.addEventListener("touchstart", touchStart, { passive: true });
++    window.addEventListener("wheel", wheel, { passive: true });
++    window.addEventListener("touchmove", touchMove, { passive: true });
++    window.addEventListener("keydown", key);
++    raf = requestAnimationFrame(check);
++    return () => {
++      cancelAnimationFrame(raf);
++      window.clearTimeout(hold);
++      window.removeEventListener("scroll", onScroll);
++      window.removeEventListener("touchstart", touchStart);
++      window.removeEventListener("wheel", wheel);
++      window.removeEventListener("touchmove", touchMove);
++      window.removeEventListener("keydown", key);
++    };
++  }, [way, on, onSeen, onGo]);
++}
+diff --git a/lib/ui/__tests__/fillsFromStart.test.ts b/lib/ui/__tests__/fillsFromStart.test.ts
+index c993952d..396e512f 100644
+--- a/lib/ui/__tests__/fillsFromStart.test.ts
++++ b/lib/ui/__tests__/fillsFromStart.test.ts
+@@ -48,8 +48,8 @@ describe("a fill grows from the start of its line", () => {
+ 
+   it("reads the app's fills", () => {
+     expect(files.length).toBeGreaterThan(500);
+-    // The three mended, and the four that were right already.
+-    expect(fromLeft.length).toBeGreaterThanOrEqual(7);
++    // The mended, and the four that were right already.
++    expect(fromLeft.length).toBeGreaterThanOrEqual(6);
+   });
+ 
+   it("turns every fill grown from the left round where the page reads right to left", () => {
+@@ -57,8 +57,8 @@ describe("a fill grows from the start of its line", () => {
+     expect(unturned).toEqual([]);
+   });
+ 
+-  it("keys the three mended on the page's direction", () => {
+-    for (const file of ["components/saints/KeepReading.tsx", "components/bible/KeepScrolling.tsx", "components/ui/ProgressBar.tsx"]) {
++  it("keys the mended on the page's direction", () => {
++    for (const file of ["components/saints/KeepReading.tsx", "components/ui/ProgressBar.tsx"]) {
+       expect(readFileSync(path.join(ROOT, file), "utf8"), file).toContain("origin-left [[dir=rtl]_&]:origin-right");
+     }
+   });
+diff --git a/lib/ui/__tests__/touchTargets.test.ts b/lib/ui/__tests__/touchTargets.test.ts
+index 8a421488..4f4149aa 100644
+--- a/lib/ui/__tests__/touchTargets.test.ts
++++ b/lib/ui/__tests__/touchTargets.test.ts
+@@ -836,9 +836,10 @@ describe("touch targets", () => {
+   });
+ 
+   it("the small text links the same checkMock run found are 44px to the touch", () => {
+-    // John 1's links to the neighbouring books (41 by 19) and Today's "See all" (51 by 19).
+-    const pager = readFileSync(join(ROOT, "components/bible/ChapterPager.tsx"), "utf8");
+-    expect((pager.match(/className="hit-44 inline-flex items-center gap-1 hover:text-paper transition-colors"/g) ?? []).length).toBe(2);
++    // Today's "See all" (51 by 19). John 1's links to the neighbouring books went with the old end of a chapter
++    // (docs/plans/chapter-end/); its one way on is a row, a thumb's height whether or not it says the first words.
++    const way = readFileSync(join(ROOT, "components/reader/WayOn.tsx"), "utf8");
++    expect(way).toContain('data-way-on="" className="tap-press block min-h-11 py-2 text-start"');
+     const pray = readFileSync(join(ROOT, "components/today/PrayNowCard.tsx"), "utf8");
+     expect(pray).toContain('className="hit-44 tap-press inline-flex items-center gap-0.5');
+   });
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 91dd83bd..12e6896f 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -1490,7 +1490,7 @@ await section(21, async () => {
+   // from its page, on each of 1,362 chapters. They are one screen now
+   // (components/bible/ChapterScreen.tsx), and the page names it, the reader,
+   // the rail, and the phone's round plates with the buttons they hold (1.8).
+-  const gone = ["ReaderPrefsProvider", "BookSwitcher", "TranslationSwitcher", "ChapterPager", "BibleSearch", "BookChapterSidebar", "ChapterDiscussions"].filter((n) => inPage.includes(n));
++  const gone = ["ReaderPrefsProvider", "BookSwitcher", "TranslationSwitcher", "ChapterEnd", "BibleSearch", "BookChapterSidebar", "ChapterDiscussions"].filter((n) => inPage.includes(n));
+   must(inPage.includes("ChapterScreen") && gone.length === 0, `a chapter names its screen and not the parts inside it${gone.length ? " (still named: " + gone.join(", ") + ")" : ""}`);
+   must(inPage.length <= 20, `it names ${inPage.length} client components in all (it was 38)`);
+   must(page.length < 40 * 1024, `John 1 is ${(page.length / 1024).toFixed(1)} KB to read (it was 68.1 KB at 1.5.2, and 51.1 before the screen)`);
+diff --git a/scripts/first-open.mjs b/scripts/first-open.mjs
+index b9a42f20..603a3b0b 100644
+--- a/scripts/first-open.mjs
++++ b/scripts/first-open.mjs
+@@ -24,7 +24,7 @@
+ // with --trace the main thread split: chunks compiled and run, the app's own
+ // script (React drawing the page), style and layout, paint, and image decode.
+ // --no-keep-prefetch stubs the router's prefetch before the Bible chapter is
+-// scrolled, so KeepScrolling's own prefetch can be told apart.
++// scrolled, so the way on's own prefetch can be told apart.
+ import fs from "node:fs";
+ import path from "node:path";
+ 
+@@ -252,7 +252,7 @@ async function run(browser, flow) {
+   const links = page.locator(flow.inner.sel);
+   if (flow.inner.scroll) {
+     if (NO_KEEP) await page.evaluate(() => { window.next.router.prefetch = () => {}; });
+-    // A thumb down the chapter to its end: KeepScrolling's zone is seen and it prefetches the next chapter.
++    // A thumb down the chapter to its end: the way on is seen and it prefetches the next chapter.
+     await page.evaluate(async () => {
+       const end = document.documentElement.scrollHeight - innerHeight;
+       for (let y = 0; y <= end; y += innerHeight * 0.8) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }

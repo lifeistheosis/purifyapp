@@ -1,0 +1,480 @@
+diff --git a/app/globals.css b/app/globals.css
+index dc764080..f1c1f4fd 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16911,3 +16911,13 @@ html[data-other-day] [data-calendar-drawn] {
+ html:not([data-other-day]) .calendar-waits {
+   display: none;
+ }
++
++/* The bell's panel on a computer (note 67): its list goes out softly at the foot, so more is seen to follow, and the
++   ground under the pinned picture's words. */
++[data-bell-list] {
++  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
++  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
++}
++[data-pin-shade] {
++  background: linear-gradient(to top, rgb(8 8 10 / 0.94) 0%, rgb(8 8 10 / 0.82) 20%, rgb(8 8 10 / 0.4) 38%, rgb(8 8 10 / 0) 58%);
++}
+diff --git a/components/nav/NotificationsSheet.tsx b/components/nav/NotificationsSheet.tsx
+index 7cbf94b6..fe1cd8ee 100644
+--- a/components/nav/NotificationsSheet.tsx
++++ b/components/nav/NotificationsSheet.tsx
+@@ -6,6 +6,7 @@ import { useMemo } from "react";
+ 
+ import { InboxHeading as Heading } from "@/components/community/NotificationsInbox";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { BellPanel, useComputerWide } from "@/components/nav/bell/BellPanel";
+ import { FeedRow, PinnedCards } from "@/components/nav/bell/BellRows";
+ import { DownloadsSection } from "@/components/nav/DownloadsSection";
+ import { Sheet } from "@/components/ui/Sheet";
+@@ -108,6 +109,7 @@ export function NotificationsSheet({
+   const pieces = useNewPieces();
+   const native = useIsNative();
+   const { entry, offer, undo } = useUndo();
++  const wide = useComputerWide() && desktop;
+ 
+   const feed = useMemo(() => {
+     const now = new Date();
+@@ -159,51 +161,74 @@ export function NotificationsSheet({
+     offer({ label: t("notifications.removed"), restore: () => restoreToBell(item.key) });
+   }
+ 
+-  return (
+-    <>
+-      <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
+-        {update || video ? (
+-          <section className="mb-6" data-bell="pinned">
+-            <Heading>{t("notifications.pinned")}</Heading>
+-            <PinnedCards update={update} video={video} onOpen={onClose} />
+-          </section>
+-        ) : null}
+-        <DownloadsSection fresh={freshDownloads} />
+-        {feed.days.map(({ day, items }) => (
+-          <section key={day} className="mb-5" data-bell-day={day}>
+-            <Heading>{t(DAY_KEYS[day])}</Heading>
+-            <ul>
+-              {items.map((item) => (
+-                <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
++  const signIn = signedIn ? null : (
++    <div className="px-1 pt-1" data-bell="sign-in">
++      <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
++      <Link
++        href={`/signin?next=${pathname}`}
++        onClick={onClose}
++        className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
++      >
++        {t("common.signIn")}
++      </Link>
++    </div>
++  );
++
++  // On a phone, and wherever the room is narrow, the bell is a sheet. From 768 wide on a computer it is a panel (note 67).
++  if (!wide) {
++    return (
++      <>
++        <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
++          {update || video ? (
++            <section className="mb-6" data-bell="pinned">
++              <Heading>{t("notifications.pinned")}</Heading>
++              <PinnedCards update={update} video={video} onOpen={onClose} />
++            </section>
++          ) : null}
++          <DownloadsSection fresh={freshDownloads} />
++          {feed.days.map(({ day, items }) => (
++            <section key={day} className="mb-5" data-bell-day={day}>
++              <Heading>{t(DAY_KEYS[day])}</Heading>
++              <ul>
++                {items.map((item) => (
++                  <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
++                ))}
++              </ul>
++            </section>
++          ))}
++          {signIn ? (
++            signIn
++          ) : !ready ? (
++            <ul aria-hidden>
++              {[0, 1].map((i) => (
++                <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
++                  <Skeleton className="h-3.5 w-2/3" />
++                  <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
++                </li>
+               ))}
+             </ul>
+-          </section>
+-        ))}
+-        {!signedIn ? (
+-          <div className="px-1 pt-1" data-bell="sign-in">
+-            <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
+-            <Link
+-              href={`/signin?next=${pathname}`}
+-              onClick={onClose}
+-              className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
+-            >
+-              {t("common.signIn")}
+-            </Link>
+-          </div>
+-        ) : !ready ? (
+-          <ul aria-hidden>
+-            {[0, 1].map((i) => (
+-              <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
+-                <Skeleton className="h-3.5 w-2/3" />
+-                <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
+-              </li>
+-            ))}
+-          </ul>
+-        ) : feed.days.length === 0 ? (
+-          <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
+-        ) : null}
+-      </Sheet>
+-      <UndoBar entry={entry} onUndo={undo} overSheet />
+-    </>
++          ) : feed.days.length === 0 ? (
++            <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
++          ) : null}
++        </Sheet>
++        <UndoBar entry={entry} onUndo={undo} overSheet />
++      </>
++    );
++  }
++
++  return (
++    <BellPanel
++      open={open}
++      onClose={onClose}
++      update={update}
++      video={video}
++      days={feed.days}
++      ready={ready}
++      signIn={signIn}
++      onRemove={remove}
++      entry={entry}
++      onUndo={undo}
++      downloads={<DownloadsSection fresh={freshDownloads} />}
++    />
+   );
+ }
+diff --git a/components/nav/bell/BellPanel.tsx b/components/nav/bell/BellPanel.tsx
+new file mode 100644
+index 00000000..e1d1da0f
+--- /dev/null
++++ b/components/nav/bell/BellPanel.tsx
+@@ -0,0 +1,257 @@
++"use client";
++// The bell on a computer: a wide panel that hangs from it, not the phone's sheet (note 67, his word of 2026-12-26:
++// "Make the notifications on desktop horizontal with its own optimized design rather than vertical").
++//
++//  - Side by side: what is pinned at the start, as one great picture, and what came at the end, one line each.
++//  - It hangs under the bar, its edge the bar's own. The page behind stays as it is, and nothing is darkened.
++//  - Where a phone writes the time under each line, a computer has the room beside it.
++//  - With a pointer on a row the time gives way to Remove, since a mouse cannot swipe.
++
++import Link from "next/link";
++import { useEffect, useRef, useState, useSyncExternalStore } from "react";
++
++import { NoticeAppeal } from "@/components/community/NotificationsInbox";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Line, Mark, useAfter } from "@/components/nav/bell/BellRows";
++import { Play } from "@/components/ui/icons/Play";
++import { Skeleton } from "@/components/ui/Skeleton";
++import { SwipeRow } from "@/components/ui/SwipeRow";
++import { cn } from "@/lib/cn";
++import { openClergyWelcome } from "@/lib/community/clergyWelcomeOpen";
++import { relativeTime } from "@/lib/community/relativeTime";
++import type { DayKey, Feed, FeedItem } from "@/lib/notifications/feed";
++import { useEscape } from "@/lib/ui/escape";
++import type { UndoEntry } from "@/lib/ui/useUndo";
++import { bannerOf, BANNER_CARRY } from "@/lib/whatsNew/banner";
++import { headlineKey } from "@/lib/whatsNew/highlights";
++
++const DAY_KEYS: Record<DayKey, string> = {
++  today: "notifications.day.today",
++  yesterday: "notifications.day.yesterday",
++  week: "notifications.day.week",
++  earlier: "notifications.day.earlier",
++};
++
++const WIDE = "(min-width: 768px)";
++const subscribe = (cb: () => void) => {
++  const m = window.matchMedia(WIDE);
++  m.addEventListener("change", cb);
++  return () => m.removeEventListener("change", cb);
++};
++export const useComputerWide = () => useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
++
++const ANIM = 200;
++
++function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: FeedItem | null; onOpen: () => void }) {
++  const { t } = useTranslate();
++  const banner = bannerOf();
++  const headline = headlineKey(update?.detail ?? "");
++  return (
++    <div className="dark-island flex min-h-0 flex-col bg-night-deep">
++      {update ? (
++        <Link href={update.href ?? "/whats-new"} onClick={onOpen} className="group/pin relative block min-h-0 flex-1 overflow-hidden focus-visible:outline-offset-[-3px]">
++          {banner ? (
++            <picture data-carry={BANNER_CARRY}>
++              <source type="image/avif" srcSet={banner.avif} />
++              <img src={banner.webp} alt="" width={banner.width} height={banner.height} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[56%_50%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/pin:scale-[1.02] motion-reduce:transition-none" />
++            </picture>
++          ) : null}
++          <span aria-hidden data-pin-shade className="absolute inset-0" />
++          <span className="absolute inset-x-0 bottom-0 block px-6 pb-6">
++            <span className="block font-sans text-caption font-medium text-paper/80">{t("notifications.updateLine", { version: update.detail ?? "" })}</span>
++            <span className="mt-1 block text-pretty font-sans text-body font-semibold leading-snug text-paper">{headline ? t(headline) : (update.title ?? "")}</span>
++          </span>
++        </Link>
++      ) : null}
++      {video ? (
++        <a href={video.href ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onOpen} className="flex shrink-0 items-center gap-3.5 border-t border-paper/10 px-6 py-4">
++          <span className="relative block aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-night-soft">
++            {video.picture ? <img src={video.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
++            <span aria-hidden className="absolute bottom-1.5 start-1.5 rounded-full bg-night/85 p-1.5 text-paper">
++              <Play size={10} />
++            </span>
++          </span>
++          <span className="min-w-0 flex-1">
++            <span className="block font-sans text-caption text-paper/60">{t("notifications.newVideo")}</span>
++            <span className="mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug text-paper">{video.title}</span>
++          </span>
++        </a>
++      ) : null}
++    </div>
++  );
++}
++
++const ROW = "flex w-full items-start gap-3.5 px-3 py-2.5 text-start";
++
++function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => void; onRemove: () => void }) {
++  const { t, locale } = useTranslate();
++  const after = useAfter(item);
++  const body = (
++    <>
++      <Mark item={item} />
++      <span className="min-w-0 flex-1 self-center">
++        <span className="flex items-baseline gap-6">
++          <span className={cn("min-w-0 flex-1 font-sans text-[15px] leading-snug", item.kind === "community" && item.notice?.kind === "care" ? "" : "line-clamp-2", item.fresh ? "text-paper" : "text-paper/75")}>
++            <Line item={item} />
++          </span>
++          <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-focus-within:opacity-0 group-hover:opacity-0">{relativeTime(item.at, locale)}</span>
++        </span>
++        {after ? <span className="mt-0.5 block truncate pe-24 font-sans text-caption text-paper/55">{after}</span> : null}
++        {item.notice?.kind === "removed" ? (
++          <span className="mt-0.5 block font-sans text-caption text-paper/60">
++            <NoticeAppeal n={item.notice} />
++          </span>
++        ) : null}
++      </span>
++    </>
++  );
++  const external = item.href?.startsWith("https://") ?? false;
++  return (
++    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-night-soft [&>button]:end-3 [&>button]:min-w-11 [&>button]:bg-transparent [&>button]:px-0 [&>button]:text-end">
++      {item.kind === "clergy" ? (
++        <button
++          type="button"
++          onClick={() => {
++            onOpen();
++            openClergyWelcome();
++          }}
++          className={ROW}
++        >
++          {body}
++        </button>
++      ) : item.href ? (
++        external ? (
++          <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={ROW}>
++            {body}
++          </a>
++        ) : (
++          <Link href={item.href} onClick={onOpen} className={ROW}>
++            {body}
++          </Link>
++        )
++      ) : (
++        <div className={ROW}>{body}</div>
++      )}
++    </SwipeRow>
++  );
++}
++
++export function BellPanel({
++  open,
++  onClose,
++  update,
++  video,
++  days,
++  ready,
++  signIn,
++  onRemove,
++  entry,
++  onUndo,
++  downloads,
++}: {
++  open: boolean;
++  onClose: () => void;
++  update: FeedItem | null;
++  video: FeedItem | null;
++  days: Feed["days"];
++  ready: boolean;
++  /** For a reader who is not signed in: the line that says so, in place of what has not come. */
++  signIn: React.ReactNode;
++  onRemove: (item: FeedItem) => void;
++  entry: UndoEntry | null;
++  onUndo: () => void;
++  downloads: React.ReactNode;
++}) {
++  const { t } = useTranslate();
++  const ref = useRef<HTMLDivElement>(null);
++  const [mounted, setMounted] = useState(false);
++  const [visible, setVisible] = useState(false);
++  /* eslint-disable react-hooks/set-state-in-effect -- the animation's gate, a frame apart, as in AccountMenu. */
++  useEffect(() => {
++    if (open) {
++      setMounted(true);
++      const r = requestAnimationFrame(() => setVisible(true));
++      return () => cancelAnimationFrame(r);
++    }
++    setVisible(false);
++    const timer = window.setTimeout(() => setMounted(false), ANIM);
++    return () => window.clearTimeout(timer);
++  }, [open]);
++  /* eslint-enable react-hooks/set-state-in-effect */
++  useEscape(open, onClose);
++  // Opened, it takes the focus, so a keyboard and a screen reader stand in it. Closed from inside, the bell has it back.
++  useEffect(() => {
++    if (!visible) return;
++    const panel = ref.current;
++    const from = document.activeElement as HTMLElement | null;
++    panel?.focus({ preventScroll: true });
++    return () => {
++      if (panel?.contains(document.activeElement)) from?.focus({ preventScroll: true });
++    };
++  }, [visible]);
++  useEffect(() => {
++    if (!open) return;
++    const away = (e: PointerEvent) => {
++      const el = e.target as Element | null;
++      if (!el || ref.current?.contains(el) || el.closest("[data-tour=bell]")) return;
++      onClose();
++    };
++    document.addEventListener("pointerdown", away, true);
++    return () => document.removeEventListener("pointerdown", away, true);
++  }, [open, onClose]);
++  if (!mounted) return null;
++  const pinned = update || video;
++  return (
++    <div
++      ref={ref}
++      role="dialog"
++      aria-label={t("settings.notifications")}
++      tabIndex={-1}
++      data-bell-panel=""
++      className={cn(
++        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-2.5rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-overlay",
++        "end-[max(1.25rem,calc((100%-1240px)/2+2rem))] origin-top-right rtl:origin-top-left",
++        "transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
++        visible ? "opacity-100 translate-y-0 scale-100" : "pointer-events-none opacity-0 -translate-y-1.5 scale-[0.985]",
++      )}
++    >
++      <div className={cn("grid max-h-[min(500px,calc(100dvh-7rem))] min-h-[min(400px,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)]", pinned ? "grid-cols-[minmax(0,37fr)_minmax(0,63fr)]" : "grid-cols-1")}>
++        {pinned ? <Pinned update={update} video={video} onOpen={onClose} /> : null}
++        <div className="flex min-h-0 flex-col">
++          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-[20px] font-semibold leading-tight tracking-[-0.01em] text-paper">{t("settings.notifications")}</p>
++          <div data-bell-list="" className="scrollbar-panel min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-9">
++            {downloads}
++            {days.map(({ day, items }) => (
++              <section key={day} data-bell-day={day} className="pt-3">
++                <p role="heading" aria-level={3} className="px-3 pb-1 pt-1 font-sans text-caption font-medium text-paper/55">{t(DAY_KEYS[day])}</p>
++                <ul>
++                  {items.map((item) => (
++                    <WideRow key={item.key} item={item} onOpen={onClose} onRemove={() => onRemove(item)} />
++                  ))}
++                </ul>
++              </section>
++            ))}
++            {signIn ? (
++              <div className="px-2">{signIn}</div>
++            ) : !ready ? (
++              <div aria-hidden className="px-3 pt-4">
++                <Skeleton className="h-3.5 w-2/3" />
++                <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
++              </div>
++            ) : days.length === 0 ? (
++              <p className="px-3 py-3 font-sans text-detail text-paper/60">{t("notifications.caughtUp")}</p>
++            ) : null}
++          </div>
++          {entry ? (
++            <div role="status" className="flex shrink-0 items-center justify-between border-t border-paper/10 px-7 py-1.5">
++              <span className="font-sans text-detail text-paper/80">{entry.label}</span>
++              <button type="button" onClick={onUndo} className="inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper">
++                {t("common.undo")}
++              </button>
++            </div>
++          ) : null}
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/nav/bell/BellRows.tsx b/components/nav/bell/BellRows.tsx
+index 69364bad..1bc3919a 100644
+--- a/components/nav/bell/BellRows.tsx
++++ b/components/nav/bell/BellRows.tsx
+@@ -39,7 +39,7 @@ function sealOf(item: FeedItem): ClergyMark {
+   return isClergyMark(item.title) ? item.title : "clergy";
+ }
+ 
+-function Mark({ item }: { item: FeedItem }) {
++export function Mark({ item, className }: { item: FeedItem; className?: string }) {
+   const glyph =
+     item.kind === "community" && item.notice ? (
+       <KindGlyph kind={item.notice.kind} />
+@@ -59,14 +59,14 @@ function Mark({ item }: { item: FeedItem }) {
+       <Truck size={17} />
+     );
+   return (
+-    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-paper/80">
++    <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-paper/80", className)}>
+       {glyph}
+     </span>
+   );
+ }
+ 
+ /** What the row says first, in the reader's language. */
+-function Line({ item }: { item: FeedItem }) {
++export function Line({ item }: { item: FeedItem }) {
+   const { t, tn } = useTranslate();
+   if (item.kind === "community" && item.notice) {
+     if (item.notice.kind === "like" && item.gathered) {
+@@ -87,12 +87,10 @@ function Line({ item }: { item: FeedItem }) {
+   return <>{item.title}</>;
+ }
+ 
+-/** The quiet line: when, then what was said or what it is. */
+-function Quiet({ item }: { item: FeedItem }) {
++/** What was said, or what it is: the words after the time. */
++export function useAfter(item: FeedItem): string | null {
+   const { t, locale } = useTranslate();
+-  const when = relativeTime(item.at, locale);
+-  const after =
+-    item.kind === "community"
++  return item.kind === "community"
+       ? item.notice?.excerpt ?? null
+       : item.kind === "update"
+         ? item.title ?? null
+@@ -105,6 +103,13 @@ function Quiet({ item }: { item: FeedItem }) {
+               : item.kind === "clergy"
+                 ? t(clergyLabelKey(sealOf(item)))
+                 : null;
++}
++
++/** The quiet line: when, then what was said or what it is. */
++function Quiet({ item }: { item: FeedItem }) {
++  const { locale } = useTranslate();
++  const when = relativeTime(item.at, locale);
++  const after = useAfter(item);
+   return (
+     <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
+       {when}

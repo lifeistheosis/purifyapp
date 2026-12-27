@@ -1,0 +1,198 @@
+diff --git a/app/globals.css b/app/globals.css
+index dc764080..dccfeaa0 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -9013,6 +9013,15 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
+    and its padding come to 32px at most and two to 46px at least, so past 40px
+    the height jumps from nothing to the whole. A one-line name stands on the
+    picture's own shade alone. The ground is the tile's, dark on every palette. */
++/* The box with its line inside is taller, and its shade stands as tall as the name and the line together. */
++.tile-picture-lined {
++  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.14) 24%, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 1) 66%);
++  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.14) 24%, rgb(0 0 0 / 0.34) 40%, rgb(0 0 0 / 1) 66%);
++}
++.tile-picture-wide {
++  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.04) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
++  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.04) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
++}
+ .tile-foot {
+   isolation: isolate;
+ }
+diff --git a/components/discover/DoorTiles.tsx b/components/discover/DoorTiles.tsx
+index 804d763a..29d9a46f 100644
+--- a/components/discover/DoorTiles.tsx
++++ b/components/discover/DoorTiles.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
++import { useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+ 
+ import type { Art } from "@/lib/art/art";
+ import { cn } from "@/lib/cn";
+@@ -49,12 +49,96 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+   const byHref = useMemo(() => new Map(doors.map((d) => [d.href, d])), [doors]);
+   const { level, background } = useSpace();
+   const lines = !saidOrthodox(level, background);
++  // DRAWING ONLY: which of the roomier ways the stills show. The one he picks stays, the others and this go.
++  const [way, setWay] = useState<"now" | "a" | "b" | "c">("now");
++  useLayoutEffect(() => {
++    const drawn = new URLSearchParams(window.location.search).get("doors") ?? localStorage.getItem("draw:doors");
++    if (drawn) setWay(drawn as "a");
++  }, []);
+ 
+   // Once the tiles draw the kept order and the lines in their own markup, the pre-paint's style goes.
+   useLayoutEffect(() => {
+     if (orderKey === readOrder(first).join("\n") && lines === !saidOrthodox(readLevel(), readBackground())) dropPrepaint();
+   }, [orderKey, first, lines]);
+ 
++  if (way !== "now") {
++    return (
++      <ul
++        data-door-tiles={wide ? undefined : ""}
++        data-door-grid={wide ? "" : undefined}
++        className={cn(
++          "grid",
++          way === "a" && "grid-cols-2 gap-x-3.5 gap-y-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4",
++          way === "b" && "grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3",
++          way === "c" && "grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-5",
++        )}
++      >
++        {orderKey.split("\n").map((href, i) => {
++          const door = byHref.get(href);
++          if (!door) return null;
++          // The third way: one wide picture, then two side by side; on a wide screen the wide one changes sides.
++          const row = Math.floor(i / 3);
++          const big = way === "b" || (way === "c" && (i % 3 === 0));
++          const last = way === "c" && big && row % 2 === 1;
++          return (
++            <li key={href} data-door={href} className={cn(way === "c" && big && "col-span-2", last && "md:order-none")}>
++              <Link href={href} data-door-tile="" className="press-card block">
++                <span
++                  className={cn(
++                    "dark-island relative block overflow-hidden rounded-[22px] bg-night-deep",
++                    way === "a" && "aspect-[4/5]",
++                    way === "b" && "aspect-[11/5] md:aspect-[16/9]",
++                    way === "c" && (big ? "aspect-[16/10] md:aspect-auto md:h-[280px]" : "aspect-square md:aspect-auto md:h-[280px]"),
++                  )}
++                >
++                  <span aria-hidden data-tile-picture="" className={cn("tile-picture absolute inset-0 bg-night-soft", big ? "tile-picture-wide" : lines ? "tile-picture-lined" : "")}>
++                    {door.preview ? (
++                      <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
++                    ) : null}
++                    <picture>
++                      <source type="image/avif" srcSet={door.art.avif} />
++                      <img
++                        src={door.art.webp}
++                        alt=""
++                        width={door.art.width}
++                        height={door.art.height}
++                        loading={i < 10 ? "eager" : "lazy"}
++                        decoding={i < 10 ? "sync" : "async"}
++                        className="absolute inset-0 h-full w-full object-cover"
++                        style={{ objectPosition: door.art.focus ?? "50% 50%" }}
++                      />
++                    </picture>
++                  </span>
++                  <span className={cn("absolute inset-x-0 bottom-0 block", big ? "px-5 pb-4" : way === "c" ? "px-3.5 pb-3.5" : "px-4 pb-4")}>
++                    <span className="flex items-end">
++                      <span
++                        data-tile-name=""
++                        className={cn(
++                          "relative min-w-0 break-words hyphens-auto font-heading font-bold leading-[1.15] text-paper",
++                          big ? "text-[22px]" : "text-[clamp(15px,4.15vw,17px)]",
++                        )}
++                      >
++                        {door.title}
++                        {door.badge}
++                      </span>
++                      {door.count ?? null}
++                    </span>
++                    {lines ? (
++                      <span data-door-line="" className={cn("block font-sans leading-[1.35] text-paper/80", big ? "mt-1 text-[15px]" : "mt-1 text-caption")}>
++                        {door.line}
++                      </span>
++                    ) : null}
++                  </span>
++                </span>
++              </Link>
++            </li>
++          );
++        })}
++      </ul>
++    );
++  }
++
++
+   return (
+     <ul
+       data-door-tiles={wide ? undefined : ""}
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 36aff00c..3adf4ae9 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -222,27 +222,27 @@
+   "discover.subtitle": "Saints, councils, the calendar, and a way into the wider library.",
+   "discover.mobileSubtitle": "The whole library at a glance.",
+   "discover.tile.history": "Orthodox History",
+-  "discover.tile.historyBlurb": "Two thousand years on one timeline, every event sourced.",
++  "discover.tile.historyBlurb": "From Christ to today",
+   "discover.tile.saints": "Saints",
+-  "discover.tile.saintsBlurb": "The lives of the saints, with their works to read in full.",
++  "discover.tile.saintsBlurb": "Lives and writings",
+   "discover.tile.councils": "Councils",
+-  "discover.tile.councilsBlurb": "The seven Councils and earlier synods, in their own words.",
++  "discover.tile.councilsBlurb": "When bishops met",
+   "discover.tile.theology": "Theology",
+-  "discover.tile.theologyBlurb": "Doctrine studied at length, the mind of the Fathers in essays.",
++  "discover.tile.theologyBlurb": "The faith, explained",
+   "discover.tile.apologetics": "Apologetics",
+   "discover.tile.apologeticsBlurb": "The defence of the Faith, the Orthodox answer to disputed questions of doctrine and history.",
+   "discover.tile.reading": "Reading",
+-  "discover.tile.readingBlurb": "The long Fathers, read at length, from where you left off.",
++  "discover.tile.readingBlurb": "Great Christian books",
+   "discover.tile.calendar": "Calendar",
+-  "discover.tile.calendarBlurb": "Every day of the Church's year, the fasts, the count to Pascha.",
+-  "discover.tile.chantsBlurb": "Hymns of the Church, sung, with the words to follow.",
+-  "discover.tile.walkthroughsBlurb": "Scripture walked a chapter at a time, a Father beside you.",
++  "discover.tile.calendarBlurb": "Feasts and fasts",
++  "discover.tile.chantsBlurb": "Hear the hymns",
++  "discover.tile.walkthroughsBlurb": "The Bible, explained",
+   "discover.arrange": "Arrange sections",
+   "discover.arrangeHint": "Hold a section to move it, or move it here with the arrows.",
+   "discover.moved": "{name}, now {place} of {total}",
+   "discover.restore": "Restore the original order",
+   "discover.restored": "The original order is back.",
+-  "discover.tile.shopBlurb": "Orthodox icons, faithful to the tradition, inspected by hand.",
++  "discover.tile.shopBlurb": "Icons and crosses",
+   "discover.tile.psalter": "The Psalter",
+   "discover.tile.psalterBlurb": "The hundred fifty psalms, in the Septuagint numbering.",
+   "discover.tile.patristic": "Patristic commentary",
+@@ -3035,7 +3035,7 @@
+   "community.title": "Community",
+   "community.prayTogether": "Pray together",
+   "community.talkTogether": "Talk together",
+-  "community.subtitle": "Talk about the faith, and share what you gather from Scripture.",
++  "community.subtitle": "Talk about the faith",
+   "community.filterLabel": "Show posts",
+   "community.filterAll": "All",
+   "community.filterEmpty": "Nothing of this kind yet.",
+@@ -4878,7 +4878,7 @@
+   "prayers.learning.previousLessonNamed": "Previous lesson: {title}",
+   "nav.discoverMenu.parishes": "Find a parish",
+   "discover.tile.parishes": "Find a parish",
+-  "discover.tile.parishesBlurb": "Official parish directories",
++  "discover.tile.parishesBlurb": "A church near you",
+   "parishes.title": "Find a parish",
+   "parishes.intro": "If you do not have a parish yet, start here. These are the parish directories the Orthodox jurisdictions keep themselves, so you can find a church near you.",
+   "parishes.leaving": "These links leave Purify. Each one opens a website run by the jurisdiction, not by us.",
+@@ -5153,7 +5153,7 @@
+   "start.liturgy.source.corinthians": "St Paul, the First Epistle to the Corinthians",
+   "start.liturgy.source.assembly": "The Assembly of Canonical Orthodox Bishops of the United States of America, its list of jurisdictions",
+   "discover.tile.start": "New here? Start here",
+-  "discover.tile.startBlurb": "Seven small steps, in order",
++  "discover.tile.startBlurb": "Seven small steps",
+   "nav.discoverMenu.start": "Start here",
+   "nav.discoverMenu.chants": "Chants",
+   "widget.thisWeek": "This week",

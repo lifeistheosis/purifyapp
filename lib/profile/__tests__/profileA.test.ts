@@ -120,10 +120,11 @@ describe("a free reader's profile (way 2)", () => {
     expect(SAVED.bannerColor).toBe("#8f6f35");
   });
 
-  it("with nothing chosen, wears the soft light at the top", () => {
+  // It wore a soft light behind the portrait until note 54's drawing: "i dont like that glow/highlight design".
+  it("with nothing chosen, is flat: no light behind the portrait", () => {
     const plain = render(createElement(ProfileTop, { cosmetics: visibleCosmetics({ ...SAVED, bannerColor: null, themePrimary: null, themeAccent: null }, false) }));
-    expect(plain).toContain('data-profile-top="light"');
-    expect(plain).toContain("profile-light");
+    expect(plain).toContain('data-profile-top="plain"');
+    expect(plain).not.toMatch(/profile-light|gradient|background/);
   });
 });
 

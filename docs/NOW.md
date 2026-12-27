@@ -1,8 +1,8 @@
 # Now
 
-One screen, rewritten when the state changes. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-26.
+One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-27.
 
-**The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is goes to him in the chat alone: `node scripts/owner-report.mjs`.
+**The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
 ## The next day that matters: 2.1, on January 1, 2027
 
@@ -10,44 +10,44 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| When checked | "Put it live": 2.1's website goes up early, held things left out (`docs/plans/v2.1/website-early/`) | Updates, then him |
-| Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
-| Dec 28 | Two chant recordings | His |
+| Dec 26 | 2.1's website, early, and the new front page | Live (below) |
+| Dec 27 | His priest's answers: fasts, papacy study, front page | His |
+| Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
-| Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
 | Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
 **Both stores** on January 1 (his word, December 26).
 
-## His 62 notes
+## His 77 notes
 
-"Start all in on my notes ... 2.1's fixes now, draw the rest now, and build after December 29" (2026-12-25). Each is checked, with who has it and his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`.
+What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **On December 26 he asked for everything he said yes to, live.** So it is built now, for the website alone, in rounds, each at his "put it live": `docs/plans/v2.1/desktop/README.md`.
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit (14% on December 26, 01:18 UTC) must last until January 1: each section finishes the job in hand and rests, and the Overseer starts the next ones. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit: 42% on December 27, 00:27 UTC, his own reading. "Just keep going": every section with a job runs, and the last fifth is kept for the final build. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy; the SQL of notes 8, 32 and 36 |
-| Updates | Its last small mends (session_01VuYTwdNKUwRgtxB7fHsaVR). 2.1's website, early (session_01VuYTwZujEwfDW2ajhjEM74). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | Rests (`docs/handoffs/saints.md`): the app's words are in every language. Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7. Note 22: session_01VuYTwatiExQ86TmdKqMrDu | The letter to Souroti |
-| Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
-| Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
-| Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | The gift's box, drawn again (session_01VuYTwaQNAeBpmBD5ZWoF2J). Next, December 30: Traffic on a phone, then what has his yes | |
-| Suggestions | The front page on one great picture, then the profile's ten pieces one by one (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's three ways, the front page's versions; the SQL of notes 8, 32 and 36 |
+| Updates | The new profile, built, then the wide notifications: session_01VuYTwbPjzfiNZ9Dumn4is4. Checkers: round 1 session_01VuYTwZfG5iFTRMysFcymcd, round 2 session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Saint Additions | The ten saints' languages: session_01VuYTwdzPto6VKh34BoiptX | His list of saints |
+| Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
+| Commentaries | A chapter's own end, built: session_01VuYTwbyprkPrptCjPwMsuB | |
+| Shop | Its front page, built: session_01VuYTwcBezUJUUesbf9SGnD | |
+| Posts | An Orthodox edit (note 77): session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
+| Admin | Traffic: session_01VuYTwdjzxUSLd4AhtedL78. The gift, built; its checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
+| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64), its first part drawn again with pictures: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
-Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
+Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.
 
 ## Live today
 
-- **Website:** main `7d9bcae92` since December 26 (`docs/plans/v2.1/push-2026-12-26/`; the way back is `c7999b53c`), version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `5002467f2` since 17:16 UTC on December 26 (`docs/plans/v2.1/website-early/`; the way back is `327ec1ce8`), version 2.0: 2.1's website, early, the new front page, its top bar that comes in with the page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

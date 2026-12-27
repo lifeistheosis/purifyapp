@@ -60,12 +60,7 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
 
   return (
     <div className="dark-island relative isolate min-h-screen pb-24 text-paper">
-      <div aria-hidden className="eikon-veil-in pointer-events-none fixed inset-0 -z-10 bg-[#0a0a0a]">
-        <div
-          className="absolute inset-x-0 top-0 h-[75vh]"
-          style={{ background: "radial-gradient(60% 55% at 50% 0%, rgba(255,255,255,0.07), transparent 72%)" }}
-        />
-      </div>
+      <div aria-hidden className="eikon-veil-in pointer-events-none fixed inset-0 -z-10 bg-[#0a0a0a]" />
 
       <header className="mx-auto max-w-[760px] px-6 pb-16 pt-20 text-center md:pb-24 md:pt-28">
         <h1 className="font-sans text-display-sm font-semibold text-paper md:text-display">

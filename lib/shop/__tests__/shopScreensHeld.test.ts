@@ -27,6 +27,7 @@ import { describe, expect, it } from "vitest";
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), "components/shop", f), "utf8");
 const set = read("PrayerCornerSet.tsx");
 const home = read("ShopHomeClient.tsx");
+const ways = read("ShopWays.tsx");
 const bySaint = read("ShopBySaint.tsx");
 const sectionHead = read("SectionHead.tsx");
 const chips = read("CategoryChips.tsx");
@@ -91,10 +92,12 @@ describe("the shop's targets", () => {
     // the collection's left out: its first kind, Everything, is the same door.
     expect(/export function SeeAll[\s\S]*?className="([^"]+)"/.exec(sectionHead)?.[1]).toMatch(/\bhit-44\b/);
     const both = `${home}\n${bySaint}`;
-    // New in's, Shop by saint's, and each one-section shelf's (2026-12-18, the shelves by kind).
+    // Shop by saint's, and a kind's with more than the front shows. New in's went: everything for sale stands on the page.
     const uses = [...both.matchAll(/\{t\("common\.seeAll"\)\}/g)].length;
-    expect(uses).toBe(3);
-    expect([...both.matchAll(/<SeeAll href=(?:"[^"]+"|\{`[^`]+`\})>\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
+    expect(uses).toBe(2);
+    expect([...both.matchAll(/<SeeAll href=(?:"[^"]+"|\{kind\.more\})>\{t\("common\.seeAll"\)\}<\/SeeAll>/g)].length).toBe(uses);
+    // Saved, at New in's end, is the same door in the same look.
+    expect(home).toMatch(/<SeeAll href="\/saved">\s*\{t\("common\.saved"\)\}/);
   });
   it("the buy bar's box has a 44 by 44 reach inside its label, said to checkMock", () => {
     const reach = /<span className="([^"]+)">\s*<input\s+ref=\{agreeRef\}[\s\S]*?\/>\s*<\/span>/.exec(bar);
@@ -138,11 +141,13 @@ describe("the shop in Arabic", () => {
     expect(stock).toMatch(/\btext-end\b/);
     expect(stock).not.toMatch(/\btext-(?:right|left)\b/);
   });
-  it("the two doors at the foot are padded and divided at start and end", () => {
-    expect(home).toMatch(/<Link href="\/shop\/request" className="[^"]*\bmd:pe-10\b/);
-    const sell = /href="\/shop\/sell"[\s\S]*?className="([^"]+)"/.exec(home)?.[1];
-    expect(sell).toMatch(/\bmd:border-s\b/);
-    expect(sell).toMatch(/\bmd:ps-10\b/);
-    expect(sell).not.toMatch(/\bmd:(?:border-l|pl-10)\b/);
+  it("the ways on at the foot are padded alike at both sides, and their hairlines and arrows follow the reading side", () => {
+    // Rows of one tray since the front page was drawn again: nothing in it is set by left or right.
+    expect(ways).not.toMatch(/(?<![\w-])(?:[a-z-]+:)*-?(?:pl|pr|ml|mr|left|right|border-l|border-r|text-left|text-right)(?:-|\b(?=[\s"]))/);
+    const arrows = [...ways.matchAll(/<ChevronRight[^>]*>/g)].map((m) => m[0]);
+    expect(arrows.length).toBeGreaterThan(0);
+    for (const a of arrows) expect(a).toContain("rtl:-scale-x-100");
+    const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+    expect(/\.shop-way \+ \.shop-way::before \{([^}]*)\}/.exec(css)?.[1]).toMatch(/inset-inline: 0;/);
   });
 });

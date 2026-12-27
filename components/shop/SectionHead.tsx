@@ -11,11 +11,13 @@ import type { ReactNode } from "react";
  */
 export function SectionHead({ id, title, end }: { id?: string; title: ReactNode; end?: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-5 md:px-0">
-      <h2 id={id} className="text-title-sm leading-tight tracking-[-0.01em] text-paper md:text-title">
+    // 16 under it on a phone and 24 on a computer, to its pieces (docs/plans/shop/front-page.md, "The scale").
+    <div className="flex items-end justify-between gap-4 px-5 pb-4 tab:px-0 tab:pb-6">
+      <h2 id={id} className="shop-ink text-title-sm leading-tight tracking-[-0.01em] text-paper tab:text-title tab:leading-[1.15]">
         {title}
       </h2>
-      {end}
+      {/* What stands at the line's end keeps its 44px for a finger without making the line taller. */}
+      {end ? <span className="-my-4 flex shrink-0">{end}</span> : null}
     </div>
   );
 }

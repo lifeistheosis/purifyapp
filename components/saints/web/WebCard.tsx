@@ -426,7 +426,7 @@ export function WebCard({
         >
           <WebAvatar node={node} size={46} className="saint-web-card-face" />
           <span className="min-w-0 flex-1">
-            <span lang="en" dir="ltr" className="block font-serif font-bold leading-[1.25] text-paper" style={{ fontSize: cardNameSize(name) }}>
+            <span lang="en" dir="ltr" className="block font-serif font-bold leading-[1.25] text-paper rtl:text-right" style={{ fontSize: cardNameSize(name) }}>
               {name}
             </span>
             {/* At 75, a step under the name as the web's own lines under a name are: at 60 it read 3.45:1 on Candlelight over a bright icon's light. */}
@@ -462,7 +462,7 @@ export function WebCard({
             >
               <WebAvatar node={node} size={54} className="saint-web-card-face" />
               <div className="min-w-0 flex-1">
-                <h2 lang="en" dir="ltr" className="font-serif text-[19px] font-bold leading-[1.22] text-paper">{name}</h2>
+                <h2 lang="en" dir="ltr" className="font-serif text-[19px] font-bold leading-[1.22] text-paper rtl:text-right">{name}</h2>
                 {years ? <p className="mt-[5px] font-sans text-[13px] font-medium text-paper/60">{years}</p> : null}
               </div>
               <button

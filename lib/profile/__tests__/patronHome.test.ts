@@ -27,7 +27,11 @@ describe("the patron saint's picker", () => {
     expect(PATRON_HOME).toBe(`/account/profile#${PATRON_ANCHOR}`);
     expect(existsSync(join(process.cwd(), "app/(app)/account/(signed)/profile/page.tsx"))).toBe(true);
     expect(read("app/(app)/account/(signed)/profile/page.tsx")).toContain("<ProfileTabClient />");
-    expect(read("components/profile/ProfileTabClient.tsx")).toContain("<PatronSaintPicker />");
+    // On a phone and in the apps in the page itself, on a computer in the column beside it: one of the two, so the name
+    // is one part of the page (components/account/useColumn.ts).
+    expect(read("components/profile/ProfileTabClient.tsx")).toContain("<KeepTray />");
+    expect(read("components/account/AccountFrame.tsx")).toContain("<KeepTray />");
+    expect(read("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
   });
 
   it("is named on that page and brought into view when the address asks for it", () => {

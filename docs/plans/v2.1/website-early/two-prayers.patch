@@ -1,0 +1,2051 @@
+diff --git b/components/campaigns/CampaignPage.tsx a/components/campaigns/CampaignPage.tsx
+index fb2d0a017bba8edebaedb18092cc3fb4b4badc7d..c985c7262ed1d18e53e165cf5e512a931d1625dd 100644
+--- b/components/campaigns/CampaignPage.tsx
++++ a/components/campaigns/CampaignPage.tsx
+@@ -43,8 +43,9 @@ import { updateCarried, useCarried } from "@/lib/campaigns/useCarried";
+ import { campaignPicture, dayText, forWhomLabel, lengthTo, placeText, prayerName, setIn, standingLabel } from "@/lib/campaigns/words";
+ import { cn } from "@/lib/cn";
+ import { blockCommunityAuthor } from "@/lib/community/client";
+-import { DEPARTED_PRAYER, departedPrayer } from "@/lib/prayers/commemoration";
++import { departedIn, departedPrayer, livingLine } from "@/lib/prayers/commemoration";
+ import { getPrayerIcon } from "@/lib/prayers/icons";
++import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
+ import { SUPPORT_EMAIL } from "@/lib/legal/entity";
+ import { goBack } from "@/lib/nav/goBack";
+ import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
+@@ -180,6 +181,8 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+           banner: campaign.banner ?? null,
+         }
+       : null;
++  // The prayer on this page in the English the reader picked in Settings, Prayers (2.1), as it is prayed.
++  const [english] = usePrayerEnglish();
+   const psalm = useCampaignPrayer(pick?.prayer ?? (campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null));
+   // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its kind's.
+   const icon = getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner));
+@@ -375,19 +378,19 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+       {campaign.for_whom === "departed" ? (
+         <>
+           <div lang="en" dir="ltr" className="mt-3">
+-            {departedPrayer([name]).map((line, i) => (
++            {departedPrayer([name], english).map((line, i) => (
+               <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-paper/90", i > 0 && "mt-2")}>
+                 {line}
+               </p>
+             ))}
+           </div>
+           <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
+-            {t("prayers.reader.sourceLabel")} {DEPARTED_PRAYER.source}
++            {t("prayers.reader.sourceLabel")} {departedIn(english).source}
+           </p>
+         </>
+       ) : (
+         <div className="mt-3">
+-          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{t("prayers.commemorate.living")}</p>
++          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
+           <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-paper">{name}</p>
+         </div>
+       )}
+diff --git b/components/prayers/PrayerRuleReader.tsx a/components/prayers/PrayerRuleReader.tsx
+index 33d2d498eb1d6a1bd8034ab51a325dcaa06dcaf8..6c61afe3738447acd1606902515054603eff7627 100644
+--- b/components/prayers/PrayerRuleReader.tsx
++++ a/components/prayers/PrayerRuleReader.tsx
+@@ -76,7 +76,7 @@ import { useSpaceKey } from "@/components/prayers/service/useSpaceKey";
+ import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
+ import { carriedFor } from "@/lib/campaigns/carried";
+ import { useCarried } from "@/lib/campaigns/useCarried";
+-import { commemorationPlacement, placeOf } from "@/lib/prayers/commemoration";
++import { commemorationPlacement, placeOf, withDepartedNames } from "@/lib/prayers/commemoration";
+ import { markRuleCompletedToday, readTodayDone, useIntentions, writeTodayDone, PRAYER_EVENT } from "@/lib/prayers/storage";
+ import type { Prayer, Rule } from "@/lib/prayers/types";
+ import { useRememberedPlaces } from "@/lib/prayers/useCommemoration";
+@@ -375,7 +375,8 @@ export function PrayerRuleReader({
+               {ownStep && i === placement.index ? null : (
+                 <PrayerStep
+                   ruleId={rule.id}
+-                  prayer={p}
++                  // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
++                  prayer={withDepartedNames(p, departed.map((n) => n.name))}
+                   title={stepTitle(p)}
+                   contentLang={contentLocale}
+                   bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
+diff --git b/components/prayers/service/CommemorationStep.tsx a/components/prayers/service/CommemorationStep.tsx
+index 5396d5de46b6e41974fef956f6fad77bb8f11993..c5c2f8231de164d09ace06efb94279c060e01da8 100644
+--- b/components/prayers/service/CommemorationStep.tsx
++++ a/components/prayers/service/CommemorationStep.tsx
+@@ -6,7 +6,8 @@ import { LINE_SIZE, PRAYER_LABEL, PRAYER_STEP, lineFont } from "@/components/pra
+ import type { CarriedCampaign } from "@/lib/campaigns/carried";
+ import { dayText, setIn } from "@/lib/campaigns/words";
+ import { cn } from "@/lib/cn";
+-import { DEPARTED_PRAYER, departedPrayer, wallLine } from "@/lib/prayers/commemoration";
++import { departedIn, departedPrayer, livingLine, wallLine } from "@/lib/prayers/commemoration";
++import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
+ import type { WallName } from "@/lib/prayers/wallNames";
+ 
+ type Named = { id: string; name: string };
+@@ -20,7 +21,8 @@ type Named = { id: string; name: string };
+  * Over the living, a line of our own in the first person; each name on a line
+  * of its own, and under a name from the wall, plainer and smaller, the words
+  * it asked with. Over the departed, the Church's prayer, Hapgood's "O God of
+- * spirits", with their names where the edition prints NN.
++ * spirits", with their names where the edition prints NN. Both in the English
++ * the reader picked in Settings, Prayers (2.1), as the prayers around them.
+  *
+  * Nothing is ticked under it since 1.9 (build 89 note 7, the arbiter's yes of
+  * 2026-11-10): the Amen at the end of the page marks it with the rule, and
+@@ -49,6 +51,7 @@ export function CommemorationStep({
+   campaigns?: readonly CarriedCampaign[];
+ }) {
+   const { t, locale } = useTranslate();
++  const [english] = usePrayerEnglish();
+   const { size, font, leadingValue } = useReaderPrefs();
+   const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-paper");
+   const leading = { lineHeight: leadingValue ?? 1.5 };
+@@ -74,7 +77,7 @@ export function CommemorationStep({
+       {hasLiving ? (
+         <div className="mt-5" style={leading}>
+           <span data-line className={cn("block", lineClass)}>
+-            {t("prayers.commemorate.living")}
++            {livingLine(t("prayers.commemorate.living"), locale, english)}
+           </span>
+           <ul className="mt-[0.6em]">
+             {living.map((n) => (
+@@ -109,7 +112,7 @@ export function CommemorationStep({
+       {hasDeparted ? (
+         <div className={hasLiving ? "mt-[1.6em]" : "mt-5"} style={leading}>
+           <div lang="en" dir="ltr">
+-            {departedPrayer([...departed.map((n) => n.name), ...campaignDeparted.map((c) => c.name)]).map((line, i) => (
++            {departedPrayer([...departed.map((n) => n.name), ...campaignDeparted.map((c) => c.name)], english).map((line, i) => (
+               <span key={i} data-line className={cn("block break-words", i > 0 && "mt-[0.35em]", lineClass)}>
+                 {line}
+               </span>
+@@ -118,7 +121,7 @@ export function CommemorationStep({
+           <p className="mt-4 font-sans text-caption text-paper/50">
+             {t("prayers.reader.sourceLabel")}{" "}
+             <span lang="en" dir="ltr">
+-              {DEPARTED_PRAYER.source}
++              {departedIn(english).source}
+             </span>
+           </p>
+           {campaignDeparted.map((c) => (
+diff --git b/data/changelog/entries.json a/data/changelog/entries.json
+index 18a17c205d836b30b16220ee642f5ecbe92287e7..29e19d3fb31dc06dd309a313fb71bdb2b2ce0343 100644
+--- b/data/changelog/entries.json
++++ a/data/changelog/entries.json
+@@ -68,6 +68,26 @@
+         "text": "Theology",
+         "href": "/theology/the-canon-of-scripture"
+       },
++      {
++        "category": "library",
++        "title": "Prayers after Communion",
++        "text": "The prayer book",
++        "href": "/prayers/thanksgiving",
++        "say": [
++          "prayers.rule.thanksgiving.title",
++          "prayers.bookTitle"
++        ]
++      },
++      {
++        "category": "library",
++        "title": "Prayers for the departed",
++        "text": "The prayer book",
++        "href": "/prayers/departed",
++        "say": [
++          "prayers.rule.departed.title",
++          "prayers.bookTitle"
++        ]
++      },
+       {
+         "category": "library",
+         "text": "Pages open sooner, and each arrives whole."
+diff --git b/data/library/new.json a/data/library/new.json
+index 5b381f6112f6fba1de333472ce5310dd125c9363..5d39c6561c7ef5a0514c3035e9e9f911d436a179 100644
+--- b/data/library/new.json
++++ a/data/library/new.json
+@@ -87,7 +87,9 @@
+     "calendar": [],
+     "parishes": [],
+     "prayers": [
+-      "/prayers/prayer-rope"
++      "/prayers/prayer-rope",
++      "/prayers/departed",
++      "/prayers/thanksgiving"
+     ],
+     "settings": [
+       "/settings/calendar",
+diff --git b/data/prayers/modern/rules/departed.json a/data/prayers/modern/rules/departed.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..737149b4ecfb3cdfaeb1fe7f8ea4e69d2d85110f
+--- /dev/null
++++ a/data/prayers/modern/rules/departed.json
+@@ -0,0 +1,31 @@
++{
++  "basis": "data/prayers/rules/departed.json",
++  "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 568 and 569 (the end of the General Panikhida or Requiem Service), with the prayers it refers to on pages 559 and 565. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
++  "intro": "Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and in modern English. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.",
++  "review": {
++    "status": "awaiting-clergy-review",
++    "drafted": "2026-12-25",
++    "basis": "docs/editorial/modern-english/README.md"
++  },
++  "prayers": {
++    "trisagion": {
++      "text": "O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us. (Three times.)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen.\n\nO all-holy Trinity, have mercy upon us; O Lord, wash away our sins; O Master, pardon our transgressions; O Holy One, visit and heal our infirmities, for your Name's sake.\n\nLord, have mercy. (Three times.)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen."
++    },
++    "our-father": {
++      "instruction": "The priest says the last words, from “For yours is the kingdom.”",
++      "text": "Our Father in heaven, Hallowed be your Name. Your kingdom come. Your will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And do not lead us into temptation; But deliver us from the Evil One:\n\nFor yours is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and to the ages of ages. Amen."
++    },
++    "souls-of-the-righteous": {
++      "text": "With the souls of the righteous dead, give rest, O Saviour, to the souls of your servants, preserving them to the life of blessedness which is with you, O you who love mankind.\n\nIn the place of your rest, O Lord, where all your Saints repose, give rest also to the souls of your servants: For you alone love mankind.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n\nYou are the God who descended into hell, and loosed the bonds of the captives: Give rest, also, to the souls of your servants.\n\nNow, and ever, and to the ages of ages. Amen.\n\nO Virgin alone Pure and Undefiled, who without seed brought forth God, pray to him that their souls may be saved."
++    },
++    "god-of-spirits": {
++      "text": "O God of spirits, and of all flesh, who have trampled down Death, and overthrown the Devil, and given life to your world: O you, the same Lord, give rest to the souls of your departed servants, NN., in a place of brightness, a place of verdure, a place of repose, from which all sickness, sorrow and sighing have fled away. Pardon every transgression which they have committed, whether by word, or deed, or thought. For you are a good God and love mankind; because there is no man who lives and does not sin: for you alone are without sin, and your righteousness is to all eternity, and your word is true.\n\nFor you are the Resurrection, and the Life, and the Repose of your departed servants, NN., O Christ our God, and to you do we ascribe glory, together with your Father who is from everlasting, and your all-holy, and good, and life-giving Spirit, now, and ever, and to the ages of ages. Amen."
++    },
++    "more-honourable": {
++      "text": "More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, you who without defilement bore God the Word, true Birth-giver of God, we magnify you.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen.\n\nLord, have mercy. (Three times.)"
++    },
++    "memory-eternal": {
++      "text": "Give rest eternal, in blessed falling-asleep, O Lord, to the souls of your servants, NN., departed this life; and make their memory to be eternal.\n\nMemory eternal! (Three times.)"
++    }
++  }
++}
+diff --git b/data/prayers/modern/rules/thanksgiving.json a/data/prayers/modern/rules/thanksgiving.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..55b160cb9a517875e079dff4e7801ecbe200b5cb
+--- /dev/null
++++ a/data/prayers/modern/rules/thanksgiving.json
+@@ -0,0 +1,53 @@
++{
++  "basis": "data/prayers/rules/thanksgiving.json",
++  "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 123 to 126. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
++  "intro": "The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and in modern English.",
++  "review": {
++    "status": "awaiting-clergy-review",
++    "drafted": "2026-12-25",
++    "basis": "docs/editorial/modern-english/README.md"
++  },
++  "prayers": {
++    "i-thank-thee": {
++      "title": "I thank you, O Lord my God",
++      "text": "Glory to you, O God. (Three times.)\n\nI thank you, O Lord my God, that you have not rejected me, a sinner, but have deemed me worthy to become a partaker of your Holy Things. I thank you that you have graciously granted to me, though unworthy, to receive your pure and heavenly Gifts. But, O Master who love mankind, who for our sake died, and rose again, and have graciously bestowed upon us these dread and life-giving Mysteries, for the blessing and sanctification of our souls and bodies: Vouchsafe that they may be efficacious for me also to the healing of my soul and body, to the averting of everything contrary thereto; to the enlightenment of the eyes of my heart; to the peace of my spiritual powers; to faith invincible; to love unfeigned; to the fulfilling of wisdom; to the keeping of your commandments; to the increase of your divine grace and the attainment of your kingdom: that by you preserved in your holiness I may ever bear in mind your grace, and live not to myself, but to you, our Master and Benefactor. And so, this life ended in the hope of life everlasting, I may come to that rest eternal, where the voice of those who keep high festival never ceases, and where endless is the sweetness of those who behold the beauty inexpressible of your countenance. For you are the true desire and the happiness unutterable of those who love you, O Christ our God, and every created being shall laud you to the ages of ages. Amen."
++    },
++    "st-basil": {
++      "text": "O Lord Christ, God, King of the Ages, and Maker of all men, I thank you for all the good things which you have bestowed upon me, and for this Communion of your most pure and life-giving Mysteries. Therefore I entreat you, O Good One who love mankind, keep me in your tabernacle and under the shadow of your wings; and grant that, with a pure conscience, even to my uttermost breath, I may worthily partake of your Holy Things, to the remission of my sins, and to life eternal. For you are the Bread of Life, the Fountain of all holiness, the Giver of good things; and to you we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen."
++    },
++    "st-simeon": {
++      "text": "O you who, of your own good will, give me your body as my food; you who are a Fire consuming the unworthy: Do not consume me, O my Creator. But rather enter into my members, into my whole being, all my joints, my reins, my heart. Consume the thorns of all my iniquities. Cleanse my soul. Sanctify my thoughts. Make stable my knees, and my bones likewise. Enlighten my five simple senses. Knit me wholly to the fear of you. Ever cover me, guard me and keep me from every word and deed which may hurt the soul. Purify me and wash me clean, and bring me into concord. Adorn me, give me understanding and enlighten me. Manifest me as the dwelling of your one Spirit, and in no way as the dwelling of sin. That being made your tabernacle through the reception of your holy Communion every evil thing, every carnal passion may flee away from me. I offer to you as intercessors all the Saints, the Chieftains of the Bodiless Powers, your Forerunner, the wise Apostles, and joined with them your Mother pure and undefiled; accept their prayers, in your tender loving-kindness, O my Christ, and make your servant to be a child of the light. For you are the only sanctification and splendour of our souls, O Good One, and to you, as God and Lord over all, do we, as it behooves us, every day ascribe all glory."
++    },
++    "thy-holy-body": {
++      "title": "May your holy Body",
++      "text": "May your holy Body, O Lord Jesus Christ our God, profit me to life eternal, and your precious Blood to the remission of my sins. May this Eucharist be to me for joy, and health, and gladness, and render me, a sinner, worthy to stand at the right hand of your glory in your dread and second Coming-again; through the intercessions of your all-pure Mother, and of all the Saints."
++    },
++    "to-the-birth-giver": {
++      "text": "O all-holy Lady, Birth-giver of our God, of my darkened soul the light, hope, shelter, refuge, the consolation and the joy: I thank you that you have deemed me, all unworthy as I am, worthy to be a partaker of the pure Body and precious Blood of your Son. O you who brought forth the true Light, enlighten the intellectually-discerning eyes of my heart; O you who bore the Fountain of Immortality, give life to me, who lie dead in sin. O compassionately loving Mother of the merciful God, have mercy upon me, and grant to me repentance and contrition of heart, and humbleness of mind, and deliverance from bondage to evil thoughts. And vouchsafe that even to my last breath I may, without condemnation, receive the sanctification of these Holy Mysteries, to the healing of both soul and body. And grant me tears of penitence and of confession, that I may laud and glorify you all the days of my life. For blessed are you and all-glorified to all the ages. Amen."
++    },
++    "now-lettest-thou": {
++      "title": "Lord, now you let your servant",
++      "text": "Lord, now you let your servant depart in peace, according to your word. For my eyes have seen your salvation, which you have prepared before the face of all people. To be a light to enlighten the Gentiles, and to be the glory of your people Israel."
++    },
++    "trisagion": {
++      "text": "O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen.\n\nO all-holy Trinity, have mercy upon us. O Lord, wash away our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for your Name's sake."
++    },
++    "our-father": {
++      "instruction": "The priest says the last words, from “For yours is the kingdom.”",
++      "text": "Our Father in heaven, Hallowed be your Name. Your kingdom come. Your will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And do not lead us into temptation; But deliver us from the Evil One:\n\nFor yours is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and to the ages of ages. Amen."
++    },
++    "st-john-chrysostom": {
++      "text": "The grace of your lips, shining forth like a beacon-fire, has illumined the universe, and has bestowed upon the world the treasure of non-avariciousness, and has shown us the height of humility. But as you instruct us with your words, O Father John Chrysostom, so also intercede with Christ our God, that our souls may be saved.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n\nFrom heaven you have received grace divine, and with your lips you teach all men to adore the One God in three Persons. O John Chrysostom, all-blessed Saint, we rightly praise you: for you are our Teacher, in that you reveal things divine.\n\nNow, and ever, and to the ages of ages. Amen."
++    },
++    "st-basil-hymns": {
++      "instruction": "But if the Liturgy of St. Basil the Great has been used:",
++      "text": "Your voice has gone out into all the world, in that it has received your word, with which you have taught in a manner well pleasing to God, have expounded the nature of existing things, and have adorned the customs of mankind. O Royal Priesthood, Sainted Father, pray to Christ our God that our souls may be saved.\n\nYou have shown yourself a foundation immovable of the Church, dispensing to all men the dominion inviolate, sealing it with your decrees, O Saint Basil, who were manifested from heaven."
++    },
++    "o-protection": {
++      "text": "O Protection of Christians that does not put to shame, O Mediatrix never-failing with the Creator: Do not despise the sinners' voice of supplication; but in that you are good, come speedily to the aid of us who faithfully call upon you; make haste to our petition and further our prayer, O Birth-giver of God, who ever protect those who do you honour."
++    },
++    "more-honourable": {
++      "text": "Lord, have mercy. (Twelve times.)\n\nMore honourable than the Cherubim, and beyond compare more glorious than the Seraphim, you who without defilement bore God the Word, true Birth-giver of God, we magnify you.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and to the ages of ages. Amen."
++    }
++  }
++}
+diff --git b/data/prayers/rules/departed.json a/data/prayers/rules/departed.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..97f7cde794ac7b120b87d6e4eed206e247a30917
+--- /dev/null
++++ a/data/prayers/rules/departed.json
+@@ -0,0 +1,45 @@
++{
++  "id": "departed",
++  "title": "Prayers for the departed",
++  "subtitle": "The Trisagion for the departed, as printed in the Service Book",
++  "intro": "Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and her words. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.",
++  "estimatedMinutes": 3,
++  "source": "Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 568 and 569 (the end of the General Panikhida or Requiem Service), with the prayers it refers to on pages 559 and 565. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
++  "prayers": [
++    {
++      "id": "trisagion",
++      "title": "The Trisagion",
++      "text": "O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us. (Thrice.)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen.\n\nO all-holy Trinity, have mercy upon us; O Lord, wash away our sins; O Master, pardon our transgressions; O Holy One, visit and heal our infirmities, for thy Name's sake.\n\nLord, have mercy. (Thrice.)\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen."
++    },
++    {
++      "id": "our-father",
++      "title": "The Lord's Prayer",
++      "instruction": "The priest says the last words, from “For thine is the kingdom.”",
++      "text": "Our Father, who art in heaven, Hallowed be thy Name. Thy kingdom come. Thy will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation; But deliver us from the Evil One:\n\nFor thine is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and unto ages of ages. Amen."
++    },
++    {
++      "id": "souls-of-the-righteous",
++      "title": "With the souls of the righteous dead",
++      "text": "With the souls of the righteous dead, give rest, O Saviour, to the souls of thy servants, preserving them unto the life of blessedness which is with thee, O thou who lovest mankind.\n\nIn the place of thy rest, O Lord, where all thy Saints repose, give rest also to the souls of thy servants: For thou only lovest mankind.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n\nThou art the God who descended into hell, and loosed the bonds of the captives: Do thou give rest, also, to the souls of thy servants.\n\nNow, and ever, and unto ages of ages. Amen.\n\nO Virgin alone Pure and Undefiled, who without seed didst bring forth God, pray thou unto him that their souls may be saved."
++    },
++    {
++      "id": "god-of-spirits",
++      "title": "O God of spirits, and of all flesh",
++      "instruction": "NN. stands for the names of the departed you pray for.",
++      "text": "O God of spirits, and of all flesh, who hast trampled down Death, and overthrown the Devil, and given life unto thy world: Do thou, the same Lord, give rest to the souls of thy departed servants, NN., in a place of brightness, a place of verdure, a place of repose, whence all sickness, sorrow and sighing have fled away. Pardon every transgression which they have committed, whether by word, or deed, or thought. For thou art a good God and lovest mankind; because there is no man who liveth and sinneth not: for thou only art without sin, and thy righteousness is to all eternity, and thy word is true.\n\nFor thou art the Resurrection, and the Life, and the Repose of thy departed servants, NN., O Christ our God, and unto thee do we ascribe glory, together with thy Father who is from everlasting, and thine all-holy, and good, and life-giving Spirit, now, and ever, and unto ages of ages. Amen.",
++      "names": "departed"
++    },
++    {
++      "id": "more-honourable",
++      "title": "More honourable than the Cherubim",
++      "text": "More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, thou who without defilement barest God the Word, true Birth-giver of God, we magnify thee.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen.\n\nLord, have mercy. (Thrice.)"
++    },
++    {
++      "id": "memory-eternal",
++      "title": "Memory eternal",
++      "instruction": "NN. stands for the names of the departed you pray for.",
++      "text": "Give rest eternal, in blessed falling-asleep, O Lord, to the souls of thy servants, NN., departed this life; and make their memory to be eternal.\n\nMemory eternal! (Thrice.)",
++      "names": "departed"
++    }
++  ]
++}
+diff --git b/data/prayers/rules/thanksgiving.json a/data/prayers/rules/thanksgiving.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f07ee65be11867f1e5349a7ac64e06aa46064a3
+--- /dev/null
++++ a/data/prayers/rules/thanksgiving.json
+@@ -0,0 +1,73 @@
++{
++  "id": "thanksgiving",
++  "title": "Prayers after Communion",
++  "subtitle": "The Post-Communion Prayers, as printed in the Service Book",
++  "intro": "The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and her words.",
++  "estimatedMinutes": 8,
++  "source": "Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 123 to 126. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
++  "jurisdiction": "Pan-Orthodox",
++  "prayers": [
++    {
++      "id": "i-thank-thee",
++      "title": "I thank thee, O Lord my God",
++      "text": "Glory to thee, O God. (Thrice.)\n\nI thank thee, O Lord my God, that thou hast not rejected me, a sinner, but hast deemed me worthy to become a partaker of thy Holy Things. I thank thee that thou hast graciously granted unto me, though unworthy, to receive thy pure and heavenly Gifts. But, O Master who lovest mankind, who for our sake didst die, and didst rise again, and hast graciously bestowed upon us these terrible and life-giving Mysteries, for the blessing and sanctification of our souls and bodies: Vouchsafe that they may be efficacious for me also unto the healing of my soul and body, unto the averting of everything contrary thereto; unto the enlightenment of the eyes of my heart; unto the peace of my spiritual powers; unto faith invincible; unto love unfeigned; unto the fulfilling of wisdom; unto the keeping of thy commandments; unto the increase of thy divine grace and the attainment of thy kingdom: that by thee preserved in thy holiness I may ever bear in mind thy grace, and live not unto myself, but unto thee, our Master and Benefactor. And so, this life ended in the hope of life everlasting, I may come unto that rest eternal, where the voice of those who keep high festival ceaseth never, and where endless is the sweetness of those who behold the beauty inexpressible of thy countenance. For thou art the true desire and the happiness unutterable of those who love thee, O Christ our God, and every created being shall laud thee unto ages of ages. Amen."
++    },
++    {
++      "id": "st-basil",
++      "title": "A Prayer of St. Basil the Great",
++      "text": "O Lord Christ, God, King of the Ages, and Maker of all men, I thank thee for all the good things which thou hast bestowed upon me, and for this Communion of thy most pure and life-giving Mysteries. Therefore I entreat thee, O Good One who lovest mankind, keep me in thy tabernacle and under the shadow of thy wings; and grant that, with a pure conscience, even unto my uttermost breath, I may worthily partake of thy Holy Things, unto the remission of my sins, and unto life eternal. For thou art the Bread of Life, the Fountain of all holiness, the Giver of good things; and unto thee we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen."
++    },
++    {
++      "id": "st-simeon",
++      "title": "A Prayer of St. Simeon Metaphrastis",
++      "text": "O thou who, of thine own good will, dost give me thy body as my food; thou who art a Fire consuming the unworthy: Consume me not, O my Creator. But enter thou rather into my members, into my whole being, all my joints, my reins, my heart. Consume thou the thorns of all mine iniquities. Cleanse my soul. Sanctify my thoughts. Make stable my knees, and my bones likewise. Enlighten my five simple senses. Knit me wholly to the fear of thee. Ever cover me, guard me and keep me from every word and deed which may hurt the soul. Purify me and wash me clean, and bring me into concord. Adorn me, give me understanding and enlighten me. Manifest me as the dwelling of thy one Spirit, and in nowise as the dwelling of sin. That being made thy tabernacle through the reception of thy holy Communion every evil thing, every carnal passion may flee away from me. I offer unto thee as intercessors all the Saints, the Chieftains of the Bodiless Powers, thy Forerunner, the wise Apostles, and joined with them thy Mother pure and undefiled; whose prayers do thou accept, in thy tender loving-kindness, O my Christ, and make thy servant to be a child of the light. For thou art the only sanctification and splendour of our souls, O Good One, and unto thee, as God and Lord over all, do we, as it behooveth us, every day ascribe all glory."
++    },
++    {
++      "id": "thy-holy-body",
++      "title": "May thy holy Body",
++      "text": "May thy holy Body, O Lord Jesus Christ our God, profit me unto life eternal, and thy precious Blood unto the remission of my sins. May this Eucharist be unto me for joy, and health, and gladness, and render me, a sinner, worthy to stand at the right hand of thy glory in thy terrible and second Coming-again; through the intercessions of thine all-pure Mother, and of all the Saints."
++    },
++    {
++      "id": "to-the-birth-giver",
++      "title": "Another Prayer, to the Most Holy Birth-giver of God",
++      "text": "O all-holy Lady, Birth-giver of our God, of my darkened soul the light, hope, shelter, refuge, the consolation and the joy: I thank thee that thou hast deemed me, all unworthy as I am, worthy to be a partaker of the pure Body and precious Blood of thy Son. O thou who didst bring forth the true Light, enlighten the intellectually-discerning eyes of my heart; O thou who didst bear the Fountain of Immortality, quicken thou me, who lie dead in sin. O compassionately loving Mother of the merciful God, have mercy upon me, and grant unto me repentance and contrition of heart, and humbleness of mind, and deliverance from bondage to evil thoughts. And vouchsafe that even unto my last breath I may, without condemnation, receive the sanctification of these Holy Mysteries, unto the healing of both soul and body. And grant me tears of penitence and of confession, that I may laud and glorify thee all the days of my life. For blessed art thou and all-glorified unto all the ages. Amen."
++    },
++    {
++      "id": "now-lettest-thou",
++      "title": "Lord, now lettest thou thy servant",
++      "text": "Lord, now lettest thou thy servant depart in peace, according to thy word. For mine eyes have seen thy salvation, which thou hast prepared before the face of all people. To be a light to lighten the Gentiles, and to be the glory of thy people Israel."
++    },
++    {
++      "id": "trisagion",
++      "title": "The Trisagion",
++      "text": "O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen.\n\nO all-holy Trinity, have mercy upon us. O Lord, wash away our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for thy Name's sake."
++    },
++    {
++      "id": "our-father",
++      "title": "The Lord's Prayer",
++      "instruction": "The priest says the last words, from “For thine is the kingdom.”",
++      "text": "Our Father, who art in heaven, Hallowed be thy Name. Thy kingdom come. Thy will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation; But deliver us from the Evil One:\n\nFor thine is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and unto ages of ages. Amen."
++    },
++    {
++      "id": "st-john-chrysostom",
++      "title": "Troparion and Kontakion of St. John Chrysostom",
++      "text": "The grace of thy lips, shining forth like a beacon-fire, hath illumined the universe, and hath bestowed upon the world the treasure of non-avariciousness, and hath shown us the height of humility. But as thou instructest us with thy words, O Father John Chrysostom, so also intercede thou with Christ our God, that our souls may be saved.\n\nGlory to the Father, and to the Son, and to the Holy Spirit.\n\nFrom heaven hast thou received grace divine, and with thy lips dost thou teach all men to adore the One God in three Persons. O John Chrysostom, all-blessed Saint, we rightly praise thee: for thou art our Teacher, in that thou dost reveal things divine.\n\nNow, and ever, and unto ages of ages. Amen."
++    },
++    {
++      "id": "st-basil-hymns",
++      "title": "Troparion and Kontakion of St. Basil the Great",
++      "instruction": "But if the Liturgy of St. Basil the Great hath been used:",
++      "text": "Thy voice is gone out into all the world, in that it hath received thy word, wherewith thou hast taught in manner well pleasing unto God, hast expounded the nature of existing things, and hast adorned the customs of mankind. O Royal Priesthood, Sainted Father, pray thou unto Christ our God that our souls may be saved.\n\nThou hast shown thyself a foundation immovable of the Church, dispensing unto all men the dominion inviolate, sealing it with thy decrees, O Saint Basil, who wast manifested from heaven."
++    },
++    {
++      "id": "o-protection",
++      "title": "Hymn to the Holy Birth-giver of God",
++      "text": "O Protection of Christians that maketh not ashamed, O Mediatrix never-failing with the Creator: Despise not the sinners' voice of supplication; but in that thou art good, come speedily to the aid of us who faithfully call upon thee; make haste to our petition and further our prayer, O Birth-giver of God, who ever protectest them that do thee honour."
++    },
++    {
++      "id": "more-honourable",
++      "title": "More honourable than the Cherubim",
++      "text": "Lord, have mercy. (Twelve times.)\n\nMore honourable than the Cherubim, and beyond compare more glorious than the Seraphim, thou who without defilement barest God the Word, true Birth-giver of God, we magnify thee.\n\nGlory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and unto ages of ages. Amen."
++    }
++  ]
++}
+diff --git b/docs/editorial/modern-english/changes.json a/docs/editorial/modern-english/changes.json
+index 175c41f6ff0181dd0bc2552ae7fddbaeee47c0d1..6fc03b2775ba5458918225d3ce69b4c22d8442ef 100644
+--- b/docs/editorial/modern-english/changes.json
++++ a/docs/editorial/modern-english/changes.json
+@@ -1,6 +1,6 @@
+ {
+   "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes the overlays the app reads (data/prayers/modern/) and review.md beside this file. Edit this file, never the outputs.",
+-  "status": "Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read).",
++  "status": "Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, for his yes).",
+   "sourceLead": "Modern English by Purify, only the old forms changed. The traditional text:",
+   "review": {
+     "status": "awaiting-clergy-review",
+@@ -21,6 +21,14 @@
+     "rules/pascha",
+     "rules/creed",
+     "rules/pre-communion",
++    {
++      "file": "rules/thanksgiving",
++      "drafted": "2026-12-25"
++    },
++    {
++      "file": "rules/departed",
++      "drafted": "2026-12-25"
++    },
+     "hours/first-hour",
+     "hours/third-hour",
+     "hours/sixth-hour",
+@@ -45,6 +53,30 @@
+       "and lead us not into temptation",
+       "and do not lead us into temptation"
+     ],
++    [
++      "And lead us not into temptation",
++      "And do not lead us into temptation"
++    ],
++    [
++      "For thine is the kingdom",
++      "For yours is the kingdom"
++    ],
++    [
++      "(Thrice.)",
++      "(Three times.)"
++    ],
++    [
++      "didst bring forth",
++      "brought forth"
++    ],
++    [
++      "without defilement barest",
++      "without defilement bore"
++    ],
++    [
++      "pray thou unto",
++      "pray to"
++    ],
+     [
+       "neither hast Thou destroyed me",
+       "nor have You destroyed me"
+@@ -707,6 +739,10 @@
+       "in her order and her words",
+       "in her order and in modern English"
+     ],
++    [
++      "in Hapgood's order and her words",
++      "in Hapgood's order and in modern English"
++    ],
+     [
+       "is given here as Isabel Hapgood printed it in 1906",
+       "is given here in modern English, from Isabel Hapgood's printing of 1906"
+@@ -969,6 +1005,189 @@
+         ]
+       ],
+       "clergy": "\"Gainsaying\" is given as \"dispute\". \"Suffer\" (allow) is given as \"allow\"."
++    },
++    "rules/thanksgiving#i-thank-thee": {
++      "changes": [
++        [
++          "didst die",
++          "died"
++        ],
++        [
++          "didst rise again",
++          "rose again"
++        ],
++        [
++          "ceaseth never",
++          "never ceases"
++        ],
++        [
++          "terrible and life-giving",
++          "dread and life-giving"
++        ]
++      ],
++      "clergy": "\"Terrible\" (these Mysteries; and, in \"May your holy Body\", the second Coming) meant awe-inspiring, and now reads as \"very bad\". It is given as \"dread\", Hapgood's own word for the same Mysteries and the same Coming elsewhere in her book. \"Your terrible and holy angels\", in the third prayer before Communion, still stands as it was."
++    },
++    "rules/thanksgiving#st-simeon": {
++      "changes": [
++        [
++          "dost give me",
++          "give me"
++        ],
++        [
++          "Consume me not",
++          "Do not consume me"
++        ],
++        [
++          "enter thou rather into",
++          "rather enter into"
++        ],
++        [
++          "Consume thou",
++          "Consume"
++        ],
++        [
++          "in nowise",
++          "in no way"
++        ],
++        [
++          "whose prayers do thou accept",
++          "accept their prayers"
++        ],
++        [
++          "behooveth",
++          "behooves"
++        ]
++      ],
++      "clergy": "\"My reins\" (the kidneys: a person's inmost self) is kept word for word, as in the prayers before Communion. \"Whose prayers do thou accept\" is given as \"accept their prayers\", since a request can no longer follow \"whose\"."
++    },
++    "rules/thanksgiving#thy-holy-body": {
++      "changes": [
++        [
++          "terrible and second",
++          "dread and second"
++        ]
++      ]
++    },
++    "rules/thanksgiving#to-the-birth-giver": {
++      "changes": [
++        [
++          "didst bear",
++          "bore"
++        ],
++        [
++          "quicken thou me, who lie",
++          "give life to me, who lie"
++        ]
++      ],
++      "clergy": "\"Quicken\" is given as \"give life\", as everywhere in these prayers. Here it is asked of the Mother of God: \"give life to me, who lie dead in sin\". Item 37 of the clergy's list asks about the same word in two Psalms."
++    },
++    "rules/thanksgiving#now-lettest-thou": {
++      "changes": [
++        [
++          "now lettest thou",
++          "now you let"
++        ],
++        [
++          "to lighten the Gentiles",
++          "to enlighten the Gentiles"
++        ]
++      ],
++      "clergy": "\"To lighten\" (give light to) is given as \"to enlighten\"."
++    },
++    "rules/thanksgiving#st-john-chrysostom": {
++      "changes": [
++        [
++          "instructest",
++          "instruct"
++        ],
++        [
++          "intercede thou",
++          "intercede"
++        ],
++        [
++          "thou dost reveal",
++          "you reveal"
++        ],
++        [
++          "From heaven hast thou received",
++          "From heaven you have received"
++        ],
++        [
++          "with thy lips dost thou teach",
++          "with your lips you teach"
++        ]
++      ]
++    },
++    "rules/thanksgiving#st-basil-hymns": {
++      "changes": [
++        [
++          "is gone out",
++          "has gone out"
++        ],
++        [
++          "wherewith",
++          "with which"
++        ],
++        [
++          "in manner well pleasing",
++          "in a manner well pleasing"
++        ]
++      ]
++    },
++    "rules/thanksgiving#o-protection": {
++      "changes": [
++        [
++          "maketh not ashamed",
++          "does not put to shame"
++        ],
++        [
++          "Despise not the sinners' voice",
++          "Do not despise the sinners' voice"
++        ],
++        [
++          "protectest",
++          "protect"
++        ],
++        [
++          "them that do thee honour",
++          "those who do you honour"
++        ]
++      ],
++      "clergy": "\"That maketh not ashamed\" is given as \"that does not put to shame\" (those who trust in it). The Greek is also read \"that cannot be put to shame\"."
++    },
++    "rules/departed#souls-of-the-righteous": {
++      "changes": [
++        [
++          "thou only lovest",
++          "you alone love"
++        ],
++        [
++          "Do thou give rest",
++          "Give rest"
++        ]
++      ],
++      "clergy": "\"Thou only lovest mankind\" and, in the next prayer, \"thou only art without sin\" are given with \"alone\", since \"you only love mankind\" now says something else."
++    },
++    "rules/departed#god-of-spirits": {
++      "changes": [
++        [
++          "Do thou, the same Lord,",
++          "O you, the same Lord,"
++        ],
++        [
++          "whence",
++          "from which"
++        ],
++        [
++          "liveth and sinneth not",
++          "lives and does not sin"
++        ],
++        [
++          "thou only art",
++          "you alone are"
++        ]
++      ],
++      "clergy": "\"Do thou, the same Lord, give rest\" is given as \"O you, the same Lord, give rest\": without the \"O\" it could be heard as saying that he gives it, where the prayer asks for it."
+     }
+   }
+ }
+diff --git b/docs/editorial/modern-english/review.md a/docs/editorial/modern-english/review.md
+index 671b9b51f1e11bee9e8242a0656901a04e32af15..86dd06737c5968aaabd5a003077f53e67d2f6479 100644
+--- b/docs/editorial/modern-english/review.md
++++ a/docs/editorial/modern-english/review.md
+@@ -1,10 +1,10 @@
+ # Modern English: the review
+ 
+-Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read).
++Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, for his yes).
+ 
+ Each prayer is shown in modern English with its changes in bold, then the changes one by one. A prayer that stands in several places is shown once. The rules: README.md.
+ 
+-Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · The Kontakion of the Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
++Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · Prayers after Communion: 12, 12 changed · Prayers for the departed: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · The Kontakion of the Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
+ 
+ ## Morning Rule
+ 
+@@ -446,6 +446,188 @@ I believe, O Lord, and I confess, that **you are** in very truth the Christ, the
+ 
+ Changes: thou art → you are · didst come → came · thine → your (3) · Wherefore → Therefore · thee → you · unto → to (2)
+ 
++## Prayers after Communion
++
++*About.* The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and **in modern English**.
++
++Changes: her words → in modern English
++
++### I thank you, O Lord my God
++
++Glory to **you**, O God. (**Three times**.)
++
++I thank **you**, O Lord my God, that **you have** not rejected me, a sinner, but **have** deemed me worthy to become a partaker of **your** Holy Things. I thank **you** that **you have** graciously granted **to** me, though unworthy, to receive **your** pure and heavenly Gifts. But, O Master who **love** mankind, who for our sake **died**, and **rose** again, and **have** graciously bestowed upon us these **dread** and life-giving Mysteries, for the blessing and sanctification of our souls and bodies: Vouchsafe that they may be efficacious for me also **to** the healing of my soul and body, **to** the averting of everything contrary thereto; **to** the enlightenment of the eyes of my heart; **to** the peace of my spiritual powers; **to** faith invincible; **to** love unfeigned; **to** the fulfilling of wisdom; **to** the keeping of **your** commandments; **to** the increase of **your** divine grace and the attainment of **your** kingdom: that by **you** preserved in **your** holiness I may ever bear in mind **your** grace, and live not **to** myself, but **to you**, our Master and Benefactor. And so, this life ended in the hope of life everlasting, I may come **to** that rest eternal, where the voice of those who keep high festival never **ceases**, and where endless is the sweetness of those who behold the beauty inexpressible of **your** countenance. For **you are** the true desire and the happiness unutterable of those who love **you**, O Christ our God, and every created being shall laud **you to the** ages of ages. Amen.
++
++Changes: Title: thee → you · thee → you (5) · Thrice → Three times · thou hast → you have (2) · hast → have (2) · thy → your (8) · unto → to (12) · lovest → love · didst die → died · didst rise → rose · terrible → dread · unto thee → to you · ceaseth never → never ceases · thou art → you are · thee unto → you to the
++
++For the clergy: "Terrible" (these Mysteries; and, in "May your holy Body", the second Coming) meant awe-inspiring, and now reads as "very bad". It is given as "dread", Hapgood's own word for the same Mysteries and the same Coming elsewhere in her book. "Your terrible and holy angels", in the third prayer before Communion, still stands as it was.
++
++### A Prayer of St. Basil the Great
++
++O Lord Christ, God, King of the Ages, and Maker of all men, I thank **you** for all the good things which **you have** bestowed upon me, and for this Communion of **your** most pure and life-giving Mysteries. Therefore I entreat **you**, O Good One who **love** mankind, keep me in **your** tabernacle and under the shadow of **your** wings; and grant that, with a pure conscience, even **to** my uttermost breath, I may worthily partake of **your** Holy Things, **to** the remission of my sins, and **to** life eternal. For **you are** the Bread of Life, the Fountain of all holiness, the Giver of good things; and **to you** we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Changes: thee → you (2) · thou hast → you have · thy → your (4) · lovest → love · unto → to (3) · thou art → you are · unto thee → to you · unto → to the
++
++### A Prayer of St. Simeon Metaphrastis
++
++O **you** who, of **your** own good will, give me **your** body as my food; **you** who **are** a Fire consuming the unworthy: **Do** not **consume me**, O my Creator. But rather **enter** into my members, into my whole being, all my joints, my reins, my heart. Consume the thorns of all **my** iniquities. Cleanse my soul. Sanctify my thoughts. Make stable my knees, and my bones likewise. Enlighten my five simple senses. Knit me wholly to the fear of **you**. Ever cover me, guard me and keep me from every word and deed which may hurt the soul. Purify me and wash me clean, and bring me into concord. Adorn me, give me understanding and enlighten me. Manifest me as the dwelling of **your** one Spirit, and in **no way** as the dwelling of sin. That being made **your** tabernacle through the reception of **your** holy Communion every evil thing, every carnal passion may flee away from me. I offer **to you** as intercessors all the Saints, the Chieftains of the Bodiless Powers, **your** Forerunner, the wise Apostles, and joined with them **your** Mother pure and undefiled; accept **their prayers**, in **your** tender loving-kindness, O my Christ, and make **your** servant to be a child of the light. For **you are** the only sanctification and splendour of our souls, O Good One, and **to you**, as God and Lord over all, do we, as it **behooves** us, every day ascribe all glory.
++
++Changes: thou → you (2) · thine → your · dost give me thy → give me your · art → are · Consume me not → Do not consume me · enter thou rather → rather enter · Consume thou the → Consume the · mine → my · thee → you · thy → your (7) · nowise → no way · unto thee → to you (2) · whose prayers do thou accept → accept their prayers · thou art → you are · behooveth → behooves
++
++For the clergy: "My reins" (the kidneys: a person's inmost self) is kept word for word, as in the prayers before Communion. "Whose prayers do thou accept" is given as "accept their prayers", since a request can no longer follow "whose".
++
++### May your holy Body
++
++May **your** holy Body, O Lord Jesus Christ our God, profit me **to** life eternal, and **your** precious Blood **to** the remission of my sins. May this Eucharist be **to** me for joy, and health, and gladness, and render me, a sinner, worthy to stand at the right hand of **your** glory in **your dread** and second Coming-again; through the intercessions of **your** all-pure Mother, and of all the Saints.
++
++Changes: Title: thy → your · thy → your (3) · unto → to (3) · thy terrible → your dread · thine → your
++
++### Another Prayer, to the Most Holy Birth-giver of God
++
++O all-holy Lady, Birth-giver of our God, of my darkened soul the light, hope, shelter, refuge, the consolation and the joy: I thank **you** that **you have** deemed me, all unworthy as I am, worthy to be a partaker of the pure Body and precious Blood of **your** Son. O **you** who **brought** forth the true Light, enlighten the intellectually-discerning eyes of my heart; O **you** who **bore** the Fountain of Immortality, **give life to** me, who lie dead in sin. O compassionately loving Mother of the merciful God, have mercy upon me, and grant **to** me repentance and contrition of heart, and humbleness of mind, and deliverance from bondage to evil thoughts. And vouchsafe that even **to** my last breath I may, without condemnation, receive the sanctification of these Holy Mysteries, **to** the healing of both soul and body. And grant me tears of penitence and of confession, that I may laud and glorify **you** all the days of my life. For blessed **are you** and all-glorified **to** all the ages. Amen.
++
++Changes: thee → you (2) · thou hast → you have · thy → your · thou → you (2) · didst bring → brought · didst bear → bore · quicken thou → give life to · unto → to (4) · art thou → are you
++
++For the clergy: "Quicken" is given as "give life", as everywhere in these prayers. Here it is asked of the Mother of God: "give life to me, who lie dead in sin". Item 37 of the clergy's list asks about the same word in two Psalms.
++
++### Lord, now you let your servant
++
++Lord, now **you let your** servant depart in peace, according to **your** word. For **my** eyes have seen **your** salvation, which **you have** prepared before the face of all people. To be a light to **enlighten** the Gentiles, and to be the glory of **your** people Israel.
++
++Changes: Title: lettest thou thy → you let your · lettest thou thy → you let your · thy → your (3) · mine → my · thou hast → you have · lighten → enlighten
++
++For the clergy: "To lighten" (give light to) is given as "to enlighten".
++
++### The Trisagion
++
++O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us.
++
++Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++O all-holy Trinity, have mercy upon us. O Lord, wash away our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for **your** Name's sake.
++
++Changes: unto → to the · thy → your
++
++### The Lord's Prayer
++
++*Rubric.* The priest says the last words, from “For **yours** is the kingdom.”
++
++Our Father in heaven, Hallowed be **your** Name. **Your** kingdom come. **Your** will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And **do not** lead us into temptation; But deliver us from the Evil One:
++
++For **yours** is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Changes: thine → yours · Father, who art in → Father in · thy → your · Thy → Your (2) · lead us not → do not lead us · unto → to the
++
++Note: "Our Father in heaven" is the Greek's own shape ("Our Father, the one in the heavens"), where "who are in heaven" would read as a mistake. "Hallowed", "this day", "trespasses" and "the evil one" are kept. Not taken from the World English Bible, as the plan first said: its "may your name be kept holy" and "forgive us our debts", and its closing "For yours is the Kingdom, the power, and the glory forever" (in the Church's prayer, the priest's words), are further from what the Church prays. The owner chose this modern form over keeping the old one in both modes (2026-12-12: "modern lords prayer").
++
++### Troparion and Kontakion of St. John Chrysostom
++
++The grace of **your** lips, shining forth like a beacon-fire, **has** illumined the universe, and **has** bestowed upon the world the treasure of non-avariciousness, and **has** shown us the height of humility. But as **you instruct** us with **your** words, O Father John Chrysostom, so also intercede with Christ our God, that our souls may be saved.
++
++Glory to the Father, and to the Son, and to the Holy Spirit.
++
++From heaven **you have** received grace divine, and with **your** lips **you** teach all men to adore the One God in three Persons. O John Chrysostom, all-blessed Saint, we rightly praise **you**: for **you are** our Teacher, in that **you** reveal things divine.
++
++Now, and ever, and **to the** ages of ages. Amen.
++
++Changes: thy → your (3) · hath → has (3) · thou instructest → you instruct · intercede thou with → intercede with · hast thou → you have · dost thou → you · thee → you · thou art → you are · thou dost → you · unto → to the
++
++### Troparion and Kontakion of St. Basil the Great
++
++*Rubric.* But if the Liturgy of St. Basil the Great **has** been used:
++
++**Your** voice **has** gone out into all the world, in that it **has** received **your** word, **with which you have** taught in **a** manner well pleasing **to** God, **have** expounded the nature of existing things, and **have** adorned the customs of mankind. O Royal Priesthood, Sainted Father, pray **to** Christ our God that our souls may be saved.
++
++**You have** shown **yourself** a foundation immovable of the Church, dispensing **to** all men the dominion inviolate, sealing it with **your** decrees, O Saint Basil, who **were** manifested from heaven.
++
++Changes: hath → has · Thy → Your · is → has · thy → your (2) · wherewith thou hast taught in → with which you have taught in a · unto → to (2) · hast → have (2) · thou unto → to · Thou hast → You have · thyself → yourself · wast → were
++
++### Hymn to the Holy Birth-giver of God
++
++O Protection of Christians that **does** not **put to shame**, O Mediatrix never-failing with the Creator: **Do** not **despise** the sinners' voice of supplication; but in that **you are** good, come speedily to the aid of us who faithfully call upon **you**; make haste to our petition and further our prayer, O Birth-giver of God, who ever **protect those who** do **you** honour.
++
++Changes: maketh → does · ashamed → put to shame · Despise not → Do not despise · thou art → you are · thee → you (2) · protectest them that → protect those who
++
++For the clergy: "That maketh not ashamed" is given as "that does not put to shame" (those who trust in it). The Greek is also read "that cannot be put to shame".
++
++### More honourable than the Cherubim
++
++Lord, have mercy. (Twelve times.)
++
++More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, **you** who without defilement **bore** God the Word, true Birth-giver of God, we magnify **you**.
++
++Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Changes: thou → you · barest → bore · thee → you · unto → to the
++
++## Prayers for the departed
++
++*About.* Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and **in modern English**. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.
++
++Changes: her words → in modern English
++
++### The Trisagion
++
++O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us. (**Three times**.)
++
++Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++O all-holy Trinity, have mercy upon us; O Lord, wash away our sins; O Master, pardon our transgressions; O Holy One, visit and heal our infirmities, for **your** Name's sake.
++
++Lord, have mercy. (**Three times**.)
++
++Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Changes: Thrice → Three times (2) · unto → to the (2) · thy → your
++
++### With the souls of the righteous dead
++
++With the souls of the righteous dead, give rest, O Saviour, to the souls of **your** servants, preserving them **to** the life of blessedness which is with **you**, O **you** who **love** mankind.
++
++In the place of **your** rest, O Lord, where all **your** Saints repose, give rest also to the souls of **your** servants: For **you alone love** mankind.
++
++Glory to the Father, and to the Son, and to the Holy Spirit.
++
++**You are** the God who descended into hell, and loosed the bonds of the captives: **Give** rest, also, to the souls of **your** servants.
++
++Now, and ever, and **to the** ages of ages. Amen.
++
++O Virgin alone Pure and Undefiled, who without seed **brought** forth God, pray **to** him that their souls may be saved.
++
++Changes: thy → your (5) · unto → to · thee → you · thou → you · lovest → love · thou only lovest → you alone love · Thou art → You are · Do thou give → Give · unto → to the · didst bring → brought · thou unto → to
++
++For the clergy: "Thou only lovest mankind" and, in the next prayer, "thou only art without sin" are given with "alone", since "you only love mankind" now says something else.
++
++### O God of spirits, and of all flesh
++
++O God of spirits, and of all flesh, who **have** trampled down Death, and overthrown the Devil, and given life **to your** world: **O you**, the same Lord, give rest to the souls of **your** departed servants, NN., in a place of brightness, a place of verdure, a place of repose, **from which** all sickness, sorrow and sighing have fled away. Pardon every transgression which they have committed, whether by word, or deed, or thought. For **you are** a good God and **love** mankind; because there is no man who **lives** and **does** not **sin**: for **you alone are** without sin, and **your** righteousness is to all eternity, and **your** word is true.
++
++For **you are** the Resurrection, and the Life, and the Repose of **your** departed servants, NN., O Christ our God, and **to you** do we ascribe glory, together with **your** Father who is from everlasting, and **your** all-holy, and good, and life-giving Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Changes: hast → have · unto thy → to your · Do thou → O you · thy → your (5) · whence → from which · thou art → you are (2) · lovest → love · liveth → lives · sinneth not → does not sin · thou only art → you alone are · unto thee → to you · thine → your · unto → to the
++
++For the clergy: "Do thou, the same Lord, give rest" is given as "O you, the same Lord, give rest": without the "O" it could be heard as saying that he gives it, where the prayer asks for it.
++
++### More honourable than the Cherubim
++
++More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, **you** who without defilement **bore** God the Word, true Birth-giver of God, we magnify **you**.
++
++Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
++
++Lord, have mercy. (**Three times**.)
++
++Changes: thou → you · barest → bore · thee → you · unto → to the · Thrice → Three times
++
++### Memory eternal
++
++Give rest eternal, in blessed falling-asleep, O Lord, to the souls of **your** servants, NN., departed this life; and make their memory to be eternal.
++
++Memory eternal! (**Three times**.)
++
++Changes: thy → your · Thrice → Three times
++
++Same as in the Prayers after Communion: The Lord's Prayer
++
+ ## The First Hour
+ 
+ ### Psalm 5
+diff --git b/docs/plans/v2.1/drop.json a/docs/plans/v2.1/drop.json
+index ebb1930fe0f1bc62cbc2e7506fac4fc96531c0ce..dd81d04ca6fcbb1b10cbb31c7f9eb01ecb1d1aa5 100644
+--- b/docs/plans/v2.1/drop.json
++++ a/docs/plans/v2.1/drop.json
+@@ -94,6 +94,26 @@
+             "text": "Theology",
+             "href": "/theology/the-canon-of-scripture"
+           },
++          {
++            "category": "library",
++            "title": "Prayers after Communion",
++            "text": "The prayer book",
++            "href": "/prayers/thanksgiving",
++            "say": [
++              "prayers.rule.thanksgiving.title",
++              "prayers.bookTitle"
++            ]
++          },
++          {
++            "category": "library",
++            "title": "Prayers for the departed",
++            "text": "The prayer book",
++            "href": "/prayers/departed",
++            "say": [
++              "prayers.rule.departed.title",
++              "prayers.bookTitle"
++            ]
++          },
+           {
+             "category": "library",
+             "text": "Pages open sooner, and each arrives whole."
+diff --git b/docs/plans/v2.1/patch-note-2.1.json a/docs/plans/v2.1/patch-note-2.1.json
+index 13159cd171168b5017dd6a622f2924691e0a5597..649be10ea30f346cc2972737d34e4e5ed95fea51 100644
+--- b/docs/plans/v2.1/patch-note-2.1.json
++++ a/docs/plans/v2.1/patch-note-2.1.json
+@@ -68,6 +68,26 @@
+       "text": "Theology",
+       "href": "/theology/the-canon-of-scripture"
+     },
++    {
++      "category": "library",
++      "title": "Prayers after Communion",
++      "text": "The prayer book",
++      "href": "/prayers/thanksgiving",
++      "say": [
++        "prayers.rule.thanksgiving.title",
++        "prayers.bookTitle"
++      ]
++    },
++    {
++      "category": "library",
++      "title": "Prayers for the departed",
++      "text": "The prayer book",
++      "href": "/prayers/departed",
++      "say": [
++        "prayers.rule.departed.title",
++        "prayers.bookTitle"
++      ]
++    },
+     {
+       "category": "library",
+       "text": "Pages open sooner, and each arrives whole."
+diff --git b/lib/i18n/messages/ar.json a/lib/i18n/messages/ar.json
+index 20c693f47dfe8f01279909d0cb67180a4e51d844..e83db596b5a1f5bd47bd22bfc5795a0f955a2736 100644
+--- b/lib/i18n/messages/ar.json
++++ a/lib/i18n/messages/ar.json
+@@ -4099,8 +4099,10 @@
+   "prayers.rule.intercessory.description": "الأسماء التي تحملها، الأحياء والراقدين.",
+   "prayers.rule.pre-communion.title": "صلوات قبل المناولة المقدسة",
+   "prayers.rule.pre-communion.description": "الصلوات الست التي يرتّبها كتاب الخدمة لمن يستعدّ للمناولة.",
+-  "prayers.rule.thanksgiving.title": "صلوات الشكر",
+-  "prayers.rule.thanksgiving.description": "شكر على رحمة نلناها.",
++  "prayers.rule.thanksgiving.title": "صلوات بعد المناولة المقدسة",
++  "prayers.rule.thanksgiving.description": "صلوات الشكر التي يرتّبها كتاب الخدمة لمن تناول.",
++  "prayers.rule.departed.title": "صلوات من أجل الراقدين",
++  "prayers.rule.departed.description": "التريصاجيون من أجل الراقدين، والصلاة من أجل راحتهم.",
+   "shop.openCart": "فتح السلة",
+   "shop.openCartCount.one": "فتح السلة، عنصر واحد",
+   "shop.openCartCount.zero": "فتح السلة، لا عناصر",
+diff --git b/lib/i18n/messages/bg.json a/lib/i18n/messages/bg.json
+index bbfb081663faffdb9844f1183573a239f211a094..3d985631d5024ea611f38aaecba5503e8c803eb3 100644
+--- b/lib/i18n/messages/bg.json
++++ a/lib/i18n/messages/bg.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "Имената, които носиш, за живите и за починалите.",
+   "prayers.rule.pre-communion.title": "Молитви преди Свето Причастие",
+   "prayers.rule.pre-communion.description": "Шестте молитви, които Служебникът определя за готвещите се за Причастие.",
+-  "prayers.rule.thanksgiving.title": "Благодарствени молитви",
+-  "prayers.rule.thanksgiving.description": "Благодарност за получената милост.",
++  "prayers.rule.thanksgiving.title": "Молитви след Свето Причастие",
++  "prayers.rule.thanksgiving.description": "Благодарствените молитви, които Служебникът определя за причастилите се.",
++  "prayers.rule.departed.title": "Молитви за починалите",
++  "prayers.rule.departed.description": "Трисагият за починалите и молитвата за техния покой.",
+   "shop.openCart": "Отвори количката",
+   "shop.openCartCount.one": "Отвори количката, {count} артикул",
+   "shop.openCartCount.other": "Отвори количката, {count} артикула",
+diff --git b/lib/i18n/messages/de.json a/lib/i18n/messages/de.json
+index aca654d3b51258c310b20e4d6f64c00f7c6ef072..2a6945690c0654c42a4529c8c32575cbd8a15d58 100644
+--- b/lib/i18n/messages/de.json
++++ a/lib/i18n/messages/de.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "Die Namen, die du trägst, die Lebenden und die Entschlafenen.",
+   "prayers.rule.pre-communion.title": "Gebete vor der Kommunion",
+   "prayers.rule.pre-communion.description": "Die sechs Gebete des Dienstbuches zur Vorbereitung auf den Empfang.",
+-  "prayers.rule.thanksgiving.title": "Dankgebete",
+-  "prayers.rule.thanksgiving.description": "Dank für empfangene Barmherzigkeit.",
++  "prayers.rule.thanksgiving.title": "Gebete nach der Kommunion",
++  "prayers.rule.thanksgiving.description": "Die Dankgebete des Dienstbuches nach dem Empfang.",
++  "prayers.rule.departed.title": "Gebete für die Entschlafenen",
++  "prayers.rule.departed.description": "Das Trisagion für die Entschlafenen und das Gebet um ihre Ruhe.",
+   "shop.openCart": "Warenkorb öffnen",
+   "shop.openCartCount.one": "Warenkorb öffnen, {count} Artikel",
+   "shop.openCartCount.other": "Warenkorb öffnen, {count} Artikel",
+diff --git b/lib/i18n/messages/el.json a/lib/i18n/messages/el.json
+index 69c3cae0a609b075d017dddc8761e2f771385d28..3e4f3b2f1fc1a474707565a5749c5f63f65d153c 100644
+--- b/lib/i18n/messages/el.json
++++ a/lib/i18n/messages/el.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "Τα ονόματα που κρατάτε, ζώντων και κεκοιμημένων.",
+   "prayers.rule.pre-communion.title": "Ευχές πριν από τη Θεία Κοινωνία",
+   "prayers.rule.pre-communion.description": "Οι έξι ευχές που ορίζει το Ευχολόγιο για όσους ετοιμάζονται να κοινωνήσουν.",
+-  "prayers.rule.thanksgiving.title": "Ευχαριστήριες προσευχές",
+-  "prayers.rule.thanksgiving.description": "Ευχαριστία για το έλεος που λάβαμε.",
++  "prayers.rule.thanksgiving.title": "Ευχές μετά τη Θεία Κοινωνία",
++  "prayers.rule.thanksgiving.description": "Οι ευχαριστήριες ευχές που ορίζει το Ευχολόγιο για όσους κοινώνησαν.",
++  "prayers.rule.departed.title": "Ευχές υπέρ κεκοιμημένων",
++  "prayers.rule.departed.description": "Το Τρισάγιο υπέρ κεκοιμημένων και η ευχή για την ανάπαυσή τους.",
+   "shop.openCart": "Άνοιγμα καλαθιού",
+   "shop.openCartCount.one": "Άνοιγμα καλαθιού, {count} προϊόν",
+   "shop.openCartCount.other": "Άνοιγμα καλαθιού, {count} προϊόντα",
+diff --git b/lib/i18n/messages/en.json a/lib/i18n/messages/en.json
+index 352f66b2de4d609960c34f6671a040a1048e5559..bfe08888759ece20847d512cfd3f84a8c16b0d01 100644
+--- b/lib/i18n/messages/en.json
++++ a/lib/i18n/messages/en.json
+@@ -3931,8 +3931,10 @@
+   "prayers.rule.intercessory.description": "The names you carry, the living and the reposed.",
+   "prayers.rule.pre-communion.title": "Prayers before Communion",
+   "prayers.rule.pre-communion.description": "The six the Service Book appoints for those preparing to receive.",
+-  "prayers.rule.thanksgiving.title": "Thanksgiving prayers",
+-  "prayers.rule.thanksgiving.description": "Thanks given for mercy received.",
++  "prayers.rule.thanksgiving.title": "Prayers after Communion",
++  "prayers.rule.thanksgiving.description": "The thanksgiving the Service Book appoints for those who have received.",
++  "prayers.rule.departed.title": "Prayers for the departed",
++  "prayers.rule.departed.description": "The Trisagion for the departed, and the prayer for their rest.",
+   "shop.openCart": "Open cart",
+   "shop.openCartCount.one": "Open cart, {count} item",
+   "shop.openCartCount.other": "Open cart, {count} items",
+diff --git b/lib/i18n/messages/es.json a/lib/i18n/messages/es.json
+index eaa9891c7225d9fedd33bdcf40d9556099ac527a..363546b83a6c25af1eb9d62296fe711b4df4ec4b 100644
+--- b/lib/i18n/messages/es.json
++++ a/lib/i18n/messages/es.json
+@@ -3931,8 +3931,10 @@
+   "prayers.rule.intercessory.description": "Los nombres que llevas contigo, los vivos y los difuntos.",
+   "prayers.rule.pre-communion.title": "Oraciones antes de la Comunión",
+   "prayers.rule.pre-communion.description": "Las seis que el Libro de Servicios prescribe a quienes se preparan para comulgar.",
+-  "prayers.rule.thanksgiving.title": "Oraciones de acción de gracias",
+-  "prayers.rule.thanksgiving.description": "Acción de gracias por la misericordia recibida.",
++  "prayers.rule.thanksgiving.title": "Oraciones después de la Comunión",
++  "prayers.rule.thanksgiving.description": "La acción de gracias que el Libro de Servicios prescribe a quienes han comulgado.",
++  "prayers.rule.departed.title": "Oraciones por los difuntos",
++  "prayers.rule.departed.description": "El Trisagio por los difuntos y la oración por su descanso.",
+   "shop.openCart": "Abrir el carrito",
+   "shop.openCartCount.one": "Abrir el carrito, {count} artículo",
+   "shop.openCartCount.other": "Abrir el carrito, {count} artículos",
+diff --git b/lib/i18n/messages/fil.json a/lib/i18n/messages/fil.json
+index a82cf99b2b07d05541645ac04ef46cf614a8841f..1f098e9c58e8c3cd647f2f1fbed6485599ee5052 100644
+--- b/lib/i18n/messages/fil.json
++++ a/lib/i18n/messages/fil.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "Ang mga pangalang dala mo, ang mga buhay at ang mga yumao.",
+   "prayers.rule.pre-communion.title": "Mga panalangin bago ang Komunyon",
+   "prayers.rule.pre-communion.description": "Ang anim na panalanging itinakda para sa mga naghahandang tumanggap ng Komunyon.",
+-  "prayers.rule.thanksgiving.title": "Mga panalangin ng pasasalamat",
+-  "prayers.rule.thanksgiving.description": "Pasasalamat sa awang natanggap.",
++  "prayers.rule.thanksgiving.title": "Mga panalangin pagkatapos ng Komunyon",
++  "prayers.rule.thanksgiving.description": "Ang pasasalamat na itinakda para sa mga tumanggap ng Komunyon.",
++  "prayers.rule.departed.title": "Mga panalangin para sa mga yumao",
++  "prayers.rule.departed.description": "Ang Trisagion para sa mga yumao at ang panalangin para sa kanilang kapahingahan.",
+   "shop.openCart": "Buksan ang cart",
+   "shop.openCartCount.one": "Buksan ang cart, {count} item",
+   "shop.openCartCount.other": "Buksan ang cart, {count} na item",
+diff --git b/lib/i18n/messages/fr.json a/lib/i18n/messages/fr.json
+index 725c05e6712b2d815735349b9b20a98dfae814a4..3ae5546f8bb46546c0fa7efed79fd8b4ac4f6b4d 100644
+--- b/lib/i18n/messages/fr.json
++++ a/lib/i18n/messages/fr.json
+@@ -3936,8 +3936,10 @@
+   "prayers.rule.intercessory.description": "Les noms que vous portez, les vivants et les défunts.",
+   "prayers.rule.pre-communion.title": "Prières avant la Communion",
+   "prayers.rule.pre-communion.description": "Les six que le Livre des offices prescrit à ceux qui se préparent à communier.",
+-  "prayers.rule.thanksgiving.title": "Prières d'action de grâces",
+-  "prayers.rule.thanksgiving.description": "Action de grâces pour la miséricorde reçue.",
++  "prayers.rule.thanksgiving.title": "Prières après la Communion",
++  "prayers.rule.thanksgiving.description": "L'action de grâces que le Livre des offices prescrit à ceux qui ont communié.",
++  "prayers.rule.departed.title": "Prières pour les défunts",
++  "prayers.rule.departed.description": "Le Trisagion pour les défunts et la prière pour leur repos.",
+   "shop.openCart": "Ouvrir le panier",
+   "shop.openCartCount.one": "Ouvrir le panier, {count} article",
+   "shop.openCartCount.many": "Ouvrir le panier, {count} articles",
+diff --git b/lib/i18n/messages/hu.json a/lib/i18n/messages/hu.json
+index 051d13f89f8bdda907557686814a34ddc1de5edb..62aeb129a819a1bb917d6185b94f78b98d6bc82c 100644
+--- b/lib/i18n/messages/hu.json
++++ a/lib/i18n/messages/hu.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "A nevek, amelyeket hordozol: az élők és az elhunytak.",
+   "prayers.rule.pre-communion.title": "Imák a szentáldozás előtt",
+   "prayers.rule.pre-communion.description": "A hat ima azoknak, akik a szentáldozásra készülnek.",
+-  "prayers.rule.thanksgiving.title": "Hálaadó imák",
+-  "prayers.rule.thanksgiving.description": "Hálaadás a kapott irgalomért.",
++  "prayers.rule.thanksgiving.title": "Imák a szentáldozás után",
++  "prayers.rule.thanksgiving.description": "A hálaadás imái azoknak, akik szentáldozáshoz járultak.",
++  "prayers.rule.departed.title": "Imák az elhunytakért",
++  "prayers.rule.departed.description": "A Triszagion az elhunytakért és az ima a nyugalmukért.",
+   "shop.openCart": "Kosár megnyitása",
+   "shop.openCartCount.one": "Kosár megnyitása, {count} tétel",
+   "shop.openCartCount.other": "Kosár megnyitása, {count} tétel",
+diff --git b/lib/i18n/messages/id.json a/lib/i18n/messages/id.json
+index bd70fbc9723ac77267a0e7928f7de0198aa39063..ee9d4aaf6643e46a96b1a2f6f339366f4db86a1d 100644
+--- b/lib/i18n/messages/id.json
++++ a/lib/i18n/messages/id.json
+@@ -3920,8 +3920,10 @@
+   "prayers.rule.intercessory.description": "Nama-nama yang Anda bawa dalam doa, yang hidup dan yang telah berpulang.",
+   "prayers.rule.pre-communion.title": "Doa sebelum Komuni Kudus",
+   "prayers.rule.pre-communion.description": "Enam doa yang ditetapkan bagi mereka yang bersiap menyambut Komuni.",
+-  "prayers.rule.thanksgiving.title": "Doa syukur",
+-  "prayers.rule.thanksgiving.description": "Syukur atas belas kasihan yang diterima.",
++  "prayers.rule.thanksgiving.title": "Doa sesudah Komuni Kudus",
++  "prayers.rule.thanksgiving.description": "Doa syukur yang ditetapkan bagi mereka yang telah menyambut Komuni.",
++  "prayers.rule.departed.title": "Doa bagi yang telah berpulang",
++  "prayers.rule.departed.description": "Trisagion bagi yang telah berpulang dan doa bagi istirahat mereka.",
+   "shop.openCart": "Buka keranjang",
+   "shop.openCartCount.one": "Buka keranjang, {count} barang",
+   "shop.openCartCount.other": "Buka keranjang, {count} barang",
+diff --git b/lib/i18n/messages/it.json a/lib/i18n/messages/it.json
+index 63591bece73d21dcd6aabbeb5e3662116bfb6a1c..08d1823ede336107e588a77d790fdd4621d9c4da 100644
+--- b/lib/i18n/messages/it.json
++++ a/lib/i18n/messages/it.json
+@@ -3926,8 +3926,10 @@
+   "prayers.rule.intercessory.description": "I nomi che porti con te, i vivi e i defunti.",
+   "prayers.rule.pre-communion.title": "Preghiere prima della Comunione",
+   "prayers.rule.pre-communion.description": "Le sei che il Libro dei servizi prescrive a chi si prepara a comunicarsi.",
+-  "prayers.rule.thanksgiving.title": "Preghiere di ringraziamento",
+-  "prayers.rule.thanksgiving.description": "Rendimento di grazie per la misericordia ricevuta.",
++  "prayers.rule.thanksgiving.title": "Preghiere dopo la Comunione",
++  "prayers.rule.thanksgiving.description": "Il ringraziamento che il Libro dei servizi prescrive a chi si è comunicato.",
++  "prayers.rule.departed.title": "Preghiere per i defunti",
++  "prayers.rule.departed.description": "Il Trisagio per i defunti e la preghiera per il loro riposo.",
+   "shop.openCart": "Apri il carrello",
+   "shop.openCartCount.one": "Apri il carrello, {count} articolo",
+   "shop.openCartCount.other": "Apri il carrello, {count} articoli",
+diff --git b/lib/i18n/messages/ka.json a/lib/i18n/messages/ka.json
+index 59516ce3f691333795cde6589f8027155274935d..f22bd78d5a3db400bea1b6e8161ab0c2fb61479c 100644
+--- b/lib/i18n/messages/ka.json
++++ a/lib/i18n/messages/ka.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "სახელები, რომლებსაც ატარებ: ცოცხლები და განსვენებულები.",
+   "prayers.rule.pre-communion.title": "ლოცვები ზიარების წინ",
+   "prayers.rule.pre-communion.description": "ექვსი ლოცვა მათთვის, ვინც ზიარებისთვის ემზადება.",
+-  "prayers.rule.thanksgiving.title": "სამადლობელი ლოცვები",
+-  "prayers.rule.thanksgiving.description": "მადლობა მიღებული წყალობისთვის.",
++  "prayers.rule.thanksgiving.title": "ლოცვები ზიარების შემდეგ",
++  "prayers.rule.thanksgiving.description": "სამადლობელი ლოცვები მათთვის, ვინც ეზიარა.",
++  "prayers.rule.departed.title": "ლოცვები განსვენებულთათვის",
++  "prayers.rule.departed.description": "სამწმიდაო განსვენებულთათვის და ლოცვა მათი განსვენებისთვის.",
+   "shop.openCart": "კალათის გახსნა",
+   "shop.openCartCount.one": "კალათის გახსნა, {count} ნივთი",
+   "shop.openCartCount.other": "კალათის გახსნა, {count} ნივთი",
+diff --git b/lib/i18n/messages/ne.json a/lib/i18n/messages/ne.json
+index b0da9956ed2ec38b4829e91a7f8846243c3ba22b..174d75b9aaef0ff327146d00aa271860442c123e 100644
+--- b/lib/i18n/messages/ne.json
++++ a/lib/i18n/messages/ne.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "तपाईंले बोक्नुहुने नामहरू, जीवित र निदाएका दुवै।",
+   "prayers.rule.pre-communion.title": "परमप्रसाद अघिका प्रार्थनाहरू",
+   "prayers.rule.pre-communion.description": "परमप्रसाद ग्रहण गर्न तयारी गर्नेहरूका लागि तोकिएका छ वटा प्रार्थना।",
+-  "prayers.rule.thanksgiving.title": "धन्यवादका प्रार्थना",
+-  "prayers.rule.thanksgiving.description": "पाएको कृपाका लागि धन्यवाद।",
++  "prayers.rule.thanksgiving.title": "परमप्रसाद पछिका प्रार्थनाहरू",
++  "prayers.rule.thanksgiving.description": "परमप्रसाद ग्रहण गरेकाहरूका लागि तोकिएका धन्यवादका प्रार्थना।",
++  "prayers.rule.departed.title": "दिवंगतहरूका लागि प्रार्थनाहरू",
++  "prayers.rule.departed.description": "दिवंगतहरूका लागि त्रिसागियोन, र तिनीहरूको विश्रामको प्रार्थना।",
+   "shop.openCart": "कार्ट खोल्नुहोस्",
+   "shop.openCartCount.one": "कार्ट खोल्नुहोस्, {count} वस्तु",
+   "shop.openCartCount.other": "कार्ट खोल्नुहोस्, {count} वस्तुहरू",
+diff --git b/lib/i18n/messages/pl.json a/lib/i18n/messages/pl.json
+index ecfffb38d775f9ccf9e76c7cbbf961a75577026a..2f3e291609ea7c9def65d443652c7623de7f790d 100644
+--- b/lib/i18n/messages/pl.json
++++ a/lib/i18n/messages/pl.json
+@@ -4023,8 +4023,10 @@
+   "prayers.rule.intercessory.description": "Imiona, które nosisz w sercu: żywych i zmarłych.",
+   "prayers.rule.pre-communion.title": "Modlitwy przed Komunią Świętą",
+   "prayers.rule.pre-communion.description": "Sześć modlitw, które Służebnik wyznacza przygotowującym się do Komunii.",
+-  "prayers.rule.thanksgiving.title": "Modlitwy dziękczynne",
+-  "prayers.rule.thanksgiving.description": "Dziękczynienie za otrzymane miłosierdzie.",
++  "prayers.rule.thanksgiving.title": "Modlitwy po Komunii Świętej",
++  "prayers.rule.thanksgiving.description": "Dziękczynienie, które Służebnik wyznacza po przyjęciu Komunii.",
++  "prayers.rule.departed.title": "Modlitwy za zmarłych",
++  "prayers.rule.departed.description": "Trisagion za zmarłych i modlitwa o ich spoczynek.",
+   "shop.openCart": "Otwórz koszyk",
+   "shop.openCartCount.one": "Otwórz koszyk, {count} produkt",
+   "shop.openCartCount.few": "Otwórz koszyk, {count} produkty",
+diff --git b/lib/i18n/messages/pt.json a/lib/i18n/messages/pt.json
+index 97d6e4a303b384a76a93de070446e8481dd7464d..513f22e60030fe4053842f7f20624590467818cc 100644
+--- b/lib/i18n/messages/pt.json
++++ a/lib/i18n/messages/pt.json
+@@ -3926,8 +3926,10 @@
+   "prayers.rule.intercessory.description": "Os nomes que você carrega, os vivos e os falecidos.",
+   "prayers.rule.pre-communion.title": "Orações antes da Comunhão",
+   "prayers.rule.pre-communion.description": "As seis que o Livro de Serviços prescreve a quem se prepara para comungar.",
+-  "prayers.rule.thanksgiving.title": "Orações de ação de graças",
+-  "prayers.rule.thanksgiving.description": "Ação de graças pela misericórdia recebida.",
++  "prayers.rule.thanksgiving.title": "Orações depois da Comunhão",
++  "prayers.rule.thanksgiving.description": "A ação de graças que o Livro de Serviços prescreve a quem comungou.",
++  "prayers.rule.departed.title": "Orações pelos falecidos",
++  "prayers.rule.departed.description": "O Triságio pelos falecidos e a oração pelo repouso deles.",
+   "shop.openCart": "Abrir carrinho",
+   "shop.openCartCount.one": "Abrir carrinho, {count} item",
+   "shop.openCartCount.other": "Abrir carrinho, {count} itens",
+diff --git b/lib/i18n/messages/ro.json a/lib/i18n/messages/ro.json
+index a3a43946717676371cb5b03eb6692de130fa1ec9..2b61006c66e95db4a56d446abea5f592406b6ef9 100644
+--- b/lib/i18n/messages/ro.json
++++ a/lib/i18n/messages/ro.json
+@@ -3983,8 +3983,10 @@
+   "prayers.rule.intercessory.description": "Numele pe care le porți, ale celor vii și ale celor adormiți.",
+   "prayers.rule.pre-communion.title": "Rugăciuni înainte de Sfânta Împărtășanie",
+   "prayers.rule.pre-communion.description": "Cele șase rugăciuni rânduite de Liturghier pentru cei ce se pregătesc să se împărtășească.",
+-  "prayers.rule.thanksgiving.title": "Rugăciuni de mulțumire",
+-  "prayers.rule.thanksgiving.description": "Mulțumire pentru mila primită.",
++  "prayers.rule.thanksgiving.title": "Rugăciuni după Sfânta Împărtășanie",
++  "prayers.rule.thanksgiving.description": "Rugăciunile de mulțumire rânduite de Liturghier pentru cei ce s-au împărtășit.",
++  "prayers.rule.departed.title": "Rugăciuni pentru cei adormiți",
++  "prayers.rule.departed.description": "Trisaghionul pentru cei adormiți și rugăciunea pentru odihna lor.",
+   "shop.openCart": "Deschide coșul",
+   "shop.openCartCount.one": "Deschide coșul, {count} produs",
+   "shop.openCartCount.few": "Deschide coșul, {count} produse",
+diff --git b/lib/i18n/messages/ru.json a/lib/i18n/messages/ru.json
+index 222d985526bffe783695b9177c52881a66d1d357..559ff3deaad896506be01d5df0ff3240df4c09a6 100644
+--- b/lib/i18n/messages/ru.json
++++ a/lib/i18n/messages/ru.json
+@@ -4021,8 +4021,10 @@
+   "prayers.rule.intercessory.description": "Имена, которые вы поминаете: о живых и об усопших.",
+   "prayers.rule.pre-communion.title": "Молитвы ко Святому Причащению",
+   "prayers.rule.pre-communion.description": "Шесть молитв, которые Служебник назначает готовящимся к Причастию.",
+-  "prayers.rule.thanksgiving.title": "Благодарственные молитвы",
+-  "prayers.rule.thanksgiving.description": "Благодарение за полученную милость.",
++  "prayers.rule.thanksgiving.title": "Молитвы по Святом Причащении",
++  "prayers.rule.thanksgiving.description": "Благодарение, которое Служебник назначает причастившимся.",
++  "prayers.rule.departed.title": "Молитвы об усопших",
++  "prayers.rule.departed.description": "Трисвятое об усопших и молитва об их упокоении.",
+   "shop.openCart": "Открыть корзину",
+   "shop.openCartCount.one": "Открыть корзину, {count} товар",
+   "shop.openCartCount.few": "Открыть корзину, {count} товара",
+diff --git b/lib/i18n/messages/sr.json a/lib/i18n/messages/sr.json
+index 93a4cb4930ceb11d8f12c8ca6550f784d268b17a..e24775328be2b1d1037f40b530c7d077586f9c6e 100644
+--- b/lib/i18n/messages/sr.json
++++ a/lib/i18n/messages/sr.json
+@@ -3975,8 +3975,10 @@
+   "prayers.rule.intercessory.description": "Имена која носите, живих и упокојених.",
+   "prayers.rule.pre-communion.title": "Молитве пред Свето Причешће",
+   "prayers.rule.pre-communion.description": "Шест молитава које Служебник одређује за оне који се спремају за Причешће.",
+-  "prayers.rule.thanksgiving.title": "Благодарствене молитве",
+-  "prayers.rule.thanksgiving.description": "Благодарност за примљену милост.",
++  "prayers.rule.thanksgiving.title": "Молитве после Светог Причешћа",
++  "prayers.rule.thanksgiving.description": "Благодарење које Служебник одређује за оне који су се причестили.",
++  "prayers.rule.departed.title": "Молитве за упокојене",
++  "prayers.rule.departed.description": "Трисвето за упокојене и молитва за њихов покој.",
+   "shop.openCart": "Отвори корпу",
+   "shop.openCartCount.one": "Отвори корпу, {count} артикал",
+   "shop.openCartCount.few": "Отвори корпу, {count} артикла",
+diff --git b/lib/i18n/messages/tr.json a/lib/i18n/messages/tr.json
+index 05c3df492e9077ee9edcaa3a35a54fa1a5042fe8..af3872f7479a09af2161468c468e6ca34ad03de0 100644
+--- b/lib/i18n/messages/tr.json
++++ a/lib/i18n/messages/tr.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "Taşıdığınız isimler, yaşayanlar ve huzura kavuşanlar.",
+   "prayers.rule.pre-communion.title": "Kutsal Komünyon öncesi dualar",
+   "prayers.rule.pre-communion.description": "Komünyona hazırlananlar için belirlenmiş altı dua.",
+-  "prayers.rule.thanksgiving.title": "Şükran duaları",
+-  "prayers.rule.thanksgiving.description": "Alınan merhamet için şükran.",
++  "prayers.rule.thanksgiving.title": "Kutsal Komünyon sonrası dualar",
++  "prayers.rule.thanksgiving.description": "Komünyon almış olanlar için belirlenmiş şükran duaları.",
++  "prayers.rule.departed.title": "Göçmüşler için dualar",
++  "prayers.rule.departed.description": "Göçmüşler için Trisagion ve huzurları için dua.",
+   "shop.openCart": "Sepeti aç",
+   "shop.openCartCount.one": "Sepeti aç, {count} ürün",
+   "shop.openCartCount.other": "Sepeti aç, {count} ürün",
+diff --git b/lib/i18n/messages/uk.json a/lib/i18n/messages/uk.json
+index 223bf146c714406f0a8c9bb55bedbb6826486a3e..becedd91ca3e310d689ff627fa27cb1031b6dfe8 100644
+--- b/lib/i18n/messages/uk.json
++++ a/lib/i18n/messages/uk.json
+@@ -4020,8 +4020,10 @@
+   "prayers.rule.intercessory.description": "Імена, які ви носите в серці: живих і спочилих.",
+   "prayers.rule.pre-communion.title": "Молитви перед Святим Причастям",
+   "prayers.rule.pre-communion.description": "Шість молитов, які Служебник призначає тим, хто готується до Причастя.",
+-  "prayers.rule.thanksgiving.title": "Подячні молитви",
+-  "prayers.rule.thanksgiving.description": "Подяка за отриману милість.",
++  "prayers.rule.thanksgiving.title": "Молитви після Святого Причастя",
++  "prayers.rule.thanksgiving.description": "Подяка, яку Служебник призначає тим, хто причастився.",
++  "prayers.rule.departed.title": "Молитви за спочилих",
++  "prayers.rule.departed.description": "Трисвяте за спочилих і молитва за їхнє упокоєння.",
+   "shop.openCart": "Відкрити кошик",
+   "shop.openCartCount.one": "Відкрити кошик, {count} товар",
+   "shop.openCartCount.few": "Відкрити кошик, {count} товари",
+diff --git b/lib/i18n/messages/ur.json a/lib/i18n/messages/ur.json
+index 431c3879ae130413ca53b120b1c729a59c64e389..61b1256e3d272f75f5f81c4aa9b9d0a378a9b014 100644
+--- b/lib/i18n/messages/ur.json
++++ a/lib/i18n/messages/ur.json
+@@ -3922,8 +3922,10 @@
+   "prayers.rule.intercessory.description": "وہ نام جو آپ دل میں اٹھائے پھرتے ہیں، زندہ اور مرحوم۔",
+   "prayers.rule.pre-communion.title": "پاک شراکت سے پہلے کی دعائیں",
+   "prayers.rule.pre-communion.description": "پاک شراکت کی تیاری کرنے والوں کے لیے مقرر چھ دعائیں۔",
+-  "prayers.rule.thanksgiving.title": "شکرگزاری کی دعائیں",
+-  "prayers.rule.thanksgiving.description": "پائی ہوئی رحمت پر شکرگزاری۔",
++  "prayers.rule.thanksgiving.title": "پاک شراکت کے بعد کی دعائیں",
++  "prayers.rule.thanksgiving.description": "پاک شراکت لینے والوں کے لیے مقرر شکرگزاری کی دعائیں۔",
++  "prayers.rule.departed.title": "مرحومین کے لیے دعائیں",
++  "prayers.rule.departed.description": "مرحومین کے لیے تریساگیون اور اُن کے آرام کی دعا۔",
+   "shop.openCart": "ٹوکری کھولیں",
+   "shop.openCartCount.one": "ٹوکری کھولیں، {count} شے",
+   "shop.openCartCount.other": "ٹوکری کھولیں، {count} اشیا",
+diff --git b/lib/library/__tests__/newMarks.test.ts a/lib/library/__tests__/newMarks.test.ts
+index b2f53a98321de505a49e47e9c06b72d16aa89357..b2936d0184c92a2f6d62e98f6a9e71e5ce7c817a 100644
+--- b/lib/library/__tests__/newMarks.test.ts
++++ a/lib/library/__tests__/newMarks.test.ts
+@@ -87,6 +87,7 @@ describe("what is new in this version (data/library/new.json, written by scripts
+     expect(joined).toHaveLength(ids.length);
+     const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
+     for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
++    if (manifest.release === "2.1") expect(joined).toEqual(["/prayers/departed", "/prayers/thanksgiving"]);
+   });
+ 
+   it("names only things that are there, each once", () => {
+@@ -193,16 +194,15 @@ describe("one look and it is done", () => {
+ 
+   it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
+     updater();
+-    const [one, two] = sections.reading;
+-    const chapter = ["/prayers/repentance", `${one}/`, two];
++    const chapter = ["/prayers/repentance", "/prayers/thanksgiving/", "/prayers/departed"];
+     expect(now().shut(chapter)).toBe(2);
+     // Opened, and one of the two has stood on the screen: outlined still, and no longer counted.
+-    const release = marks.holdNew(one);
++    const release = marks.holdNew("/prayers/thanksgiving");
+     await settled();
+-    expect([now().isNew(one), now().shut(chapter)]).toEqual([true, 1]);
++    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([true, 1]);
+     release();
+-    expect([now().isNew(one), now().shut(chapter)]).toEqual([false, 1]);
+-    marks.markSeen(two);
++    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([false, 1]);
++    marks.markSeen("/prayers/departed");
+     expect(now().shut(chapter)).toBe(0);
+   });
+ 
+diff --git b/lib/prayers/__tests__/commemoration.test.ts a/lib/prayers/__tests__/commemoration.test.ts
+index 6c719aa789516301c48e44d7451608bf0c3987bb..d3295876818341805dc90f22d7513307a8f17f5f 100644
+--- b/lib/prayers/__tests__/commemoration.test.ts
++++ a/lib/prayers/__tests__/commemoration.test.ts
+@@ -48,7 +48,7 @@ describe("the prayers that can carry the list", () => {
+         expect(placeOf(id), id).toBe(place);
+       }
+     }
+-    for (const id of ["creed", "before-sleep", "upon-waking", "pre-communion", "theotokos", "intercessory"]) expect(placeOf(id), id).toBeNull();
++    for (const id of ["creed", "before-sleep", "upon-waking", "pre-communion", "departed", "theotokos", "intercessory"]) expect(placeOf(id), id).toBeNull();
+   });
+ 
+   it("start as the morning and evening prayers and the reader's own rule, and keep the reader's choice, none included", () => {
+diff --git b/lib/prayers/__tests__/modernEnglish.test.ts a/lib/prayers/__tests__/modernEnglish.test.ts
+index 2eddb9c222d35a4d38fca058ff72885001e29f9c..6079c10b5e0e9d7c0a9843cce9dd92a909debce9 100644
+--- b/lib/prayers/__tests__/modernEnglish.test.ts
++++ a/lib/prayers/__tests__/modernEnglish.test.ts
+@@ -163,8 +163,8 @@ describe("the prayers in modern English", () => {
+         if (PRINTED.test(p.instruction ?? "")) lines += 1;
+       });
+     }
+-    // Four About texts, the line over St. Ephrem's prayer, and those over fifteen psalms.
+-    expect(lines).toBeGreaterThanOrEqual(20);
++    // Six About texts, the line over St. Ephrem's prayer, and those over fifteen psalms.
++    expect(lines).toBeGreaterThanOrEqual(22);
+   });
+ 
+   it("keeps the Church's own words, prayer by prayer, and the Creed's procession from the Father alone", () => {
+diff --git b/lib/prayers/__tests__/modernPlaces.test.ts a/lib/prayers/__tests__/modernPlaces.test.ts
+index 4ab14f518836e35fa1b396b1ab9c9f491f5a7c64..7dd0f24735739d201d42f978678e76a94c7bcc7e 100644
+--- b/lib/prayers/__tests__/modernPlaces.test.ts
++++ a/lib/prayers/__tests__/modernPlaces.test.ts
+@@ -1,28 +1,150 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ 
+-import { describe, expect, it } from "vitest";
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { beforeEach, describe, expect, it, vi } from "vitest";
+ 
+ import { CAMPAIGN_PRAYERS } from "@/lib/campaigns/model";
+ import { campaignPrayerText } from "@/lib/campaigns/prayerTexts";
+ import { inModernEnglish } from "@/lib/campaigns/useCampaignPrayer";
+-import { MODERN_FILES, modernFileFor } from "@/lib/prayers/modern";
++import { LOCALES } from "@/lib/i18n/locales";
++import { DEPARTED_PRAYER, DEPARTED_PRAYER_MODERN, LIVING_KEY, LIVING_MODERN, departedIn, departedPrayer, livingLine } from "@/lib/prayers/commemoration";
++import type { PrayerEnglish } from "@/lib/prayers/english";
++import { MODERN_FILES, modernFileFor, type ModernOverlay } from "@/lib/prayers/modern";
+ import type { Rule } from "@/lib/prayers/types";
+ 
+ /**
+  * 2.1's note tells a reader that modern English is in every prayer, and
+  * Settings says it too. The rules, the Hours, the Akathist and the lessons
+- * followed the choice (modernEnglish.test.ts); a prayer campaign's psalm did
+- * not, nor did the sheet a prayer of Your rule opens. Held here: every place
+- * that shows them. The words over a reader's own living and departed wait for
+- * his yes (docs/plans/v2.1/website-early/README.md).
++ * followed the choice (modernEnglish.test.ts); the words over the reader's own
++ * living and departed, which stand inside those same prayers and on a prayer
++ * campaign's page, did not, nor did that page's psalm, nor the sheet a prayer
++ * of Your rule opens. Held here: the words, and every place that shows them.
+  */
+ 
++const chosen = vi.hoisted(() => ({ english: "traditional" as "traditional" | "modern", locale: "en" }));
++vi.mock("@/lib/prayers/usePrayerEnglish", () => ({ usePrayerEnglish: () => [chosen.english, () => {}] }));
++vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => catalog(chosen.locale)[k] ?? k, locale: chosen.locale }) }));
++
+ const ROOT = process.cwd();
+ const src = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+ const read = <T>(rel: string): T => JSON.parse(src(rel)) as T;
++const catalog = (code: string) => read<Record<string, string>>(`lib/i18n/messages/${code}.json`);
++
++type Change = [string, string] | { pattern: string; to: string };
++const SPEC = read<{ sourceLead: string; everywhere: Change[]; prayers: Record<string, { changes?: Change[] }> }>("docs/editorial/modern-english/changes.json");
++const DRAFT = read<ModernOverlay>("data/prayers/modern/rules/departed.json");
++
++/** One change, as scripts/modern-english.mjs makes it: an exact pair between letters, or a pattern. */
++function change(value: string, c: Change): string {
++  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
++  return Array.isArray(c) ? value.replace(new RegExp(`(?<![A-Za-z])${esc(c[0])}(?![A-Za-z])`, "g"), () => c[1]) : value.replace(new RegExp(c.pattern, "g"), () => c.to);
++}
++const letters = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, "").replace(/ +/g, " ").trim();
++const OLD = /\b(thee|thou|thy|thine|art|hast|hath|didst|lovest|unto|whence|[a-z]+eth)\b/i;
++
++beforeEach(() => {
++  chosen.english = "traditional";
++  chosen.locale = "en";
++});
++
++describe("the Church's prayer over the reader's departed, in modern English", () => {
++  it("is page 91's own lines under the changes that make the same prayer modern in the Prayers for the departed", () => {
++    const changes = [...(SPEC.prayers["rules/departed#god-of-spirits"].changes ?? []), ...SPEC.everywhere];
++    expect(DEPARTED_PRAYER_MODERN.lines).toEqual(DEPARTED_PRAYER.lines.map((line) => changes.reduce(change, line)));
++    // Line for line, one new wording each where the old one stood; the third has no old form and is not touched.
++    expect(DEPARTED_PRAYER_MODERN.lines.map((line, i) => line === DEPARTED_PRAYER.lines[i])).toEqual([false, false, true, false]);
++    for (const line of DEPARTED_PRAYER_MODERN.lines) expect(OLD.test(line), line).toBe(false);
++  });
++
++  it("says, letter for letter, what the Prayers for the departed say; the two printings differ in a capital and two marks", () => {
++    const [first] = DRAFT.prayers["god-of-spirits"].text!.split("\n\n");
++    expect(letters(DEPARTED_PRAYER_MODERN.lines.join(" "))).toBe(letters(first));
++    const here = DEPARTED_PRAYER_MODERN.lines.join(" ").split(" ");
++    expect(first.split(" ").flatMap((word, i) => (word === here[i] ? [] : [[here[i], word]]))).toEqual([
++      ["death,", "Death,"],
++      ["God,", "God"],
++      ["sin;", "sin:"],
++    ]);
++  });
++
++  it("is named as ours, then by the page it was made from", () => {
++    expect(DEPARTED_PRAYER_MODERN.source).toBe(`${SPEC.sourceLead} ${DEPARTED_PRAYER.source}`);
++    expect(DRAFT.source.startsWith(SPEC.sourceLead)).toBe(true);
++    expect(departedIn("traditional")).toBe(DEPARTED_PRAYER);
++    expect(departedIn("modern")).toBe(DEPARTED_PRAYER_MODERN);
++  });
++
++  it("stands as printed until a reader picks Modern, and takes their names in either, as written", () => {
++    expect(departedPrayer(["Eleni"])).toEqual(departedPrayer(["Eleni"], "traditional"));
++    expect(departedPrayer(["Eleni"])[1]).toContain("give rest to the souls of thy departed servants, Eleni, in a place of brightness");
++    const modern = departedPrayer(["Eleni", " Georgios ", "$& {name}"], "modern");
++    expect(modern[1]).toContain("O you, the same Lord, give rest to the souls of your departed servants, Eleni, Georgios, $& {name}, in a place of brightness");
++    expect(modern.join(" ")).not.toContain("NN.");
++  });
++});
++
++describe("our words over the living, in modern English", () => {
++  it("are the English catalog's own line with Your for Thy, and nothing else", () => {
++    const line = catalog("en")[LIVING_KEY];
++    expect(line.match(/\bThy\b/g)).toHaveLength(1);
++    expect(LIVING_MODERN).toBe(line.replace("Thy", "Your"));
++    expect(OLD.test(LIVING_MODERN)).toBe(false);
++  });
++
++  it("change for a reader of English who picked Modern, and for no one else", () => {
++    for (const { code } of LOCALES) {
++      const line = catalog(code)[LIVING_KEY];
++      expect(livingLine(line, code, "traditional"), code).toBe(line);
++      expect(livingLine(line, code, "modern"), code).toBe(code === "en" ? LIVING_MODERN : line);
++    }
++  });
++});
++
++describe("Those I pray for, inside a prayer", () => {
++  /** The step's words as a reader sees them, its tags taken off. */
++  async function step(english: PrayerEnglish, locale = "en"): Promise<string> {
++    chosen.english = english;
++    chosen.locale = locale;
++    const { CommemorationStep } = await import("@/components/prayers/service/CommemorationStep");
++    const html = renderToStaticMarkup(
++      createElement(CommemorationStep, {
++        stepId: "commemoration",
++        living: [{ id: "a", name: "Maria" }],
++        wall: [],
++        departed: [{ id: "b", name: "Georgios" }],
++      }),
++    );
++    return html
++      .replace(/<[^>]+>/g, "\n")
++      .replace(/&#x27;/g, "'")
++      .replace(/&quot;/g, '"')
++      .replace(/&amp;/g, "&");
++  }
+ 
+-const SPEC = read<{ sourceLead: string }>("docs/editorial/modern-english/changes.json");
++  it("is prayed in the English the reader picked, both halves and the line that says whose words they are", async () => {
++    const printed = await step("traditional");
++    for (const line of departedPrayer(["Georgios"])) expect(printed).toContain(line);
++    expect(printed).toContain("Remember, O Lord, Thy servants for whom I pray, and have mercy on them.");
++    expect(printed).toContain(`\n${DEPARTED_PRAYER.source}\n`);
++    expect(printed).not.toContain("Modern English");
++
++    const modern = await step("modern");
++    for (const line of departedPrayer(["Georgios"], "modern")) expect(modern).toContain(line);
++    expect(modern).toContain(LIVING_MODERN);
++    expect(modern).toContain(DEPARTED_PRAYER_MODERN.source);
++    expect(OLD.test(modern), modern.match(OLD)?.[0]).toBe(false);
++    for (const said of [printed, modern]) expect(said).toContain("\nMaria\n");
++  });
++
++  it("keeps our line in the reader's own language, and the Church's English in the English they picked", async () => {
++    const greek = await step("modern", "el");
++    expect(greek).toContain(catalog("el")[LIVING_KEY]);
++    expect(greek).not.toContain(LIVING_MODERN);
++    for (const line of departedPrayer(["Georgios"], "modern")) expect(greek).toContain(line);
++  });
++});
+ 
+ describe("a prayer campaign's own page", () => {
+   it("shows its psalm as the reader prays it: the overlay's words, and our line before its own printing's", async () => {
+@@ -52,13 +174,22 @@ describe("a prayer campaign's own page", () => {
+     const found = campaignPrayerText({ rule: "protection", id: "psalm-90" })!;
+     expect(inModernEnglish(found, undefined)).toBe(found);
+   });
++
++  it("reads the reader's choice for the prayer, its source and our line over the living", () => {
++    const page = src("components/campaigns/CampaignPage.tsx");
++    expect(page).toMatch(/const \[english\] = usePrayerEnglish\(\);/);
++    expect(page).toMatch(/departedPrayer\(\[name\], english\)/);
++    expect(page).toMatch(/\{departedIn\(english\)\.source\}/);
++    expect(page).toMatch(/livingLine\(t\("prayers\.commemorate\.living"\), locale, english\)/);
++    expect(src("lib/campaigns/useCampaignPrayer.ts")).toMatch(/known\.rule !== "psalter" \? modernFileFor\(known\.rule\) : undefined/);
++  });
+ });
+ 
+ describe("every screen that shows the prayer book's words", () => {
+-  /** What reads them: the library, a campaign's prayer, a lesson's quoted prayer, the files themselves. */
+-  const READS = /\blibraryRules?\(|campaignPrayerText\(|useCampaignPrayer\(|\blesson\.prayer\b|data\/prayers\/(?:rules|hours|akathists|learning)\/[a-z-]+\.json"/;
++  /** What reads them: the library, a campaign's prayer, the prayer for the departed, our line over the living, a lesson's quoted prayer, the files themselves. */
++  const READS = /\blibraryRules?\(|campaignPrayerText\(|useCampaignPrayer\(|departedPrayer\(|commemorate\.living|\blesson\.prayer\b|data\/prayers\/(?:rules|hours|akathists|learning)\/[a-z-]+\.json"/;
+   /** How each keeps the reader's English. */
+-  const FOLLOWS = /\b(?:useModernOverlays|useModernRule|useModernLessonPrayer|usePrayerEnglish|useCampaignPrayer)\(/;
++  const FOLLOWS = /\b(?:useModernOverlays|useModernRule|useModernLessonPrayer|usePrayerEnglish)\(/;
+   /** Screens that draw a prayer's name and none of its words: a list names a prayer as the book does. */
+   const NAMES_ALONE = ["components/prayers/RuleToday.tsx"];
+ 
+@@ -80,6 +211,7 @@ describe("every screen that shows the prayer book's words", () => {
+         "components/prayers/LessonView.tsx",
+         "components/prayers/mine/MyRuleBuilder.tsx",
+         "components/prayers/mine/MyRuleReader.tsx",
++        "components/prayers/service/CommemorationStep.tsx",
+       ]),
+     );
+     expect(readers.filter((f) => !FOLLOWS.test(src(f)) && !NAMES_ALONE.includes(f))).toEqual([]);
+diff --git b/lib/prayers/__tests__/prayersHome.test.ts a/lib/prayers/__tests__/prayersHome.test.ts
+index e1066d083474fc82ed1bc02e3f8cef47c16629a1..3aefe60ae9a3940dbdb2f109ed68930e2990bc3d 100644
+--- b/lib/prayers/__tests__/prayersHome.test.ts
++++ a/lib/prayers/__tests__/prayersHome.test.ts
+@@ -418,8 +418,8 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
+   it("closes Devotional on the akathists, keeps what is planned in its data alone, and leaves Your rule's names to its tile", () => {
+     expect(kinds(1)).toEqual(["upon-waking", "before-meals", "after-meals", "before-sleep"]);
+     expect(kinds(2)).toEqual(["lent-ephrem", "pascha"]);
+-    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "akathists"]);
+-    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs", "thanksgiving"]]);
++    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "thanksgiving", "departed", "akathists"]);
++    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs"]]);
+     for (const c of book) {
+       for (const l of c.lines) if (l.kind === "prayer") expect(l.rule.planned, l.rule.id).toBeFalsy();
+       expect([...kinds(book.indexOf(c)), ...c.planned.map((r) => r.id)]).not.toContain("intercessory");
+diff --git b/lib/prayers/__tests__/twoPrayers.test.ts a/lib/prayers/__tests__/twoPrayers.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..813ac983492e70220bb3905339d8881e3a45d773
+--- /dev/null
++++ a/lib/prayers/__tests__/twoPrayers.test.ts
+@@ -0,0 +1,235 @@
++import fs from "node:fs";
++import path from "node:path";
++import { describe, expect, it } from "vitest";
++
++import departedFile from "@/data/prayers/rules/departed.json";
++import thanksgivingFile from "@/data/prayers/rules/thanksgiving.json";
++import { withDepartedNames } from "@/lib/prayers/commemoration";
++import { RULE_FILES } from "@/lib/prayers/library";
++import { getRuleMeta, planIdParams } from "@/lib/prayers/rules";
++import { serviceArt } from "@/lib/prayers/serviceArt";
++import type { Prayer, Rule } from "@/lib/prayers/types";
++
++// The prayers after Communion and the prayers for the departed (2.1), held to
++// the printed book: Hapgood's Service Book (1906), pages 123 to 126, 559, 565,
++// 568 and 569. The scan's own text of those pages stands in two records under
++// docs/editorial/ingest-review/. Where the scan misreads a page the place is
++// listed here (READ), found by eye on the page image.
++//
++// So every paragraph a reader sees is the page's, letter for letter and in the
++// page's order, and whatever a page prints and the app does not show is named.
++// The plan and its reasons: docs/plans/v2.1/two-prayers.md.
++
++const thanksgiving = thanksgivingFile as Rule;
++const departed = departedFile as Rule;
++
++const RECORDS = path.join(process.cwd(), "docs", "editorial", "ingest-review");
++const record = (name: string) => fs.readFileSync(path.join(RECORDS, name), "utf8").replace(/\r\n/g, "\n");
++const liturgy = record("hapgood-divine-liturgy.md");
++const own = record("hapgood-two-prayers.md");
++
++/** What the scan got wrong: the printed page, the scan, the page. Each stands once on its page. */
++const READ: readonly [number, string, string][] = [
++  [123, "O God. {Thrice.)", "O God. (Thrice.)"],
++  [123, "the goqd things", "the good things"],
++  // The older record joins the hyphen too; the book prints it wherever the word stands whole (page 566).
++  [124, "lovingkindness", "loving-kindness"],
++  [124, "all glory. •", "all glory."],
++  [124, "the Gentil£s,", "the Gentiles,"],
++  [125, "in heaven. Hallowed", "in heaven, Hallowed"],
++  [125, "on earth. As it", "on earth, As it"],
++  [125, "our trespasses. As we", "our trespasses, As we"],
++  [126, "(Twelve times)", "(Twelve times.)"],
++  [559, "upon us. {Thrice.)", "upon us. (Thrice.)"],
++  [559, "have mercy. {Thrice.)", "have mercy. (Thrice.)"],
++  [559, "in heaven. Hallowed", "in heaven, Hallowed"],
++  [559, "our trespasses. As we", "our trespasses, As we"],
++  [568, "have mercy. {Thrice^ Bless.", "have mercy. (Thrice.) Bless."],
++  [569, "eternal! {Thrice.)", "eternal! (Thrice.)"],
++];
++
++/** A printed page as running text: no running head, broken words rejoined, no speaker's name, 1906's space before a stop closed. */
++function page(n: number): string {
++  // The older record counts the scan's leaves: the printed page and 39.
++  const inLiturgy = n < 200;
++  const [text, title] = inLiturgy ? [liturgy, `### Page ${n + 39}\n`] : [own, `### Page ${n}\n`];
++  const at = text.indexOf(title);
++  expect(at, title).toBeGreaterThan(0);
++  const next = text.indexOf("\n### Page ", at + title.length);
++  const lines = text
++    .slice(at + title.length, next < 0 ? undefined : next)
++    .trim()
++    .split("\n");
++  let out = (inLiturgy ? lines.slice(1) : lines)
++    .join("\n")
++    .replace(/([a-z])-\n([a-z])/g, "$1$2")
++    .replace(/\s+/g, " ")
++    .replace(/ ([;:,.!?])/g, "$1")
++    .replace(/\b(?:Priest|Deacon|Reader|Choir)\. /g, "")
++    .trim();
++  for (const [where, scan, print] of READ) {
++    if (where !== n) continue;
++    expect(out.split(scan).length - 1, `page ${n}: "${scan}"`).toBe(1);
++    out = out.replace(scan, () => print);
++  }
++  return out;
++}
++
++const paragraphs = (rule: Rule, id: string) => {
++  const p = rule.prayers.find((x) => x.id === id);
++  expect(p, id).toBeDefined();
++  return p!.text!.split("\n\n");
++};
++
++/** Finds each paragraph in the text after the one before it, and gives back what stands between them. */
++function follow(text: string, words: string[]): string[] {
++  const between: string[] = [];
++  let from = 0;
++  for (const w of words) {
++    const at = text.indexOf(w, from);
++    expect(at, w).toBeGreaterThanOrEqual(0);
++    between.push(text.slice(from, at).trim());
++    from = at + w.length;
++  }
++  between.push(text.slice(from).trim());
++  return between.filter(Boolean);
++}
++
++describe("the prayers after Communion", () => {
++  it("are every prayer the book prints there, word for word and in its order, with nothing left out but its headings and rubrics", () => {
++    const text = [123, 124, 125, 126].map(page).join(" ");
++    const left = follow(text, thanksgiving.prayers.flatMap((p) => p.text!.split("\n\n")));
++    expect(left).toEqual([
++      expect.stringMatching(/^The Priest holdeth the cross for the People to kiss, .* he reciteth the Post-Communion Prayers\.$/),
++      "A Prayer of St. Basil the Great.",
++      "A Prayer of St. Simeon Metaphrastis.",
++      "Another Prayer.",
++      "Another Prayer, to the Most Holy Birth-giver of God.",
++      "The Hymn {Tropdr) of Dismissal, in Tone V.:",
++      "Collect-Hymn {Konddk), in Tone VI.:",
++      "\\_But if the Liturgy of St. Basil the Great hath been used, this Hymn {Tropdr), in Tone I.:",
++      "Collect-Hymn {Konddk), in Tone IV.:",
++      "] Hymn to the Holy Birth-giver of God (^Bogorbditcheti).",
++      expect.stringMatching(/^The Priest and Deacon wash their hands at the appointed place; .* the proper Hymn for the Day\. Then;$/),
++    ]);
++  });
++
++  it("are named by the book's headings, or by their first words, and St. Basil's hymns stand under the book's own line", () => {
++    const text = [123, 124, 125, 126].map(page).join(" ");
++    for (const id of ["st-basil", "st-simeon", "to-the-birth-giver", "o-protection"]) expect(text, id).toContain(thanksgiving.prayers.find((p) => p.id === id)!.title);
++    for (const id of ["i-thank-thee", "thy-holy-body", "now-lettest-thou", "more-honourable"]) {
++      const title = thanksgiving.prayers.find((p) => p.id === id)!.title;
++      expect(paragraphs(thanksgiving, id).some((w) => w.startsWith(title)), id).toBe(true);
++    }
++    const basil = thanksgiving.prayers.find((p) => p.id === "st-basil-hymns")!;
++    expect(basil.instruction).toBe("But if the Liturgy of St. Basil the Great hath been used:");
++    expect(text).toContain(basil.instruction!.slice(0, -1));
++  });
++});
++
++describe("the prayers for the departed", () => {
++  const of = (...ids: string[]) => ids.flatMap((id) => paragraphs(departed, id));
++  const [ourFather, forThine] = of("our-father");
++
++  it("open as the book opens them on page 559, where page 568 sends the reader", () => {
++    const [before, after] = follow(page(559), [...of("trisagion"), ourFather]);
++    // The scan's page 559 begins the General Service of Prayer, and goes on after the Lord's Prayer.
++    expect(before).toMatch(/^\(molieben\) Bless, Master\. .* save our souls, O Good One\.$/);
++    expect(after).toMatch(/^For thine is the kingdom,/);
++    expect(page(568)).toMatch(/^O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us\. \{Thrice\.\) Glory\.\.\. O all-holy Trinity,.* Our Father,\.\.\. \{See page 559\.\)/);
++  });
++
++  it("are pages 568 and 569 in their order, without the litany, the deacon's and the priest's short calls, and his blessing", () => {
++    const left = follow(page(568), [forThine, ...of("souls-of-the-righteous", "more-honourable")]);
++    expect(left).toEqual([
++      expect.stringMatching(/\{See page 559\.\)$/),
++      expect.stringMatching(/^The Litany\. Have mercy upon us, O God, .* O most holy Birth-giver of God, save us\.$/),
++      "Glory to thee, O Christ-God, our hope; glory to thee.",
++      // The call for the blessing, left out with it, and a smudge at the foot of the page.
++      'Bless. 2 "^',
++    ]);
++    expect(follow(page(569), of("memory-eternal"))).toEqual([
++      expect.stringMatching(/^The Priest bestoiveth the Benediction\. May he who hath power over both the living and the dead, .* he is good and loveth mankind\.$/),
++    ]);
++  });
++
++  it("carry the prayer the litany calls for whole, with its closing words and the Amen, as page 565 prints it", () => {
++    const [before, between, after] = follow(page(565), of("god-of-spirits"));
++    expect(before).toBe("And when the Litany is finished the Priest, bowing his head, readeth, secretly, the Prayer:");
++    expect(between).toBe("Exclamation.");
++    expect(after).toMatch(/^Alleluia, in the Eighth Tone\./);
++    expect(of("god-of-spirits").at(-1)).toMatch(/^For thou art the Resurrection, .* and unto ages of ages\. Amen\.$/);
++    // Page 568 sends the reader there for both.
++    expect(page(568)).toContain("(Seepage 565.)");
++    expect(page(568)).toMatch(/For thou art the Resurrection, and the .* Life,\.\.\. \{See p\. 565\.\)/);
++  });
++
++  it("stand under Christ raising Adam and Eve from their tombs", () => {
++    expect(serviceArt("departed").slug).toBe("anastasis");
++  });
++});
++
++describe("both", () => {
++  it("say which pages they come from, and name no tone, since the books differ", () => {
++    expect(thanksgiving.source).toContain("Houghton Mifflin, Boston, 1906, pages 123 to 126.");
++    expect(departed.source).toContain("Houghton Mifflin, Boston, 1906, pages 568 and 569");
++    expect(departed.source).toContain("on pages 559 and 565.");
++    for (const rule of [thanksgiving, departed]) expect(JSON.stringify(rule), rule.id).not.toMatch(/\bTone\b/);
++  });
++
++  it("say that the priest says the last words of the Lord's Prayer, as the book does wherever it names who speaks", () => {
++    for (const rule of [thanksgiving, departed]) {
++      expect(rule.prayers.find((p) => p.id === "our-father")!.instruction, rule.id).toBe("The priest says the last words, from “For thine is the kingdom.”");
++      expect(paragraphs(rule, "our-father")[1], rule.id).toMatch(/^For thine is the kingdom,/);
++    }
++    for (const n of [559, 568]) expect(own.slice(own.indexOf(`### Page ${n}\n`)), String(n)).toMatch(/^Priest\. For thine is the kingdom,/m);
++  });
++
++  it("are pages of their own, in the registry by the name the file has", () => {
++    for (const rule of [thanksgiving, departed]) {
++      const meta = getRuleMeta(rule.id)!;
++      expect(meta.title, rule.id).toBe(rule.title);
++      expect(meta.estimatedMinutes, rule.id).toBe(rule.estimatedMinutes);
++      expect(meta.planned, rule.id).toBeUndefined();
++      expect(planIdParams(), rule.id).toContainEqual({ planId: rule.id });
++    }
++  });
++});
++
++describe("the names a reader keeps for their departed", () => {
++  const takes = departed.prayers.filter((p) => p.names === "departed");
++
++  it("stand where the book prints NN., and nowhere else", () => {
++    // "O God of spirits" says them twice, in the prayer and in its closing words.
++    expect(takes.map((p) => [p.id, p.text!.split("NN.").length - 1])).toEqual([["god-of-spirits", 2], ["memory-eternal", 1]]);
++    for (const rule of Object.values(RULE_FILES)) {
++      for (const p of rule.prayers) expect((p.text ?? "").includes("NN."), `${rule.id}/${p.id}`).toBe(p.names === "departed");
++    }
++  });
++
++  it("are set in as written, and the line that says what NN. means goes with it", () => {
++    const [god, memory] = takes.map((p) => withDepartedNames(p, ["Eleni", " Georgios ", ""]));
++    expect(god.text).toContain("give rest to the souls of thy departed servants, Eleni, Georgios, in a place of brightness,");
++    expect(god.text).toContain("the Repose of thy departed servants, Eleni, Georgios, O Christ our God,");
++    expect(memory.text).toContain("to the souls of thy servants, Eleni, Georgios, departed this life;");
++    for (const p of [god, memory]) expect(p.instruction, p.id).toBeUndefined();
++    // Nothing else of the prayer moves.
++    takes.forEach((p, i) => expect([god, memory][i].text!.replaceAll("Eleni, Georgios", "NN.")).toBe(p.text));
++    expect(withDepartedNames(takes[0], ["$& {name}"]).text).toContain("servants, $& {name}, in a place");
++  });
++
++  it("leave the prayer as printed, with that line, when none are kept, and never touch another prayer", () => {
++    for (const p of takes) {
++      expect(p.instruction, p.id).toBe("NN. stands for the names of the departed you pray for.");
++      for (const none of [[], ["  "]]) expect(withDepartedNames(p, none), p.id).toBe(p);
++    }
++    const other: Prayer = { id: "x", title: "x", text: "NN.", instruction: "x" };
++    expect(withDepartedNames(other, ["Eleni"])).toBe(other);
++  });
++
++  it("are set there by the page, from the reader's own list", () => {
++    const reader = fs.readFileSync(path.join(process.cwd(), "components", "prayers", "PrayerRuleReader.tsx"), "utf8");
++    expect(reader).toContain('const departed = useIntentions("departed");');
++    expect(reader).toContain("prayer={withDepartedNames(p, departed.map((n) => n.name))}");
++  });
++});
+diff --git b/lib/prayers/commemoration.ts a/lib/prayers/commemoration.ts
+index 24f92bfa767a150268ed22c9bc83de10609a822d..d899cad58ed87c2ed4ee2585e7aea5bdfebf74e7 100644
+--- b/lib/prayers/commemoration.ts
++++ a/lib/prayers/commemoration.ts
+@@ -22,9 +22,13 @@
+ // living is in the app. Ours are marked COMMEMORATION_REVIEW for a future
+ // clergy review (docs/editorial-standards.md, Clergy item 17).
+ //
++// Both follow the English a reader picked in Settings, Prayers (2.1), as every
++// prayer does: DEPARTED_PRAYER_MODERN and livingLine, below.
++//
+ // Pure and safe on the server. The reader's choice of prayers is kept on the
+ // device by lib/prayers/useCommemoration.ts.
+ 
++import type { PrayerEnglish } from "@/lib/prayers/english";
+ import type { Prayer } from "@/lib/prayers/types";
+ 
+ /** The prayers that can carry "Those I pray for". */
+@@ -118,6 +122,14 @@ export function commemorationPlacement(prayers: readonly Pick<Prayer, "id" | "or
+ /** Our first-person words over the living, in every language (marked below). */
+ export const LIVING_KEY = "prayers.commemorate.living";
+ 
++/** The same words for a reader who prays in modern English (2.1): the English catalog's own line, with "Your" for "Thy". */
++export const LIVING_MODERN = "Remember, O Lord, Your servants for whom I pray, and have mercy on them.";
++
++/** Our words over the living: `line`, the catalog's in the reader's language; in English, in the English they picked. */
++export function livingLine(line: string, locale: string, english: PrayerEnglish): string {
++  return locale === "en" && english === "modern" ? LIVING_MODERN : line;
++}
++
+ /**
+  * The Church's prayer for the departed, verbatim, as Isabel Florence Hapgood
+  * prints it in her Service Book of the Holy Orthodox-Catholic Apostolic
+@@ -141,10 +153,48 @@ export const DEPARTED_PRAYER = {
+   source: "Hapgood, Service Book (1906), the Divine Liturgy, the litany for the departed, p. 91",
+ } as const;
+ 
+-/** The prayer at the reader's departed: the edition's NN. given their names, as written. */
+-export function departedPrayer(names: readonly string[]): string[] {
+-  const named = names.map((n) => n.trim()).filter(Boolean).join(", ");
+-  return DEPARTED_PRAYER.lines.map((line) => line.replace("NN.", () => named));
++/**
++ * The same prayer for a reader who prays in modern English (2.1,
++ * lib/prayers/english.ts): page 91's lines with only their old forms changed,
++ * by the very changes that make it modern in the Prayers for the departed,
++ * where the book prints it again (docs/editorial/modern-english/changes.json,
++ * "rules/departed#god-of-spirits", then "everywhere"). Never edited by hand:
++ * lib/prayers/__tests__/modernPlaces.test.ts makes these lines from the
++ * printed ones and those changes, and holds them equal.
++ */
++export const DEPARTED_PRAYER_MODERN = {
++  lines: [
++    "O God of spirits, and of all flesh, who have trampled down death, and overthrown the Devil, and given life to your world:",
++    "O you, the same Lord, give rest to the souls of your departed servants, NN., in a place of brightness, a place of verdure, a place of repose, from which all sickness, sorrow and sighing have fled away.",
++    "Pardon every transgression which they have committed, whether by word, or deed, or thought.",
++    "For you are a good God, and love mankind; because there is no man who lives and does not sin; for you alone are without sin, and your righteousness is to all eternity, and your word is true.",
++  ],
++  source: `Modern English by Purify, only the old forms changed. The traditional text: ${DEPARTED_PRAYER.source}`,
++} as const;
++
++/** The prayer in the English the reader picked, and where it is printed. */
++export function departedIn(english: PrayerEnglish): { readonly lines: readonly string[]; readonly source: string } {
++  return english === "modern" ? DEPARTED_PRAYER_MODERN : DEPARTED_PRAYER;
++}
++
++/** Names as the prayer says them: each as written, parted by commas. */
++const said = (names: readonly string[]) => names.map((n) => n.trim()).filter(Boolean).join(", ");
++
++/** The prayer at the reader's departed: the edition's NN. given their names, as written. As printed, unless the reader picked Modern. */
++export function departedPrayer(names: readonly string[], english: PrayerEnglish = "traditional"): string[] {
++  const named = said(names);
++  return departedIn(english).lines.map((line) => line.replace("NN.", () => named));
++}
++
++/**
++ * A prayer of the prayer book that prints "NN." for the departed (`names`,
++ * lib/prayers/types.ts), with the reader's own names at each and without the
++ * line that says what NN. stands for. As printed when they keep none.
++ */
++export function withDepartedNames(prayer: Prayer, names: readonly string[]): Prayer {
++  const named = said(names);
++  if (prayer.names !== "departed" || !prayer.text || !named) return prayer;
++  return { ...prayer, instruction: undefined, text: prayer.text.replaceAll("NN.", () => named) };
+ }
+ 
+ /**
+@@ -164,5 +214,5 @@ export const COMMEMORATION_REVIEW = {
+   status: "awaiting-clergy-review",
+   drafted: "2026-10-18",
+   basis:
+-    "Ours: the first-person line over the living (\"Remember, O Lord, Thy servants for whom I pray, and have mercy on them\"), the line under each name from the prayer wall (\"I also pray for N., for their intention\"), the choice of prayers that carry the list, and its place before the dismissal. The Church's: Hapgood's \"O God of spirits, and of all flesh\" over the departed, verbatim (the Divine Liturgy, the litany for the departed, p. 91).",
++    "Ours: the first-person line over the living (\"Remember, O Lord, Thy servants for whom I pray, and have mercy on them\"), the line under each name from the prayer wall (\"I also pray for N., for their intention\"), the choice of prayers that carry the list, and its place before the dismissal. The Church's: Hapgood's \"O God of spirits, and of all flesh\" over the departed, verbatim (the Divine Liturgy, the litany for the departed, p. 91). In modern English, for a reader who picked it (drafted 2026-12-26): that prayer by the changes of the Prayers for the departed, and \"Your servants\" over the living (docs/editorial/modern-english/README.md).",
+ } as const;
+diff --git b/lib/prayers/library.ts a/lib/prayers/library.ts
+index f7f2959427292706f4849f0b5c70169865a577e0..43283a4d1bd677008147594407681f543053eb3c 100644
+--- b/lib/prayers/library.ts
++++ a/lib/prayers/library.ts
+@@ -19,6 +19,7 @@ import beforeMeals from "@/data/prayers/rules/before-meals.json";
+ import beforeSleep from "@/data/prayers/rules/before-sleep.json";
+ import creed from "@/data/prayers/rules/creed.json";
+ import creedDe from "@/data/prayers/rules/creed.de.json";
++import departed from "@/data/prayers/rules/departed.json";
+ import evening from "@/data/prayers/rules/evening.json";
+ import eveningDe from "@/data/prayers/rules/evening.de.json";
+ import lentEphrem from "@/data/prayers/rules/lent-ephrem.json";
+@@ -29,6 +30,7 @@ import pascha from "@/data/prayers/rules/pascha.json";
+ import preCommunion from "@/data/prayers/rules/pre-communion.json";
+ import protection from "@/data/prayers/rules/protection.json";
+ import repentance from "@/data/prayers/rules/repentance.json";
++import thanksgiving from "@/data/prayers/rules/thanksgiving.json";
+ import uponWaking from "@/data/prayers/rules/upon-waking.json";
+ 
+ /** Every rule file the registry points at. lib/prayers/__tests__/library.test.ts keeps it whole. */
+@@ -37,6 +39,7 @@ export const RULE_FILES: Record<string, Rule> = {
+   "rules/before-meals.json": beforeMeals as Rule,
+   "rules/before-sleep.json": beforeSleep as Rule,
+   "rules/creed.json": creed as Rule,
++  "rules/departed.json": departed as Rule,
+   "rules/evening.json": evening as Rule,
+   "rules/lent-ephrem.json": lentEphrem as Rule,
+   "rules/midday.json": midday as Rule,
+@@ -45,6 +48,7 @@ export const RULE_FILES: Record<string, Rule> = {
+   "rules/pre-communion.json": preCommunion as Rule,
+   "rules/protection.json": protection as Rule,
+   "rules/repentance.json": repentance as Rule,
++  "rules/thanksgiving.json": thanksgiving as Rule,
+   "rules/upon-waking.json": uponWaking as Rule,
+ };
+ 
+diff --git b/lib/prayers/modern.ts a/lib/prayers/modern.ts
+index 94b3256f6b6981b67cdf0fb341e26ce8dfdeafcc..e387fbce9bcd843049686e7b717431381f3ad753 100644
+--- b/lib/prayers/modern.ts
++++ a/lib/prayers/modern.ts
+@@ -55,6 +55,8 @@ export const MODERN_FILES: Readonly<Record<string, () => Promise<ModernOverlay>>
+   "rules/pascha.json": () => import("@/data/prayers/modern/rules/pascha.json").then(load),
+   "rules/creed.json": () => import("@/data/prayers/modern/rules/creed.json").then(load),
+   "rules/pre-communion.json": () => import("@/data/prayers/modern/rules/pre-communion.json").then(load),
++  "rules/thanksgiving.json": () => import("@/data/prayers/modern/rules/thanksgiving.json").then(load),
++  "rules/departed.json": () => import("@/data/prayers/modern/rules/departed.json").then(load),
+   "hours/first-hour.json": () => import("@/data/prayers/modern/hours/first-hour.json").then(load),
+   "hours/third-hour.json": () => import("@/data/prayers/modern/hours/third-hour.json").then(load),
+   "hours/sixth-hour.json": () => import("@/data/prayers/modern/hours/sixth-hour.json").then(load),
+diff --git b/lib/prayers/rules.ts a/lib/prayers/rules.ts
+index af67479983577497feaf22339523995410535694..d69f620947be873dbb44cccc8003f717beec33d8 100644
+--- b/lib/prayers/rules.ts
++++ a/lib/prayers/rules.ts
+@@ -374,14 +374,30 @@ export const RULES: RuleMeta[] = [
+  timeOfDay: "morning",
+  },
+  {
++ // Everything the book prints as the Post-Communion Prayers, in its order
++ // (docs/plans/v2.1/two-prayers.md).
+  id: "thanksgiving",
+- title: "Thanksgiving prayers",
+- titleDe: "Dankgebete",
+- description: "Thanks given for mercy received.",
+- descriptionDe: "Dank für empfangene Barmherzigkeit.",
++ title: "Prayers after Communion",
++ titleDe: "Gebete nach der Kommunion",
++ description: "The thanksgiving the Service Book appoints for those who have received.",
++ descriptionDe: "Die Dankgebete des Dienstbuches nach dem Empfang.",
+  category: "devotional",
+  href: "/prayers/thanksgiving",
+- planned: true,
++ file: "rules/thanksgiving.json",
++ estimatedMinutes: 8,
++ },
++ {
++ // The Trisagion for the departed. Where it prints "NN." the names a reader
++ // keeps for their departed are set (lib/prayers/commemoration.ts).
++ id: "departed",
++ title: "Prayers for the departed",
++ titleDe: "Gebete für die Entschlafenen",
++ description: "The Trisagion for the departed, and the prayer for their rest.",
++ descriptionDe: "Das Trisagion für die Entschlafenen und das Gebet um ihre Ruhe.",
++ category: "devotional",
++ href: "/prayers/departed",
++ file: "rules/departed.json",
++ estimatedMinutes: 3,
+  },
+ ];
+ 
+diff --git b/lib/prayers/serviceArt.ts a/lib/prayers/serviceArt.ts
+index 065b601e298c95053a9dfe9766ab8badacc76242..51474641839f1f92203119cfbe476705d94b8c17 100644
+--- b/lib/prayers/serviceArt.ts
++++ a/lib/prayers/serviceArt.ts
+@@ -28,6 +28,7 @@ const ART: Record<string, string> = {
+   "before-sleep": "theotokos-of-vladimir",
+   pascha: "anastasis",
+   creed: "three-hierarchs", // the Fathers who confessed the Symbol of Faith
++  departed: "anastasis", // Christ raising Adam and Eve from their tombs
+   // The akathist, and the lessons.
+   "akathist-theotokos": "theotokos-of-vladimir",
+   learning: "three-hierarchs",
+diff --git b/lib/prayers/types.ts a/lib/prayers/types.ts
+index 4e9909548908f671d546e97cb494b79d81a167bc..4598b236d60a759fc966757f57d689363110827c 100644
+--- b/lib/prayers/types.ts
++++ a/lib/prayers/types.ts
+@@ -48,6 +48,13 @@ export type Prayer = {
+   * opening rubric. Never invented (lib/prayers/__tests__/cross.test.ts).
+   */
+  cross?: string[];
++ /**
++  * Where `text` prints "NN." for the names of the departed (2.1): the names a
++  * reader keeps for theirs are set there, and `instruction`, which then only
++  * says what NN. stands for, is left out (lib/prayers/commemoration.ts,
++  * withDepartedNames).
++  */
++ names?: "departed";
+  /**
+   * A step brought in from another rule (Your rule, 1.7): the edition its
+   * words come from, shown under it, since the rule it now stands in has no
+diff --git b/lib/whatsNew/__tests__/herald.test.ts a/lib/whatsNew/__tests__/herald.test.ts
+index 15b8f86aa51c75748db18a393ea52e7ba471d587..e9bbba543d39192298aaad7c4288f00ba84c8fa6 100644
+--- b/lib/whatsNew/__tests__/herald.test.ts
++++ a/lib/whatsNew/__tests__/herald.test.ts
+@@ -90,7 +90,11 @@ describe("what joined the library is told, all of it", () => {
+   const saints = (text: string): NoteItem => ({ category: "saints", title: "Saints", text, href: "/saints" });
+   const prayer: NoteItem = { category: "library", title: "Prayers for the departed", text: "The prayer book", href: "/prayers/departed" };
+ 
+-  it("holds this version's own", () => expect(libraryProblems(own.items, SECTIONS)).toEqual([]));
++  it("holds this version's own, its two prayers by name", () => {
++    expect(libraryProblems(own.items, SECTIONS)).toEqual([]);
++    const without = own.items.filter((it) => typeof it === "string" || !["/prayers/thanksgiving", "/prayers/departed"].includes(it.href ?? ""));
++    expect(libraryProblems(without, SECTIONS)).toEqual(expect.arrayContaining([expect.stringContaining("/prayers/thanksgiving is new"), expect.stringContaining("/prayers/departed is new")]));
++  });
+ 
+   it("passes many by their number and few by name, a row of New already told", () => expect(libraryProblems([rope, saints("4 new"), prayer], sections)).toEqual([]));
+ 
+diff --git b/lib/whatsNew/__tests__/noteForm.test.ts a/lib/whatsNew/__tests__/noteForm.test.ts
+index 74d609f053f3850212f2d2c8de1a437639de14d6..7f3d3713b300ecdacf931943a4e47e67bf9e9e36 100644
+--- b/lib/whatsNew/__tests__/noteForm.test.ts
++++ a/lib/whatsNew/__tests__/noteForm.test.ts
+@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
+ 
+ import manifest from "@/data/library/new.json";
+ import { HISTORY_EVENTS } from "@/lib/history/events";
++import { tileCrop } from "@/lib/prayers/iconCrops";
++import { getPrayerIcon } from "@/lib/prayers/icons";
+ import { RULES } from "@/lib/prayers/rules";
+ import { ENTRIES } from "@/lib/whatsNew/entries";
+ import { libraryProblems } from "@/lib/whatsNew/herald";
+@@ -107,6 +109,9 @@ describe("every note from 2.1 is in the one form", () => {
+     const entry = ENTRIES.find((e) => e.version === manifest.release);
+     const pictures = rowPictures(manifest.release, entry?.items ?? []);
+     for (const row of boardOf(entry?.items ?? [])?.library ?? []) expect(pictures[row.href ?? ""], row.title).toBeTruthy();
++    for (const [href, icon] of [["/prayers/thanksgiving", "christ-pantocrator"], ["/prayers/departed", "anastasis"]]) {
++      expect(pictures[href], href).toEqual({ icon: getPrayerIcon(icon)?.src, crop: tileCrop(icon) });
++    }
+     expect(read("components/whats-new/ReleaseBoard.tsx")).toContain("style={crop ? cropStyle(crop) : undefined}");
+   });
+ 

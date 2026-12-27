@@ -31,6 +31,7 @@ import { verseOf } from "@/components/saved/SavedRow";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Star } from "@/components/ui/icons/Star";
 import { ScrollRail } from "@/components/ui/ScrollRail";
+import { cn } from "@/lib/cn";
 import type { JournalItem } from "@/lib/journal/feed";
 import type { SavedItem } from "@/lib/saved/feed";
 import { saintNameOf } from "@/lib/saved/passages";
@@ -53,8 +54,11 @@ export function KeptShelf({
   journal,
   verseLabel,
   quiet = false,
+  grid = false,
   className,
 }: {
+  /** A computer: three across and every group shown, none past an edge; the page's own heading and rows say the rest. */
+  grid?: boolean;
   /** With nothing kept, draw nothing, not the line on how to keep a verse (round 3 of the fifteen screens). */
   quiet?: boolean;
   feed: readonly SavedItem[];
@@ -76,7 +80,9 @@ export function KeptShelf({
     if (item.passage) return saintNameOf(item.passage.saintSlug);
     if (item.bookmark) {
       const b = item.bookmark;
-      return b.kind === "writing-section" ? [savedTitle(b), b.saintName].filter(Boolean).join(" · ") : savedTitle(b) || savedSource(b) || "";
+      // Three across, the name of a work is all there is room for, and its cover is already its author's face.
+      if (b.kind === "writing-section" && !grid) return [savedTitle(b), b.saintName].filter(Boolean).join(" · ");
+      return savedTitle(b) || savedSource(b) || "";
     }
     return "";
   };
@@ -99,6 +105,21 @@ export function KeptShelf({
       </section>
     );
   }
+
+  const tiles = rows.map((r) => (
+    <Tile
+      key={r.group}
+      href={`/saved?kind=${r.group}`}
+      name={t(GROUP_KEY[r.group])}
+      detail={nameOf(r.newest)}
+      count={r.count}
+      cover={coverOf(subjectOf(r.newest))}
+      data={r.group}
+      className={grid ? "w-auto" : undefined}
+    />
+  ));
+
+  if (grid) return tiles.length ? <ul data-you-kept="" className={cn("grid grid-cols-3 gap-2.5", className)}>{tiles}</ul> : null;
 
   return (
     <section data-you-kept="" aria-labelledby="you-kept-title" className={className}>
@@ -126,17 +147,7 @@ export function KeptShelf({
         className="-mx-5 -mb-5 mt-2.5"
         trackClassName="gap-[9px] px-5 scroll-px-5 pb-6"
       >
-        {rows.map((r) => (
-          <Tile
-            key={r.group}
-            href={`/saved?kind=${r.group}`}
-            name={t(GROUP_KEY[r.group])}
-            detail={nameOf(r.newest)}
-            count={r.count}
-            cover={coverOf(subjectOf(r.newest))}
-            data={r.group}
-          />
-        ))}
+        {tiles}
         {newestNote ? (
           <Tile
             href="/journal"
@@ -161,7 +172,9 @@ function Tile({
   count,
   cover,
   data,
+  className,
 }: {
+  className?: string;
   href: string;
   name: string;
   detail: ReactNode;
@@ -170,7 +183,7 @@ function Tile({
   data: string;
 }) {
   return (
-    <li className="w-[calc((100%_-_18px)/3)] md:w-[168px]">
+    <li className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}>
       <Link
         href={href}
         data-kept={data}

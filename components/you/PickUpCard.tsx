@@ -5,7 +5,7 @@
 // recent first, three at most. Until 1.8 it was the Bible's chapter alone.
 //
 // Drawn as the owner's pick A of r3-25 draws it (note 71, "the Ladder, then
-// the day"): one lit card, the newest place large with its cover, its name,
+// the day"): one card, the newest place large with its cover, its name,
 // where it picks up, a bar for how far in, and a round white way in; the two
 // after it as small rows with their covers under it. It was a list of three
 // rows, the same weight as everything else on the tab.
@@ -190,7 +190,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
   const label = t("prayers.today.whereYouLeftOff");
   return (
     <section aria-label={label} data-you-pickup="" className={className}>
-      <div className="you-lit lm-card relative overflow-hidden rounded-[22px]">
+      <div className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]">
         <Link
           href={first.href}
           data-pickup={first.key.split(":")[0]}
@@ -199,7 +199,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
         >
           <Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />
           <span className="min-w-0 flex-1">
-            {/* At 60, not 55: on the card's lit corner the line read 4.33:1 on Monastery (checkMock, round 3). */}
+            {/* At 60, not 55: on the card's corner, lit then, the line read 4.33:1 on Monastery (checkMock, round 3). */}
             <span aria-hidden className="block font-sans text-caption text-paper/60">
               {label}
             </span>
@@ -210,11 +210,11 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             <span className="mt-[5px] block truncate font-sans text-detail text-paper/60">{first.note}</span>
             {first.far !== null ? (
               <span aria-hidden className="mt-[11px] block h-[3px] rounded-[2px] bg-paper/10">
-                <span className="you-progress-lit block h-full rounded-[2px] bg-paper" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
+                <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
               </span>
             ) : null}
           </span>
-          <span aria-hidden className="you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
+          <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
             <Arrow />
           </span>
         </Link>
@@ -237,6 +237,59 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * The same places on a computer (the reader's own page, his note 31): the newest as the large card with its cover at a
+ * size worth looking at, and the two after it as a pair beside it. The section's heading says what they are.
+ */
+export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; className?: string }) {
+  if (rows.length === 0) return null;
+  const [first, ...rest] = rows;
+  return (
+    <div data-you-pickup="" className={cn("grid gap-4", rest.length > 0 && "xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]", className)}>
+      <Link
+        href={first.href}
+        data-pickup={first.key.split(":")[0]}
+        data-pickup-first=""
+        className="you-pickup you-flat lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
+      >
+        <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading text-[26px] font-semibold leading-[1.15] tracking-[-0.01em] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+          {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
+          <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
+          {first.far !== null ? (
+            <span aria-hidden className="mt-4 block h-[3px] rounded-[2px] bg-paper/10">
+              <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
+            </span>
+          ) : null}
+        </span>
+        <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
+          <Arrow />
+        </span>
+      </Link>
+      {rest.length ? (
+        <div className={cn("grid gap-4", rest.length > 1 && "grid-rows-2")}>
+          {rest.map((r) => (
+            <Link
+              key={r.key}
+              href={r.href}
+              data-pickup={r.key.split(":")[0]}
+              className="you-flat lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
+            >
+              <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
+                {r.detail ? <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{r.detail}</span> : null}
+                <span className="mt-0.5 block font-sans text-caption leading-snug tabular-nums text-paper/60">{r.note}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

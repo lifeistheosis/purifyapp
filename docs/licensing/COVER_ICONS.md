@@ -300,6 +300,8 @@ scan was taken from the Met's own Open Access record (object 419945,
 the same pixels, carried in the apps so the paywall, the upgrade sheet and
 Your plan show it at once. Its source and licence are that row's: E.
 Lambardos's icon of St John and St Prochorus (1602), public domain.
+Its page gives the picture's source as the online icon collection of the
+Hellenic Institute in Venice, the icon's home (read 2026-12-26).
 
 ## Shipped: the saints' page pictures, made covers
 

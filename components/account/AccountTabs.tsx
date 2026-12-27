@@ -13,7 +13,7 @@ import { Lampada } from "@/components/ui/icons/Lampada";
 import { Cart } from "@/components/ui/icons/Cart";
 
 /**
- * Horizontal tab bar for the signed-in /account dashboard.
+ * The account's sections, as rows down the left column (components/account/AccountFrame.tsx).
  *
  * URL-driven (each tab is its own route), so deep-linking and back/
  * forward all behave naturally.
@@ -67,9 +67,8 @@ export function AccountTabs() {
   return (
     <nav
       aria-label={t("ui.accountSections")}
-      className="border-b border-paper/10 mb-8"
     >
-      <ul className="flex gap-1 overflow-x-auto no-scrollbar pb-2 -mb-px">
+      <ul className="flex flex-col">
         {tabs.map((tab) => {
           const active =
             pathname === tab.href || pathname.startsWith(tab.href + "/");
@@ -80,8 +79,8 @@ export function AccountTabs() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2",
-                  "font-sans text-detail font-medium",
+                  "flex min-h-11 items-center gap-3 rounded-[14px] px-4 py-2",
+                  "font-sans text-ui font-medium",
                   "transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none",
                   active
                     ? "bg-paper/[0.09] text-paper"

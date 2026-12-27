@@ -83,6 +83,13 @@ describe("the page's foot", () => {
     expect(Number(room("html\\.has-now-playing")) - Number(room("html\\.has-now-playing\\.now-playing-drawn"))).toBe(given);
   });
 
+  it("stands what rides on the player clear of it, never over its edge", () => {
+    // The room above is in px and the surface in rem, and a phone's rem is 17px: each lay 3px over the player.
+    expect(css).toMatch(/\nhtml\.is-native\.has-now-playing \.over-player \{\s*margin-bottom: calc\(3\.5rem - 56px \+ 3px\);\s*\}/);
+    for (const f of ["components/ui/UndoBar.tsx", "components/community/profile/SaveStrip.tsx", "components/journal/WriteButton.tsx"])
+      expect(fs.readFileSync(path.join(process.cwd(), f), "utf8"), f).toMatch(/"now-playing-lift over-player pointer-events-none fixed /);
+  });
+
   it("keeps the card's room at a page's very end, rather than move the page under the reader", () => {
     // Giving 16px back there would make the browser move the page to its new
     // end as the pill forms. The watchers are told whenever the foot moves,

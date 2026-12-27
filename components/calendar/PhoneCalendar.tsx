@@ -348,8 +348,16 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
             {t("calendar.legend.majorFeast")}
           </span>
         ) : null}
-        <span lang="en" dir="ltr" className={cn("block font-sans text-ui font-semibold leading-snug text-paper", first && "lg:text-body")}>{c.name}</span>
-        {c.note ? <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-snug text-paper/70">{c.note}</span> : null}
+        {/* The name is in English and reads from the left; the line it stands on is the page's, so in Arabic and Urdu
+            it begins beside its picture, not at the far side of the row. */}
+        <span className={cn("block font-sans text-ui font-semibold leading-snug text-paper", first && "lg:text-body")}>
+          <span lang="en" dir="ltr">{c.name}</span>
+        </span>
+        {c.note ? (
+          <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/70">
+            <span lang="en" dir="ltr">{c.note}</span>
+          </span>
+        ) : null}
       </span>
       {saint ? <RowChevron /> : null}
     </>

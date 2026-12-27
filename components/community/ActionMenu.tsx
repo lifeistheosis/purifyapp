@@ -41,7 +41,7 @@ export type ActionMenuItem = {
   checked?: boolean;
 };
 
-type Place = { top?: number; bottom?: number; right: number };
+type Place = { top?: number; bottom?: number; left?: number; right?: number };
 
 export function ActionMenu({
   label,
@@ -73,14 +73,17 @@ export function ActionMenu({
   const listId = useId();
 
   // Where the list goes: under the button, or above it near the bottom of
-  // the screen. Measured before paint, so it never flashes in the wrong place.
+  // the screen, its end at the button's end. In Arabic and Urdu that is the
+  // left, where the button stands: held to the right there too, the list ran
+  // past the screen's edge and its words were cut off (2026-12-26). Measured
+  // before paint, so it never flashes in the wrong place.
   useLayoutEffect(() => {
     if (!open) return;
     const r = buttonRef.current?.getBoundingClientRect();
     if (!r) return;
-    const right = Math.max(8, window.innerWidth - r.right);
+    const end = getComputedStyle(buttonRef.current!).direction === "rtl" ? { left: Math.max(8, r.left) } : { right: Math.max(8, window.innerWidth - r.right) };
     const roomBelow = window.innerHeight - r.bottom;
-    setPlace(roomBelow < 220 ? { bottom: window.innerHeight - r.top + 6, right } : { top: r.bottom + 6, right });
+    setPlace(roomBelow < 220 ? { bottom: window.innerHeight - r.top + 6, ...end } : { top: r.bottom + 6, ...end });
   }, [open]);
 
   useEffect(() => {

@@ -41,7 +41,7 @@ export function ShopBySaint({
     if (!waiting) return null;
     // Drawn after a beat, as New in's bones below it are (.bones-beat).
     return (
-      <div aria-hidden className={cn("bones-beat px-5 md:px-0", className)}>
+      <div aria-hidden className={cn("bones-beat px-5 tab:px-0", className)}>
         <Skeleton weight="strong" className="h-6 w-36 motion-reduce:animate-none" />
         <div className="mt-4 flex gap-3 overflow-hidden md:gap-5">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -63,7 +63,9 @@ export function ShopBySaint({
         end={<SeeAll href="/shop/category/saints">{t("common.seeAll")}</SeeAll>}
       />
 
-      <ScrollRail as="ul" arrows={saints.length > 4} trackClassName="gap-3 px-5 pb-1 md:gap-5 md:px-0">
+      <ScrollRail as="ul" arrows={saints.length > 4}
+        // The row ends at the feet of its names; the tail of a "y" has its room under them, and takes none from the page.
+        trackClassName="-mb-2 gap-3 px-5 pb-2 tab:px-0 md:gap-6">
         {saints.map((saint) => (
           <li key={saint.slug} className="w-[76px] shrink-0 md:w-[104px]">
             <Link href={saintShopHref(saint.slug)} className="group flex flex-col items-center text-center">
@@ -73,11 +75,10 @@ export function ShopBySaint({
                 className="size-16 md:size-[5.5rem]"
                 imageClassName="transition-transform duration-500 ease-house group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-              <span
-                lang="en" dir="ltr"
-                className="mt-1.5 line-clamp-2 hyphens-auto break-words font-sans text-caption font-semibold leading-[1.2] text-paper md:mt-2 md:text-detail"
-              >
-                {saint.shortName}
+              <span className="pt-3">
+                <span lang="en" dir="ltr" className="shop-ink line-clamp-2 hyphens-auto break-words font-sans text-caption font-semibold leading-[1.2] text-paper md:text-detail">
+                  {saint.shortName}
+                </span>
               </span>
             </Link>
           </li>

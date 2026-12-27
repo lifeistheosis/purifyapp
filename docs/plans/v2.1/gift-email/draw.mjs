@@ -162,10 +162,10 @@ async function boxShots() {
   const o = await app();
   await o.page.setViewportSize({ width: WIDE, height: TALL });
   await o.page.goto("https://localhost/", { waitUntil: "load" });
-  await o.page.getByRole("dialog", { name: "A gift for you" }).waitFor({ timeout: 20_000 });
+  await o.page.getByRole("dialog", { name: /^A gift (from |for you)/ }).waitFor({ timeout: 20_000 });
   await o.page.waitForTimeout(1500);
   const sealed = await o.page.screenshot();
-  await o.page.getByRole("button", { name: "Claim gift" }).click();
+  await o.page.getByRole("button", { name: /^(Open your gift|Claim gift)$/ }).click();
   await o.page.getByRole("button", { name: "Continue" }).waitFor({ timeout: 15_000 });
   await o.page.waitForTimeout(3500);
   const opened = await o.page.screenshot();

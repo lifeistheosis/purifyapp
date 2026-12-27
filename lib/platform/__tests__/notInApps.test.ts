@@ -28,7 +28,6 @@ describe("what the apps never show", () => {
       ["app/(app)/discover/page.tsx", "<DoorTiles wide"],
       ["app/(app)/bible/page.tsx", "<StartHereStrip />"],
       ["app/(app)/account/(you)/page.tsx", "<UnsignedAccount />"],
-      ["app/(app)/account/(signed)/layout.tsx", "<AccountTabs />"],
       ["app/(app)/account/(signed)/data/page.tsx", "<ProfileSettings />"],
     ]) {
       const src = read(page);
@@ -37,6 +36,20 @@ describe("what the apps never show", () => {
       // No child of the page of its own size is left hidden from the apps by the stylesheet alone.
       const rest = src.replace(inside, "");
       expect(rest, page).not.toMatch(/<(div|section) className=[^>]*native-md-hidden/);
+    }
+  });
+
+  it("nor is the account's left column, nor the computer's half of Profile: client components, so they ask the phone and not the build", () => {
+    expect(read("components/account/useColumn.ts")).toContain("!isNativeClient() && window.matchMedia(WIDE).matches");
+    for (const [file, half] of [
+      ["components/account/AccountFrame.tsx", "<AccountTabs />"],
+      ["components/profile/ProfileTabClient.tsx", "<YourLife />"],
+    ]) {
+      const src = read(file);
+      expect(src, file).toContain("const wide = useColumn();");
+      const inside = src.slice(src.lastIndexOf("{wide ? ("), src.lastIndexOf(") : null}"));
+      expect(inside, file).toContain(half);
+      expect(src.replace(inside, ""), file).not.toContain("native-md-hidden");
     }
   });
 

@@ -1,0 +1,48 @@
+import { createRequire } from "node:module"; import fs from "node:fs";
+const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright");
+const O = "http://127.0.0.1:3202", L = "http://127.0.0.1:3203", out = process.env.B + "/shots/states"; fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch(); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SEEN = { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()) };
+let bad = 0; const must = (ok, n, x = "") => { if (!ok) bad++; console.log(ok ? "  ok  " : "  FAIL", n, x === "" ? "" : JSON.stringify(x)); };
+async function open(url, { w = 390, h = 844, set = {}, reduce, scale = 1 } = {}) {
+  const desk = w >= 1024; const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: !desk, hasTouch: !desk, deviceScaleFactor: scale, colorScheme: "dark", reducedMotion: reduce ? "reduce" : "no-preference" });
+  await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); window.__m = []; new MutationObserver((ms) => { for (const m of ms) window.__m.push([m.attributeName, m.target.hasAttribute(m.attributeName), Math.round(performance.now())]); }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-moment", "data-waiting", "data-held"] }); }, { ...SEEN, ...set });
+  const errors = []; const page = await ctx.newPage(); page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await page.goto(url, { waitUntil: "load" }); await page.waitForTimeout(1300); const cdp = await ctx.newCDPSession(page);
+  const T = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y == null ? [] : [{ x: w / 2, y }] });
+  const pull = async (rest = 0) => { await T("touchStart", h * .75); for (let i = 1; i <= 8; i++) { await T("touchMove", h * .75 - i * 20); await sleep(16); } if (rest) await sleep(rest); await T("touchEnd"); };
+  const bottom = () => page.evaluate(() => scrollTo({ top: 1e6, behavior: "instant" }));
+  const toEnd = () => page.evaluate(() => { const e = document.querySelector("#chapter-end"); scrollBy({ top: e.getBoundingClientRect().top - innerHeight * .5, behavior: "instant" }); });
+  return { ctx, page, T, pull, bottom, toEnd, errors, h };
+}
+const J = [];
+J.push(async () => { // the first time and the times after
+  const r = await open(`${O}/bible/john/1`); const hint = () => r.page.evaluate(() => { const p = document.querySelector("[data-onward-hint]"); return p ? getComputedStyle(p).display : "none there"; });
+  must((await hint()) === "block", "the first time: the hint stands", await hint());
+  await r.bottom(); await sleep(400); await r.pull(); await r.page.waitForURL("**/bible/john/2**", { timeout: 5000 }); await sleep(1500);
+  must((await hint()) === "none", "after a pull carried the reader on: the hint is gone on the next chapter", await hint());
+  await r.page.reload({ waitUntil: "load" }); await sleep(800); must((await hint()) === "none", "and after a reload", await hint());
+  must((await r.page.evaluate(() => scrollY)) < 5, "the next chapter opened at its top");
+  await r.page.goBack(); await r.page.waitForURL("**/bible/john/1**"); await sleep(1500); must((await hint()) === "none" && !!(await r.page.$("[data-way-on]")), "back opens John 1 again with its end whole");
+  must(!r.errors.length, "no page error", r.errors); await r.ctx.close(); });
+J.push(async () => { // a tap leaves the hint
+  const r = await open(`${O}/bible/john/1`); await r.toEnd(); await sleep(1700); await r.page.locator("[data-way-on]").tap(); await r.page.waitForURL("**/bible/john/2**"); await sleep(1200);
+  must(await r.page.evaluate(() => getComputedStyle(document.querySelector("[data-onward-hint]")).display === "block"), "a tap opens John 2, and the hint about the pull stays for its turn"); await r.ctx.close(); });
+J.push(async () => { // the moment once
+  const r = await open(`${O}/bible/john/1`, { scale: 2 }); const st = () => r.page.evaluate(() => { const e = document.querySelector("#chapter-end"); return { waiting: e.hasAttribute("data-waiting"), o: getComputedStyle(e).opacity }; });
+  must((await st()).waiting, "far above, the finish waits undrawn", await st()); await r.page.evaluate(() => { window.__m = []; }); await r.toEnd();
+  for (const k of [0, 1, 2, 3, 4]) { await sleep(k ? 180 : 60); await r.page.screenshot({ path: `${out}/moment-${k}.jpg`, type: "jpeg", clip: { x: 0, y: r.h * .35, width: 390, height: 300 } }); }
+  await sleep(2000); await r.page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await sleep(500); await r.toEnd(); await sleep(2000);
+  const m = await r.page.evaluate(() => window.__m); must(m.filter((x) => x[0] === "data-moment" && x[1]).length === 1, "it answers once, not again on coming back", m); must((await st()).o === "1", "and stands drawn"); await r.ctx.close(); });
+J.push(async () => { const r = await open(`${O}/bible/john/1`, { reduce: true }); const m = await r.page.evaluate(() => ({ m: window.__m, motion: document.documentElement.dataset.motion, w: document.querySelector("#chapter-end").hasAttribute("data-waiting"), t: getComputedStyle(document.querySelector("[data-way-line]")).transitionDuration })); await r.toEnd(); await sleep(600); const m2 = await r.page.evaluate(() => window.__m.length);
+  must(m.motion === "reduce" && !m.w && m2 === 0 && m.t === "0s", "less motion: the finish is simply there, and the ink does not fade", m); await r.bottom(); await sleep(400); await r.pull(); await r.page.waitForURL("**/bible/john/2**", { timeout: 4000 }).then(() => must(true, "less motion: the pull still opens"), () => must(false, "less motion: the pull still opens")); await r.ctx.close(); });
+J.push(async () => { // the ink, held and let go (router held so it can be read)
+  const r = await open(`${O}/bible/john/1`); await r.bottom(); await sleep(400); const o = () => r.page.evaluate(() => +(+getComputedStyle(document.querySelector("[data-way-line]")).opacity).toFixed(2)); const before = await o();
+  await r.T("touchStart", 600); for (let i = 1; i <= 4; i++) { await r.T("touchMove", 600 - i * 20); await sleep(16); } await sleep(170); const mid = await o(); for (let i = 1; i <= 8; i++) { await r.T("touchMove", 520 + i * 40); await sleep(16); } await r.T("touchEnd"); await sleep(900); const after = await o();
+  must(before === 0.6 && mid > 0.65 && after === 0.6 && r.page.url().endsWith("/john/1"), "the ink rises while held and goes quiet when let go", { before, mid, after }); await r.ctx.close(); });
+J.push(async () => { const r = await open(`${O}/bible/psalms/116`, { w: 2560, h: 1440 }); const m = await r.page.evaluate(() => ({ room: document.documentElement.scrollHeight - innerHeight, m: window.__m, w: document.querySelector("#chapter-end").hasAttribute("data-waiting") })); must(!m.w && m.m.length === 0, "a chapter whose end is in sight as it opens: at rest", m); await r.ctx.close(); });
+J.push(async () => { const r = await open(`${O}/bible/john/1`); await r.page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * .5, behavior: "instant" })); await sleep(600); const line = () => r.page.evaluate(() => { const e = document.querySelector("[data-running-line]"); let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return e ? { t: e.textContent, o } : null; }); const a = await line(); await r.toEnd(); await sleep(900); const c = await line(); must(a && a.o > .5 && (!c || c.o < .05), "the running line stands in the chapter and is quiet at its end", { a, c }); await r.ctx.close(); });
+J.push(async () => { for (const [at, name, href] of [["john/3", "John 4", "/bible/john/4?v=niv"], ["revelation/22", null, null], ["malachi/4", null, null]]) { const r = await open(`${L}/bible/${at}?v=niv`, { scale: 2 }); const x = await r.page.evaluate(() => ({ way: document.querySelector("[data-way-on]")?.getAttribute("href") ?? null, name: document.querySelector("[data-way-on] span span")?.textContent ?? null, line: document.querySelector("[data-way-line]")?.textContent ?? null, fin: document.querySelector("#chapter-end h2")?.textContent, stand: document.body.textContent.includes("A stand-in line") })); if (at === "john/3") { must(x.stand && x.way?.replace(/\/\?/, "?") === href && x.name === name && x.line === null, "a licensed translation: the next chapter's name alone, in the same translation", x); await r.toEnd(); await sleep(1800); await r.page.screenshot({ path: `${out}/licensed.jpg`, type: "jpeg" }); } else console.log("   ", at, JSON.stringify(x)); await r.ctx.close(); } });
+J.push(async () => { const r = await open(`${O}/bible/john/1`, { w: 1440, h: 900 }); await r.page.keyboard.press("ArrowRight"); await r.page.waitForURL("**/bible/john/2**", { timeout: 5000 }); must(true, "a computer's right arrow still opens the next chapter"); await sleep(800); await r.page.keyboard.press("ArrowLeft"); await r.page.waitForURL("**/bible/john/1**", { timeout: 5000 }); must(true, "and the left arrow the one before"); await r.toEnd(); await sleep(500); await r.page.evaluate(() => document.querySelector("[data-way-on]").focus()); await r.page.keyboard.press("Enter"); await r.page.waitForURL("**/bible/john/2**", { timeout: 5000 }); must(true, "Enter on the way on opens it"); await r.ctx.close(); });
+if (process.env.JOB) J.splice(0, J.length, J[+process.env.JOB]); let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < J.length) { const j = J[i++]; try { await j(); } catch (e) { bad++; console.log("  FAIL", String(e).slice(0, 300)); } } }));
+await b.close(); console.log("failed:", bad);

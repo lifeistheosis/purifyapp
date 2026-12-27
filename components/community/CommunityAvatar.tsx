@@ -60,7 +60,7 @@ export function CommunityAvatar({
         data-mock-allow="picture"
         data-mock-why="a reader's face: their picture, or the first letter of their name where they have none, never empty"
         className={cn(
-          "relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-sans font-semibold text-paper/70",
+          "relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-sans font-semibold text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80",
           // Over a banner the picture needs a solid ground; in a list the
           // faint tint the feed has always had.
           ring ? "bg-night-soft" : "bg-paper/[0.06]",
@@ -68,7 +68,8 @@ export function CommunityAvatar({
         style={{
           fontSize: size * 0.4,
           boxShadow: ring
-            ? `0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
+            ? // The letter's disc wears its hairline here too: on its own surface's colour the disc had no edge and read as half a circle.
+              `inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent), 0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
             : "inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent)",
         }}
       >

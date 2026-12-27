@@ -1,0 +1,87 @@
+# Promo edit 8, "Facing East": the record
+
+Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study is done; the board of stills comes next, and he sees it before any film.
+
+## His words
+
+Typed in the Overseer's chat, and passed on from there. None was typed in this chat.
+
+- 2026-12-27, 00:41 UTC: "make a purify Eastern Orthodox edit with this style and audio", with the link tiktok.com/t/ZPFguNfYU/.
+- About 00:55 UTC, asked whether it should open on how an Orthodox Christian is laid to rest, with the Resurrection as the drop: "yes to both and keep going For the edit, just keep it like very similar style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions. Similar to that." ("Both" is that opening and a question of the shop's.)
+
+So the opening is settled, the look is the reference's (dark, cold, near black and white), and the joins are clean.
+
+## The reference, measured
+
+@doser.vfx, "ghost" (tiktok.com/@doser.vfx/video/7722633265714089246), put up on 2026-12-23: an edit of a war game, 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git.
+
+`analyze.py` counts 16 cuts. **Read by eye there are about 45 shots after the drop**, and two seconds in which every single frame is treated another way.
+
+### 0 to 8.15 s: one picture, and the words (frames 0 to 162)
+
+- One picture for the whole of it: a white mask like a skull on black. It comes out of the dark in grains and flakes and fills in slowly, the right side last. It draws back about 0.115% a frame and turns about one degree in all.
+- The words arrive one at a time, very small and white, wide apart across the middle, and the line is centred again each time a word joins it: 36 px letters, about 160 px from word to word, a second line 35 px under the first.
+- Two words are large and heavy, GHOST (0.60 s) and HOME (6.60 s): one frame with the letters closed up, then open, then spreading. They change between solid and a thin outline every three frames, then the letters tumble and are gone. The small words break into thin curved pieces.
+
+| Second | What arrives |
+|---|---|
+| 0.20 | in the |
+| 0.40, 0.50 | event, a |
+| 0.60 | **GHOST** |
+| 1.05, 1.20 | is, killed (second line) |
+| 2.55 to 3.90 | his remains, are, placed, faced, down |
+| 5.00 to 5.45 | with his, head, pointed |
+| 5.80 to 6.40 | in the, direction, of, his (second line) |
+| 6.60 | **HOME** |
+| 7.65 to 8.45 | his, weapon, next, to, him. This line stays over the pictures until about 10.3 s |
+
+### 8.15 to 10.6 s: the drop (frames 163 to 211)
+
+One treatment to each frame, on seven short shots of soldiers: the words cut in thin slices, a burst from the centre with the colours parting, bands torn sideways, a pale negative on a scratched plate, a film's leader with turned digits, noise from a tape, a hard black and white, dots, a light leak, a liquid, pixels sorted down to white, a white card with black marks, thin etched lines on black, white engraved waves, a blue print in a film's frame, a radial blur, rows of dots, scan lines, a shipping label.
+
+### 10.6 to 26.15 s: the shots (frames 212 to 522)
+
+Shots of a quarter of a second to two seconds. What makes the look, again and again:
+
+- a focus that comes in on one detail and holds (a patch on a sleeve, 10.90 to 11.30);
+- one bright frame inside or at the head of a shot (11.50, 12.25, 14.20, 15.75, 16.30, 17.55, 23.70);
+- a silhouette coming out of light (11.85), and a dissolve from one picture to the next (19.65, 21.55);
+- one frame in hard black and white, in dots, as a negative or in lines, inside a clean shot;
+- panels: two pictures sliding in, tilted (14.10), then two stacked and held for a second (14.35), pushed out by the next (15.30);
+- black, then one face held in the dark with only its eyes lit (18.45 to 19.20);
+- four short warm shots in a cold film (24.15, 24.40, 24.90 s and a light on the horizon at 11.60);
+- a sideways or slanted smear twice (20.20, 22.15). **Ours has neither.**
+
+Held shots move at one steady speed, most between 0.1% smaller and 2.3% larger a frame. Blacks are lifted to about RGB 13, 14, 17, middle greys lean blue (82, 98, 108), and whites stop at about 229, 244, 246.
+
+### 26.15 to 28.65 s: the end (frames 523 to 572)
+
+The maker's name, small, at the centre, blown apart by white lines and smoke; one white frame with the name in black; then the mask again as smoke, white and blue, thinning while a deep red flows in from the right.
+
+## The sound
+
+**Nobody has heard it: it is measured, and read by speech models on this machine.**
+
+- **The beat:** 121.8 a minute, a bar of 1.97 s. The drop is at 8.458 s, and the bars after it begin at 10.43, 12.39, 14.36, 16.33, 18.30, 20.27, 22.24, 24.22 and 26.18 s. Nearly every shot read by eye begins on a hit or one frame before it. Sixteenths run through the first bar after the drop and through the last. The music stops at about 26.1 s and only a tail is left.
+- **The voice in the opening says what is written on the screen.** Two speech models that have nothing in common agree on it (faster-whisper small.en, and a letter-by-letter model, wav2vec2): "In the event a ghost is killed, his remains are placed face down, with his head pointed in the direction of his home, his weapon next to him." Each word is on the screen within about a tenth of a second of being said.
+- **It goes on after the drop, and none of that is on the screen:** "We do it this way, so that when our fallen are taken to the other side, they can watch over us and keep an eye on our enemy." (10.5 to 17.3 s); "Dad was gone, nothing could change that." (19.0 to 21.4 s); "But Logan and I, we were still here." (22.8 to 25.2 s). It is the game's own story, and it fills about 16 of the 28.6 seconds. **So the sound cannot be used whole under ours.**
+- **The voice comes off the music, cleanly, on this machine**, with free tools (Demucs, and BS-Roformer as a second and unlike it). In the music either one leaves, the speech model hears no word at all, and in the voice it takes away the same model hears every one. The music is no louder where he speaks than between his words. Judged by measurement and by a model, not by ear.
+- **What that leaves:** without the voice the first eight seconds are very quiet (the bed lies at about -25 dB, the voice at about -16). From the drop on nothing is missing.
+- The file's three sound tracks are one and the same. Its peaks stand above full scale, so ours is held under it.
+
+What can be done with the sound, for him to choose: **the music alone, with our words on the screen**, which the board is drawn for; or his own voice reading our lines, recorded on his phone and set on the same times, which is nearer to the reference. Not advised: the sound as it is. A machine's voice is not offered.
+
+## The opening, and where each line stands
+
+Our own words, in the reference's rhythm. **A priest reads them before he posts.**
+
+| We say | Where it stands |
+|---|---|
+| that he is laid facing the east | Archpriest D. Sokolof, *A Manual of the Orthodox Church's Divine Services* (New York and Albany, 1899): "the coffin is lowered into the grave, facing the East, to signify that the deceased is going towards the Orient of life everlasting, to await the second coming of Christ, the Sun of Truth." |
+| that he rises facing Christ | *The A to Z of the Orthodox Church* (Prokurat, Golitzin, Peterson), "Burial Practices": the deceased was, and still is, "buried facing the east so that he may arise facing Christ on the day of the general resurrection". The Overseer's find, read here too: azbyka.ru/otechnik/world/the-a-to-z-of-the-orthodox-church/97 |
+| why Christ comes from the east | Matthew 24:27, and St. John of Damascus on it, *Exact Exposition* IV.12, in the app: "As the lightning cometh out of the East and shineth even unto the West, so also shall the coming of the Son of Man be. So, then, in expectation of His coming we worship towards the East." |
+| that the Cross is in his hands | Archpriest Seraphim Slobodskoy, *The Law of God* (Jordanville), "On the burial of the departed": "На руки его полагается крест или какая-либо икона, в знак веры умершего во Христа" (on his hands is laid a cross or some icon, as a sign of the faith of the departed in Christ). The same page has him lowered into the grave "лицом к востоку" (facing the east). azbyka.ru/otechnik/Serafim_Slobodskoj/zakon-bozhij/275 |
+
+**What the priest should know of that last line:** the two older manuals name an icon for a layman, and a cross for a bishop or a priest: "In the hands is placed an ikon of the Savior or of some Saint" (Sokolof); "a cross is generally placed in the hands of a dead Bishop or Priest" (Hapgood, *Service Book*, 1922, Appendix B). *The Law of God* names either, for any Christian.
+
+Also found, and kept for the edit: the dead man's band on his brow, "as a warrior of Christ" (Sokolof), "like a warrior who has won a victory" (Hapgood); St. Basil, *On the Holy Spirit* 27.66, in the app, that in facing east "we are seeking our own old country, Paradise"; St. Gregory the Theologian, *Second Oration on Easter*, in the app: "The gates of hell are opened, and death is destroyed".

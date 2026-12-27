@@ -105,7 +105,8 @@ export function ProductGallery({
       <div
         ref={trackRef}
         onScroll={onScroll}
-        // The same lit vitrine as the cards (.shop-vitrine, app/globals.css).
+        // The same flat plate as the cards (.shop-vitrine, app/globals.css), and no shadow behind the piece: with no light
+        // behind it, a shadow is a dark pool of its own.
         className="shop-vitrine flex snap-x snap-mandatory overflow-x-auto rounded-2xl ring-1 ring-inset ring-paper/[0.07] no-scrollbar"
         aria-label={t("shop.productImages")}
       >
@@ -126,7 +127,7 @@ export function ProductGallery({
                 fill
                 priority={i === 0}
                 sizes="(min-width: 768px) 560px, 100vw"
-                className="object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-10"
+                className="object-contain p-5 md:p-10"
               />
             </div>
           ),

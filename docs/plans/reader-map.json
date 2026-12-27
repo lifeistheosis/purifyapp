@@ -650,7 +650,7 @@
         "does": "The Psalter by kathisma, the four Gospels a chapter a day and Proverbs in a month, with your place kept and your streak counted."
       },
       "readers": 1112,
-      "differentWeeks": 530,
+      "differentWeeks": 670,
       "differentPages": 15,
       "weeks": [
         {
@@ -676,7 +676,7 @@
         "does": "The Psalter by kathisma, the four Gospels a chapter a day and Proverbs in a month, with your place kept and your streak counted."
       },
       "readers": 8896,
-      "differentWeeks": 472,
+      "differentWeeks": 598,
       "differentPages": 14,
       "weeks": [
         {
@@ -702,7 +702,7 @@
         "does": "The great events told step by step, with a map that moves to each place as you read."
       },
       "readers": 2224,
-      "differentWeeks": 260,
+      "differentWeeks": 350,
       "differentPages": 12,
       "weeks": [
         {
@@ -728,7 +728,7 @@
         "does": "See the passages a verse echoes across both Testaments, the Psalms and the prophets among them, with their words beside it, and open any of them in one tap."
       },
       "readers": 2224,
-      "differentWeeks": 292,
+      "differentWeeks": 342,
       "differentPages": 15,
       "weeks": [
         {
@@ -815,7 +815,7 @@
       "id": "newcomer",
       "plus": null,
       "readers": 5460,
-      "differentWeeks": 260,
+      "differentWeeks": 350,
       "differentPages": 13,
       "weeks": [
         {
@@ -1050,7 +1050,7 @@
   "count": {
     "readers": 30024,
     "noRoad": 3336,
-    "weeks": 2897,
+    "weeks": 3393,
     "faults": 0
   }
 }

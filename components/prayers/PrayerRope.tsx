@@ -206,7 +206,8 @@ export function PrayerRope() {
               {done ? <RopeEndLines /> : null}
             </div>
           </div>
-          <div data-rope-controls="" className="pointer-events-auto flex flex-col items-start pe-24">
+          {/* The controls alone take a tap: the room beside them is the rope's, as the whole field is. */}
+          <div data-rope-controls="" className="flex flex-col items-start pe-24 [&>*]:pointer-events-auto">
             <PrayWith className="flex-wrap" ask={false} />
             <button
               type="button"

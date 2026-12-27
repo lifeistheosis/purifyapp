@@ -81,6 +81,17 @@ describe("the parts", () => {
     expect(html).toMatch(/aria-pressed="false"[^>]*>Now</);
   });
 
+  // Traffic's seven names are wider than a phone. Opened by the search, a link or a reload, Screens and In use were lit
+  // past the row's edge (seen 2026-12-26 in the admin's Traffic).
+  it("slide a row that scrolls to its lit name, at once as it opens and gliding after", () => {
+    const parts = read("components/admin/daily/parts.tsx");
+    expect(parts).toContain('return scroll ? <div ref={row} className="adm-seg-scroll -mx-1 px-1">');
+    expect(parts).toMatch(/if \(name\.left < at\.left \|\| name\.right > at\.right\) \{/);
+    expect(parts).toMatch(/el\.scrollTo\(\{ left, behavior: opened\.current \? scrollBehavior\(\) : \("instant" as ScrollBehavior\) \}\)/);
+    // The row alone moves: scrollIntoView would bring the page along.
+    expect(parts).not.toContain("scrollIntoView(");
+  });
+
   it("mark an estimate with a dashed line and the word", () => {
     const html = renderToStaticMarkup(createElement(Est, null, "$5,450"));
     expect(html).toContain('class="adm-est"');

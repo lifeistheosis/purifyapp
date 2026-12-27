@@ -18,6 +18,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { mainWebKey, REF } from "../lib/main-web-key.mjs";
 import { gateSwitches } from "../lib/store-switches.mjs";
 
 const argv = process.argv.slice(2);
@@ -29,8 +30,6 @@ const PLATFORM = flag("--platform") ?? "android";
 const CWD = path.resolve(flag("--cwd") ?? process.cwd());
 const DRY = argv.includes("--dry");
 const DIRTY = argv.includes("--allow-dirty");
-const SITE = "https://purifyapp.net";
-const REF = "avbqyvjgcrucjwevwixt"; // the main web's project (AGENTS.md)
 
 const head = spawnSync("git", ["-C", CWD, "rev-parse", "--short=9", "HEAD"], { encoding: "utf8" }).stdout.trim();
 const dirty = spawnSync("git", ["-C", CWD, "status", "--porcelain", "--untracked-files=no"], { encoding: "utf8" }).stdout.trim();
@@ -51,31 +50,6 @@ function releaseSwitches() {
     `JULY_GROUPS_GO ${read("lib/campaigns/julyRows.ts", /export const JULY_GROUPS_GO[^=]*=\s*(\w+)/)}`,
     `CARE_NOTE_SEND ${read("lib/campaigns/careOn.ts", /export const CARE_NOTE_SEND[^=]*=\s*(\w+)/)}`,
   ];
-}
-
-/** The main web's public address and anon key, from its own scripts; refused unless the anon role of its project. */
-async function mainWebKey() {
-  const html = await (await fetch(`${SITE}/`)).text();
-  const chunks = [...new Set(html.match(/\/_next\/static\/chunks\/[^"']+\.js/g) ?? [])];
-  let url = null;
-  let key = null;
-  for (const c of chunks) {
-    const js = await (await fetch(SITE + c)).text();
-    url ??= js.match(/https:\/\/[a-z0-9]{20}\.supabase\.co/)?.[0] ?? null;
-    for (const jwt of js.match(/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g) ?? []) {
-      let p = null;
-      try {
-        p = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"));
-      } catch {
-        continue;
-      }
-      if (p.role && p.role !== "anon") throw new Error(`refused: the main web's scripts carry a key with the role ${p.role}; only the anon role is read`);
-      if (p.role === "anon" && p.ref === REF) key = jwt;
-    }
-    if (url && key) break;
-  }
-  if (!url || !key || !url.includes(REF)) throw new Error("the main web's public address and anon key were not found in its own scripts");
-  return { url, key };
 }
 
 console.log(`The gate's export for ${PLATFORM}, cut from ${head}${dirty ? " (not clean)" : ""} in ${CWD}, with the store workflow's own switches:`);

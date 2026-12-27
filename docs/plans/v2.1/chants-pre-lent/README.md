@@ -46,7 +46,19 @@ On his PC, as before (`docs/chants/ADDING-A-CHANT.md`, step 1):
 2. `node Homebase/tools/r2/upload.mjs <that folder> chants --dry`, read what it would put, then the same without `--dry`.
 3. Tell the chat the slug and the id of each.
 
-The risk he has accepted for every chant stands: the recordings are not licensed, and a holder may ask for one to be taken down (CLAUDE.md, "Chant words as sung").
+## The letters, and what they promise
+
+He chose recordings on December 26, 2026, and a letter asking permission stands ready for each owner whom we can name, for him to send himself. The letters and the list are on his private page (`asks/chants` leads to it): its store keeps his choices (`answers`) and what he has sent (`sent`). No owner is named in this repository.
+
+Whoever lands a chant keeps what the letter says:
+
+- An owner who was asked and has not answered has not said yes. (For the chants before these he took the risk of recordings whose owners were not asked. These are asked, so to go ahead without an answer would be his decision alone.) What was granted goes into `docs/licensing/audio-provenance.md`, in the owner's words.
+- The file is the one the owner sends or points to. Nothing is taken from YouTube.
+- Free to hear, in the app and on the website, with the choir or the singer named beside it as they wish. The letter tells them that keeping a chant on the phone is part of Plus.
+- **Never in an advert, a promo video or on a store's page.**
+- Down the same day, if they ever ask.
+
+His rules on recordings are in `docs/plans/v2.1/chants-list.md`.
 
 ## What follows here, once a recording is up
 

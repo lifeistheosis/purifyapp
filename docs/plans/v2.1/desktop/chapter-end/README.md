@@ -1,0 +1,105 @@
+# A chapter's own end, built for the website
+
+**DONE, and waits for a fresh checker** (2026-12-27). It is one patch, on no branch's code and nowhere live. The chat that built it does not approve it.
+
+His yes and the plan, with the reason for each choice: `docs/plans/chapter-end/README.md`. The round it goes up in: `../README.md`, round 2.
+
+| Here | What it is |
+|---|---|
+| `chapter-end.patch` | All of it: `git apply --3way docs/plans/v2.1/desktop/chapter-end/chapter-end.patch`. No new address, no route, no database |
+| `img/` | Before and after on a phone and a computer, the harder ends, the moment, and the app's own screens |
+| `kept/` | The two pieces that leave, as they stood, for the Vault (its entry is made when it goes live) |
+| `tools/` | The measures below. Each reads the copy's folder from `B` |
+
+## What a reader sees
+
+- **The chapter closes as it opened:** our cross, "John 1", "Chapter read" (`img/phone-before-after.jpg`, `img/computer-before-after.jpg`). It is drawn once, as the reader comes to it (`img/moment.jpg`).
+- **One way on:** the next chapter's name and its first words, without a box. A tap opens it, and so does reading on past the end. While the end is held, the quiet line comes up to full ink.
+- **The first time,** one line says that scrolling on opens the next chapter. Once a pull has carried the reader on, it is gone.
+- **What leaves:** "Continue reading", "Next chapter", the "Previous chapter" card, the row of books, and the half screen that named the next chapter a second time.
+- "v 51 of 51" goes quiet at the end, and Community's row names the book in the reader's language.
+
+## The pull, held to today's
+
+`lib/reader/pullOnward.ts` is not touched. Its listener is moved out as it stood (`lib/reader/usePullOnward.ts`), with the same hold of 450 ms. Measured on two production builds side by side.
+
+| At the end of John 1 | Today | New |
+|---|---|---|
+| Phone: a pull held, a pull let go, 20 px and let go | opens | opens |
+| Phone: a swipe that runs out at the end, a tap, a drag the other way, a pull and back up | stays | stays |
+| "Keep scrolling" off, a pull held | stays | stays |
+| Computer: one notch, PageDown, Space | opens | opens |
+| Computer: a glide that runs out, a notch up, ArrowUp, End from above | stays | stays |
+| From the first move to the new address, phone | 538 to 561 ms | 545 to 576 ms |
+| The same, computer | 551 to 598 ms | 539 to 597 ms |
+
+- **On a phone the new one reads up to one screen frame later.** Under the same conditions the two are 538 to 552 and 545 to 558 ms. Why a frame at times falls differently is not explained; two guesses were tried and were wrong.
+- While the ink comes up, a touch is answered one frame later than today. The screen keeps 60 frames a second, and nothing moves under the finger there.
+- The ink first came up by colour. That cost about 25 ms, so it comes by opacity now. **Do not turn it back into a colour.**
+
+## The page
+
+Smaller in every chapter measured, with its one new line in it, for the old cards are gone. Bytes of HTML, before and after:
+
+| | Before | After | Zipped |
+|---|---|---|---|
+| John 1 (long) | 1,849,390 | 1,848,423 | 17 fewer |
+| Psalm 118 (the longest) | 1,357,945 | 1,356,820 | 39 fewer |
+| Psalm 116 (the shortest) | 149,976 | 148,897 | 51 fewer |
+| Revelation 22 | 274,186 | 273,959 | 59 more |
+| Genesis 1 | 582,967 | 582,824 | 53 more |
+
+**Links:** every address in a link of the old page is in the new one, in all seven chapters compared. None lost, none new.
+
+## Found on the way, and mended
+
+**On a tablet in the apps the old half screen did two quiet jobs.** Without it the last verses of Revelation 22 could not come up to where the place is kept ("v 19 of 21"), and Psalm 116 fitted on one screen, so its first swipe opened Psalm 117. A screen taller than 1,000 px in the apps now has a least height for both (`app/globals.css`, "A chapter's room"). No phone is that tall, and the website has its footer there.
+
+## Every state
+
+| State | Seen |
+|---|---|
+| The last chapter of a book | Luke 24 leads to John 1 |
+| Revelation 22 | The finish, no way on, and a pull does nothing |
+| A long name | 1 Thessalonians 5 in Greek at 360 wide: two lines, nothing cut |
+| A plan's day | The finish, and its own bar holds the way on. A pull does nothing |
+| The day's readings | None of it shows. A pull does nothing |
+| A downloaded Bible | Its own words in Greek and Arabic. On the website its next book gives the name alone (Russian, Luke 24) |
+| A licensed translation | The name alone, and the next chapter opens in the same translation. Tried with a stand-in for API.Bible: these are switched off on the live website |
+| "Keep scrolling" off | A tap only, and no hint |
+| Less motion | It is simply there. The pull still opens |
+| A computer | The wheel, PageDown, Space, the arrows, and Enter on the way on |
+| Back | John 1 opens again with its end whole |
+
+## Checked
+
+On the final code, December 27: types 0 errors, lint 0 errors, the whole unit suite (18,852 passed, 10 skipped, none failed), the website's build and the Android export.
+
+- **`checkMock` with pixels,** the finish and the way on, at 390, 800, 1032 and 1440 wide, English and Arabic, John 1 and Luke 24, on the seven palettes; with Revelation 22, the long Greek name and an Arabic Bible: 0 failures. By eye: only the app's own parts, one new line of words, no Plus, and the verses are the Bible's own.
+- **The export's own walk,** the 24 sections that open the Bible (1 to 4, 8, 11 to 13, 21, 23, 27, 33, 35, 40, 43, 44, 47, 50, 53, 54, 56, 64, 74, 78): 748 checks, none failed. The kept place, listening, notes, marks, copying and focus are among them.
+- **In that export,** the pull and the last verse on phones and tablets (`tools/app.mjs`), Psalm 116 on a tablet among them.
+
+**Not checked:**
+- The feel on a real phone and with a real trackpad. Chromium alone was used, never Safari.
+- Listening, notes, marks and copying on the website itself: they were walked in the app's export, which has the same reader.
+- Community's row on the website: it is off in this build. It was seen in the app's, in English and Arabic.
+- What a page change inside the website loads. The app's page for John 1 is 29 KB, under its limit of 40.
+- The Plus looks: only the seven palettes were tried on the built page. The drawing passed on all 22.
+
+## For the checker, and for later
+
+- **It lies beside the others:** laid last, after the six patches that wait in `..` on December 27 (the gift's two, the profile, the first steps, the shop, the ten saints), without a clash. The tree of all of them together was not built.
+- **Item 8 of the plan is not here:** a History story's end. It needs its own "read" line in 21 languages and a picture he has not seen. `components/reader/ReadingFinish.tsx` takes it as it is.
+- Four strings have no use now and stay in every language: `bible.nextChapter`, `bible.previousChapter`, `bible.nextBookFirstChapter`, `bible.jumpBetweenBooks`.
+- `pullOnward.ts` still names KeepScrolling in a comment, since it was not to be touched.
+- **The risk:** a reader used to the "Previous chapter" card looks for it at first. The bar's arrow goes there.
+
+## Every file touched
+
+**New:** `components/bible/ChapterEnd.tsx` · `components/reader/ReadingFinish.tsx` · `components/reader/WayOn.tsx` · `lib/bible/__tests__/chapterEnd.test.ts` · `lib/bible/firstWords.ts` · `lib/reader/usePullOnward.ts`
+
+**Changed:** `app/(app)/bible/[book]/[chapter]/page.tsx` · `app/globals.css` · `components/bible/ChapterDiscussions.tsx` · `components/bible/ChapterScreen.tsx` · `components/bible/ChapterVerseStatus.tsx` · `components/saints/KeepReading.tsx` · `lib/bible/__tests__/chapterDiscussionsArrival.test.ts` · `lib/bible/__tests__/firstTime.test.ts` · `lib/bible/firstTime.ts` · `lib/build/__tests__/rootFrame.test.ts` · `lib/onboarding/__tests__/dayFrame.test.ts` · `lib/reader/__tests__/pullOnward.test.ts` · `lib/ui/__tests__/fillsFromStart.test.ts` · `lib/ui/__tests__/touchTargets.test.ts` · `scripts/export-walk.mjs` · `scripts/first-open.mjs`
+
+**All 21 of** `lib/i18n/messages/*.json`: one line, `bible.chapterRead`, right after `bible.discussedTitle`. In `app/globals.css` each rule stands beside its own family, none at the end.
+
+**Removed:** `components/bible/ChapterPager.tsx` · `components/bible/KeepScrolling.tsx`

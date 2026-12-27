@@ -1,5 +1,5 @@
 diff --git a/app/(app)/account/(signed)/layout.tsx b/app/(app)/account/(signed)/layout.tsx
-index 5253a7f0..6dc42c9d 100644
+index 3bde07cb0..6dc42c9de 100644
 --- a/app/(app)/account/(signed)/layout.tsx
 +++ b/app/(app)/account/(signed)/layout.tsx
 @@ -1,11 +1,7 @@
@@ -46,7 +46,7 @@ index 5253a7f0..6dc42c9d 100644
 -                    className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors"
 -                  >
 -                    <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
--                    <T k="ui.backToChooser" />
+-                    <T k="common.back" />
 -                  </Link>
 -                </div>
 -                <AccountTabs />
@@ -59,7 +59,7 @@ index 5253a7f0..6dc42c9d 100644
        </section>
 diff --git a/components/account/AccountFrame.tsx b/components/account/AccountFrame.tsx
 new file mode 100644
-index 00000000..569136ca
+index 000000000..569136cae
 --- /dev/null
 +++ b/components/account/AccountFrame.tsx
 @@ -0,0 +1,62 @@
@@ -126,7 +126,7 @@ index 00000000..569136ca
 +  );
 +}
 diff --git a/components/account/AccountTabs.tsx b/components/account/AccountTabs.tsx
-index a7d5dcff..6dcb8edf 100644
+index a7d5dcff3..6dcb8edf2 100644
 --- a/components/account/AccountTabs.tsx
 +++ b/components/account/AccountTabs.tsx
 @@ -13,7 +13,7 @@ import { Lampada } from "@/components/ui/icons/Lampada";
@@ -161,7 +161,7 @@ index a7d5dcff..6dcb8edf 100644
                    active
                      ? "bg-paper/[0.09] text-paper"
 diff --git a/components/community/CommunityAvatar.tsx b/components/community/CommunityAvatar.tsx
-index cd6eaaff..0ff8e93c 100644
+index db094dbf5..bfc2259c0 100644
 --- a/components/community/CommunityAvatar.tsx
 +++ b/components/community/CommunityAvatar.tsx
 @@ -68,7 +68,8 @@ export function CommunityAvatar({
@@ -175,7 +175,7 @@ index cd6eaaff..0ff8e93c 100644
          }}
        >
 diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
-index 723563e6..023f3391 100644
+index 5d35d54a1..a5fb8734f 100644
 --- a/components/community/profile/ProfileCard.tsx
 +++ b/components/community/profile/ProfileCard.tsx
 @@ -185,6 +185,7 @@ export function ProfileFace({
@@ -205,7 +205,7 @@ index 723563e6..023f3391 100644
          decoration={profile.cosmetics.decoration}
          className={celebrating ? "rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_0_28px_6px_rgb(255_255_255/0.3)]" : undefined}
 diff --git a/components/profile/AccountSettingsLinks.tsx b/components/profile/AccountSettingsLinks.tsx
-index 9938a117..c0481f4a 100644
+index b4fb8e7c7..26579b39f 100644
 --- a/components/profile/AccountSettingsLinks.tsx
 +++ b/components/profile/AccountSettingsLinks.tsx
 @@ -8,7 +8,11 @@
@@ -248,7 +248,7 @@ index 9938a117..c0481f4a 100644
  }
 diff --git a/components/profile/KeepTray.tsx b/components/profile/KeepTray.tsx
 new file mode 100644
-index 00000000..8269ae9a
+index 000000000..8269ae9a6
 --- /dev/null
 +++ b/components/profile/KeepTray.tsx
 @@ -0,0 +1,19 @@
@@ -272,7 +272,7 @@ index 00000000..8269ae9a
 +  );
 +}
 diff --git a/components/profile/PatronChooser.tsx b/components/profile/PatronChooser.tsx
-index b3c31f50..736176d4 100644
+index b3c31f504..736176d4b 100644
 --- a/components/profile/PatronChooser.tsx
 +++ b/components/profile/PatronChooser.tsx
 @@ -106,8 +106,11 @@ export function PatronChooser({
@@ -347,7 +347,7 @@ index b3c31f50..736176d4 100644
            </div>
          }
 diff --git a/components/profile/PatronSaintPicker.tsx b/components/profile/PatronSaintPicker.tsx
-index a9efa1df..46b7dfa3 100644
+index a9efa1df5..46b7dfa3a 100644
 --- a/components/profile/PatronSaintPicker.tsx
 +++ b/components/profile/PatronSaintPicker.tsx
 @@ -101,12 +101,12 @@ export function usePatronChoice(): PatronChoice {
@@ -387,7 +387,7 @@ index a9efa1df..46b7dfa3 100644
    );
  }
 diff --git a/components/profile/ProfileTabClient.tsx b/components/profile/ProfileTabClient.tsx
-index 6e829b96..6d991913 100644
+index 6e829b965..6d9919131 100644
 --- a/components/profile/ProfileTabClient.tsx
 +++ b/components/profile/ProfileTabClient.tsx
 @@ -2,18 +2,15 @@
@@ -462,7 +462,7 @@ index 6e829b96..6d991913 100644
      </>
 diff --git a/components/profile/ReaderCard.tsx b/components/profile/ReaderCard.tsx
 new file mode 100644
-index 00000000..f58ae351
+index 000000000..f58ae3518
 --- /dev/null
 +++ b/components/profile/ReaderCard.tsx
 @@ -0,0 +1,74 @@
@@ -542,7 +542,7 @@ index 00000000..f58ae351
 +}
 diff --git a/components/profile/YourLife.tsx b/components/profile/YourLife.tsx
 new file mode 100644
-index 00000000..aa84bc0b
+index 000000000..aa84bc0bd
 --- /dev/null
 +++ b/components/profile/YourLife.tsx
 @@ -0,0 +1,127 @@
@@ -674,7 +674,7 @@ index 00000000..aa84bc0b
 +  return <ChevronLeft size={12} aria-hidden className="-scale-x-100 opacity-60 rtl:scale-x-100" />;
 +}
 diff --git a/components/settings/ChurchRow.tsx b/components/settings/ChurchRow.tsx
-index 5aac4ee3..7fec3cd8 100644
+index 5aac4ee39..7fec3cd84 100644
 --- a/components/settings/ChurchRow.tsx
 +++ b/components/settings/ChurchRow.tsx
 @@ -62,7 +62,12 @@ export function ChurchRow() {
@@ -747,7 +747,7 @@ index 5aac4ee3..7fec3cd8 100644
    );
  }
 diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
-index 1a8b1033..07246f8e 100644
+index 1a8b10337..07246f8e7 100644
 --- a/components/you/KeptShelf.tsx
 +++ b/components/you/KeptShelf.tsx
 @@ -31,6 +31,7 @@ import { verseOf } from "@/components/saved/SavedRow";
@@ -842,7 +842,7 @@ index 1a8b1033..07246f8e 100644
          href={href}
          data-kept={data}
 diff --git a/components/you/KeptVerse.tsx b/components/you/KeptVerse.tsx
-index 4d235068..f9a76d11 100644
+index 4d235068d..f9a76d11d 100644
 --- a/components/you/KeptVerse.tsx
 +++ b/components/you/KeptVerse.tsx
 @@ -65,9 +65,12 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
@@ -916,7 +916,7 @@ index 4d235068..f9a76d11 100644
            <div className="you-verse-foot mt-2.5 flex border-t border-paper/[0.08]">
              <button type="button" data-you-learn="" disabled={!words} onClick={() => learn.practise(item)} className={HALF}>
 diff --git a/components/you/PickUpCard.tsx b/components/you/PickUpCard.tsx
-index e9b1bf15..36e947e8 100644
+index e9b1bf15d..36e947e82 100644
 --- a/components/you/PickUpCard.tsx
 +++ b/components/you/PickUpCard.tsx
 @@ -240,6 +240,59 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
@@ -981,7 +981,7 @@ index e9b1bf15..36e947e8 100644
    useCoversVersion();
 diff --git a/components/you/useYourKeeping.ts b/components/you/useYourKeeping.ts
 new file mode 100644
-index 00000000..29d1ef7c
+index 000000000..29d1ef7c8
 --- /dev/null
 +++ b/components/you/useYourKeeping.ts
 @@ -0,0 +1,49 @@
