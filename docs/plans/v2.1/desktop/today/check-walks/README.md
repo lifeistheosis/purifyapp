@@ -15,7 +15,7 @@ What `../check.md` and `../../bible-front/check.md` were looked at with, Decembe
 | `frames.mjs`, `miss.mjs`, `pics.mjs`, `markup.mjs`, `csp.mjs`, `lost.mjs` | Each frame as it opens; whether the script ever writes nothing, the page opened many times over; what a first visit fetches; the page as sent; the headers' reports; what is not found |
 | `truth.mjs`, `fasts.mjs` | The saint, the fast and the readings against the calendar's own page |
 | `words.mjs`, `others.mjs`, `arrive.mjs`, `whole.mjs` | What Today lost or won; the other pages that read the same hour; coming and going back; the whole page |
-| `tongues.mjs`, `palettes.mjs` with `contrast.py`, `keys.mjs`, `touch.mjs`, `icons.mjs`, `drawn.mjs` | Every language and width; each word's contrast on the picture of the page; the keys; the finger; the feasts' icons; pictures at twice the size |
+| `tongues.mjs`, `palettes.mjs` with `contrast.py` and `low.py`, `keys.mjs`, `touch.mjs`, `icons.mjs`, `drawn.mjs` | Every language and width; each word's contrast on the picture of the page; the keys; the finger; the feasts' icons; pictures at twice the size |
 | `bible.mjs` to `bible4.mjs`, `biblewalk.mjs`, `six.mjs`, `six2.mjs`, `last-bible.mjs` | The Bible's page: every link before and after, its readings, Begin, the reader's place, days of six readings, Back |
 | `guards.mjs <set> [tree]` | Breaks each guard once, sees it red, puts it back: `guards-today*.mjs`, `guards-greeting.mjs`, `guards-bible.mjs` |
 | `pw/` | The repository's own browser tests against each of the two trees |
