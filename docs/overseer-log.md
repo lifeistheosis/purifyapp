@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:20 · Updates · The Herald says Ready (`ed9d7f29b`): 2.1 goes without its two chants, at his yes to the note, and the front page's title counts as the website's own. Types 0 errors, 18,863 tests pass.
+- 08:22 · Overseer · App code is held until 2.1's commit is named. Two things still come: the names for the apps (being walked) and a kept tile's cut name (being built).
 - 08:10 · Overseer · **2.1's final build has begun**, a day early, since the week's last fifth is kept for it: session_01VuYTwZYnuFcnSo29xwUN3E (Updates, high effort). First the Herald's two NOs. The names for the apps fit the branch as it stands (types 0 errors, 18,893 tests pass) and go on at their checker's yes.
 - 08:00 · Checker · The first money mend (F-60) with its three small wishes: yes again, and nothing is left of what it had found. It waits for Ven's typed word: the new email "You already have Plus" and one line of `data.md`. Next it reads F-61.
 - 08:00 · Overseer · Every check ran on the second round as it stood at 07:53 (tree `4280d42d`): 19,361 tests pass, types and lint 0 errors, the store builds are served, the website builds. The one NO is the pages' dates, which are written last, on the final tree.

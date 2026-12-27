@@ -12,7 +12,7 @@ Written by the Overseer on December 27. Apple took one to two days for 2.0 (buil
 - **The gate finds a fault:** there is a day to mend it. The day moves before the gate does, as always.
 - Its first small job is the Herald's third NO (`home.heroH1`, below), so that he says yes to a note with nothing missing.
 
-**It began on December 27, 08:10 UTC:** session_01VuYTwZYnuFcnSo29xwUN3E, at high effort, first with the Herald's two NOs, which wait for nobody. The share sheet's word is on the branch (`c7f6fd53c`). The names for the apps were laid on a copy of the branch by the Overseer at 08:07 UTC (types 0 errors, 18,893 tests pass, lint 0 errors) and go on at their checker's yes. The Overseer lays on what still comes, holds everybody's app code when that chat asks, and pushes the two helper branches of steps 3 and 4 at Edgar's word, typed in the Overseer's chat.
+**It began on December 27, 08:10 UTC:** session_01VuYTwZYnuFcnSo29xwUN3E, at high effort, first with the Herald's two NOs, which wait for nobody. The share sheet's word is on the branch (`c7f6fd53c`). The names for the apps were laid on a copy of the branch by the Overseer at 08:07 UTC (types 0 errors, 18,893 tests pass, lint 0 errors) and go on at their checker's yes. **The Herald says Ready since 08:20 UTC** (`ed9d7f29b`), and everybody's app code is held since 08:22 UTC until the commit is named. The Overseer lays on what still comes, and pushes the two helper branches of steps 3 and 4 at Edgar's word, typed in the Overseer's chat.
 
 The website's rounds of `desktop/` keep clear of the day on which the final commit is named.
 
