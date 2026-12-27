@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+import { onPhoneLetters } from "@/lib/ui/phoneLetters";
+
 /** Beside the button a name keeps at least this size (px); one that can not takes a line of its own. */
 const BESIDE_MIN = 18;
 /** No name is drawn smaller than this. */
@@ -25,7 +27,7 @@ const MARK = 25;
  * word there ("St. Cathe / rine of"), in long languages and at larger letters.
  *
  * Measured before the paint, so the full size is never seen first, and again
- * when the row's width or the letters change.
+ * when the row's width, the letters or the phone's letter size change.
  */
 export function useNameFits(name: string, mark: boolean, on: boolean, patron: string | null = null) {
   const row = useRef<HTMLSpanElement>(null);
@@ -77,7 +79,9 @@ export function useNameFits(name: string, mark: boolean, on: boolean, patron: st
     });
     const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => line.clientWidth !== width && fit());
     watch?.observe(line);
+    const deaf = onPhoneLetters(fit);
     return () => {
+      deaf();
       gone = true;
       watch?.disconnect();
     };

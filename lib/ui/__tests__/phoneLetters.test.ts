@@ -1,5 +1,8 @@
 // The two bars at a phone's larger letters (lib/ui/phoneLetters.ts). Android multiplies every size of letters, one a
 // script sets too. No browser here: React's hooks are run by hand, and a word is as wide as its size makes it.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const at = vi.hoisted(() => ({ refs: [] as unknown[] }));
@@ -28,6 +31,8 @@ vi.mock("@/lib/ui/scrollAway", () => ({ useBarsAway: () => false }));
 
 import { MobileHeader } from "@/components/mobile/MobileHeader";
 import { MobileTabBar } from "@/components/nav/MobileTabBar";
+import { useNameFits } from "@/components/profile/nameFits";
+import { sayPhoneLetters } from "../phoneLetters";
 import { TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX, TAB_LABEL_MIN_PX, fitTabRow } from "../tabLabelFit";
 import { TITLE_MAX_PX, TITLE_MIN_PX, fitTitle } from "../titleFit";
 
@@ -40,6 +45,7 @@ beforeEach(() => {
   phone = 1;
   at.refs = [];
   vi.stubGlobal("getComputedStyle", (e: Drawn) => ({ fontSize: `${drawn(e)}px` }));
+  vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("document", {
     createRange: () => {
@@ -61,7 +67,8 @@ function title(wide: number, room: number) {
   };
   at.refs = [h1];
   MobileHeader({ title: "A word" });
-  return { set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 };
+  const now = () => ({ set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 });
+  return { ...now(), now };
 }
 
 describe("a title that even its smallest leaves cut", () => {
@@ -93,6 +100,16 @@ describe("a title that even its smallest leaves cut", () => {
     expect(bar(67.4, 50, "prayers")().aside).toBe(false);
     expect(bar(67.4, 44.81)().aside).toBe(false);
   });
+
+  it("follows a phone's letters there and back", () => {
+    const now = bar(67.4, 50, "prayers");
+    phone = 1.5;
+    sayPhoneLetters();
+    expect(now().whole).toBe(true);
+    phone = 1;
+    sayPhoneLetters();
+    expect(now().aside).toBe(false);
+  });
 });
 
 /** The five tabs' words, each as wide as given at 12px, on a phone `width` wide. */
@@ -113,7 +130,8 @@ function tabs(widths: number[], width: number) {
   });
   at.refs = [list];
   MobileTabBar();
-  return { row, set: props["--tab-label-size"], caps: labels.map((l) => l.style.maxWidth), size: drawn(labels[0]), widths: labels.map((l) => l.width()), left: list.style.fontSize };
+  const now = () => ({ row, set: props["--tab-label-size"], caps: labels.map((l) => l.style.maxWidth), size: drawn(labels[0]), widths: labels.map((l) => l.width()), left: list.style.fontSize });
+  return { ...now(), now };
 }
 
 const ROWS = [[35, 28, 50, 43, 21], [42.8, 38.6, 68.9, 62.6, 31.3], [35.7, 31.7, 67.4, 56.2, 23.5], [66.4, 28.6, 56.2, 39.8, 28.6]];
@@ -168,5 +186,43 @@ describe("the tab bar's words", () => {
       w.forEach((x, i) => expect(x + 2, `${widths[i]} at ${width}`).toBeLessThanOrEqual(parseFloat(caps[i])));
       for (let i = 1; i < w.length; i++) expect(row.pitch - w[i] / 2 - w[i - 1] / 2).toBeGreaterThanOrEqual(TAB_LABEL_GAP_PX - 1e-9);
     }
+  });
+});
+
+describe("a size changed in an iPhone's Settings while the app waits", () => {
+  const change = (times: number) => {
+    phone = times;
+    sayPhoneLetters();
+  };
+
+  it("reaches the title, and the tab bar, there and back", () => {
+    const top = title(78, 102.19);
+    const bar = tabs(ROWS[1], 390);
+    const before = [top.now().set, bar.now().set];
+    change(1.5);
+    expect(top.now().whole).toBe(true);
+    const { widths, caps } = bar.now();
+    widths.forEach((w, i) => expect(w + 2).toBeLessThanOrEqual(parseFloat(caps[i])));
+    change(1);
+    expect([top.now().set, bar.now().set]).toEqual(before);
+  });
+
+  it("reaches the long name on Profile, there and back", () => {
+    const box = (width: number) => ({ clientWidth: Math.round(width), getBoundingClientRect: () => ({ width }), dataset: {} });
+    const word = { style: { fontSize: "", width: "" } as Record<string, string>, own: () => "30", get offsetWidth() { return Math.round((140 * drawn(word)) / 30); } };
+    at.refs = [box(326.55), box(145.55), word];
+    useNameFits("Catherine", false, true);
+    expect(word.style.fontSize).toBe("");
+    change(1.5);
+    expect(word.offsetWidth).toBeLessThanOrEqual(145);
+    change(1);
+    expect(word.style.fontSize).toBe("");
+  });
+
+  it("reaches the kept shelf by itself, which has no number of its own beside the page's", () => {
+    const shelf = readFileSync(join(process.cwd(), "components/you/KeptShelf.tsx"), "utf8");
+    expect(shelf).toContain("h-[calc(130px*var(--letters,1))]");
+    // Only the website's shelf reads one for itself: the page there has none.
+    expect(shelf).toContain("ref={IS_STATIC_EXPORT ? undefined : readLetters}");
   });
 });

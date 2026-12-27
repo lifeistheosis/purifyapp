@@ -1,6 +1,6 @@
 // The Herald as a process and not a matter of taste (docs/HERALD.md; his word, 2026-12-25: "ensure the harold system is
 // objective and systemized so it's not just random try and figure it out process"). What is new is found by comparing
-// the two trees; each thing found is told by a line of the note or left out for one of four reasons; the note has one
+// the two trees; each thing found is told by a line of the note or left out for one of five reasons; the note has one
 // form and one order; and all of it opens on one day, by itself. 2.1 is why: its note was written from memory, left out
 // the new bell, and called a redrawn Calendar new.
 
@@ -52,7 +52,7 @@ describe("what is new is found, not remembered", () => {
   });
 });
 
-describe("each thing found is told, or has one of four reasons", () => {
+describe("each thing found is told, or has one of five reasons", () => {
   const items: NoteItem[] = [
     { title: "Prayer rope", text: "A knot for every Jesus Prayer.", href: "/prayers/prayer-rope" },
     { category: "library", text: "The bell is one list by day." },
@@ -78,7 +78,14 @@ describe("each thing found is told, or has one of four reasons", () => {
   it("holds this version's own, as `herald.mjs find` left it", () => {
     expect(Object.keys(checklist.found).length).toBeGreaterThan(0);
     expect(accountProblems(Object.keys(checklist.found), checklist.found as Accounts, own.items)).toEqual([]);
-    expect(Object.keys(NOT_TOLD)).toEqual(["few", "days", "off", "part"]);
+    expect(Object.keys(NOT_TOLD)).toEqual(["few", "days", "off", "part", "site"]);
+  });
+
+  // The front page's new title (2.1) is new, and the apps open on Today and never show that page.
+  it("lets what only the website has stand untold, with its why", () => {
+    const only = (why: string): Accounts => ({ ...good, "words:home.heroH1": { not: "site", why } });
+    expect(accountProblems([...ids, "words:home.heroH1"], only("The front page's title."), items)).toEqual([]);
+    expect(accountProblems([...ids, "words:home.heroH1"], only(""), items).join()).toMatch(/does not say why/);
   });
 });
 

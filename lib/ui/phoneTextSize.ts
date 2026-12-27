@@ -1,3 +1,5 @@
+import { phoneLetters, sayPhoneLetters } from "./phoneLetters";
+
 /**
  * The phone's own text size, in the iPhone and iPad apps (2.1, the fifty, 9,
  * his yes of 2026-12-14: "check every screen grows with the phone's
@@ -12,6 +14,9 @@
  * again: iOS's accessibility sizes reach three times, where the bars and the
  * cards stop holding their words. A smaller choice leaves the app as drawn, so
  * the 13px floor stands (lib/ui/__tests__/textFloor.test.ts).
+ *
+ * Android starts the page anew at another size. Here the page stands, so
+ * whoever works a size out is told when it has changed (./phoneLetters.ts).
  */
 export const IOS_BODY_PX = 17;
 export const MOST_TEXT_SCALE = 1.5;
@@ -27,17 +32,24 @@ export function followPhoneTextSize(): () => void {
   const apply = () => {
     const probe = document.createElement("span");
     probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "font: -apple-system-body; position: absolute; visibility: hidden; pointer-events: none;";
+    // At its own size: under the page's scale it was read already enlarged on each return, and enlarged again.
+    probe.style.cssText = "font: -apple-system-body; -webkit-text-size-adjust: 100%; position: absolute; visibility: hidden; pointer-events: none;";
     probe.textContent = "A";
     document.body.appendChild(probe);
     const px = parseFloat(getComputedStyle(probe).fontSize);
+    const root = document.documentElement;
+    const scale = Math.round(textScaleFor(px) * 100);
+    root.style.setProperty("-webkit-text-size-adjust", `${scale}%`);
+    root.dataset.textScale = String(scale);
+    // What the page really draws, never what was asked for: an iPad's web view leaves the letters as they are. A size
+    // worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
+    probe.style.cssText = "position: absolute; visibility: hidden; pointer-events: none;";
+    const letters = Math.round(phoneLetters(probe) * 100) / 100;
     probe.remove();
-    const scale = textScaleFor(px);
-    document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
-    document.documentElement.dataset.textScale = String(Math.round(scale * 100));
-    // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
-    if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
-    else document.documentElement.style.removeProperty("--letters");
+    const before = root.style.getPropertyValue("--letters");
+    if (letters > 1) root.style.setProperty("--letters", String(letters));
+    else root.style.removeProperty("--letters");
+    if (root.style.getPropertyValue("--letters") !== before) sayPhoneLetters();
   };
   apply();
   // A size chosen in Settings while the app was away is read on its return.

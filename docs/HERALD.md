@@ -10,9 +10,10 @@ out process" (2026-12-25).
 
 1. **Found, not remembered.** What is new is what the last store build did not have, found by comparing the two: a page
    that was not there, a family of words that was not there or grew by three, and each saint, story, work, chant and
-   prayer. Nobody lists it from memory. Each thing found is told, or is left out for one of four reasons, written down:
+   prayer. Nobody lists it from memory. Each thing found is told, or is left out for one of five reasons, written down:
    `few` (only a few readers have it), `days` (it stands for some days alone), `off` (switched off in this version),
-   `part` (part of how an update is told). "It is small" is not a reason.
+   `part` (part of how an update is told), `site` (only the website has it, and the note is the app's). "It is small" is
+   not a reason.
 2. **One list.** The version's note is the only thing written. The outlines, the numbers, the tour, the posts, the
    stores' texts and the letter's points are all made from it, so no two places can disagree.
 3. **One form.** Four parts, told apart by a fact and not by taste:

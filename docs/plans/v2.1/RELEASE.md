@@ -162,7 +162,7 @@ in the owner's words.
 
 ## If it goes wrong
 
-Way back: not recorded yet (node scripts/release.mjs back)
+Way back: 419bd40d13db3dcbac0a769f313d3a0591ad1b35 The website's rounds 2 and 3: Today opens on the hour, and a wider Purify on a computer
 
 The line above is the commit on `origin/main` that this push replaces.
 `node scripts/release.mjs back` writes it before the push and again after

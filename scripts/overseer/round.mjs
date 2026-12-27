@@ -2,8 +2,10 @@
 //   node scripts/overseer/round.mjs <round file>                prints the tree, what it is made of, and what main has that it lacks
 //   node scripts/overseer/round.mjs <round file> --at <folder>  puts it in a folder of its own, to build and to walk
 //   node scripts/overseer/round.mjs <round file> --is <commit>  says whether that commit is this very tree
+//   node scripts/overseer/round.mjs <round file> --recut        writes anew each patch that a fresh copy could not lay on; the tree stays the same
 //
 // A round file is { "base": a commit of the branch, "of": [what is laid on it, in order], "tree": its id once it is checked }.
+// "over" in place of "base": another round's file, whose base and whole list come first, so this one always stands on that as it is now.
 // "of" holds a patch's path, "-" and a patch's path to take that patch out, or "commit " and an id for one commit's own change.
 // It works in an index of its own: no file here is touched, and nothing is pushed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -12,13 +14,19 @@ import os from "node:os";
 import path from "node:path";
 
 const [file, flag, value] = process.argv.slice(2);
-if (!file || (flag && !["--at", "--is"].includes(flag)) || (flag && !value)) {
-  console.error("node scripts/overseer/round.mjs <round file> [--at <folder> | --is <commit>]");
+if (!file || (flag && !["--at", "--is", "--recut"].includes(flag)) || (["--at", "--is"].includes(flag) && !value)) {
+  console.error("node scripts/overseer/round.mjs <round file> [--at <folder> | --is <commit> | --recut]");
   process.exit(2);
 }
 const from = process.cwd();
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-const round = JSON.parse(fs.readFileSync(path.resolve(from, file), "utf8"));
+const stacked = (f) => {
+  const own = JSON.parse(fs.readFileSync(f, "utf8"));
+  if (!own.over) return own;
+  const under = stacked(path.join(root, own.over));
+  return { ...own, base: under.base, of: [...under.of, ...own.of] };
+};
+const round = stacked(path.resolve(from, file));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "round-"));
 process.on("exit", () => fs.rmSync(temp, { recursive: true, force: true }));
 // A work tree of its own too: a three-way apply writes a missing file out, even when told to keep to the index.
@@ -47,6 +55,7 @@ git("read-tree", base);
 console.log(`base   ${base.slice(0, 12)}  ${git("log", "-1", "--format=%cI", base)}`);
 
 let last = git("write-tree");
+const old = [];
 for (const entry of round.of) {
   const back = entry.startsWith("-");
   const commit = entry.startsWith("commit ") ? git("rev-parse", `${entry.slice(7)}^{commit}`) : null;
@@ -54,7 +63,7 @@ for (const entry of round.of) {
   const on = ["apply", "--cached", ...(back ? ["-R"] : [])];
   let how = "clean";
   if (!run(on, patch).ok) {
-    // The branch has moved under the patch: git may still know the file it was made from.
+    // What it was made from has moved. This copy may still know the old file, but a fresh one does not, and stops.
     how = "by three ways";
     const r = run([...on, "--3way"], patch);
     if (!r.ok) stop(`DOES NOT GO ON: ${entry}\n${r.err}`);
@@ -62,10 +71,16 @@ for (const entry of round.of) {
   const next = git("write-tree");
   if (next === last) stop(`CHANGES NOTHING: ${entry}`);
   console.log(`${back ? "less  " : "with  "} ${entry.replace(/^-/, "")}  ${git("diff", "--name-only", last, next).split("\n").length} files, ${how}`);
+  if (how !== "clean" && !commit) {
+    old.push(entry);
+    if (flag === "--recut" && !back) fs.writeFileSync(path.join(root, entry), run(["diff", "--binary", "--full-index", last, next]).raw);
+  }
   last = next;
 }
 const tree = last;
 console.log(`tree   ${tree}`);
+if (old.length && flag === "--recut") console.log(`Cut again, so that they go on in any copy. Run this once more, see the same tree, then commit them:\n  ${old.join("\n  ")}`);
+else if (old.length) console.log(`A FRESH COPY STOPS AT THESE, a checker's too. Cut them again with --recut:\n  ${old.join("\n  ")}`);
 
 const rows = git("diff", "--name-status", "--no-renames", main, tree).split("\n").filter(Boolean);
 const code = rows.filter((r) => !/\t(docs|\.claude)\//.test(r));

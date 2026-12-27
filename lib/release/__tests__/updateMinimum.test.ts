@@ -9,7 +9,7 @@ import { ownIds } from "@/lib/release/ahead.mjs";
 import { currentContentIds } from "@/lib/release/contentIds.server";
 import { listAkathists } from "@/lib/prayers/akathists";
 import { RULE_FILES } from "@/lib/prayers/library";
-import { bumpRefusal, minimumProgress, nextVersion, UPDATE_MINIMUM, type ContentIds } from "@/lib/release/updateMinimum";
+import { bumpRefusal, goesWithout, minimumProgress, nextVersion, UPDATE_MINIMUM, type ContentIds } from "@/lib/release/updateMinimum";
 import { SAINTS } from "@/lib/saints/saints";
 import { CURRENT_RELEASE as RELEASE } from "@/lib/appUpdate/release";
 import { contentIds, fromTree } from "../../../scripts/lib/content-ids.mjs";
@@ -54,7 +54,7 @@ describe("the minimum every update keeps", () => {
   it("refuses a bump short of it, and lets the update be made until then", () => {
     const short = minimumProgress(was, was);
     expect(bumpRefusal("2.0", "2.0", short)).toBeNull();
-    expect(bumpRefusal("2.1", "2.0", short)).toMatch(/saints 0 of 10.*chants 0 of 2.*history 0 of 2.*prayers 0 of 2/);
+    expect(bumpRefusal("2.2", "2.1", short)).toMatch(/saints 0 of 10.*chants 0 of 2.*history 0 of 2.*prayers 0 of 2/);
     const many = (n: number, p: string) => Array.from({ length: n }, (_, i) => `${p}${i}`);
     const enough: ContentIds = {
       saints: [...was.saints, ...many(10, "s")],
@@ -63,6 +63,32 @@ describe("the minimum every update keeps", () => {
       prayers: [...was.prayers, ...many(2, "p")],
     };
     expect(bumpRefusal("2.1", "2.0", minimumProgress(was, enough))).toBeNull();
+  });
+
+  // His yes of 2026-12-27 to "Is this the right note for January 1, even if no new chant comes in time?".
+  it("lets 2.1 go without its chants, and nothing else of it, and no other update", () => {
+    const having = (chants: number, saints = 10) =>
+      minimumProgress(
+        { saints: [], chants: [], history: [], prayers: [] },
+        { saints: Array.from({ length: saints }, (_, i) => `s${i}`), chants: Array.from({ length: chants }, (_, i) => `c${i}`), history: ["a", "b"], prayers: ["a", "b"] },
+      );
+    expect(goesWithout("2.1", "chants")).toBe("2026-12-27");
+    for (const kind of ["saints", "history", "prayers"] as const) expect(goesWithout("2.1", kind)).toBeNull();
+    for (const chants of [0, 1, 2]) expect(bumpRefusal("2.1", "2.0", having(chants))).toBeNull();
+    // Short of anything else, 2.1 still waits, and only that is named.
+    expect(bumpRefusal("2.1", "2.0", having(0, 9))).toMatch(/of the minimum every update keeps: saints 9 of 10 \(/);
+    // From the next one his two stand again.
+    for (const next of ["2.2", "2.3", "2.5", "3.0"]) {
+      expect(goesWithout(next, "chants")).toBeNull();
+      expect(bumpRefusal(next, "2.1", having(0))).toMatch(/chants 0 of 2/);
+      expect(bumpRefusal(next, "2.1", having(1))).toMatch(/chants 1 of 2/);
+    }
+    // The counter still says what is true.
+    expect(having(0)[1]).toMatchObject({ kind: "chants", added: 0, min: 2, met: false });
+  });
+
+  it("would let 2.1's store release go today", () => {
+    expect(bumpRefusal("2.1", "2.0", minimumProgress(was, now))).toBeNull();
   });
 
   // The stores take an update only once it keeps the minimum. The app's own version may carry the next one's name

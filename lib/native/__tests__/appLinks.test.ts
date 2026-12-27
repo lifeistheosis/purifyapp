@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { APP_LINK_HOSTS, APP_LINK_PATHS, appLinkTarget } from "../appLinks";
+import { APP_LINK_HOSTS, APP_LINK_PATHS, appLinkTarget, goLinkTarget } from "../appLinks";
 import { GO_PREFIX } from "@/lib/links/go";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -33,6 +33,13 @@ describe("appLinkTarget", () => {
     ]) {
       expect(appLinkTarget(url)).toBeNull();
     }
+  });
+});
+
+describe("goLinkTarget", () => {
+  it("opens the profile from the gift's email, with the email's tag kept", () => {
+    expect(goLinkTarget("https://purifyapp.net/go/account/profile?via=email-gift")).toEqual({ screen: "/account/profile?via=email-gift" });
+    expect(goLinkTarget("https://purifyapp.net/go/account/profile")).toEqual({ screen: "/account/profile" });
   });
 });
 

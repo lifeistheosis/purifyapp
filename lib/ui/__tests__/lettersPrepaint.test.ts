@@ -40,16 +40,18 @@ describe("a phone's larger letters, before the first paint", () => {
     const set = new Map<string, string>();
     let body = 23;
     let back = () => {};
-    const probe = { setAttribute() {}, style: {}, remove() {} };
+    const probe = { setAttribute() {}, style: { cssText: "", fontSize: "" }, remove() {} };
+    vi.stubGlobal("window", new EventTarget());
     vi.stubGlobal("document", {
-      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), removeProperty: (n: string) => set.delete(n) }, dataset: {} },
+      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), getPropertyValue: (n: string) => set.get(n) ?? "", removeProperty: (n: string) => set.delete(n) }, dataset: {} },
       body: { appendChild() {} },
       createElement: () => probe,
       visibilityState: "visible",
       addEventListener: (_: string, f: () => void) => void (back = f),
       removeEventListener() {},
     });
-    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${body}px` }));
+    // The word at 100px is drawn by the page's own scale.
+    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${probe.style.fontSize ? parseFloat(set.get("-webkit-text-size-adjust") ?? "100") : body}px` }));
     followPhoneTextSize();
     expect(set.get("--letters")).toBe("1.35");
     expect(set.get("-webkit-text-size-adjust")).toBe("135%");

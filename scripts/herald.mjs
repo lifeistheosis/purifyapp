@@ -31,7 +31,7 @@ register(
 );
 const { NOT_TOLD, accountProblems, libraryProblems, noteProblems } = await import("../lib/whatsNew/herald.ts");
 const { countdown, dueDays, isDay, localDay, longDay } = await import("../lib/drop/days.ts");
-const { UPDATE_MINIMUM } = await import("../lib/release/updateMinimum.ts");
+const { UPDATE_MINIMUM, goesWithout } = await import("../lib/release/updateMinimum.ts");
 
 const json = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const writeJson = (p, v) => fs.writeFileSync(p, `${JSON.stringify(v, null, 2)}\n`);
@@ -95,7 +95,8 @@ function status() {
   const have = ownIds(contentIds(fromTree()), json("data/release/ahead.json"), version);
   for (const [kind, { min }] of Object.entries(UPDATE_MINIMUM)) {
     const n = have[kind].filter((id) => !baseline.ids[kind].includes(id)).length;
-    line(n >= min, `${kind}: ${n} of ${min}`);
+    const without = n < min ? goesWithout(version, kind) : null;
+    line(n >= min || Boolean(without), `${kind}: ${n} of ${min}${without ? `, and ${version} goes without: his yes of ${longDay(without)}` : ""}`);
   }
 
   console.log("\n3. One list, in one form");

@@ -3,7 +3,7 @@
  * is objective and systemized so it's not just random try and figure it out process").
  *
  * What is new is found, not remembered (scripts/lib/herald-found.mjs). Each thing found is then told by a line of the
- * version's note, or left out for one of four reasons, in data/changelog/checklists/<version>.json under "found".
+ * version's note, or left out for one of five reasons, in data/changelog/checklists/<version>.json under "found".
  * These rules hold the two together, and hold the note to its form and its order. Each is a yes or a no, so two people
  * writing the same update come to the same note. Pure: scripts/herald.mjs asks, and so does the unit test.
  */
@@ -16,6 +16,7 @@ export const NOT_TOLD = {
   days: "it stands for some days alone (a season, an offer)",
   off: "it is switched off in this version",
   part: "it is part of how an update is told",
+  site: "only the website has it, and the note is the app's",
 } as const;
 
 export type NotTold = { not: keyof typeof NOT_TOLD; why: string };

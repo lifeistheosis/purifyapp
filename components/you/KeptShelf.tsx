@@ -32,6 +32,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Star } from "@/components/ui/icons/Star";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { cn } from "@/lib/cn";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import type { JournalItem } from "@/lib/journal/feed";
 import type { SavedItem } from "@/lib/saved/feed";
@@ -124,7 +125,7 @@ export function KeptShelf({
   if (grid) return tiles.length ? <ul data-you-kept="" className={cn("grid grid-cols-3 gap-2.5", className)}>{tiles}</ul> : null;
 
   return (
-    <section ref={readLetters} data-you-kept="" aria-labelledby="you-kept-title" className={className}>
+    <section ref={IS_STATIC_EXPORT ? undefined : readLetters} data-you-kept="" aria-labelledby="you-kept-title" className={className}>
       <div className="flex items-baseline justify-between gap-3 px-1">
         {heading}
         {total > 0 ? (
@@ -182,8 +183,10 @@ const WIDEST: Record<LocaleCode, number> = {
 
 /**
  * An Android phone whose letters are set larger multiplies every size of letters once more, the ones we work out too, and
- * leaves the boxes. The shelf reads by how much, as it comes and before it is painted: a name's size is then divided by
- * it where its tile has no room for more, and the tile grows with it, so the count, the picture and the words keep apart.
+ * leaves the boxes. By how much is on <html> in the apps (--letters, lib/ui/lettersPrepaint.ts), where it follows a size
+ * changed while the app waits; on the website, which has no such script, the shelf reads it for itself as it comes, before
+ * it is painted. A name's size is then divided by it where its tile has no room for more, and the tile grows with it, so
+ * the count, the picture and the words keep apart.
  */
 function readLetters(shelf: HTMLElement | null) {
   if (!shelf) return;
