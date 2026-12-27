@@ -316,10 +316,11 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
       >
         {/* Two points inside the row: the rows stand edge to edge, and two new ones would touch (build 106 note 2). */}
         <NewGlow href={href} className="inset-[2px] rounded-[10px]" />
-        {/* The length sits on the name's last line. */}
-        <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
-          <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
-          <NewUntilOpened href={href} className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">
+        {/* The length sits on the name's last line, and under the name where one long word needs the row (a phone's
+            larger letters). */}
+        <span className="flex min-w-0 flex-1 flex-wrap items-baseline-last gap-x-2">
+          <span className="flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-[13px] tabular-nums text-paper/55">
             {length ? <span data-book-length="">{length}</span> : null}
           </NewUntilOpened>
         </span>

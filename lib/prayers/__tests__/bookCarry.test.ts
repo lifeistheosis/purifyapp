@@ -70,3 +70,18 @@ describe("the prayer book's icon rows carry their icon into the page they open",
     expect(rowOf(draw(h(PrayerBookContents, { hourNow: null })), "/prayers/hours")).not.toContain("<img");
   });
 });
+
+describe("a prayer's row at a phone's larger letters", () => {
+  it("puts the minutes under a name whose one long word needs the row, and never over it", () => {
+    const book = draw(h(PrayerBookContents, { hourNow: "third-hour" }));
+    const rows = [...book.matchAll(/<span class="([^"]*)"><span class="([^"]*)">[^<]*<\/span><span class="([^"]*)"><span data-book-length="">/g)];
+    expect(rows.length).toBeGreaterThan(10);
+    for (const [, row, name, length] of rows) {
+      expect(row.split(" ")).toEqual(expect.arrayContaining(["flex-wrap", "gap-x-2"]));
+      // A name that may shrink below its longest word never sends the minutes down.
+      expect(name.split(" ")).toContain("flex-1");
+      expect(name.split(" ")).not.toContain("min-w-0");
+      expect(length.split(" ")).toContain("ms-auto");
+    }
+  });
+});
