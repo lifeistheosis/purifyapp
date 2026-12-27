@@ -41,6 +41,8 @@ No date is added to or cut. The day is worked out anew each time from what is al
 
 ## The files, in two parts, over the mend of F-58
 
+The mend of F-60 (a word about Plus never writes the day of Pro) touches the same lines of the webhook, for every member. It goes in first; this one is laid over it.
+
 1. **The days are safe.** It needs nothing of round 2, so it can go up with the first push after his yes and its checker's. New: `lib/gifts/days.ts` (the rule), `lib/gifts/days.server.ts` (what it reads). Changed: `app/api/billing/revenuecat/route.ts`, `lib/billing/webhookGrant.ts` (its comment), `lib/billing/plusEvents.ts`, `lib/ops/maintenance.ts`, `lib/email/lifecycle.ts` (the look comes before the day's emails), `lib/premium/lifetimeServer.ts` (it takes a member's newest word, whatever it is, so it must pass over a move).
 2. **The box says so,** over the gift's patch of round 2: `app/api/gifts/claim/route.ts`, `components/gifts/GiftBox.tsx`, `lib/gifts/letter.ts`, and the admin's warning in `GiftLetterStep.tsx`: "The gift waits until their plan ends", in place of "are lost".
 
