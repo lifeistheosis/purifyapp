@@ -9,15 +9,15 @@ Lay them in this order. App code stays off the branch until 2.1's final build is
 | Patch | What it is | Where it stands |
 |---|---|---|
 | `first-steps.patch` | A new reader's first steps, with a computer's own way | Edgar's yes; the checker's yes, together with the week's card. In round 2 |
-| `today-week.patch` | The week's card and the reminders on the website's Today | Edgar's yes to the card (06:53 UTC, typed in the Overseer's chat). Mended at `d29ac598d`. In round 2; **the checker looks at the mended one** |
-| `after-check.patch` | Tests that hold the mends, five small ones, Nicaea's picture out | Ready. **Not named in `round-2.json` yet, and no checker has seen it** |
+| `today-week.patch` | The week's card and the reminders on the website's Today | Edgar's yes to the card (06:53 UTC, typed in the Overseer's chat). Mended at `d29ac598d`. In round 2; the checker's yes to the mended one |
+| `after-check.patch` | Tests that hold the mends, five small ones, Nicaea's picture out | The checker's yes. In round 2 |
 
 ## Open, and whose
 
-- The Overseer: name `after-check.patch` in the round, after `today-week.patch`, or keep it for the next.
-- Round 2's checker: both of the above. Its two points on the card (a reader of months; the app's Back to Today) are mended, with tests that failed before.
+- Round 2's checker: done. Its yes to both, December 27, 08:24 UTC, on tree `4280d42d`, with nothing to mend before the push (`docs/plans/v2.1/desktop/round-2.md`).
 - Edgar: his yes to the push itself. Nothing else.
 - Later, not begun: tests of the card's own wiring and its css (`WeekOnToday.tsx`; the checker broke 36 things there and 16 were caught before the mend). `firstStepsWalked.test.ts` has the stand-in page such a test needs.
+- Later, from the checker's last look: a test that the Churches' list does not jump at every tap (`first/YourChurch.tsx`'s effect given `[answer]` stays green), and that the chosen Church ends inside the list and not just above its edge; and for the first day at Nicaea an icon of the council that is free to use, in place of the Triumph of Orthodoxy.
 - Small and left, each written in the README: the x comes before Begin for a keyboard; a day's large icon is soft at 2560 wide; Today moves 51 px for everyone on a phone (note 21).
 
 ## What misleads
