@@ -424,6 +424,17 @@ html.is-native .safe-pb {
 html.is-native .safe-pb-reader {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px);
 }
+/* A bar of the page's own at the foot (the shop's buying bar and the cart's on a phone, the EIKON Box's card) ends in
+   buttons, and they stand 12px over the tab bar's line, as they stand under the line above them. The bar before 2.1's
+   ended in a clear strip, so nothing here had to say so. */
+@media (max-width: 767.98px) {
+ html.is-native .fixed.safe-pb[data-foot-bar] {
+  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 12px);
+ }
+}
+html.is-native .fixed.on-tab-bar[data-foot-bar]:not(.safe-pb) {
+ padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + 12px);
+}
 /* A full-screen layer that covers the tab bar (the welcome questions) makes
    room for the screen's own edge only. It had .safe-pb, which kept the tab
    bar's height free at its foot, so a sticky way on stood about 100px clear

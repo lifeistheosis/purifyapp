@@ -3,7 +3,9 @@
 // Persistent floating cart button for the shop on desktop (md+), where there's
 // no buyer sub-tab row to carry the cart. On mobile the sticky ShopSubTabs
 // "Cart" tab already provides an always-visible cart trigger, so this is
-// hidden there. Both open the same CartDrawer.
+// hidden there, and in the apps on a tablet too, where that row stands at
+// every width (native-md-hidden): from 2.1 the tab bar's ground goes from
+// edge to edge, and covered it. Both open the same CartDrawer.
 
 import { useEffect } from "react";
 import { Cart } from "@/components/ui/icons/Cart";
@@ -30,7 +32,7 @@ export function CartFab() {
       type="button"
       onClick={openCartDrawer}
       aria-label={count > 0 ? tn("shop.openCartCount", count) : t("shop.openCart")}
-      className="tap-press fixed bottom-6 end-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full border border-paper/15 bg-night-soft shadow-xl transition-colors hover:border-paper/50 hover:bg-night md:flex"
+      className="tap-press fixed bottom-6 end-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full border border-paper/15 bg-night-soft shadow-xl transition-colors hover:border-paper/50 hover:bg-night md:flex native-md-hidden"
     >
       <Cart size={24} className="text-paper" />
       {count > 0 ? (

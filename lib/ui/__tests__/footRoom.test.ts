@@ -93,6 +93,17 @@ describe("the page's foot", () => {
       expect(fs.readFileSync(path.join(process.cwd(), f), "utf8"), f).toMatch(/"now-playing-lift over-player pointer-events-none fixed /);
   });
 
+  it("stands a bar of buttons 12px over the tab bar's line, and hides nothing behind the bar's ground", () => {
+    // Seen on the export of 2026-12-27: under the new bar "View cart & check out" and the buying bar ended on its line,
+    // and on an iPad the shop's round cart lay behind it, beside the cart its own row shows at every width there.
+    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*html\.is-native \.fixed\.safe-pb\[data-foot-bar\] \{\s*padding-bottom: calc\([^;]*var\(--tab-bar-h\)[^;]*\+ 12px\);/);
+    expect(css).toMatch(/\nhtml\.is-native \.fixed\.on-tab-bar\[data-foot-bar\]:not\(\.safe-pb\) \{\s*padding-bottom: calc\([^;]*var\(--tab-bar-h\) \+ 12px\);/);
+    const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
+    for (const f of ["components/shop/BuyBar.tsx", "components/shop/CartClient.tsx"]) expect(read(f), f).toMatch(/data-foot-bar[\s\S]{0,700}?"fixed inset-x-0 bottom-0[^"]* safe-pb/);
+    expect(read("components/shop/CartFab.tsx")).toMatch(/className="[^"]*fixed bottom-6[^"]* native-md-hidden"/);
+    expect(read("components/shop/ShopSubTabs.tsx")).toContain("md:hidden native-md-block");
+  });
+
   it("keeps the card's room at a page's very end, rather than move the page under the reader", () => {
     // Giving 16px back there would make the browser move the page to its new
     // end as the pill forms. The watchers are told whenever the foot moves,
