@@ -1,14 +1,16 @@
 diff --git a/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..c1dc52fb2dfa549531ba3a6e46706d37c2eda152
+index 0000000000000000000000000000000000000000..32aaf96ed22b2c7860c294ca89692e99e098afbe
 --- /dev/null
 +++ b/app/(app)/history/apostolic-succession/[church]/[man]/page.tsx
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,50 @@
 +import type { Metadata } from "next";
 +import { notFound } from "next/navigation";
 +
++import { SectionInfo } from "@/components/faq/SectionInfo";
 +import { manView } from "@/components/history/manView";
 +import { SuccessionMan } from "@/components/history/SuccessionMan";
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
 +import { churchHref, CHURCHES } from "@/lib/history/churches";
 +import { menOf } from "@/lib/history/lines";
 +import { isWritten, WRITTEN } from "@/lib/history/men";
@@ -45,19 +47,27 @@ index 0000000000000000000000000000000000000000..c1dc52fb2dfa549531ba3a6e46706d37
 +/** One bishop's own page, for a man who is not a saint (note 73). */
 +export default async function BishopPage(p: Params) {
 +  const { b } = await manOf(p);
-+  return <SuccessionMan man={manView(b)} />;
++  return (
++    <>
++      <MobileTopBar title={b.name} back backFallback={`${churchHref(b.see)}#${b.id}`} revealTitleOn="man-title" trailing={<SectionInfo section="history" />} />
++      <SuccessionMan man={manView(b)} />
++    </>
++  );
 +}
 diff --git a/app/(app)/history/apostolic-succession/[church]/man/page.tsx b/app/(app)/history/apostolic-succession/[church]/man/page.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..725f515bafbde7b36c56a3a14b0ddb2551c66ad7
+index 0000000000000000000000000000000000000000..67f3bc7cde1a515811c4e8aabe17625e5627dd81
 --- /dev/null
 +++ b/app/(app)/history/apostolic-succession/[church]/man/page.tsx
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,44 @@
 +import type { Metadata } from "next";
 +import { permanentRedirect } from "next/navigation";
 +import { Suspense } from "react";
 +
++import { SectionInfo } from "@/components/faq/SectionInfo";
++import { ManBar } from "@/components/history/ManBar";
 +import { ManFromQuery, ManWaiting } from "@/components/history/ManFromQuery";
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
 +import { churchHref, CHURCHES } from "@/lib/history/churches";
 +import { GATHERED } from "@/lib/history/lines";
 +import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
@@ -81,7 +91,15 @@ index 0000000000000000000000000000000000000000..725f515bafbde7b36c56a3a14b0ddb25
 +    permanentRedirect(typeof who === "string" && /^[a-z0-9-]+$/.test(who) ? `${churchHref(see)}/${who}` : churchHref(see));
 +  }
 +  return (
-+    <Suspense fallback={<ManWaiting see={see} />}>
++    <Suspense
++      fallback={
++        <>
++          <MobileTopBar back backFallback={churchHref(see)} trailing={<SectionInfo section="history" />} />
++          <ManWaiting />
++        </>
++      }
++    >
++      <ManBar see={see} />
 +      <ManFromQuery see={see} />
 +    </Suspense>
 +  );
@@ -689,20 +707,40 @@ index 0000000000000000000000000000000000000000..6049ae0e4ac32967c6daa012786efc19
 +    <T k="study.history.succession.lineLede" replacements={{ first: whole(first), last: whole(last) }} />
 +  );
 +}
+diff --git a/components/history/ManBar.tsx b/components/history/ManBar.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..180c961f565277a80a39886e338a2d1dce502450
+--- /dev/null
++++ b/components/history/ManBar.tsx
+@@ -0,0 +1,16 @@
++"use client";
++
++import { SectionInfo } from "@/components/faq/SectionInfo";
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { churchHref, type ChurchId } from "@/lib/history/churches";
++
++import { useAskedMan } from "./ManFromQuery";
++
++/**
++ * The bar of a man's page in the apps: his name and the way back to his place in the line, which only the query knows. Before he
++ * is read, and for a name the list has not, it leads back to the line itself.
++ */
++export function ManBar({ see }: { see: ChurchId }) {
++  const { man } = useAskedMan(see);
++  return <MobileTopBar title={man?.name} back backFallback={man ? `${churchHref(see)}#${man.id}` : churchHref(see)} revealTitleOn={man ? "man-title" : undefined} trailing={<SectionInfo section="history" />} />;
++}
 diff --git a/components/history/ManFromQuery.tsx b/components/history/ManFromQuery.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..7e7bdf41046b98bce213592fc3d70330c5a2629e
+index 0000000000000000000000000000000000000000..ab5243051c3d25974bdea03cbc9f95314c4e97c5
 --- /dev/null
 +++ b/components/history/ManFromQuery.tsx
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,64 @@
 +"use client";
 +
 +import { useSearchParams } from "next/navigation";
 +import { useEffect, useLayoutEffect, useRef, useState } from "react";
 +
-+import { SectionInfo } from "@/components/faq/SectionInfo";
-+import { MobileTopBar } from "@/components/nav/MobileTopBar";
-+import { churchHref, type ChurchId } from "@/lib/history/churches";
++import type { ChurchId } from "@/lib/history/churches";
 +import { menFile, type MenFile } from "@/lib/history/man";
 +import { onRouteCommitted } from "@/lib/ui/scrollReset";
 +
@@ -727,19 +765,8 @@ index 0000000000000000000000000000000000000000..7e7bdf41046b98bce213592fc3d70330
 +  return file;
 +}
 +
-+/** The page's bar, with the way back to his Church's line, until he is read from the bundle. */
-+export const ManWaiting = ({ see }: { see: ChurchId }) => (
-+  <>
-+    <MobileTopBar back backFallback={churchHref(see)} trailing={<SectionInfo section="history" />} />
-+    <section className="history-line line man bg-night min-h-dvh" />
-+  </>
-+);
-+
-+/**
-+ * A man's page in the apps (app/(app)/history/apostolic-succession/[church]/man): who he is stands in the query, and he is read
-+ * from the file the bundle carries for his Church (app/history-data/). The page itself is the website's (SuccessionMan.tsx).
-+ */
-+export function ManFromQuery({ see }: { see: ChurchId }) {
++/** Who the query names, and his Church's file once it is read from the bundle. */
++export function useAskedMan(see: ChurchId) {
 +  const who = useSearchParams().get("who") ?? "";
 +  const [file, setFile] = useState(() => inHand.get(see));
 +  useEffect(() => {
@@ -749,6 +776,18 @@ index 0000000000000000000000000000000000000000..7e7bdf41046b98bce213592fc3d70330
 +      here = false;
 +    };
 +  }, [see]);
++  return { who, file, man: file?.men[who] };
++}
++
++/** The page's ground until he is read. */
++export const ManWaiting = () => <section className="history-line line man bg-night min-h-dvh" />;
++
++/**
++ * A man's page in the apps (app/(app)/history/apostolic-succession/[church]/man): who he is stands in the query, and he is read
++ * from the file the bundle carries for his Church (app/history-data/). The page itself is the website's (SuccessionMan.tsx), under a bar of its own (ManBar.tsx).
++ */
++export function ManFromQuery({ see }: { see: ChurchId }) {
++  const { who, file, man } = useAskedMan(see);
 +
 +  // From one man to the next only the query changes, so the page's own start is asked for here (as ProductDetailFromQuery does).
 +  const first = useRef(true);
@@ -757,8 +796,7 @@ index 0000000000000000000000000000000000000000..7e7bdf41046b98bce213592fc3d70330
 +    else onRouteCommitted();
 +  }, [who]);
 +
-+  const man = file?.men[who];
-+  if (!file || !man) return <ManWaiting see={see} />;
++  if (!file || !man) return <ManWaiting />;
 +  return <SuccessionMan key={who} man={{ door: file.door, sources: file.sources, ...man }} />;
 +}
 diff --git a/components/history/SaintInLine.tsx b/components/history/SaintInLine.tsx
@@ -1535,10 +1573,10 @@ index 71e3fd5d2b4ef4d63355c4c134d4b0d7a67a5c9c..e384db845d787a27fd619b41ec4e93f4
    );
 diff --git a/components/history/SuccessionMan.tsx b/components/history/SuccessionMan.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..e661d630637ae7ded289afb08362f09d0a77f21b
+index 0000000000000000000000000000000000000000..35e0add6d4896a292765070873b3c55cd8ad45e7
 --- /dev/null
 +++ b/components/history/SuccessionMan.tsx
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,145 @@
 +// One bishop's own page, for the men of the line who are not saints (note 73; his word of 2026-12-26: "listing all of the
 +// patriarchs, but actually having their profiles, because I noticed that we don't actually have all of their profiles").
 +//
@@ -1553,9 +1591,7 @@ index 0000000000000000000000000000000000000000..e661d630637ae7ded289afb08362f09d
 +
 +import Link from "next/link";
 +
-+import { SectionInfo } from "@/components/faq/SectionInfo";
 +import { T } from "@/components/i18n/T";
-+import { MobileTopBar } from "@/components/nav/MobileTopBar";
 +import { churchHref } from "@/lib/history/churches";
 +import type { DoorView, ManView, NearView } from "@/lib/history/man";
 +
@@ -1623,12 +1659,10 @@ index 0000000000000000000000000000000000000000..e661d630637ae7ded289afb08362f09d
 +  );
 +}
 +
-+/** The whole page: its bar, his name and his years (its one h1), and what is told of him. */
++/** The page under its bar: his name and his years (its one h1), and what is told of him. */
 +export function SuccessionMan({ man }: { man: ManView }) {
 +  const { door, before, after } = man;
 +  return (
-+    <>
-+    <MobileTopBar title={man.name} back backFallback={`${churchHref(door.id)}#${man.id}`} revealTitleOn="man-title" trailing={<SectionInfo section="history" />} />
 +    <section className="history-line line man bg-night" data-succession-man={man.id}>
 +      <div className="line-inner">
 +        <div className="line-lead">
@@ -1686,7 +1720,6 @@ index 0000000000000000000000000000000000000000..e661d630637ae7ded289afb08362f09d
 +        </section>
 +      </div>
 +    </section>
-+    </>
 +  );
 +}
 diff --git a/components/history/ViewInHistory.tsx b/components/history/ViewInHistory.tsx
@@ -4899,6 +4932,79 @@ index 0000000000000000000000000000000000000000..e7889bcbec87acc84b3ef683791a43f5
 +  {"saint":true,"name":"Sava I","served":"1219-1233","feast":"January 14","page":"sava-of-serbia"}
 + ]
 +}
+diff --git a/docs/licensing/HISTORY_MEDIA.md b/docs/licensing/HISTORY_MEDIA.md
+index 83fe3dca9bf70d8f3f7d2f320bf140be951ddfff..187895bf4a5900f6c9d02763822d0e7e0c90fa1c 100644
+--- a/docs/licensing/HISTORY_MEDIA.md
++++ b/docs/licensing/HISTORY_MEDIA.md
+@@ -239,6 +239,68 @@ a text and not the council; the fragment of Gangra's panel on the same wall,
+ with no name or words; the window in Orange cathedral, until a heritage
+ record dates its maker into the public domain.
+ 
++## From Christ to today, and History's front (note 72, 2026-12-27)
++
++The pictures of the twelve Churches, of a Church's line and of History's
++front: `public/history/churches/`, `public/history/line/` and
++`public/history/front/`. All are streamed from the website and none is in the
++apps (`lib/media/streamed.ts`). Each is a part of its own file; none is
++changed, and none is enlarged. A line's other icons are the saints' own
++(`public/saints/icons/`), with their rights in `lib/saints/iconRights.ts`.
++
++### Christ, and the saint each Church began with
++
++`christ.v1` and `christ-2x.v1` in `line/`, and one file for each Church in
++`churches/`, cut by `docs/plans/v2.1/suggestions/notes/72-orthodox-history/cut-christ.py`
++and `cut-churches.py`. "The app's own file" is the saint's icon in
++`public/saints/icons/`.
++
++| Church | What it is | Rights | From |
++|---|---|---|---|
++| Christ, over all | The Pantocrator of the Vysotsky row, sent from Constantinople, 1387 to 1395, Tretyakov Gallery | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Christ_Pantocrator_from_Vysotsky_chin_(14c,_Tretyakov_gallery).jpg) |
++| Jerusalem | St. James, from an icon of him with St. Florus and St. Laurus, 15th century, State Russian Museum | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Saints_Iacov,_Flor,_and_Lavr._State_Russian_Museum._St._Petersburg.jpg) |
++| Antioch | St. Peter, Kirillo-Belozersk, 1497 | Public domain | The app's own file |
++| Alexandria | St. Mark, Central Russia, 18th century, Museum of Christian Culture, St. Petersburg | Public domain | The app's own file |
++| Rome | St. Peter, painted in wax, 6th or 7th century, St. Catherine's, Sinai | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Petersinai.jpg) |
++| Constantinople | St. Andrew, Kirillo-Belozersk, 1497 | Public domain | The app's own file |
++| Cyprus | St. Barnabas, fresco of Hosios Loukas, 11th century. In the app only, never in an advert. Its record is the thinnest of the twelve: it does not say who took the photograph | Public domain, by its record | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Barnabas_Hosios_Loukas.jpg) |
++| Greece | St. Dionysius the Areopagite, by Emmanuel Tzanes, middle of the 17th century, National Museum, Oslo | Public domain | [The museum](https://www.nasjonalmuseet.no/en/collection/object/NG.M.01774) |
++| Georgia | St. Nino, a painted panel from Shiomghvime, 17th or 18th century, Museum of Fine Arts, Tbilisi | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:St._Nino._Georgian_fresco,_17th-18th_centuries.jpg) |
++| Bulgaria | St. Boris, an icon of the 19th century whose painter is not known. **His name is written on it:** "Св. Црь Борисъ Българскi". Its record names the Historical Museum of Pravets, whose page is gone. It took the place of a picture in a 12th-century book, on which scholars disagree | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Boris_I_Bulgarian_XIX_Century_Icon.jpg) |
++| Russia | St. Vladimir, from an icon of him between his sons, Novgorod, 16th century, National Museum, Oslo | Public domain | [The museum](https://www.nasjonalmuseet.no/en/collection/object/NG.M.02464) |
++| Serbia | St. Sava, fresco of Mileševa, 13th century, his oldest known portrait | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:SvetiSavaMileseva.jpg) |
++| Romania | The church of St. Nicholas, Curtea de Argeș, by fusion-of-horizons, 2009 | CC BY 2.0, named at the page's foot | [Commons](https://commons.wikimedia.org/wiki/File:St._Nicholas_Church_at_Curtea_de_Arges,_Romania.jpg) |
++
++### Constantinople's line
++
++Fifteen photographs from the archive of the
++[BLAGO Fund](https://www.blagofund.org/Archives/), CC BY 4.0, credited at the
++foot of the line. The painter wrote each saint's name beside him. They are cut
++by `cut-frescoes.py` in the same folder.
++
++| Church | Saints and files |
++|---|---|
++| Dečani, c. 1350 | Metrophanes I `CX4K3172`, Gregory the Theologian `CX4K3082`, John IV `CX4K3386`, Tarasios `CX4K3032` |
++| Gračanica, c. 1321 | Nectarius `1_090A7383`, Arsacius `1_090A0121`, Atticus `1_090A7384`, Germanos I `1_090A7007` |
++| Staro Nagoričane, c. 1316 to 1318 | Maximian `1_080A5527`, Proclus `1_080A5528`, Flavian `1_080A6334`, Anatolios `1_080A5502`, Gennadios I `1_080A5500`, Methodius I `2_D39A2430` |
++| St. Nikita near Banjane | Nikiforos I `1_080A8000` |
++
++Five more are parts of icons the app already shows, cut by `cut-icons.py` in
++the same folder: `andrew`, `alexandros`, `paul-i`, `nicholas-i-mysticos` and
++`euthymios`. Their rights are those of the files they are cut from
++(`lib/saints/iconRights.ts`: Apostle Andrew, Sts. Alexander, John and Paul,
++St. Paul the Confessor, St. Nicholas Mystikos, St. Euthymius). The one of St.
++Alexander is used with permission.
++
++### History's front
++
++`front/<event>.v1` is a small cut of that event's own first picture, whose
++record is above and in `lib/history/events.ts`. `front/liturgy-today.v1` is
++"All Saints Orthodox Church, Bloomington, Indiana. Divine Liturgy in
++progress", December 24, 2010, by Vmenkov, CC BY-SA 3.0
++([Commons](https://commons.wikimedia.org/wiki/File:Monroe_County_-_All_Saints_Orthodox_Church_-_divine_liturgy_-_P1040498.JPG)),
++credited at the page's foot and shown in part.
++
+ ## Rejected
+ 
+ - **Nicaea, `File:Nicaea icon.jpg`** (1,024 by 1,388, PD-Art-100-1923): no
 diff --git a/lib/analytics/screens.ts b/lib/analytics/screens.ts
 index 5b28a1108e12c4ce23fdeae7f1ed6b1cb1f17f30..29d3909ad282effbc7f5bb93893c049f1543dd68 100644
 --- a/lib/analytics/screens.ts
@@ -4912,6 +5018,53 @@ index 5b28a1108e12c4ce23fdeae7f1ed6b1cb1f17f30..29d3909ad282effbc7f5bb93893c049f
    ["/heresies", "heresies"],
    ["/heresies/*", "heresy"],
  
+diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
+index b2de331d8fb21442336cd5b8bffdac0f217aba8c..b0d64a6f5d2fb127992d603ae539e2a8e26b7599 100644
+--- a/lib/build/__tests__/rootFrame.test.ts
++++ b/lib/build/__tests__/rootFrame.test.ts
+@@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
+       m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
+     );
+     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
+-    expect(entries.slice(-24, -19)).toEqual([
++    expect(entries.slice(-27, -22)).toEqual([
+       "app/opengraph-image.png",
+       "app/opengraph-image.alt.txt",
+       "app/sitemap.ts",
+@@ -108,7 +108,7 @@ describe("the head an app's page carries", () => {
+     // recordings with the list that can pull one, the read-aloud covers, and
+     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
+     // product photos (the full optimize) and the Bibles a reader downloads.
+-    expect(entries.slice(-19, -12)).toEqual([
++    expect(entries.slice(-22, -15)).toEqual([
+       "public/kitchen-photos",
+       "public/audio/chants",
+       "public/covers",
+@@ -135,8 +135,9 @@ describe("the head an app's page carries", () => {
+     // so their two slots stand retired too (lib/history/journey.ts); and in 2.1
+     // an email's /go/ link, a redirect on the website that the apps claim and
+     // open themselves (lib/links/go.ts, lib/native/appLinks.ts); and the
+-    // picture the website's front page opens on (components/marketing/front/).
+-    expect(entries.slice(-12)).toEqual([
++    // picture the website's front page opens on (components/marketing/front/); and the
++    // pictures of the twelve Churches, their lines and History's front (note 72).
++    expect(entries.slice(-15)).toEqual([
+       "app/(app)/p",
+       "instrumentation.ts",
+       "app/audio",
+@@ -149,8 +150,11 @@ describe("the head an app's page carries", () => {
+       "(retired)",
+       "app/go",
+       "public/front",
++      "public/history/line",
++      "public/history/churches",
++      "public/history/front",
+     ]);
+-    for (const entry of entries.slice(-24).filter((e) => e !== "(retired)")) {
++    for (const entry of entries.slice(-27).filter((e) => e !== "(retired)")) {
+       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
+     }
+   });
 diff --git a/lib/history/__tests__/calmHistory.test.ts b/lib/history/__tests__/calmHistory.test.ts
 index f0b9fe02c6d140aca1b47aa3adbe4d4a923990c6..9dee704b63bef998aac969ad2f64ddfece48a7e1 100644
 --- a/lib/history/__tests__/calmHistory.test.ts
@@ -5287,10 +5440,10 @@ index 0000000000000000000000000000000000000000..f9312e9898134b8f90d429a7a3840bee
 +}
 diff --git a/lib/history/lines.ts b/lib/history/lines.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..8fd648e4020686521c4e0ca6ce0c247bf53a406f
+index 0000000000000000000000000000000000000000..4e9d4887d055d2cf121a0c657260d8fadfcc7196
 --- /dev/null
 +++ b/lib/history/lines.ts
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,176 @@
 +// Every Church's line, in one shape (note 76). Constantinople's list is read in succession.ts, which sets its rows in order and
 +// makes one man of his several terms. Every other Church's list is gathered with that done: one row for each man, newest
 +// first, and in order (docs/plans/theology/lines/README.md, "The shape"). Those lists are the record: the files here are written
@@ -5358,14 +5511,21 @@ index 0000000000000000000000000000000000000000..8fd648e4020686521c4e0ca6ce0c247b
 +type ListFile = { source: Published; then?: readonly Published[]; rows: readonly LineRow[] };
 +
 +/** A gathered list's own line, and the list or lists it follows, each once. */
-+const gathered = (see: ChurchId, file: ListFile) => ({
++const gathered = (see: ChurchId, file: ListFile, pictures?: PhotoCredit) => ({
++  pictures,
 +  line: () => lineFrom(see, file.rows),
 +  sources: [...new Map([file.source, ...(file.then ?? [])].map((s) => [s.url, { label: `${s.publisher}, ${s.title}`, url: s.url }])).values()],
 +});
 +
 +/** Every line, the list each one follows, and whose photographs its icons are where their use asks for a name (CC BY). */
 +const LINES: Record<ChurchId, { line: () => Bishop[]; sources: readonly Source[]; pictures?: PhotoCredit }> = {
-+  jerusalem: gathered("jerusalem", jerusalem),
++  // His icon alone on this line asks for a name (lib/saints/iconRights.ts, "juvenal-of-jerusalem.v2.jpg").
++  jerusalem: gathered("jerusalem", jerusalem, {
++    says: "St. Juvenal: a fresco of Dečani, photographed for the BLAGO Fund.",
++    licence: "CC BY 4.0",
++    deed: "https://creativecommons.org/licenses/by/4.0/",
++    source: "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Prothesis/Vault/CX4K3164.html",
++  }),
 +  antioch: gathered("antioch", antioch),
 +  alexandria: gathered("alexandria", alexandria),
 +  rome: gathered("rome", rome),
@@ -6844,6 +7004,45 @@ index 54946b225ace48d4b3aec0c6a0b5dbb6ded9ba81..a85ae6d61c664e8d94db71b70e6b3004
  
  /**
   * A file the apps do not carry, asked of the website. A file the apps carry
+diff --git a/lib/nav/__tests__/backBar.test.ts b/lib/nav/__tests__/backBar.test.ts
+index a1db58bb6d149f8d2802a0819abd259ad6b95a43..e69ccdb6f8efdb8a449939e666b384ad5c5bd4c0 100644
+--- a/lib/nav/__tests__/backBar.test.ts
++++ b/lib/nav/__tests__/backBar.test.ts
+@@ -43,12 +43,13 @@ const APP = path.join(process.cwd(), "app", "(app)");
+  * account layout mounts it, and it is a MobileTopBar whose name and way back
+  * follow the address, which a layout cannot know. GatheringBar is the other
+  * (1.9): a gathering's page mounts it, and it is a MobileTopBar whose name is
+- * the gathering's own, which only the device knows. The last tests of this
++ * the gathering's own, which only the device knows. ManBar is the third (note 72): a bishop's page in the
++ * apps mounts it, and it is a MobileTopBar whose name is the man's the query asks for. The last tests of this
+  * block hold each to drawing a MobileTopBar on every path.
+  */
+-const MOUNTS = /<(MobileTopBar|AccountTopBar|GatheringBar|JournalWritePage)[\s/>]/;
++const MOUNTS = /<(MobileTopBar|AccountTopBar|GatheringBar|ManBar|JournalWritePage)[\s/>]/;
+ const STANDS_FOR_THE_BAR = "AccountTopBar.tsx";
+-const STAND_FOR_THE_BAR = new Set([STANDS_FOR_THE_BAR, "GatheringBar.tsx"]);
++const STAND_FOR_THE_BAR = new Set([STANDS_FOR_THE_BAR, "GatheringBar.tsx", "ManBar.tsx"]);
+ /**
+  * Outlines that draw their page's own bar while the page is on its way, only on addresses whose page mounts that
+  * bar itself, so what the scan reads of the route is still true. The reader's outline (2.1, his report of
+@@ -237,6 +238,17 @@ describe("NativeBackBar exclusions vs the tree", () => {
+     for (const route of named) expect(shouldShowBack(route), route).toBe(false);
+   });
+ 
++  it("the bar of a bishop's page draws it on every path too", () => {
++    // The scan counts <ManBar /> as a bar (note 72). Before the man is read from the bundle, and for a name his Church's list
++    // has not, it is a bar all the same, and its way back is the line.
++    const source = read(path.join(process.cwd(), "components", "history", "ManBar.tsx"));
++    const returns = [...source.matchAll(/\breturn\s+([^;]+);/g)].map((m) => m[1].trim());
++    expect(returns).toHaveLength(1);
++    expect(returns[0].startsWith("<MobileTopBar ")).toBe(true);
++    expect(returns[0]).toContain(": churchHref(see)}");
++    expect(shouldShowBack("/history/apostolic-succession/russia/man")).toBe(false);
++  });
++
+   it("the journal's writing page draws its own bar on every path", () => {
+     // The scan counts <JournalWritePage /> as a bar (1.9, Fable round 3). Its
+     // head is its own: the way back, the day and Done, with no search in it,
 diff --git a/lib/nav/backBar.ts b/lib/nav/backBar.ts
 index 51989b1c36c58ac4e45d57376e658c424c6680d0..afcc6a25625974f2d0f63f7a4706930fe6a5f35e 100644
 --- a/lib/nav/backBar.ts
@@ -6978,6 +7177,18 @@ index 4c9128f280849723651dd0d33ab0a75f8e2e8845..645218e3b463ab6279a85643c74918f7
            { source: READ_ALOUD_SOURCE, headers: streamedMediaHeaders },
            { source: SHOP_MEDIA_SOURCE, headers: streamedMediaHeaders },
            { source: READ_ALOUD_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
+diff --git a/proxy.ts b/proxy.ts
+index fdabbf4c36d73265d2067bacdddd75ef53228158..3ed1b932460ad69cb4e3c69ab323ce5fa4cba546 100644
+--- a/proxy.ts
++++ b/proxy.ts
+@@ -137,6 +137,6 @@ export const config = {
+     // (streamedMediaHeaders). On a test web these now pass without its
+     // password, as the pictures already did. lib/media/__tests__/
+     // proxySkipsMedia.test.ts holds the two lists in step.
+-    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|covers/|history/media/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
++    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|covers/|history/media/|history/line/|history/churches/|history/front/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+   ],
+ };
 diff --git a/scripts/native-build.mjs b/scripts/native-build.mjs
 index 359d60f0482bf7717128be95b50e8a1b42db71a5..ada778cec3ed565de276608b87c85050f31ed255 100644
 --- a/scripts/native-build.mjs
