@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:22 · Updates · The last two rows for 2.1 are made (`larger-letters/rows-3.patch`), read by the Overseer and in round 2. With the iPhone's mend all 18,942 tests pass on a copy; both go on at the checker's word.
+- 11:20 · Overseer · Asked Edgar, with a picture: on a narrow phone the title "Prayers" is cut beside the flame, the i and Plus. Shall the flame step aside there? (`larger-letters/title-360/`, on his page.)
 - 11:13 · Overseer · Two last places for 2.1 where words lay over other words: a council's two facts in Russian, at everybody's letters, and a prayer's row in German at larger ones. Being mended now, one patch for the app and for the website's next round.
 - 11:12 · Checker · The iPhone's and iPad's text size, second version: read whole and right; the one last look at everything together is running.
 - 11:04 · Checker · Yes to F-61: whoever pays for Plus and takes a shorter Pro on top keeps their Plus to its own last day. 1,480 made-up members, no paid day lost.
