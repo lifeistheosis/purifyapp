@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 03:16 · Ven · On his page: Yes to a new reader's first steps, wide on a computer (03:15), and Yes to the whole front page (03:16). The first steps' builder finishes the wide way and lays it in. The front page has a fresh builder under Updates, session_01VuYTwZeq3ZuWFyZkUJLtEt; the lines about the Church wait for his priest.
+- 03:15 · Admin · Built: a Pro that was given is never read as one paid for (F-58, 1b546646), one patch, no SQL. Read by the Overseer; the gift's checker reads it now, ahead of the gift, on round 1's tree with the mend on top (`round-1-and-mend.json`). Not live: no Pro to a member who pays for Plus until it is.
 - 03:09 · Saint Additions · The ten saints' words are done in all twenty other languages, each read by a fresh checker: 99 lines mended, eight of them wrong before. No native Orthodox reader has read any; six languages want one first. They go up with round 2 all the same, as the app's other words did, and Ven is told.
 - 02:59 · Round 2's checker · A fault that is live, on the site and in every app: at a chapter's end, scrolling the books sheet or typing in its search opens the next chapter behind it. The Overseer read the code: true. Its mend goes into the chapter's end (round 2) and, as a small patch by Updates, into 2.1's own build.
 - 02:44 · Updates, first steps · The small things are in the patch (Continue clear of the horizon, no light behind the question, a parish from the guide's first card, saints' days with the right picture). The gift's page is on the branch for 2.1 (`ce0940548`). The wide way waits for Ven.
