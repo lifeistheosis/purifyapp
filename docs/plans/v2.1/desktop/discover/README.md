@@ -1,6 +1,6 @@
 # Discover, in wide boxes
 
-**State: finished by its builder, December 27, 2026. Waiting for round 2's checker.** For round 2 of `../README.md`: note 66 (`../../suggestions/notes/66-discover-boxes/`), way B. Built in a copy outside the repository; no app code of it is on the branch.
+**State: checked, December 27, 2026: yes, as it stands (`check.md`).** For round 2 of `../README.md`: note 66 (`../../suggestions/notes/66-discover-boxes/`), way B. Built in a copy outside the repository; no app code of it is on the branch.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/discover/discover.patch`, over round 1. It goes on whole over `../round-1.json`, where it was built, and over `../round-2.json`.
 
@@ -42,13 +42,14 @@ The new words, language by language, for a native reader: `words.md`.
 ## Not checked
 
 - Safari, Firefox, a real phone. All of it is Chromium.
-- **The words by a native speaker.** Most in need of one: Georgian, Nepali, Urdu, Filipino.
+- **The words by a native speaker.** Most in need of one: Georgian, Nepali, Urdu, Filipino. The checker adds three words: Greek "Μεγάλα", Spanish "De Cristo hasta hoy", Indonesian "agung".
 - A build over round 2: it was only laid on.
 - iOS's own export: the code is the same, but it was not built.
 
 ## Said, not touched
 
-- In Arabic and Romanian the page's own sentence still says "tap a tile to begin". English no longer does. Older than this.
+- In ten languages the page's own sentence still says "tap a tile to begin": ar, bg, el, es, it, pt, ro, ru, sr, uk. English no longer does. Older than this.
+- **Two comments to put right when the code is next touched,** found by the checker. In `app/globals.css` the note over `.history-part:last-of-type` says 78px by my slip, and it is 74px. The head of `lib/onboarding/readerType.ts` still says that Discover is one design for everyone. The patch is left as it was checked.
 - In Spanish "¿Nuevo aquí? Empiece aquí" is formal, and the new lines are not. All of Start here is formal today.
 - The names keep the serif they have today, as he saw them.
 
