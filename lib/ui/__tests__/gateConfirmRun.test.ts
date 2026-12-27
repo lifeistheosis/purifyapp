@@ -208,7 +208,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
 
   it("show the card's name whole in its short face, for every saint on every web", () => {
     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
-    expect(card).toContain('style={{ fontSize: cardNameSize(name) }}');
+    expect(card).toContain('style={{ fontSize: `calc(${cardNameSize(name)}px / var(--letters, 1))` }}');
     expect(card).not.toMatch(/truncate[^"]*text-\[16\.5px\]/);
     for (const web of webs) {
       for (const n of web.nodes) {

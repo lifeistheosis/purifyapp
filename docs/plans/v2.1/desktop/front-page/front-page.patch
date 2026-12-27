@@ -959,10 +959,10 @@ index 26227ea3ef1fdbd87a86da5c983072223a38e8b7..00000000000000000000000000000000
 -}
 diff --git a/components/marketing/front/OpeningArrow.tsx b/components/marketing/front/OpeningArrow.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..856ff02061a8b7409c68c10e0f17a07593a40ac2
+index 0000000000000000000000000000000000000000..18f2e8e153b16f973638fab78df8369059ba3f82
 --- /dev/null
 +++ b/components/marketing/front/OpeningArrow.tsx
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,54 @@
 +"use client";
 +
 +import { useEffect, useState } from "react";
@@ -970,6 +970,7 @@ index 0000000000000000000000000000000000000000..856ff02061a8b7409c68c10e0f17a075
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
 +import { cn } from "@/lib/cn";
 +import { scrollBehavior } from "@/lib/ui/motion";
++import { FIRST_PIECE } from "./path/look";
 +
 +/** A visitor who has gone this far down the page, in CSS pixels, is on their way. */
 +const ON_THE_WAY = 48;
@@ -993,7 +994,7 @@ index 0000000000000000000000000000000000000000..856ff02061a8b7409c68c10e0f17a075
 +  }, []);
 +
 +  const go = () => {
-+    const first = document.getElementById("path-pray")?.closest("section");
++    const first = document.getElementById(FIRST_PIECE)?.closest("section");
 +    // On a computer a piece has no box of its own: its thing has.
 +    const to = first?.getClientRects().length ? first : first?.querySelector("[data-path-thing]");
 +    to?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
@@ -1077,7 +1078,7 @@ index 0000000000000000000000000000000000000000..146d4d38999099ed3ae1f81ebf8b47d2
 +}
 diff --git a/components/marketing/front/path/PathApostles.tsx b/components/marketing/front/path/PathApostles.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ed4827cfef2cb189c4a375478fec5b898cd3a3e5
+index 0000000000000000000000000000000000000000..d987d6c5f1360e4c1821e04434e9c5aeb381b415
 --- /dev/null
 +++ b/components/marketing/front/path/PathApostles.tsx
 @@ -0,0 +1,103 @@
@@ -1088,7 +1089,7 @@ index 0000000000000000000000000000000000000000..ed4827cfef2cb189c4a375478fec5b89
 +import { t, type Messages } from "@/lib/i18n";
 +import { PATH_ASK, PATH_FOUR } from "@/lib/marketing/frontPath";
 +import { PathHead, PathLink } from "./bits";
-+import { ENGLISH, IN_PLACE, LABEL, QUIET, comes } from "./look";
++import { ENGLISH, FIRST_PIECE, IN_PLACE, LABEL, QUIET, comes } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +
 +/** Where a language's names are long, all of them are set a little smaller, so that on a phone each pair keeps its one line. */
@@ -1124,9 +1125,9 @@ index 0000000000000000000000000000000000000000..ed4827cfef2cb189c4a375478fec5b89
 +  const tight = four.some((c) => c.apostle.length + c.now.length > LONG_PAIR);
 +  const now = t(messages, "home.path.bishops");
 +  return (
-+    <section aria-labelledby="path-apostles" className="path-piece path-ask">
++    <section aria-labelledby={FIRST_PIECE} className="path-piece path-ask">
 +      <PathWords index={index}>
-+        <PathHead id="path-apostles" word={PATH_ASK.asks} long={long} english>
++        <PathHead id={FIRST_PIECE} word={PATH_ASK.asks} long={long} english>
 +          {PATH_ASK.answers}
 +        </PathHead>
 +        <p {...ENGLISH} {...comes(2)} className={cn(QUIET, IN_PLACE, "mt-6 max-w-[26em] text-balance")}>
@@ -1176,7 +1177,7 @@ index 0000000000000000000000000000000000000000..ed4827cfef2cb189c4a375478fec5b89
 +              </li>
 +            ))}
 +          </ul>
-+          <p {...comes()} className={cn(LABEL, "path-kin-others")}>
++          <p {...comes(0, "foot")} className={cn(LABEL, "path-kin-others")}>
 +            {t(messages, "home.path.lands")}
 +          </p>
 +        </div>
@@ -1364,7 +1365,7 @@ index 0000000000000000000000000000000000000000..e2b7ca4febc04708cd3c4fa650c56f9e
 +}
 diff --git a/components/marketing/front/path/PathClose.tsx b/components/marketing/front/path/PathClose.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..4baada2e846f6092c060e2ae2cf6fe04cb781a0e
+index 0000000000000000000000000000000000000000..9615d7b1ea9adf2af2ef62745e085554a2c9db7f
 --- /dev/null
 +++ b/components/marketing/front/path/PathClose.tsx
 @@ -0,0 +1,60 @@
@@ -1375,7 +1376,7 @@ index 0000000000000000000000000000000000000000..4baada2e846f6092c060e2ae2cf6fe04
 +import { PATH_COME } from "@/lib/marketing/frontPath";
 +import { TRIM } from "../trim";
 +import { PathLink } from "./bits";
-+import { LABEL, comes } from "./look";
++import { ENGLISH, LABEL, comes } from "./look";
 +
 +/** How wide the picture stands, for the browser to choose its file by. */
 +const SIZES = "(min-width: 1024px) 70vw, 100vw";
@@ -1394,7 +1395,7 @@ index 0000000000000000000000000000000000000000..4baada2e846f6092c060e2ae2cf6fe04
 +        <div {...comes(0, "dark")} className="path-door">
 +          <picture className="contents">
 +            <source type="image/avif" sizes={SIZES} srcSet="/front/door.v2.avif 1200w, /front/door-2x.v2.avif 2400w" />
-+            <img src="/front/door.v2.webp" sizes={SIZES} srcSet="/front/door.v2.webp 1200w, /front/door-2x.v2.webp 2400w" width={1200} height={897} loading="lazy" decoding="async" alt={ART.start.alt} className="block size-full max-w-none" />
++            <img src="/front/door.v2.webp" sizes={SIZES} srcSet="/front/door.v2.webp 1200w, /front/door-2x.v2.webp 2400w" width={1200} height={897} loading="lazy" decoding="async" {...ENGLISH} alt={ART.start.alt} className="block size-full max-w-none" />
 +          </picture>
 +        </div>
 +        <div className="path-close-words">
@@ -1430,10 +1431,10 @@ index 0000000000000000000000000000000000000000..4baada2e846f6092c060e2ae2cf6fe04
 +}
 diff --git a/components/marketing/front/path/PathDiscover.tsx b/components/marketing/front/path/PathDiscover.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0c197b42525cec9acbdc10a2da924d5b09e44ea3
+index 0000000000000000000000000000000000000000..1fd102c8d97ae43b63221b500d6a59401d394472
 --- /dev/null
 +++ b/components/marketing/front/path/PathDiscover.tsx
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,189 @@
 +"use client";
 +
 +import Link from "next/link";
@@ -1596,6 +1597,7 @@ index 0000000000000000000000000000000000000000..0c197b42525cec9acbdc10a2da924d5b
 +                      data-on={who === at || undefined}
 +                      onPointerEnter={over(who)}
 +                      onFocus={focused(who)}
++                      {...ENGLISH}
 +                      aria-label={saints[who]?.name}
 +                      className="path-saint"
 +                    >
@@ -1624,10 +1626,10 @@ index 0000000000000000000000000000000000000000..0c197b42525cec9acbdc10a2da924d5b
 +}
 diff --git a/components/marketing/front/path/PathLearn.tsx b/components/marketing/front/path/PathLearn.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..75d0dee50a19943b5c31d33c49c1f92fb0c23c08
+index 0000000000000000000000000000000000000000..2993e9bebee4d6e7b46d8b15dec42ea1ce46b7b1
 --- /dev/null
 +++ b/components/marketing/front/path/PathLearn.tsx
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,113 @@
 +"use client";
 +
 +import { useRef, useState } from "react";
@@ -1728,6 +1730,7 @@ index 0000000000000000000000000000000000000000..75d0dee50a19943b5c31d33c49c1f92f
 +                  loading={i ? "eager" : "lazy"}
 +                  fetchPriority={i ? "low" : undefined}
 +                  decoding="async"
++                  {...ENGLISH}
 +                  alt={alts[picture]}
 +                  data-shown={i === seen || undefined}
 +                  className="path-icon"
@@ -1742,24 +1745,25 @@ index 0000000000000000000000000000000000000000..75d0dee50a19943b5c31d33c49c1f92f
 +}
 diff --git a/components/marketing/front/path/PathNight.tsx b/components/marketing/front/path/PathNight.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a091a81b8b16c00b95bdd423ff3329296113373
+index 0000000000000000000000000000000000000000..5e87fc62b5576f38f4c3019e5902191b4b21f0da
 --- /dev/null
 +++ b/components/marketing/front/path/PathNight.tsx
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,142 @@
 +"use client";
 +
 +import { useEffect, useRef, type ReactNode } from "react";
 +
 +import { useReducedMotion } from "@/lib/ui/motion";
-+import type { Comes } from "./look";
++import { SHARED_PLACE, type Comes } from "./look";
 +
 +/**
 + * How far up from the window's foot a part has come before it shows (an observer's margin): words at once, a picture with
-+ * more of it in sight. Over the window the line runs on without an end, so that what
++ * more of it in sight. What ends a piece that fills the window ("foot") shows as soon as it is in it: the round arrow brings
++ * the first piece so, and the line would else be missing there. Over the window the line runs on without an end, so that what
 + * the visitor leaps past is seen too, and stands there when they turn back.
 + */
 +const AT_ONCE = "100000px 0px -8% 0px";
-+const LATER: Partial<Record<Comes, string>> = { icon: "100000px 0px -14% 0px", dark: "100000px 0px -20% 0px" };
++const LATER: Partial<Record<Comes, string>> = { icon: "100000px 0px -14% 0px", dark: "100000px 0px -20% 0px", foot: "100000px 0px 0px 0px" };
 +/** Parts that come in the same moment follow one another by this much, and all of them within so much. */
 +const APART_MS = 80;
 +const ALL_WITHIN_MS = 480;
@@ -1776,11 +1780,8 @@ index 0000000000000000000000000000000000000000..0a091a81b8b16c00b95bdd423ff33292
 +const picturesOf = (part: HTMLElement) =>
 +  (part instanceof HTMLImageElement ? [part] : Array.from(part.querySelectorAll("img"))).filter((img) => getComputedStyle(img).visibility !== "hidden");
 +
-+/** On a computer the words of every piece share one place, and are changed there (PathStage.tsx). */
-+const staged = (part: Element) => {
-+  const words = part.closest("[data-path-words]");
-+  return !!words && getComputedStyle(words).position === "sticky";
-+};
++/** On a computer the words of every piece share one place, or soon will, and are changed there (PathStage.tsx). */
++const staged = (part: Element) => !!part.closest("[data-path-words]") && window.matchMedia(SHARED_PLACE).matches;
 +
 +/**
 + * The night under the opening, whose parts come in as the visitor reaches them (his word of 2026-12-26: "i want clean
@@ -1892,7 +1893,7 @@ index 0000000000000000000000000000000000000000..0a091a81b8b16c00b95bdd423ff33292
 +}
 diff --git a/components/marketing/front/path/PathRead.tsx b/components/marketing/front/path/PathRead.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..53e9b4bca6fc47223b5fd4357e31b21315824b19
+index 0000000000000000000000000000000000000000..5733b1083c40ebe8198a7bc2fcd46cc1aa28c0d9
 --- /dev/null
 +++ b/components/marketing/front/path/PathRead.tsx
 @@ -0,0 +1,95 @@
@@ -1907,7 +1908,7 @@ index 0000000000000000000000000000000000000000..53e9b4bca6fc47223b5fd4357e31b213
 +import type { PathSaint, PathVerse } from "@/lib/marketing/frontPath.server";
 +import { COVER_FACES, saintPicture } from "@/lib/today/saintFaces";
 +import { Held, PathHead, PathLink, Said } from "./bits";
-+import { LABEL, QUIET, comes } from "./look";
++import { ENGLISH, IN_PLACE, LABEL, QUIET, comes } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useTurn } from "./useTurn";
 +
@@ -1949,10 +1950,10 @@ index 0000000000000000000000000000000000000000..53e9b4bca6fc47223b5fd4357e31b213
 +              {face ? <SaintFace picture={face} centred={{ cover: [x, y] }} width={256} lazy className="relative" /> : null}
 +            </span>
 +            <p className="font-sans">
-+              <PathLink href={`/saints/${father.slug}`}>
++              <PathLink href={`/saints/${father.slug}`} english>
 +                {father.name}
 +              </PathLink>
-+              <span className={cn(LABEL, "block")}>{said.work}</span>
++              <span {...ENGLISH} className={cn(LABEL, IN_PLACE, "block")}>{said.work}</span>
 +            </p>
 +          </div>
 +          {/* Where the Gospel leads stands right under his words and turns with them: the room kept for the longest of
@@ -2107,7 +2108,7 @@ index 0000000000000000000000000000000000000000..f47c964465498fc41d7428f3614739d7
 +}
 diff --git a/components/marketing/front/path/PathSing.tsx b/components/marketing/front/path/PathSing.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..30056cb13eaab5052a2f5d05c3eb300855399217
+index 0000000000000000000000000000000000000000..30b0e17aa926d6960c5d43341e2409ca9b41a571
 --- /dev/null
 +++ b/components/marketing/front/path/PathSing.tsx
 @@ -0,0 +1,184 @@
@@ -2131,7 +2132,7 @@ index 0000000000000000000000000000000000000000..30056cb13eaab5052a2f5d05c3eb3008
 +import { lineAt, wordAt, wordsOf } from "@/lib/player/captions";
 +import { clockNow, subscribeClock, useSungLines } from "@/lib/player/clock";
 +import { Held, PathHead, PathLink, Said } from "./bits";
-+import { LABEL, comes, headSize } from "./look";
++import { ENGLISH, LABEL, comes, headSize } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useNear } from "./useNear";
 +import { useTurn } from "./useTurn";
@@ -2192,7 +2193,7 @@ index 0000000000000000000000000000000000000000..30056cb13eaab5052a2f5d05c3eb3008
 +        <div ref={picture} {...comes(0, "dark")} className="path-chanters">
 +          <picture className="contents">
 +            <source type="image/avif" sizes={SIZES} srcSet="/front/chanters.v2.avif 1024w, /front/chanters-2x.v2.avif 1840w" />
-+            <img src="/front/chanters.v2.webp" sizes={SIZES} srcSet="/front/chanters.v2.webp 1024w, /front/chanters-2x.v2.webp 1840w" width={1024} height={765} loading="lazy" decoding="async" alt={alt} className="block h-auto w-full max-w-none" />
++            <img src="/front/chanters.v2.webp" sizes={SIZES} srcSet="/front/chanters.v2.webp 1024w, /front/chanters-2x.v2.webp 1840w" width={1024} height={765} loading="lazy" decoding="async" {...ENGLISH} alt={alt} className="block h-auto w-full max-w-none" />
 +          </picture>
 +        </div>
 +      </PathThing>
@@ -2297,16 +2298,17 @@ index 0000000000000000000000000000000000000000..30056cb13eaab5052a2f5d05c3eb3008
 +}
 diff --git a/components/marketing/front/path/PathStage.tsx b/components/marketing/front/path/PathStage.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f400bccf7
+index 0000000000000000000000000000000000000000..d661ce1320051dc2f266653bf3b97839858cbdfa
 --- /dev/null
 +++ b/components/marketing/front/path/PathStage.tsx
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,98 @@
 +"use client";
 +
 +import { createContext, useContext, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 +
 +import { cn } from "@/lib/cn";
 +import { scrollBehavior, useReducedMotion } from "@/lib/ui/motion";
++import { SHARED_PLACE } from "./look";
 +
 +const Stage = createContext(0);
 +
@@ -2314,10 +2316,15 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 + * The page's pieces on a computer: their words stand still at the left, all in one place, and the things go by at the
 + * right with the visitor's own hand. The words shown are those of the thing at the middle of the window (path.css,
 + * .path-words). Nothing snaps and nothing takes the scroll. On a phone each piece simply follows the one before.
++ *
++ * Each piece keeps its own words beside it until this script knows which of them to show. So whoever's script fails, or is
++ * long on its way, or never runs, has all of them.
 + */
 +export function PathStage({ children }: { children: ReactNode }) {
 +  const box = useRef<HTMLDivElement>(null);
 +  const [on, setOn] = useState(0);
++  /** Whether the words share their place yet: not until this script is here; then at once, "still"; then as they change. */
++  const [shares, setShares] = useState<"still" | "moves">();
 +  /** Whether the place the words share has come into the window. Until then the first of them stand by, as the next do. */
 +  const [here, setHere] = useState(true);
 +  const less = useReducedMotion();
@@ -2327,6 +2334,8 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 +    const middle = new IntersectionObserver(
 +      (entries) => {
 +        for (const entry of entries) if (entry.isIntersecting) setOn(things.indexOf(entry.target));
++        // Its first word says where the visitor is, and only now can the words be left to it.
++        setShares((now) => now ?? "still");
 +      },
 +      { rootMargin: "-50% 0px -50% 0px" },
 +    );
@@ -2334,9 +2343,18 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 +    return () => middle.disconnect();
 +  }, []);
 +
++  // The words of the other pieces are gone at once, not seen to go: they stood in one place with none of them.
++  useEffect(() => {
++    if (shares !== "still") return;
++    let frame = requestAnimationFrame(() => {
++      frame = requestAnimationFrame(() => setShares("moves"));
++    });
++    return () => cancelAnimationFrame(frame);
++  }, [shares]);
++
 +  useEffect(() => {
 +    const place = box.current?.querySelector("[data-path-words]");
-+    if (!place || getComputedStyle(place).position !== "sticky") return;
++    if (!shares || !place || !window.matchMedia(SHARED_PLACE).matches) return;
 +    const comes = new IntersectionObserver(
 +      ([entry]) => {
 +        const under = !entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight;
@@ -2347,18 +2365,18 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 +    );
 +    comes.observe(place);
 +    return () => comes.disconnect();
-+  }, []);
++  }, [shares]);
 +
 +  // A piece reached by the keyboard while another's words are shown: its thing is brought to the window, and its words
 +  // with it.
 +  const onFocus = (e: FocusEvent<HTMLDivElement>) => {
 +    const words = e.target.closest<HTMLElement>("[data-path-words]");
-+    if (!words || words.dataset.at === "on" || getComputedStyle(words).position !== "sticky") return;
++    if (!words || words.dataset.at === "on" || !box.current?.dataset.shares || !window.matchMedia(SHARED_PLACE).matches) return;
 +    words.parentElement?.querySelector("[data-path-thing]")?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
 +  };
 +
 +  return (
-+    <div ref={box} onFocus={onFocus} className="path-grid">
++    <div ref={box} data-shares={shares} onFocus={onFocus} className="path-grid">
 +      <Stage value={here || less ? on : on - 1}>{children}</Stage>
 +    </div>
 +  );
@@ -2384,7 +2402,7 @@ index 0000000000000000000000000000000000000000..3eec41bdddbe632942c3f0d91312685f
 +}
 diff --git a/components/marketing/front/path/bits.tsx b/components/marketing/front/path/bits.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e4946410d256f9ec50ad602057a7a295b74186a
+index 0000000000000000000000000000000000000000..12fa84fe96e41ac82d9b80bafefd4df24060ecae
 --- /dev/null
 +++ b/components/marketing/front/path/bits.tsx
 @@ -0,0 +1,80 @@
@@ -2447,9 +2465,9 @@ index 0000000000000000000000000000000000000000..2e4946410d256f9ec50ad602057a7a29
 +  );
 +}
 +
-+/** Where a piece leads: a line of text, a thumb tall, taking the room of its words alone. All of it is its own to tap, over a line that stands close. */
-+export function PathLink({ href, className, children }: { href: string; className?: string; children: string }) {
-+  const last = children.lastIndexOf(" ") + 1;
++/** Where a piece leads: a line of text, a thumb tall, taking the room of its words alone. All of it is its own to tap, over a line that stands close. `english` is a name that is English in every language: it keeps to one line, in its own direction, and the arrow in the page's. */
++export function PathLink({ href, english = false, className, children }: { href: string; english?: boolean; className?: string; children: string }) {
++  const last = english ? 0 : children.lastIndexOf(" ") + 1;
 +  return (
 +    <Link
 +      href={href}
@@ -2460,7 +2478,7 @@ index 0000000000000000000000000000000000000000..2e4946410d256f9ec50ad602057a7a29
 +      <span>
 +        {children.slice(0, last)}
 +        <span className="whitespace-nowrap">
-+          {children.slice(last)}
++          {english ? <span {...ENGLISH}>{children}</span> : children.slice(last)}
 +          {"\u00a0"}
 +          <ChevronRight size={14} className="inline-block align-[-0.14em] rtl:-scale-x-100" />
 +        </span>
@@ -2470,16 +2488,22 @@ index 0000000000000000000000000000000000000000..2e4946410d256f9ec50ad602057a7a29
 +}
 diff --git a/components/marketing/front/path/look.ts b/components/marketing/front/path/look.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..8d6f61076a4cdba24c29222edcc6444db37cc62d
+index 0000000000000000000000000000000000000000..f5da4cc6c9ad2e29758fb51f95a7599753ff9331
 --- /dev/null
 +++ b/components/marketing/front/path/look.ts
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,36 @@
 +import type { CSSProperties } from "react";
 +
 +import { cn } from "@/lib/cn";
 +
++/** The first piece under the opening, by its heading: where the opening's round arrow leads (OpeningArrow.tsx). */
++export const FIRST_PIECE = "path-apostles";
++
++/** The windows on which the words of every piece share one place, once the script has taken over (PathStage.tsx; path.css). */
++export const SHARED_PLACE = "(min-width: 1024px) and (min-height: 600px)";
++
 +/** What comes in on its own as the visitor reaches it, and how (path.css, "What comes"). Words, unless it is said. */
-+export type Comes = "words" | "verse" | "face" | "side" | "icon" | "dark" | "name" | "kin";
++export type Comes = "words" | "verse" | "face" | "side" | "icon" | "dark" | "name" | "kin" | "foot";
 +
 +/**
 + * Marks what comes in as the visitor reaches it (PathNight.tsx). `beat` is its turn among the words of a piece, which on a
@@ -2506,10 +2530,10 @@ index 0000000000000000000000000000000000000000..8d6f61076a4cdba24c29222edcc6444d
 +export const IN_PLACE = "rtl:text-right";
 diff --git a/components/marketing/front/path/path.css b/components/marketing/front/path/path.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82284fd416
+index 0000000000000000000000000000000000000000..17be7e4b3e2ba2f7ddd15b21f7f9bc5e3e73ec93
 --- /dev/null
 +++ b/components/marketing/front/path/path.css
-@@ -0,0 +1,1079 @@
+@@ -0,0 +1,1082 @@
 +/*
 + * The front page under its first screen (2.1; components/marketing/front/path/, and
 + * docs/plans/v2.1/suggestions/notes/64-front-page-rest/): one night with the picture over it, on every palette.
@@ -2573,7 +2597,6 @@ index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82
 +  display: flex;
 +  flex-direction: column;
 +  padding: 4rem var(--path-side) 0;
-+  scroll-margin-top: var(--path-bar);
 + }
 + /* The words and the thing are one column: where a piece leads comes last, after what it opens onto. */
 + .path-words {
@@ -2635,18 +2658,18 @@ index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82
 +  align-items: center;
 +  grid-column: thing;
 +  min-height: var(--path-row);
-+  scroll-margin-top: var(--path-bar);
 + }
 + .path-thing-wide {
 +  grid-column: thing-start / edge-end;
 + }
 +}
-+/* All the words in one place. On a window too low to hold them, and with no scripts, each stands beside its own thing. */
-+@media (min-width: 1024px) and (min-height: 600px) and (not (scripting: none)) {
-+ .path-grid {
++/* All the words in one place, once the script that changes them is there (PathStage.tsx, data-shares). Until then, without
++   it, and on a window too low to hold them, each piece keeps its own words beside its thing. */
++@media (min-width: 1024px) and (min-height: 600px) {
++ .path-grid[data-shares] {
 +  grid-template-rows: repeat(6, auto);
 + }
-+ .path-words {
++ :where([data-shares]) .path-words {
 +  position: sticky;
 +  top: calc(var(--path-bar) + var(--path-lead));
 +  grid-row: 1 / -1;
@@ -2656,21 +2679,21 @@ index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82
 + }
 + /* They change in the title's own motion: up and gone as one, then the next from below, one line after another; going
 +    back, the other way. The first of them wait so for their place to come into the window (PathStage.tsx). */
-+ .path-words[data-at] {
++ :where([data-shares]) .path-words[data-at] {
 +  opacity: 0;
 +  pointer-events: none;
 +  transition:
 +   opacity 0.2s ease-in,
 +   transform 0.2s ease-in;
 + }
-+ .path-words[data-at="gone"] {
++ :where([data-shares]) .path-words[data-at="gone"] {
 +  --way: -1;
 +  transform: translateY(-0.75rem);
 + }
-+ .path-words[data-at="next"] {
++ :where([data-shares]) .path-words[data-at="next"] {
 +  transform: translateY(0.75rem);
 + }
-+ .path-words[data-at="on"] {
++ :where([data-shares]) .path-words[data-at="on"] {
 +  opacity: 1;
 +  pointer-events: auto;
 +  transform: none;
@@ -2678,14 +2701,14 @@ index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82
 +   opacity 0.2s ease-out,
 +   transform 0.3s var(--ease-house);
 + }
-+ .path-words:not([data-at="on"]) [data-comes] {
++ :where([data-shares]) .path-words:not([data-at="on"]) [data-comes] {
 +  opacity: 0;
 +  transform: translateY(calc(var(--way, 1) * 1.5rem));
 +  transition:
 +   opacity 0s 0.2s,
 +   transform 0s 0.2s;
 + }
-+ .path-words[data-at="on"] [data-comes] {
++ :where([data-shares]) .path-words[data-at="on"] [data-comes] {
 +  transition:
 +   opacity 0.55s ease-out,
 +   transform 0.9s var(--ease-house);
@@ -2693,11 +2716,15 @@ index 0000000000000000000000000000000000000000..3c110dcc4a0b0e27bedc7ec297a95b82
 +  transition-delay: calc(0.2s + var(--beat) * 0.075s);
 + }
 + /* What a keyboard reaches stands there at once, as soon as the last have gone: its ring does not come in with it. */
-+ .path-words[data-at="on"]:has(:focus-visible),
-+ .path-words[data-at="on"]:has(:focus-visible) [data-comes] {
++ :where([data-shares]) .path-words[data-at="on"]:has(:focus-visible),
++ :where([data-shares]) .path-words[data-at="on"]:has(:focus-visible) [data-comes] {
 +  transition:
 +   opacity 0s 0.2s,
 +   transform 0s 0.2s;
++ }
++ /* As they come to share it, those not shown are gone at once. */
++ [data-shares="still"] :is(.path-words[data-at], .path-words[data-at] [data-comes]) {
++  transition: none;
 + }
 +}
 +/* Words that take turns in one place (Said, bits.tsx), in the same motion: they go, are changed, and the next come up. */
@@ -43942,7 +43969,7 @@ index 7563c6bf8eb1688e6b34cfa86c6fadb10409cf21..a54c8006d0c5d470bdecc9739dcb19d2
    "study.florilegium.backToYours": "اپنے مجموعوں پر واپس",
 diff --git a/lib/marketing/__tests__/frontPath.test.ts b/lib/marketing/__tests__/frontPath.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..09a7e6ddf955f7ad22bc149dd685c9806a5ef3bf
+index 0000000000000000000000000000000000000000..368c5004dd7e0ab24d585f90e052ee5532d44516
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontPath.test.ts
 @@ -0,0 +1,260 @@
@@ -44191,7 +44218,7 @@ index 0000000000000000000000000000000000000000..09a7e6ddf955f7ad22bc149dd685c980
 +    for (const [locale, [bible, n]] of Object.entries(bibles)) {
 +      const verses: [number, string][] = inside(`public/bibles/${bible}/john.json`).chapters[0];
 +      expect(bare(verses.find(([at]) => at === n)?.[1] ?? ""), locale).toContain(come(locale));
-+      if (locale !== "el") expect(PATH_COME.said[locale] ?? PATH_COME.from, locale).toBe(n);
++      expect(PATH_COME.said[locale] ?? PATH_COME.from, locale).toBe(n);
 +    }
 +  });
 +});
@@ -44204,6 +44231,245 @@ index 0000000000000000000000000000000000000000..09a7e6ddf955f7ad22bc149dd685c980
 +    const browser = readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && readFileSync(join(dir, f), "utf8").startsWith('"use client"'));
 +    expect(browser.length).toBeGreaterThan(5);
 +    for (const f of browser) expect(readFileSync(join(dir, f), "utf8").match(/^export (?:const|let) .*/gm), f).toBeNull();
++  });
++});
+diff --git a/lib/marketing/__tests__/frontPathPage.test.ts b/lib/marketing/__tests__/frontPathPage.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4256e113e4a9e8c309a0f7a4930bf544826fe19
+--- /dev/null
++++ b/lib/marketing/__tests__/frontPathPage.test.ts
+@@ -0,0 +1,233 @@
++// The front page under its first screen, drawn whole in every language, as the server sends it (2.1; its words and
++// pictures are held in frontPath.test.ts beside this). A checker who built none of it found on 2026-12-27 that the round
++// arrow led nowhere and that each of these could break with every test still passing. How it moves once its script is
++// there is held in a browser: tests/smoke/front-page.spec.ts.
++
++import { existsSync, readFileSync, readdirSync } from "node:fs";
++import { join } from "node:path";
++
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { beforeAll, describe, expect, it, vi } from "vitest";
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { OpeningArrow } from "@/components/marketing/front/OpeningArrow";
++import { FrontPath } from "@/components/marketing/front/path/FrontPath";
++import { FIRST_PIECE, SHARED_PLACE } from "@/components/marketing/front/path/look";
++import { ART } from "@/lib/art/art";
++import { chantBySlug } from "@/lib/chants/registry.server";
++import { getMessages } from "@/lib/i18n";
++import { LOCALES } from "@/lib/i18n/locales";
++import { SAINTS } from "@/lib/saints/saints";
++import { STORE_LINKS, STORE_RATINGS_DEFAULT, type StoreRatings } from "../storeRatings";
++import { PATH_ASK, PATH_CHURCH, PATH_DISCOVER } from "../frontPath";
++import { pathFather, pathPictures, pathSaints, pathVerses } from "../frontPath.server";
++
++vi.mock("server-only", () => ({}));
++
++const ROOT = process.cwd();
++const FRONT = "components/marketing/front";
++const text = (file: string) => readFileSync(join(ROOT, file), "utf8");
++const REVIEW = { id: "made-up", store: "appStore", name: "A reader", month: "2026-12", stars: 5, title: "Made up", quote: "Made up for this test." } as const;
++
++async function page(locale: string, ratings: StoreRatings = STORE_RATINGS_DEFAULT): Promise<string> {
++  const messages = getMessages(locale);
++  const path = await FrontPath({ messages, locale, ratings, reviews: [REVIEW] as never });
++  return renderToStaticMarkup(createElement(MessagesProvider, { locale, messages } as never, createElement(OpeningArrow), path));
++}
++
++/** Each run of words, picture's words and spoken name in a page, with the language that holds there and whether it is seen. */
++function saidIn(html: string): { what: "text" | "alt" | "aria-label"; words: string; lang: string | null }[] {
++  const out: ReturnType<typeof saidIn> = [];
++  const open: (string | null)[] = [null];
++  const plain = (s: string) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
++  for (const [, end, tag, attrs, words] of html.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|[^">])*)>|([^<]+)/gi)) {
++    if (words !== undefined) {
++      if (plain(words)) out.push({ what: "text", words: plain(words), lang: open[open.length - 1] });
++      continue;
++    }
++    if (end) {
++      open.pop();
++      continue;
++    }
++    const lang = / lang="([^"]*)"/.exec(attrs)?.[1] ?? open[open.length - 1];
++    for (const what of ["alt", "aria-label"] as const) {
++      const said = new RegExp(` ${what}="([^"]*)"`).exec(attrs)?.[1];
++      if (said) out.push({ what, words: plain(said), lang });
++    }
++    if (!attrs.endsWith("/") && !/^(?:img|source|br|input|hr|link|meta)$/.test(tag)) open.push(lang);
++  }
++  expect(open, "every element is closed").toHaveLength(1);
++  return out;
++}
++
++let en = "";
++beforeAll(async () => {
++  en = await page("en");
++});
++
++describe("what the page's script looks for", () => {
++  const files = [FRONT, `${FRONT}/path`].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => /\.tsx?$/.test(f)).map((f) => `${dir}/${f}`));
++
++  it("is there: the arrow under the opening leads to the first piece, and to nothing that has gone", () => {
++    expect(/<h2 id="([^"]+)"/.exec(en)?.[1]).toBe(FIRST_PIECE);
++    const names = files.flatMap((f) => [...text(f).matchAll(/getElementById\(([^)]+)\)/g)].map((m) => `${f}: ${m[1]}`));
++    // The mist asks for the title, which is the opening's own.
++    expect(names).toEqual([`${FRONT}/FrontMist.tsx: "front-title"`, `${FRONT}/OpeningArrow.tsx: FIRST_PIECE`]);
++    expect(text(`${FRONT}/FrontTitle.tsx`)).toContain('id="front-title"');
++  });
++
++  it("is there: every mark it finds its parts by", () => {
++    // Set by the script itself, on parts found by another mark.
++    const own = ["data-wait", "data-coming"];
++    const marks = new Set(files.flatMap((f) => [...text(f).matchAll(/(?:querySelector(?:All)?(?:<[^(]*>)?|closest(?:<[^(]*>)?)\("([^"]+)"/g)].flatMap((m) => [...m[1].matchAll(/\[(data-[\w-]+)/g)].map((d) => d[1]))));
++    expect(marks.size).toBeGreaterThan(3);
++    for (const mark of marks) if (!own.includes(mark)) expect(en.includes(` ${mark}=`), mark).toBe(true);
++  });
++});
++
++describe("the page before its script, or without it", () => {
++  const css = text(`${FRONT}/path/path.css`).replace(/\/\*[\s\S]*?\*\//g, "");
++
++  it("comes with nothing put by: the script alone says what waits and whose words are shown", () => {
++    expect(en).not.toMatch(/ data-(?:wait|coming|shares|going)=/);
++  });
++
++  it("hides nothing in its styles that the script has not put by", () => {
++    // Every rule that makes something unseen, and the mark its script gives first. A picture under Learn is unseen until it
++    // is the one shown, and the first of them comes shown.
++    const unseen = [...css.matchAll(/([^{}]+)\{[^{}]*?(?:opacity: 0|visibility: hidden)[;\s]/g)].map((m) => m[1].trim()).filter((s) => !/^(?:from|to|\d+%)$/.test(s));
++    expect(unseen.length).toBeGreaterThan(3);
++    for (const rule of unseen) expect(rule === ".path-icon" || rule === ".path-saint::after" || /\[data-(?:wait|shares|going)/.test(rule), rule).toBe(true);
++    expect(en).toMatch(/<img[^>]*data-shown="true"[^>]*class="path-icon"/);
++    // Whether a browser runs scripts says nothing of whether ours has come.
++    expect(css).not.toContain("scripting");
++  });
++
++  it("keeps the words in one place on the same windows in its script and in its styles", () => {
++    const place = css.indexOf(`@media ${SHARED_PLACE} {`);
++    expect(place).toBeGreaterThan(0);
++    expect(css.indexOf("position: sticky")).toBeGreaterThan(place);
++    expect(css.slice(0, place)).not.toContain("data-shares");
++  });
++});
++
++describe("the page's doors", () => {
++  it("each lead to a page that is there", () => {
++    const routes = new Set<string>();
++    const walk = (dir: string, at: string) => {
++      for (const f of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
++        if (f.isDirectory()) walk(`${dir}/${f.name}`, /^\(.*\)$/.test(f.name) ? at : `${at}/${f.name}`);
++        else if (f.name === "page.tsx") routes.add(at || "/");
++      }
++    };
++    walk("app", "");
++    const saints = new Set(SAINTS.map((s) => s.slug));
++    const kept = (href: string) => {
++      if (routes.has(href)) return true;
++      const [, room, slug, more] = href.split("/");
++      if (room === "saints") return !more && routes.has("/saints/[slug]") && saints.has(slug);
++      if (room === "theology") return !more && routes.has("/theology/[topic]") && existsSync(join(ROOT, `data/theology/${slug}.json`));
++      if (room === "chants") return !more && routes.has("/chants/[slug]") && !!chantBySlug(slug);
++      if (room === "bible") return existsSync(join(ROOT, `data/bible/${slug}/${more}.json`));
++      return false;
++    };
++    const stores = new Set(Object.values(STORE_LINKS).map((s) => s.replace(/&/g, "&amp;")));
++    const hrefs = [...new Set([...en.matchAll(/<a[^>]* href="([^"]+)"/g)].map((m) => m[1]))].filter((h) => !stores.has(h));
++    expect(hrefs.length).toBeGreaterThan(30);
++    expect(hrefs.filter((h) => !kept(h))).toEqual([]);
++    // Two of Learn's three stand behind its button.
++    expect(PATH_CHURCH.map((c) => c.href).filter((h) => !kept(h))).toEqual([]);
++    expect(kept("/theology/holy-churches")).toBe(false);
++  });
++});
++
++describe("the stars", () => {
++  const with_ = (appStore: { rating: number; count: number }, googlePlay: { rating: number; count: number }) =>
++    page("en", { appStore: { ...STORE_RATINGS_DEFAULT.appStore, ...appStore }, googlePlay: { ...STORE_RATINGS_DEFAULT.googlePlay, ...googlePlay } });
++  const heard = (html: string) => saidIn(html).map((s) => s.words).join(" / ");
++  const great = (html: string) => [...html.matchAll(/class="path-great-n">([^<]*)</g)].map((m) => m[1]);
++
++  it("are one figure while both stores say the same", async () => {
++    expect(great(await with_({ rating: 5, count: 14 }, { rating: 5, count: 38 }))).toEqual(["5.0"]);
++  });
++
++  it("are each store's own, beside its own name and count, when the two differ", async () => {
++    const html = await with_({ rating: 4.9, count: 14 }, { rating: 4.6, count: 38 });
++    expect(great(html)).toEqual(["4.9", "4.6"]);
++    expect(heard(html)).toMatch(/4\.9 \/ App Store: Rated 4\.9 out of 5 \/ 14 ratings[^/]*App Store[^/]* \/ 4\.6 \/ Google Play: Rated 4\.6 out of 5 \/ 38 [^/]*Google Play/);
++  });
++
++  it("are not there for a store with no ratings, nor at all when neither has any: never a zero", async () => {
++    const one = await with_({ rating: 0, count: 0 }, { rating: 4.8, count: 38 });
++    expect(great(one)).toEqual(["4.8"]);
++    expect(heard(one)).not.toMatch(/\b0\.0|\/ 0 /);
++    const none = await with_({ rating: 0, count: 0 }, { rating: 0, count: 0 });
++    expect(great(none)).toEqual([]);
++    expect(heard(none)).not.toMatch(/\b0\.0|\/ 0 /);
++    expect(none).toContain('id="path-app"');
++  });
++});
++
++describe("the words for whoever hears the page", () => {
++  it("say what each picture shows; one with its name beside it is silent", () => {
++    const shown = [...en.matchAll(/<img[^>]*>/g)].map((m) => ({ src: / src="([^"]+)"/.exec(m[0])![1], alt: / alt="([^"]*)"/.exec(m[0])?.[1] }));
++    expect(shown.length).toBeGreaterThan(20);
++    expect(shown.filter((i) => i.alt === undefined)).toEqual([]);
++    const speaks = shown.filter((i) => i.alt).map((i) => i.src);
++    for (const file of [`/front/${PATH_CHURCH[0].picture}.v1.webp`, "/front/chanters.v2.webp", "/front/phone-paul.v1.webp", "/front/door.v2.webp"]) expect(speaks).toContain(file);
++    expect(speaks).toHaveLength(4);
++    // The other two of Learn come once the piece is near, by the same line of its file.
++    for (const { picture } of PATH_CHURCH) expect(pathPictures()[picture].length).toBeGreaterThan(40);
++  });
++
++  it.each(LOCALES.filter((l) => l.code !== "en").map((l) => l.code))("in %s mark as English whatever stands there in English", async (locale) => {
++    const said = saidIn(await page(locale));
++    const verses = await pathVerses();
++    const ours = [
++      ...[PATH_ASK.asks, PATH_ASK.answers, PATH_ASK.same, PATH_CHURCH[0].line, PATH_CHURCH[0].says, PATH_DISCOVER.line, PATH_DISCOVER.says],
++      ...[pathFather().name, verses[verses.length - 1].work, pathPictures().chalice, ART.chants.alt, ART.start.alt],
++      ...verses.map((v) => v.text),
++      ...pathSaints().map((s) => s.name),
++    ].map((s) => s.trim());
++    const found = new Set(said.map((s) => s.words));
++    expect(ours.filter((w) => !found.has(w))).toEqual([]);
++    expect(said.filter((s) => ours.includes(s.words) && s.lang !== "en")).toEqual([]);
++  });
++});
++
++describe("the four bishops of today, by name", () => {
++  // As docs/plans/v2.1/desktop/front-page/names.md found each people writing them. A new bishop is a new line in all of them.
++  const NAMES: Record<string, string> = {
++    ar: "ثيوفيلوس الثالث | يوحنا العاشر | ثيودوروس الثاني | برثلماوس",
++    bg: "Теофил III | Йоан X | Теодор II | Вартоломей",
++    de: "Theophilos III. | Johannes X. | Theodoros II. | Bartholomäus",
++    el: "Θεόφιλος Γ΄ | Ιωάννης Ι΄ | Θεόδωρος Β΄ | Βαρθολομαίος",
++    en: "Theophilos III | John X | Theodoros II | Bartholomew",
++    es: "Teófilo III | Juan X | Teodoro II | Bartolomé",
++    fil: "Teofilo III | Juan X | Teodoro II | Bartolome",
++    fr: "Théophile III | Jean X | Théodore II | Bartholomée",
++    hu: "III. Theophilosz | X. János | II. Teodór | Bartholomaiosz",
++    id: "Teofilos III | Yohanes X | Teodoros II | Bartolomeus",
++    it: "Teofilo III | Giovanni X | Teodoro II | Bartolomeo",
++    ka: "თეოფილე III | იოანე X | თეოდორე II | ბართლომე",
++    ne: "थियोफिलस तेस्रो | यूहन्ना दशौँ | थियोडोरस दोस्रो | बार्थोलोमाइ",
++    pl: "Teofil III | Jan X | Teodor II | Bartłomiej",
++    pt: "Teófilo III | João X | Teodoro II | Bartolomeu",
++    ro: "Teofil al III-lea | Ioan al X-lea | Teodor al II-lea | Bartolomeu",
++    ru: "Феофил III | Иоанн X | Феодор II | Варфоломей",
++    sr: "Теофило III | Јован X | Теодор II | Вартоломеј",
++    tr: "III. Theophilos | X. Yuhanna | II. Theodoros | Bartholomeos",
++    uk: "Феофіл III | Іоанн X | Феодор II | Варфоломій",
++    ur: "تھیوفیلوس سوم | یوحنا دہم | تھیوڈورس دوم | برتلمائی",
++  };
++
++  it("is written in every language as that language writes it, and stands on the page so", async () => {
++    expect(Object.keys(NAMES).sort()).toEqual(LOCALES.map((l) => l.code as string).sort());
++    for (const [locale, names] of Object.entries(NAMES)) {
++      const m = getMessages(locale);
++      expect(["jerusalem", "antioch", "alexandria", "constantinople"].map((c) => m[`study.history.succession.now.${c}`]).join(" | "), locale).toBe(names);
++    }
++    for (const name of NAMES.ru.split(" | ")) expect(await page("ru")).toContain(name);
 +  });
 +});
 diff --git a/lib/marketing/frontPath.server.ts b/lib/marketing/frontPath.server.ts
@@ -44324,10 +44590,10 @@ index 0000000000000000000000000000000000000000..916f52c4cd62e834b572b8c891f8965d
 +});
 diff --git a/lib/marketing/frontPath.ts b/lib/marketing/frontPath.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..e3cc161bcaacc9c54bab646e4d361610f529cab9
+index 0000000000000000000000000000000000000000..3c1c47ebf7f009a5da974c50679860c14fa52841
 --- /dev/null
 +++ b/lib/marketing/frontPath.ts
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,156 @@
 +import type { ChurchId } from "@/lib/history/churches";
 +
 +/**
@@ -44410,13 +44676,14 @@ index 0000000000000000000000000000000000000000..e3cc161bcaacc9c54bab646e4d361610
 +
 +/**
 + * Where the words over the door are said: "He saith unto them, Come and see." He says them to two, and Arabic has a form
-+ * of its own for two: there they are the same words as Philip says them to one, a little on (__tests__/frontPath.test.ts).
++ * of its own for two: there they are the same words as Philip says them to one, a little on. The Greek Church's own text,
++ * whose words stand there in Greek, counts one verse more by here (__tests__/frontPath.test.ts).
 + */
 +export const PATH_COME: { book: string; chapter: number; from: number; said: Record<string, number | undefined> } = {
 +  book: "john",
 +  chapter: 1,
 +  from: 39,
-+  said: { ar: 46 },
++  said: { ar: 46, el: 40 },
 +};
 +
 +/** What stands under Discover: his line of 2026-12-26, and a sentence of ours with his yes. It waits for a priest too. */
@@ -44506,7 +44773,7 @@ index 9e27a61e61de6f89e94e83640e1f57f80640c84c..00000000000000000000000000000000
 -
 -export const FRONT_VERSE_CITE: Cite = { kind: "scripture", book: "nahum", chapter: 1, from: 7 };
 diff --git a/lib/seo/__tests__/frontPage.test.ts b/lib/seo/__tests__/frontPage.test.ts
-index 1267bc767b91378e9c89f59e79a1538235a37206..08063e9ecee448dca49cc5166c1e438c082f7ecf 100644
+index 1267bc767b91378e9c89f59e79a1538235a37206..426c631add7f2e28dbd579710b3017cc3b187bec 100644
 --- a/lib/seo/__tests__/frontPage.test.ts
 +++ b/lib/seo/__tests__/frontPage.test.ts
 @@ -15,7 +15,7 @@ const PAGE = read("app/page.tsx");
@@ -44518,6 +44785,21 @@ index 1267bc767b91378e9c89f59e79a1538235a37206..08063e9ecee448dca49cc5166c1e438c
        readdirSync(join(process.cwd(), dir)).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`),
      );
      const opens = ["app/page.tsx", ...parts].filter((f) => /<h1[\s>]/.test(read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")));
+@@ -40,7 +40,12 @@ describe("the front page tells a search engine that Purify is an app", () => {
+ 
+   it("once, and on the website alone", () => {
+     expect(PAGE.match(/appJsonLd\(/g)).toHaveLength(1);
+-    // Inside the part the apps' export leaves out.
+-    expect(PAGE.indexOf("appJsonLd(")).toBeGreaterThan(PAGE.indexOf("{IS_STATIC_EXPORT || !proof ? null : ("));
++    // Inside the part the apps' export leaves out, with all of the website's page.
++    const parts = PAGE.split("{IS_STATIC_EXPORT || !proof ? null : (");
++    expect(parts).toHaveLength(2);
++    for (const part of ["appJsonLd(", "<WebOnly>", "<FrontOpening", "<OpeningArrow", "<FrontPath"]) {
++      expect(parts[0], part).not.toContain(part.endsWith("(") ? part : `${part} `);
++      expect(parts[1], part).toContain(part);
++    }
+   });
+ });
 diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
 index e54b3e977fb1a1fcf17b8d9fc34519b7eb9f56e5..c20541230f3f1bf89e493240acf604d6a07c44aa 100644
 --- a/lib/ui/__tests__/lookSurfaces.test.ts
@@ -84583,3 +84865,188 @@ index fc4e7f65635d0bc32914a3667084fbfe687ef2ad..027e89f593478f009f15dc03746dfeaa
            // draws: the export never renders them (app/page.tsx), so no walk here reads them.
            if (typeof d !== "number") {
              const seen = (s.progress ??= new WeakMap());
+diff --git a/tests/smoke/front-page.spec.ts b/tests/smoke/front-page.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..51346609bb703c55ad749814c47dabd654916905
+--- /dev/null
++++ b/tests/smoke/front-page.spec.ts
+@@ -0,0 +1,179 @@
++import { test, expect, type Page } from "@playwright/test";
++
++// The front page under its first screen, as it moves (2.1). What it says and shows is held by the unit tests
++// (lib/marketing/__tests__/frontPath.test.ts and frontPathPage.test.ts); this is what only a browser can tell. A checker
++// broke each of these on 2026-12-27 and no test said so.
++
++const COMPUTER = { width: 1440, height: 900 };
++const PHONE = { width: 390, height: 844 };
++const PIECES = ["path-apostles", "path-learn", "path-sing", "path-read", "path-discover", "path-app"];
++
++/** The page's headings that a visitor sees in the window now, by their ids. */
++const seen = (page: Page) =>
++  page.evaluate(() =>
++    [...document.querySelectorAll<HTMLElement>(".path h2")]
++      .filter((h) => {
++        const box = h.getBoundingClientRect();
++        if (box.width < 2 || box.bottom < 80 || box.top > innerHeight) return false;
++        // Its words come one after another inside it: the last of them says whether it stands there.
++        for (let e: Element | null = h.querySelector("[data-comes]:last-child") ?? h; e; e = e.parentElement) {
++          const look = getComputedStyle(e);
++          if (look.visibility === "hidden" || Number(look.opacity) < 0.9) return false;
++        }
++        return true;
++      })
++      .map((h) => h.id),
++  );
++
++/** Brings a piece's thing to the middle of the window. */
++const goTo = (page: Page, i: number) =>
++  page.evaluate((i) => {
++    const box = document.querySelectorAll("[data-path-thing]")[i].getBoundingClientRect();
++    scrollTo({ top: scrollY + box.top + box.height / 2 - innerHeight / 2, behavior: "instant" });
++  }, i);
++
++const shares = (page: Page) => page.locator('.path-grid[data-shares="moves"]');
++
++test.describe("the round arrow under the opening", () => {
++  for (const size of [COMPUTER, { width: 820, height: 1180 }, { width: 844, height: 390 }]) for (const by of ["the mouse", "a key"])
++    test(`brings the first piece at ${size.width} by ${size.height}, by ${by}`, async ({ page }) => {
++      await page.setViewportSize(size);
++      await page.goto("/");
++      await expect(page.locator(".path-grid[data-shares]")).toHaveCount(1);
++      const arrow = page.locator("main button[aria-label=Continue]").first();
++      // The piece stands right under the bar: its top is near the window's.
++      const top = () => page.evaluate(() => {
++        const piece = document.getElementById("path-apostles")!.closest("section")!;
++        const box = piece.getClientRects().length ? piece : piece.querySelector("[data-path-thing]")!;
++        return Math.abs(box.getBoundingClientRect().top);
++      });
++      expect(await top()).toBeGreaterThan(200);
++      if (by === "the mouse") await arrow.click();
++      else {
++        await arrow.focus();
++        await expect(arrow).toBeFocused();
++        await page.keyboard.press("Enter");
++      }
++      await expect.poll(top).toBeLessThan(90);
++      // On a computer it fills the window, and all of it is there, its last line too.
++      if (size === COMPUTER) await expect.poll(() => page.locator("[data-wait]").evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().top < innerHeight).length)).toBe(0);
++    });
++});
++
++test.describe("the words of every piece", () => {
++  test("are those of the thing beside them, one at a time, on a computer, down and up again", async ({ page }) => {
++    await page.setViewportSize(COMPUTER);
++    await page.goto("/");
++    await expect(shares(page)).toHaveCount(1);
++    for (const i of [0, 1, 2, 3, 4, 5, 3, 0]) {
++      await goTo(page, i);
++      await expect.poll(() => seen(page), { message: PIECES[i] }).toEqual([PIECES[i]]);
++    }
++  });
++
++  for (const size of [COMPUTER, PHONE])
++    test(`are all there when the script never comes, at ${size.width}`, async ({ page }) => {
++      await page.setViewportSize(size);
++      let refused = 0;
++      await page.route(/\/_next\/static\/.*\.js/, (route) => {
++        refused++;
++        return route.abort();
++      });
++      await page.goto("/");
++      expect(refused).toBeGreaterThan(3);
++      for (const [i, id] of PIECES.entries()) {
++        // On a computer beside their own thing; on a phone over it.
++        if (size === COMPUTER) await goTo(page, i);
++        else await page.locator(`#${id}`).evaluate((h) => h.scrollIntoView({ block: "center", behavior: "instant" }));
++        expect(await seen(page), id).toContain(id);
++      }
++    });
++
++  test("stand beside their thing until a late script is there, and then in their place", async ({ page }) => {
++    await page.setViewportSize(COMPUTER);
++    let come = () => {};
++    const late = new Promise<void>((done) => (come = done));
++    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
++      await late;
++      await route.continue();
++    });
++    await page.goto("/", { waitUntil: "commit" });
++    await page.locator(".path-close").waitFor({ state: "attached" });
++    await goTo(page, 3);
++    await expect.poll(() => seen(page)).toEqual(["path-read"]);
++    await expect(page.locator(".path-grid[data-shares]")).toHaveCount(0);
++    come();
++    await expect(shares(page)).toHaveCount(1);
++    await expect.poll(() => seen(page)).toEqual(["path-read"]);
++  });
++});
++
++test.describe("what comes in as a visitor reaches it", () => {
++  const waiting = (page: Page) => page.locator("[data-wait]").count();
++  /** What still waits though it stands well inside the window. */
++  const left = (page: Page) =>
++    page.evaluate(() => [...document.querySelectorAll("[data-wait]")].filter((e) => {
++      const box = e.getBoundingClientRect();
++      return box.bottom > 0 && box.top < innerHeight * 0.75 && box.right > 0 && box.left < innerWidth;
++    }).map((e) => (e.textContent || e.className).slice(0, 40)));
++
++  for (const size of [COMPUTER, PHONE])
++    test(`comes, all of it, by the time they are there, at ${size.width}`, async ({ page }) => {
++      await page.setViewportSize(size);
++      await page.goto("/");
++      await expect(page.locator(".path-grid[data-shares]")).toHaveCount(1);
++      expect(await waiting(page), "before a hand moves").toBe(0);
++      // Each comes in: it is not only there all at once.
++      await page.evaluate(() => {
++        const came = new Set<Node>();
++        Object.assign(window, { came });
++        new MutationObserver((all) => all.forEach((m) => (m.target as Element).hasAttribute("data-coming") && came.add(m.target))).observe(document.querySelector(".path")!, { subtree: true, attributeFilter: ["data-coming"] });
++      });
++      await page.mouse.move(200, 200);
++      await expect.poll(() => waiting(page)).toBeGreaterThan(8);
++      const end = await page.evaluate(() => document.querySelector(".path-close")!.getBoundingClientRect().bottom + scrollY - innerHeight);
++      for (let y = 0; y < end + size.height / 2; y += size.height / 2) {
++        await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
++        await expect.poll(() => left(page), { message: `at ${y}` }).toEqual([]);
++      }
++      await expect.poll(() => waiting(page)).toBeLessThan(3);
++      expect(await page.evaluate(() => (window as unknown as { came: Set<Node> }).came.size)).toBeGreaterThan(20);
++    });
++
++  test("is there at once for a keyboard, before its ring is", async ({ page }) => {
++    await page.setViewportSize(PHONE);
++    await page.goto("/");
++    await expect(page.locator(".path-grid[data-shares]")).toHaveCount(1);
++    await page.keyboard.press("Shift");
++    const door = page.locator('.path-close a[href="/parishes"]');
++    await expect.poll(() => door.evaluate((e) => !!e.closest("[data-wait]"))).toBe(true);
++    // Looked at in the same moment: a breath later it would have come as anything else does.
++    expect(await door.evaluate((e: HTMLElement) => {
++      e.focus({ preventScroll: true });
++      return [e.matches(":focus-visible"), !!e.closest("[data-wait], [data-coming]")];
++    })).toEqual([true, false]);
++  });
++
++  test("never waits for one who asks for less motion", async ({ page }) => {
++    await page.emulateMedia({ reducedMotion: "reduce" });
++    await page.setViewportSize(PHONE);
++    await page.goto("/");
++    await expect(page.locator(".path-grid[data-shares]")).toHaveCount(1);
++    await page.mouse.move(200, 200);
++    await page.mouse.wheel(0, 300);
++    await page.waitForTimeout(600);
++    expect(await page.locator("[data-wait], [data-coming]").count()).toBe(0);
++  });
++});
++
++test.describe("with scripts turned off", () => {
++  test.use({ javaScriptEnabled: false });
++  test("all of it is there", async ({ page }) => {
++    await page.setViewportSize(COMPUTER);
++    await page.goto("/");
++    for (const id of [...PIECES, "path-reviews", "path-close"]) {
++      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
++      expect(await seen(page), id).toContain(id);
++    }
++  });
++});

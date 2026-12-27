@@ -281,12 +281,12 @@ describe("the word under each face", () => {
   // size where the word fits its column, smaller where it would not.
   const column = (screen: number) => (screen - 2 * 20) / 6;
   const px = (label: string, screen: number) => {
-    const cqw = Number(/, ([\d.]+)cqw\)$/.exec(faceLabelSize(label))?.[1]);
+    const cqw = Number(/, ([\d.]+)cqw \/ var\(--letters, 1\)\)$/.exec(faceLabelSize(label))?.[1]);
     return Math.min(LABEL_PX, (cqw * column(screen)) / 100);
   };
 
   it("keeps the design's 10.5 px where the word fits, and shrinks a long one to its column", () => {
-    expect(faceLabelSize("Athanasius")).toBe("min(10.5px, 16.13cqw)");
+    expect(faceLabelSize("Athanasius")).toBe("min(10.5px, 16.13cqw / var(--letters, 1))");
     expect(px("Leo", 390)).toBe(LABEL_PX);
     expect(px("Nicholas", 390)).toBe(LABEL_PX);
     expect(px("Athanasius", 390)).toBeLessThan(LABEL_PX);

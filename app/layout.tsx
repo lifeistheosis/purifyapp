@@ -11,6 +11,7 @@ import { RootFrame } from "@/components/layout/RootFrame";
 import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { DESKTOP_HOME_PREPAINT } from "@/lib/desktop/homeRedirect";
+import { LETTERS_PREPAINT } from "@/lib/ui/lettersPrepaint";
 import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
 import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
@@ -249,6 +250,16 @@ export default async function RootLayout({
  nonce={nonce}
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: LANGUAGE_PREPAINT }}
+ />
+ ) : null}
+ {/* A phone's larger letters, before anything paints: sets --letters on
+     <html>, which a size worked out from its box is divided by. The apps
+     only. lib/ui/lettersPrepaint.ts. */}
+ {IS_STATIC_EXPORT ? (
+ <script
+ nonce={nonce}
+ suppressHydrationWarning
+ dangerouslySetInnerHTML={{ __html: LETTERS_PREPAINT }}
  />
  ) : null}
  {/* The door to Pray together, before Community paints: sets
