@@ -11,3 +11,8 @@
 7. The buttons after a checkout and on the shop's support page, the Plus chip on a gathering, the gift page's pen, a gift not found.
 
 It differs from the apps' commit in one test: "follows a phone's letters there and back" is left out, since round 2 has no `sayPhoneLetters()`.
+
+**`after.round.patch`** goes on after it: what the two checkers found, December 27.
+
+- "Sync now" on the Data page keeps no time when nothing was sent, and a server's 500 or 429 is not a "no" to a member. The same lines as in the apps' commit `b52827f4b`.
+- The website alone: the streak no longer falls at a sign-in that comes back as a new page (Google, Apple, a link in an email). The device notes which account has its days (`purify.accounts.daysSentTo`); one that has not gets them before the streak is asked for. Every reader signed in today sends their days once more at their next visit: they are the same days, so nothing changes for them.
