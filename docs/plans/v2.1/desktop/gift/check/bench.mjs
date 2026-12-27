@@ -58,7 +58,7 @@ async function person(p) {
 }
 
 // ── The switches ─────────────────────────────────────────────────────────
-let faults = []; // { method?, path, when: "before"|"after", how: "500"|"drop"|"hang", ms?, times? }
+let faults = []; // { method?, path, when: "before"|"after", how: "500"|"drop"|"hang", ms?, late?, times? }; ms: it waits before it is done; late: done at once, and its answer waits. Without `when` it is only slow
 let calls = [];
 let mails = []; let mail = { mode: "ok" };
 const pick = (method, where, about = "") => { const f = faults.find((x) => (!x.method || x.method === method) && new RegExp(x.path).test(where) && (!x.about || about.includes(x.about)) && (x.times === undefined || x.times > 0)); if (f && f.times !== undefined) f.times--; return f; };
@@ -152,7 +152,7 @@ const supabase = http.createServer(async (req, res) => {
     } else if (u.pathname.startsWith("/auth/v1/admin/users/")) { const p = PEOPLE.get(u.pathname.split("/").pop()); out = me !== "server" ? [401, { msg: "no" }] : p ? [200, p] : [404, { msg: "User not found" }]; }
     else if (u.pathname.startsWith("/rest/v1/")) out = await rest(req, u, body);
     else out = [404, { message: "not here" }];
-    note.status = out[0];
+    note.status = out[0]; if (f?.late) await wait(f.late);
     if (f?.when === "after") return void (await fail());
     return answer(...out);
   } catch (e) {
