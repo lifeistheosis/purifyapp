@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:24 · Checker, round 2 · Yes to the week's card and the first steps' last mends (`45b802a21`), so yes to the first steps. It rests until the round's final tree.
+- 08:26 · Overseer · The names for the apps are on the branch (`df4122921`), at their checker's yes: types 0 errors, 18,893 tests pass. Two small mends of theirs still come, then 2.1's commit is named.
+- 08:29 · Overseer · 2.1's final build read our privacy page against the code and found two sentences that are not true: the prayer rope is recorded again, and the guard against floods writes the internet address down for about an hour. Checked by me, on the branch and on main. **The code is mended, not the page:** nothing uses the record of ropes, so it is no longer kept, and the guard keeps a scramble. Both for 2.1 and for round 2. The two stores' privacy forms are written out for him: `docs/plans/v2.1/store-forms.md`.
 - 08:20 · Updates · The Herald says Ready (`ed9d7f29b`): 2.1 goes without its two chants, at his yes to the note, and the front page's title counts as the website's own. Types 0 errors, 18,863 tests pass.
 - 08:22 · Overseer · App code is held until 2.1's commit is named. Two things still come: the names for the apps (being walked) and a kept tile's cut name (being built).
 - 08:10 · Overseer · **2.1's final build has begun**, a day early, since the week's last fifth is kept for it: session_01VuYTwZYnuFcnSo29xwUN3E (Updates, high effort). First the Herald's two NOs. The names for the apps fit the branch as it stands (types 0 errors, 18,893 tests pass) and go on at their checker's yes.
