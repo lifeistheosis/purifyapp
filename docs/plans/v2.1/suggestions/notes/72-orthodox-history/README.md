@@ -1,6 +1,6 @@
 # 71, 72, 73. Orthodox History, the line to Christ, and a patriarch's own page
 
-**State, December 27, 2026. The line is drawn, for a phone and a computer. History's own front and one patriarch's page are next.** Nothing is built before his yes. The drawing is `held.patch`; no app code is on the branch.
+**State, December 27, 2026. In work, saved so that nothing is lost.** His word of that morning put the page over twelve Churches' lines first ("we're going to do all the canonical ones"). It is drawn, with History's own front; one patriarch's page is next. `held.patch` holds the code of all of it so far, and its pictures come with the next save (the `cut-*.py` scripts make them again). The pictures below are the line as it was first shown. Nothing is built before his yes, and no app code is on the branch.
 
 ## 1. The line: "From Christ to today"
 
