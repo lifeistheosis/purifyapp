@@ -103,6 +103,9 @@ export const later = async (days) => { await door("/bought", { days }); return s
   update public.plus_weeks set starts_at = starts_at - interval '${days} days', ends_at = ends_at - interval '${days} days', prior_plus_until = prior_plus_until - interval '${days} days', settled_at = settled_at - interval '${days} days';
   update public.gifts set created_at = created_at - interval '${days} days', claimed_at = claimed_at - interval '${days} days'; commit;`); };
 
+/** The same, and the stores' kept words go back with it: for whatever reads them (audit F-53, F-61). */
+export const laterWords = async (days) => { await later(days); return sql(`update public.plus_events set ${["created_at", "event_at", "purchased_at", "expires_at"].map((c) => `${c} = ${c} - interval '${days} days'`).join(", ")}`); };
+
 let good = 0, bad = 0;
 export const check = (ok, what) => { if (ok) good++; else bad++; console.log(`${ok ? "pass" : "FAIL"}  ${what}`); return ok; };
 export const note = (s) => console.log(`note  ${s}`);

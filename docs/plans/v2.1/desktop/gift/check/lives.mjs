@@ -26,7 +26,7 @@
 //   words of two plans land in the same instant in any part. NOSTART=0.3 with give-back: that share of the kept words
 //   name no start, as a word can.
 import { readFileSync } from "node:fs";
-import { call, check, claim, end, faults, gift, happens, later, logged, mails, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
+import { call, check, claim, end, faults, gift, happens, laterWords, logged, mails, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
 
 const part = process.argv[2] ?? "well", ON = part === "give-back", N = Number(process.env.LIVES ?? 240), LAST = Number(process.env.DAYS ?? 100), SEED = Number(process.env.SEED ?? 1), SHOW = Number(process.env.SHOW ?? 3), BARE = Number(process.env.NOSTART ?? 0), DAY = 864e5, CLOSE = 120_000;
 const GIFTS = part === "gifts", OFTEN = Number(process.env.OFTEN ?? 0.04), LATE = Number(process.env.LATE ?? 0);
@@ -100,7 +100,7 @@ await each(lives, async (l) => {
 // ── Day after day ──
 const oddly = {}; const seen = { pro: 0, both: 0, plus: 0, none: 0, oldDay: 0, wrongStore: 0, early: 0, begun: 0, told: 0, weekLonger: 0, cut: 0 }; const ends = [], shown = { evenings: 0 }; const settle = () => wait(part === "silent" ? 1100 : 900);
 for (day = 1; day <= LAST; day += 1) {
-  await later(1); await sql(`update public.plus_events set ${["created_at", "event_at", "purchased_at", "expires_at"].map((c) => `${c} = ${c} - interval '1 day'`).join(", ")}`);
+  await laterWords(1);
   for (const l of lives) for (const s of l.subs) { s.until -= DAY; s.start -= DAY; if (s.gone) s.gone -= DAY; }
   if (GIFTS) { for (const l of lives) { for (const x of l.paid) { x.from -= DAY; x.to -= DAY; } for (const g of l.gifts) g.at -= DAY; for (const { w } of l.waits) for (const k of ["purchased_at_ms", "expiration_at_ms", "event_timestamp_ms"]) w.e[k] -= DAY; } await each(lives.filter((l) => !l.wrong), dawn); }
   let busy = false;
