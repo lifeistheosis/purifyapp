@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 22:25 · Checker · The apps' gate run is through, 84 of 84 walks. One more small find, older than the new look: with a phone's largest letters the 2.1 tour's "Next" runs past the edge in ten languages. The builder mends it now, since the final commit moves anyway
 - 22:23 · Overseer · **The website's fixes are live** since 22:20 UTC (`a7f94b281`, `with-everything/website-live.md`), and looked at on the live pages: every address right, nothing changed for the apps in readers' hands, the true sentences stand. The same tap on the live site: the page is held 397 thousandths of a second where it was 856. Next: the apps
 - 22:11 · Overseer · **The website's fixes are on `main`** (`a7f94b281`), at Ven's typed word of 21:03 and after the last checker's yes, given twice: for the named commit, and for the one class put on it. Pages answer a tap in about half the time, and what a free account keeps is said truly
 - 21:52 · Checker · The website may take the named commit's tree. One small find: the first mend of the faint "2 more" on Today did not reach it on eight light looks. The builder mended it by measure at 21:57 (`1a3281261`), with a test that counts it on all 22 looks and palettes
