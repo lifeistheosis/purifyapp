@@ -10,15 +10,15 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 
 | | Point | So far |
 |---|---|---|
-| 1 | Every word and every fact | Read line by line. One wrong number (fault 3), nothing else wrong. What his priest may want to weigh stands below |
-| 2 | Every picture, by its file | **Yes.** None that stands on the page is on either list of works held in Greece or Italy. Three small ends are open |
-| 3 | With my own eyes | Good so far: measured at every width asked, looked at by eye at about half of them |
-| 4 | How it moves | Good, but for fault 2: when its script fails or comes late, a computer loses the words of five pieces |
-| 5 | What is lost against today | Checked. The list is below. Nothing is worse for a search engine, the first load is as fast and as heavy as today's, and what is counted today is still counted |
+| 1 | Every word and every fact | **Yes,** but for one wrong number in Greek (fault 3). What his priest may want to weigh stands below |
+| 2 | Every picture, by its file | **Yes.** None that stands on the page is on either list of works held in Greece or Italy |
+| 3 | With my own eyes | **Yes.** Measured and looked at by eye at every width asked, beside today's page, at 200% and on every palette |
+| 4 | How it moves | **No,** for fault 2: when its script fails or comes late, a computer loses the words of five pieces. All else yes |
+| 5 | What is lost against today | **Yes,** with List 1. Nothing is worse for a search engine, the first load is as fast and as heavy as today's, and what is counted today is still counted |
 | 6 | Who meets it | **Yes.** Each phone has its own store, a computer both; every address answers; nothing on the page depends on who reads it |
 | 7 | The numbers it shows | **Yes.** Fifteen tries with a source missing, old, zero or wrong: no zero, nothing made up, and the date is always the older one |
 | 8 | 21 languages | **Yes,** measured: nothing cut in any of them at 320, 390 and 1440. The Church's lines are marked as English and stand right among Arabic |
-| 9 | Its tests | Of 24 things they say they hold, 22 are held. Thirteen things that matter are held by nothing, the dead arrow among them: the list is below |
+| 9 | Its tests | **Partly.** Of 24 things they say they hold, 22 are held. Thirteen things that matter are held by nothing, the dead arrow among them: the list is below |
 | 10 | The apps in readers' hands | The website still serves both store builds, and the page's patch touches no route. The weight an app gains: **not checked yet** |
 
 ## Faults, worst first
@@ -44,7 +44,7 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 
 - **Where:** `lib/marketing/frontPath.ts`, `PATH_COME.said`, which names Arabic alone.
 - **What happens:** the Greek page says "Έρχεσθε και ίδετε." and "Κατά Ιωάννην 1:39". In the Patriarchal text, which is the Greek Bible of this site (`public/bibles/grc-lxx-patriarchal/john.json`), those words are verse 40, and verse 39 is "They said to him, Rabbi, where do you stay?".
-- **What should:** 1:40 in Greek, the way Arabic already has its own 1:46.
+- **What should:** 1:40 in Greek, the way Arabic already has its own 1:46. (The site opens the King James first for a Greek reader too, and there the verse is 39. But the words on the page are the Greek Church's own, and in her Bible 39 is another verse.)
 - **See it again:** the front page with the cookie `purify_locale=el`, at its end. The page's own test knows of it: it lets Greek alone be one verse off.
 
 ### 4. Small: in the 20 other languages, some English is not marked as English
@@ -62,7 +62,7 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 3. **"and other lands"** leaves the Churches of Poland, of Albania, and of the Czech Lands and Slovakia unnamed. And the page in Ukrainian names Russia, and Ukraine nowhere.
 4. **"the saints of every century since":** the library has saints of every century from the 1st to the 21st. By my count it has none with works of their own to read for the 15th, 17th and 21st. The sentence says "Read them", and no door to St. Ignatius's letters stands beside it.
 5. **The lines about the Church are in English in all 20 other languages** until the priest has answered. If the page goes live on his word before they are translated, every one of those pages speaks two languages.
-6. **Two icons on the wall, St. Spyridon and St. Anthony:** Wikimedia Commons marks the photographs as free in Lebanon and asks for the photographer's name, while Wikidata lists the same ones as CC BY-SA 4.0. Both are book covers on the site today. If our credits do not name the photographer, they should.
+6. **Two icons on the wall, St. Spyridon and St. Anthony:** Wikimedia Commons marks the photographs as free in Lebanon and asks for the photographer's name, while Wikidata lists the same ones as CC BY-SA 4.0. Our own record calls both simply "Public domain" (`lib/reading/authorCovers.ts`, lines 74 and 110) and neither the credits page nor the saint's page names a photographer. Both are book covers on the site today, so it is no fault of this page; one line in that record mends it.
 
 ## Proved, so that nobody does it twice
 
@@ -78,7 +78,7 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 
 **The pictures**
 
-- Every picture that the page asks for at 390, 820 and 1440 wide was held against both lists, `lib/marketing/heritagePictures.ts` and the longer one in `docs/plans/saints/heritage-list/`. The only one on a list is `/audio/ambience/sea.jpg`, which the site's sound player fetches and nobody sees.
+- Every picture that the page asks for at 390, 820 and 1440 wide was held against both lists, `lib/marketing/heritagePictures.ts` and the longer one in `docs/plans/saints/heritage-list/`. The only one on a list is `/audio/ambience/sea.jpg`, which the site's sound player fetches and nobody sees; today's page fetches it too.
 - Whom each shows and where it is kept: Christ, the Vysotsky row, Tretyakov Gallery. St. James, State Russian Museum. St. Mark, Museum of Christian Culture, St. Petersburg. Sts. Peter, Andrew, John, Paul, John Chrysostom, Basil, Gregory and Nicholas, the Kirillo-Belozersk row of 1497. St. Clement, St. Sophia, Kyiv. The Theotokos of Vladimir, Tretyakov. St. Luke, a private collection in the Netherlands. Sts. Spyridon and Anthony, Lebanon. Sts. Polycarp and Meletius, Staro Nagoričane. Sts. Philip, Eustathius and Tarasius, Ohrid. St. Arsenius, Istanbul. St. Athanasius, Sofia. St. Gregory Palamas, Pushkin Museum. St. Gregory of Nyssa, Vatican Library. St. Mary Magdalene, Clinton. St. Seraphim, a private collection. The chalice, Walters Art Museum 57.636, and the evangelist, Cleveland 1942.1512, both CC0. The Twelve, Pushkin Museum.
 - All 20 faces of the wall were looked at: about 13 are named by their own inscription, the others by the museum's or the church's record.
 - The words for a blind reader are true to each picture. An icon with its name beside it has none, which is right.
@@ -91,8 +91,9 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 - **200% and 400% zoom** (720 x 450, 640 x 400, 320 x 256) in English, Arabic, German, Georgian, Hungarian and Nepali: clean, but for one Georgian line of the site's own menu words, 6 px too long at 400%. It is none of this page's words.
 - **Letters at 20 px in the browser's settings:** clean. At 24 px on a 1024 x 600 window the piece of the app ends 32 px under the window's edge.
 - **In German, Hungarian and Greek at 1024 x 600** the box of the app's sentence and the box of the big "5.0" meet by 8 px. In German, which I looked at, the letters do not touch.
-- **By eye, good:** 390 in English and Urdu, 844 x 390, 820, 1024 x 600 in German, 1280 x 720, 1440 in English and Arabic, 2560.
-- **The palettes:** the page is the same night on all of them, to the pixel, also for a reader who comes from the Bible by the logo while wearing one (default, candlelight, monastery, parchment, black, councils, cappadocian and forest, at 1440).
+- **By eye, good:** 360, 390 (English and Urdu), 430, 844 x 390, 768, 820, 1024 upright, 1024 x 600 (German), 1280 x 720, 1440 (English and Arabic), 1920, 2560, and 200% zoom.
+- **The phone in "Take Purify with you"** shows the app's own page of St. Paul as it is. The soft shine round "Life" is the app's own, nothing was added for the picture.
+- **The palettes:** the page is the same night on all of them, to the pixel, also for a reader who comes from the Bible by the logo while wearing one (default, candlelight, monastery, parchment, black, councils, cappadocian and forest, at 1440 and at 390).
 - **The words over the door** are easy to read in all 21 languages at 1024, 1100, 1280 and 1440: 8.4 to 1 at the worst.
 - **Without its script,** at 390 and 1440: every word and every picture is there.
 - The wall runs out over the window's edge, and its last column is cut there. The builder names it, and Edgar said yes to it so.
@@ -148,32 +149,39 @@ What Edgar never wants to see was tried too: a stripe, small letters, gold, a fi
 
 Of what the new tests say they hold, two get through: St. Nicholas "of Bari", since his page names Bari too, which is no harm; and number 10 above.
 
-## What is lost against today's page
+## List 1: what is worse than today
 
-| Today | On the new page |
-|---|---|
-| "Why Purify", four pillars with their sentences | Learn, Sing, Read and Discover stand in their place. Prayer and the calendar have no piece: only the bar, and the day under the opening |
-| The two stores, the stars, a reader's words | Kept, and larger |
-| Nahum 1:7, with its door into the Bible | Gone, and it is one of only two doors that neither the page nor the bar and the foot have any more. John 1:1-5 stands there |
-| "Begin where you stand", eight doors | Kept: the Gospel of John, the saints, St. John Chrysostom. Gone from the page: the Psalter (the other door that is truly gone), the calendar, today's prayers, morning prayers, the Jesus Prayer. The bar and the foot still lead to all but the Psalter |
-| "Paths to walk", three cards | Kept: the Gospel with Chrysostom. Gone: Great Lent with the Fathers, and Learn the Jesus Prayer |
-| "What we are made of", a paragraph and six facts | Gone: the whole canon, the Greek New Testament word by word, the commentary, daily prayer, both calendars, no ads and no tracking. The About page and the questions still say all of it but the commentary |
-| "Open Purify" at the end | Kept, under "Come and see" |
-| Everything said in German | German loses more than any other language: today's page is whole in German, the new one has the Church's lines, the psalm and the verses in English until the priest has answered |
-| A round arrow that leads through the whole page and back to the top | Only under the opening, and dead (fault 1) |
+1. **The round arrow does nothing** (fault 1).
+2. **A script that fails or is late takes the words of five pieces with it,** on a computer (fault 2).
+3. **The page sells later.** On a computer (1440 x 900) the two stores stand 5.7 windows from the top, where today they stand at 2.4, and the opening there offers "Open Purify" alone. On a phone the first screen has the store's button on both pages; the second one comes at 5.8 where today's comes at 3.8, and the readers' words at 7.0 where today's come at 2.8. If Edgar wants it nearer: one quiet line with both stores under "Open Purify" on a computer. That is a design, so it is his.
+4. **The first way down is less smooth on a slow machine** (38 to 45 pictures a second where today's page has 59). A visitor would not mind.
+5. **By its end the page is heavier:** 1.9 to 2.3 MB on a phone against 1.7, and 2.2 on a computer against 1.6. Only as it is reached; the first load is the same.
+6. **German loses the most.** Today's page is whole in German. The new one has the Church's lines, the psalm and the verses in English until the priest has answered. In the 19 others most of today's page is English already.
+7. **What Purify is, said plainly, is gone from it:** daily prayer and the calendar, the whole canon, the Greek word by word, the commentary, both calendars, no ads and no tracking. The About page and the questions still say all of it but the commentary.
+8. **Two doors are gone for good:** Nahum 1, whose verse stood on the white band, and the Psalter. Everything else that today's page opens is still opened by the page, the bar or the foot.
 
-Words, with the bar and the foot: 759, where today's has 1043. Headings: 9 against 21. New doors: 27.
+## List 2: what a visitor sees change
 
-New on it: the four Apostles, their Churches and the bishop each has today; two doors to a parish and to a first Liturgy. On a phone of 390 x 844 it is eight and a half screens long (7222 px), where today's is five (4256 px). The page's own text weighs a little less than today's (209 KB against 214).
+1. The opening is the same picture and the same words. Its mist goes 1.6 times quicker on a computer and twice as quick on a phone, at Edgar's word of December 26.
+2. The arrow stands under the opening alone. Today it rides along through the whole page, over the words, and leads back to the top.
+3. The page scrolls freely. Today's snaps from panel to panel.
+4. One hand all through: the app's sans, no boxes, no white band, no line icons.
+5. New: "Where did the Church of the Apostles go?", with Christ, four Apostles, their Churches and the bishop each has today.
+6. "Why Purify" and its four pillars give way to Learn, Sing, Read and Discover, each the real thing: three lines on the Church by turns, Psalm 135 to hear, John 1:1-5 with St. John Chrysostom on the verse one taps, and a wall of 20 saints.
+7. "Take Purify with you" has one phone with St. Paul's page, in place of older screens of the app, and the stars stand very large.
+8. What readers say: the same words, without boxes.
+9. "Begin where you stand", "Paths to walk" and "What we are made of" are gone. Of their doors, the page itself keeps the Gospel of John, St. John Chrysostom and the saints.
+10. It ends on "Come and see." with "Open Purify", and two new doors: to a parish, and to a first Liturgy.
+11. On a phone it is eight and a half screens long, where today's is five. On a computer both are nine. 759 words where today's has 1043, 9 headings where today's has 21, and 27 new doors.
 
-## Not looked at yet
+**The same on both, already so today:** the 404 from `/api/campaigns/open`, the security report on `eval`, a Georgian line of the site's menu 6 px too long at 400%, and the saint of the day whose icon is on the longer list, first on March 11, 2027.
 
-1. Which Bible a Greek reader gets at `/bible/john/1`, and so whether verse 40 is what stands there.
-2. Whether our credits name the photographer of St. Spyridon and St. Anthony; whether the soft white shine round "Life", in the phone, is how the app's own page looks, since no glow is allowed.
-3. By eye at 360, 430, 768, 1024 upright, 1920 and 200% zoom, and today's page beside it.
-4. One Android export, for the weight that an app gains.
+## What I did not check, and why
 
-**What cannot be done from here:** a real phone, Safari, a real finger and a trackpad, a real screen reader, and a native reader of the names in the 20 languages (`names.md` says which forms were found nowhere).
+- **A real phone, Safari, Firefox, a real finger, a trackpad and a real screen reader:** none can be had from here. What the page does in a browser that lacks what it asks for was tried in Chromium (above).
+- **The names in the 20 languages, by a reader of each:** `names.md` says which forms were found nowhere.
+- **An account, signed in or with Plus:** the page reads nothing of either, so I used none.
+- **Types, lint, the whole suite and the build on the final tree:** the overseer's own.
 
 ## How to go on
 
