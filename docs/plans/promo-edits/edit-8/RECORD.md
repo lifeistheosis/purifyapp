@@ -152,7 +152,7 @@ The films belong to their makers (Mosfilm; *The Island* to its own studio), two 
 
 ## The first design, kept
 
-`first/` holds the first board whole, of December 27, 2026: 72 stills cut from icons, frescoes and paintings, in the reference's spirit only. **Why it was left:** he asked for one to one. **Why it is kept:** its pictures of the third day, from the martyr's cross to the raising of Adam, are an edit of their own, for Pascha. `fetch.py first` brings its pictures back. It is named for the Vault on the board.
+`first/` holds the first board whole, of December 27, 2026: 72 stills cut from icons, frescoes and paintings, in the reference's spirit only. **Why it was left:** he asked for one to one. **Why it is kept:** its pictures of the third day, from the martyr's cross to the raising of Adam, are an edit of their own, for Pascha. `fetch.py first` brings its pictures back. Its Vault card is written (purify-ads, branch `keep/vault-2-1-cards`) and goes up with the board's next publish.
 
 ## Next, after his yes
 

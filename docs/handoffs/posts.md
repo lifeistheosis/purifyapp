@@ -25,7 +25,8 @@
 | After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
 | Jan 1 | He posts, in the order `node scripts/drop.mjs status` gives, `discord-appstore` among them. The cards' foot names iOS and Android only once Apple serves 2.1 (`foot` in `cards.json`, then draw them again) | Him |
 | Jan 1 | The email, at his yes, typed in the chat. If the invitation is still in it, its picture says Sunday, January 3: sent on that day or later, the picture is taken again first | Him |
-| The board's next publish | The Vault's two entries: merge purify-ads `keep/vault-2-1-cards` into `ssm-online`. **First file the board's newer videos into its books:** on December 26 a publish would have dropped five from Posts until the next morning's count (they are named in that branch's commit) | Posts |
+| After his yes to the stills | Promo edit 8, "Facing East": the film, one render, with its sound. The stills are with him since December 27, 04:33 UTC. All of it: `docs/plans/promo-edits/edit-8/RECORD.md` | Posts, its own chat |
+| The board's next publish | The Vault's eight entries, all text and links (2.1's two story cards; the edit's first board; the front page's, Discover's and the bottom bar's drawings he did not take): merge purify-ads `keep/vault-2-1-cards` into `ssm-online`. **First file the board's newer videos into its books:** on December 26 a publish would have dropped five from Posts until the next morning's count (they are named in that branch's commit) | Posts |
 
 "2.1 is here" would still reach the 1.9 apps three days early, when the website takes 2.1 on December 29. It is with Updates.
 
