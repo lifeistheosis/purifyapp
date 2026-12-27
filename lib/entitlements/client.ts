@@ -10,8 +10,6 @@
 // Where a surface is open this never queries: the caller gets
 // OPEN_ENTITLEMENTS.
 
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
-
 import { createClient } from "@/lib/supabase/client";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { isDeveloperEmail, DEV_PLUS_ENTITLEMENTS } from "@/lib/dev/developer";
@@ -44,6 +42,18 @@ export function clientSurface(): Surface {
   if (platform === "ios") return "ios";
   if (platform === "android") return "android";
   return "native-unknown";
+}
+
+/**
+ * Whether the account server could not be asked who the reader is. Only a
+ * missing session (its error is a 400) and a refusal are answers: no signal,
+ * a server that is down (500 to 599), too many questions (429) and a reply
+ * that is no reply (no status at all) are not a "no".
+ */
+function couldNotAsk(error: { status?: number } | null): boolean {
+  if (!error) return false;
+  const status = error.status ?? 0;
+  return status < 400 || status >= 500 || status === 429;
 }
 
 /**
@@ -83,9 +93,8 @@ export async function askClientEntitlements(): Promise<{ entitlements: Entitleme
     error: authError,
   } = await supabase.auth.getUser();
   // No user is "signed out" unless the account server could not be reached:
-  // the auth library names that failure (no signal, or a server that is
-  // down), and it is then not known who the reader is.
-  if (!user) return { entitlements: FREE_ENTITLEMENTS, heard: !isAuthRetryableFetchError(authError) };
+  // it is then not known who the reader is (couldNotAsk).
+  if (!user) return { entitlements: FREE_ENTITLEMENTS, heard: !couldNotAsk(authError) };
 
   const { data, error } = await supabase
     .from("entitlements")
@@ -135,7 +144,7 @@ export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
       error: authError,
     } = await supabase.auth.getUser();
     // Could not ask is not a no (askClientEntitlements above): no signal, or a row that could not be read.
-    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : "free";
+    if (!user) return couldNotAsk(authError) ? "unknown" : "free";
     const { data, error } = await supabase
       .from("entitlements")
       .select("plus_until, pro_until")
@@ -186,7 +195,7 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser();
-    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : FREE;
+    if (!user) return couldNotAsk(authError) ? "unknown" : FREE;
     const { data, error } = await supabase
       .from("entitlements")
       .select("is_supporter, plus_until, plus_source, pro_until")
