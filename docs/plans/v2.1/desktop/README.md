@@ -38,15 +38,14 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | **At a typed yes each** | "My saint is not here" (32, one column), why members leave (8, one table), the leaderboard (36, two tables) | Updates, Admin | New SQL: each wants its own yes |
 | **Later, 2.3** | The Reading Room (18) | Commentaries | Large. It is a version of its own |
 
-**The days, as the Overseer puts them to him (December 27, 14:40 UTC, after his "can we make everything live?", 14:32 UTC).** One push a day at most, each at his typed "put it live":
+**Rounds 2 and 3 are live since December 27, 2026, 16:54 UTC** (`419bd40d1`; `rounds-2-and-3-live.md`), at his "yes I want everything live on the website" (14:46 UTC). That yes is used up. **What is left, each at a "put it live" of its own, one push a day at most:**
 
-1. **Tonight, December 27 to 28: rounds 2 and 3 in one push. His typed yes: "yes I want everything live on the website" (December 27, 14:46 UTC),** to "Shall I put the first group live on purifyapp.net as soon as its checker says yes, even tonight, with the four paid-plan mends in it?". It holds for one push: round 2 with F-60, F-61, F-66 and F-64 and their one new email, and all of round 3 that has its checker's yes. Before it: the last mends, the pages' dates, and the three checkers' yes on the last tree. **May the server mark a gift (F-66)? Yes, seen from outside at 14:53 UTC:** no migration gives a right on `gifts`, yet a visitor may ask it and is shown no row, so Supabase's standard rights (all, to the server too) stand on it; two tables whose rights were taken away refuse the same question. His own line in Supabase would say the same and is no longer waited for: `select has_table_privilege('service_role', 'public.gifts', 'UPDATE');`. What has no yes by then is taken out and wants a yes of its own. What he is told with it: `round-2-tell.md`. The trees since 15:01 UTC, with 2.1's last mends in round 2: round 2 `a53b6d4a58be`, both together `7a6c88701217` (`round-3.json`).
-2. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores.
-3. **Round 3** (`round-3.json`), in the push of tonight if its checkers are done, else December 30 at a new yes: Theology on a computer, Walking with Job, St. George's letter, the Bible's front page and Today's first screen, everything that is built and does not wait for his priest. They lie together plainly, tree `321999f0` over round 2 as `5a87742f`. Two fresh checkers read them since 14:39 UTC, each its half, on that one tree: Theology, Job and St. George by session_01VuYTwccVUsr83RtM54Rfaf, Today and the Bible's front page by session_01VuYTwaXEAjvChUdR44Zuzu.
-4. **December 31: nothing.** The free week ends and 2.1 opens that night.
-5. **As soon as his priest has answered,** each on a day of its own: the front page (then 20 languages), then Orthodox History over it (its fresh checker starts when the answers are in, since they may change its lists).
+1. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores. Before it `git fetch --unshallow origin`, the pages' dates, `release.mjs back` and `release.mjs check`. The SQL for saved bookmarks can go with it, at a typed yes of its own (`../saved-places/`).
+2. **December 30, 11:00 UTC:** Keep Plus's letter goes by itself. No push near that hour. **December 31:** nothing.
+3. **As soon as his priest has answered,** each on a day of its own: the front page (then 20 languages), then Orthodox History over it (its fresh checker starts when the answers are in, since they may change its lists).
+4. **From January:** the lost gifts (`gift-days/`), F-71 to F-73, `last-mends/sent-only-if-taken.round.patch`, then the small things of `../after.md`.
 
-2.1's build comes before all of it: if he says that his week's limit stands at 90 percent or more, round 3 and its checkers rest, and only 2.1 and round 2 go on.
+**Since the push the chats rest** (his word, December 27, about 16:07 UTC: "one this last push is done we calm down and archive chats"). Only what 2.1 needs goes on.
 
 **The bottom bar (note 65) is not here:** the website on a phone has none. It goes into the apps' next version.
 
