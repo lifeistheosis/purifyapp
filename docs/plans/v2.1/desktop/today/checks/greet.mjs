@@ -26,6 +26,23 @@ async function one({ lang, w, name }) {
   if (!yes) bad++; await c.close(); return `${yes ? "ok" : "NO"} ${lang} ${w} "${name}": ${awake.lines}${asleep.lines === awake.lines ? "" : `   (asleep: ${asleep.lines})`}${awake.over > 0 ? ` over ${awake.over}` : ""}`;
 }
 for (let i = 0; i < jobs.length; i += 4) for (const l of await Promise.all(jobs.slice(i, i + 4).map(one))) console.log(l);
+// A feast's day: the title is as high as its lines and no higher, before the page wakes and after, for a guest and for a reader.
 const feast = new Date("2027-01-06T14:00:00Z"); fs.writeFileSync(`${S}/clock`, feast.toISOString()); await new Promise((r) => setTimeout(r, 300));
-for (const w of [390, 1440]) { const c = await b.newContext({ viewport: { width: w, height: 900 }, timezoneId: "America/New_York" }); const p = await c.newPage(); await p.clock.setFixedTime(feast); await p.goto(`http://localhost:${port}/prayers/today`, { waitUntil: "load" }); await p.waitForTimeout(1500); console.log("feast", w, (await p.evaluate(lines)).lines, await p.evaluate(() => getComputedStyle(document.querySelector("#today-dateline")).textWrap)); await c.close(); }
+for (const w of [320, 390, 768, 1024, 1440]) for (const guest of [true, false]) {
+  const c = await b.newContext({ viewport: { width: w, height: 900 }, timezoneId: "America/New_York" });
+  if (!guest) await reader.signIn(c, port, "2027-01-06", "1");
+  await c.addInitScript(() => { for (const [a, v] of Object.entries({ "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:tour": '{"2.0":"finished"}' })) localStorage.setItem(a, v); });
+  for (const awake of [false, true]) {
+    const p = await c.newPage(); await p.clock.setFixedTime(feast);
+    if (!awake) await p.route((u) => /\/_next\/static\/.*\.js/.test(u.pathname), (r) => r.abort());
+    await p.goto(`http://localhost:${port}/prayers/today`, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelector("#today-dateline")?.getClientRects().length); await p.evaluate(() => document.fonts.ready);
+    if (awake) await p.waitForFunction(() => !document.querySelector("#today-first").hasAttribute("data-at"), null, { timeout: 20000 });
+    if (process.env.OLD) await p.evaluate(() => { document.querySelector("[data-f=who]").style.display = "inline-block"; }); // the fault, to see the check turn red
+    const l = await p.evaluate(lines), h = await p.evaluate(() => { const e = document.querySelector("#today-dateline"); return [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).lineHeight)]; });
+    const yes = Math.abs(h[0] - h[1] * l.lines.split(" / ").length) < 1.5; if (!yes) bad++;
+    console.log(yes ? "ok" : "NO", "feast", w, guest ? "guest" : "reader", awake ? "awake" : "asleep", l.lines, h.map(Math.round).join(" of "));
+    await p.close();
+  }
+  await c.close();
+}
 fs.writeFileSync(`${S}/clock`, ""); await b.close(); console.log(bad ? `${bad} NO` : "all ok");

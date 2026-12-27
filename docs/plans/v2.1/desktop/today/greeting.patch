@@ -15,10 +15,10 @@ index 4e1dca82016560c456e70ae469896f7161a62d49..5a65883dc5b53196c4ed6622609939c1
              </Title>
              <div className="tf-act">
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
-index 120c5cdd18ae83f14818a0dd683667be010c1979..29c2bb99d8fceb94f5e0287fc5b2f2e916c44a1c 100644
+index 120c5cdd18ae83f14818a0dd683667be010c1979..748351a93490f5aac3233ceab94b5243fbc6f966 100644
 --- a/components/today/first-screen.css
 +++ b/components/today/first-screen.css
-@@ -107,11 +107,17 @@
+@@ -107,11 +107,21 @@
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--color-paper);
@@ -29,6 +29,10 @@ index 120c5cdd18ae83f14818a0dd683667be010c1979..29c2bb99d8fceb94f5e0287fc5b2f2e9
 +.tf-who {
 + display: inline-block;
 + max-width: 100%;
++}
++/* On a great feast's day there is no name, and an empty box would keep a line under the feast's. */
++.tf-who:empty {
++ display: none;
 +}
 +/* Only a feast's long name has its lines evened: in a greeting it left "Good" alone before a short name. */
  .tf .tf-title[data-long] {

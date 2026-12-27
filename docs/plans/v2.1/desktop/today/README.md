@@ -70,11 +70,13 @@ The new tests are red on the old code. `checks/turn.mjs` holds the page's code b
 
 ## `greeting.patch`, laid after `today.patch`
 
-The greeting alone, named by two checkers and asked for by the Overseer. In no round file of its own.
+The greeting alone, named by two checkers and asked for by the Overseer. It is in `../round-3.json`.
 
 - **The lines.** Only a feast's name has its lines evened. In a greeting it left "Good" alone before a short name.
 - **The name.** A first word that ends in a full stop takes the next one with it ("Fr. John", "о. Иоанн"), and the last loses its full stop, so the greeting never ends in two. One rule, `lib/today/firstName.ts`, for the page and the script; its test is red on the old rule. The name goes to the next line whole, and is parted only where it has no room there.
-- **Run** on tree `518fd744` with it (tree `29a39d9c`): types, lint, the tests near it, the website's build, `checks/turn.mjs`, and `checks/greet.mjs` (six names, English and Arabic, at 320, 390, 1280 and 1440, before the page wakes and after). Not the whole unit suite, nor the apps' export.
+- **A great feast's day** has no name, and its empty place is not drawn: it kept a blank line under the feast's name (its checker's finding).
+- **Run** on tree `518fd744` with it (tree `d687d531`): types, lint, the whole unit suite (19,678 passed), the website's build, `checks/turn.mjs`, and `checks/greet.mjs` (six names, English and Arabic, at 320, 390, 1280 and 1440; the height of a feast's title at five widths, guest and reader; before the page wakes and after). Not the apps' export.
+- **For the version after:** the apps' "Today's prayer" keeps its own old rule for the name (`components/prayers/TodayHourRule.tsx`), so a priest is "Fr.." there still.
 
 ## Known, and not mended here
 
