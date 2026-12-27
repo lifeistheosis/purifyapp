@@ -18,7 +18,7 @@
 | By | What | Whose |
 |---|---|---|
 | Dec 28 | **Does the invitation stay one of 2.1's six points?** He called it "not that important as a major highlight", of the cards. My pick: one of the smaller lines, in the note, the email and the stores. The note is inside the app, so it is settled before the build | The Overseer asks. Updates changes the note, Posts the rest |
-| Dec 28 | The two prayers. The note names them (`ea7e8c99`). After his yes, their line goes into `also`. After a no, "every prayer" changes in the points, the email, the English card, both stores, Community and the letter | Posts |
+| With the pictures | The two prayers have his yes (December 27, 12:20 UTC, their modern English included), and "every prayer" stands. The note names them (`ea7e8c99`): now their line goes into `also`, before he sees the words last | Posts |
 | Dec 28 | When the two chants land: their line in the note, then in `also` and the App Store text, and "new chant" comes out of `never` | Posts |
 | Dec 29, first | **Pictures to leave out by eye:** 27 works more are held in Greece or Italy, or nobody knows where, and no script names them until their patch lands after the build. No store picture, card or post shows one: `docs/plans/saints/heritage-list/README.md`, its table, and `files.txt` there. The six story cards are clean as drawn | Posts |
 | Dec 29 | From the final build's export: the pictures again, then the cards, each looked at. The two commands: `docs/plans/v2.1/email-pictures/README.md`. The saints lose the word "New". The English card has no screen in it and stays | Posts |

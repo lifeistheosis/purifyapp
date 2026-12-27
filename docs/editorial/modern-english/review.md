@@ -1,6 +1,6 @@
 # Modern English: the review
 
-Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, for his yes).
+Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, his yes 2026-12-27).
 
 Each prayer is shown in modern English with its changes in bold, then the changes one by one. A prayer that stands in several places is shown once. The rules: README.md.
 

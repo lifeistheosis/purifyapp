@@ -13,7 +13,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 26 | 2.1's website, early, and the new front page | Live (below) |
 | Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
-| Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
+| Dec 28 | His typed yes to the fasts of January, in Theology's chat. The two prayers have it | His |
 | Dec 27 to 29 | The final build. Its commit is named, `8c84d4a1c`; its gate is next: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
@@ -35,7 +35,7 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
 | Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: checked. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints, built: session_01VuYTwdzPto6VKh34BoiptX. Their checker: session_01VuYTwZec9WUZQxZ43pTaUY | His list of saints |
-| Theology | The bishops' lines are done. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
+| Theology | The bishops' lines are done. Waiting for his chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked, in round 2. No chat open | |
 | Shop | Front page, live; its last mends in round 2. No chat open | The bracelet's main type |
 | Posts | An Orthodox edit (note 77), one to one: session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
