@@ -5,7 +5,7 @@ import { MobileTopBar } from "@/components/nav/MobileTopBar";
 export const metadata = {
   title: "Your saved",
   description:
-    "Every Bible verse, Bible chapter, and saint writing section you've bookmarked, in one place. Lives in your browser; syncs across devices when you sign in.",
+    "Every Bible verse, Bible chapter, and saint writing section you've bookmarked, in one place. They stay on the device that made them, and Purify Plus carries them to every device you sign in on.",
 };
 
 /*
@@ -15,6 +15,10 @@ export const metadata = {
  * (components/saved/SavedList.tsx). It was a desktop hero with a glow and a
  * large Florilegium card beside it, drawn the same on a phone. One centred
  * column on a tablet and a computer.
+ *
+ * The line under the title says what is true of every reader (2.1): what is
+ * kept stays on the device that made it, and Plus carries it. Until then it
+ * told everybody that a sign-in was enough.
  */
 export default function SavedPage() {
   return (
@@ -27,7 +31,7 @@ export default function SavedPage() {
               <T k="study.saved.eyebrow" />
             </h1>
             <p className="mt-2 max-w-[60ch] font-sans text-detail leading-[1.6] text-paper/55">
-              <T k="study.whatYouVeBookmarkedAnd" />
+              <T k="ui.syncLockedBody" />
             </p>
           </header>
           <SavedList />
