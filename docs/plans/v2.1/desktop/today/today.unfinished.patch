@@ -92,7 +92,7 @@ index 5f5ba5c59..ed1008ae7 100644
    return (
      <AfterAMoment>
 diff --git a/app/(app)/prayers/today/page.tsx b/app/(app)/prayers/today/page.tsx
-index 9e1ff26bf..21c419983 100644
+index 9e1ff26bf..8c2e7fa3a 100644
 --- a/app/(app)/prayers/today/page.tsx
 +++ b/app/(app)/prayers/today/page.tsx
 @@ -1,7 +1,15 @@
@@ -111,7 +111,7 @@ index 9e1ff26bf..21c419983 100644
  
  export const metadata = {
    title: "Today's prayer",
-@@ -41,7 +49,29 @@ export const metadata = {
+@@ -41,7 +49,28 @@ export const metadata = {
   */
  export const revalidate = 3600;
  
@@ -126,7 +126,6 @@ index 9e1ff26bf..21c419983 100644
 +    locale,
 +    t: (key, replacements) => t(messages, key, replacements),
 +    tn: (key, count) => tn(messages, locale, key, count),
-+    name: true,
 +    rows: firstRows(days),
 +  });
 +  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
@@ -142,7 +141,7 @@ index 9e1ff26bf..21c419983 100644
    return (
      <>
        {/* A phone's own bar (1.7): the day's name arrives in it once the
-@@ -58,8 +88,14 @@ export default function PrayersTodayPage() {
+@@ -58,8 +87,14 @@ export default function PrayersTodayPage() {
          brand={!IS_STATIC_EXPORT}
          backFallback="/prayers"
          revealTitleOn="today-dateline"
@@ -842,7 +841,7 @@ index 189e41533..5e578ba81 100644
    );
  }
 diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
-index b53e4a2a9..30d190998 100644
+index b53e4a2a9..feea689c9 100644
 --- a/components/today/ChurchTodayRail.tsx
 +++ b/components/today/ChurchTodayRail.tsx
 @@ -21,6 +21,7 @@ import type { SaintBrief } from "@/lib/saints/brief";
@@ -876,7 +875,37 @@ index b53e4a2a9..30d190998 100644
    const day = useChurchDay();
    const { fasting, fastApplies } = useSpace();
    const { t, tn } = useTranslate();
-@@ -239,17 +245,21 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+@@ -186,11 +192,14 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+       <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.fastEyebrow")}</span>
+       {/* The day's name with the calendar's own mark in its tone, as the Fast's
+           screen draws it (1.9): never the tone alone, always beside the name.
+-          The simpler rule reads every fast day the same way, so it has none. */}
+-      <span className="mt-0.5 flex items-center gap-2 font-serif text-lede font-semibold leading-[25px] text-paper">
+-        {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
+-        <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
+-      </span>
++          The simpler rule reads every fast day the same way, so it has none.
++          Under the first screen, whose line has named it, only what it adds. */}
++      {said ? null : (
++        <span className="mt-0.5 flex items-center gap-2 font-serif text-lede font-semibold leading-[25px] text-paper">
++          {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
++          <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
++        </span>
++      )}
+       {/* The fast in words, never in pills (1.9, the fifteen screens): the day's rule, and what it keeps from. */}
+       {plain || ruleKey ? (
+         <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">{plain ? t("today.fastPlain.rule") : ruleKey ? t(ruleKey) : null}</span>
+@@ -208,6 +217,9 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+       : { href: `/reading/paths/${NATIVITY_PATH}`, value: t("today.nativity.invite") }
+     : null;
+ 
++  // The first screen's line has named this very fast.
++  const fastNamed = said && view !== null && !plain && fast.ruleId.startsWith("nativity");
++
+   // ---- The readings: one card.
+   // All of them, one after another (1.7): the first opens, a bar at its foot
+   // leads on to the next, and "Done" keeps the day.
+@@ -239,17 +251,21 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
    // The day's event in Church history, on the reader's own calendar.
    const history = todaysHistoryEvent(today, calendarStyle);
    const bible = sectionMedia("bible");
@@ -900,7 +929,7 @@ index b53e4a2a9..30d190998 100644
            <Link href="/fasting" data-today-band="fast" className="theology-tray tap-press flex items-center gap-3 rounded-[20px] px-4 py-3.5">
              <span className="min-w-0 flex-1">{fastBody}</span>
              <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
-@@ -258,14 +268,14 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+@@ -258,17 +274,17 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
            // Two ways on from one band, each its own link: the fast, and the
            // path at its foot under a hairline.
            <div data-today-band="fast" className="theology-tray overflow-hidden rounded-[20px]">
@@ -915,9 +944,14 @@ index b53e4a2a9..30d190998 100644
 -              <span className={cn("flex items-center gap-2.5 pb-3.5", view ? "border-t border-paper/8 pt-[11px]" : "pt-3.5")}>
 +              <span className={cn("flex items-center gap-2.5 pb-3.5", showFast ? "border-t border-paper/8 pt-[11px]" : "pt-3.5")}>
                  <span className="min-w-0 flex-1">
-                   <span className="block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>
-                   <span className="mt-0.5 block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
-@@ -296,7 +306,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+-                  <span className="block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>
+-                  <span className="mt-0.5 block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
++                  {fastNamed ? null : <span className="mb-0.5 block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>}
++                  <span className="block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
+                 </span>
+                 <ChevronRight size={16} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+               </span>
+@@ -296,7 +312,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
              <p id="today-readings" className="font-sans text-caption font-semibold text-paper/60">
                {t("today.readingsEyebrow")}
              </p>
@@ -1769,7 +1803,7 @@ index 8857fd075..000000000
 -  return <GreetingHeader verses={verses} star={<NativityFastCard className="day-lead-star" />} />;
 -}
 diff --git a/components/today/TodayMobileV3.tsx b/components/today/TodayMobileV3.tsx
-index b9e21a755..bfa7ea6a1 100644
+index b9e21a755..a165b34b2 100644
 --- a/components/today/TodayMobileV3.tsx
 +++ b/components/today/TodayMobileV3.tsx
 @@ -5,7 +5,7 @@ import { PrayRail } from "./PrayNowCard";
@@ -1781,28 +1815,7 @@ index b9e21a755..bfa7ea6a1 100644
  import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
  import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
  import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
-@@ -15,6 +15,20 @@ import { FirstLiturgyReminder } from "./FirstLiturgyReminder";
- import { NameDayCard } from "./NameDayCard";
- import { TodayDiptychs } from "@/components/prayers/TodayDiptychs";
- import { T } from "@/components/i18n/T";
-+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
-+import { getMessages, t, tn } from "@/lib/i18n";
-+import { carriedDays, firstPaint, firstTable } from "@/lib/today/firstPaint";
-+
-+/**
-+ * The script that fills the first screen before the first paint, for the days an app is opened on until its next build.
-+ * It is in English, as every page the apps carry is; a reader in another language is under the launch slate until theirs
-+ * is on the screen (components/i18n/LaunchLanguageGate.tsx).
-+ */
-+function FirstPaint() {
-+  const en = getMessages(DEFAULT_LOCALE);
-+  const table = firstTable({ days: carriedDays(new Date()), locale: DEFAULT_LOCALE, t: (key, r) => t(en, key, r), tn: (key, n) => tn(en, DEFAULT_LOCALE, key, n), name: false, rows: null });
-+  return <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: firstPaint(table) }} />;
-+}
- 
- /**
-  * Mobile-only Today shell (v6.10 rework; Beta 2.3 i18n pass; 1.7 layout).
-@@ -29,8 +43,8 @@ import { T } from "@/components/i18n/T";
+@@ -29,8 +29,8 @@ import { T } from "@/components/i18n/T";
   * The top bar is the one every tab wears (MobileHeader, 1.7, his note of
   * 2026-10-16 that the five tabs each drew it differently): "Today" on the
   * left; the Premium pill, search and the bell on the right. Today had a bar
@@ -1813,7 +1826,7 @@ index b9e21a755..bfa7ea6a1 100644
   *
   * The upgrade sheet is mounted here because Today is app/page.tsx, outside
   * the (app) group whose frame mounts it everywhere else. Without it, the
-@@ -38,10 +52,10 @@ import { T } from "@/components/i18n/T";
+@@ -38,10 +38,9 @@ import { T } from "@/components/i18n/T";
   * while the same pill on the other four tabs opened the sheet.
   *
   * This is LAYOUT ONLY. Everything derived from "what day is it" lives in
@@ -1822,12 +1835,11 @@ index b9e21a755..bfa7ea6a1 100644
   * component under `output: "export"` renders once at build time and freezes
 - * its answer into the APK. Do not reintroduce a `new Date()` here: it was
 - * the cause of the app reading a stale day for the whole life of a build.
-+ * its answer into the APK. The one `new Date()` here only says from which day
-+ * the script's table of days begins; it is never shown.
++ * its answer into the APK.
   * See lib/calendar/useToday.ts.
   *
   * Every user-facing string is rendered by client children (useTranslate) or
-@@ -56,17 +70,20 @@ export function TodayMobileV3() {
+@@ -56,17 +55,20 @@ export function TodayMobileV3() {
        <div data-arrives-whole="" className="flex flex-col bg-night">
          <MobileHeader titleKey="nav.today" />
  
@@ -1849,7 +1861,7 @@ index b9e21a755..bfa7ea6a1 100644
 -          <TodayGreeting />
 +        {/* The first screen, "The hour" (his pick of 2026-12-27), the website's own: the picture, the day and its fast,
 +            the greeting or the feast, one Begin, and the day's saint and readings. */}
-+        <FirstScreen app paint={<FirstPaint />} />
++        <FirstScreen app />
 +
 +        {/* `cascade` is what a later part of the screen comes in by (the welcome's question, RoadCards), and what the
 +            rest of the page no longer plays. */}
@@ -1857,7 +1869,7 @@ index b9e21a755..bfa7ea6a1 100644
  
            {/* The streak stands at the top right of the bar (2.0, his word of
                2026-12-05), so its rope leaves Today (each thing once) and keeps
-@@ -82,10 +99,6 @@ export function TodayMobileV3() {
+@@ -82,10 +84,6 @@ export function TodayMobileV3() {
            <SecondChanceCard className="mt-4" />
            <PlusIntroCard className="mt-4" />
  
@@ -1868,7 +1880,7 @@ index b9e21a755..bfa7ea6a1 100644
            {/* Your name day (1.8): the patron's icon, name and words, on that
                day only, above the day's word because it is the reader's. */}
            <NameDayCard className="mt-4" />
-@@ -135,7 +148,7 @@ export function TodayMobileV3() {
+@@ -135,7 +133,7 @@ export function TodayMobileV3() {
            <p className="mt-8 mb-3 font-sans text-caption text-paper/55">
              <T k="today.churchToday" />
            </p>
@@ -2317,17 +2329,17 @@ index ca3b77a5f..dcdfaa430 100644
   * that names the calendar names this one). Nothing in here is said to the
   * reader unless a look says it.
 diff --git a/lib/i18n/__tests__/serverLocale.test.ts b/lib/i18n/__tests__/serverLocale.test.ts
-index 92d1ed75a..5d3f5467e 100644
+index 92d1ed75a..bc9f00642 100644
 --- a/lib/i18n/__tests__/serverLocale.test.ts
 +++ b/lib/i18n/__tests__/serverLocale.test.ts
-@@ -31,6 +31,7 @@ const ROOT = process.cwd();
- const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
-   "app/layout.tsx": "the page's lang attribute alone; MessagesProvider sets it on the device",
-   "app/page.tsx": "the website's front page, left out of the apps (serverWords.test.ts)",
+@@ -39,6 +39,7 @@ const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
+   // file (stillChosen.saintsAndPages.ts). The councils' documents, a work of
+   // the Fathers with its hymns and miracles, and the Creed's page left this
+   // list the same day (the Updates 2 chat).
 +  "app/(app)/prayers/today/page.tsx": "the website's Today alone (IS_STATIC_EXPORT): the first screen's script, whose words the device writes again",
-   "components/marketing/MadeOfStrip.tsx": "a part of the website's front page alone",
-   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (serverWords.test.ts)",
-   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (serverWords.test.ts)",
+ };
+ 
+ /** What the apps leave out (scripts/native-build.mjs, STASH_PATHS), as paths. */
 diff --git a/lib/i18n/__tests__/serverWords.test.ts b/lib/i18n/__tests__/serverWords.test.ts
 index 074b6dcdd..9db9354c3 100644
 --- a/lib/i18n/__tests__/serverWords.test.ts
@@ -3147,19 +3159,6 @@ index da23b1c1d..aae1a2711 100644
 +  if (!now || done === null) return null;
    return nativityRow(now, style, done, days);
  }
-diff --git a/lib/security/__tests__/scriptNonce.test.ts b/lib/security/__tests__/scriptNonce.test.ts
-index aba97948d..4af1ca19a 100644
---- a/lib/security/__tests__/scriptNonce.test.ts
-+++ b/lib/security/__tests__/scriptNonce.test.ts
-@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
- 
- const ROOT = process.cwd();
- /** Drawn in the apps alone, whose export has no policy and no nonce. */
--const APPS_ALONE = ["components/native/LaunchFrame.tsx"];
-+const APPS_ALONE = ["components/native/LaunchFrame.tsx", "components/today/TodayMobileV3.tsx"];
- 
- function files(dir: string): string[] {
-   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
 diff --git a/lib/today/__tests__/churchToday.test.ts b/lib/today/__tests__/churchToday.test.ts
 index c2cd32803..ed5132483 100644
 --- a/lib/today/__tests__/churchToday.test.ts
@@ -3182,10 +3181,10 @@ index c2cd32803..ed5132483 100644
 -});
 diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
 new file mode 100644
-index 000000000..5ab17e016
+index 000000000..efbd8bb4d
 --- /dev/null
 +++ b/lib/today/__tests__/firstPaint.test.ts
-@@ -0,0 +1,283 @@
+@@ -0,0 +1,271 @@
 +// The script that fills Today's first screen before the first paint (../firstPaint.ts), run against the words the screen
 +// itself writes (components/today/FirstScreen.tsx). Where the two differ, a reader sees the page change as it wakes.
 +
@@ -3204,7 +3203,7 @@ index 000000000..5ab17e016
 +import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 +import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
 +import { hourPrayer, paschaCount } from "@/lib/today/greeting";
-+import { FIRST_ID, carriedDays, firstPaint, firstTable, type FirstTable } from "../firstPaint";
++import { FIRST_ID, firstPaint, firstTable, type FirstTable } from "../firstPaint";
 +import { HOUR_PICTURES, daysAround, daysFrom, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf } from "../firstScreen";
 +
 +/* ── A page small enough to hold in the hand ── */
@@ -3339,9 +3338,9 @@ index 000000000..5ab17e016
 +  };
 +}
 +
-+const tableFor = (days: string[], locale: LocaleCode = "en", rows = true, name = true) => {
++const tableFor = (days: string[], locale: LocaleCode = "en") => {
 +  const messages = getMessages(locale);
-+  return firstTable({ days, locale, t: (k, r) => t(messages, k, r), tn: (k, n) => tn(messages, locale, k, n), name, rows: rows ? firstRows(days) : null });
++  return firstTable({ days, locale, t: (k, r) => t(messages, k, r), tn: (k, n) => tn(messages, locale, k, n), rows: firstRows(days) });
 +};
 +
 +const NEW = {};
@@ -3353,15 +3352,6 @@ index 000000000..5ab17e016
 +    for (let h = 0; h < 24; h++) {
 +      const reader = { at: `2027-01-27T${String(h).padStart(2, "0")}:20` };
 +      expect(painted(table, reader), reader.at).toMatchObject(written("en", reader).says);
-+    }
-+  });
-+
-+  it("says it from the apps' own table, on every day a build carries", () => {
-+    const days = carriedDays(new Date("2026-12-27T00:00:00Z"));
-+    const carried = tableFor(days, "en", false, false);
-+    for (const [i, day] of days.entries()) {
-+      const reader = { at: `${day}T${i % 2 ? "20" : "09"}:10`, kept: i % 3 ? NEW : OLD };
-+      expect(painted(carried, reader), day).toMatchObject(written("en", reader).says);
 +    }
 +  });
 +
@@ -3396,7 +3386,6 @@ index 000000000..5ab17e016
 +    // Finland's order with the old calendar set by hand: no Church has the two.
 +    const seen = painted(tableFor(days), { at: "2027-01-27T09:00", kept: { [CHURCH_KEY]: "finland", [CALENDAR_STYLE_KEY]: "old" } });
 +    expect(seen).toMatchObject({ held: true, saints: [], readings: [] });
-+    expect(painted(tableFor(days, "en", false), { at: "2027-01-27T09:00" })).toMatchObject({ held: true, saints: [], readings: [] });
 +  });
 +
 +  it("keeps the reader's own fast, on every road", () => {
@@ -3445,13 +3434,11 @@ index 000000000..5ab17e016
 +  it("greets by the first name this browser's session holds, in one piece or in parts", () => {
 +    const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
 +    const session = (display_name: unknown) => `base64-${Buffer.from(JSON.stringify({ user: { id: "1", user_metadata: { display_name } } })).toString("base64url")}`;
-+    const greets = (cookie: string, on = table) => painted(on, { at: "2027-01-27T09:00", cookie }).title;
++    const greets = (cookie: string) => painted(table, { at: "2027-01-27T09:00", cookie }).title;
 +    const one = session("Αικατερίνη of Sinai");
 +    expect(greets(`a=b; sb-x-auth-token=${one}`)).toBe("Good morning, Αικατερίνη.");
 +    expect(greets(`sb-x-auth-token.1=${one.slice(40)}; sb-x-auth-token.0=${one.slice(0, 40)}`)).toBe("Good morning, Αικατερίνη.");
 +    for (const none of ["", "sb-x-auth-token=broken", `sb-x-auth-token=${session(undefined)}`, `sb-x-auth-token=${session("  ")}`]) expect(greets(none), none).toBe("Good morning.");
-+    // The apps greet without one.
-+    expect(greets(`sb-x-auth-token=${one}`, tableFor(["2027-01-27"], "en", false, false))).toBe("Good morning.");
 +  });
 +
 +  it("holds every day it can be on earth while a page made now is opened", () => {
@@ -3464,7 +3451,7 @@ index 000000000..5ab17e016
 +
 +  it("cannot end its own script, and is written for the oldest phone", () => {
 +    const days = ["2027-01-27"];
-+    const table = firstTable({ days, locale: "en", t: () => "</script><b>", tn: () => "x", name: true, rows: null });
++    const table = firstTable({ days, locale: "en", t: () => "</script><b>", tn: () => "x", rows: firstRows(days) });
 +    expect(firstPaint(table)).not.toContain("</");
 +    expect(firstPaint(tableFor(days))).not.toMatch(/=>|\b(?:let|const)\b|\?\.|\?\?|`/);
 +  });
@@ -3904,17 +3891,18 @@ index 96a8c6747..bdcb1b58d 100644
      expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 new file mode 100644
-index 000000000..73700867f
+index 000000000..0d98fbce2
 --- /dev/null
 +++ b/lib/today/firstPaint.ts
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,183 @@
 +// Today's first screen before the first paint: the right picture, greeting and prayer in the first frame.
 +//
-+// The website draws the page without knowing the reader's clock, and the apps carry one drawn when they were built, so
-+// the screen used to stand blank, or say the wrong thing, until the page woke. Now the page carries a small table (the
-+// days it may be opened on: ./firstScreen.ts) and, beside the screen's own markup, the script below. It reads the clock
-+// and what this device keeps of the reader, and fills the marked places. React then writes the same words over them, so
-+// nothing is seen to change (components/today/FirstScreen.tsx).
++// The website draws the page without knowing the reader's clock, so the screen used to stand blank, or say the wrong
++// thing, until the page woke. Now the page carries a small table (the days it may be opened on: ./firstScreen.ts) and,
++// beside the screen's own markup, the script below. It reads the clock and what this device keeps of the reader, and
++// fills the marked places. React then writes the same words over them, so nothing is seen to change
++// (components/today/FirstScreen.tsx). The apps have no need of it: they draw Today on the device alone, under the
++// launch slate (NativeOnly, app/page.tsx).
 +//
 +// It reads what the hooks read: useHour, useToday, useCalendarStyleDefault, useCourseOrder, useSpace (the fast), useMyRule,
 +// the prayers' marks, the patron kept for the day, and the session's own name. lib/today/__tests__/firstPaint.test.ts
@@ -3929,7 +3917,7 @@ index 000000000..73700867f
 +import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
 +import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
 +import { hourPrayer, paschaCount } from "@/lib/today/greeting";
-+import { FEAST_PICTURES, HOUR_PICTURES, daysFrom, firstFastKey, firstFeast, type FirstPicture, type FirstRows } from "./firstScreen";
++import { FEAST_PICTURES, HOUR_PICTURES, firstFastKey, firstFeast, type FirstPicture, type FirstRows } from "./firstScreen";
 +
 +export const FIRST_ID = "today-first";
 +
@@ -3948,8 +3936,6 @@ index 000000000..73700867f
 +  /** The first day it holds, and the reader's language as the device writes dates in it. */
 +  s: string;
 +  l: string;
-+  /** Whether the greeting says the reader's name: on the website, as it did. */
-+  n: 0 | 1;
 +  /** The greetings: morning, afternoon, evening. */
 +  g: [string, string, string];
 +  /** What Begin opens, its name and its minutes; then the reader's own rule for each part, whose minutes are theirs. */
@@ -3970,19 +3956,18 @@ index 000000000..73700867f
 +  i: [src: string, wide: string, wideRtl: string, focus: string][];
 +  /** The Churches that read another order than the Slavic. */
 +  c: Record<string, string>;
-+  /** On the website, the rows the page holds: which saint and which readings each day has. */
-+  a?: Record<string, number[]>;
-+  r?: Record<string, number[]>;
++  /** The rows the page holds: which saint and which readings each day has. */
++  a: Record<string, number[]>;
++  r: Record<string, number[]>;
 +};
 +
 +const PICTURES: readonly [string, FirstPicture][] = [["morning", HOUR_PICTURES.morning], ["evening", HOUR_PICTURES.evening], ...Object.entries(FEAST_PICTURES)];
 +const DAY = 86_400_000;
 +
-+export function firstTable({ days, locale, t, tn, name, rows }: { days: readonly string[]; locale: string; t: Say; tn: SayMany; name: boolean; rows: FirstRows | null }): FirstTable {
++export function firstTable({ days, locale, t, tn, rows }: { days: readonly string[]; locale: string; t: Say; tn: SayMany; rows: FirstRows }): FirstTable {
 +  const table: FirstTable = {
 +    s: days[0],
 +    l: locale,
-+    n: name ? 1 : 0,
 +    g: [t("today.greetingMorning"), t("today.greetingAfternoon"), t("today.greetingEvening")],
 +    b: { morning: standard("morning"), evening: standard("evening") },
 +    o: { morning: own("morning"), evening: own("evening") },
@@ -3995,6 +3980,8 @@ index 000000000..73700867f
 +    pw: {},
 +    i: PICTURES.map(([, p]) => [p.src, p.wide ?? "", p.wideRtl ?? p.wide ?? "", p.focus ?? ""]),
 +    c: Object.fromEntries(CHURCHES.filter((c) => c.order !== "slavic").map((c) => [c.id, c.order])),
++    a: rows.saintAt,
++    r: rows.readingsAt,
 +  };
 +  for (const { id, style, order, pascha } of RECKONS) {
 +    for (const ymd of days) {
@@ -4006,10 +3993,6 @@ index 000000000..73700867f
 +      const count = paschaCount(day.pascha.daysAway);
 +      if (count) table.pw[day.pascha.daysAway] = "count" in count ? tn(count.key, count.count) : t(count.key);
 +    }
-+  }
-+  if (rows) {
-+    table.a = rows.saintAt;
-+    table.r = rows.readingsAt;
 +  }
 +  return table;
 +
@@ -4036,10 +4019,6 @@ index 000000000..73700867f
 +  const was = list.findIndex((w) => JSON.stringify(w) === key);
 +  return was >= 0 ? was : list.push(words) - 1;
 +}
-+
-+/** How many days the apps carry, as the verse of the day does (components/today/VerseOfDayCard.tsx), from the day before the build. */
-+export const FIRST_DAYS_CARRIED = 400;
-+export const carriedDays = (now: Date) => daysFrom(new Date(now.getTime() - DAY).toISOString().slice(0, 10), FIRST_DAYS_CARRIED);
 +
 +/**
 + * The script. No imports at run time and nothing the oldest phone lacks; everything it is told is in the table, written
@@ -4076,7 +4055,7 @@ index 000000000..73700867f
 +  // The title: a great feast's name, or the greeting.
 +  "var G=T.gw[T.gf[K][x]],P=T.i[night?1:0];",
 +  "if(G){put('feast',G[0]);var a=q('feast-door');a.setAttribute('href',G[1]);a.hidden=false;q('title').setAttribute('data-long','');if(G[2]>=0){P=T.i[G[2]];part='feast'}}",
-+  "else{var w='';if(T.n)try{w=who()}catch(e){}put('greet',T.g[night?2:h<12?0:1]+(w?', '+w:'')+'.')}",
++  "else{var w='';try{w=who()}catch(e){}put('greet',T.g[night?2:h<12?0:1]+(w?', '+w:'')+'.')}",
 +  // Begin: the day's prayer, or the reader's own rule where it has this part.
 +  "var key=night?'evening':'morning',M=json(",
 +  JSON.stringify(MY_RULE_KEY),
@@ -4089,9 +4068,9 @@ index 000000000..73700867f
 +  "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
 +  "if(!img.complete){img.setAttribute('data-coming','');img.onload=img.onerror=come}",
 +  "R.setAttribute('data-part',part);",
-+  // The saint and the readings, on the website: the rows are in the page, unseen, and the day's own are shown.
-+  "if(T.a){var s=T.a[K][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",
-+  "if(l>=0){if(s>=0&&!G)row.querySelector('[data-saint=\"'+s+'\"]').hidden=false;row.querySelector('[data-readings=\"'+l+'\"]').hidden=false;row.removeAttribute('data-held')}}",
++  // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.
++  "var s=T.a[K][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",
++  "if(l>=0){if(s>=0&&!G)row.querySelector('[data-saint=\"'+s+'\"]').hidden=false;row.querySelector('[data-readings=\"'+l+'\"]').hidden=false;row.removeAttribute('data-held')}",
 +  "}catch(e){}",
 +  // The session's own name, as lib/supabase/localSession.ts reads it.
 +  "function who(){var b={},m,k;document.cookie.split('; ').forEach(function(c){var e=c.indexOf('=');m=/^(sb-.+-auth-token)(?:\\.(\\d+))?$/.exec(c.slice(0,e));if(m)(b[m[1]]=b[m[1]]||[])[m[2]||0]=decodeURIComponent(c.slice(e+1))});",
@@ -21919,10 +21898,24 @@ literal 0
 HcmV?d00001
 
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
-index 30a1d923b..a9bbd4cc8 100644
+index 30a1d923b..8ec45d733 100644
 --- a/scripts/export-walk.mjs
 +++ b/scripts/export-walk.mjs
-@@ -1849,14 +1849,14 @@ await section(23, async () => {
+@@ -1795,9 +1795,10 @@ await section(23, async () => {
+     await page.waitForFunction(() => document.querySelector('a[href*="/bible/"][href*="#v"]'), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(900);
+     // 1.8 (the owner's pick B of round 12, "Bands", and round 3 r3-21 A): the
+-    // feast's pair leads the readings card and the day's own pair follows it
+-    // under "For the day", all inside The Church today.
+-    const card = await page.evaluate(() => (document.querySelector("[data-church-today]")?.textContent ?? "").replace(/\s+/g, " "));
++    // feast's pair leads and the day's own pair follows it under "For the
++    // day": since 2.1 the feast's in the first screen's row, the day's in The
++    // Church today.
++    const card = await page.evaluate(() => ["#today-first", "[data-church-today]"].map((at) => document.querySelector(at)?.innerText ?? "").join(" ").replace(/\s+/g, " "));
+     const order = ["Hebrews 9:1-7", "Luke 10:38-42; 11:27-28", en["bible.readForDay"], "Galatians 1:3-10", "Luke 9:57-62"].map((w) => card.indexOf(w));
+     must(
+       order.every((at) => at >= 0) && order.every((at, i) => i === 0 || at > order[i - 1]),
+@@ -1849,14 +1850,14 @@ await section(23, async () => {
          // The fast in words, never in pills (1.9, the fifteen screens: ChurchTodayRail's fastBody).
          pills: rail?.querySelectorAll("[data-fast-mark]").length ?? 0,
          fastWords: (rail?.querySelector('[data-today-band="fast"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
@@ -21941,7 +21934,7 @@ index 30a1d923b..a9bbd4cc8 100644
        };
      });
      must(bands.order.join(",") === "saint,fast,readings", `The Church today is three bands, the saint, the fast and the readings (${bands.order.join(", ")})`);
-@@ -1868,11 +1868,11 @@ await section(23, async () => {
+@@ -1868,11 +1869,11 @@ await section(23, async () => {
      must(bands.share && /^\/saints\/john-chrysostom\/paschal-homily\/?#p-1-4$/.test(bands.source) && /^\/saints\/john-chrysostom\/?$/.test(bands.page) && bands.tour === "quote-picture", `with Share as a picture, the source line at the homily (${bands.source || "none"}), his page from the band (${bands.page || "none"}), and the tour's mark on it`);
      must(bands.pills === 0 && bands.fastWords.includes(en["calendar.fast.not.wineOil"]), `the Friday's fast is in words, never pills: wine and oil, and no fish or meat ("${bands.fastWords.slice(0, 120)}", ${bands.pills} pills)`);
      must(/^\/reading\/paths\/nativity\/?$/.test(bands.path), `the Nativity path stands at the foot of the fast in the week before it (${bands.path || "none"})`);
@@ -21955,7 +21948,7 @@ index 30a1d923b..a9bbd4cc8 100644
      // The readings band's start corners are as dark as its shade, with no
      // line of the manuscript round them: the shade lay over the page and was
      // clipped to the curve on its own (found with the owner's build 80 note
-@@ -5481,7 +5481,7 @@ await section(39, async () => {
+@@ -5481,7 +5482,7 @@ await section(39, async () => {
      // Today leads with the reader's rule for the part the hour calls for: an
      // evening part too, so either hour finds one. Since 1.9's fifteen screens
      // the hour's prayer and its one white Begin are in the day's lead
@@ -21964,7 +21957,7 @@ index 30a1d923b..a9bbd4cc8 100644
      // of the day's prayers, the day's rule for the hour first (it was the
      // first card of Pray's own list in 1.8, the owner's pick B of round 13).
      await page.evaluate(() => {
-@@ -5490,13 +5490,13 @@ await section(39, async () => {
+@@ -5490,13 +5491,13 @@ await section(39, async () => {
        localStorage.setItem("purify.prayers.mine", JSON.stringify(rule));
      });
      await go(page, "/");
@@ -21982,7 +21975,7 @@ index 30a1d923b..a9bbd4cc8 100644
      });
      must(
        first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
-@@ -11809,7 +11809,7 @@ await section(78, async () => {
+@@ -11809,7 +11810,7 @@ await section(78, async () => {
          if (r.width < 2 || r.height < 2) continue;
          places.add(el);
        }
@@ -21991,7 +21984,7 @@ index 30a1d923b..a9bbd4cc8 100644
      }, phrase);
  
    // Today on a day of the Nativity Fast: 14 December 2026, its thirtieth day.
-@@ -11817,20 +11817,18 @@ await section(78, async () => {
+@@ -11817,20 +11818,18 @@ await section(78, async () => {
      const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
      await page.clock.setFixedTime(new Date("2026-12-14T10:30:00"));
      await go(page, "/");
