@@ -1,0 +1,16 @@
+// An Android phone set to larger letters: the five tabs and Profile, each opened by a touch on the tab bar. letters.mjs <k> <w> <langs> <reader>
+import { launch, openApp, go, touch, sheet, life } from "./app.mjs"; import { faults, run } from "./faults.mjs"; import fs from "node:fs";
+const [k = "1.3", w = "360", ls = "en,de", who = "catherine", full = ""] = process.argv.slice(2); const P = "/home/user/my/pics/s1"; const b = await launch(); const pics = {};
+await Promise.all(ls.split(",").map(async (lang) => { const { ctx, page, cdp, said } = await openApp(b, { reader: who === "-" ? null : who, w: +w, lang, letters: +k, store: life() }); pics[lang] = []; const lines = [];
+  await go(page, "/"); await page.waitForTimeout(2500); const letters = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue("--letters"), getComputedStyle(document.body).fontSize]); lines.push(`${lang}: --letters ${letters[0] || "(none)"}, body ${letters[1]}`);
+  for (const [i, [n, href]] of [["today", "/"], ["bible", "/bible"], ["discover", "/discover"], ["prayers", "/prayers"], ["you", "/account"]].entries()) {
+    if (i) await tapTab(i + 1); await page.waitForTimeout(2200); await run(page, 7000); await page.waitForTimeout(400);
+    const bars = await page.evaluate(() => { const g = document.createRange(); const l = [...document.querySelectorAll("[data-tab-label]")].filter((e) => e.getBoundingClientRect().width).map((e) => { g.selectNodeContents(e); const q = g.getBoundingClientRect(); return { w: e.textContent, cut: e.scrollWidth > e.clientWidth + 1, l: q.left, r: q.right, s: getComputedStyle(e).fontSize }; }).sort((a, c) => a.l - c.l); const gap = Math.min(...l.slice(1).map((x, i) => x.l - l[i].r)); const h = [...document.querySelectorAll("[data-tab-topbar] h1")].filter((e) => e.getBoundingClientRect().width).pop(); return `tabs ${l.map((x) => x.w + (x.cut ? " CUT" : "")).join(" ")} at ${l[0]?.s}, ${gap.toFixed(1)} px between the nearest; title "${h?.textContent ?? "-"}" ${h ? getComputedStyle(h).fontSize : ""}${h && h.scrollWidth > h.clientWidth + 1 ? " CUT" : ""}`; });
+    const f = `${P}/letters-${k}-${w}-${lang}-${i}${n}.png`; await page.screenshot({ path: f }); pics[lang].push([`${n} ${lang}`, f]); const x = await faults(page); lines.push(`  ${n} (${new URL(page.url()).pathname}): ${bars}`); for (const y of x.slice(0, 14)) lines.push(`      ${y}`);
+    if (full) await page.screenshot({ path: f.replace(".png", "-full.png"), fullPage: true });
+  }
+  await touch(page, cdp, "[data-reader-name]", { wait: 2500 }).catch(() => {}); const f = `${P}/letters-${k}-${w}-${lang}-5profile.png`; await page.screenshot({ path: f }); pics[lang].push([`profile ${lang}`, f]); lines.push(`  profile (${new URL(page.url()).pathname}):`); for (const y of (await faults(page)).slice(0, 10)) lines.push(`      ${y}`);
+  lines.push(`  thrown ${said.filter((x) => x.startsWith("THROWN") && !x.includes("plugin is not implemented")).length}`); console.log(lines.join("\n")); await ctx.close();
+  async function tapTab(n) { await touch(page, cdp, `nav li:nth-child(${n}) a:has([data-tab-label])`, { wait: 300 }); }
+}));
+await sheet(b, Object.values(pics).flat(), `${P}/letters-${k}-${w}-sheet.png`, { cols: 6, w: 300, cap: 640 }); await b.close();

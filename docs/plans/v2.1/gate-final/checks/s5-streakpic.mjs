@@ -1,0 +1,1 @@
+import { launch, openApp, go, life } from "./app.mjs"; const b = await launch(); const { page } = await openApp(b, { store: life(), scale: 2 }); await go(page, "/account/"); await page.waitForTimeout(3500); await page.screenshot({ path: "/home/user/my/pics/shots/streak-0.png", clip: { x: 0, y: 0, width: 390, height: 480 } }); await b.close();
