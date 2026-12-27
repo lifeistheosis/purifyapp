@@ -1,5 +1,21 @@
 # Walking a build on a real phone
 
+## First, for 2.1: six things only your phone can show
+
+Android, the build from the download page. 2.1 is the first store build whose Android code is made smaller, and no walk
+here can see that half. Yes or no to each, in one go; tell us only the no's. The whole walk stands below.
+
+| | Do this | Yes if |
+|---|---|---|
+| 1 | Signed out: Sign in, then **Continue with Google** | You come back into Purify, signed in |
+| 2 | On an account without Plus: tap something with a lock, then the button to join. Close Google's sheet without paying. Then tap **Restore purchases** | Google's own sheet opens with the right price. Restore answers in words, and never hangs |
+| 3 | Settings, Notifications: **Turn on reminders**, with a time about fifteen minutes ahead. Lock the phone | The phone asks once. The reminder comes within about ten minutes of its time |
+| 4 | Open a Bible chapter, tap **Listen**, lock the phone | The voice goes on. Pause and play answer on the lock screen |
+| 5 | In a Bible chapter, open the list of translations and download one. Then airplane mode, and open a chapter in it | It downloads to the end, and opens with no signal |
+| 6 | Hold an empty spot on the home screen, Widgets, Purify: add one, then tap it | It shows today's words, never an empty card, and opens its own screen |
+
+Both phones have the same six in the walk below: 17 (Google, and Apple on the iPhone), 19, 27 and 28, 13.
+
 Before a build goes to its store, it is walked on a real phone: one Android
 phone and one iPhone, once each. Written 2026-10-14, with the drop of 1.6.
 

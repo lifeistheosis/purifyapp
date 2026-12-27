@@ -6,6 +6,8 @@ From the chat that brought 2.1 to its final build. **The final build began on De
 
 - **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
 - **Next:** the names for the apps, once their checker says yes (the Overseer lays them on). Then the Overseer holds everybody's app code, and the commit is named.
+- **Written while it waits:** what the two stores' privacy forms should say (`docs/plans/v2.1/store-forms.md`), and the six things only his phone can show (top of `docs/PHONE-WALK.md`).
+- **Before the commit, at his yes:** two sentences of the privacy page are not so (the prayer rope, the internet address). The page is inside the apps. The words are in `store-forms.md`.
 - **No commit is named yet.** `actions/TREE` still holds build 118's.
 
 ## Where 2.1 stands
