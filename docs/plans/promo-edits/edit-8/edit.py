@@ -2,9 +2,9 @@
 
 It stands on the reference one to one: the same shots at the same seconds, as near and as dark, with the same light, the
 same breaks and the same words' place and size, and Orthodox pictures in them. The numbers are the reference's own frames,
-twenty a second, 1 to 572.
+twenty a second, counted from nought: 0 to 572, and frame n stands from n / 20 of a second on, in theirs and in ours.
 
-  skull.py    1 to 162     Adam's skull in white paint, with the first three lines and the fourth's beginning
+  skull.py    0 to 162     Adam's skull in white paint, with the first three lines and the fourth's beginning
   treated.py  163 to 207   the drop: torn, burnt, drawn and printed frames; and the short torn runs between later shots
   shots.py    208 to 522   the shots
   ending.py   523 to 572   the name, one white breath, the skull as smoke, and the red that takes it
@@ -14,8 +14,8 @@ twenty a second, 1 to 572.
   python3 -I edit.py still <frame> ...      single frames, into .promo/edit-8/out/stills/
   python3 -I edit.py sheet <file> <columns> <cell> <frame> ...      a few of them on one sheet
   python3 -I edit.py draw <part> <of>      the film's own frames, into .promo/edit-8/out/film/, those that are there left as they are
-  python3 -I edit.py film                  those frames and sound.py's music, put together: the master, and the lighter copy he is sent
-  python3 -I edit.py sound                 only the sound of both films laid in again, their pictures as they are
+  python3 -I edit.py film                  those frames and the reference's own sound, put together: the master, and the lighter copy he is sent
+  python3 -I edit.py sound [<file>]        only the sound of both films laid in again, or another one (sound.py makes the music alone)
 
 The film runs at sixty frames a second. Every cut, flash, torn frame and word stands on one of the reference's twenty, for
 three of ours; what moves goes on in between, so that nothing steps.
@@ -37,7 +37,7 @@ from skull import skull
 
 STILLS, FRAMES = os.path.join(OUT, "stills"), os.path.join(OUT, "film")
 FPS, THEIRS = 60, 573          # ours a second; how many frames the reference has
-SOUND = os.path.join(OUT, "sound.wav")
+SOUND = os.path.join(WORK, "ref", "sound.m4a")          # the reference's own, voice and all: his word, 27 December 2026
 MASTER, SENT = os.path.join(OUT, "edit-8-facing-east.mp4"), os.path.join(OUT, "send", "purify-facing-east.mp4")
 CODED = {MASTER: "-crf 16 -tune grain -maxrate 30M -bufsize 60M", SENT: "-crf 17 -level 4.2 -refs 4 -x264-params aq-mode=3 -maxrate 16M -bufsize 32M"}
 
@@ -67,32 +67,33 @@ def draw(part, of):
     """This part's share of the film's frames, without loss. A share is runs of six of the reference's frames."""
     os.makedirs(FRAMES, exist_ok=True)
     cv2.setNumThreads(1)          # the parts share the machine, one core each
-    for n in range(1, THEIRS + 1):
+    for n in range(THEIRS):
         if n // 6 % of != part:
             continue
         for k in range(3):
-            path = os.path.join(FRAMES, "%04d.png" % (3 * (n - 1) + k))
+            path = os.path.join(FRAMES, "%04d.png" % (3 * n + k))
             if os.path.exists(path):
                 continue
             if k and held(n):
-                os.link(os.path.join(FRAMES, "%04d.png" % (3 * (n - 1))), path)
+                os.link(os.path.join(FRAMES, "%04d.png" % (3 * n)), path)
                 continue
             x = (frame(n + k / 3 if k else n) * 255 + .5).astype(np.uint8)
             cv2.imwrite(path + ".part.png", x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
             os.replace(path + ".part.png", path)
 
 
-def joined(picture, how, path):
-    """A film's file: a picture, the sound from its first instant, and nothing else. The coder's own noise (pns) is off: with it,
-    and at 256k, two hits came out with a click."""
+def joined(picture, how, path, sound=SOUND):
+    """A film's file: a picture, and a sound from its first instant. The reference's sound is copied as it is, not coded again.
+    Any other is coded with the coder's own noise (pns) off: with it, and at 256k, two hits came out with a click."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *picture, "-i", SOUND, "-map", "0:v", "-map", "1:a", *how, "-c:a", "aac", "-b:a", "320k", "-aac_pns", "0", "-cutoff", "18000", "-ar", "48000",
+    coded = ["copy"] if sound.endswith(".m4a") else ["aac", "-b:a", "320k", "-aac_pns", "0", "-cutoff", "18000", "-ar", "48000"]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *picture, "-i", sound, "-map", "0:v", "-map", "1:a", "-map_metadata", "-1", *how, "-c:a", *coded,
                     "-t", "%.3f" % (3 * THEIRS / FPS), "-movflags", "+faststart", path + ".part.mp4"], check=True)
     os.replace(path + ".part.mp4", path)
 
 
 def film():
-    """The frames and the music, one file: H.264 for a phone, its colours named."""
+    """The frames and the sound, one file: H.264 for a phone, its colours named."""
     here = len([p for p in os.listdir(FRAMES) if len(p) == 8])
     if here != 3 * THEIRS:
         sys.exit("%d of %d frames are drawn" % (here, 3 * THEIRS))
@@ -110,7 +111,7 @@ if __name__ == "__main__":
         film()
     if what == "sound":
         for path in CODED:
-            joined(["-i", path], ["-c:v", "copy"], path)
+            joined(["-i", path], ["-c:v", "copy"], path, *rest[:1])
     if what == "still":
         for a in rest:
             save(frame(float(a)), os.path.join(STILLS, "%03d.jpg" % int(float(a))))

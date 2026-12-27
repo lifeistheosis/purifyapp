@@ -8,7 +8,8 @@ The rest of what the code reads there is made or fetched once:
   fonts/DMSans-<weight>.ttf    the app's own DM Sans (app/fonts/google), one weight to a file, by fontTools' instancer
   fonts/DMSansX-<weight>.ttf   the same with its extended letters joined on, for the board's Serbian names
   depth.onnx                   Depth Anything V2 Small (Apache 2.0), for the first design alone
-  ref/f/001.jpg to 573.jpg     the reference's frames, by yt-dlp and ffmpeg (docs/handoffs/promo-edits.md)
+  ref/f/000.jpg to 572.jpg     the reference's frames, by yt-dlp and ffmpeg -start_number 0 (docs/handoffs/promo-edits.md)
+  ref/sound.m4a                its sound, the first of its three tracks, copied as it is (ffmpeg -map 0:a:0 -c copy)
 """
 import json
 import os
