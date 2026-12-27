@@ -5,6 +5,7 @@
 //   node scripts/overseer/round.mjs <round file> --recut        writes anew each patch that a fresh copy could not lay on; the tree stays the same
 //
 // A round file is { "base": a commit of the branch, "of": [what is laid on it, in order], "tree": its id once it is checked }.
+// "over" in place of "base": another round's file, whose base and whole list come first, so this one always stands on that as it is now.
 // "of" holds a patch's path, "-" and a patch's path to take that patch out, or "commit " and an id for one commit's own change.
 // It works in an index of its own: no file here is touched, and nothing is pushed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,7 +20,13 @@ if (!file || (flag && !["--at", "--is", "--recut"].includes(flag)) || (["--at", 
 }
 const from = process.cwd();
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-const round = JSON.parse(fs.readFileSync(path.resolve(from, file), "utf8"));
+const stacked = (f) => {
+  const own = JSON.parse(fs.readFileSync(f, "utf8"));
+  if (!own.over) return own;
+  const under = stacked(path.join(root, own.over));
+  return { ...own, base: under.base, of: [...under.of, ...own.of] };
+};
+const round = stacked(path.resolve(from, file));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "round-"));
 process.on("exit", () => fs.rmSync(temp, { recursive: true, force: true }));
 // A work tree of its own too: a three-way apply writes a missing file out, even when told to keep to the index.

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:55 · Ven · **Yes to the front page as built** ("Yes to the front page", typed in the Overseer's chat, to the page he can scroll and its picture on a phone). It is a round of its own now, over round 2 (`front-page/round.json`). Its fresh checker began at 06:57 UTC: session_01VuYTwcQpkvEvWqFDuG3cxN. His priest reads the lines about the Church before it goes up.
 - 06:53 · Ven · **Yes to the first week's card on the website's Today** ("Yes to the card", typed in the Overseer's chat, to its two pictures). With it the first steps may go up in round 2.
 - 06:51 · Checker · The week's card, one thing to mend before it goes up: a reader who answered the questions long ago and reads the day's readings would be told "Your first week" the next morning. Its builder has it, a line or two; the rest goes right so far.
 - 06:51 · Updates · The names' step in the database asks for the table first now and gives up after two seconds, so no reader's save can be refused (59fd380cf): the last of the checker's four places. Read by the Overseer; back with its checker.
