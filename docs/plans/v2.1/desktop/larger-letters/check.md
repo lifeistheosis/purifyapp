@@ -12,7 +12,10 @@ An Android phone whose letters are set larger makes every size once more as larg
 | `bars.round.patch` | **Yes** | The same lines for the website, compared, not walked |
 | `../kept-tiles/larger-letters-2.patch` | **Yes** | As pushed in `c391b61db`, without `components/discover/DoorTiles.tsx`, which comes again in `rows.patch` |
 | `../kept-tiles/larger-letters-2.round.patch` | **Yes** | The same lines for the website, compared, not walked |
-| `iphone.patch`, `rows.patch` | Not pushed yet | |
+| `rows.patch` | **Yes** | As pushed in `1327bd8f8` |
+| `rows.round.patch` | **Yes** | The same lines for the three rows, compared, not walked |
+| `rows-2.patch` | **Yes** | As pushed in `76ed2960b`, one file for the branch and the website |
+| `iphone.patch` | Waits for its second version | |
 
 ## How I looked
 
@@ -74,11 +77,23 @@ New on the iPhone in 2.1. The same made-up reader, the same export, opened as an
 | 3 | A prayer, "Pray with chant?": `components/player/PrayWithChant.tsx` | Its words run into "Not now". fil from 1.35, el, hu, ka, ru at 1.5; in English one word a line | The card with `flex-wrap`, its words without `min-w-0`, the two buttons in one span, `ms-auto flex items-center gap-2.5`: they go down together. Whole |
 | 4 | The Plus sheet, the year or the month: `components/billing/KeptPaywall.tsx`, `PlanSwitch` | The year keeps its whole name and its saving, so the month is cut; in Greek at 1.5 one letter is left. pl at 360 from 1.12; bg, fil, ka, pl from 1.24; el, fr, it, sr from 1.35; de, id, pt, ro, ru, uk at 1.5 | Without Plus for life: the row with `flex-wrap` and `rounded-[26px]` for `rounded-pill`, both choices with `min-w-fit`. The month goes under the year. Whole |
 
-At the normal size, 360, all 21 languages: with 1 and 2 no row of the two pages moves, 84 rows in each language, but the Continue row in Georgian, which was broken there too. With 3 nothing changes in fil, en, de and el; in ka and ru at 360 the buttons go down, where a word is past its column today. With 4 no part of the switch moves, at 360 and 375 in all 21 languages.
+At the normal size, 360, all 21 languages: with 1 and 2 no row of the two pages moves, 84 rows in each language, but the Continue row in Georgian, which was broken there too. With 3 the two buttons go down in seven languages at 360, bg, el, fil, fr, hu, ka and ru, where the title stood on two to five lines; it is one line now. I had first named ka and ru alone: el and fil I had looked at at 375. With 4 no part of the switch moves, at 360 and 375 in all 21 languages.
 
 The fourth was found later, when I looked once at a new reader's first steps and at the Plus sheet, its prices made up and stood in for the store. Price, trial, button and terms are whole there at every size.
 
 **Only tight, for later:** Prayers' tiles divide a long name from 1.35; in German on Discover one word under a tile is cut at the screen's edge from 1.35, and the page does not slide; the names of the text sizes in Settings meet in Russian at 1.5; a saint's first tab divides its word in Georgian at 1.5; on the small iPhone, 375 by 667, at 1.5, the first step's "Begin" is below the screen until one scrolls, and the Plus sheet's foot leaves a narrow strip above it; on that sheet's card of sounds German breaks a word from 1.12.
+
+## The rows, as built: `rows.patch` and `rows-2.patch`
+
+| Looked at | What I saw |
+|---|---|
+| Before and after at the normal size, 21 languages, 360 and 390, 168 pairs of pictures and the place of every word | Discover the same to the pixel in 42 of 42, You in 42 of 42, Bible in 41, its one being Georgian's Continue row at 360; the question in 35, its seven being those above |
+| Android at 360, letters at 1.15 and 1.3, all 21 languages: You, Bible, Discover, the question | The rows, Discover's names and the question whole |
+| An iPhone at 375, letters at 1.5, nine languages with long words | The same |
+| `rows-2.patch` | The two classes I had tried in the sheet opened with a store's made-up answer: nothing moves at the normal size, no name is cut from 1.12 to 1.5 |
+| Types, lint, the 64 test files that name a changed file | 0, clean, 858 tests pass |
+
+Only tight: the Share button under the kept verse on You loses its last letter at the card's edge in Ukrainian, on Android at 360 and 1.3, on the iPhone at 375 and 1.5.
 
 ## Not checked
 
