@@ -62,9 +62,13 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 - The website needs the same note before January 1: it goes with the one push that he is asked for anyway (`december-29.md`, step 5).
 - The tour's own bar and its pictures show the new one.
 
-**Not opened for this:** the small things in `after.md`. The gate passed 2.1 with them. A row that the new look heals by itself (the crossed-out line on a gift's page, Today's two hours at once) is struck there.
+**One sentence of the app put right:** the Saved page tells everybody "Sign in to keep them on every device", and only Plus does that. It is a promise about what is paid for, so it does not wait: `app/(app)/saved/page.tsx` shows `ui.syncLockedBody` there, which is true and stands in all 21 languages, and its `description` says the same. A line of code and no new string.
+
+**Not opened for this:** the other small things in `after.md`. The gate passed 2.1 with them. A row that the new look heals by itself (the crossed-out line on a gift's page, Today's two hours at once) is struck there.
 
 ## The order of the work
+
+**The APK reaches him first, the whole checks come after.** His words, December 27, 19:45 UTC: "send the new apk once it's done and then do thd checks after". For this one build that sets aside "no test build reaches him until it passes the gate". So: the bar, the Saved page's sentence and Google's keep rule; types, tests, lint and one look; then `android-apk.yml` with `publish` off, which takes **number 120** and leaves 119 on the download page. The Overseer sends him the file. **The store's Android build is then 121**, and his notes on 120 go into it. Read "120" for the store below as 121.
 
 A run on GitHub's Mac takes about half an hour, so the size's proof is started early and read while the bar is laid.
 

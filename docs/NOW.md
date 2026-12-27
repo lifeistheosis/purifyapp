@@ -15,8 +15,8 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 28 | His typed yes to the fasts of January, in Theology's chat | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **Android's build 120 and the iPhone's 42**, with the new look, after the gate and a fresh checker. Builds 119 and 41 wait as the safety net, and he need not walk them | Updates |
-| Dec 29 | He walks 120 and 42 (`docs/PHONE-WALK.md`). 2.1's pictures and words from them. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores, December 30 in the morning at the latest | Posts and him |
+| Dec 27 | **Android's 120 goes to him as soon as it is built**, the checks after (his word). Then the gate, a fresh checker, and the store builds: Android 121, the iPhone's 42. Builds 119 and 41 wait as the safety net | Updates |
+| Dec 29 | He walks 121 and 42 (`docs/PHONE-WALK.md`). 2.1's pictures and words from them. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores, December 30 in the morning at the latest | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
@@ -38,7 +38,7 @@ What waits on him stands on his page; the last column is the rest.
 | Updates | 2.1 with everything: session_01VuYTwdiKzvgGYq41TyBmBi | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
-| Posts | None. The Orthodox edit (note 77) is with him; the 2.1 trailer waits for the new build's screens and his go | |
+| Posts | The 2.1 trailer: session_01VuYTwa8hbGBS4Ppc9LqYqY, stills first (`docs/plans/promo-edits/edit-9/PLAN.md`). The Orthodox edit (note 77) is with him | |
 | Saint Additions, Commentaries, Shop, Suggestions | None | His list of saints; the bracelet's main type |
 | Company | Quiet; its chat holds private notes | |
 
