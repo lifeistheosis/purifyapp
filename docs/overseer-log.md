@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 21:07 · Overseer · **Ven, typed in this chat about 21:03: "Send out all the fixes for the website and the app. We'll approve on all of it."** His yes for one push of the website and for builds 121 and 42, from the named commit, each after its checker's yes. 2.1 keeps January 1, the reader comes right after. The last checker opens now, the website's answer first
 - 21:00 · Overseer · Ven asked what he picked is not in 2.1. Read in his notes, his answers and the drawings, then looked for in the code: the Reading Room's three parts are the largest, drawn and not built. The whole list stands in `docs/plans/v2.1/with-everything.md`. My fault: at "add EVERYTHING" I named three rows of it and left out the rest. My advice to him: 2.1 keeps January 1, and the reader is built first once his week opens again
 - 20:54 · Updates · 2.1's commit is named, `9495a1bd9`, and its gate runs (52169966404). The iPhone's packing is proved a second time, over the new bar. No app code goes on the branch until the checker has answered. The checker opens at Ven's answer, or when the gate is through
 - 20:47 · Overseer · The trailer's sheet is strong, and goes back for three small things before Ven sees it: Discover and the Bible in their new look beside Today, the list of Churches ending higher, and St. Luke's face in place of that Moses, who reads as Christ at first sight

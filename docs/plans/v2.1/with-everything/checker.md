@@ -2,6 +2,8 @@
 
 You built none of it and you mend nothing. Two questions, one page of answers: **may builds 121 (Android) and 42 (the iPhone) be cut from the named commit, and may the website take the same commit?** The commit stands in `README.md` beside this page.
 
+**The website's answer comes first, by itself.** The live website opens its pages slowly since December 27, and this commit mends it. Begin with part 8, and with it parts 3 and 5 as a phone's browser and a computer show them on the website's own build. Then write the website's yes or no at the top of `../gate-2-1-last.md`, push it, and send the Overseer one line. The apps come after, parts 1 to 7: their answer waits for the gate's run on the same commit (52169966404).
+
 **Your map** is the last gate's own page, `../gate-final.md`, with its checks in `../gate-final/checks`. It said yes to `b52827f4b`. What passed there and has not changed since is not looked at again by hand: GitHub's 84 walks go over all of it on the named commit. Read each log to its end, not its colour.
 
 ## By hand, in this order
@@ -13,7 +15,7 @@ You built none of it and you mend nothing. Two questions, one page of answers: *
 5. **What is promised.** The welcome, You, the page to sign up, Saved, the prayers on a computer: what is free and what is Plus, true in all 21 languages. The note of 2.1, line by line, on the build itself.
 6. **Speed.** A reading tapped on Today, a tile of Discover, a book of the Bible: on a processor four times slower, the named commit beside `b52827f4b` and beside `14c55a0d4` (build 120, where the tap was slow).
 7. **Edgar's notes on build 120,** if he wrote any: each has a test that fails on the code before.
-8. **The website's build of the same commit,** last: `node --no-warnings scripts/overseer/prove.mjs <folder>`, and `apps-answers.mjs` for the apps already in readers' hands. Beside `main`, a reader of the website should see the true sentences, the quicker page, the one word in Light, and nothing else.
+8. **The website's build of the same commit** (first, see above): `node scripts/overseer/round.mjs docs/plans/v2.1/with-everything/website.json --at <folder>` puts its tree on `main`, then `node --no-warnings scripts/overseer/prove.mjs <folder>`, and `apps-answers.mjs` for the apps already in readers' hands. Beside `main` (`64789f652`), a reader of the website should see the quicker page, the true sentences, the one word in Light, and, on a phone, the new bottom bar with what stands over it (the shop's cart button, the tour) and Saved's sentence; and nothing else. The whole difference: `git diff 64789f652 9495a1bd9 -- app components lib data public`.
 
 ## Your answer
 

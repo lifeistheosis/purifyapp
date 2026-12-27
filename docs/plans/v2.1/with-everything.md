@@ -8,6 +8,8 @@ Written by the Overseer on December 27, 2026, 19:30 UTC, for Updates' fresh chat
 - About 19:01: **"add EVERYTHING into v2.1"**
 - About 19:03, with five pictures of Play Console's "Android vitals": **"and while you are at it ensure all of this is fixed and optimize and improved in this update. the size too."**
 
+- About 21:03, to the Overseer's question whether 2.1 goes out on January 1 as it is with the new reader built right after it: **"Send out all the fixes for the website and the app. We'll approve on all of it."** Taken as: the website takes the named commit once, after its checker's yes; builds 121 and 42 are cut from it, after the checker's yes; 2.1 keeps January 1 and the reader comes right after. Not taken as a yes to what was not named to him there: SQL, legal words, what waits for his priest, a store's submission.
+
 They take the place of two older decisions: "the apps' 2.1 stays as it was tried" (`desktop/README.md`) and "2.1 is cut from its named commit, never from the branch's head". **2.1 is cut from the branch's head now, with the parts below. The branch is 2.1's line again, and until both builds are cut this one chat alone puts app code on it.** The fasts' patches may come in too, at his yes, if they come before the commit is named.
 
 Builds 119 and 41 (`build-119.md`, `build-41.md`) stay whole, as the safety net.
@@ -49,7 +51,7 @@ His question, December 27, about 20:48 UTC: "Is there any other new screens or f
 
 **Not looked through one by one:** the content the older rounds promised (studies, councils, stories, prayers, full lives).
 
-**The Overseer's advice to him:** 2.1 keeps January 1, and the reader is the first thing built once his week opens again that morning, on the website first. Whatever he answers is written here.
+**The Overseer's advice to him:** 2.1 keeps January 1, and the reader is the first thing built once his week opens again that morning, on the website first. His answer is above, about 21:03 UTC.
 
 ## Google's list
 
