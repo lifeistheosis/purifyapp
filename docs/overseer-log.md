@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:59 · Overseer · The gate's fresh checker is started: session_01VuYTwcRedLF8SJitXJ4pvq, at max effort, on 2.1's commit `8c84d4a1c`. The 83 walks on GitHub's machines wait for Edgar's yes to the branch `gate/2.1-8`; until then it walks by hand and on its own machine
 - 11:55 · Overseer · `main` is taken into the branch, as the plan has it: 113 files, the twelve that clashed solved on a copy first (0 type errors, 19,040 tests pass, lint 0 errors). 2.1 stays on its named commit
 - 11:55 · Updates · 2.1's commit is named: `8c84d4a1c`. The Herald says Ready, the app weighs 80.1 MB packed against 85.0, every store build is still served. No walk has run on it yet
 - 11:50 · Overseer · The final build's chat is told to name 2.1's commit. `main` was taken into a copy of the branch first, so that it is quick afterwards: twelve files clashed, all solved, 0 type errors, 19,040 tests pass
