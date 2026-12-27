@@ -1,12 +1,22 @@
 # The checker's word on round 2, whole
 
-**May this tree go up: yes.** Round 2, tree `997670d59d453b3cdf92df8f8505eb28142793a0`.
+**May this tree go up: yes.** The last tree, both rounds with the pages' dates: `d687d531284dc377adf53697dc820d462c53d988`. Round 2 alone: `997670d59d453b3cdf92df8f8505eb28142793a0`, yes as well.
 
-Written December 27, 2026, by the fresh checker who read its pieces (`round-2.md`), built none of it and mended nothing.
+Written December 27, 2026, 16:40 UTC, by the fresh checker who read round 2's pieces (`round-2.md`), built none of it and mended nothing. Round 3's own pages have words of their own.
 
-- **The trees walked.** `5a87742f`, then `a53b6d4a` with the last mends, `51a65416` with the phone's menu, and at the end `518fd744128693430368bd85e10e550fec9db883`, which is round 2 with round 3 and the pages' dates over it, and what would go up. Of round 2's own files round 3 changes only `app/globals.css` and `components/nav/AppNav.tsx`, and tests; so what is said of `518fd744` holds for `997670d5`.
+- **The trees walked.** `5a87742f`, then `a53b6d4a` with the last mends, `51a65416` with the phone's menu, then `518fd744128693430368bd85e10e550fec9db883`, which is round 2 with round 3 and the pages' dates over it, and at the end the last tree. A part that was walked on an earlier tree stands on the same files in the last one. Of round 2's own files round 3 changes only `app/globals.css` and `components/nav/AppNav.tsx`, and tests; so what is said of `518fd744` holds for `997670d5`.
 - **How.** Built for production and served here, with the made-up house behind it (its own database, twelve made-up readers), and today's site built from `main` (`711110531e`) beside it, on the same house. Each part was used, by finger on a phone's screen (390) and by mouse and keys on a computer's (1440).
-- **Nothing found is worse than today's site.** Five small faults stay open. All five are on the site today, and round 2 already mends the greater part of two of them. They are below, and none is a reason to wait.
+- **Nothing found is worse than today's site.** Four small faults stay open. All four are on the site today, and round 2 already mends the greater part of two of them. They are below, and none is a reason to wait.
+
+## The last tree, looked at once
+
+It differs from `518fd744` in the greeting's six files alone. Built once and served on two days.
+
+| What | How | Seen | |
+|---|---|---|---|
+| Today's greeting | A reader, a priest, no name, a guest, and in Arabic, Greek and Russian; at 320, 360, 390, 768 and 1440; as it is first seen and as it settles | "Good morning, Nina." "Good morning, Fr. Seraphim.", where the site today says "Good morning, Fr.." A name goes to the next line whole, no word stands alone, and nothing changes after the first sight | Yes |
+| A great feast's day | The morning of January 6, the same readers and sizes | "Holy Theophany of Our Lord", and the empty line that stood under it in the tree before (`29a39d9c`) is gone at every size | Yes |
+| The core pages | All 25 at 390 and 1440, as a guest and as a priest, and 27 pages of a signed-in reader | Nothing thrown, nothing over the edge, nothing says 2.1; the guest's fifty by eye too | Yes |
 
 ## Each part once, on a phone and on a computer
 
@@ -54,11 +64,12 @@ Served with today's date, with the evening of December 31, and with a reader's c
 
 | | Fault | Where | On the site today | With |
 |---|---|---|---|---|
-| 1 | A sign-in by Google or by a link in an email, when the very first sending of the reader's days fails: the account is noted as sent all the same. The reader sees "6 days", then "1 day", until the visit after next. No day is lost | `lib/prayers/sync.ts`: `pushAllLocalPrayerState` returns quietly when the answer is not ok, and `sendTo` writes the note after it | Yes, and there it happens at every such sign-in, not only when the sending fails | Its builder: one line |
-| 2 | A member's bookmarks no longer reach the account once it holds one of them | `lib/sync/bookmarks.ts:98`, and `lib/sync/annotations.ts:368` the same | Yes | Being mended in the database (`../saved-places/`) |
-| 3 | Today greets every priest "Good morning, Fr..", with two stops and no name: it takes the first word of the name | `components/prayers/TodayHourRule.tsx:143`, and round 3's `today.patch` the same | Yes | Today's builder: one line, and worth it soon, for a priest sees it each day |
-| 4 | A sign-in while the accounts' server answers 500 shows the server's own words ("Database error querying schema"). With 502 and 503 the site shows "{}" today, and round 2 says it plainly | `lib/auth/friendlyError.ts:15` | Yes | Nobody yet; may wait |
-| 5 | You, on a phone, moves as it loads for a signed-in reader: the name, the days and the kept verse come one after another and push the rest down, 70 points and more | `components/you/YouHero.tsx`, `components/you/YouIdentity.tsx` | Yes, by the same amount | Nobody yet; a good piece for the next round |
+| 1 | A sign-in by Google or by a link in an email, when the very first sending of the reader's days fails: the account is noted as sent all the same. The reader sees "6 days", then "1 day", until the visit after next. No day is lost | `lib/prayers/sync.ts`: `pushAllLocalPrayerState` returns quietly when the answer is not ok, and `sendTo` writes the note after it | Yes, and there it happens at every such sign-in, not only when the sending fails | Mended by its builder already, for the push after this one |
+| 2 | A member's bookmarks no longer reach the account once it holds one of them | `lib/sync/bookmarks.ts:98`, and `lib/sync/annotations.ts:368` the same | Yes | The mend is ready and has its checker's yes; it waits for Edgar's (`../saved-places/`) |
+| 3 | A sign-in while the accounts' server answers 500 shows the server's own words ("Database error querying schema"). With 502 and 503 the site shows "{}" today, and round 2 says it plainly | `lib/auth/friendlyError.ts:15` | Yes | Nobody yet; may wait |
+| 4 | You, on a phone, moves as it loads for a signed-in reader: the name, the days and the kept verse come one after another and push the rest down, 70 points and more | `components/you/YouHero.tsx`, `components/you/YouIdentity.tsx` | Yes, by the same amount | Nobody yet; a good piece for the next round |
+
+A fifth, a priest greeted as "Good morning, Fr..", is mended in the last tree.
 
 ## Not run
 
