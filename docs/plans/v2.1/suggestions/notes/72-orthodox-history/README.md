@@ -1,6 +1,6 @@
 # 71, 72, 73. Orthodox History, the line to Christ, and a patriarch's own page
 
-**State, December 27, 2026: the line is drawn again, and waits for his second look.** He saw all four pages, and tapped at 04:23 UTC (`asks/history`): **Maybe, "just keep the line clear early on".** So it is one plain line now, from Christ to today: one bishop after another, and nobody beside another. The twelve Churches hang from Him by the same line. History's front and the men's pages stand as he saw them. Nothing is built before his yes, and no app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`.
+**State, December 27, 2026: his yes to all four pages, 07:15 UTC ("Yes to the line"), and being built for the website by session_01VuYTwcXLRQ8VBzH7VknQKf (`docs/plans/v2.1/desktop/history/`).** He saw all four pages, and tapped at 04:23 UTC (`asks/history`): **Maybe, "just keep the line clear early on".** So it is one plain line now, from Christ to today: one bishop after another, and nobody beside another. The twelve Churches hang from Him by the same line. History's front and the men's pages stand as he saw them. No app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`.
 
 **The same years, as he saw them and now:**
 
