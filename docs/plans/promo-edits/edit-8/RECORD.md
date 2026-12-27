@@ -103,7 +103,7 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 
 **How it is built, and why**
 
-- **The skull is Adam's.** The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest.
+- **The skull is Adam's.** The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest. The verse that holds the whole film: "For as in Adam all die, even so in Christ shall all be made alive" (1 Corinthians 15:22).
 - **The drop** (8.15 to 10.35 s) is the guards at the tomb, treated frame by frame as theirs is: asleep, fallen, blinded, the stone sealed. The word "cross" has its cross on the screen at 9.45 s.
 - **The third day to the empty tomb** (10.4 to 18.4 s): the martyr's cross, the linen, the dry bones, the deep and its dead, the White Angel, the trumpet, the disciples running and believing.
 - **The face held in the dark** (18.45 to 19.2 s) is Christ of Sinai, where theirs is their masked man.
@@ -118,7 +118,7 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 
 1. The four lines above, with the table of their sources and the note on the cross in a layman's hands.
 2. The name CHRIST standing across the skull at 6.6 s, and His face coming through it at 27.6 s.
-3. The red as the Blood on Adam's skull.
+3. The red as the Blood on Adam's skull. Its witness, looked at: the Crucifixion in mosaic at Hosios Loukas, eleventh century, where two streams run from His feet onto the skull (wikiart.org/en/byzantine-mosaics/crucifixion-1025). That mosaic is held in Greece, so it was looked at for this alone and is not in the edit. The great Crucifixion at Dečani does not show it.
 
 ## Next, after his yes to the board
 
