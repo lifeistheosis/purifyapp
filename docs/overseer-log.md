@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:08 · Posts · The Orthodox edit's board of stills is with Edgar: "Facing East", 72 stills of 28.65 seconds, every cut in order beside the reference (`docs/plans/promo-edits/edit-8/`). Nothing is rendered until his yes. One still is drawn again to compare, a loud Western one, and the four lines are put on a card in case he reads them in his own voice.
+- 02:08 · Overseer · The first steps were drawn for a phone when he said yes, and the website shows them on a computer: its builder draws a computer's own wide way first, so that he picks between the two.
 - 02:03 · Updates · The app's sheet on a small phone opens at its own height: both of its actions are in sight (`docs/plans/v2.1/desktop/small-sheet/`). It lies in round 1 now, with the one line that holds the lilies' new drawing back for a priest.
 - 02:03 · Updates · A new reader's first steps are built for the website (`docs/plans/v2.1/desktop/first-steps/`): one prayer, the account, three questions, a first week with its Liturgy on the Sunday. They lie in round 2 without a clash, open for half of new readers, and go up only once Edgar has seen the whole way.
 - 01:49 · Theology · The first three lines of bishops are saved: Jerusalem 141, Antioch 165, Alexandria 124, each from its own Church's list or the best named one, and checked against a second. Sixteen short questions for his priest wait beside them. Cyprus, Greece, Rome and Georgia are next.
