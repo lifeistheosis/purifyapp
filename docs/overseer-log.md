@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 17:27 · Overseer · Twelve finished chats are closed, at Ven's word of 16:07: five checkers, six builders and Theology's first chat. Each one's hand-over was read, and nothing of theirs was unpushed. Open: 2.1's final build and its gate, the fasts, names and saved verses, lost gifts, the edit, and his own (Company, SSM, the Overseer editor)
+- 17:23 · Overseer · The live website's code is in the branch (`4bfc6e8a5`): 19 places joined by hand, 19,707 tests pass
+- 17:19 · Overseer · Android's build 119 of 2.1 is being cut from `b52827f4b`, by Ven's "Yes, push both" of 12:16
+- 17:15 · Admin · Lost gifts: the first half of the mend is built, tried and saved (`gift-days/`). It waits for January
+- 17:14 · Checker, 2.1's gate · **YES: the build may be cut from `b52827f4b`.** 84 of 84 walks at the first try, 18,983 tests, both apps' exports by hand (`gate-final.md`)
+- 16:54 · Overseer · **Live: rounds 2 and 3, `419bd40d1`.** Looked at: 20 addresses and 21 pages, 18 changed pages on a phone and a computer, and what the two apps ask, where no answer differs (`rounds-2-and-3-live.md`)
 - 16:43 · Overseer · rounds 2 and 3 pushed to the website, `419bd40d1` (tree `d687d531`), at Ven's typed yes of 14:46 ("yes I want everything live on the website"); the way back is `711110531`
 - 16:37 · Checker, round 2 · YES to the last tree, `d687d531`: the greeting for eight readers, Theophany, 25 core pages, 27 pages signed in
 - 16:33 · Checker, round 3 · YES to Today with its greeting; the Bible's front page keeps its yes
