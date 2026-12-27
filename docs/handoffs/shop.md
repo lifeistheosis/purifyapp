@@ -1,10 +1,11 @@
 # Hand-over: Shop, 2026-12-27
 
-Written by the chat that built the shop's front page for the website (session_01VuYTwcBezUJUUesbf9SGnD). **It put no app code on the branch**, and nothing went to the website, a store or a reader.
+Written by the chat that built the shop's front page for the website (session_01VuYTwcBezUJUUesbf9SGnD). **It put no app code on the branch**; the Overseer put the front page live.
 
 ## Done
 
-- **The shop's front page, built whole for the website** (2026-12-27): `docs/plans/v2.1/desktop/shop-front/`, one patch, its record with every check and what was not checked, before and after, what leaves the page for the Vault, and the scripts that check it again. It waits for a fresh checker, then for his "put it live" in the Overseer's chat.
+- **The shop's front page, built whole for the website** (2026-12-27): `docs/plans/v2.1/desktop/shop-front/`, one patch, its record with every check and what was not checked, before and after, what leaves the page for the Vault, and the scripts that check it again. **Live since December 27, 04:36 UTC**, at his yes and its checker's: https://purifyapp.net/shop.
+- **Two mends after that check, for round 2** (2026-12-27): `after-check.patch` in the same folder. The front counts the whole shop, and a piece's page stands on the lists' plate. The record's "After the check" says how.
 - **The shop's front page, drawn again** at his word of December 26 (no glow, sizes and spaces gone over): `docs/plans/shop/front-page.md`, with his words, what changed, the one scale of spaces, the reason for each choice, every state, the build and every check. The drawing is working code, kept as `front-page/held.patch`. It is on his page as the ask `shop-front`, with before and after. The first drawing is kept in `front-page/kept/`.
 - **Live from before:** stock, photos for each style, clean addresses with every old one forwarding, the shop in Google, the shop report (`node scripts/owner-report.mjs --shop`).
 
@@ -12,9 +13,8 @@ Written by the chat that built the shop's front page for the website (session_01
 
 | What | Whose | The next step |
 |---|---|---|
-| The shop's front page | The Overseer: a fresh checker, then round 1 of `docs/plans/v2.1/desktop/README.md` | `git apply --3way docs/plans/v2.1/desktop/shop-front/shop-front.patch`. It takes the place of `front-page/held.patch` |
-| The other lists' card, changed with it | Him: he saw the front page alone | Show him `docs/plans/v2.1/desktop/shop-front/img/list.jpg` |
-| "Last one" and "Only 2 left" are cut off on a phone, live today, on every list of the shop | Mended in the same patch | |
+| `after-check.patch` | The Overseer: into round 2, with a fresh checker | After round 1's five patches |
+| The blurred photograph behind a piece's facts | The Overseer, then him | Keep it or take it out: `docs/plans/v2.1/desktop/shop-front/img/after-check-facts.jpg` |
 | The second photograph of the 33-knot rope is read from another company's server | Him, in the admin | Save our own copy or take it out, at his yes |
 | Sizes missing from some pieces | Him, in the admin | The plan's last section names them |
 | What the gift box, the card and the packing cost for one gift | Him | |

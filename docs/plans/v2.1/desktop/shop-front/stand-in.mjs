@@ -10,6 +10,9 @@
 //   curl -X POST http://127.0.0.1:3199/states/low       one icon sold out, the lead's among them, one with one left, one with two
 //   curl -X POST http://127.0.0.1:3199/states/sale      the set and the many-pieces offer off by more, a piece at a lower price
 //   curl -X POST http://127.0.0.1:3199/states/plain     no offers, no free shipping, nothing low
+//   curl -X POST http://127.0.0.1:3199/states/n13       a larger shop, its new pieces made up from the ones there are: 13, a kind of five, a kind of one
+//   curl -X POST http://127.0.0.1:3199/states/n17       17 (and n40: 40, in seven kinds)
+//   curl -X POST http://127.0.0.1:3199/states/gone      17, a kind of five all sold out
 //   curl -X POST http://127.0.0.1:3199/list/on | off    whether the reader gets the shop's email
 import http from "node:http";
 
@@ -27,6 +30,25 @@ const STORES = home.stores.map((s) => ({ ...s, status: "live" }));
 const find = (re) => LIVE.find((p) => re.test(p.slug))?.slug;
 const LEAD = find(/vladimir/);
 const change = (rows, slug, more) => rows.map((p) => (p.slug === slug ? { ...p, ...more } : p));
+/** A larger shop: so many of each kind, for sale, the real pieces first and made-up ones after them, each older than the
+ *  last. A kind's sections: lib/shop/shelves.ts. `none` names the kinds with nothing left. */
+const KIND = { icons: ["christ", "theotokos", "saints", "feasts"], crosses: ["crosses"], prayer: ["prayer_ropes", "prayer_corner", "incense"], accessories: ["jewelry", "apparel"], flags: ["flags"], home: ["home_decor"], books: ["books"] };
+function larger(counts, none = []) {
+  const day = (n) => new Date(Date.UTC(2026, 10, 30) - n * 86_400_000).toISOString();
+  const rows = Object.entries(counts).flatMap(([kind, many]) => {
+    const real = LIVE.filter((p) => KIND[kind].includes(p.category));
+    const from = real.length ? real : LIVE.filter((p) => p.category === "crosses");
+    return Array.from({ length: many }, (_, i) => {
+      const p = from[i % from.length];
+      const made = i >= real.length;
+      const id = `00000000-0000-4000-9000-${String(Object.keys(KIND).indexOf(kind) * 100 + i).padStart(12, "0")}`;
+      return { ...p, ...(made ? { id, slug: `${p.slug}-${kind}-${i + 1}`, title: `${p.title} ${i + 1}` } : {}), ...(real.length ? {} : { category: KIND[kind][0] }), inventory_status: none.includes(kind) ? "out_of_stock" : "ready_to_ship", quantity_available: null, turn: i };
+    });
+  });
+  // Turn by turn, as a shop grows: no kind is all new or all old.
+  return rows.sort((a, b) => a.turn - b.turn).map((p, at) => ({ ...p, created_at: day(at) }));
+}
+const FULL = { set: config.promotions?.setPercent, many: config.promotions?.multiBuy, free: config.freeShippingThresholdCents };
 /** The shop in one state: its pieces, and its settings' row. */
 const STATES = {
   live: { goods: LIVE, set: config.promotions?.setPercent, many: config.promotions?.multiBuy, free: config.freeShippingThresholdCents },
@@ -36,6 +58,10 @@ const STATES = {
   },
   sale: { goods: change(LIVE, LEAD, { price_cents: 2499 }), set: 25, many: { minItems: 3, percent: 20 }, free: 3000 },
   plain: { goods: LIVE.map((p) => ({ ...p, quantity_available: null })), set: null, many: null, free: null },
+  n13: { goods: larger({ icons: 4, crosses: 5, prayer: 3, flags: 1 }), ...FULL },
+  n17: { goods: larger({ icons: 6, crosses: 5, prayer: 3, accessories: 2, flags: 1 }), ...FULL },
+  n40: { goods: larger({ icons: 14, crosses: 9, prayer: 6, accessories: 5, flags: 4, home: 1, books: 1 }), ...FULL },
+  gone: { goods: larger({ icons: 6, crosses: 5, prayer: 3, accessories: 2, flags: 1 }, ["crosses"]), ...FULL },
 };
 let state = STATES.live;
 let onList = false;
