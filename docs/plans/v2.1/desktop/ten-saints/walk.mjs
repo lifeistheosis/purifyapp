@@ -7,9 +7,10 @@
 //                                                                         --words    the ten pages in all 21 languages: each its own words, nothing cut or run over
 //                                                                         --look     checkMock with pixels on the seven palettes, at four widths, English and Arabic
 //                                                                         --doors    Life, Writings, Web and Hymns in all 21 languages: each word whole, at ten widths
-//                                                                         --month    the computer's month, all twelve, at six widths: a name goes on to the next line with a hyphen
+//                                                                         --month    the computer's month, all twelve, at eleven widths: a word whole where it fits, and a hyphen where it does not
 //                                                                         --share    Share tapped, and the link it gives opened
 //                                                                         --marks    what is told as new on the server's day, and what the pages count
+//                                                                         --history  a saint's events in Orthodox History under their true name, and the two Empresses Theodora
 //   --only <text> keeps the cases whose name holds it; --shots <folder> keeps a picture of each case of --see and --share.
 //
 // It reads and never writes: whatever is not a plain read is refused before it leaves the browser.
@@ -144,7 +145,7 @@ const wordsOn = (page) => page.evaluate(() => {
     if (!box.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hiddenByClip(box)) continue;
     let block = box;
     while (getComputedStyle(block).display.startsWith("inline")) block = block.parentElement;
-    // A row that ends in "…" on purpose (an event's name under "Events in his time").
+    // A row that ends in "…" on purpose (an event's name under "In Orthodox History").
     if (getComputedStyle(block).textOverflow === "ellipsis") continue;
     const edge = block.getBoundingClientRect();
     for (const m of node.textContent.matchAll(/[^\s\u00a0/-]+/g)) {
@@ -324,36 +325,48 @@ async function doorsOn(o) {
 }
 const doors = () => each(TONGUES.flatMap((l) => ["demetrius-of-thessalonica", "john-climacus"].map((s) => ({ s, l }))), (o) => `${o.s}, ${o.l}`, doorsOn);
 
-/** The computer's month: a name too wide for its square goes on to the next line with a hyphen, and a cut one is cut at its end. */
+/**
+ * The computer's month, every name read letter by letter as it is drawn: a word that fits its square stands whole, a
+ * wider one goes on to the next line at a soft hyphen and nowhere else, and a name with no room is cut at its end, with
+ * its dots inside the square and none after a hyphen, and said whole to a reader who hears the page.
+ */
 async function monthOn(o) {
   const { ctx, page } = await reader({ w: 1440, l: o.l });
   const wrong = new Set();
-  await page.goto(`${SITE}/calendar?m=${o.m}&d=${o.m}-01&style=new`, { waitUntil: "load", timeout: 60_000 });
-  await page.locator('main a[href*="d="] .hyphens-auto:visible').first().waitFor({ state: "visible", timeout: 15_000 });
+  await page.goto(`${SITE}/calendar?m=${o.m}&d=${o.m}-01&style=${o.style}`, { waitUntil: "load", timeout: 60_000 });
+  await page.locator("[data-day-name]:visible").first().waitFor({ state: "visible", timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
-  for (const w of [1024, 1032, 1180, 1280, 1440, 1920]) {
+  for (const w of [1024, 1032, 1080, 1112, 1133, 1180, 1194, 1210, 1280, 1440, 1920]) {
     await page.setViewportSize({ width: w, height: 1000 });
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(200);
     const { n, said } = await page.evaluate(() => {
-      const said = [], names = [...document.querySelectorAll('main a[href*="d="] .hyphens-auto')].filter((e) => e.getClientRects().length);
+      const said = [], names = [...document.querySelectorAll("[data-day-name]")].filter((e) => e.getClientRects().length);
+      const rtl = document.documentElement.dir === "rtl";
       for (const name of names) {
-        if (getComputedStyle(name).direction !== "ltr") said.push(`"${name.textContent}" is cut at its beginning`);
-        const node = name.firstChild, under = name.getBoundingClientRect().bottom;
-        for (const m of node.textContent.matchAll(/[^\s-]+/g)) {
-          // Letter by letter: does the word go on to the next line where no soft hyphen stands?
-          let line = null;
-          for (let i = 0; i < m[0].length; i++) {
-            const letter = document.createRange();
-            letter.setStart(node, m.index + i);
-            letter.setEnd(node, m.index + i + 1);
-            const at = [...letter.getClientRects()].findLast((r) => r.width > 0);
-            if (!at) continue;
-            if (at.top > under - 4) break;
-            // A small word the browser hyphenates by itself ("mar-tyr").
-            if (line !== null && at.top - line > 4) { if (m[0][i - 1] !== "\u00AD" && !/^\p{Ll}/u.test(m[0])) said.push(`"${m[0]}" is broken in two`); break; }
-            line = at.top;
-          }
+        const node = [...(name.querySelector("[aria-hidden]") ?? name).childNodes].find((c) => c.nodeType === Node.TEXT_NODE);
+        const text = node.textContent, heard = name.querySelector(".sr-only")?.textContent ?? null, reads = text.replaceAll("\u00AD", "-");
+        const box = name.getBoundingClientRect(), style = getComputedStyle(name);
+        const wide = (word) => { const e = document.createElement("span"); e.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${style.font}`; e.textContent = word; document.body.append(e); const px = e.getBoundingClientRect().width; e.remove(); return px; };
+        // Where each letter is drawn: a soft hyphen that is not at a line's end is drawn nowhere.
+        const at = [...text].map((_, i) => { const letter = document.createRange(); letter.setStart(node, i); letter.setEnd(node, i + 1); return [...letter.getClientRects()].findLast((r) => r.width > 0) ?? null; });
+        for (const m of text.matchAll(/[^\s-]+-?/g)) {
+          const letters = [...m[0]].map((letter, k) => ({ letter, i: m.index + k, r: at[m.index + k] })).filter((l) => l.r && l.letter !== "\u00AD");
+          const turns = letters.filter((l, k) => k > 0 && l.r.top - letters[k - 1].r.top > 4);
+          if (!turns.length) continue;
+          if (wide(m[0].replaceAll("\u00AD", "")) <= box.width - 1 / 30) said.push(`"${reads}": a word is parted that fits its square whole`);
+          if (turns.some((l) => text[l.i - 1] !== "\u00AD")) said.push(`"${reads}": a word is broken without a hyphen`);
         }
+        if (name.scrollHeight > name.clientHeight + 1) said.push(`"${reads}" is cut by the browser`);
+        if (text.endsWith("\u2026")) {
+          const dots = at.at(-1);
+          if (!dots || dots.left < box.left - 0.6 || dots.right > box.right + 0.6 || dots.bottom > box.bottom + 3) said.push(`"${reads}": its dots stand outside the square`);
+          if (!/[\p{L}\d)']\u2026$/u.test(text)) said.push(`"${reads}": dots after "${text.at(-2)}"`);
+          if (!heard?.startsWith(text.slice(0, -1).replaceAll("\u00AD", ""))) said.push(`"${reads}" is not said whole`);
+        } else if (heard) said.push(`"${reads}" is said twice`);
+        const drawn = at.filter(Boolean);
+        const edge = rtl ? Math.max(...drawn.map((r) => r.right)) - box.right : Math.min(...drawn.map((r) => r.left)) - box.left;
+        if (style.direction !== "ltr") said.push(`"${reads}" is read from the right`);
+        if (Math.abs(edge) > 1.5) said.push(`"${reads}" stands ${edge.toFixed(1)}px off its edge`);
       }
       return { n: names.length, said };
     });
@@ -363,7 +376,7 @@ async function monthOn(o) {
   await ctx.close();
   return [...wrong];
 }
-const months = () => each(["en", "ar", "ka"].flatMap((l) => Array.from({ length: 12 }, (_, m) => ({ l, m: `2027-${String(m + 1).padStart(2, "0")}` }))), (o) => `${o.m}, ${o.l}`, monthOn);
+const months = () => each([["en", "new"], ["en", "old"], ["ar", "new"], ["ur", "new"], ["ka", "new"]].flatMap(([l, style]) => Array.from({ length: 12 }, (_, m) => ({ l, style, m: `2027-${String(m + 1).padStart(2, "0")}` }))), (o) => `${o.m}, ${o.l}, ${o.style} calendar`, monthOn);
 
 /** checkMock on the page and on its bar, on the seven palettes. */
 async function look(o) {
@@ -488,7 +501,90 @@ async function marks() {
   return ok;
 }
 
-const jobs = { "--see": see, "--words": words, "--doors": doors, "--month": months, "--look": looks, "--share": shares, "--marks": marks };
+/** A saint's events in Orthodox History: under their true name, never said to be of his lifetime (988 stood so under St. Olga, who reposed in 969). */
+const EVENTS = {
+  "olga-of-kiev": ["conversion-of-kievan-rus"],
+  "photius-the-great": ["mission-of-cyril-and-methodius", "photian-council", "great-schism-1054"],
+  "theodora-the-empress": ["triumph-of-orthodoxy"],
+  "justinian-the-great": ["building-of-hagia-sophia", "second-council-of-constantinople"],
+};
+async function eventsOn(o) {
+  const { ctx, page, errors } = await reader({ ...o, scale: SHOTS ? 2 : 1 });
+  const wrong = [];
+  const says = json(`lib/i18n/messages/${o.l}.json`);
+  await page.goto(`${SITE}/saints/${o.s}`, { waitUntil: "load", timeout: 60_000 });
+  await settled(page, OWN[o.l]?.[o.s] ? flat(OWN[o.l][o.s].shortBio).slice(0, 80) : null);
+  const list = page.locator('main section:has(> ul a[href^="/history/"]):visible');
+  if ((await list.count()) !== 1) wrong.push(`${await list.count()} lists of events`);
+  else {
+    const name = flat(await list.locator("p").first().innerText());
+    if (name !== says["saints.inOrthodoxHistory"]) wrong.push(`the list is called "${name}"`);
+    const rows = list.locator('ul a[href^="/history/"]');
+    const has = await rows.evaluateAll((all) => all.map((a) => new URL(a.href).pathname.split("/").pop()));
+    if (has.join() !== EVENTS[o.s].join()) wrong.push(`it holds ${has.join(", ") || "nothing"}`);
+    if ((await page.evaluate(() => document.body.innerText.replace(/\s+/g, " "))).includes(says["saints.eventsDuringLife"])) wrong.push("it still says the events were in the saint's lifetime");
+    await list.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await shot(page, `events-${o.s}-${o.l}-${o.w}`);
+    if (has.length) {
+      const last = rows.last();
+      await (o.w >= 1024 ? last.click() : last.tap());
+      await page.waitForURL(`**/history/${has.at(-1)}`, { timeout: 20_000 }).catch(() => wrong.push(`a tap leads to ${page.url().slice(SITE.length)}`));
+    }
+  }
+  wrong.push(...(await wordsOn(page)).slice(0, 3), ...new Set(errors));
+  await ctx.close();
+  return wrong;
+}
+
+/** Who opens whose page in a story: Justinian's wife, who has no page of ours, and the Theodora who restored the icons. */
+const PEOPLE = {
+  "building-of-hagia-sophia": { "St Theodora": null, "St Justinian the Great": "justinian-the-great" },
+  "non-chalcedonian-estrangement": { "Empress Theodora": null },
+  "second-iconoclasm": { "Empress Theodora": "theodora-the-empress" },
+  "triumph-of-orthodoxy": { "St Theodora the Empress": "theodora-the-empress" },
+};
+async function peopleOn(o) {
+  const { ctx, page, errors } = await reader({ ...o, scale: SHOTS ? 2 : 1 });
+  const wrong = [];
+  await page.goto(`${SITE}/history/${o.story}`, { waitUntil: "load", timeout: 60_000 });
+  const pictures = await settled(page);
+  if (pictures.length) wrong.push(`no picture: ${pictures[0]}`);
+  const opens = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#event-people li")].map((li) => [li.querySelector("[lang=en]").innerText.trim(), li.querySelector("a")?.getAttribute("href") ?? null])));
+  for (const [name, saint] of Object.entries(PEOPLE[o.story])) {
+    if (!(name in opens)) wrong.push(`"${name}" is not among its people`);
+    else if (opens[name] !== (saint && `/saints/${saint}`)) wrong.push(`"${name}" opens ${opens[name] ?? "nothing"}`);
+  }
+  // Nothing on the page of the first two may lead to the later Theodora.
+  const led = await page.locator('main a[href^="/saints/theodora-the-empress"]').count();
+  if (!Object.values(PEOPLE[o.story]).includes("theodora-the-empress") && led) wrong.push(`${led} links to the other Theodora`);
+  const who = Object.keys(PEOPLE[o.story])[0];
+  const row = page.locator("#event-people li", { hasText: who }).first();
+  await row.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(300);
+  await shot(page, `people-${o.story}-${o.l}-${o.w}`);
+  const door = row.locator("a");
+  if (await door.count()) {
+    await (o.w >= 1024 ? door.click() : door.tap());
+    await page.waitForURL(`**${opens[who]}`, { timeout: 20_000 }).catch(() => wrong.push(`a tap leads to ${page.url().slice(SITE.length)}`));
+  }
+  wrong.push(...new Set(errors));
+  await ctx.close();
+  return wrong;
+}
+async function history() {
+  console.log("Their events, in all 21 languages");
+  let ok = await each([390, 1440].flatMap((w) => TONGUES.flatMap((l) => Object.keys(EVENTS).map((s) => ({ s, w, l })))), (o) => `${o.s}, ${at(o)}`, eventsOn);
+  console.log("The people of the stories with a Theodora");
+  ok = (await each([390, 1440].flatMap((w) => ["en", "ar"].flatMap((l) => Object.keys(PEOPLE).map((story) => ({ story, w, l })))), (o) => `${o.story}, ${at(o)}`, peopleOn)) && ok;
+  console.log("How these pages look, on the seven palettes");
+  const pages = ["/saints/olga-of-kiev", "/saints/photius-the-great", "/saints/theodora-the-empress", "/history/building-of-hagia-sophia", "/history/triumph-of-orthodoxy", "/history/second-iconoclasm"];
+  // On a computer two older small links of a story's page (components/history/EventRelations.tsx) are under 44px.
+  ok = (await each([390, 800].flatMap((w) => ["en", "ar"].flatMap((l) => pages.map((to) => ({ to, w, l, parts: ["main"] })))), (o) => `${o.to}, ${at(o)}`, look)) && ok;
+  return ok;
+}
+
+const jobs = { "--see": see, "--words": words, "--doors": doors, "--month": months, "--look": looks, "--share": shares, "--marks": marks, "--history": history };
 const asked = Object.keys(jobs).filter(has);
 if (!asked.length) throw new Error(`say what: ${Object.keys(jobs).join(" ")}`);
 let ok = true;
