@@ -1,6 +1,6 @@
 # The last look before builds 122 and 43
 
-**May builds 122 (Android) and 43 (the iPhone) be cut? No word yet.** Parts 1 to 6 are walked, up to `97050be13`; nothing I know of holds the builds. The prayer's own screen (part 8) is being built now, behind its switch: its steps are looked at as they come. The word will be about the one commit the Overseer names. (December 28, being written.)
+**May builds 122 (Android) and 43 (the iPhone) be cut? No word yet.** Parts 1 to 6 are walked, up to `97050be13`; nothing I know of holds the builds. The prayer's own screen (part 8) is being built now, behind its switch: its steps are looked at as they come, and three of its faults (16, 17, 18) are being mended. The word will be about the one commit the Overseer names. (December 28, being written.)
 
 Checker: a fresh chat that built none of it and mends nothing. His phone's measure: 434 by 964 at 2.8125, a status bar of 46, a gesture bar of 24, by touch. The thumb here rolls back 0, 4 and 8 px before it lifts, keeps its own time (it does not wait for a slow page), and when it is held it trembles by a third of a pixel, as a hand does.
 
@@ -23,7 +23,10 @@ Checker: a fresh chat that built none of it and mends nothing. His phone's measu
 | 13 | An event of Orthodox History whose picture stands whole (say `/history/anthony-and-the-desert/`), on an iPhone with no network: its plate falls together to a strip of 9 px, and the page jumps up by it. In Android's engine the blurred stand-in keeps its 440 px. The iPhone's engine takes no proportions from `width` and `height` once a picture has failed (`components/history/EventPlate.tsx`, the shape "whole"). The only kind among 108 pages. So on 36 of the 41 events with a picture, and in the small sheet that a tap on an event opens (360 by 9). One component draws them all. So in 121 | The plate stays as it opened, as the file says itself. With the proportions said in the picture's own style it did, tried in that engine (`checks/wkratio.mjs`); the builder has the frame say them, which is surer | no | sent 14:02 UTC, `97050be13`. Seen: all 41 events, 61 pictures, in the iPhone's engine and in Android's, on a phone and on a big tablet: with a network each frame stands to the pixel as before, and without one it stands as with it (`checks/wkplates.mjs`, `checks/plates.mjs`; `checks/platelook.mjs`, looked at); the small sheet too |
 | 14 | The shop's Orders, one order's own page and Messages, signed in, with no network: "TypeError: Failed to fetch" (on an iPhone "TypeError: Load failed"). So in 121 | The app's own words, which it has in all 21 languages | no | sent 14:20 UTC (Orders alone was known), `97050be13`. Seen: with an iPhone's words and Android's, in English, German, Arabic and Greek, and "Try again" answers (`checks/orders.mjs`). 48 pages that read a reader's own rows, signed in, no network: none shows the engine's words any more (`checks/rawwords.mjs`) |
 | 14 b | A prayer kept from an Hour, from Compline or from the Akathist (hold its words, Save), then opened from Saved. An empty dark screen, no words, no bar; only the phone's Back leads out, and on an iPhone only closing the app. Two old causes: its address was made wrong (`lib/bookmarks.ts`; a 404 on the website), and an address the app holds no page for, with a `#` in it, never comes to Today as one without it does (`lib/nav/entry.ts`). So in 121 | The prayer opens at its place | no | sent 16:13 UTC, `2a9c6c43f` for the first cause; the second waits for after 2.1 (the Overseer) |
-| 15 | A sheet drawn UP past its top, held, and let go with a roll of 4 px while the app is busy for some 80 ms in that very moment: it closes. 6 of 30 with a made-up busy app, none of 60 on a processor four and eight times slower. The hook times each move by when it is heard, not by when the finger made it (`lib/ui/useDraggableSheet.ts:583`, `:595`), so the last moves, heard together, read as a flick. New since 121 only because a move is quick now | A pull up never closes a sheet. The event's own time does it (`e.timeStamp`), as two other gestures of the app have it | no | sent 16:28 UTC; it can wait |
+| 15 | A sheet drawn UP past its top, held, and let go with a roll of 4 px while the app is busy for some 80 ms in that very moment: it closes. 6 of 30 with a made-up busy app, none of 60 on a processor four and eight times slower. The hook times each move by when it is heard, not by when the finger made it (`lib/ui/useDraggableSheet.ts:583`, `:595`), so the last moves, heard together, read as a flick. New since 121 only because a move is quick now | A pull up never closes a sheet. The event's own time does it (`e.timeStamp`), as two other gestures of the app have it | no | sent 16:28 UTC, `b371a43f9` and `fb6200afc`; looked at in part 8 |
+| 16 | The prayer's own screen (switch on, `1f80a9757`): a reader who scrolls down the prayer and back to its start can not pull it away: the finger's roll of 2 to 8 px leaves the words 8 to 25 px short of their top, and only a pull that begins at exactly 0 counts (`components/prayers/screen/useScreenMove.ts`). Six pulls of 330 px in a row: still open. Where the prayer opens a little below 0 no pull ever closes it, not with a still finger either: the Creed and St Ephrem's prayer (25 px) and the First Hour (7 px) on a phone of 360 by 640, the evening prayers (8 px) on his phone on its side | At the start, or within a finger's roll of it, a pull closes, without a jump | the switch waits for it | sent 17:12 and 17:41 UTC |
+| 17 | The same screen: opened, closed or pulled up and let go while the app is busy for 80 to 120 ms just then, it closes by itself: 9 of 20 at 80 ms, 5 of 20 at 120. Find 15's own cause (`performance.now()` for the finger's time) | It stays where the finger left it: the event's own time | the switch waits for it | sent 17:12 UTC |
+| 18 | The same screen: hold a line (Copy, Quote in journal, the bookmark), then press the phone's Back. The whole prayer closes and that little row stays, hanging over the still page, which has no tab bar until the row is tapped away; Escape closes both at one press; and while the row is up a finger that wants to scroll on moves nothing, where in 121 a scroll put it away (`components/native/PressToCopy.tsx`) | One press closes one thing, the row first; a scroll puts it away | the switch waits for it | sent 17:33 UTC |
 
 ## 1. Every place that follows a finger
 
@@ -149,6 +152,38 @@ No walk of the gate uses it, so I put it on this machine: WebKit as Linux ships 
 | A small square in the top left corner stays unpainted on a few pages (12 px on "Your rule", 36 on Grief), a second after they come | `checks/wkcorner.mjs`, `checks/wkhole.mjs` | not the app's: it is how this Linux build paints an icon's soft shadow. Without that shadow it is gone; 121 shows the same square at the same places; the iPhone paints by another engine | yes |
 | Is the page one can go back to counted right | `checks/wknav.mjs`, `checks/wkplain.mjs` | in the app's lasting window yes. In a private window this engine counts wrong (WebKit's bug 308115): see "Can wait", the website | yes |
 
+## 8. The prayer's own screen
+
+Edgar's pick, "C", only the words, built behind one switch (`NEXT_PUBLIC_PRAYER_SCREEN`, off unless a build says 1). Each step is looked at both ways. With the switch off a build must be what it was; with it on, the screen must do what the drawing promised under a real thumb.
+
+**Its first two steps and the saved prayers** (`6a8b2b6a5` to `2a9c6c43f`, export of `4b5a322be`, held against the export before them; the switch off):
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Every page of the app, word for word | `checks/pagesame.py` | 2,621 of 2,622 the same; the one is the page that tells the build | yes |
+| Every page of prayer: its HTML, each line's place, what is lit, clicked and counted all the way down, Begin by a thumb, each press of Space | `checks/praymap.mjs`, `checks/praysame.mjs` | 23 of 23 the same to the pixel | yes |
+| Where a verse, a paragraph, a canon, a council's and an event's contents land | `checks/landmap.mjs`, `checks/landsame.mjs` | 41 of 41 the same | yes |
+| A prayer saved from each kind of page, opened from Saved (14 b) | `checks/savedprayer.mjs`, `checks/savedafter.mjs` | five of five open at their place | yes |
+
+**The screen on a prayer's page** (`1f80a9757`, my export with the switch on, his phone):
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Begin, at once and on a processor four times slower | `checks/psopen.mjs`, frame by frame | it answers 17 to 20 ms after the finger lifts (60 to 103 on the slow one), one movement of 480 ms, nothing steps back, the first line lit at the middle and then still; the arrow, Back and Escape each close it, the page where it was, the tab bar back | yes |
+| A finger on it: small pulls, flicks, long pulls, sideways, a scroll, with rolls of 0, 4 and 8; caught on its way up and down in 21 ways | `checks/pspull.mjs` | it keeps to the finger to the pixel; what should stay stays, what should go goes; caught, it stands still under the finger and goes on as it is let go | but for 17 |
+| Down the prayer and back to its start, then a pull | `checks/pstop2.mjs`, `checks/psside2.mjs` | see 16 | **no** |
+| Forty quick Begins and closes in a row | `checks/psforty.mjs` | forty of forty; no lock, no movement, no entry in the history left behind; the page as light as before | yes |
+| A chant chosen, sounding and stopped over it; the day's question | `checks/pschant.mjs` | nothing ever over the words; each Back closes one thing; the prayer scrolls under the player; closed, the small player stands on the page | yes |
+| Put away for a call, for ten minutes, over midnight, for two days; turned on its side and back | `checks/psaway.mjs`, `checks/psturn.mjs` | the same line lit at the same place | yes |
+| One whole prayer, as a member and with no account, held against the page of 121 | `checks/psmarks.mjs` | the same marks, each once; the day kept once; the same asks of the server | yes |
+| All 21 prayer pages, at his measure and at 360 by 640 | `checks/psall.mjs` | the page stands still, its last row clear of the tab bar; the first line lit at the middle; a pull closes | at 360 by 640 but for 16 |
+| By `#begin`, by a link to one prayer, from Prayers, from Saved, and back out of each | `checks/psdoors.mjs`, `checks/pssaved.mjs` | open at the right line; Back closes the prayer alone, Back again goes where the reader came from | yes |
+| A line held: Copy, Quote in journal, the bookmark | `checks/pspill.mjs` | see 18 | **no** |
+| German, modern English, Arabic, also with their words coming late, the prayer already open | `checks/pslang.mjs`, looked at | it stays open, on the first line, in the new words; in Arabic the right way round | yes |
+| All 22 looks: the page, the start, the middle, the end | `checks/pslooks.mjs`, each looked at | the words end above each look's own picture; the lit line reads 11 to 21 to 1 on its ground. In the soft edges of Dark, Candlelight, Monastery, Councils, Cappadocian, Night sky and Incense lie faint one-line stripes, one shade in 255 (`checks/psstripes.py`); on True black none, on the light ones none an eye could find | yes |
+| Letters 1.15 to 2 times as large; phones from 320 by 568 to 412 by 915 | `checks/pssizes.mjs`, each looked at | the page fits without scrolling, nothing is cut, Done in reach | yes |
+| Windows of 800 and wider | the same | the still page scrolls some 175 px with nothing there; at the end the icon is one wide picture with a hard lower edge. The screen's own step 5 is for these | **not yet** |
+
 ## Can wait
 
 - The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.
@@ -176,6 +211,9 @@ No walk of the gate uses it, so I put it on this machine: WebKit as Linux ships 
 - You, on a light look: under the two small badges below the name lies a grey patch with straight edges. So in 121.
 - No tab is lit on Fasting, Plus, Gift, the Catechism, The Fathers on and Who said it; Campaigns ("not open yet") has no way back at its top; the ambience "The sea" shows a monastery on its cliff and no sea; "Council of Sardica (343)" has 343 once more under it. So in 121.
 - What's new in Arabic says over its text that it is in English, and it is Arabic; its date stays "January 1, 2027". German says "Sie" in the bar and on Prayers, "du" on Today, Plus and What's new. So in 121.
+- A sheet with a long list (the bell's): once its list has been read down and back up by a rolling finger, a pull on the list does not close it, for the list rests a few px below its top. Its head closes it. So in 121.
+- On a phone of 390 by 844 the question "Pray with chant?" covers the row "Pray with: Chant, Ambience" by 65 px for its fifteen seconds. So in 121.
+- The prayer's own screen: letters made larger while it is open move the lit line by one verse; opened with the phone on its side and turned upright it stands two prayers further on; and the first line's soft click, which 121 gives at Begin, is not given.
 - Words spelled two ways in the app's English: "Centre", "favourite this verse", "honours him", "in its own colours" beside "color", "favorite" and "center" everywhere else.
 
 ## Not checked

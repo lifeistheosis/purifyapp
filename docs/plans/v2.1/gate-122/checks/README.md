@@ -89,6 +89,14 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `savedprayer.mjs`, `savedafter.mjs`, `deadhash.mjs` | A prayer saved from each kind of page, then opened from Saved, second by second; an address the app holds no page for, with a # in it and without |
 | `burst.mjs <sheet> <times> <busy:ms, shot or none> [up, half]`, `vanish.mjs <sheet> <times>` | A sheet let go while the app is busy: the last moves are heard at once, and a roll of 4 px may count as a flick |
 | `begindoors.mjs [part of a name]` | Every place that says Begin, tapped: what stands on the screen then, whether a second Begin does, and the movement frame by frame |
+| `ps.mjs` | **What the walks of the prayer's own screen share**: the phone's Back, its going away and coming back, what the screen says of itself, how it is opened. An export cut with `NEXT_PUBLIC_PRAYER_SCREEN=1` is walked by `TAG=<name> APP_OUT=<export>/out APP_TREE=<checkout> node checks/<walk>.mjs` |
+| `psopen.mjs [page]`, `psforty.mjs [times] [page]` | Begin and each way out, frame by frame, at once and four times slower; forty in a row |
+| `pspull.mjs [page]` (`ONLY=follow,small,leave,caught,busy,scroll,side`), `pstop.mjs`, `pstop2.mjs`, `psside.mjs`, `psside2.mjs` | A finger on it: pulls, flicks, caught on its way, let go while the app is busy; down the prayer and back to its start, then a pull; the same on its side |
+| `pschant.mjs`, `psaway.mjs`, `psturn.mjs`, `pscard.mjs` | A chant over it; put away and brought back, over midnight too; turned on its side; what the day's question covers |
+| `psmarks.mjs [page] [file]`, `psclicks.mjs` | What one whole prayer writes down and asks of the server, held against the page of 121; what the hand feels |
+| `psall.mjs [w] [h]`, `pssizes.mjs`, `pslooks.mjs`, `psstripes.py <picture>...`, `pslang.mjs` | Every prayer page; larger letters, short phones, tablets; the 22 looks and the faint lines in their soft edges; German, modern English and Arabic, also with their words coming late |
+| `psdoors.mjs`, `pssaved.mjs`, `pspill.mjs` | By an address, from Prayers, from Saved, and back out; a line held (Copy, Quote, the bookmark) and what then puts what away |
+| `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |
 
 `../logs.tar.xz` holds what each of these said, so far as it was kept (packed again December 28, 14:21 UTC: `m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); it is packed once more when the word is given.
 

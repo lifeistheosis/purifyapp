@@ -1,0 +1,2 @@
+// sheet4.mjs <out> <cols> <w> <cap> <name=file>... : several pictures side by side
+import { launch } from "./lib.mjs"; import { sheet } from "/home/user/checks/app.mjs"; const [out, cols, w, cap, ...r] = process.argv.slice(2); const b = await launch(); await sheet(b, r.map((x) => { const i = x.indexOf("="); return [x.slice(0, i), x.slice(i + 1)]; }), out, { cols: +cols, w: +w, cap: +cap }); await b.close();

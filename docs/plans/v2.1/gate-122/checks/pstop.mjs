@@ -1,0 +1,7 @@
+// pstop.mjs [page] : down the prayer and back to its top by a thumb: where does it come to rest, frame by frame, and does the next pull from there close it?
+import { launch, his, sleep, film, cut, PHONE, now, begin, stands, FILM, say, badly } from "./ps.mjs"; const path = process.argv[2] ?? "/prayers/evening/"; const b = await launch(); const X = 217;
+const a = await his(b, path, { init: PHONE, wait: 2600 }); const { t, page } = a; const F = { ...FILM, top: `() => document.querySelector('[data-prayer-screen-body]').scrollTop` };
+for (const [down, back, ms] of [[280, 330, 180], [280, 330, 500], [560, 330, 180], [120, 200, 120]]) { await begin(a); await stands(page, true); await sleep(300); await t.down(X, 760); await t.to(X, 760 - down, 260); await t.up(4); await sleep(1100); const s0 = await now(page); const seen = [];
+  for (let i = 0; i < 6; i++) { await film(page, F); await t.down(X, 420); await t.to(X, 420 + back, ms); await t.up(4); await sleep(1300); const rows = await cut(page); const s = await now(page); const tops = rows.map((r) => Math.round(r.top)); seen.push(`${s.up ? "open" : "CLOSED"} at ${s.top} (lowest ${Math.min(...tops)}, words moved ${Math.max(...rows.map((r) => r.words)).toFixed(0)})`); if (!s.up) break; }
+  console.log(`${path} down ${down}, back by ${back} in ${ms} ms: from ${s0.top}: ${seen.join(" | ")}`); const s = await now(page); if (s.up) { await page.evaluate(() => window.__back(true)); } await stands(page, false); await sleep(300); }
+await b.close();
