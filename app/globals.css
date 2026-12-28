@@ -14553,6 +14553,10 @@ html:not([data-reading-mode], [data-look]) .prayer-screen {
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
 }
+/* Over Today it is drawn asleep, neither styled nor laid out until the phone has a moment (PrayerScreen.tsx, awake). */
+.prayer-screen[data-asleep] {
+ content-visibility: hidden;
+}
 .prayer-screen[data-open] {
  visibility: visible;
 }

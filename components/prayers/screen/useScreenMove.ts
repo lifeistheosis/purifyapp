@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-import { AT_START_PX, SLOP_PX, SAMPLE_MS, layersAt, letGo, numberAt, sharedBy, speedOf, thrownMs, timeOf, wayOf, type Sample, type Way } from "@/lib/prayers/screenMove";
+import { AT_START_PX, SLOP_PX, layersAt, letGo, numberAt, sharedBy, thrownMs, timeOf, wayOf, type Way } from "@/lib/prayers/screenMove";
 import { NO_ROOM, roomUnder, type Room } from "@/lib/ui/sheetGesture";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
-import { OWN_PULL } from "@/lib/ui/useDraggableSheet";
+import { OWN_PULL, addMark, liftSpeed, type Finger, type Mark } from "@/lib/ui/useDraggableSheet";
 
 /**
  * Moves the prayer's own screen (the sums: lib/prayers/screenMove.ts).
@@ -182,16 +182,16 @@ export function useScreenMove({
     const body = scrollerRef.current;
     if (!drawn || !root || !body) return;
 
-    let start: { x: number; y: number } | null = null;
+    let start: (Mark & { x: number }) | null = null;
     let room: Room = NO_ROOM;
-    let pull: { y: number; from: number; goal: 0 | 1 | null; samples: Sample[]; left: number } | null = null;
+    let pull: (Finger & { y: number; from: number; goal: 0 | 1 | null; left: number }) | null = null;
 
-    // A sample's time is the moment the finger moved, never the moment it is heard: an app that was busy hears several moves
-    // at once, and would read a speed no finger had.
-    const take = (y: number, t: number) => {
+    // Where the finger was and when, by the events' own clock, is the sheets' own sum (addMark, liftSpeed). `landed` is where
+    // it touched, when the screen has it only from a later move.
+    const take = (y: number, t: number, landed?: Mark) => {
       const goal = hold();
       if (at.current === 1) way.current = { ...latest.current.wayNow(), still: latest.current.reduced };
-      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: [{ t, y }], left: goal === null ? Math.max(0, body.scrollTop - homeRef.current) : 0 };
+      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: landed ? [landed, { t, y }] : [{ t, y }], before: null, left: goal === null ? Math.max(0, body.scrollTop - homeRef.current) : 0 };
     };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
@@ -204,7 +204,7 @@ export function useScreenMove({
         return;
       }
       if (!latest.current.up || !target || !body.contains(target) || target.closest(OWN_PULL)) return;
-      start = { x, y };
+      start = { x, y, t: e.timeStamp };
       room = roomUnder<Element>(target, body, (el) => getComputedStyle(el).overflowY);
     };
     const onMove = (e: TouchEvent) => {
@@ -216,9 +216,10 @@ export function useScreenMove({
         if (Math.abs(dy) < SLOP_PX && dx < SLOP_PX) return;
         // Decided once, as in a sheet: a finger left to scrolling scrolls to its end.
         const pulls = dy > dx && !room.above && body.scrollTop <= homeRef.current + AT_START_PX;
+        const landed = { t: start.t, y: start.y };
         start = null;
         if (!pulls) return;
-        take(y, e.timeStamp);
+        take(y, e.timeStamp, landed);
       }
       if (!pull) return;
       const { scroll, pulled } = sharedBy(y - pull.y, pull.left);
@@ -229,16 +230,14 @@ export function useScreenMove({
       }
       const travel = Math.max(1, way.current.travel);
       paint(Math.min(1, Math.max(0, 1 - (pull.from + pulled) / travel)));
-      const now = e.timeStamp;
-      pull.samples.push({ t: now, y });
-      while (pull.samples.length > 2 && now - pull.samples[0].t > SAMPLE_MS) pull.samples.shift();
+      addMark(pull, y, e.timeStamp);
     };
     const onEnd = () => {
       start = null;
       const p = pull;
       pull = null;
       if (!p) return;
-      const v = speedOf(p.samples);
+      const v = liftSpeed(p);
       const went = sharedBy(p.samples[p.samples.length - 1].y - p.y, p.left).pulled;
       // It has only scrolled the words back to their beginning: that asks for nothing, however quick it was.
       if (p.left > 0 && went <= 0) return;
