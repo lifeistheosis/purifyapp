@@ -634,7 +634,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // The wall painting his books already wear in the reading room
   // (lib/reading/authorCovers.ts, hilarion.v1.jpg), cut to the icons' size.
-  "hilarion-the-great.jpg": {
+  "hilarion-the-great.v2.jpg": {
     status: "verified",
     inspectedOn: "2026-10-30",
     alt: "A wall painting of an old monk with a bald crown, deep-set eyes and a long white beard, in a brown mantle, holding a slender cross, within a large ochre halo on a mottled blue-green ground, his Greek name in white letters on either side.",
@@ -749,7 +749,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Hegumen_Job_(in_the_world_Ivan_Ivanovich_Zhelezo).jpg",
   },
-  "seven-sleepers-of-ephesus.jpg": {
+  "seven-sleepers-of-ephesus.v2.jpg": {
     status: "verified",
     inspectedOn: "2026-08-12",
     alt: "Oval icon of seven haloed youths asleep together in a cave, with a Greek inscription across the gold ground.",
@@ -1174,7 +1174,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_09_-_Michael.jpg",
   },
-  "apostle-matthew.v2.jpg": {
+  "apostle-matthew.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-10",
     alt: "An apostle with dark hair and a long grey-brown beard, in a brown mantle, turning the pages of an open Gospel bound in red and gold, under red Greek letters naming him Matthew, on a pale ground streaked with old paint loss.",
@@ -1367,7 +1367,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_07_-_John_Evangelist.jpg",
   },
-  "apostle-paul.v2.jpg": {
+  "apostle-paul.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-10",
     alt: "The Apostle Paul with a high bald forehead and a long dark beard, bowing, in a dark tunic and a grey-brown cloak, holding a red jewelled book, on a gold ground.",
@@ -1466,7 +1466,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%98%D1%83%D1%81%D1%82%D0%B8%D0%BD_%D0%A4%D0%B8%D0%BB%D0%BE%D1%81%D0%BE%D1%84,_%D0%90%D1%84%D0%BE%D0%BD.jpg",
   },
-  "mary-magdalene.v2.jpg": {
+  "mary-magdalene.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-10",
     alt: "A woman in an orange veil and a blue-green cloak holding a small silver myrrh vessel, with a radiant gold halo and Slavonic name plates on a chased gold ground.",
@@ -1510,7 +1510,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg",
   },
-  "spyridon-of-trimythous.v2.jpg": {
+  "spyridon-of-trimythous.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-10",
     alt: "An old bishop with a long grey beard in his woven shepherd's hat, red phelonion and white omophorion, blessing and holding a jewelled Gospel, seated on a gold throne with his name in red across the top.",
@@ -1606,7 +1606,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Saint_James_Major_A17835.jpg",
   },
-  "apostle-jude.v2.jpg": {
+  "apostle-jude.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
     alt: "A young beardless man with short auburn hair in an orange mantle over a dark embroidered tunic, looking aside, under a tooled gold halo on a gold ground with parts of his Latin name.",
@@ -1652,7 +1652,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg",
   },
-  "apostle-matthias.v2.jpg": {
+  "apostle-matthias.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
     alt: "A bearded man with short brown hair in a rose mantle over a gold tunic, looking down to one side, under a tooled gold halo on a gold ground with part of his Latin name.",
@@ -2692,7 +2692,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // A Western Father, by the arbiter's rule for the Western ten (2026-11-11):
   // the oldest image first, otherwise the painting his books wear.
-  "jerome-of-stridon.v2.jpg": {
+  "jerome-of-stridon.v3.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
     alt: "An old man with short white hair and a long white beard falling to his chest, in a crimson cape over a red cassock, against a plain black ground.",

@@ -22,7 +22,7 @@ const USER = {
   last_sign_in_at: "2027-01-24T21:10:00Z",
 };
 /** Her picture is one of the app's own drawings: a church under the moon. */
-const PICTURE = "/art/parish.webp";
+const PICTURE = "/art/parish.v2.webp";
 const PLAIN = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const at = (id) => ({ id, at: "2026-12-01T00:00:00Z" });
 export const PROFILE = {

@@ -39,7 +39,7 @@ async function page(w, h, k, extra = {}) {
   await signIn(ctx, PORT, k.has("next") ? "2027-01-02" : "2026-12-27", "1");
   const json = (r, body) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   await ctx.route("**/api/community/notifications*", (r) => json(r, { notifications: rows, unread: rows.filter((x) => !x.read_at).length }));
-  await ctx.route("**/api/notifications/videos*", (r) => json(r, { videos: k.has("video") ? [{ id: "sample-1", title: "What the Creed says, line by line", published: ago(180), picture: "/art/councils.webp" }] : [] }));
+  await ctx.route("**/api/notifications/videos*", (r) => json(r, { videos: k.has("video") ? [{ id: "sample-1", title: "What the Creed says, line by line", published: ago(180), picture: "/art/councils.v2.webp" }] : [] }));
   await ctx.route("**/api/shop/new*", (r) => json(r, { pieces: k.has("few") || k.has("none") ? [] : [{ slug: "sample-rope", name: "Wool prayer rope, 100 knots", published: ago(60 * 25) }] }));
   await ctx.route("**/api/notifications/removed*", (r) => json(r, { keys: [] }));
   const p = await ctx.newPage();

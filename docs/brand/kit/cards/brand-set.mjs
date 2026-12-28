@@ -46,7 +46,7 @@ export const GROUPS = {
 const pic = (src, w, h, alt, crop = null) => ({ src: `${PUBLIC}${src}`, w, h, alt, crop });
 const PHILEMON = pic("/saints/icons/philemon-apollonius-and-arrianus.jpg", 315, 420, "A black and white print of two young men standing side by side, each within a plain halo, the first in a light robe and dark mantle holding a small axe, the second in a dark mantle holding a small cross and a book, on a stippled grey ground");
 // Saint Catherine's Monastery, Sinai, 6th century, public domain (lib/prayers/icons.ts): his head and shoulders.
-const PANTOCRATOR = pic("/icons/prayer/christ-pantocrator.v2.jpg", 392, 766, "The icon of Christ Pantocrator from Sinai: his face, the halo behind it and his dark robe", { x: 0, y: 0, w: 392, h: 520 });
+const PANTOCRATOR = pic("/icons/prayer/christ-pantocrator.v3.jpg", 392, 766, "The icon of Christ Pantocrator from Sinai: his face, the halo behind it and his dark robe", { x: 0, y: 0, w: 392, h: 520 });
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const u = (n) => `calc(${Math.round(n)} * var(--u))`;

@@ -39,8 +39,8 @@ const NOTICES = [
   notice("n7", "follow", "Paul", 60 * 70, { post_id: null }),
 ];
 const VIDEOS = [
-  { id: "sample-1", title: "What the Creed says, line by line", published: ago(60 * 3), picture: "/art/councils.webp" },
-  { id: "sample-0", title: "How the Psalter is prayed", published: ago(60 * 24 * 9), picture: "/art/chants.webp" },
+  { id: "sample-1", title: "What the Creed says, line by line", published: ago(60 * 3), picture: "/art/councils.v2.webp" },
+  { id: "sample-0", title: "How the Psalter is prayed", published: ago(60 * 24 * 9), picture: "/art/chants.v2.webp" },
 ];
 const PIECES = [{ slug: "sample-rope", name: "Wool prayer rope, 100 knots", published: ago(60 * 26) }];
 const PROFILE = { id: READER, handle: "reader", displayName: "Reader", settings: { pushCommunity: true, pushShop: false, pushUpdates: false } };

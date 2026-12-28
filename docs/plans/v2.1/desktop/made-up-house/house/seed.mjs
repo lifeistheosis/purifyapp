@@ -52,10 +52,10 @@ for (const [k, r] of Object.entries(READERS)) {
     update public.profiles set joined_at = '${r.joined}' where id = '${id(r.n)}'`);
 }
 // Catherine: a few weeks of life. Not Plus.
-psql(`update public.profiles set handle='catherine', avatar_url='/art/parish.webp', status_text='Reading St. John''s Gospel, slowly.', patron_saint='catherine-of-alexandria', favorite_verse='john/1/5', calendar_reckoning='new' where id='${id(31)}'`);
+psql(`update public.profiles set handle='catherine', avatar_url='/art/parish.v2.webp', status_text='Reading St. John''s Gospel, slowly.', patron_saint='catherine-of-alexandria', favorite_verse='john/1/5', calendar_reckoning='new' where id='${id(31)}'`);
 psql(`update public.profiles set display_name = null, handle = null where id='${id(33)}'`);
 // A member of Plus who has dressed the card, and one whose Plus has ended with the same dress kept.
-for (const n of [34, 35, 42]) psql(`update public.profiles set theme_primary='#1f3a6b', theme_accent='#0b1424', avatar_decoration='halo', profile_effect='candlelight', name_color='gilded', status_text='Glory to God for all things.', bio='A reader of the Psalms.', patron_saint='nicholas-of-myra', avatar_url='/art/saints.webp' where id='${id(n)}'`);
+for (const n of [34, 35, 42]) psql(`update public.profiles set theme_primary='#1f3a6b', theme_accent='#0b1424', avatar_decoration='halo', profile_effect='candlelight', name_color='gilded', status_text='Glory to God for all things.', bio='A reader of the Psalms.', patron_saint='nicholas-of-myra', avatar_url='/art/saints.v2.webp' where id='${id(n)}'`);
 psql(`insert into public.entitlements (user_id, is_supporter, plus_until, plus_source, pro_until, auto_renew) values
   ('${id(34)}', false, now() + interval '200 days', 'stripe', null, true),
   ('${id(35)}', false, now() - interval '9 days', 'google', null, false),
