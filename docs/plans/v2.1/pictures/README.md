@@ -25,7 +25,7 @@ The twenty-two, by their days: Seraphim of Sarov, Peter, Athanasius, Macarius th
 
 `before-after.jpg` shows ten of them pixel for pixel, taken from build 121's own pages and from this export.
 
-**Weight:** 84.5 MB packed and 228.1 on disk (the ceilings are 85.0 and 240), of which these pictures are 1.46 MB.
+**Weight:** 84.3 MB packed and 227.7 on disk (the ceilings are 85.0 and 240). These pictures are 1.66 MB of it; about 0.4 MB came back when nine pictures only the website's front page shows were left out of the apps (`scripts/native-build.mjs`).
 
 **Looked at:** 75 kinds of page measured in the export at his phone, 393 by 852 and 820 by 1180; every changed picture opened beside the old. **Not looked at:** a real phone; pages that need an account; the large pictures ten saints' pages ask the website for.
 
