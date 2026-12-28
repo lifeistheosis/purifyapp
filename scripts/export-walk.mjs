@@ -13165,6 +13165,68 @@ await section(92, async () => {
   must(creed.open && creed.step === "creed" && creed.at >= 38 && creed.at <= 58 && creed.hash === "", `an address that names a prayer opens it there: Saved, learning by heart, a quote kept (${creed.step} at ${creed.at}%${creed.hash ? `, still ${creed.hash}` : ""})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
+
+  // Down a prayer and on to another page, by anything that leads there (the chant's name in the player, a notification), and
+  // Back: the same line in the same place, and Begin after it begins (the checker's find 23, December 28, 2026).
+  for (const [how, set, letters] of [["with motion on", { "purify.motion": "on" }], ["with motion off", { "purify.motion": "off" }], ["with larger letters", { "purify.motion": "on" }, "21px"]]) {
+    const back = await open({ width: 434, height: 964, phone: true, set: { ...set, "purify:chant.ask": "off" } });
+    const place = () =>
+      back.page.evaluate(() => {
+        const s = document.querySelector("[data-prayer-screen][data-open]");
+        const room = s?.querySelector("[data-prayer-screen-body]");
+        if (!room) return { open: false };
+        const lines = [...s.querySelectorAll("[data-step] [data-line]")];
+        const tops = lines.map((l) => Math.round(l.getBoundingClientRect().top - room.getBoundingClientRect().top));
+        const i = Math.max(0, tops.findLastIndex((t) => t <= room.clientHeight / 2));
+        return { open: s.getAttribute("role") === "dialog", y: Math.round(room.scrollTop), line: i, top: tops[i], says: lines[i].textContent.trim().slice(0, 24) };
+      });
+    const larger = () => (letters ? back.page.evaluate((size) => { document.documentElement.style.fontSize = size; }, letters) : null);
+    const leave = async (go, to) => {
+      await go();
+      await back.page.waitForFunction((to) => location.pathname.startsWith(to) && !document.querySelector("[data-prayer-screen][data-open]"), to, { timeout: 15000 }).catch(() => {});
+      await back.page.waitForTimeout(800);
+      await back.page.goBack();
+      await prayerStands(back.page);
+      await back.page.waitForTimeout(900);
+    };
+    for (const [where, address, door] of [["on its own page", "/prayers/evening/", `${PRAYER_HEAD} [data-service-actions] > button`], ["over Today", "/", "#today-first a[data-pray-hour]"]]) {
+      await go(back.page, address);
+      await back.page.waitForSelector(door, { timeout: 20000 }).catch(() => {});
+      await larger();
+      await back.page.waitForTimeout(address === "/" ? 3500 : 1200);
+      await tap(back.page.locator(door).first());
+      await prayerStands(back.page);
+      const start = await place();
+      await back.page.waitForFunction(() => Boolean(document.querySelector("[data-prayer-screen] [data-screen-end]")), null, { timeout: 5000 }).catch(() => {});
+      await back.page.evaluate(() => { const r = document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]"); r.scrollTop = Math.min(1500, (r.scrollHeight - r.clientHeight) * 0.6); });
+      await back.page.waitForTimeout(900);
+      const was = await place();
+      await leave(() => back.page.evaluate(() => window.next.router.push("/calendar/")), "/calendar");
+      const now = await place();
+      must(was.y > 300 && now.open && now.line === was.line && Math.abs(now.top - was.top) <= 2, `${how}, ${where}: another page and Back, and the reader is at their line ("${was.says}" at ${was.top} px, then ${now.open ? `"${now.says}" at ${now.top} px` : "closed"})`);
+      await back.page.keyboard.press("Escape");
+      await back.page.waitForTimeout(1200);
+      await tap(back.page.locator(door).first());
+      await prayerStands(back.page);
+      const again = await place();
+      must(again.open && Math.abs(again.y - start.y) <= 1, `${how}, ${where}: closed and begun again, it begins (${again.y} px down)`);
+    }
+    // The guide on bows, tapped before the words have come to rest.
+    await go(back.page, "/prayers/hours/first-hour/");
+    await back.page.waitForSelector(`${PRAYER_HEAD} [data-service-actions] > button`, { timeout: 20000 }).catch(() => {});
+    await larger();
+    await back.page.waitForTimeout(1200);
+    await beginPrayer(back.page);
+    const guide = '[data-prayer-screen][data-open] a[href*="/prayers/bows"]';
+    await back.page.evaluate(() => { document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]").scrollTop += 60; });
+    await back.page.waitForTimeout(100);
+    const was = await place();
+    await leave(() => back.page.evaluate((sel) => document.querySelector(sel)?.click(), guide), "/prayers/bows");
+    const now = await place();
+    must(now.open && now.line === was.line && Math.abs(now.top - was.top) <= 2, `${how}: from an Hour to the guide on bows and back, the same (${was.top} px, then ${now.open ? now.top : "closed"})`);
+    must(back.errors.length === 0, `${how}: no page errors${back.errors.length ? ": " + back.errors.slice(0, 2).join(" | ") : ""}`);
+    await back.ctx.close();
+  }
 });
 
 await browser.close();

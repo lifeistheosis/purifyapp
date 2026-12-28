@@ -206,7 +206,7 @@ describe("a prayer over Today is that prayer still", () => {
   const drawn = (how: "waits" | "open" | "its page", id = "creed", step?: string) => {
     at.on = true;
     const value = how === "its page" ? null : { href: `/prayers/${id}` };
-    const asked = how === "open" ? { step, still: false, n: 1 } : null;
+    const asked = how === "open" ? { at: { step }, still: false, n: 1 } : null;
     return inApp(h(PrayerOver, { value } as never, h(PrayerAsked, { value: asked } as never, h(PrayerRuleReader, { rule: libraryRule(id, "en") as Rule, ruleHref: `/prayers/${id}`, titleKey: `prayers.rule.${id}.title` } as never) as never) as never));
   };
 
@@ -291,8 +291,8 @@ describe("a line held in the prayer (the checker's find 18, December 28, 2026)",
     expect(pill).toMatch(/if \(pill\.current\?\.contains\(e\.target as Node\)\) return;\s+e\.preventDefault\(\);\s+e\.stopPropagation\(\);/);
   });
 
-  it("a quote's way back is to the prayer, at its words", () => {
-    expect(pill).toContain('if (inPrayer) prayerLeft(held.current?.closest("[data-step]")?.id);');
+  it("leaves the way back from the journal to the prayer itself, which knows the line (screenHistory.ts)", () => {
+    expect(pill).not.toContain("screenHistory");
   });
 });
 

@@ -51,7 +51,6 @@ import { libraryBlock } from "@/lib/journal/page";
 import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import { isBookmarked, togglePrayerBookmark } from "@/lib/prayers/bookmarks";
 import { PRAYER_SCREEN } from "@/lib/prayers/screen";
-import { prayerLeft } from "@/lib/prayers/screenHistory";
 import { usePrayerOver } from "@/lib/prayers/screenOver";
 import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
@@ -272,8 +271,6 @@ export function PressToCopy() {
       return;
     }
     const block = libraryBlock(text, heldCite(held.current, document), heldHref(pathname ?? "/", held.current));
-    // The way back from the journal is to the prayer, at these words.
-    if (inPrayer) prayerLeft(held.current?.closest("[data-step]")?.id);
     close();
     if (block && quoteInJournal(block)) {
       haptic("light");

@@ -14,8 +14,9 @@ import { useSpaceKey, useSpaceOpens } from "@/components/prayers/service/useSpac
 import { cn } from "@/lib/cn";
 import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+import { lineAt } from "@/lib/prayers/easyScroll";
 import { askedBy } from "@/lib/prayers/screenDoors";
-import { openHere, prayerCame, prayerClosed, prayerLeft, prayerOpened } from "@/lib/prayers/screenHistory";
+import { openHere, prayerAt, prayerCame, prayerClosed, prayerOpened, type Place } from "@/lib/prayers/screenHistory";
 import { AT_START_PX, beginsAt } from "@/lib/prayers/screenMove";
 import { prayerGone } from "@/lib/prayers/screenOver";
 import { useEscape } from "@/lib/ui/escape";
@@ -40,9 +41,12 @@ const HAND_OVER_MS = 1500;
  */
 const FEW = 2;
 
+/** The words have come to rest when nothing has moved them for so long. */
+const REST_MS = 400;
+
 export type PrayerScreenHandle = {
-  /** Opens the prayer, at its beginning or at the prayer named. */
-  open: (step?: string) => void;
+  /** Opens the prayer at its beginning. */
+  open: () => void;
 };
 
 /**
@@ -57,7 +61,7 @@ export type PrayerScreenHandle = {
  *
  * Inside there is nothing but the prayer: a way out, its name, the chant's mark. The line over the middle is lit and the rest
  * stands back, as on the page (service/useLitLine.ts), read here from this screen's own scroll. No count, no place kept:
- * Begin always begins. The end is ScreenEnd.tsx.
+ * Begin always begins, and only the way back from another page finds the line (keepPlace). The end is ScreenEnd.tsx.
  *
  * Over Today or Prayers it is drawn apart from any page (OverPage.tsx), its first screen laid out before the tap (FEW).
  *
@@ -110,7 +114,7 @@ export function PrayerScreen({
   /** How many of its prayers are drawn, over another page, until it stands (FEW). Null: every one. */
   const [some, setSome] = useState<number | null>(over && prayers.length > FEW ? FEW : null);
   // One that opens further down needs the words above it too.
-  const few = asking?.step ? null : some;
+  const few = asking?.at.step ? null : some;
   const many = prayers.length;
   /** The screen's own scroll, made anew at each opening: the marks and the clicks of the last prayer are not this one's. */
   const [scroll, setScroll] = useState<Scroll | null>(null);
@@ -127,7 +131,7 @@ export function PrayerScreen({
 
   const from = useRef<HTMLElement | null>(null);
   const startsUp = useRef(false);
-  const startAt = useRef<string | null>(null);
+  const startAt = useRef<Place>({});
   const isUp = useRef(false);
   const stands = useRef(false);
   /** How far down its scroll the beginning is: on a short screen the first line stands under a long name and its rubric. */
@@ -146,16 +150,17 @@ export function PrayerScreen({
 
   /**
    * The words set at their beginning: the first line over the middle, with nothing above it to scroll to; lower, where what
-   * stands before the first prayer needs the room (beginsAt). Or at the prayer the address names.
+   * stands before the first prayer needs the room (beginsAt). Or at the prayer the address names, or with the line the
+   * reader was at where it stood.
    */
   const toStart = useCallback(() => {
     const el = body.current;
     const all = article.current;
     if (!el || !all || !lead.current) return;
     const own = screenScroll(el, band);
-    const line = (id: string | null | undefined) => {
+    const line = (id: string | undefined, n = 0) => {
       const step = id ? all.querySelector(`[data-step]#${CSS.escape(id)}`) : null;
-      return step?.querySelector("[data-line]") ?? step;
+      return step?.querySelectorAll("[data-line]")[n] ?? step;
     };
     const opening = line(first) ?? all.querySelector("[data-line]");
     const height = el.clientHeight;
@@ -165,20 +170,23 @@ export function PrayerScreen({
     const begins = beginsAt(seen.top, room);
     lead.current.style.height = `${begins.lead}px`;
     home.current = begins.home;
-    const to = line(startAt.current);
-    if (to) goToReadingPlace(to, { align: "top", smooth: false, scroll: own });
+    const at = startAt.current;
+    const to = line(at.step, at.line);
+    if (to && at.top !== undefined) own.go(own.y() + own.spanOf(to).top - at.top, "auto");
+    else if (to) goToReadingPlace(to, { align: "top", smooth: false, scroll: own });
     else own.go(begins.home, "auto");
   }, [band, first]);
 
   // Closed, the words wait at their beginning. After the last opening's own listeners have gone (the effects below run
   // first as they leave), so nothing is marked and nothing clicks as they go back.
   const open = useCallback(
-    (step?: string) => {
+    (at: Place = {}) => {
+      const { step } = at;
       // Before anything moves.
       prayerOpened(href, step);
       const had = document.activeElement;
       if (!screen.current?.contains(had)) from.current = had instanceof HTMLElement ? had : null;
-      startAt.current = step ?? null;
+      startAt.current = at;
       arrives.current = !startsUp.current;
       // The icon comes back at the end where it stood at the head of the page, to the pixel.
       const head = document.querySelector<HTMLElement>("[data-prayer-still] .under-topbar")?.offsetHeight;
@@ -195,7 +203,7 @@ export function PrayerScreen({
     [href, toStart],
   );
   const close = useCallback(() => setUp(false), []);
-  useImperativeHandle(ref, () => ({ open }), [open]);
+  useImperativeHandle(ref, () => ({ open: () => open() }), [open]);
 
   // Opened by the address (a Begin tapped before Today had woken, a prayer kept in Saved, one of Your rule), open still as the
   // reader comes back to it, or drawn anew while it was open: it stands there from the first frame. The address forgets
@@ -221,21 +229,22 @@ export function PrayerScreen({
       startsUp.current = !tapped;
       // A page opened at a # is not put at its top by the app, and this one asks for no place on the page.
       if (!tapped) window.scrollTo(0, 0);
-      open(step ?? undefined);
+      open({ step: step ?? undefined });
       return true;
     };
     if (!openAsked(false)) {
       const still = mine();
       if (still || again) {
         startsUp.current = true;
-        open(still?.step);
+        open(still ?? undefined);
       }
     }
     // A row tapped on this very page, whose entry is the open prayer's and goes as it closes.
     const changed = () => openAsked(true);
     // Forward, to a prayer Back has closed.
     const stepped = () => {
-      if (!isUp.current && mine()) open();
+      const still = mine();
+      if (!isUp.current && still) open(still);
     };
     window.addEventListener("hashchange", changed);
     window.addEventListener("popstate", stepped);
@@ -252,7 +261,7 @@ export function PrayerScreen({
     answered.current = asking.n;
     startsUp.current = stands.current || asking.still;
     stands.current = false;
-    open(asking.step);
+    open(asking.at);
   }, [asking, open]);
 
   useEffect(() => {
@@ -318,7 +327,7 @@ export function PrayerScreen({
     onGone: () => {
       setDrawn(false);
       setScroll(null);
-      startAt.current = null;
+      startAt.current = {};
       prayerClosed();
       if (asking) prayerGone(asking.n);
     },
@@ -377,6 +386,33 @@ export function PrayerScreen({
     return scroll.onScroll(check);
   }, [drawn, scroll]);
 
+  // Where the reader is, for the way back from another page (lib/prayers/screenHistory.ts): the line being prayed, and
+  // where it stands on the screen. Asked as the words come to rest, never while they move.
+  const keepPlace = useCallback(() => {
+    const el = body.current;
+    const all = article.current;
+    if (!isUp.current || !el || !all) return;
+    if (Math.abs(el.scrollTop - home.current) <= 1) return prayerAt(href, {});
+    const own = screenScroll(el, band);
+    const lines = [...all.querySelectorAll("[data-step] [data-line]")];
+    const tops = lines.map((line) => own.spanOf(line).top);
+    const at = Math.max(0, lineAt(tops, placeIn(own.band(), LIT_AT)));
+    const step = lines[at]?.closest("[data-step]");
+    if (step) prayerAt(href, { step: step.id, line: at - lines.findIndex((line) => step.contains(line)), top: Math.round(tops[at]) });
+  }, [href, band]);
+  useEffect(() => {
+    if (!up || !scroll) return;
+    let rest = window.setTimeout(keepPlace, REST_MS);
+    const stop = scroll.onScroll(() => {
+      window.clearTimeout(rest);
+      rest = window.setTimeout(keepPlace, REST_MS);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(rest);
+    };
+  }, [up, scroll, keepPlace]);
+
   // What stands behind goes as it rises, and comes back as it leaves, as behind a sheet (lib/ui/overlay.ts).
   useIsoLayoutEffect(() => {
     if (!drawn) return;
@@ -408,7 +444,7 @@ export function PrayerScreen({
   // The way in is where the focus goes: the name of the prayer it opens at. And back to what opened it.
   useEffect(() => {
     if (!up) return;
-    const id = startAt.current ?? first;
+    const id = startAt.current.step ?? first;
     if (id) article.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-title`)}`)?.focus({ preventScroll: true });
     return () => from.current?.focus({ preventScroll: true });
   }, [up, first]);
@@ -426,10 +462,9 @@ export function PrayerScreen({
     stops[nextIndex(stops.length, here, e.shiftKey)]?.focus();
   };
 
-  // The guide on bowing, from an Hour: the way back is to the prayer.
+  // The guide on bowing, from an Hour: tapped before the words had come to rest.
   const leaving = (e: React.MouseEvent) => {
-    const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
-    if (link) prayerLeft(link.closest("[data-step]")?.id);
+    if (e.target instanceof Element && e.target.closest("a[href]")) keepPlace();
   };
 
   return (
