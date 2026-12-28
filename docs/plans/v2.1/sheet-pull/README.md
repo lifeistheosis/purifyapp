@@ -2,7 +2,7 @@
 
 **His word, December 28, 2026, 03:06 UTC, on Android 121 (his own phone, 1220 by 2712), of the bell's sheet:** "pulling this up and down is buggy can you fix this". The first no of his walk. It goes into 2.1, before any build goes to a store: **121 and 42 are not submitted.**
 
-Found by the Overseer on build 121's own files, at his phone's measure (407 by 904), under a real finger. Not mended here: Updates' chat mends it, the last checker looks.
+Found by the Overseer on build 121's own files, at 407 by 904 (his phone is 434 by 964 at 2.8125, with a foot of 24: known since 03:36 UTC from his next picture, so prove the mend there), under a real finger. Not mended here: Updates' chat mends it, the last checker looks.
 
 ## What is wrong
 
@@ -17,7 +17,7 @@ A test holds both out: no `[style` inside any `:has()`, and no selector with a `
 
 **2. Caught while it still moves, it jumps.** A finger laid on it 70 ms after it was let go: 56 px on the way up, 47 px on the way down, in one frame. `begin` in `lib/ui/useDraggableSheet.ts` starts from `offset.current`, which is where the sheet is going, and stops the motion. It should start from where the sheet is drawn, the scrim with it.
 
-**3. Pulled past its top, it comes off the foot of the screen,** and the page behind shows under it, sharp and undimmed (`lifts-off.jpg`, at the right: "Begin"). Held 106 px past its top it stands 44 px off the foot. The tug may stay; its own ground must reach the foot, on every sheet that stands on the edge.
+**3. Pulled past its top, it comes off the foot of the screen,** and the page behind shows under it, sharp and undimmed (`lifts-off.jpg`, at the right: "Begin"). Held 147 px past its top it stands 44 px off the foot. The tug may stay; its own ground must reach the foot, on every sheet that stands on the edge.
 
 **Not faults, looked at:** a slow pull starts under the finger with no step; a pull by its picture or its rows starts where the sheet takes it; short pulls come back to rest; nothing moves behind it.
 
