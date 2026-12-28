@@ -50,7 +50,9 @@ On a new export, at his phone's measure: `node moves.mjs <web>` (no jump when it
 | One move of the finger | 31.5 ms, 404 elements | 1.8 ms, 19 elements |
 | One element moved by 1 px, on Today and in John 1 | 25 and 112 ms | 0 and 0 ms |
 | Caught on its way, in the same event (section 88, at 407 by 904) | 41 and 45 px off | 0 px |
-| A flick of 60 px, the thumb rolling back 0, 4, 8 px | leaves, stays, stays | leaves, leaves, leaves |
+| Flicks of 60 px in 60, 80 and 100 ms, the thumb rolling back 0, 4 and 8 px | 1 of 9 leaves | 26 of 27 leave |
+
+60 px in 100 ms is at the very limit of a flick, so there the machine decides: in one busier run three of nine stayed. With 60 and 80 ms all leave on a quiet one.
 
 `moves.mjs` still shows 10 to 21 px at a catch: that is the sheet's own way between the tool's two readings. Section 88 reads both in one event: 0. The scripts stand at his measure now, and `flicks.mjs` is new.
 

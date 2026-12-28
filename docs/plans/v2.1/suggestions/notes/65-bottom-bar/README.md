@@ -65,3 +65,25 @@ The reading bar over it (John 17, Listen) keeps its size and moves up with it.
 Looked at with the size laid over build 121, not in code: Today, Discover, Prayers and John 17 on his phone's measure, Today at 320 and John 17 at 360. Nothing stands under it. **Risk:** small; it touches every screen of the apps.
 
 **Built (commit aa42e3abe), and looked at on the export:** 65 high, icons 26, words 13, the tour's bar with it. In 21 languages, at seven widths from 320 to 507 and three sizes of letters: no word cut, none smaller than before, none nearer than the old 5 px. On his phone every language has the full 13; at 320, seven do, and the rest step down as before. By eye: Today, Discover, Prayers, John 17, a psalm, the rope, the journal's Write, the shop, You; Light, Jordan, Christmas (the garland's berries whole) and Athos; Greek at 320, Arabic, an iPad both ways, a foot of 34 and of 0. Nothing stands under it. The walk's sections with something over the bar all pass: 19, 24, 25, 27, 29, 31, 33, 34, 35, 38, 40, 47, 48, 53, 70, 81, 83 to 89. Not looked at: the tour's bar in every language, a real phone.
+
+## 80 on Android, 65 on an iPhone (December 28; note 79; commit d509edc95)
+
+His word at 04:44 UTC, with a picture of our bar beside another app's: "our competitors navigation size vs ours." It takes the place of the 65 above on Android; the iPhone and the iPad keep it. `as-built-80.jpg`: Today and John 17 at his phone's measure, then Today at 360 by 800 with three buttons, build 121 and now.
+
+| | Android | iPhone, iPad |
+|---|---|---|
+| The bar, with its line of 1 | 80 | 65 |
+| Icon, word, between them | 26, 13 at most, 6 | 26, 13 at most, 4 |
+
+**Where the size stands now:** `--tab-bar-full`, `--tab-bar-gap` and `--tab-bar-took` in `app/globals.css`, and `@supports (-webkit-touch-callout: none)` for the iPhone's. The row, the room under a page and the tour's bar read them, so nothing jumps as the page wakes.
+
+**Today's picture gives the room back, on Android.** At 360 by 800 with three buttons the taller bar cut through the readings. The picture is 23 px shorter there, off its lower edge alone (`components/today/first-screen.css`). Between the readings and the bar there is now what there was on 121, to a tenth of a pixel, at seven sizes, morning and evening. The drawing keeps its size and place. On a stubby phone (360 by 740 and 760) it has the fade that short phones had already.
+
+**Looked at, on the export:**
+- The words of 21 languages, at seven widths and three sizes of letters: none cut, none smaller, none nearer than before (5 px).
+- Twenty screens for what stands under the bar: nothing. By eye also the player (8 px over it), the buying bar, Write, the reader's bar, the rope, the Nativity and Pascha on Today, Light, the week's card, Android tablets both ways, and the iPhone's size laid on by hand.
+- The walk's sections 19, 24, 25, 27, 29, 31, 33, 34, 35, 38, 40, 46, 47, 48, 53, 70, 81 and 83 to 89 pass. The tour's walk passes (`scripts/herald-walk.mjs`): its bar in 21 languages, 252 times over.
+
+**What it takes away, let be:** on the look 2026 Christmas the bar now covers the lowest berries of the garland (on 121 it did so with three buttons only). Raised, the garland would show a straight cut under it whenever the bar steps aside.
+
+**Not looked at:** a real phone; the iPhone's own engine, which picks the 65; the profile's save strip, which stands by the player's rule.
