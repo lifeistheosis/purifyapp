@@ -1,0 +1,4 @@
+icons-light | TAG=m1 APP_OUT=/home/user/exports/m1-android/out PART=looks,dot LOOKS=linen,jordan,blush,rose,lavender,olive,stone NAME=-light | node baricons.mjs
+icons-dark | TAG=m1 APP_OUT=/home/user/exports/m1-android/out PART=looks LOOKS=black,candlelight,monastery,councils,cappadocian,nightsky,dawn NAME=-dark | node baricons.mjs
+icons-dark2 | TAG=m1 APP_OUT=/home/user/exports/m1-android/out PART=looks,dot LOOKS=incense,athos,forest,mosaic,damask,default NAME=-dark2 | node baricons.mjs
+away-121 | TAG=121 APP_OUT=/home/user/exports/old-android/out | node away.mjs /bible/john/1/ /prayers/morning/ /theology/papacy/

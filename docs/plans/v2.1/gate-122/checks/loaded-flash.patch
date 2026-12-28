@@ -1,0 +1,25 @@
+--- a/scripts/motion-walk.mjs
++++ b/scripts/loaded-flash.mjs
+@@ -853,9 +853,9 @@
+     await sleep(1500);
+     report.setup = { foot: await footNow() };
+     if (report.setup.foot.length !== 1) throw new Error(`after loading, the foot shows ${report.setup.foot.join(" and ") || "nothing"}`);
+-    for (let a = 0; a < (NP_ONLY ? 0 : tabs.length); a++) {
++    const PAIRS = (process.env.PAIR ?? '3-4').split(','); for (let again = 0; again < Number(process.env.TIMES ?? 12); again++) for (let a = 0; a < (NP_ONLY ? 0 : tabs.length); a++) {
+       for (let b = 0; b < tabs.length; b++) {
+-        if (a === b) continue;
++        if (a === b || !PAIRS.includes(`${a}-${b}`)) continue;
+         const back = async () => {
+           await tapTab(a);
+           await sleep(1500);
+@@ -897,8 +897,8 @@
+           return true;
+         }, END_AT);
+         if (moved) await sleep(END_AT ? 600 : 500);
+-        const rec = await recordFrames(page, cdp, () => tapTab(b), RECORD);
+-        const r = { v: await judged(rec, `/loaded-${LOADED}/`, `${tabs[a]}-${tabs[b]}`) };
++        await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU ?? 1) }); const rec = await recordFrames(page, cdp, () => tapTab(b), RECORD); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
++        const r = { v: await judged(rec, `/loaded-${LOADED}/`, `${tabs[a]}-${tabs[b]}-${process.env.CPU ?? 1}-${again}`) };
+         await sleep(600);
+         const foot = await footCut(rec, boxBefore, await footBox());
+         // --shots: the foot's band in every frame from the tap, side by side (their times in the report).

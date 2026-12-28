@@ -4,6 +4,7 @@ import { launch, his, sleep, film, cut, SHEET } from "./lib.mjs"; import { OPEN,
 const dlg = "[role=dialog] ";
 const MORE = {
   sound: { page: OPEN.ambience.page, how: { ...(OPEN.ambience.how ?? {}), reader: "plus" }, open: async (a) => { await OPEN.ambience.open(a); await tapOn(a, dlg + "button[aria-pressed]", { nth: 1, wait: 1200 }); } },
+  soundtwo: { page: OPEN.ambience.page, how: { ...(OPEN.ambience.how ?? {}), reader: "plus" }, open: async (a) => { await OPEN.ambience.open(a); await tapOn(a, dlg + "button[aria-pressed]", { nth: 1, wait: 1200 }); await tapOn(a, dlg + "button[aria-pressed]", { nth: 5, wait: 1400 }); } },
   words: { page: OPEN.share.page, how: OPEN.share.how, open: async (a) => { await OPEN.share.open(a); await tapOn(a, dlg + "[role=tab], " + dlg + "button", { text: /^(Text|Words)$/, wait: 700 }); } },
   eras: { page: "/history/", how: {}, open: async (a) => { await a.page.evaluate(() => { const e = document.querySelector("#timeline, .history-line h2, .history-line [aria-haspopup=dialog]"); e?.scrollIntoView({ block: "start", behavior: "instant" }); scrollBy(0, 500); }); await sleep(900); await tapOn(a, ".history-line button:not([aria-label])", { nth: 1, wait: 1200 }); } },
 };

@@ -38,6 +38,13 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `lookstrip.mjs`, `notetop.mjs`, `queue8.sh`, `queue9.sh`, `queue10.sh` | A sheet drawn past its top on every look: what lies under its foot; and the queues of the last rows and looks |
 | `between.mjs`, `markmap.mjs`, `twotaps4.mjs`, `samebible.mjs` | A verse held and tapped twice at every 3 px of a line; where its commentary's mark lies; and a chapter held against another export's to the pixel |
 | `downbible.mjs`, `snap.mjs`, `searchrows.mjs`, `small.mjs` | A Bible kept on a stand-in for the phone's files; how far a thumb must go for the next picture; a search's doors; Undo, a short card, a prayer's pill |
+| `back-on.mjs`, `wordtap.mjs`, `councilend.mjs` | On at the end of a part (the pull, the words, the arrow), then the phone's Back: where the page stands; what a tap on the next part's words hears; what stands under them |
+| `samewords.mjs`, `seams.mjs` | A chapter held against another export's to the pixel in fourteen of the reader's settings; a verse touched at every place of its lines |
+| `fling.mjs`, `onpill.mjs`, `slider-look.mjs` | The bars under quick swipes; what a swipe begins on; a slider's look in its sheet |
+| `twolooks.mjs`, `youat.mjs` | The two looks whose foot went up with the bar, six screens each; what stands at one place of a page |
+| `reds.sh`, `tapone.sh`, `flash.mjs`, `loaded-flash.patch`, `burn.sh` | What the gate said no to, walked again alone; one page by the gate's own two walks; one piece of the screen frame by frame through a switch of tabs, on a slowed page and on a machine made busy (`loaded-flash.patch` makes the gate's `motion-walk.mjs` walk one pair of tabs, many times: lay it on a copy of it in `scripts/`) |
+| `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
+| `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
 
 `../logs.tar.xz` holds what each of these said (`my/`), so far as it was kept; it is packed again when the word is given.
 

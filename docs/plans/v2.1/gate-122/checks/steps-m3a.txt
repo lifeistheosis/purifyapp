@@ -1,0 +1,3 @@
+back-on | WAYS=pull,words,arrow TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node back-on.mjs /councils/ancyra-314/the-twenty-five-canons/ /saints/basil-the-great/on-the-holy-spirit/ /saints/cyprian-of-carthage/on-the-mortality/ /councils/first-nicaea-325/the-twenty-canons/ /bible/titus/1/
+first-iphone | TAG=m3i APP_OUT=/home/user/exports/m3-ios65/out | node firstscreen.mjs iphone 121
+first-android | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node firstscreen.mjs android 121

@@ -1,0 +1,17 @@
+over-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barover.mjs
+over-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out IP=1 | node barover.mjs
+words-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node bar.mjs android 1
+words-android-13 | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node bar.mjs android 1.3
+words-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out | node bar.mjs iphone 1
+words-iphone-15 | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out | node bar.mjs iphone 1.5
+sizes-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barsizes.mjs android
+sizes-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out | node barsizes.mjs iphone
+ends-1 | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barends.mjs 1/3
+ends-2 | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barends.mjs 2/3
+ends-3 | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barends.mjs 3/3
+looks-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barlooks.mjs
+looks-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out PLAT=iphone | node barlooks.mjs
+icons-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node baricons.mjs
+icons-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out PLAT=iphone | node baricons.mjs
+first-android | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node firstscreen.mjs android 121
+first-iphone | TAG=m1i APP_OUT=/home/user/exports/m1-ios65/out | node firstscreen.mjs iphone 121

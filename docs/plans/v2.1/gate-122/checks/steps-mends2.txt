@@ -1,0 +1,3 @@
+samewords | TAG=m1 MORE=46 | node samewords.mjs /home/user/exports/m1-android/out /home/user/exports/old-android/out
+seams | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node seams.mjs 1
+soundtwo | TAG=m1 APP_OUT=/home/user/exports/m1-android/out SHOT=1 | node sideways.mjs soundtwo

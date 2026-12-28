@@ -1,0 +1,6 @@
+ends-agni | ONLY=/chants/agni-parthene/ TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node barends.mjs 1/1
+ends-agni-121 | ONLY=/chants/agni-parthene/ TAG=121 APP_OUT=/home/user/exports/old-android/out | node barends.mjs 1/1
+away-121 | TAG=121 APP_OUT=/home/user/exports/old-android/out | node away.mjs
+icons-a | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node baricons.mjs
+icons-light | TAG=m1 APP_OUT=/home/user/exports/m1-android/out PART=looks LOOKS=jordan,blush,rose,lavender,olive,stone NAME=-light | node baricons.mjs
+icons-i | TAG=m1i PLAT=iphone APP_OUT=/home/user/exports/m1-ios65/out | node baricons.mjs

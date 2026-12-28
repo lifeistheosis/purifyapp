@@ -1,0 +1,10 @@
+samewords | TAG=m1 | node samewords.mjs /home/user/exports/m1-android/out /home/user/exports/old-android/out
+seams | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node seams.mjs 0.5
+between | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node between.mjs
+roll-bars | TAG=m1 APP_OUT=/home/user/exports/m1-android/out ROLLS=0,4,8 ROLL_MS=60 | node roll-bars.mjs /bible/john/1/ /prayers/morning/ /councils/first-nicaea/
+away | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node away.mjs /bible/john/1/ /saints/ /history/ /theology/papacy/
+drag-new | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node drag-cost.mjs patron chapters commentary plus settings
+flick | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node flick.mjs patron
+eras | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node eras.mjs
+sideways | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node sideways.mjs crop sound words share
+webcard | TAG=m1 APP_OUT=/home/user/exports/m1-android/out | node webcard.mjs
