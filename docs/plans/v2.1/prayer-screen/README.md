@@ -54,6 +54,20 @@ The arrow, a pull down from the top of the prayer, or the phone's Back: the same
 
 **Not drawn yet:** all of this table. Each is looked at while it is built, and he sees any that comes out worse.
 
+## As it stands, built
+
+December 28, 2026, steps 1 to 3 of "The order", on the branch with the switch off. Taken from the running screen, at his phone's measure.
+
+- **Stills:** the page, the opening, the middle and the end on Dark, Light and 2026 Christmas. `built-stills.jpg`
+- **The movement:** Begin, and Done at the end, frame by frame. `built-movement.jpg`
+
+Four things the drawing did not say, and why each is so:
+
+- **Closed from the middle of a prayer,** the words go into the dark first and the page comes back after them. Sliding down, they crossed the icon and Begin.
+- **The icon gives the height** that a short phone, a name of two lines or a look's picture needs, so the whole page shows and Pray with is never under the holly. It stands to 360 by 640.
+- **At the end the arrow goes,** and Done is the way out. The icon stands where it stands on the page, so closing only brings it back to full light.
+- **The note mark** opens the list of chants, or the player while a chant sounds, since only the player can stop one.
+
 ## How it is built
 
 Read in the code on December 28, 2026, and measured on build 121, before anything was built.
