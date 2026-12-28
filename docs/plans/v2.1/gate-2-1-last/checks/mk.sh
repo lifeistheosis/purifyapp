@@ -1,0 +1,2 @@
+# mk <lang> [extra json] : the eight pages of the new look, as a list for ipadlook/phonelook
+node -e 'const lang=process.argv[1];const extra=JSON.parse(process.argv[2]||"{}");const s=[];for(const [t,p,o] of [["Discover","/discover/",{}],["Bible","/bible/",{}],["John 1 end","/bible/john/1/",{y:99999}],["You","/account/",{reader:"plus"}],["Profile","/account/profile/",{reader:"plus"}],["Theology","/theology/",{}],["Job","/walkthroughs/job/",{}],["Shop","/shop/",{}]])s.push([lang+" "+t,p,{lang,...extra,...o},3000]);console.log(JSON.stringify(s))' "$1" "$2"
