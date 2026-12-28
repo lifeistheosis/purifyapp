@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 00:57 · Ven · **"Put it live"**, typed here, to: "Shall the new front page go live tonight, before your priest has read its lines about the Church?" So the page goes up first, and his priest reads its lines after. The tree is `a81de78fed5f` (`front-page/round-live.json`); a fresh checker looks at it once, then the push
 - 00:55 · Overseer · The new front page stands on what is live: the build, 15 of 15 in a browser, and by eye at his own window's size, a phone, a tablet and in Arabic. One test's count is mended (30 accent words are left in the app, it wanted more). Left: a fresh checker's look, and Ven's word
 - 00:51 · Gate · The last short run on 2.1's commit `6e0d915f7`: 22 of 22 green (52194755828). The checker reads it now
 - 00:43 · Ven · "still showing the old design", with a picture of the website's front page. He is right: it is the one page still in the old design. The new one is built and has his yes and its checker's; it waits for his priest's word on the lines about the Church, and that was not said to him plainly enough tonight. It is laid over what is live and being proved, so that it can go up at his word. Asked him: up now and the priest reads it after, or wait for the priest
