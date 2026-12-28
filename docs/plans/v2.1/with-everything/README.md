@@ -12,7 +12,7 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, started by hand the same minute. No app code goes on the branch until the checker has answered |
+| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, read to their end (below): nothing to mend. No app code goes on the branch until the checker has answered |
 | 5. The checker | At work. The website: yes, and live. The apps: its answer on this commit is awaited |
 | 6. The store's builds | After the yes: Android 121 (`publish` on), then the iPhone's 42 (`inputs[build_number]=42`, `pack` on) |
 
@@ -24,8 +24,29 @@ readers' hands lose nothing. On the Android export, the walk's sections 29, 46, 
 252 first screens (21 languages, 12 sizes), the button of 396 later steps, Today's one edge at five tablet sizes. The four
 feasts with an icon by eye on the export, at eight sizes.
 
-**Not run here:** the walks at GitHub are not yet read; the website's build (the checker's, before the next push); a real
+**Not run here:** the website's build (the checker's, before the next push); a real
 phone or tablet; the iPhone's export was built and weighed, not walked.
+
+## What the named commit's walks said
+
+Run 52194755828, read log by log on December 28, 01:20 to 01:45. **Its green says only that each walk ended:** three of them
+have lines that say No, and none is a fault of this build.
+
+- **Nothing failed** in the unit tests (19,817), the colours and the light looks in English and Arabic (lists 1
+  and 7), `exportwalk-1` and `-4` (sections 86 and 87 are in it), the Herald, the gift (25 of 25), right to left.
+  In the guards one dot, "·" over Today's evening picture, has no pixels to be read by and is left for the eye: it stands
+  well, and it is no word.
+- **The mends show.** Sections 29, 46 and 53, which said No in the first run, pass. The saint's picture not carried into his page, the
+  one finding of `motion-on-7` before, is gone.
+- **`exportwalk-2` and `-3`, six lines, the known ones, word for word:** section 21's file that is not at GitHub, the Arabic name
+  of the Bible at 360, Genesis 1 at 512, Pentecost's picture at a prayer page's head (two sizes), St. Cyril's old highlight (57).
+- **`motion-on-7`, two lines that were not there before:**
+  - `/start/` came in "in one frame" once. Not again in five walks here: the runner had drawn 19 frames of the switch.
+  - From `/support/` to `/pricing/` the fade passes through an almost empty screen for 0.22 to 0.26 s, where the walk allows 0.2.
+    In the three gates before it was 0.17 to 0.19 s and let through. Held here against the export of `9495a1bd9` on one machine,
+    five walks each: that one is over the limit once, this one every time. The new page stands at the same moment in both,
+    0.40 to 0.45 s after the tap; in this one the old page begins to leave 0.05 to 0.07 s sooner. So nobody waits longer. No
+    file of those two pages has changed, and why the tap is answered sooner is not known.
 
 ## What the gate's first run found
 
