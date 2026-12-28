@@ -191,7 +191,7 @@ describe("the patron saint", () => {
 
   it("carries the icon only when its rights are settled, at its place in the bundle", () => {
     const arsenius = patronFacts({ kind: "saint", slug: "arsenius-the-great" }, TODAY, "new");
-    expect(arsenius?.icon).toBe("public/saints/icons/arsenius-the-great.jpg");
+    expect(arsenius?.icon).toBe("public/saints/icons/arsenius-the-great.v2.jpg");
     // The path is the file's place in the repository too, which is what the
     // bundle copies.
     expect(readFileSync(arsenius!.icon!).length).toBeGreaterThan(1000);

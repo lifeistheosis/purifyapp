@@ -262,11 +262,11 @@ export const EDITS = [
     id: "e09-the-saints",
     name: "The saints",
     html: (w) => {
-      const tiles = ["arsenius-the-great.jpg", "pentecost.v1.jpg", "hilarion-the-great.jpg", "photius-the-great.v2.jpg",
+      const tiles = ["arsenius-the-great.v2.jpg", "pentecost.v1.jpg", "hilarion-the-great.jpg", "photius-the-great.v2.jpg",
         "moses-the-black.v2.jpg", "fathers-of-sinai.jpg", "great-schism-1054.v1.jpg", "pachomius-the-great.jpg",
         "cyril-of-jerusalem.v2.jpg", "justinian-the-great.v2.jpg", "john-chrysostom.v2.jpg", "seven-sleepers-of-ephesus.jpg",
-        "job-of-pochaev.jpg", "maccabean-martyrs.jpg", "prayers.v4.jpg", "macarius-the-great.jpg",
-        "chrysostom-at-constantinople.v1.jpg", "arsenius-the-great.jpg", "moses-the-black.v2.jpg", "hilarion-the-great.jpg"];
+        "job-of-pochaev.jpg", "maccabean-martyrs.jpg", "prayers.v4.jpg", "macarius-the-great.v2.jpg",
+        "chrysostom-at-constantinople.v1.jpg", "arsenius-the-great.v2.jpg", "moses-the-black.v2.jpg", "hilarion-the-great.jpg"];
       const cols = 4, tw = 300, th = 380, gap = 26;
       const gw = cols * tw + (cols - 1) * gap, gh = 5 * th + 4 * gap;
       const cy = w ? 820 : 980;

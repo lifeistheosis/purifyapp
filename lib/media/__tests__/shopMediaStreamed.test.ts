@@ -19,7 +19,7 @@ describe("a shop photo's address", () => {
     expect(STREAMED_ROOTS).toContain("/shop/media/");
     expect(streamedUrl("/shop/media/christ-pantocrator-mounted.jpg", true)).toBe(`${SITE_URL}/shop/media/christ-pantocrator-mounted.jpg`);
     expect(streamedUrl("/shop/media/christ-pantocrator-mounted.jpg", false)).toBe("/shop/media/christ-pantocrator-mounted.jpg");
-    expect(streamedUrl("/saints/icons/theotokos.jpg", true)).toBe("/saints/icons/theotokos.jpg");
+    expect(streamedUrl("/saints/icons/theotokos.v2.jpg", true)).toBe("/saints/icons/theotokos.v2.jpg");
   });
 
   it("is made the website's through a whole catalog answer, wherever it stands in it", () => {

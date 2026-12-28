@@ -57,7 +57,7 @@ export function serviceArtPairs(): [string, string][] {
  * The copy of an icon a page draws across a phone's width, the largest the
  * app carries, and where in it Christ's face is, so a crop keeps it: the
  * Prayers tab's own Christ Pantocrator of Sinai, 1290 pixels wide
- * (lib/media/sections.ts), where the prayer pages' copy is 392; the
+ * (lib/media/sections.ts), where the prayer pages' copy is 749; the
  * Anastasis from the prayer pages' own copy, 542 pixels, the most it holds.
  * lib/prayers/__tests__/serviceArt.test.ts reads each file's pixels.
  */
@@ -77,7 +77,7 @@ export const WIDE_CUTS: Readonly<Record<string, { src: string; width: number; he
 /**
  * The copy a prayer page's head draws across a phone's width (2.1, designs-2, his yes of 2026-12-18): the
  * widest the app carries for the page's icon, and where in it the face is, so the crop keeps it. The plate's
- * copies are 392 to 599 pixels wide, two to three times short of a phone's width at its density; the two wide
+ * copies are 456 to 749 pixels wide, about two times short of a phone's width at its density; the two wide
  * cuts above are used where they exist (the Pantocrator of Sinai at 1290, the Resurrection at 542).
  */
 export function serviceHeadArt(id: string): { src: string; focus: string } {

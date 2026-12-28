@@ -82,7 +82,7 @@ export const READY_PICTURES: Readonly<Partial<Record<(typeof READY_AHEAD_PAGES)[
   ],
   "/account/": ["/sections/you.v2.jpg"],
   "/prayers/morning/": ["/icons/prayer/anastasis.jpg"],
-  "/saints/": ["/saints/icons/theotokos.jpg"],
+  "/saints/": ["/saints/icons/theotokos.v2.jpg"],
 };
 
 /** How long a reader has to have been still before a stopped run goes on. */

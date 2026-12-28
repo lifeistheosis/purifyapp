@@ -225,8 +225,10 @@ recorded in `lib/prayers/icons.ts`: the Theotokos of Vladimir, Pentecost, the
 Anastasis and the Three Hierarchs.
 
 **Christ, since Theology on a computer (note 74), is a larger copy of the same
-photograph.** The prayers' own file, `christ-pantocrator.v2.jpg`, is 392 by
+photograph.** The prayers' own file was `christ-pantocrator.v2.jpg`, 392 by
 766, and the place on a computer's wall is wider than that on a sharp screen.
+Since 2.1's pictures (2026-12-28) the prayers and Holy Week's plan show this
+larger copy too, and `v2` is gone.
 
 | File | Work | Artist | Date | Licence, read 2026-12-27 | Source |
 | --- | --- | --- | --- | --- | --- |

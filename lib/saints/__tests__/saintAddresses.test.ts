@@ -72,7 +72,7 @@ describe("a made-up address under /saints", () => {
     }
     // The index, the icons (files, served before the proxy's answer counts),
     // anything with a dot in it, and other places.
-    for (const path of ["/saints", "/saints/", "/saints/icons/theotokos.jpg", "/saints/icons/not-a-file.jpg", "/saints/zzz/file.json", "/bible/john/1", "/saints/theotokos/akathist/1"]) {
+    for (const path of ["/saints", "/saints/", "/saints/icons/theotokos.v2.jpg", "/saints/icons/not-a-file.jpg", "/saints/zzz/file.json", "/bible/john/1", "/saints/theotokos/akathist/1"]) {
       expect(unknownSaintAddress(path), path).toBe(false);
     }
   });

@@ -37,7 +37,7 @@ export const ART = {
   "pentecost.v1.jpg": "history/media/pentecost.v1.jpg",
   "great-schism-1054.v1.jpg": "history/media/great-schism-1054.v1.jpg",
   "david.v1.jpg": "audio/art/david.v1.jpg",
-  "arsenius-the-great.jpg": "saints/icons/arsenius-the-great.jpg",
+  "arsenius-the-great.v2.jpg": "saints/icons/arsenius-the-great.v2.jpg",
   "hilarion-the-great.jpg": "saints/icons/hilarion-the-great.jpg",
   "photius-the-great.v2.jpg": "saints/icons/photius-the-great.v2.jpg",
   "moses-the-black.v2.jpg": "saints/icons/moses-the-black.v2.jpg",
@@ -49,7 +49,7 @@ export const ART = {
   "seven-sleepers-of-ephesus.jpg": "saints/icons/seven-sleepers-of-ephesus.jpg",
   "job-of-pochaev.jpg": "saints/icons/job-of-pochaev.jpg",
   "maccabean-martyrs.jpg": "saints/icons/maccabean-martyrs.jpg",
-  "macarius-the-great.jpg": "saints/icons/macarius-the-great.jpg",
+  "macarius-the-great.v2.jpg": "saints/icons/macarius-the-great.v2.jpg",
 };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

@@ -89,7 +89,7 @@ describe("every chant's icon (the owner's note 57)", () => {
   const covers = doc.slice(doc.indexOf("### The chants' covers"), doc.indexOf("## Restoring the ambience shelf"));
   const LONG_DASH = String.fromCharCode(0x2014);
 
-  it("has one, in the bundle, square at 640 and about 100 KB", () => {
+  it("has one, in the bundle, square, 640 or more of its own pixels, and small", () => {
     expect(covers.length).toBeGreaterThan(100);
     for (const c of chants) {
       expect(c.cover, c.slug).toBeDefined();
@@ -98,8 +98,12 @@ describe("every chant's icon (the owner's note 57)", () => {
       // Not a folder the apps ask the website for (lib/media/streamed.ts).
       expect(isStreamedMedia(src), src).toBe(false);
       const file = fs.readFileSync(`public${src}`);
-      expect(jpegSize(file), src).toEqual({ width: 640, height: 640 });
-      expect(file.length, src).toBeLessThan(140 * 1024);
+      // A phone draws it across its whole width (about 1220 pixels on a sharp
+      // one), so one with a larger picture behind it is cut larger (2.1).
+      const { width, height } = jpegSize(file)!;
+      expect(width, src).toBe(height);
+      expect(width, src).toBeGreaterThanOrEqual(640);
+      expect(file.length, src).toBeLessThan((width > 640 ? 240 : 140) * 1024);
     }
   });
 

@@ -342,9 +342,9 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
   it("never draws a tile's icon far past its own pixels on a phone", () => {
     // The owner's rule on picture crops: sharp or not at all. On a 390px
     // phone the tile is 169 wide, and a phone of three pixels to the point
-    // (his is about 3.1) draws it 507 wide. These icons are 392 to 599
+    // (his is about 3.1) draws it 507 wide. These icons are 456 to 749
     // pixels wide, so the four on the sheet and the afternoon Hours stand at
-    // most a third past their own: the Pantocrator, the narrowest, at 1.35.
+    // most a third past their own.
     const { tile } = cropTables();
     for (const [slug, crop] of Object.entries(tile)) {
       const { w, h } = jpegSize(path.join(ROOT, "public", PRAYER_ICONS[slug].src));
