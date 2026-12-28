@@ -63,8 +63,9 @@ export function gateInPage() {
     return 1;
   }
 
-  /** How see-through it is drawn: its opacity times every ancestor's. */
+  /** How see-through it is drawn: its opacity times every ancestor's, and nothing for what is hidden (a prayer's screen, laid out and waiting over Today, 2.1). */
   function opacityOf(el) {
+    if (getComputedStyle(el).visibility !== "visible") return 0;
     let o = 1;
     for (let q = el; q && q.nodeType === 1; q = q.parentElement) {
       o *= Number(getComputedStyle(q).opacity);
