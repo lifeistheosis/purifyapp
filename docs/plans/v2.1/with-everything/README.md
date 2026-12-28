@@ -12,20 +12,20 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | **`9495a1bd98515dfd6198a55930bd10fb13be931f`**, December 27, 20:53 UTC. Its gate: run 52169966404, started by hand the same minute. No app code goes on the branch until the checker has answered. After it came one test alone, `lib/premium/__tests__/freeAccountPromise.test.ts` (the true sentences stay true); the app is the same |
-| 5. The checker | Not opened yet: the Overseer's, with `checker.md` |
+| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, started by hand the same minute. No app code goes on the branch until the checker has answered |
+| 5. The checker | At work. The website: yes, and live. The apps: its answer on this commit is awaited |
 | 6. The store's builds | After the yes: Android 121 (`publish` on), then the iPhone's 42 (`inputs[build_number]=42`, `pack` on) |
 
 ## What was run on the named commit, and what was not
 
-Run here on its app code: types (none wrong), lint on what changed, the unit tests of every part touched since the whole
-suite last passed (19,716, on the bar's own commit), and in a browser, on the Android export of `9cbafa61`: the slow tap
-measured before and after, Community's profile and the reader (sections 50 and 33).
+On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,
+one after the other: 226.7 MB on disk and 83.0 packed each, under the ceilings (240 and 85). `apps-compat`: the apps in
+readers' hands lose nothing. On the Android export, the walk's sections 29, 46, 53, 86 and 87, every check passed: Begin on
+252 first screens (21 languages, 12 sizes), the button of 396 later steps, Today's one edge at five tablet sizes. The four
+feasts with an icon by eye on the export, at eight sizes.
 
-**Not run here, for the gate and the checker:** the whole suite again; the walks on an export that holds the last change (the
-true sentences, words alone); the welcome's account step by eye with its longer sentence; the website's build; an iPhone
-export of this very commit (the proof's was cut from `14c55a0d`). The first run's last walk, `tap-ar-5`, ended at
-21:03: 958 controls, none failed.
+**Not run here:** the walks at GitHub are not yet read; the website's build (the checker's, before the next push); a real
+phone or tablet; the iPhone's export was built and weighed, not walked.
 
 ## What the gate's first run found
 
@@ -66,11 +66,22 @@ Each is a commit of its own. The new commit for the builds is named once, with e
   Now whole in all 21 languages, for every answer, on eight phones; the one tight place left is Bulgarian on 360 by 720 with
   a bar of three buttons, 15 above it. Before and after: `first-steps-continue.jpg`. The other steps were right.
 - The guard for both is section 86 of `scripts/export-walk.mjs`, in the gate's `exportwalk-4`. It says No on the old app.
-- All three were seen on a development site in the app's own shape, and not yet on an export.
-- **Found beside it and not mended: the same screen on a tablet** (`first-screen-ipad.jpg`). The apps carry the phone's
-  picture alone, and a tablet draws it at the wide picture's measures: the church and the moon are more than twice too wide,
-  held upright or on its side. On its side the title also lies over the church and "Purify" stands in the middle. It was
-  there before this build's work.
+- **The first steps on a tablet** (`c6052c48`; `tablets.jpg`, before over after). The apps carried the phone's cut of the
+  church alone, so a tablet drew it 2.2 times too wide, the title ran into it and Begin lay under the tablet's own bar. They
+  now carry the front page's wide cut, with the front page's sizes, measures and bar. Right in all 21 languages at seven
+  tablet sizes. The other first steps were looked at in English, German, Georgian and Arabic. What is merely plain stays:
+  on an upright tablet the account's step has no picture.
+- **Today on a tablet has one edge** (the same commit): the bar, the first words, the day, the week's card and the cards
+  under them, from 768 wide. **The website's own Today at 768 to 1023** had its words 13 points before its bar: the
+  same rule mends it, and it goes up with the website's next push.
+- **The feasts on Today** (`ae0091d3`; `feasts.jpg`: Pascha and the Dormition before and after, Pentecost, the Nativity).
+  Pentecost's icon was asked for where the apps have no file; Christ's face stood under the bar's buttons on Pascha and
+  the Dormition. Both are right on phones, tablets, a turned phone, with the week's card and in Light; the website gets
+  the same with its next push. A picture that never comes is not seen. `firstScreenPictures.test.ts` holds all of it.
+- **The day's saint is carried into his page** (the same commit), and three old lines of the walk are put right.
+- The guards: sections 86 (every first step, phones and tablets) and 87 (Today's one edge) of `scripts/export-walk.mjs`.
+- What waits for January is in `../after.md`: Saved's saints and prayers stay on their device; Walking with Job's parts
+  open in one frame with less motion.
 
 ## The iPhone's packing
 
