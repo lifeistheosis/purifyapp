@@ -106,7 +106,10 @@ describe("the ground: only the words", () => {
     const own = css.slice(css.indexOf("/* ── The prayer in a screen of its own"), css.indexOf("/* The chant at hand (components/player/ChantInBar.tsx)"));
     expect(own.length).toBeGreaterThan(2000);
     expect(own).toMatch(/\.prayer-screen-ground \{\n background: var\(--color-night\);/);
-    expect(own).not.toMatch(/radial-gradient|box-shadow|filter:|url\(/);
+    // One thing alone may pass over a picture, and it only darkens: the icon at the end on Night sky, so that no star shines through it.
+    const dimmed = 'html[data-look="nightsky"] .prayer-screen-icon {\n filter: brightness(0.42);\n}\n';
+    expect(own.split(dimmed)).toHaveLength(2);
+    expect(own.replace(dimmed, "")).not.toMatch(/radial-gradient|box-shadow|filter:|url\(/);
     // The lit line's own glow stays on the page of 121 and does not come along.
     expect(own).toMatch(/\.prayer-screen \[data-prayer-reader\]\[data-following\] \[data-line\]\[data-lit\] \{\n text-shadow: none;/);
     expect(own.match(/text-shadow/g)).toHaveLength(1);

@@ -14692,6 +14692,13 @@ html[data-look] .prayer-screen-edge-foot {
 .prayer-screen[data-at-end] .prayer-screen-icon {
  opacity: 0.42;
 }
+/* On Night sky it is dimmed and never see-through: no star shines through His face. */
+html[data-look="nightsky"] .prayer-screen-icon {
+ filter: brightness(0.42);
+}
+html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-icon {
+ opacity: 1;
+}
 /* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
    no room for it. */
 @media (min-width: 768px), (max-height: 500px) {
