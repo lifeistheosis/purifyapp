@@ -44,3 +44,22 @@ Medium. The change is small, but it stands on every screen of the apps. It wants
 - **The tour's bar** has the same form, in the same place. Its nudge moves the row alone: a full bar that rises would show the page under it.
 - **The shop's bars.** On the export the buying bar and the cart's ended on the new line: their buttons stand 12 over it now. On an iPad the round cart in the corner lay half under the new ground, which goes from edge to edge where the old box left the corners free. The shop's own row shows the cart there at every width, so the round one is the website's alone now. Forty-eight pages at 820 and 1032 were asked for anything else that lies there: nothing.
 - **Seen by eye** on the code as it runs, 390 by 844: the five tabs, a chapter at its head and scrolled, a psalm's dock, a prayer with the chant's card, the rope, Theology, a saint, his web with its card, the journal's Write, the player, a sheet and the verse's own hold over the bar; the ends of Discover and You; Parchment, Jordan and Christmas; Greek at 320 wide and Arabic; larger letters; an iPad at 820 and 1194, and its narrow window of 507. No word is cut.
+
+## A little bigger (December 28, for 2.1's last pair of builds)
+
+His word on Android 121, 03:33 UTC, with a picture of the bar on John 17: "can you make this bottom bar just a little bit taller / bigger". `bigger.jpg`: now, and the new size, at his phone's own measure (434 by 964 at 2.8125, with a foot of 24; drawn on the built app and the same as his picture to a pixel).
+
+| | As built | Bigger | Why |
+|---|---|---|---|
+| Height, without the phone's home line | 57 | 65 | The row is 64 and the line over it 1. Eight points: enough to see, about a quarter of a line less of a chapter |
+| Icon | 24 | 26 | Its lines grow with it |
+| Word | 12 | 13 | Easier to read. It still steps down to 10 where a language needs it |
+| Between icon and word | 3 | 4 | The row stays one thing, with a little air |
+
+The reading bar over it (John 17, Listen) keeps its size and moves up with it.
+
+**Where the size stands:** `--tab-bar-h` in `html.is-native` (`app/globals.css`); the row's height and gap, the icon's `size` and the comment over them (`components/nav/MobileTabBar.tsx`); `TAB_LABEL_MAX_PX` (`lib/ui/tabLabelFit.ts`); the tour's bar, `.tour-bar-card` (`app/globals.css`) and `BAR_GUESS_PX` (`components/whats-new/tour/TourLayer.tsx`). The tests that hold it: `lookFootRoom`, `tourLook`, `tourDom`, `tabLabelFit`, `phoneLetters`.
+
+**To look at on the export:** the 21 languages from 320 to 434 wide (no word cut, none nearer than before), larger letters, an iPad, a look with a foot (`--foot-clear` stays taller than the bar), and what stands over the bar: the player, Write, Undo, the save strip, the buying bar, a psalm's dock, the rope. The bar going away and coming back on a long page.
+
+Looked at with the size laid over build 121, not in code: Today, Discover, Prayers and John 17 on his phone's measure, Today at 320 and John 17 at 360. Nothing stands under it. **Risk:** small; it touches every screen of the apps.
