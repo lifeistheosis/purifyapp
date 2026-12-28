@@ -39,8 +39,8 @@ Walked on `6137f6109`, whole. What the finds change is walked again on the named
 | What | How | Seen | Good? |
 |---|---|---|---|
 | The code and the tests of `6137f6109` | read, 25 files outside the docs | no test was loosened | yes |
-| What came after it, to `1f016973e`: the bar at 80 and 65, its five icons, the sharper pictures, the mends of 1, 2 and 3 | read, 65 files outside the docs and the pictures | no test was loosened: section 25 of the walk measures the new icons as the built app draws them, the pictures got a test of their own that holds their widths, each mend has one | yes, papers only; walked on the named commit |
-| 49 pictures have a new name, and the old files are gone. Does anything still ask for an old one? | every line of code and data searched; what a phone keeps (Saved, downloads, the player, the journal, the widget), what the live website answers an app, and the emails already sent, each read; `node scripts/apps-compat.mjs` | nothing asks for an old name. A page of the journal with an old cover opens with it. The home screen's saint shows without his picture until the app is opened once (so written in the widget). None of the Sunday letters sent since November carried one of the fourteen saints. The apps now in the stores lose nothing (streamed files missing 0, changed 0; addresses without a route 0) | yes |
+| What came after it, to `8b89a6ecc`: the bar at 80 and 65, its five icons, the sharper pictures, the mends of 1, 2 and 3 | read, 67 files outside the docs and the pictures | no test was loosened: section 25 of the walk measures the new icons as the built app draws them, the pictures got a test of their own that holds their widths, each mend has one | yes, papers only; walked on the named commit |
+| 58 pictures have a new name, and the old files are gone. Does anything still ask for an old one? | every line of code and data searched; what a phone keeps (Saved, downloads, the player, the journal, the widget), what the live website answers an app, and the emails already sent, each read; `node scripts/apps-compat.mjs` | nothing asks for an old name. A page of the journal with an old cover opens with it. The home screen's saint shows without his picture until the app is opened once (so written in the widget). A saint's old address is sent on to the new file by the website (`app/(app)/saints/icons/[file]/route.ts`), so a letter already sent keeps its picture. The apps now in the stores lose nothing (streamed files missing 0, changed 0; addresses without a route 0) | yes |
 | Each of the three notes has a test that fails on the old code | the 12 changed test files laid on build 121's code, then on the new | old code: 39 fail, 131 pass (note 78: 5, note 79: 4, note 80: 26, and what stands with them). New code: 170 of 170 | yes |
 
 ## Can wait
@@ -51,6 +51,8 @@ Walked on `6137f6109`, whole. What the finds change is walked again on the named
 - A row of pictures that settles on one at a time (an event's, a piece's, a study's passages): a push of 80 to 160 px by a rolling thumb settles back where it was, one of 240 goes on. It is the browser's own settling, the same in 2.0.
 - One's own profile: pulled down 98 px past its top, the gold light over the name ends in a straight line.
 - The question box over a profile is not held by a finger that rests on its words while it springs home. By the handle it is.
+- The Plus sheet: the part that stands at its foot ("Join Plus") ends in a straight edge 24 points over the screen's own foot, and a darker strip lies under it, behind the phone's gesture bar. So in 121. Its ground should run to the foot.
+- Words spelled two ways in the app's English: "Centre", "favourite this verse", "honours him", "in its own colours" beside "color", "favorite" and "center" everywhere else.
 
 ## Not checked
 
