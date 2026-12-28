@@ -80,7 +80,7 @@ the Overseer's order).
 - **Held by** `lib/ui/__tests__/verseFlat.test.ts` (it took the place of `verseLightFits.test.ts`): any class, old or new, that
   puts a light over a verse fails. Seven tests fail on the old code. The export walk looks for a light by the computed style,
   on Today's card and on You's kept verse.
-- Types, lint, the unit suite (20,002): clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
+- Types, lint, the unit suite (20,002), the website's build: clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
   test and not seen in a browser (it asks for Plus).
 - **Left, not in the order:** the round light behind the saint on his band on Today (`.today-band-glow`); it is in
   `docs/plans/v2.1/after.md` with the others.
