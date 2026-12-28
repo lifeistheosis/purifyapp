@@ -1,0 +1,5 @@
+// controls.mjs <path[@reader]> : what can be tapped on the first screens of a page, with its name and place
+import { launch, his } from "./lib.mjs"; const b = await launch();
+for (const arg of process.argv.slice(2)) { const [path, reader] = arg.split("@"); const a = await his(b, path, { reader: reader || null, wait: 2200 });
+  console.log("\n" + arg, (await a.page.evaluate(() => [...document.querySelectorAll("button, a[href], [role=button], [role=slider], [role=tab], [role=switch], input, textarea")].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.getAttribute("role") ? "[" + e.getAttribute("role") + "]" : ""} "${(e.getAttribute("aria-label") || e.innerText || "").replace(/\s+/g, " ").trim().slice(0, 44)}" ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}${e.getAttribute("href") ? " -> " + e.getAttribute("href").slice(0, 60) : ""}`; }))).slice(0, 70).join("\n  ")); await a.ctx.close(); }
+await b.close();

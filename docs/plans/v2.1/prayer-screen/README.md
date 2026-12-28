@@ -169,7 +169,7 @@ Measured from the four drawings, as shares of the screen, so a short phone keeps
 
 - **Nothing is needed to begin.** `public/today/morning.v2.webp` and `evening.v2.webp` are 1280 wide for the 1221 his phone draws. They are the very pictures he taps on, already on the screen, so the movement is one picture going down by about 450 points, at one size.
 - **The monk is turned round in the drawing.** On Today he looks to the right, in B's drawing to the left. As drawn he would flip half way down. The build keeps Today's way.
-- **If the foot looks too dark,** the pictures' chat makes the same two cuts again without the fade they carry in their lowest third, from its larger masters (`docs/brand/art/mist/large/`, 2048 wide: enough). Same cut, same size, about 0.35 MB for both.
+- **If the foot looks too dark,** the pictures' chat makes the same two cuts again without the fade they carry in their lowest third, from its larger masters (`docs/brand/art/mist/large/`, 2048 wide: enough). Same cut, same size, about 0.35 MB for both. Saved as WebP at 97 with a grain of about 2.4 levels, or the dark comes back in rings (the pictures' chat).
 - **A tablet needs two cuts of its own,** the whole width without the dark side Today keeps for its words: about 0.2 MB for both.
 - **Which picture:** the prayer decides where it has an hour (morning and on waking the monk; evening, before sleep and Compline the church), the clock for all others. From Today it is always the one he tapped.
 - **On four feasts Today wears the feast's icon,** and there is no church to sink. Then Today goes dark first, and the picture comes, as from any other page.
