@@ -1,0 +1,5 @@
+back-cyp-1|APP_TREE=/home/user/app-new WAYS=arrow TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-2|APP_TREE=/home/user/app-new WAYS=arrow TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-3|APP_TREE=/home/user/app-new WAYS=arrow TAG=m3 APP_OUT=/home/user/exports/m3-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-4|APP_TREE=/home/user/app-new WAYS=arrow TAG=m3 APP_OUT=/home/user/exports/m3-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-5|APP_TREE=/home/user/app-new WAYS=arrow TAG=121 APP_OUT=/home/user/exports/old-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/

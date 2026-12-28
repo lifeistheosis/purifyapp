@@ -1,0 +1,6 @@
+bartap-m4|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node bartap2.mjs
+bartap-121|APP_TREE=/home/user/app-new TAG=121 APP_OUT=/home/user/exports/old-android/out|node bartap2.mjs
+tap3-m4-a|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m4-android/out|node /home/user/mine/tap3.mjs m4 5
+tap3-m4-b|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m4-android/out|node /home/user/mine/tap3.mjs m4 5
+lastwords-a|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/last-words-walk.mjs /home/user/exports/m4-android/out --look christmas2026,rose
+lastwords-b|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/last-words-walk.mjs /home/user/exports/m4-android/out --look mosaic,olive
