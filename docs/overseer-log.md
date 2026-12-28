@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 15:48 · Ven · "C", typed here, on the four designs for the prayer's own screen (notes 83, 84): only the words. That is his yes to build it.
+- 15:49 · Overseer · His pick is with the prayer screen's chat (session_01VuYTwc86BWtsBtETwzqCTy): it builds behind one switch, pushes in steps, shows stills before the doors, and is whole by Tuesday 12:00 UTC at the latest, tonight 02:00 UTC if it can. No other chat puts app code on the branch meanwhile.
 - 14:53 · Overseer · The checker has seen 97050be13 hold on its own exports of both apps, in the iPhone's engine and Android's. Its looks at tablets and the light looks run on until about 16:15 UTC; nothing else it knows of holds the two builds. How to have the iPhone's engine at any look: docs/plans/v2.1/gate-122.md, part 7.
 - 14:23 · Overseer · The two small ones are in (97050be13, read by me): Orders, one order and the shop's messages say in words that the shop cannot be reached, and an event's tall picture keeps its place on an iPhone with no connection. The app's code rests there until Ven's next word.
 - 14:02 · Overseer · The checker has looked at the app in the iPhone's own engine too (WebKit here; no walk of the gate uses it): 108 pages, page switches, Back, the bell's sheet, on Dark, Light and 2026 Christmas; it stands and moves as in Android's. One small old find: with no network a tall picture in Orthodox History falls to a strip. It goes in now, with the words on Orders, in one commit. And a tap opens its page about twice as quick as in 121 on a slow processor (1.3 to 0.65 s on Today's reading).
