@@ -24,7 +24,13 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `order.mjs`, `doors.mjs`, `doorfilm.mjs` | Things held and moved to another place |
 | `web.mjs`, `webcard.mjs`, `atlas.mjs`, `atlas2.mjs`, `beads.mjs` | A saint's web and its card, the councils' map and its wheel, the prayer rope |
 | `away.mjs`, `roll-bars.mjs` | The bars that step away and come back, read by slow drags with a roll |
-| `bar.mjs` | The bottom bar in every language, on both apps |
+| `bar.mjs`, `barlooks.mjs`, `barsizes.mjs`, `baricons.mjs` | The bottom bar in every language, on every look, on every phone and tablet; its five icons close up, their move, the dot, Arabic |
+| `barover.mjs`, `barends.mjs`, `endlook.mjs` | Thirty things that stand over the bar and how far; every kind of page at its end, and whether anything is left where the bar stood |
+| `iphonebar.sh <iPhone's export> <copy>` | The browser here does not know the iPhone's own rule and draws Android's bar: a copy where that rule holds |
+| `firstscreen.mjs` | Today's first screen on fourteen phones, morning and evening, against another export's |
+| `newpics.mjs`, `carry.mjs` | Each sharper picture at his phone's own pixels beside the old one; a picture that travels into its page and back, frame by frame |
+| `eyes.mjs` | The screens looked at one by one, three to a sheet |
+| `cut122.sh <commit>`, `looks122.sh <export> <name> <size:reader>...` | Both exports of one commit; every screen through the mock's rules at a size, for a new reader or a member |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
 | `webpull.mjs`, `webexit.mjs` | The three sheets only the website has: its word about the app, the shop's as one leaves, the admin's menu |
 | `lookstrip.mjs`, `notetop.mjs`, `queue8.sh`, `queue9.sh`, `queue10.sh` | A sheet drawn past its top on every look: what lies under its foot; and the queues of the last rows and looks |
