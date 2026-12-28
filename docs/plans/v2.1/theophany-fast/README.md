@@ -1,7 +1,8 @@
 # The fasts of January, for 2.1
 
 **Held.** It is doctrine: nothing below goes on the branch before his priest's word and Ven's own yes, both typed in the
-chat "The fast at Theophany" (session_01VuYTwaTALkDZfRoD8cYXi7). The page for his priest is `priest-page.mjs`, and every
+chat that puts them in: since December 28 the Overseer's, so that he need not open another (before: "The fast at
+Theophany", session_01VuYTwaTALkDZfRoD8cYXi7, which made all this). The page for his priest is `priest-page.mjs`, and every
 Church's words with their links are in `sources.json`. The rows are A2, A4 and A5 of
 `docs/editorial/fasting-rule-matrix.md`. The page's other six questions stay questions: nothing is made for them.
 
@@ -13,7 +14,8 @@ Church's words with their links are in `sources.json`. The rows are A2, A4 and A
 | 2 | January 6, Theophany, on a Wednesday or Friday | "Wednesday fast", wine and oil | Fast-free | New: January 6, 2027. Old: January 19, 2028 |
 | 3 | December 20 to 24, on a Saturday or Sunday | "Fish allowed" | Wine and oil | Old: January 2 and 3, 2027. New: December 23, 2028 |
 
-The apps carry their own calendar, so all three have to be in the build of December 29.
+The apps carry their own calendar, so all three have to be in the builds he sends to the stores. **Builds 121 and 42, of
+December 28, are made without them.** If both words come by December 29, both builds are made once more with them.
 
 **Why these.** The Churches of America, Greece and Cyprus and the Bulgarian Patriarchate print January 5 as strict, without
 wine and oil. The Metropolis of Ilia, in Greece, adds that on a Saturday or Sunday oil is taken. No Church we read prints a
