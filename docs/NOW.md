@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. Updated 2026-12-28, 06:12 UTC.
+One screen, rewritten when the state changes. Updated 2026-12-28, 06:28 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -15,12 +15,12 @@ One screen, rewritten when the state changes. Updated 2026-12-28, 06:12 UTC.
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: the pulled sheet (`docs/plans/v2.1/sheet-pull/`), the next chapter (`docs/plans/v2.1/pull-onward/`). The bar grows (79) with new icons (81); every picture is made sharp (82); Begin opens the prayer in its own screen (83, drawn first). **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk and the checker's yes. 119 and 41: the safety net | Updates |
+| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: the pulled sheet (`docs/plans/v2.1/sheet-pull/`), the next chapter (`docs/plans/v2.1/pull-onward/`). The bar grows (79) with new icons (81); every picture sharp (82); the prayer's own screen and ground (83, 84): four designs with him. **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk and the checker's yes. 119 and 41: the safety net | Updates |
 | Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`). 2.1's pictures and words from it. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
-## His 83 notes
+## His 84 notes
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. What is left for the website, and its days: `docs/plans/v2.1/desktop/README.md`, "The rounds".
 
