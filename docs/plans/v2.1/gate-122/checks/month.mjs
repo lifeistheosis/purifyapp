@@ -1,0 +1,9 @@
+// month.mjs [ar] : the calendar's month under a thumb: a quick push of 40, 60, 90 and 140 px and a slow one, with a roll of 0, 4 and 8
+import { launch, his, sleep, film, cut } from "./lib.mjs"; const ar = process.argv[2] === "ar"; const b = await launch(); const a = await his(b, "/calendar/", { wait: 2400, lang: ar ? "ar" : "en" }); const { page, t } = a; const tag = process.env.TAG ?? "new";
+const month = () => page.evaluate(() => document.querySelector("#cal-month")?.textContent + " " + location.search);
+await page.evaluate(() => document.querySelector("[data-cal-grid]").scrollIntoView({ block: "center" })); await sleep(300);
+const q = await page.evaluate(() => { const r = document.querySelector("[data-cal-grid]").getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }); console.log("the grid", JSON.stringify(q));
+const y = (q.t + q.b) / 2; const say = (good, ...m) => console.log(good ? "ok " : "NO ", tag, ar ? "ar" : "", ...m);
+for (const [px, ms] of [[40, 60], [60, 80], [90, 90], [140, 110], [100, 600]]) for (const roll of [0, 4, 8]) { const was = await month(); await film(page, { g: "() => document.querySelector('[data-cal-grid]')" }); await t.draw(300, y, 300 - px, y + 3, ms, roll); await sleep(600); const rows = await cut(page); const now = await month(); const least = Math.min(...rows.map((r) => r.g?.[0] ?? 0)); say(px === 40 ? true : now !== was, `a push of ${px} px in ${ms} ms, roll ${roll}: ${now === was ? "stays" : "turns"} (${was} to ${now}); the month went ${(q.l - least).toFixed(0)} px`); }
+{ const was = await month(); const s0 = await page.evaluate(() => scrollY); await t.draw(220, y + 60, 226, y - 160, 220, 4); await sleep(700); const s1 = await page.evaluate(() => scrollY); say(s1 !== s0 && (await month()) === was, `drawn up on the grid: the page went ${s1 - s0}, the month ${(await month()) === was ? "stays" : "turned"}`); }
+await b.close();

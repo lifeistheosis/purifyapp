@@ -1,0 +1,28 @@
+# The last look before 122 and 43: its own scripts
+
+What the checker of `../../gate-122.md` used, by touch at his phone's measure. They look; they mend nothing. Every reader, gift and day in
+them is made up (`../../desktop/made-up-house/`).
+
+**To run them again.** They stand on the last gates' `app.mjs`, which opens an export as the Android or the iPhone shell does. Put
+`../../gate-final/checks` at `/home/user/checks`, this folder at `/home/user/122`, start the made-up house as its README says and serve a
+website against it on port 3100, cut the exports with `scripts/gate/export.mjs`, then `APP_OUT=<an export> TAG=<a name> node <script>`.
+`SHOT=1` keeps pictures, `READER=<a made-up reader>` signs one in.
+
+**The thumb** (`lib.mjs`, `Thumb`) is what these add. It rolls back as it lifts (`up(4)`), it trembles while it is held (`hold`), and it keeps
+its own time: a script's finger that waits for each answer is slowed by a heavy page, and its flick is no flick (`WAITS=1` brings that one back).
+
+| Script | What it does |
+|---|---|
+| `lib.mjs`, `open.mjs` | The thumb, the film (where a thing is drawn and where the finger is, at every frame), the cost of a move; how a reader opens each thing that is pulled |
+| `pull.mjs`, `queue1.sh`, `queue2.sh` | A sheet under a thumb: followed, caught on its way, drawn past its top, a small slow pull, its list, pulled from inside, a flick with a roll of 0, 4 and 8, one move four times slower |
+| `caught.mjs`, `box.mjs`, `body.mjs` | A sheet caught while it opens, and a second finger on it; the question box over a profile; flicks that begin on a sheet's words |
+| `drag-cost.mjs`, `flick.mjs`, `trace.mjs`, `try.mjs` | What one move of a sheet costs, on two exports side by side; a quick flick at every roll and at a slower processor; what the page hears of one pull; a copy of an export with one rule out |
+| `sideways.mjs`, `eras.mjs`, `slide.mjs` | Sliders and rows in a sheet, drawn sideways by a thumb that sinks on the way; the centuries' slider and where it takes the reader; every other slider |
+| `ends.mjs`, `two.mjs`, `after-turn.mjs`, `queue3.sh`, `queue4.sh` | The end of a page, seventeen ways |
+| `holds.mjs`, `holdmap.mjs`, `heldlog.mjs`, `gaps.mjs`, `words.mjs`, `ask.mjs` | A verse, a paragraph, a prayer held; where on the lines a hold is heard; words chosen and drawn wider; the card that asks for a chant |
+| `month.mjs`, `swipe.mjs`, `bellrow.mjs`, `rails.mjs` | The calendar's month, rows that are swept away, rows that go sideways |
+| `order.mjs`, `doors.mjs`, `doorfilm.mjs` | Things held and moved to another place |
+| `web.mjs`, `webcard.mjs`, `atlas.mjs`, `atlas2.mjs`, `beads.mjs` | A saint's web and its card, the councils' map and its wheel, the prayer rope |
+| `away.mjs`, `roll-bars.mjs` | The bars that step away and come back, read by slow drags with a roll |
+| `bar.mjs` | The bottom bar in every language, on both apps |
+| `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
