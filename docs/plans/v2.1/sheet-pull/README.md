@@ -33,3 +33,33 @@ A test holds both out: no `[style` inside any `:has()`, and no selector with a `
 ## What proves it
 
 On a new export, at his phone's measure: `node moves.mjs <web>` (no jump when it is caught, none at the start), `node costs.mjs <web> 4 "as built"` (tens of elements, about 1 ms, not hundreds), `node touch-one.mjs <web> /today /bible/john/1`, and the sheet held past its top with nothing under it. `<web>` is the export, or a built app's `assets/public`. Each takes under a minute.
+
+## Mended (Updates' builder, December 28; commits 345780080, aa42e3abe, c579b615c)
+
+**What changed**
+- **The lag.** The three `:has()` rules ask the picture's own mark, `data-carrying`, which `lib/ui/routeMotion.ts` already set and took away with the name. The first steps' button has a name, `ob-wf-on`.
+- **The jump.** `begin` reads where the sheet is drawn before it stops the motion, and starts there, the scrim with it. Let go without a pull, it goes on where it was going. Caught and pulled up, it is never sent away.
+- **The foot.** A sheet that stands on the screen's edge has its own ground under it (`data-sheet-grounded`, one rule in `app/globals.css`). The profile's card cuts what leaves it, so its ground is a shadow. A coloured profile and a question say which colour they end in.
+- **The thumb's roll.** A flick leaves at the speed the finger had before it rolled back, up to 8 px.
+
+**The numbers, at his phone's measure (434 by 964, a foot of 24), a quarter of this processor**
+
+| | Build 121 | Now |
+|---|---|---|
+| One pull, restyling in all | 5,614 ms | 266 ms |
+| One move of the finger | 31.5 ms, 404 elements | 1.8 ms, 19 elements |
+| One element moved by 1 px, on Today and in John 1 | 25 and 112 ms | 0 and 0 ms |
+| Caught on its way, in the same event (section 88, at 407 by 904) | 41 and 45 px off | 0 px |
+| A flick of 60 px, the thumb rolling back 0, 4, 8 px | leaves, stays, stays | leaves, leaves, leaves |
+
+`moves.mjs` still shows 10 to 21 px at a catch: that is the sheet's own way between the tool's two readings. Section 88 reads both in one event: 0. The scripts stand at his measure now, and `flicks.mjs` is new.
+
+**Held by** `cheapHas.test.ts`, `sheetHeld.test.ts` and `export-walk` section 88 (in the gate's `exportwalk-4`). On 121 the section says No in the four places it should.
+
+**What had to stay, looked at**
+- Pulled past its top by a finger: the bell (Night and Light), the Bibles' list, the commentary, a sheet on a tablet, the word's card. The foot is the sheet's own in each. The profile and a question: their own classes in the built stylesheet, drawn up by hand, not by a finger.
+- The carried pictures, stopped in their flight at 120 ms, there and back, beside 121: a plan's head, a collection's head, the reader from You to Profile. The same parts in the same times, and the same picture. **Your rule's head has no tile that carries into it today,** so there is no flight to see: at rest it is the same to a pixel, and its words answer the mark as they did.
+- The first steps' button: sections 46, 53, 86 and 87 pass.
+- `route-motion.mjs`: 39 of 50, and the same 11 No's word for word on 121's app code: old lines of the walk (it looks for the Hours where evening prayers stand now, and for Your rule's tiles). `profile-open-walk --check`: three No's, each also on 121, which has a fourth. The card stands ready some 0.7 s sooner.
+
+**Not looked at:** a real phone. An iPhone: read, and left. `onMove` lets the first 6 px by, so Safari may begin its own scroll; to stop it sooner would also stop the rows that go sideways, and it cannot be tried here. **For his iPhone walk: pull the bell's list down from its middle.** The Plus sheet, the journal's and the admin's menu were not opened; the first two are the bell's own component.

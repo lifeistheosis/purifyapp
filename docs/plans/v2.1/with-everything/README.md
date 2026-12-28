@@ -14,7 +14,8 @@ Kept by Updates' builder. Times are UTC.
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
 | 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, read to their end (below): nothing to mend. No app code goes on the branch until 2.1 is with the stores, but a mend from his walk and, at his yes, the fasts of January |
 | 5. The checker | **Yes to the apps**, December 28, 01:38 UTC, on that commit alone: `../gate-2-1-last.md`. The website: yes, and live |
-| 6. The store's builds | **Both made and read,** December 28: Android 121 (`../build-121.md`, run 52203809064) and the iPhone's 42 (`../build-42.md`, run 52203931727, with App Store Connect). Google's three numbers in 121 are 48.9, 49.5 and 49.3, each over 25. Neither is submitted. Next: he walks them |
+| 6. The store's builds | **Both made and read,** December 28: Android 121 (`../build-121.md`, run 52203809064) and the iPhone's 42 (`../build-42.md`, run 52203931727, with App Store Connect). Google's three numbers in 121 are 48.9, 49.5 and 49.3, each over 25. **Neither goes to a store:** his walk of 121 found three things (row 7) |
+| 7. His walk of 121 | **Three noes, all mended on the branch,** December 28: the sheet that lagged and jumped (`../sheet-pull/`), the next chapter that did not open under a thumb (`../pull-onward/`), the bottom bar a little bigger (note 65). The code: `aa42e3abe`. One export: 226.7 MB, 83.0 packed. Types 0, lint no error (27 old warnings), 19,842 unit tests passed. **Next: a fresh checker, then his typed yes in the Overseer's chat for 122 and 43.** No build is started before it |
 
 ## What was run on the named commit, and what was not
 

@@ -46,3 +46,17 @@ An iPhone springs back to the end by itself, so it may never show there: not tri
 Every finger in our walks should roll back 4 px as it lifts (`scripts/gate/`, `scripts/export-walk.mjs`), or the next fault of this kind passes too.
 
 *Not tried: a real phone, an iPhone, the live website in a phone's own browser, TalkBack.*
+
+## Mended (Updates' builder, December 28; commits aa42e3abe, c579b615c)
+
+**What changed**
+- `lib/reader/pullOnward.ts`: for a finger the end is 48 px deep and its own way counts (16 px up is a pull, more than 32 back calls it off, and going on from there takes it up again). One long drag goes on 120 px past the end, while it is held. A wheel and a key ask for the last 4 px, as before.
+- `lib/reader/usePullOnward.ts`: it hears where a finger lifts, since a phone that scrolls tells of a finger's moves only now and then. It follows the finger that came down last, with another at rest on the phone's edge.
+- `components/saints/KeepReading.tsx` uses that hook in place of its own copy. Its name, caption, hint and arrow are one button, 138 px high. Beside 121 it is drawn the same.
+- **A fault met on the way, mended:** while the end was held, a grey box flashed round "Titus 2" and over the line under it. The hook's mark, `data-held`, was also the name of the ring round a post held by a finger. It is `data-end-held` now. The live website has the fault too, and gets this with its next push.
+
+**The thirteen ways:** all as wanted for On the Mortality, Titus 1 and Nicaea's canons. Build 121: four are not, in each. In a council the source stands under the next one's name, so at the very end the name is over the screen: the tool brings it into view before it taps.
+
+**Held by** `pullOnward.test.ts` and `usePullOnward.test.ts` (on the old code ten of the hook's fail: six for the thumb, four for the mark's name) and `export-walk` section 89, the same thumb on the three pages.
+
+**Not tried:** a real phone, an iPhone, the live website in a phone's own browser, TalkBack.
