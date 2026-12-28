@@ -76,7 +76,7 @@ const WORDS: Record<string, string> = {
   Purify: "the app", Plus: "the membership", Pro: "the membership", EIKON: "the shop", Shop: "Purify Shop", Beta: "a release's name",
   // Companies, services and platforms.
   Google: "", Apple: "", Amazon: "", Discord: "", Stripe: "", Render: "", TikTok: "", Instagram: "", YouTube: "", X: "",
-  Windows: "", Android: "", iPhone: "", Chrome: "", Edge: "", Firefox: "", eBible: "", Biblica: "",
+  Windows: "", iPhone: "", Chrome: "", Edge: "", Firefox: "", eBible: "", Biblica: "",
   Play: "Google's store, as a Serbian line names it (\"Play продавница\")",
   // Churches, editions, sources and people, by their own names.
   OCA: "the Orthodox Church in America's own initials", Nestle: "an edition", "Ante-Nicene": "a series' title", Schaff: "an editor", Wace: "an editor",
@@ -87,7 +87,8 @@ const WORDS: Record<string, string> = {
   // Keys, and the marks on them.
   Enter: "", Esc: "", esc: "", Escape: "", Cmd: "",
   // Numbers and formats: a Roman century, Strong's Greek numbers, date patterns.
-  IV: "a century in Roman numerals", G: "Strong's number for a Greek word (G{n})", H: "Strong's number for a Hebrew word (H{n}, 2.1)", "MM-DD": "a date pattern", "YYYY-MM-DD": "a date pattern",
+  IV: "a century in Roman numerals",
+  II: "a patriarch's number, as the Serbian Church writes it (Теодор II)", III: "a patriarch's number (Теофило III)", G: "Strong's number for a Greek word (G{n})", H: "Strong's number for a Hebrew word (H{n}, 2.1)", "MM-DD": "a date pattern", "YYYY-MM-DD": "a date pattern",
 };
 
 const LATIN = /[A-Za-zČĆŽŠĐčćžšđé]+(?:-[A-Za-zČĆŽŠĐčćžšđé]+)*/g;

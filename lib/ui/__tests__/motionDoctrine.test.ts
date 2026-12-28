@@ -171,8 +171,9 @@ describe("motion doctrine", () => {
       expect(still, `.${cls} needs an escape with animation: none`).toBeTruthy();
       expect(still!.at, `.${cls}'s escape comes after the rule it quiets`).toBeGreaterThan(last);
     }
-    // The phones still follow no motion setting (components/marketing/AppsSection.tsx).
-    const phones = fs.readFileSync(path.join(ROOT, "components/marketing/AppsSection.tsx"), "utf8");
+    // The phones still follow no motion setting (components/marketing/front/path/PathApp.tsx).
+    const phones = fs.readFileSync(path.join(ROOT, "components/marketing/front/path/PathApp.tsx"), "utf8");
+    expect(phones).toContain("useRise(stage)");
     expect(phones).not.toMatch(/from "@\/lib\/ui\/motion/);
     expect(phones).not.toMatch(/motion-reduce:|data-motion/);
   });

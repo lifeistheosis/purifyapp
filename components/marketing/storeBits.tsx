@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useId } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -15,10 +14,10 @@ import {
 } from "@/lib/marketing/storeRatings";
 
 /**
- * The pieces every "get the app" surface shares: the store buttons, their
- * real ratings, and the phone drawn around a screenshot. The front page's
- * apps section, its phone screens and the app pop-up (AppNudge) all use
- * these, so a store link or a rating is written once.
+ * The pieces every "get the app" surface shares: the store buttons and their
+ * real ratings. The front page (its opening, and front/path/PathApp.tsx) and
+ * the app pop-up (AppNudge) all use these, so a store link or a rating is
+ * written once.
  *
  * Plain buttons naming the store, not Apple's or Google's badge artwork: the
  * badges come with their own usage rules and files, and these read as part of
@@ -29,9 +28,6 @@ export const STORE_NAME: Record<StoreId, string> = {
   appStore: "App Store",
   googlePlay: "Google Play",
 };
-
-/** The status bar clock on the drawn phones, Apple's own convention. */
-const STATUS_TIME = "9:41";
 
 /** A store link. `solid` is the one to press; `outline` the alternative. */
 export function StoreButton({
@@ -186,69 +182,10 @@ function OtherStoreLink({ store, className }: { store: StoreId; className?: stri
   );
 }
 
-/** A phone drawn in CSS around a real screenshot of the app. */
-export function PhoneFrame({
-  src,
-  alt,
-  android,
-  priority,
-}: {
-  src: string;
-  alt: string;
-  android?: boolean;
-  priority?: boolean;
-}) {
-  return (
-    <div
-      data-mock-allow="palette mirror"
-      data-mock-why="a drawn phone around a picture of the app in English: dark as the phone is on every palette, and laid out as the picture inside it is in every language"
-      className={cn(
-        "relative overflow-hidden bg-[#0d0d0f] p-[9px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.65)] ring-1 ring-white/10",
-        android ? "rounded-[34px]" : "rounded-[44px]",
-      )}
-    >
-      {/* The screen: a status bar the camera sits in, as on a real phone,
-          then the screenshot whole. The screenshots are taken without one,
-          so without this strip the camera covered the app's own header. */}
-      <div
-        className={cn(
-          "relative aspect-[390/891] w-full overflow-hidden bg-[#101013]",
-          android ? "rounded-[26px]" : "rounded-[36px]",
-        )}
-      >
-        <div aria-hidden className="absolute inset-x-0 top-0 flex h-[5.3%] items-center justify-between px-[9%] font-sans text-[9px] font-semibold text-white/85">
-          <span>{STATUS_TIME}</span>
-          <span className="flex items-center gap-1">
-            <span className="flex items-end gap-[1.5px]">
-              <span className="h-[3px] w-[2px] rounded-[1px] bg-white/85" />
-              <span className="h-[5px] w-[2px] rounded-[1px] bg-white/85" />
-              <span className="h-[7px] w-[2px] rounded-[1px] bg-white/85" />
-            </span>
-            <span className="h-[7px] w-[13px] rounded-[2px] border border-white/70 p-[1px]">
-              <span className="block h-full w-[75%] rounded-[1px] bg-white/85" />
-            </span>
-          </span>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 aspect-[390/844]">
-          {/* unoptimized: the screenshots are already pre-sized WebP, 55 and
-              76 KB, and the local optimizer's first 256px encode of one of
-              them hung and held the page's load event (2026-09-26). */}
-          <Image src={src} alt={alt} fill unoptimized sizes="(min-width: 768px) 256px, 240px" className="object-cover object-top" priority={priority} />
-        </div>
-        {android ? (
-          <span aria-hidden className="absolute left-1/2 top-[1.4%] h-[2.6%] w-auto aspect-square -translate-x-1/2 rounded-full bg-black" />
-        ) : (
-          <span aria-hidden className="absolute left-1/2 top-[1%] h-[3.3%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
-        )}
-      </div>
-    </div>
-  );
-}
-
 /**
- * "premium" is the gold the desktop's apps section and the app pop-up have
- * always worn. "ink" follows the page's own ink (white on the dark palettes,
- * dark on Light), for surfaces that keep gold out, like the phone front page.
+ * "premium" is the gold the app pop-up has always worn. "ink" follows the
+ * page's own ink (white on the dark palettes, dark on Light), for surfaces
+ * that keep gold out, like the front page.
  */
 export type StarTone = "premium" | "ink";
 

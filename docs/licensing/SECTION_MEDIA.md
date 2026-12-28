@@ -266,3 +266,52 @@ A shared picture draws its artwork as large as it stays sharp, and where Commons
 | File | For | Work | Artist, as the page gives it | Date of the work | Licence, read 2026-12-06 | Source | The cut |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `covers/share/looks/trinity.v1.jpg` | The Trinity look of a shared verse, whose tile is `theology.v2.webp` above | The Holy Trinity, Tretyakov Gallery | Andrei Rublev | early 15th century | Public domain, as its page states | [Commons](https://commons.wikimedia.org/wiki/File:Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg), 3231 by 4000; Commons' 1920 copy | 1634 by 1277 at 141,416 of the 1920 copy: the tile's own view, measured on 684 matching points by `scripts/lib/find-cut.py`; each colour's mean and spread brought to the tile's, so the look is the one chosen; 701 KB |
+
+## The front page, under Learn
+
+Three pictures take turns there, one to each line on the Church
+(`lib/marketing/frontPath.ts`, `PATH_CHURCH`). All are cut to one frame by
+`scripts/art/front-path.mjs` into `public/front/`, at two widths, and nothing
+in them is made new: only the ground round the chalice is darkened.
+
+| Files | Work | Artist | Date | License | Source |
+| --- | --- | --- | --- | --- | --- |
+| `chalice.v1`, `chalice-2x.v1` | Chalice with Apostles Venerating the Cross, silver, partly gilded, from Kaper Koraon in Syria | Byzantine, unknown | Early 7th century | CC0 | [The Walters Art Museum, 57.636](https://art.thewalters.org/object/57.636/): the museum's own photograph, its white ground brought down to the page's night. The source is kept at `docs/brand/art/path/chalice.jpg` |
+| `evangelist.v1`, `evangelist-2x.v1` | Leaf from a Lectionary with St Matthew, tempera and gold on vellum | Anonymous, Constantinople | 1057 to 1063 | CC0 | [The Cleveland Museum of Art, J. H. Wade Fund, 1942.1512](https://clevelandart.org/art/1942.1512) |
+| `apostles.v1`, `apostles-2x.v1` | The Synaxis of the Twelve Apostles, the Pushkin Museum | Anonymous master of Constantinople | early 14th century | Public domain (PD-Art, PD-old-100-expired) | `public/history/media/council-of-jerusalem.v2.jpg`, `HISTORY_MEDIA.md` |
+
+The leaf was fetched on 2026-12-26 from the museum's own open access
+(`1942.1512_print.jpg`, 1536 by 1789, its largest; sha256 begins `c04d84d7`)
+and cut to 706 by 744 from 284px in and 494px down: the evangelist and his
+desk, and nothing of the painted columns round him or of the leaf's edge. The
+white marks on his sleeve and his desk are the painting's own, where the
+colour is lost. The cut is kept at `docs/brand/art/path/evangelist-matthew.jpg`.
+The museum says of the book that it was a lectionary, read in the services,
+given to the monastery of the Holy Trinity at Chalke in 1063.
+
+## The front page, the four Apostles
+
+Four icons stand under his question, one to each Apostle (`PATH_FOUR`, the
+same file), five wide and six tall, cut by the same script to 320 by 384. They
+are cut and made smaller, and nothing else.
+
+| Files | Work | Artist | Date | License | Source |
+| --- | --- | --- | --- | --- | --- |
+| `st-james.v1` | St. James, the brother of the Lord: a part of an icon of him with St. Florus and St. Laurus, State Russian Museum, St. Petersburg | Unknown; a Russian icon | 15th century | Public domain (PD-old-70) | [Commons](https://commons.wikimedia.org/wiki/File:Saints_Iacov,_Flor,_and_Lavr._State_Russian_Museum._St._Petersburg.jpg), crediting pravicon.com (icon 3168), 1244 by 1550, fetched on 2026-12-27 (sha256 begins `73f92612`) and cut to 330 by 396 from 456px in and 102px down. The cut is kept at `docs/brand/art/path/st-james.jpg` |
+| `st-peter.v1` | St. Peter, of the deesis row of Kirillo-Belozersk, board 08 | Anonymous Russian icon painter | 1497 | Public domain (PD-Russia-expired) | `public/covers/saints/apostle-peter.v1.jpg`, `SAINT_HEROES.md` |
+| `st-mark.v1` | St. Mark, wood and tempera, Central Russia, Museum of Christian Culture, St. Petersburg | Unknown Russian icon painter | Second half of the 18th century | Public domain | `public/covers/authors/apostle-mark.v1.jpg`, `COVER_ICONS.md` |
+| `st-andrew.v1` | St. Andrew, of the deesis row of Kirillo-Belozersk, board 15 | Anonymous Russian icon painter | 1497 | Public domain (PD-Russia-expired) | `public/covers/saints/apostle-andrew.v1.jpg`, `SAINT_HEROES.md` |
+
+Christ's icon over them is History's own file (`public/history/line/christ.v1`):
+Christ of the Vysotsky row, by a Byzantine master, 1387 to 1395, Tretyakov
+Gallery, Moscow. Public domain (PD-old).
+[Commons](https://commons.wikimedia.org/wiki/File:Christ_Pantocrator_from_Vysotsky_chin_(14c,_Tretyakov_gallery).jpg),
+1300 by 2031.
+
+## The front page, the rest
+
+| Files | Work | Artist | Date | License | Source |
+| --- | --- | --- | --- | --- | --- |
+| `st-clement.v1` | St. Clement of Rome: a part of the mosaic in the Cathedral of St. Sophia, Kyiv | Unknown mosaicist | 11th century | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Clemens_Romanus.jpg), the Google Art Project's photograph, 494 by 618, taken on 2026-12-26 (SHA-1 `399555ef1654e18a37024776339eb05a61078078`), kept as `docs/brand/art/path/st-clement.jpg`; the same as `clement-of-rome.jpg` in `lib/saints/iconRights.ts`. Cut at left 27, top 0, 440 by 550. It stands on the wall under Discover alone, since the site keeps no cover portrait of him |
+| `phone-paul.v1`, `phone-paul-2x.v1` | The app's own page of the Apostle Paul, in a plain phone body of our own | Purify | 2026-12-27 | Ours; the icon in it is `public/covers/saints/apostle-paul.v1.jpg`'s own (`SAINT_HEROES.md`) | A picture of the app's page, set in a body rendered in Blender from no maker's design (`docs/brand/art/path/phone-paul.webp`) |
+| `chanters.v2`, `chanters-2x.v2`, `door.v2`, `door-2x.v2` | Two chanters at a stand; a church with its door open | Purify | 2026-12 | Ours, chosen by him | `docs/brand/art/mist/`, `docs/plans/v2.1/suggestions/notes/64-front-page-rest/versions/door/` |

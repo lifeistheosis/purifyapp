@@ -1,167 +1,24 @@
-import Link from "next/link";
-import Image from "next/image";
-import { DesktopInstallCTA } from "@/components/pwa/DesktopInstallCTA";
 import { AppNav } from "@/components/nav/AppNav";
 import { Footer } from "@/components/layout/Footer";
 import { FrontOpening } from "@/components/marketing/front/FrontOpening";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { MadeOfStrip } from "@/components/marketing/MadeOfStrip";
-import { AppsSection } from "@/components/marketing/AppsSection";
-import { PhoneHome } from "@/components/marketing/phoneHome/PhoneHome";
-import { HomeSectionScroller } from "@/components/marketing/HomeSectionScroller";
+import { OpeningArrow } from "@/components/marketing/front/OpeningArrow";
+import { FrontPath } from "@/components/marketing/front/path/FrontPath";
 import { TodayMobileV3 } from "@/components/today/TodayMobileV3";
 import { MobileTabBar } from "@/components/nav/MobileTabBar";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getMessages, t } from "@/lib/i18n";
-import { numberToWordsCapitalized } from "@/lib/i18n/numberWords";
-import { SAINTS } from "@/lib/saints/saints";
 import { WebOnly, NativeOnly } from "@/components/platform/PlatformGate";
 import { LaunchLanguageGate } from "@/components/i18n/LaunchLanguageGate";
 import { LaunchFrame } from "@/components/native/LaunchFrame";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { OPEN_AT_FIRST_PAINT } from "@/lib/platform/launchFrame";
 import { getStoreProof } from "@/lib/marketing/storeRatingsLive";
-import { shownCite } from "@/lib/citations/shown";
-import { FRONT_VERSE, FRONT_VERSE_CITE } from "@/lib/marketing/frontVerse";
 import { appJsonLd } from "@/lib/seo/jsonld";
-
-// Single source of truth for the saints corpus size: derive it from the
-// data so the home copy can never drift from what /saints actually renders.
-const SAINT_COUNT = SAINTS.length;
-
-// The verse held on black, and the line under it that says where it
-// stands (1.8, lib/marketing/frontVerse.ts).
-const FRONT_VERSE_LINE = shownCite(FRONT_VERSE_CITE);
 
 // ISR so the live home-page surface (Today card, daily wisdom, season
 // banner, paschal greeting) refreshes daily without a redeploy.
 export const revalidate = 3600;
-
-// Four pillars, equal billing, Scripture, Saints, Calendar, Prayer.
-const features = [
- {
- title: "Read with the Fathers",
- body: "The Septuagint and the King James, the Greek beside the English, with the Fathers verse by verse across twenty-three books: Chrysostom on the Gospels and Epistles, Augustine on every psalm, Basil on the six days.",
- },
- {
- title: "Lives of the saints",
- body: `${numberToWordsCapitalized(SAINT_COUNT, "en")} profiles, with their writings to read in full, from Chrysostom and Athanasius to the Theotokos and the desert fathers.`,
- },
- {
- title: "The Sacred Calendar",
- body: "Every day of the Church's year, the saint and the fast, in the New and Old (Julian) reckoning. The whole menologion at a glance.",
- },
- {
- title: "Prayer that breathes",
- body: "The Morning and Evening Rules, the Jesus Prayer, and the prayers that have carried Christians for sixteen centuries.",
- },
-];
-
-const featuresDe = [
- {
- title: "Mit den Vätern lesen",
- body: "Die Septuaginta und die King-James-Bibel, das Griechische neben dem Englischen, mit dem heiligen Johannes Chrysostomus Vers für Vers über vierzehn Bücher des Neuen Testaments.",
- },
- {
- title: "Leben der Heiligen",
- body: `${numberToWordsCapitalized(SAINT_COUNT, "de")} Profile, mit ihren Schriften, ganz zu lesen, vom heiligen Chrysostomus und Athanasius bis zur Gottesgebärerin und den Wüstenvätern.`,
- },
- {
- title: "Der heilige Kalender",
- body: "Jeder Tag des Kirchenjahres, der Heilige und das Fasten, in der Neuen und Alten (Julianischen) Reckonung. Das ganze Menologion auf einen Blick.",
- },
- {
- title: "Gebet, das atmet",
- body: "Die Morgen- und Abendregel, das Jesusgebet und die Gebete, die die Christen seit sechzehn Jahrhunderten getragen haben.",
- },
-];
-
-// Two per pillar, Scripture, Saints, Calendar, Prayer.
-const categories: { label: string; href: string }[] = [
- { label: "The Gospel of John", href: "/bible/john/1" },
- { label: "The Psalter", href: "/bible/psalms/1" },
- { label: "Lives of saints", href: "/saints" },
- { label: "St. John Chrysostom", href: "/saints/john-chrysostom" },
- { label: "The Sacred Calendar", href: "/calendar" },
- { label: "Today", href: "/prayers/today" },
- { label: "Morning prayers", href: "/prayers/morning" },
- { label: "The Jesus Prayer", href: "/prayers/learning/jesus-prayer" },
-];
-
-const categoriesDe: { label: string; href: string }[] = [
- { label: "Das Evangelium nach Johannes", href: "/bible/john/1" },
- { label: "Der Psalter", href: "/bible/psalms/1" },
- { label: "Leben der Heiligen", href: "/saints" },
- { label: "Hl. Johannes Chrysostomus", href: "/saints/john-chrysostom" },
- { label: "Der heilige Kalender", href: "/calendar" },
- { label: "Heute", href: "/prayers/today" },
- { label: "Morgengebete", href: "/prayers/morning" },
- { label: "Das Jesusgebet", href: "/prayers/learning/jesus-prayer" },
-];
-
-const challenges: {
- eyebrow: string;
- title: string;
- body: string;
- href: string;
-}[] = [
- {
- eyebrow: "Sixteen centuries of reading",
- title: "Read the Gospel with Chrysostom",
- body: "Open the Gospel of John and the eighty-eight homilies of St. John Chrysostom read along with you, verse by verse, in the study rail.",
- href: "/bible/john/1",
- },
- {
- eyebrow: "40-day journey",
- title: "Great Lent with the Fathers",
- body: "Walk the great fast with the saints who shaped its services. Each Sunday names a Father; each week names a theme.",
- href: "/calendar",
- },
- {
- eyebrow: "The prayer of the heart",
- title: "Learn the Jesus Prayer",
- body: "A short prayer that has carried Orthodox Christians for sixteen centuries. Pray it in the breath; the bringing-back is half the work.",
- href: "/prayers/learning/jesus-prayer",
- },
-];
-
-const challengesDe: {
- eyebrow: string;
- title: string;
- body: string;
- href: string;
-}[] = [
- {
- eyebrow: "Sechzehn Jahrhunderte des Lesens",
- title: "Das Evangelium mit Chrysostomus lesen",
- body: "Schlag das Evangelium nach Johannes auf, und die achtundachtzig Homilien des heiligen Johannes Chrysostomus lesen mit dir, Vers für Vers, in der Studienspalte.",
- href: "/bible/john/1",
- },
- {
- eyebrow: "Vierzigtägige Reise",
- title: "Die große Fastenzeit mit den Vätern",
- body: "Geh das große Fasten mit den Heiligen, die seine Gottesdienste geprägt haben. Jeder Sonntag nennt einen Vater; jede Woche nennt ein Thema.",
- href: "/calendar",
- },
- {
- eyebrow: "Das Gebet des Herzens",
- title: "Lerne das Jesusgebet",
- body: "Ein kurzes Gebet, das orthodoxe Christen seit sechzehn Jahrhunderten getragen hat. Bete es im Atem; das Zurückbringen ist die halbe Arbeit.",
- href: "/prayers/learning/jesus-prayer",
- },
-];
-
-// Each section: full viewport min-height, snap-aligned, flex-centered.
-// pt offsets the 72px sticky navbar so content centers in the visible area.
-// Padding tightened ~20% as part of the v6.1.1 home polish (less shouty).
-const sectionBase =
- "snap-start min-h-[calc(100svh-72px)] md:[min-height:100dvh] flex items-center px-5 md:px-8 pt-8 md:pt-14 pb-8 md:pb-10";
-
-// Every section below is the computer's (768px and up). A phone has its own
-// front page since 1.8 (components/marketing/phoneHome), remade at the
-// owner's word of 2026-10-17, and these are hidden there.
-const desktopOnly = "max-md:hidden";
 
 export default async function Home() {
  // The stores' ratings and the chosen reviews, for both front pages: Apple's
@@ -170,19 +27,7 @@ export default async function Home() {
  // no server and leaves the website's front page out.
  const proof = IS_STATIC_EXPORT ? null : await getStoreProof();
  const locale = await getServerLocale();
- const isDe = locale === "de";
  const m = getMessages(locale);
- const homeFeatures = isDe ? featuresDe : features;
- // One custom illustration per pillar, keyed by index to homeFeatures:
- // Scripture (Fathers/LXX-KJV), saints, calendar, prayer.
- const featureIcons = [
- { src: "/fathers_widget_v2.png", alt: "" },
- { src: "/saint_widget_v2.png", alt: "" },
- { src: "/calendar_widget_v2.png", alt: "" },
- { src: "/pray_widget_v3.png", alt: "" },
- ];
- const homeCategories = isDe ? categoriesDe : categories;
- const homeChallenges = isDe ? challengesDe : challenges;
  return (
  <>
  {/* This document is the front door's. Inside the apps the shell hands it
@@ -245,175 +90,16 @@ export default async function Home() {
  <main className="flex-1">
  {/* The first screen, the same on a phone and on a computer: one great picture, one line, one
      button, and the day under them (2.1). */}
+ <div>
  <FrontOpening messages={m} locale={locale} />
+ <OpeningArrow />
+ </div>
 
- {/* PHONE (under 768px): its own front page after that, one story read top to
- bottom, with nothing snapping (1.8). Hidden from 768px. */}
- <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
-
- {/* FEATURES */}
- <section className={`${sectionBase} ${desktopOnly} md:bg-night`}>
- <div className="mx-auto max-w-[1240px] w-full">
- <div className="text-center max-w-[720px] mx-auto mb-7 md:mb-16">
- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
- {isDe ? "Warum Purify" : "Why Purify"}
- </p>
- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
- {isDe
- ? "Vier Säulen, ein stiller Ort."
- : "Four pillars, one quiet place."}
- </h2>
- </div>
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 md:gap-10">
- {homeFeatures.map((f, i) => {
- const icon = featureIcons[i] ?? featureIcons[0];
- return (
- <div key={f.title} className="text-center">
- <div className="mx-auto mb-4 h-18 w-18 flex items-center justify-center md:mb-6 md:h-48 md:w-48">
- <Image
- src={icon.src}
- alt={icon.alt}
- width={192}
- height={192}
- className="lm-invert h-18 w-18 object-contain md:h-48 md:w-48"
- />
- </div>
- <h3 className="font-sans text-lede font-semibold text-paper md:mb-3">
- {f.title}
- </h3>
- <p className="font-sans text-ui text-paper/70 leading-[1.55] md:max-w-[300px] md:mx-auto">
- {f.body}
- </p>
- </div>
- );
- })}
- </div>
- </div>
- </section>
-
- {/* THE APPS. Purify on iPhone and Android: both stores, their ratings,
-     and the app rising into view with the scroll. */}
- <AppsSection className={`${sectionBase} ${desktopOnly}`} ratings={proof.ratings} reviews={proof.reviews} />
-
- {/* SCRIPTURE: one verse held on white, like a page of the Bible open on
-            the table (his word, 2026-11-28: "make this places background white
-            rather than black"). The palette's own paper, with its night for the
-            ink; Light and every look set it on their own second ground instead
-            (lm-band, app/globals.css), where the page is already light or its own. */}
- <section className={`${sectionBase} ${desktopOnly} bg-paper text-night text-center lm-band`}>
- <div className="mx-auto max-w-[820px] w-full">
- <p lang="en" dir="ltr" className="font-serif text-title md:text-display-sm leading-[1.15] tracking-[-0.01em]">
- {`“${FRONT_VERSE.en}”`}
- </p>
- {/* 44 tall to the touch (it was 20, the line's own height), its words
-     where they stood: the box starts 12px higher and centres them. */}
- <Link
- href="/bible/nahum/1#v7"
- className="lm-ink-gold mt-4 inline-flex min-h-11 items-center font-sans text-caption font-semibold text-night/70 hover:text-night transition-colors underline-offset-4 hover:underline"
- >
- {/* The verse and its Bible, as every quotation of Scripture in the
-     app names them (1.8, lib/marketing/frontVerse.ts). */}
- {FRONT_VERSE_LINE?.kind === "scripture"
- ? `${t(m, `bible.books.${FRONT_VERSE_LINE.book}`)} ${FRONT_VERSE_LINE.reference}, ${t(m, FRONT_VERSE_LINE.translation === "kjv" ? "reading.collection.kjv" : "reading.collection.brenton")}`
- : "Nahum 1:7"}
- </Link>
- </div>
- </section>
-
- {/* CATEGORIES */}
- <section className={`${sectionBase} ${desktopOnly} bg-night`}>
- <div className="mx-auto max-w-[1240px] w-full">
- <div className="mb-12">
- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
- {isDe ? "Wo anfangen" : "Where to begin"}
- </p>
- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
- {isDe ? "Fang an, wo du stehst." : "Begin where you stand."}
- </h2>
- </div>
- <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
- {homeCategories.map((c) => (
- <Link
- key={c.label}
- href={c.href}
- className="block rounded-pill border border-paper/15 bg-paper/[0.04] px-5 py-4 font-sans text-ui font-medium text-paper text-center hover:bg-paper/10 hover:border-paper/30 transition-colors duration-150"
- >
- {c.label}
- </Link>
- ))}
- </div>
- </div>
- </section>
-
- {/* CHALLENGES */}
- <section className={`${sectionBase} ${desktopOnly} bg-night-soft`}>
- <div className="mx-auto max-w-[1240px] w-full">
- <div className="mb-12">
- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
- {isDe ? "Wege zu gehen" : "Paths to walk"}
- </p>
- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
- {isDe
- ? "Wo möchtest du anfangen?"
- : "Where would you like to begin?"}
- </h2>
- </div>
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
- {homeChallenges.map((ch) => (
- <Link
- key={ch.title}
- href={ch.href}
- className="lm-card group block rounded-[28px] p-8 ring-1 ring-inset ring-paper/10 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.5)] transition-transform motion-reduce:transition-none duration-200 hover:-translate-y-0.5"
- style={{
- background:
- "radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.06) 0%, transparent 55%), linear-gradient(155deg, #26262b 0%, #1a1a1d 60%, #151518 100%)",
- }}
- >
- <p className="font-sans text-caption font-semibold text-gold/85 mb-4">
- {ch.eyebrow}
- </p>
- <h3 className="font-sans text-lede md:text-lede font-semibold text-paper mb-3">
- {ch.title}
- </h3>
- <p className="font-sans text-ui text-paper/65 leading-[1.6] mb-5">
- {ch.body}
- </p>
- <span className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/75 group-hover:text-gold transition-colors">
- {isDe ? "Anfangen" : "Begin"}
- <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
- </span>
- </Link>
- ))}
- </div>
- </div>
- </section>
-
- {/* What we are made of */}
- <MadeOfStrip className={desktopOnly} />
-
- {/* FINAL CTA. */}
- <section className={`${sectionBase} ${desktopOnly} bg-night`}>
- <div className="mx-auto max-w-[1100px] w-full">
- <h2 className="font-sans text-heading md:text-display lg:text-display-lg font-bold text-paper leading-[1.02] tracking-[-0.03em]">
- {isDe ? "Purify öffnen." : "Open Purify."}
- </h2>
- <p className="mt-5 font-serif text-ui md:text-lede text-paper/75 leading-[1.6] max-w-[640px]">
- {isDe
- ? "Fang an, wo du stehst, bei einem Gebet, beim Heiligen des Tages, bei einem Vers des Evangeliums."
- : "Begin where you stand, at a prayer, at the saint of the day, at a verse of the Gospel."}
- </p>
- <div className="mt-10">
- <DesktopInstallCTA variant="inverse" className="text-body" offerInstall={false}>
- {isDe ? "Purify öffnen" : "Open Purify"}
- </DesktopInstallCTA>
- </div>
- </div>
- </section>
+ {/* Under it, each of the five words the title says opens onto the real thing, and a visitor uses it
+     here (2.1). */}
+ <FrontPath messages={m} locale={locale} ratings={proof.ratings} reviews={proof.reviews} />
  </main>
  <Footer />
- {/* One-tap "next section" control; advances the full-viewport home
- panels one at a time and flips to back-to-top at the end. */}
- <HomeSectionScroller />
  </WebOnly>
  )}
  {/* PWA install prompt: web-only behavior, self-hides inside the app. */}

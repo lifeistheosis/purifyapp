@@ -768,7 +768,7 @@ export function gateInPage() {
           // before. With motion reduced EIKON's story stands still (app/globals.css, the arbiter's call
           // of 2026-11-14), so in the reduced pass a scroll-driven move is a fault like any other. The
           // one scroll-driven motion kept on with motion reduced, at the owner's word of 2026-09-27, is
-          // the front page's phones (components/marketing/AppsSection.tsx), which only the website
+          // the front page's phones (components/marketing/front/path/PathApp.tsx), which only the website
           // draws: the export never renders them (app/page.tsx), so no walk here reads them.
           if (typeof d !== "number") {
             const seen = (s.progress ??= new WeakMap());

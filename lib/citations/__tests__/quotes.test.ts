@@ -37,7 +37,6 @@ import { resolveCitation } from "@/lib/citations/resolve";
 import { shownCite } from "@/lib/citations/shown";
 import { ACCOUNT_QUOTES, HIDDEN_ACCOUNT_QUOTES } from "@/lib/councils/accountQuotes";
 import { COUNCILS, getCouncil } from "@/lib/councils/councils";
-import { FRONT_VERSE, FRONT_VERSE_CITE } from "@/lib/marketing/frontVerse";
 import { LOCALES } from "@/lib/i18n/locales";
 import { HERESY_QUOTES, HIDDEN_HERESY_QUOTES } from "@/lib/heresies/accountQuotes";
 import { HERESIES } from "@/lib/heresies/heresies";
@@ -480,18 +479,6 @@ describe("a quotation in a book's Before you read", () => {
     const page = fs.readFileSync(path.join(ROOT, "app/(app)/bible/[book]/[chapter]/page.tsx"), "utf8");
     expect(page).toContain("loadIntroQuotes(book)");
     expect(page).toContain("introSources={introSources}");
-  });
-});
-
-describe("the verse on the front page", () => {
-  it("is the app's own Bible's words, word for word, and names its verse and Bible", () => {
-    // Brenton's Nahum 1:7 since the owner's word of 2026-10-18; the page held a modern wording before.
-    expect(FRONT_VERSE_CITE.kind).toBe("scripture");
-    expect(check(FRONT_VERSE.en, FRONT_VERSE_CITE)).toBeNull();
-    expect(shownCite(FRONT_VERSE_CITE)).toMatchObject({ kind: "scripture", reference: "1:7", translation: "brenton" });
-    const page = fs.readFileSync(path.join(ROOT, "app/page.tsx"), "utf8");
-    expect(page).toContain("FRONT_VERSE.en");
-    expect(page).toContain('"reading.collection.brenton"');
   });
 });
 
