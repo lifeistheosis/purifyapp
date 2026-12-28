@@ -253,6 +253,27 @@ describe("a prayer over Today is that prayer still", () => {
   });
 });
 
+describe("a line held in the prayer (the checker's find 18, December 28, 2026)", () => {
+  const pill = read("components/native/PressToCopy.tsx");
+
+  it("one press closes one thing: the pill, and only then the prayer", () => {
+    // Both by the lists where the last thing opened takes the press, as the prayer's own screen does.
+    expect(pill).toContain("useAndroidBack(open && PRAYER_SCREEN, close);");
+    expect(pill).toContain("useEscape(open && PRAYER_SCREEN, close);");
+  });
+
+  it("the finger that goes on has the prayer, and the pill goes; a tap beside it does nothing else", () => {
+    expect(pill).toContain('setInPrayer(block.closest("[data-prayer-screen]") !== null);');
+    expect(pill.match(/\(inPrayer \? " pointer-events-none" : ""\)/g)).toHaveLength(2);
+    expect(pill).toContain("hasDrifted(from, { x: e.touches[0].clientX, y: e.touches[0].clientY })) close();");
+    expect(pill).toMatch(/if \(pill\.current\?\.contains\(e\.target as Node\)\) return;\s+e\.preventDefault\(\);\s+e\.stopPropagation\(\);/);
+  });
+
+  it("a quote's way back is to the prayer, at its words", () => {
+    expect(pill).toContain('if (inPrayer) prayerLeft(held.current?.closest("[data-step]")?.id);');
+  });
+});
+
 describe("the page's own scroll, which every other reader still uses", () => {
   it("hears the window, and stops", () => {
     const heard: [string, unknown, unknown][] = [];

@@ -230,7 +230,10 @@ describe("the pill", () => {
 
   it("does nothing in a browser, and never stands in a scroll's way", () => {
     expect(host).toMatch(/if \(!isNativeClient\(\)\) return;/);
-    expect(host).not.toMatch(/preventDefault\(/);
+    // One thing alone is ever held back: a tap beside the pill over a prayer's own screen (2.1). Never a finger's way.
+    expect(host.match(/preventDefault\(/g)).toHaveLength(1);
+    expect(host).toMatch(/const onTap = \(e: MouseEvent\) => \{[^}]*?e\.preventDefault\(\);/);
+    expect(host).toContain('document.addEventListener("click", onTap, true);');
     for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
       expect(host, type).toMatch(new RegExp(`addEventListener\\("${type}", \\w+, \\{ passive: true \\}\\)`));
     }
