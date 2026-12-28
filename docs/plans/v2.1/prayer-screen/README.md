@@ -2,7 +2,7 @@
 
 **His word, December 28, 2026, 06:10 UTC, on Android 121:** "rather then making begin do a small scroll down. make a nice smooth animation when you click begin and it makes a dedicated pop up to start the prayer rather then a all in one page scroll screen", and "the begin should automatically lead you to the dedicated pop up to start the prayer rather then another "begin" screen".
 
-**Where it stands.** He asked for variants, and four are with him since 06:27 UTC: `variants/` (A before the icon, B the night sky, C only the words, D one prayer at a time). This page holds the first drawing, `sheet.jpg`, and **how it is built, whichever he picks** (below). What the first drawing says of the still page, the bar, the movement, the end and Back stands under all four. No app code before his yes.
+**Where it stands.** He asked for variants, and four went to him at 06:27 UTC: `variants/` (A before the icon, B the night sky, C only the words, D one prayer at a time). **He picked C at 15:48 UTC, and it is being built** behind the one switch, off until it is proven. This page holds the first drawing, `sheet.jpg`, and **how it is built** (below). What the first drawing says of the still page, the bar, the movement, the end and Back stands under C.
 
 Drawn over build 121's own pages at his phone's measure (`draw.mjs`). `checkMock` passes with pixels on the page, the first line and the end, on every palette worn.
 
@@ -56,7 +56,7 @@ The arrow, a pull down from the top of the prayer, or the phone's Back: the same
 
 ## How it is built
 
-Read in the code on December 28, 2026, and measured on build 121. Nothing below is built.
+Read in the code on December 28, 2026, and measured on build 121, before anything was built.
 
 ### Where it lives: a state, not an address
 

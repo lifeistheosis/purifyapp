@@ -6,8 +6,7 @@ import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { spaceIsThePages, spaceMove } from "@/lib/prayers/spaceKey";
 import { scrollBehavior } from "@/lib/ui/motion";
 import { scrollsPage } from "@/lib/ui/ownScroll";
-import { gliding, goToReadingPlace, visibleBand } from "@/lib/ui/readingPlace";
-import { notePageMoved } from "@/lib/ui/scrollAway";
+import { PAGE_SCROLL, gliding, goToReadingPlace, type Scroll } from "@/lib/ui/readingPlace";
 
 /**
  * Space begins a prayer, and each press glides to the next part; Shift and Space goes back (2.1, his note 2 of
@@ -18,9 +17,13 @@ import { notePageMoved } from "@/lib/ui/scrollAway";
  * Space in a field, on a button or in an open window does its own job, and so it does with Control, Alt or the Command
  * key. Held down it goes one part on and stops there: a rule never runs past its reader. Past the end of the rule Space
  * is the browser's again.
+ *
+ * `scroll` is what the words scroll in, as in useLitLine. The prayer's own screen is an open window too, and Space is
+ * its own there: only a window that does not hold the words takes the press away from them.
  */
-export function useSpaceKey(ref: RefObject<HTMLElement | null>) {
+export function useSpaceKey(ref: RefObject<HTMLElement | null>, scroll: Scroll | null = PAGE_SCROLL) {
   useEffect(() => {
+    if (!scroll) return;
     // Where the last press is taking the page, while it is still on its way there: a second press goes on from there.
     let goal: number | null = null;
     const letGo = () => {
@@ -32,20 +35,20 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>) {
       // Home, an arrow, Page Down: the reader's own hand too.
       if (e.key !== " " && scrollsPage(e.key, e.target as HTMLElement | null)) letGo();
       if (e.key !== " " || !root || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!spaceIsThePages(e.target instanceof Element ? e.target : null) || document.querySelector('[aria-modal="true"]')) return;
+      if (!spaceIsThePages(e.target instanceof Element ? e.target : null) || windowOver(root)) return;
 
-      const here = window.scrollY;
+      const here = scroll.y();
       const found = [...root.querySelectorAll<HTMLElement>("[data-step] [data-line]")];
       const end = root.querySelector("[data-rule-end]");
       const move = spaceMove({
         lines: found.map((line) => {
-          const box = line.getBoundingClientRect();
+          const box = scroll.spanOf(line);
           return { top: box.top + here, bottom: box.bottom + here, step: line.closest("[data-step]")?.id ?? "" };
         }),
-        end: end ? end.getBoundingClientRect().top + here : null,
-        band: visibleBand(),
+        end: end ? scroll.spanOf(end).top + here : null,
+        band: scroll.band(),
         y: goal !== null && gliding() ? goal : here,
-        foot: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+        foot: scroll.foot(),
         back: e.shiftKey,
       });
       if (!move) return;
@@ -54,21 +57,20 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>) {
 
       switch (move.to) {
         case "part":
-          goal = goToPrayer(move.step);
+          goal = goToPrayer(move.step, { scroll });
           break;
         case "line":
-          goal = goToReadingPlace(found[move.line], { align: "top" });
+          goal = goToReadingPlace(found[move.line], { align: "top", scroll });
           break;
         case "within":
-          goal = goToReadingPlace(found[move.line], { align: "top", into: move.into });
+          goal = goToReadingPlace(found[move.line], { align: "top", into: move.into, scroll });
           break;
         case "end":
-          if (end) goal = goToReadingPlace(end, { align: "place" });
+          if (end) goal = goToReadingPlace(end, { align: "place", scroll });
           break;
         case "head":
           goal = null;
-          notePageMoved();
-          window.scrollTo({ top: 0, behavior: scrollBehavior() });
+          scroll.go(0, scrollBehavior());
           break;
       }
     };
@@ -82,5 +84,10 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>) {
       window.removeEventListener("wheel", letGo);
       window.removeEventListener("pointerdown", letGo);
     };
-  }, [ref]);
+  }, [ref, scroll]);
+}
+
+/** Whether a window is open that does not hold the words: the press is its own. */
+function windowOver(words: HTMLElement): boolean {
+  return [...document.querySelectorAll('[aria-modal="true"]')].some((open) => !open.contains(words));
 }

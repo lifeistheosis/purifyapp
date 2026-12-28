@@ -35,12 +35,14 @@ import {
   bandOf,
   beyondGlide,
   blockAt,
+  gliding,
   goToReadingPlace,
   heldPlace,
   holdAtReadingPlace,
   inReadingZone,
   placeIn,
   readScreen,
+  screenScroll,
   shiftToReadingPlace,
   spanOf,
   visibleBand,
@@ -313,14 +315,14 @@ afterEach(() => {
   motion.reduce = false;
 });
 
-describe("measuring the screen", () => {
-  const bible: Piece[] = [
-    { edge: "top", rect: PLATES },
-    { edge: "bottom", rect: TAB_BAR },
-    { edge: "bottom", rect: MINI_PLAYER },
-    { edge: "bottom", rect: PILL },
-  ];
+const bible: Piece[] = [
+  { edge: "top", rect: PLATES },
+  { edge: "bottom", rect: TAB_BAR },
+  { edge: "bottom", rect: MINI_PLAYER },
+  { edge: "bottom", rect: PILL },
+];
 
+describe("measuring the screen", () => {
   it("measures the marked pieces on screen, with the phone's edges", () => {
     stubScreen({ width: 401, marked: bible });
     expect(readScreen()).toEqual(BIBLE);
@@ -377,6 +379,62 @@ describe("measuring the screen", () => {
   });
 });
 
+// A screen that stands over the page and scrolls inside itself (2.1, his note 83: the prayer in a screen of its own).
+describe("a screen over the page", () => {
+  const HEIGHT = 900;
+  const own = (height: number): Span => ({ top: height * 0.22, bottom: height * 0.77 });
+
+  /** A screen drawn `down` px from its place (it is moving), scrolled to `y`, holding `tall` px of words. */
+  function screen({ y = 0, down = 0, tall = 5000 } = {}) {
+    const asked: ScrollToOptions[] = [];
+    const heard: string[] = [];
+    const el = {
+      scrollTop: y,
+      clientHeight: HEIGHT,
+      scrollHeight: tall,
+      getBoundingClientRect: () => ({ top: down, bottom: down + HEIGHT, width: 434, height: HEIGHT }),
+      scrollTo: (to: ScrollToOptions) => asked.push(to),
+      addEventListener: (type: string) => heard.push(`+${type}`),
+      removeEventListener: (type: string) => heard.push(`-${type}`),
+    };
+    return { asked, heard, scroll: screenScroll(el as unknown as HTMLElement, own) };
+  }
+
+  it("sets a line over its own band's middle, and never moves the page under it", () => {
+    const { scrolls } = stubScreen({ width: 407, marked: bible });
+    const { asked, scroll } = screen({ y: 300 });
+    const to = goToReadingPlace(block({ top: 800, bottom: 830 }), { align: "top", scroll });
+    expect(to).toBeCloseTo(300 + 800 - (HEIGHT * (0.22 + 0.55 * LIT_AT) - HAIR_PX));
+    expect(asked).toEqual([{ top: to, behavior: "smooth" }]);
+    expect(scrolls).toEqual([]);
+  });
+
+  it("reads the same while it is still rising, since it is measured from its own top", () => {
+    stubScreen({ width: 408, marked: bible });
+    const still = screen({ y: 300 });
+    const rising = screen({ y: 300, down: 240 });
+    expect(rising.scroll.spanOf(block({ top: 1040, bottom: 1070 }))).toEqual(still.scroll.spanOf(block({ top: 800, bottom: 830 })));
+    expect(rising.scroll.band()).toEqual(own(HEIGHT));
+  });
+
+  it("stops at its own ends, and is still gliding until its own scroll has come there", () => {
+    stubScreen({ width: 409, marked: bible });
+    const { asked, scroll } = screen({ y: 4000, tall: 5000 });
+    expect(scroll.foot()).toBe(4100);
+    expect(goToReadingPlace(block({ top: 890, bottom: 895 }), { align: "top", scroll })).toBe(4100);
+    expect(asked[0].top).toBe(4100);
+    expect(gliding()).toBe(true);
+    goToReadingPlace(block({ top: 890, bottom: 895 }), { align: "top", scroll, smooth: false });
+    expect(gliding()).toBe(false);
+  });
+
+  it("hears its own scroll and lets it go", () => {
+    const { heard, scroll } = screen();
+    scroll.onScroll(() => {})();
+    expect(heard).toEqual(["+scroll", "-scroll"]);
+  });
+});
+
 // The places that take the reader somewhere go to the reading place, and the
 // bars they keep clear of are marked.
 
@@ -394,7 +452,7 @@ describe("the places that go somewhere", () => {
     "components/bible/VerseFocusFlash.tsx": /goToReadingPlace\(flashed\)/,
     "components/prayers/PrayerRuleReader.tsx": /goToPrayer\(first\.id\)/,
     "components/prayers/mine/MyRuleReader.tsx": /goToPrayer\(id, \{ smooth: false \}\)/,
-    "components/prayers/service/useLitLine.ts": /goToReadingPlace\(step\.querySelector\("\[data-line\]"\) \?\? title \?\? step, \{ smooth, align: "top" \}\)/,
+    "components/prayers/service/useLitLine.ts": /goToReadingPlace\(step\.querySelector\("\[data-line\]"\) \?\? title \?\? step, \{ smooth, align: "top", scroll \}\)/,
   };
 
   it("use the shared reading place", () => {
@@ -415,7 +473,7 @@ describe("the places that go somewhere", () => {
 
   it("light the line being prayed where Begin stands it, over the band's middle (build 97 note 1)", () => {
     const lit = code("components/prayers/service/useLitLine.ts");
-    expect(lit).toContain("const band = visibleBand();");
+    expect(lit).toContain("const band = scroll.band();");
     expect(lit).toContain("const place = y + placeIn(band, litShare(band.bottom - band.top, left)) + ON_PLACE_PX;");
     expect(lit).not.toMatch(/READING_PLACE|\bconst PLACE\b|view \* \(PLACE/);
   });

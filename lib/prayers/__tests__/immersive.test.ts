@@ -119,7 +119,7 @@ describe("the line being prayed lit, the rest dim", () => {
     expect(lit).toContain('step.dataset.praying = ""');
     expect(lit).toContain("delete praying.dataset.praying");
     // One engine: still the scroll, the marks still behind the motion switch.
-    expect(lit).toContain('addEventListener("scroll", schedule, { passive: true })');
+    expect(lit).toContain("scroll.onScroll(schedule)");
     expect(lit).toContain("const mark = !reduced;");
     expect(lit).toContain("if (step && mark) step.dataset.praying = \"\";");
   });

@@ -187,7 +187,8 @@ describe("the page, as it is written", () => {
 
   it("clicks in the frame the line is lit, from the line lit, never for the one the page opened on (build 97 note 1)", () => {
     const hook = code("components/prayers/service/useLitLine.ts");
-    expect(hook).toContain('window.addEventListener("scroll", schedule, { passive: true });');
+    // The scroll it hears is the page's, or the prayer's own screen's (lib/ui/readingPlace.ts, Scroll).
+    expect(hook).toContain("const quiet = scroll.onScroll(schedule);");
     expect(hook).toContain("if (!frame) frame = requestAnimationFrame(update);");
     // One frame: the line over the middle is found, lit, and asked about the click, in that order.
     const update = hook.slice(hook.indexOf("const update = () => {"), hook.indexOf("const schedule = () => {"));

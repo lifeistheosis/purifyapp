@@ -190,7 +190,7 @@ describe("a prayer page", () => {
     expect(lit).toContain("const mark = !reduced;");
     expect(lit).toContain("if (step && mark) step.dataset.praying = \"\";");
     expect(lit).toContain("if (line && mark) {");
-    expect(lit).toContain('addEventListener("scroll", schedule, { passive: true })');
+    expect(lit).toContain("scroll.onScroll(schedule)");
     const css = read("app/globals.css");
     expect(css).toContain(':where([data-motion="full"]) [data-prayer-reader][data-following] [data-line] {');
     expect(css).toContain(':where([data-motion="full"]) [data-prayer-reader][data-following] [data-line][data-lit] {');

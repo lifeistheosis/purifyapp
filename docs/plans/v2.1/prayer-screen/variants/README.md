@@ -1,6 +1,8 @@
 # Four designs for the screen the prayer is prayed in
 
-**His words, December 28, 2026, on Android 121:** "just make a variant design rather than a goal and text reply back with image mock ups" (06:14 UTC) and "I don't like the background design while you pray can we make variants" (06:16 UTC). Sent to him 06:27 UTC. **Waiting for his pick.** No app code before it.
+**His words, December 28, 2026, on Android 121:** "just make a variant design rather than a goal and text reply back with image mock ups" (06:14 UTC) and "I don't like the background design while you pray can we make variants" (06:16 UTC). Sent to him 06:27 UTC.
+
+**His pick, December 28, 2026, 15:48 UTC: "C".** Only the words. Asked by the Overseer "Which one do you want: A, B, C or D?", and typed by him in that chat. It is built from here on, by `../README.md`, "How it is built". A, B and D are kept on this page and not built.
 
 What he does not like is the grey cloud of light behind the words (`components/prayers/service/PrayerLight.tsx`, `.prayer-light` in `app/globals.css`). It goes in all four, and so does the lit line's soft glow: his rule of December 26, no glow.
 

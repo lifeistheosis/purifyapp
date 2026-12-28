@@ -270,29 +270,92 @@ export function visibleBand(around?: Element | null): Span {
 }
 
 /**
+ * What a page's words scroll in (2.1, his note 83: the prayer in a screen of
+ * its own): the page itself (PAGE_SCROLL, what everything here uses unless it
+ * is told another), or a screen that stands over the page and scrolls inside
+ * itself (screenScroll). Every measure is from the top of what is seen, and
+ * `y` is how far it has been scrolled.
+ */
+export type Scroll = {
+  y: () => number;
+  /** How much of it is seen at once. */
+  height: () => number;
+  /** How far it can be scrolled. */
+  foot: () => number;
+  /** Where an element stands in what is seen. */
+  spanOf: (el: Element) => Span;
+  /** The part of it the reader sees the words through. */
+  band: () => Span;
+  go: (top: number, behavior: ScrollBehavior) => void;
+  /** Hears each scroll; answers the way to stop. */
+  onScroll: (hear: () => void) => () => void;
+};
+
+/** The page's own scroll: the window's. */
+export const PAGE_SCROLL: Scroll = {
+  y: () => window.scrollY,
+  height: () => window.innerHeight,
+  foot: () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+  spanOf: (el) => el.getBoundingClientRect(),
+  band: () => visibleBand(),
+  go: (top, behavior) => {
+    // The page's own move, never the reader's, even just after a tap (lib/ui/scrollAway.ts).
+    notePageMoved();
+    window.scrollTo({ top, behavior });
+  },
+  onScroll: (hear) => {
+    window.addEventListener("scroll", hear, { passive: true });
+    return () => window.removeEventListener("scroll", hear);
+  },
+};
+
+/**
+ * The scroll of a screen that stands over the page. `band` says which part of
+ * its height the words are read in: the page's bars are under it and count
+ * for nothing. Measured from its own top, so it reads the same while the
+ * screen itself is moving.
+ */
+export function screenScroll(el: HTMLElement, band: (height: number) => Span): Scroll {
+  return {
+    y: () => el.scrollTop,
+    height: () => el.clientHeight,
+    foot: () => Math.max(0, el.scrollHeight - el.clientHeight),
+    spanOf: (child) => {
+      const top = el.getBoundingClientRect().top;
+      const box = child.getBoundingClientRect();
+      return { top: box.top - top, bottom: box.bottom - top };
+    },
+    band: () => band(el.clientHeight),
+    go: (top, behavior) => el.scrollTo({ top, behavior }),
+    onScroll: (hear) => {
+      el.addEventListener("scroll", hear, { passive: true });
+      return () => el.removeEventListener("scroll", hear);
+    },
+  };
+}
+
+/**
  * Scrolls the page so what it is given stands at the reading place (several
  * elements stand there together: a range of verses). Smooth unless asked
  * otherwise or Purify's motion setting is off. `band` is one measured a
  * moment ago, to save measuring twice. `into` is how far into it to go, for a
- * line taller than the screen. Answers where the page is going, or null when
+ * line taller than the screen. `scroll` is what scrolls, the page unless a
+ * screen over it is named. Answers where the page is going, or null when
  * there is nothing to go to.
  */
 export function goToReadingPlace(
   target: Element | readonly Element[],
-  { smooth = true, align = "auto", band, into = 0 }: { smooth?: boolean; align?: Align; band?: Span; into?: number } = {},
+  { smooth = true, align = "auto", band, into = 0, scroll = PAGE_SCROLL }: { smooth?: boolean; align?: Align; band?: Span; into?: number; scroll?: Scroll } = {},
 ): number | null {
   if (typeof window === "undefined") return null;
   const list: readonly Element[] = Array.isArray(target) ? target : [target as Element];
-  const block = spanOf(list.map((el) => el.getBoundingClientRect()));
+  const block = spanOf(list.map((el) => scroll.spanOf(el)));
   if (!block) return null;
-  const shift = shiftToReadingPlace(band ?? visibleBand(), block, align) + into;
-  const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const top = Math.min(end, Math.max(0, window.scrollY + shift));
+  const shift = shiftToReadingPlace(band ?? scroll.band(), block, align) + into;
+  const top = Math.min(scroll.foot(), Math.max(0, scroll.y() + shift));
   const glides = smooth && !prefersReducedMotion();
-  glide = glides && Math.abs(window.scrollY - top) > 1 ? { top, until: performance.now() + GLIDE_MS } : null;
-  // The page's own move, never the reader's, even just after a tap (lib/ui/scrollAway.ts).
-  notePageMoved();
-  window.scrollTo({ top, behavior: glides ? "smooth" : "auto" });
+  glide = glides && Math.abs(scroll.y() - top) > 1 ? { top, until: performance.now() + GLIDE_MS, scroll } : null;
+  scroll.go(top, glides ? "smooth" : "auto");
   return top;
 }
 
@@ -357,7 +420,7 @@ export function onLanded(hear: () => void): () => void {
 /** The longest a glide to the reading place is waited for (a reader's own touch can stop it short). */
 export const GLIDE_MS = 2000;
 
-let glide: { top: number; until: number } | null = null;
+let glide: { top: number; until: number; scroll: Scroll } | null = null;
 
 /**
  * True while the page glides to where goToReadingPlace sent it (Gate 3c,
@@ -368,7 +431,7 @@ let glide: { top: number; until: number } | null = null;
  */
 export function gliding(): boolean {
   if (!glide || typeof window === "undefined") return false;
-  if (performance.now() > glide.until || Math.abs(window.scrollY - glide.top) <= 1) glide = null;
+  if (performance.now() > glide.until || Math.abs(glide.scroll.y() - glide.top) <= 1) glide = null;
   return glide !== null;
 }
 

@@ -137,14 +137,16 @@ describe("the prayer pages", () => {
   });
 
   it("move as Begin moves them, with no glide where motion is off, and never run on under a key held down", () => {
-    expect(hook).toMatch(/goToPrayer\(move\.step\)/);
-    expect(hook).toMatch(/goToReadingPlace\(end, \{ align: "place" \}\)/);
-    expect(hook).toMatch(/scrollTo\(\{ top: 0, behavior: scrollBehavior\(\) \}\)/);
+    expect(hook).toMatch(/goToPrayer\(move\.step, \{ scroll \}\)/);
+    expect(hook).toMatch(/goToReadingPlace\(end, \{ align: "place", scroll \}\)/);
+    expect(hook).toMatch(/scroll\.go\(0, scrollBehavior\(\)\)/);
     expect(hook).not.toMatch(/behavior: "smooth"/);
     expect(hook).toMatch(/if \(e\.repeat\) return;/);
     // The reader's own hand (a wheel, a press, Home) lets go of where the last glide was going.
     expect(hook).toMatch(/if \(e\.key !== " " && scrollsPage\(e\.key, .*\)\) letGo\(\);/);
+    // An open window takes the press, but the one that holds the words: the prayer's own screen (2.1, note 83).
     expect(hook).toMatch(/\[aria-modal="true"\]/);
+    expect(hook).toMatch(/\.some\(\(open\) => !open\.contains\(words\)\)/);
     expect(hook).toMatch(/e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey/);
   });
 

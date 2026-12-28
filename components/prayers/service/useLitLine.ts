@@ -4,7 +4,7 @@ import { useEffect, type RefObject } from "react";
 
 import { useReducedMotion } from "@/lib/ui/motion";
 import { ON_PLACE_PX, clicksFor, lineAt, litShare } from "@/lib/prayers/easyScroll";
-import { goToReadingPlace, placeIn, visibleBand } from "@/lib/ui/readingPlace";
+import { PAGE_SCROLL, goToReadingPlace, placeIn, type Scroll } from "@/lib/ui/readingPlace";
 import { handTicks, readyTicks } from "@/lib/ui/scrollTicks";
 
 /**
@@ -62,13 +62,16 @@ import { handTicks, readyTicks } from "@/lib/ui/scrollTicks";
  * prayer marked); a scroll reads where the page is and the handful of bars
  * that make the band, and finds the line by halving, once a frame at most,
  * and touches the page only when the line changes.
+ *
+ * `scroll` is what the words scroll in: the page, or the prayer's own screen
+ * over it (2.1, components/prayers/screen/PrayerScreen.tsx).
  */
-export function useLitLine(ref: RefObject<HTMLElement | null>) {
+export function useLitLine(ref: RefObject<HTMLElement | null>, scroll: Scroll | null = PAGE_SCROLL) {
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const root = ref.current;
-    if (!root) return;
+    if (!root || !scroll) return;
     // With motion off nothing is marked: the clicks alone follow the line.
     const mark = !reduced;
 
@@ -84,8 +87,8 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
 
     const measure = () => {
       lines = Array.from(root.querySelectorAll<HTMLElement>("[data-line]"));
-      const y = window.scrollY;
-      tops = lines.map((line) => line.getBoundingClientRect().top + y);
+      const y = scroll.y();
+      tops = lines.map((line) => scroll.spanOf(line).top + y);
     };
 
     const light = (line: HTMLElement | null) => {
@@ -121,9 +124,9 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
         opened = true;
         return;
       }
-      const band = visibleBand();
-      const y = window.scrollY;
-      const left = document.documentElement.scrollHeight - (y + window.innerHeight);
+      const band = scroll.band();
+      const y = scroll.y();
+      const left = scroll.foot() - y;
       // A line set exactly on its place (Begin, Your rule today) can sit a
       // fraction of a pixel past it: it is the one being read.
       const place = y + placeIn(band, litShare(band.bottom - band.top, left)) + ON_PLACE_PX;
@@ -142,7 +145,7 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
 
     measure();
     update();
-    window.addEventListener("scroll", schedule, { passive: true });
+    const quiet = scroll.onScroll(schedule);
     window.addEventListener("resize", remeasure);
     const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(remeasure);
     resized?.observe(root);
@@ -152,13 +155,13 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
+      quiet();
       window.removeEventListener("resize", remeasure);
       resized?.disconnect();
       changed.disconnect();
       light(null);
     };
-  }, [ref, reduced]);
+  }, [ref, reduced, scroll]);
 }
 
 /**
@@ -177,11 +180,11 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
  * with no lines (none today) is set by its name. Answers where the page is
  * going, as goToReadingPlace does.
  */
-export function goToPrayer(id: string, { smooth = true }: { smooth?: boolean } = {}): number | null {
+export function goToPrayer(id: string, { smooth = true, scroll = PAGE_SCROLL }: { smooth?: boolean; scroll?: Scroll } = {}): number | null {
   const step = document.getElementById(id);
   if (!step) return null;
   const title = document.getElementById(`${id}-title`);
-  const going = goToReadingPlace(step.querySelector("[data-line]") ?? title ?? step, { smooth, align: "top" });
+  const going = goToReadingPlace(step.querySelector("[data-line]") ?? title ?? step, { smooth, align: "top", scroll });
   title?.focus({ preventScroll: true });
   return going;
 }
