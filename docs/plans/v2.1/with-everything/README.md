@@ -84,8 +84,8 @@ the Overseer's order).
   on Today's card and on You's kept verse.
 - Types, lint, the unit suite (20,002), the website's build: clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
   test and not seen in a browser (it asks for Plus).
-- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with a picture. Until then
-  it is in `docs/plans/v2.1/after.md` with the others.
+- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with
+  `saint-band-light.png` (St John Chrysostom's day, 434 wide, on Dark). Until then it is in `docs/plans/v2.1/after.md` with the others.
 
 **The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
 94 of the next 365 days, in 121 and on the website.
