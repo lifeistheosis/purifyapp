@@ -51,7 +51,7 @@ His word on Android 121, 03:33 UTC, with a picture of the bar on John 17: "can y
 
 | | As built | Bigger | Why |
 |---|---|---|---|
-| Height, without the phone's home line | 57 | 65 | The row is 64 and the line over it 1. Eight points: enough to see, about a third of a line less of a chapter |
+| Height, without the phone's home line | 57 | 65 | The row is 64 and the line over it 1. Eight points: enough to see, about a quarter of a line less of a chapter |
 | Icon | 24 | 26 | Its lines grow with it |
 | Word | 12 | 13 | Easier to read. It still steps down to 10 where a language needs it |
 | Between icon and word | 3 | 4 | The row stays one thing, with a little air |
