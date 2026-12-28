@@ -1,4 +1,4 @@
-// Selectors with :has() that make a small change of one element's style restyle a whole page. Each cost Purify a
+// Selectors, most of them with :has(), that make a small change of one element's style restyle a whole page. Each cost Purify a
 // slow app once, and nothing showed it but a phone:
 //
 //   "style"     `[style…]` asked inside :has(). While one such rule stands, every change of any inline style makes the
@@ -7,6 +7,11 @@
 //               move, 16 without it).
 //   "nameless"  a :has() before the last part of a selector whose last part names nothing (`*`, `:last-child`). Each
 //               asking then counts every element of the page and not the ones the rule dresses.
+//
+//   "inline"    `[style…]` asked of anything before the last part of a selector, when that part names a tag alone or
+//               nothing. Every change of any inline style then restyles each such element under the one that changed:
+//               the patron saint's sheet, pulled by a finger, 2,540 elements a move for a rule of the website's front
+//               page that ended in `> span` (December 28, 2026). This one needs no :has().
 //
 // Read of the source by lib/ui/__tests__/cheapHas.test.ts, and of the built stylesheet, where Tailwind's own rules are
 // too, by scripts/export-walk.mjs, section 88.
@@ -41,8 +46,8 @@ function cut(s, at) {
 const list = (s) => cut(s, /,/);
 const steps = (s) => cut(s, /[\s>+~]/);
 
-/** Whether one step of a selector names a tag, a class, an id or an attribute. */
-function names(step) {
+/** Whether one step of a selector names a tag, a class, an id or an attribute; `tags` false, a tag alone does not count. */
+function names(step, tags = true) {
   let own = "";
   for (let i = 0; i < step.length; i++) {
     if (step[i] === "\\") own += step[i] + (step[++i] ?? "");
@@ -55,16 +60,23 @@ function names(step) {
       const inside = step.slice(i + 2, end);
       i = end;
       // :is(a, b) names what each of its own selectors ends in; :not(), :has() and :nth-child() name nothing.
-      if (/^:(is|where)$/.test(word) && list(inside).every((s) => names(steps(s).at(-1) ?? ""))) return true;
+      if (/^:(is|where)$/.test(word) && list(inside).every((s) => names(steps(s).at(-1) ?? "", tags))) return true;
     } else own += step[i];
   }
-  return /[.#\w]/.test(own.replace(/\*/g, ""));
+  return (tags ? /[.#\w]/ : /[.#]/).test(own.replace(/\*/g, ""));
 }
 
 /** Each dear selector of a stylesheet, and why it is dear. `&` stands for the rule it is nested in and is taken as named. */
 export function dearSelectors(css) {
   const found = [];
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, head] of text.matchAll(/([^{};]*\[style\b[^{};]*)\{/g)) {
+    if (/^\s*@/.test(head)) continue;
+    for (const selector of list(head.trim())) {
+      const parts = steps(selector);
+      if (parts.slice(0, -1).some((s) => /\[style\b/.test(s)) && !names(parts.at(-1).replaceAll("&", ".x"), false)) found.push({ why: "inline", selector });
+    }
+  }
   for (const [, head] of text.matchAll(/([^{};]*:has\([^{};]*)\{/g)) {
     if (/^\s*@/.test(head)) continue;
     for (const selector of list(head.trim())) {

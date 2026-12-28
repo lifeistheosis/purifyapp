@@ -25,7 +25,7 @@ describe("a rule on what a group holds names its own class", () => {
     expect(found).toEqual([]);
   });
 
-  it("no style asked inside :has(), and no last part without a name after one, in the app's stylesheets", () => {
+  it("no style asked inside :has() or before a bare last part, and no last part without a name after a :has(), in the app's stylesheets", () => {
     const found = files("app").filter((f) => f.endsWith(".css")).flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")));
     expect(found).toEqual([]);
     // The same two in a class of Tailwind's.
@@ -38,6 +38,8 @@ describe("a rule on what a group holds names its own class", () => {
     expect(why('.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words')).toEqual(["style"]);
     expect(why("html.is-native .fs-from > div:not(:has(.ob-says)) > :last-child")).toEqual(["nameless"]);
     expect(why(".tw:is(:where(.group):has(:focus-visible) *)")).toEqual(["nameless"]);
+    // The patron saint's sheet, the same day: no :has() in it, and every span under a changed style restyled.
+    expect(why('html[style*="overflow: hidden"] :is(.mist-hero-mist, .front-turns) > span')).toEqual(["inline"]);
     for (const cheap of [
       ".rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words",
       "html.is-native .fs-from > div:not(:has(.ob-says)) > .ob-wf-on",
@@ -45,6 +47,9 @@ describe("a rule on what a group holds names its own class", () => {
       "html[data-look]:has([data-no-room]) body::after",
       ".a:has(.b) :is(.c, [data-d])",
       '.a[style*="x"] > .b',
+      'html:not([style*="--week-line"]) [data-w="line"]',
+      'span[style*="x"]',
+      "html[data-scroll-locked] .front-turns > .front-turn",
     ])
       expect(why(cheap), cheap).toEqual([]);
   });

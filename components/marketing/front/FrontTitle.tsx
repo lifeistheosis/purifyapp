@@ -35,9 +35,9 @@ export function FrontTitle({ messages, locale }: { messages: Messages; locale: s
           {i > 0 ? " " : null}
           {others.length ? (
             <span className="front-turns">
-              <span>{line}</span>
+              <span className="front-turn">{line}</span>
               {others.map((words, turn) => (
-                <span key={words} aria-hidden="true" data-words={words} style={{ "--turn": turn + 1 } as CSSProperties} />
+                <span key={words} className="front-turn" aria-hidden="true" data-words={words} style={{ "--turn": turn + 1 } as CSSProperties} />
               ))}
             </span>
           ) : (
