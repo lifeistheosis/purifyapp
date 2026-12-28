@@ -116,6 +116,12 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `psodd.mjs` (`ONLY=two,notice,guide,names,again,ambience`) | What may happen to an open prayer: a second finger, a tapped notification or link, the guide on bows and back, the names, praying twice, the ambience |
 | `psplace.mjs`, `psout.mjs` (`ONLY=links,chant`), `webreload.mjs [port]` | **Find 23**: where a reader deep in a prayer stands after another page and Back, also in 121; every link inside an open prayer; the player's own link; the website's reload |
 | `wkpray.mjs [page]` | The prayer's screen in the iPhone's own engine |
+| `psback.mjs` (`ONLY=notice,chant,guide,row,twice,two,again,calm`, `OLD=1` for 121) | **Find 23's mend**: deep in a prayer, away by each way there is, and Back: the same line at the same place from the first frame, the same marks; then on, closed, begun again |
+| `pscover.mjs [WxH:top:foot,...]`, `psfaint.mjs [WxH:top:foot] [page]` | **Find 24**: which of the still page's controls the day's question covers, and for how long; how strongly each line stands as a prayer opens |
+| `psnonet.mjs` | With no signal at all: Begin on ten prayers and over Today, every word there to the end |
+| `flickcom.mjs [sheet] [times] [far] [took]` | One sheet flicked again and again, each opened anew; for each flick that did not close it, where the finger was at each moment |
+| `newest.mjs` (`ONLY=verse,band,ref`) | The newest small changes for the eye: the verse with no light behind it, the saint's band on four days and three widths, "999" nowhere |
+| `logdiff.sh <run> <older run> [walk...]`, `fails.py <run> <older run> [walk...]` | A gate's logs beside an older run's: every line that is new or gone; every walk in one table with only the new noes spelled out |
 | `last.sh <tag> <a, b, ps, wk, looks, x>...`, `last-*.txt`, `q.sh` | **The whole last look at one commit's two exports**, list after list, each step alone on the machine: ways and comparisons, the release candidate's own line, the prayer's screen, the iPhone's engine, the looks at every size, the walks the gate does not run |
 | `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |
 
