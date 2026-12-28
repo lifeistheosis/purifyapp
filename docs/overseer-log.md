@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 01:54 · Overseer · **Android 121 is made and with Ven** (run 52203809064, done 01:50 UTC; the APK sent in this chat 01:54). Opened by me: whole, 2.1, number 121, signed as 119 and 120 are, 95.1 MB; twelve of its pages stand right with no network, and "Begin" stands clear of a phone's own line. Inside the store file, what Google reads (`r8.json`): optimized 48.9, shrunk 49.3, obfuscated 49.5 of a hundred, where 25 is asked from February 15; `EdgeToEdge` keeps its name. The download page holds it now in place of 119.
 - 01:44 · Overseer · His page: the last check's yes, the two builds, the priest's page now with its new day (December 29, answers in this chat), and the trailer's ten stills as one tap, Yes or No.
 - 01:41 · Overseer · The iPhone's 42 is started from this chat, where his word was typed (December 27, 21:03 UTC): run 52203931727, packed, for TestFlight. Android 121 is started by Updates' chat: run 52203809064. Both from `8d7970045`, whose app code is `6e0d915f7`'s to the letter. `main` stays out of the branch until 2.1 is with the stores, so that a mend from his walk can be built from this line.
 - 01:38 · The last checker · Yes to builds 121 and 42, from `6e0d915f7` alone (`docs/plans/v2.1/gate-2-1-last.md`): nine faults found in the apps, three that would have held them, all nine mended and seen. Two things wait for Edgar and are in neither build: one line of the note, and January's fasts.
