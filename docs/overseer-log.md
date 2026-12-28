@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 19:48 · Posts · the App Store's sixteen pictures are drawn from 2.1 (docs/plans/v2.1/store/): the same design and lines, without the pool of light and in DM Sans; every picture against both heritage lists. Shown to Ven at 19:51; the last set is taken from the final pair's commit
+- 19:50 · Updates · the journal names a reading that runs into the next chapter by its own words (07d81853a); the live website still writes 3:14-999 for January 2
+- 19:54 · Overseer · the website's final tree, 6c2804928: the checked one with the verse's light off and the journal's reading; no migration, no API route, no price, no legal line
+- 19:55 · Overseer · a hard line where the icon begins in the saint's band, seen in Updates' picture and measured: ordered, with St. Charalampus' circle on February 10, for 122 and 43
 - 19:37 · Updates' builder · The glow over Today's verse is off, `ea9006a8b`, and the halo of the saint's band is back as it was, `3e15feee7`, since his yes was for the verse alone; 322 places compared, none moved
 - 19:44 · Checker of 122 · The prayer's screen, its switch on: every door 48 of 48, every size, German, Arabic, less motion and pure black good. New: 21, on a Sunday, a Saturday evening and in the Great Fast the first lines of the note on bows stand hidden above the bar as an Hour opens; 22, two lines of the gate's own walk. Both with the prayer's chat, and the switch waits for them
 - 19:16 · Overseer · The website's fixes: every check passes on the tree `0baec819` (20,046 tests, types, lint, the website's build, the apps in readers' hands). Ten pages looked at on a computer beside the live ones, dark and light: nothing moved, no picture missing
