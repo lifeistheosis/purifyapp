@@ -69,3 +69,15 @@ describe("drawn before the first paint, so nothing turns under the reader", () =
     expect(read("lib/reader/readingFlow.ts")).toContain(`document.documentElement.setAttribute(PARAGRAPHS_ATTR, on ? "on" : "off");`);
   });
 });
+
+// The checker of 122, 2026-12-28: a verse held, or tapped twice, between two of its lines did nothing: inline, its box
+// was only as tall as its letters. What each spacing answers is walked by a finger in scripts/export-walk.mjs, 90.
+describe("a finger between two lines of a verse", () => {
+  it("finds the verse: its words are as tall as their line, and the boxes round them take nothing", () => {
+    const css = read("app/globals.css").replace(/\s+/g, " ");
+    const row = `.reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child`;
+    expect(css).toContain(`${row} > p:first-child { padding-block: 0.21em; }`);
+    expect(css).toContain(`${row} > p:first-child { padding-block: calc((1lh - 1.26em) / 2 + 1px); }`);
+    expect(css).toContain(`${row} { display: contents; }`);
+  });
+});

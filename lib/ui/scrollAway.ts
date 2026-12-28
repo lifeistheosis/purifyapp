@@ -57,8 +57,11 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
  * --reader-away-duration and --reader-back-duration.
  */
 export const AWAY_AFTER_PX = 80;
-/** Up this far and they are back. */
-export const BACK_AFTER_PX = 10;
+/**
+ * Up this far and they are back. A thumb rolls back as it lifts, and by up to 8 px of roll the page went back 27: at 10
+ * the bars rose after a drag though the reader read on (2026-12-28). A finger drawn down on purpose passes 32 at once.
+ */
+export const BACK_AFTER_PX = 32;
 /** The top of the page, where they always show. */
 export const TOP_PX = 64;
 /** A scroll this long after the reader's hand last moved is the page's own. */

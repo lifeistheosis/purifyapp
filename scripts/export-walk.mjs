@@ -12864,6 +12864,114 @@ await section(89, async () => {
   }
 });
 
+// ---- 90. A thumb between two lines, and a thumb that rolls (2.1, the checker of 122, 2026-12-28).
+// Where the verses run on as a paragraph a verse was as tall as its letters, so a hold or two taps between two of its
+// lines did nothing. And a thumb rolls back as it lifts: the page goes back a little by itself, and the bars came with it
+// though the reader read on (lib/ui/scrollAway.ts, BACK_AFTER_PX).
+await section(90, async () => {
+  console.log("\n90. A thumb between two lines finds the verse, and a thumb that rolls as it lifts does not bring the bars back");
+  const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true });
+  const cdp = await ctx.newCDPSession(page);
+  const finger = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y, id: 1 }] });
+  for (const leading of ["normal", "loose"]) {
+    await go(page, "/bible/john/1/");
+    await page.evaluate((v) => localStorage.setItem("purify.reader.leading", v), leading);
+    await go(page, "/bible/john/1/");
+    await page.waitForTimeout(1800);
+    const verse = '.reading-flow > [id="v5"] p';
+    // The middle of the gap between the letters of its first two whole lines.
+    const gap = () =>
+      page.evaluate((sel) => {
+        const p = document.querySelector(sel);
+        p.scrollIntoView({ block: "center", behavior: "instant" });
+        const words = document.createRange();
+        words.selectNodeContents(p.lastElementChild);
+        const lines = [];
+        for (const r of words.getClientRects()) {
+          if (r.width < 2) continue;
+          const l = lines.find((l) => Math.abs(l.top - r.top) < 8);
+          if (l) Object.assign(l, { left: Math.min(l.left, r.left), right: Math.max(l.right, r.right) });
+          else lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+        }
+        for (let i = 0; i + 1 < lines.length; i++) {
+          const [a, b] = [lines[i], lines[i + 1]];
+          const left = Math.max(a.left, b.left);
+          const right = Math.min(a.right, b.right);
+          if (right - left > 60 && b.top > a.bottom) return { x: (left + right) / 2, y: (a.bottom + b.top) / 2, px: Math.round(b.top - a.bottom) };
+        }
+        return null;
+      }, verse);
+    let at = await gap();
+    await page.waitForTimeout(500); // A tap that lands while the page still glides only stops it.
+    must(Boolean(at), `${leading} lines: a verse of two lines, with ${at?.px} px between their letters`);
+    if (!at) continue;
+    for (let i = 0; i < 2; i++) {
+      await finger("touchStart", at.x, at.y);
+      await page.waitForTimeout(40);
+      await finger("touchEnd");
+      await page.waitForTimeout(110);
+    }
+    await page.waitForTimeout(500);
+    must((await page.locator('.reading-flow > [id="v5"]').getAttribute("data-hl")) === "true", `${leading} lines: two taps between them highlight the verse`);
+    at = await gap();
+    await page.waitForTimeout(500);
+    await finger("touchStart", at.x, at.y);
+    await page.waitForTimeout(900);
+    await finger("touchEnd");
+    await page.waitForTimeout(500);
+    must((await page.locator('[role="dialog"]:visible').count()) === 1, `${leading} lines: a hold between them opens its window`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
+    await page.evaluate(() => localStorage.removeItem("purify:bible:john:1:5"));
+  }
+  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], ["/prayers/morning/", "data-bars-away"]]) {
+    await go(page, where);
+    await page.waitForTimeout(1500);
+    const away = () => page.evaluate((a) => document.body.hasAttribute(a), attr);
+    const back = [];
+    let came = 0;
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      await page.evaluate(() => {
+        window.__furthest = 0;
+        window.onscroll = () => (window.__furthest = Math.max(window.__furthest, scrollY));
+      });
+      // A hand keeps its own time: it does not wait until the page has answered its last move.
+      const sent = [finger("touchStart", 200, 720)];
+      const t0 = Date.now();
+      const until = async (ms) => page.waitForTimeout(Math.max(0, t0 + ms - Date.now()));
+      for (let k = 1; k <= 39; k++) {
+        await until(k * 16 - 8);
+        sent.push(finger("touchMove", 203, 720 - 330 * (1 - (1 - k / 39) ** 2)));
+      }
+      for (let k = 1; k <= 4; k++) {
+        await until(744 + k * 15 - 8);
+        sent.push(finger("touchMove", 203, 390 + 2 * k));
+      }
+      await until(804);
+      sent.push(finger("touchEnd"));
+      await Promise.all(sent);
+      await page.waitForTimeout(900);
+      back.push(await page.evaluate(() => Math.round(window.__furthest - scrollY)));
+      if (!(await away())) came++;
+    }
+    must(came === 0, `${where} read by four slow drags of a thumb that rolls 8 px as it lifts: the page went back ${back.join(", ")} px, and the bars came back ${came} times`);
+    // A finger drawn down on purpose, and only a little, still brings them.
+    await finger("touchStart", 200, 400);
+    for (let k = 1; k <= 8; k++) {
+      await finger("touchMove", 200, 400 + k * 6);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(120);
+    await finger("touchEnd");
+    await page.waitForTimeout(400);
+    must(!(await away()), `${where} a finger drawn 48 px down brings them back`);
+  }
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

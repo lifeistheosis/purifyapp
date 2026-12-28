@@ -14039,21 +14039,35 @@ html[data-intro-pace="quick"] .launch-glow {
 /* Paragraph view (1.7): the verses run on as prose, with a paragraph where
    the text's own marks begin one (data/bible/paragraphs.json). The verse rows
    stay as they are, so highlights, numbers, notes and menus work as before;
-   only how they sit changes: each row, and the boxes that hold its words,
-   go inline. Unlayered, so it outranks the rows' own spacing utilities.
+   only how they sit changes: each row and its words go inline. Unlayered, so it outranks the rows' own spacing utilities.
    Whether they run so (2.1, round 6 item 2): the reader's own choice on <html>
    (data-paragraphs, set before the first paint), or where they never chose,
    the book's own way (data-flow-default: the books told as stories run as
    prose, the poetry keeps its lines; lib/reader/flowDefault.ts). */
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"],
-:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child,
-:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child,
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
   display: inline;
+}
+/* The two boxes that hold the words are none at all: inline, they took the finger at a line's last pixel. */
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child,
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child {
+  display: contents;
 }
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] {
   margin: 0;
   padding: 0.05em 0.12em;
+}
+/* Its words are as tall as their line, so a hold or two taps between two lines find the verse: inline, a box is only as
+   tall as its letters, and 7 of a line's 31 pixels were nobody's, 17 of 41 at the widest spacing (2026-12-28). It moves
+   nothing: an inline box's padding takes no room above or below. 1.26em is the letters' own height, and the pixel
+   closes the seam: two lines that only touch leave a hair between them, and a finger falls through it. */
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
+  padding-block: 0.21em;
+}
+@supports (height: 1lh) {
+  :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
+    padding-block: calc((1lh - 1.26em) / 2 + 1px);
+  }
 }
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [data-para-start]::before {
   content: "";
