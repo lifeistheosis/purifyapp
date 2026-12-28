@@ -2,11 +2,11 @@
 
 **His word, December 28, 2026, 06:10 UTC, on Android 121:** "rather then making begin do a small scroll down. make a nice smooth animation when you click begin and it makes a dedicated pop up to start the prayer rather then a all in one page scroll screen", and "the begin should automatically lead you to the dedicated pop up to start the prayer rather then another "begin" screen".
 
-**Where it stands.** He asked for variants. The Overseer draws them, and this page's drawing, `sheet.jpg`, is the third of the three: the icon staying above the words. He has picked none yet. No app code before his yes. How it is built, whichever he picks, is under "How it is built".
+**Where it stands.** He asked for variants, and four are with him since 06:27 UTC: `variants/` (A before the icon, B the night sky, C only the words, D one prayer at a time). This page holds the first drawing, `sheet.jpg`, and **how it is built, whichever he picks** (below). What the first drawing says of the still page, the bar, the movement, the end and Back stands under all four. No app code before his yes.
 
 Drawn over build 121's own pages at his phone's measure (`draw.mjs`). `checkMock` passes with pixels on the page, the first line and the end, on every palette worn.
 
-## The third way: what it is
+## The first drawing: what it is
 
 One movement, half a second. The page sinks into the dark, its icon stays where it is, faint, and the prayer rises over it. As he prays on, the words go up over the icon and only the prayer is left. At the end the icon is there again.
 
@@ -88,7 +88,7 @@ One new screen, `components/prayers/screen/PrayerScreen.tsx`, stands over whatev
 
 ### The movement, and what it costs
 
-One number, from 0 to 1, on the app's own curve and time (`--ease-house`, `--duration-slow`). It moves two or three layers, by transform and opacity alone: the page going dark, the words rising, and in the third way the icon. A finger moves the same number, so a pull catches the screen where it is drawn, on its way up or down.
+One number, from 0 to 1, on the app's own curve and time (`--ease-house`, `--duration-slow`). It moves two or three layers, by transform and opacity alone: the page going dark, the words rising, and the ground's own picture where it has one. A finger moves the same number, so a pull catches the screen where it is drawn, on its way up or down.
 
 Measured on build 121's morning prayers, at his phone's measure, with the processor four times slower (`measure.mjs`):
 
@@ -133,17 +133,69 @@ The end is `RuleEnd.tsx` as it is, with one quiet way out under it.
 
 `PRAYER_SCREEN` in `lib/prayers/screen.ts`. Off: the page of today, whole, every Begin as today, no `#begin` in any address, nothing brought in early. Each test below runs both ways. Not proven by December 29, 12:00 UTC: 2.1 goes with it off.
 
-### What changes with his pick
+### The ground is one part
 
-| His pick | What it adds |
-|---|---|
-| The words alone, the lit line | The least. Everything above, and two layers |
-| The icon stays above the words | One more layer. The icon must be ready before the tap from Today: morning's is readied already, evening's comes with the Prayers tab, an Hour's is not |
-| One prayer at a time | The most, and the riskiest. **26 of the 124 prayers are taller than his screen** at normal letters (measured on build 121; the longest, before Communion, is nearly four screens), and more of them with larger letters. So each prayer still scrolls inside itself, and moving on must never be taken for scrolling. The count, the click, Space and the lit line all need a second way of working, and he took out the pull from prayer to prayer on build 93 |
+What stands behind the words is one file, `components/prayers/screen/ground.ts`, and nothing else in the screen knows which design it is. A ground says four things:
+
+1. **Its pictures,** and where they stand.
+2. **The words' window:** where they come out of nothing, are whole, and are gone again.
+3. **The band** in it, where the lit line and the count are read. Today's two rules then work unchanged: lit over the band's middle, counted at two fifths.
+4. **How it opens,** from Today and from the prayer's own page.
+
+Measured from the four drawings, as shares of the screen, so a short phone keeps them:
+
+| | Words come, whole | whole, gone | The band | The lit line | Room under the last prayer |
+|---|---|---|---|---|---|
+| A | 43%, 50% | 85%, 96% | 43 to 85% | 64% | 40% |
+| B | 10%, 18% | 52%, 59% | 18 to 52% | 35% | **68%** |
+| C | 10%, 22% | 77%, 96% | 22 to 77% | 50% | 56% |
+
+- **The room under the last prayer is the ground's too.** The page leaves 62% today. In B that is too little: the last prayer could never rise past the place that counts it, so the rule would never be complete and the day never kept.
+- **The words are never masked as they scroll.** The ground stands over their edges instead: the icon over them in A, the picture's soft top in B, a strip of the ground in C. A mask on what scrolls is drawn anew on every frame.
+- **Some single lines are longer than the window.** 13 of 454, the longest about nine times A's and B's window (before Communion). They stay lit while they pass, as today.
+
+### What each design needs
+
+| | Pictures | Weight | Risk |
+|---|---|---|---|
+| **A** | Every icon at his phone's width. Only Christ of Sinai is large enough (9 of the 21 prayers). The other six icons are drawn 2 to 2.7 times larger than they are, on 12 prayers, **the Morning among them** | About 2 MB for six more of the same kind, which the app has no room for now | Soft icons, held on the screen for the whole prayer. A model that enlarges must not redraw a holy face: these need larger photographs, with their rights |
+| **B** | Today's own two files, already in the app | None to begin with | Low. See below |
+| **C** | None | None | The least |
+| **D** | The hills: they are only on the website's front page, not in the app | One small picture | The most. See below |
+
+**D, one prayer at a time.** 26 of the 124 prayers are taller than his screen at the letters of today, and D's are larger (the longest, before Communion, is nearly four screens). So each still scrolls inside itself, and moving on must never be taken for scrolling. A swipe down must mean the prayer before, so a pull down can no longer close it, but on the first. The count, the click, Space and the lit line all need a second way of working. He had the pull from prayer to prayer taken out on build 93.
+
+### B, and the pictures' chat
+
+- **Nothing is needed to begin.** `public/today/morning.v2.webp` and `evening.v2.webp` are 1280 wide for the 1221 his phone draws. They are the very pictures he taps on, already on the screen, so the movement is one picture going down by about 450 points, at one size.
+- **The monk is turned round in the drawing.** On Today he looks to the right, in B's drawing to the left. As drawn he would flip half way down. The build keeps Today's way.
+- **If the foot looks too dark,** the pictures' chat makes the same two cuts again without the fade they carry in their lowest third, from its larger masters (`docs/brand/art/mist/large/`, 2048 wide: enough). Same cut, same size, about 0.35 MB for both.
+- **A tablet needs two cuts of its own,** the whole width without the dark side Today keeps for its words: about 0.2 MB for both.
+- **Which picture:** the prayer decides where it has an hour (morning and on waking the monk; evening, before sleep and Compline the church), the clock for all others. From Today it is always the one he tapped.
+- **On four feasts Today wears the feast's icon,** and there is no church to sink. Then Today goes dark first, and the picture comes, as from any other page.
+
+### What stands behind the words, by palette
+
+One rule for all four: **a ground that cannot stand on a palette gives way to C's, the palette's own ground.** So Light and every look are safe from the first day. It is my proposal, and he sees each before it goes in.
+
+| Palette | A | B and D | C |
+|---|---|---|---|
+| Dark, True black, Candlelight, Monastery, Councils, Cappadocian | The icon, melting into the palette's own dark | The picture, on the palette's own dark | The palette's own dark |
+| Light | The icon melts into the white, as at the head of the page today | **No picture.** Both are drawn as night, and a night on Light would turn the words white on a palette chosen for dark words | White |
+| The eight light looks | The icon, over the look's own room | **No picture of ours.** A look has its own, already at the foot | The look's own |
+| The seven dark looks | The same | The same | The look's own |
+| Candlelight in a fast | The fast's light behind the words goes from this screen, for the reason the grey cloud goes. The Bible keeps it | The same | The same |
+
+- The screen covers the page, so it draws the look's picture itself.
+- C is drawn on pure black. On Dark it would be Dark's own ground, a shade lighter, and pure black on True black.
+
+**A prayer with an icon of its own.** Every prayer has one. In A it is the ground. In B, C and D it stands at the head of the prayer's page as today, goes down into the dark as the prayer opens, and comes back at the end over the candle.
+
+**From the builder's side:** C is the surest. B is nearly as sure and adds no weight. A waits for larger icons, or stands with soft ones. D is the one that may not be proven by December 29.
 
 ### Tests and walks
 
-- **New unit tests:** the doors (each address, the same words as its page), the switch both ways, the number and its finger (a caught pull, a rolled thumb), Back once, the first week's day over Today, one count.
+- **New unit tests:** the doors (each address, the same words as its page), the switch both ways, the number and its finger (a caught pull, a rolled thumb), the ground (its window, its band and its room, so that the last prayer of every rule can be counted; the ground on all 25 palettes), Back once, the first week's day over Today, one count.
 - **Changed, each with today's lines kept for the switch off:** in `lib/prayers/__tests__/`, `immersive`, `prayerLight` (both hold the glow and the light, which the screen does not have), `easyScroll`, `spaceKey`, `prayerPages`, `ruleToday`, `yourRulePage`; `lib/ui/__tests__/readingPlace` and `fifteenScreens`; `lib/onboarding/__tests__/dayFrame`; `lib/today/__tests__/firstPaint`; `lib/nav/__tests__/readyAhead`.
 - **The export's walk** (`scripts/export-walk.mjs`): section 39 (the prayer pages, Your rule, Today's lead) and 55 (the lit line, Begin, the clicks, real touch) learn the screen, and one new section walks it from every door. The other sections that open Today or a prayer are read for it.
 - **Beside it:** `scripts/space-walk.mjs`, `scripts/prayer-ground-walk.mjs`, `scripts/gate/day-frame.mjs`, `tests/smoke/prayers-morning.spec.ts` and `prayers-today.spec.ts`.
@@ -152,11 +204,11 @@ The end is `RuleEnd.tsx` as it is, with one quiet way out under it.
 
 1. The scroll helpers take what scrolls. Nothing to see; every test of today passes.
 2. The reader parted in two, behind the switch. The old page is compared with today's, still by still.
-3. The screen on a prayer's page: the movement, closing, Back, the end.
+3. The screen on a prayer's page, on C's ground: the movement, closing, Back, the end. Then the ground he picked.
 4. The doors: Today, Prayers, Your rule.
 5. Tablet, computer, Arabic, light looks, larger letters, less motion, no network.
 6. Types, lint, all unit tests, one export and its weight, the walk, every still looked at.
 
-Steps 1 and 2 are the same for all three picks.
+Steps 1 and 2 are the same for all four. Because C's ground is under every design, the screen stands whole on it before any picture goes in.
 
-**Size:** medium to large; one prayer at a time is large. **Hardest:** the scroll helpers, since the Bible and the saints use them too. **Risk:** it touches the most used screen three days before the release. The switch is the answer.
+**Size:** medium to large; D is large. **Hardest:** the scroll helpers, since the Bible and the saints use them too. **Risk:** it touches the most used screen three days before the release. The switch is the answer.
