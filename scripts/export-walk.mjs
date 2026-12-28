@@ -12743,6 +12743,64 @@ await section(88, async () => {
   await ctx.close();
 });
 
+// ---- 89. The next chapter opens when the reader keeps scrolling past the end, under a thumb.
+//
+// Edgar, December 28, 2026, on build 121, at the end of the first chapter of On the Mortality: "found another bug when
+// you scroll all the way down it doesnt go to the next section". Every finger in these walks lifted perfectly still, and
+// a thumb does not: it rolls back a few px, and the page drifts off its end with it (lib/reader/pullOnward.ts). All
+// thirteen ways a hand comes to the end: docs/plans/v2.1/pull-onward/pulls.mjs.
+await section(89, async () => {
+  console.log("\n89. The next chapter opens past the end, under a thumb that rolls back as it lifts");
+  for (const at of ["/saints/cyprian-of-carthage/on-the-mortality/", "/bible/titus/1/", "/councils/first-nicaea/the-twenty-canons/"]) {
+    const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 46, topMax: 46, bottom: 24, bottomMax: 24 } });
+    const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === null ? [] : [{ x: 210, y, id: 1 }] });
+    const slide = async (from, to, ms) => {
+      const n = Math.max(1, Math.round(ms / 16));
+      for (let i = 1; i <= n; i++) {
+        await finger("touchMove", from + ((to - from) * i) / n);
+        await page.waitForTimeout(16);
+      }
+    };
+    const where = () => page.evaluate(() => location.pathname + location.hash);
+    const end = async (px) => {
+      await page.evaluate((px) => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - px), px);
+      await page.waitForTimeout(400);
+    };
+    await go(page, at);
+    await page.waitForTimeout(1800);
+    const first = await where();
+    // A hard swipe that only runs out at the end never turns the page (a reader's report of November 30).
+    await end(200);
+    await finger("touchStart", 900);
+    await slide(900, 200, 320);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(1200);
+    must((await where()) === first, `${at} a swipe that runs out at the end leaves the page where it is`);
+    // The pull, from where the last roll left the page.
+    await end(22);
+    await finger("touchStart", 760);
+    await slide(760, 470, 130);
+    await finger("touchMove", 474);
+    const ringed = await page.evaluate(() => [...document.querySelectorAll("[data-way-on], [data-keep-on]")].some((e) => getComputedStyle(e).outlineStyle !== "none"));
+    await finger("touchEnd", null);
+    await page.waitForTimeout(1500);
+    const second = await where();
+    must(second !== first, `${at} a pull opens the next (${second})`);
+    must(!ringed, `${at} and no ring is drawn round its name meanwhile`);
+    // And its name can be tapped.
+    await end(0);
+    const name = page.locator("[data-keep-on], [data-way-on]").first();
+    const box = await name.boundingBox();
+    if (box && box.height >= 44) await tap(name);
+    await page.waitForTimeout(1200);
+    must((await where()) !== second, `${at} a tap on the next one's name opens it (${Math.round(box?.height ?? 0)} px high)`);
+    must(errors.length === 0, `${at} no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

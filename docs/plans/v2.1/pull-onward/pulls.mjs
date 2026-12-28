@@ -25,7 +25,7 @@ const ways = [
   ["at the end: the page drawn slowly back up, 40 px", "stays", async () => { await near(0); await f.down(210, 500); await f.to(540, 700); await f.up(); }],
   ["at the end: a very quick flick, 40 ms", "OPENS", async () => { await near(0); await flick(40, 700, 520); }],
   ["at the end: a small pull of 30 px", "OPENS", async () => { await near(0); await f.down(210, 700); await f.to(670, 120); await f.up(); }],
-  ["at the end: a tap on the next chapter's name", "OPENS", async () => { await near(0); const p = await page.evaluate(() => { const e = document.querySelector("[data-keep-reading] .text-title, [data-way-on]"); const r = e?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; }); if (p) { await f.down(p[0], Math.max(60, p[1])); await sleep(50); await f.up(); } }],
+  ["at the end: a tap on the next chapter's name", "OPENS", async () => { await near(0); const p = await page.evaluate(() => { const e = document.querySelector("[data-keep-reading] .text-title, [data-way-on]"); const y = e?.getBoundingClientRect().top; if (y < 120) window.scrollBy(0, y - 400); /* a council's source stands under it, and at the very end the name is over the screen */ const r = e?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; }); if (p) { await f.down(p[0], Math.max(60, p[1])); await sleep(50); await f.up(); } }],
 ];
 let bad = 0;
 for (const [name, want, go] of ways) {

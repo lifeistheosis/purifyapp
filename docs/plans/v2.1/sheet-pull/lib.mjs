@@ -1,10 +1,10 @@
-// The bell's sheet in a built app, under a real finger (CDP touch). Ven's phone, by his pictures: 434 by 964 at 2.8125, a foot of 24; W and H are the first guess, so pass w and h.
+// The bell's sheet in a built app, under a real finger (CDP touch), at Ven's phone's measure: 434 by 964 at 2.8125, a foot of 24, by his pictures.
 import { existsSync } from "node:fs"; import { createRequire } from "node:module"; const require = createRequire(import.meta.url); const { chromium } = require("playwright");
 const { go, NATIVE_UA, serveLikeTheShell } = await import(new URL("../../../../scripts/lib/shell-server.mjs", import.meta.url));
-export const W = 407, H = 904;
+export const W = 434, H = 964;
 const OWN = "/opt/pw-browsers/chromium";
 export const launch = () => chromium.launch({ ...(existsSync(OWN) ? { executablePath: OWN } : {}), args: ["--enable-gpu-rasterization"] });
-export async function phone(b, web, { scale = 1, top = 40, foot = 20, page: path = "/today/", keys = {}, w = W, h = H, before } = {}) {
+export async function phone(b, web, { scale = 1, top = 46, foot = 24, page: path = "/today/", keys = {}, w = W, h = H, before } = {}) {
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: "en-US", timezoneId: "America/New_York" });
   await serveLikeTheShell(c, web); if (before) await before(c);
   await c.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch {} window.androidBridge = { postMessage() {} }; window.Capacitor = { ...(window.Capacitor ?? {}), getPlatform: () => "android", isNativePlatform: () => true }; }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...keys });
