@@ -2,7 +2,9 @@
 
 **His word for this push,** typed to the Overseer at 19:03:36 UTC on December 28, 2026: "Make me the version, the most latest version of desktop, and push out the fixes to desktop if you have it." It covers this one push. The glow over Today's verse goes with it, at his yes of 19:02:52 UTC that day, on his page.
 
-**The tree:** `0baec819811083bc3daba48b978c7908a18f7a3d`, made by `round.json`: the branch at `9a1e66923` joined with the live website (`d59a14d04`), and `dates.patch`. No new migration, no changed API route, no changed dependency, price or legal line.
+**The tree:** `6c2804928b0cefc52f2a03d9226fd582b4d1e294`, made by `round.json`: the branch at `9a1e66923` joined with the live website (`d59a14d04`), `dates.patch`, and three small commits: the light off the Verse of the Day (`ea9006a8b`, `3e15feee7`) and the journal's reading named by its own words (`07d81853a`). No new migration, no changed API route, no changed dependency, price or legal line.
+
+**Its checker began on** `0baec819811083bc3daba48b978c7908a18f7a3d`, the same tree without those three commits: it says its word on that one, then on the difference.
 
 ## What a visitor meets that is new
 
