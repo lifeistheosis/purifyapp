@@ -39,6 +39,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `cut122.sh <commit>`, `looks122.sh <export> <name> <size:reader[:light or :ar]>...` | Both exports of one commit; every screen through the mock's rules at a size, for a new reader or a member, on the light looks or in Arabic |
 | `part5.sh` | The release candidate's own line, one thing after another: the 141 screens with no network, in Arabic, in German and on two light looks; every page opened once; the taps; the first steps; the looks at every size (`steps-m3g.txt`, `steps-m3h.txt`) |
 | `bartap.mjs [rounds]` | A tap on each of the bar's five, on a processor four times slower: how soon it is lit, how soon the page stands |
+| `underfoot.mjs [chant, price, buy, talk]`, `pinned.mjs [look]` | What is pinned to a page's foot, taken with a look's own picture at the foot and without it, so what lies under that picture is named: one thing on every look, and over some 117 pages of every kind. The store and a conversation are stood in for |
+| `off2.mjs`, `coldstart.mjs`, `pillrow.mjs [paths]` | With no network: what still waits after twenty seconds, and is a member still one; the app opened cold, where the bar stands at every frame; how far "Pray with chant?" stands from the row over it, on twenty phones |
+| `four.py <tag> <numbers> <out folder>` | The pictures of `eyes.mjs` four to a sheet, large enough to read |
 | `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
 | `webpull.mjs`, `webexit.mjs` | The three sheets only the website has: its word about the app, the shop's as one leaves, the admin's menu |

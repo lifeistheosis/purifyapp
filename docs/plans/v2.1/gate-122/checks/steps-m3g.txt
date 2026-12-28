@@ -6,3 +6,17 @@ eyes-de|TONGUE=de APP_OUT=/home/user/exports/m3-android/out TAG=m3de|node eyes.m
 eyes-light|LOOK=parchment APP_OUT=/home/user/exports/m3-android/out TAG=m3light|node eyes.mjs 0,1,6,9,18,19,21,22,24,25,27,31,37,42,46,50,52,54
 eyes-xmas|LOOK=christmas2026 APP_OUT=/home/user/exports/m3-android/out TAG=m3xmas|node eyes.mjs 0,1,6,9,18,19,21,22,24,25,27,31,37,42,46,50,52,54
 eyes-121-mended|APP_OUT=/home/user/exports/old-android/out TAG=121|node eyes.mjs 16,84,85,139
+off2-m3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node off2.mjs
+off2-121|APP_OUT=/home/user/exports/old-android/out TAG=121|node off2.mjs
+cold-121|APP_OUT=/home/user/exports/old-android/out TAG=121|node coldstart.mjs
+cold-m3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node coldstart.mjs
+pillrow-121|APP_OUT=/home/user/exports/old-android/out TAG=121|node pillrow.mjs /prayers/morning/,/prayers/evening/
+pillrow-m3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node pillrow.mjs /prayers/morning/,/prayers/evening/
+pillrow-i121|IP=1 APP_OUT=/home/user/exports/old-ios/out TAG=i121|node pillrow.mjs /prayers/morning/
+pillrow-i3|IP=1 APP_OUT=/home/user/exports/m3-ios65/out TAG=i3|node pillrow.mjs /prayers/morning/
+eyes-121-light|LOOK=parchment APP_OUT=/home/user/exports/old-android/out TAG=121light|node eyes.mjs 0,1,6,9,18,19,21,22,24,25,27,31,37,42,46,50,52,54
+eyes-121-xmas|LOOK=christmas2026 APP_OUT=/home/user/exports/old-android/out TAG=121xmas|node eyes.mjs 0,1,6,9,18,19,21,22,24,25,27,31,37,42,46,50,52,54
+pinned-m3|TAG=m3|node pinned.mjs christmas2026
+pinned-m3-plus|TAG=m3plus READER=plus|node pinned.mjs christmas2026
+pinned-3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node pinned.mjs christmas2026
+pinned-3-plus|APP_OUT=/home/user/exports/m3-android/out TAG=m3plus READER=plus|node pinned.mjs christmas2026

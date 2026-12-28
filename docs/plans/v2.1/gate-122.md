@@ -16,6 +16,7 @@ Checker: a fresh chat that built none of it and mends nothing. His phone's measu
 | 6 | A council's canons: on to Canon I, then the phone's Back: the page stood at its top, not where the reader had been (the gate's two tap walks; `components/saints/useWorkPlace.ts`). On the website a Father's work did it too. New since 121 | Back stands where they were | it did | sent 08:55 UTC, `cddc29c23`. Seen: by the pull and by the arrow, in the canons, On the Holy Spirit and On the Mortality; the gate's tap walk there, English and Arabic, 0 failed |
 | 7 | With motion reduced the bottom bar still glided away and back, for 320 ms (the gate's motion walk). New since 121 | It goes and comes at once | no | sent 08:55 UTC, `cddc29c23`. Seen: no move of it is left in that walk |
 | 8 | The smallest iPhone (375 by 667), Today in the evening: the readings stood 8 px nearer the bar than in 121, and their first line was cut by it | As in 121 | no | sent 08:55 UTC, `cddc29c23`. Seen: on six iPhones, morning and evening, everything goes up by the 8 px the bar grew |
+| 9 | On a look that has a picture at its foot (13 of the 22; 2026 Christmas is every reader's) that picture is drawn over three things pinned to a page's foot: **a chant's player** (`.chant-dock`, layer 20: on 2026 Christmas, Athos and Mosaic it cannot be seen, on the other ten Play fades into the picture); **the plans on `/pricing/`** (layer 10: on 2026 Christmas the holly covers "Free for 7 days, then ... a year. Renews automatically until you cancel" and "Restore purchases, Terms, Privacy"); **the shop's message field** (`.shop-composer`, layer 30: not seen at all). The picture is on layer 35. Each still answers a tap, so no walk said it. So in 121; the player's layers are the same in 2.0 | Each stands whole over the picture, as the shop's buying bar does (36) | **yes, by my word**: a player without Play, and a subscription's terms that cannot be read beside the button | sent 10:44, 10:54 and 10:55 UTC; with the builder |
 
 ## 1. Every place that follows a finger
 
@@ -97,6 +98,11 @@ On my own two exports of `dd81ebcf0` so far; what the named commit changes is wa
 | What | How | Seen | Good? |
 |---|---|---|---|
 | Both exports held against 121's, every page | `checks/pagesame.py`, and `pages2.py` of `gate-2-1-last/checks/` | 2,622 pages and 4,250 data files in each app. All are the same word for word but for the pictures' new names; Discover and What's new differ by the small blurred picture that stands there first | yes |
+| With no network at all: the 141 screens of part 6 again | `checks/eyes.mjs` with `OFFLINE=1`, `checks/same.py`; the other 32 looked at | 109 are the same as with one. The shop, Community, the campaigns and one's own profile say in words that they cannot be reached; pictures that come from the network show their blurred first or their stand-in. A member stays a member when the app is opened cold with no signal | yes; three small things under "Can wait" |
+| Orders, Sessions, Community with no network, signed in and out, for twenty seconds | `checks/off2.mjs`, both builds | no waiting box is left: each says what it cannot do. The same as in 121 | yes |
+| In Arabic and in German, 15 screens each; on Light and on 2026 Christmas, 18 each, laid over 121's | looked at one by one | nothing cut, nothing over anything it should not, in Arabic the row turned round and the cross not. **On 2026 Christmas the chant's player is not there (9)** | but for 9 |
+| What is pinned to a page's foot, on every look, over 117 pages of every kind | `checks/underfoot.mjs`, `checks/pinned.mjs` | three things lie under the look's own picture (9); a chapter's bar, the held prayer's question, Write, the saint's card and the shop's buying bar stand over it | but for 9 |
+| The app opened cold, morning and evening, at one and at four times slower | `checks/coldstart.mjs`, both builds | the bar comes with the page after 0.5 to 0.7 s (1.9 to 2.4 s slowed), at its own place, and does not move; as soon as in 121 | yes |
 
 ## 6. My own eyes
 
@@ -126,6 +132,11 @@ On my own two exports of `dd81ebcf0` so far; what the named commit changes is wa
 - The ambience's sheet: the slider of a sound that is not playing is hidden, yet a screen reader still finds it. So in 2.0.
 - On 2026 Christmas the holly stands over the row of the day's saint on Today's first screen at his size. So in 121.
 - On the light looks the card "The Jesus Prayer" (Prayers) has the first line of its name over a row of knots, dark on dark grey. So in 121.
+- On his phone the question "Pray with chant?" now stands right under the row "Pray with: Chant, Ambience" (0.4 px between them, 23.4 in 121). It comes once a day for fifteen seconds; on most smaller phones it lay over that row in 121 already.
+- With no network: Orders says "TypeError: Failed to fetch" where it should say it in words; Notifications says "Nothing optional is being sent to you", which it cannot know; on a chant "Plays with a connection" lies on the upper edge of the player. So in 121.
+- You, on a light look: under the two small badges below the name lies a grey patch with straight edges. So in 121.
+- No tab is lit on Fasting, Plus, Gift, the Catechism, The Fathers on and Who said it; Campaigns ("not open yet") has no way back at its top; the ambience "The sea" shows a monastery on its cliff and no sea; "Council of Sardica (343)" has 343 once more under it. So in 121.
+- What's new in Arabic says over its text that it is in English, and it is Arabic; its date stays "January 1, 2027". German says "Sie" in the bar and on Prayers, "du" on Today, Plus and What's new. So in 121.
 - Words spelled two ways in the app's English: "Centre", "favourite this verse", "honours him", "in its own colours" beside "color", "favorite" and "center" everywhere else.
 
 ## Not checked
