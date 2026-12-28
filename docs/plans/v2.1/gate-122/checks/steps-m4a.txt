@@ -1,0 +1,30 @@
+dockwords-a|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node dockwords.mjs
+dockwords-b|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node dockwords.mjs en,ru,de,ar,ka 768,1032,1366
+dockwords-c|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node dockwords.mjs en,ru,ar 360,434 christmas2026
+ends-ancyra|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node ends.mjs /councils/ancyra-314/the-twenty-five-canons/
+ends-capitula|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node ends.mjs /councils/second-constantinople/the-capitula/
+ends-trullo-ar|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node ends.mjs /councils/third-constantinople/the-canons-of-trullo/ ar
+ends-cyprian|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node ends.mjs /saints/cyprian-of-carthage/on-the-mortality/
+pulls-ancyra||node /home/user/app-new/docs/plans/v2.1/pull-onward/pulls.mjs /home/user/exports/m4-android/out /councils/ancyra-314/the-twenty-five-canons/
+pulls-nicaea||node /home/user/app-new/docs/plans/v2.1/pull-onward/pulls.mjs /home/user/exports/m4-android/out /councils/first-nicaea/the-symbol-of-the-faith/
+pulls-cyprian||node /home/user/app-new/docs/plans/v2.1/pull-onward/pulls.mjs /home/user/exports/m4-android/out
+pulls-titus||node /home/user/app-new/docs/plans/v2.1/pull-onward/pulls.mjs /home/user/exports/m4-android/out /bible/titus/1/
+back-on|APP_TREE=/home/user/app-new WAYS=pull,words,arrow TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node back-on.mjs /councils/ancyra-314/the-twenty-five-canons/ /councils/second-constantinople/the-capitula/ /saints/cyprian-of-carthage/on-the-mortality/
+exportwalk-89-91|PW_CHROMIUM=/opt/pw-browsers/chromium|node /home/user/app-new/scripts/export-walk.mjs /home/user/exports/m4-android/out --sections 89,90,91
+cp-xmas|APP_TREE=/home/user/app-new TAG=m4 PARTS=1 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his christmas2026
+cp-athos|APP_TREE=/home/user/app-new TAG=m4 PARTS=1 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his athos
+cp-mosaic|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his mosaic
+cp-light|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his parchment
+cp-ar|APP_TREE=/home/user/app-new TAG=m4 PARTS=1 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his default ar
+cp-big|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ his default en 1.3
+cp-ipad|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-ios65/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ ipad
+cp-pro|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-ios65/out|node councilpull.mjs /councils/ancyra-314/the-twenty-five-canons/,/councils/second-constantinople/the-capitula/,/councils/first-nicaea/the-symbol-of-the-faith/,/councils/first-constantinople/the-synodical-letter/ pro
+pinned-xmas|LOOK=christmas2026 APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node pinned.mjs christmas2026
+pinned-xmas-plus|READER=plus APP_TREE=/home/user/app-new TAG=m4p APP_OUT=/home/user/exports/m4-android/out|node pinned.mjs christmas2026
+back-cyp-1|APP_TREE=/home/user/app-new WAYS=arrow TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-2|APP_TREE=/home/user/app-new WAYS=arrow TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-3|APP_TREE=/home/user/app-new WAYS=arrow TAG=m3 APP_OUT=/home/user/exports/m3-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-4|APP_TREE=/home/user/app-new WAYS=arrow TAG=m3 APP_OUT=/home/user/exports/m3-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+back-cyp-5|APP_TREE=/home/user/app-new WAYS=arrow TAG=121 APP_OUT=/home/user/exports/old-android/out|node back-on.mjs /saints/cyprian-of-carthage/on-the-mortality/
+playing-his|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node playing.mjs
+playing-360|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node playing.mjs , 360 640

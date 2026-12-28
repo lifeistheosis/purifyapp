@@ -44,6 +44,10 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `four.py <tag> <numbers> <out folder>` | The pictures of `eyes.mjs` four to a sheet, large enough to read |
 | `aside.sh <new or old> <walk> [words]`, `part5b.sh` | One of the repository's own walks that the gate does not run (`scripts/<walk>.mjs`), on one of my exports. **No build in that tree while it runs:** `out` is a link to the export then. `part5b.sh` runs 36 of them, one after another (`steps-m3i.txt`) |
 | `weblive.mjs [paths]` | The website built here beside the live one, page by page, at a computer's width and a phone's. The live one is asked for pages, styles and pictures only: nothing is written there and no visit is counted |
+| `councilpull.mjs <all or pages> [size] [look] [language] [letters]` | The very end of each council's document, where the pull is made: is the next one's name on the screen, clear of the bars and the pill? `PARTS=1`: the middle and the last parts too |
+| `dockwords.mjs`, `dockwide.mjs`, `playing.mjs` | A chant's player: what it says with no network in 21 languages and at every width; the player on tablets and wide screens; ready, playing, drawn, stopped, a recording that does not come and one cut off |
+| `underfoot-plus.mjs`, `pricelook.mjs` | `underfoot.mjs` for a member, in the shop's messages and the plans; the plans' page at its top, middle and end on a look |
+| `livetap.mjs`, `bartap2.mjs` | A tap on the live website, four times slower, as it is and with the four slow style rules out; the bar's five taps, timed (`bartap.mjs` with its two blind spots mended) |
 | `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
 | `webpull.mjs`, `webexit.mjs` | The three sheets only the website has: its word about the app, the shop's as one leaves, the admin's menu |
