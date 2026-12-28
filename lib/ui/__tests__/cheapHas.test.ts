@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { dearSelectors } from "@/scripts/lib/dear-selectors.mjs";
+
 /**
  * Tailwind writes `group-has-[x]:y` as `.y:is(:where(.group):has(x) *)`. Its `*` makes the browser count every element of
  * the page as one the rule may speak of, so each small change of a style restyled the whole of it: on a chapter of the
@@ -21,5 +23,29 @@ describe("a rule on what a group holds names its own class", () => {
   it("no group-has-[…] or peer-has-[…] in the app's code", () => {
     const found = ["app", "components", "lib"].flatMap(files).filter((f) => /\b(?:group|peer)-has-/.test(readFileSync(join(ROOT, f), "utf8")));
     expect(found).toEqual([]);
+  });
+
+  it("no style asked inside :has(), and no last part without a name after one, in the app's stylesheets", () => {
+    const found = files("app").filter((f) => f.endsWith(".css")).flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")));
+    expect(found).toEqual([]);
+    // The same two in a class of Tailwind's.
+    const classes = ["app", "components", "lib"].flatMap(files).filter((f) => /has-\[[^\]\s"'`]*\[style|:has\([^)\s"'`]*\[style/.test(readFileSync(join(ROOT, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
+    expect(classes).toEqual([]);
+  });
+
+  it("knows the ones that made the bell's sheet lag under the finger (December 28, 2026)", () => {
+    const why = (selector: string) => dearSelectors(`${selector} { color: red; }`).map((d) => d.why);
+    expect(why('.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words')).toEqual(["style"]);
+    expect(why("html.is-native .fs-from > div:not(:has(.ob-says)) > :last-child")).toEqual(["nameless"]);
+    expect(why(".tw:is(:where(.group):has(:focus-visible) *)")).toEqual(["nameless"]);
+    for (const cheap of [
+      ".rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words",
+      "html.is-native .fs-from > div:not(:has(.ob-says)) > .ob-wf-on",
+      "html:has(.you-hero) [data-tab-actions] > button",
+      "html[data-look]:has([data-no-room]) body::after",
+      ".a:has(.b) :is(.c, [data-d])",
+      '.a[style*="x"] > .b',
+    ])
+      expect(why(cheap), cheap).toEqual([]);
   });
 });

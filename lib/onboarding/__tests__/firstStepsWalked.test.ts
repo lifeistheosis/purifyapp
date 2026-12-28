@@ -484,7 +484,7 @@ describe("the first screen of the apps, on a phone with bars of its own", () => 
     // The air at the top starts from nothing and grows, so it is there only when everything else has its room.
     expect(block).toMatch(/> div::before \{ content: ""; flex: 1 0 0px; max-height: 3rem; \}/);
     // What an answer brings has its room before it comes, so the answers do not leave the finger.
-    expect(block).toMatch(/:not\(:has\(\.ob-says\)\) > :last-child \{ min-height: /);
+    expect(block).toMatch(/:not\(:has\(\.ob-says\)\) > \.ob-wf-on \{ min-height: /);
     for (const m of block.matchAll(/([^{};]+)\{/g)) if (!m[1].trim().startsWith("@")) expect(m[1].trim()).toMatch(/^html\.is-native \.fs-from\b/);
   });
 });

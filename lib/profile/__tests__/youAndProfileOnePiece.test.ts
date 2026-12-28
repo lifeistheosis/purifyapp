@@ -57,7 +57,7 @@ describe("who the reader is: one piece, on You and on Profile", () => {
     expect(piece).toContain('data-carry={carry === "from" ? READER_PICTURE : undefined}');
     expect(piece).toContain('data-carry-into={carry === "into" ? READER_PICTURE : undefined}');
     const css = read("app/globals.css");
-    expect(css).toMatch(/\.reader-who:has\(\[data-reader-picture\]\[style\*="view-transition-name"\]\) \.reader-name \{\s*view-transition-name: reader-name;/);
+    expect(css).toMatch(/\.reader-who:has\(\[data-reader-picture\]\[data-carrying\]\) \.reader-name \{\s*view-transition-name: reader-name;/);
   });
 
   it("keeps the patron and the card on the device, so they are there with the page", () => {

@@ -168,6 +168,8 @@ export function ConfirmDialog({
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
           backgroundImage: CARD_GROUND,
+          // The card's own foot, going on under it when it is pulled past its top (app/globals.css, data-sheet-grounded).
+          ["--sheet-ground" as string]: "color-mix(in srgb, var(--color-night) 95%, var(--color-night-soft))",
         }}
       >
         {/* Gold rule top accent so the dialog reads as a piece of the

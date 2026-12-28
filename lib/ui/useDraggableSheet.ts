@@ -84,6 +84,11 @@ export function scrimStrip(panelTop: number, y: number, viewport: number): numbe
   return Math.min(viewport, Math.max(0, Math.round(panelTop + y + CORNER_PX)));
 }
 
+/** Pulled past its top the sheet goes this share of the finger's way: it can be
+ *  tugged, not lifted. What shows under it is its own ground (measure, and
+ *  app/globals.css, "A sheet stands on the screen's foot"). */
+const TUG = 0.3;
+
 /** A half rest only exists when it would hide at least this much. */
 const MIN_HALF_GAIN = 64;
 
@@ -183,7 +188,13 @@ export function useDraggableSheet({
   const closing = useRef(false);
   /** When the running open or settle transition ends (performance.now()). */
   const busyUntil = useRef(0);
-  const drag = useRef<{ startY: number; startOffset: number; samples: { t: number; y: number }[] } | null>(null);
+  const drag = useRef<{
+    startY: number;
+    startOffset: number;
+    /** Where it was going, when the finger caught it on its way there. */
+    goal: number | null;
+    samples: { t: number; y: number }[];
+  } | null>(null);
   /** The finger's speed down (px per ms) when a drag let the sheet go, until it has left. */
   const flick = useRef(0);
 
@@ -212,6 +223,8 @@ export function useDraggableSheet({
     below.current = Math.max(0, window.innerHeight - (rect.bottom - offset.current));
     topAt.current = rect.top - offset.current;
     fullBleed.current = rect.width >= window.innerWidth - 2 && below.current < 2;
+    // On the screen's foot, or on the keyboard across it: its ground goes on under it.
+    panel.toggleAttribute("data-sheet-grounded", below.current < 2 || rect.width >= window.innerWidth - 2);
     const visibleHalf = Math.round(window.innerHeight * half);
     const gain = height.current - visibleHalf;
     halfAt.current = gain >= MIN_HALF_GAIN ? gain : null;
@@ -543,14 +556,24 @@ export function useDraggableSheet({
   const begin = useCallback(
     (y: number) => {
       if (closing.current) return;
-      drag.current = { startY: y, startOffset: offset.current, samples: [{ t: performance.now(), y }] };
+      // Where it is drawn at this moment: while it moves, `offset` is only where it is going. The motion ends here and
+      // the sheet stays under the finger, its scrim with it (his word, 2026-12-28: "pulling this up and down is buggy":
+      // laid on a moving sheet, a finger sent it on by some 50px in one frame).
+      const panel = panelRef.current;
+      const goal = offset.current;
+      const drawn = panel?.getBoundingClientRect().top;
       flick.current = 0;
       transitions("none");
       // A height being handed over goes to its new height under the finger.
-      const panel = panelRef.current;
       if (panel?.style.height) panel.style.height = "";
+      measure();
+      let from = drawn === undefined || topAt.current === null ? goal : drawn - topAt.current;
+      const caught = Math.abs(from - goal) >= 1;
+      if (caught) paint(from);
+      else from = goal;
+      drag.current = { startY: y, startOffset: from < 0 ? from / TUG : from, goal: caught ? goal : null, samples: [{ t: performance.now(), y }] };
     },
-    [transitions],
+    [measure, paint, transitions],
   );
 
   const move = useCallback(
@@ -559,7 +582,7 @@ export function useDraggableSheet({
       if (!d) return;
       const raw = d.startOffset + (y - d.startY);
       // Above the top the sheet resists, so it can be tugged but not lifted.
-      paint(raw < 0 ? raw * 0.3 : raw);
+      paint(raw < 0 ? raw * TUG : raw);
       const now = performance.now();
       d.samples.push({ t: now, y });
       while (d.samples.length > 2 && now - d.samples[0].t > 100) d.samples.shift();
@@ -577,9 +600,17 @@ export function useDraggableSheet({
     const v = (last.y - first.y) / dt; // px per ms, positive is down
     const y = offset.current;
     const low = restAt();
+    // Caught on its way and let go where it was caught, it goes on; caught and pulled up, it is not asked to leave,
+    // however low it still was.
+    const went = last.y - d.startY;
+    if (d.goal !== null && Math.abs(went) < SLOP_PX) {
+      settle(d.goal === 0 ? 0 : low);
+      return;
+    }
+    const stays = lockedRef.current || (d.goal !== null && went < 0);
     const projected = y + v * 180;
     const closeLine = low + Math.min(140, (height.current - low) * 0.4);
-    if (!lockedRef.current && (projected > closeLine || (v > 1 && y > low - 8))) {
+    if (!stays && (projected > closeLine || (v > 1 && y > low - 8))) {
       flick.current = Math.max(0, v);
       onCloseRef.current();
       return;

@@ -95,6 +95,8 @@ export function profileSurface(c: Cosmetics): { themed: boolean; island: boolean
       // From the border's own edge: from the padding's, the first colour came round again as a line at the card's foot.
       background: `linear-gradient(180deg, ${c.themePrimary} 0%, ${middle} 34%, ${foot} 100%) border-box`,
       ["--profile-surface" as string]: c.themePrimary,
+      // What goes on under the card when it is pulled past its top (app/globals.css, data-sheet-grounded).
+      ["--sheet-ground" as string]: foot,
       // The ground where the @handle and the status stand (.words-halo-card).
       ["--profile-words" as string]: middle,
     },

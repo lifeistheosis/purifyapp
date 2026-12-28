@@ -303,7 +303,7 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
     // The head's words stand on the picture, and a picture in flight is drawn over the page: they are pictured
     // apart while the box wears the name, so the name is never covered and then shown, nor seen twice.
     const css = code(CSS);
-    expect(css).toContain('.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words {\n view-transition-name: rule-words;');
+    expect(css).toContain('.rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words {\n view-transition-name: rule-words;');
     expect(css).toContain("::view-transition-new(rule-words):only-child {\n animation: route-arrive 180ms var(--ease-house) 150ms both;");
     expect(css).toContain("::view-transition-old(rule-words):only-child {\n animation: route-leave var(--duration-route-exit) var(--ease-house) both;");
     // And the icon under an arriving picture is there at once, and does not fade in again once the name is given back.

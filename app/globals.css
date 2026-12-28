@@ -678,6 +678,24 @@ html.is-native .under-back-bar {
  margin-top: 0;
 }
 
+/* A sheet stands on the screen's foot. Pulled past its top it gives a little (lib/ui/useDraggableSheet.ts, TUG), and its
+   own ground goes on under it, or the page showed there, sharp and bright (his word, 2026-12-28, of the bell's sheet:
+   "pulling this up and down is buggy"). The hook marks every sheet that stands there; a card in the middle of a screen is
+   not marked. The tug is 30 hundredths of the finger's way, so the ground is always the longer. A profile's card cuts
+   what leaves it, so its ground is a shadow of its foot's colour; the card is taller than that shadow is far. */
+[data-sheet-grounded]:not([data-profile-card])::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: calc(100% - 1px);
+ height: 40vh;
+ background-color: var(--sheet-ground, inherit);
+ pointer-events: none;
+}
+[data-profile-card][data-sheet-grounded] {
+ --tw-ring-shadow: 0 32vh 0 0 var(--sheet-ground, var(--color-night-soft));
+}
+
 /* A bottom sheet on a tablet in the apps (1.7): a centred panel 560px wide
    with its own sides, not a bar across 1,180px of an iPad. The Bible
    reader's translation, book and settings sheets open there now, as on a
@@ -953,7 +971,7 @@ html[data-bible-onward-seen] p[data-onward-hint] {
 .cover-head-picture:is([data-carried-in], [data-landed]) .img-arrive {
  opacity: 1;
 }
-.cover-head:has(> .cover-head-picture[style*="view-transition-name"]) > .cover-head-words {
+.cover-head:has(> .cover-head-picture[data-carrying]) > .cover-head-words {
  view-transition-name: cover-words;
 }
 ::view-transition-old(cover-words),
@@ -2802,7 +2820,7 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
 ::view-transition-new(carried.carried-rule) {
  border-radius: 0;
 }
-.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words {
+.rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words {
  view-transition-name: rule-words;
 }
 ::view-transition-old(rule-words),
@@ -4327,7 +4345,7 @@ html[data-reading-mode="parchment"] .you-mark-lit {
    into the place of the other on the picture's own time and curve, and it is
    not seen to leave and come again. Where a browser has no such change, the
    page simply changes. */
-.reader-who:has([data-reader-picture][style*="view-transition-name"]) .reader-name {
+.reader-who:has([data-reader-picture][data-carrying]) .reader-name {
  view-transition-name: reader-name;
 }
 ::view-transition-group(reader-name) {
@@ -7137,8 +7155,8 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
   html.is-native .fs-from [role="group"] { margin-top: calc(16px + var(--more)); }
   html.is-native .fs-from .ob-says { margin-top: calc(8px + var(--more)); }
   html.is-native .fs-from .ob-says-ln { margin-bottom: calc(6px + min(var(--more), 6px)); }
-  html.is-native .fs-from > div > :last-child { padding-top: calc(6px + var(--more)); }
-  html.is-native .fs-from > div:not(:has(.ob-says)) > :last-child { min-height: calc(110px + var(--more) * 2 + min(var(--more), 6px)); }
+  html.is-native .fs-from > div > .ob-wf-on { padding-top: calc(6px + var(--more)); }
+  html.is-native .fs-from > div:not(:has(.ob-says)) > .ob-wf-on { min-height: calc(110px + var(--more) * 2 + min(var(--more), 6px)); }
   @container (max-height: 45.98px) {
    html.is-native .fs-from .ob-wf-cross > svg { display: none; }
   }

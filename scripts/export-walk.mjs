@@ -27,6 +27,7 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 
+import { dearSelectors } from "./lib/dear-selectors.mjs";
 import { blankPrepaint } from "./lib/prepaint-words.mjs";
 import { IPAD_UA, NATIVE_UA, ORIGIN, go, inBundle, payloadBytes, serveLikeTheShell } from "./lib/shell-server.mjs";
 import { englishOutOfPlace } from "./rtl-walk.mjs";
@@ -12633,6 +12634,113 @@ await section(87, async () => {
     must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+});
+
+/*
+ * 88. A sheet pulled up and down (Edgar, December 28, 2026, of the bell's, on build 121: "pulling this up and down is
+ * buggy"). On his own phone's measure, under a real finger: how much of the page one move restyles (404 elements in 121,
+ * 16 mended; the count is the same on every machine, where a time is not), whether the sheet jumps when it is caught while
+ * it moves (56 and 61 px in 121), and whether the page shows under it when it is pulled past its top.
+ */
+await section(88, async () => {
+  console.log("\n88. A sheet pulled by the finger: nothing else is restyled, it does not jump, and it stands on its own ground");
+  const styles = fs.readdirSync(path.join(OUT, "_next/static"), { recursive: true }).filter((f) => String(f).endsWith(".css"));
+  const dear = styles.flatMap((f) => dearSelectors(fs.readFileSync(path.join(OUT, "_next/static", String(f)), "utf8")));
+  must(styles.length > 0 && dear.length === 0, `no selector of the ${styles.length} built stylesheets makes a small change restyle the page${dear.length ? ": " + dear.map((d) => `${d.selector} (${d.why})`).join("; ") : ""}`);
+
+  const { ctx, page, errors } = await open({ width: 407, height: 904, phone: true });
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, topMax: 40, bottom: 20, bottomMax: 20 } });
+  await go(page, "/");
+  await page.waitForTimeout(1500);
+  if (!(await tap(page.locator('[data-tour="bell"]:visible').first()))) return;
+  await page.waitForTimeout(900);
+  const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === null ? [] : [{ x: 200, y, id: 1 }] });
+  const slide = async (from, to, ms) => {
+    const n = Math.max(1, Math.round(ms / 16));
+    for (let i = 1; i <= n; i++) {
+      await finger("touchMove", from + ((to - from) * i) / n);
+      await page.waitForTimeout(16);
+    }
+  };
+  // Where the sheet's edge is drawn as a finger lands on it, before the app has heard of it and right after.
+  await page.evaluate(() => {
+    const panel = [...document.querySelectorAll('[role="dialog"] .will-change-transform')].at(-1);
+    const top = () => panel.getBoundingClientRect().top;
+    window.__sheet = { top, caught: [] };
+    let before = 0;
+    window.addEventListener("pointerdown", () => (before = top()), { capture: true });
+    window.addEventListener("pointerdown", () => window.__sheet.caught.push(Math.round((top() - before) * 10) / 10));
+  });
+  const top = () => page.evaluate(() => window.__sheet.top());
+  const half = await top();
+
+  const events = [];
+  cdp.on("Tracing.dataCollected", (e) => events.push(...e.value));
+  const traced = new Promise((done) => cdp.once("Tracing.tracingComplete", done));
+  await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline"] }, transferMode: "ReportEvents" });
+  await finger("touchStart", half + 20);
+  await slide(half + 20, half - 160, 400);
+  await slide(half - 160, half + 60, 400);
+  await slide(half + 60, half + 20, 100);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(500);
+  await cdp.send("Tracing.end");
+  await traced;
+  const counts = events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args?.elementCount ?? 0).sort((a, b) => a - b);
+  const middle = counts[counts.length >> 1];
+  must(counts.length > 20 && middle <= 60, `a move of the finger restyles ${middle} elements of the page's ${await page.evaluate(() => document.querySelectorAll("*").length)} (the middle of ${counts.length} moves; 60 at most)`);
+  must(Math.abs((await top()) - half) < 1, "let go where it was taken, it rests where it was");
+
+  // Flicked up and caught on its way; then let go at once, and it goes on to where it was going.
+  await finger("touchStart", half + 20);
+  await slide(half + 20, half - 70, 64);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(70);
+  await finger("touchStart", Math.max(90, (await top()) + 16));
+  await finger("touchEnd", null);
+  await page.waitForTimeout(700);
+  const full = await top();
+  // Pulled down a little from its full height, let go, and caught on its way.
+  await finger("touchStart", full + 20);
+  await slide(full + 20, full + 100, 96);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(70);
+  await finger("touchStart", (await top()) + 16);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(700);
+  const jumps = (await page.evaluate(() => window.__sheet.caught)).map(Math.abs);
+  must(jumps.length === 5 && Math.max(...jumps) < 1, `caught while it moves, up and down, it stays under the finger (${jumps.join(", ")} px)`);
+  must(full < half - 60, `and let go there, it goes on: from ${Math.round(half)} to ${Math.round(full)}`);
+
+  // Pulled past its top and held: the foot of the screen is the sheet's own ground, as it is when it rests.
+  if ((await top()) > full + 1) {
+    await finger("touchStart", half + 20);
+    await slide(half + 20, half - 200, 200);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(700);
+  }
+  const { default: sharp } = await import("sharp");
+  const ground = async () => {
+    const { data, info } = await sharp(await page.screenshot({ clip: { x: 0, y: 904 - 8, width: 407, height: 8 } })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const least = [255, 255, 255];
+    const most = [0, 0, 0];
+    for (let i = 0; i < data.length; i++) {
+      const c = i % info.channels;
+      least[c] = Math.min(least[c], data[i]);
+      most[c] = Math.max(most[c], data[i]);
+    }
+    return { least, most, one: most.every((m, c) => m - least[c] <= 2) };
+  };
+  const resting = await ground();
+  await finger("touchStart", full + 20);
+  await slide(full + 20, 2, 300);
+  const past = await top();
+  const held = await ground();
+  await finger("touchEnd", null);
+  must(past < full - 20 && held.one && held.most.every((m, c) => Math.abs(m - resting.most[c]) <= 2), `pulled ${Math.round(full - past)} px past its top, the screen's foot is still the sheet's (${JSON.stringify(resting.most)}, then ${JSON.stringify(held.least)} to ${JSON.stringify(held.most)})`);
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
 });
 
 await browser.close();
