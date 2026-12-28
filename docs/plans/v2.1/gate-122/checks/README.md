@@ -49,6 +49,8 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `refused.mjs` | A chant whose recording does not come (its host refuses, or the network has just gone): what the player says, second by second |
 | `backmid.mjs <page>[#part]` | A reader somewhere in a part goes on by the pill's arrow and steps back: how far from where they stood, at five places and two speeds. `CSS="..."` lays a rule over the page, to try a cause |
 | `twowords.mjs <page>` | The same page in both apps, each alone: which words differ |
+| `stepshot.mjs <lang> <steps> [letters]` | The first steps walked to the named ones, a picture of each as it opens and after a thumb has drawn it up |
+| `intree.sh`, `looks-m4.sh` | A walk of the repository run from inside its own tree; the looks at every size, one after another |
 | `underfoot-plus.mjs`, `pricelook.mjs` | `underfoot.mjs` for a member, in the shop's messages and the plans; the plans' page at its top, middle and end on a look |
 | `livetap.mjs`, `bartap2.mjs` | A tap on the live website, four times slower, as it is and with the four slow style rules out; the bar's five taps, timed (`bartap.mjs` with its two blind spots mended) |
 | `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
