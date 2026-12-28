@@ -50,6 +50,23 @@ note 78, "pulling this up and down is buggy", and new since 121).
   lint, the unit suite (19,935): clean. **Not run:** an export, the website's build, WebKit, a phone, and by touch the pull on
   what a sheet holds (its list), which takes the same two lines.
 
+**The checker's find 19, December 28: a quick flick down that did not close a sheet** (the Overseer's yes, 18:22 UTC). It came
+with the mend of 15 above.
+
+- **Why:** busy for 80 ms just as the thumb lands, the app hears of the flick only its end, and by then the landing is more
+  than 100 ms old and no longer counts. The thumb's roll back was all that was left.
+- **The mend:** the way is also read from where the finger was 100 ms ago, worked out between its marks. Where the two
+  readings agree in direction the greater counts, so a thumb that rests and then flicks is read as before. On what a sheet
+  holds, the landing is now the first mark. One sum for all: `addMark` and `liftSpeed` in `lib/ui/useDraggableSheet.ts`, for
+  the prayer's own screen to import.
+- **Held by** `lib/ui/__tests__/sheetHeld.test.ts`: busy for 40, 80 and 120 ms at the landing, in the middle and at the lift,
+  the moves heard as one or all at once, a roll of 0 to 8 px. Each pull up stays, each quick flick closes.
+- **Seen** on the bell's sheet in Chromium, by touch, on the site's own dev server (`checks/busy.mjs`): busy at the landing,
+  the code before closed 10 of 48 flicks, this one 48 of 48; 60 pulls up while busy, none closed it. Types, lint, the unit
+  suite (19,998): clean. **Not run:** an export, the website's build, WebKit, a phone.
+- **What it does not mend:** on what a sheet holds, with the app busy for longer than the whole flick (120 ms at the landing),
+  it hears one place and no speed: 9 of 10 stay. By the code it was so in 121. A second flick closes it.
+
 ## What was run on the named commit, and what was not
 
 On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,

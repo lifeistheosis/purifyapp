@@ -4,7 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useDraggableSheet, type DraggableSheet } from "@/lib/ui/useDraggableSheet";
+import { letGo } from "@/lib/prayers/screenMove";
+import { addMark, liftSpeed, useDraggableSheet, type DraggableSheet, type Finger } from "@/lib/ui/useDraggableSheet";
 
 /**
  * Edgar, December 28, 2026, on build 121, of the bell's sheet: "pulling this up and down is buggy can you fix this".
@@ -57,16 +58,25 @@ describe("a sheet under the finger", () => {
   });
 
   it("leaves at the speed the finger had before a thumb's roll, and stays for one that truly turned back", () => {
-    // The very lines of the hook, run on a finger's last marks.
-    const lines = end.slice(end.indexOf("const first ="), end.indexOf("// px per ms"));
-    const roll = Number(/const ROLL_PX = (\d+);/.exec(hook)?.[1]);
-    const speed = (marks: number[][]) =>
-      new Function("d", "ROLL_PX", `${lines.replace(/\/\/.*$/gm, "")}\n;return v;`)({ samples: marks.map(([t, y]) => ({ t, y })) }, roll) as number;
+    /** A finger's marks as the sheet hears them, one after another. */
+    const speed = (marks: number[][]) => {
+      const f: Finger = { samples: [], before: null };
+      for (const [t, y] of marks) addMark(f, y, t);
+      return liftSpeed(f);
+    };
     const flick = [[0, 400], [20, 420], [40, 440], [60, 460]];
     expect(speed(flick)).toBe(1);
     expect(speed([...flick, [75, 458], [90, 456]])).toBe(1);
     expect(speed([...flick, [75, 445], [90, 430]])).toBeCloseTo(30 / 90);
     expect(speed([[0, 460], [60, 400], [90, 404]])).toBe(-1);
+
+    // The app was busy as the thumb landed: of a flick of 80 in 80 ms it heard the end, and the landing had just grown too old.
+    expect(speed([[0, 0], [73, 80], [87, 78], [102, 76]])).toBeGreaterThan(1);
+    // A thumb that rested and then flicked is read by its flick, and one that was held and rolls by its roll.
+    expect(speed([[0, 300], [500, 310], [516, 340], [532, 375]])).toBe(65 / 32);
+    expect(speed([[192, 240], [600, 241], [610, 242], [620, 243], [630, 244]])).toBeCloseTo(0.1);
+    // Drawn up unheard and turned back a little: it was going up.
+    expect(speed([[0, 100], [73, 20], [87, 30], [102, 40]])).toBeLessThan(-0.5);
   });
 });
 
@@ -137,9 +147,90 @@ describe("a sheet pulled while the app is busy", () => {
     }
   });
 
+  /** Where a finger truly was, each 8 ms: its way, a rest, and the roll of a thumb as it lifts. */
+  type Way = { to: number; ms: number; rest: number; roll: number };
+  const truly = ({ to, ms, rest, roll }: Way) => {
+    const step = 8;
+    const marks = [{ y: 300, made: 0 }];
+    for (let t = step; t <= ms; t += step) marks.push({ y: 300 + (to * t) / ms, made: t });
+    for (let i = 1; i <= 3; i++) if (roll) marks.push({ y: 300 + to - (Math.sign(to) * roll * i) / 3, made: ms + rest + i * step });
+    return marks;
+  };
+  /**
+   * What the app hears of it when it is busy from `from` for `ms`: the moves of that time come after it, all of them at once
+   * or as one, the last (a browser does either). The landing itself is heard: the work begins with it.
+   */
+  const heardOf = (marks: { y: number; made: number }[], from: number, ms: number, asOne: boolean) => {
+    const until = from + ms;
+    const during = marks.filter((m) => m.made > from && m.made <= until);
+    return marks
+      .filter((m, i) => i === 0 || !asOne || !during.includes(m) || m === during[during.length - 1])
+      .map((m, i) => ({ ...m, heard: during.includes(m) ? until + i * 0.5 : m.made }));
+  };
+  const pulledUpAndHeld = { to: -60, ms: 240, rest: 100 };
+  const flickedDown = { to: 80, ms: 80, rest: 0 };
+  /** Every busy moment there is to ask about: as the thumb lands, in the middle, as it lifts. */
+  function everyBusy(way: Omit<Way, "roll">, ask: (marks: { y: number; made: number; heard: number }[], what: string) => void) {
+    for (let roll = 0; roll <= 8; roll++) {
+      const marks = truly({ ...way, roll });
+      const end = marks[marks.length - 1].made;
+      for (const ms of [40, 80, 120]) {
+        const moments = { landing: 0, middle: Math.max(0, end / 2 - ms / 2), lift: Math.max(0, end - ms / 2) };
+        for (const [moment, from] of Object.entries(moments)) {
+          for (const asOne of [true, false]) ask(heardOf(marks, from, ms, asOne), `rolled ${roll}, busy ${ms} ms at the ${moment}, heard ${asOne ? "as one" : "all at once"}`);
+        }
+      }
+    }
+  }
+
+  it("stays open when it was pulled up, whenever the app is busy and however the thumb rolls", () => {
+    everyBusy(pulledUpAndHeld, (marks, what) => {
+      const s = sheet();
+      s.drag(marks);
+      expect(s.closed, what).not.toHaveBeenCalled();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+  });
+
+  it("closes at a quick flick down, whenever the app is busy and however the thumb rolls", () => {
+    everyBusy(flickedDown, (marks, what) => {
+      const s = sheet();
+      s.drag(marks);
+      expect(s.closed, what).toHaveBeenCalledTimes(1);
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+  });
+
+  it("reads the same flick on what the sheet holds, where it has the finger only from its first move past a tremble", () => {
+    const stayed: string[] = [];
+    everyBusy(flickedDown, (marks, what) => {
+      const [landing, ...moves] = marks.map((m) => ({ t: m.made, y: m.y }));
+      const first = moves.findIndex((m) => Math.abs(m.y - landing.y) >= 6);
+      const f: Finger = { samples: [landing, moves[first]], before: null };
+      for (const m of moves.slice(first)) addMark(f, m.y, m.t);
+      const down = f.samples[f.samples.length - 1].y - moves[first].y;
+      if (letGo({ y: down < 0 ? down * 0.3 : down, went: down, v: liftSpeed(f), travel: 600, goal: null }) !== 0) stayed.push(what);
+    });
+    // Busy for longer than the whole flick, the app hears one place and nothing of how the finger came there: that alone may stay.
+    expect(stayed.filter((what) => !/busy 120 ms at the (landing|middle), heard as one/.test(what))).toEqual([]);
+  });
+
+  it("stays at a slow pull down of the same length, and at one drawn up", () => {
+    for (const way of [1, -1]) {
+      const s = sheet();
+      s.drag(Array.from({ length: 21 }, (_, i) => ({ y: 300 + way * i * 4, made: i * 40, heard: i * 40 })));
+      expect(s.closed).not.toHaveBeenCalled();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("times a pull on what it holds by the finger as well", () => {
     // The body's touches run only in a browser: here, that they hand on the same time, and that no other clock is asked.
-    expect(hook).toContain("begin(y, e.timeStamp);");
+    expect(hook).toContain("begin(y, e.timeStamp, { t: landedAt, y: startY });");
+    expect(hook).toContain("landedAt = e.timeStamp;");
     expect(hook).toContain("move(y, e.timeStamp);");
     expect(hook.slice(hook.indexOf("const begin = useCallback("), hook.indexOf("return { mounted, panelRef"))).not.toContain("performance.now()");
   });
