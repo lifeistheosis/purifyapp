@@ -8,7 +8,7 @@
 
 | What | From | Waits for |
 |---|---|---|
-| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. The switch goes on in its default, `lib/prayers/screen.ts`, and the note gets its two lines (`../with-everything.md`, "What readers are told") | the branch, from `cf865fc7c` on | its last walks, its checker, his typed yes to the two lines |
+| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note gets its two lines (`../with-everything.md`, "What readers are told") | the branch, from `cf865fc7c` on | the website's own checker; his typed yes to the two lines |
 | **2.1's note and the one word of the January 1 message** | `../december-29.md`, step 5 | his yes to the word |
 | **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
 | Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
