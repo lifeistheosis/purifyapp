@@ -191,9 +191,9 @@ describe("the finger", () => {
 
   it("takes the finger near the beginning alone, and a quick way back to it closes nothing", () => {
     const hook = readFileSync("components/prayers/screen/useScreenMove.ts", "utf8");
-    expect(hook).toContain("const pulls = dy > dx && !room.above && body.scrollTop <= AT_START_PX;");
+    expect(hook).toContain("const pulls = dy > dx && !room.above && body.scrollTop <= homeRef.current + AT_START_PX;");
     expect(hook).toMatch(/if \(p\.left > 0 && went <= 0\) return;\n\s+const to = letGo\(/);
     // From the same place the words leave as from their very beginning: down from sight, not into the dark.
-    expect(readFileSync("components/prayers/screen/PrayerScreen.tsx", "utf8")).toContain("if ((el?.scrollTop ?? 0) > AT_START_PX) return {");
+    expect(readFileSync("components/prayers/screen/PrayerScreen.tsx", "utf8")).toContain("if ((el?.scrollTop ?? 0) > home.current + AT_START_PX) return {");
   });
 });

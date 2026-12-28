@@ -14,6 +14,9 @@
 //   · on a button, in a field and with a window open it does that thing's job and the page stands still;
 //   · held down it goes one part on; and with Purify's motion off the page is there at once, with no glide.
 //
+// Where the prayer has a screen of its own (2.1, lib/prayers/screen.ts) the first press opens it, and all the rest is asked
+// of the screen: its own scroll, and the part of it the words are whole in. The page says which it is.
+//
 // It exits 1 if one of these is not so.
 
 import { chromium } from "playwright";
@@ -41,29 +44,33 @@ async function open(path, viewport, motion = "on") {
     localStorage.setItem("purify:onboarded", "99");
     localStorage.setItem("purify:tour", JSON.stringify({ "2.0": "finished", "2.1": "finished" }));
     localStorage.setItem("purify:whatsNewSeen", "99");
+    window.__screen = () => document.querySelector("[data-prayer-screen][data-open]");
+    window.__room = () => window.__screen()?.querySelector("[data-prayer-screen-body]") ?? document.documentElement;
   }, motion);
   const page = await ctx.newPage();
   const res = await page.goto(BASE + path, { waitUntil: "load" });
   if (res.status() !== 200) throw new Error(`${path} answers ${res.status()}`);
-  await page.waitForSelector("[data-prayer-reader] [data-line]");
-  await page.waitForTimeout(700);
-  return { ctx, page };
+  await page.waitForSelector("[data-prayer-reader] [data-line]", { state: "attached" });
+  await page.waitForTimeout(1500);
+  return { ctx, page, own: (await page.locator("[data-prayer-screen]").count()) > 0 };
 }
 
-const at = (page) => page.evaluate(() => Math.round(scrollY));
+const at = (page) => page.evaluate(() => Math.round(window.__room().scrollTop));
+const isOpen = (page) => page.evaluate(() => Boolean(window.__screen()));
 /** Waits until the page has stood still for a while: what a glide comes to. */
 const rest = (page) =>
   page.evaluate(
     () =>
       new Promise((done) => {
-        let last = scrollY;
+        const at = () => window.__room().scrollTop;
+        let last = at();
         let since = performance.now();
         const look = () => {
-          if (scrollY !== last) {
-            last = scrollY;
+          if (at() !== last) {
+            last = at();
             since = performance.now();
           }
-          if (performance.now() - since > 140) done(Math.round(scrollY));
+          if (performance.now() - since > 140) done(Math.round(at()));
           else requestAnimationFrame(look);
         };
         look();
@@ -77,13 +84,16 @@ const press = async (page, key = "Space") => {
 const sees = (page) =>
   page.evaluate(() => {
     const bar = Math.max(0, ...[...document.querySelectorAll('[data-screen-edge="top"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height && r.top < innerHeight / 2).map((r) => r.bottom));
+    // In its own screen the words come out of the ground and go into it again (components/prayers/screen/ground.ts).
+    const [from, to] = window.__screen() ? [innerHeight * 0.16, innerHeight * 0.88] : [bar - 1, innerHeight + 1];
+    const shown = !document.querySelector("[data-prayer-screen]") || Boolean(window.__screen());
     const lines = [...document.querySelectorAll("[data-prayer-reader] [data-step] [data-line]")];
     const end = document.querySelector("[data-rule-complete-words]")?.getBoundingClientRect();
     return {
       count: lines.length,
       whole: lines.flatMap((l, i) => {
         const r = l.getBoundingClientRect();
-        return r.top >= bar - 1 && r.bottom <= innerHeight + 1 ? [i] : [];
+        return shown && r.top >= from && r.bottom <= to ? [i] : [];
       }),
       lit: document.querySelector("[data-lit]")?.closest("[data-step]")?.id ?? null,
       focus: document.activeElement?.id || document.activeElement?.tagName,
@@ -94,12 +104,19 @@ const sees = (page) =>
 for (const viewport of WINDOWS) {
   for (const path of PRAYERS) {
     console.log(`${path} at ${viewport.width} by ${viewport.height}`);
-    const { ctx, page } = await open(path, viewport);
+    const { ctx, page, own } = await open(path, viewport);
     const parts = await page.evaluate(() => [...document.querySelectorAll("[data-prayer-reader] [data-step]")].filter((s) => s.querySelector("[data-line]")).map((s) => s.id));
     const seen = new Set();
     const lit = [];
     let y = 0;
-    let presses = 0;
+    let head = 0;
+    if (own) {
+      y = head = await press(page);
+      say(await isOpen(page), "the first press opens the prayer in its own screen");
+      await page.waitForTimeout(500);
+      lit.push((await sees(page)).lit);
+    }
+    let presses = own ? 1 : 0;
     let down = true;
     let state = await sees(page);
     for (const i of state.whole) seen.add(i);
@@ -119,20 +136,20 @@ for (const viewport of WINDOWS) {
     say(seen.size === state.count, `${seen.size} of ${state.count} lines were wholly in sight at one rest or another`);
 
     let backs = 0;
-    while (y > 0 && backs < 60) {
+    while (y > head && backs < 60) {
       const now = await press(page, "Shift+Space");
       backs += 1;
       if (now >= y) break;
       y = now;
     }
-    say(y === 0 && backs <= parts.length + 2, `Shift and Space came back to the head in ${backs} presses`);
+    say(y === head && backs <= parts.length + 2, `Shift and Space came back to the head in ${backs} presses`);
     await ctx.close();
   }
 }
 
 console.log("Whose press it is, at 1280 by 720");
 {
-  const { ctx, page } = await open("/prayers/morning", { width: 1280, height: 720 });
+  const { ctx, page, own } = await open("/prayers/morning", { width: 1280, height: 720 });
   const save = page.locator(".prayer-action[aria-pressed]").first();
   await save.focus();
   const was = await save.getAttribute("aria-pressed");
@@ -150,7 +167,7 @@ console.log("Whose press it is, at 1280 by 720");
   const field = await page.evaluate(() => {
     const input = document.createElement("input");
     input.id = "walk-field";
-    document.querySelector("[data-prayer-reader]").prepend(input);
+    (document.querySelector("[data-prayer-still]") ?? document.querySelector("[data-prayer-reader]")).prepend(input);
     input.focus();
     return true;
   });
@@ -159,12 +176,13 @@ console.log("Whose press it is, at 1280 by 720");
   await page.evaluate(() => document.getElementById("walk-field").remove());
 
   await press(page);
+  if (own) await page.waitForTimeout(500);
   const first = await sees(page);
   const begun = await at(page);
-  say(begun > 0 && first.focus === `${first.lit}-title`, `with nothing in hand it begins the prayer (${first.lit}), and the focus is on its name`);
+  say((own ? await isOpen(page) : begun > 0) && first.focus === `${first.lit}-title`, `with nothing in hand it begins the prayer (${first.lit}), and the focus is on its name`);
 
   // Two presses, the second while the first is still gliding, come to where two presses one after the other come.
-  await press(page);
+  const second = await press(page);
   const slow = await press(page);
   await press(page, "Shift+Space");
   await press(page, "Shift+Space");
@@ -184,18 +202,23 @@ console.log("Whose press it is, at 1280 by 720");
     await page.keyboard.down("Space");
   }
   await page.keyboard.up("Space");
-  say(Math.abs((await rest(page)) - begun) <= 2, "held down it goes one part on, and no further");
+  // In its own screen the beginning is the first part already, and one part on is the second.
+  say(Math.abs((await rest(page)) - (own ? second : begun)) <= 2, "held down it goes one part on, and no further");
   await ctx.close();
 }
 {
   const { ctx, page } = await open("/prayers/morning", { width: 1280, height: 720 }, "off");
   const steps = await page.evaluate(async () => {
     const out = [];
-    const hear = () => out.push(Math.round(scrollY));
-    addEventListener("scroll", hear);
-    dispatchEvent(new Event("walk"));
-    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
-    out.push(Math.round(scrollY));
+    const space = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+    if (document.querySelector("[data-prayer-screen]")) {
+      space();
+      await new Promise((r) => setTimeout(r, 600));
+    }
+    const hear = () => out.push(Math.round(window.__room().scrollTop));
+    addEventListener("scroll", hear, true);
+    space();
+    out.push(Math.round(window.__room().scrollTop));
     await new Promise((r) => setTimeout(r, 700));
     return out;
   });

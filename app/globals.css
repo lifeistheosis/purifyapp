@@ -14703,6 +14703,13 @@ html[data-look] .prayer-screen-edge-foot {
 .prayer-screen[data-at-end] .prayer-screen-icon {
  opacity: 0.42;
 }
+/* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
+   no room for it. */
+@media (min-width: 768px), (max-height: 500px) {
+ .prayer-screen-icon {
+  display: none;
+ }
+}
 .prayer-screen[data-at-end] .prayer-screen-edge-foot {
  opacity: 0;
 }
@@ -14730,11 +14737,6 @@ html[data-look] .prayer-screen-edge-foot {
  html.is-native [data-prayer-still] .under-topbar {
   margin-top: calc(-5rem - var(--inset-top));
  }
- /* One still screen: the page is as long as what it shows. It had a whole screen's height under the bar's own. */
- section:has([data-prayer-still]) {
-  min-height: 0;
-  padding-bottom: 0;
- }
  /* And all of it shows. The icon gives the height that a small phone, a name of two lines or a look's picture needs, so
     the last row, Pray with, stands clear of the tab bar and of the picture. */
  [data-prayer-still] > header {
@@ -14755,6 +14757,12 @@ html[data-look] .prayer-screen-edge-foot {
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) section:has([data-prayer-still]) {
   margin-bottom: -1.5rem;
  }
+}
+/* One still screen, in the apps: the page is as long as what it shows. It had a whole screen's height under the bar's own,
+   and scrolled with nothing to see. The website keeps its foot under a whole screen. */
+html.is-native section:has([data-prayer-still]) {
+ min-height: 0;
+ padding-bottom: 0;
 }
 /* The end's own words, in the app's sans, with no line over them: the page has them in the reader's letters under a rule. */
 .prayer-screen [data-rule-end] {

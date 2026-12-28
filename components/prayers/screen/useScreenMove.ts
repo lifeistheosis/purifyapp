@@ -26,6 +26,7 @@ export function useScreenMove({
   edgesRef,
   barRef,
   scrollerRef,
+  homeRef,
   startsUpRef,
   way: wayNow,
   onClose,
@@ -46,6 +47,8 @@ export function useScreenMove({
   barRef: RefObject<HTMLElement | null>;
   /** What the words scroll in. */
   scrollerRef: RefObject<HTMLElement | null>;
+  /** How far down that scroll the prayer's beginning is, in px. */
+  homeRef: RefObject<number>;
   /** It opens with no movement: the page came with its screen already up. */
   startsUpRef: RefObject<boolean>;
   /** How far the words travel, and whether a dark rises with them: asked each time it leaves a place it rests in. */
@@ -188,7 +191,7 @@ export function useScreenMove({
     const take = (y: number, t: number) => {
       const goal = hold();
       if (at.current === 1) way.current = { ...latest.current.wayNow(), still: latest.current.reduced };
-      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: [{ t, y }], left: goal === null ? Math.max(0, body.scrollTop) : 0 };
+      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: [{ t, y }], left: goal === null ? Math.max(0, body.scrollTop - homeRef.current) : 0 };
     };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
@@ -212,7 +215,7 @@ export function useScreenMove({
         const dy = y - start.y;
         if (Math.abs(dy) < SLOP_PX && dx < SLOP_PX) return;
         // Decided once, as in a sheet: a finger left to scrolling scrolls to its end.
-        const pulls = dy > dx && !room.above && body.scrollTop <= AT_START_PX;
+        const pulls = dy > dx && !room.above && body.scrollTop <= homeRef.current + AT_START_PX;
         start = null;
         if (!pulls) return;
         take(y, e.timeStamp);
@@ -222,7 +225,7 @@ export function useScreenMove({
       // Where the browser is scrolling already it takes its own share, and the same one.
       if (e.cancelable) {
         e.preventDefault();
-        if (pull.left > 0) body.scrollTop = scroll;
+        if (pull.left > 0) body.scrollTop = homeRef.current + scroll;
       }
       const travel = Math.max(1, way.current.travel);
       paint(Math.min(1, Math.max(0, 1 - (pull.from + pulled) / travel)));
@@ -255,5 +258,5 @@ export function useScreenMove({
       root.removeEventListener("touchend", onEnd);
       root.removeEventListener("touchcancel", onEnd);
     };
-  }, [drawn, go, hold, paint, screenRef, scrollerRef]);
+  }, [drawn, go, hold, paint, screenRef, scrollerRef, homeRef]);
 }

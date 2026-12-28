@@ -56,10 +56,10 @@ The arrow, a pull down from the top of the prayer, or the phone's Back: the same
 
 ## As it stands, built
 
-December 28, 2026, steps 1 to 3 of "The order", on the branch with the switch off. Taken from the running screen, at his phone's measure.
+December 28, 2026, steps 1 to 5 of "The order", on the branch with the switch off. Taken from the running screen, at his phone's measure.
 
 - **Stills:** the page, the opening, the middle and the end on Dark, Light and 2026 Christmas. `built-stills.jpg`
-- **The movement:** Begin, and Done at the end, frame by frame. `built-movement.jpg`
+- **The movement:** Begin, the arrow, and Begin on Today, with everything that moves on the page held at the same moment. `built-movement.jpg`
 
 **The doors are built too** (step 4): Today's Begin, the lit Begin in the day's list and on the Hours, and Your rule. What the building settled:
 
@@ -70,11 +70,15 @@ December 28, 2026, steps 1 to 3 of "The order", on the branch with the switch of
 - **A pull closes the prayer from its beginning, give or take a thumb's roll** (32 px): it takes what is left of the scroll first and then the screen, in one gesture. The finger is timed by its own time, so a busy app closes nothing. The checker's finds 16 and 17.
 - **An akathist has no words outside its own page,** so its Begin goes there, and the page comes with its screen up.
 
-Four things the drawing did not say, and why each is so:
+What the building settled beside the drawing, and why each is so:
 
 - **Closed from the middle of a prayer,** the words go into the dark first and the page comes back after them. Sliding down, they crossed the icon and Begin.
 - **The icon gives the height** that a short phone, a name of two lines or a look's picture needs, so the whole page shows and Pray with is never under the holly. It stands to 360 by 640.
 - **At the end the arrow goes,** and Done is the way out. The icon stands where it stands on the page, so closing only brings it back to full light.
+- **A tablet, a computer and a phone on its side have no icon at the end.** Their page has a small plate and no icon at its head, and it came as a wide strip with a hard edge.
+- **In the apps a tablet's still page no longer scrolls:** nothing stands under it. On the website the foot stays under a whole screen.
+- **The hand feels one click as the first line stands in its place,** as Begin always gave it.
+- **One press closes one thing:** a line held shows Copy and Quote, and Back or Escape puts those away before the prayer.
 - **The note mark** opens the list of chants, or the player while a chant sounds, since only the player can stop one.
 
 ## How it is built

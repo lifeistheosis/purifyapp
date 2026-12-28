@@ -23,6 +23,7 @@ import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, sheetLeaves, sheetRises, unlockBodyScroll } from "@/lib/ui/overlay";
 import { HAIR_PX, LIT_AT, goToReadingPlace, placeIn, screenScroll, type Scroll } from "@/lib/ui/readingPlace";
+import { handTicks } from "@/lib/ui/scrollTicks";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 
 /**
@@ -111,7 +112,11 @@ export function PrayerScreen({
   const startAt = useRef<string | null>(null);
   const isUp = useRef(false);
   const stands = useRef(false);
+  /** How far down its scroll the beginning is: on a short screen the first line stands under a long name and its rubric. */
+  const home = useRef(0);
   const answered = useRef(0);
+  /** Begin's own click has yet to come. */
+  const arrives = useRef(false);
 
   const band = useCallback((height: number) => {
     const el = bar.current;
@@ -138,7 +143,9 @@ export function PrayerScreen({
     const height = el.clientHeight;
     const seen = band(height);
     const above = opening ? opening.getBoundingClientRect().top - lead.current.getBoundingClientRect().bottom : 0;
-    lead.current.style.height = `${Math.floor(Math.max(seen.top, placeIn(seen, LIT_AT) - HAIR_PX - above))}px`;
+    const room = placeIn(seen, LIT_AT) - HAIR_PX - above;
+    lead.current.style.height = `${Math.floor(Math.max(seen.top, room))}px`;
+    home.current = Math.max(0, Math.ceil(seen.top - room));
     const to = line(startAt.current) ?? opening;
     if (to) goToReadingPlace(to, { align: "top", smooth: false, scroll: own });
   }, [band, first]);
@@ -152,6 +159,7 @@ export function PrayerScreen({
       const had = document.activeElement;
       if (!screen.current?.contains(had)) from.current = had instanceof HTMLElement ? had : null;
       startAt.current = step ?? null;
+      arrives.current = !startsUp.current;
       // The icon comes back at the end where it stood at the head of the page, to the pixel.
       const head = document.querySelector<HTMLElement>("[data-prayer-still] .under-topbar")?.offsetHeight;
       if (head) screen.current?.style.setProperty("--prayer-icon-h", `${head}px`);
@@ -244,7 +252,7 @@ export function PrayerScreen({
     const veiled = veil.current ? getComputedStyle(veil.current).display !== "none" : false;
     if (veil.current) veil.current.style.top = `${Math.round(top - soft)}px`;
     // Down the prayer a line or more, or at its end: no pull starts there, and the words need not leave the screen to be gone.
-    if ((el?.scrollTop ?? 0) > AT_START_PX) return { travel: Math.round(height * 0.3), veiled, amid: true };
+    if ((el?.scrollTop ?? 0) > home.current + AT_START_PX) return { travel: Math.round(height * 0.3), veiled, amid: true };
     // From wholly under the screen: the soft edge of the dark first, or on a look the words' own first line.
     return { travel: Math.round(height - (veiled ? top - soft : top)), veiled, amid: false };
   }, []);
@@ -259,11 +267,20 @@ export function PrayerScreen({
     edgesRef: edges,
     barRef: bar,
     scrollerRef: body,
+    homeRef: home,
     startsUpRef: startsUp,
     way,
     onClose: close,
     onStay: () => setUp(true),
-    onUp: () => setSettled(true),
+    onUp: () => {
+      setSettled(true);
+      // The first line has come to its place: the click it always had, as Begin scrolled it there (useLitLine.ts).
+      if (!arrives.current) return;
+      arrives.current = false;
+      const click = handTicks();
+      click.tick();
+      click.end();
+    },
     onGone: () => {
       setDrawn(false);
       setScroll(null);

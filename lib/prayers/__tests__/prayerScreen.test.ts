@@ -121,8 +121,18 @@ describe("the ground: only the words", () => {
     expect(own.match(/--color-night:/g)).toHaveLength(1);
   });
 
+  it("shows the icon at the end only where the page has it large at its head", () => {
+    expect(css).toMatch(/@media \(min-width: 768px\), \(max-height: 500px\) \{\s+\.prayer-screen-icon \{\s+display: none;/);
+  });
+
   it("never shades what scrolls: the words go into the ground's own edges, laid over them", () => {
     expect(css.match(/\.prayer-screen-body \{[^}]*\}/)?.[0]).not.toMatch(/mask|gradient/);
+  });
+
+  it("gives the hand one click as the first line stands in its place, as Begin always did, and none for a page that came open", () => {
+    const screen = read("components/prayers/screen/PrayerScreen.tsx");
+    expect(screen).toContain("arrives.current = !startsUp.current;");
+    expect(screen).toMatch(/if \(!arrives\.current\) return;\s+arrives\.current = false;\s+const click = handTicks\(\);/);
   });
 
   it("lights the line at the middle of what is seen, on his phone, a small one and a tall one, clear of the bar and of a look's picture", () => {
