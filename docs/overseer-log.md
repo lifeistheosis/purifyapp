@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 21:49 · The app's checker · Find 23, in the prayer's own screen: whoever leaves deep in a prayer (by the chant's name in the player, by a notification) and steps Back stands at its beginning; build 121 came back to the line. It is mended before Android 122 and iPhone 43, by the screen's own chat.
 - 21:29 · The prayer's own screen · The switch is on, for the apps and the website alike (`712b4fc71`): 20,024 unit tests pass with it on and with it off, the app weighs the same, and its own walks say yes. The one "no" is an old one: the Third Hour's icon is drawn from a small file.
 - 21:36 · Overseer · The gate's last run of all walks begins on `712b4fc71` (run 52390628183), and the checker's last look for Android 122 and iPhone 43 with it.
 - 21:20 · The app's checker · Every line of the app's code up to `1d66da0db` is read, no test loosened, no fault open. The prayer's own screen is walked whole in Android's engine: good. It needs about five hours for the whole of its last look once the commit is named; the website's build comes after the pair.
