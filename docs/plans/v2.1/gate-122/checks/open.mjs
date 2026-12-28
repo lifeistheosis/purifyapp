@@ -10,6 +10,8 @@ export const tapOn = async (a, sel, { nth = 0, wait = 900, text = null, dx = 0.5
 const name = (s) => `button[aria-label="${s}"]`;
 const dlg = "[role=dialog] ";
 const JOHN = "/bible/john/1/", CYP = "/saints/cyprian-of-carthage/on-the-mortality/";
+/** Two words of a work's first paragraph chosen by a held thumb. */
+const words = async (a) => { const q = await a.page.evaluate(() => { const e = document.querySelector("[data-mk]"); scrollBy({ top: e.getBoundingClientRect().top - 260, behavior: "instant" }); const r = document.createRange(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n = w.nextNode(); while (n && n.data.trim().length < 20) n = w.nextNode(); r.setStart(n, 4); r.setEnd(n, 9); const b = r.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }); await sleep(500); await a.t.down(q.x, q.y); await a.t.hold(700); await a.t.up(0); await sleep(900); };
 export const OPEN = {
   bell: { page: "/today/", open: (a) => tapOn(a, name("Notifications")) },
   chapters: { page: JOHN, open: (a) => tapOn(a, 'button[aria-label^="Pick a chapter"]') },
@@ -23,7 +25,7 @@ export const OPEN = {
   aboutcommunity: { page: "/community/", how: { reader: "plus" }, open: (a) => tapOn(a, name("About Community")) },
   supporter: { page: "/community/", how: { reader: "plus" }, open: (a) => tapOn(a, name("Supporter")) },
   plus: { page: "/discover/", open: (a) => tapOn(a, name("Plus"), { wait: 1500 }) },
-  arrange: { page: "/discover/", open: (a) => tapOn(a, "button", { text: /^Arrange sections$/ }) },
+  arrange: { page: "/discover/", open: async (a) => { if (!(await a.page.locator("[data-door-list]").count())) { await tapOn(a, "[data-arrange-open]", { wait: 1200 }); } await tapOn(a, "main button[aria-haspopup=dialog]", { text: /^Arrange sections$/, wait: 900 }); } },
   practise: { page: "/account/", how: { reader: "plus" }, open: (a) => tapOn(a, "button", { text: /Learn by heart/ }) },
   practisefree: { page: "/account/", how: { reader: "catherine" }, open: (a) => tapOn(a, "button", { text: /Learn by heart/ }) },
   write: { page: "/journal/write/", how: { reader: "plus" }, open: (a) => tapOn(a, name("Add to the page")) },
@@ -40,12 +42,13 @@ export const OPEN = {
   ambience: { page: JOHN, open: (a) => tapOn(a, name("Ambience")) },
   // The further kinds, all by the one hook: a question over a card, a sheet over the player, a peek, the page to write a note in, the study of a verse.
   rope: { page: "/prayers/prayer-rope/", open: (a) => tapOn(a, "button", { text: /^Your rope$/ }) },
-  language: { page: "/account/profile/", how: { reader: "plus" }, open: (a) => tapOn(a, "main button[aria-haspopup=dialog]", { text: /English/ }) },
+  language: { page: "/settings/", open: async (a) => { if (!(await a.page.locator("[data-language-picker]").filter({ visible: true }).count())) await tapOn(a, "main button, main a", { text: /^Language/, wait: 1200 }); await tapOn(a, "[data-language-picker]", { wait: 1200 }); } },
   study: { page: JOHN, open: async (a) => { if (!(await a.page.locator("[role=menuitem]").count())) await holdOn(a, "#v3", 0); await tapOn(a, "[role=menuitem]", { text: /^Study/, wait: 1100 }); } },
   block: { page: "/community/", how: { reader: "plus" }, open: async (a) => { if (!(await a.page.locator("[data-profile-card]").count())) await OPEN.profile.open(a); await tapOn(a, dlg + 'button[aria-haspopup="menu"], ' + dlg + 'button[aria-label="More options"], ' + dlg + 'button[aria-label="More"]', { wait: 500 }); await tapOn(a, dlg + "button, [role=menuitem]", { text: /^Block/, wait: 900 }); } },
   peek: { page: "/history/", open: (a) => tapOn(a, "main [data-event-row], main li a[href^='/history/'], main li button", { nth: 2, wait: 1100 }) },
   addrule: { page: "/prayers/personal/", open: (a) => tapOn(a, "main button", { text: /^Add prayers one by one/ }) },
-  note: { page: CYP, open: async (a) => { await holdOn(a, "main [data-paragraph] p, main [id^='p-'], main article p", 2); await tapOn(a, 'button[aria-label^="Write"], button[aria-label*="ote"]', { wait: 1300 }); } },
+  note: { page: CYP, open: async (a) => { await words(a); await tapOn(a, '[aria-label="Tools for the words you chose"] button', { nth: -1, wait: 1300 }); } },
+  names: { page: CYP, open: async (a) => { await words(a); await tapOn(a, '[aria-label="Tools for the words you chose"] button', { text: /Name colors/, wait: 1300 }); } },
   sleep: { page: "/chants/", open: async (a) => { await playing(a); await tapOn(a, name("Sleep timer"), { nth: -1, wait: 1100 }); } },
   playermore: { page: "/chants/", open: async (a) => { await playing(a); await tapOn(a, "[data-now-playing] " + name("More actions"), { wait: 1100 }); } },
 };

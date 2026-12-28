@@ -1,0 +1,8 @@
+// webexit.mjs : the shop's word as a reader leaves (a computer): it comes when the pointer leaves by the top, and is drawn down by the mouse from its handle
+import { sleep, film, cut, SHEET, sheetNow, follow, PICS } from "./lib.mjs"; process.env.TREE ??= "/home/user/app-new";
+const { open, launch } = await import("/home/user/house/walk/lib.mjs"); const b = await launch(); const o = await open(b, { kind: "d1280", path: "/shop/", site: "round", wait: 23000 }); const { page } = o;
+const leave = () => page.evaluate(() => document.body.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: null, clientX: 600, clientY: -2 })));
+await page.mouse.move(600, 300); await leave(); await sleep(1200); const s = await sheetNow(page); console.log(o.status, JSON.stringify(s)); await page.screenshot({ path: `${PICS}/web-exit.png` });
+if (s) { const x = s.left + s.width / 2; await film(page, { p: SHEET.panel }); await page.mouse.move(x, s.top + 10); await page.mouse.down(); for (let i = 1; i <= 24; i++) { await page.mouse.move(x, s.top + 10 + i * 3); await sleep(16); } for (let i = 24; i >= 0; i--) { await page.mouse.move(x, s.top + 10 + i * 3); await sleep(16); } await page.mouse.up(); await sleep(700); const rows = await cut(page); console.log("by mouse:", JSON.stringify(follow(rows, "p")), "rests", (await sheetNow(page))?.top);
+  await page.mouse.move(x, s.top + 10); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x, s.top + 10 + i * 20); await sleep(14); } await page.mouse.up(); await sleep(800); console.log("thrown down:", (await sheetNow(page)) ? "STAYS" : "leaves"); }
+await b.close();
