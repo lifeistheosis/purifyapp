@@ -19,10 +19,20 @@ Kept by Updates' builder. Times are UTC.
 
 ## What waits for the end of his walk of 121
 
-The app's code rests at `97050be13`: the checker has seen it on its own exports of both apps, and it holds (December 28,
-14:55 UTC). Its last two mends are in `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
+My last app code is `97050be13`: the checker has seen it on its own exports of both apps, and it holds (December 28,
+14:55 UTC). The app code after it is the prayer's own screen, another chat's (`../prayer-screen/README.md`). Its last two mends are in `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
 or the Overseer's word that the walk is done; then the one big export. Nothing else from the checker's "Can wait" goes into
 2.1, and Back to a long text's first part (`../gate-122.md`, 12) stays for after it (`../after.md`).
+
+**Asked of the Overseer, December 28, 16:15 UTC:** the checker's find 14, two old faults, the same on 121. Not begun.
+
+- **(a) A prayer kept from an Hour, Compline or the Akathist opens nothing.** `bookmarkHref` (`lib/bookmarks.ts`) builds
+  `/prayers/<rule>#<prayer>`, and those six stand at other addresses. The website answers 404 there today. The mend: ask the
+  list of rules for the address (`getRuleMeta(id)?.href`, as Today does) and name the Akathist, which is not in that list.
+  Small, low risk, and prayers already kept are mended too, since the address is made at the tap.
+- **(b) A missing address with a `#` ends on an empty screen** (`lib/nav/entry.ts`, `components/native/NativeBridge.tsx`).
+  The second load never comes, since the same address with a `#` is only a move inside the page. The mend touches how the app
+  comes up and can be proved only on an export. Advice: (a) in 122, (b) after 2.1.
 
 ## What was run on the named commit, and what was not
 
