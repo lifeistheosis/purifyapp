@@ -9,7 +9,7 @@ The mends of his walk of Android 121. They were made for the apps, and the websi
 - pulled sheets follow the finger (note 78); the next chapter opens past the end of a page (note 80); a council's end;
 - sharper pictures (note 82), with their new names;
 - the checker's finds (`../gate-122.md`): sliders in a sheet, a saint's card, a verse between two lines, Back in a council's document and in a Father's work;
-- **what a look's picture hides at a phone's foot**: a chant's player, the plans on the page that sells Plus, the shop's messages. Seen on the live website, December 28, 10:58 UTC, at 390 wide with 2026 Christmas on: on `/chants/agni-parthene` no Play is to be seen, only the holly;
+- **what a look's picture hides at a phone's foot**: a chant's player, the plans on the page that sells Plus, the shop's messages (mended in `ba5b8fc83`, `../with-everything/low-and-ends.md`). Seen on the live website, December 28, 10:58 UTC, at 390 wide with 2026 Christmas on: on `/chants/agni-parthene` no Play is to be seen, only the holly;
 - the prayer's own screen (notes 83 and 84), if he has picked it and it is proven by then.
 
 What does not change on the website: the bottom bar and its icons are the apps' alone.
