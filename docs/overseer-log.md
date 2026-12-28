@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 23:05 · Overseer · The last whole run on `712b4fc71` is through: 84 walks, 5,952 controls tapped. New against the run before are the day's question over the buttons (find 24) and the walks' own; the checker read every log to its end. Every page of both apps is word for word 121's but where 2.1 changed it.
 - 22:05 · The app's checker · 35 of the last run's 84 walks are read; both exports are cut from `712b4fc71` and every page is as it was. Three things on the prayer's own page: two are the walk's own (section 13 has to tap Begin first; a psalm taller than the screen), one is the app's.
 - 22:07 · Overseer · The app's: the day's question "Pray with chant?" lay over the Chant button itself on every iPhone (measured at twelve sizes; at 434 by 964 it just clears it). Mended before the pair, the least way: where its card would lie over the page's own buttons it does not come.
 - 21:49 · The app's checker · Find 23, in the prayer's own screen: whoever leaves deep in a prayer (by the chant's name in the player, by a notification) and steps Back stands at its beginning; build 121 came back to the line. It is mended before Android 122 and iPhone 43, by the screen's own chat.
