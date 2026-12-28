@@ -2,11 +2,11 @@
 
 **His word, December 28, 2026, 06:10 UTC, on Android 121:** "rather then making begin do a small scroll down. make a nice smooth animation when you click begin and it makes a dedicated pop up to start the prayer rather then a all in one page scroll screen", and "the begin should automatically lead you to the dedicated pop up to start the prayer rather then another "begin" screen".
 
-**The drawing: `sheet.jpg`.** Waiting for his yes. No app code before it.
+**Where it stands.** He asked for variants. The Overseer draws them, and this page's drawing, `sheet.jpg`, is the third of the three: the icon staying above the words. He has picked none yet. No app code before his yes. How it is built, whichever he picks, is under "How it is built".
 
 Drawn over build 121's own pages at his phone's measure (`draw.mjs`). `checkMock` passes with pixels on the page, the first line and the end, on every palette worn.
 
-## What it is
+## The third way: what it is
 
 One movement, half a second. The page sinks into the dark, its icon stays where it is, faint, and the prayer rises over it. As he prays on, the words go up over the icon and only the prayer is left. At the end the icon is there again.
 
@@ -54,13 +54,109 @@ The arrow, a pull down from the top of the prayer, or the phone's Back: the same
 
 **Not drawn yet:** all of this table. Each is looked at while it is built, and he sees any that comes out worse.
 
-## How it will be built
+## How it is built
 
-- One new screen, `components/prayers/screen/`, over whatever page is there, as the player is. It holds the reader's own parts as they are today (`PrayerStep`, `CommemorationStep`, `RuleEnd`): one reading of the prayer, not a second one.
-- The movement is one number that moves two layers, on the app's own curve and time (`--ease-house`, `--duration-slow`). A finger moves the same number.
-- On a prayer's page the words stay in the page, closed and unseen, so a search engine reads them and the tap only moves them.
-- From Today and Prayers the words come from `lib/prayers/library.ts`, which the app already carries for a reader's own rule. No second copy.
-- A tap on a prayer's name or picture still opens its page. A link, a notification and the widget open what they open today.
-- One switch, `PRAYER_SCREEN`. Off, the page of today stands whole. Both ways have their tests.
+Read in the code on December 28, 2026, and measured on build 121. Nothing below is built.
 
-**Size:** medium to large. **Hardest:** the lit line and the count of what is prayed read the page's scroll today, and must read the screen's own. **Risk:** it touches the most used screen three days before the release. The switch is the answer: not proven by December 29, 12:00 UTC, 2.1 goes with it off.
+### Where it lives: a state, not an address
+
+One new screen, `components/prayers/screen/PrayerScreen.tsx`, stands over whatever page is there, as the player does.
+
+- **Why not an address of its own.** Today would have to leave for it, so it could not stand under the prayer as he left it. The opening would be a page switch and not one movement. And every prayer would be written into the export a second time.
+- **Two places hold it, never both at once.**
+  - *On a prayer's page*, in the page itself: its words are in the page's HTML as today, closed and unseen, so a search engine still reads them. It is not drawn through a portal, because a portal writes nothing into the HTML.
+  - *From Today and Prayers*, in one host beside the player (`components/layout/RootFrame.tsx`), which draws nothing until it is asked.
+- **One reading of the prayer.** `PrayerRuleReader.tsx` is parted in two: its head (the icon, the name, Begin) and its body (the prayers, the marks, the end, the sources). The page holds the head, the screen holds the body. The old page is both, one under the other, as today.
+- **Without scripts** the words stand open under the page, as today.
+
+### How Today opens it, with no second Begin
+
+1. Begin stays a link, so it works before the page has woken and with a long press. Its address ends in `#begin`.
+2. A page opened at `#begin` opens with its screen already up. So a tap that comes too early still never meets a second Begin.
+3. Once the page has woken, the tap opens the screen over Today and goes nowhere. A closed screen leaves Today where it was, its scroll with it.
+4. The words come from `lib/prayers/library.ts`. The app already carries it for a reader's own rule (about 90 KB), so the export gains no text. It is brought in once Today stands still, after everything Today itself needs.
+5. If it has not come yet, or the prayer is not in it (the akathist), the link is simply followed, to `#begin`.
+6. One small table, `lib/prayers/screenDoors.ts`, says for each address which words, which name and which line under the head (the Hours' line on bowing). A test holds it to what each page hands over, so the two can never drift.
+
+| The door | What changes |
+|---|---|
+| Today's Begin (`today/FirstScreen.tsx`, and `lib/today/firstPaint.ts`, which writes its address before the first paint) | Opens the screen |
+| The hour's card (`TodayHourRule.tsx`) | Begin opens the screen |
+| The day's list (`DayTimeline.tsx`) | The whole row is one link today, with Begin a word inside it. Begin becomes a control of its own; the rest of the row still opens the page |
+| Your rule on Prayers (`RuleToday.tsx`, `mine/RuleHead.tsx`) | Pray my rule opens the screen. Continue, and a row, open it at that prayer: their addresses already name it (`#<step>`), and the page no longer has the prayers under it to go to |
+| A notification, the widget, Saved, a sent link | Nothing. They open the prayer's page, with its one Begin |
+
+### The movement, and what it costs
+
+One number, from 0 to 1, on the app's own curve and time (`--ease-house`, `--duration-slow`). It moves two or three layers, by transform and opacity alone: the page going dark, the words rising, and in the third way the icon. A finger moves the same number, so a pull catches the screen where it is drawn, on its way up or down.
+
+Measured on build 121's morning prayers, at his phone's measure, with the processor four times slower (`measure.mjs`):
+
+| | |
+|---|---|
+| Parts in the prayer | 152 |
+| Laying it out the first time | 28 ms, two frames |
+| Opening it when it is already laid out | 20 ms, about one frame |
+| The 480 ms of the movement | 32 frames, none longer than 18 ms: none dropped |
+
+So the words are laid out **before** the tap, closed and out of sight, and the tap only slides them: the player's own way. These figures are from a copy of the page in this machine's browser. They say the way is right; they do not prove his phone. That is measured again on what is built.
+
+### Closing, and Back
+
+- **The arrow, a pull down from the prayer's top, Escape on a computer, and Back** all do one thing: the same movement the other way.
+- **A pull** counts only when the words stand at their top and the finger goes down. A finger that rolls back 4 px as it lifts still closes it (`lib/ui/sheetGesture.ts` and the sheets' own rule of today, read and not changed: they are the other builder's). The player has no pull today, so this is new.
+- **Back in the apps:** `useAndroidBack`, the list where the last thing opened takes the press. One press closes one thing.
+- **Back on the website:** one entry in the browser's history when it opens, taken away once when it closes, as `components/marketing/AppNudge.tsx` does it. A page opened at `#begin` from Today adds none, so Back goes to Today, once.
+- **Begin always begins.** Closed and opened again, it starts at the first line. The marks stay. No place is kept: his rule.
+
+### The lit line, the count, Space
+
+These read the page's own scroll today, and must read the screen's. Each takes the thing that scrolls as an argument, the window when none is given, so everything else that uses them is untouched.
+
+- `useLitLine`, `usePassedSteps`, `useSpaceKey`, `goToPrayer`, and `goToReadingPlace` in `lib/ui/readingPlace.ts`.
+- `visibleBand()` counts every bar marked on the screen, also the tab bar and top bar now covered. Inside the screen it counts only the screen's own.
+- Space stands aside today whenever any window is open. It must know its own.
+- The words may stand only once in the page: `goToPrayer` finds a prayer by its id.
+
+### The marks, the day and the end
+
+They live on the phone and are told to every screen at once, so Today says "Prayed today" as the prayer closes, with nothing new. Two things would be lost, and are handed over:
+
+- **The first week's day** is found by the page's address (`DayKeptBy`, `onboarding/DayFrame.tsx`). Over Today the address is Today's, so the day would not be kept. The screen hands over the prayer's address.
+- **"Opened lately"** is written when a prayer's page opens (`RecordPrayerOpened`). From Today the screen writes it.
+
+And one is a loss to know of: **our own count of screens goes by address.** A prayer begun from Today would no longer count as a visit to the prayer's page, and the figures would seem to fall. The screen counts one visit to the prayer's address when it opens over another page.
+
+The end is `RuleEnd.tsx` as it is, with one quiet way out under it.
+
+### The one switch
+
+`PRAYER_SCREEN` in `lib/prayers/screen.ts`. Off: the page of today, whole, every Begin as today, no `#begin` in any address, nothing brought in early. Each test below runs both ways. Not proven by December 29, 12:00 UTC: 2.1 goes with it off.
+
+### What changes with his pick
+
+| His pick | What it adds |
+|---|---|
+| The words alone, the lit line | The least. Everything above, and two layers |
+| The icon stays above the words | One more layer. The icon must be ready before the tap from Today: morning's is readied already, evening's comes with the Prayers tab, an Hour's is not |
+| One prayer at a time | The most, and the riskiest. **26 of the 124 prayers are taller than his screen** at normal letters (measured on build 121; the longest, before Communion, is nearly four screens), and more of them with larger letters. So each prayer still scrolls inside itself, and moving on must never be taken for scrolling. The count, the click, Space and the lit line all need a second way of working, and he took out the pull from prayer to prayer on build 93 |
+
+### Tests and walks
+
+- **New unit tests:** the doors (each address, the same words as its page), the switch both ways, the number and its finger (a caught pull, a rolled thumb), Back once, the first week's day over Today, one count.
+- **Changed, each with today's lines kept for the switch off:** in `lib/prayers/__tests__/`, `immersive`, `prayerLight` (both hold the glow and the light, which the screen does not have), `easyScroll`, `spaceKey`, `prayerPages`, `ruleToday`, `yourRulePage`; `lib/ui/__tests__/readingPlace` and `fifteenScreens`; `lib/onboarding/__tests__/dayFrame`; `lib/today/__tests__/firstPaint`; `lib/nav/__tests__/readyAhead`.
+- **The export's walk** (`scripts/export-walk.mjs`): section 39 (the prayer pages, Your rule, Today's lead) and 55 (the lit line, Begin, the clicks, real touch) learn the screen, and one new section walks it from every door. The other sections that open Today or a prayer are read for it.
+- **Beside it:** `scripts/space-walk.mjs`, `scripts/prayer-ground-walk.mjs`, `scripts/gate/day-frame.mjs`, `tests/smoke/prayers-morning.spec.ts` and `prayers-today.spec.ts`.
+
+### The order
+
+1. The scroll helpers take what scrolls. Nothing to see; every test of today passes.
+2. The reader parted in two, behind the switch. The old page is compared with today's, still by still.
+3. The screen on a prayer's page: the movement, closing, Back, the end.
+4. The doors: Today, Prayers, Your rule.
+5. Tablet, computer, Arabic, light looks, larger letters, less motion, no network.
+6. Types, lint, all unit tests, one export and its weight, the walk, every still looked at.
+
+Steps 1 and 2 are the same for all three picks.
+
+**Size:** medium to large; one prayer at a time is large. **Hardest:** the scroll helpers, since the Bible and the saints use them too. **Risk:** it touches the most used screen three days before the release. The switch is the answer.
