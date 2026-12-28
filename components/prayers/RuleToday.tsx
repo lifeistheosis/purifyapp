@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Play } from "@/components/ui/icons/Play";
@@ -169,7 +170,8 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
       <ul className="mt-3">
         {shown.map((row, i) => (
           <li key={row.key} className="border-t border-paper/[0.07] first:border-t-0">
-            <Link
+            <RowLink
+              opens={row.kind !== "part"}
               href={row.href}
               className="tap-press flex min-h-[60px] items-center gap-3.5 px-5 py-3 transition-colors active:bg-paper/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper motion-reduce:transition-none"
             >
@@ -189,7 +191,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
                 {subOf(row, says[i]) ? <span className="mt-0.5 block truncate font-sans text-detail text-paper/55">{subOf(row, says[i])}</span> : null}
               </span>
               <span className="shrink-0 font-sans text-detail tabular-nums text-paper/50">{t("today.minRead", { count: row.minutes })}</span>
-            </Link>
+            </RowLink>
           </li>
         ))}
       </ul>
@@ -209,7 +211,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
 
       {today.next ? (
         <div className="mt-4 px-5">
-          <Link
+          <PrayerDoorLink
             href={started ? today.next.href : partHref(today.part)}
             className="tap-press flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
           >
@@ -217,11 +219,16 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
             <span className="truncate">
               {started ? t("prayers.ruleToday.continue", { title: titleOf(today.next) }) : t("prayers.mine.pray")}
             </span>
-          </Link>
+          </PrayerDoorLink>
         </div>
       ) : null}
     </section>
   );
+}
+
+/** A row's prayer opens in its own screen, at that prayer (2.1, his note 83); the other part's row leads to its page, as today. */
+function RowLink({ opens, ...link }: { opens: boolean } & ComponentProps<typeof PrayerDoorLink>) {
+  return opens ? <PrayerDoorLink {...link} /> : <Link {...link} />;
 }
 
 /**

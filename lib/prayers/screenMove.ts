@@ -112,6 +112,21 @@ export const SAMPLE_MS = 100;
 export const CLOSE_PX = 140;
 export const CLOSE_SHARE = 0.4;
 
+/**
+ * Scrolled by no more than this, the words still stand at their beginning. A thumb that brings them back to it rolls a
+ * little the other way as it lifts, and leaves them some pixels short (the checker's find 16, December 28, 2026).
+ */
+export const AT_START_PX = 32;
+
+/**
+ * What a finger moves that has come `moved` px down since it took the screen, with `left` px of the scroll still above: those
+ * first, and then the screen, in the one gesture and with no jump under it.
+ */
+export function sharedBy(moved: number, left: number): { scroll: number; pulled: number } {
+  if (left <= 0) return { scroll: 0, pulled: moved };
+  return { scroll: Math.max(0, left - moved), pulled: Math.max(0, moved - left) };
+}
+
 export type Sample = { t: number; y: number };
 
 /** A finger's speed as it lifts, in px per ms, down being more than 0. Its last roll back is not a turn. */

@@ -72,6 +72,7 @@ import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import { RuleEnd } from "@/components/prayers/service/RuleEnd";
 import { goToPrayer, useLitLine } from "@/components/prayers/service/useLitLine";
 import { PrayerScreen, type PrayerScreenHandle } from "@/components/prayers/screen/PrayerScreen";
+import { WhileOpen, useOverThis } from "@/components/prayers/screen/over";
 import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
 import { useSpaceKey } from "@/components/prayers/service/useSpaceKey";
 import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
@@ -176,6 +177,7 @@ export function PrayerRuleReader({
   const { t, locale } = useTranslate();
   const article = useRef<HTMLElement>(null);
   const screen = useRef<PrayerScreenHandle>(null);
+  const over = useOverThis();
   // Where the prayer stands in a screen of its own, that screen follows its own scroll (screen/PrayerScreen.tsx).
   const page = PRAYER_SCREEN ? null : PAGE_SCROLL;
   // The line over the band's middle lit, and a click in the same frame as it
@@ -432,19 +434,23 @@ export function PrayerRuleReader({
   );
 
   // The prayer in a screen of its own (2.1, his note 83; lib/prayers/screen.ts): the page is its head, still, and the words
-  // wait in the screen Begin opens over it.
+  // wait in the screen Begin opens over it. Over another page there is the screen alone (screen/OverPage.tsx).
   if (PRAYER_SCREEN) {
     return (
       <>
-        <DayKeptBy done={kept} step={dayStep} />
-        <div data-prayer-still="" className="mx-auto w-full max-w-[640px]">
-          {head}
-        </div>
+        <WhileOpen>
+          <DayKeptBy done={kept} step={dayStep} href={over?.href} />
+        </WhileOpen>
+        {over ? null : (
+          <div data-prayer-still="" className="mx-auto w-full max-w-[640px]">
+            {head}
+          </div>
+        )}
         <PrayerScreen
           ref={screen}
           ruleId={rule.id}
+          href={over?.href ?? ruleHref ?? ""}
           first={rule.prayers[0]?.id}
-          steps={rule.prayers.map((p) => p.id)}
           title={title}
           ready={hydrated}
           onPassed={passed}

@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  AT_START_PX,
   CLOSE_PX,
   CLOSE_SHARE,
   FADE_MS,
@@ -19,6 +20,7 @@ import {
   house,
   layersAt,
   letGo,
+  sharedBy,
   numberAt,
   speedOf,
   thrownMs,
@@ -162,5 +164,36 @@ describe("the finger", () => {
     expect(thrownMs(400, 2)).toBeGreaterThan(0);
     expect(thrownMs(400, 2)!).toBeLessThan(SCREEN_MS);
     expect(thrownMs(400, 0)).toBeNull();
+  });
+
+  // The checker's find 16, December 28, 2026: a thumb that brought the words back to their beginning rolled 2 to 8 px the
+  // other way as it lifted, left them 8 to 25 px short, and no pull closed the prayer any more.
+  it("takes what is left of the scroll first, and then the screen, in one gesture and with no jump", () => {
+    for (const left of [2, 8, 25, AT_START_PX]) {
+      let before = { scroll: left, pulled: 0 };
+      for (let moved = 0; moved <= 330; moved++) {
+        const now = sharedBy(moved, left);
+        // What the reader sees move is the finger's own way, at every pixel of it.
+        expect(before.scroll - now.scroll + (now.pulled - before.pulled)).toBe(moved === 0 ? 0 : 1);
+        expect(now.pulled > 0 && now.scroll > 0).toBe(false);
+        before = now;
+      }
+      const { pulled } = sharedBy(330, left);
+      expect(letGo({ y: pulled, went: pulled, v: 0, travel: 700, goal: null }), `${left}`).toBe(0);
+      // Pushed up instead, the words go on under it.
+      expect(sharedBy(-40, left)).toEqual({ scroll: left + 40, pulled: 0 });
+    }
+    expect(sharedBy(120, 0)).toEqual({ scroll: 0, pulled: 120 });
+    expect(sharedBy(-30, 0)).toEqual({ scroll: 0, pulled: -30 });
+    // Room for the roll itself and for what the finger had already moved before the browser scrolls by it.
+    expect(AT_START_PX).toBeGreaterThan(25);
+  });
+
+  it("takes the finger near the beginning alone, and a quick way back to it closes nothing", () => {
+    const hook = readFileSync("components/prayers/screen/useScreenMove.ts", "utf8");
+    expect(hook).toContain("const pulls = dy > dx && !room.above && body.scrollTop <= AT_START_PX;");
+    expect(hook).toMatch(/if \(p\.left > 0 && went <= 0\) return;\n\s+const to = letGo\(/);
+    // From the same place the words leave as from their very beginning: down from sight, not into the dark.
+    expect(readFileSync("components/prayers/screen/PrayerScreen.tsx", "utf8")).toContain("if ((el?.scrollTop ?? 0) > AT_START_PX) return {");
   });
 });

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-import { SLOP_PX, SAMPLE_MS, layersAt, letGo, numberAt, speedOf, thrownMs, timeOf, wayOf, type Sample, type Way } from "@/lib/prayers/screenMove";
+import { AT_START_PX, SLOP_PX, SAMPLE_MS, layersAt, letGo, numberAt, sharedBy, speedOf, thrownMs, timeOf, wayOf, type Sample, type Way } from "@/lib/prayers/screenMove";
 import { NO_ROOM, roomUnder, type Room } from "@/lib/ui/sheetGesture";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 import { OWN_PULL } from "@/lib/ui/useDraggableSheet";
@@ -13,7 +13,8 @@ import { OWN_PULL } from "@/lib/ui/useDraggableSheet";
  * The phone runs the movement by itself: it is written down once, as transforms and opacities, and nothing of the page's
  * own work can hold a frame of it back. A finger that lands on it on its way finds it where it is drawn.
  *
- * A pull down closes it, and only when the words stand at their top: anywhere else a finger scrolls the prayer.
+ * A pull down closes it, and only when the words stand at their beginning, give or take a thumb's roll: anywhere else a
+ * finger scrolls the prayer.
  */
 export function useScreenMove({
   up,
@@ -180,12 +181,14 @@ export function useScreenMove({
 
     let start: { x: number; y: number } | null = null;
     let room: Room = NO_ROOM;
-    let pull: { y: number; from: number; goal: 0 | 1 | null; samples: Sample[] } | null = null;
+    let pull: { y: number; from: number; goal: 0 | 1 | null; samples: Sample[]; left: number } | null = null;
 
-    const take = (y: number) => {
+    // A sample's time is the moment the finger moved, never the moment it is heard: an app that was busy hears several moves
+    // at once, and would read a speed no finger had.
+    const take = (y: number, t: number) => {
       const goal = hold();
       if (at.current === 1) way.current = { ...latest.current.wayNow(), still: latest.current.reduced };
-      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: [{ t: performance.now(), y }] };
+      pull = { y, from: (1 - at.current) * way.current.travel, goal, samples: [{ t, y }], left: goal === null ? Math.max(0, body.scrollTop) : 0 };
     };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
@@ -194,7 +197,7 @@ export function useScreenMove({
       start = null;
       // On its way: the finger has it at once, wherever it lands but on a button.
       if (run.current) {
-        if (!target?.closest("button")) take(y);
+        if (!target?.closest("button")) take(y, e.timeStamp);
         return;
       }
       if (!latest.current.up || !target || !body.contains(target) || target.closest(OWN_PULL)) return;
@@ -209,16 +212,21 @@ export function useScreenMove({
         const dy = y - start.y;
         if (Math.abs(dy) < SLOP_PX && dx < SLOP_PX) return;
         // Decided once, as in a sheet: a finger left to scrolling scrolls to its end.
-        const pulls = dy > dx && !room.above && body.scrollTop <= 0;
+        const pulls = dy > dx && !room.above && body.scrollTop <= AT_START_PX;
         start = null;
         if (!pulls) return;
-        take(y);
+        take(y, e.timeStamp);
       }
       if (!pull) return;
-      if (e.cancelable) e.preventDefault();
+      const { scroll, pulled } = sharedBy(y - pull.y, pull.left);
+      // Where the browser is scrolling already it takes its own share, and the same one.
+      if (e.cancelable) {
+        e.preventDefault();
+        if (pull.left > 0) body.scrollTop = scroll;
+      }
       const travel = Math.max(1, way.current.travel);
-      paint(Math.min(1, Math.max(0, 1 - (pull.from + y - pull.y) / travel)));
-      const now = performance.now();
+      paint(Math.min(1, Math.max(0, 1 - (pull.from + pulled) / travel)));
+      const now = e.timeStamp;
       pull.samples.push({ t: now, y });
       while (pull.samples.length > 2 && now - pull.samples[0].t > SAMPLE_MS) pull.samples.shift();
     };
@@ -228,7 +236,9 @@ export function useScreenMove({
       pull = null;
       if (!p) return;
       const v = speedOf(p.samples);
-      const went = p.samples[p.samples.length - 1].y - p.y;
+      const went = sharedBy(p.samples[p.samples.length - 1].y - p.y, p.left).pulled;
+      // It has only scrolled the words back to their beginning: that asks for nothing, however quick it was.
+      if (p.left > 0 && went <= 0) return;
       const to = letGo({ y: (1 - at.current) * way.current.travel, went, v, travel: way.current.travel, goal: p.goal });
       if (to === (latest.current.up ? 1 : 0)) return go(to, v);
       flick.current = Math.max(0, v);

@@ -14561,6 +14561,10 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  contain: layout paint style;
  visibility: hidden;
 }
+/* Pure black on Dark, his pick of 2026-12-28. Every other palette, and every look, keeps its own ground. */
+html:not([data-reading-mode], [data-look]) .prayer-screen {
+ --color-night: #000;
+}
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
 }
@@ -14634,7 +14638,8 @@ html.is-native .prayer-screen {
 }
 /* The icon stands at the end exactly where it stands at the head of the still page, so closing never shows it twice: the
    screen reads that one's height as it opens (PrayerScreen.tsx), and has this one where there is no page under it. */
-:root {
+[data-prayer-still],
+.prayer-screen {
  --prayer-foot-h: max(var(--tab-bar-h), calc(var(--foot-up, 0px) + var(--foot-clear, 0px) - 1.5rem));
  --prayer-icon-h: min(calc(min(125vw, 62svh) + 2rem), max(34svh, calc(100svh - 12rem - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h))));
 }

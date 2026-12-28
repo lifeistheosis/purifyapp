@@ -61,6 +61,15 @@ December 28, 2026, steps 1 to 3 of "The order", on the branch with the switch of
 - **Stills:** the page, the opening, the middle and the end on Dark, Light and 2026 Christmas. `built-stills.jpg`
 - **The movement:** Begin, and Done at the end, frame by frame. `built-movement.jpg`
 
+**The doors are built too** (step 4): Today's Begin, the lit Begin in the day's list and on the Hours, and Your rule. What the building settled:
+
+- **The prayer is laid out over Today before the tap,** once the page stands still: the first Begin down the page. The tap then only moves it. Nothing is said of it while it waits: not in Opened lately, not counted, no day kept.
+- **A # opens the screen at that prayer,** also one that stands inside a prayer. Three places give such an address: Saved, the card that helps one learn by heart, and a quote kept in the journal. A # the prayer does not know opens the page alone.
+- **From an Hour to the guide on bowing and back,** the prayer stands open again, where the reader left it. The browser's own entry remembers it (`lib/prayers/screenHistory.ts`).
+- **What goes by the page's address asks for the prayer first:** the week's day, a quote for the journal, and our count of what is opened.
+- **A pull closes the prayer from its beginning, give or take a thumb's roll** (32 px): it takes what is left of the scroll first and then the screen, in one gesture. The finger is timed by its own time, so a busy app closes nothing. The checker's finds 16 and 17.
+- **An akathist has no words outside its own page,** so its Begin goes there, and the page comes with its screen up.
+
 Four things the drawing did not say, and why each is so:
 
 - **Closed from the middle of a prayer,** the words go into the dark first and the page comes back after them. Sliding down, they crossed the icon and Begin.
@@ -120,7 +129,7 @@ So the words are laid out **before** the tap, closed and out of sight, and the t
 - **The arrow, a pull down from the prayer's top, Escape on a computer, and Back** all do one thing: the same movement the other way.
 - **A pull** counts only when the words stand at their top and the finger goes down. A finger that rolls back 4 px as it lifts still closes it (`lib/ui/sheetGesture.ts` and the sheets' own rule of today, read and not changed: they are the other builder's). The player has no pull today, so this is new.
 - **Back in the apps:** `useAndroidBack`, the list where the last thing opened takes the press. One press closes one thing.
-- **Back on the website:** one entry in the browser's history when it opens, taken away once when it closes, as `components/marketing/AppNudge.tsx` does it. A page opened at `#begin` from Today adds none, so Back goes to Today, once.
+- **Back on the website:** one entry in the browser's history when it opens, taken away once when it closes, as `components/marketing/AppNudge.tsx` does it. A page opened at `#begin` from Today adds none, so Back goes to Today, once. Forward opens it again.
 - **Begin always begins.** Closed and opened again, it starts at the first line. The marks stay. No place is kept: his rule.
 
 ### The lit line, the count, Space
@@ -201,7 +210,7 @@ One rule for all four: **a ground that cannot stand on a palette gives way to C'
 | Candlelight in a fast | The fast's light behind the words goes from this screen, for the reason the grey cloud goes. The Bible keeps it | The same | The same |
 
 - The screen covers the page, so it draws the look's picture itself.
-- C is drawn on pure black. On Dark it would be Dark's own ground, a shade lighter, and pure black on True black.
+- C is pure black on Dark, his pick, as on True black. Every other palette, and every look, keeps its own ground.
 
 **A prayer with an icon of its own.** Every prayer has one. In A it is the ground. In B, C and D it stands at the head of the prayer's page as today, goes down into the dark as the prayer opens, and comes back at the end over the candle.
 

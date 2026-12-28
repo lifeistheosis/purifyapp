@@ -301,8 +301,8 @@ describe("a day kept by its page's own end or act", () => {
     for (const file of ["app/(app)/prayers/[planId]/page.tsx", "app/(app)/prayers/morning/page.tsx"]) expect(flat(file), file).toMatch(/RuleInReadersLanguage|PrayerRuleReader/);
     expect(flat("components/prayers/RuleInReadersLanguage.tsx")).toContain("<PrayerRuleReader");
     // Once on the page of build 121, and once where the prayer has a screen of its own (2.1, note 83): the one said with the
-    // day's step both times, and only one of the two is ever drawn.
-    expect(reader.split("<DayKeptBy done={kept} step={dayStep} />").length - 1).toBe(2);
+    // day's step both times, and only one of the two is ever drawn. Over Today it is told whose address it is.
+    expect(reader.match(/<DayKeptBy done=\{kept\} step=\{dayStep\}( href=\{over\?\.href\})? \/>/g)).toHaveLength(2);
     expect(reader.split("<DayKeptBy ").length - 1).toBe(2);
     expect(reader.indexOf("<DayKeptBy ")).toBeGreaterThan(reader.indexOf("if (PRAYER_SCREEN) {\n    return ("));
     expect(reader).toContain("const kept = useSyncExternalStore(subscribe, () => isKept(rule.id), () => false);");

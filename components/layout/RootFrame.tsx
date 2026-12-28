@@ -50,6 +50,7 @@ import { ScrollResetBridge } from "@/components/nav/ScrollResetBridge";
 import { FirstRunGate } from "@/components/onboarding/FirstRunGate";
 import { TestersMark } from "@/components/onboarding/TestersMark";
 import { NowPlayingBar } from "@/components/prayers/NowPlayingBar";
+import { PrayerOverHost } from "@/components/prayers/screen/PrayerOverHost";
 import { ChantStraightThrough } from "@/components/chants/ChantStraightThrough";
 import { AmbienceSheet } from "@/components/player/AmbienceSheet";
 import { NowPlayingSheet } from "@/components/player/NowPlayingSheet";
@@ -170,6 +171,9 @@ export function RootFrame({
             tap, which is exactly when a reader walks away from the player.
             Renders nothing until something is loaded. */}
         <NowPlayingBar />
+        {/* A prayer begun from Today or Prayers, in its own screen over that page (2.1). Here for the same reason.
+            Draws nothing, and brings nothing in, until a Begin asks. */}
+        <PrayerOverHost />
         {/* A chant's shelf plays straight through (2.1), wherever the chant was started: here for
             the same reason. Draws nothing. */}
         <ChantStraightThrough />

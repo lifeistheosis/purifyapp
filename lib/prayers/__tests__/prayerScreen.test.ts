@@ -9,7 +9,7 @@ import fs from "node:fs";
 
 import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/prayers/morning",
@@ -23,12 +23,16 @@ vi.mock("@/lib/prayers/screen", () => ({
   },
 }));
 
+const device = vi.hoisted(() => ({ native: false }));
+vi.mock("@/lib/platform/native", async (whole) => ({ ...(await whole<object>()), isNativeClient: () => device.native }));
+
 import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
 import { GROUND, bandOf, groundStyle } from "@/components/prayers/screen/ground";
 import { getMessages } from "@/lib/i18n";
 import { libraryRules } from "@/lib/prayers/library";
+import { openHere, prayerCame, prayerClosed, prayerLeft, prayerOpened } from "@/lib/prayers/screenHistory";
 import { LIT_AT, placeIn } from "@/lib/ui/readingPlace";
 
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -87,7 +91,7 @@ describe("a prayer's page, with its screen", () => {
 
   it("says each thing once inside: a way out, its name, the chant's mark; no count, no progress, no place kept", () => {
     const screen = draw("morning", true).split('data-prayer-screen=""')[1];
-    const words = wordsOf(screen);
+    const words = wordsOf(screen.slice(screen.indexOf(">") + 1));
     expect(screen.match(/aria-label="Close"/g)).toHaveLength(1);
     expect(words.match(/Morning prayers/g)).toHaveLength(1);
     expect(words.match(/\bDone\b/g)).toHaveLength(1);
@@ -108,6 +112,13 @@ describe("the ground: only the words", () => {
     expect(own.match(/text-shadow/g)).toHaveLength(1);
     // Candlelight's light in a fast is a glow: a look's picture alone is taken along.
     expect(own).not.toMatch(/candle-season[^\n]*\{/);
+  });
+
+  it("is pure black on Dark, his pick, and on every other palette and look its own", () => {
+    expect(css).toMatch(/\nhtml:not\(\[data-reading-mode\], \[data-look\]\) \.prayer-screen \{\s*--color-night: #000;\s*\}/);
+    // Dark is the palette with neither: nothing else gives the screen a colour of its own.
+    const own = css.slice(css.indexOf("/* ── The prayer in a screen of its own"), css.indexOf("/* The chant at hand (components/player/ChantInBar.tsx)"));
+    expect(own.match(/--color-night:/g)).toHaveLength(1);
   });
 
   it("never shades what scrolls: the words go into the ground's own edges, laid over them", () => {
@@ -139,15 +150,90 @@ describe("the ways out of it", () => {
   it("are the arrow, a pull, Back, Escape and Done, and Back is spent once", () => {
     expect(screen).toContain("useAndroidBack(up, close);");
     expect(screen).toContain("useEscape(up, close);");
-    expect(screen).toContain('window.addEventListener("popstate", close);');
-    // One entry of its own on the website, never two, and taken away as it goes.
-    expect(screen).toContain("if (!byAddress && !isNativeClient() && !onOwnEntry()) window.history.pushState(");
-    expect(screen).toContain("if (onOwnEntry()) window.history.back();");
+    // On the website, where the entry the reader stands on says of no open prayer (lib/prayers/screenHistory.ts).
+    expect(screen).toMatch(/if \(!openHere\(\)\) close\(\);\n {4}\};\n {4}window\.addEventListener\("popstate", stepped\);/);
+    expect(screen).toContain("prayerOpened(href, step);");
+    expect(screen).toContain("prayerClosed();");
     expect(screen).toContain("onDone={close}");
   });
 
   it("give the focus back to what opened it, and keep it inside while it stands", () => {
     expect(screen).toContain("return () => from.current?.focus({ preventScroll: true });");
     expect(screen).toContain("onKeyDown={keepFocus}");
+  });
+
+  describe("in the browser's history", () => {
+    type Entry = { state: Record<string, unknown> | null; url: string };
+    /** A browser's history small enough to hold in the hand. */
+    function browser(url: string) {
+      const entries: Entry[] = [{ state: { __NA: true }, url }];
+      let here = 0;
+      const [pathname] = url.split("#");
+      vi.stubGlobal("window", {
+        location: { pathname, search: "" },
+        history: {
+          get state() {
+            return entries[here].state;
+          },
+          pushState: (state: Entry["state"]) => {
+            entries.splice(here + 1, entries.length, { state: { ...state, __NA: true }, url: entries[here].url });
+            here++;
+          },
+          replaceState: (state: Entry["state"], _: string, to?: string) => {
+            entries[here] = { state: { ...state, __NA: true }, url: to ?? entries[here].url };
+          },
+          back: () => {
+            here--;
+          },
+        },
+      });
+      return { entries, at: () => here };
+    }
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      device.native = false;
+    });
+
+    it("has one entry on the website, never two, and it goes with the prayer", () => {
+      const b = browser("/prayers/today");
+      prayerOpened("/prayers/morning");
+      prayerOpened("/prayers/morning");
+      expect(b.entries).toHaveLength(2);
+      expect(openHere()).toEqual({ href: "/prayers/morning", own: true, step: undefined });
+      prayerClosed();
+      expect(b.at()).toBe(0);
+      expect(openHere()).toBeNull();
+    });
+
+    it("has none in the apps, where the phone's Back is asked for elsewhere", () => {
+      device.native = true;
+      const b = browser("/prayers/today");
+      prayerOpened("/prayers/morning");
+      expect(b.entries).toHaveLength(1);
+      expect(openHere()?.own).toBe(false);
+      prayerClosed();
+      expect(b.at()).toBe(0);
+      expect(openHere()).toBeNull();
+    });
+
+    it("has none for a page that came with its prayer up, and its address forgets what asked for it", () => {
+      const b = browser("/prayers/morning#creed");
+      prayerCame("/prayers/morning", "creed", false);
+      expect(b.entries).toHaveLength(1);
+      expect(b.entries[0].url).toBe("/prayers/morning");
+      expect(openHere()).toEqual({ href: "/prayers/morning", own: false, step: "creed" });
+      prayerClosed();
+      expect(b.at()).toBe(0);
+      expect(openHere()).toBeNull();
+    });
+
+    it("remembers the prayer the reader went on from, to the guide on bowing", () => {
+      browser("/prayers/hours");
+      prayerLeft("trisagion");
+      expect(openHere()).toBeNull();
+      prayerOpened("/prayers/hours/first-hour");
+      prayerLeft("trisagion");
+      expect(openHere()).toEqual({ href: "/prayers/hours/first-hour", own: true, step: "trisagion" });
+    });
   });
 });

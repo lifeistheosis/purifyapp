@@ -16,6 +16,7 @@ import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react
 import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useBarOverPicture } from "@/components/mobile/barOverPicture";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { SaintFace } from "@/components/today/SaintFace";
 import { useKeptToday } from "@/components/today/PrayNowCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
@@ -150,9 +151,10 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
               </span>
             </Title>
             <div className="tf-act">
-              <Link href={prayer?.href ?? "/prayers"} data-f="begin" data-pray-hour="" className="tf-begin tap-press" suppressHydrationWarning>
+              {/* It opens the prayer over Today (2.1, his note 83). Before the page has woken it is the link the script wrote. */}
+              <PrayerDoorLink href={prayer?.href ?? "/prayers"} data-f="begin" data-pray-hour="" className="tf-begin tap-press" suppressHydrationWarning>
                 {t("today.prayNow.begin")}
-              </Link>
+              </PrayerDoorLink>
               <p className="tf-prayer">
                 <span data-f="prayer" className="tf-prayer-name" suppressHydrationWarning>
                   {prayer ? t(prayer.titleKey) : ""}

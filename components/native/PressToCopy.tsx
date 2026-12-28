@@ -50,6 +50,7 @@ import { heldCite, heldHref, isLibraryPlace } from "@/lib/journal/libraryPlaces"
 import { libraryBlock } from "@/lib/journal/page";
 import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import { isBookmarked, togglePrayerBookmark } from "@/lib/prayers/bookmarks";
+import { usePrayerOver } from "@/lib/prayers/screenOver";
 import { isNativeClient } from "@/lib/platform/native";
 import { copyText } from "@/lib/ui/copyText";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
@@ -78,7 +79,10 @@ const OPENING_MS = 350;
 
 export function PressToCopy() {
   const { t } = useTranslate();
-  const pathname = usePathname();
+  // A prayer over Today or Prayers is the library's, at its own address (2.1, lib/prayers/screenOver.ts).
+  const over = usePrayerOver()?.door.href;
+  const page = usePathname();
+  const pathname = over ?? page;
   const router = useRouter();
   const upgrade = useUpgradeModal();
   const locked = usePlusFeatures() === false;

@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { MY_RULE_PARTS, type MyRulePart } from "@/lib/prayers/myRule";
 import { ruleCarry, ruleHeadArt } from "@/lib/prayers/serviceArt";
@@ -102,14 +101,14 @@ export function RuleHead({
               (rule-action-follow), as the icon above crosses to its own. */}
           {pray ? (
             <div key={`pray-${part}`} className="rule-action-follow flex min-w-0 items-center gap-x-3.5">
-              <Link
+              <PrayerDoorLink
                 href={pray.href}
                 data-mine-pray
                 className="rule-pray tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper ps-6 pe-5 font-sans text-ui font-semibold text-night"
               >
                 {t("prayers.mine.pray")}
                 <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-              </Link>
+              </PrayerDoorLink>
               <span data-mine-pray-meta className="rule-head-line min-w-0 truncate font-sans text-detail text-paper/65">
                 {pray.meta}
               </span>
