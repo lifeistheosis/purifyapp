@@ -121,6 +121,15 @@ describe("the ground: only the words", () => {
     expect(own.match(/--color-night:/g)).toHaveLength(1);
   });
 
+  it("sees the end come into sight on a busy phone too, where the watcher hands over two answers at once", () => {
+    // "Not yet" came first and was the only one read, so the day was kept and the end never said so (28 December 2026,
+    // scripts/space-walk.mjs on a loaded machine).
+    for (const file of fs.readdirSync("components/prayers/screen")) {
+      expect(read(`components/prayers/screen/${file}`), file).not.toMatch(/new IntersectionObserver\(\s*\(\[/);
+    }
+    expect(read("components/prayers/screen/ScreenEnd.tsx")).toContain("all.some((entry) => entry.isIntersecting)");
+  });
+
   it("shows the icon at the end only where the page has it large at its head", () => {
     expect(css).toMatch(/@media \(min-width: 768px\), \(max-height: 500px\) \{\s+\.prayer-screen-icon \{\s+display: none;/);
   });

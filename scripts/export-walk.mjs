@@ -134,10 +134,21 @@ async function tap(locator, { timeout = 15000 } = {}) {
   }
 }
 
-// 2.1's prayer in a screen of its own (lib/prayers/screen.ts), behind one switch: an export says itself whether it was built
-// with it, and every check of a prayer below holds both ways. With it the page keeps the head alone (PRAYER_HEAD), Begin
-// brings the words up over it, and what scrolls is the screen's own body: window.__room() is whichever scrolls.
-const PRAYER_SCREEN = fs.readFileSync(path.join(OUT, "prayers/evening/index.html"), "utf8").includes("data-prayer-screen");
+// 2.1's prayer in a screen of its own (lib/prayers/screen.ts), behind one switch, and every check of a prayer below holds
+// both ways. With it the page keeps the head alone (PRAYER_HEAD), Begin brings the words up over it, and what scrolls is the
+// screen's own body: window.__room() is whichever scrolls. Whether this export was built with it is asked of a prayer's page
+// once, as it is drawn: no file says it, for an app's page has no document of its own (scripts/native-build.mjs).
+const PRAYER_SCREEN = await (async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: NATIVE_UA });
+  await ctx.addInitScript(() => { window.localStorage.setItem("purify:onboarded", "99"); window.localStorage.setItem("purify:whatsNewSeen", "99"); });
+  await serveLikeTheShell(ctx, OUT);
+  const page = await ctx.newPage();
+  await go(page, "/prayers/evening/");
+  await page.waitForSelector("[data-prayer-still], [data-prayer-reader] header", { state: "attached", timeout: 30000 });
+  const own = await page.evaluate(() => Boolean(document.querySelector("[data-prayer-still]")));
+  await ctx.close();
+  return own;
+})();
 const PRAYER_HEAD = PRAYER_SCREEN ? "[data-prayer-still] > header" : "[data-prayer-reader] header";
 const prayerStands = (page) =>
   page.waitForFunction(() => { const s = document.querySelector("[data-prayer-screen][data-open]"); return !!s && s.getAttribute("role") === "dialog" && s.getAnimations({ subtree: true }).every((a) => a.playState !== "running"); }, null, { timeout: 8000 }).then(() => page.waitForTimeout(200)).catch(() => must(false, "the prayer's own screen did not come to stand"));

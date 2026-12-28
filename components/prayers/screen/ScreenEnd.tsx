@@ -57,7 +57,8 @@ export function ScreenEnd({ complete, wallLeft, sources, scroll, onDone }: Scree
       const id = window.setTimeout(() => setStage("rest"), 0);
       return () => window.clearTimeout(id);
     }
-    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting && setStage("moment"), {
+    // A busy phone hands over "not yet" and "in sight" in one go: any of them is enough, never the first alone.
+    const seen = new IntersectionObserver((all) => all.some((entry) => entry.isIntersecting) && setStage("moment"), {
       root: el.closest("[data-prayer-screen-body]"),
       rootMargin: SEEN_FROM_FOOT,
     });
