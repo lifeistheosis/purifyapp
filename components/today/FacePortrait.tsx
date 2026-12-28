@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
-import { placePortrait, type BandSide } from "@/lib/today/saintFaces";
+import { placePortrait, portraitFade, type BandSide } from "@/lib/today/saintFaces";
 
 /** A face for a band: the picture, its AVIF, the point of his face on it, and the picture the app carries for when it cannot be had. */
 export type BandFace = {
@@ -18,7 +18,9 @@ export type BandFace = {
  * the owner's pick A, "The face beside the words"): on the side he looks
  * from, his face where the sheet set it (lib/today/saintFaces.ts,
  * placePortrait), fading into the band's ground by the masks in
- * app/globals.css (.today-face-*).
+ * app/globals.css (.today-face-*), or from the picture's own edge where it
+ * ends inside that fade (portraitFade), so no upright line stands beside the
+ * words.
  *
  * It never paints in halves (the owner's build 81 photos: pictures that
  * "load in spiratically"). It waits unseen until every byte is in and
@@ -92,12 +94,15 @@ export function FacePortrait({ face, side, onGone }: { face: BandFace; side: Ban
 
   if (gone) return null;
   const place = size && arrived?.src === pic.src ? placePortrait(size, pic.point, side, arrived.aspect) : null;
+  // Where the picture's own edge stands inside the fade, the fade begins there (null: the style sheet's serves).
+  const fade = size && place ? portraitFade(size, place, side) : null;
 
   return (
     <span
       ref={box}
       aria-hidden
       className={cn("pointer-events-none absolute inset-0 -z-10", side === "left" ? "today-face-left" : "today-face-right")}
+      style={fade ? { WebkitMaskImage: fade, maskImage: fade } : undefined}
     >
       <span className="today-face-foot absolute inset-0">
         <picture className="contents">

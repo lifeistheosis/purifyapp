@@ -13657,7 +13657,9 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
    the corners' reason above. The figures are the sheet's shade turned over:
    across, nothing of him to 55% of the band's width from his side, 14% at
    59%, 48% at 64%, 80% at 69% and all of him from 74%; up, 28% at the foot
-   and all from a third of the way up. On Parchment he fades into the paper as
+   and all from a third of the way up. Where the picture itself ends inside
+   the fade across, on a band wide for its height, FacePortrait.tsx begins the
+   fade at the picture's edge instead (portraitFade). On Parchment he fades into the paper as
    on Dark into the night. The soft light round his face, or round the lit
    cross where no face stands, is left out on Parchment, where white cannot
    glow. */

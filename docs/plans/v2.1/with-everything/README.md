@@ -119,6 +119,21 @@ showed only the brow of St. Charalampus.
 - **Held by** `lib/today/__tests__/centredFace.test.ts`; 8 of its 15 fail on the old code. Types, lint, the unit suite (20,018):
   clean. **Not run:** an export, the website's build, WebKit, a phone.
 
+**The hard line at the icon's edge on the saint's band, December 28** (seen on the picture for his tap, by the Overseer's
+order).
+
+- **Why:** the icon fades into the band between 55 and 74% of its width. On a band wide for its height the icon itself ends
+  inside that fade, so it began in one step.
+- **How many days:** in 2027, 213 days have a band with a face (214 on the Old Calendar). On a phone 434 wide, and on a computer
+  1280 wide, two had the line, both St. John Chrysostom's (January 27, November 13). At 390 the same two, too faint to see; at
+  360 none. On a tablet all 213, and plainly.
+- **The mend:** there the fade begins at the icon's own edge, from nothing (`portraitFade` in `lib/today/saintFaces.ts`). The
+  face keeps its place and size, and a band with no line is drawn as before.
+- **Seen** in Chromium before and after: St. John's day and St. Anthony's, one on each side, at 434 and on a tablet of 834 on
+  Dark, Light and Mosaic, and on a computer. The step at the edge, of 255: tablet 129 to 3, phone 24 to 2, computer 19 to 1.
+- **Held by** `lib/today/__tests__/saintFaces.test.ts`: every face, on both sides, at seven widths and nine heights. Types, lint,
+  the unit suite (20,021): clean. **Not run:** an export, the website's build, WebKit, a phone.
+
 ## What was run on the named commit, and what was not
 
 On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,

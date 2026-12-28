@@ -566,3 +566,36 @@ export function placePortrait(
     height,
   };
 }
+
+/**
+ * The fade across a portrait from his side (.today-face-right and -left in app/globals.css): how much of him shows, at
+ * how much of the band's width.
+ */
+export const PORTRAIT_FADE = [
+  [55, 0],
+  [59, 0.14],
+  [64, 0.48],
+  [69, 0.8],
+  [74, 1],
+] as const;
+
+/**
+ * The fade for a portrait whose own inner edge stands inside it, or null for one that reaches past it, which the style
+ * sheet's fade serves. On a band wider for its height the picture ends sooner than the fade does, and it began there in
+ * one step, an upright line beside the words (St John Chrysostom's days on a 434 px phone, every day on a tablet; found
+ * 2026-12-28). So the fade begins at the picture's edge, from nothing, with the same steps: all of him still by 74% of
+ * the band, or a fifth of the picture's width on where that is further. He keeps his place and size.
+ */
+export function portraitFade(
+  { width: W }: { width: number },
+  place: { left: number; width: number },
+  side: BandSide,
+): string | null {
+  const [from, to] = [PORTRAIT_FADE[0][0], PORTRAIT_FADE[PORTRAIT_FADE.length - 1][0]];
+  const inner = side === "right" ? place.left : W - place.left - place.width;
+  const edge = (inner / W) * 100;
+  if (!(edge > from)) return null;
+  const end = Math.max(to, edge + ((0.2 * place.width) / W) * 100);
+  const steps = PORTRAIT_FADE.map(([at, shows]) => `rgb(0 0 0 / ${shows}) ${(edge + ((at - from) / (to - from)) * (end - edge)).toFixed(3)}%`);
+  return `linear-gradient(to ${side}, ${steps.join(", ")})`;
+}
