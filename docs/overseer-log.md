@@ -2,6 +2,10 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-28
+
+- 00:26 · Updates · **2.1's commit is named again: `6e0d915f7`,** with every find of the last check in it, tablets and the three feasts too. 19,817 tests, types, lint, both exports (83.0 MB packed) and the apps' answers pass. The walks that the change can touch run now (52194755828). Builds 121 and 42 wait for the checker's yes alone
+
 ## 2026-12-27
 
 - 23:48 · Checker · Two more for the same commit, both on Today and both far off: on Pentecost (June 20) the apps ask for the icon where it is not and show an empty picture; on Pascha (May 2) the streak's circle stands on Christ's face for a reader without Plus. The website shows Pentecost rightly, and gets the small half, the Dormition on a phone, with its next push
