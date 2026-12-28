@@ -46,6 +46,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `weblive.mjs [paths]` | The website built here beside the live one, page by page, at a computer's width and a phone's. The live one is asked for pages, styles and pictures only: nothing is written there and no visit is counted |
 | `councilpull.mjs <all or pages> [size] [look] [language] [letters]` | The very end of each council's document, where the pull is made: is the next one's name on the screen, clear of the bars and the pill? `PARTS=1`: the middle and the last parts too |
 | `dockwords.mjs`, `dockwide.mjs`, `playing.mjs` | A chant's player: what it says with no network in 21 languages and at every width; the player on tablets and wide screens; ready, playing, drawn, stopped, a recording that does not come and one cut off |
+| `refused.mjs` | A chant whose recording does not come (its host refuses, or the network has just gone): what the player says, second by second |
+| `backmid.mjs <page>[#part]` | A reader somewhere in a part goes on by the pill's arrow and steps back: how far from where they stood, at five places and two speeds. `CSS="..."` lays a rule over the page, to try a cause |
+| `twowords.mjs <page>` | The same page in both apps, each alone: which words differ |
 | `underfoot-plus.mjs`, `pricelook.mjs` | `underfoot.mjs` for a member, in the shop's messages and the plans; the plans' page at its top, middle and end on a look |
 | `livetap.mjs`, `bartap2.mjs` | A tap on the live website, four times slower, as it is and with the four slow style rules out; the bar's five taps, timed (`bartap.mjs` with its two blind spots mended) |
 | `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
