@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. Updated 2026-12-28, 16:27 UTC.
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82 and what the checker and the gate found (`2a9c6c43f`; `docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84): his pick "C", only the words; being built. **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk, a last gate and the checker's yes. 119 and 41: the safety net | Updates |
+| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82 and the checker's finds (`b371a43f9`; `docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84): his pick "C", only the words; four of six steps in (`1a9f987d5`). **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk, a last gate and the checker's yes. 119 and 41: the safety net | Updates |
 | Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`). 2.1's pictures and words from it. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
