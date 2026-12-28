@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 20:15 · Overseer · The website's fresh checker says yes to the very tree that goes up, `6c2804928` (docs/plans/v2.1/desktop/walk-mends/check.md).
+- 20:19 · Overseer · The website is pushed at Edgar's typed word of 19:03 UTC, "push out the fixes to desktop if you have it": main `dc16f3d95`. That word is used up.
+- 20:29 · Overseer · Live. Looked at: every address, the changed pages on a computer and a phone, prayers opened from Saved, the old icon names, the store apps' own addresses. All right (docs/plans/v2.1/desktop/walk-mends/live.md). Not looked at: Safari, a real phone.
+- 20:30 · Updates · The saint's icon on Today begins without a hard line (`1d66da0db`): two days of the year on a phone and a computer, every day on a tablet. The sheet of the two soft lights is made again for his tap.
 - 20:05 · The website's checker · Yes to the round as it stood (`0baec819`), on all six points: thirty pages on a computer in three widths and three looks are no worse than the live ones, a phone's browser is better, saved prayers open, the switch of the prayer's screen is off. The last three small commits are being looked at.
 - 20:08 · The prayer's own screen · What it costs Today is measured: nothing a reader feels, and the app weighs the same with it and without. Its last three finds are mended; its own walks come next. It aims for tonight.
 - 20:11 · Updates · Today's circle shows the saint's face again on February 10 and on seven other days from January to March. The line where the icon begins beside the saint's words is being mended now.

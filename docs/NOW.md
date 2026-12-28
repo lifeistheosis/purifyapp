@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-28, 19:29 UTC.
+One screen, rewritten when the state changes. 2026-12-28, 20:34 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. 2026-12-28, 19:29 UTC.
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82 and the checker's finds 1 to 20 (`docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84), his pick "C": five of six steps in; proven by December 29, 12:00 UTC, or its switch stays off. **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk, a last gate and the checker's yes. 119 and 41: the safety net | Updates |
+| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82 and the checker's finds 1 to 22 (`docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84), his pick "C": five of six steps in; proven by December 29, 12:00 UTC, or its switch stays off. **His yes, 05:58 UTC: Android 122 and iPhone 43,** after his walk, a last gate and the checker's yes. 119 and 41: the safety net | Updates |
 | Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`). 2.1's pictures and words from it. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
@@ -24,7 +24,7 @@ One screen, rewritten when the state changes. 2026-12-28, 19:29 UTC.
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**One website push is being made** at his word of December 28, 19:03 UTC: his walk's mends, and the glow over Today's verse off (`docs/plans/v2.1/desktop/walk-mends/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**What the website's next push carries:** `docs/plans/v2.1/desktop/next-push.md`. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
@@ -44,7 +44,7 @@ What waits on him stands on his page; the last column is the rest.
 
 ## Live today
 
-- **Website:** main `d59a14d04` since 01:29 UTC on December 28 (`docs/plans/v2.1/desktop/front-page/live.md`; the way back is `a7f94b281`). All of 2.1 is in it; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`): his walk's mends, at his word of 19:03 UTC. All of 2.1 is in it but the prayer's own screen; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **The gate's walks** start by hand on this branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
