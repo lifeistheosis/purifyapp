@@ -29,6 +29,16 @@
 .tf[data-app] {
  --under: calc(4rem + var(--inset-top, 0px));
 }
+/* A tablet: its words begin where the bar's do. In the apps that is the column every part of Today stands in
+   (TodayMobileV3.tsx and MobileHeader.tsx, 760 wide and 880 from 1024). */
+@media (min-width: 768px) {
+ .tf {
+  --edge: 2rem;
+ }
+ .tf[data-app] {
+  --edge: max(1.25rem, 50% - 360px);
+ }
+}
 .tf-stage {
  /* A night of its own on every palette, so its greys are counted on it. */
  --soft: color-mix(in srgb, var(--color-paper) 74%, transparent);
@@ -232,6 +242,34 @@
 
 /* ── A computer ── */
 @media (min-width: 1024px) {
+ .tf[data-app] {
+  --edge: calc(50% - 420px);
+ }
+ .tf[data-app] :is(.tf-in, .tf-day) {
+  max-width: none;
+  padding-inline: var(--edge);
+ }
+ /* The words stand further in than the website's, and a feast's icon as much narrower, so it is as far from its name. */
+ .tf[data-app][data-part="feast"] .tf-pic {
+  width: calc(min(840px, 58.4%) + 2rem - var(--edge));
+ }
+ /* In Lent the line of the day is long: two lines of it, rather than one into the drawing's bright sky. */
+ .tf[data-app]:not([data-part="feast"]) .tf-in > .tf-line {
+  max-width: 21rem;
+ }
+ /* The day's row ends where the column does, in every language: a third reading with no room goes under the first. */
+ .tf[data-app] .tf-day {
+  gap: 2.5rem;
+ }
+ .tf[data-app] .tf-saint {
+  flex: none;
+  max-width: 45%;
+ }
+ .tf[data-app] .tf-readings {
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+ }
  .tf-line {
   font-size: 18px;
  }
@@ -365,7 +403,17 @@
  -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
 }
+@media (min-width: 768px) {
+ .tf-week:has(+ .tf[data-app]) {
+  padding-inline: max(1.25rem, 50% - 360px);
+ }
+}
 @media (min-width: 1024px) {
+ .tf-week:has(+ .tf[data-app]) {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: calc(50% - 420px);
+ }
  .tf-week {
   max-width: 1240px;
   margin-inline: auto;

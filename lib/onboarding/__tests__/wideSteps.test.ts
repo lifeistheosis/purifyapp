@@ -53,6 +53,26 @@ describe("the picture at the start of a computer's screen", () => {
   });
 });
 
+// The apps' first screen had the phone's cut alone: a tablet drew it 1200 wide, so the church stood over the words and
+// "Begin" under the tablet's own bar (December 27, 2026).
+describe("the church of the first screen on a tablet", () => {
+  const screens = read("components/onboarding/first/Screens.tsx");
+  const bytes = (p: string) => fs.readFileSync(path.join(process.cwd(), "public", p));
+
+  it("is the front page's wide cut, under a name of its own that the apps carry", () => {
+    for (const type of ["avif", "webp"])
+      expect(screens).toContain(`<source media="(min-width: 768px), (min-aspect-ratio: 3/4)" type="image/${type}" srcSet="/onboarding/church-wide.v1.${type}" />`);
+    expect(bytes("onboarding/church-wide.v1.avif").equals(bytes("front/church-wide-2x.v1.avif"))).toBe(true);
+    expect(bytes("onboarding/church-wide.v1.webp").equals(bytes("front/church-wide.v1.webp"))).toBe(true);
+  });
+
+  it("has its words beside it at the front page's own sizes and measures", () => {
+    const sizes = [...read("components/marketing/front/FrontTitle.tsx").matchAll(/"(text-\[min[^"]+md:max-w[^"]+)"/g)].map((m) => m[1]);
+    expect(sizes).toHaveLength(2);
+    for (const size of sizes) expect(screens).toContain(`"${size}"`);
+  });
+});
+
 describe("'Prefer not to say' on a computer", () => {
   it("comes after Continue, where it is drawn, and before it everywhere else", () => {
     const order = (preferLast?: boolean) => {

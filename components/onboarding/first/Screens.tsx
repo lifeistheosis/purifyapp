@@ -71,9 +71,12 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
         <div className="mist-hero-stage" style={{ flexShrink: 1 }}>
           <div className="mist-hero-picture bg-night">
             <div className="mist-hero-art">
-              {/* The apps carry the phone's cut alone, under their own name: the front page's pictures stay out of their build. */}
+              {/* The apps carry two of the front page's cuts under their own names, the phone's and the wide one a tablet needs;
+                  the front page's own pictures stay out of their build. */}
               {isNativeClient() ? (
                 <picture>
+                  <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" type="image/avif" srcSet="/onboarding/church-wide.v1.avif" />
+                  <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" type="image/webp" srcSet="/onboarding/church-wide.v1.webp" />
                   <source type="image/avif" srcSet="/onboarding/church.v1.avif" />
                   <img src="/onboarding/church.v1.webp" alt={ART.parish.alt} />
                 </picture>
@@ -91,8 +94,14 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
             <div className="mx-auto w-full max-w-[1240px] px-5 pt-6 md:px-8 lg:py-0">
               <h1
                 id={HEADING}
-                // On a phone the languages of long words stand a size smaller, as on the front page, and break as they do there.
-                className={cn(TRIM, LONG_TITLE.includes(locale) ? "text-[min(30px,8vw)] md:text-[36px]" : "text-[min(36px,9.6vw)]", "whitespace-pre-line leading-[1.08] max-md:text-balance tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal lg:text-[clamp(44px,4.2vw,64px)]")}
+                // Its size, its measure and its breaks are the front page's (FrontTitle.tsx), so no language runs into the church.
+                className={cn(
+                  TRIM,
+                  LONG_TITLE.includes(locale)
+                    ? "text-[min(30px,8vw)] md:max-w-[13em] md:text-[40px] lg:max-w-[11em] xl:text-[46px]"
+                    : "text-[min(36px,9.6vw)] md:max-w-[11em] md:text-[40px] lg:max-w-[9em] lg:text-[48px] xl:text-[56px]",
+                  "whitespace-pre-line text-balance leading-[1.08] tracking-[-0.03em] text-paper md:[hyphens:manual] md:[overflow-wrap:normal] rtl:leading-[1.3] rtl:tracking-normal",
+                )}
               >
                 {t("home.heroH1")}
               </h1>

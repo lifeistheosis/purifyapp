@@ -12470,7 +12470,7 @@ await section(85, async () => {
  */
 await section(86, async () => {
   console.log("\n86. Begin, on the first screen, clear of the phone's own bars");
-  const PHONES = [[360, 720, 32, 24], [360, 720, 32, 48], [360, 800, 32, 24], [375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [430, 932, 59, 34], [820, 1180, 24, 20]];
+  const PHONES = [[360, 720, 32, 24], [360, 720, 32, 48], [360, 800, 32, 24], [375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [430, 932, 59, 34], [768, 1024, 24, 20], [820, 1180, 24, 20], [1024, 768, 24, 20], [1366, 1024, 24, 20]];
   const langs = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(".json", ""));
   const wrong = [];
   let looked = 0;
@@ -12489,12 +12489,25 @@ await section(86, async () => {
         const at = await page.evaluate(() => {
           const steps = document.querySelector("[data-first-steps]");
           const art = steps.querySelector(".mist-hero-art").getBoundingClientRect();
-          return { foot: innerHeight - steps.querySelector(".fs-day button").getBoundingClientRect().bottom, scrolls: steps.scrollHeight - steps.clientHeight, edge: Math.min(-art.left, art.right - innerWidth) };
+          const img = steps.querySelector(".mist-hero-art img");
+          const words = document.createRange();
+          words.selectNodeContents(steps.querySelector("h1"));
+          const said = words.getBoundingClientRect();
+          // The church stands 4500 of the wide cut's 7600 pixels in, and is some 360 of them wide on each side of its cross.
+          const middle = art.left + (art.width * 4500) / 7600;
+          const half = (art.width * 360) / 7600;
+          const beside = innerWidth < 1024 ? 1 : document.documentElement.dir === "rtl" ? said.left - middle - half : middle - half - said.right;
+          const mark = steps.querySelector(".fs-top svg").getBoundingClientRect();
+          return { foot: innerHeight - steps.querySelector(".fs-day button").getBoundingClientRect().bottom, scrolls: steps.scrollHeight - steps.clientHeight, edge: Math.min(-art.left, art.right - innerWidth), shape: art.width / art.height / (img.naturalWidth / img.naturalHeight), beside, mark: document.documentElement.dir === "rtl" ? mark.right - said.right : said.left - mark.left };
         });
         looked += 1;
         const clear = at.foot - bottom;
         if (clear < 20 || at.scrolls > 0) wrong.push(`${lang}, ${width}x${height}, bars ${top} and ${bottom}: Begin ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
         if (at.edge < 0) wrong.push(`${lang}, ${width}x${height}: the picture ends ${(-at.edge).toFixed(1)} inside the screen`);
+        // Until December 27 the apps had the phone's cut alone, and a tablet drew it 2.2 times too wide.
+        if (Math.abs(at.shape - 1) > 0.01) wrong.push(`${lang}, ${width}x${height}: the church is drawn ${at.shape.toFixed(2)} times as wide as it is`);
+        if (at.beside < 0) wrong.push(`${lang}, ${width}x${height}: the title runs ${(-at.beside).toFixed(1)} into the church`);
+        if (Math.abs(at.mark) > 24) wrong.push(`${lang}, ${width}x${height}: Purify's mark stands ${at.mark.toFixed(1)} from the title's own edge`);
         if (lang === "el") await page.screenshot({ path: path.join(SHOTS, `begin-${lang}-${width}x${height}-${bottom}.png`) });
       }
     } catch (e) {
@@ -12511,12 +12524,13 @@ await section(86, async () => {
   // nothing has to be scrolled to reach it. "Where are you coming from?" is asked again with its answer picked, when its
   // line and Continue come: on the least phone Continue stood under the home line until December 27.
   const STEPS = ["today", "prayer", "account", "background", "background, answered", "church", "church, answered", "intent, answered", "week"];
-  const PATH = [[393, 852, 59, 34], [375, 812, 50, 34], [360, 800, 32, 24], [360, 720, 32, 24]];
+  const PHONE = { size: { width: 393, height: 852 }, screens: [[393, 852, 59, 34], [375, 812, 50, 34], [360, 800, 32, 24], [360, 720, 32, 24]], langs: ["en", "el", "ka", "ar"] };
+  const TABLET = { size: { width: 834, height: 1194 }, screens: [[768, 1024, 24, 20], [834, 1194, 24, 20], [800, 1280, 24, 20], [1024, 768, 24, 20], [1194, 834, 24, 20], [1366, 1024, 24, 20], [1280, 800, 24, 20]], langs: ["en", "de", "ka", "ar"] };
   const low = [];
   const seen = new Set();
-  const along = async (lang) => {
+  const along = async ({ size, screens }, lang) => {
     const mark = JSON.stringify({ at: "today", from: "welcome", route: "new", seen: [] });
-    const { ctx, page } = await open({ width: 393, height: 852, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
+    const { ctx, page } = await open({ ...size, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
     let step = "today";
     try {
       const cdp = await ctx.newCDPSession(page);
@@ -12526,13 +12540,13 @@ await section(86, async () => {
         step = name;
         await on(name.split(",")[0]).waitFor({ state: "visible", timeout: 25000 });
         await page.waitForTimeout(1300);
-        for (const [width, height, top, bottom] of PATH) {
+        for (const [width, height, top, bottom] of screens) {
           await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
           await page.setViewportSize({ width, height });
           await page.waitForTimeout(150);
           const at = await page.evaluate(() => {
             const steps = document.querySelector("[data-first-steps]");
-            const button = [...steps.querySelectorAll("[data-first-screen] button")].filter((b) => !b.closest(".fs-top") && b.getClientRects().length).at(-1);
+            const button = [...steps.querySelectorAll("[data-first-screen] button")].filter((b) => !b.closest(".fs-top, .fs-list, .fs-all li") && b.getClientRects().length).sort((a, b) => a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom).at(-1);
             return { says: button?.innerText.trim() ?? "", foot: button ? innerHeight - button.getBoundingClientRect().bottom : -1, scrolls: steps.scrollHeight - steps.clientHeight };
           });
           seen.add(`${lang} ${name} ${width}x${height}`);
@@ -12540,7 +12554,7 @@ await section(86, async () => {
           // The eleven of "What are you looking for?" scroll by design, behind a button that stays.
           if (name.startsWith("intent")) at.scrolls = 0;
           if (clear < 16 || at.scrolls > 0) low.push(`${lang}, ${name}, ${width}x${height}: "${at.says}" ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
-          if (lang === "ka" && height === 720) await page.screenshot({ path: path.join(SHOTS, `first-step-${name.replace(", ", "-")}-${lang}-720.png`) });
+          if (lang === "ka" && (height === 720 || height === 768)) await page.screenshot({ path: path.join(SHOTS, `first-step-${name.replace(", ", "-")}-${lang}-${height}.png`) });
         }
       };
       await go(page, "/");
@@ -12568,9 +12582,53 @@ await section(86, async () => {
     }
     await ctx.close();
   };
-  await Promise.all(["en", "el", "ka", "ar"].map(along));
+  for (const kind of [PHONE, TABLET]) await Promise.all(kind.langs.map((lang) => along(kind, lang)));
   for (const says of low) console.log(`        ${says}`);
-  must(seen.size === 4 * STEPS.length * PATH.length && low.length === 0, `and so is the button of every step after it, ${seen.size} times over: ${STEPS.length} steps, 4 languages, ${PATH.length} phones`);
+  must(seen.size === 4 * STEPS.length * (PHONE.screens.length + TABLET.screens.length) && low.length === 0, `and so is the button of every step after it, ${seen.size} times over: ${STEPS.length} steps, 4 languages, ${PHONE.screens.length} phones and ${TABLET.screens.length} tablets`);
+});
+
+/*
+ * 87. Today on a tablet has one edge (2.1's last checker, December 27: the first screen's words began at the screen's edge,
+ * and the bar's "Today" and every card at the page's column). Asked of the first line, Begin, the day's saint, the bar's
+ * title and the card under them; and nothing of the day's row passes the column's other end.
+ */
+await section(87, async () => {
+  console.log("\n87. Today's first screen and the rest of the page begin at one line on a tablet");
+  for (const lang of ["en", "ka", "ar"]) {
+    const { ctx, page, errors } = await open({ width: 834, height: 1194, phone: true, set: { "CapacitorStorage.purify_locale": lang } });
+    await go(page, "/");
+    await page.locator(".tf-saint:visible, .tf-readings:visible").first().waitFor({ state: "visible", timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const off = [];
+    for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1194, 834], [1366, 1024]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(250);
+      const at = await page.evaluate(() => {
+        const rtl = document.documentElement.dir === "rtl";
+        const seen = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
+        const words = (e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const start = (b) => (rtl ? innerWidth - b.right : b.left);
+        const bar = seen("h1")[0];
+        const column = document.querySelector(".tf ~ .cascade");
+        const inside = column ? start(column.getBoundingClientRect()) + parseFloat(getComputedStyle(column).paddingInlineStart) : NaN;
+        const row = seen(".tf-day *:not(img)").map((e) => e.getBoundingClientRect());
+        return {
+          at: { column: inside, bar: bar ? start(words(bar)) : NaN, line: start(words(seen(".tf-line")[0])), begin: start(seen(".tf-begin")[0].getBoundingClientRect()), day: Math.min(...row.map(start)) },
+          past: Math.max(...row.map((b) => (rtl ? b.width && innerWidth - b.left : b.right))) - (innerWidth - inside),
+        };
+      });
+      const lines = Object.values(at.at);
+      if (!(Math.max(...lines) - Math.min(...lines) <= 3)) off.push(`${width}: ${JSON.stringify(at.at, (k, v) => (typeof v === "number" ? Math.round(v) : v))}`);
+      if (at.past > 3) off.push(`${width}: the day's row passes the column by ${Math.round(at.past)}`);
+    }
+    must(off.length === 0, `${lang}: one line at five sizes${off.length ? ": " + off.join("; ") : ""}`);
+    must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 
 await browser.close();

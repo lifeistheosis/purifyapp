@@ -7286,6 +7286,11 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
  /* The bar over the right side; over the whole screen where a step has it all. */
  [data-fs-wide] .fs-top { margin-inline-start: calc(var(--col-at) - 14px); width: calc(var(--col) + 28px); min-height: 84px; padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0; }
  [data-fs-wide]:is([data-first-steps="background"], [data-first-steps="intent"]) .fs-top { margin-inline: 50px; width: auto; }
+ /* The church has the whole screen, and its bar is the front page's: the mark over the words, at the left. */
+ [data-fs-wide][data-first-steps="today"] .fs-top { margin-inline: auto; width: 100%; max-width: 1240px; min-height: 73px; padding: env(safe-area-inset-top, 0px) 2rem 1px; }
+ /* A tablet's own bars stand inside the room this step has over and under it already: counted twice, it scrolled. */
+ html.is-native [data-fs-wide][data-first-steps="background"] { padding-bottom: 0; }
+ html.is-native [data-fs-wide][data-first-steps="background"] .fs-top { padding-top: max(20px, env(safe-area-inset-top, 0px) + 12px); }
 
  [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) {
   margin-inline-start: var(--col-at);
