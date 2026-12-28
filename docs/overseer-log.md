@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 03:28 · Overseer · His walk's first no, on Android 121: "pulling this up and down is buggy can you fix this" (the bell's sheet). Found on the build's own files: three rules look for a style inside :has() and a fourth names nothing, so each move of a finger restyled the whole page; and the sheet jumps when it is caught in motion, and comes off the foot past its top. Written for Updates' chat: docs/plans/v2.1/sheet-pull/. 121 and 42 are not submitted; a new pair at his yes.
 - 02:09 · Overseer · Read in Apple's public list: the App Store still shows the eight pictures of 1.9, the old Today and the old bar among them, and Apple takes new ones only while a version is being sent in. So Ven is asked on his page whether Posts takes them again from 2.1 (`asks/store-pictures`, by December 28).
 - 02:07 · Updates · Both store builds are read whole, with no fault in either file (`build-121.md`, `build-42.md`). Nobody has started them on a phone yet. The builder waits for the no's of his walk, or for January's fasts at his yes.
 - 02:06 · Overseer · **The iPhone's 42 is made and with Apple** (run 52203931727, done 02:04 UTC). Opened by me: whole, 2.1 (42), signed for the App Store, 102.0 MB to fetch and 159 MB open, where 41 has 107 and 306. All 7,370 packed texts open, and every page says what Android's says, letter for letter but for each build's own names. Twelve pages stand right at an iPhone's size.
