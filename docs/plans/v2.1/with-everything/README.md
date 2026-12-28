@@ -25,6 +25,11 @@ network says "TypeError: Failed to fetch". It should say so in words the 21 cata
 pages do. Nothing else from the checker's "Can wait" goes into 2.1, and Back to a long text's first part (`../gate-122.md`,
 12) stays for after it (`../after.md`).
 
+**Asked of the Overseer, December 28, 14:02 UTC:** the checker's find 13. On an iPhone with no network, a tall picture of
+an event in Orthodox History (`/history/anthony-and-the-desert/`) falls together to a strip of 9 px. So in 121. The mend is
+one line in `components/history/EventPlate.tsx`, the picture's own `aspect-ratio` on the "whole" shape, and a test. The
+builder's advice: take it along with Orders' words. Not built before the Overseer's word.
+
 ## What was run on the named commit, and what was not
 
 On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,
