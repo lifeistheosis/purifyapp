@@ -146,8 +146,8 @@ describe("the tour's one bar", () => {
     expect(bar()).toContain(`class="tour-bar-card ${row}"`);
     expect(tabs).toContain(`"${ground}"`);
     for (const c of row.split(" ")) expect(tabs, c).toContain(c);
-    expect(tabs).toContain("h-[64px]");
-    expect(BLOCK).toMatch(/\.tour-bar-card \{[^}]*min-height: 64px;/);
+    expect(tabs).toContain("h-[calc(var(--tab-bar-full)-1px)]");
+    expect(BLOCK).toMatch(/\.tour-bar-card \{[^}]*min-height: calc\(var\(--tab-bar-full\) - 1px\);/);
     expect(bar()).toMatch(/^<div class="tour-bar">/);
   });
 

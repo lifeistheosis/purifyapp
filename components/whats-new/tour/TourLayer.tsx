@@ -104,8 +104,8 @@ const RING_OUT_MS = 160;
 const GONE_MS = 1000;
 /** Second plans for one stop at most, for a page that moves under it. */
 const REPLANS = 3;
-/** Until the bar has been measured. */
-const BAR_GUESS_PX = 65;
+/** Until the bar has been measured: Android's, the taller (app/globals.css, --tab-bar-full). */
+const BAR_GUESS_PX = 80;
 /** The intro's cross, from the document when the apps carry it, or the same picture from the bundle. */
 const CROSS_FILE = "/purify-cross-mark.png";
 

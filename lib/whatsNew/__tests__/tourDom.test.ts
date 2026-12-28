@@ -40,8 +40,8 @@ const PHONE = { width: 390, height: 844 };
 const NO_INSETS = { top: 0, bottom: 0 };
 /** The band under a page's bar (to 60); the tabs have stepped aside. */
 const BAND = { top: 60, bottom: 844 };
-/** The tour's bar on that phone: 65px from the screen's edge, the tab bar's own height. */
-const BAR = 65;
+/** The tour's bar on that phone: 80px, Android's, from the screen's edge, the tab bar's own height. */
+const BAR = 80;
 
 const box = (top: number, height: number, left = 13, width = 364): Box => ({ top, left, width, height });
 

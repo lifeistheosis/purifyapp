@@ -63,6 +63,17 @@
  object-fit: cover;
  object-position: 50% 30%;
 }
+/* In the Android app the picture gives back what the tab bar took, off its lower edge alone: the drawing keeps its size and
+   its place, so the readings under it stand where they stood against the bar. That near its end a drawing is darker than
+   the page, so the cut is not seen; a stubbier phone, which cuts it higher up, has a short phone's fade (below). */
+@media (max-width: 1023.98px) {
+ .tf[data-app] .tf-pic {
+  height: calc(max(52svh, 20rem) - var(--tab-bar-took));
+ }
+ .tf[data-app] .tf-pic img {
+  height: max(52svh, 20rem);
+ }
+}
 /* Before its address is written there is no picture, and no mark of a missing one. */
 .tf-pic img:not([src]) {
  visibility: hidden;
@@ -89,6 +100,14 @@
  .tf:not([data-part="feast"]) .tf-pic {
   -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
   mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+ }
+}
+@supports not (-webkit-touch-callout: none) {
+ @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) {
+  .tf[data-app]:not([data-part="feast"]) .tf-pic {
+   -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+   mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+  }
  }
 }
 .tf-words {
@@ -403,8 +422,14 @@
 :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
  height: max(34svh, 15rem);
 }
+@media (max-width: 1023.98px) {
+ :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf[data-app] .tf-pic {
+  height: calc(max(34svh, 15rem) - var(--tab-bar-took));
+ }
+}
 /* Lower, the picture is cut before its own fade: it is given one here, at its head and at its foot. */
 :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic img {
+ height: 100%;
  -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
 }

@@ -71,3 +71,30 @@ describe("the saint's face on Today travels into his page", () => {
     expect(SCREEN).toContain('className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}');
   });
 });
+
+describe("in the Android app the picture gives back what the taller tab bar took", () => {
+  // The bar grew from 57 to 80 (his word of 2026-12-28), and at 360 by 800 with three buttons it cut through the readings.
+  const WEEK = ':is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf';
+
+  it("as much as the bar grew, on Android alone", () => {
+    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+    expect(css).toMatch(/:root \{ --tab-bar-full: 80px;[^}]*--tab-bar-took: 23px; \} @supports \(-webkit-touch-callout: none\) \{ :root \{[^}]*--tab-bar-took: 0px; \} \}/);
+    expect(80 - 57).toBe(23);
+  });
+
+  it("off its lower edge: the drawing itself keeps its size and its place", () => {
+    expect(CSS).toContain(".tf-pic { position: relative; height: max(52svh, 20rem); overflow: hidden;");
+    expect(CSS).toContain(
+      "@media (max-width: 1023.98px) { .tf[data-app] .tf-pic { height: calc(max(52svh, 20rem) - var(--tab-bar-took)); } .tf[data-app] .tf-pic img { height: max(52svh, 20rem); } }",
+    );
+  });
+
+  it("with the week's card first as well, where the picture has a fade of its own to its foot", () => {
+    expect(CSS).toContain(`@media (max-width: 1023.98px) { ${WEEK}[data-app] .tf-pic { height: calc(max(34svh, 15rem) - var(--tab-bar-took)); } }`);
+    expect(CSS).toContain(`${WEEK} .tf-pic img { height: 100%;`);
+  });
+
+  it("and where a stubbier phone cuts a drawing before it is dark, it has the short phone's fade", () => {
+    expect(CSS).toContain('@supports not (-webkit-touch-callout: none) { @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) { .tf[data-app]:not([data-part="feast"]) .tf-pic {');
+  });
+});

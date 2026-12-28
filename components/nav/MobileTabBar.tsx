@@ -486,10 +486,10 @@ export function MobileTabBar() {
                       setGoing({ key, from: pathname });
                     }
                   }}
-                  // 64 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44. It was 56 until his word of
-                  // 2026-12-28: "can you make this bottom bar just a little bit taller / bigger".
+                  // 79 points tall on Android, 64 on an iPhone, and 75 wide on a 390 phone: a thumb wants 44 by 44.
+                  // The size and its why: --tab-bar-full, app/globals.css.
                   className={cn(
-                    "tap-press flex h-[64px] flex-col items-center justify-center gap-1 rounded-xl font-sans font-medium transition-colors duration-200",
+                    "tap-press flex h-[calc(var(--tab-bar-full)-1px)] flex-col items-center justify-center gap-[var(--tab-bar-gap)] rounded-xl font-sans font-medium transition-colors duration-200",
                     active ? "text-paper" : "text-paper/55 hover:text-paper/80",
                   )}
                 >
