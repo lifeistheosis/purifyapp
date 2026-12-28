@@ -60,7 +60,7 @@ describe("the premium surfaces", () => {
     for (const file of ["components/billing/KeptPaywall.tsx", "components/premium/PlanScreen.tsx"]) {
       expect(code(file), file).toContain("src={ART.plus.webp}");
     }
-    expect(fs.existsSync("public/art/plus.webp")).toBe(true);
+    expect(fs.existsSync("public/art/plus.v2.webp")).toBe(true);
     // The library is dark: on the light palettes the page rises over its foot, or the headline is ink on black.
     expect(code("components/billing/KeptPaywall.tsx")).toContain('hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }}');
     expect(code("components/billing/PlusPaywall.tsx")).toContain("<KeptHero");

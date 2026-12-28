@@ -30,7 +30,31 @@ export const COVERS: readonly Cover[] = Object.entries(ICON_RIGHTS)
 
 const BY_ID = new Map(COVERS.map((c) => [c.id, c]));
 
+/**
+ * The names of icons cut again with more of their own pixels in 2.1, the same
+ * picture and the same crop (docs/plans/v2.1/pictures/icons.mjs), and the name
+ * each has now. A page keeps its cover by the file's name, so a page written
+ * before still opens with its cover.
+ */
+export const RECUT: Readonly<Record<string, string>> = {
+  "seraphim-of-sarov.v2.jpg": "seraphim-of-sarov.v3.jpg",
+  "athanasius-the-great.v3.jpg": "athanasius-the-great.v4.jpg",
+  "macarius-the-great.jpg": "macarius-the-great.v2.jpg",
+  "apostle-peter.v2.jpg": "apostle-peter.v3.jpg",
+  "meletius-of-antioch.v2.jpg": "meletius-of-antioch.v3.jpg",
+  "eustathius-of-antioch.v2.jpg": "eustathius-of-antioch.v3.jpg",
+  "gregory-the-dialogist.v2.jpg": "gregory-the-dialogist.v3.jpg",
+  "gregory-palamas.v2.jpg": "gregory-palamas.v3.jpg",
+  "mary-of-egypt.v2.jpg": "mary-of-egypt.v3.jpg",
+  "apostle-james-zebedee.v2.jpg": "apostle-james-zebedee.v3.jpg",
+  "florian-of-lorch.v2.jpg": "florian-of-lorch.v3.jpg",
+  "arsenius-the-great.jpg": "arsenius-the-great.v2.jpg",
+  "apostle-john.v2.jpg": "apostle-john.v3.jpg",
+  "theotokos.jpg": "theotokos.v2.jpg",
+};
+
 /** A cover by the name a page keeps, or null for one this build does not offer. */
 export function coverById(id: string | undefined | null): Cover | null {
-  return (id && BY_ID.get(id)) || null;
+  if (!id) return null;
+  return BY_ID.get(id) ?? BY_ID.get(RECUT[id] ?? "") ?? null;
 }

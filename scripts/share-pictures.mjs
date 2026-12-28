@@ -103,11 +103,11 @@ const MORE = [
   // (469 of 479)
   { name: "ammon-of-nitria", small: "/saints/icons/ammon-of-nitria.jpg", out: "icons/ammon-of-nitria.jpg", title: null, size: [960, 1494], cut: { left: 187, top: 163, width: 403, height: 537 } },
   // (1003 of 1013: the icon is the whole file)
-  { name: "arsenius-the-great", small: "/saints/icons/arsenius-the-great.jpg", out: "icons/arsenius-the-great.jpg", title: null, whole: true },
+  { name: "arsenius-the-great", small: "/saints/icons/arsenius-the-great.v2.jpg", out: "icons/arsenius-the-great.jpg", title: null, whole: true },
   // (1671 of 1730)
   { name: "hilarion-the-great", small: "/saints/icons/hilarion-the-great.jpg", out: "icons/hilarion-the-great.jpg", title: null, size: [1920, 2925], cut: { left: 48, top: 158, width: 1662, height: 2216 } },
   // (358 of 376: the whole file)
-  { name: "macarius-the-great", small: "/saints/icons/macarius-the-great.jpg", out: "icons/macarius-the-great.jpg", title: "File:Spas na Ilyine - Saint Macarius the Great.jpg", whole: true },
+  { name: "macarius-the-great", small: "/saints/icons/macarius-the-great.v2.jpg", out: "icons/macarius-the-great.jpg", title: "File:Spas na Ilyine - Saint Macarius the Great.jpg", whole: true },
   // (779 of 803)
   { name: "seven-sleepers-of-ephesus", small: "/saints/icons/seven-sleepers-of-ephesus.jpg", out: "icons/seven-sleepers-of-ephesus.jpg", title: null, size: [1280, 1690], cut: { left: 101, top: 81, width: 1080, height: 1586 } },
 ];

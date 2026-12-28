@@ -60,7 +60,7 @@ export function seasonNow(today: Date, style: CalStyle, reckoning: PaschaReckoni
 }
 
 /** A season plan's picture: the Theotokos, whose icon the apps already carry (lib/saints/saints.ts). */
-export const SEASON_PICTURE = "/saints/icons/theotokos.jpg";
+export const SEASON_PICTURE = "/saints/icons/theotokos.v2.jpg";
 
 /**
  * Each season's picture. Holy Week's is Christ Pantocrator of Sinai (6th
@@ -69,5 +69,5 @@ export const SEASON_PICTURE = "/saints/icons/theotokos.jpg";
  */
 export const SEASON_PICTURES: Record<Season, string> = {
   nativity: SEASON_PICTURE,
-  holyweek: "/icons/prayer/christ-pantocrator.v2.jpg",
+  holyweek: "/icons/prayer/christ-pantocrator.v3.jpg",
 };

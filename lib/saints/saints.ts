@@ -143,7 +143,7 @@ export const SAINTS: Saint[] = [
  slug: "theotokos",
  featured: true,
  pronoun: "her",
- iconUrl: "/saints/icons/theotokos.jpg",
+ iconUrl: "/saints/icons/theotokos.v2.jpg",
  name: "The Most Holy Theotokos",
  byname: "Ever-Virgin Mary",
  epithet: "Mother of God · Panagia",
@@ -278,7 +278,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "arsenius-the-great",
  byname: "Teacher of Silence",
- iconUrl: "/saints/icons/arsenius-the-great.jpg",
+ iconUrl: "/saints/icons/arsenius-the-great.v2.jpg",
  name: "St. Arsenius the Great",
  epithet: "Of Scetis · The Roman",
  born: "c. 350 (Rome)",
@@ -435,7 +435,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "macarius-the-great",
  byname: "The Egyptian",
- iconUrl: "/saints/icons/macarius-the-great.jpg",
+ iconUrl: "/saints/icons/macarius-the-great.v2.jpg",
  name: "St. Macarius the Great",
  epithet: "Of Egypt · Father of Scetis",
  born: "c. 300 (Upper Egypt)",
@@ -465,7 +465,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "athanasius-the-great",
  byname: "Pillar of Orthodoxy",
- iconUrl: "/saints/icons/athanasius-the-great.v3.jpg",
+ iconUrl: "/saints/icons/athanasius-the-great.v4.jpg",
  name: "St. Athanasius the Great",
  epithet: "Patriarch of Alexandria · Pillar of Orthodoxy",
  born: "c. 296 (Alexandria)",
@@ -1185,7 +1185,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "seraphim-of-sarov",
  byname: "Acquirer of the Holy Spirit",
- iconUrl: "/saints/icons/seraphim-of-sarov.v2.jpg",
+ iconUrl: "/saints/icons/seraphim-of-sarov.v3.jpg",
  name: "St. Seraphim of Sarov",
  epithet: "Wonderworker · Acquirer of the Holy Spirit",
  born: "July 19, 1759 (Kursk)",
@@ -1580,7 +1580,7 @@ export const SAINTS: Saint[] = [
  slug: "mary-of-egypt",
  pronoun: "her",
  byname: "The Desert Penitent",
- iconUrl: "/saints/icons/mary-of-egypt.v2.jpg",
+ iconUrl: "/saints/icons/mary-of-egypt.v3.jpg",
  name: "St. Mary of Egypt",
  epithet: "Ascetic of the Jordan · Mother of all penitents",
  born: "c. 344 (Alexandria)",
@@ -1900,7 +1900,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-peter",
  byname: "Chief of the Apostles",
- iconUrl: "/saints/icons/apostle-peter.v2.jpg",
+ iconUrl: "/saints/icons/apostle-peter.v3.jpg",
  name: "Holy Apostle Peter",
  epithet: "Chief of the Apostles · The Rock",
  born: "c. AD 1 (Bethsaida of Galilee)",
@@ -2002,7 +2002,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-john",
  byname: "The Theologian",
- iconUrl: "/saints/icons/apostle-john.v2.jpg",
+ iconUrl: "/saints/icons/apostle-john.v3.jpg",
  name: "Holy Apostle and Evangelist John",
  epithet: "The Theologian · The Beloved Disciple",
  born: "1st century (Bethsaida of Galilee)",
@@ -2255,7 +2255,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-james-zebedee",
  byname: "Son of Thunder",
- iconUrl: "/saints/icons/apostle-james-zebedee.v2.jpg",
+ iconUrl: "/saints/icons/apostle-james-zebedee.v3.jpg",
  name: "Holy Apostle James, Son of Zebedee",
  epithet: "Brother of John the Theologian · First of the Twelve to Suffer",
  born: "1st century (Galilee)",
@@ -2868,7 +2868,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "florian-of-lorch",
  byname: "Martyr of Noricum",
- iconUrl: "/saints/icons/florian-of-lorch.v2.jpg",
+ iconUrl: "/saints/icons/florian-of-lorch.v3.jpg",
  name: "St. Florian of Lorch",
  epithet: "Roman Officer · Holy Martyr of Noricum · Patron of those in danger from fire",
  born: "c. 250 (Aelium Cetium, Roman Noricum)",
@@ -3014,7 +3014,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "eustathius-of-antioch",
  byname: "The Confessor",
- iconUrl: "/saints/icons/eustathius-of-antioch.v2.jpg",
+ iconUrl: "/saints/icons/eustathius-of-antioch.v3.jpg",
  name: "St. Eustathius of Antioch",
  epithet: "Patriarch of Antioch · Confessor · Opener of the First Council",
  born: "c. 270 (Side, Pamphylia)",
@@ -3122,7 +3122,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "meletius-of-antioch",
  byname: "Confessor of Antioch",
- iconUrl: "/saints/icons/meletius-of-antioch.v2.jpg",
+ iconUrl: "/saints/icons/meletius-of-antioch.v3.jpg",
  name: "St. Meletius of Antioch",
  epithet: "Patriarch of Antioch · Confessor · Presider of the Second Council",
  born: "c. 310 (Melitene, Armenia)",
@@ -3281,7 +3281,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "gregory-palamas",
  byname: "Defender of Hesychasm",
- iconUrl: "/saints/icons/gregory-palamas.v2.jpg",
+ iconUrl: "/saints/icons/gregory-palamas.v3.jpg",
  name: "St. Gregory Palamas",
  epithet: "Archbishop of Thessaloniki · Theologian of the Uncreated Light · Defender of the Hesychasts",
  born: "1296 (Constantinople)",
@@ -4403,7 +4403,7 @@ export const SAINTS: Saint[] = [
     slug: "gregory-the-dialogist",
     name: "St. Gregory the Great",
     byname: "The Dialogist",
-    iconUrl: "/saints/icons/gregory-the-dialogist.v2.jpg",
+    iconUrl: "/saints/icons/gregory-the-dialogist.v3.jpg",
     epithet: "Pope of Rome · Father of the Moralia",
     born: "c. 540 (Rome)",
     reposed: "12 March 604 (Rome)",

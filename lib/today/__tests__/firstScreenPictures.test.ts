@@ -5,6 +5,7 @@
 // picture. Pascha's and the Dormition's had Christ's face under the bar's buttons, for whoever has no Plus.
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { FEAST_PICTURES, HOUR_PICTURES } from "../firstScreen";
@@ -96,5 +97,14 @@ describe("in the Android app the picture gives back what the taller tab bar took
 
   it("and where a stubbier phone cuts a drawing before it is dark, it has the short phone's fade", () => {
     expect(CSS).toContain('@supports not (-webkit-touch-callout: none) { @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) { .tf[data-app]:not([data-part="feast"]) .tf-pic {');
+  });
+});
+
+// His note of December 28, 2026: "image shown here is low quality". The evening's was 724 wide and his phone draws it 1221.
+describe("the hour's two drawings are as wide as the screens that draw them", () => {
+  it.each(Object.entries(HOUR_PICTURES))("%s", async (_, p) => {
+    const width = async (src: string) => (await sharp(path.join(process.cwd(), "public", src)).metadata()).width;
+    expect(await width(p.src)).toBeGreaterThanOrEqual(1280);
+    for (const wide of [p.wide!, p.wideRtl!]) expect(await width(wide)).toBeGreaterThanOrEqual(1640);
   });
 });

@@ -67,7 +67,7 @@ describe("a face with a picture stands on the plate, the picture over it", () =>
     const author = "St. John Chrysostom";
     expect(authorIcon(author)).toBeTruthy();
     expect(plateUnder(draw(createElement(CommentaryFace, { author })))).toBe(true);
-    expect(plateUnder(draw(createElement(SaintAvatar, { saint: { shortName: "Apostle Peter", iconUrl: "/saints/icons/apostle-peter.v2.jpg" }, sizes: "64px" })))).toBe(true);
+    expect(plateUnder(draw(createElement(SaintAvatar, { saint: { shortName: "Apostle Peter", iconUrl: "/saints/icons/apostle-peter.v3.jpg" }, sizes: "64px" })))).toBe(true);
   });
 });
 

@@ -86,7 +86,7 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   {
     named: "St Gregory the Dialogist",
     place: "The collection of St Catherine, Heraklion",
-    files: ["saints/icons/gregory-the-dialogist.v2.jpg", "covers/authors/gregory-the-dialogist.v1.jpg", "covers/share/authors/gregory-the-dialogist.v1.jpg"],
+    files: ["saints/icons/gregory-the-dialogist.v3.jpg", "covers/authors/gregory-the-dialogist.v1.jpg", "covers/share/authors/gregory-the-dialogist.v1.jpg"],
   },
   // Italy.
   { named: "the Emperor Justinian", place: "San Vitale, Ravenna", files: ["saints/icons/justinian-the-great.v2.jpg"] },

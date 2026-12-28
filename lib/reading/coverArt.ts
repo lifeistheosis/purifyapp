@@ -118,7 +118,7 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "pachomius-the-great": bundled("pachomius-the-great.jpg", 44),
   "ammon-of-nitria": bundled("ammon-of-nitria.jpg", 34),
   "hilarion-the-great": bundled("hilarion-the-great.jpg", 30),
-  "macarius-the-great": bundled("macarius-the-great.jpg", 42),
+  "macarius-the-great": bundled("macarius-the-great.v2.jpg", 42),
   // 1.9, build 89 note 3: three saints whose books were on the plate while
   // their settled page icons (2026-10-31) were not yet on them. Small, as the
   // owner was told: the app carries them at a page icon's size.

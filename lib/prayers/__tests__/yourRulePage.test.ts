@@ -230,7 +230,7 @@ describe("the page as the owner picked it, r3-27 A", () => {
       expect(jpegSize(art.src), part).toEqual({ width: art.width, height: art.height });
       expect(art.alt).toBe(getPrayerIcon(slug)?.alt);
     }
-    // The evening's is the Prayers tab's own cut, not the prayer pages' 392 pixels.
+    // The evening's is the Prayers tab's own cut, not the prayer pages' 749 pixels.
     expect(ruleHeadArt("evening").width).toBeGreaterThanOrEqual(1200);
     // On the clergy list, as every pairing is.
     expect(read("docs/editorial-standards.md")).toMatch(/26\. \*\*Your rule's two icons/);

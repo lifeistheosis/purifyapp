@@ -189,8 +189,8 @@ describe("the rule, in one place", () => {
     expect(shared).toContain("ref={ref}");
     expect(shared).toMatch(/onLoad=\{\(e: SyntheticEvent<HTMLImageElement>\) => \{\s*onArrive\(e\);\s*onLoad\?\.\(e\);/);
     expect(shared).toContain('className={cn("img-arrive", className)}');
-    const html = draw(createElement(ArrivingImage, { src: "/saints/icons/theotokos.jpg", className: "absolute inset-0" }));
-    expect(html).toBe('<img src="/saints/icons/theotokos.jpg" alt="" class="img-arrive absolute inset-0"/>');
+    const html = draw(createElement(ArrivingImage, { src: "/saints/icons/theotokos.v2.jpg", className: "absolute inset-0" }));
+    expect(html).toBe('<img src="/saints/icons/theotokos.v2.jpg" alt="" class="img-arrive absolute inset-0"/>');
   });
 });
 
@@ -295,7 +295,7 @@ describe("an avatar as the server draws it", () => {
   it("in the shop: the hover's zoom moves the frame, and the picture in it arrives on its own", () => {
     const html = draw(
       createElement(SaintAvatar, {
-        saint: { shortName: "Apostle Peter", iconUrl: "/saints/icons/apostle-peter.v2.jpg" },
+        saint: { shortName: "Apostle Peter", iconUrl: "/saints/icons/apostle-peter.v3.jpg" },
         sizes: "64px",
         className: "size-16",
         imageClassName: "transition-transform group-hover:scale-[1.06]",

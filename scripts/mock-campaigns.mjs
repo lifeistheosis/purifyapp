@@ -366,7 +366,7 @@ const PICTURES = {
   // Five: every picture a campaign may carry (lib/campaigns/model.ts, PICTURES_MAX).
   [MARIA]: [
     pic(1, "/icons/prayer/theotokos-of-vladimir.jpg", { alt: "The icon in her room" }),
-    pic(2, "/icons/prayer/christ-pantocrator.v2.jpg"),
+    pic(2, "/icons/prayer/christ-pantocrator.v3.jpg"),
     pic(3, "/icons/prayer/anastasis.jpg", { alt: "From the parish, at Pascha" }),
     pic(4, "/icons/prayer/three-hierarchs.v2.jpg"),
     pic(5, "/icons/prayer/pentecost.jpg"),
