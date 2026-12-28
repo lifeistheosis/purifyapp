@@ -1,0 +1,10 @@
+wkpray-evening|TAG=@T|node wkpray.mjs /prayers/evening/
+wkturn|TAG=@T|node wkturn.mjs
+wkfirst|TAG=@T|node wkfirst.mjs
+wkends-cyp|TAG=@T|node wkends.mjs /saints/cyprian-of-carthage/on-the-mortality/
+wkends-ancyra|TAG=@T|node wkends.mjs /councils/ancyra-314/the-twenty-five-canons/
+wksheets-393|TAG=@T|node wksheets.mjs 393 852
+wksheets-375|TAG=@T|node wksheets.mjs 375 667
+wkdrag|TAG=@T|node wkdrag.mjs
+wksteps|TAG=@T|node wksteps.mjs 393 852
+wkall|TAG=@T|node wklook.mjs @T wkall.txt

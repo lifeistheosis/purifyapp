@@ -111,6 +111,12 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `circles.mjs`, `faceday.mjs <days>` | Every icon that stands in Today's circle in 2027, before and now; where the face lands on the real page, from cold and again |
 | `lay.sh <old commit> <new commit> <test files>` | The new commit's tests laid on the old one's code: what fails there |
 | `pschain.sh <tag>` | Every walk of the prayer's screen on one export, one after another, each to a log of its own |
+| `psfew.mjs` (`ONLY=draw,leave,tall`), `psfew2.mjs`, `psfew3.mjs` (`SLOW=4`) | Over another page only the first prayers are drawn before the tap: a reader who draws, or flings, the moment it stands, does an empty place ever show |
+| `psleave.mjs [ms] [link]`, `psdeep.mjs [ms] [page]` | A prayer opened at one of its prayers from "Your rule" and from "Continue", and Back while it still opens |
+| `psodd.mjs` (`ONLY=two,notice,guide,names,again,ambience`) | What may happen to an open prayer: a second finger, a tapped notification or link, the guide on bows and back, the names, praying twice, the ambience |
+| `psplace.mjs`, `psout.mjs` (`ONLY=links,chant`), `webreload.mjs [port]` | **Find 23**: where a reader deep in a prayer stands after another page and Back, also in 121; every link inside an open prayer; the player's own link; the website's reload |
+| `wkpray.mjs [page]` | The prayer's screen in the iPhone's own engine |
+| `last.sh <tag> <a, b, ps, wk, looks, x>...`, `last-*.txt`, `q.sh` | **The whole last look at one commit's two exports**, list after list, each step alone on the machine: ways and comparisons, the release candidate's own line, the prayer's screen, the iPhone's engine, the looks at every size, the walks the gate does not run |
 | `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |
 
 `../logs.tar.xz` holds what each of these said, so far as it was kept (packed again December 28, 14:21 UTC: `m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); it is packed once more when the word is given.
