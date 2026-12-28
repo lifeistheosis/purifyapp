@@ -105,7 +105,7 @@ const GONE_MS = 1000;
 /** Second plans for one stop at most, for a page that moves under it. */
 const REPLANS = 3;
 /** Until the bar has been measured. */
-const BAR_GUESS_PX = 57;
+const BAR_GUESS_PX = 65;
 /** The intro's cross, from the document when the apps carry it, or the same picture from the bundle. */
 const CROSS_FILE = "/purify-cross-mark.png";
 

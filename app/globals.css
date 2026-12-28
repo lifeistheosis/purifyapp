@@ -398,7 +398,7 @@ html.has-readings-flow {
    place; the real per-screen bug was fixed offsets (below-topbar / -line)
    that ignored the taller pinned bar, not the inset source. */
 html.is-native {
- --tab-bar-h: 57px;
+ --tab-bar-h: 65px;
  --inset-top: env(safe-area-inset-top, 0px);
  --inset-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -5655,7 +5655,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 }
 .tour-bar-card {
  display: grid;
- min-height: 56px;
+ min-height: 64px;
  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
  column-gap: 6px;
  align-items: center;
@@ -14256,7 +14256,7 @@ html[data-candle-season] .prayer-light-breath {
 :where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
  opacity: 0.7;
 }
-html [data-way-on][data-held] :is([data-way-line], svg) {
+html [data-way-on][data-end-held] :is([data-way-line], svg) {
  opacity: 1;
 }
 :where([data-motion="reduce"]) [data-way-on] :is([data-way-line], svg) {

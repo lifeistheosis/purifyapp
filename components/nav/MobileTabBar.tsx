@@ -18,7 +18,7 @@ import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
 // The tab set lives under icons/tab/ rather than replacing the library icons,
 // because the two have different briefs. A library icon is read alone at
 // whatever size its host gives it; a tab icon is read in a row at exactly
-// 24px, where what matters is that it is optically the same weight as its
+// 26px, where what matters is that it is optically the same weight as its
 // neighbours and has a silhouette none of them share. Codex, Octogram,
 // PrayerRope, Lampada and HaloedHead are all still in use elsewhere (Bible
 // index, Discover, Reading, PrayersMobile and the calendar's fast-free glyph)
@@ -486,9 +486,10 @@ export function MobileTabBar() {
                       setGoing({ key, from: pathname });
                     }
                   }}
-                  // 56 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44.
+                  // 64 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44. It was 56 until his word of
+                  // 2026-12-28: "can you make this bottom bar just a little bit taller / bigger".
                   className={cn(
-                    "tap-press flex h-[56px] flex-col items-center justify-center gap-[3px] rounded-xl font-sans font-medium transition-colors duration-200",
+                    "tap-press flex h-[64px] flex-col items-center justify-center gap-1 rounded-xl font-sans font-medium transition-colors duration-200",
                     active ? "text-paper" : "text-paper/55 hover:text-paper/80",
                   )}
                 >
@@ -504,7 +505,7 @@ export function MobileTabBar() {
                   <span className="relative inline-flex">
                     <Icon
                       key={active ? "on" : "off"}
-                      size={24}
+                      size={26}
                       viewBox={frame.viewBox}
                       // A little nearer to one another than 1 and 2: without a box round them, twice the line shouts.
                       strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}

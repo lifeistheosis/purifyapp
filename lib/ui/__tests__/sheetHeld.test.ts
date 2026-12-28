@@ -43,4 +43,17 @@ describe("a sheet under the finger", () => {
     // The profile's card cuts what leaves it, so it has the shadow; the day it does not, it can have what the others have.
     expect(read("components/community/profile/ProfileViewer.tsx")).toMatch(/data-profile-card\s+className=\{cn\(\s*"[^"]*overflow-hidden/);
   });
+
+  it("leaves at the speed the finger had before a thumb's roll, and stays for one that truly turned back", () => {
+    // The very lines of the hook, run on a finger's last marks.
+    const lines = end.slice(end.indexOf("const first ="), end.indexOf("// px per ms"));
+    const roll = Number(/const ROLL_PX = (\d+);/.exec(hook)?.[1]);
+    const speed = (marks: number[][]) =>
+      new Function("d", "ROLL_PX", `${lines.replace(/\/\/.*$/gm, "")}\n;return v;`)({ samples: marks.map(([t, y]) => ({ t, y })) }, roll) as number;
+    const flick = [[0, 400], [20, 420], [40, 440], [60, 460]];
+    expect(speed(flick)).toBe(1);
+    expect(speed([...flick, [75, 458], [90, 456]])).toBe(1);
+    expect(speed([...flick, [75, 445], [90, 430]])).toBeCloseTo(30 / 90);
+    expect(speed([[0, 460], [60, 400], [90, 404]])).toBe(-1);
+  });
 });

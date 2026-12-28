@@ -47,8 +47,11 @@ describe("the foot's own lengths", () => {
 
   it("each look with a foot says how tall it is, taller than the bars it stands behind", () => {
     const tabBar = px(body("html.is-native"), "--tab-bar-h");
-    // Note 65's look A (2026-12-26): 56 points and the line over them.
-    expect(tabBar).toBe(57);
+    // 64 points and the line over them: note 65's look A, 56 until his word of 2026-12-28 for a little more.
+    expect(tabBar).toBe(65);
+    const bar = readFileSync("components/nav/MobileTabBar.tsx", "utf8");
+    expect(bar).toContain(`flex h-[${tabBar! - 1}px] flex-col items-center justify-center gap-1 `);
+    expect(bar).toContain("size={26}");
     for (const id of looks) {
       const block = body(`html[data-look="${id}"]`);
       const clear = px(block, "--foot-clear");

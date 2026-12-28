@@ -94,6 +94,8 @@ const MIN_HALF_GAIN = 64;
 
 /** Movement before the body hands a gesture to the sheet. */
 const SLOP_PX = 6;
+/** A thumb rolls back by up to this as it lifts: the speed it leaves with is the one it had before (2026-12-28). */
+const ROLL_PX = 8;
 
 /** A release faster than this (px per ms) is a flick: the sheet leaves at the
  *  finger's own speed rather than starting again from a stop. */
@@ -596,8 +598,9 @@ export function useDraggableSheet({
     if (!d) return;
     const first = d.samples[0];
     const last = d.samples[d.samples.length - 1];
-    const dt = Math.max(1, last.t - first.t);
-    const v = (last.y - first.y) / dt; // px per ms, positive is down
+    const far = d.samples.reduce((a, s) => ((s.y - a.y) * (last.y - first.y) > 0 ? s : a), first);
+    const turn = Math.abs(far.y - last.y) <= ROLL_PX ? far : last;
+    const v = (turn.y - first.y) / Math.max(1, turn.t - first.t); // px per ms, positive is down
     const y = offset.current;
     const low = restAt();
     // Caught on its way and let go where it was caught, it goes on; caught and pulled up, it is not asked to leave,

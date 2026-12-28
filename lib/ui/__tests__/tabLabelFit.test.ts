@@ -2,17 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX, TAB_LABEL_MIN_PX } from "../tabLabelFit";
 
-// The five tabs' words at 12px, measured in chromium from a built app on
+// The five tabs' words, measured at 12px in chromium from a built app on
 // 2026-10-13 (boards tool tab-label-widths.mjs), on a phone 390 px wide: each
 // cell is 65.7 px, the cells are 69.9 px apart middle to middle, and the bar
 // leaves 7 px beside its end cells.
 const PHONE = { cell: 65.7, pitch: 69.9, edge: 7 };
-const EN = [35, 28, 50, 43, 21]; // Today, Bible, Discover, Prayers, You
-const EL = [42.8, 38.6, 68.9, 62.6, 31.3]; // Σήμερα, Βίβλος, Ανακαλύψτε, Προσευχές, Εσείς
-const RO = [35.7, 31.7, 67.4, 56.2, 23.5]; // Astăzi, Biblia, Descoperiți, Rugăciuni, Dvs.
-const FIL = [44.4, 38.4, 46.8, 90, 25.2]; // Ngayon, Bibliya, Tuklasin, Mga Panalangin, Ikaw
-const FR = [66.4, 28.6, 56.2, 39.8, 28.6]; // Aujourd'hui, Bible, Découvrir, Prières, Vous
-const KA = [36, 49.2, 81.6, 61.2, 39.6]; // the test browser's fallback letters, wider than a phone's
+/** A row measured at 12px, as wide as it is at the largest size the bar sets. */
+const at12 = (row: number[]) => row.map((w) => (w * TAB_LABEL_MAX_PX) / 12);
+const EN = at12([35, 28, 50, 43, 21]); // Today, Bible, Discover, Prayers, You
+const EL = at12([42.8, 38.6, 68.9, 62.6, 31.3]); // Σήμερα, Βίβλος, Ανακαλύψτε, Προσευχές, Εσείς
+const RO = at12([35.7, 31.7, 67.4, 56.2, 23.5]); // Astăzi, Biblia, Descoperiți, Rugăciuni, Dvs.
+const FIL = at12([44.4, 38.4, 46.8, 90, 25.2]); // Ngayon, Bibliya, Tuklasin, Mga Panalangin, Ikaw
+const FR = at12([66.4, 28.6, 56.2, 39.8, 28.6]); // Aujourd'hui, Bible, Découvrir, Prières, Vous
+const KA = at12([36, 49.2, 81.6, 61.2, 39.6]); // the test browser's fallback letters, wider than a phone's
 
 const fit = (naturals: number[], frame = PHONE) => fitTabRow({ naturals, ...frame });
 /** Each word as it would be drawn at the fitted size. */
@@ -41,7 +43,7 @@ describe("fitTabRow", () => {
     // Romanian's Discover is 67.4 px in a 65.7 px cell, between two shorter
     // words. Held to its cell it was stepped down; nothing is near it.
     expect(RO[2]).toBeGreaterThan(PHONE.cell);
-    expect(fit(RO).size).toBe(TAB_LABEL_MAX_PX);
+    expect(fit(RO).size).toBeGreaterThanOrEqual(12.5);
     expect(whole(RO)).toBe(true);
     expect(fit(RO).maxWidths[2]).toBeGreaterThan(PHONE.cell);
   });
@@ -85,6 +87,15 @@ describe("fitTabRow", () => {
     let least = Infinity;
     for (let i = 0; i + 1 < nudged.length; i++) least = Math.min(least, PHONE.pitch - nudged[i] / 2 - nudged[i + 1] / 2);
     expect(least).toBeLessThan(TAB_LABEL_GAP_PX);
+  });
+
+  it("sets no row smaller than it was when the largest size was 12, and the short ones at 13", () => {
+    expect(TAB_LABEL_MAX_PX).toBe(13);
+    for (const row of [EN, EL, RO, FIL, FR, KA]) for (const frame of [PHONE, { cell: 57, pitch: 61, edge: 7 }, { cell: 49, pitch: 49, edge: 3 }, { cell: 80, pitch: 84, edge: 7 }]) {
+      const was = fitTabRow({ naturals: row.map((w) => (w * 12) / 13), ...frame }, 12).size;
+      expect(fit(row, frame).size, `${row.join(",")} in ${frame.cell}`).toBeGreaterThanOrEqual(was);
+    }
+    for (const row of [EN, FR]) expect(fit(row).size).toBe(13);
   });
 
   it("floors to a quarter pixel so rounding cannot tip a fit into an ellipsis", () => {

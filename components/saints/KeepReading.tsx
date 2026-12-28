@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
-import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
-import { panelsOpen, scrollsOn, takenByPanel } from "@/lib/reader/pullFrom";
+import { usePullOnward } from "@/lib/reader/usePullOnward";
 import type { SectionHead } from "@/lib/saints/parts";
 
 import { usePartWords } from "./partWords";
 import { textDir } from "@/lib/i18n/textDir";
 
-/** How long the reader rests at the end before the next chapter opens. */
-const HOLD_MS = 450;
+const nothing = () => {};
 
 /**
  * The next chapter of a work, waiting under the last line (1.8, the owner's
@@ -26,101 +24,48 @@ const HOLD_MS = 450;
  * it moves only for a pull begun with the page already at its end: a swipe
  * that ran out there had turned it, and a reader took the turn for the page
  * jumping to its top (lib/reader/pullOnward.ts).
+ *
+ * Its words can be tapped too (2026-12-28): by the time they stand on the
+ * screen the pill with its arrow has stepped away, and a pull was the only
+ * way on.
  */
 export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n: number) => void }) {
   const { t } = useTranslate();
   const { pill } = usePartWords();
   const flow = useReadingFlow();
   const zone = useRef<HTMLDivElement>(null);
+  const way = useRef<HTMLButtonElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
+  const id = useId();
   const [going, setGoing] = useState<number | null>(null);
   const on = flow.keepScrolling && Boolean(next);
   const to = next?.n ?? null;
+  const go = useCallback(() => {
+    if (to === null) return;
+    setGoing(to);
+    onGo(to);
+  }, [to, onGo]);
+  usePullOnward(way, { on: on && to !== null, onSeen: nothing, onGo: go });
 
+  // The line over it fills as it comes into view.
   useEffect(() => {
     if (!on || to === null) return;
-    // A pull the reader means: begun with the page at its end (lib/reader/pullOnward.ts).
-    const pull = newPullState();
     let raf = 0;
-    let hold = 0;
-    let done = false;
-    const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-    const check = () => {
+    const draw = () => {
       raf = 0;
-      const el = zone.current;
-      if (!el || done) return;
-      const r = el.getBoundingClientRect();
-      const seen = Math.max(0, Math.min(1, (window.innerHeight - r.top) / Math.max(1, r.height)));
-      if (fill.current) fill.current.style.transform = `scaleX(${seen})`;
-      const now = performance.now();
-      noteEnd(pull, atEnd(), now);
-      if (pullingOnward(pull, now)) {
-        if (!hold) {
-          const panels = panelsOpen();
-          hold = window.setTimeout(() => {
-            hold = 0;
-            if (panelsOpen() > panels) {
-              // A sheet opened meanwhile: the page stays, and waits for a new pull.
-              pull.gestureStart = -Infinity;
-              return;
-            }
-            if (done || !atEnd()) return;
-            done = true;
-            setGoing(to);
-            onGo(to);
-          }, HOLD_MS);
-        }
-      } else if (hold && !atEnd()) {
-        window.clearTimeout(hold);
-        hold = 0;
-      }
+      const r = zone.current?.getBoundingClientRect();
+      if (r && fill.current) fill.current.style.transform = `scaleX(${Math.max(0, Math.min(1, (window.innerHeight - r.top) / Math.max(1, r.height)))})`;
     };
-    function onScroll() {
-      if (!raf) raf = requestAnimationFrame(check);
-    }
-    // A pull at the very end moves nothing, so it fires no scroll event: the
-    // gesture itself asks for a look as well.
-    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
-    let taken = false;
-    const touchStart = (e: TouchEvent) => {
-      taken = takenByPanel(e.target);
-      if (!taken) noteTouchStart(pull, performance.now());
-    };
-    const touchMove = () => {
-      if (taken) return;
-      noteTouchMove(pull, performance.now());
-      onScroll();
-    };
-    const wheel = (e: WheelEvent) => {
-      if (takenByPanel(e.target)) {
-        // Its glide may outlive the sheet: still the same gesture.
-        pull.lastWheel = performance.now();
-        return;
-      }
-      noteWheel(pull, performance.now());
-      onScroll();
-    };
-    const key = (e: KeyboardEvent) => {
-      if (!scrollsOn(e)) return;
-      noteKey(pull, performance.now());
-      onScroll();
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("touchstart", touchStart, { passive: true });
-    window.addEventListener("wheel", wheel, { passive: true });
-    window.addEventListener("touchmove", touchMove, { passive: true });
-    window.addEventListener("keydown", key);
-    raf = requestAnimationFrame(check);
+    raf = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(hold);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("touchstart", touchStart);
-      window.removeEventListener("wheel", wheel);
-      window.removeEventListener("touchmove", touchMove);
-      window.removeEventListener("keydown", key);
     };
-  }, [on, to, onGo]);
+  }, [on, to]);
 
   if (!on || !next) return null;
   // A name of the work's own is English; one from the catalog is the reader's.
@@ -131,20 +76,30 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
         {/* Filled from the start: from the right where the page reads right to left (lib/ui/__tests__/fillsFromStart.test.ts). */}
         <span ref={fill} className="absolute inset-0 origin-left [[dir=rtl]_&]:origin-right rounded-full bg-paper/70" style={{ transform: "scaleX(0)" }} />
       </span>
-      <p lang={nextLang} dir={textDir(nextLang)} className="mt-6 font-serif text-title text-paper/90">
-        {pill(next)}
-      </p>
-      {next.caption ? (
-        <p lang="en" dir="ltr" className="mt-2.5 max-w-[31ch] text-balance font-serif text-[16px] italic leading-[1.45] text-paper/65">
-          {next.caption}
-        </p>
-      ) : null}
-      <p className="mt-3 max-w-[30ch] font-sans text-caption text-paper/50">
-        {going === next.n ? t("bible.keepScrolling.going") : t("bible.keepScrolling.hint")}
-      </p>
-      <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="mt-5 text-paper/40 motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
-        <path d="M6 9l6 6 6-6" />
-      </svg>
+      <button
+        ref={way}
+        type="button"
+        onClick={go}
+        data-keep-on=""
+        aria-labelledby={next.caption ? `${id}-name ${id}-title` : `${id}-name`}
+        aria-describedby={`${id}-hint`}
+        className="mt-6 flex min-h-11 cursor-pointer flex-col items-center"
+      >
+        <span id={`${id}-name`} lang={nextLang} dir={textDir(nextLang)} className="block font-serif text-title text-paper/90">
+          {pill(next)}
+        </span>
+        {next.caption ? (
+          <span id={`${id}-title`} lang="en" dir="ltr" className="mt-2.5 block max-w-[31ch] text-balance font-serif text-[16px] italic leading-[1.45] text-paper/65">
+            {next.caption}
+          </span>
+        ) : null}
+        <span id={`${id}-hint`} className="mt-3 block max-w-[30ch] font-sans text-caption text-paper/50">
+          {going === next.n ? t("bible.keepScrolling.going") : t("bible.keepScrolling.hint")}
+        </span>
+        <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="mt-5 text-paper/40 motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
     </div>
   );
 }

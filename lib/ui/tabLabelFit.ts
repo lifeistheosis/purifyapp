@@ -35,7 +35,8 @@
 // evenly spaced, in the languages that have a long word and not in the
 // others.
 
-export const TAB_LABEL_MAX_PX = 12;
+/** 12 until 2026-12-28 (his word: the bar a little bigger). A row with no room for it steps down, as it did at 12. */
+export const TAB_LABEL_MAX_PX = 13;
 export const TAB_LABEL_MIN_PX = 10;
 
 /** How near two labels' words may come: a little over a word space at these sizes. */
