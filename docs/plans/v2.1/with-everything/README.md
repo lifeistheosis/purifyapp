@@ -20,13 +20,10 @@ Kept by Updates' builder. Times are UTC.
 ## The next round, when his walk of 121 is done
 
 The checker has seen `ba5b8fc83` and it holds. No app code before the checker's next find or the Overseer's word that the
-walk is done. Then, before the one big export, two small old things go along, each only if it stays a few lines:
-
-1. Orders with no network says "TypeError: Failed to fetch". It should say so in words the 21 catalogs already have, as the
-   shop's other pages do.
-2. Back to a long text's first part stands up to 270 px too low (`../gate-122.md`, 12; `../after.md`).
-
-Nothing else from the checker's "Can wait" goes into 2.1.
+walk is done. Then, before the one big export, one small old thing goes along, if it stays a few lines: Orders with no
+network says "TypeError: Failed to fetch". It should say so in words the 21 catalogs already have, as the shop's other
+pages do. Nothing else from the checker's "Can wait" goes into 2.1, and Back to a long text's first part (`../gate-122.md`,
+12) stays for after it (`../after.md`).
 
 ## What was run on the named commit, and what was not
 
