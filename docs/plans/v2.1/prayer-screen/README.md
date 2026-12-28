@@ -200,6 +200,17 @@ One rule for all four: **a ground that cannot stand on a palette gives way to C'
 - **The export's walk** (`scripts/export-walk.mjs`): section 39 (the prayer pages, Your rule, Today's lead) and 55 (the lit line, Begin, the clicks, real touch) learn the screen, and one new section walks it from every door. The other sections that open Today or a prayer are read for it.
 - **Beside it:** `scripts/space-walk.mjs`, `scripts/prayer-ground-walk.mjs`, `scripts/gate/day-frame.mjs`, `tests/smoke/prayers-morning.spec.ts` and `prayers-today.spec.ts`.
 
+### What the build is held to
+
+From the sheets' night of December 28, brought by the Overseer. Each gets a test that fails without the frame.
+
+- A thumb that rolls back 4 px, and 8 px, as it lifts: the screen still closes.
+- One move of a finger under 16 ms, with the processor four times slower.
+- A phone's own bars above and below, at his measure.
+- No style written on an element while it moves, if a `:has()` rule listens to it: the whole page is then counted again.
+- A slider or a list inside the screen keeps its own finger. The pull never takes it.
+- Less motion is a fade. Larger letters, a short phone, a tablet and Arabic are each looked at.
+
 ### The order
 
 1. The scroll helpers take what scrolls. Nothing to see; every test of today passes.
