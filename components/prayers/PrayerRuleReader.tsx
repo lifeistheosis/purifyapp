@@ -331,6 +331,93 @@ export function PrayerRuleReader({
     return v === key ? undefined : v;
   }
 
+  // The page in two parts (2.1, his note 83): its head, with the one way in, and the prayer itself, from its first word
+  // to its end. The page of build 121 is the two, one under the other.
+  const head = (
+    <ServiceHeader
+      rule={rule}
+      title={title}
+      titleId={titleId}
+      artId={artId ?? rule.id}
+      kept={kept}
+      bookmarked={ruleBookmarked}
+      onBookmark={ruleHref ? () => toggleRuleBookmark(rule.id, title, ruleHref) : undefined}
+      onBegin={begin}
+      // Beside the day's mark, not under the end (the fifty, 7).
+      onReset={
+        hydrated
+          ? () => {
+              window.clearTimeout(letGo.current);
+              setMoment(false);
+              persist(new Set());
+              if (wallIds.length > 0) updateWallNames((list) => unmarkWallPrayed(list, wallIds));
+            }
+          : undefined
+      }
+      contentLang={contentLocale}
+      notInYourLanguage={locale !== "en" && locale !== contentLocale}
+    />
+  );
+  const words = (
+    <div className="mt-1">
+      {rule.prayers.map((p, i) => (
+        <Fragment key={p.id}>
+          {i === commemorationAt ? commemorationStep : null}
+          {/* The reader's own "Those I pray for" is drawn as the step above. */}
+          {ownStep && i === placement.index ? null : (
+            <PrayerStep
+              ruleId={rule.id}
+              // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
+              prayer={withDepartedNames(p, departed.map((n) => n.name))}
+              title={stepTitle(p)}
+              contentLang={contentLocale}
+              bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
+            />
+          )}
+        </Fragment>
+      ))}
+      {commemorationAt === rule.prayers.length ? commemorationStep : null}
+    </div>
+  );
+  // The end of the rule (build 93 note 14): reaching it completes the
+  // rule, and it answers once (service/RuleEnd.tsx). No Amen button:
+  // the last prayer is counted as every one before it, carried past
+  // the reading place. So that a hand can carry it there, the end and
+  // the source stand in room enough (62svh), on every rule however
+  // short; a page whose last prayer could not pass the reading place
+  // could never be completed.
+  const end = (
+    <div data-rule-room="" className="min-h-[62svh]">
+      <RuleEnd
+        complete={allDone}
+        moment={moment}
+        wallLeft={commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null}
+      />
+
+      {/* Where the words come from, once, at the end, closed until the reader asks (his word,
+          2026-12-02: "the source is clearly a clutter to the users eyes unless he asks for it. and
+          same with the title of every prayer"). Each source is named once, with the rule a prayer
+          was brought from and the prayers it carries; a prayer's other wordings name theirs. */}
+      {sources.length ? (
+        <details data-prayer-sources="" className="group/sources mt-12 rounded-[18px] border border-paper/10 bg-paper/[0.03]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-sans text-caption font-medium text-paper/70 [&::-webkit-details-marker]:hidden">
+            {t("study.history.sources")}
+            <ChevronDown size={16} className="shrink-0 transition-transform motion-reduce:transition-none duration-200 group-open/sources:rotate-180" aria-hidden />
+          </summary>
+          <ul className="space-y-4 px-4 pb-4 text-start">
+            {sources.map((s) => (
+              <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
+                {s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}
+                <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/65">{s.source}</p>
+                <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/50">{s.names.join(", ")}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+
   return (
     <>
       {/* The light behind the prayer: the palette's own soft pool, or nothing
@@ -342,87 +429,11 @@ export function PrayerRuleReader({
           inside prayers, so nothing of the week stands on this page (components/onboarding/DayFrame.tsx). */}
       <DayKeptBy done={kept} step={dayStep} />
       <article ref={article} data-prayer-reader className="relative mx-auto w-full max-w-[640px]">
-        <ServiceHeader
-          rule={rule}
-          title={title}
-          titleId={titleId}
-          artId={artId ?? rule.id}
-          kept={kept}
-          bookmarked={ruleBookmarked}
-          onBookmark={ruleHref ? () => toggleRuleBookmark(rule.id, title, ruleHref) : undefined}
-          onBegin={begin}
-          // Beside the day's mark, not under the end (the fifty, 7).
-          onReset={
-            hydrated
-              ? () => {
-                  window.clearTimeout(letGo.current);
-                  setMoment(false);
-                  persist(new Set());
-                  if (wallIds.length > 0) updateWallNames((list) => unmarkWallPrayed(list, wallIds));
-                }
-              : undefined
-          }
-          contentLang={contentLocale}
-          notInYourLanguage={locale !== "en" && locale !== contentLocale}
-        />
+        {head}
         {afterHead}
 
-        <div className="mt-1">
-          {rule.prayers.map((p, i) => (
-            <Fragment key={p.id}>
-              {i === commemorationAt ? commemorationStep : null}
-              {/* The reader's own "Those I pray for" is drawn as the step above. */}
-              {ownStep && i === placement.index ? null : (
-                <PrayerStep
-                  ruleId={rule.id}
-                  // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
-                  prayer={withDepartedNames(p, departed.map((n) => n.name))}
-                  title={stepTitle(p)}
-                  contentLang={contentLocale}
-                  bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
-                />
-              )}
-            </Fragment>
-          ))}
-          {commemorationAt === rule.prayers.length ? commemorationStep : null}
-        </div>
-
-        {/* The end of the rule (build 93 note 14): reaching it completes the
-            rule, and it answers once (service/RuleEnd.tsx). No Amen button:
-            the last prayer is counted as every one before it, carried past
-            the reading place. So that a hand can carry it there, the end and
-            the source stand in room enough (62svh), on every rule however
-            short; a page whose last prayer could not pass the reading place
-            could never be completed. */}
-        <div data-rule-room="" className="min-h-[62svh]">
-          <RuleEnd
-            complete={allDone}
-            moment={moment}
-            wallLeft={commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null}
-          />
-
-          {/* Where the words come from, once, at the end, closed until the reader asks (his word,
-              2026-12-02: "the source is clearly a clutter to the users eyes unless he asks for it. and
-              same with the title of every prayer"). Each source is named once, with the rule a prayer
-              was brought from and the prayers it carries; a prayer's other wordings name theirs. */}
-          {sources.length ? (
-            <details data-prayer-sources="" className="group/sources mt-12 rounded-[18px] border border-paper/10 bg-paper/[0.03]">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-sans text-caption font-medium text-paper/70 [&::-webkit-details-marker]:hidden">
-                {t("study.history.sources")}
-                <ChevronDown size={16} className="shrink-0 transition-transform motion-reduce:transition-none duration-200 group-open/sources:rotate-180" aria-hidden />
-              </summary>
-              <ul className="space-y-4 px-4 pb-4 text-start">
-                {sources.map((s) => (
-                  <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
-                    {s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}
-                    <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/65">{s.source}</p>
-                    <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/50">{s.names.join(", ")}</p>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-        </div>
+        {words}
+        {end}
       </article>
     </>
   );
