@@ -47,7 +47,7 @@ Medium. The change is small, but it stands on every screen of the apps. It wants
 
 ## Bigger (December 28, for 2.1's last pair of builds)
 
-Two words of his on Android 121. 03:33 UTC, with a picture of the bar on John 17: "can you make this bottom bar just a little bit taller / bigger". 04:44 UTC, with a picture of our bar beside another app's on the same phone: "our competitors navigation size vs ours." Measured in that picture, theirs is 80 tall and ours 57, with icons and words of the same size: what he sees is the room round them. `bigger.jpg`: build 121 and the new bar, at his phone's own measure (434 by 964 at 2.8125, with a foot of 24), drawn on the built app.
+Two words of his on Android 121. 03:33 UTC, with a picture of the bar on John 17: "can you make this bottom bar just a little bit taller / bigger". 04:53 UTC, with a picture of our bar beside another app's on the same phone: "our competitors navigation size vs ours." Measured in that picture, theirs is 80 tall and ours 57, with icons and words of the same size: what he sees is the room round them. `bigger.jpg`: build 121 and the new bar, at his phone's own measure (434 by 964 at 2.8125, with a foot of 24), drawn on the built app.
 
 | | Build 121 | Android | iPhone, iPad | Why |
 |---|---|---|---|---|
@@ -65,3 +65,27 @@ The reading bar over it (John 17, Listen) keeps its size and moves up with it.
 **To look at on the export:** the 21 languages from 320 to 434 wide (no word cut, none nearer than before), larger letters, an iPad and an Android tablet, a look with a foot (`--foot-clear` stays taller than the bar), and what stands over the bar: the player, Write, Undo, the save strip, the buying bar, a psalm's dock, the rope. The bar going away and coming back on a long page. Today's first screen at 360 by 800, the commonest Android.
 
 Looked at with the size laid over build 121, not in code: Today, John 17 and Prayers on his phone's measure; Discover at 320 by 640; Today at 360 by 740 with three buttons (a foot of 48), where the readings' row begins at the bar's top. No word is cut, and the nearest two stand 11 apart at 320. **Risk:** small; it touches every screen of the apps.
+
+## Thicker and cleaner icons (December 28)
+
+**State: drawn and shown to him, 05:57 UTC. Built into the app only at his yes.** His words, 05:48 UTC, of the same picture: "can you remake the widgets on the bottom to look thicker and cleaner similar to our competitors". The five icons keep their subjects, his choice of October 13. `icons/icons.jpg`: build 121, the new five, and each one while it is open. `icons/icons.mjs` holds the drawings.
+
+Measured in his picture, theirs are drawn with lines of 2 points, ours with 1.1, and their open tab is a solid shape. So:
+
+| | Build 121 | New | Why |
+|---|---|---|---|
+| Lines | 1.1 points, open 1.5 | 2.2 (2 of 24, at 26 points); the cross 2.4 | As strong as theirs. The cross has no shape to enclose, so its lines carry it |
+| The open tab | The same drawing, thicker lines | A solid shape | It is seen at once, and not by its colour alone |
+| Today | Half sun, five rays, one line | Half sun, three rays, two lines | Fewer parts, each of them strong |
+| Bible | Square pages | Pages with round corners | The same corner as the rest of the row |
+| Discover | The three-bar cross | The same cross, its bars set a little further apart | They stay three at this size |
+| Prayers | Hands with rays, thumbs and cuffs, 12 lines | Two hands and the line where they meet; open, solid hands with their cuffs | At these lines the rays and the thumbs would close into one white lump, which he called "so thick you can't really tell what it is" |
+| You | Head and shoulders | The same, thicker | It was clean already |
+| Ink of the four at rest | 55 in the hundred | 70 | Theirs is 72 |
+| Word | Medium | Semibold | A thin word under a strong icon looks weak |
+
+**Each icon at rest is one path.** Two half-clear lines that cross show a brighter spot where they meet: on 121 the cross, the book and the hands have them. One path does not.
+
+**For the build:** new glyphs of the bar's own. `Sun`, `User`, `tab/BookOpen`, `tab/OrthodoxCross` and `tab/PrayingHands` stay as they are for the other screens that use them. They are drawn at one size, so the bar no longer needs `frameGlyph` (`lib/ui/tabGlyphFrame.ts`); its test and section 25 of `scripts/export-walk.mjs` hold the drawings to that size instead. The colour goes with the ink (`text-paper/70`), so a look still colours the lit tab as before.
+
+**Looked at,** laid over build 121 at his phone's measure, with the bar at 80: all five tabs, each open; Light and 2026 Christmas; an iPhone at 65; 320 by 640. The five words in semibold at 13, by the bar's own rule in 21 languages: at 434 every row stands at 13, at 393 all but Greek (12), at 360 all but Greek (11), Hungarian and Romanian (12), a quarter to half a point under medium. At 320 Greek asks for 9.7 and gets the floor of 10, so its two longest words come a little nearer to each other. **Not looked at:** larger letters, tablets, the small dot on Discover beside the new cross. **Risk:** small; the front page's phones and the store's pictures are taken again after it, as they are for the bar's size.
