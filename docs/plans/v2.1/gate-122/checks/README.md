@@ -64,6 +64,16 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `fling.mjs`, `onpill.mjs`, `slider-look.mjs` | The bars under quick swipes; what a swipe begins on; a slider's look in its sheet |
 | `twolooks.mjs`, `youat.mjs` | The two looks whose foot went up with the bar, six screens each; what stands at one place of a page |
 | `reds.sh`, `tapone.sh`, `flash.mjs`, `loaded-flash.patch`, `burn.sh` | What the gate said no to, walked again alone; one page by the gate's own two walks; one piece of the screen frame by frame through a switch of tabs, on a slowed page and on a machine made busy (`loaded-flash.patch` makes the gate's `motion-walk.mjs` walk one pair of tabs, many times: lay it on a copy of it in `scripts/`) |
+| `wkserve.mjs <export> 80`, `wk.mjs` | **The iPhone's own engine** (WebKitGTK; how to install it: the page, part 7): an export served as the iPhone's shell serves it, and the small driver the rest stands on |
+| `wklook.mjs <name> <list> `, `wkall.txt`, `wklooks.txt`, `wktoday.mjs [look]` | In that engine: a picture of every page of a list, its end with `END=1`, on a look with `KEPT=...`; what each threw, what is wider than the screen; Today on a look from a fresh start |
+| `wkturn.mjs`, `wkfirst.mjs`, `wkplace.mjs` | In that engine: each kind of page switch and Back; the very first tap; a place kept |
+| `wkdrag.mjs`, `wkends.mjs <page>...` | In that engine: the bell's sheet and its list; the end of a page by a finger that rolls back |
+| `wkfailed.mjs <list>`, `wkevent.mjs`, `wkratio.mjs`, `eventpic.mjs` | Pictures that cannot come, in that engine: which lose their shape or are drawn as broken; an event's, in both engines; the cure tried |
+| `wkcorner.mjs`, `wkhole.mjs`, `corner.mjs`, `wkborders.mjs`, `wkfilter.mjs`, `wkmark.mjs` | The unpainted corner of the Linux build: where, how large, what it hangs on. `WKARGS` and `WKENV` give the browser its own switches |
+| `wknav.mjs`, `wkbare.mjs`, `wkplain.mjs [private]` | What that engine says of the pages behind (the Navigation API), in the app, on a bare page, in a private and in a lasting window. The bare pages, `wk-bare.html` and `wk-mark.html`, are looked for in `/home/user/wk/bare/` as `index.html` and `mark.html` |
+| `crlook.mjs`, `crplace.mjs`, `crhand.mjs`, `crtheo.mjs`, `crtheo2.mjs` | The same looks in Chromium, to hold the two side by side; Back to a long text by a real thumb |
+| `contact.mjs`, `sheetof.mjs`, `sheets.sh` | Many pictures on few sheets, to be looked at one by one |
+| `beginfoot.mjs`, `small2.mjs`, `iphoneshots.mjs` | Small looks: Today's "Begin" over a look's foot on five phones; a word in its tile and how far a short page scrolls; pictures of an iPhone's size in the repository |
 | `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
 | `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
 

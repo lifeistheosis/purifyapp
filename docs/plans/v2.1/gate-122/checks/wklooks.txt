@@ -1,0 +1,14 @@
+/
+/bible/john/1/
+/discover/
+/prayers/
+/prayers/morning/
+/chants/agni-parthene/
+/pricing/
+/councils/chalcedon/
+/councils/ancyra-314/the-twenty-five-canons/
+/saints/mary-of-egypt/
+/saints/cyprian-of-carthage/on-the-mortality/
+/account/
+/settings/space/
+/whats-new/
