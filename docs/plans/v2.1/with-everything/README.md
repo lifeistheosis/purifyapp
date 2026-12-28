@@ -84,8 +84,9 @@ the Overseer's order).
   on Today's card and on You's kept verse.
 - Types, lint, the unit suite (20,002), the website's build: clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
   test and not seen in a browser (it asks for Plus).
-- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with
-  `saint-band-light.png` (St John Chrysostom's day, 434 wide, on Dark). Until then it is in `docs/plans/v2.1/after.md` with the others.
+- **His next tap,** one for both, with `saint-band-light.png`: the light on the saint's band (`.today-band-glow`,
+  `.today-band-cross`), and the pool of light in the Calendar's square of today on a tablet and a computer (`.lampada-glow`).
+  Until then both stay, and stand in `docs/plans/v2.1/after.md` with the others.
 
 **The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
 94 of the next 365 days, in 121 and on the website.
@@ -100,6 +101,23 @@ the Overseer's order).
 - **Held by** `lib/journal/__tests__/readingLabel.test.ts`: the page itself drawn for 365 days on both calendars, and pages kept.
   Six of its seven fail on the old code. Types, lint, the unit suite (20,008): clean. Seen in Chromium in the app's form on
   January 2, today's page and the page begun from it. **Not run:** an export, the website's build, WebKit, a phone.
+
+**The faces in the circle at the top of Today, December 28** (found by Posts, by the Overseer's order). On February 10 the circle
+showed only the brow of St. Charalampus.
+
+- **Why:** the place of his face was written down by eye, but the circle used such a place only for the website's portraits. It
+  cut every icon the app carries near its top.
+- **The mend:** the circle brings a face to its middle wherever its place is written. January to March looked over on both
+  calendars: seven more were cut away or hung at the edge, and are placed now: St. Macarius (January 19), Sts. Xenophon and Mary
+  (January 26), Sts. Cyrus and John (January 31), St. Onesimus (February 15; his picture is a scene, wider than tall), and on the
+  Old Calendar St. Juliana, the Holy Innocents and St. Anysia. The same mend puts right St. Andrew of Crete (July 4) and
+  St. Demetrius (October 26).
+- **Left as it is:** March 26, the Synaxis of the Archangel Gabriel. The icon is of all the angels, and the circle shows Christ
+  in their midst.
+- **Seen** in Chromium in the app's form at 434 wide, before and after, on ten of those days; every other placed face of the year
+  on a drawn sheet. The rest of the year's icons, whose faces have no place written, were not looked at.
+- **Held by** `lib/today/__tests__/centredFace.test.ts`; 8 of its 15 fail on the old code. Types, lint, the unit suite (20,018):
+  clean. **Not run:** an export, the website's build, WebKit, a phone.
 
 ## What was run on the named commit, and what was not
 

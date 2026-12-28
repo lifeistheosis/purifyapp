@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
-import { ICON_FOCUS, centredFace, centredStyle, faceShift, iconPoint, smallPicture, type SaintPicture } from "@/lib/today/saintFaces";
+import { ICON_FOCUS, centredFace, centredStyle, centredWide, faceShift, iconPoint, smallPicture, type SaintPicture } from "@/lib/today/saintFaces";
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
 /**
@@ -75,7 +75,7 @@ export function SaintFace({
   const fx = cover && across !== undefined ? across : null;
   const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;
   const centre = point ? centredFace(point, tall) : null;
-  const style: CSSProperties = centre && point ? centredStyle(point, tall, centre) : {
+  const style: CSSProperties = centre && point ? centredStyle(point, tall, centre) : point && tall < 1 ? centredWide(point) : {
     objectPosition: `50% ${focusY}%`,
     ...(zoom === 1
       ? {}

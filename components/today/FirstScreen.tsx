@@ -39,7 +39,7 @@ import { dayWalk, goToReading, hrefOf, leadsOn, startReadingsFlow } from "@/lib/
 import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
 import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { hourPrayer, paschaCount } from "@/lib/today/greeting";
-import { COVER_FACES, saintPicture } from "@/lib/today/saintFaces";
+import { COVER_FACES, iconPoint, saintPicture } from "@/lib/today/saintFaces";
 import { useFirstName } from "@/lib/today/useFirstName";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 
@@ -255,7 +255,9 @@ function Saint({ saint, at, hidden }: { saint: FirstSaint; at: number; hidden: b
         {picture ? (
           <SaintFace
             picture={picture}
-            {...(picture.kind === "cover" ? { centred: { cover: face ? ([face[0], face[1]] as const) : null } } : { zoom: 1.7 })}
+            // His face at the middle: of his cover, or of an icon it was found in by eye. Any other icon is a figure
+            // whose head is near its top.
+            {...(picture.kind === "cover" || iconPoint(picture.src) ? { centred: { cover: face ? ([face[0], face[1]] as const) : null } } : { zoom: 1.7 })}
             // Unseen rows ask for nothing; the website's comes at the size of the circle.
             lazy
             width={native ? undefined : 256}

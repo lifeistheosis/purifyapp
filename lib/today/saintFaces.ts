@@ -329,6 +329,15 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
   "andrew-of-crete.jpg": [0.48, 0.39],
   "charalampus-of-magnesia.jpg": [0.51, 0.52],
   "blaise-of-sebaste.jpg": [0.5, 0.32],
+  // Faces low, small or to one side in their icons, which the circle at the top of Today cut away (January to March
+  // looked over, 2026-12-28): St Macarius' fresco, and the others of the days beside it, each face by eye.
+  "macarius-the-great.v2.jpg": [0.48, 0.35],
+  "xenophon-and-mary.jpg": [0.3, 0.27],
+  "cyrus-and-john.jpg": [0.33, 0.29],
+  "apostle-onesimus.jpg": [0.71, 0.56],
+  "juliana-of-nicomedia.jpg": [0.49, 0.45],
+  "holy-innocents.v2.jpg": [0.79, 0.24],
+  "anysia-of-thessaloniki.v2.jpg": [0.42, 0.55],
 };
 
 /** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
@@ -386,6 +395,17 @@ export function centredStyle(
     // A move down is a share of the picture's own height.
     transform: `translate(${share(fx + x - fx * zoom)}, ${share((fy + y) / tall - fy * zoom)}) scale(${zoom})`,
   };
+}
+
+/**
+ * The same for a picture wider than tall (St Onesimus's, a scene): its people are small in it, so it comes as close as
+ * centredFace ever brings one. It fills the frame's height and is cut at its face, so the face stands at `point` in the
+ * frame, whatever the picture's shape; then it is moved to the middle, as far as leaves no edge inside (faceShift).
+ */
+export function centredWide([fx, fy]: readonly [number, number], zoom = 2.4): { objectPosition: string; transformOrigin: string; transform: string } {
+  const share = (n: number) => `${+(n * 100).toFixed(2)}%`;
+  const at = `${share(fx)} ${share(fy)}`;
+  return { objectPosition: at, transformOrigin: at, transform: `translate(${share(faceShift(fx, zoom))}, ${share(faceShift(fy, zoom))}) scale(${zoom})` };
 }
 
 /**
