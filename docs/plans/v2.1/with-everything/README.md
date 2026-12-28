@@ -87,6 +87,20 @@ the Overseer's order).
 - **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with a picture. Until then
   it is in `docs/plans/v2.1/after.md` with the others.
 
+**The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
+94 of the next 365 days, in 121 and on the website.
+
+- **Why:** a reading that runs on into the next chapter ends its first run at a mark of ours, and the journal took it for a verse.
+- **The mend:** the journal's page of the day prints the reading's own reference, as Today does: "1 Timothy 3:14-4:5". So a
+  reading in parts is whole there too ("Hebrews 11:17-23, 27-31", where it had said 11:17-23). A page begun from it is named by
+  the same words, the book in the reader's language.
+- **A page already kept** with 999 in it is named by its first verse, "1 Timothy 3:14": its true end is not known. What a page
+  keeps has the same shape as before. An app of 121 that reads such a page still writes 999 itself.
+- **Looked at once:** nothing else in the journal takes the mark for a verse; a verse card refuses it.
+- **Held by** `lib/journal/__tests__/readingLabel.test.ts`: the page itself drawn for 365 days on both calendars, and pages kept.
+  Six of its seven fail on the old code. Types, lint, the unit suite (20,008): clean. Seen in Chromium in the app's form on
+  January 2, today's page and the page begun from it. **Not run:** an export, the website's build, WebKit, a phone.
+
 ## What was run on the named commit, and what was not
 
 On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,

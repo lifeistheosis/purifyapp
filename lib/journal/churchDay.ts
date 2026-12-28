@@ -10,6 +10,7 @@
 // the civil day and the reader's calendar, for the commemorations and the fast.
 
 import { commemorationsOn, fastingStatus, type CalStyle, type FastingStatus, type PaschaReckoning, type ReadingKind } from "@/lib/calendar/orthodox";
+import { END_OF_CHAPTER } from "@/lib/calendar/officialReadings";
 
 export type ChurchDayLine = {
   /** The day's feast, else its first saint; null on a day the menologion leaves empty. */
@@ -43,7 +44,26 @@ export const READING_KIND_KEY: Record<ReadingKind, string> = {
   ot: "bible.kindOtLong",
 };
 
-/** A passage's verses as a reference names them: "41-56", or "47" alone. */
+/**
+ * A passage's verses as a reference names them: "41-56", or "47" alone. A
+ * run to the end of its chapter does not say its last verse (END_OF_CHAPTER
+ * is a mark of ours, not a verse), so it is named by its first.
+ */
 export function verseSpan(from: number, to: number): string {
-  return to && to !== from ? `${from}-${to}` : String(from);
+  return to && to !== from && to !== END_OF_CHAPTER ? `${from}-${to}` : String(from);
+}
+
+/**
+ * The chapter and verses a page was begun from, as the calendar prints them:
+ * "3:14-4:5". A reading that runs on into the next chapter holds only its
+ * first run in `from` and `to`; the whole of it stands at the end of the
+ * page's own label. A label with our mark in it ("3:14-999", kept before
+ * 2.1's mend) does not know its true end, and one that names a second book
+ * has words among its verses: both are named by the run the page holds.
+ */
+export function readingVerses(s: { chapter: number; from: number; to: number; label?: string }): string {
+  const [, before = "", printed = ""] = /^(.*?\s)(\d+:\d[\d:,;\s-]*)$/.exec(s.label ?? "") ?? [];
+  const marked = printed.split(/\D+/).includes(String(END_OF_CHAPTER));
+  if (printed && !marked && !/\d:\d/.test(before)) return printed;
+  return `${s.chapter}:${verseSpan(s.from, s.to)}`;
 }
