@@ -14544,6 +14544,254 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  text-shadow: none;
 }
 
+/* ── The prayer in a screen of its own ────────────────────────────────
+   2.1, his note 83 of 2026-12-28 and his pick of the same day, C, "only the words": the palette's own ground, no picture
+   behind the words, no grey light, no glow (components/prayers/screen/PrayerScreen.tsx, ground.ts; the drawing and the
+   reasons: docs/plans/v2.1/prayer-screen/).
+
+   Over the tab bar and under every sheet and the player. Closed, it stands laid out and unseen, so the tap only moves it:
+   nothing here changes with it but transforms and opacities, which the screen writes itself. */
+.prayer-screen {
+ --prayer-bar-foot: calc(env(safe-area-inset-top, 0px) + 4px + 2.75rem);
+ --prayer-foot-room: 0px;
+ position: fixed;
+ inset: 0;
+ z-index: 53;
+ overflow: hidden;
+ contain: layout paint style;
+ visibility: hidden;
+}
+html.is-native .prayer-screen {
+ --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
+}
+.prayer-screen[data-open] {
+ visibility: visible;
+}
+.prayer-screen > * {
+ position: absolute;
+ inset: 0;
+}
+.prayer-screen-ground {
+ background: var(--color-night);
+ opacity: 0;
+}
+.prayer-screen-words {
+ will-change: transform;
+}
+/* The soft edge of the dark the words rise on. Its top is where their first line stands (PrayerScreen.tsx, way). */
+.prayer-screen-veil {
+ position: absolute;
+ inset: 10% 0 0;
+ background: linear-gradient(to bottom, transparent, var(--color-night) 20vh);
+}
+.prayer-screen-body {
+ position: absolute;
+ inset: 0;
+ overflow-y: auto;
+ overflow-x: clip;
+ overscroll-behavior: contain;
+ scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--prayer-foot-room));
+ scrollbar-width: none;
+}
+.prayer-screen-body::-webkit-scrollbar {
+ display: none;
+}
+.prayer-screen-edges {
+ pointer-events: none;
+}
+.prayer-screen-edge-top,
+.prayer-screen-edge-foot {
+ position: absolute;
+ inset: 0;
+ transition: opacity 320ms var(--ease-house);
+}
+.prayer-screen-edge-top {
+ bottom: auto;
+ height: var(--words-whole);
+ background: linear-gradient(to bottom, var(--color-night) var(--words-come), transparent);
+}
+.prayer-screen-edge-foot {
+ top: var(--words-until);
+ background: linear-gradient(to bottom, transparent, var(--color-night) var(--words-gone));
+}
+.prayer-screen > .prayer-screen-bar {
+ bottom: auto;
+ padding: calc(var(--prayer-bar-foot) - 2.75rem) 0.875rem 0;
+}
+.prayer-screen-bar-row {
+ display: flex;
+ align-items: center;
+ gap: 0.5rem;
+ transition: opacity 320ms var(--ease-house), visibility 0s;
+}
+.prayer-screen-end {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ min-height: 100dvh;
+ padding: max(24dvh, min(48dvh, calc(100dvh - 18rem - var(--prayer-foot-room)))) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--prayer-foot-room));
+ text-align: center;
+}
+/* The icon stands at the end exactly where it stands at the head of the still page, so closing never shows it twice: the
+   screen reads that one's height as it opens (PrayerScreen.tsx), and has this one where there is no page under it. */
+:root {
+ --prayer-foot-h: max(var(--tab-bar-h), calc(var(--foot-up, 0px) + var(--foot-clear, 0px) - 1.5rem));
+ --prayer-icon-h: min(calc(min(125vw, 62svh) + 2rem), max(34svh, calc(100svh - 12rem - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h))));
+}
+.prayer-screen-icon {
+ position: absolute;
+ inset: 0 0 auto;
+ width: 100%;
+ height: var(--prayer-icon-h);
+ object-fit: cover;
+ opacity: 0;
+ transition: opacity 640ms var(--ease-house);
+}
+/* A look's own picture is its ground, drawn where the page draws it, so it never moves as the screen opens; and what the
+   words go into, over and under them, is that picture again. Full-size boxes behind a mask: the pictures line up. A fast's
+   light in Candlelight's room is not taken along: it is a glow, and he asked for none. */
+html[data-look] .prayer-screen-ground::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: var(--room);
+}
+html[data-look] .prayer-screen-veil {
+ display: none;
+}
+html[data-look] :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
+ inset: 0;
+ height: auto;
+ background: var(--room);
+ background-color: var(--color-night);
+}
+html[data-look] .prayer-screen-edge-top {
+ -webkit-mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
+ mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
+}
+html[data-look] .prayer-screen-edge-foot {
+ --own: linear-gradient(to bottom, transparent var(--words-until), #000 var(--words-off));
+ -webkit-mask-image: var(--own);
+ mask-image: var(--own);
+}
+@media (max-width: 599.98px) {
+ /* On a look with a foot the words are gone where its picture stands, as on the page (above). */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen {
+  --prayer-foot-room: calc(var(--foot-up, 0px) + var(--foot-clear) - 1.5rem);
+ }
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen-edge-foot {
+  --lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px));
+  --foot: linear-gradient(to top, #000 calc(var(--lift) + var(--foot-solid)), transparent calc(var(--lift) + var(--foot-clear) + 6vh));
+  -webkit-mask-image: var(--foot), var(--own);
+  mask-image: var(--foot), var(--own);
+ }
+}
+@media (min-width: 600px) {
+ html[data-look]:not([data-look="nightsky"]) .prayer-screen-ground::before {
+  display: none;
+ }
+ html[data-look]:not([data-look="nightsky"]) :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
+  background: var(--color-night);
+ }
+}
+/* The end stands: the icon comes back, the bar goes, and what waits at the foot is whole. */
+.prayer-screen[data-at-end] .prayer-screen-icon {
+ opacity: 0.42;
+}
+.prayer-screen[data-at-end] .prayer-screen-edge-foot {
+ opacity: 0;
+}
+.prayer-screen[data-at-end] .prayer-screen-bar-row {
+ opacity: 0;
+ visibility: hidden;
+ transition: opacity 320ms var(--ease-house), visibility 0s linear 320ms;
+}
+:where([data-motion="reduce"]) .prayer-screen :is(.prayer-screen-icon, .prayer-screen-edge-top, .prayer-screen-edge-foot, .prayer-screen-bar-row),
+:where([data-motion="reduce"]) .prayer-screen[data-at-end] .prayer-screen-bar-row {
+ transition: none;
+}
+/* The name at the head of the still page, in the app's sans, as he was shown it. */
+[data-prayer-still] #prayer-title {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+/* The still page a prayer is opened from (components/prayers/PrayerRuleReader.tsx): its icon begins at the screen's very top.
+   It stood 2rem down, under a strip of the ground: .under-topbar's own margin outranks the -mt-8 that takes the page's
+   padding back. It is taller by as much, so the name and Begin stand where they stood. */
+@media (max-width: 767.98px) {
+ [data-prayer-still] .under-topbar {
+  margin-top: calc(-5rem - env(safe-area-inset-top, 0px));
+ }
+ html.is-native [data-prayer-still] .under-topbar {
+  margin-top: calc(-5rem - var(--inset-top));
+ }
+ /* One still screen: the page is as long as what it shows. It had a whole screen's height under the bar's own. */
+ section:has([data-prayer-still]) {
+  min-height: 0;
+  padding-bottom: 0;
+ }
+ /* And all of it shows. The icon gives the height that a small phone, a name of two lines or a look's picture needs, so
+    the last row, Pray with, stands clear of the tab bar and of the picture. */
+ [data-prayer-still] > header {
+  max-height: calc(100svh - 5.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h));
+ }
+ [data-prayer-still] > header > * {
+  flex-shrink: 0;
+ }
+ [data-prayer-still] > header > .under-topbar {
+  flex: 0 1 calc(min(125vw, 62svh) + 2rem);
+  min-height: 34svh;
+ }
+ [data-prayer-still] .under-topbar > img {
+  aspect-ratio: auto;
+  height: 100%;
+  max-height: none;
+ }
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) section:has([data-prayer-still]) {
+  margin-bottom: -1.5rem;
+ }
+}
+/* The end's own words, in the app's sans, with no line over them: the page has them in the reader's letters under a rule. */
+.prayer-screen [data-rule-end] {
+ margin: 0;
+ min-height: 8rem;
+ padding: 0;
+ border: 0;
+}
+.prayer-screen [data-rule-complete-words] {
+ font-family: var(--font-sans);
+ font-size: var(--text-ui);
+ font-style: normal;
+}
+/* A prayer's name, and the line lit: plain. His rule of 2026-12-26, no glow. */
+.prayer-screen [data-prayer-reader] [data-step] > h2 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+.prayer-screen [data-prayer-reader][data-following] [data-line][data-lit] {
+ text-shadow: none;
+}
+
+/* On paper, and where a browser runs no script, the prayer stands open under its page: there is no Begin to press. */
+@media print, (scripting: none) {
+ .prayer-screen,
+ .prayer-screen > .prayer-screen-words,
+ .prayer-screen-body {
+  position: static;
+  overflow: visible;
+  contain: none;
+  opacity: 1 !important;
+  transform: none !important;
+ }
+ .prayer-screen {
+  visibility: visible;
+ }
+ :is(.prayer-screen-ground, .prayer-screen-edges, .prayer-screen-veil, .prayer-screen > .prayer-screen-bar, .prayer-screen-end),
+ .prayer-screen-body > [aria-hidden] {
+  display: none;
+ }
+}
+
 /* The chant at hand (components/player/ChantInBar.tsx): a prayer page's
    chant, in the page's bar beside search. It was a pill at the foot of the
    screen until build 93, where it lay over the prayer's words (fresh eyes

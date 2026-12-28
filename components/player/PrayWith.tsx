@@ -16,6 +16,30 @@ import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
 import { AskCard, ChantPicker, useChantAsk } from "./PrayWithChant";
 
+/** Ambience beside the chants: its sheet, or the upgrade sheet named for it where there is no Plus. */
+export function useAmbienceBeside(): { open: () => void; locked: boolean; lockPlace: boolean } {
+  const plus = usePlusFeatures();
+  const expectedPlus = useExpectedPlusFeatures();
+  const upgrade = useUpgradeModal();
+  // Unknown is allowed (lib/entitlements/usePlusFeatures.ts): the sheet
+  // carries its own lock, so a subscriber never meets one while it loads.
+  const locked = plus === false;
+  // The lock's place, from the first frame (the owner's note 6 of build 80).
+  // The answer comes after the first frame, and the lock coming with it
+  // widened the Ambience half and moved the centred row, both halves and the
+  // lock, under the reader's eye. So until the answer is known its place is
+  // kept, empty, unless the answer is expected to be Plus (this build cannot
+  // sell it, or this device's last answer was Plus), and the lock fades into
+  // it when the answer says so. A page loaded afresh is drawn before it can
+  // read the device, so there the place is kept for everyone.
+  const lockPlace = locked || (plus === null && expectedPlus !== true);
+  const open = () => {
+    if (locked) upgrade.open("ambience");
+    else openAmbience();
+  };
+  return { open, locked, lockPlace };
+}
+
 /**
  * Pray with (1.7): what may sound under a prayer, in one control on every
  * prayer page. The owner, 2026-10-16: "two options in one clean control".
@@ -56,9 +80,8 @@ export function PrayWith({
   const label = useId();
   const audio = usePersistentAudio();
   const ambience = useAmbience();
-  const plus = usePlusFeatures();
-  const expectedPlus = useExpectedPlusFeatures();
-  const upgrade = useUpgradeModal();
+  const beside = useAmbienceBeside();
+  const { locked, lockPlace, open: openSound } = beside;
   const [picker, setPicker] = useState(false);
   const { asking, dismiss } = useChantAsk(audio.playing, ask);
   const group = useRef<HTMLDivElement>(null);
@@ -77,18 +100,6 @@ export function PrayWith({
   const silent = !audio.src && !ambience.playing && !ambience.loading;
   const atHand = scrolledPast && silent && !asking && !picker;
 
-  // Unknown is allowed (lib/entitlements/usePlusFeatures.ts): the sheet
-  // carries its own lock, so a subscriber never meets one while it loads.
-  const locked = plus === false;
-  // The lock's place, from the first frame (the owner's note 6 of build 80).
-  // The answer comes after the first frame, and the lock coming with it
-  // widened the Ambience half and moved the centred row, both halves and the
-  // lock, under the reader's eye. So until the answer is known its place is
-  // kept, empty, unless the answer is expected to be Plus (this build cannot
-  // sell it, or this device's last answer was Plus), and the lock fades into
-  // it when the answer says so. A page loaded afresh is drawn before it can
-  // read the device, so there the place is kept for everyone.
-  const lockPlace = locked || (plus === null && expectedPlus !== true);
   const chantOn = audio.playing;
   const soundOn = Boolean(ambience.playing);
 
@@ -102,11 +113,6 @@ export function PrayWith({
     if (!atHand) return;
     return offerChantAtHand({ open: openPicker });
   }, [atHand, openPicker]);
-  const openSound = () => {
-    if (locked) upgrade.open("ambience");
-    else openAmbience();
-  };
-
   const half = (on: boolean) =>
     cn(
       "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 font-sans text-detail font-semibold",
@@ -146,7 +152,7 @@ export function PrayWith({
         </button>
       </span>
       {asking ? <AskCard onDismiss={dismiss} onChoose={openPicker} /> : null}
-      <ChantPicker open={picker} onClose={() => setPicker(false)} ambience={{ open: openSound, locked, lockPlace }} />
+      <ChantPicker open={picker} onClose={() => setPicker(false)} ambience={beside} />
     </div>
   );
 }

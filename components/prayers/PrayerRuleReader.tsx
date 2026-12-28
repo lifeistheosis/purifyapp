@@ -71,12 +71,15 @@ import { ServiceHeader } from "@/components/prayers/service/ServiceHeader";
 import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import { RuleEnd } from "@/components/prayers/service/RuleEnd";
 import { goToPrayer, useLitLine } from "@/components/prayers/service/useLitLine";
+import { PrayerScreen, type PrayerScreenHandle } from "@/components/prayers/screen/PrayerScreen";
 import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
 import { useSpaceKey } from "@/components/prayers/service/useSpaceKey";
 import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
 import { carriedFor } from "@/lib/campaigns/carried";
 import { useCarried } from "@/lib/campaigns/useCarried";
 import { commemorationPlacement, placeOf, withDepartedNames } from "@/lib/prayers/commemoration";
+import { PRAYER_SCREEN } from "@/lib/prayers/screen";
+import { serviceHeadArt } from "@/lib/prayers/serviceArt";
 import { markRuleCompletedToday, readTodayDone, useIntentions, writeTodayDone, PRAYER_EVENT } from "@/lib/prayers/storage";
 import type { Prayer, Rule } from "@/lib/prayers/types";
 import { useRememberedPlaces } from "@/lib/prayers/useCommemoration";
@@ -95,6 +98,7 @@ const MOMENT_MS = 1600;
 import { isKept } from "@/lib/rhythm/marks";
 import { clicksOn } from "@/lib/ui/clicksSetting";
 import { quietMoment, softTick } from "@/lib/ui/softTick";
+import { PAGE_SCROLL } from "@/lib/ui/readingPlace";
 import { textDir } from "@/lib/i18n/textDir";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 
@@ -171,12 +175,15 @@ export function PrayerRuleReader({
 }) {
   const { t, locale } = useTranslate();
   const article = useRef<HTMLElement>(null);
+  const screen = useRef<PrayerScreenHandle>(null);
+  // Where the prayer stands in a screen of its own, that screen follows its own scroll (screen/PrayerScreen.tsx).
+  const page = PRAYER_SCREEN ? null : PAGE_SCROLL;
   // The line over the band's middle lit, and a click in the same frame as it
   // lands in each new prayer (build 97 note 1; build 89 note 7's Easy Scroll,
   // whose snapping went at build 93 note 2): the phone's own scroll.
-  useLitLine(article);
+  useLitLine(article, page);
   // On a computer, Space begins and each press glides to the next part (his note 2 of 2026-12-23).
-  useSpaceKey(article);
+  useSpaceKey(article, page);
 
   const snap = useSyncExternalStore(subscribe, () => readSnap(rule.id), () => SERVER_SNAP);
   const done = useMemo(() => new Set(snap.done), [snap.done]);
@@ -277,7 +284,7 @@ export function PrayerRuleReader({
     now.add(id);
     persist(now);
   }
-  usePassedSteps(article, passed, { ready: hydrated });
+  usePassedSteps(article, passed, { ready: hydrated, scroll: page });
 
   const commemorationStep = commemorated ? (
     <>
@@ -298,6 +305,10 @@ export function PrayerRuleReader({
   function begin() {
     const first = rule.prayers[0];
     if (!first) return;
+    if (PRAYER_SCREEN) {
+      screen.current?.open();
+      return;
+    }
     // Its first line over the band's middle, lit there, and the reader's focus
     // on its name: the way in is also where the focus goes.
     goToPrayer(first.id);
@@ -379,6 +390,14 @@ export function PrayerRuleReader({
       {commemorationAt === rule.prayers.length ? commemorationStep : null}
     </div>
   );
+  const wallLeft = commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null;
+  const sourceRows = sources.map((s) => (
+    <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
+      {s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}
+      <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/65">{s.source}</p>
+      <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/50">{s.names.join(", ")}</p>
+    </li>
+  ));
   // The end of the rule (build 93 note 14): reaching it completes the
   // rule, and it answers once (service/RuleEnd.tsx). No Amen button:
   // the last prayer is counted as every one before it, carried past
@@ -391,7 +410,7 @@ export function PrayerRuleReader({
       <RuleEnd
         complete={allDone}
         moment={moment}
-        wallLeft={commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null}
+        wallLeft={wallLeft}
       />
 
       {/* Where the words come from, once, at the end, closed until the reader asks (his word,
@@ -405,18 +424,39 @@ export function PrayerRuleReader({
             <ChevronDown size={16} className="shrink-0 transition-transform motion-reduce:transition-none duration-200 group-open/sources:rotate-180" aria-hidden />
           </summary>
           <ul className="space-y-4 px-4 pb-4 text-start">
-            {sources.map((s) => (
-              <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
-                {s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}
-                <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/65">{s.source}</p>
-                <p lang={contentLocale} dir={textDir(contentLocale)} className="text-paper/50">{s.names.join(", ")}</p>
-              </li>
-            ))}
+            {sourceRows}
           </ul>
         </details>
       ) : null}
     </div>
   );
+
+  // The prayer in a screen of its own (2.1, his note 83; lib/prayers/screen.ts): the page is its head, still, and the words
+  // wait in the screen Begin opens over it.
+  if (PRAYER_SCREEN) {
+    return (
+      <>
+        <DayKeptBy done={kept} step={dayStep} />
+        <div data-prayer-still="" className="mx-auto w-full max-w-[640px]">
+          {head}
+        </div>
+        <PrayerScreen
+          ref={screen}
+          ruleId={rule.id}
+          first={rule.prayers[0]?.id}
+          steps={rule.prayers.map((p) => p.id)}
+          title={title}
+          ready={hydrated}
+          onPassed={passed}
+          icon={serviceHeadArt(artId ?? rule.id)}
+          end={{ complete: allDone, wallLeft, sources: sources.length ? sourceRows : null }}
+        >
+          {afterHead}
+          {words}
+        </PrayerScreen>
+      </>
+    );
+  }
 
   return (
     <>

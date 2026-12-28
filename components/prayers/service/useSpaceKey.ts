@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { spaceIsThePages, spaceMove } from "@/lib/prayers/spaceKey";
@@ -35,7 +35,7 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>, scroll: Scroll |
       // Home, an arrow, Page Down: the reader's own hand too.
       if (e.key !== " " && scrollsPage(e.key, e.target as HTMLElement | null)) letGo();
       if (e.key !== " " || !root || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!spaceIsThePages(e.target instanceof Element ? e.target : null) || windowOver(root)) return;
+      if (!spaceIsThePages(e.target instanceof Element ? e.target : null, root.closest('[role="dialog"]')) || windowOver(root)) return;
 
       const here = scroll.y();
       const found = [...root.querySelectorAll<HTMLElement>("[data-step] [data-line]")];
@@ -87,7 +87,29 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>, scroll: Scroll |
   }, [ref, scroll]);
 }
 
+/**
+ * Space on a prayer's still page opens its screen, as Begin does (2.1): the words are not on the page, so there is
+ * nothing under it to move down to.
+ */
+export function useSpaceOpens(open: () => void, active: boolean) {
+  const latest = useRef(open);
+  useEffect(() => {
+    latest.current = open;
+  }, [open]);
+  useEffect(() => {
+    if (!active) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.key !== " " || e.shiftKey || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!spaceIsThePages(e.target instanceof Element ? e.target : null) || windowOver(null)) return;
+      e.preventDefault();
+      if (!e.repeat) latest.current();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [active]);
+}
+
 /** Whether a window is open that does not hold the words: the press is its own. */
-function windowOver(words: HTMLElement): boolean {
-  return [...document.querySelectorAll('[aria-modal="true"]')].some((open) => !open.contains(words));
+function windowOver(words: HTMLElement | null): boolean {
+  return [...document.querySelectorAll('[aria-modal="true"]')].some((open) => !words || !open.contains(words));
 }
