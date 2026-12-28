@@ -14694,18 +14694,22 @@ html[data-look] .prayer-screen-edge-foot {
 .prayer-screen[data-at-end] .prayer-screen-icon {
  opacity: 0.42;
 }
-/* On Night sky it is dimmed and never see-through: no star shines through His face. */
-html[data-look="nightsky"] .prayer-screen-icon {
- filter: brightness(0.42);
-}
-html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-icon {
- opacity: 1;
-}
 /* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
-   no room for it. */
+   no room for it. On Night sky the stars go as it comes: none shines through His face. */
 @media (min-width: 768px), (max-height: 500px) {
  .prayer-screen-icon {
   display: none;
+ }
+}
+@media (max-width: 767.98px) and (min-height: 500.02px) {
+ html[data-look="nightsky"]:not([data-motion="reduce"]) .prayer-screen-ground::before {
+  transition: opacity 640ms var(--ease-house);
+ }
+ html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-ground::before {
+  opacity: 0;
+ }
+ html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-edge-top {
+  background: var(--color-night);
  }
 }
 .prayer-screen[data-at-end] .prayer-screen-edge-foot {
