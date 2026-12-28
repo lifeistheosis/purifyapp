@@ -39,12 +39,15 @@ export const HOUR_PICTURES: Readonly<Record<HourRuleId, FirstPicture>> = {
 /**
  * The great feasts that have an icon with its rights recorded (docs/licensing/SHOP_MEDIA.md; Pentecost's,
  * docs/licensing). On the others the hour's drawing stands, with the feast's name.
+ *
+ * Christ's face stands high in Pascha's and the Dormition's, where the bar's buttons are: these two carry a dark headroom
+ * of their own that melts into the icon, and are set so His halo begins where the bar ends (`--halo`, first-screen.css), at every size.
  */
 export const FEAST_PICTURES: Readonly<Record<string, FirstPicture>> = {
   "nativity-of-christ": { src: "/today/nativity.v1.webp", focus: "50% 36%" },
-  pascha: { src: "/today/anastasis.v1.webp", focus: "50% 34%" },
-  pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 40%" },
-  dormition: { src: "/today/dormition.v1.webp", focus: "50% 45%" },
+  pascha: { src: "/today/anastasis.v2.webp", focus: "50% calc(var(--halo) - 33.5cqw)" },
+  pentecost: { src: "/today/pentecost.v1.webp", focus: "50% 40%" },
+  dormition: { src: "/today/dormition.v2.webp", focus: "50% calc(var(--halo) - min(33.4cqw, 24.7cqw + 2.1rem))" },
 };
 
 /* ── The day ── */

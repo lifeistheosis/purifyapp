@@ -12,6 +12,8 @@
  --soft: color-mix(in srgb, var(--color-paper) 72%, transparent);
  /* What of the picture lies under the bar. */
  --under: 73px;
+ /* Where a halo high in a feast's icon begins (lib/today/firstScreen.ts, FEAST_PICTURES). */
+ --halo: var(--under);
  /* The picture is drawn up under the bar out of this box, and takes no box around it along: the page's own frame moved
     73px as it came. */
  display: flow-root;
@@ -77,6 +79,8 @@
 }
 /* An icon is given its fade here. */
 .tf[data-part="feast"] .tf-pic {
+ /* Its width is what two of the icons are set by (lib/today/firstScreen.ts, FEAST_PICTURES). */
+ container-type: size;
  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
  mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
 }
@@ -394,6 +398,7 @@
 }
 :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf {
  --under: 0px;
+ --halo: 20cqh;
 }
 :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
  height: max(34svh, 15rem);
@@ -436,6 +441,7 @@
 /* ── Light ── */
 html[data-reading-mode="parchment"] .tf {
  --under: 0px;
+ --halo: 6cqh;
 }
 @media (max-width: 1023.98px) {
  html[data-reading-mode="parchment"] .tf-stage {

@@ -1,0 +1,73 @@
+// The pictures of Today's first screen, and where they and its words stand (2.1's last checker, December 27, 2026).
+//
+// Pentecost's icon was asked for under /history/media/, which the apps leave out of their files (STASH_PATHS in
+// scripts/native-build.mjs): on June 20 Today would have opened on a dark box with the browser's mark of a missing
+// picture. Pascha's and the Dormition's had Christ's face under the bar's buttons, for whoever has no Plus.
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { FEAST_PICTURES, HOUR_PICTURES } from "../firstScreen";
+
+const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
+const CSS = read("components/today/first-screen.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+const SCREEN = read("components/today/FirstScreen.tsx");
+
+const pictures = [...Object.entries(HOUR_PICTURES), ...Object.entries(FEAST_PICTURES)].flatMap(([name, p]) =>
+  [p.src, p.wide, p.wideRtl].filter((src): src is string => !!src).map((src) => [name, src] as const),
+);
+
+describe("every picture of Today's first screen travels with the apps", () => {
+  const build = read("scripts/native-build.mjs");
+  const aside = [...build.slice(build.indexOf("const STASH_PATHS = ["), build.indexOf("\n];", build.indexOf("const STASH_PATHS = ["))).matchAll(/^\s*\["public",([^\]]+)\]/gm)].map(
+    (m) => `/${[...m[1].matchAll(/"([^"]+)"/g)].map((s) => s[1]).join("/")}/`,
+  );
+
+  it("knows what the apps leave out", () => {
+    expect(aside).toContain("/history/media/");
+  });
+
+  it.each(pictures)("%s: %s", (_, src) => {
+    expect(fs.existsSync(path.join(process.cwd(), "public", src))).toBe(true);
+    expect(aside.filter((folder) => src.startsWith(folder))).toEqual([]);
+  });
+
+  it("and one that never comes is not seen: no mark of a missing picture", () => {
+    expect(SCREEN).toContain("if (el.complete && el.naturalWidth) return;");
+    for (const file of [SCREEN, read("lib/today/firstPaint.ts")]) expect(file).not.toMatch(/onerror|"error"/);
+    expect(CSS).toContain(".tf-pic img[data-coming] { opacity: 0; }");
+  });
+});
+
+describe("Christ's face stands clear of the bar's buttons on Pascha and the Dormition", () => {
+  it("each is set by where His halo begins, on a picture whose width it can read", () => {
+    for (const feast of ["pascha", "dormition"]) expect(FEAST_PICTURES[feast].focus, feast).toMatch(/^50% calc\(var\(--halo\) - .*cqw/);
+    expect(CSS).toContain('.tf[data-part="feast"] .tf-pic { container-type: size;');
+  });
+
+  it("under the bar, under the fade that the week's card brings, and near the top in Light", () => {
+    expect(CSS).toMatch(/\.tf \{[^}]*--halo: var\(--under\);/);
+    expect(CSS).toMatch(/:not\(\[data-week-slot=""\]\)\)\) \+ \.tf \{ --under: 0px; --halo: 20cqh; \}/);
+    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.tf \{ --under: 0px; --halo: 6cqh; \}/);
+  });
+});
+
+describe("on a tablet in the apps, Today has one edge", () => {
+  // The bar's column and the rest of the page's: 760 wide with 1.25rem at each side, 880 from 1024.
+  it("the column is what the bar and the page have", () => {
+    expect(read("components/today/TodayMobileV3.tsx")).toContain("px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]");
+  });
+
+  it("the first screen's words and the week's card begin on it", () => {
+    expect(CSS).toContain(".tf[data-app] { --edge: max(1.25rem, 50% - 360px); }");
+    expect(CSS).toContain(".tf[data-app] { --edge: calc(50% - 420px); }");
+    expect(CSS).toContain(".tf-week:has(+ .tf[data-app]) { padding-inline: max(1.25rem, 50% - 360px); }");
+    expect(CSS).toContain(".tf-week:has(+ .tf[data-app]) { max-width: none; margin-inline: 0; padding-inline: calc(50% - 420px); }");
+  });
+});
+
+describe("the saint's face on Today travels into his page", () => {
+  it("wears the address his page takes a picture by, and none where he has no picture", () => {
+    expect(SCREEN).toContain('className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}');
+  });
+});

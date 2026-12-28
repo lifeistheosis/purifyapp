@@ -38,3 +38,10 @@ carried dense inscription bands and rows of border saints).
 | public/shop/media/christ-the-bridegroom-mounted.jpg | [File:Νυμφίος 1845.jpg](https://commons.wikimedia.org/wiki/File%3A%CE%9D%CF%85%CE%BC%CF%86%CE%AF%CE%BF%CF%82_1845.jpg) | Public domain |
 | public/shop/media/theotokos-portaitissa-mounted.jpg | [File:Panagia Portaitissa.jpg](https://commons.wikimedia.org/wiki/File%3APanagia_Portaitissa.jpg) | Public domain |
 | public/shop/media/cross-necklace.jpg | [File:Ethiopian - Pendant Cross - Walters 57225454.jpg](https://commons.wikimedia.org/wiki/File%3AEthiopian_-_Pendant_Cross_-_Walters_57225454.jpg) | Public domain |
+
+## Today's cuts of two of them
+
+`public/today/anastasis.v2.webp` and `public/today/dormition.v2.webp` are the boards of `anastasis-pascha-icon.jpg` and
+`dormition-of-the-theotokos-mounted.jpg` above, cut for the first screen of Today, with a clear headroom over the board (150 and
+250 pixels) into which its first 110 and 72 rows melt. So Christ's face stands below the bar's buttons on every phone. The same
+cuts without it, `v1`, are kept in the repository's history at `419bd40d1`.

@@ -3057,7 +3057,7 @@ await section(46, async () => {
     must(!!m.img && /\/sections\/you\.v2\.jpg$/.test(m.img.src) && m.img.natural === 1170, `and is the square cut, sharp on a 3x phone (${m.img?.src ?? "no picture"}, ${m.img?.natural ?? 0} wide)`);
     must(m.barGround === "rgba(0, 0, 0, 0)" && !m.solid, `the bar is clear over it (${m.barGround})`);
     must(
-      !!m.signIn && bare(m.signIn.href) === "/signin?next=/account" && m.signIn.text.startsWith(en["common.signIn"]) && m.signIn.text.includes(en["ui.yourReadingOnEveryDevice"]) && !!m.picture && m.signIn.box.top < m.picture.bottom,
+      !!m.signIn && bare(m.signIn.href) === "/signin?next=/account" && m.signIn.text.startsWith(en["common.signIn"]) && m.signIn.text.includes(en["streak.onEveryDevice"]) && !!m.picture && m.signIn.box.top < m.picture.bottom,
       `signed out, Sign in stands on the picture where the name stands (${m.signIn ? `"${m.signIn.text}" at ${Math.round(m.signIn.box.top)}` : "none"})`,
     );
     // 2.1 (round 12, 18, his yes of 2026-12-20): Sign in says it once, so the line over it ("Private on this device ·
@@ -3248,7 +3248,7 @@ await section(29, async () => {
     page.evaluate(() => {
       const labels = [...document.querySelectorAll("[data-tab-label]")];
       const range = document.createRange();
-      const bar = labels[0].closest("div.rounded-3xl").getBoundingClientRect();
+      const bar = labels[0].closest("[data-tab-bar]").getBoundingClientRect();
       const words = labels.map((label) => {
         range.selectNodeContents(label);
         const box = label.getBoundingClientRect();
@@ -9201,11 +9201,15 @@ await section(52, async () => {
 // holdAtReadingPlace). Opened here as a tapped link opens one: the router.
 await section(53, async () => {
   console.log("\n53. A link to a verse lands on it, with the Greek on and off (build 90 note 9)");
-  // The verse standing at the reading place, two fifths down the screen, and
-  // how many verses wear their Greek.
+  // The verse standing at the reading place, and how many verses wear their Greek. The place is read as the page reads
+  // it: over the middle of the band the bars leave (lib/ui/readingPlace.ts, KEPT_AT), a line that every verse set there
+  // covers, a short one too. Two fifths of the window fell into the verse before a short one once the bar was lower (2.1).
   const standing = (page) =>
     page.evaluate(() => {
-      const line = innerHeight * 0.4;
+      const edges = (side) => [...document.querySelectorAll(`[data-screen-edge="${side}"]`)].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.bottom > 0 && b.top < innerHeight);
+      const head = Math.max(0, ...edges("top").map((b) => b.bottom));
+      const foot = Math.min(innerHeight, ...edges("bottom").map((b) => b.top));
+      const line = (head + foot) / 2;
       const rows = [...document.querySelectorAll("[id^=v]")].filter((x) => /^v\d+$/.test(x.id));
       const row = rows.find((x) => {
         const b = x.getBoundingClientRect();
