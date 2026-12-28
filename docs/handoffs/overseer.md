@@ -34,7 +34,7 @@ Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in f
 | Any day | The bracelet's main type | He does it in the shop's admin. When he says so: `is_default` on Black in `/api/shop/catalog/product/icxc-bracelet`, then delete `asks/bracelet` |
 | Any day | Today's two drawings, larger, from his own Gemini | The sentence and the sizes: `docs/plans/v2.1/desktop/today/README.md` |
 | After 2.1 | Saint Additions: the 181 saints of the bishops' lines who have no page, St. Barnabas and St. Tikhon first (`docs/plans/theology/lines/README.md`) | A fresh chat of that section, at his word. He asked for these profiles himself (note 72) |
-| His words | The Paschal light, his Maybe without words: no third round until he shows a look he likes. A note to the singers of Psalm 135: offered December 26, not answered, not pressed | |
+| His words | The trailer of 2.1, his Maybe without words of December 28: nothing is rendered until he says what he would change. (The Paschal light is a Yes since that day: `suggestions.md`, 3.) A note to the singers of Psalm 135: offered December 26, not answered, not pressed | |
 
 **To put to him, one at a time, when there is room:** the small picture of a pasted link (51 works and Nicaea's three documents show a listed work there; the advice: leave it); the privacy page's last small corrections in one go, with the exact words ready (none holds 2.1); Purify's own words about itself, "steward" on one page and "company" on another; the way to "Delete account", which the privacy page gives wrongly; `/api/community/clergy` (all in `docs/plans/v2.1/after.md`); the two stores' privacy forms (`docs/plans/v2.1/store-forms.md`), before he submits; after the release, the lights his rule refuses.
 

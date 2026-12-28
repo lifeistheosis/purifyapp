@@ -8,7 +8,7 @@ His words: "revamped seasonal and profile effects designs", then "we would have 
 |---|---|---|---|
 | Nativity star | **Yes** | | The new drawing |
 | Dormition lilies | **Yes** | | The new drawing, once the clergy check has read its source |
-| Paschal light | No, without words | Maybe, without words | Today's, until his words |
+| Paschal light | No, without words | Maybe, then **Yes** (his tap, December 28, 19:03 UTC) | Today's, until he has seen it move and a priest has answered question 3 (`kept/second-round.md`) |
 | Theophany dove | Maybe: "could be a better design" | No, without words | Today's, without the white light behind it |
 | Paschal eggs | Maybe: "unsure" | No, without words | Today's |
 | Incense | Maybe: "i see the vision its just not there right now" | No, without words | Today's |
