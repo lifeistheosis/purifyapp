@@ -8,7 +8,7 @@ import { readTiming } from "@/lib/chants/media";
 import { chantTitleKey } from "@/lib/chants/names";
 import { chantIndex } from "@/lib/chants/registry.server";
 import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
-import { chantAskLater, localDay, markAsked, setAskBeforePrayers, shouldAsk } from "@/lib/player/chantAsk";
+import { chantAskLater, liesOver, localDay, markAsked, setAskBeforePrayers, shouldAsk } from "@/lib/player/chantAsk";
 import { choiceId, prayerChoices, prayerVersion, readChantIndex } from "@/lib/player/chants";
 import { previewSrc } from "@/lib/player/preview";
 
@@ -169,14 +169,27 @@ describe("when a prayer asks", () => {
       vi.useRealTimers();
     });
 
-    it("comes a moment after the prayer opens, and counts as the day's", () => {
+    it("comes a moment after the prayer opens, and is the day's once it stands there", () => {
       let asked = 0;
       chantAskLater(1600, () => false, () => asked++);
       vi.advanceTimersByTime(1599);
       expect(asked).toBe(0);
       vi.advanceTimersByTime(1);
       expect(asked).toBe(1);
-      expect(shouldAsk(false)).toBe(false);
+      // The card says it has come (markAsked), where it has room; without room the day's question is not spent.
+      expect(shouldAsk(false)).toBe(true);
+      const card = fs.readFileSync("components/player/PrayWithChant.tsx", "utf8");
+      expect(card).toContain("if (PRAYER_SCREEN && card.current && onAButton(card.current)) onDismiss();\n    else markAsked();");
+      expect(card.match(/markAsked\(\)/g)).toHaveLength(1);
+    });
+
+    it("has no room where more than a hair of a button is under it", () => {
+      // Build 122 at 390 by 844: Chant and Ambience, 44 px high, wholly under the card.
+      const card = { left: 12, top: 676, right: 378, bottom: 744 };
+      expect(liesOver(card, { left: 130, top: 690, right: 330, bottom: 734 })).toBe(true);
+      expect(liesOver(card, { left: 130, top: 634, right: 330, bottom: 678 })).toBe(false);
+      expect(liesOver(card, { left: 130, top: 635, right: 330, bottom: 679 })).toBe(true);
+      expect(liesOver(card, { left: 376, top: 690, right: 420, bottom: 734 })).toBe(false);
     });
 
     it("does not come once the reader has opened the picker first", () => {
