@@ -65,6 +65,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `twolooks.mjs`, `youat.mjs` | The two looks whose foot went up with the bar, six screens each; what stands at one place of a page |
 | `reds.sh`, `tapone.sh`, `flash.mjs`, `loaded-flash.patch`, `burn.sh` | What the gate said no to, walked again alone; one page by the gate's own two walks; one piece of the screen frame by frame through a switch of tabs, on a slowed page and on a machine made busy (`loaded-flash.patch` makes the gate's `motion-walk.mjs` walk one pair of tabs, many times: lay it on a copy of it in `scripts/`) |
 | `orders.mjs [languages]` | The shop's pages that read the reader's own rows, signed in, with no network: does each say so in the app's own words |
+| `rawwords.mjs` | 48 pages that read a reader's own rows, signed in, with no network, five at a time: does any show the engine's own words |
+| `plates.mjs <with or without> <w>x<h> [file]`, `platesame.mjs <file> <file>`, `platelook.mjs`; `wkplates.mjs` in the iPhone's engine | Every event's picture in Orthodox History: its frame with the picture and with none that can come; two runs held against each other; four events and the small sheet to look at |
+| `turn-m5.sh`, `after-looks-m5.sh` | Between two looks: stop the older export's queue, cut the new commit; and what follows the looks |
 | `wkserve.mjs <export> 80`, `wk.mjs` | **The iPhone's own engine** (WebKitGTK; how to install it: the page, part 7): an export served as the iPhone's shell serves it, and the small driver the rest stands on |
 | `wklook.mjs <name> <list> `, `wkall.txt`, `wklooks.txt`, `wktoday.mjs [look]` | In that engine: a picture of every page of a list, its end with `END=1`, on a look with `KEPT=...`; what each threw, what is wider than the screen; Today on a look from a fresh start |
 | `wkturn.mjs`, `wkfirst.mjs`, `wkplace.mjs` | In that engine: each kind of page switch and Back; the very first tap; a place kept |

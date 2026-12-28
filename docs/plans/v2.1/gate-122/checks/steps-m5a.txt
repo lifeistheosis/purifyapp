@@ -1,0 +1,1 @@
+ew-history|PW_CHROMIUM=/opt/pw-browsers/chromium|bash intree.sh node scripts/export-walk.mjs /home/user/exports/m5-android/out --sections 42,43,70
