@@ -1890,6 +1890,19 @@ const PIXELS = `<div data-mock-fixture="pixels" style="position:fixed;left:0;rig
 </div>`;
 
 /**
+ * Words taller than the window they scroll in, between a bar with a name in it and a fade at the foot (Small Compline's
+ * psalm in a prayer's own screen, 2.1). Brought to the middle once, a line of the first stood under the bar's name and was
+ * held to it, and the second's last lines, grey under their letters, were never seen. Each line brought up in its turn, the
+ * first passes and the second is caught.
+ */
+const tallWords = (name, last) => `<div style="position:relative;height:300px;overflow:hidden">
+    <div style="height:100%;overflow-y:auto;padding:70px 0 160px;box-sizing:border-box"><p style="margin:0;color:#ffffff;font:16px/24px sans-serif;background-image:${PICTURE(last)},${PICTURE("101010")};background-size:100% 72px,auto;background-position:left bottom,0 0;background-repeat:no-repeat,repeat">${name}.${" A long psalm said in one breath.".repeat(44)}</p></div>
+    <span aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:60px;padding:0 12px;pointer-events:none;color:#b4b4b4;font:700 20px/44px sans-serif;background-image:linear-gradient(to bottom, #101010 75%, transparent)">The prayer's name in its bar</span>
+    <span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:110px;pointer-events:none;background-image:linear-gradient(to top, #101010 20%, transparent)"></span>
+  </div>`;
+const TALL = `<div data-mock-fixture="tall" style="position:fixed;left:0;right:0;top:80px;z-index:400;background-image:${PICTURE("101010")}">${tallWords("Read to its end", "101010")}${tallWords("Grey under its end", "aaaaaa")}</div>`;
+
+/**
  * Words over light that moves forever (the gate's confirm run, 2026-11-12: a profile's falling specks and its
  * banner's breathing light read "@purify" at 2.55:1 by the pixels a speck crossed between the measure's two
  * photographs). The dot loops under the line, below the letters, which have no descender: on a held frame the
@@ -2226,6 +2239,15 @@ async function selfTest() {
       pastEdge?.left === true &&
       byPixels.unmeasured.length === 1 &&
       byPixels.unmeasured[0].startsWith(`"Words past the screen's edge": `);
+    await page.evaluate((html) => {
+      for (const f of document.querySelectorAll("[data-mock-fixture]")) f.style.display = "none";
+      document.body.insertAdjacentHTML("beforeend", html);
+    }, TALL);
+    await settle(page);
+    const tall = await checkMock(page, "[data-mock-fixture=tall]", { palettes: [["Dark", null]], pixels: true });
+    printMockCheck(tall, "words taller than their window, between a bar and a fade");
+    const tallRead = tall.unmeasured.length === 0 && tall.looks.length === 4 && tall.failures.length === 1 && tall.failures[0].check === "contrast" && tall.failures[0].what.startsWith('"Grey under its end');
+    await page.evaluate(() => document.querySelector("[data-mock-fixture=tall]")?.remove());
     // A backdrop beside the words, on Light (Gate 4b's fault B): the black layer under white words is their ground,
     // and the paper a parent lays over it is the ground of the words in that parent.
     await page.evaluate((html) => {
@@ -2266,11 +2288,11 @@ async function selfTest() {
       said("Words over a fade on a picture", "a picture is drawn across it (img)") &&
       said("Words over a picture, on plain colours", "a picture is drawn across it (img)") &&
       good.unmeasured.length === 3;
-    const ok = listsWhole && missed.length === 0 && good.failures.length === 0 && named && bothCut && fadesCaught && fadesRead && rowsRead && rowsCaught && picturesSaid && arabic.failures.length === 0 && lookSaid && pixelsRead && redRight && clockRight && motionRead && hyphenRead && sheetsRead && shapesOnce && pairRight && dirRight && backdropRead;
+    const ok = listsWhole && missed.length === 0 && good.failures.length === 0 && named && bothCut && fadesCaught && fadesRead && rowsRead && rowsCaught && picturesSaid && arabic.failures.length === 0 && lookSaid && pixelsRead && tallRead && redRight && clockRight && motionRead && hyphenRead && sheetsRead && shapesOnce && pairRight && dirRight && backdropRead;
     console.log(
       ok
         ? "\nself-test: every mistake caught, and the house's own parts pass"
-        : `\nself-test FAILED: ${listsWhole ? "" : "a palette of the registry is left out of the lists, or the old lists were not caught; "}${missed.length ? `missed ${missed.join(", ")}` : ""}${good.failures.length ? ` the house's parts failed ${good.failures.length} times` : ""}${named ? "" : " an em dash or a cut allowed by name was not listed"}${bothCut ? "" : " a card's clamped first line was not caught"}${fadesCaught ? "" : " words that fail on a gradient were not caught by it"}${fadesRead ? "" : " words on a gradient were not measured"}${rowsRead && rowsCaught ? "" : " words scrolled out of their row were not read on the ground behind the row"}${picturesSaid ? "" : " words on a picture were not said, or others were said with them"}${arabic.failures.length ? " an Arabic page's bar, right both ways round, was failed" : ""}${lookSaid ? "" : " words on pictures were not said without the pixels pass"}${pixelsRead ? "" : " the pixels pass did not pass the light words, fail the grey ones and leave the words past the edge to the eye"}${redRight ? "" : " the Church's red was failed, or a red typed in was passed"}${clockRight ? "" : " a clock that ticked while it was measured was failed, or a bar that moved was not said"}${motionRead ? "" : " words over light that moves forever were not measured on a held frame and passed"}${hyphenRead ? "" : " words broken at a soft hyphen were not read a line at a time, or the faint ones passed"}${sheetsRead ? "" : " words in a sheet were read where a bar stands over them, or not brought clear of it"}${shapesOnce ? "" : " an outline drawn many times was read more than once, or a sparkle drawn among them was not caught"}${pairRight ? "" : " a part that drew more while it was measured had its paints compared with their neighbours' on Light"}${dirRight ? "" : " a part that changed with the direction had its boxes compared by place, not each with itself"}${backdropRead ? "" : " a backdrop laid beside the words was not read as their ground, or was read through the paper laid over it"}`,
+        : `\nself-test FAILED: ${listsWhole ? "" : "a palette of the registry is left out of the lists, or the old lists were not caught; "}${missed.length ? `missed ${missed.join(", ")}` : ""}${good.failures.length ? ` the house's parts failed ${good.failures.length} times` : ""}${named ? "" : " an em dash or a cut allowed by name was not listed"}${bothCut ? "" : " a card's clamped first line was not caught"}${fadesCaught ? "" : " words that fail on a gradient were not caught by it"}${fadesRead ? "" : " words on a gradient were not measured"}${rowsRead && rowsCaught ? "" : " words scrolled out of their row were not read on the ground behind the row"}${picturesSaid ? "" : " words on a picture were not said, or others were said with them"}${arabic.failures.length ? " an Arabic page's bar, right both ways round, was failed" : ""}${lookSaid ? "" : " words on pictures were not said without the pixels pass"}${pixelsRead ? "" : " the pixels pass did not pass the light words, fail the grey ones and leave the words past the edge to the eye"}${tallRead ? "" : " words taller than their window were not read line by line, clear of the bar and the fade"}${redRight ? "" : " the Church's red was failed, or a red typed in was passed"}${clockRight ? "" : " a clock that ticked while it was measured was failed, or a bar that moved was not said"}${motionRead ? "" : " words over light that moves forever were not measured on a held frame and passed"}${hyphenRead ? "" : " words broken at a soft hyphen were not read a line at a time, or the faint ones passed"}${sheetsRead ? "" : " words in a sheet were read where a bar stands over them, or not brought clear of it"}${shapesOnce ? "" : " an outline drawn many times was read more than once, or a sparkle drawn among them was not caught"}${pairRight ? "" : " a part that drew more while it was measured had its paints compared with their neighbours' on Light"}${dirRight ? "" : " a part that changed with the direction had its boxes compared by place, not each with itself"}${backdropRead ? "" : " a backdrop laid beside the words was not read as their ground, or was read through the paper laid over it"}`,
     );
     return ok;
   } finally {

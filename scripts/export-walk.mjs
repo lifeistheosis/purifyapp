@@ -947,8 +947,9 @@ await section(13, async () => {
   console.log("\n13. With no signal");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, "onLine", { configurable: true, get: () => false }));
-  const reads = async (to, words) => {
+  const reads = async (to, words, first = async () => {}) => {
     await go(page, to);
+    await first();
     await page
       .waitForFunction((w) => w.every((x) => document.body.innerText.toLowerCase().includes(x.toLowerCase())), words, { timeout: 20000 })
       .catch(() => {});
@@ -962,7 +963,8 @@ await section(13, async () => {
   // kind; "Today's Readings" is only said on a day with none.
   const today = await reads("/", ["Verse of the Day", "The Church today", "Gospel"]);
   must(has(today, ["Verse of the Day", "The Church today", "Gospel"]), "Today draws its verse and its readings");
-  const rule = await reads("/prayers/morning/", ["In the name of the Father"]);
+  // A prayer's words are read where a reader reads them: in its own screen, at Begin (2.1).
+  const rule = await reads("/prayers/morning/", ["In the name of the Father"], () => beginPrayer(page));
   must(has(rule, ["In the name of the Father"]), "the Morning Rule opens with its prayers");
   const chapter = await reads("/bible/john/1/", ["In the beginning was the Word"]);
   must(has(chapter, ["In the beginning was the Word"]), "a chapter of the Bible opens");
