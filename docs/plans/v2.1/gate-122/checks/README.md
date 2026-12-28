@@ -68,6 +68,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `rawwords.mjs` | 48 pages that read a reader's own rows, signed in, with no network, five at a time: does any show the engine's own words |
 | `plates.mjs <with or without> <w>x<h> [file]`, `platesame.mjs <file> <file>`, `platelook.mjs`; `wkplates.mjs` in the iPhone's engine | Every event's picture in Orthodox History: its frame with the picture and with none that can come; two runs held against each other; four events and the small sheet to look at |
 | `turn-m5.sh`, `after-looks-m5.sh` | Between two looks: stop the older export's queue, cut the new commit; and what follows the looks |
+| `watch.sh` | Waits, and ends at the first thing that wants an answer: the looks or the other walks are done, a step said no, or the app's code moved on the branch |
 | `wkserve.mjs <export> 80`, `wk.mjs` | **The iPhone's own engine** (WebKitGTK; how to install it: the page, part 7): an export served as the iPhone's shell serves it, and the small driver the rest stands on |
 | `wklook.mjs <name> <list> `, `wkall.txt`, `wklooks.txt`, `wktoday.mjs [look]` | In that engine: a picture of every page of a list, its end with `END=1`, on a look with `KEPT=...`; what each threw, what is wider than the screen; Today on a look from a fresh start |
 | `wkturn.mjs`, `wkfirst.mjs`, `wkplace.mjs` | In that engine: each kind of page switch and Back; the very first tap; a place kept |
