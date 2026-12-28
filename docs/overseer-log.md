@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 23:48 · Overseer · The short run on `dd9aae4a0` is through (52406006031): 23 walks, 610 controls tapped, none failed; every section that opens a prayer passes. Two new lines of the motion walk, neither on a prayer, are walked again alone by the checker. Its word on Android 122 and iPhone 43 is all that is left.
 - 23:11 · The prayer's own screen · Finds 23 and 24 are mended (`36f71fbcc`, `e005a0f42`) and two of the walks read a prayer where a reader does (`38fc8f84d`, `dd9aae4a0`): 20,027 unit tests pass with the switch on and off, the app weighs the same, six prayer pages walked with 78 controls and none failed.
 - 23:12 · Overseer · The commit for Android 122 and iPhone 43 is `dd9aae4a0` now. A short run of the 23 walks that open a prayer is on it (run 52406006031), the checker looks at the two mends alone.
 - 23:05 · Overseer · The last whole run on `712b4fc71` is through: 84 walks, 5,952 controls tapped. New against the run before are the day's question over the buttons (find 24) and the walks' own; the checker read every log to its end. Every page of both apps is word for word 121's but where 2.1 changed it.
