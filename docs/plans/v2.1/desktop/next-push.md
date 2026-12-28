@@ -1,5 +1,7 @@
 # The website's next push
 
+**December 28, 19:03 UTC: his word came** ("push out the fixes to desktop if you have it"). What goes up now is in `walk-mends/`: everything below but the prayer's own screen, whose switch stays off, and January's fasts, which wait for their two words. What is left for the push after it stands at the foot.
+
 What is ready for `main`, so that it can go up at one typed "put it live" from Edgar in the Overseer's chat, and only after a fresh checker's yes on that very tree. The last push was December 28, 01:20 UTC (`front-page/live.md`).
 
 ## What it carries
@@ -30,3 +32,7 @@ The branch at `59c95f5b4` and `main` at `d59a14d04` join with no conflict (tree 
 2. The tree, whole, with `scripts/overseer/prove.mjs`; its checker looks at it in a phone's browser and on a computer, on Dark, Light and 2026 Christmas.
 3. January's fasts go in with it if his priest's word and his own yes are there; it does not wait for them. They must be live before January 2.
 4. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
+
+## Left for the push after that
+
+The prayer's own screen, with the note's two lines (`../with-everything.md`, "What readers are told"); January's fasts, before January 2; the note of 2.1 before January 1 (`../december-29.md`, step 5); the front page's small things and its lines in 20 languages once his priest has answered (`front-page/live.md`).
