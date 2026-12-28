@@ -1,0 +1,10 @@
+// ask.mjs [page] : the question at a prayer's foot ("Pray with a chant?") pulled down by a thumb: a small pull comes back, a longer one puts it away, and a tap on its buttons
+// with a thumb that moves is a tap.
+import { launch, his, sleep, film, cut, follow } from "./lib.mjs"; const path = process.argv[2] ?? "/prayers/morning/"; const tag = process.env.TAG ?? "new"; const b = await launch(); const card = "() => document.querySelector('.now-playing-lift [role=dialog]')";
+const say = (good, ...m) => console.log(good ? "ok " : "NO ", tag, "ask |", ...m);
+for (const [name, dy, ms, roll, want] of [["a small slow pull of 40 px", 40, 300, 4, "stays"], ["a slow pull of 90 px", 90, 400, 8, "goes"], ["a quick flick of 50 px", 50, 70, 4, null], ["a quick flick of 70 px", 70, 90, 8, "goes"]]) {
+  const a = await his(b, path, { wait: 1500 }); const { page, t } = a; let q = null; for (let i = 0; i < 40; i++) { q = await page.evaluate((s) => { const e = new Function(`return (${s})`)()(); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, +getComputedStyle(e).opacity]; }, card); if (q && q[4] > 0.98) break; await sleep(500); }
+  if (!q) { say(false, "it never came on", path); await a.ctx.close(); break; } await sleep(500); if (process.env.SHOT && dy === 40) await a.shot("ask");
+  await film(page, { c: card }); const y = q[1] + 14; if (ms > 200) { await t.down(180, y); await t.to(182, y + dy, ms); await t.hold(100); await t.up(roll); } else await t.draw(180, y, 182, y + dy, ms, roll); await sleep(700); const rows = await cut(page); const during = rows.filter((r) => r.fy != null && r.c); const i0 = during.findIndex((r) => Math.abs(r.c[1] - during[0].c[1]) > 0.5); const f = i0 < 0 ? { worst: "-", drift: "-" } : follow(during.slice(i0), "c"); const left = await page.evaluate((s) => !!new Function(`return (${s})`)()(), card); say((want === null || (left ? "stays" : "goes") === want) && f.worst < 2, `${name}, roll ${roll}: ${left ? "stays" : "goes"}; off the finger ${f.worst} (drift ${f.drift})`); await a.ctx.close();
+}
+await b.close();
