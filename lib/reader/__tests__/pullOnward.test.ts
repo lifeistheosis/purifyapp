@@ -169,7 +169,20 @@ describe("the pull onward", () => {
       expect(read(p), p).toContain('import { usePullOnward } from "@/lib/reader/usePullOnward";');
       expect(read(p), p).not.toMatch(/touchstart|scrollHeight/);
     }
-    for (const p of ["components/saints/WritingReader.tsx", "components/councils/CouncilReader.tsx"]) expect(read(p), p).toContain("<KeepReading next={next} onGo={go} />");
+    expect(read("components/saints/WritingReader.tsx")).toContain("<KeepReading next={next} onGo={go} />");
+    expect(read("components/councils/CouncilReader.tsx")).toContain("<KeepReading next={next} onGo={go} followed />");
+  });
+
+  it("keeps a council's next name on the screen where the pull is made: the source stands close under it", () => {
+    // The checker of 122, 2026-12-28: under the name stood half a screen of nothing, then the source, and only past those
+    // did the pull open the next canon; by then its name was off the screen. At 434 by 964 it stands 219px down now.
+    const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+    expect(read("components/saints/KeepReading.tsx")).toContain('className={cn("mt-12 flex flex-col items-center text-center", followed ? "pt-2" : "min-h-[62dvh] pt-10")}');
+    // The page's room is kept once, by its last thing: the source's foot, never the words over it as well.
+    const reader = read("components/councils/CouncilReader.tsx");
+    expect(reader).toContain('<article data-council-reader="" data-work-reader="" className={`pb-10 ${');
+    expect(reader).not.toMatch(/className=[^\n]*safe-pb-reader/);
+    expect(read("app/(app)/councils/[slug]/[document]/page.tsx")).toContain('<p data-in-frame="" className="mt-6 pb-12 md:pb-16 safe-pb-reader">');
   });
 
   it("is not the only way on: a work's next chapter can be tapped", () => {

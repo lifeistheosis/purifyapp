@@ -61,7 +61,9 @@ Every finger in our walks should roll back 4 px as it lifts (`scripts/gate/`, `s
 
 **Not tried:** a real phone, an iPhone, the live website in a phone's own browser, TalkBack.
 
-## Still to do, with the next mends of his walk: a council's end
+## A council's end: mended December 28, `../with-everything/low-and-ends.md`, part 3
+
+What was found, and what was wanted:
 
 Found by the checker (`../gate-122.md`, "Can wait"), looked at by the Overseer on build 121 at his phone's size (`/councils/ancyra-314/the-twenty-five-canons/`): under the words stands "Canon I. The next chapter opens when you keep scrolling past the end.", then about half a screen of nothing, then the source and "The council's page", and only past those does the pull open Canon I. By then its name is gone from the screen. It works, and it is so in 2.0, but it reads as the fault he reported here.
 

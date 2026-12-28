@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { cn } from "@/lib/cn";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { usePullOnward } from "@/lib/reader/usePullOnward";
 import type { SectionHead } from "@/lib/saints/parts";
@@ -28,8 +29,14 @@ const nothing = () => {};
  * Its words can be tapped too (2026-12-28): by the time they stand on the
  * screen the pill with its arrow has stepped away, and a pull was the only
  * way on.
+ *
+ * A Father's page ends here, and the words keep most of a screen for the
+ * pull. Where the page goes on under them (a council's source and the way to
+ * its page), they keep no such room: half a screen of nothing stood between,
+ * and by the page's end, where the pull is made, the name was off the screen
+ * (the checker of 122, 2026-12-28).
  */
-export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n: number) => void }) {
+export function KeepReading({ next, onGo, followed = false }: { next: SectionHead | null; onGo: (n: number) => void; followed?: boolean }) {
   const { t } = useTranslate();
   const { pill } = usePartWords();
   const flow = useReadingFlow();
@@ -71,7 +78,7 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
   // A name of the work's own is English; one from the catalog is the reader's.
   const nextLang = "text" in next.pill.name ? "en" : undefined;
   return (
-    <div ref={zone} data-keep-reading="" className="mt-12 flex min-h-[62dvh] flex-col items-center pt-10 text-center" data-reader-chrome>
+    <div ref={zone} data-keep-reading="" className={cn("mt-12 flex flex-col items-center text-center", followed ? "pt-2" : "min-h-[62dvh] pt-10")} data-reader-chrome>
       <span aria-hidden className="relative block h-[2px] w-24 overflow-hidden rounded-full bg-paper/10">
         {/* Filled from the start: from the right where the page reads right to left (lib/ui/__tests__/fillsFromStart.test.ts). */}
         <span ref={fill} className="absolute inset-0 origin-left [[dir=rtl]_&]:origin-right rounded-full bg-paper/70" style={{ transform: "scaleX(0)" }} />

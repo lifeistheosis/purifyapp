@@ -12972,6 +12972,38 @@ await section(90, async () => {
   await ctx.close();
 });
 
+// ---- 91. What stands low on a page stands over a look's picture (2.1, the checker of 122, 2026-12-28).
+// On the 13 looks with a picture at the foot it lay over a chant's player, on a layer above it: holly where Play is. A tap
+// still found it, so no walk said a word. The screen says it: the player is drawn the same with the picture and without.
+await section(91, async () => {
+  console.log("\n91. A chant's player stands whole over a look's picture at the foot");
+  const { default: sharp } = await import("sharp");
+  for (const look of ["christmas2026", "athos", "mosaic", "rose"]) {
+    const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true, set: { "purify.reader.theme": look } });
+    await go(page, "/chants/agni-parthene/");
+    await page.waitForSelector(".chant-dock", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const at = await page.evaluate(() => {
+      const r = document.querySelector(".chant-dock")?.getBoundingClientRect();
+      const foot = getComputedStyle(document.body, "::after");
+      return { worn: document.documentElement.getAttribute("data-look"), foot: foot.display !== "none" && foot.content !== "none", dock: r ? { x: r.x + 24, y: r.y + 6, width: r.width - 48, height: r.height - 12 } : null };
+    });
+    must(at.worn === look && at.foot && Boolean(at.dock), `${look}: worn, its picture is at the foot, and the player is on the page`);
+    if (!at.dock) { await ctx.close(); continue; }
+    const drawn = async () => sharp(await page.screenshot({ clip: at.dock })).removeAlpha().raw().toBuffer();
+    const withIt = await drawn();
+    await page.addStyleTag({ content: "html body::after { display: none !important; }" });
+    await page.waitForTimeout(200);
+    const without = await drawn();
+    let other = 0;
+    for (let i = 0; i < withIt.length; i += 3) if (Math.max(Math.abs(withIt[i] - without[i]), Math.abs(withIt[i + 1] - without[i + 1]), Math.abs(withIt[i + 2] - without[i + 2])) > 6) other++;
+    const share = Math.round((other / (withIt.length / 3)) * 1000) / 10;
+    must(share < 0.5, `${look}: the player is drawn the same with the picture and without (${share}% of it is not)`);
+    must(errors.length === 0, `${look}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

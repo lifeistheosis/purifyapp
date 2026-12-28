@@ -15530,7 +15530,10 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
    admin panel and also the front page on web. the front page on web should
    have no artifacts on the bottom from the theme"). A look's picture is drawn
    for the reader's pages; the admin and the website's front page carry
-   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and there the picture
+   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and so does the page
+   that sells Plus, dark from bar to foot on every palette (PaywallScreen;
+   2026-12-28: the holly lay over the terms and Restore, and ended the dark
+   page in a white strip), and there the picture
    behind the page and the foot over it stand down. The look's colours stay
    the reader's. Placed after the foot's own rules, which it matches in
    weight. lib/ui/__tests__/noRoomOutsideReading.test.ts holds it. */
@@ -15595,8 +15598,31 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb[data-foot-bar] {
   z-index: 36;
  }
+ /* So does everything else that stands low on a page on a layer of its own under the foot's (the checker of 122,
+    2026-12-28): a chant's player, the shop's message field, the web of saints' Put back, and what says so of itself
+    (data-over-foot: the seller's two bars, on the website). The picture lay over them on these looks: on 2026 Christmas
+    there was holly where Play is, though a tap still found it. */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) :is(.chant-dock, .shop-composer, .saint-web-putback, [data-over-foot]) {
+  z-index: 36;
+ }
+ /* And a thread opens with its last message clear of the picture: 4rem is the least room the field keeps under it. */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .shop-thread-end {
+  scroll-margin-bottom: max(calc(env(safe-area-inset-bottom, 0px) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 16px), calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear) - 4rem));
+ }
+ /* Where no picture is drawn at the foot, a page keeps the bars' room alone (the page that sells Plus; see data-no-room). */
+ html.is-native[data-look]:has([data-no-room]) .safe-pb:not([data-foot-bar]):has([data-no-room]) {
+  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
+ }
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader {
   padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
+ }
+ /* The last thing on a council's page (data-in-frame). The frame under it keeps the foot's own room already, and the
+    pill lays no fade here, so this keeps what the pill still wants over that: its 82px and 12 of air, at least 12. With
+    the foot's room twice, the next canon's name was off the screen by the page's end, where the pull that opens it is
+    made (2026-12-28). */
+ html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader[data-in-frame] {
+  --pill-room: calc(var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 94px);
+  padding-bottom: clamp(12px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--pill-room) - var(--foot-up, 0px) - var(--foot-clear)), var(--pill-room));
  }
  html.is-native.has-text-pill[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb {
   padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));

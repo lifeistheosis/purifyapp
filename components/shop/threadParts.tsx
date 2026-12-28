@@ -104,6 +104,8 @@ export function Composer({
       <form
         ref={formRef}
         onSubmit={send}
+        // Over a look's picture at the foot (app/globals.css), as .shop-composer is.
+        data-over-foot=""
         className={cn(fixed ? "shop-composer" : "sticky bottom-0 z-10 mt-6 bg-night/95 pb-2 pt-3 backdrop-blur safe-pb")}
       >
         <div className="shop-raise flex items-end gap-2 rounded-[26px] py-[7px] pe-[7px] ps-4">

@@ -188,6 +188,22 @@ describe("the dock, over the tab bar (A's player, note 60)", () => {
     expect(html).toMatch(/>-(<!-- -->)?8:54<\/span>/);
   });
 
+  it("says why it cannot play level with the two times, the line parting round the words, and the panel never moves for it", () => {
+    // The checker of 122, 2026-12-28: "Plays with a connection" stood on the panel's upper edge with no air over it.
+    const line = (html: string) => html.slice(html.indexOf('class="dock-line'), html.indexOf('aria-label="Back 15 seconds"'));
+    const box = line(dock(firstFrame("psalm-135", "en")));
+    // One box, 44px tall, that centres what it holds; nothing in it is lifted out to an edge of its own.
+    expect(box).toContain('<div class="flex h-11 min-w-0 flex-1 items-center">');
+    expect(box).not.toMatch(/absolute|top-0/);
+    const src = fs.readFileSync("components/chants/ChantPlay.tsx", "utf8");
+    const said = src.slice(src.indexOf('<div className="flex h-11 min-w-0 flex-1 items-center">'), src.indexOf('<span className="w-[42px] shrink-0">{left}</span>'));
+    // A line, the words, a line. A long reason takes a second row inside the box (Russian at 320), never more room.
+    expect(said).toMatch(/<StillLine \/>\s*\)\}[\s\S]*<span aria-live="polite" className=\{cn\("text-center leading-\[14px\] text-paper\/70", why && "line-clamp-2 min-w-0 px-2"\)\}>\s*\{why \? t\(why\) : null\}\s*<\/span>\s*\{why \? <StillLine \/> : null\}/);
+    // The line that moves is the reader's while it plays, or could; the words stand there only when it cannot.
+    expect(said).toContain("{loaded && !why ? (");
+    expect(src).toContain("const why = loaded && !stuck ? null : (availabilityKey(chant.availability) ?? stuck);");
+  });
+
   it("puts the mini player aside for this chant's own recordings only", () => {
     // Streamed, or from its copy on the phone (1.9, item 8): the copy's
     // address ends as this recording's own does, "/chants/<slug>/<id>.mp3",

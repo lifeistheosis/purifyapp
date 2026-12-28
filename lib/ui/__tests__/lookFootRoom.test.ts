@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import sharp from "sharp";
@@ -155,8 +155,9 @@ describe("the room under a page on a look with a foot", () => {
       }
     }
     const block = phone.slice(0, end);
-    // Four since build 98 note 2: a text's own pill keeps its room there too (components/reading/TextPill.tsx).
-    expect(block.match(/padding-bottom:[^;]*var\(--foot-clear\)/g)).toHaveLength(4);
+    // Four since build 98 note 2: a text's own pill keeps its room there too (components/reading/TextPill.tsx). Five
+    // since 2.1: a council's end takes the foot's room off its own (below).
+    expect(block.match(/padding-bottom:[^;]*var\(--foot-clear\)/g)).toHaveLength(5);
     // Nothing outside it gives a page room for a foot: from 600px (wider than a phone; 768 until 2.0, when an
     // iPad mini upright showed every look's picture behind the words) the foot stands down, and so does the room.
     expect(css.replace(block, "")).not.toMatch(/padding-bottom:[^;]*var\(--foot-clear\)/);
@@ -219,6 +220,104 @@ describe("a bar fixed at the screen's foot, on a look with a foot", () => {
     expect(feet[0]).toContain("data-foot-bar");
   });
 });
+
+// The checker of 122, 2026-12-28: on the 13 looks with a foot a chant's player could not be seen. It stood on layer 20 and
+// the picture on 35, so there was holly where Play is, while a tap still found it and no walk said a word. The shop's message
+// field, the web of saints' Put back and the seller's two bars were under it as well; and the plans of the page that sells
+// Plus, their terms and Restore with them: there no look draws its picture at the foot at all.
+describe("what stands low on a page stands over the look's picture", () => {
+  const OVER = ':is(.chant-dock, .shop-composer, .saint-web-putback, [data-over-foot])';
+  const LAYER = 35;
+
+  it("on one layer over the foot, under the cart's scrim, at the widths the foot is drawn at", () => {
+    const phone = css.slice(css.indexOf("@media (max-width: 599.98px) {\n html.is-native[data-look]"));
+    expect(phone.slice(0, phone.indexOf("\n}\n"))).toContain(`${WITH_FOOT} ${OVER} {`);
+    expect(body(`${WITH_FOOT} ${OVER}`)).toBe("z-index: 36;");
+  });
+
+  // Every rule and every class list that holds a thing at the foot on a lower layer: it is one of the above, or it is
+  // named here with its reason. A new bar fails this.
+  const ELSEWHERE: [RegExp, string][] = [
+    [/^\.(fs-list-foot|fs-side)\b|\bob-foot\b/, "the first steps, whose whole screen stands over the app"],
+    [/^\.giftbox-foot\b/, "the gift, whose whole screen stands over the app"],
+    [/^\.tour-root\b/, "the tour, over everything"],
+    [/^\.(candle-veil|prayer-light)\b/, "a light over the page, with nothing to read or touch"],
+    [/body::(before|after)$/, "the look's own two pictures"],
+    [/^sticky bottom-0 z-10 -mx-5\b/, "the plans in their own sheet"],
+    [/-z-10/, "behind the page"],
+    [/^paywall-in sticky z-10\b/, "the plans of the page that sells Plus, which has no picture at its foot (below)"],
+  ];
+  const named = (what: string) => ELSEWHERE.some(([is]) => is.test(what));
+
+  it("every rule that holds a thing at the foot", () => {
+    const low: string[] = [];
+    for (const [, selector, said] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/position:\s*(fixed|sticky);/.test(said) || !/(^|[\s;])(bottom|inset|inset-block|inset-block-end):/.test(said)) continue;
+      const z = /z-index:\s*(-?\d+);/.exec(said);
+      if (z && Number(z[1]) > LAYER) continue;
+      for (const one of selector.trim().split(/,\s*(?![^(]*\))/)) if (!named(one) && !OVER.includes(one.replace(/^html\.is-native /, ""))) low.push(one);
+    }
+    expect(low).toEqual([]);
+  });
+
+  it("every class list that does", () => {
+    const low: string[] = [];
+    for (const file of tsx(["app", "components"])) {
+      const src = readFileSync(file, "utf8");
+      for (const m of src.matchAll(/"([^"\n]*)"|`([^`]*)`/g)) {
+        const list = m[1] ?? m[2];
+        if (!/(^|[\s:])(fixed|sticky)\s/.test(list) || /(^|[\s:-])(top-|topbar)|sticky-safe-top|inset-y-0/.test(list)) continue;
+        const z = /(?:^|[\s:])z-\[?(\d+)\]?/.exec(list);
+        if (!z || Number(z[1]) > LAYER || named(list)) continue;
+        // The element's own tag: what marks it is on it, before its class list or after.
+        const tag = src.slice(src.lastIndexOf("\n", src.lastIndexOf("className", m.index) - 220), src.indexOf("\n", src.indexOf(">", m.index)));
+        const over = /\bdata-(over-foot|foot-bar)\b/.test(tag) || /\b(saint-web-putback|shop-composer|chant-dock)\b/.test(list);
+        if (!over) low.push(`${file}: ${list.slice(0, 90)}`);
+      }
+    }
+    expect(low).toEqual([]);
+  });
+});
+
+describe("the page that sells Plus", () => {
+  it("has no picture at its foot, whatever it says, and keeps the bars' room alone", () => {
+    const src = readFileSync("components/billing/PlusPaywall.tsx", "utf8");
+    // Every state of the page is one PaywallScreen: loading draws nothing, and the website's stands in it as well.
+    expect(src).toContain('return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-night text-paper">{children}</div>;');
+    expect(css).toMatch(/html\[data-look\]:has\(\[data-no-room\]\) body::after \{\s*display: none;/);
+    const frame = "calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h))";
+    expect(body("html.is-native[data-look]:has([data-no-room]) .safe-pb:not([data-foot-bar]):has([data-no-room])")).toBe(`padding-bottom: ${frame};`);
+  });
+});
+
+describe("a council's end", () => {
+  it("keeps the foot's room once: the frame's own, and what the work's pill wants over it", () => {
+    const b = body(`html.is-native[data-look]:not(${NO_FOOT}) .safe-pb-reader[data-in-frame]`);
+    // The pill stands 12px over the bars and is 70px tall, and 12px of air are left over it.
+    expect(b).toContain("--pill-room: calc(var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 94px);");
+    expect(b).toContain("padding-bottom: clamp(12px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--pill-room) - var(--foot-up, 0px) - var(--foot-clear)), var(--pill-room));");
+    // Said after the reader's own, which it weighs more than.
+    expect(css.indexOf(".safe-pb-reader[data-in-frame] {")).toBeGreaterThan(css.indexOf(`html.is-native[data-look]:not(${NO_FOOT}) .safe-pb-reader {`));
+  });
+});
+
+describe("a thread with the shop", () => {
+  it("opens with its last message clear of the picture", () => {
+    // The end stands under the room the field keeps (64px and more, components/shop/threadParts.tsx), so that much less is asked.
+    expect(readFileSync("components/shop/threadParts.tsx", "utf8")).toContain("useState(64)");
+    expect(body(`${WITH_FOOT} .shop-thread-end`)).toContain("calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear) - 4rem)");
+    expect(body(`${WITH_FOOT} .shop-thread-end`)).toContain("var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 16px");
+  });
+});
+
+/** Every screen's source, the admin's aside: a look has no picture there ([data-no-room]). */
+function tsx(roots: string[]): string[] {
+  return roots.flatMap((root) =>
+    readdirSync(root, { recursive: true, encoding: "utf8" })
+      .map((f) => `${root}/${f}`)
+      .filter((f) => f.endsWith(".tsx") && !/\/(admin|__tests__)\//.test(f)),
+  );
+}
 
 describe("the walk that measures every screen's last words", () => {
   // On 2026-11-13 the walk failed /saints/ on every look with a foot ("Cyrus, a physician of Alexandria, and John,"
