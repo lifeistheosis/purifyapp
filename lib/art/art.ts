@@ -37,7 +37,11 @@ export type Art = {
   focus?: string;
 };
 
-const art = (key: PlaceKey, width: number, height: number, alt: string, focus?: string): Art => ({ webp: `/art/${key}.webp`, avif: `/art/${key}.avif`, width, height, alt, ...(focus ? { focus } : {}) });
+/** `version` is in the file's name: a picture cut again gets a new one (scripts/art/build.mjs, SOURCES). */
+const art = (key: PlaceKey, width: number, height: number, alt: string, focus?: string, version = 2): Art => {
+  const file = `/art/${key}${version > 1 ? `.v${version}` : ""}`;
+  return { webp: `${file}.webp`, avif: `${file}.avif`, width, height, alt, ...(focus ? { focus } : {}) };
+};
 
 export const ART: Readonly<Record<PlaceKey, Art>> = {
   parish: art("parish", 1024, 765, "A small Orthodox church in black silhouette on a misty hill under a full moon, its windows lit.", "50% 20%"),
@@ -47,15 +51,15 @@ export const ART: Readonly<Record<PlaceKey, Art>> = {
   shop: art("shop", 1024, 765, "An open wooden box glowing from within on a dark table, mist around it."),
   start: art("start", 1024, 765, "The arched door of a small chapel standing half open at night, light spilling over its steps into the mist."),
   reading: art("reading", 1024, 572, "Tall shelves of old books in a monastery library at night, a ladder against them and one lamp on a long table."),
-  quiet: art("quiet", 768, 574, "A monk in silhouette on a rock above a sea of mist, a prayer rope in his hand."),
-  rule: art("rule", 768, 574, "A shelf with a prayer book, a candle and a prayer rope under a hanging lamp, an icon on the wall."),
+  quiet: art("quiet", 768, 574, "A monk in silhouette on a rock above a sea of mist, a prayer rope in his hand.", undefined, 1),
+  rule: art("rule", 768, 574, "A shelf with a prayer book, a candle and a prayer rope under a hanging lamp, an icon on the wall.", undefined, 1),
   saints: art("saints", 1024, 572, "A line of saints in robes, each with a soft halo, walking along a misty mountain ridge at first light.", "70% 50%"),
   theology: art("theology", 1024, 572, "A spiral stone staircase seen from below, winding up into a soft white light.", "50% 0%"),
   calendar: art("calendar", 1024, 572, "Four arched windows, each showing the same church in winter, spring, summer and autumn."),
   walkthroughs: art("walkthroughs", 1024, 572, "A traveler with a staff crossing an old stone bridge over a misty river toward the hills."),
   chat: art("chat", 1024, 572, "Monks talking on benches under a great tree in a monastery courtyard at dusk, a lantern in its branches."),
-  plus: art("plus", 1024, 572, "A long library aisle between tall shelves, lamps hanging along it and one reader walking in the mist."),
-  bible: art("bible", 1024, 506, "An open book on the stone sill of an arched window at night, the full moon beyond it."),
+  plus: art("plus", 1440, 804, "A long library aisle between tall shelves, lamps hanging along it and one reader walking in the mist."),
+  bible: art("bible", 1720, 850, "An open book on the stone sill of an arched window at night, the full moon beyond it."),
 };
 
 /** The picture of the place a Discover door opens, by the door's address; null where none is made yet. */

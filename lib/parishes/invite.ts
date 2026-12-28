@@ -10,7 +10,7 @@ import { formatDay, sundaysFrom } from "@/lib/start/liturgyPlan";
 import { portraitLook, type PictureStyle, type PictureWords } from "@/lib/share/verseCard";
 
 /** The church, its door lit, as the picture opens; the reader may choose another look, or a photo of their own parish. */
-export const INVITE_LOOK = portraitLook("/art/parish.webp", 0.5);
+export const INVITE_LOOK = portraitLook("/art/parish.v2.webp", 0.5);
 
 /** The words are a friend's and not a reading's, so they open in the app's own letter. */
 export const INVITE_STYLE: Partial<PictureStyle> = { font: "sans", shape: "post" };

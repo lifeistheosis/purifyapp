@@ -12,7 +12,7 @@
 // screen at /pricing (components/billing/PlusPaywall.tsx) and the website's
 // /pricing (components/billing/WebPaywall.tsx).
 //
-//   KeptHero         our own picture of the library (public/art/plus.webp;
+//   KeptHero         our own picture of the library (public/art/plus.v2.webp;
 //                    the scribe of St Prochorus's icon stood here until
 //                    2.1), and why Plus exists:
 //                    "Purify is kept by those it helps", with the app's own

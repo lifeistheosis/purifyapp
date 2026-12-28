@@ -242,22 +242,22 @@ From 2.1 the twelve places' pictures are the doors of Discover, on a phone and o
 
 | File | Place | Source in docs/brand/art |
 |---|---|---|
-| `public/art/parish.{webp,avif}` | Find a parish | `ref/mist-reference.jpg` |
-| `public/art/history.{webp,avif}` | Orthodox History | `mist/picked/discover-history.jpg` |
-| `public/art/councils.{webp,avif}` | Councils | `mist/picked/discover-councils.jpg` |
-| `public/art/chants.{webp,avif}` | Chants | `mist/picked/discover-chants.jpg` |
-| `public/art/shop.{webp,avif}` | Shop | `mist/picked/discover-shop.jpg` |
-| `public/art/start.{webp,avif}` | Start here | `mist/picked/discover-start.jpg` |
-| `public/art/reading.{webp,avif}` | Reading | `mist/picked/masthead-reading.jpg` |
+| `public/art/parish.v2.{webp,avif}` | Find a parish | `ref/mist-reference.jpg` |
+| `public/art/history.v2.{webp,avif}` | Orthodox History | `mist/picked/discover-history.jpg` |
+| `public/art/councils.v2.{webp,avif}` | Councils | `mist/picked/discover-councils.jpg` |
+| `public/art/chants.v2.{webp,avif}` | Chants | `mist/picked/discover-chants.jpg` |
+| `public/art/shop.v2.{webp,avif}` | Shop | `mist/picked/discover-shop.jpg` |
+| `public/art/start.v2.{webp,avif}` | Start here | `mist/picked/discover-start.jpg` |
+| `public/art/reading.v2.{webp,avif}` | Reading | `mist/picked/masthead-reading.jpg` |
 | `public/art/quiet.{webp,avif}` | Onboarding, Quiet | `mist/picked/onboarding-quiet.jpg` |
 | `public/art/rule.{webp,avif}` | Onboarding, A daily rule | `mist/picked/onboarding-daily-rule.jpg` |
-| `public/art/saints.{webp,avif}` | Saints | `mist/picked/discover-saints.jpg` |
-| `public/art/theology.{webp,avif}` | Theology | `mist/picked/discover-theology.jpg` |
-| `public/art/bible.{webp,avif}` | The Bible's front page | `mist/picked/email-left-off.jpg` |
-| `public/art/calendar.{webp,avif}` | Calendar | `mist/picked/discover-calendar.jpg` |
-| `public/art/walkthroughs.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
-| `public/art/chat.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |
-| `public/art/plus.{webp,avif}` | Purify Plus | `mist/picked/plus-library.jpg` |
+| `public/art/saints.v2.{webp,avif}` | Saints | `mist/picked/discover-saints.jpg` |
+| `public/art/theology.v2.{webp,avif}` | Theology | `mist/picked/discover-theology.jpg` |
+| `public/art/bible.v2.{webp,avif}` | The Bible's front page | `mist/picked/email-left-off.jpg`, by way of its larger master `mist/large/email-left-off.webp` (made on our own machine, `docs/plans/v2.1/pictures/`) |
+| `public/art/calendar.v2.{webp,avif}` | Calendar | `mist/picked/discover-calendar.jpg` |
+| `public/art/walkthroughs.v2.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
+| `public/art/chat.v2.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |
+| `public/art/plus.v2.{webp,avif}` | Purify Plus | `mist/picked/plus-library.jpg`, by way of its larger master `mist/large/plus-library.webp` (the same) |
 | `public/whats-new/2.0/banner.{webp,avif}` | The 2.0 release, over the bell's pinned update and at the head of What's new | `ref/mist-reference.jpg`, from his full-size copy `docs/plans/v2.0/update-images/banner-2.0-original.jpg`, cut to 16:9 at 1600 by 900 |
 | `public/whats-new/2.1/banner.{webp,avif}` | The 2.1 release, in the same two places | `mist/picked/email-release.jpg`, cut to 16:9 at its full height and enlarged to 1600 by 900 (`docs/plans/v2.1/banner-2.1/`); his yes, 2026-12-18 |
 
