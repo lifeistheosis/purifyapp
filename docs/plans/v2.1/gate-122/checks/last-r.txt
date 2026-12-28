@@ -1,0 +1,8 @@
+loaded-1|MEMBER=1|bash /home/user/122/ingate.sh motion-walk.mjs @T loaded-1 --loaded track --cpu 4
+loaded-2|MEMBER=1|bash /home/user/122/ingate.sh motion-walk.mjs @T loaded-2 --loaded track --cpu 4
+loaded-3|MEMBER=1|bash /home/user/122/ingate.sh motion-walk.mjs @T loaded-3 --loaded track --cpu 4
+motion-off-evening||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-evening --only /prayers/evening/ --workers 1 --max 1000 --reduced
+motion-off-today||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-today --only /prayers/today/ --workers 1 --max 1000 --reduced
+motion-off-hours||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-hours --only /prayers/hours/ --workers 1 --max 1000 --reduced
+motion-on-evening||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-on-evening --only /prayers/evening/ --workers 1 --max 1000
+motion-on-hours||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-on-hours --only /prayers/hours/ --workers 1 --max 1000

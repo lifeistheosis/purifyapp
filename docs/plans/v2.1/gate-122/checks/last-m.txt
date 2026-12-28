@@ -1,0 +1,10 @@
+hourlit|@E|node hourlit.mjs
+psback2|@E|node psback2.mjs
+psback2-ios|IOS=1 ONLY=size TAG=@Ti APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/@T-ios/out|node psback2.mjs
+psback-13|LETTERS=1.3 ONLY=notice,chant,guide,two,again,end @E|node psback.mjs
+psask-en|@E|node psask.mjs
+psask-de|LANGS=de,ar,el SIZES=360x740:32:48,390x844:47:34,412x915:32:24,434x964:46:24,480x1040:32:24,800x1280:24:24 STAY=0 @E|node psask.mjs
+psask-13|LETTERS=1.3 SIZES=360x740:32:48,390x844:47:34,412x915:32:24,434x964:46:24,480x1040:32:24,800x1280:24:24 STAY=0 @E|node psask.mjs
+pscover|@E|node pscover.mjs 360x640:24:48,360x740:32:48,360x800:32:24,375x667:20:0,375x812:50:34,390x844:47:34,393x852:59:34,402x874:62:34,412x915:32:24,434x964:46:24,440x956:62:34
+psplace|@E|node psplace.mjs
+psout|@E|node psout.mjs
