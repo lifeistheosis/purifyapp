@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 00:43 · Ven · "still showing the old design", with a picture of the website's front page. He is right: it is the one page still in the old design. The new one is built and has his yes and its checker's; it waits for his priest's word on the lines about the Church, and that was not said to him plainly enough tonight. It is laid over what is live and being proved, so that it can go up at his word. Asked him: up now and the priest reads it after, or wait for the priest
 - 00:26 · Updates · **2.1's commit is named again: `6e0d915f7`,** with every find of the last check in it, tablets and the three feasts too. 19,817 tests, types, lint, both exports (83.0 MB packed) and the apps' answers pass. The walks that the change can touch run now (52194755828). Builds 121 and 42 wait for the checker's yes alone
 
 ## 2026-12-27
