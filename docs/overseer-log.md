@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 21:20 · The app's checker · Every line of the app's code up to `1d66da0db` is read, no test loosened, no fault open. The prayer's own screen is walked whole in Android's engine: good. It needs about five hours for the whole of its last look once the commit is named; the website's build comes after the pair.
 - 20:15 · Overseer · The website's fresh checker says yes to the very tree that goes up, `6c2804928` (docs/plans/v2.1/desktop/walk-mends/check.md).
 - 20:19 · Overseer · The website is pushed at Edgar's typed word of 19:03 UTC, "push out the fixes to desktop if you have it": main `dc16f3d95`. That word is used up.
 - 20:29 · Overseer · Live. Looked at: every address, the changed pages on a computer and a phone, prayers opened from Saved, the old icon names, the store apps' own addresses. All right (docs/plans/v2.1/desktop/walk-mends/live.md). Not looked at: Safari, a real phone.
