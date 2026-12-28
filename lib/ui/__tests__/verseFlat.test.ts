@@ -1,6 +1,6 @@
-// No glow over a verse. The Verse of the Day, the verse to remember and the
-// cross of a speaker with no face stood in a soft white light (1.8), 380px
-// wide behind the words and a halo round the cross. His rule "No spotlight,
+// No glow over a verse. The Verse of the Day and the verse to remember stood
+// in a soft white light (1.8), 380px wide behind the words and a halo round
+// the cross. His rule "No spotlight,
 // no glow" (.claude/rules/design.md) refuses it, and it came off in 2.1 at
 // his yes of 2026-12-28. This test fails on the code before that, and on any
 // class, old or new, that puts a light behind a verse, its cross or its words.
@@ -19,7 +19,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { RememberCardView } from "@/components/today/RememberCard";
-import { SpeakerBand } from "@/components/today/SpeakerBand";
 import { VerseOfDayView } from "@/components/today/VerseOfDayView";
 import { getMessages } from "@/lib/i18n";
 import type { VerseOfDayEntry } from "@/lib/today/verseOfDay.types";
@@ -62,16 +61,10 @@ const remember = (shown: boolean) =>
     }),
   );
 
-const band = draw(
-  createElement(SpeakerBand, { eyebrow: "From the Desert Fathers", words: "Words.", who: "Abba Isaac", cite: null, face: null, onShare: () => {}, shareMark: "data-saying-share" }),
-);
-
 const CARDS = {
   "the Verse of the Day": draw(createElement(VerseOfDayView, { table: { "2026-12-28": VERSE } })),
   "the verse to remember, its words unseen": remember(false),
   "the verse to remember, its words shown": remember(true),
-  // The band's own ground is not this test's: only the cross where he would stand.
-  "the cross of a speaker with no face": /<span[^>]*data-band-cross=""[^>]*>/.exec(band)?.[0] ?? "",
 };
 
 const classesOf = (html: string) => new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
@@ -98,7 +91,7 @@ describe("no glow over a verse", () => {
 
   it("the stylesheet has lost the light, and no part of the app asks for it", () => {
     expect(CSS).not.toMatch(/\.verse-light|\.verse-cross-lit|\.remember-lit/);
-    for (const file of ["components/today/VerseOfDayView.tsx", "components/today/RememberCard.tsx", "components/today/SpeakerBand.tsx", "components/you/KeptVerse.tsx"]) {
+    for (const file of ["components/today/VerseOfDayView.tsx", "components/today/RememberCard.tsx", "components/you/KeptVerse.tsx"]) {
       expect(read(file), file).not.toMatch(/verse-light|-lit\b|text-shadow/);
     }
   });

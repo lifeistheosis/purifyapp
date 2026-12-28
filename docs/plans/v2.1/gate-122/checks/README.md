@@ -99,6 +99,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `psover.mjs`, `pslate.mjs`, `pslate2.mjs`, `psearly.mjs <page> <selector> [ms,...]` | Begin over Today frame by frame; how long from the lift to the first movement; a tap while the page is still arriving (also on an older export) |
 | `pscost.mjs <slow> [starts]` | What the prayer that waits unseen costs Today: until it stands, the work, the longest piece, a tap's wait, ten visits. `BIG=morning,evening,first-hour,third-hour` gives the reader a very long rule of their own |
 | `psleft.mjs [page]` | Down the prayer and back to its start by a rolling finger, then a pull: does it close, from which place |
+| `pshome.mjs [WxH] [pages]`, `psbows.mjs` | A short screen, where the prayer opens a little way down: a pull, a small pull, down and back. **An Hour on a day the rule on bows speaks**: is its note whole as the Hour opens, and can a finger bring it down |
+| `psclick0.mjs`, `psless.mjs [page]`, `pssideend.mjs [WxH,...]` | How many clicks as a prayer opens, by each kind of door; the screen with the app's motion turned off; the still page's last row over the tab bar on a phone on its side |
+| `barsback.mjs <pages>` | Four slow drags of a thumb that rolls: do the bars come back, and is that the page's foot, where they come on purpose |
 | `burst2.mjs <sheets> <times> <busy ms,...>`, `flickwhy.mjs [busy ms] [times]`, `flicknat.mjs <slow,...> <times> <ms after,...>` | **A pull and a flick while the app is busy**: busy as the thumb lifts, busy from its landing (`LATE=0 FAR=80 TOOK=80`), what the page hears of the finger then, and the same on a phone that is only slow |
 | `four.mjs <pages>` | Which 404 and 401 my made-up shell says of itself, on an older export too, so that a new one stands out |
 | `psdoors.mjs`, `pssaved.mjs`, `pspill.mjs` | By an address, from Prayers, from Saved, and back out; a line held (Copy, Quote, the bookmark) and what then puts what away |

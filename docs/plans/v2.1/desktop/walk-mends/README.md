@@ -1,6 +1,6 @@
 # The website gets the mends of his walk
 
-**His word for this push,** typed to the Overseer at 19:03:36 UTC on December 28, 2026: "Make me the version, the most latest version of desktop, and push out the fixes to desktop if you have it." It covers this one push.
+**His word for this push,** typed to the Overseer at 19:03:36 UTC on December 28, 2026: "Make me the version, the most latest version of desktop, and push out the fixes to desktop if you have it." It covers this one push. The glow over Today's verse goes with it, at his yes of 19:02:52 UTC that day, on his page.
 
 **The tree:** `0baec819811083bc3daba48b978c7908a18f7a3d`, made by `round.json`: the branch at `9a1e66923` joined with the live website (`d59a14d04`), and `dates.patch`. No new migration, no changed API route, no changed dependency, price or legal line.
 
@@ -13,6 +13,8 @@
 | Back in a council's document and in a Father's work comes to the place it left | yes | yes |
 | What a look draws at the foot covers nothing that is pressed there: a chant's Play, the plans, the shop's messages (`../../with-everything/low-and-ends.md`) | where it stood | yes |
 | With no connection: words instead of a raw error on Orders, a tall picture in Orthodox History keeps its place (`../../with-everything/no-network.md`) | yes | yes |
+| No glow behind the Verse of the Day, its cross and the verse to remember; nothing else on Today moves (`../../with-everything/README.md`) | yes | yes |
+| The journal's page of the day names a reading that runs into the next chapter by its own words, "1 Timothy 3:14-4:5"; the live website writes "3:14-999" on 94 of the next 365 days, the first January 2 | yes | yes |
 | A pulled sheet follows the finger and stays where it is left (`../../sheet-pull/`); the card on a computer closes as it did | as before | yes |
 | The next chapter opens past the end of a page, and a council's end (`../../pull-onward/`) | as before | yes |
 | A slider in a sheet, a saint's card by its little bar, a tap between two lines of a verse | as before | yes |

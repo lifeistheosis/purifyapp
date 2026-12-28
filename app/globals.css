@@ -13679,6 +13679,14 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
 html[data-reading-mode="parchment"] .today-band-glow {
  display: none;
 }
+/* The cross of a speaker with no face, lit. The band's own: the verse's
+   cross wore the same light until 2.1. */
+.today-band-cross {
+ filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
+}
+html[data-reading-mode="parchment"] .today-band-cross {
+ filter: none;
+}
 /* A tap anywhere on the saint's band opens his page: the link on his name
    reaches over the band, under the source line and the share mark, which sit
    above it, and the band dips as a pressed card does (.press-card), only for

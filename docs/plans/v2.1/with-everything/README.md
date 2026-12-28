@@ -70,20 +70,22 @@ with the mend of 15 above.
 **The glow over Today's verse is off, December 28** (his "Yes" to "The glow over Today's verse: take it off?", 19:02 UTC, by
 the Overseer's order).
 
-- **Gone:** the soft light behind the Verse of the Day and Remember the verse, the halo round the cross (there, and on the band
-  of a speaker with no face), and the glow on a word Remember shows. Nothing else moved.
+- **Gone:** the soft light behind the Verse of the Day and Remember the verse, the halo round the verse's cross, and the glow
+  on a word Remember shows. Nothing else moved.
+- **The saint's band on Today keeps its lights:** his yes was for the verse alone. The first commit (`ea9006a8b`) took the halo
+  off the cross of a speaker with no face too; it is back as it was, as the band's own `.today-band-cross`.
 - **Seen** in Chromium on the site's own dev server, before and after: Today in the app's form at 434 by 964 on Dark, Light,
   2026 Christmas, Mosaic, Incense, Holy Mountain and Forest, and at 360 by 640; the website's `/prayers/today` at 1280 (Dark,
   Light, Mosaic) and 834; the band with no face. 322 places of words, marks and buttons compared: none moved.
 - **The head of Remember** keeps its 80 on the four looks and reads better: Mosaic 5.54 to 7.48:1, Incense 6.20 to 8.36, Holy
   Mountain 6.21 to 8.45, Forest 6.24 to 8.44. Dark 4.91 to 5.37. Light 5.39 to 5.37, the white pool having paled its paper.
 - **Held by** `lib/ui/__tests__/verseFlat.test.ts` (it took the place of `verseLightFits.test.ts`): any class, old or new, that
-  puts a light over a verse fails. Seven tests fail on the old code. The export walk looks for a light by the computed style,
+  puts a light over a verse fails. On the old code they fail. The export walk looks for a light by the computed style,
   on Today's card and on You's kept verse.
 - Types, lint, the unit suite (20,002), the website's build: clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
   test and not seen in a browser (it asks for Plus).
-- **Left, not in the order:** the round light behind the saint on his band on Today (`.today-band-glow`); it is in
-  `docs/plans/v2.1/after.md` with the others.
+- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with a picture. Until then
+  it is in `docs/plans/v2.1/after.md` with the others.
 
 ## What was run on the named commit, and what was not
 
