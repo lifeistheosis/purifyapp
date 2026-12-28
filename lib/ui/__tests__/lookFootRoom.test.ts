@@ -59,7 +59,7 @@ describe("the foot's own lengths", () => {
     const tabBar = px(android, "--tab-bar-full");
     const bar = readFileSync("components/nav/MobileTabBar.tsx", "utf8");
     expect(bar).toContain("flex h-[calc(var(--tab-bar-full)-1px)] flex-col items-center justify-center gap-[var(--tab-bar-gap)] ");
-    expect(bar).toContain("size={26}");
+    expect(readFileSync("components/ui/icons/tab/BarIcon.tsx", "utf8")).toContain("size = 26");
     for (const id of looks) {
       const block = body(`html[data-look="${id}"]`);
       const clear = px(block, "--foot-clear");
