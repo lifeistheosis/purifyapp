@@ -21,13 +21,16 @@ await Promise.all([1, 2, 3, 4].map(async () => {
     rows.push([at, ...(await page.evaluate(() => {
       const tall = [...document.querySelectorAll("[data-prayer-reader] [data-step]")].map((e) => e.getBoundingClientRect().height);
       const room = innerHeight - 46 - 24 - 56; // the phone's two bars, and the screen's own
-      return [tall.length, tall.filter((h) => h > room).length, +(Math.max(0, ...tall) / room).toFixed(1)];
+      const lines = [...document.querySelectorAll("[data-prayer-reader] [data-line]")].map((e) => Math.round(e.getBoundingClientRect().height));
+      return [tall.length, tall.filter((h) => h > room).length, +(Math.max(0, ...tall) / room).toFixed(1), lines];
     }))]);
     await c.close();
   }
 }));
 for (const [at, n, over, longest] of rows.sort((x, y) => (x[0] < y[0] ? -1 : 1))) console.log(`${at} ${n} prayers, ${over} taller than the screen, the longest ${longest} screens`);
 console.log(`all: ${rows.reduce((s, r) => s + r[2], 0)} of ${rows.reduce((s, r) => s + r[1], 0)} taller than the screen`);
+const lines = rows.flatMap((r) => r[4]); // B's window for whole words is 324 points (variants/README.md)
+console.log(`lines: ${lines.filter((h) => h > 324).length} of ${lines.length} taller than B's window, the tallest ${Math.max(...lines)}, in ${rows.find((r) => r[4].includes(Math.max(...lines)))[0]}`);
 
 const { page, cdp } = await lib.phone(b, web, { page: "/prayers/morning/", scale: 2.8125, keys });
 await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

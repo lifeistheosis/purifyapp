@@ -19,4 +19,6 @@ He can mix them: a ground from one, and one prayer at a time from D.
 
 **Beside the first drawing** (`../sheet.jpg`, the prayer chat's): there the icon stands large and faint, and the words cover it as they rise. In A it stays.
 
+**What his pick costs** (the building plan, `../README.md`, "How it is built"): C is the surest. B is nearly as sure and adds no weight, since Today's own two pictures are in the app. A has one icon large enough for his phone, Christ of Sinai; the other six are drawn 2 to 2.7 times larger than they are, on 12 of the 21 prayers. D may not be proven by December 29, 12:00 UTC. In the morning picture he was sent the monk faced the wrong way; here he faces as on Today.
+
 **Not drawn:** Light and the light looks, the looks with a picture of their own, Arabic, a tablet, a computer, larger letters, a short phone, D's movement, B opened from a prayer's own page.
