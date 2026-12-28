@@ -26,3 +26,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `away.mjs`, `roll-bars.mjs` | The bars that step away and come back, read by slow drags with a roll |
 | `bar.mjs` | The bottom bar in every language, on both apps |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
+| `webpull.mjs`, `webexit.mjs` | The three sheets only the website has: its word about the app, the shop's as one leaves, the admin's menu |
+| `lookstrip.mjs`, `notetop.mjs`, `queue8.sh`, `queue9.sh`, `queue10.sh` | A sheet drawn past its top on every look: what lies under its foot; and the queues of the last rows and looks |
+| `between.mjs`, `markmap.mjs`, `twotaps4.mjs`, `samebible.mjs` | A verse held and tapped twice at every 3 px of a line; where its commentary's mark lies; and a chapter held against another export's to the pixel |
+| `downbible.mjs`, `snap.mjs`, `searchrows.mjs`, `small.mjs` | A Bible kept on a stand-in for the phone's files; how far a thumb must go for the next picture; a search's doors; Undo, a short card, a prayer's pill |
+
+`open.mjs` crops any picture put at `/home/user/122/photo.jpg` (none is kept here).

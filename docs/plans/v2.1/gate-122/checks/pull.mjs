@@ -16,7 +16,7 @@ async function strip(a, file) {
   return { gap: +(r.h - r.b).toFixed(1), own, worst, where };
 }
 for (const name of process.argv.slice(2)) {
-  const o = OPEN[name]; const a = await his(b, o.page, { ...o.how, wait: o.wait ?? 2200 }); const t = a.t; const x = 217; const t00 = Date.now();
+  const o = OPEN[name]; const a = await his(b, o.page, { ...(process.env.PALETTE ? { palette: process.env.PALETTE } : {}), ...(process.env.READER ? { reader: process.env.READER } : {}), ...(process.env.LANG2 ? { lang: process.env.LANG2 } : {}), ...o.how, wait: o.wait ?? 2200 }); const t = a.t; const x = 217; const t00 = Date.now();
   try {
     await o.open(a); await sleep(400); await ears(a); let s = await sheetNow(a.page); const rest = s.top, full = 964 - s.h > 0 ? +(964 - s.h).toFixed(1) : s.top, half = s.bottom > 966;
     say(name, "opens", s.grounded && s.scrim !== 0, `"${s.name}" top ${s.top}, ${s.h} high${half ? ", at half" : ""}, list ${s.room ?? "-"} long, scrim ${s.scrim}`);

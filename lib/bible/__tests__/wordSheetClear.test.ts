@@ -79,7 +79,7 @@ describe("the Greek word's sheet hides nothing", () => {
   it("closes only when pulled down by its top, or by its close button", () => {
     expect(sheet).toContain("{...grab}");
     expect(sheet).toMatch(/ref=\{bodyRef\} data-sheet-nodrag=""/);
-    expect(read("lib/ui/useDraggableSheet.ts")).toContain('closest?.("[data-sheet-nodrag]")');
+    expect(read("lib/ui/useDraggableSheet.ts")).toMatch(/OWN_PULL = '\[data-sheet-nodrag\][\s\S]*closest\?\.\(OWN_PULL\)\) return;/);
     expect(sheet).toMatch(/onClick=\{dismiss\}[\s\S]{0,80}aria-label=\{t\("common\.close"\)\}/);
   });
 

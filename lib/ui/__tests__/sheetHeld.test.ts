@@ -25,6 +25,14 @@ describe("a sheet under the finger", () => {
     expect(begin).toContain("startOffset: from < 0 ? from / TUG : from");
   });
 
+  it("leaves a slider to the thumb that draws it, however far the thumb sinks on the way", () => {
+    // Past 6 px down the sheet took the finger: drawn to the 14th century, the slider in the eras' sheet stopped at the 8th.
+    expect(hook).toContain(`export const OWN_PULL = '[data-sheet-nodrag], input[type="range"], [role="slider"]';`);
+    const start = hook.slice(hook.indexOf("const onStart = (e: TouchEvent)"), hook.indexOf("const onMove = (e: TouchEvent)"));
+    expect(start.indexOf("closest?.(OWN_PULL)) return;")).toBeGreaterThan(0);
+    expect(start.indexOf("closest?.(OWN_PULL)) return;")).toBeLessThan(start.indexOf("tracking = true;"));
+  });
+
   it("goes on when it is let go where it was caught, and is never sent away by a pull up", () => {
     expect(end).toMatch(/if \(d\.goal !== null && Math\.abs\(went\) < SLOP_PX\) \{\s*settle\(/);
     expect(end).toContain("const stays = lockedRef.current || (d.goal !== null && went < 0);");
