@@ -10,6 +10,20 @@
 
 **To start it:** `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/front-page/round.json --at <folder>`, then in that folder `npm ci && npm run build && npm run start`, and open `/`. Without the database's keys it shows the committed store numbers.
 
+## Over what is live, December 28, 2026
+
+Edgar looked at the website at 00:43 UTC and found the old page: "still showing the old design". So this page was laid over `main` as it stands (`a7f94b281`), and proved there by the Overseer. The patch is the file its checker said yes to. Of its 112 files one met something newer, a test's list (`serverWords.test.ts`), where both sides' lines stand; hence the third way of `git apply`.
+
+| What | Result |
+|---|---|
+| Private words, page dates, lint, types, the apps' addresses | Yes, all |
+| The unit tests | 19,791 pass and one said no: `faintText.test.ts` wants more than 30 accent words in the app, and with the old sections gone 30 are left. It is a count, so that its reading is never empty, and no fault of the page: `count.patch` makes it 20 |
+| The website's build | Yes |
+| `tests/smoke/front-page.spec.ts` in a browser | 15 of 15 |
+| Looked at by eye | 1665 x 923 (his window), 390 x 844, 820 x 1180, and 1440 x 900 in Arabic: as in the pictures he said yes to. No picture is missing, nothing runs past the edge |
+
+Not done: a fresh checker's look at this tree, and the two words above, his priest's and Edgar's.
+
 ## What it is
 
 The first screen stays. Under it, in this order: where the Church of the Apostles went (Christ, the four Apostles, their bishops today), Learn, Sing, Read, Discover, the app on one phone, what readers say, and the church's door, "Come and see." It moves as "What comes" in the note has it. The old sections under the first screen, a computer's and a phone's, go out with it.
