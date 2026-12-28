@@ -144,6 +144,7 @@ No walk of the gate uses it, so I put it on this machine: WebKit as Linux ships 
 
 ## Can wait
 
+- The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.
 - A row swept away (Saved, the journal, the bell) and the calendar's month: a quick push of 60 to 90 px goes when the thumb lifts still, and springs back when it rolls 4 px. The code is 2.0's.
 - One's own prayers: a prayer held at the screen's edge does not bring the list along, so a long list is moved in two goes. The code is 2.0's.
 - In a Father's work a word held between two lines opens nothing (5 or 6 of every 31 px). The code is 2.0's.
