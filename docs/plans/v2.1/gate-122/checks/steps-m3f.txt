@@ -1,0 +1,14 @@
+eyes-mended|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node eyes.mjs 16,28,84,85,139
+lit-m3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node littab.mjs /home/user/122/lit-m3.json
+lit-121|APP_OUT=/home/user/exports/old-android/out TAG=121|node littab.mjs /home/user/122/lit-121.json
+jp-m3|APP_OUT=/home/user/exports/m3-android/out TAG=m3|node jp.mjs
+jp-121|APP_OUT=/home/user/exports/old-android/out TAG=121|node jp.mjs
+np-light-m3|TAG=m3 PALETTE=parchment APP_OUT=/home/user/exports/m3-android/out|node newpics.mjs take
+np-light-121|TAG=121 PALETTE=parchment APP_OUT=/home/user/exports/old-android/out|node newpics.mjs take
+np-light-hold|TAG=m3 PALETTE=parchment APP_OUT=/home/user/exports/m3-android/out|node newpics.mjs hold
+np-xmas-m3|TAG=m3 PALETTE=christmas2026 APP_OUT=/home/user/exports/m3-android/out|node newpics.mjs take
+np-xmas-121|TAG=121 PALETTE=christmas2026 APP_OUT=/home/user/exports/old-android/out|node newpics.mjs take
+np-xmas-hold|TAG=m3 PALETTE=christmas2026 APP_OUT=/home/user/exports/m3-android/out|node newpics.mjs hold
+avatar-old|HOUSE_PORT=54332|bash avatar.sh old
+eyes-121-face|APP_OUT=/home/user/exports/old-android/out TAG=121|node eyes.mjs 24,25,28,57,73,74
+avatar-new|HOUSE_PORT=54332|bash avatar.sh new

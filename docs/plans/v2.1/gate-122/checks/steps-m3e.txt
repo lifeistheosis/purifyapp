@@ -1,0 +1,13 @@
+eyes-again|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 0,1,2,3,4,5,21,22,30,2
+eyes2-1|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 66,67,68,69,70,71,72,73,74
+eyes2-2|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 75,76,77,78,79,80,81,82,83
+eyes2-3|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 84,85,86,87,88,89,90,91,92
+eyes2-4|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 93,94,95,96,97,98,99,100,101
+eyes2-5|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 102,103,104,105,106,107,108,109,110
+eyes2-6|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 111,112,113,114,115,116,117,118,119
+eyes2-7|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 120,121,122,123,124,125,126,127,128
+eyes2-8|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 129,130,131,132,133,134,135,136,137
+eyes2-9|APP_OUT=/home/user/exports/m3-android/out TAG=m3 node eyes.mjs 138,139,140
+eyes-121-1|APP_OUT=/home/user/exports/old-android/out TAG=121 node eyes.mjs 1/3
+eyes-121-2|APP_OUT=/home/user/exports/old-android/out TAG=121 node eyes.mjs 2/3
+eyes-121-3|APP_OUT=/home/user/exports/old-android/out TAG=121 node eyes.mjs 3/3

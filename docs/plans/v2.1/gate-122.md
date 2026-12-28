@@ -44,7 +44,7 @@ Walked on `6137f6109`, whole; what the five mends touch, again on `21e825246`.
 | The code and the tests of `6137f6109` | read, 25 files outside the docs | no test was loosened | yes |
 | What came after it, to `21e825246`: the bar at 80 and 65, its five icons, the sharper pictures, the mends of 1 to 5 | read, every file outside the docs and the pictures | no test was loosened: section 25 of the walk measures the new icons as the built app draws them, the pictures got a test of their own that holds their widths, each mend has one | yes |
 | `b24c187de`: 2026 Christmas and Roses go up with the bar | read | no test was loosened. Two of the gate's looks take "a quarter drawn" from the fade's own half way now, not from 72 percent of the height: as strict, and true for a bar of any height | yes |
-| `cddc29c23`: the mends of 6, 7 and 8 | read | no test was loosened; two are stricter, for they weigh what a rule names by an attribute too; the way back has four tests of its own | yes |
+| `cddc29c23`: the mends of 6, 7 and 8 | read; its five changed test files laid on the code before it | no test was loosened; two are stricter, for they weigh what a rule names by an attribute too. On the old code five fail, one for each mend and two that stand with them; on the new 52 of 52 pass | yes |
 | 58 pictures have a new name, and the old files are gone. Does anything still ask for an old one? | every line of code and data searched; what a phone keeps (Saved, downloads, the player, the journal, the widget), what the live website answers an app, and the emails already sent, each read; `node scripts/apps-compat.mjs` | nothing asks for an old name. A page of the journal with an old cover opens with it. The home screen's saint shows without his picture until the app is opened once (so written in the widget). A saint's old address is sent on to the new file by the website (`app/(app)/saints/icons/[file]/route.ts`), so a letter already sent keeps its picture. The apps now in the stores lose nothing (streamed files missing 0, changed 0; addresses without a route 0) | yes |
 | Each of the three notes has a test that fails on the old code | the 12 changed test files laid on build 121's code, then on the new | old code: 39 fail, 131 pass (note 78: 5, note 79: 4, note 80: 26, and what stands with them). New code: 170 of 170 | yes |
 
@@ -62,8 +62,9 @@ On `21e825246`, and on `dd81ebcf0` where a mend touched it. The iPhone's bar is 
 | Every kind of page at its end; the bar away and back | `checks/barends.mjs`, `checks/endlook.mjs`, `checks/fling.mjs` | nothing behind it, no strip where it stood, back at its new height. Under quick swipes it stays away, where 121's kept coming back | yes |
 | Today's first screen: fourteen phones, morning and evening, feet of 24 and 48, his own size | `checks/firstscreen.mjs`, both apps beside 121 | the readings as far from the bar as in 121, the picture's lower edge and the words over it as they were, all gone up together by 23 px (the iPhone 8) | yes |
 | The five icons: 22 looks, Arabic, the move at a tap, the dot | `checks/baricons.mjs`, close up | no closed icon has a brighter spot where its lines cross; each open tab shows its open icon; in Arabic the row turns round and the cross is point for point the English one, its left end the higher; the move is 0.86 to 1 in 167 ms and stands still with motion reduced; the dot stands beside the cross, not on it | yes |
-| The 47 sharper pictures, on his phone's own pixels, on a tablet, in Arabic | `checks/newpics.mjs`, each beside 121's | the same picture in the same place and the same tone. Forty-five are drawn at 1.22 of their own size or less (121: up to 1.95). Two are still stretched, since their sources are small: Holy Week's Christ 1.63 (was 3.11), the Nativity Fast's Theotokos 2.68 (was 4.34) | yes |
+| The 47 sharper pictures, on his phone's own pixels, on a tablet, in Arabic; on Dark, on Light and on 2026 Christmas | `checks/newpics.mjs`, each beside 121's | the same picture in the same place and the same tone. Forty-five are drawn at 1.22 of their own size or less (121: up to 1.95). Two are still stretched, since their sources are small: Holy Week's Christ 1.63 (was 3.11), the Nativity Fast's Theotokos 2.68 (was 4.34) | yes |
 | Does a page ask for a file whose name changed? | every line of code and data searched; the gate's looks at every page | nothing asks for an old name | yes |
+| The tour from January 1, its three stops: his phone, a narrow one with a foot of 48, the iPhone, a tablet upright; its words in 21 languages, Android's letters at 1 and 1.3 | `tour5.mjs` and `tourbar.mjs` of `gate-2-1-last/checks/`, looked at | its own bar takes the bottom bar's place at the same height, and gives it back at What's new; 63 of 63 words fit, on both apps | yes |
 
 ## 4. The gate, first run: 84 walks on `21e825246` (run 52252430006)
 
@@ -87,7 +88,26 @@ Every log read to its end, and held against the two whole runs before it. The jo
 | The Plus look asks for five depth maps of six | the busy machine's: again alone, six asked, every check passed |
 | `/community/moderate/`, `/shop/category/all/`: a flash with motion reduced | the walk's own: with no network the waiting rows stand for a frame or two |
 | `/prayers/bows/`: a flash with motion reduced | the busy machine's: clean alone |
-| Prayers to You with a sound or a track loaded, motion reduced: 60 by 30 px at the left edge, for one frame, in both walks at the same place | **not seen again** in 81 tries here, at five speeds and with the machine made busy (`checks/loaded-flash.patch`). At that place one page's picture gives way to the other's. If the last run says it again, it is the app's, and small: one frame, with motion reduced only |
+| Prayers to You with a sound or a track loaded, motion reduced: 60 by 30 px at the left edge, for one frame, in both walks at the same place | **not seen again** in some 80 tries here, at five speeds and with the machine made busy (`checks/loaded-flash.patch`). At that place one page's picture gives way to the other's. If the last run says it again, it is the app's, and small: one frame, with motion reduced only |
+
+## 5. The release candidate's own line
+
+On my own two exports of `dd81ebcf0` so far; what the named commit changes is walked again.
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Both exports held against 121's, every page | `checks/pagesame.py`, and `pages2.py` of `gate-2-1-last/checks/` | 2,622 pages and 4,250 data files in each app. All are the same word for word but for the pictures' new names; Discover and What's new differ by the small blurred picture that stands there first | yes |
+
+## 6. My own eyes
+
+141 screens at his phone's measure, looked at one by one: one page of every kind the app has but the seller's and the workers' own rooms, signed in, signed out and with Plus, morning and evening, and pages in the middle of something (a verse held, a search typed, a sheet open, a prayer begun, a page's end). Then the same 141 on build 121, laid under them (`checks/eyes.mjs`, `checks/same.py`).
+
+| Seen | Good? |
+|---|---|
+| Some three in four (104 of 141) are the same picture as in 121, point for point, down to where the bar begins. Settings with its old icons is among them | yes |
+| The others differ by what was meant: what stands over the bar, and the last lines, 23 px higher (a prayer's first line 11, for it stands in the middle of the room left); the sharper pictures; and John and Genesis by less than half a point, where a verse now answers between its lines (4) | yes |
+| Nothing is cut, nothing stands over anything it should not, no picture is missing but the shop's, which come from the network | yes |
+| The same tab is lit as in 121 at each of 109 addresses | yes |
 
 ## Can wait
 
@@ -97,13 +117,15 @@ Every log read to its end, and held against the two whole runs before it. The jo
 - A row of pictures that settles on one at a time (an event's, a piece's, a study's passages): a push of 80 to 160 px by a rolling thumb settles back where it was, one of 240 goes on. It is the browser's own settling, the same in 2.0.
 - One's own profile: pulled down 98 px past its top, the gold light over the name ends in a straight line.
 - The question box over a profile is not held by a finger that rests on its words while it springs home. By the handle it is.
-- The Plus sheet: the part that stands at its foot ("Join Plus") ends in a straight edge 24 points over the screen's own foot, and a darker strip lies under it, behind the phone's gesture bar. So in 121. Its ground should run to the foot.
+- The Plus sheet: the part that stands at its foot ("Join Plus") ends in a straight edge 24 points over the screen's own foot, and a darker strip lies under it, behind the phone's gesture bar. The list in the streak's sheet ends the same way. So in 121. Their ground should run to the foot.
 - A council's document: the next canon's name stands under the words, then an empty screen, then the source, and only there the pull that opens it. It works, but the name is long gone by then. So in 2.0.
 - Back to a middle part of a long text (from part 4 to 3) opens it at its top, by its address. The first part and the one just left stand where they were. So in 2.0.
 - "Your rule" opens from a tile without a picture, so no picture travels there; seven other kinds of page have it.
 - The Forest look's two cones end in a straight cut edge at the screen's side. So in 121.
 - A swipe begun on "Pray with chant?" moves the pill, not the page. So in 121.
 - The ambience's sheet: the slider of a sound that is not playing is hidden, yet a screen reader still finds it. So in 2.0.
+- On 2026 Christmas the holly stands over the row of the day's saint on Today's first screen at his size. So in 121.
+- On the light looks the card "The Jesus Prayer" (Prayers) has the first line of its name over a row of knots, dark on dark grey. So in 121.
 - Words spelled two ways in the app's English: "Centre", "favourite this verse", "honours him", "in its own colours" beside "color", "favorite" and "center" everywhere else.
 
 ## Not checked

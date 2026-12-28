@@ -29,10 +29,17 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `iphonebar.sh <iPhone's export> <copy>` | The browser here does not know the iPhone's own rule and draws Android's bar: a copy where that rule holds |
 | `firstscreen.mjs` | Today's first screen on fourteen phones, morning and evening, against another export's |
 | `newpics.mjs`, `carry.mjs` | Each sharper picture at his phone's own pixels beside the old one; a picture that travels into its page and back, frame by frame |
-| `eyes.mjs` | The screens looked at one by one, three to a sheet |
+| `eyes.mjs [part/of or numbers]` | The 141 screens looked at one by one, three to a sheet: one page of every kind, and pages in the middle of something. `OFFLINE=1` with no network, `TONGUE=ar` in another language, `LOOK=parchment` on another look |
+| `same.py <tag> <tag> [how far down] [numbers]` | The pictures of `eyes.mjs` on two builds laid one over the other: how much differs and where |
+| `pagesame.py <old export> <new export>` | Every page and every data file of two exports held against each other word for word, a picture's version and the names of the code's parts aside |
+| `littab.mjs <out json>` | Which tab is lit on one page of every kind |
+| `names.mjs <paths> [reader]`, `jp.mjs [words] [path]` | What can be pressed on a page; one card on every light look |
 | `run.sh <a run's number> [get]`, `chain1.sh` | How far a gate's run on GitHub is, and every job's file fetched; the first two exports and the website, one after another |
 | `plusfoot.mjs`, `shotpage.mjs`, `webrows.mjs`, `doors2.mjs`, `twotaps.mjs` (and `2`, `3`) | Small looks: the Plus sheet's foot, one page as it opens, the website's rows, a search's doors, a verse tapped twice |
-| `cut122.sh <commit>`, `looks122.sh <export> <name> <size:reader>...` | Both exports of one commit; every screen through the mock's rules at a size, for a new reader or a member |
+| `cut122.sh <commit>`, `looks122.sh <export> <name> <size:reader[:light or :ar]>...` | Both exports of one commit; every screen through the mock's rules at a size, for a new reader or a member, on the light looks or in Arabic |
+| `part5.sh` | The release candidate's own line, one thing after another: the 141 screens with no network, in Arabic, in German and on two light looks; every page opened once; the taps; the first steps; the looks at every size (`steps-m3g.txt`, `steps-m3h.txt`) |
+| `bartap.mjs [rounds]` | A tap on each of the bar's five, on a processor four times slower: how soon it is lit, how soon the page stands |
+| `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
 | `webpull.mjs`, `webexit.mjs` | The three sheets only the website has: its word about the app, the shop's as one leaves, the admin's menu |
 | `lookstrip.mjs`, `notetop.mjs`, `queue8.sh`, `queue9.sh`, `queue10.sh` | A sheet drawn past its top on every look: what lies under its foot; and the queues of the last rows and looks |

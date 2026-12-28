@@ -1,0 +1,7 @@
+eyes-1 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 1/6
+eyes-2 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 2/6
+eyes-3 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 3/6
+eyes-4 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 4/6
+eyes-5 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 5/6
+eyes-6 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node eyes.mjs 6/6
+carry | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node carry.mjs
