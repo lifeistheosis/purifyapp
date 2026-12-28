@@ -14,6 +14,7 @@ import type { LocaleCode } from "@/lib/i18n/locales";
 import { parseSpaceSnapshot } from "@/lib/onboarding/state";
 import { MY_RULE_KEY, parseMyRule, todayRuleCard } from "@/lib/prayers/myRule";
 import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { beginHref } from "@/lib/prayers/screenDoors";
 import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
 import { hourPrayer, paschaCount } from "@/lib/today/greeting";
 import { firstNameOf } from "../firstName";
@@ -142,7 +143,7 @@ function written(locale: LocaleCode, { at, kept = {}, dir = "ltr" }: Reader, nam
       title: feast ? feast.name : `${t(messages, greeting)}${name ? `, ${name}` : ""}.`,
       long: !!feast,
       door: feast?.href ?? null,
-      begin: prayer.href,
+      begin: beginHref(prayer.href),
       prayer: t(messages, prayer.titleKey),
       minutes: prayer.minutes ? t(messages, "today.minRead", { count: prayer.minutes }) : "",
       picture: picture.src,

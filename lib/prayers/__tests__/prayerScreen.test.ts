@@ -49,9 +49,21 @@ function draw(id: string, on: boolean): string {
 const wordsOf = (html: string) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 describe("the switch", () => {
-  it("is off unless a build asks for it: 2.1 goes with the page of 121 until the whole of it is proven", async () => {
-    const { PRAYER_SCREEN } = await vi.importActual<{ PRAYER_SCREEN: boolean }>("@/lib/prayers/screen");
-    expect(PRAYER_SCREEN).toBe(false);
+  it("is on, and only a build that says 0 has the page of 121", async () => {
+    const said = async (value: string | undefined) => {
+      vi.stubEnv("NEXT_PUBLIC_PRAYER_SCREEN", value);
+      vi.resetModules();
+      return (await vi.importActual<{ PRAYER_SCREEN: boolean }>("@/lib/prayers/screen")).PRAYER_SCREEN;
+    };
+    try {
+      expect(await said(undefined)).toBe(true);
+      expect(await said("")).toBe(true);
+      expect(await said("1")).toBe(true);
+      expect(await said("0")).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   it("off, nothing of the screen is drawn", () => {

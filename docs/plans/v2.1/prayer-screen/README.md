@@ -2,7 +2,7 @@
 
 **His word, December 28, 2026, 06:10 UTC, on Android 121:** "rather then making begin do a small scroll down. make a nice smooth animation when you click begin and it makes a dedicated pop up to start the prayer rather then a all in one page scroll screen", and "the begin should automatically lead you to the dedicated pop up to start the prayer rather then another "begin" screen".
 
-**Where it stands.** He asked for variants, and four went to him at 06:27 UTC: `variants/` (A before the icon, B the night sky, C only the words, D one prayer at a time). **He picked C at 15:48 UTC, and it is being built** behind the one switch, off until it is proven. This page holds the first drawing, `sheet.jpg`, and **how it is built** (below). What the first drawing says of the still page, the bar, the movement, the end and Back stands under C.
+**Where it stands.** He asked for variants, and four went to him at 06:27 UTC: `variants/` (A before the icon, B the night sky, C only the words, D one prayer at a time). **He picked C at 15:48 UTC, and it is built and on** since that evening, behind one switch that takes it off again ("The one switch", below). This page holds the first drawing, `sheet.jpg`, and **how it is built** (below). What the first drawing says of the still page, the bar, the movement, the end and Back stands under C.
 
 Drawn over build 121's own pages at his phone's measure (`draw.mjs`). `checkMock` passes with pixels on the page, the first line and the end, on every palette worn.
 
@@ -56,7 +56,7 @@ The arrow, a pull down from the top of the prayer, or the phone's Back: the same
 
 ## As it stands, built
 
-December 28, 2026, steps 1 to 5 of "The order", on the branch with the switch off. Taken from the running screen, at his phone's measure.
+December 28, 2026, all six steps of "The order", on the branch. Taken from the running screen, at his phone's measure.
 
 - **Stills:** the page, the opening, the middle and the end on Dark, Light and 2026 Christmas. `built-stills.jpg`
 - **The movement:** Begin, the arrow, and Begin on Today, with everything that moves on the page held at the same moment. `built-movement.jpg`
@@ -81,6 +81,24 @@ What the building settled beside the drawing, and why each is so:
 - **The hand feels one click as the first line stands in its place,** as Begin always gave it.
 - **One press closes one thing:** a line held shows Copy and Quote, and Back or Escape puts those away before the prayer.
 - **The note mark** opens the list of chants, or the player while a chant sounds, since only the player can stop one.
+
+### Step 6: what was run, and what it showed
+
+On an Android export of `316432cb8`, cut both ways, December 28, 2026. The commits after it change one line of Night sky's end and turn the switch on.
+
+- **Weight:** 84.3 MB packed and 227.9 MB on disk, the same with the switch on and off. The website's Today fetches 69 KB more, packed: 3 in a hundred of the page.
+- **The walk,** sections 12, 39, 48, 55, 58, 69, 72, 73, 90 and 92, both ways: every check says yes but one, at two widths, and it says no both ways. Pentecost's icon at the head of its page is too small a picture to be sharp (595 px wide).
+- **The day's frame and the first openings** (`scripts/gate/day-frame.mjs`, `scripts/first-open.mjs`), with the switch on: whole.
+- **The finger,** with the processor four times slower: a pull closes after a roll back of 0, 2, 4 and 8 px, also from a prayer scrolled down and back; caught on its way in or out it holds and goes on; it never rises past its top. A phone that is busy for 80 or 120 ms as the thumb lifts closes nothing by itself, 0 times of 40. One move costs 7 to 9 ms of the page's work, and no frame is lost.
+- **Begin on Today,** with the processor four times slower: the next picture comes about 190 ms after the tap, where the page of 121 took about 90 to begin leaving. What waits over Today adds no longer piece of work to it (55 ms against 57), and the longest wait for another tap while it is laid out is 67 ms against 51.
+- **The note on bows** stands whole at five sizes, from 434 by 964 to 360 by 640 and 375 by 667, on six days and Hours.
+- **The words are readable** on all 22 palettes a reader can choose, and axe finds nothing on the page, in the open prayer, at its end, and over Today.
+- **By eye:** Today's opening, the page, the middle and the end, Night sky's end with no star over His face.
+
+- **All unit tests,** with the switch on and with it off: green.
+- **The website,** built from the code with the switch on and no variable set: `scripts/space-walk.mjs` says yes to all of it, and the smoke tests of Prayers pass. The words stand in the page's own HTML.
+
+**Not looked at here:** a real phone, Safari's engine, an export for the iPhone, and `scripts/prayer-ground-walk.mjs`, which is about the light behind the words that this screen does not have.
 
 ## How it is built
 
@@ -159,7 +177,9 @@ The end is `RuleEnd.tsx` as it is, with one quiet way out under it.
 
 ### The one switch
 
-`PRAYER_SCREEN` in `lib/prayers/screen.ts`. Off: the page of today, whole, every Begin as today, no `#begin` in any address, nothing brought in early. Each test below runs both ways. Not proven by December 29, 12:00 UTC: 2.1 goes with it off.
+`PRAYER_SCREEN` in `lib/prayers/screen.ts`. **On since December 28, 2026,** for the apps and the website alike, after the checker's yes. **To take it off again:** build with `NEXT_PUBLIC_PRAYER_SCREEN=0`, or change that one line, and build once more. An app already in a reader's hands keeps what it was built with.
+
+Off: the page of 121, whole, every Begin as it was, no `#begin` in any address, nothing brought in early. The unit tests run both ways, and the walk of the export asks the page which of the two it is.
 
 ### The ground is one part
 
