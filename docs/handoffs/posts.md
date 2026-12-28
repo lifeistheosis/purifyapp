@@ -12,6 +12,7 @@
 
 - **The words and the email:** maybe. "wait till everything is done this will be one of the last steps before we send out the new builds". Nothing in them changes until the final build stands.
 - **The stores:** both, on January 1.
+- **December 28, about 19:03 UTC, on his page:** yes to new store pictures, in the same design and with the same lines; yes to the six story cards; maybe, without a word, to the trailer, so nothing of it is rendered.
 
 ## Open, in order
 
@@ -22,6 +23,7 @@
 | Dec 28 | When the two chants land: their line in the note, then in `also` and the App Store text, and "new chant" comes out of `never` | Posts |
 | Dec 29, first | **Pictures to leave out by eye:** 27 works more are held in Greece or Italy, or nobody knows where, and no script names them until their patch lands after the build. No store picture, card or post shows one: `docs/plans/saints/heritage-list/README.md`, its table, and `files.txt` there. The six story cards are clean as drawn | Posts |
 | Dec 29 | From the final build's export: the pictures again, then the cards, each looked at. The two commands: `docs/plans/v2.1/email-pictures/README.md`. The saints lose the word "New". The English card has no screen in it and stays | Posts |
+| Dec 29, once the final pair's commit is named | **The App Store's sixteen pictures**, one command, and before him again before he uses them: `docs/plans/v2.1/store/README.md`. Its draft sheet is there. Google Play's come after, at his word | Posts |
 | Dec 29 | The words, the email and the cards before him once more, with that build's own pictures, as one of the last steps. The asks `words-2-1`, `email-2-1` and `cards-2-1` are written again that day | Posts |
 | After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
 | Jan 1 | He posts, in the order `node scripts/drop.mjs status` gives, `discord-appstore` among them. The cards' foot names iOS and Android only once Apple serves 2.1 (`foot` in `cards.json`, then draw them again) | Him |
@@ -37,4 +39,4 @@
 - **The prayer rope does not keep its count** once a reader leaves the page. Never write that it keeps your place.
 - **The drafts of `lib/drop/compose.ts`** say a point's name twice when its short line is its name. Read each draft. To be fixed after the build.
 - **St. James is in no picture:** who holds his icon is not on record, and it may be Greece.
-- **The store pictures** (`docs/plans/v1.9/store/`) still show the old Calendar and Discover. New ones are a job of their own, at his word.
+- **The store pictures in use** (`docs/plans/v1.9/store/`) still show the old Calendar, and stay until he puts 2.1's in.
