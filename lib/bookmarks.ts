@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { isNativeClient } from "@/lib/platform/native";
+import { HOUR_STARTS } from "@/lib/prayers/hourNow";
 import { fromBeforeSplit, sharedBefore } from "@/lib/saints/sharedSections";
 import { productHref } from "@/lib/shop/productHref";
 import { addTombstone, dropTombstone } from "@/lib/sync/tombstones";
@@ -195,6 +196,25 @@ export function matches(b: Bookmark, loc: BookmarkLocator): boolean {
 }
 
 /**
+ * The page a prayer's rule is prayed on. Not always /prayers/<rule>: the four
+ * Hours and Compline stand under /prayers/hours/, an akathist under
+ * /prayers/akathists/, by its own name. Until 2.1 a prayer kept from one of
+ * those was sent to /prayers/first-hour, which is no page at all: a 404 on the
+ * website, an empty dark screen in the apps. A bookmark keeps the rule and the
+ * prayer, never the address, so those kept before open right too.
+ *
+ * Said here and not asked of lib/prayers/rules.ts, whose names and
+ * descriptions every chapter of the Bible would then carry;
+ * lib/__tests__/bookmarks.test.ts holds it to the pages there are.
+ */
+const AKATHIST = "akathist-";
+function rulePage(ruleId: string): string {
+ if (HOUR_STARTS.some((h) => h.slug === ruleId)) return `/prayers/hours/${ruleId}`;
+ if (ruleId.startsWith(AKATHIST)) return `/prayers/akathists/${ruleId.slice(AKATHIST.length)}`;
+ return `/prayers/${ruleId}`;
+}
+
+/**
  * Canonical identity key for a bookmark: kind + its locating fields with keys
  * sorted, so two entries that point at the same thing hash identically even if
  * their fields were serialized in a different order (the cause of the duplicate
@@ -220,7 +240,7 @@ export function bookmarkHref(b: Bookmark): string {
  case "writing-section":
  return `/saints/${b.saintSlug}/${b.workSlug}#s${b.sectionN}`;
  case "prayer":
- return `/prayers/${b.ruleId}#${b.prayerId}`;
+ return `${rulePage(b.ruleId)}#${b.prayerId}`;
  case "prayer-rule":
  return b.href;
  case "history-event":

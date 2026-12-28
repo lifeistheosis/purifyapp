@@ -24,15 +24,18 @@ My last app code is `97050be13`: the checker has seen it on its own exports of b
 or the Overseer's word that the walk is done; then the one big export. Nothing else from the checker's "Can wait" goes into
 2.1, and Back to a long text's first part (`../gate-122.md`, 12) stays for after it (`../after.md`).
 
-**Asked of the Overseer, December 28, 16:15 UTC:** the checker's find 14, two old faults, the same on 121. Not begun.
+**The checker's find 14, December 28: the first half is in, the second waits** (the Overseer's word, 16:14 UTC).
 
-- **(a) A prayer kept from an Hour, Compline or the Akathist opens nothing.** `bookmarkHref` (`lib/bookmarks.ts`) builds
-  `/prayers/<rule>#<prayer>`, and those six stand at other addresses. The website answers 404 there today. The mend: ask the
-  list of rules for the address (`getRuleMeta(id)?.href`, as Today does) and name the Akathist, which is not in that list.
-  Small, low risk, and prayers already kept are mended too, since the address is made at the tap.
-- **(b) A missing address with a `#` ends on an empty screen** (`lib/nav/entry.ts`, `components/native/NativeBridge.tsx`).
-  The second load never comes, since the same address with a `#` is only a move inside the page. The mend touches how the app
-  comes up and can be proved only on an export. Advice: (a) in 122, (b) after 2.1.
+- **A prayer kept from one of the four Hours, from Compline or from the Akathist opens at its place from Saved.** The address
+  was made by hand and wrong, `/prayers/<rule>` for all: a 404 on the website, where it is so until the next push, and an
+  empty screen in the apps. Mended in `lib/bookmarks.ts` alone. A bookmark keeps the rule and the prayer, never the address,
+  so those kept before open right too.
+- **Held by** `lib/__tests__/bookmarks.test.ts`: every prayer of every page of prayer, and every kind of thing one can keep,
+  against the lists the pages are built from. Three of its tests fail on the old code.
+- **Seen** at 390 by 844 in Chromium, by touch, on the site's own dev server: one kept the old way from each of the six, and
+  one from the Morning prayers, all open at their place. Types, lint, the unit suite (19,932): clean. **Not run:** an export,
+  the website's build, WebKit, a phone.
+- **An empty screen for any missing address with a `#`** stays as it is in 122 and 43: `../after.md`, its first line.
 
 ## What was run on the named commit, and what was not
 
