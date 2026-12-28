@@ -56,6 +56,15 @@ On a new export, at his phone's measure: `node moves.mjs <web>` (no jump when it
 
 `moves.mjs` still shows 10 to 21 px at a catch: that is the sheet's own way between the tool's two readings. Section 88 reads both in one event: 0. The scripts stand at his measure now, and `flicks.mjs` is new.
 
+**The patron saint's sheet (the fresh checker's find, same day; `2d59c71e2`).** The lag had one more root, with no `:has()` in it: a rule of the website's front page asked for the page's lock by its inline style and ended in a bare `> span`, so whatever changed any inline style restyled every span under it. That list has 2,532 of them. The lock marks the page now (`data-scroll-locked`, `lib/ui/overlay.ts`), and the spans have a name. The front page's mist and title still stand still under a sheet, and go on after it (seen in a browser).
+
+| Its sheet, pulled by the handle, at a quarter | Build 121 | Before this | Now |
+|---|---|---|---|
+| One move of the finger | 321 ms, 7,402 elements | 81 ms, 2,537 | 1.4 ms, 6 |
+| A flick of 60 px in 60 ms, the thumb rolling back 0, 4 and 8 px | comes back, all three | comes back, all three | leaves, all three |
+
+`scripts/lib/dear-selectors.mjs` refuses that kind too, in the source and in the built stylesheet.
+
 **Held by** `cheapHas.test.ts`, `sheetHeld.test.ts` and `export-walk` section 88 (in the gate's `exportwalk-4`). On 121 the section says No in the four places it should.
 
 **What had to stay, looked at**

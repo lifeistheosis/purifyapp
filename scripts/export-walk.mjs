@@ -2206,38 +2206,46 @@ await section(24, async () => {
     await ctx.close();
   }
 });
-// ---- 25. Every glyph in the tab bar at one size (1.6).
-// The six glyphs were drawn at different times and none fills its drawing
-// the same way, so the row was six sizes: the sun small and high, the church
-// tall. The bar now hands each glyph a frame worked out from where its lines
-// really are (lib/ui/tabGlyphFrame.ts). This measures the glyphs as the built
-// app draws them: each one's lines, their thickness included, in the units of
-// a 24-unit drawing. Tall and wide glyphs are 20 along their long side, the
-// two square ones 18, and every one is centred. It also holds the two glyphs
+// ---- 25. The bar's five icons, at one size (1.6; drawn anew in 2.1, note 79).
+// The glyphs were once drawn at different times and the row was six sizes:
+// the sun small and high, the church tall. The five are one set now
+// (components/ui/icons/tab/BarIcon.tsx). This measures them as the built app
+// draws them, their lines' thickness included, in the units of a 24-unit
+// drawing: about 20 along the long side, open or not, and centred. At rest
+// each is one path of strong lines; open, a solid shape. It also holds what
 // the owner asked for on 2026-10-13: the three-bar cross on Discover and
 // praying hands on Prayers.
 await section(25, async () => {
-  console.log("\n25. Every tab glyph at one size");
+  console.log("\n25. The bar's five icons at one size");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const measure = () =>
     page.evaluate(() =>
       [...document.querySelectorAll("[data-tab-label]")].map((label) => {
         const li = label.closest("li");
         const svg = li.querySelector("svg");
-        const box = svg.getBBox();
-        const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") ?? "0 0 24 24").split(" ").map(Number);
-        const scale = 24 / vw;
-        const lines = Number(svg.getAttribute("stroke-width") ?? "1") * scale;
+        const own = Number(svg.getAttribute("stroke-width") ?? "1");
+        let [x0, y0, x1, y1] = [99, 99, -99, -99];
+        for (const shape of svg.querySelectorAll("path")) {
+          const b = shape.getBBox();
+          const edge = shape.getAttribute("stroke") === "none" ? 0 : Number(shape.getAttribute("stroke-width") ?? own) / 2;
+          // The half drawn again as its mirror image, across the middle of the 24.
+          const left = shape.closest("g") ? 24 - b.x - b.width : b.x;
+          [x0, y0, x1, y1] = [Math.min(x0, left - edge), Math.min(y0, b.y - edge), Math.max(x1, left + b.width + edge), Math.max(y1, b.y + b.height + edge)];
+        }
+        const ink = (el) => Number(/^rgba\(.*, ([\d.]+)\)$|\/ ([\d.]+)\)$/.exec(getComputedStyle(el).color)?.slice(1).find(Boolean) ?? "1");
         return {
           tab: label.textContent.trim(),
           lit: li.querySelector("a")?.dataset.tabLink === "lit",
-          w: box.width * scale + lines,
-          h: box.height * scale + lines,
-          lines,
-          // How far the lines' middle is from the middle of the frame, in the same units.
-          off: Math.max(Math.abs(box.x + box.width / 2 - (vx + vw / 2)), Math.abs(box.y + box.height / 2 - (vy + vh / 2))) * scale,
+          w: x1 - x0,
+          h: y1 - y0,
+          lines: own,
+          // How far the drawing's middle is from the middle of its 24.
+          off: Math.max(Math.abs((x0 + x1) / 2 - 12), Math.abs((y0 + y1) / 2 - 12)),
+          size: svg.getBoundingClientRect().width,
+          solid: svg.querySelectorAll('path[fill="currentColor"]').length,
+          weight: getComputedStyle(label).fontWeight,
+          ink: ink(li.querySelector("a")),
           paths: svg.querySelectorAll("path").length,
-          rects: svg.querySelectorAll("rect").length,
           first: svg.querySelector("path")?.getAttribute("d") ?? "",
         };
       }),
@@ -2255,20 +2263,23 @@ await section(25, async () => {
   const long = (g) => Math.max(g.w, g.h);
   const fmt = (n) => n.toFixed(1);
   must(idle.length >= 5 && idle.every((g) => !g.lit), `the bar has ${idle.length} glyphs, each measured idle`);
-  must(
-    idle.every((g) => Math.abs(long(g) - 20) < 0.35 || Math.abs(long(g) - 18) < 0.35),
-    `each is 20 or 18 along its long side, lines included (${idle.map((g) => `${g.tab} ${fmt(g.w)} x ${fmt(g.h)}`).join(", ")})`,
-  );
-  const tall = idle.filter((g) => g.h > g.w * 1.14);
-  must(tall.length >= 2 && Math.max(...tall.map((g) => g.h)) - Math.min(...tall.map((g) => g.h)) < 0.3, `the tall ones stand the same height (${tall.map((g) => `${g.tab} ${fmt(g.h)}`).join(", ")})`);
-  must(idle.every((g) => g.off < 0.3), `and every one is centred in its box (furthest off: ${fmt(Math.max(...idle.map((g) => g.off)))} units)`);
-  const lit = onToday.find((g) => g.lit);
-  must(!!lit && lit.lines > idle[0].lines, `the tab that is open has the thicker lines (${fmt(lit?.lines ?? 0)} against ${fmt(idle[1].lines)})`);
-  const discover = idle.find((g) => g.tab === "Discover");
-  const prayers = idle.find((g) => g.tab === "Prayers");
-  must(!!discover && discover.paths === 4 && discover.first.replace(/\s+/g, " ").startsWith("M12 3.2 V20.4"), "Discover wears the three-bar cross");
-  must(!!prayers && prayers.rects === 2 && prayers.paths >= 8, `Prayers wears the praying hands (${prayers?.paths} lines and ${prayers?.rects} cuffs)`);
-  must(!!prayers && prayers.lines < idle[1].lines + 0.01 && onBible.find((g) => g.tab === "Prayers").lines < 1.1, `whose lines are thin, so they can be told apart (${fmt(prayers?.lines ?? 0)})`);
+  // Each one open: its own page, by way of the bar's own addresses.
+  const opened = [onToday[0], onBible[1]];
+  for (const [i, to] of [[2, "/discover/"], [3, "/prayers/"], [4, "/account/"]]) {
+    await go(page, to);
+    await page.waitForTimeout(1200);
+    opened.push((await measure())[i]);
+  }
+  const say = (all) => all.map((g) => `${g.tab} ${fmt(g.w)} x ${fmt(g.h)}`).join(", ");
+  must([...idle, ...opened].every((g) => long(g) > 19.4 && long(g) < 21 && Math.abs(g.size - 26) < 0.1), `each is about 20 along its long side, lines included (at rest: ${say(idle)}; open: ${say(opened)})`);
+  must([...idle, ...opened].every((g) => g.off < 0.75), `and every one is centred in its box (furthest off: ${fmt(Math.max(...[...idle, ...opened].map((g) => g.off)))} units)`);
+  must(idle.every((g) => g.paths === 1 && g.solid === 0 && g.lines >= 2), `at rest each is one path of strong lines (${idle.map((g) => g.lines).join(", ")})`);
+  must(opened.length === 5 && opened.every((g) => g.lit && (g.solid > 0 || g.lines >= 3)), `open each is a solid shape, the cross a stronger one (${opened.map((g) => (g.solid ? `${g.solid} filled` : `lines of ${g.lines}`)).join(", ")})`);
+  must([...idle, ...opened].every((g) => g.weight === "600") && idle.every((g) => Math.abs(g.ink - 0.7) < 0.02) && opened.every((g) => g.ink === 1), `the words are as strong as the icons, and both take one ink (${idle.map((g) => g.ink).join(", ")} at rest)`);
+  must(idle[2]?.first.startsWith("M12 2.9 V21.1 M9 6.4 H15 M4.8 10.7 H19.2 M8.5 15.4"), "Discover wears the three-bar cross, its lower bar falling to the right");
+  must(idle[3]?.first.startsWith("M12 5.5 C12 4") && opened[3]?.paths === 4, "Prayers wears the praying hands, open two solid hands with their cuffs");
+  await go(page, "/");
+  await page.waitForTimeout(600);
 
   // Five tabs (the owner's yes of 2026-10-13). Shop and Chat are tiles on
   // Discover, You is back, and the bar still lights a tab wherever a

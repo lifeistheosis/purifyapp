@@ -3800,7 +3800,8 @@ html.is-native body {
 }
 /* Out of sight, or with the welcome or a sheet over the page (lib/ui/overlay.ts, lockBodyScroll), both stand still. */
 :is(.mist-hero-mist, .mist-hero h1)[data-away] span,
-html[style*="overflow: hidden"] :is(.mist-hero-mist, .front-turns) > span {
+html[data-scroll-locked] .mist-hero-mist > [data-layer],
+html[data-scroll-locked] .front-turns > .front-turn {
  animation-play-state: paused;
 }
 /* Light: the bar is light there and its words dark, so the picture begins under it and keeps its own night. */

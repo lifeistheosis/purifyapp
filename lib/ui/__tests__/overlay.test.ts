@@ -14,17 +14,18 @@
 // so rather than pull in jsdom for one file we stub the only things the
 // module touches: the two elements' style.overflow and document.body.dataset.
 
+import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeEach } from "vitest";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 
 type Stub = {
-  documentElement: { style: { overflow: string } };
+  documentElement: { style: { overflow: string }; dataset: Record<string, string> };
   body: { style: { overflow: string }; dataset: Record<string, string> };
 };
 
 function installDocumentStub() {
   (globalThis as unknown as { document: Stub }).document = {
-    documentElement: { style: { overflow: "" } },
+    documentElement: { style: { overflow: "" }, dataset: {} },
     body: { style: { overflow: "" }, dataset: {} },
   };
 }
@@ -63,6 +64,21 @@ describe("counted page scroll lock", () => {
     expect(overflow()).toBe("hidden"); // B still open
     unlockBodyScroll(); // B closes
     expect(overflow()).toBe("");
+  });
+
+  it("marks the page locked for the stylesheet, as long as the lock itself", () => {
+    // Asked for the inline style instead, one rule restyled every span under a sheet at each move of the finger.
+    const marked = () => "scrollLocked" in doc().documentElement.dataset;
+    lockBodyScroll();
+    lockBodyScroll();
+    unlockBodyScroll();
+    expect(marked()).toBe(true);
+    unlockBodyScroll();
+    expect(marked()).toBe(false);
+    unlockBodyScroll();
+    expect(marked()).toBe(false);
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/html\[data-scroll-locked\] \.mist-hero-mist > \[data-layer\],\s*html\[data-scroll-locked\] \.front-turns > \.front-turn \{\s*animation-play-state: paused;/);
   });
 
   it("does not strand the page locked when overlays close out of order", () => {
