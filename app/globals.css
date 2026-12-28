@@ -15504,7 +15504,7 @@ html:is([data-look], [data-candle-season]) body > .bg-night.min-h-screen {
    The dock's own fade steps aside for it. Night sky has stars and no foot;
    Linen's sign is its rule. */
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
- --foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-raise, 0px));
+ --foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-raise, 0px));
  --foot-rise: calc(var(--foot-clear) - var(--foot-solid));
  content: "";
  position: fixed;
@@ -15550,7 +15550,7 @@ html[data-look]:has(.rope-page) body::after {
  initial-value: 0px;
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]):has([data-running-line][data-open]) body::after {
- --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-solid)));
+ --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-up, 0px) - var(--foot-solid)));
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
  transition: --foot-raise 300ms var(--ease-house);
@@ -15584,19 +15584,37 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
    lengths. Up to a phone's width, where the foot is drawn (600px, below). */
 @media (max-width: 599.98px) {
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
  }
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb[data-foot-bar] {
   z-index: 36;
  }
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
  }
  html.is-native.has-text-pill[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
  }
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body > .min-h-screen:not(:has(.safe-pb)) {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-clear));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear));
+ }
+}
+
+/* A picture that stood whole on the tab bar stands on it still (2026-12-28). The bar grew that night, and took the lowest
+   berries of 2026 Christmas and half of Roses' pink rose. In the apps their pictures stand higher by what it took: the
+   line and the row were 57px until then. Their foot and a page's room go up by the same. No other look had anything whole
+   that the bar now cuts: their cones, sprigs and stones ran under it before, and Athos stands clear of it.
+   The garland hangs free, so nothing shows where the bar steps away. The roses run off their picture's
+   foot, so their stems go soft into its own paper there, and the cut is never a line. The website has no bar and stays. */
+@media (max-width: 599.98px) {
+ html.is-native:is([data-look="christmas2026"], [data-look="rose"]) {
+  --foot-up: max(0px, calc(var(--tab-bar-h) - 57px));
+ }
+ html.is-native[data-look="christmas2026"] {
+  --room: var(--scene-christmas) center bottom var(--foot-up) / 100% auto no-repeat, #f8fafc;
+ }
+ html.is-native[data-look="rose"] {
+  --room: linear-gradient(to top, #ddd5c8 var(--foot-up), rgb(221 213 200 / 0.74) calc(var(--foot-up) + 12px), rgb(221 213 200 / 0.26) calc(var(--foot-up) + 28px), rgb(221 213 200 / 0) calc(var(--foot-up) + 40px)), var(--room-rose) center bottom var(--foot-up) / cover no-repeat;
  }
 }
 
@@ -15955,7 +15973,8 @@ html[data-look="forest"] {
 
    The foot is taller than most looks' (as the Holy Mountain's is), so the
    garland's berries stand clear of the tab bar: the picture is 194px on a
-   phone, under 72 percent of 270 (scripts/scene-check.mjs). */
+   phone, and in the apps it stands higher by what the bar has grown (--foot-up,
+   above; scripts/scene-check.mjs). */
 html[data-look="christmas2026"] {
  --color-night: #f8fafc;
  --color-night-soft: #f1f6f2;

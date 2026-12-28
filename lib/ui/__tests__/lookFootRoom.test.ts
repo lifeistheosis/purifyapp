@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import sharp from "sharp";
+
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { lookFoot } from "@/scripts/lib/look-foot.mjs";
 
 /**
  * A page ends above its look's foot (app/globals.css, "The page ends above
@@ -79,6 +82,41 @@ describe("the foot's own lengths", () => {
   });
 });
 
+describe("a picture that stood whole on the tab bar", () => {
+  // The bar grew from 57 to 80 (65 on an iPhone) on 2026-12-28, and took the garland's lowest berries and half of Roses'
+  // pink rose. Seen on every look, build 121 beside: nothing else that stood whole is cut.
+  const at = css.indexOf("@media (max-width: 599.98px) {\n html.is-native:is(");
+  const block = css.slice(at, css.indexOf("\n}\n", at));
+
+  it("stands higher in the apps by what the bar took, with its foot and the page's room, and never on the website", () => {
+    expect(at).toBeGreaterThan(-1);
+    expect(block).toContain('html.is-native:is([data-look="christmas2026"], [data-look="rose"]) {\n  --foot-up: max(0px, calc(var(--tab-bar-h) - 57px));');
+    expect(block).toContain('html.is-native[data-look="christmas2026"] {\n  --room: var(--scene-christmas) center bottom var(--foot-up) / 100% auto no-repeat, #f8fafc;');
+    expect(block).toContain("var(--room-rose) center bottom var(--foot-up) / cover no-repeat;");
+    // Set nowhere else: where there is no bar it is 0.
+    expect(css.match(/--foot-up:/g)).toHaveLength(1);
+    expect(lookFoot(css, "christmas2026")).toEqual({ begins: 243, quarter: 23 + (170 + 220) / 2 });
+    expect(lookFoot(css, "athos")).toEqual({ begins: 256, quarter: (152 + 256) / 2 });
+    expect(lookFoot(css, "linen")).toBeNull();
+    // The quarter is the mask's own stop, half way up its fade.
+    expect(body(`${WITH_FOOT} body::after`)).toContain("rgb(0 0 0 / 0.25) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.5)");
+  });
+
+  it("shows no straight cut where the bar steps away: the garland hangs free, and the roses go soft into their paper", async () => {
+    const { data, info } = await sharp("public/themes/christmas-2026.webp").ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let most = 0;
+    for (let i = (info.height - 16) * info.width * 4 + 3; i < data.length; i += 4) most = Math.max(most, data[i]);
+    expect(most).toBe(0);
+    // Its paper at the foot, between the two stems.
+    const strip = await sharp("public/themes/rose-room.webp").extract({ left: 440, top: 2297, width: 200, height: 40 }).removeAlpha().raw().toBuffer();
+    const paper = [0, 1, 2].map((c) => strip.filter((_, i) => i % 3 === c).reduce((sum, v) => sum + v, 0) / (strip.length / 3));
+    const soft = /--room: linear-gradient\(to top, #([0-9a-f]{6}) var\(--foot-up\), rgb\((\d+) (\d+) (\d+) \/ /.exec(block)!;
+    const hex = [0, 2, 4].map((i) => parseInt(soft[1].slice(i, i + 2), 16));
+    expect(hex).toEqual(soft.slice(2, 5).map(Number));
+    hex.forEach((v, i) => expect(Math.abs(v - paper[i])).toBeLessThan(3));
+  });
+});
+
 describe("the room under a page on a look with a foot", () => {
   const phone = css.slice(css.indexOf(`@media (max-width: 599.98px) {\n html.is-native[data-look]:not(${NO_FOOT}) .safe-pb:not([data-foot-bar]) {`));
 
@@ -87,14 +125,14 @@ describe("the room under a page on a look with a foot", () => {
     const reader = /padding-bottom:\s*([^;]+);/.exec(body("html.is-native .safe-pb-reader"))?.[1];
     expect(frame).toBe("calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h))");
     expect(reader).toBeTruthy();
-    const foot = "calc(var(--inset-bottom) + var(--foot-clear))";
+    const foot = "calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear))";
     // The frame's sum is written again inside max(): if the frame's rule changes, this fails until the look's does too.
     expect(body(`html.is-native[data-look]:not(${NO_FOOT}) .safe-pb:not([data-foot-bar])`)).toBe(`padding-bottom: max(${frame}, ${foot});`);
     expect(body(`html.is-native[data-look]:not(${NO_FOOT}) .safe-pb-reader`)).toBe(`padding-bottom: max(${reader}, ${foot});`);
   });
 
   it("is the foot's height under the sign-in pages, which stand outside the frame", () => {
-    expect(body(`${WITH_FOOT} body > .min-h-screen:not(:has(.safe-pb))`)).toBe("padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-clear));");
+    expect(body(`${WITH_FOOT} body > .min-h-screen:not(:has(.safe-pb))`)).toBe("padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear));");
     // That rule is for a shell with no frame inside it, and the sign-in pages' shell is one.
     const auth = readFileSync("app/(auth)/layout.tsx", "utf8");
     expect(auth).toContain('<div className="min-h-screen flex flex-col bg-night">');

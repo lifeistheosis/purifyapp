@@ -115,3 +115,20 @@ Measured in his picture, theirs are drawn with lines of 2 points, ours with 1.1,
 **Looked at,** laid over build 121 at his phone's measure, with the bar at 80: all five tabs, each open; Light and 2026 Christmas; an iPhone at 65; 320 by 640. The five words in semibold at 13, by the bar's own rule in 21 languages: at 434 every row stands at 13, at 393 all but Greek (12), at 360 all but Greek (11), Hungarian and Romanian (12), a quarter to half a point under medium. At 320 Greek asks for 9.7 and gets the floor of 10, so its two longest words come a little nearer to each other. **Not looked at:** larger letters, tablets, the small dot on Discover beside the new cross. **Risk:** small; the front page's phones and the store's pictures are taken again after it, as they are for the bar's size.
 
 **As built, `aa5499322`:** `icons/as-built.jpg`, from the Android export. `components/ui/icons/tab/BarIcon.tsx` draws them, `lib/ui/__tests__/tabIcons.test.ts` holds them to `icons.mjs` path for path, and section 25 of the walk measures them in the app: 19.5 to 20.8 of 24 along the long side, open or not, each centred to 0.4. `tabGlyphFrame` and its test are gone from the code (git keeps them). Looked at there: the five tabs, each open; Light, 2026 Christmas, Jordan and Athos; an iPhone's 65, laid on by its CSS; Greek at 320, Hungarian at 360, Arabic (the row turns, the cross does not); letters at 1.3 and 1.5; a tablet both ways and a phone on its side; the small dot on Discover, at rest, open and in Light: it stands clear of the cross. No word is cut in 441 rows (21 languages, seven widths, three sizes of letters), the nearest two stand 5.4 px apart as before, and 125 rows are a quarter to half a point smaller. **Not looked at:** a real phone, and the iPhone's own engine.
+
+## What stood whole on the bar stands whole on it still (December 28)
+
+The bar grew by 23 px on Android and 8 on an iPhone, and it stands over the picture at a look's foot. Every look was seen
+at his 434 by 964, build 121 beside (`foot.jpg`). Two had something whole that the taller bar cut: **2026 Christmas**, its
+lowest berries, and **Roses**, half of the pink rose. In the apps their pictures, the fade over the words and the room
+under a page go up by what the bar grew (`--foot-up`, `app/globals.css`), so each shows what it showed in 121. The rest
+stay: Athos stands clear of the bar, and the cones, the lavender, the olive and the stones ran under it before. The website
+has no bar and is as it was.
+
+Where the bar steps away: the garland hangs free and is simply higher. The roses run off their picture's foot, so their
+stems go soft into its own paper there; laid with the same picture underneath they showed a broken line, so that was let go.
+
+`scripts/scene-check.mjs` said No to 2026 Christmas before this too: it took "a quarter drawn" for 72 percent of the
+foot's height, and the garland's foot is whole to its leaves' tips since build 108. It reads the fade's own half way now
+(`scripts/lib/look-foot.mjs`), and all fifteen looks pass. The words' walk (`last-words-walk`, 200 screens on the two) found
+nothing in the foot but the rope's page, where the foot is not drawn.
