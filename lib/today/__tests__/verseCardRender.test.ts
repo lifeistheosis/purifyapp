@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 // The Verse of the Day card as the server writes it (1.8, the owner's pick B
-// of round 10, "The light"): the light behind the words, the lit cross, the
+// of round 10), on the page's one flat ground (2.1): the cross, the
 // card's name with the reading the verse is from, the whole verse, its
 // reference, and three round actions: Save, Listen (only where the chapter
 // has a recording) and Share, with the card's other ways on a small "•••"
@@ -52,10 +52,11 @@ function card(entry: VerseOfDayEntry): string {
 const actions = (out: string) => [...out.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
 
 describe("the Verse of the Day card", () => {
-  it("is the light: the card, its light, the lit cross, and the reading it is from", () => {
+  it("is flat: the cross with no light, and the reading it is from", () => {
     const out = card(LUKE);
-    expect(out).toContain("verse-light");
-    expect(out).toContain("verse-cross-lit");
+    // His rule "No spotlight, no glow": nothing before the cross, nothing on it.
+    expect(out).toMatch(/^<article[^>]*><div class="relative"><span aria-hidden="true" class="inline-flex text-paper"><svg/);
+    expect(out).not.toMatch(/verse-light|-lit\b|radial-gradient/);
     expect(out).toContain(`${html(en["today.verseOfDay"])}<!-- --> · ${html(en["bible.kindGospelLong"])}`);
     // No gold, no yellow: the card's ink is the page's own.
     expect(out).not.toMatch(/text-gold|#c1272d|amber|yellow/);

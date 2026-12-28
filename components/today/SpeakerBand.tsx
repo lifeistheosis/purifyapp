@@ -30,7 +30,7 @@ type Props = {
   who?: string | null;
   /** The line every quotation wears, opening the words where they stand. */
   cite: ShownCite | null;
-  /** His face, or null for the lit cross. */
+  /** His face, or null for the cross. */
   face: QuoteFace | null;
   /** Share as a picture. */
   onShare: () => void;
@@ -46,7 +46,7 @@ type Props = {
  * beside them on the side he looks from (lib/today/saintFaces.ts, standsOn),
  * the source line that opens the words where they stand, and the share mark
  * that makes the picture. A speaker with no face the app may show keeps the
- * band, with the lit cross where he would stand and the words across it,
+ * band, with the cross where he would stand and the words across it,
  * never a stand-in face.
  *
  * The quote is a card worth sharing, as the owner asks of every quote: Share
@@ -105,7 +105,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
         ) : (
           <span className="flex items-center gap-[9px] pe-10">
-            <span aria-hidden data-band-cross="" className="verse-cross-lit inline-flex text-paper">
+            <span aria-hidden data-band-cross="" className="inline-flex text-paper">
               <Cross size={20} />
             </span>
             <span className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>

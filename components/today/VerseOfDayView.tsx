@@ -30,11 +30,11 @@ const KIND_KEY = { gospel: "bible.kindGospelLong", epistle: "bible.kindEpistleLo
  * `table` is a date-keyed window produced by the parent. See
  * lib/today/verseOfDay.ts for why it is a window rather than one entry.
  *
- * 1.8, the owner's pick B of round 10, "The light"
- * (Homebase/boards/purify-master/r18/choose/10-verse-of-the-day.png): a card
- * with the icon's light behind the words, a soft white at its top, the
- * three-bar cross lit over them, "Verse of the Day" with the reading it is
- * from, the whole verse in the reading serif in the middle, its reference,
+ * 1.8, the owner's pick B of round 10
+ * (Homebase/boards/purify-master/r18/choose/10-verse-of-the-day.png), on the
+ * page's one flat ground since 2.1: the soft light behind the words and round
+ * the cross is off, by his rule "No spotlight, no glow". The three-bar cross
+ * over the words, "Verse of the Day" with the reading it is from, the whole verse in the reading serif in the middle, its reference,
  * and three round actions (VerseCardActions). The verse is never cut short:
  * a long one makes the card taller. A tap on the verse or its reference
  * still opens the chapter, as it has since 1.7.
@@ -86,10 +86,8 @@ export function VerseOfDayView({
 
   return (
     <article className="relative px-1 pb-2 pt-4 text-center">
-      {/* The icon's light, behind the words. */}
-      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
       <div className="relative">
-        <span aria-hidden className="verse-cross-lit inline-flex text-paper">
+        <span aria-hidden className="inline-flex text-paper">
           <Cross size={24} />
         </span>
         {/* The inline font is not a style preference: globals.css sets

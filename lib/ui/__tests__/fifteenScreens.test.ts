@@ -177,7 +177,7 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
   // The four looks are dark ones (no reading mode under them), so a rule for
   // the light looks never reached them: the export of the round read the
   // same 4.31 to 4.47:1 again (Updates 33).
-  it("lifts the verse to learn's head on the four dark looks where it read under 4.5:1, over the verse's light", () => {
+  it("lifts the verse to learn's head on the four dark looks where it read under 4.5:1", () => {
     const card = read("components/today/RememberCard.tsx");
     expect(card).toContain('className="remember-head font-sans text-[13px] font-semibold text-paper/60"');
     expect(card).toContain('<span className="text-paper/45"> · {t("plus.badge")}</span>');

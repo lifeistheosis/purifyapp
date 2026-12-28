@@ -1143,12 +1143,23 @@ await section(16, async () => {
 // Two things for the reader who is new, or who wants to send a verse to
 // someone. Start here is seven doors to screens the app already has, so the
 // check is that there are seven and that the first one opens. The Verse of
-// the Day is the owner's pick B of round 10, "The light": the whole verse and
+// the Day is the owner's pick B of round 10, flat since 2.1: the whole verse and
 // three round actions, Save, Listen (only where the chapter has a recording)
 // and Share, with a small ••• beside them. Share opens the verse picture's
 // sheet (his "mix of A and B" of round 11): the picture drawn on the phone,
 // its Look, Words and Size. With no share sheet in this browser Save
 // downloads it, and what comes out has to be a real PNG of the size chosen.
+/**
+ * What draws a light over a verse's card, by its computed style: a pool behind
+ * it, a halo round a mark, a glow round its words ("No spotlight, no glow").
+ */
+const litIn = (root) =>
+  [root, ...root.querySelectorAll("*")]
+    .filter((el) => {
+      const s = getComputedStyle(el);
+      return s.backgroundImage.includes("radial-gradient") || s.filter.includes("drop-shadow") || s.textShadow !== "none";
+    })
+    .map((el) => el.getAttribute("class") || el.tagName.toLowerCase());
 await section(17, async () => {
   console.log("\n17. Start here, and a verse as a picture");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
@@ -1196,6 +1207,8 @@ await section(17, async () => {
       clamped: !!a.querySelector("[class*='line-clamp']"),
     }))
     .catch(() => ({ actions: [], href: "", clamped: true }));
+  const glow = await card.evaluate(litIn).catch(() => ["no card"]);
+  must(glow.length === 0, `the verse card stands on the page's flat ground, no light behind it or round its cross (${glow.join("; ") || "none"})`);
   const [, vodBook, vodChapter] = /^\/bible\/([a-z0-9-]+)\/(\d+)/.exec(seen.href) ?? [];
   const heard = recorded.includes(`${vodBook}/${vodChapter}`);
   const wantActions = [en["common.save"], ...(heard ? [en["readAloud.listen"]] : []), en["common.share"], en["today.verse.moreActions"]];
@@ -3180,13 +3193,14 @@ await section(46, async () => {
       const card = document.querySelector("[data-you-verse] .lm-card");
       return {
         text: (document.querySelector("[data-you-verse]")?.textContent ?? "").replace(/\s+/g, " "),
-        flat: !!document.querySelector("[data-you-verse] .lm-card svg") && !document.querySelector("[data-you-verse] :is(.verse-cross-lit, .verse-light)"),
+        flat: !!document.querySelector("[data-you-verse] .lm-card svg"),
         oneBar: !!learn && !!share && learn.parentElement === share.parentElement && Math.abs(box(learn).top - box(share).top) < 1 && box(share).bottom <= box(card).bottom + 1,
         learn: (learn?.textContent ?? "").replace(/\s+/g, " ").trim(),
         share: (share?.textContent ?? "").trim(),
       };
     });
-    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat, "the verse kept, on one flat ground: the cross over it, with no light");
+    const lit = await page.locator("[data-you-verse]").first().evaluate(litIn).catch(() => ["no card"]);
+    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat && lit.length === 0, `the verse kept, on one flat ground: the cross over it, with no light (${lit.join("; ") || "none"})`);
     must(verse.oneBar && verse.learn.endsWith(en["you.verse.learn"]) && verse.learn.startsWith("FG") && verse.share === en["common.share"], `Learn by heart and Share are one bar at its foot ("${verse.learn}" | "${verse.share}")`);
     await page.screenshot({ path: path.join(SHOTS, "you-verse-and-kept.png") });
     const shelf = await page.evaluate(() => {
