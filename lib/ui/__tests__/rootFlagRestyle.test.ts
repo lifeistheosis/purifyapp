@@ -164,6 +164,8 @@ const IN_NO_FOOT_BAR: Record<string, string> = {
   "[data-launch-frame]": "the launch picture over the whole screen, before the app is drawn",
   "[data-launch-stage]": "the launch picture over the whole screen, before the app is drawn",
   ".chant-in-bar": "the chant control in the top bar's plates (components/player/ChantInBar.tsx, drawn by MobileTopBar)",
+  ".prayer-screen[data-open]": "the prayer's own screen over the whole phone (components/prayers/screen/PrayerScreen.tsx); it goes over the bars",
+  ".prayer-screen": "the same, on paper and where no script runs, where it stands in the page",
   "[data-print-part]": "a printed part and what is in it, in print only",
 };
 

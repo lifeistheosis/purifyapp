@@ -6,7 +6,8 @@ them is made up (`../../desktop/made-up-house/`).
 **To run them again.** They stand on the last gates' `app.mjs`, which opens an export as the Android or the iPhone shell does. Put
 `../../gate-final/checks` at `/home/user/checks`, this folder at `/home/user/122`, start the made-up house as its README says and serve a
 website against it on port 3100, cut the exports with `scripts/gate/export.mjs`, then `APP_OUT=<an export> TAG=<a name> node <script>`.
-`SHOT=1` keeps pictures, `READER=<a made-up reader>` signs one in.
+`SHOT=1` keeps pictures, `READER=<a made-up reader>` signs one in, `LESS=1` turns the app's own motion off (inside the phone apps the phone's
+"reduce motion" counts for nothing).
 
 **The thumb** (`lib.mjs`, `Thumb`) is what these add. It rolls back as it lifts (`up(4)`), it trembles while it is held (`hold`), and it keeps
 its own time: a script's finger that waits for each answer is slowed by a heavy page, and its flick is no flick (`WAITS=1` brings that one back).
@@ -83,6 +84,11 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `beginfoot.mjs`, `small2.mjs`, `iphoneshots.mjs` | Small looks: Today's "Begin" over a look's foot on five phones; a word in its tile and how far a short page scrolls; pictures of an iPhone's size in the repository |
 | `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
 | `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
+| `praymap.mjs <file> [part of an address]`, `praysame.mjs <file> <file>` | Every page of prayer as numbers: its HTML, each line's place, what is lit, clicked and counted all the way down, Begin by a thumb, each press of Space; then two builds held against each other |
+| `landmap.mjs <file>`, `landsame.mjs <file> <file> [px]`, `verseway.mjs <address>` | Where a verse, a paragraph, a canon, a council's and an event's contents land, and the running line down long pages; two builds held against each other; one landing frame by frame |
+| `savedprayer.mjs`, `savedafter.mjs`, `deadhash.mjs` | A prayer saved from each kind of page, then opened from Saved, second by second; an address the app holds no page for, with a # in it and without |
+| `burst.mjs <sheet> <times> <busy:ms, shot or none> [up, half]`, `vanish.mjs <sheet> <times>` | A sheet let go while the app is busy: the last moves are heard at once, and a roll of 4 px may count as a flick |
+| `begindoors.mjs [part of a name]` | Every place that says Begin, tapped: what stands on the screen then, whether a second Begin does, and the movement frame by frame |
 
 `../logs.tar.xz` holds what each of these said, so far as it was kept (packed again December 28, 14:21 UTC: `m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); it is packed once more when the word is given.
 

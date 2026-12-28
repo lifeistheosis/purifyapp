@@ -122,6 +122,16 @@ describe("whose press it is", () => {
     }
   });
 
+  it("is the prayer's own in the screen it stands in, and in no other window (2.1, note 83)", () => {
+    const own = {} as Element;
+    const inside = { closest: (selector: string) => (selector.split(", ").includes('[role="dialog"]') ? own : null) };
+    expect(spaceIsThePages(inside, own)).toBe(true);
+    expect(spaceIsThePages(inside, {} as Element)).toBe(false);
+    expect(spaceIsThePages(inside)).toBe(false);
+    // A button in it is still a button.
+    expect(spaceIsThePages(el("button"), own)).toBe(false);
+  });
+
   it("is the page's everywhere else, a prayer's name that was given the focus included", () => {
     expect(spaceIsThePages(null)).toBe(true);
     expect(spaceIsThePages(el("body"))).toBe(true);
@@ -133,7 +143,9 @@ describe("the prayer pages", () => {
   const hook = read("components/prayers/service/useSpaceKey.ts");
 
   it("hear it, all of them: every rule is read in the one reader", () => {
-    expect(read("components/prayers/PrayerRuleReader.tsx")).toMatch(/\n {2}useSpaceKey\(article\);/);
+    expect(read("components/prayers/PrayerRuleReader.tsx")).toMatch(/\n {2}useSpaceKey\(article, page\);/);
+    // And in its own screen, only while it is open (2.1, note 83).
+    expect(read("components/prayers/screen/PrayerScreen.tsx")).toMatch(/\n {2}useSpaceKey\(article, up \? scroll : null\);/);
   });
 
   it("move as Begin moves them, with no glide where motion is off, and never run on under a key held down", () => {
@@ -146,7 +158,7 @@ describe("the prayer pages", () => {
     expect(hook).toMatch(/if \(e\.key !== " " && scrollsPage\(e\.key, .*\)\) letGo\(\);/);
     // An open window takes the press, but the one that holds the words: the prayer's own screen (2.1, note 83).
     expect(hook).toMatch(/\[aria-modal="true"\]/);
-    expect(hook).toMatch(/\.some\(\(open\) => !open\.contains\(words\)\)/);
+    expect(hook).toMatch(/\.some\(\(open\) => !words \|\| !open\.contains\(words\)\)/);
     expect(hook).toMatch(/e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey/);
   });
 

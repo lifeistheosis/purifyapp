@@ -222,12 +222,16 @@ describe("the page, as it is written", () => {
 
   it("keeps the verse at the reading place lit, with or without motion's say", () => {
     const reader = code("components/prayers/PrayerRuleReader.tsx");
-    expect(reader).toContain("useLitLine(article);");
+    // The page's own scroll, or the screen's, where the prayer stands in one (2.1, note 83).
+    expect(reader).toContain("const page = PRAYER_SCREEN ? null : PAGE_SCROLL;");
+    expect(reader).toContain("useLitLine(article, page);");
+    expect(code("components/prayers/screen/PrayerScreen.tsx")).toContain("useLitLine(article, scroll);");
   });
 
   it("counts a passed prayer as prayed, read from the store at the moment, the names with the wall's", () => {
     const reader = code("components/prayers/PrayerRuleReader.tsx");
-    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated });");
+    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated, scroll: page });");
+    expect(code("components/prayers/screen/PrayerScreen.tsx")).toContain("usePassedSteps(article, onPassed, { ready, scroll: up ? scroll : null });");
     const fn = reader.slice(reader.indexOf("function passed(id: string)"), reader.indexOf("usePassedSteps(article"));
     expect(fn).toContain("const now = new Set(readSnap(rule.id).done);");
     expect(fn).toContain("persist(now);");

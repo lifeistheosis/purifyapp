@@ -1,0 +1,8 @@
+// deadhash.mjs : an address the app holds no page for, reached by a link on a page: without a # and with one; and a page it holds, with a # that names nothing. What stands on the screen after 9 s
+import { his, launch, sleep } from "./lib.mjs"; const b = await launch(); const tag = process.env.TAG ?? "new";
+for (const [name, to] of [["no page, no #", "/history/no-such-day/"], ["no page, with a #", "/history/no-such-day/#place"], ["a page, a # that names nothing", "/prayers/morning/#no-such-prayer"], ["a work that is gone, at its part", "/saints/athanasius-the-great/no-such-work/#s3"], ["Saved, an Hour's prayer", "/prayers/first-hour/#trisagion"]]) {
+  const a = await his(b, "/saved/", { wait: 1500 }); const { page } = a;
+  await page.evaluate((to) => { const n = window.next?.router; if (n?.push) n.push(to); else { const l = document.createElement("a"); l.href = to; document.body.append(l); l.click(); } }, to); await sleep(9000);
+  const s = await page.evaluate(() => { const vis = [...document.querySelectorAll("a, button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden"; }).length; return { at: location.pathname + location.hash, h1: document.querySelector("h1")?.textContent?.trim().slice(0, 40) ?? null, doors: vis, words: (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 60) }; });
+  console.log(`${s.words.length > 10 && s.doors > 2 ? "ok " : "NO "} ${tag} ${name}: ${to} ends at ${s.at}, ${s.doors} things to tap, "${s.words}"; documents asked: ${a.log.documents.length}`); await a.ctx.close(); }
+await b.close();

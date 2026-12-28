@@ -15,7 +15,8 @@ fs.mkdirSync(PICS, { recursive: true });
 /** One page of the app on his phone. `o` as openApp's, with top, foot, slow (the processor, times slower), wait. */
 export async function his(b, path, o = {}) {
   const { top = HIS.top, foot = HIS.foot, slow = 1, wait = 1800, w = HIS.w, h = HIS.h, reduce = false, ...rest } = o;
-  const a = await openApp(b, { w, h, reduce, ...rest });
+  // Inside the phone apps the system's "reduce motion" counts for nothing (lib/ui/motionPreference.ts): the app's own setting does.
+  const a = await openApp(b, { w, h, reduce, ...rest, store: { ...(reduce || process.env.LESS ? { "purify.motion": "off" } : {}), ...(rest.store ?? {}) } });
   await a.cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
   await go(a.page, path);
   await a.page.waitForTimeout(wait);

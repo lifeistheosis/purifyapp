@@ -151,14 +151,15 @@ describe("a prayer page", () => {
     expect(step).not.toContain('t("prayers.reader.markPrayed")');
     expect(reader).not.toContain("data-amen");
     expect(reader).not.toContain('t("community.respond.amen")');
-    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated });");
+    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated, scroll: page });");
     const end = code("components/prayers/service/RuleEnd.tsx");
     expect(end).toContain('t("prayers.reader.complete")');
     // Reset beside the day's mark at the head, not under the end (the fifty, 7).
     expect(end).not.toContain('t("prayers.rope.reset")');
     // The names go with the rule as they are passed, and the end says the wall's names leave now.
     expect(reader).toContain("markWallPrayed(list, wallIds)");
-    expect(reader).toContain('wallLeft={commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null}');
+    expect(reader).toContain('const wallLeft = commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null;');
+    expect(reader).toContain("wallLeft={wallLeft}");
     expect(reader).toContain("writeTodayDone(rule.id");
     expect(reader).toContain("markRuleCompletedToday(rule.id)");
     expect(reader).toContain("softTick()");
