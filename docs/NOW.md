@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-28, 01:44 UTC.
+One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-28, 02:09 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **The website has the fixes** since 22:20 UTC, December 27 (`docs/plans/v2.1/with-everything/website-live.md`). **The last checker said yes to the apps** (`docs/plans/v2.1/gate-2-1-last.md`): Android 121 and the iPhone's 42 are being made, at his word of 21:03 UTC. Builds 119 and 41 wait as the safety net | Updates |
+| Dec 28 | **The website has the fixes** since 22:20 UTC, December 27 (`docs/plans/v2.1/with-everything/website-live.md`). **The last checker said yes to the apps** (`docs/plans/v2.1/gate-2-1-last.md`): Android 121 is with him, the iPhone's 42 with Apple, at his word of 21:03 UTC. 119 and 41 wait as the safety net | Updates |
 | Dec 29 | He walks 121 and 42 (`docs/PHONE-WALK.md`). 2.1's pictures and words from them. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores, December 30 in the morning at the latest | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
