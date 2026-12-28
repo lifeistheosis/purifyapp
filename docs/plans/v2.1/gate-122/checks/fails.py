@@ -8,7 +8,7 @@ def text(run,w):
         t+=open(f,encoding='utf-8',errors='replace').read()+'\n'
     return re.sub(r'\x1b\[[0-9;]*m','',t).splitlines()
 def key(l): return re.sub(r'\d+(\.\d+)?','#',l.strip())[:120]
-def no(ls): return [l for l in ls if re.search(r'^\s*(FAIL|NO)\b',l) or re.search(r'the switch into it: (cut|blank|jump)',l)]
+def no(ls): return [l for l in ls if re.search(r'^\s*(FAIL|NO)\b|: FAIL ',l) or re.search(r'the switch into it: (cut|blank|jump)',l)]
 walks=sorted(d for d in os.listdir(B+R) if os.path.isdir(B+R+'/'+d) and d not in('export','selftest'))
 tot=0
 for w in walks:
