@@ -12,9 +12,9 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, read to their end (below): nothing to mend. No app code goes on the branch until the checker has answered |
-| 5. The checker | At work. The website: yes, and live. The apps: its answer on this commit is awaited |
-| 6. The store's builds | After the yes: Android 121 (`publish` on), then the iPhone's 42 (`inputs[build_number]=42`, `pack` on) |
+| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, read to their end (below): nothing to mend. No app code goes on the branch until 2.1 is with the stores, but a mend from his walk and, at his yes, the fasts of January |
+| 5. The checker | **Yes to the apps**, December 28, 01:38 UTC, on that commit alone: `../gate-2-1-last.md`. The website: yes, and live |
+| 6. The store's builds | **Both made and read,** December 28: Android 121 (`../build-121.md`, run 52203809064) and the iPhone's 42 (`../build-42.md`, run 52203931727, with App Store Connect). Google's three numbers in 121 are 48.9, 49.5 and 49.3, each over 25. Neither is submitted. Next: he walks them |
 
 ## What was run on the named commit, and what was not
 
@@ -47,6 +47,8 @@ have lines that say No, and none is a fault of this build.
     five walks each: that one is over the limit once, this one every time. The new page stands at the same moment in both,
     0.40 to 0.45 s after the tap; in this one the old page begins to leave 0.05 to 0.07 s sooner. So nobody waits longer. No
     file of those two pages has changed, and why the tap is answered sooner is not known.
+    The checker then ran both exports in turn on a quiet machine, three times each: 250, 233 and 167 ms before, 233, 250 and 167
+    now. The same, so it is no change of this commit.
 
 ## What the gate's first run found
 
@@ -109,7 +111,7 @@ Each is a commit of its own. The new commit for the builds is named once, with e
 - `scripts/ios-pack.mjs` packs the bundle's texts after `npx cap sync ios`; `ios/App/App/PackedRouter.swift` opens each
   as it is asked for. The switch: `pack` in `ios-release.yml`, on since the proof.
 - **The proof** is the same workflow with `proof` on: no build, nothing signed, sent or published, and the file on the
-  ios-release page (build 41, the safety net) stays as it is.
+  ios-release page stayed as it was (build 41 then; 42 since December 28).
   `gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/ios-release.yml/dispatches -f ref=ccr-07896cf2-bo0afd -F 'inputs[proof]=true' -F 'inputs[upload]=false'`
 - It asks two things. `files.sh`: our own Swift is asked for every file and each answer compared with the plain bundle.
   `simulator.sh`: the app in Apple's simulator, whose web view asks for every file, 48 at a time (that no second request
