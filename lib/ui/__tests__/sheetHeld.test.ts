@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { useDraggableSheet, type DraggableSheet } from "@/lib/ui/useDraggableSheet";
 
 /**
  * Edgar, December 28, 2026, on build 121, of the bell's sheet: "pulling this up and down is buggy can you fix this".
@@ -63,5 +67,80 @@ describe("a sheet under the finger", () => {
     expect(speed([...flick, [75, 458], [90, 456]])).toBe(1);
     expect(speed([...flick, [75, 445], [90, 430]])).toBeCloseTo(30 / 90);
     expect(speed([[0, 460], [60, 400], [90, 404]])).toBe(-1);
+  });
+});
+
+/**
+ * The app can be busy just as the thumb lifts, and then hears the last moves all at once. Timed by when they were heard,
+ * a roll of 4 px down read as a flick, and a sheet that had just been pulled up closed by itself (the checker's find 15,
+ * December 28, 2026). The hook itself is run here, on a finger whose every move has a time it was made and one it was heard.
+ */
+describe("a sheet pulled while the app is busy", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  /** A sheet 600 tall on the foot of a phone 800 tall, resting open. */
+  function sheet() {
+    const closed = vi.fn();
+    let held = null as DraggableSheet | null;
+    function Probe() {
+      held = useDraggableSheet({ open: true, onClose: closed, reduced: false, half: 1 });
+      return null;
+    }
+    renderToStaticMarkup(createElement(Probe));
+    const style: Record<string, string> = { transform: "none", height: "" };
+    const down = () => Number(/translate3d\(0, (-?[\d.]+)px/.exec(style.transform)?.[1] ?? 0);
+    held!.panelRef.current = {
+      style,
+      offsetHeight: 600,
+      toggleAttribute: () => true,
+      getBoundingClientRect: () => ({ top: 200 + down(), bottom: 800 + down(), width: 390, height: 600 }),
+    } as unknown as HTMLDivElement;
+    vi.stubGlobal("window", { innerHeight: 800, innerWidth: 390 });
+
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const event = (y: number, made: number) =>
+      ({ clientY: y, timeStamp: made, pointerType: "touch", pointerId: 1, target: { closest: () => null }, currentTarget: {} }) as unknown as React.PointerEvent;
+    /** The finger's marks: where it was, when it was there, and when the app heard of it. */
+    const drag = (marks: { y: number; made: number; heard: number }[]) => {
+      marks.forEach((m, i) => {
+        clock = m.heard;
+        if (i === 0) held!.grab.onPointerDown(event(m.y, m.made));
+        else held!.grab.onPointerMove(event(m.y, m.made));
+      });
+      held!.grab.onPointerUp(event(marks[marks.length - 1].y, clock));
+    };
+    return { closed, drag, down };
+  }
+
+  const pulledUp = Array.from({ length: 13 }, (_, i) => ({ y: 300 - i * 5, made: i * 16, heard: i * 16 }));
+
+  it("stays open when it was pulled up, held, and let go with a thumb's roll heard all at once", () => {
+    const s = sheet();
+    const roll = [1, 2, 3, 4].map((px, i) => ({ y: 240 + px, made: 600 + i * 10, heard: 700 + i * 0.5 }));
+    s.drag([...pulledUp, ...roll]);
+    expect(s.closed).not.toHaveBeenCalled();
+    expect(s.down()).toBe(0);
+  });
+
+  it("still closes at a quick flick down, however late it was heard", () => {
+    const flick = Array.from({ length: 6 }, (_, i) => ({ y: 300 + i * 24, made: i * 16 }));
+    for (const heard of [(i: number) => i * 16, (i: number) => 200 + i * 0.5, (i: number) => i * 90]) {
+      const s = sheet();
+      s.drag(flick.map((m, i) => ({ ...m, heard: heard(i) })));
+      expect(s.closed).toHaveBeenCalledTimes(1);
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("times a pull on what it holds by the finger as well", () => {
+    // The body's touches run only in a browser: here, that they hand on the same time, and that no other clock is asked.
+    expect(hook).toContain("begin(y, e.timeStamp);");
+    expect(hook).toContain("move(y, e.timeStamp);");
+    expect(hook.slice(hook.indexOf("const begin = useCallback("), hook.indexOf("return { mounted, panelRef"))).not.toContain("performance.now()");
   });
 });

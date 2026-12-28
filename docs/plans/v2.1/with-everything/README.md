@@ -37,6 +37,19 @@ or the Overseer's word that the walk is done; then the one big export. Nothing e
   the website's build, WebKit, a phone.
 - **An empty screen for any missing address with a `#`** stays as it is in 122 and 43: `../after.md`, its first line.
 
+**The checker's find 15, December 28: a sheet pulled up could close by itself** (the Overseer's yes, 16:29 UTC: it is Ven's
+note 78, "pulling this up and down is buggy", and new since 121).
+
+- **Why:** the sheet timed the finger by when the app heard it. Busy as the thumb lifts, the app hears the last moves all at
+  once, and a thumb's roll of 4 px reads as a flick down. Now each mark has the event's own time (`lib/ui/useDraggableSheet.ts`,
+  `begin` and `move`), as `SwipeRow` and the calendar's months do. When the sheet is still moving is asked as before.
+- **Held by** `lib/ui/__tests__/sheetHeld.test.ts`, which runs the hook itself: moves made slowly and heard at once leave it
+  open, a quick flick heard late closes it. Two of its tests fail on the old code.
+- **Seen** on the bell's sheet in Chromium, by touch at 390 by 844, on the site's own dev server (`checks/busy.mjs`), busy for
+  80 and 120 ms: the old code closed 57 of 60, the new one 0 of 50; a quick flick down closed it every time on both. Types,
+  lint, the unit suite (19,935): clean. **Not run:** an export, the website's build, WebKit, a phone, and by touch the pull on
+  what a sheet holds (its list), which takes the same two lines.
+
 ## What was run on the named commit, and what was not
 
 On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,

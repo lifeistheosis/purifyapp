@@ -202,6 +202,9 @@ export function useDraggableSheet({
     startOffset: number;
     /** Where it was going, when the finger caught it on its way there. */
     goal: number | null;
+    /** Where the finger was, and when it was there by the event's own clock (`timeStamp`), never when we heard of it:
+     *  an app that is busy as the thumb lifts hears the last moves all at once, and a thumb's roll of 4px read as a
+     *  flick that closed a sheet just pulled up. Held only against each other, so no other clock comes near them. */
     samples: { t: number; y: number }[];
   } | null>(null);
   /** The finger's speed down (px per ms) when a drag let the sheet go, until it has left. */
@@ -563,7 +566,7 @@ export function useDraggableSheet({
 
   // ── The gesture ───────────────────────────────────────────────────────────
   const begin = useCallback(
-    (y: number) => {
+    (y: number, at: number) => {
       if (closing.current) return;
       // Where it is drawn at this moment: while it moves, `offset` is only where it is going. The motion ends here and
       // the sheet stays under the finger, its scrim with it (his word, 2026-12-28: "pulling this up and down is buggy":
@@ -580,21 +583,20 @@ export function useDraggableSheet({
       const caught = Math.abs(from - goal) >= 1;
       if (caught) paint(from);
       else from = goal;
-      drag.current = { startY: y, startOffset: from < 0 ? from / TUG : from, goal: caught ? goal : null, samples: [{ t: performance.now(), y }] };
+      drag.current = { startY: y, startOffset: from < 0 ? from / TUG : from, goal: caught ? goal : null, samples: [{ t: at, y }] };
     },
     [measure, paint, transitions],
   );
 
   const move = useCallback(
-    (y: number) => {
+    (y: number, at: number) => {
       const d = drag.current;
       if (!d) return;
       const raw = d.startOffset + (y - d.startY);
       // Above the top the sheet resists, so it can be tugged but not lifted.
       paint(raw < 0 ? raw * TUG : raw);
-      const now = performance.now();
-      d.samples.push({ t: now, y });
-      while (d.samples.length > 2 && now - d.samples[0].t > 100) d.samples.shift();
+      d.samples.push({ t: at, y });
+      while (d.samples.length > 2 && at - d.samples[0].t > 100) d.samples.shift();
     },
     [paint],
   );
@@ -638,9 +640,9 @@ export function useDraggableSheet({
       if ((e.target as HTMLElement).closest("button")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      begin(e.clientY);
+      begin(e.clientY, e.timeStamp);
     },
-    onPointerMove: (e: React.PointerEvent) => move(e.clientY),
+    onPointerMove: (e: React.PointerEvent) => move(e.clientY, e.timeStamp),
     onPointerUp: () => end(),
     onPointerCancel: () => end(),
   };
@@ -679,10 +681,10 @@ export function useDraggableSheet({
           return;
         }
         taken = true;
-        begin(y);
+        begin(y, e.timeStamp);
       }
       e.preventDefault();
-      move(y);
+      move(y, e.timeStamp);
     };
     const onEnd = () => {
       if (taken) end();
