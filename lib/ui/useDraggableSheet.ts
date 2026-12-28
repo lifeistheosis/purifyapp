@@ -589,14 +589,15 @@ export function useDraggableSheet({
   );
 
   const move = useCallback(
-    (y: number, at: number) => {
+    /** `now` is the finger's: when it was at `y`, by the event's own clock. */
+    (y: number, now: number) => {
       const d = drag.current;
       if (!d) return;
       const raw = d.startOffset + (y - d.startY);
       // Above the top the sheet resists, so it can be tugged but not lifted.
       paint(raw < 0 ? raw * TUG : raw);
-      d.samples.push({ t: at, y });
-      while (d.samples.length > 2 && at - d.samples[0].t > 100) d.samples.shift();
+      d.samples.push({ t: now, y });
+      while (d.samples.length > 2 && now - d.samples[0].t > 100) d.samples.shift();
     },
     [paint],
   );
