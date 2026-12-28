@@ -5316,8 +5316,9 @@ await section(39, async () => {
     await page.waitForTimeout(800);
     clean(`${size.width}px, the Hours`, await screen(page), await page.evaluate(sticksOut));
     const hours = await page.evaluate(() => ({
-      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")),
-      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.textContent ?? "").trim()),
+      // The lit Hour's Begin is a link of its own where the prayer has its own screen: the same row still.
+      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")).filter((href) => !href.includes("#")),
+      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.closest("li")?.textContent ?? "").trim()),
       sharp: [...document.querySelectorAll('[data-route-content] ol img[src^="/icons/prayer/"]')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).length,
     }));
     must(hours.rows.length === 5 && hours.sharp === 5, `${size.width}px: the five Hours, each with its icon sharp at the phone's pixels (${hours.rows.length} rows, ${hours.sharp} sharp icons)`);
@@ -12989,8 +12990,8 @@ await section(90, async () => {
     await page.waitForTimeout(700);
     await page.evaluate(() => localStorage.removeItem("purify:bible:john:1:5"));
   }
-  // A prayer's page is one still screen where the prayer has its own, so a lesson is read in its place.
-  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], [PRAYER_SCREEN ? "/prayers/learning/what-is-prayer/" : "/prayers/morning/", "data-bars-away"]]) {
+  // A prayer's page is one still screen where the prayer has its own, so the guide on bowing is read in its place.
+  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], [PRAYER_SCREEN ? "/prayers/bows/" : "/prayers/morning/", "data-bars-away"]]) {
     await go(page, where);
     await page.waitForTimeout(1500);
     const away = () => page.evaluate((a) => document.body.hasAttribute(a), attr);
@@ -13104,7 +13105,7 @@ await section(92, async () => {
   };
   await go(page, "/");
   await page.waitForFunction(() => !!document.querySelector("#today-first a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
-  // Today stands still, and the prayer is laid out over it, unseen.
+  // Today stands still, and the prayer waits over it, unseen.
   await page.waitForTimeout(3500);
   const begin = page.locator("#today-first a[data-pray-hour]").first();
   if (!PRAYER_SCREEN) {
@@ -13116,6 +13117,8 @@ await section(92, async () => {
     await ctx.close();
     return;
   }
+  const drawn = () => page.evaluate(() => { const s = document.querySelector("[data-prayer-screen]"); return { prayers: s?.querySelectorAll("[data-step]").length ?? 0, end: Boolean(s?.querySelector("[data-screen-end]")), fills: s ? s.querySelector("[data-prayer-reader]").getBoundingClientRect().bottom >= innerHeight : false }; });
+  const before = await drawn();
   await page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }));
   await page.waitForTimeout(400);
   await tap(begin);
@@ -13124,6 +13127,8 @@ await section(92, async () => {
   must(over.open && over.path === "/" && over.screens === 1, `Begin on Today opens the prayer over Today (${over.path}${over.hash}, ${over.screens} screen)`);
   must(over.begins === 0 && over.at >= 40 && over.at <= 56, `with no second Begin, its first line lit in the middle (${over.begins} Begin, ${over.step} at ${over.at}% of the height)`);
   must(over.ground === "rgb(0, 0, 0)" && over.drawn === 0 && over.tabs === 0, `pure black, no picture and no tab bar in it (${over.ground}, ${over.drawn} pictures, ${over.tabs} bars)`);
+  const whole = await page.waitForFunction(() => Boolean(document.querySelector("[data-prayer-screen] [data-screen-end]")), null, { timeout: 5000 }).then(drawn, () => null);
+  must(!before.end && before.fills && whole?.prayers > before.prayers, `over Today only its first prayers wait, to the foot of the screen, and the rest come once it stands (${before.prayers}, then ${whole?.prayers} and its end)`);
   await page.screenshot({ path: path.join(SHOTS, "prayer-screen-today.png") });
   for (const roll of [0, 4, 8]) {
     if (!(await state()).open) { await tap(begin); await prayerStands(page); }

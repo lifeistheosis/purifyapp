@@ -63,11 +63,12 @@ December 28, 2026, steps 1 to 5 of "The order", on the branch with the switch of
 
 **The doors are built too** (step 4): Today's Begin, the lit Begin in the day's list and on the Hours, and Your rule. What the building settled:
 
-- **The prayer is laid out over Today before the tap,** once the page stands still: the first Begin down the page. The tap then only moves it. Nothing is said of it while it waits: not in Opened lately, not counted, no day kept.
+- **The prayer waits over Today before the tap,** once the page stands still: the first Begin down the page. Only its first prayers are drawn, as many as fill the screen, and the rest once it stands. The work comes in small pieces, each when the phone has a moment: drawn, laid out, two more prayers. All at once it held Today for 80 to 130 ms on a phone four times slower, twice the longest piece of Today's own; so it adds none longer than Today has without it. Laid out as the finger lands, it made the tap itself a third slower. Nothing is said of it while it waits: not in Opened lately, not counted, no day kept.
+- **Nothing written before the first prayer is hidden above it.** The checker's find 21. In the Great Fast the First Hour's rule for bows is longer than the room over the first line. There the rule stands whole and the prayer begins under it, for a pull at the beginning closes the prayer and could never reach what was hidden.
 - **A # opens the screen at that prayer,** also one that stands inside a prayer. Three places give such an address: Saved, the card that helps one learn by heart, and a quote kept in the journal. A # the prayer does not know opens the page alone.
 - **From an Hour to the guide on bowing and back,** the prayer stands open again, where the reader left it. The browser's own entry remembers it (`lib/prayers/screenHistory.ts`).
 - **What goes by the page's address asks for the prayer first:** the week's day, a quote for the journal, and our count of what is opened.
-- **A pull closes the prayer from its beginning, give or take a thumb's roll** (32 px): it takes what is left of the scroll first and then the screen, in one gesture. The finger is timed by its own time, so a busy app closes nothing. The checker's finds 16 and 17.
+- **A pull closes the prayer from its beginning, give or take a thumb's roll** (32 px): it takes what is left of the scroll first and then the screen, in one gesture. The finger is timed by its own time, from where it landed, by the sheets' one sum (`liftSpeed`), so a busy app neither closes it nor holds it open. The checker's finds 16, 17 and 19.
 - **An akathist has no words outside its own page,** so its Begin goes there, and the page comes with its screen up.
 
 What the building settled beside the drawing, and why each is so:

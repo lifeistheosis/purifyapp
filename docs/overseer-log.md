@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 20:05 · The website's checker · Yes to the round as it stood (`0baec819`), on all six points: thirty pages on a computer in three widths and three looks are no worse than the live ones, a phone's browser is better, saved prayers open, the switch of the prayer's screen is off. The last three small commits are being looked at.
+- 20:08 · The prayer's own screen · What it costs Today is measured: nothing a reader feels, and the app weighs the same with it and without. Its last three finds are mended; its own walks come next. It aims for tonight.
+- 20:11 · Updates · Today's circle shows the saint's face again on February 10 and on seven other days from January to March. The line where the icon begins beside the saint's words is being mended now.
 - 19:48 · Posts · the App Store's sixteen pictures are drawn from 2.1 (docs/plans/v2.1/store/): the same design and lines, without the pool of light and in DM Sans; every picture against both heritage lists. Shown to Ven at 19:51; the last set is taken from the final pair's commit
 - 19:50 · Updates · the journal names a reading that runs into the next chapter by its own words (07d81853a); the live website still writes 3:14-999 for January 2
 - 19:54 · Overseer · the website's final tree, 6c2804928: the checked one with the verse's light off and the journal's reading; no migration, no API route, no price, no legal line

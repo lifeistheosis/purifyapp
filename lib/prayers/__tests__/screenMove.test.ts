@@ -13,20 +13,19 @@ import {
   CLOSE_PX,
   CLOSE_SHARE,
   FADE_MS,
-  ROLL_PX,
-  SAMPLE_MS,
   SCREEN_MS,
   SLOP_PX,
+  beginsAt,
   house,
   layersAt,
   letGo,
   sharedBy,
   numberAt,
-  speedOf,
   thrownMs,
   timeOf,
   wayOf,
 } from "../screenMove";
+import { addMark, liftSpeed, type Finger } from "@/lib/ui/useDraggableSheet";
 
 const css = readFileSync("app/globals.css", "utf8");
 const sheets = readFileSync("lib/ui/useDraggableSheet.ts", "utf8");
@@ -120,8 +119,10 @@ describe("the movement", () => {
 describe("the finger", () => {
   it("has the sheets' own numbers: one thumb, one feel", () => {
     expect(sheets).toContain(`const SLOP_PX = ${SLOP_PX};`);
-    expect(sheets).toContain(`const ROLL_PX = ${ROLL_PX};`);
-    expect(sheets).toContain(`now - d.samples[0].t > ${SAMPLE_MS}`);
+    // How fast the finger left is one sum for both.
+    const hook = readFileSync("components/prayers/screen/useScreenMove.ts", "utf8");
+    expect(hook).toContain("addMark(pull, y, e.timeStamp);");
+    expect(hook).toContain("const v = liftSpeed(p);");
     expect(sheets).toContain(`Math.min(${CLOSE_PX}, (height.current - low) * ${CLOSE_SHARE})`);
     expect(sheets).toContain("const projected = y + v * 180;");
     expect(sheets).toContain("projected > closeLine || (v > 1 && y > low - 8)");
@@ -133,12 +134,42 @@ describe("the finger", () => {
     return roll ? [...s, { t: ms + 12, y: to - roll }] : s;
   };
 
+  /** The speed of a finger that went this way, as the screen reads it: from the landing and its first move past a tremble. */
+  const speedOf = ([landing, ...moves]: { t: number; y: number }[]) => {
+    const at = moves.findIndex((m) => Math.abs(m.y - landing.y) >= SLOP_PX);
+    const finger: Finger = { samples: [landing, moves[at]], before: null };
+    for (const m of moves.slice(at + 1)) addMark(finger, m.y, m.t);
+    return liftSpeed(finger);
+  };
+
   it("closes on a pull, and on one whose thumb rolled back 4 or 8 px as it lifted", () => {
     for (const roll of [0, 4, 8]) {
       const v = speedOf(pull(120, 90, roll));
       expect(v, `rolled ${roll}`).toBeGreaterThan(1);
       expect(letGo({ y: 120 - roll, went: 120 - roll, v, travel: 700, goal: null }), `rolled ${roll}`).toBe(0);
     }
+  });
+
+  // The checker's find 19, December 28, 2026: 80 px down in 80 ms, rolled back 4, stayed when some 80 ms of work began as the
+  // thumb landed. The screen heard "0 ms: 0 px, 73: 80, 87: 78, 102: 76" and read only the roll.
+  it("closes on a quick flick whenever the app is busy: as the thumb lands, in the middle, as it lifts", () => {
+    const truly = (roll: number) => [
+      ...Array.from({ length: 11 }, (_, i) => ({ t: i * 8, y: i * 8 })),
+      ...(roll ? [1, 2, 3].map((i) => ({ t: 80 + i * 8, y: 80 - (roll * i) / 3 })) : []),
+    ];
+    for (const roll of [0, 4, 8]) {
+      for (const from of [0, 20, 60]) {
+        const all = truly(roll);
+        // Of the moves made while it was busy, the app hears the last alone.
+        const during = all.filter((m) => m.t > from && m.t <= from + 70);
+        const heard = all.filter((m) => !during.includes(m) || m === during.at(-1));
+        const v = speedOf(heard);
+        const first = heard.slice(1).find((m) => Math.abs(m.y) >= SLOP_PX)!.y;
+        const went = heard.at(-1)!.y - first;
+        expect(letGo({ y: Math.max(0, went), went, v, travel: 700, goal: null }), `rolled ${roll}, busy from ${from}`).toBe(0);
+      }
+    }
+    expect(speedOf([{ t: 0, y: 0 }, { t: 73, y: 80 }, { t: 87, y: 78 }, { t: 102, y: 76 }])).toBeGreaterThan(1);
   });
 
   it("stays when the finger turns back, or barely moved it", () => {
@@ -187,6 +218,18 @@ describe("the finger", () => {
     expect(sharedBy(-30, 0)).toEqual({ scroll: 0, pulled: -30 });
     // Room for the roll itself and for what the finger had already moved before the browser scrolls by it.
     expect(AT_START_PX).toBeGreaterThan(25);
+  });
+
+  it("begins with the first line at its place, and hides nothing above it that a pull could not reach", () => {
+    // His phone, an ordinary prayer: room over the line, and nothing to scroll back to.
+    expect(beginsAt(212, 385)).toEqual({ lead: 385, home: 0 });
+    // A short screen: the first line's heading rises a little into the soft edge.
+    expect(beginsAt(141, 116.4)).toEqual({ lead: 141, home: 25 });
+    expect(beginsAt(141, 141 - AT_START_PX)).toEqual({ lead: 141, home: AT_START_PX });
+    // The First Hour in the Great Fast: its rule for bows is taller than the room, on his phone and on every shorter one.
+    for (const [whole, over] of [[212, 175], [186, 253], [141, 309], [141, AT_START_PX + 1]]) {
+      expect(beginsAt(whole, whole - over), `${over}`).toEqual({ lead: whole, home: 0 });
+    }
   });
 
   it("takes the finger near the beginning alone, and a quick way back to it closes nothing", () => {

@@ -594,11 +594,18 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
 }
 
 // The reader moves down through the prayer as a hand does, a part of a screen at a time, to its end.
+// Where the prayer has a screen of its own (2.1, lib/prayers/screen.ts), it is begun first and scrolls by itself.
 const prayThrough = async (page) => {
+  const begins = page.locator("[data-prayer-still] > header [data-service-actions] > button").first();
+  if ((await begins.count()) && !(await page.locator("[data-prayer-screen][data-open]").count())) {
+    await begins.tap();
+    await page.waitForTimeout(1500);
+  }
   for (let i = 0; i < 80; i++) {
     const done = await page.evaluate(() => {
-      window.scrollBy(0, 260);
-      return Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+      const room = document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement;
+      room.scrollBy(0, 260);
+      return Math.ceil(room.scrollTop + room.clientHeight) >= room.scrollHeight;
     });
     await page.waitForTimeout(120);
     if (done) break;
@@ -667,7 +674,7 @@ console.log("\n  A prayer's day (the second day, the Creed)");
     await still(page, "prayer-1-said");
 
     // Told again (the page read on, the store heard twice): the day is kept once.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => (document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement).scrollTo(0, 0));
     await prayThrough(page);
     const again = await prayer(page);
     check(new RegExp(`"at":2,"day":"${DAY}","passed":0`).test(again.kept ?? ""), "read through again, the day is still kept once", `after a second reading the week is ${again.kept}`);

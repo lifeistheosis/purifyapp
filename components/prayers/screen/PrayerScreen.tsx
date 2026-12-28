@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import { startTransition, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChantMark } from "@/components/player/ChantMark";
@@ -16,7 +16,7 @@ import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { askedBy } from "@/lib/prayers/screenDoors";
 import { openHere, prayerCame, prayerClosed, prayerLeft, prayerOpened } from "@/lib/prayers/screenHistory";
-import { AT_START_PX } from "@/lib/prayers/screenMove";
+import { AT_START_PX, beginsAt } from "@/lib/prayers/screenMove";
 import { prayerGone } from "@/lib/prayers/screenOver";
 import { useEscape } from "@/lib/ui/escape";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
@@ -32,6 +32,13 @@ import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
  */
 let handedOver: { rule: string; at: number } | null = null;
 const HAND_OVER_MS = 1500;
+
+/**
+ * Over Today only its first prayers are drawn before the tap, as many as fill the screen, and the rest once it stands. They
+ * come by this many (fill): four fill a phone for the morning and the evening, two for the long ones. And each piece of that
+ * work has a moment of its own, so Today never waits long for one: drawn asleep, then laid out, then two more.
+ */
+const FEW = 2;
 
 export type PrayerScreenHandle = {
   /** Opens the prayer, at its beginning or at the prayer named. */
@@ -52,7 +59,7 @@ export type PrayerScreenHandle = {
  * stands back, as on the page (service/useLitLine.ts), read here from this screen's own scroll. No count, no place kept:
  * Begin always begins. The end is ScreenEnd.tsx.
  *
- * Over Today or Prayers it is drawn apart from any page (OverPage.tsx), laid out in the same way before the tap.
+ * Over Today or Prayers it is drawn apart from any page (OverPage.tsx), its first screen laid out before the tap (FEW).
  *
  * It closes by the arrow, a pull down from the top of the words, the phone's Back, Escape, or Done at the end: one movement,
  * the opening's own the other way, back to the page as it was left.
@@ -67,7 +74,8 @@ export function PrayerScreen({
   onPassed,
   icon,
   end,
-  children,
+  before,
+  prayers,
 }: {
   ref?: Ref<PrayerScreenHandle>;
   ruleId: string;
@@ -82,7 +90,10 @@ export function PrayerScreen({
   /** The icon at the head of the prayer's page (lib/prayers/serviceArt.ts). */
   icon: { src: string; focus: string };
   end: Omit<ScreenEndProps, "scroll" | "onDone">;
-  children: ReactNode;
+  /** What stands over the first prayer (the Hours' line on bowing). */
+  before?: ReactNode;
+  /** Its prayers, each with its key: made by the reader, so drawing the screen anew draws none of them again. */
+  prayers: ReactNode[];
 }) {
   const { t } = useTranslate();
   const over = useOverThis();
@@ -94,6 +105,13 @@ export function PrayerScreen({
   const [settled, setSettled] = useState(false);
   /** The end stands before the reader: the icon comes back, and the bar goes. */
   const [atEnd, setAtEnd] = useState(false);
+  /** Over another page it is drawn asleep, neither styled nor laid out (app/globals.css), until the device has a moment. */
+  const [awake, setAwake] = useState(!over);
+  /** How many of its prayers are drawn, over another page, until it stands (FEW). Null: every one. */
+  const [some, setSome] = useState<number | null>(over && prayers.length > FEW ? FEW : null);
+  // One that opens further down needs the words above it too.
+  const few = asking?.step ? null : some;
+  const many = prayers.length;
   /** The screen's own scroll, made anew at each opening: the marks and the clicks of the last prayer are not this one's. */
   const [scroll, setScroll] = useState<Scroll | null>(null);
 
@@ -127,8 +145,8 @@ export function PrayerScreen({
   }, []);
 
   /**
-   * The words set at their beginning: the first line over the middle, with nothing above it to scroll to but what stands
-   * before the first prayer. Or at the prayer the address names.
+   * The words set at their beginning: the first line over the middle, with nothing above it to scroll to; lower, where what
+   * stands before the first prayer needs the room (beginsAt). Or at the prayer the address names.
    */
   const toStart = useCallback(() => {
     const el = body.current;
@@ -144,10 +162,12 @@ export function PrayerScreen({
     const seen = band(height);
     const above = opening ? opening.getBoundingClientRect().top - lead.current.getBoundingClientRect().bottom : 0;
     const room = placeIn(seen, LIT_AT) - HAIR_PX - above;
-    lead.current.style.height = `${Math.floor(Math.max(seen.top, room))}px`;
-    home.current = Math.max(0, Math.ceil(seen.top - room));
-    const to = line(startAt.current) ?? opening;
+    const begins = beginsAt(seen.top, room);
+    lead.current.style.height = `${begins.lead}px`;
+    home.current = begins.home;
+    const to = line(startAt.current);
     if (to) goToReadingPlace(to, { align: "top", smooth: false, scroll: own });
+    else own.go(begins.home, "auto");
   }, [band, first]);
 
   // Closed, the words wait at their beginning. After the last opening's own listeners have gone (the effects below run
@@ -165,6 +185,8 @@ export function PrayerScreen({
       if (head) screen.current?.style.setProperty("--prayer-icon-h", `${head}px`);
       if (step) setScroll(null);
       // Not laid out yet, where the tap came before the prayer (OverPage.tsx).
+      screen.current?.removeAttribute("data-asleep");
+      setAwake(true);
       if (step || !lead.current?.style.height) toStart();
       setAtEnd(false);
       setDrawn(true);
@@ -233,6 +255,17 @@ export function PrayerScreen({
     open(asking.step);
   }, [asking, open]);
 
+  useEffect(() => {
+    if (awake) return;
+    const wake = () => setAwake(true);
+    if (typeof window.requestIdleCallback !== "function") {
+      const id = window.setTimeout(wake, 200);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.requestIdleCallback(wake, { timeout: 1000 });
+    return () => window.cancelIdleCallback(id);
+  }, [awake]);
+
   useIsoLayoutEffect(() => {
     isUp.current = up;
   }, [up]);
@@ -274,6 +307,7 @@ export function PrayerScreen({
     onStay: () => setUp(true),
     onUp: () => {
       setSettled(true);
+      startTransition(() => setSome(null));
       // The first line has come to its place: the click it always had, as Begin scrolled it there (useLitLine.ts).
       if (!arrives.current) return;
       arrives.current = false;
@@ -297,29 +331,37 @@ export function PrayerScreen({
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (scroll || !body.current) return;
+    if (scroll || !awake || !body.current) return;
     // Also as it opens at one of its prayers: the router has just brought that prayer to the top, for its #.
     toStart();
     setScroll(screenScroll(body.current, band));
-  }, [scroll, drawn, band, toStart]);
+  }, [scroll, drawn, awake, band, toStart]);
   useEffect(() => {
     if (!up) setSettled(false);
   }, [up]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // As many more as the words need to reach the screen's foot from where they begin. Asked once those before are laid out.
+  const fill = useCallback(() => {
+    if ((lead.current?.offsetHeight ?? 0) + (article.current?.offsetHeight ?? 0) >= (body.current?.clientHeight ?? 0)) return;
+    setSome((n) => (n === null || n + FEW >= many ? null : n + FEW));
+  }, [many]);
 
   // Its letters made larger, its names come from the device, the screen turned: closed, it is set at its beginning again;
   // open, only the room above the words follows, and the line being prayed stays under the eye.
   useEffect(() => {
     const el = body.current;
     const all = article.current;
-    if (!el || !all || typeof ResizeObserver === "undefined") return;
+    if (!awake || !el || !all || typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(() => {
-      if (!isUp.current) toStart();
+      if (isUp.current) return;
+      toStart();
+      fill();
     });
     watch.observe(all);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [toStart]);
+  }, [awake, toStart, fill]);
 
   // The end is reached when the last words have gone up out of sight.
   useEffect(() => {
@@ -396,6 +438,7 @@ export function PrayerScreen({
       data-prayer-screen=""
       data-cite={!over || drawn ? title : undefined}
       data-open={drawn ? "" : undefined}
+      data-asleep={awake ? undefined : ""}
       data-at-end={atEnd ? "" : undefined}
       role={up ? "dialog" : undefined}
       aria-modal={up ? true : undefined}
@@ -412,9 +455,12 @@ export function PrayerScreen({
         <div ref={body} data-prayer-screen-body="" className="prayer-screen-body">
           <div ref={lead} aria-hidden className="h-[34svh]" />
           <article ref={article} data-prayer-reader className="relative mx-auto w-full max-w-[640px] px-5 md:px-8">
-            {children}
-            <ScreenEnd {...end} scroll={up ? scroll : null} onDone={close} />
+            {before}
+            <div className="mt-1">{few === null ? prayers : prayers.slice(0, few)}</div>
+            {few === null ? <ScreenEnd {...end} scroll={up ? scroll : null} onDone={close} /> : null}
           </article>
+          {/* Where the rest of the words will stand. */}
+          {few === null ? null : <div aria-hidden className="h-[100svh]" />}
         </div>
       </div>
       {/* Over the words, never a mask on what scrolls: the ground itself, where they come out of nothing and go again. */}

@@ -14555,6 +14555,10 @@ html:not([data-reading-mode], [data-look]) .prayer-screen {
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
 }
+/* Over Today it is drawn asleep, neither styled nor laid out until the phone has a moment (PrayerScreen.tsx, awake). */
+.prayer-screen[data-asleep] {
+ content-visibility: hidden;
+}
 .prayer-screen[data-open] {
  visibility: visible;
 }
@@ -14689,6 +14693,13 @@ html[data-look] .prayer-screen-edge-foot {
 /* The end stands: the icon comes back, the bar goes, and what waits at the foot is whole. */
 .prayer-screen[data-at-end] .prayer-screen-icon {
  opacity: 0.42;
+}
+/* On Night sky it is dimmed and never see-through: no star shines through His face. */
+html[data-look="nightsky"] .prayer-screen-icon {
+ filter: brightness(0.42);
+}
+html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-icon {
+ opacity: 1;
 }
 /* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
    no room for it. */
