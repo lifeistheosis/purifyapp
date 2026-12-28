@@ -69,6 +69,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `wklook.mjs <name> <list> `, `wkall.txt`, `wklooks.txt`, `wktoday.mjs [look]` | In that engine: a picture of every page of a list, its end with `END=1`, on a look with `KEPT=...`; what each threw, what is wider than the screen; Today on a look from a fresh start |
 | `wkturn.mjs`, `wkfirst.mjs`, `wkplace.mjs` | In that engine: each kind of page switch and Back; the very first tap; a place kept |
 | `wkdrag.mjs`, `wkends.mjs <page>...` | In that engine: the bell's sheet and its list; the end of a page by a finger that rolls back |
+| `serif.mjs` | One word of the reader's settings close up in Android's engine: whole. In the Linux build of the iPhone's engine its last letter is cut by a point, for there letters stand on whole points |
 | `wksteps.mjs <w> <h>`, `wksheets.mjs <w> <h> [name,name]`, `wkchips.mjs`, `stepchips.mjs` | In that engine: a new reader's first steps, and twenty kinds of sheet, a picture of each; do the answers of "Where are you coming from?" keep their rows when one is picked (there, and in Android's engine) |
 | `wkfailed.mjs <list>`, `wkevent.mjs`, `wkratio.mjs`, `eventpic.mjs` | Pictures that cannot come, in that engine: which lose their shape or are drawn as broken; an event's, in both engines; the cure tried |
 | `wkcorner.mjs`, `wkhole.mjs`, `corner.mjs`, `wkborders.mjs`, `wkfilter.mjs`, `wkmark.mjs` | The unpainted corner of the Linux build: where, how large, what it hangs on. `WKARGS` and `WKENV` give the browser its own switches |
@@ -79,7 +80,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
 | `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
 
-`../logs.tar.xz` holds what each of these said (`my/`), so far as it was kept; it is packed again when the word is given.
+`../logs.tar.xz` holds what each of these said, so far as it was kept (packed again December 28, 14:21 UTC: `m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); it is packed once more when the word is given.
 
 **Not kept:** the pictures they take (some 550, 70 MB) and the exports. Both are made again from the named commits, and an export carries
 the website's public key, so it never comes into the repository. `/home/user/checks`, `/home/user/mine`, `/home/user/house` and
