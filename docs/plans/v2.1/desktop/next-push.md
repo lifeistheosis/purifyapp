@@ -11,7 +11,8 @@ The mends of his walk of Android 121. They were made for the apps, and the websi
 - the checker's finds (`../gate-122.md`): sliders in a sheet, a saint's card, a verse between two lines, Back in a council's document and in a Father's work;
 - **what a look's picture hides at a phone's foot**: a chant's player, the plans on the page that sells Plus, the shop's messages (mended in `ba5b8fc83`, `../with-everything/low-and-ends.md`). Seen on the live website, December 28, 10:58 UTC, at 390 wide with 2026 Christmas on: on `/chants/agni-parthene` no Play is to be seen, only the holly;
 - with no connection: words on Orders instead of a raw error, and a tall picture in Orthodox History keeps its place (`97050be13`, `../with-everything/no-network.md`);
-- the prayer's own screen (notes 83 and 84), if he has picked it and it is proven by then.
+- **a prayer kept from one of the four Hours, from Compline or from the Akathist opens from Saved** (`2a9c6c43f`): until then the live website answers 404 there;
+- the prayer's own screen (notes 83 and 84): he picked C on December 28; it goes up if it is proven by then.
 
 What does not change on the website: the bottom bar and its icons are the apps' alone.
 
