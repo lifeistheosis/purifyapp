@@ -68,7 +68,7 @@ Looked at with the size laid over build 121, not in code: Today, John 17 and Pra
 
 ## Thicker and cleaner icons (December 28)
 
-**State: drawn and shown to him, 05:57 UTC. Built into the app only at his yes.** His words, 05:48 UTC, of the same picture: "can you remake the widgets on the bottom to look thicker and cleaner similar to our competitors". The five icons keep their subjects, his choice of October 13. `icons/icons.jpg`: build 121, the new five, and each one while it is open. `icons/icons.mjs` holds the drawings.
+**State: his yes, 05:58 UTC, with the bar at 80 and 65: "perfect let'sock that in" (lock). Both go into 2.1's last pair of builds, Android 122 and iPhone 43.** Shown to him at 05:57. His words, 05:48 UTC, of the same picture: "can you remake the widgets on the bottom to look thicker and cleaner similar to our competitors". The five icons keep their subjects, his choice of October 13. `icons/icons.jpg`: build 121, the new five, and each one while it is open. `icons/icons.mjs` holds the drawings.
 
 Measured in his picture, theirs are drawn with lines of 2 points, ours with 1.1, and their open tab is a solid shape. So:
 
