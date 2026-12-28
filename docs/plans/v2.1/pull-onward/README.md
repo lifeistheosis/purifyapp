@@ -60,3 +60,9 @@ Every finger in our walks should roll back 4 px as it lifts (`scripts/gate/`, `s
 **Held by** `pullOnward.test.ts` and `usePullOnward.test.ts` (on the old code ten of the hook's fail: six for the thumb, four for the mark's name) and `export-walk` section 89, the same thumb on the three pages.
 
 **Not tried:** a real phone, an iPhone, the live website in a phone's own browser, TalkBack.
+
+## Still to do, with the next mends of his walk: a council's end
+
+Found by the checker (`../gate-122.md`, "Can wait"), looked at by the Overseer on build 121 at his phone's size (`/councils/ancyra-314/the-twenty-five-canons/`): under the words stands "Canon I. The next chapter opens when you keep scrolling past the end.", then about half a screen of nothing, then the source and "The council's page", and only past those does the pull open Canon I. By then its name is gone from the screen. It works, and it is so in 2.0, but it reads as the fault he reported here.
+
+The empty half is `min-h-[62dvh]` of `components/saints/KeepReading.tsx`, right in a Father's work, where nothing stands after it, together with the article's own room (`pb-24 safe-pb-reader`) in `components/councils/CouncilReader.tsx`; the council's page puts its source after both. **Wanted: as a Bible chapter ends:** the next one's name, then the source close under it, both on the screen where the pull is made. The least change that does it: no such height where something follows. The Fathers stay as they are. Seen after it: a first part, a middle one and the last; the website, where the site's foot follows; larger letters, Light, Arabic; `pulls.mjs` all as wanted. In one export with the rest, none of its own.
