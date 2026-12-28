@@ -155,7 +155,7 @@ describe("the page is not a handle", () => {
     expect(composer).toContain('<div data-journal-composer="" data-sheet-nodrag="">');
     const sheet = read("lib/ui/useDraggableSheet.ts");
     // The body's pull from its top steps aside for it, and the head is held by its own handlers.
-    expect(sheet).toMatch(/const onStart = \(e: TouchEvent\) => \{[\s\S]*?if \(\(e\.target as Element \| null\)\?\.closest\?\.\("\[data-sheet-nodrag\]"\)\) return;/);
+    expect(sheet).toMatch(/const onStart = \(e: TouchEvent\) => \{[\s\S]*?if \(\(e\.target as Element \| null\)\?\.closest\?\.\(OWN_PULL\)\) return;/);
     expect(composer).toMatch(/<Sheet[\s\S]*?header=\{header\}/);
   });
 });

@@ -65,6 +65,8 @@ On a new export, at his phone's measure: `node moves.mjs <web>` (no jump when it
 
 `scripts/lib/dear-selectors.mjs` refuses that kind too, in the source and in the built stylesheet.
 
+**Two more under a thumb (the same checker; both were so in 2.0).** *Every slider in a sheet:* a thumb sinks as it draws one, and after 6 px down the sheet took the finger. Drawn to stop 12 of the centuries, sinking 8 and 16 px, it stopped at 9 and at 4 and the sheet moved up to 10 px; now it reaches 12 and the sheet stands, at 0, 8, 16 and -12 px (`OWN_PULL`, `lib/ui/useDraggableSheet.ts`, holds for all sliders alike). *The card on a saint's web:* the little bar at its top moved nothing. It pulls the card down now as his name does, on a small phone with its words scrolled as well. Section 88 of the walk draws both, and says No to both on the export before. Tried on the website's own code in a browser; the photo's Zoom, the Text size and the Volume were not drawn by me, the checker tried them on its copy.
+
 **Held by** `cheapHas.test.ts`, `sheetHeld.test.ts` and `export-walk` section 88 (in the gate's `exportwalk-4`). On 121 the section says No in the four places it should.
 
 **What had to stay, looked at**

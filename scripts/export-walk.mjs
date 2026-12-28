@@ -12750,6 +12750,58 @@ await section(88, async () => {
   const held = await ground();
   await finger("touchEnd", null);
   must(past < full - 20 && held.one && held.most.every((m, c) => Math.abs(m - resting.most[c]) <= 2), `pulled ${Math.round(full - past)} px past its top, the screen's foot is still the sheet's (${JSON.stringify(resting.most)}, then ${JSON.stringify(held.least)} to ${JSON.stringify(held.most)})`);
+  // A slider in a sheet is the thumb's that draws it, though the thumb sinks (the checker of 122: drawn to the 14th
+  // century, it stopped at the 8th). And a saint's card on his web comes down by its little bar, as by his name.
+  const draw = async (x0, y0, x1, y1, ms) => {
+    const at = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: [{ x, y, id: 1 }] });
+    await at("touchStart", x0, y0);
+    const n = Math.max(2, Math.round(ms / 16));
+    for (let i = 1; i <= n; i++) {
+      await at("touchMove", x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n);
+      await page.waitForTimeout(16);
+    }
+  };
+  // On his phone the slider shows with nothing scrolled in the eras' sheet: it is then that a sheet takes a pull down.
+  await page.setViewportSize({ width: 434, height: 964 });
+  await go(page, "/history/");
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const era = [...document.querySelectorAll('button[aria-haspopup="dialog"]')].find((e) => e.offsetParent && /\d{3}/.test(e.textContent));
+    era?.scrollIntoView({ block: "center", behavior: "instant" });
+    era?.setAttribute("data-walk-era", "");
+  });
+  await page.waitForTimeout(400);
+  if (await tap(page.locator("[data-walk-era]"))) {
+    await page.waitForTimeout(1000);
+    const slider = () =>
+      page.evaluate(() => {
+        const input = document.querySelector('[role="dialog"] input[type="range"]');
+        const r = input.getBoundingClientRect();
+        return { x: r.left, y: r.top + r.height / 2, w: r.width, value: Number(input.value), max: Number(input.max), sheet: input.closest(".will-change-transform").getBoundingClientRect().top };
+      });
+    const edge = (await slider()).sheet;
+    await draw(200, edge + 16, 200, 80, 200);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(700);
+    const before = await slider();
+    const x = (value) => before.x + 11 + ((before.w - 22) * value) / before.max;
+    const to = Math.round(before.max * 0.7);
+    await draw(x(before.value), before.y, x(to), before.y + 16, 400);
+    const after = await slider();
+    must(before.y < 964 && Math.abs(after.value - to) <= 1 && Math.abs(after.sheet - before.sheet) < 1, `a slider in a sheet goes with a thumb that sinks 16 px (from ${before.value} to ${after.value}, wanted ${to}; the sheet moved ${Math.round(after.sheet - before.sheet)})`);
+    await finger("touchEnd", null);
+  } else must(false, "History has an era to tap");
+  await go(page, "/saints/basil-the-great/web/");
+  await page.waitForTimeout(2500);
+  const card = () => page.evaluate(() => ((e) => ({ state: e.dataset.state, top: e.getBoundingClientRect().top }))(document.querySelector("[data-saint-web-card]")));
+  await draw(200, (await card()).top + 40, 200, (await card()).top - 90, 130);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(900);
+  const stood = await card();
+  await draw(200, stood.top + 9, 200, stood.top + 99, 110);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(900);
+  must(stood.state === "tall" && (await card()).state === "short", `a saint's card on his web comes down by its little bar (${stood.state}, then ${(await card()).state})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });

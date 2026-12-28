@@ -567,6 +567,19 @@ export function WebCard({
             </div>
           </div>
         </div>
+        {/* The little bar at its top, and the strip it stands in, pull it down as the name does, wherever its words are
+            scrolled to: it looks like the part to pull, and was not (the checker of 122, 2026-12-28). */}
+        {tall ? (
+          <span
+            aria-hidden
+            data-web-card-top=""
+            onPointerDown={(e) => pullStart("tall", e)}
+            onPointerMove={pullMove}
+            onPointerUp={pullEnd}
+            onPointerCancel={pullEnd}
+            className="saint-web-pull absolute inset-x-0 top-0 h-[22px]"
+          />
+        ) : null}
       </section>
 
       {/* Tucked: a handle on the tab bar's edge, the saint still named on it. */}

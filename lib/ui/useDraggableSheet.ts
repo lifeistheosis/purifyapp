@@ -118,6 +118,13 @@ export function throwMs(distance: number, v: number): number | null {
   return Math.round(Math.min(CLOSE_MS, Math.max(THROW_MIN_MS, distance / v)));
 }
 
+/**
+ * What keeps its own gestures in a sheet. A surface that is itself dragged, like a photo being cropped: a pull down there
+ * moves the photo, not the sheet. And every slider: a thumb sinks as it draws one, and past 6 px down the sheet took the
+ * finger, so the centuries' slider stopped at the 8th on its way to the 14th (the checker of 122, 2026-12-28).
+ */
+export const OWN_PULL = '[data-sheet-nodrag], input[type="range"], [role="slider"]';
+
 export type DraggableSheet = {
   /** Keep rendering until the close animation has finished. */
   mounted: boolean;
@@ -651,9 +658,7 @@ export function useDraggableSheet({
     let room: Room = NO_ROOM;
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || closing.current) return;
-      // A surface that is itself dragged, like a photo being cropped, keeps
-      // its gestures: a pull down there moves the photo, not the sheet.
-      if ((e.target as Element | null)?.closest?.("[data-sheet-nodrag]")) return;
+      if ((e.target as Element | null)?.closest?.(OWN_PULL)) return;
       startY = e.touches[0].clientY;
       tracking = true;
       taken = false;
