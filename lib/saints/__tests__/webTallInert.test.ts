@@ -15,6 +15,17 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 const web = read("components/saints/web/WebConstellation.tsx");
 const card = read("components/saints/web/WebCard.tsx");
 
+describe("a tall card", () => {
+  it("is pulled down by its little bar as by its name, wherever its words are scrolled to", () => {
+    // The bar stood over the scroller's padding, and a thumb on it moved nothing (the checker of 122, 2026-12-28).
+    const strip = /\{tall \? \( <span aria-hidden data-web-card-top=""(.*?)\/> \) : null\} <\/section>/.exec(card)?.[1] ?? "";
+    expect(strip).toContain('onPointerDown={(e) => pullStart("tall", e)} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}');
+    expect(strip).toContain('className="saint-web-pull absolute inset-x-0 top-0 h-[22px]"');
+    // It reaches down to where the name's own row begins.
+    expect(card).toContain('<div className="px-[18px] pb-4 pt-[22px]"> <div onPointerDown={(e) => pullStart("tall", e)}');
+  });
+});
+
 describe("the web behind a tall card", () => {
   it("is inert while the card stands tall, and the card keeps the focus and gives it back when it lowers", () => {
     // The web's tall is the card's.

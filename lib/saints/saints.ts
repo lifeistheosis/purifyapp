@@ -143,7 +143,7 @@ export const SAINTS: Saint[] = [
  slug: "theotokos",
  featured: true,
  pronoun: "her",
- iconUrl: "/saints/icons/theotokos.jpg",
+ iconUrl: "/saints/icons/theotokos.v2.jpg",
  name: "The Most Holy Theotokos",
  byname: "Ever-Virgin Mary",
  epithet: "Mother of God · Panagia",
@@ -278,7 +278,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "arsenius-the-great",
  byname: "Teacher of Silence",
- iconUrl: "/saints/icons/arsenius-the-great.jpg",
+ iconUrl: "/saints/icons/arsenius-the-great.v2.jpg",
  name: "St. Arsenius the Great",
  epithet: "Of Scetis · The Roman",
  born: "c. 350 (Rome)",
@@ -396,7 +396,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "hilarion-the-great",
  byname: "Father of the Monks of Palestine",
- iconUrl: "/saints/icons/hilarion-the-great.jpg",
+ iconUrl: "/saints/icons/hilarion-the-great.v2.jpg",
  name: "St. Hilarion the Great",
  epithet: "Of Gaza · The Great",
  born: "c. 291 (Thabatha, near Gaza)",
@@ -435,7 +435,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "macarius-the-great",
  byname: "The Egyptian",
- iconUrl: "/saints/icons/macarius-the-great.jpg",
+ iconUrl: "/saints/icons/macarius-the-great.v2.jpg",
  name: "St. Macarius the Great",
  epithet: "Of Egypt · Father of Scetis",
  born: "c. 300 (Upper Egypt)",
@@ -465,7 +465,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "athanasius-the-great",
  byname: "Pillar of Orthodoxy",
- iconUrl: "/saints/icons/athanasius-the-great.v3.jpg",
+ iconUrl: "/saints/icons/athanasius-the-great.v4.jpg",
  name: "St. Athanasius the Great",
  epithet: "Patriarch of Alexandria · Pillar of Orthodoxy",
  born: "c. 296 (Alexandria)",
@@ -1185,7 +1185,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "seraphim-of-sarov",
  byname: "Acquirer of the Holy Spirit",
- iconUrl: "/saints/icons/seraphim-of-sarov.v2.jpg",
+ iconUrl: "/saints/icons/seraphim-of-sarov.v3.jpg",
  name: "St. Seraphim of Sarov",
  epithet: "Wonderworker · Acquirer of the Holy Spirit",
  born: "July 19, 1759 (Kursk)",
@@ -1550,7 +1550,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-paul",
  byname: "The Apostle to the Nations",
- iconUrl: "/saints/icons/apostle-paul.v2.jpg",
+ iconUrl: "/saints/icons/apostle-paul.v3.jpg",
  name: "Holy Apostle Paul",
  epithet: "Apostle to the Nations · Chosen Vessel",
  born: "c. AD 5 (Tarsus in Cilicia)",
@@ -1580,7 +1580,7 @@ export const SAINTS: Saint[] = [
  slug: "mary-of-egypt",
  pronoun: "her",
  byname: "The Desert Penitent",
- iconUrl: "/saints/icons/mary-of-egypt.v2.jpg",
+ iconUrl: "/saints/icons/mary-of-egypt.v3.jpg",
  name: "St. Mary of Egypt",
  epithet: "Ascetic of the Jordan · Mother of all penitents",
  born: "c. 344 (Alexandria)",
@@ -1900,7 +1900,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-peter",
  byname: "Chief of the Apostles",
- iconUrl: "/saints/icons/apostle-peter.v2.jpg",
+ iconUrl: "/saints/icons/apostle-peter.v3.jpg",
  name: "Holy Apostle Peter",
  epithet: "Chief of the Apostles · The Rock",
  born: "c. AD 1 (Bethsaida of Galilee)",
@@ -1961,7 +1961,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-matthew",
  byname: "The Evangelist",
- iconUrl: "/saints/icons/apostle-matthew.v2.jpg",
+ iconUrl: "/saints/icons/apostle-matthew.v3.jpg",
  name: "Holy Apostle and Evangelist Matthew",
  epithet: "Evangelist · Levi the Publican",
  born: "1st century (Galilee)",
@@ -2002,7 +2002,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-john",
  byname: "The Theologian",
- iconUrl: "/saints/icons/apostle-john.v2.jpg",
+ iconUrl: "/saints/icons/apostle-john.v3.jpg",
  name: "Holy Apostle and Evangelist John",
  epithet: "The Theologian · The Beloved Disciple",
  born: "1st century (Bethsaida of Galilee)",
@@ -2158,7 +2158,7 @@ export const SAINTS: Saint[] = [
  slug: "mary-magdalene",
  pronoun: "her",
  byname: "Equal-to-the-Apostles",
- iconUrl: "/saints/icons/mary-magdalene.v2.jpg",
+ iconUrl: "/saints/icons/mary-magdalene.v3.jpg",
  name: "St. Mary Magdalene",
  epithet: "Myrrhbearer · Equal-to-the-Apostles · Apostle to the Apostles",
  born: "1st century (Magdala on the Sea of Galilee)",
@@ -2255,7 +2255,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-james-zebedee",
  byname: "Son of Thunder",
- iconUrl: "/saints/icons/apostle-james-zebedee.v2.jpg",
+ iconUrl: "/saints/icons/apostle-james-zebedee.v3.jpg",
  name: "Holy Apostle James, Son of Zebedee",
  epithet: "Brother of John the Theologian · First of the Twelve to Suffer",
  born: "1st century (Galilee)",
@@ -2408,7 +2408,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-jude",
  byname: "Thaddaeus, the Brother of James",
- iconUrl: "/saints/icons/apostle-jude.v2.jpg",
+ iconUrl: "/saints/icons/apostle-jude.v3.jpg",
  name: "Holy Apostle Jude",
  epithet: "Thaddaeus · Brother of James · Apostle to Armenia",
  born: "1st century (Galilee)",
@@ -2575,7 +2575,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-matthias",
  byname: "Numbered with the Eleven",
- iconUrl: "/saints/icons/apostle-matthias.v2.jpg",
+ iconUrl: "/saints/icons/apostle-matthias.v3.jpg",
  name: "Holy Apostle Matthias",
  epithet: "Successor to Judas Iscariot · One of the Seventy",
  born: "1st century (Bethlehem of Judaea, by tradition)",
@@ -2868,7 +2868,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "florian-of-lorch",
  byname: "Martyr of Noricum",
- iconUrl: "/saints/icons/florian-of-lorch.v2.jpg",
+ iconUrl: "/saints/icons/florian-of-lorch.v3.jpg",
  name: "St. Florian of Lorch",
  epithet: "Roman Officer · Holy Martyr of Noricum · Patron of those in danger from fire",
  born: "c. 250 (Aelium Cetium, Roman Noricum)",
@@ -3014,7 +3014,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "eustathius-of-antioch",
  byname: "The Confessor",
- iconUrl: "/saints/icons/eustathius-of-antioch.v2.jpg",
+ iconUrl: "/saints/icons/eustathius-of-antioch.v3.jpg",
  name: "St. Eustathius of Antioch",
  epithet: "Patriarch of Antioch · Confessor · Opener of the First Council",
  born: "c. 270 (Side, Pamphylia)",
@@ -3052,7 +3052,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "spyridon-of-trimythous",
  byname: "The Wonderworker",
- iconUrl: "/saints/icons/spyridon-of-trimythous.v2.jpg",
+ iconUrl: "/saints/icons/spyridon-of-trimythous.v3.jpg",
  name: "St. Spyridon of Trimythous",
  epithet: "Shepherd of Cyprus · Bishop of Trimythous · Wonderworker · Father of Nicaea",
  born: "c. 270 (Cyprus)",
@@ -3122,7 +3122,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "meletius-of-antioch",
  byname: "Confessor of Antioch",
- iconUrl: "/saints/icons/meletius-of-antioch.v2.jpg",
+ iconUrl: "/saints/icons/meletius-of-antioch.v3.jpg",
  name: "St. Meletius of Antioch",
  epithet: "Patriarch of Antioch · Confessor · Presider of the Second Council",
  born: "c. 310 (Melitene, Armenia)",
@@ -3281,7 +3281,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "gregory-palamas",
  byname: "Defender of Hesychasm",
- iconUrl: "/saints/icons/gregory-palamas.v2.jpg",
+ iconUrl: "/saints/icons/gregory-palamas.v3.jpg",
  name: "St. Gregory Palamas",
  epithet: "Archbishop of Thessaloniki · Theologian of the Uncreated Light · Defender of the Hesychasts",
  born: "1296 (Constantinople)",
@@ -4403,7 +4403,7 @@ export const SAINTS: Saint[] = [
     slug: "gregory-the-dialogist",
     name: "St. Gregory the Great",
     byname: "The Dialogist",
-    iconUrl: "/saints/icons/gregory-the-dialogist.v2.jpg",
+    iconUrl: "/saints/icons/gregory-the-dialogist.v3.jpg",
     epithet: "Pope of Rome · Father of the Moralia",
     born: "c. 540 (Rome)",
     reposed: "12 March 604 (Rome)",
@@ -4433,7 +4433,7 @@ export const SAINTS: Saint[] = [
     slug: "jerome-of-stridon",
     name: "St. Jerome",
     byname: "Jerome of Stridon",
-    iconUrl: "/saints/icons/jerome-of-stridon.v2.jpg",
+    iconUrl: "/saints/icons/jerome-of-stridon.v3.jpg",
     epithet: "Translator of the Scriptures · Ascetic of Bethlehem",
     born: "c. 347 (Stridon, Dalmatia)",
     reposed: "c. 420 (Bethlehem)",
@@ -5350,7 +5350,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "seven-sleepers-of-ephesus",
-    iconUrl: "/saints/icons/seven-sleepers-of-ephesus.jpg",
+    iconUrl: "/saints/icons/seven-sleepers-of-ephesus.v2.jpg",
     byname: "The Seven Youths of Ephesus",
     name: "The Seven Sleepers of Ephesus",
     epithet:

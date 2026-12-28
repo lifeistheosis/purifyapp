@@ -33,7 +33,6 @@ describe("reading on", () => {
     // "Make it so that you need to scroll just a little bit more": 80px, a few
     // lines (it was 24, about one); a scroll up still brings them straight back.
     expect(AWAY_AFTER_PX).toBe(80);
-    expect(BACK_AFTER_PX).toBe(10);
     expect(scroll(SHOWN, [1030, 1060, 1079]).away).toBe(false);
     expect(scroll(SHOWN, [1005, 1010]).away).toBe(false);
     expect(scroll(SHOWN, [1010, 1020, 1000 + AWAY_AFTER_PX]).away).toBe(true);
@@ -45,7 +44,10 @@ describe("reading on", () => {
     const away = scroll(SHOWN, [1100]);
     expect(away.away).toBe(true);
     expect(BACK_AFTER_PX).toBeLessThan(AWAY_AFTER_PX);
+    // A thumb's own roll as it lifts is no wish: it sent the page back 27 px at most, by 8 px of roll.
+    expect(BACK_AFTER_PX).toBe(32);
     expect(scroll(away, [1096]).away).toBe(true);
+    expect(scroll(away, [1090, 1080, 1073]).away).toBe(true);
     expect(scroll(away, [1100 - BACK_AFTER_PX]).away).toBe(false);
   });
 
@@ -154,9 +156,9 @@ describe("the page's foot moving", () => {
     const stop = watchScrollAway((away) => seen.push(away));
     byHand(1000 + AWAY_AFTER_PX + 6);
     expect(seen).toEqual([true]);
-    // 16px given back, a moment later, the thumb still down.
+    // The room given back, a moment later, the thumb still down.
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - 16);
+    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
     expect(seen).toEqual([true, false]);
     stop();
   });
@@ -168,7 +170,7 @@ describe("the page's foot moving", () => {
     expect(seen).toEqual([true]);
     noteFootMoved();
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - 16);
+    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
     expect(seen).toEqual([true]);
     stop();
   });
@@ -179,9 +181,9 @@ describe("the page's foot moving", () => {
     byHand(1000 + AWAY_AFTER_PX + 6);
     noteFootMoved();
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - 16);
+    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
     clock += FOOT_SETTLE_MS;
-    byHand(1000 + AWAY_AFTER_PX + 6 - 16 - BACK_AFTER_PX);
+    byHand(1000 + AWAY_AFTER_PX + 6 - 2 * BACK_AFTER_PX);
     expect(seen).toEqual([true, false]);
     stop();
   });

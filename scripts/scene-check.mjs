@@ -17,8 +17,8 @@
 // text is the share the look's own rule draws text-paper/45 at, read from
 // the stylesheet. It must be 4.5:1 or more, and full ink 7:1 or more.
 //
-// "Above the foot" is above where the foot is a quarter drawn (72 percent of
-// --foot-clear from the screen's foot), and above the tab bar on a look with
+// "Above the foot" is above where the foot is a quarter drawn (half way up its
+// fade: scripts/lib/look-foot.mjs), and above the tab bar on a look with
 // no foot. Below that the page's last lines are giving way to the scene, as
 // they give way under the reader's dock on every palette.
 //
@@ -45,6 +45,7 @@ import fs from "node:fs";
 
 import sharp from "sharp";
 
+import { lookFoot } from "./lib/look-foot.mjs";
 import { go } from "./lib/shell-server.mjs";
 import { LOOKS, openPhone } from "./mock-check.mjs";
 
@@ -109,16 +110,15 @@ for (const [label, mode, look] of LOOKS) {
     },
     [mode, look],
   );
-  // The foot was hidden for the picture; whether the look has one is in the stylesheet.
-  const hasFoot = !/html\[data-look\]:not\(([^)]*)\) body::after/.exec(CSS)?.[1].includes(`[data-look="${look}"]`);
-  const clear = hasFoot ? parseFloat(new RegExp(`html\\[data-look="${look}"\\] \\{[^}]*--foot-clear:\\s*(\\d+)px`).exec(CSS)?.[1] ?? "0") : 0;
+  // The foot was hidden for the picture; whether the look has one, and where it begins, is in the stylesheet.
+  const foot = lookFoot(CSS, look);
   const faint = new RegExp(`:where\\(html\\[data-look="${look}"\\]\\) :is\\([^)]*\\) \\{\\s*color: color-mix\\(in oklab, var\\(--color-paper\\) (\\d+)%`).exec(CSS);
   if (!faint) throw new Error(`no faint-text rule for ${look} in app/globals.css`);
   const share = Number(faint[1]) / 100;
   const rest = prayerRest(look, mode);
-  const line = clear ? Math.round(H - clear * 0.72) : TAB_BAR_TOP;
+  const line = foot ? Math.round(H - foot.quarter) : TAB_BAR_TOP;
   // A prayer's line stepped back is held above where the foot begins, not down to its quarter.
-  const begins = clear ? H - clear : TAB_BAR_TOP;
+  const begins = foot ? H - foot.begins : TAB_BAR_TOP;
   await page.waitForTimeout(350);
   const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const light = lum(...facts.paper) < lum(...facts.night);

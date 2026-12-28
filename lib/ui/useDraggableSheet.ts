@@ -84,11 +84,61 @@ export function scrimStrip(panelTop: number, y: number, viewport: number): numbe
   return Math.min(viewport, Math.max(0, Math.round(panelTop + y + CORNER_PX)));
 }
 
+/** Pulled past its top the sheet goes this share of the finger's way: it can be
+ *  tugged, not lifted. What shows under it is its own ground (measure, and
+ *  app/globals.css, "A sheet stands on the screen's foot"). */
+const TUG = 0.3;
+
 /** A half rest only exists when it would hide at least this much. */
 const MIN_HALF_GAIN = 64;
 
 /** Movement before the body hands a gesture to the sheet. */
 const SLOP_PX = 6;
+/** A thumb rolls back by up to this as it lifts: the speed it leaves with is the one it had before (2026-12-28). */
+const ROLL_PX = 8;
+
+/**
+ * Where a finger was, and when it was there by the event's own clock (`timeStamp`), never when we heard of it: an app that is
+ * busy as the thumb lifts hears the last moves all at once, and a thumb's roll of 4px read as a flick that closed a sheet
+ * just pulled up. Held only against each other, so no other clock comes near them.
+ */
+export type Mark = { t: number; y: number };
+/** The marks of a finger's last 100 ms, two at the least, and the last one older than those. */
+export type Finger = { samples: Mark[]; before: Mark | null };
+
+/** One mark more: the finger is at `y`, and was there at `now`, the event's own time. */
+export function addMark(d: Finger, y: number, now: number): void {
+  d.samples.push({ t: now, y });
+  while (d.samples.length > 2 && now - d.samples[0].t > 100) d.before = d.samples.shift() ?? null;
+}
+
+/** The speed over some marks, in px per ms, down being more than 0. A last roll back of up to ROLL_PX is not a turn. */
+function speedOver(marks: readonly Mark[]): number {
+  const first = marks[0];
+  const last = marks[marks.length - 1];
+  const far = marks.reduce((a, s) => ((s.y - a.y) * (last.y - first.y) > 0 ? s : a), first);
+  const turn = Math.abs(far.y - last.y) <= ROLL_PX ? far : last;
+  return (turn.y - first.y) / Math.max(1, turn.t - first.t);
+}
+
+/**
+ * The finger's speed as it lifts, for every sheet and for the prayer's own screen (lib/prayers/screenMove.ts).
+ *
+ * An app that is busy as the thumb lands hears nothing of a quick flick but its end ("0 ms: 0 px, 73: 80, 87: 78, 102: 76"),
+ * and by then the landing is too old to count: only the roll back was left, and the sheet stayed (the checker's find 19,
+ * 2026-12-28). So the way is read a second time from where the finger was 100 ms ago, worked out between the marks on either
+ * side. Where the two go opposite ways, that whole way is the finger's; where they agree, the greater is, so that a thumb
+ * that rested and then flicked is read by its flick and not by its rest.
+ */
+export function liftSpeed({ samples, before }: Finger): number {
+  const heard = speedOver(samples);
+  const next = samples[0];
+  const from = samples[samples.length - 1].t - 100;
+  if (!before || next.t <= from) return heard;
+  const y = before.y + ((next.y - before.y) * (from - before.t)) / (next.t - before.t);
+  const whole = speedOver([{ t: from, y }, ...samples]);
+  return whole * heard < 0 || Math.abs(whole) > Math.abs(heard) ? whole : heard;
+}
 
 /** A release faster than this (px per ms) is a flick: the sheet leaves at the
  *  finger's own speed rather than starting again from a stop. */
@@ -110,6 +160,13 @@ export function throwMs(distance: number, v: number): number | null {
   if (!(v > FLICK_PX_MS) || !(distance > 0)) return null;
   return Math.round(Math.min(CLOSE_MS, Math.max(THROW_MIN_MS, distance / v)));
 }
+
+/**
+ * What keeps its own gestures in a sheet. A surface that is itself dragged, like a photo being cropped: a pull down there
+ * moves the photo, not the sheet. And every slider: a thumb sinks as it draws one, and past 6 px down the sheet took the
+ * finger, so the centuries' slider stopped at the 8th on its way to the 14th (the checker of 122, 2026-12-28).
+ */
+export const OWN_PULL = '[data-sheet-nodrag], input[type="range"], [role="slider"]';
 
 export type DraggableSheet = {
   /** Keep rendering until the close animation has finished. */
@@ -183,7 +240,12 @@ export function useDraggableSheet({
   const closing = useRef(false);
   /** When the running open or settle transition ends (performance.now()). */
   const busyUntil = useRef(0);
-  const drag = useRef<{ startY: number; startOffset: number; samples: { t: number; y: number }[] } | null>(null);
+  const drag = useRef<(Finger & {
+    startY: number;
+    startOffset: number;
+    /** Where it was going, when the finger caught it on its way there. */
+    goal: number | null;
+  }) | null>(null);
   /** The finger's speed down (px per ms) when a drag let the sheet go, until it has left. */
   const flick = useRef(0);
 
@@ -212,6 +274,8 @@ export function useDraggableSheet({
     below.current = Math.max(0, window.innerHeight - (rect.bottom - offset.current));
     topAt.current = rect.top - offset.current;
     fullBleed.current = rect.width >= window.innerWidth - 2 && below.current < 2;
+    // On the screen's foot, or on the keyboard across it: its ground goes on under it.
+    panel.toggleAttribute("data-sheet-grounded", below.current < 2 || rect.width >= window.innerWidth - 2);
     const visibleHalf = Math.round(window.innerHeight * half);
     const gain = height.current - visibleHalf;
     halfAt.current = gain >= MIN_HALF_GAIN ? gain : null;
@@ -541,28 +605,38 @@ export function useDraggableSheet({
 
   // ── The gesture ───────────────────────────────────────────────────────────
   const begin = useCallback(
-    (y: number) => {
+    /** `landed` is where the finger touched, when the sheet has it only from a later move. */
+    (y: number, at: number, landed?: Mark) => {
       if (closing.current) return;
-      drag.current = { startY: y, startOffset: offset.current, samples: [{ t: performance.now(), y }] };
+      // Where it is drawn at this moment: while it moves, `offset` is only where it is going. The motion ends here and
+      // the sheet stays under the finger, its scrim with it (his word, 2026-12-28: "pulling this up and down is buggy":
+      // laid on a moving sheet, a finger sent it on by some 50px in one frame).
+      const panel = panelRef.current;
+      const goal = offset.current;
+      const drawn = panel?.getBoundingClientRect().top;
       flick.current = 0;
       transitions("none");
       // A height being handed over goes to its new height under the finger.
-      const panel = panelRef.current;
       if (panel?.style.height) panel.style.height = "";
+      measure();
+      let from = drawn === undefined || topAt.current === null ? goal : drawn - topAt.current;
+      const caught = Math.abs(from - goal) >= 1;
+      if (caught) paint(from);
+      else from = goal;
+      drag.current = { startY: y, startOffset: from < 0 ? from / TUG : from, goal: caught ? goal : null, samples: landed ? [landed, { t: at, y }] : [{ t: at, y }], before: null };
     },
-    [transitions],
+    [measure, paint, transitions],
   );
 
   const move = useCallback(
-    (y: number) => {
+    /** `now` is the finger's: when it was at `y`, by the event's own clock. */
+    (y: number, now: number) => {
       const d = drag.current;
       if (!d) return;
       const raw = d.startOffset + (y - d.startY);
       // Above the top the sheet resists, so it can be tugged but not lifted.
-      paint(raw < 0 ? raw * 0.3 : raw);
-      const now = performance.now();
-      d.samples.push({ t: now, y });
-      while (d.samples.length > 2 && now - d.samples[0].t > 100) d.samples.shift();
+      paint(raw < 0 ? raw * TUG : raw);
+      addMark(d, y, now);
     },
     [paint],
   );
@@ -571,15 +645,21 @@ export function useDraggableSheet({
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    const first = d.samples[0];
     const last = d.samples[d.samples.length - 1];
-    const dt = Math.max(1, last.t - first.t);
-    const v = (last.y - first.y) / dt; // px per ms, positive is down
+    const v = liftSpeed(d); // px per ms, positive is down
     const y = offset.current;
     const low = restAt();
+    // Caught on its way and let go where it was caught, it goes on; caught and pulled up, it is not asked to leave,
+    // however low it still was.
+    const went = last.y - d.startY;
+    if (d.goal !== null && Math.abs(went) < SLOP_PX) {
+      settle(d.goal === 0 ? 0 : low);
+      return;
+    }
+    const stays = lockedRef.current || (d.goal !== null && went < 0);
     const projected = y + v * 180;
     const closeLine = low + Math.min(140, (height.current - low) * 0.4);
-    if (!lockedRef.current && (projected > closeLine || (v > 1 && y > low - 8))) {
+    if (!stays && (projected > closeLine || (v > 1 && y > low - 8))) {
       flick.current = Math.max(0, v);
       onCloseRef.current();
       return;
@@ -597,9 +677,9 @@ export function useDraggableSheet({
       if ((e.target as HTMLElement).closest("button")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      begin(e.clientY);
+      begin(e.clientY, e.timeStamp);
     },
-    onPointerMove: (e: React.PointerEvent) => move(e.clientY),
+    onPointerMove: (e: React.PointerEvent) => move(e.clientY, e.timeStamp),
     onPointerUp: () => end(),
     onPointerCancel: () => end(),
   };
@@ -611,16 +691,16 @@ export function useDraggableSheet({
     const body = bodyRef.current;
     if (!body) return;
     let startY = 0;
+    let landedAt = 0;
     let tracking = false;
     let taken = false;
     /** What the windows under the finger could scroll when it landed. */
     let room: Room = NO_ROOM;
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || closing.current) return;
-      // A surface that is itself dragged, like a photo being cropped, keeps
-      // its gestures: a pull down there moves the photo, not the sheet.
-      if ((e.target as Element | null)?.closest?.("[data-sheet-nodrag]")) return;
+      if ((e.target as Element | null)?.closest?.(OWN_PULL)) return;
       startY = e.touches[0].clientY;
+      landedAt = e.timeStamp;
       tracking = true;
       taken = false;
       // Read as the finger lands, before anything has scrolled under it, so
@@ -640,10 +720,10 @@ export function useDraggableSheet({
           return;
         }
         taken = true;
-        begin(y);
+        begin(y, e.timeStamp, { t: landedAt, y: startY });
       }
       e.preventDefault();
-      move(y);
+      move(y, e.timeStamp);
     };
     const onEnd = () => {
       if (taken) end();

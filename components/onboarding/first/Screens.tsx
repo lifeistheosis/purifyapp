@@ -14,6 +14,7 @@ import { ART } from "@/lib/art/art";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FrontDay } from "@/lib/marketing/frontDays";
+import { LONG_TITLE } from "@/lib/marketing/frontTitle";
 import { firstDayPicture } from "@/lib/onboarding/firstPictures";
 import { plainPictureUrl } from "@/lib/media/streamed";
 import type { Intent } from "@/lib/onboarding/space";
@@ -70,9 +71,12 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
         <div className="mist-hero-stage" style={{ flexShrink: 1 }}>
           <div className="mist-hero-picture bg-night">
             <div className="mist-hero-art">
-              {/* The apps carry the phone's cut alone, under their own name: the front page's pictures stay out of their build. */}
+              {/* The apps carry two of the front page's cuts under their own names, the phone's and the wide one a tablet needs;
+                  the front page's own pictures stay out of their build. */}
               {isNativeClient() ? (
                 <picture>
+                  <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" type="image/avif" srcSet="/onboarding/church-wide.v1.avif" />
+                  <source media="(min-width: 768px), (min-aspect-ratio: 3/4)" type="image/webp" srcSet="/onboarding/church-wide.v1.webp" />
                   <source type="image/avif" srcSet="/onboarding/church.v1.avif" />
                   <img src="/onboarding/church.v1.webp" alt={ART.parish.alt} />
                 </picture>
@@ -90,7 +94,14 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
             <div className="mx-auto w-full max-w-[1240px] px-5 pt-6 md:px-8 lg:py-0">
               <h1
                 id={HEADING}
-                className={cn(TRIM, "whitespace-pre-line text-[min(36px,9.6vw)] leading-[1.08] tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal lg:text-[clamp(44px,4.2vw,64px)]")}
+                // Its size, its measure and its breaks are the front page's (FrontTitle.tsx), so no language runs into the church.
+                className={cn(
+                  TRIM,
+                  LONG_TITLE.includes(locale)
+                    ? "text-[min(30px,8vw)] md:max-w-[13em] md:text-[40px] lg:max-w-[11em] xl:text-[46px]"
+                    : "text-[min(36px,9.6vw)] md:max-w-[11em] md:text-[40px] lg:max-w-[9em] lg:text-[48px] xl:text-[56px]",
+                  "whitespace-pre-line text-balance leading-[1.08] tracking-[-0.03em] text-paper md:[hyphens:manual] md:[overflow-wrap:normal] rtl:leading-[1.3] rtl:tracking-normal",
+                )}
               >
                 {t("home.heroH1")}
               </h1>
@@ -98,7 +109,8 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
           </div>
         </div>
         {/* As tall as the front page's button, day and readings together, so the church stands exactly where it stood. On a
-            short phone, where that page scrolls, this one closes up instead. */}
+            short phone, where that page scrolls, this one closes up instead, and in the apps as far as the phone's own
+            bars ask, so Begin is always whole (app/globals.css, .fs-day). */}
         <div className="fs-day mx-auto flex h-[267px] w-full max-w-[1240px] shrink-0 flex-col px-5 pb-5 pt-8 md:px-8 lg:h-auto lg:flex-row lg:items-center lg:gap-10 lg:pb-14 [@media(max-height:700px)]:h-[196px]">
           <div className="flex min-w-0 items-center gap-4">
             {day?.face ? (

@@ -5,12 +5,12 @@
 // reader has saved a verse.
 //
 // 1.8, the owner's "a mix of A and B with a good design" of round 16
-// (Homebase/boards/purify-master/r18/choose/16b-remember-AB.png): the light
+// (Homebase/boards/purify-master/r18/choose/16b-remember-AB.png): the
 // card of the Verse of the Day (his pick B of round 10) with the saved
 // verse's reference large, and the verse with some of its words left blank:
 // the longer words, the same ones every time for that verse
 // (lib/remember/blanks.ts). "Say the missing words, then check." Show the
-// words lights the blanked words up white; Hide puts the blanks back. "I know
+// words shows the blanked words in white; Hide puts the blanks back. "I know
 // it" says it is known; once the words are shown, "Not yet" brings it back
 // tomorrow (lib/remember/schedule.ts says when it comes back).
 //
@@ -67,10 +67,10 @@ const SOLID = "border border-paper/22 bg-paper/[0.03] text-paper";
 const QUIET = "border border-paper/20 text-paper";
 
 // A blank: the word is there but unseen, so the line does not move when it
-// is shown, over a line where it goes. Shown, it lights up white, with the
+// is shown, over a line where it goes. Shown, it is white, with the
 // motion switch on (lib/ui/motion.ts) as a fade.
 const BLANK =
-  "inline-block border-b-[1.5px] border-paper/70 leading-[1.15] motion-safe:transition-[color,text-shadow] motion-safe:duration-[var(--duration-base)] motion-safe:ease-[var(--ease-house)]";
+  "inline-block border-b-[1.5px] border-paper/70 leading-[1.15] motion-safe:transition-[color] motion-safe:duration-[var(--duration-base)] motion-safe:ease-[var(--ease-house)]";
 
 export function RememberCard({ className }: { className?: string }) {
   const { t } = useTranslate();
@@ -292,11 +292,9 @@ export function RememberCardView({
       aria-labelledby={titleId}
       className={cn("lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep px-5 pb-[18px] pt-[22px] text-center", className)}
     >
-      {/* The Verse of the Day's light, behind the words. */}
-      <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
       <div className="relative">
-        {/* The head stands in the verse's light: on the four dark looks where
-            it read under 4.5:1 there, its ink rises (.remember-head, app/globals.css). */}
+        {/* On four dark looks the head's ink rises, to read over 4.5:1 on the
+            card (.remember-head, app/globals.css). */}
         <p id={titleId} className="remember-head font-sans text-[13px] font-semibold text-paper/60">
           {title ?? t("remember.title")}
           <span className="text-paper/45"> · {t("plus.badge")}</span>
@@ -351,7 +349,7 @@ export function RememberCardView({
               </div>
             )}
 
-            {/* What Show the words lights up, said for a screen reader. */}
+            {/* What Show the words shows, said for a screen reader. */}
             <p aria-live="polite" className="sr-only">
               {shown ? words.filter((w) => w.blank).map((w) => w.word).join(", ") : ""}
             </p>
@@ -409,8 +407,8 @@ export function RememberCardView({
 }
 
 /**
- * The verse with its blanks: each blanked word unseen over its line, lit
- * white once shown. With `firsts` (1.9, the second step), each blank keeps
+ * The verse with its blanks: each blanked word unseen over its line, white
+ * once shown. With `firsts` (1.9, the second step), each blank keeps
  * its first letter in sight.
  */
 function BlankedVerse({ words, shown, blank, firsts = false }: { words: BlankedWord[]; shown: boolean; blank: string; firsts?: boolean }) {
@@ -429,7 +427,7 @@ function BlankedVerse({ words, shown, blank, firsts = false }: { words: BlankedW
               <span className="sr-only">{blank}</span>
             </span>
           ) : (
-            <span className={cn(BLANK, shown ? "remember-lit text-paper" : "select-none text-transparent")}>
+            <span className={cn(BLANK, shown ? "text-paper" : "select-none text-transparent")}>
               <span aria-hidden={shown ? undefined : true}>{w.word}</span>
               {shown ? null : <span className="sr-only">{blank}</span>}
             </span>

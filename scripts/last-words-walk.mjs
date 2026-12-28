@@ -44,6 +44,7 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 
+import { lookFoot } from "./lib/look-foot.mjs";
 import { screens } from "./lib/screens.mjs";
 import { NATIVE_UA, go, serveLikeTheShell } from "./lib/shell-server.mjs";
 
@@ -63,9 +64,8 @@ const H = 844;
 const SHEET = fs.readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 /** Where a look's foot begins, from the top of the screen: --foot-clear from its foot. Null for a look with no foot. */
 function footBegins(look) {
-  const hasFoot = !/html\[data-look\]:not\(([^)]*)\) body::after/.exec(SHEET)?.[1].includes(`[data-look="${look}"]`);
-  const clear = hasFoot ? parseFloat(new RegExp(`html\\[data-look="${look}"\\] \\{[^}]*--foot-clear:\\s*(\\d+)px`).exec(SHEET)?.[1] ?? "0") : 0;
-  return clear ? H - clear : null;
+  const foot = lookFoot(SHEET, look);
+  return foot ? H - foot.begins : null;
 }
 
 /** How far inside the foot a bottom edge rests, in whole pixels; more than 1 is a fault. */

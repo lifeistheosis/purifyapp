@@ -200,6 +200,65 @@ console.log("\n4. The next open: told once");
   await ctx.close();
 }
 
+console.log("\n5. The tour's bar at the phone's larger letters, in every language");
+{
+  const LETTERS = [1, 1.15, 1.3, 1.5];
+  const WIDTHS = [320, 360, 390];
+  const langs = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(".json", ""));
+  const wrong = [];
+  let looked = 0;
+  // Each word whole in its button, each button whole on the screen and 44 to a finger, and none over another.
+  const faults = () => {
+    const row = document.querySelector("[data-tour-row]");
+    const words = document.createRange();
+    const wordOf = (e) => (words.selectNodeContents(e), words.getBoundingClientRect());
+    const parts = [...row.querySelectorAll("button, .tour-count")].map((e) => {
+      const button = e.tagName === "BUTTON";
+      const r = button ? e.getBoundingClientRect() : wordOf(e);
+      const finger = Math.max(r.width, parseFloat(getComputedStyle(e, "::after").width) || 0);
+      const cut = button && [...e.querySelectorAll("span")].map(wordOf).some((w) => w.left < r.left - 0.05 || w.right > r.right + 0.05);
+      return { says: e.innerText.trim(), left: r.left, right: r.right, small: button && (finger < 43.95 || r.height < 43.95), cut };
+    }).sort((a, b) => a.left - b.left);
+    const past = Math.max(-parts[0].left, parts.at(-1).right - innerWidth);
+    return [
+      past > 0.05 && `${past.toFixed(1)}px past the edge`,
+      ...parts.map((p, i) => (p.small && `${p.says} is under 44`) || (p.cut && `${p.says} is cut`) || (i && p.left < parts[i - 1].right - 0.05 && `${p.says} is over ${parts[i - 1].says}`)),
+    ].filter(Boolean);
+  };
+  const standing = (page, was) => page.waitForFunction((w) => { const r = document.querySelector("[data-tour-root]"); return r && !r.hasAttribute("data-tour-moving") && r.dataset.tourStop && r.dataset.tourStop !== w; }, was, { timeout: 25_000 });
+  const walk = async (lang) => {
+    const { ctx, page } = await open(HOUR, { ...updater, "CapacitorStorage.purify_locale": lang });
+    try {
+      await page.locator("[data-tour-offer]").waitFor({ timeout: 25_000 });
+      await settle(page, 3200);
+      await page.locator("[data-tour-offer] .tour-see").tap({ timeout: 5000 });
+      await standing(page, "");
+      const first = await page.evaluate(() => document.querySelector("[data-tour-root]").dataset.tourStop);
+      // At the second stop, where Back stands too.
+      await page.locator("[data-tour-bar] .tour-next").tap({ timeout: 5000 });
+      await standing(page, first);
+      for (const letters of LETTERS) {
+        // The phone's setting, as the apps are told of it (lib/ui/phoneTextSize.ts).
+        await page.evaluate((v) => { document.documentElement.style.setProperty("-webkit-text-size-adjust", `${v * 100}%`); window.dispatchEvent(new Event("purify:letters")); }, letters);
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 844 });
+          await settle(page, 120);
+          looked += 1;
+          for (const says of await page.evaluate(faults)) wrong.push(`${lang}, letters ${letters}, ${width} wide: ${says}`);
+          if (letters === 1.5 && width === 360) await page.screenshot({ path: path.join(SHOTS, `bar-${lang}.png`), clip: { x: 0, y: 764, width, height: 80 } });
+        }
+      }
+    } catch (e) {
+      wrong.push(`${lang}: the tour did not come to its second stop (${String(e).slice(0, 80)})`);
+    }
+    await ctx.close();
+  };
+  const left = [...langs];
+  await Promise.all([1, 2, 3].map(async () => { while (left.length) await walk(left.shift()); }));
+  for (const says of wrong) console.log(`        ${says}`);
+  must(looked === langs.length * LETTERS.length * WIDTHS.length && wrong.length === 0, `it is whole on the screen, ${looked} times over: ${langs.length} languages, letters ${LETTERS.join(", ")}, ${WIDTHS.join(", ")} wide`);
+}
+
 await browser.close();
 console.log(failed ? `\n${failed} FAILED` : "\nThe Herald walks clean.");
 process.exit(failed ? 1 : 0);

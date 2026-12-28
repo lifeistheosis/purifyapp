@@ -622,8 +622,9 @@ export function PaywallScreen({ children }: { children: ReactNode }) {
   // the bottom besides (the plans dock is sticky), so it is in view however
   // far the features go.
   //
-  // A dark island: the screen is black on every palette, Parchment's too.
-  return <div className="dark-island flex min-h-full flex-col bg-night text-paper">{children}</div>;
+  // A dark island: the screen is black on every palette, Parchment's too. And no look draws its picture at the foot here
+  // (data-no-room, app/globals.css): it lay over the terms and Restore, which have to be read beside the button.
+  return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-night text-paper">{children}</div>;
 }
 
 /** The screen's last part where nothing is sold: a word, the way to manage, the small print. */

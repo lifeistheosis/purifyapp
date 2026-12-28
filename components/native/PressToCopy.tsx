@@ -50,8 +50,13 @@ import { heldCite, heldHref, isLibraryPlace } from "@/lib/journal/libraryPlaces"
 import { libraryBlock } from "@/lib/journal/page";
 import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import { isBookmarked, togglePrayerBookmark } from "@/lib/prayers/bookmarks";
+import { PRAYER_SCREEN } from "@/lib/prayers/screen";
+import { prayerLeft } from "@/lib/prayers/screenHistory";
+import { usePrayerOver } from "@/lib/prayers/screenOver";
 import { isNativeClient } from "@/lib/platform/native";
+import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { copyText } from "@/lib/ui/copyText";
+import { useEscape } from "@/lib/ui/escape";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
 import { haptic } from "@/lib/ui/motion";
 import { setOverlayOpen } from "@/lib/ui/overlay";
@@ -78,7 +83,10 @@ const OPENING_MS = 350;
 
 export function PressToCopy() {
   const { t } = useTranslate();
-  const pathname = usePathname();
+  // A prayer over Today or Prayers is the library's, at its own address (2.1, lib/prayers/screenOver.ts).
+  const over = usePrayerOver()?.door.href;
+  const page = usePathname();
+  const pathname = over ?? page;
   const router = useRouter();
   const upgrade = useUpgradeModal();
   const locked = usePlusFeatures() === false;
@@ -86,6 +94,9 @@ export function PressToCopy() {
   const [copied, setCopied] = useState(false);
   const [savable, setSavable] = useState<Savable | null>(null);
   const [saved, setSaved] = useState(false);
+  /** Held in the prayer's own screen (2.1), which scrolls and closes by itself: the pill lies over it and takes no finger. */
+  const [inPrayer, setInPrayer] = useState(false);
+  const pill = useRef<HTMLDivElement>(null);
   const held = useRef<HTMLElement | null>(null);
   const openedAt = useRef(0);
   // The finger that opened the pill is still on the glass when it appears,
@@ -139,6 +150,7 @@ export function PressToCopy() {
         setCopied(false);
         const prayer = savableOf(block);
         setSavable(prayer);
+        setInPrayer(block.closest("[data-prayer-screen]") !== null);
         setSaved(prayer ? isBookmarked(prayer.ruleId, prayer.prayerId) : false);
         setText(words);
       }, PRESS_MS);
@@ -190,6 +202,37 @@ export function PressToCopy() {
     };
   }, [open, close]);
 
+  // One press closes one thing: the pill, and only then the prayer under it.
+  useAndroidBack(open && PRAYER_SCREEN, close);
+  useEscape(open && PRAYER_SCREEN, close);
+
+  // Over a prayer the finger that goes on scrolls or pulls the prayer itself, which the pill's clear ground would keep from it,
+  // and the pill goes. A tap beside it puts it down and does nothing else.
+  useEffect(() => {
+    if (!open || !inPrayer) return;
+    let from: { x: number; y: number } | null = null;
+    const onTouch = (e: TouchEvent) => {
+      from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (from && hasDrifted(from, { x: e.touches[0].clientX, y: e.touches[0].clientY })) close();
+    };
+    const onTap = (e: MouseEvent) => {
+      if (pill.current?.contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!lift.isLift()) close();
+    };
+    document.addEventListener("touchstart", onTouch, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: true });
+    document.addEventListener("click", onTap, true);
+    return () => {
+      document.removeEventListener("touchstart", onTouch);
+      document.removeEventListener("touchmove", onMove);
+      document.removeEventListener("click", onTap, true);
+    };
+  }, [open, inPrayer, close, lift]);
+
   // Nothing of it may outlive the component.
   useEffect(() => close, [close]);
 
@@ -229,6 +272,8 @@ export function PressToCopy() {
       return;
     }
     const block = libraryBlock(text, heldCite(held.current, document), heldHref(pathname ?? "/", held.current));
+    // The way back from the journal is to the prayer, at these words.
+    if (inPrayer) prayerLeft(held.current?.closest("[data-step]")?.id);
     close();
     if (block && quoteInJournal(block)) {
       haptic("light");
@@ -237,7 +282,7 @@ export function PressToCopy() {
   };
 
   return (
-    <div className="fixed inset-0 z-[140]" role="dialog" aria-modal="false" aria-label={t("press.textActions")}>
+    <div className={"fixed inset-0 z-[140]" + (inPrayer ? " pointer-events-none" : "")} role="dialog" aria-modal="false" aria-label={t("press.textActions")}>
       {/* Anywhere else puts it down. */}
       <button
         type="button"
@@ -245,7 +290,7 @@ export function PressToCopy() {
         onClick={() => {
           if (!lift.isLift()) close();
         }}
-        className="absolute inset-0 cursor-default bg-transparent"
+        className={"absolute inset-0 cursor-default bg-transparent" + (inPrayer ? " pointer-events-none" : "")}
       />
       {/* Where the verse pill sits, so the two are one habit: bottom centre,
           clear of the tab bar, the player and the home indicator. */}
@@ -260,6 +305,7 @@ export function PressToCopy() {
             because it holds seven things; this holds Copy, and on the
             library's pages Quote in journal beside it. */}
         <div
+          ref={pill}
           data-press-pill=""
           className={
             "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-night font-sans text-detail font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-colors duration-150 " +

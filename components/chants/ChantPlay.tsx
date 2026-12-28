@@ -158,8 +158,10 @@ export function PlayPill({
  * 61): before the version plays the line is still and shows its length, the
  * skips are dim, and Play waits dim while the list of recordings is read,
  * then lights where it is. A version that cannot play says why in the
- * line's middle, between the two times, so nothing moves when it does; so
- * does a recording that was started and would not load (1.9).
+ * line's middle, between the two times and level with them, the line parting
+ * to either side of the words, so nothing moves when it does; so does a
+ * recording that was started and would not load (1.9). The words lay over the
+ * line at the panel's own edge until 2026-12-28 (the checker of 122).
  */
 /**
  * Previous and next on the chant card: the chant before and after on its
@@ -187,6 +189,11 @@ function useChantSteps(slug: string, language: string): { previous: Step; next: 
       row ? { label: t(key, { name: t(chantTitleKey(row.key)) }), href: stepHref(row.slug, baseLanguage(language)) } : null;
     return { previous: step(previous, "player.previous"), next: step(next, "player.next") };
   }, [language, rows, slug, t]);
+}
+
+/** The dock's line while nothing moves it: the whole of it, or a half either side of the words that say why. */
+function StillLine() {
+  return <span aria-hidden className="h-[3px] min-w-2 flex-1 rounded-full bg-paper/15" />;
 }
 
 export function ChantDock({
@@ -218,7 +225,8 @@ export function ChantDock({
   // (lib/prayers/persistentAudioStore.ts): said in the same place, and Play
   // stays lit, since a tap on it loads the recording afresh.
   const stuck = loaded && audio.failed ? (typeof navigator !== "undefined" && navigator.onLine === false ? "chants.needsConnection" : "error.tryAgain") : null;
-  const why = availabilityKey(chant.availability) ?? stuck;
+  // In the player and not failed, it plays or will: its line is the one to move, and there is nothing to say.
+  const why = loaded && !stuck ? null : (availabilityKey(chant.availability) ?? stuck);
   const steps = useChantSteps(slug, variant.language);
   // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
   const looping = loaded && audio.loopMode !== "off";
@@ -251,8 +259,8 @@ export function ChantDock({
           (a computer places each zone by name, app/globals.css). */}
       <div className="dock-line flex min-w-0 items-center gap-2.5 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
         <span className="w-[38px] shrink-0 text-end">{clock(current)}</span>
-        <div className="relative min-w-0 flex-1">
-          {loaded ? (
+        <div className="flex h-11 min-w-0 flex-1 items-center">
+          {loaded && !why ? (
             <Slider
               value={current}
               max={duration > 0 ? duration : 0}
@@ -260,17 +268,18 @@ export function ChantDock({
               onChange={(at) => seek(at)}
               label={t("player.position")}
               valueText={`${clock(current)} / ${clock(duration)}`}
+              className="min-w-0 flex-1"
             />
           ) : (
             // The same line, still: nothing is playing here to move it.
-            <div aria-hidden className="relative h-11">
-              <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15" />
-            </div>
+            <StillLine />
           )}
-          {/* Why it cannot play, said over the still line, never with a button that does nothing. */}
-          <span aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 truncate text-center text-paper/70">
+          {/* Why it cannot play, in the line's own middle, never with a button that does nothing. A long
+              one takes a second row of the box, never more room. */}
+          <span aria-live="polite" className={cn("text-center leading-[14px] text-paper/70", why && "line-clamp-2 min-w-0 px-2")}>
             {why ? t(why) : null}
           </span>
+          {why ? <StillLine /> : null}
         </div>
         <span className="w-[42px] shrink-0">{left}</span>
       </div>

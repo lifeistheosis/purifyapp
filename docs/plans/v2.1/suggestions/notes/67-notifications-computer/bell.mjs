@@ -21,7 +21,7 @@ const NOTICES = [
   n("n9", "mention", "Nicholas", 60 * 92, { post_id: "p3", excerpt: "You asked about the Creed last week." }),
 ];
 const PIECES = [{ slug: "sample-rope", name: "Wool prayer rope, 100 knots", published: ago(60 * 25) }];
-const VIDEOS = [{ id: "sample-1", title: "What the Creed says, line by line", published: ago(60 * 3), picture: "/art/councils.webp" }];
+const VIDEOS = [{ id: "sample-1", title: "What the Creed says, line by line", published: ago(60 * 3), picture: "/art/councils.v2.webp" }];
 const b = await chromium.launch({ args: ["--hide-scrollbars"] });
 let bad = 0;
 const one = async (spec) => {

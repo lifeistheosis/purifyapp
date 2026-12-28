@@ -1,0 +1,12 @@
+over-a | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/over.mjs
+over-i | APP_TREE=/home/user/app-new IP=1 APP_OUT=/home/user/exports/m3-ios65/out | node /home/user/mine/over.mjs
+tourbar-a1 | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/tourbar.mjs 320,360,434 1
+tourbar-a2 | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/tourbar.mjs 320,360,434 1.3
+tourbar-i | APP_TREE=/home/user/app-new IPHONE=17 APP_OUT=/home/user/exports/m3-ios65/out | node /home/user/mine/tourbar.mjs 320,375,393 1
+tour-his | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/tour5.mjs m3-his {"w":434,"h":964,"insets":{"top":46,"topMax":46,"bottom":24,"bottomMax":24}}
+tour-48 | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/tour5.mjs m3-48 {"w":360,"h":740,"insets":{"top":32,"topMax":32,"bottom":48,"bottomMax":48}}
+tour-ip | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-ios65/out | node /home/user/mine/tour5.mjs m3-ip {"w":393,"h":852,"iphone":17,"insets":{"top":59,"topMax":59,"bottom":34,"bottomMax":34}}
+tour-tab | APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out | node /home/user/mine/tour5.mjs m3-tab {"w":800,"h":1280,"insets":{"top":24,"topMax":24,"bottom":24,"bottomMax":24}}
+take-1 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node newpics.mjs take 1/2
+take-2 | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node newpics.mjs take 2/2
+hold | TAG=m3 APP_OUT=/home/user/exports/m3-android/out | node newpics.mjs hold

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +12,7 @@ import { useMyRule } from "@/lib/prayers/useMyRule";
 import { isKept } from "@/lib/rhythm/marks";
 import { useDailyRhythm } from "@/lib/rhythm/useDailyRhythm";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { RhythmRow } from "@/components/rhythm/RhythmRow";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -187,13 +187,13 @@ export function TodayHourRule() {
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
           {/* The pill is the link, not the whole band: a full-bleed bar
               across a 750px column is the tell of a stretched phone card. */}
-          <Link
+          <PrayerDoorLink
             href={rule.href}
             className="tap-press inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gold px-7 py-3 font-sans text-ui font-semibold text-night shadow-[0_6px_16px_-4px_rgba(0,0,0,0.5)] transition-colors duration-200 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4 sm:w-auto"
           >
             <span>{t("today.prayNow.begin")}</span>
             <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-          </Link>
+          </PrayerDoorLink>
 
           {minutes != null && (
             <span className="font-sans text-caption tabular-nums text-paper/60">

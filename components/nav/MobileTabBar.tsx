@@ -6,34 +6,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { onPhoneLetters, phoneLetters } from "@/lib/ui/phoneLetters";
 import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
-import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
-// Two library glyphs (Today's sun, You's head and shoulders) and three
-// bespoke tab glyphs.
-//
-// Which glyph sits on which tab changed on the owner's word (2026-10-13):
-// Prayers wears praying hands (tab/PrayingHands), and Discover wears the
-// three-bar cross Prayers wore until then (tab/OrthodoxCross). The ladder
-// Discover wore (tab/Klimax) is kept in the folder, as tab/Orans was.
-//
-// The tab set lives under icons/tab/ rather than replacing the library icons,
-// because the two have different briefs. A library icon is read alone at
-// whatever size its host gives it; a tab icon is read in a row at exactly
-// 24px, where what matters is that it is optically the same weight as its
-// neighbours and has a silhouette none of them share. Codex, Octogram,
-// PrayerRope, Lampada and HaloedHead are all still in use elsewhere (Bible
-// index, Discover, Reading, PrayersMobile and the calendar's fast-free glyph)
-// and are untouched by this.
-//
-// tab/Cart and the church went to Discover with Shop and Chat (2026-10-13):
-// DiscoverMobile draws the cart on the Shop tile, so the shop keeps the glyph
-// readers already know and the move reads as a move, not a disappearance.
-// tab/Gear, which the You tab wore before it left the bar the first time, is
-// not drawn anywhere now and is kept in the folder.
-import { Sun } from "@/components/ui/icons/Sun";
-import { User } from "@/components/ui/icons/User";
-import { BookOpen } from "@/components/ui/icons/tab/BookOpen";
-import { OrthodoxCross } from "@/components/ui/icons/tab/OrthodoxCross";
-import { PrayingHands } from "@/components/ui/icons/tab/PrayingHands";
+// The bar's five icons are its own (tab/BarIcon). Which stands on which tab is his word of 2026-10-13: praying hands on
+// Prayers, and on Discover the three-bar cross Prayers wore until then. The cart and the church went to Discover with Shop
+// and Chat: DiscoverMobile draws the cart on the Shop tile, so the shop keeps the picture readers already know. The bar's
+// earlier drawings (tab/Klimax, tab/Orans, tab/Gear and, until note 79, tab/BookOpen, tab/OrthodoxCross, tab/PrayingHands
+// and the library's Sun and User) stay in their folder, some of them on other screens.
+import { BarIcon, type BarIconName } from "@/components/ui/icons/tab/BarIcon";
 import { NotificationsBadge } from "@/components/community/NotificationsInbox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { tabLit } from "@/lib/nav/tabLit";
@@ -82,9 +60,9 @@ import { useBarsAway } from "@/lib/ui/scrollAway";
  * compartment from jumping across the app/page.tsx <-> (app) remount boundary.
  *
  * The selected tab is signalled two ways, only one of which is colour: the
- * colour of the word and its glyph, and the glyph's stroke weight. That keeps
- * the state legible without relying on hue alone. The word is one weight, lit
- * or not (note 65): without a box round it a bold word shouts.
+ * colour of the word and its icon, and the icon's shape, solid where the
+ * others are lines. That keeps the state legible without relying on hue
+ * alone. The word is one weight, lit or not (note 65).
  *
  * The Bible tab is the chapter (1.8, the owner's pick A of r3-20, "Straight
  * into the book"): a tap opens the chapter the reader left, at the verse,
@@ -96,37 +74,14 @@ import { useBarsAway } from "@/lib/ui/scrollAway";
  */
 
 type Tab = {
-  key: string;
+  key: BarIconName;
   label: string;
   /** The tab's root: where it lives, for the back bar's list of roots. */
   href: string;
   /** Where a tap goes, when it is not the root: the Bible's, the reader's place. */
   open?: string;
-  Icon: typeof Sun;
-  /**
-   * Where this glyph's lines are in its 24-unit drawing, without their
-   * thickness: x, y, width, height. MEASURED from the drawing, never judged
-   * by eye, because it is what puts every glyph in the row at one size
-   * (lib/ui/tabGlyphFrame.ts). Change a glyph's drawing and this changes
-   * with it: section 25 of scripts/export-walk.mjs measures the built app
-   * and fails when the two disagree.
-   */
-  box: GlyphBox;
-  /** How thick its lines are, idle and lit. Most glyphs take TAB_LINES. */
-  lines?: readonly [idle: number, lit: number];
   matches: (p: string) => boolean;
 };
-
-/**
- * How thick a glyph's lines are, in units of its drawing: idle, and lit.
- *
- * 1 and 2 are what the bar has always drawn, though only the 2 was meant.
- * Idle, it used to hand each glyph `strokeWidth={undefined}`, which took the
- * glyph's own 1.6 away and left the browser's default of 1. That is the bar
- * the owner has looked at and approved, so it is now said out loud and the
- * look is unchanged.
- */
-const TAB_LINES = [1, 2] as const;
 
 /** The tab the last page of one home lit, for a page with two (lib/nav/tabLit.ts). Kept for the session, whatever remounts the bar. */
 let lastSingleTab: string | null = null;
@@ -172,8 +127,6 @@ export function MobileTabBar() {
       key: "today",
       label: t("nav.today"),
       href: "/",
-      Icon: Sun,
-      box: [3.4, 3, 17.2, 12.5],
       matches: (p) => p === "/",
     },
     {
@@ -181,8 +134,6 @@ export function MobileTabBar() {
       label: t("nav.bible"),
       href: "/bible",
       open: bibleHref,
-      Icon: BookOpen,
-      box: [4.2, 4.41, 15.6, 15.49],
       // A walkthrough is Scripture read a chapter at a time, so it lights the
       // Bible tab (lib/walkthroughs). So do the reading plans and the journal
       // (1.7), which are entered from the Bible tab's study row.
@@ -203,8 +154,6 @@ export function MobileTabBar() {
       key: "discover",
       label: t("nav.discover"),
       href: "/discover",
-      Icon: OrthodoxCross,
-      box: [5.8, 3.2, 12.4, 17.2],
       matches: (p) =>
         p === "/discover" ||
         p.startsWith("/discover/") ||
@@ -253,12 +202,6 @@ export function MobileTabBar() {
       key: "prayers",
       label: t("nav.prayers"),
       href: "/prayers",
-      Icon: PrayingHands,
-      box: [4.01, 2, 15.97, 19.54],
-      // The hands have three times the lines of any other glyph in the same
-      // room. Lit at 2 they close up into one white lump, so they are lit
-      // at a weight that still tells the thumbs from the palms.
-      lines: [0.95, 1.35],
       matches: (p) => p === "/prayers" || p.startsWith("/prayers/"),
     },
     {
@@ -266,8 +209,6 @@ export function MobileTabBar() {
       label: t("nav.you"),
       // The reader's own screen: streak, saved, settings, the account.
       href: "/account",
-      Icon: User,
-      box: [4.5, 4.4, 15, 15.8],
       // Both spellings of each: the apps' addresses end in a slash. /settings
       // was written here without its second one, so Settings, the one screen
       // every row of this tab now leads to, lit no tab at all in the apps.
@@ -435,12 +376,10 @@ export function MobileTabBar() {
         )}
       >
         <ul ref={listRef} className="mx-auto flex max-w-md items-stretch px-2">
-          {TABS.map(({ key, label, href, open, Icon, box, lines = TAB_LINES }) => {
+          {TABS.map(({ key, label, href, open }) => {
             const active = key === shown;
             // Where the reader is, for a screen reader and for a second tap: the page itself, never the one coming.
             const here = key === lit;
-            // Every glyph at one size: see lib/ui/tabGlyphFrame.ts.
-            const frame = frameGlyph(box, lines[0]);
             return (
               // min-w-0: flex-1 is `flex: 1 1 0%`, but a flex item's
               // min-width defaults to auto, so without this the cell
@@ -486,30 +425,19 @@ export function MobileTabBar() {
                       setGoing({ key, from: pathname });
                     }
                   }}
-                  // 56 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44.
+                  // 79 points tall on Android, 64 on an iPhone, and 75 wide on a 390 phone: a thumb wants 44 by 44.
+                  // The size and its why: --tab-bar-full, app/globals.css.
                   className={cn(
-                    "tap-press flex h-[56px] flex-col items-center justify-center gap-[3px] rounded-xl font-sans font-medium transition-colors duration-200",
-                    active ? "text-paper" : "text-paper/55 hover:text-paper/80",
+                    "tap-press flex h-[calc(var(--tab-bar-full)-1px)] flex-col items-center justify-center gap-[var(--tab-bar-gap)] rounded-xl font-sans font-semibold transition-colors duration-200",
+                    active ? "text-paper" : "text-paper/70 hover:text-paper/80",
                   )}
                 >
-                  {/* Active tabs also thicken the stroke: with the colour
-                      shift, the second selected-state signal, and the one
-                      that is not colour. Every tab
-                      glyph is drawn so its interior stays open at 2.0, but
-                      for the praying hands, which are lit at less. */}
                   {/* `key` flips with the active state so React remounts the
                       glyph and the pop replays on every selection. Without it
                       the animation only fires once per mount. */}
                   {/* Relative so the unread dot can sit on the glyph. */}
                   <span className="relative inline-flex">
-                    <Icon
-                      key={active ? "on" : "off"}
-                      size={24}
-                      viewBox={frame.viewBox}
-                      // A little nearer to one another than 1 and 2: without a box round them, twice the line shouts.
-                      strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}
-                      className={cn(active && key !== stood && "tab-pop")}
-                    />
+                    <BarIcon key={active ? "on" : "off"} name={key} open={active} className={cn(active && key !== stood && "tab-pop")} />
                     {/* Chat's unread dot. Chat is a tile on Discover now, so
                         the dot says so here and again on that tile. */}
                     {key === "discover" ? <NotificationsBadge /> : null}

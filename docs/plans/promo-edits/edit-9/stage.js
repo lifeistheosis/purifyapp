@@ -2,7 +2,8 @@
 // film, and knows nothing but the time, so a still and the render cannot differ.
 //
 // One phone, one shot, no cut: it stands in front, turns to one side and the other as its page changes, comes near for the
-// prayer, and turns round at the end. Its pages are the app's own (screens.mjs), moved by their own parts. What the film
+// prayer, and turns round at the end. Its pages are the app's own (screens.mjs), moved by their own parts, and a tab gives
+// way to the next as the app itself changes them. What the film
 // adds is its words, a round finger mark, four corner brackets on the part that is meant, the ring, and the phone's back.
 //
 // Every movement runs on the app's house curve and comes to rest once, at its end.
@@ -22,21 +23,23 @@
     through: at(0, 2), // the camera sets off
     inside: at(0, 3) + 0.2, // it is in Today's picture, and begins to draw back
     today: at(1), // Today's parts arrive
-    scroll: at(1, 2) - 0.03, // the finger draws the page up, once
+    discover: at(1, 2), // a tap in the bar, and the next tab
+    bible: at(1, 3), // and the next
     list: at(2) - 0.2, // Settings, with its list of Churches rising
     choose: at(2, 1), // a Church is chosen
     fall: at(2, 2) - 0.2, // the list goes, and Today comes back with that Church's day
     readings: at(2, 3) - 0.12,
     calendar: at(3) - 0.2,
-    days: [at(3, 1), at(3, 2), at(3, 3)],
+    days: [at(3, 1), at(3, 2)], // the forefeast, and the feast
+    feast: at(3, 3), // what the second day is
     prayer: at(4) - 0.2,
     changes: [at(4, 1), at(4, 2), at(4, 2.5), at(4, 3), at(4, 3.5)],
     rope: at(5) - 0.2,
     knot: at(5) + 0.24,
     ring: at(5, 1) - 0.12, // the knot opens on a new saint's face
-    lives: at(5, 1) + 0.06, // the list of the thirty comes behind it
-    land: at(5, 2) + 0.1, // the ring goes to its own row
-    flick: at(5, 3) + 0.06,
+    life: at(5, 1) + 0.06, // his Life comes behind it
+    land: at(5, 2) - 0.02, // the ring goes to rest there, as the picture at its head
+    thirty: at(5, 3) - 0.04, // the list he stands in, of all the thirty
     turn: at(6) - 0.12, // the phone turns round
     now: at(7),
   };
@@ -264,34 +267,38 @@
       if (f.contentDocument?.readyState !== "complete" || f.contentWindow.location.href === "about:blank") await new Promise((r) => f.addEventListener("load", r, { once: true }));
       const d = f.contentDocument;
       await d.fonts.ready;
-      await Promise.all([...d.images].map((i) => i.decode().catch(() => fail(`${f.dataset.page}: a picture did not load`))));
+      await Promise.all([...d.images].filter((i) => i.offsetWidth).map((i) => i.decode().catch(() => fail(`${f.dataset.page}: a picture did not load`))));
       d.querySelectorAll("[data-film-top]").forEach((x) => x !== d.documentElement && (x.scrollTop = Number(x.getAttribute("data-film-top"))));
       f.contentWindow.scrollTo(0, Number(d.documentElement.getAttribute("data-film-top")));
     }
     await wait(60);
 
-    // The list of Churches stands with the chosen one second in view, the same before the tap and after it.
+    // The list of Churches stands with Constantinople first, the same before the tap and after it.
     for (const name of ["list", "list-chosen"]) {
-      const row = el(name, "[data-church-row='georgia']");
-      const scroller = [...doc(name).querySelectorAll("[data-film-top]")].find((x) => x !== doc(name).documentElement && x.contains(row)) ?? fail(`${name}: nothing scrolls`);
-      const first = row.closest("li").previousElementSibling;
-      scroller.scrollTop += first.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 2;
+      const first = [...doc(name).querySelectorAll("[data-church-row]")].find((r) => /Constantinople/.test(r.textContent)) ?? fail(`${name}: no first row`);
+      const scroller = [...doc(name).querySelectorAll("[data-film-top]")].find((x) => x !== doc(name).documentElement && x.contains(first)) ?? fail(`${name}: nothing scrolls`);
+      scroller.scrollTop += first.closest("li").getBoundingClientRect().top - scroller.getBoundingClientRect().top - 2;
     }
     pages["today-church"].contentWindow.scrollTo(0, TOP.church);
     await wait(30);
 
     R.row = boxOf(el("list-chosen", "[data-church-row='georgia']"), 7);
     R.readings = boxOf(el("today-church", ".tf-readings"), 12);
-    R.days = [14, 15, 16].map((d) => boxOf(day("cal-7", d)));
-    R.said = [14, 15, 16].map((d) => {
+    R.days = [14, 15].map((d) => boxOf(day("cal-1", d)));
+    // What is meant: each day's date and fast, and last the feast's own line.
+    R.said = [14, 15].map((d) => {
       const [date, fast] = [boxOf(el(`cal-${d}`, "#cal-day")), boxOf(el(`cal-${d}`, '[data-cal-section="day"]').children[1])];
       return { x: 12, y: date.y - 9, w: PW - 24, h: fast.y + fast.h - date.y + 18 };
     });
-    R.lives = pages.new.contentWindow.scrollY + el("new", 'main a[href*="/saints/prophet-moses"]').getBoundingClientRect().top - 54;
-    pages.new.contentWindow.scrollTo(0, R.lives);
+    const feast = [...doc("cal-15").querySelectorAll("main *")].filter((n) => /Meeting of Our Lord[^]*presented to Symeon/.test(n.textContent) && n.getBoundingClientRect().height).at(-1) ?? fail("no feast on the 15th");
+    R.said.push(boxOf(feast.closest("[class*='rounded']"), 8));
+    R.thirty = pages.new.contentWindow.scrollY + el("new", 'main a[href*="/saints/prophet-moses"]').getBoundingClientRect().top - 54;
+    pages.new.contentWindow.scrollTo(0, R.thirty);
     await wait(30);
-    R.face = boxOf(el("new", 'img[src*="prophet-moses"]'));
+    R.face = boxOf(lukeAt());
     R.knot = { x: 296, y: 318 };
+    R.tabs = Object.fromEntries(["Discover", "Bible"].map((n) => [n, boxOf([...doc("today").querySelectorAll("[data-tab-bar] a")].find((a) => a.textContent.trim() === n) ?? fail(`no tab ${n}`))]));
+    R.rest = Object.fromEntries(["today", "discover", "life"].map((n) => [n, butBar(n)]));
     layPrayer();
 
     groups = WORDS.map((w) => {
@@ -307,7 +314,8 @@
     return { prayer: R.prayer.changes.map((c) => [c.out.map((w) => w.text).join(" "), c.in.map((w) => w.text).join(" ")]) };
   }
 
-  const TOP = { church: 104, scroll: 236, flick: 150 };
+  const TOP = { church: 104 };
+  const lukeAt = () => el("life", 'img[src*="apostle-luke"]');
 
   // ── A moment ───────────────────────────────────────────────────────────
 
@@ -322,23 +330,41 @@
     });
   }
 
+  /** Everything on a page but its tab bar, each with the strength it has there. */
+  const butBar = (name) => {
+    const bar = el(name, "[data-tab-bar]");
+    const rest = [];
+    for (let n = bar; n !== doc(name).body; n = n.parentElement) rest.push(...[...n.parentElement.children].filter((x) => x !== n && x.style && !/^(SCRIPT|STYLE)$/.test(x.tagName)));
+    return rest.map((n) => ({ n, own: Number(getComputedStyle(n).opacity) }));
+  };
+
   function wearPages(t) {
-    const show = {}; // page -> { x: how far aside, z: which lies over, dim }
+    const show = {}; // page -> { x: how far aside, z: which lies over, dim, rest: how much of it is left but for its bar }
     const push = (from, seconds, out, into, side = 1) => {
       const u = go(t, from, seconds);
       if (u < 1 && out) show[out] = { x: -0.28 * u * side, z: 1, dim: 1 - 0.55 * u };
       if (u > 0) show[into] = { x: (1 - u) * side, z: 2, dim: 1 };
     };
+    // A tab for a tab, as the app does it (app/globals.css, root.nav-swap): the page being left goes in 0.14 s, the next
+    // comes over it in 0.26 s, nothing travels, and the bar stands still while its lit tab changes.
+    const swap = (from, out, into) => {
+      const come = go(t, from + 0.04, 0.26, house);
+      if (come < 1) show[out] = { x: 0, z: 1, dim: 1, rest: 1 - go(t, from, 0.14, house) };
+      if (come > 0) show[into] = { x: 0, z: 2, dim: come };
+    };
     const c = CUE;
     const list = t < c.choose + 0.07 ? "list" : "list-chosen";
-    const which = t < c.days[0] + 0.07 ? "cal-7" : t < c.days[1] + 0.07 ? "cal-14" : t < c.days[2] + 0.07 ? "cal-15" : "cal-16";
-    if (t < c.list) show.today = { x: 0, z: 1, dim: 1 };
-    else if (t < c.fall + 0.1) push(c.list, 0.5, "today", list);
+    const which = t < c.days[0] + 0.07 ? "cal-1" : t < c.days[1] + 0.07 ? "cal-14" : "cal-15";
+    if (t < c.discover) show.today = { x: 0, z: 1, dim: 1 };
+    else if (t < c.bible) swap(c.discover, "today", "discover");
+    else if (t < c.list) swap(c.bible, "discover", "bible");
+    else if (t < c.fall + 0.1) push(c.list, 0.5, "bible", list);
     else if (t < c.calendar) push(c.fall + 0.1, 0.5, list, "today-church", -1);
     else if (t < c.prayer) push(c.calendar, 0.5, "today-church", which);
     else if (t < c.rope) push(c.prayer, 0.5, which, "prayer-old", -1);
-    else if (t < c.lives) push(c.rope, 0.5, "prayer-old", t < c.knot + 0.1 ? "rope-0" : "rope-1");
-    else push(c.lives, 0.5, "rope-1", "new", -1);
+    else if (t < c.life) push(c.rope, 0.5, "prayer-old", t < c.knot + 0.1 ? "rope-0" : "rope-1");
+    else if (t < c.thirty) push(c.life, 0.5, "rope-1", "life", -1);
+    else swap(c.thirty, "life", "new");
     for (const [name, f] of Object.entries(pages)) {
       const s = show[name];
       f.style.visibility = s ? "visible" : "hidden";
@@ -346,48 +372,50 @@
       f.style.transform = `translateX(${(s.x * 100).toFixed(3)}%)`;
       f.style.zIndex = s.z;
       f.style.opacity = s.dim.toFixed(4);
+      if (R.rest[name]) for (const { n, own } of R.rest[name]) n.style.opacity = (own * (s.rest ?? 1)).toFixed(4);
     }
 
-    if (show.today) {
+    if (show.today && t < c.discover) {
       const d = doc("today");
-      const parts = [...d.querySelectorAll(".tf-line, .tf-title, .tf-act, .tf-saint, .tf-readings"), d.querySelector("[data-tab-topbar]"), d.querySelector("[data-tab-bar]")].filter(Boolean);
-      arrive(parts, t, c.today - 0.02);
-      pages.today.contentWindow.scrollTo(0, TOP.scroll * go(t, c.scroll + 0.08, 0.95));
+      const parts = [...d.querySelectorAll(".tf-line, .tf-title, .tf-act, .tf-saint, .tf-readings"), d.querySelector(".verse-cross-lit")?.closest("article"), d.querySelector("[data-tab-topbar]"), d.querySelector("[data-tab-bar]")].filter(Boolean);
+      arrive(parts, t, c.today - 0.02, 0.06);
     }
     if (show[list]) {
-      const dialog = el(list, '[role="dialog"]');
-      const [scrim, panel] = [dialog.children[0], dialog.children[dialog.children.length - 1]];
-      const u = t < c.fall ? go(t, c.list + 0.08, 0.55) : 1 - go(t, c.fall, 0.42);
-      panel.style.transform = `translateY(${((1 - u) * 100).toFixed(2)}%)`;
+      // The sheet of Churches rises over Settings, and the dim behind it reaches down to its head, as in the app.
+      const [scrim, panel] = [el(list, '[role="dialog"] > button'), el(list, '[role="dialog"] .rounded-t-3xl')];
+      const u = t < c.fall ? go(t, c.list + 0.14, 0.62) : 1 - go(t, c.fall, 0.42);
+      const down = (1 - u) * panel.offsetHeight;
+      panel.style.transform = `translateY(${px(down)})`;
       scrim.style.opacity = u.toFixed(4);
+      scrim.style.height = px(Math.min(PH, PH - panel.offsetHeight + 32 + down));
     }
-    if (show[which] && which !== "cal-7") {
-      const n = ["cal-14", "cal-15", "cal-16"].indexOf(which);
+    if (show[which] && which !== "cal-1") {
+      const n = ["cal-14", "cal-15"].indexOf(which);
       el(which, '[data-cal-section="day"]').style.opacity = lerp(0.25, 1, go(t, c.days[n] + 0.07, 0.2, house)).toFixed(4);
     }
     if (show["prayer-old"]) wearPrayer(t);
+    if (show.life) lukeAt().style.opacity = t >= c.land + LANDS ? 1 : 0;
     if (show.new) {
       const rows = [...doc("new").querySelectorAll('main a[href*="/saints/"]')].filter((a) => {
         const r = a.getBoundingClientRect();
-        return r.bottom > 40 && r.top < PH + 180 && r.width > 300;
+        return r.top > 50 && r.top < PH + 180 && r.width > 300; // from Moses's down: the row above him stays under the bar
       });
       R.rows ??= rows;
-      arrive(R.rows, t, c.lives + 0.1, 0.04, 30);
-      pages.new.contentWindow.scrollTo(0, R.lives + TOP.flick * go(t, c.flick + 0.06, 0.7));
-      el("new", '[data-carry*="prophet-moses"]').style.opacity = go(t, c.land, 0.62) >= 1 ? 1 : 0;
+      arrive(R.rows, t, c.thirty + 0.05, 0.03, 26);
     }
   }
 
-  /** The finger: down, along, and off again. */
+  /** The finger: down, and off again. */
   function wearFinger(t) {
     const mid = (b) => [b.x + b.w / 2, b.y + b.h / 2];
+    const mid2 = (b) => ({ x: mid(b)[0], y: mid(b)[1] });
     const c = CUE;
     const hands = [
-      { t: c.scroll, x: 374, y: 690, dy: -TOP.scroll, s: 0.95 }, // down the edge, as a thumb does, clear of the words
+      { t: c.discover - 0.1, ...mid2(R.tabs.Discover), s: 0.2 },
+      { t: c.bible - 0.1, ...mid2(R.tabs.Bible), s: 0.2 },
       { t: c.choose - 0.1, x: 268, y: mid(R.row)[1] },
       ...R.days.map((b, i) => ({ t: c.days[i] - 0.1, x: mid(b)[0], y: b.y + 18 })),
       { t: c.knot - 0.06, x: 132, y: 300 },
-      { t: c.flick, x: 262, y: 560, dy: -TOP.flick, s: 0.7 },
     ];
     const f = $("[data-finger]");
     const h = hands.find((x) => t >= x.t - 0.14 && t <= x.t + (x.s ?? 0.3) + 0.24);
@@ -395,9 +423,8 @@
     if (!h) return;
     const down = go(t, h.t - 0.14, 0.16, house);
     const off = go(t, h.t + (h.s ?? 0.3), 0.2, (x) => x);
-    const along = h.dy ? h.dy * go(t, h.t + 0.08, h.s) : 0;
     f.style.opacity = (down * (1 - off)).toFixed(4);
-    f.style.transform = `translate(${px(h.x)},${px(h.y + along)}) scale(${lerp(1.35, 1, down).toFixed(4)})`;
+    f.style.transform = `translate(${px(h.x)},${px(h.y)}) scale(${lerp(1.35, 1, down).toFixed(4)})`;
   }
 
   /** Four corners round the part that is meant. They close on it once, and go. */
@@ -406,7 +433,7 @@
     const spans = [
       { from: c.choose + 0.02, to: c.fall - 0.02, box: () => R.row },
       { from: c.readings, to: c.calendar - 0.02, box: () => R.readings },
-      ...c.days.map((x, i) => ({ from: i ? x : x + 0.1, to: i < 2 ? c.days[i + 1] : c.prayer - 0.02, box: () => R.said[i], after: i ? R.said[i - 1] : null })),
+      ...[...c.days, c.feast].map((x, i, all) => ({ from: i ? x : x + 0.1, to: all[i + 1] ?? c.prayer - 0.02, box: () => R.said[i], after: i ? R.said[i - 1] : null })),
       ...R.prayer.changes.map((_, i) => ({ from: (c.changes[i] ?? 99) + (i ? 0 : 0.12), to: c.changes[i + 1] ?? c.rope - 0.02, box: () => changed(i), after: i ? changed(i - 1) : null })),
     ].map((s, i, all) => ({ ...s, last: !all[i + 1] || Math.abs(all[i + 1].from - s.to) > 0.02 }));
     const s = spans.find((x) => t >= x.from && t < x.to + (x.last ? 0.2 : 0) && x.box());
@@ -423,27 +450,42 @@
     svg.style.opacity = ((s.after ? 1 : u) * (s.last ? 1 - go(t, s.to, 0.18, house) : 1)).toFixed(4);
   }
 
-  /** The knot in the hand opens on a new saint's face, whose own halo is the ring; the ring goes to his row in the list. */
-  function wearRing(t) {
+  /**
+   * The knot in the hand opens on a new saint's face. The ring comes up off the phone and turns to the reader, and then
+   * goes down to rest in his Life, where it is the picture at its head. It lies in the phone's own space all the way, so it
+   * comes to rest exactly where the page has that picture.
+   */
+  const LANDS = 0.6;
+  const FACE = { x: 0.5007, y: 0.3329, d: 0.7318 }; // the face in the whole icon: its middle, and how far across, by the icon's width
+  function wearRing(t, p) {
     const ring = $("[data-ring]");
     const c = CUE;
     const open = go(t, c.ring, 0.72);
-    const land = go(t, c.land, 0.62);
+    const land = go(t, c.land, LANDS);
     const on = open > 0 && land < 1;
     ring.style.visibility = on ? "visible" : "hidden";
     if (!on) return;
-    const seen = (node, place) => {
-      Object.assign(node.style, { left: px(place.x), top: px(place.y), width: px(place.w), height: px(place.h) });
-      const r = node.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
-    };
-    const spot = $("[data-spot]");
-    const knot = seen(spot, { x: R.knot.x - 1, y: R.knot.y - 1, w: 2, h: 2 });
-    const whole = { x: 540, y: 1200, w: 800 + 26 * Math.max(0, t - c.ring), h: 800 + 26 * Math.max(0, t - c.ring) };
-    const row = seen(spot, R.face);
-    const mix = (a, b, u) => Object.fromEntries(["x", "y", "w", "h"].map((key) => [key, lerp(a[key], b[key], u)]));
-    const q = land > 0 ? mix(whole, row, land) : mix({ ...knot, w: 0, h: 0 }, whole, open);
-    Object.assign(ring.style, { left: px(q.x - q.w / 2), top: px(q.y - q.h / 2), width: px(q.w), height: px(q.h), borderRadius: px(lerp(q.w / 2, 13, go(land, 0.6, 0.4, (x) => x * x))) });
+    const mix = (a, b, u) => Object.fromEntries(Object.keys(a).map((key) => [key, lerp(a[key], b[key], u)]));
+    const knot = { x: R.knot.x, y: R.knot.y, w: 0, h: 0, up: 0, face: 0 };
+    const whole = { x: 199, y: 300, w: 444 + 14 * Math.max(0, t - c.ring), h: 444 + 14 * Math.max(0, t - c.ring), up: 100, face: 1 };
+    const rest = { x: R.face.x + R.face.w / 2, y: R.face.y + R.face.h / 2, w: R.face.w, h: R.face.h, up: 0, face: 0 };
+    const q = land > 0 ? mix(whole, rest, land) : mix(knot, whole, open);
+    const turned = -q.face;
+    Object.assign(ring.style, {
+      width: px(q.w),
+      height: px(q.h),
+      borderRadius: px(lerp(q.w / 2, 12, go(land, 0.55, 0.45, (x) => x * x))),
+      outlineColor: `color-mix(in srgb, var(--color-paper) ${(78 * (1 - land)).toFixed(1)}%, transparent)`,
+      transform: `translate3d(${px(q.x - q.w / 2)},${px(q.y - q.h / 2)},${px(q.up)}) rotateZ(${(p.rz * turned).toFixed(3)}deg) rotateY(${(p.ry * turned).toFixed(3)}deg) rotateX(${(p.rx * turned).toFixed(3)}deg)`,
+    });
+    // The icon in the ring: his face alone while it is a ring, and the whole of it at rest. Its edges go straight from the
+    // one to the other, so it always fills the ring and is never out of shape.
+    const tall = R.face.h / R.face.w;
+    const wide = 1 / FACE.d;
+    const near = { l: 0.5 - FACE.x * wide, t: 0.5 - FACE.y * wide * tall, w: wide, h: wide * tall }; // by the ring's own width
+    const icon = $("img", ring);
+    const side = land > 0 ? { l: lerp(whole.x - whole.w / 2 + near.l * whole.w, R.face.x, land) - (q.x - q.w / 2), t: lerp(whole.y - whole.h / 2 + near.t * whole.w, R.face.y, land) - (q.y - q.h / 2), w: lerp(near.w * whole.w, R.face.w, land), h: lerp(near.h * whole.w, R.face.h, land) } : { l: near.l * q.w, t: near.t * q.w, w: near.w * q.w, h: near.h * q.w };
+    Object.assign(icon.style, { left: px(side.l), top: px(side.t), width: px(side.w), height: px(side.h) });
   }
 
   function wearWords(t) {
@@ -499,13 +541,41 @@
     wearPages(t);
     wearFinger(t);
     wearCorners(t);
-    wearRing(t);
+    wearRing(t, p);
     wearWords(t);
+  }
+
+  /**
+   * What is in the picture now and should never be: a Church below Jerusalem in the list, or a row whose picture was left
+   * out of a kept page (screens.mjs, leaveOut).
+   */
+  function unwanted() {
+    const spot = $("[data-spot]");
+    const found = [];
+    for (const [name, f] of Object.entries(pages)) {
+      if (f.style.visibility !== "visible") continue;
+      const aside = Number(/translateX\(([-\d.]+)%/.exec(f.style.transform)?.[1] ?? 0) / 100;
+      const churches = [...doc(name).querySelectorAll("[data-church-row]")];
+      const last = churches.findIndex((r) => /Jerusalem/.test(r.textContent));
+      const left = [...doc(name).querySelectorAll("img")].filter((i) => i.style.visibility === "hidden");
+      const bar = doc(name).querySelector("[data-mobile-topbar], [data-back-bar]")?.getBoundingClientRect().bottom ?? 0;
+      for (const [what, node, over] of [...churches.slice(last + 1).map((r) => ["a Church below Jerusalem", r, 0]), ...left.map((i) => ["a picture left out", i, bar])]) {
+        const r = node.getBoundingClientRect();
+        if (!r.height || r.bottom <= over || r.top >= PH) continue;
+        // Its top edge, put on the phone and seen in the film.
+        Object.assign(spot.style, { left: px(r.left + aside * PW), top: px(r.top), width: px(r.width), height: "1px" });
+        const seen = spot.getBoundingClientRect();
+        if (seen.top < H && seen.right > 0 && seen.left < W) found.push(`${name}: ${what} (${(node.textContent || node.src).trim().slice(0, 60)})`);
+      }
+    }
+    return found;
   }
 
   window.film = {
     ready,
     CUE,
+    unwanted,
+    wearNow: wear,
     async wear(t) {
       wear(t);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

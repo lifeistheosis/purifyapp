@@ -105,7 +105,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
         ) : (
           <span className="flex items-center gap-[9px] pe-10">
-            <span aria-hidden data-band-cross="" className="verse-cross-lit inline-flex text-paper">
+            <span aria-hidden data-band-cross="" className="today-band-cross inline-flex text-paper">
               <Cross size={20} />
             </span>
             <span className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>

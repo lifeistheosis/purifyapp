@@ -21,18 +21,20 @@ const [W, H] = [1080, 1920];
 const FPS = 60;
 const TOTAL = 18.44;
 const FRAMES = Math.round(TOTAL * FPS);
-const PAGES = ["today", "list", "list-chosen", "today-church", "cal-7", "cal-14", "cal-15", "cal-16", "prayer-old", "prayer-new", "rope-0", "rope-1", "new"];
+const PAGES = ["today", "discover", "bible", "list", "list-chosen", "today-church", "cal-1", "cal-14", "cal-15", "prayer-old", "prayer-new", "rope-0", "rope-1", "life", "new"];
 
-/** One still for each bar, and the short reason that stands under it on the sheet. */
+/** The stills, at least one for each bar, and the short reason that stands under each on the sheet. */
 const STILLS = [
   ["1", 1.2, "The mark", "Name and number rise together on black, so the news is said first."],
-  ["2", 3.86, "Today", "The app whole and front on. The new bar is seen before a word is said."],
-  ["3", 5.98, "Your Church", "One tap is the news: choose your Church, and Today’s readings follow it."],
-  ["4", 9.12, "Every day", "The finger goes along the week, so you see how quick it is."],
-  ["5", 11.72, "Modern English", "The prayer everyone knows, so each changed word is seen at once."],
-  ["6", 14.08, "Thirty saints", "One face, then the list. A knot of the rope opens on Moses, and he takes his row."],
-  ["7", 15.86, "The turn", "The same turn that closed 1.9, so this one follows on from it."],
-  ["8", 18.2, "The end", "The mark stands where it began, so the film runs into itself."],
+  ["2", 3.64, "Today", "The app whole and front on, so the new look comes before any word."],
+  ["3", 4.14, "Discover", "A tap in the new bar, on the beat. The page changes as the app itself changes it."],
+  ["4", 4.8, "The Bible", "The next beat, the next tab: the new look is the whole app, not one screen."],
+  ["5", 5.98, "Your Church", "One tap is the news: choose your Church, and Today’s readings follow it."],
+  ["6", 9.12, "Every day", "A tap a day, from the forefeast to the feast itself, so you see how quick it is."],
+  ["7", 11.72, "Modern English", "The prayer everyone knows, so each changed word is seen at once."],
+  ["8", 13.86, "Thirty saints", "A knot of the rope opens on St. Luke: his ox names him at sight. Then his Life, then all thirty."],
+  ["9", 15.86, "The turn", "The same turn that closed 1.9, so this one follows on from it."],
+  ["10", 18.2, "The end", "The mark stands where it began, so the film runs into itself."],
 ];
 
 const args = process.argv.slice(2);
@@ -87,7 +89,7 @@ ${SHEETS.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
   .f-front::after { content: ""; position: absolute; inset: 1.2px; box-sizing: border-box; border: ${RIM + 1}px solid var(--color-night-deep); border-radius: ${ROUND + RIM - 1.2}px; pointer-events: none; }
   .f-screen { position: absolute; inset: ${RIM}px; clip-path: inset(0 round ${ROUND}px); background: var(--color-night); }
   .f-screen iframe { position: absolute; top: 0; left: 0; width: ${PHONE.width}px; height: ${PHONE.height}px; border: 0; visibility: hidden; }
-  .f-over { position: absolute; top: ${RIM}px; left: ${RIM}px; width: ${PHONE.width}px; height: ${PHONE.height}px; backface-visibility: hidden; transform: translateZ(1px); pointer-events: none; }
+  .f-over { position: absolute; top: ${RIM}px; left: ${RIM}px; width: ${PHONE.width}px; height: ${PHONE.height}px; backface-visibility: hidden; transform: translateZ(1px); transform-style: preserve-3d; pointer-events: none; }
   .f-corners { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--color-paper); stroke-width: 2.4; stroke-linecap: square; }
   .f-finger { position: absolute; top: -27px; left: -27px; box-sizing: border-box; width: 54px; height: 54px; border-radius: 50%; background: ${ink(26)}; border: 1.5px solid ${ink(62)}; }
   .f-spot { position: absolute; visibility: hidden; }
@@ -99,7 +101,8 @@ ${SHEETS.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
   .f-name { position: absolute; left: 0; top: 6px; transform: translateX(-50%); width: max-content; height: 124px; overflow: hidden; font-weight: 800; font-size: 132px; line-height: 124px; letter-spacing: -0.03em; white-space: pre; }
   .f-now { position: absolute; left: 0; top: 214px; transform: translateX(-50%); box-sizing: border-box; border: 2px solid ${ink(88)}; padding: 27px 46px 27px 52px; overflow: hidden; }
   .f-now span { display: block; font-weight: 600; font-size: 37px; line-height: 44px; letter-spacing: 0.17em; text-transform: uppercase; white-space: nowrap; }
-  .f-ring { position: absolute; box-sizing: border-box; overflow: hidden; background: url(/__film/moses.jpg) center / cover; outline: 2px solid ${ink(78)}; outline-offset: -1px; visibility: hidden; }
+  .f-ring { position: absolute; box-sizing: border-box; overflow: hidden; top: 0; left: 0; outline: 1.2px solid ${ink(78)}; outline-offset: -0.6px; visibility: hidden; }
+  .f-ring img { position: absolute; max-width: none; }
   .f-group { position: absolute; left: 80px; top: 134px; width: 940px; visibility: hidden; }
   .f-mask { overflow: hidden; }
   .f-label { font-weight: 600; font-size: 27px; line-height: 36px; letter-spacing: 0.36em; text-transform: uppercase; color: ${ink(66)}; }
@@ -115,12 +118,11 @@ ${SHEETS.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
     <div class="f-slab" data-slab>
       ${LEAVES}
       <div class="f-front"><div class="f-screen">${PAGES.map((n) => `<iframe data-page="${n}" title="" tabindex="-1" src="/__film/${n}.html"></iframe>`).join("")}</div></div>
-      <div class="f-over"><svg class="f-corners" data-corners viewBox="0 0 ${PHONE.width} ${PHONE.height}" aria-hidden="true"><path d=""/></svg><div class="f-finger" data-finger data-mock-allow="picture" data-mock-why="the finger's mark, not a picture's frame"></div><div class="f-spot" data-spot></div></div>
+      <div class="f-over"><svg class="f-corners" data-corners viewBox="0 0 ${PHONE.width} ${PHONE.height}" aria-hidden="true"><path d=""/></svg><div class="f-finger" data-finger data-mock-allow="picture" data-mock-why="the finger's mark, not a picture's frame"></div><div class="f-spot" data-spot></div><div class="f-ring" data-ring><img src="/__film/luke.jpg" alt=""></div></div>
       <div class="f-rear">${MARK}</div>
     </div>
   </div>
   ${MARK}
-  <div class="f-ring" dir="ltr" data-ring></div>
   <div dir="ltr" data-words></div>
 </main>
 <script src="/__film/stage.js"></script>
@@ -134,8 +136,8 @@ async function openStage(browser) {
     const name = new URL(route.request().url()).pathname.replace("/__film/", "");
     if (name === "stage.html") return route.fulfill({ contentType: "text/html; charset=utf-8", body: page() });
     if (name === "stage.js") return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: fs.readFileSync(path.join(HERE, "stage.js"), "utf8") });
-    // The icon on Moses' own page is a part of this larger copy, which the app holds for its covers.
-    if (name === "moses.jpg") return route.fulfill({ contentType: "image/jpeg", path: path.join(ROOT, "public/covers/moses.v1.jpg") });
+    // St. Luke's icon, whole: a larger copy where one was fetched (its page is in STILLS.md), or else the app's own.
+    if (name === "luke.jpg") return route.fulfill({ contentType: "image/jpeg", path: [path.join(MADE, "luke.jpg"), path.join(ROOT, "public/saints/icons/apostle-luke.jpg")].find((f) => fs.existsSync(f)) });
     const kept = PAGES.find((n) => `${n}.html` === name);
     return kept ? route.fulfill({ contentType: "text/html; charset=utf-8", body: fs.readFileSync(path.join(MADE, name), "utf8") }) : route.fulfill({ status: 404, body: "not found" });
   });
@@ -197,26 +199,26 @@ if (flag("at")) {
     frames.push(await stage.shoot("png"));
     fs.writeFileSync(path.join(dir("stills"), `${n}.png`), frames.at(-1));
   }
-  await strip(frames, 330, 4, path.join(dir("stills"), "draft.jpg"));
+  await strip(frames, 330, 5, path.join(dir("stills"), "draft.jpg"));
   console.log(JSON.stringify(stage.told));
 } else if (flag("sheet")) {
   // The one sheet he is shown: the stills as --stills drew them, each with its reason, in the app's own DM Sans.
   const wide = 420;
   const sheet = `<!doctype html><html lang="en" class="${HTML_CLASS}"><head><meta charset="utf-8">${SHEETS.map((href) => `<link rel="stylesheet" href="${href}">`).join("")}<style>
     html, body { margin: 0; background: var(--color-night-soft); }
-    main { box-sizing: border-box; width: ${4 * wide + 3 * 36 + 2 * 56}px; padding: 56px; background: var(--color-night-soft); color: var(--color-paper); font-family: var(--font-sans); }
+    main { box-sizing: border-box; width: ${5 * wide + 4 * 36 + 2 * 56}px; padding: 56px; background: var(--color-night-soft); color: var(--color-paper); font-family: var(--font-sans); }
     h1 { margin: 0; font-family: var(--font-sans); font-weight: 700; font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; }
     .under { margin: 12px 0 44px; font-weight: 500; font-size: 27px; line-height: 1.35; color: ${ink(76)}; }
-    ol { display: grid; grid-template-columns: repeat(4, ${wide}px); gap: 52px 36px; margin: 0; padding: 0; list-style: none; }
+    ol { display: grid; grid-template-columns: repeat(5, ${wide}px); gap: 52px 36px; margin: 0; padding: 0; list-style: none; }
     img { display: block; width: ${wide}px; height: ${Math.round((wide * H) / W)}px; outline: 1px solid ${ink(16)}; }
     h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 8px; font-family: var(--font-sans); font-weight: 700; font-size: 31px; line-height: 1.15; letter-spacing: -0.01em; }
     h2 span { font-weight: 500; font-size: 24px; letter-spacing: 0; color: ${ink(66)}; }
     li p { margin: 0; text-wrap: pretty; font-weight: 500; font-size: 26px; line-height: 1.34; color: ${ink(84)}; }
-  </style></head><body><main><h1>Purify 2.1, the trailer</h1><p class="under">Eight stills, one for each bar of the sound. One shot, never cut, 18.4 seconds.</p><ol>${STILLS.map(([n, t, name, why]) => `<li><img src="/__film/still-${n}.png" alt=""><h2>${name}<span>${t.toFixed(1)} s</span></h2><p>${why}</p></li>`).join("")}</ol></main></body></html>`;
-  const ctx = await browser.newContext({ viewport: { width: 1940, height: 1200 }, deviceScaleFactor: 1, colorScheme: "dark", locale: "en-US" });
+  </style></head><body><main><h1>Purify 2.1, the trailer</h1><p class="under">Ten stills from one shot, never cut, 18.4 seconds.</p><ol>${STILLS.map(([n, t, name, why]) => `<li><img src="/__film/still-${n}.png" alt=""><h2>${name}<span>${t.toFixed(1)} s</span></h2><p>${why}</p></li>`).join("")}</ol></main></body></html>`;
+  const ctx = await browser.newContext({ viewport: { width: 2440, height: 1200 }, deviceScaleFactor: 1, colorScheme: "dark", locale: "en-US" });
   await serveLikeTheShell(ctx, OUT, {});
   await ctx.route(`${ORIGIN}/__film/**`, (route) => {
-    const still = /still-(\d)\.png$/.exec(new URL(route.request().url()).pathname);
+    const still = /still-(\d+)\.png$/.exec(new URL(route.request().url()).pathname);
     return still ? route.fulfill({ contentType: "image/png", body: fs.readFileSync(path.join(dir("stills"), `${still[1]}.png`)) }) : route.fulfill({ contentType: "text/html; charset=utf-8", body: sheet });
   });
   const p = await ctx.newPage();
@@ -234,6 +236,17 @@ if (flag("at")) {
     results.push({ bar: n, name, at: t, pass: !failures.length, failures, allowed: r.allowed, unmeasured: r.unmeasured });
     console.log(`${failures.length ? "NO " : "ok "} ${n} ${name} (${t}s)${failures.length ? `\n      ${failures.slice(0, 10).join("\n      ")}` : ""}`);
   }
+  // And every frame of the film, for what should be in none of them.
+  const seen = await stage.page.evaluate(([frames, fps]) => {
+    const found = {};
+    for (let n = 0; n < frames; n++) {
+      window.film.wearNow(n / fps);
+      for (const what of window.film.unwanted()) (found[what] ??= []).push(n);
+    }
+    return Object.entries(found).map(([what, at]) => `${what}: ${at.length} frame(s), ${(at[0] / fps).toFixed(2)} to ${(at.at(-1) / fps).toFixed(2)} s`);
+  }, [FRAMES, FPS]);
+  results.push({ name: "every frame", pass: !seen.length, failures: seen });
+  console.log(seen.length ? `NO  in the picture and should not be:\n      ${seen.join("\n      ")}` : `ok  ${FRAMES} frames: no Church below Jerusalem, and no picture that was left out`);
   fs.writeFileSync(path.join(MADE, "check.json"), JSON.stringify(results, null, 1));
   process.exitCode = results.some((r) => !r.pass) ? 1 : 0;
 } else if (flag("render")) {

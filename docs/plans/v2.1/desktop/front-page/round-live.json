@@ -1,0 +1,9 @@
+{
+  "what": "The website's new front page (note 64), alone, over main as it is live since December 27, 2026, 22:20 UTC. Edgar's yes for this push: \"Put it live\", typed to the Overseer about 00:57 UTC on December 28, to the question whether it goes live before his priest has read its lines about the Church. on-live.patch is front-page.patch, the file its checker said yes to, cut again so that a fresh copy can lay it on: one test's list had moved. count.patch is one number in a test.",
+  "base": "a7f94b2816a819f374966c63b1a5ada7abe771e6",
+  "of": [
+    "docs/plans/v2.1/desktop/front-page/on-live.patch",
+    "docs/plans/v2.1/desktop/front-page/count.patch"
+  ],
+  "tree": "a81de78fed5f5e7e355a7145e6e1d97d8ec71573"
+}

@@ -80,6 +80,9 @@ The originals are kept outside the repository, one folder each, in
 | `alaska-mission.v1.jpg` | The Alaska mission | The chapel of Sts Sergius and Herman of Valaam, Spruce Island (HABS AK-52-2) | Historic American Buildings Survey, National Park Service | undated on its page | Public domain (PD-USGov-NPS) | [WEST FRONT - Saints Sergius and Herman of Valaam Russian Orthodox Chapel, Spruce Island ... HABS AK,12-MOLA,1-2.tif](https://commons.wikimedia.org/wiki/File:WEST_FRONT_-_Saints_Sergius_and_Herman_of_Valaam_Russian_Orthodox_Chapel,_Spruce_Island,_Ouzinkie,_Kodiak_Island_Borough,_AK_HABS_AK,12-MOLA,1-2.tif) |
 | `bolshevik-persecution.v1.jpg` | The Bolshevik persecution | The Local Council of the Russian Church, Moscow, after Patriarch Tikhon's election | anonymous | 1917 | Public domain (PD-old-100-expired) | [Highest authority of Russian Orthodox Church in 1917.jpg](https://commons.wikimedia.org/wiki/File:Highest_authority_of_Russian_Orthodox_Church_in_1917.jpg) |
 
+`public/today/pentecost.v1.webp` is `pentecost.v1.jpg` whole, saved again for the first screen of Today: the apps carry no file of
+`/history/media/`, so there it was a picture that never came.
+
 ### Notes on the twenty
 
 - **Pentecost** replaces the Novgorod icon of 1.6 (545 by 727, too small for

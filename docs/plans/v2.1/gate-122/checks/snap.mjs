@@ -1,0 +1,7 @@
+// snap.mjs <page> <aria-label> : a row that settles on one picture at a time: how far a thumb must go, at every roll, for the next picture to come
+import { launch, his, sleep } from "./lib.mjs"; const b = await launch(); const tag = process.env.TAG ?? "new"; const [path, label] = process.argv.slice(2);
+const a = await his(b, path, { wait: 2400 }); const { page, t } = a; const sel = `[aria-label="${label}"]`;
+await page.evaluate((s) => { const all = [...document.querySelectorAll(s)]; const e = all.flatMap((q) => [q, ...q.querySelectorAll("*")]).find((q) => /auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth + 20); window.__row = e; e.scrollIntoView({ block: "center", behavior: "instant" }); }, sel); await sleep(400);
+const at = () => page.evaluate(() => { const e = window.__row, r = e.getBoundingClientRect(); return { x: Math.round(e.scrollLeft), y: r.top + r.height / 2, w: Math.round(r.width) }; });
+for (const [dist, ms] of [[80, 90], [160, 110], [160, 300], [240, 420]]) { const out = []; for (const roll of [0, 2, 4, 8]) { await page.evaluate(() => window.__row.scrollTo({ left: 0, behavior: "instant" })); await sleep(250); const s = await at(); await t.draw(340, s.y, 340 - dist, s.y + 4, ms, roll); await sleep(900); out.push(`roll ${roll}: ${(await at()).x}`); } console.log(`${tag} ${path} "${label}" ${dist} px in ${ms} ms: ${out.join(", ")}`); }
+await b.close();

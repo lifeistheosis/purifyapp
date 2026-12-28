@@ -79,8 +79,9 @@ it is there.
 ## Walked on the app itself
 
 `node scripts/herald-walk.mjs`, on the native export of every build that goes to him or to a store: one phone that had the
-version before, the evening before the day (nothing), the day (the tour, each stop outlined, every number, the notes), and the
-next open (told once). What to expect is read from the version's own list, so the walk is the same for every update.
+version before, the evening before the day (nothing), the day (the tour, each stop outlined, every number, the notes), and
+the next open (told once); and the tour's bar whole on the screen at the phone's larger letters, in every language. What to
+expect is read from the version's own list, so the walk is the same for every update.
 
 ## What refuses an update
 

@@ -307,7 +307,7 @@
 /* The tab bar exists ONLY in the native shell (MobileTabBar is NativeOnly),
    so its height is 0 on the web. This MUST stay 0 here and be raised inside
    `html.is-native` below, never the other way round: it was declared as a
-   flat 86px (57 since 2.1) at :root, and the four floating elements that position off it
+   flat 86px at :root, and the four floating elements that position off it
    (MobileChapterPill, MobileVerseToolbar, MobileWorkPill, InstallPrompt, all
    `bottom: calc(var(--tab-bar-h) + inset + 12px)`) therefore floated 98px up
    the mobile-web viewport, anchored to a bar that is not rendered there.
@@ -317,6 +317,24 @@
  --tab-bar-h: 0px;
  --now-playing-h: 0px;
  --readings-flow-h: 0px;
+}
+/* The tab bar's own size, for the apps (note 79): the line over it, 1, and its row. His word of 2026-12-28, "can you make
+   this bottom bar just a little bit taller / bigger", then a picture of another app's beside ours: 80 on Android, as that
+   one is. An iPhone and an iPad have 65, for the strip under the bar is taller there and both feet end about as tall.
+   iOS is told by its engine, which alone knows -webkit-touch-callout, so the size stands from the first paint.
+   What makes room for the bar reads --tab-bar-h, which is 0 where no bar stands. */
+:root {
+ --tab-bar-full: 80px;
+ --tab-bar-gap: 6px;
+ /* What it took of a first screen when it grew from 57 (to 80, and to 65 on an iPhone): Today's picture gives it back (components/today/first-screen.css). */
+ --tab-bar-took: 23px;
+}
+@supports (-webkit-touch-callout: none) {
+ :root {
+  --tab-bar-full: 65px;
+  --tab-bar-gap: 4px;
+  --tab-bar-took: 8px;
+ }
 }
 
 /* How much room the now-playing bar claims at the bottom of the screen, so the
@@ -398,7 +416,7 @@ html.has-readings-flow {
    place; the real per-screen bug was fixed offsets (below-topbar / -line)
    that ignored the taller pinned bar, not the inset source. */
 html.is-native {
- --tab-bar-h: 57px;
+ --tab-bar-h: var(--tab-bar-full);
  --inset-top: env(safe-area-inset-top, 0px);
  --inset-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -678,6 +696,24 @@ html.is-native .under-back-bar {
  margin-top: 0;
 }
 
+/* A sheet stands on the screen's foot. Pulled past its top it gives a little (lib/ui/useDraggableSheet.ts, TUG), and its
+   own ground goes on under it, or the page showed there, sharp and bright (his word, 2026-12-28, of the bell's sheet:
+   "pulling this up and down is buggy"). The hook marks every sheet that stands there; a card in the middle of a screen is
+   not marked. The tug is 30 hundredths of the finger's way, so the ground is always the longer. A profile's card cuts
+   what leaves it, so its ground is a shadow of its foot's colour; the card is taller than that shadow is far. */
+[data-sheet-grounded]:not([data-profile-card])::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: calc(100% - 1px);
+ height: 40vh;
+ background-color: var(--sheet-ground, inherit);
+ pointer-events: none;
+}
+[data-profile-card][data-sheet-grounded] {
+ --tw-ring-shadow: 0 32vh 0 0 var(--sheet-ground, var(--color-night-soft));
+}
+
 /* A bottom sheet on a tablet in the apps (1.7): a centred panel 560px wide
    with its own sides, not a bar across 1,180px of an iPad. The Bible
    reader's translation, book and settings sheets open there now, as on a
@@ -953,7 +989,7 @@ html[data-bible-onward-seen] p[data-onward-hint] {
 .cover-head-picture:is([data-carried-in], [data-landed]) .img-arrive {
  opacity: 1;
 }
-.cover-head:has(> .cover-head-picture[style*="view-transition-name"]) > .cover-head-words {
+.cover-head:has(> .cover-head-picture[data-carrying]) > .cover-head-words {
  view-transition-name: cover-words;
 }
 ::view-transition-old(cover-words),
@@ -1233,6 +1269,12 @@ body[data-bars-screen][data-bars-away] [data-tab-bar] {
   opacity var(--reader-away-duration) var(--reader-away-ease),
   transform var(--reader-away-duration) var(--reader-away-ease),
   visibility 0s linear var(--reader-away-duration);
+}
+/* Still with motion reduced: a reading screen wears data-bars-screen too, and these two stand after the reader's own
+   still rule above with the same weight, so the bar came back over 320ms there. */
+:where([data-motion="reduce"]) body[data-bars-screen] [data-tab-bar],
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-tab-bar] {
+ transition: none;
 }
 /* A page with a row of its own pinned under the bar keeps the bar (data-bars-away="foot", lib/ui/scrollAway.ts):
    without it the row hung in the air, the page passing above it. */
@@ -2802,7 +2844,7 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
 ::view-transition-new(carried.carried-rule) {
  border-radius: 0;
 }
-.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words {
+.rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words {
  view-transition-name: rule-words;
 }
 ::view-transition-old(rule-words),
@@ -3771,7 +3813,8 @@ html.is-native body {
 }
 /* Out of sight, or with the welcome or a sheet over the page (lib/ui/overlay.ts, lockBodyScroll), both stand still. */
 :is(.mist-hero-mist, .mist-hero h1)[data-away] span,
-html[style*="overflow: hidden"] :is(.mist-hero-mist, .front-turns) > span {
+html[data-scroll-locked] .mist-hero-mist > [data-layer],
+html[data-scroll-locked] .front-turns > .front-turn {
  animation-play-state: paused;
 }
 /* Light: the bar is light there and its words dark, so the picture begins under it and keeps its own night. */
@@ -4334,7 +4377,7 @@ html[data-reading-mode="parchment"] .you-mark-lit {
    into the place of the other on the picture's own time and curve, and it is
    not seen to leave and come again. Where a browser has no such change, the
    page simply changes. */
-.reader-who:has([data-reader-picture][style*="view-transition-name"]) .reader-name {
+.reader-who:has([data-reader-picture][data-carrying]) .reader-name {
  view-transition-name: reader-name;
 }
 ::view-transition-group(reader-name) {
@@ -5644,7 +5687,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 }
 .tour-bar-card {
  display: grid;
- min-height: 56px;
+ min-height: calc(var(--tab-bar-full) - 1px);
  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
  column-gap: 6px;
  align-items: center;
@@ -5658,6 +5701,9 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  display: inline-grid;
  grid-template-columns: minmax(4px, 14px) auto minmax(4px, 14px);
  padding: 0;
+ /* Its words step down together where the phone's larger letters are wider
+    than the bar (lib/whatsNew/tourBarFit.ts); 1 everywhere else. */
+ font-size: calc(15px * var(--tour-letters, 1));
 }
 .tour-bar-card .tour-next {
  grid-template-columns: minmax(12px, 18px) auto minmax(12px, 18px);
@@ -5668,11 +5714,11 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 @media (max-width: 340px) {
  .tour-bar-card .tour-next,
  .tour-bar-card .tour-quiet {
-  font-size: 14px;
+  font-size: calc(14px * var(--tour-letters, 1));
  }
 }
 .tour-count {
- font-size: 13px;
+ font-size: calc(13px * var(--tour-letters, 1));
  font-weight: 500;
  line-height: 18px;
  white-space: nowrap;
@@ -7093,6 +7139,46 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
 }
 [data-first-screen="today"] .fs-top { padding-top: env(safe-area-inset-top, 0px); }
+/* The apps open on the church, and a phone's own bars take up to 93px of the screen: Begin stands clear of them, whole, as
+   every later step's button does. The church keeps the half of the window it has on the front page for as long as there is
+   room: the block under it closes up first, down to what a short phone has (its height is what the bars, the church and a
+   title of three lines leave of the window), and only then the picture gives way. The picture is never narrower than the
+   phone (its cut is 3400 of its own pixels), or it would end at an edge inside it. */
+@media (max-width: 767.98px) {
+ html.is-native [data-first-screen="today"] .mist-hero-stage { grid-template-rows: minmax(calc(var(--mist-under) + 9rem), 1fr) auto; }
+ @supports (width: 1cqh) {
+  html.is-native [data-first-screen="today"] .mist-hero-art { --mist: max((100cqh - var(--mist-under) - 1.5rem) / 1585, 100cqw / 3390); }
+ }
+ html.is-native .fs-day {
+  flex: none;
+  flex-basis: clamp(196px, 50svh - env(safe-area-inset-top, 0px) - var(--inset-bottom) - 1.5rem - 2.86 * min(36px, 9.6vw), 267px);
+  gap: 1.75rem;
+  height: auto;
+ }
+}
+/* "Where are you coming from?" in the apps, on a phone whose bars and language leave it too little: the air closes up
+   until Continue is whole, over the button first, then at the top, and the cross goes last; on the least phones the gaps
+   between the answers' parts are smaller too. What an answer brings (its line of two rows, and Continue) has its room
+   from the start, so the answers stay under the finger that picks one. */
+@media (max-width: 767.98px) {
+ @supports (width: 1cqh) and selector(:has(a)) {
+  html.is-native .fs-from {
+   --more: clamp(0px, 100svh - env(safe-area-inset-top, 0px) - var(--inset-bottom) - 664px, 10px);
+   padding-block: 0 1.25rem;
+  }
+  html.is-native .fs-from > div::before { content: ""; flex: 1 0 0px; max-height: 3rem; }
+  html.is-native .fs-from .ob-wf-cross { container-type: size; align-self: stretch; flex: 50 0 0px; max-height: 52px; margin: 0; }
+  html.is-native .fs-from .ob-wf-cross > svg { margin-inline: auto; }
+  html.is-native .fs-from [role="group"] { margin-top: calc(16px + var(--more)); }
+  html.is-native .fs-from .ob-says { margin-top: calc(8px + var(--more)); }
+  html.is-native .fs-from .ob-says-ln { margin-bottom: calc(6px + min(var(--more), 6px)); }
+  html.is-native .fs-from > div > .ob-wf-on { padding-top: calc(6px + var(--more)); }
+  html.is-native .fs-from > div:not(:has(.ob-says)) > .ob-wf-on { min-height: calc(110px + var(--more) * 2 + min(var(--more), 6px)); }
+  @container (max-height: 45.98px) {
+   html.is-native .fs-from .ob-wf-cross > svg { display: none; }
+  }
+ }
+}
 /* The picture takes the room the words leave it, whatever their language and however short the screen, so nothing is
    ever written across a face. It is never wider than it is tall: past that it stands in the middle and melts at its
    sides too. The words' first line begins where it is already fading. */
@@ -7235,6 +7321,11 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
  /* The bar over the right side; over the whole screen where a step has it all. */
  [data-fs-wide] .fs-top { margin-inline-start: calc(var(--col-at) - 14px); width: calc(var(--col) + 28px); min-height: 84px; padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0; }
  [data-fs-wide]:is([data-first-steps="background"], [data-first-steps="intent"]) .fs-top { margin-inline: 50px; width: auto; }
+ /* The church has the whole screen, and its bar is the front page's: the mark over the words, at the left. */
+ [data-fs-wide][data-first-steps="today"] .fs-top { margin-inline: auto; width: 100%; max-width: 1240px; min-height: 73px; padding: env(safe-area-inset-top, 0px) 2rem 1px; }
+ /* A tablet's own bars stand inside the room this step has over and under it already: counted twice, it scrolled. */
+ html.is-native [data-fs-wide][data-first-steps="background"] { padding-bottom: 0; }
+ html.is-native [data-fs-wide][data-first-steps="background"] .fs-top { padding-top: max(20px, env(safe-area-inset-top, 0px) + 12px); }
 
  [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) {
   margin-inline-start: var(--col-at);
@@ -13411,39 +13502,16 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
  opacity: 0.6;
 }
 
-/* ── The Verse of the Day, the light (1.8) ──────────────────────────────
-   The owner's pick B of round 10, "The light" (components/today/
-   VerseOfDayView.tsx), and Remember the verse in the same light
-   (RememberCard.tsx, his "mix of A and B" of round 16): the icon's light
-   behind the words, a soft white at the top of the card, and the three-bar
-   cross over them lit with a glowing white. A word Remember left blank
-   lights up the same white when the reader checks it (its fade is a
-   motion-safe utility, so the motion switch stills it). On Parchment the
-   card is paper (.lm-card) and white cannot glow there: the cross and the
-   word are the plain ink. */
-.verse-light {
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0));
-}
-.verse-cross-lit {
- filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
-}
-.remember-lit {
- text-shadow: 0 0 12px rgb(255 255 255 / 0.7);
-}
-html[data-reading-mode="parchment"] .verse-cross-lit {
- filter: none;
-}
-html[data-reading-mode="parchment"] .remember-lit {
- text-shadow: none;
-}
-/* The verse to learn's head ("Remember the verse · Purify Plus") stands in
-   that light. Four dark looks draw their faint ink at 62 percent (Mosaic at
-   66) on a card a step lighter than the night, and there the head read 4.31
-   to 4.47:1 (checkMock with pixels on the round 1 export, 1.9; Mosaic the
-   least, Incense, Holy Mountain and Forest with it). On those four it draws
-   at 80. It outweighs the looks' own shares (a :where() and one class) by
-   the html's look and a class more; the light looks keep theirs, as the
-   light does not show on their paper. */
+/* ── The verse to learn's head ───────────────────────────────────────────
+   "Remember the verse · Purify Plus" (components/today/RememberCard.tsx).
+   Four dark looks draw their faint ink at 62 percent (Mosaic at 66) on a
+   card a step lighter than the night, where a head this small needs more.
+   On those four it draws at 80, and reads 7.48:1 (Mosaic, the least) to
+   8.56:1 on the flat card (measured in 2.1).
+   It outweighs the looks' own shares (a :where() and one class) by the
+   html's look and a class more; the other looks keep theirs.
+   No light stands behind a verse, its cross or its words: his rule "No
+   spotlight, no glow", held in lib/ui/__tests__/verseFlat.test.ts. */
 @layer utilities {
  html:is([data-look="incense"], [data-look="athos"], [data-look="forest"], [data-look="mosaic"]) .remember-head,
  html:is([data-look="incense"], [data-look="athos"], [data-look="forest"], [data-look="mosaic"]) .remember-head .text-paper\/45 {
@@ -13602,6 +13670,14 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
 }
 html[data-reading-mode="parchment"] .today-band-glow {
  display: none;
+}
+/* The cross of a speaker with no face, lit. The band's own: the verse's
+   cross wore the same light until 2.1. */
+.today-band-cross {
+ filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
+}
+html[data-reading-mode="parchment"] .today-band-cross {
+ filter: none;
 }
 /* A tap anywhere on the saint's band opens his page: the link on his name
    reaches over the band, under the source line and the share mark, which sit
@@ -13946,21 +14022,35 @@ html[data-intro-pace="quick"] .launch-glow {
 /* Paragraph view (1.7): the verses run on as prose, with a paragraph where
    the text's own marks begin one (data/bible/paragraphs.json). The verse rows
    stay as they are, so highlights, numbers, notes and menus work as before;
-   only how they sit changes: each row, and the boxes that hold its words,
-   go inline. Unlayered, so it outranks the rows' own spacing utilities.
+   only how they sit changes: each row and its words go inline. Unlayered, so it outranks the rows' own spacing utilities.
    Whether they run so (2.1, round 6 item 2): the reader's own choice on <html>
    (data-paragraphs, set before the first paint), or where they never chose,
    the book's own way (data-flow-default: the books told as stories run as
    prose, the poetry keeps its lines; lib/reader/flowDefault.ts). */
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"],
-:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child,
-:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child,
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
   display: inline;
+}
+/* The two boxes that hold the words are none at all: inline, they took the finger at a line's last pixel. */
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child,
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child {
+  display: contents;
 }
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] {
   margin: 0;
   padding: 0.05em 0.12em;
+}
+/* Its words are as tall as their line, so a hold or two taps between two lines find the verse: inline, a box is only as
+   tall as its letters, and 7 of a line's 31 pixels were nobody's, 17 of 41 at the widest spacing (2026-12-28). It moves
+   nothing: an inline box's padding takes no room above or below. 1.26em is the letters' own height, and the pixel
+   closes the seam: two lines that only touch leave a hair between them, and a finger falls through it. */
+:is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
+  padding-block: 0.21em;
+}
+@supports (height: 1lh) {
+  :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [id^="v"] > div:first-child > div:first-child > p:first-child {
+    padding-block: calc((1lh - 1.26em) / 2 + 1px);
+  }
 }
 :is(html[data-paragraphs="on"] .reading-flow, html:not([data-paragraphs]) .reading-flow[data-flow-default="prose"]) > [data-para-start]::before {
   content: "";
@@ -14182,7 +14272,7 @@ html[data-candle-season] .prayer-light-breath {
 :where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
  opacity: 0.7;
 }
-html [data-way-on][data-held] :is([data-way-line], svg) {
+html [data-way-on][data-end-held] :is([data-way-line], svg) {
  opacity: 1;
 }
 :where([data-motion="reduce"]) [data-way-on] :is([data-way-line], svg) {
@@ -14429,6 +14519,267 @@ html[data-look="blush"] [data-prayer-reader] {
 }
 html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
  text-shadow: none;
+}
+
+/* ── The prayer in a screen of its own ────────────────────────────────
+   2.1, his note 83 of 2026-12-28 and his pick of the same day, C, "only the words": the palette's own ground, no picture
+   behind the words, no grey light, no glow (components/prayers/screen/PrayerScreen.tsx, ground.ts; the drawing and the
+   reasons: docs/plans/v2.1/prayer-screen/).
+
+   Over the tab bar and under every sheet and the player. Closed, it stands laid out and unseen, so the tap only moves it:
+   nothing here changes with it but transforms and opacities, which the screen writes itself. */
+.prayer-screen {
+ --prayer-bar-foot: calc(env(safe-area-inset-top, 0px) + 4px + 2.75rem);
+ --prayer-foot-room: 0px;
+ position: fixed;
+ inset: 0;
+ z-index: 53;
+ overflow: hidden;
+ contain: layout paint style;
+ visibility: hidden;
+}
+/* Pure black on Dark, his pick of 2026-12-28. Every other palette, and every look, keeps its own ground. */
+html:not([data-reading-mode], [data-look]) .prayer-screen {
+ --color-night: #000;
+}
+html.is-native .prayer-screen {
+ --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
+}
+.prayer-screen[data-open] {
+ visibility: visible;
+}
+.prayer-screen > * {
+ position: absolute;
+ inset: 0;
+}
+.prayer-screen-ground {
+ background: var(--color-night);
+ opacity: 0;
+}
+.prayer-screen-words {
+ will-change: transform;
+}
+/* The soft edge of the dark the words rise on. Its top is where their first line stands (PrayerScreen.tsx, way). */
+.prayer-screen-veil {
+ position: absolute;
+ inset: 10% 0 0;
+ background: linear-gradient(to bottom, transparent, var(--color-night) 20vh);
+}
+.prayer-screen-body {
+ position: absolute;
+ inset: 0;
+ overflow-y: auto;
+ overflow-x: clip;
+ overscroll-behavior: contain;
+ scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--prayer-foot-room));
+ scrollbar-width: none;
+}
+.prayer-screen-body::-webkit-scrollbar {
+ display: none;
+}
+.prayer-screen-edges {
+ pointer-events: none;
+}
+.prayer-screen-edge-top,
+.prayer-screen-edge-foot {
+ position: absolute;
+ inset: 0;
+ transition: opacity 320ms var(--ease-house);
+}
+.prayer-screen-edge-top {
+ bottom: auto;
+ height: var(--words-whole);
+ background: linear-gradient(to bottom, var(--color-night) var(--words-come), transparent);
+}
+.prayer-screen-edge-foot {
+ top: var(--words-until);
+ background: linear-gradient(to bottom, transparent, var(--color-night) var(--words-gone));
+}
+.prayer-screen > .prayer-screen-bar {
+ bottom: auto;
+ padding: calc(var(--prayer-bar-foot) - 2.75rem) 0.875rem 0;
+}
+.prayer-screen-bar-row {
+ display: flex;
+ align-items: center;
+ gap: 0.5rem;
+ transition: opacity 320ms var(--ease-house), visibility 0s;
+}
+.prayer-screen-end {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ min-height: 100dvh;
+ padding: max(24dvh, min(48dvh, calc(100dvh - 18rem - var(--prayer-foot-room)))) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--prayer-foot-room));
+ text-align: center;
+}
+/* The icon stands at the end exactly where it stands at the head of the still page, so closing never shows it twice: the
+   screen reads that one's height as it opens (PrayerScreen.tsx), and has this one where there is no page under it. */
+[data-prayer-still],
+.prayer-screen {
+ --prayer-foot-h: max(var(--tab-bar-h), calc(var(--foot-up, 0px) + var(--foot-clear, 0px) - 1.5rem));
+ --prayer-icon-h: min(calc(min(125vw, 62svh) + 2rem), max(34svh, calc(100svh - 12rem - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h))));
+}
+.prayer-screen-icon {
+ position: absolute;
+ inset: 0 0 auto;
+ width: 100%;
+ height: var(--prayer-icon-h);
+ object-fit: cover;
+ opacity: 0;
+ transition: opacity 640ms var(--ease-house);
+}
+/* A look's own picture is its ground, drawn where the page draws it, so it never moves as the screen opens; and what the
+   words go into, over and under them, is that picture again. Full-size boxes behind a mask: the pictures line up. A fast's
+   light in Candlelight's room is not taken along: it is a glow, and he asked for none. */
+html[data-look] .prayer-screen-ground::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: var(--room);
+}
+html[data-look] .prayer-screen-veil {
+ display: none;
+}
+html[data-look] :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
+ inset: 0;
+ height: auto;
+ background: var(--room);
+ background-color: var(--color-night);
+}
+html[data-look] .prayer-screen-edge-top {
+ -webkit-mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
+ mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
+}
+html[data-look] .prayer-screen-edge-foot {
+ --own: linear-gradient(to bottom, transparent var(--words-until), #000 var(--words-off));
+ -webkit-mask-image: var(--own);
+ mask-image: var(--own);
+}
+@media (max-width: 599.98px) {
+ /* On a look with a foot the words are gone where its picture stands, as on the page (above). */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen {
+  --prayer-foot-room: calc(var(--foot-up, 0px) + var(--foot-clear) - 1.5rem);
+ }
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen-edge-foot {
+  --lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px));
+  --foot: linear-gradient(to top, #000 calc(var(--lift) + var(--foot-solid)), transparent calc(var(--lift) + var(--foot-clear) + 6vh));
+  -webkit-mask-image: var(--foot), var(--own);
+  mask-image: var(--foot), var(--own);
+ }
+}
+@media (min-width: 600px) {
+ html[data-look]:not([data-look="nightsky"]) .prayer-screen-ground::before {
+  display: none;
+ }
+ html[data-look]:not([data-look="nightsky"]) :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
+  background: var(--color-night);
+ }
+}
+/* The end stands: the icon comes back, the bar goes, and what waits at the foot is whole. */
+.prayer-screen[data-at-end] .prayer-screen-icon {
+ opacity: 0.42;
+}
+/* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
+   no room for it. */
+@media (min-width: 768px), (max-height: 500px) {
+ .prayer-screen-icon {
+  display: none;
+ }
+}
+.prayer-screen[data-at-end] .prayer-screen-edge-foot {
+ opacity: 0;
+}
+.prayer-screen[data-at-end] .prayer-screen-bar-row {
+ opacity: 0;
+ visibility: hidden;
+ transition: opacity 320ms var(--ease-house), visibility 0s linear 320ms;
+}
+:where([data-motion="reduce"]) .prayer-screen :is(.prayer-screen-icon, .prayer-screen-edge-top, .prayer-screen-edge-foot, .prayer-screen-bar-row),
+:where([data-motion="reduce"]) .prayer-screen[data-at-end] .prayer-screen-bar-row {
+ transition: none;
+}
+/* The name at the head of the still page, in the app's sans, as he was shown it. */
+[data-prayer-still] #prayer-title {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+/* The still page a prayer is opened from (components/prayers/PrayerRuleReader.tsx): its icon begins at the screen's very top.
+   It stood 2rem down, under a strip of the ground: .under-topbar's own margin outranks the -mt-8 that takes the page's
+   padding back. It is taller by as much, so the name and Begin stand where they stood. */
+@media (max-width: 767.98px) {
+ [data-prayer-still] .under-topbar {
+  margin-top: calc(-5rem - env(safe-area-inset-top, 0px));
+ }
+ html.is-native [data-prayer-still] .under-topbar {
+  margin-top: calc(-5rem - var(--inset-top));
+ }
+ /* And all of it shows. The icon gives the height that a small phone, a name of two lines or a look's picture needs, so
+    the last row, Pray with, stands clear of the tab bar and of the picture. */
+ [data-prayer-still] > header {
+  max-height: calc(100svh - 5.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h));
+ }
+ [data-prayer-still] > header > * {
+  flex-shrink: 0;
+ }
+ [data-prayer-still] > header > .under-topbar {
+  flex: 0 1 calc(min(125vw, 62svh) + 2rem);
+  min-height: 34svh;
+ }
+ [data-prayer-still] .under-topbar > img {
+  aspect-ratio: auto;
+  height: 100%;
+  max-height: none;
+ }
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) section:has([data-prayer-still]) {
+  margin-bottom: -1.5rem;
+ }
+}
+/* One still screen, in the apps: the page is as long as what it shows. It had a whole screen's height under the bar's own,
+   and scrolled with nothing to see. The website keeps its foot under a whole screen. */
+html.is-native section:has([data-prayer-still]) {
+ min-height: 0;
+ padding-bottom: 0;
+}
+/* The end's own words, in the app's sans, with no line over them: the page has them in the reader's letters under a rule. */
+.prayer-screen [data-rule-end] {
+ margin: 0;
+ min-height: 8rem;
+ padding: 0;
+ border: 0;
+}
+.prayer-screen [data-rule-complete-words] {
+ font-family: var(--font-sans);
+ font-size: var(--text-ui);
+ font-style: normal;
+}
+/* A prayer's name, and the line lit: plain. His rule of 2026-12-26, no glow. */
+.prayer-screen [data-prayer-reader] [data-step] > h2 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+.prayer-screen [data-prayer-reader][data-following] [data-line][data-lit] {
+ text-shadow: none;
+}
+
+/* On paper, and where a browser runs no script, the prayer stands open under its page: there is no Begin to press. */
+@media print, (scripting: none) {
+ .prayer-screen,
+ .prayer-screen > .prayer-screen-words,
+ .prayer-screen-body {
+  position: static;
+  overflow: visible;
+  contain: none;
+  opacity: 1 !important;
+  transform: none !important;
+ }
+ .prayer-screen {
+  visibility: visible;
+ }
+ :is(.prayer-screen-ground, .prayer-screen-edges, .prayer-screen-veil, .prayer-screen > .prayer-screen-bar, .prayer-screen-end),
+ .prayer-screen-body > [aria-hidden] {
+  display: none;
+ }
 }
 
 /* The chant at hand (components/player/ChantInBar.tsx): a prayer page's
@@ -15397,7 +15748,7 @@ html:is([data-look], [data-candle-season]) body > .bg-night.min-h-screen {
    The dock's own fade steps aside for it. Night sky has stars and no foot;
    Linen's sign is its rule. */
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
- --foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-raise, 0px));
+ --foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-raise, 0px));
  --foot-rise: calc(var(--foot-clear) - var(--foot-solid));
  content: "";
  position: fixed;
@@ -15417,7 +15768,10 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
    admin panel and also the front page on web. the front page on web should
    have no artifacts on the bottom from the theme"). A look's picture is drawn
    for the reader's pages; the admin and the website's front page carry
-   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and there the picture
+   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and so does the page
+   that sells Plus, dark from bar to foot on every palette (PaywallScreen;
+   2026-12-28: the holly lay over the terms and Restore, and ended the dark
+   page in a white strip), and there the picture
    behind the page and the foot over it stand down. The look's colours stay
    the reader's. Placed after the foot's own rules, which it matches in
    weight. lib/ui/__tests__/noRoomOutsideReading.test.ts holds it. */
@@ -15443,7 +15797,7 @@ html[data-look]:has(.rope-page) body::after {
  initial-value: 0px;
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]):has([data-running-line][data-open]) body::after {
- --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-solid)));
+ --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-up, 0px) - var(--foot-solid)));
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
  transition: --foot-raise 300ms var(--ease-house);
@@ -15455,7 +15809,7 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
 /* The page ends above its foot (1.9, found by the prayer page's walk of
    2026-11-10). The foot is drawn over the last 240px of the screen
    (--foot-clear), and the app's frame leaves room under a page for the bars
-   alone, 86px then and 57 since 2.1. So on a look a page's last words came to rest inside the
+   alone, 86px then. So on a look a page's last words came to rest inside the
    foot, half taken by the picture, with nowhere higher to go: walked on the
    export, 88 of 123 screens (Settings' last row, "About"; the sign-in page's
    "Continue with Google"). Now, on a look with a foot, the frame leaves the
@@ -15477,19 +15831,60 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
    lengths. Up to a phone's width, where the foot is drawn (600px, below). */
 @media (max-width: 599.98px) {
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
  }
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb[data-foot-bar] {
   z-index: 36;
  }
+ /* So does everything else that stands low on a page on a layer of its own under the foot's (the checker of 122,
+    2026-12-28): a chant's player, the shop's message field, the web of saints' Put back, and what says so of itself
+    (data-over-foot: the seller's two bars, on the website). The picture lay over them on these looks: on 2026 Christmas
+    there was holly where Play is, though a tap still found it. */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) :is(.chant-dock, .shop-composer, .saint-web-putback, [data-over-foot]) {
+  z-index: 36;
+ }
+ /* And a thread opens with its last message clear of the picture: 4rem is the least room the field keeps under it. */
+ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .shop-thread-end {
+  scroll-margin-bottom: max(calc(env(safe-area-inset-bottom, 0px) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 16px), calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear) - 4rem));
+ }
+ /* Where no picture is drawn at the foot, a page keeps the bars' room alone (the page that sells Plus; see data-no-room). */
+ html.is-native[data-look]:has([data-no-room]) .safe-pb:not([data-foot-bar]):has([data-no-room]) {
+  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
+ }
  html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
+ }
+ /* The last thing on a council's page (data-in-frame). The frame under it keeps the foot's own room already, and the
+    pill lays no fade here, so this keeps what the pill still wants over that: its 82px and 12 of air, at least 12. With
+    the foot's room twice, the next canon's name was off the screen by the page's end, where the pull that opens it is
+    made (2026-12-28). */
+ html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader[data-in-frame] {
+  --pill-room: calc(var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 94px);
+  padding-bottom: clamp(12px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--pill-room) - var(--foot-up, 0px) - var(--foot-clear)), var(--pill-room));
  }
  html.is-native.has-text-pill[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-clear)));
+  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
  }
  html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body > .min-h-screen:not(:has(.safe-pb)) {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-clear));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear));
+ }
+}
+
+/* A picture that stood whole on the tab bar stands on it still (2026-12-28). The bar grew that night, and took the lowest
+   berries of 2026 Christmas and half of Roses' pink rose. In the apps their pictures stand higher by what it took: the
+   line and the row were 57px until then. Their foot and a page's room go up by the same. No other look had anything whole
+   that the bar now cuts: their cones, sprigs and stones ran under it before, and Athos stands clear of it.
+   The garland hangs free, so nothing shows where the bar steps away. The roses run off their picture's
+   foot, so their stems go soft into its own paper there, and the cut is never a line. The website has no bar and stays. */
+@media (max-width: 599.98px) {
+ html.is-native:is([data-look="christmas2026"], [data-look="rose"]) {
+  --foot-up: max(0px, calc(var(--tab-bar-h) - 57px));
+ }
+ html.is-native[data-look="christmas2026"] {
+  --room: var(--scene-christmas) center bottom var(--foot-up) / 100% auto no-repeat, #f8fafc;
+ }
+ html.is-native[data-look="rose"] {
+  --room: linear-gradient(to top, #ddd5c8 var(--foot-up), rgb(221 213 200 / 0.74) calc(var(--foot-up) + 12px), rgb(221 213 200 / 0.26) calc(var(--foot-up) + 28px), rgb(221 213 200 / 0) calc(var(--foot-up) + 40px)), var(--room-rose) center bottom var(--foot-up) / cover no-repeat;
  }
 }
 
@@ -15829,7 +16224,8 @@ html[data-look="forest"] {
 
    The foot is taller than most looks' (as the Holy Mountain's is), so the
    garland's berries stand clear of the tab bar: the picture is 194px on a
-   phone, under 72 percent of 270 (scripts/scene-check.mjs). */
+   phone, and in the apps it stands higher by what the bar has grown (--foot-up,
+   above; scripts/scene-check.mjs). */
 html[data-look="christmas2026"] {
  --color-night: #f8fafc;
  --color-night-soft: #f1f6f2;

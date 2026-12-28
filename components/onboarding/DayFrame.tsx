@@ -188,14 +188,17 @@ export function DayEnd({ className, plain = false }: { className?: string; plain
  * `step` names the day where its end is told on another page than the one the day opens: Your rule
  * opens the builder, and the rule is said on its own page under it.
  *
+ * `href` is the prayer's own address, where it is said over another page (2.1, components/prayers/screen/OverPage.tsx).
+ *
  * It draws nothing. No retention loops inside prayers (his word of 2026-10-16,
  * components/prayers/PrayerRuleReader.tsx): nothing of the week stands on a prayer's page, the
  * prayer's own end answers as it always has, and Today says the day is kept when the reader is back.
  */
-export function DayKeptBy({ done, step }: { done: boolean; step?: WeekStepKey }) {
+export function DayKeptBy({ done, step, href }: { done: boolean; step?: WeekStepKey; href?: string }) {
   const day = useWeekDay();
   useWeekHold(day);
-  const here = dayOfPage(day, usePathname(), ownEnd);
+  const pathname = usePathname();
+  const here = dayOfPage(day, href ?? pathname, ownEnd);
   const named = step && day && day.waiting != null && day.steps[day.waiting]?.key === step ? day.waiting : null;
   const waiting = step ? named : here && !here.kept ? here.index : null;
   useEffect(() => {

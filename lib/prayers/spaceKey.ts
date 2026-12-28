@@ -75,7 +75,11 @@ const TAKES_SPACE =
   'a[href], button, input, textarea, select, summary, audio, video, [contenteditable]:not([contenteditable="false"]), ' +
   '[role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], [role="option"], [role="menuitem"], [role="textbox"], [role="combobox"], [role="dialog"]';
 
-/** Whether a press of Space at this element is the page's: not in a field, not on a button, not in a window that is open. */
-export function spaceIsThePages(at: { closest: (selector: string) => unknown } | null): boolean {
-  return !at?.closest(TAKES_SPACE);
+/**
+ * Whether a press of Space at this element is the page's: not in a field, not on a button, not in a window that is open.
+ * `own` is the window the words themselves stand in, the prayer's own screen (2.1): there the press is theirs.
+ */
+export function spaceIsThePages(at: { closest: (selector: string) => unknown } | null, own: unknown = null): boolean {
+  const taker = at?.closest(TAKES_SPACE) ?? null;
+  return taker === null || taker === own;
 }

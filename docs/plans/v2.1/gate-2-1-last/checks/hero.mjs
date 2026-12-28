@@ -1,0 +1,6 @@
+// hero.mjs [kind] [n]: Today's top picture, on both sites: is it there, when, and what holds it back.
+import { launch, open } from "/home/user/house/walk/lib.mjs"; import { life } from "/home/user/house/walk/life.mjs";
+const [kind = "d1440", n = "5"] = process.argv.slice(2); const b = await launch();
+const see = (page) => page.evaluate(() => { const list = [...document.querySelectorAll("img, video, picture img")].filter((i) => { const r = i.getBoundingClientRect(); return r.top < 300 && r.width > 350; }).map((i) => { let o = 1; for (let n = i; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; return `${i.tagName[0]} ${(i.currentSrc || i.src).replace(/^.*?(url=|\/images|\/media|\/today)/, "$1").slice(0, 70)} done ${i.complete} w ${i.naturalWidth ?? "-"} op ${o.toFixed(2)}`; }); return list.join(" ; ") || "none"; });
+for (let i = 0; i < +n; i++) for (const site of i % 2 ? ["today", "round"] : ["round", "today"]) { const o = await open(b, { site, kind, path: "/prayers/today", reduce: true, store: life(), wait: 0 }); const out = []; for (const w of [300, 700, 1500]) { await o.page.waitForTimeout(w); out.push(await see(o.page)); } console.log(site.padEnd(6), i, out[0] === out[2] ? out[2] : out.join("  ||  ")); if (i === 0) await o.page.screenshot({ path: `/home/user/house/pics/hero-${site}.png` }); await o.ctx.close(); }
+await b.close();

@@ -62,7 +62,7 @@ try {
   // The Plus sheet, opened from the pill as a reader opens it: the whole library at its head.
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("button", { name: /^Plus$/ }).first().click();
-  await page.locator('img[src="/art/plus.webp"]').first().waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('img[src="/art/plus.v2.webp"]').first().waitFor({ state: "visible", timeout: 30000 });
   await keep(page, "8-plus-sheet", "The Plus sheet, its head");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(800);
@@ -93,7 +93,7 @@ try {
   // Community's head shows its picture on the Pray together half.
   await go(page, "/community");
   try {
-    await page.locator('img[src="/art/chat.webp"]').first().waitFor({ state: "visible", timeout: 15000 });
+    await page.locator('img[src="/art/chat.v2.webp"]').first().waitFor({ state: "visible", timeout: 15000 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await keep(page, "9-head-community", "/community, its head");
     sheet.push(path.join(SHOTS, "9-head-community.jpg"));

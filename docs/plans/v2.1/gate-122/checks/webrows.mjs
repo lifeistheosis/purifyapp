@@ -1,0 +1,7 @@
+import { sleep, film, cut, SHEET, sheetNow, Thumb } from "./lib.mjs"; process.env.TREE ??= "/home/user/app-new";
+const { open, launch } = await import("/home/user/house/walk/lib.mjs"); const b = await launch();
+const o = await open(b, { kind: "p390", path: "/admin/", reader: "owner", site: "round", wait: 2500 }); const { page, ctx } = o; const cdp = await ctx.newCDPSession(page); const t = new Thumb(cdp);
+const m = page.getByRole("button", { name: /^More/ }).filter({ visible: true }).first(); const r = await m.boundingBox({ timeout: 6000 }); await t.down(r.x + r.width / 2, r.y + r.height / 2); await sleep(60); await t.up(0); await sleep(900);
+const s = await sheetNow(page); console.log(JSON.stringify(s)); console.log(await page.evaluate((src) => { const p = new Function(`return (${src})`)()(); const d = p.closest("[role=dialog]"); return [d.className.slice(0, 200), p.className.slice(0, 300), p.getAttribute("style")].join("\n"); }, SHEET.panel));
+for (const dy of [13, 60]) { await film(page, { p: SHEET.panel }); await t.down(195, s.top + dy); await sleep(40); await t.to(201, t.y + 90, 380); await t.to(195, t.y - 90, 380); await t.hold(160); await t.up(4); await sleep(700); const rows = await cut(page); console.log("from", dy); console.log(rows.filter((q, i) => q.fy != null && i % 3 === 0).map((q) => `${q.t}: finger ${q.fy?.toFixed(1)} edge ${q.p?.[1]} (${(q.p?.[1] - q.fy).toFixed(1)})`).join("\n")); }
+await b.close();

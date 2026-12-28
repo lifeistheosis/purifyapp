@@ -1,0 +1,2 @@
+import { launch, openApp, go, life } from "/home/user/checks/app.mjs"; const b = await launch(); const P = "/home/user/mine/app-pics/today"; const list = JSON.parse(process.argv[2]);
+for (const [name, day, o, ins] of list) { const { ctx, page, cdp } = await openApp(b, { store: life(), day, ...o }); await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: ins[0], topMax: ins[0], bottom: ins[1], bottomMax: ins[1] } }); await go(page, "/"); await page.waitForTimeout(3300); await page.screenshot({ path: `${P}/f-${name}.png` }); await ctx.close(); } await b.close();

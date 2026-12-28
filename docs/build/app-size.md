@@ -253,5 +253,8 @@ iPhone. 203 MB of it is text. From build 42 the iPhone's texts ship packed and a
 (measured in the app as built for Apple's simulator, run 52161007402). A text opens in 0.45 ms on GitHub's Mac, the slowest,
 a chapter of the Bible, in 27. What the App Store shows for it is read on its page once it is served.
 
+**The builds themselves (December 28):** build 42 is 102.0 MB to send (41: 107) and about 140 MB open on the phone, 96 of it the
+app's pages. Android's 121 is 95.1 MB, and 100.7 for the store's file (119: 92.0 and 97.5).
+
 Android stays as it is: Brotli would take about 12 MB off a first download, and every later update would then send whole
 pages where Google's patches send only what changed inside them.

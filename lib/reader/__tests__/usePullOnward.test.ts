@@ -25,7 +25,9 @@ const scrollTo = (y: number) => {
   win.scrollY = y;
   send("scroll");
 };
-const pull = { wheel: () => send("wheel"), key: () => send("keydown", { key: "ArrowDown", shiftKey: false }), finger: () => { send("touchstart"); send("touchmove"); } };
+/** A finger of the phone, told of as a phone tells: which one, and how high. */
+const touch = (type: string, y: number, identifier = 0) => send(type, { changedTouches: [{ identifier, clientY: y }] });
+const pull = { wheel: () => send("wheel"), key: () => send("keydown", { key: "ArrowDown", shiftKey: false }), finger: () => { touch("touchstart", 700); touch("touchmove", 600); } };
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -52,7 +54,7 @@ describe("the pull at the end of a page", () => {
     it(`opens what comes next by the ${name}, once, when the end has been held`, () => {
       scrollTo(FOOT);
       go();
-      expect(held.has("data-held")).toBe(true);
+      expect(held.has("data-end-held")).toBe(true);
       vi.advanceTimersByTime(HOLD_MS - 60);
       expect(onGo).not.toHaveBeenCalled();
       vi.advanceTimersByTime(60);
@@ -73,6 +75,79 @@ describe("the pull at the end of a page", () => {
     pull.wheel();
     vi.advanceTimersByTime(HOLD_MS);
     expect(onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens under a thumb that rolls back as it lifts, the page drifting 22 px off its end", () => {
+    scrollTo(FOOT);
+    touch("touchstart", 760);
+    touch("touchmove", 470);
+    touch("touchmove", 474);
+    touch("touchend", 474);
+    scrollTo(FOOT - 22);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens under one begun where the last one's roll left the page", () => {
+    scrollTo(FOOT - 22);
+    vi.advanceTimersByTime(1000);
+    pull.finger();
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens under a flick so quick that the phone tells only where it lifted", () => {
+    scrollTo(FOOT);
+    touch("touchstart", 700);
+    touch("touchend", 520);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[null, 1], ["touchend", 0], ["touchcancel", 0]] as const)("goes on with one long drag while it is held, and not once it is let go (%s)", (last, times) => {
+    scrollTo(FOOT - 200);
+    touch("touchstart", 860);
+    touch("touchmove", 660);
+    scrollTo(FOOT);
+    touch("touchmove", 400);
+    expect(held.has("data-end-held")).toBe(true);
+    vi.advanceTimersByTime(HOLD_MS - 100);
+    if (last) touch(last, 400);
+    expect(held.has("data-end-held")).toBe(!last);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onGo).toHaveBeenCalledTimes(times);
+  });
+
+  it("stays for a finger that draws the page back up, or goes up and back", () => {
+    scrollTo(FOOT);
+    touch("touchstart", 500);
+    touch("touchmove", 540);
+    scrollTo(FOOT - 40);
+    vi.advanceTimersByTime(HOLD_MS * 2);
+    scrollTo(FOOT);
+    touch("touchstart", 700);
+    touch("touchmove", 420);
+    touch("touchmove", 510);
+    vi.advanceTimersByTime(HOLD_MS * 2);
+    expect(onGo).not.toHaveBeenCalled();
+  });
+
+  it("follows the finger that came down last, with another at rest on the phone's edge", () => {
+    scrollTo(FOOT);
+    touch("touchstart", 300, 0);
+    touch("touchstart", 700, 1);
+    touch("touchmove", 301, 0);
+    expect(held.size).toBe(0);
+    touch("touchmove", 600, 1);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onGo).toHaveBeenCalledTimes(1);
+  });
+
+  it("never wears the ring of a post held by a finger", () => {
+    // Until 2026-12-28 the mark was `data-held`, which app/globals.css rings and washes: a box flashed round the next chapter's name.
+    scrollTo(FOOT);
+    pull.wheel();
+    expect([...held]).toEqual(["data-end-held"]);
   });
 
   it("stays where the reader has gone back up, told by a scroll or not", () => {

@@ -1,0 +1,14 @@
+playing-looks|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node playing.mjs christmas2026,athos,parchment
+stepfeet-121|APP_TREE=/home/user/app-new TAG=121 APP_OUT=/home/user/exports/old-android/out|node stepfeet.mjs en,el,de,ar his,a720 1.3
+stepfeet-m4|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node stepfeet.mjs en,el,de,ar his,a720 1.3
+twowords|APP_TREE=/home/user/app-new|node twowords.mjs /bible/1-corinthians/13/ /bible/leviticus/5/ /bible/luke/12/ /account/ /
+councilpull-121|APP_TREE=/home/user/app-new TAG=121 PARTS=1 APP_OUT=/home/user/exports/old-android/out|node councilpull.mjs /councils/second-constantinople/the-capitula/,/councils/first-constantinople/the-synodical-letter/ his
+bartap-m4|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node bartap2.mjs
+bartap-121|APP_TREE=/home/user/app-new TAG=121 APP_OUT=/home/user/exports/old-android/out|node bartap2.mjs
+tap3-m4-a|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m4-android/out|node /home/user/mine/tap3.mjs m4 5
+tap3-m4-b|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m4-android/out|node /home/user/mine/tap3.mjs m4 5
+lastwords-a|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/last-words-walk.mjs /home/user/exports/m4-android/out --look christmas2026,rose
+lastwords-b|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/last-words-walk.mjs /home/user/exports/m4-android/out --look mosaic,olive
+lastwords-rope-121|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/last-words-walk.mjs /home/user/exports/old-android/out --look christmas2026,rose --only /prayers/prayer-rope/
+stepshot-m4|APP_TREE=/home/user/app-new TAG=m4 APP_OUT=/home/user/exports/m4-android/out|node stepshot.mjs el account,background 1.3
+stepshot-121|APP_TREE=/home/user/app-new TAG=121 APP_OUT=/home/user/exports/old-android/out|node stepshot.mjs el account,background 1.3

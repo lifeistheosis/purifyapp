@@ -203,14 +203,14 @@ export function TourBar({
           <p id={storyId}>{story}</p>
         </div>
         <div className="tour-bar-card mx-auto max-w-md px-2" data-tour-row="">
-          <button type="button" className="tour-quiet justify-self-start" onClick={onSkip}>
+          <button type="button" className="tour-quiet hit-44 justify-self-start" onClick={onSkip}>
             <span>{words.skip}</span>
           </button>
           <p aria-hidden className="tour-count">
             {count}
           </p>
           <span className="tour-way">
-            <button type="button" className="tour-quiet" onClick={onBack} disabled={!canBack} aria-disabled={moving || undefined}>
+            <button type="button" className="tour-quiet hit-44" onClick={onBack} disabled={!canBack} aria-disabled={moving || undefined}>
               <span>{words.back}</span>
             </button>
             <button ref={nextRef} type="button" className="tour-next" onClick={onNext} aria-disabled={moving || undefined}>

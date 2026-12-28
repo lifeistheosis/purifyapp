@@ -31,20 +31,23 @@ export type FirstPicture = {
 
 export const HOUR_PICTURES: Readonly<Record<HourRuleId, FirstPicture>> = {
   // The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
-  morning: { src: "/today/morning.v1.webp", wide: "/today/morning-wide.v1.webp", wideRtl: "/today/morning-wide-rtl.v1.webp" },
+  morning: { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" },
   // The church is never turned: the lower bar of its cross slants one way.
-  evening: { src: "/today/evening.v1.webp", wide: "/today/evening-wide.v1.webp", wideRtl: "/today/evening-wide-rtl.v1.webp" },
+  evening: { src: "/today/evening.v2.webp", wide: "/today/evening-wide.v2.webp", wideRtl: "/today/evening-wide-rtl.v2.webp" },
 };
 
 /**
  * The great feasts that have an icon with its rights recorded (docs/licensing/SHOP_MEDIA.md; Pentecost's,
  * docs/licensing). On the others the hour's drawing stands, with the feast's name.
+ *
+ * Christ's face stands high in Pascha's and the Dormition's, where the bar's buttons are: these two carry a dark headroom
+ * of their own that melts into the icon, and are set so His halo begins where the bar ends (`--halo`, first-screen.css), at every size.
  */
 export const FEAST_PICTURES: Readonly<Record<string, FirstPicture>> = {
   "nativity-of-christ": { src: "/today/nativity.v1.webp", focus: "50% 36%" },
-  pascha: { src: "/today/anastasis.v1.webp", focus: "50% 34%" },
-  pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 40%" },
-  dormition: { src: "/today/dormition.v1.webp", focus: "50% 45%" },
+  pascha: { src: "/today/anastasis.v2.webp", focus: "50% calc(var(--halo) - 33.5cqw)" },
+  pentecost: { src: "/today/pentecost.v1.webp", focus: "50% 40%" },
+  dormition: { src: "/today/dormition.v2.webp", focus: "50% calc(var(--halo) - min(33.4cqw, 24.7cqw + 2.1rem))" },
 };
 
 /* ── The day ── */

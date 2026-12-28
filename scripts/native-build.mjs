@@ -273,6 +273,15 @@ const STASH_PATHS = [
   // components/marketing/front/): the apps open on Today and never show it.
   // Appended, for the slot-index reason above.
   ["public", "front"],
+  // Nine pictures only the website's front page shows (its app section and its
+  // pillars: components/marketing/, app/page.tsx), which the export does not
+  // render: about 0.6 MB, given to the services' icons (2.1,
+  // docs/plans/v2.1/pictures/README.md). Appended, for the reason above.
+  ["public", "marketing"],
+  ["public", "fathers_widget_v2.png"],
+  ["public", "saint_widget_v2.png"],
+  ["public", "pray_widget_v2.png"],
+  ["public", "calendar_widget_v2.png"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

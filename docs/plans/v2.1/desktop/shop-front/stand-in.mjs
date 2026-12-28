@@ -80,7 +80,7 @@ const TABLES = {
   shop_product_variants: () => state.goods.flatMap((p) => (p.variants ?? []).map((v) => ({ product_id: p.id, ...v }))),
   shop_product_media: () => state.goods.flatMap((p) => p.media.map((m) => ({ product_id: p.id, option_value: null, ...m }))),
   shop_product_subjects: () => state.goods.flatMap((p) => (p.subjects ?? []).map((s) => ({ product_id: p.id, ...s }))),
-  profiles: () => [{ id: UID, display_name: "Catherine", avatar_url: "/art/parish.webp", has_password: true }],
+  profiles: () => [{ id: UID, display_name: "Catherine", avatar_url: "/art/parish.v2.webp", has_password: true }],
   email_preferences: () => (onList ? [{ user_id: UID, shop_offers: true, product_updates: false, community_digest: false, release_news: true, monthly_note: false, unsubscribe_token: "drawing" }] : []),
 };
 /** PostgREST's plain filters: eq, in, is, neq. Anything else is let through. */

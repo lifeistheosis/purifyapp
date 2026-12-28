@@ -1,0 +1,5 @@
+import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright"); const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c.addInitScript(() => { try { localStorage.setItem("purify.reader.theme", "parchment"); localStorage.setItem("purify:onboarded", "99"); localStorage.setItem("purify.motion", "off"); } catch {} });
+const p = await c.newPage(); p.on("pageerror", (e) => console.log("THROWN", String(e).slice(0, 200))); const r = await p.goto("http://localhost:3100/prayers/today", { waitUntil: "domcontentloaded" }); console.log(r.status()); await p.waitForTimeout(5000);
+console.log(await p.evaluate(() => JSON.stringify([...document.querySelectorAll("span")].filter((e) => /^\s*·\s/.test(e.textContent)).map((e) => [e.textContent, e.className, e.previousElementSibling?.className, Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().top), e.closest("[hidden]") ? "hidden" : ""]))));
+await p.screenshot({ path: "/home/user/mine/app-pics/look1.png" }); await b.close();

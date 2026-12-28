@@ -1,0 +1,5 @@
+// try.mjs <name>... : opens each thing once and pictures it
+import { launch, his, sheetNow, PICS } from "./lib.mjs"; import { OPEN } from "./open.mjs"; import { sheet } from "/home/user/checks/app.mjs";
+const b = await launch(); const names = process.argv.slice(2); const out = [];
+await Promise.all([0, 1, 2, 3].map(async (k) => { for (let i = k; i < names.length; i += 4) { const n = names[i], o = OPEN[n]; const a = await his(b, o.page, { ...o.how, wait: o.wait ?? 2200 }); let say = ""; try { await o.open(a); say = JSON.stringify(await sheetNow(a.page)); } catch (e) { say = "ERROR " + String(e).slice(0, 200); } await a.shot(`try-${n}`); out.push([n, `${PICS}/try-${n}.png`]); console.log(n, await a.page.evaluate(() => location.pathname), say, a.said.filter((s) => /THROWN/.test(s) && !/not implemented on android/.test(s)).join(" ").slice(0, 200)); await a.ctx.close(); } }));
+out.sort((x, y) => names.indexOf(x[0]) - names.indexOf(y[0])); await sheet(b, out, `${PICS}/try.png`, { cols: 4, w: 434, cap: 964 }); await b.close();

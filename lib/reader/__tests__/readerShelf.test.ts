@@ -79,7 +79,7 @@ describe("the reader's Reading mode section", () => {
     expect(swept["margin-inline"]).toBe("-1rem");
     expect(swept["padding-inline"]).toBe("1rem 0");
     // The sheet's own drag leaves a surface so marked alone.
-    expect(read("lib/ui/useDraggableSheet.ts")).toContain('closest?.("[data-sheet-nodrag]")');
+    expect(read("lib/ui/useDraggableSheet.ts")).toMatch(/OWN_PULL = '\[data-sheet-nodrag\][\s\S]*closest\?\.\(OWN_PULL\)\) return;/);
   });
 
   it("leaves no page alone on a row where it cannot be swept: four columns, for seven or eight pages", () => {

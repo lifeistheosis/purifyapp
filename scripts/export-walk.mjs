@@ -27,6 +27,7 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 
+import { dearSelectors } from "./lib/dear-selectors.mjs";
 import { blankPrepaint } from "./lib/prepaint-words.mjs";
 import { IPAD_UA, NATIVE_UA, ORIGIN, go, inBundle, payloadBytes, serveLikeTheShell } from "./lib/shell-server.mjs";
 import { englishOutOfPlace } from "./rtl-walk.mjs";
@@ -67,6 +68,8 @@ const everyPageFile = [];
 async function open({ width, height, phone, set = {}, locale, userAgent = NATIVE_UA }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
   await ctx.addInitScript((values) => { for (const [k, v] of Object.entries(values)) window.localStorage.setItem(k, v); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...set });
+  // What scrolls: the prayer's own screen while one stands, and otherwise the page.
+  await ctx.addInitScript(() => { window.__room = () => document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement; });
   const log = await serveLikeTheShell(ctx, OUT, { documents: everyDocument, pageFiles: everyPageFile });
   const page = await ctx.newPage();
   const errors = [];
@@ -129,6 +132,32 @@ async function tap(locator, { timeout = 15000 } = {}) {
     if (process.env.WALK_DEBUG) console.log(String(e?.message ?? e).split("\n").filter((l) => /intercepts|not stable|not visible|outside of the viewport|resolved to|scroll/.test(l)).slice(-6).map((l) => `      ${l.trim().slice(0, 300)}`).join("\n"));
     return false;
   }
+}
+
+// 2.1's prayer in a screen of its own (lib/prayers/screen.ts), behind one switch, and every check of a prayer below holds
+// both ways. With it the page keeps the head alone (PRAYER_HEAD), Begin brings the words up over it, and what scrolls is the
+// screen's own body: window.__room() is whichever scrolls. Whether this export was built with it is asked of a prayer's page
+// once, as it is drawn: no file says it, for an app's page has no document of its own (scripts/native-build.mjs).
+const PRAYER_SCREEN = await (async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: NATIVE_UA });
+  await ctx.addInitScript(() => { window.localStorage.setItem("purify:onboarded", "99"); window.localStorage.setItem("purify:whatsNewSeen", "99"); });
+  await serveLikeTheShell(ctx, OUT);
+  const page = await ctx.newPage();
+  await go(page, "/prayers/evening/");
+  await page.waitForSelector("[data-prayer-still], [data-prayer-reader] header", { state: "attached", timeout: 30000 });
+  const own = await page.evaluate(() => Boolean(document.querySelector("[data-prayer-still]")));
+  await ctx.close();
+  return own;
+})();
+const PRAYER_HEAD = PRAYER_SCREEN ? "[data-prayer-still] > header" : "[data-prayer-reader] header";
+const prayerStands = (page) =>
+  page.waitForFunction(() => { const s = document.querySelector("[data-prayer-screen][data-open]"); return !!s && s.getAttribute("role") === "dialog" && s.getAnimations({ subtree: true }).every((a) => a.playState !== "running"); }, null, { timeout: 8000 }).then(() => page.waitForTimeout(200)).catch(() => must(false, "the prayer's own screen did not come to stand"));
+/** Begin, on a prayer's own page, where the prayer has a screen of its own. */
+async function beginPrayer(page) {
+  if (!PRAYER_SCREEN) return;
+  await page.waitForSelector("[data-prayer-still] > header button", { timeout: 20000 }).catch(() => {});
+  if (await page.evaluate(() => !!document.querySelector("[data-prayer-screen][data-open]"))) return;
+  if (await tap(page.locator(`${PRAYER_HEAD} [data-service-actions] > button`).first())) await prayerStands(page);
 }
 
 // Wait for the page to stop moving: its place the same for six frames, or
@@ -676,6 +705,7 @@ await section(12, async () => {
   await page.waitForTimeout(2500);
   const css = await page.evaluate(() => ({ shell: document.documentElement.classList.contains("is-native"), body: getComputedStyle(document.body).userSelect, callout: getComputedStyle(document.body).webkitTouchCallout ?? "" }));
   must(css.shell && css.body === "none", `in the shell nothing is selectable by the system (user-select: ${css.body})`);
+  await beginPrayer(page);
 
   // A prayer's words: a plain div, the whole prayer.
   const prayer = await page.evaluate(() => {
@@ -1113,12 +1143,23 @@ await section(16, async () => {
 // Two things for the reader who is new, or who wants to send a verse to
 // someone. Start here is seven doors to screens the app already has, so the
 // check is that there are seven and that the first one opens. The Verse of
-// the Day is the owner's pick B of round 10, "The light": the whole verse and
+// the Day is the owner's pick B of round 10, flat since 2.1: the whole verse and
 // three round actions, Save, Listen (only where the chapter has a recording)
 // and Share, with a small ••• beside them. Share opens the verse picture's
 // sheet (his "mix of A and B" of round 11): the picture drawn on the phone,
 // its Look, Words and Size. With no share sheet in this browser Save
 // downloads it, and what comes out has to be a real PNG of the size chosen.
+/**
+ * What draws a light over a verse's card, by its computed style: a pool behind
+ * it, a halo round a mark, a glow round its words ("No spotlight, no glow").
+ */
+const litIn = (root) =>
+  [root, ...root.querySelectorAll("*")]
+    .filter((el) => {
+      const s = getComputedStyle(el);
+      return s.backgroundImage.includes("radial-gradient") || s.filter.includes("drop-shadow") || s.textShadow !== "none";
+    })
+    .map((el) => el.getAttribute("class") || el.tagName.toLowerCase());
 await section(17, async () => {
   console.log("\n17. Start here, and a verse as a picture");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
@@ -1166,6 +1207,8 @@ await section(17, async () => {
       clamped: !!a.querySelector("[class*='line-clamp']"),
     }))
     .catch(() => ({ actions: [], href: "", clamped: true }));
+  const glow = await card.evaluate(litIn).catch(() => ["no card"]);
+  must(glow.length === 0, `the verse card stands on the page's flat ground, no light behind it or round its cross (${glow.join("; ") || "none"})`);
   const [, vodBook, vodChapter] = /^\/bible\/([a-z0-9-]+)\/(\d+)/.exec(seen.href) ?? [];
   const heard = recorded.includes(`${vodBook}/${vodChapter}`);
   const wantActions = [en["common.save"], ...(heard ? [en["readAloud.listen"]] : []), en["common.share"], en["today.verse.moreActions"]];
@@ -2205,38 +2248,46 @@ await section(24, async () => {
     await ctx.close();
   }
 });
-// ---- 25. Every glyph in the tab bar at one size (1.6).
-// The six glyphs were drawn at different times and none fills its drawing
-// the same way, so the row was six sizes: the sun small and high, the church
-// tall. The bar now hands each glyph a frame worked out from where its lines
-// really are (lib/ui/tabGlyphFrame.ts). This measures the glyphs as the built
-// app draws them: each one's lines, their thickness included, in the units of
-// a 24-unit drawing. Tall and wide glyphs are 20 along their long side, the
-// two square ones 18, and every one is centred. It also holds the two glyphs
+// ---- 25. The bar's five icons, at one size (1.6; drawn anew in 2.1, note 79).
+// The glyphs were once drawn at different times and the row was six sizes:
+// the sun small and high, the church tall. The five are one set now
+// (components/ui/icons/tab/BarIcon.tsx). This measures them as the built app
+// draws them, their lines' thickness included, in the units of a 24-unit
+// drawing: about 20 along the long side, open or not, and centred. At rest
+// each is one path of strong lines; open, a solid shape. It also holds what
 // the owner asked for on 2026-10-13: the three-bar cross on Discover and
 // praying hands on Prayers.
 await section(25, async () => {
-  console.log("\n25. Every tab glyph at one size");
+  console.log("\n25. The bar's five icons at one size");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const measure = () =>
     page.evaluate(() =>
       [...document.querySelectorAll("[data-tab-label]")].map((label) => {
         const li = label.closest("li");
         const svg = li.querySelector("svg");
-        const box = svg.getBBox();
-        const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") ?? "0 0 24 24").split(" ").map(Number);
-        const scale = 24 / vw;
-        const lines = Number(svg.getAttribute("stroke-width") ?? "1") * scale;
+        const own = Number(svg.getAttribute("stroke-width") ?? "1");
+        let [x0, y0, x1, y1] = [99, 99, -99, -99];
+        for (const shape of svg.querySelectorAll("path")) {
+          const b = shape.getBBox();
+          const edge = shape.getAttribute("stroke") === "none" ? 0 : Number(shape.getAttribute("stroke-width") ?? own) / 2;
+          // The half drawn again as its mirror image, across the middle of the 24.
+          const left = shape.closest("g") ? 24 - b.x - b.width : b.x;
+          [x0, y0, x1, y1] = [Math.min(x0, left - edge), Math.min(y0, b.y - edge), Math.max(x1, left + b.width + edge), Math.max(y1, b.y + b.height + edge)];
+        }
+        const ink = (el) => Number(/^rgba\(.*, ([\d.]+)\)$|\/ ([\d.]+)\)$/.exec(getComputedStyle(el).color)?.slice(1).find(Boolean) ?? "1");
         return {
           tab: label.textContent.trim(),
           lit: li.querySelector("a")?.dataset.tabLink === "lit",
-          w: box.width * scale + lines,
-          h: box.height * scale + lines,
-          lines,
-          // How far the lines' middle is from the middle of the frame, in the same units.
-          off: Math.max(Math.abs(box.x + box.width / 2 - (vx + vw / 2)), Math.abs(box.y + box.height / 2 - (vy + vh / 2))) * scale,
+          w: x1 - x0,
+          h: y1 - y0,
+          lines: own,
+          // How far the drawing's middle is from the middle of its 24.
+          off: Math.max(Math.abs((x0 + x1) / 2 - 12), Math.abs((y0 + y1) / 2 - 12)),
+          size: svg.getBoundingClientRect().width,
+          solid: svg.querySelectorAll('path[fill="currentColor"]').length,
+          weight: getComputedStyle(label).fontWeight,
+          ink: ink(li.querySelector("a")),
           paths: svg.querySelectorAll("path").length,
-          rects: svg.querySelectorAll("rect").length,
           first: svg.querySelector("path")?.getAttribute("d") ?? "",
         };
       }),
@@ -2254,20 +2305,23 @@ await section(25, async () => {
   const long = (g) => Math.max(g.w, g.h);
   const fmt = (n) => n.toFixed(1);
   must(idle.length >= 5 && idle.every((g) => !g.lit), `the bar has ${idle.length} glyphs, each measured idle`);
-  must(
-    idle.every((g) => Math.abs(long(g) - 20) < 0.35 || Math.abs(long(g) - 18) < 0.35),
-    `each is 20 or 18 along its long side, lines included (${idle.map((g) => `${g.tab} ${fmt(g.w)} x ${fmt(g.h)}`).join(", ")})`,
-  );
-  const tall = idle.filter((g) => g.h > g.w * 1.14);
-  must(tall.length >= 2 && Math.max(...tall.map((g) => g.h)) - Math.min(...tall.map((g) => g.h)) < 0.3, `the tall ones stand the same height (${tall.map((g) => `${g.tab} ${fmt(g.h)}`).join(", ")})`);
-  must(idle.every((g) => g.off < 0.3), `and every one is centred in its box (furthest off: ${fmt(Math.max(...idle.map((g) => g.off)))} units)`);
-  const lit = onToday.find((g) => g.lit);
-  must(!!lit && lit.lines > idle[0].lines, `the tab that is open has the thicker lines (${fmt(lit?.lines ?? 0)} against ${fmt(idle[1].lines)})`);
-  const discover = idle.find((g) => g.tab === "Discover");
-  const prayers = idle.find((g) => g.tab === "Prayers");
-  must(!!discover && discover.paths === 4 && discover.first.replace(/\s+/g, " ").startsWith("M12 3.2 V20.4"), "Discover wears the three-bar cross");
-  must(!!prayers && prayers.rects === 2 && prayers.paths >= 8, `Prayers wears the praying hands (${prayers?.paths} lines and ${prayers?.rects} cuffs)`);
-  must(!!prayers && prayers.lines < idle[1].lines + 0.01 && onBible.find((g) => g.tab === "Prayers").lines < 1.1, `whose lines are thin, so they can be told apart (${fmt(prayers?.lines ?? 0)})`);
+  // Each one open: its own page, by way of the bar's own addresses.
+  const opened = [onToday[0], onBible[1]];
+  for (const [i, to] of [[2, "/discover/"], [3, "/prayers/"], [4, "/account/"]]) {
+    await go(page, to);
+    await page.waitForTimeout(1200);
+    opened.push((await measure())[i]);
+  }
+  const say = (all) => all.map((g) => `${g.tab} ${fmt(g.w)} x ${fmt(g.h)}`).join(", ");
+  must([...idle, ...opened].every((g) => long(g) > 19.4 && long(g) < 21 && Math.abs(g.size - 26) < 0.1), `each is about 20 along its long side, lines included (at rest: ${say(idle)}; open: ${say(opened)})`);
+  must([...idle, ...opened].every((g) => g.off < 0.75), `and every one is centred in its box (furthest off: ${fmt(Math.max(...[...idle, ...opened].map((g) => g.off)))} units)`);
+  must(idle.every((g) => g.paths === 1 && g.solid === 0 && g.lines >= 2), `at rest each is one path of strong lines (${idle.map((g) => g.lines).join(", ")})`);
+  must(opened.length === 5 && opened.every((g) => g.lit && (g.solid > 0 || g.lines >= 3)), `open each is a solid shape, the cross a stronger one (${opened.map((g) => (g.solid ? `${g.solid} filled` : `lines of ${g.lines}`)).join(", ")})`);
+  must([...idle, ...opened].every((g) => g.weight === "600") && idle.every((g) => Math.abs(g.ink - 0.7) < 0.02) && opened.every((g) => g.ink === 1), `the words are as strong as the icons, and both take one ink (${idle.map((g) => g.ink).join(", ")} at rest)`);
+  must(idle[2]?.first.startsWith("M12 2.9 V21.1 M9 6.4 H15 M4.8 10.7 H19.2 M8.5 15.4"), "Discover wears the three-bar cross, its lower bar falling to the right");
+  must(idle[3]?.first.startsWith("M12 5.5 C12 4") && opened[3]?.paths === 4, "Prayers wears the praying hands, open two solid hands with their cuffs");
+  await go(page, "/");
+  await page.waitForTimeout(600);
 
   // Five tabs (the owner's yes of 2026-10-13). Shop and Chat are tiles on
   // Discover, You is back, and the bar still lights a tab wherever a
@@ -3057,7 +3111,7 @@ await section(46, async () => {
     must(!!m.img && /\/sections\/you\.v2\.jpg$/.test(m.img.src) && m.img.natural === 1170, `and is the square cut, sharp on a 3x phone (${m.img?.src ?? "no picture"}, ${m.img?.natural ?? 0} wide)`);
     must(m.barGround === "rgba(0, 0, 0, 0)" && !m.solid, `the bar is clear over it (${m.barGround})`);
     must(
-      !!m.signIn && bare(m.signIn.href) === "/signin?next=/account" && m.signIn.text.startsWith(en["common.signIn"]) && m.signIn.text.includes(en["ui.yourReadingOnEveryDevice"]) && !!m.picture && m.signIn.box.top < m.picture.bottom,
+      !!m.signIn && bare(m.signIn.href) === "/signin?next=/account" && m.signIn.text.startsWith(en["common.signIn"]) && m.signIn.text.includes(en["streak.onEveryDevice"]) && !!m.picture && m.signIn.box.top < m.picture.bottom,
       `signed out, Sign in stands on the picture where the name stands (${m.signIn ? `"${m.signIn.text}" at ${Math.round(m.signIn.box.top)}` : "none"})`,
     );
     // 2.1 (round 12, 18, his yes of 2026-12-20): Sign in says it once, so the line over it ("Private on this device ·
@@ -3139,13 +3193,14 @@ await section(46, async () => {
       const card = document.querySelector("[data-you-verse] .lm-card");
       return {
         text: (document.querySelector("[data-you-verse]")?.textContent ?? "").replace(/\s+/g, " "),
-        flat: !!document.querySelector("[data-you-verse] .lm-card svg") && !document.querySelector("[data-you-verse] :is(.verse-cross-lit, .verse-light)"),
+        flat: !!document.querySelector("[data-you-verse] .lm-card svg"),
         oneBar: !!learn && !!share && learn.parentElement === share.parentElement && Math.abs(box(learn).top - box(share).top) < 1 && box(share).bottom <= box(card).bottom + 1,
         learn: (learn?.textContent ?? "").replace(/\s+/g, " ").trim(),
         share: (share?.textContent ?? "").trim(),
       };
     });
-    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat, "the verse kept, on one flat ground: the cross over it, with no light");
+    const lit = await page.locator("[data-you-verse]").first().evaluate(litIn).catch(() => ["no card"]);
+    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat && lit.length === 0, `the verse kept, on one flat ground: the cross over it, with no light (${lit.join("; ") || "none"})`);
     must(verse.oneBar && verse.learn.endsWith(en["you.verse.learn"]) && verse.learn.startsWith("FG") && verse.share === en["common.share"], `Learn by heart and Share are one bar at its foot ("${verse.learn}" | "${verse.share}")`);
     await page.screenshot({ path: path.join(SHOTS, "you-verse-and-kept.png") });
     const shelf = await page.evaluate(() => {
@@ -3248,7 +3303,7 @@ await section(29, async () => {
     page.evaluate(() => {
       const labels = [...document.querySelectorAll("[data-tab-label]")];
       const range = document.createRange();
-      const bar = labels[0].closest("div.rounded-3xl").getBoundingClientRect();
+      const bar = labels[0].closest("[data-tab-bar]").getBoundingClientRect();
       const words = labels.map((label) => {
         range.selectNodeContents(label);
         const box = label.getBoundingClientRect();
@@ -5277,8 +5332,8 @@ await section(39, async () => {
     await page.waitForFunction(() => !!document.querySelector("h1#prayer-title") && document.querySelectorAll("[data-prayer-words] [data-line]").length > 5, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
     clean(`${size.width}px, the Third Hour`, await screen(page), await page.evaluate(sticksOut));
-    const head = await page.evaluate(() => {
-      const h = document.querySelector("[data-prayer-reader] header");
+    const head = await page.evaluate((at) => {
+      const h = document.querySelector(at);
       const img = h?.querySelector('img[src^="/icons/prayer/"]');
       const group = h?.querySelector("[role=group]");
       return {
@@ -5286,7 +5341,7 @@ await section(39, async () => {
         icon: img ? { src: img.getAttribute("src"), sharp: img.complete && img.naturalWidth >= img.getBoundingClientRect().width * 2 } : null,
         prayWith: group ? [...group.querySelectorAll("button")].map((b) => b.getAttribute("aria-label") || (b.textContent ?? "").trim()) : [],
       };
-    });
+    }, PRAYER_HEAD);
     must(head.title === en["prayers.rule.third-hour.title"], `${size.width}px: the Hour is named by the catalog (${head.title})`);
     must(Boolean(head.icon) && head.icon.src === "/icons/prayer/pentecost.jpg" && head.icon.sharp, `${size.width}px: Pentecost at its head, sharp (${head.icon ? head.icon.src : "no icon"})`);
     must(
@@ -5298,18 +5353,18 @@ await section(39, async () => {
     // once-a-day "Pray with chant?" (1.6 seconds after a prayer opens,
     // components/player/PrayWithChant.tsx) is answered by the reader's own
     // tap. In 1.7 it still rose, over the picker, when Chant came first.
-    await tap(page.locator("[data-prayer-reader] header [role=group] button").first());
+    await tap(page.locator(`${PRAYER_HEAD} [role=group] button`).first());
     await page.waitForTimeout(2000);
     const sheets = await page.evaluate(() => [...document.querySelectorAll("[role=dialog]")].map((d) => d.getAttribute("aria-label") ?? ""));
     must(sheets.length === 1 && sheets[0] === en["chant.button"], `${size.width}px: Chant opens Pray with chant, and nothing over it (${sheets.join(", ") || "nothing"})`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(700);
     // Begin goes to the first prayer, and reading lights one line at a time.
-    await tap(page.locator("[data-prayer-reader] header button", { hasText: en["today.prayNow.begin"] }).first());
+    await tap(page.locator(`${PRAYER_HEAD} button`, { hasText: en["today.prayNow.begin"] }).first());
     await page.waitForTimeout(1200);
-    await page.evaluate(() => window.scrollBy(0, Math.round(innerHeight * 0.8)));
+    await page.evaluate(() => window.__room().scrollBy(0, Math.round(innerHeight * 0.8)));
     await page.waitForTimeout(900);
-    const lit = await page.evaluate(() => {
+    const lit = await page.evaluate((name) => {
       const reader = document.querySelector("[data-prayer-reader]");
       const on = [...document.querySelectorAll("[data-line][data-lit]")];
       const off = [...document.querySelectorAll("[data-line]:not([data-lit])")];
@@ -5323,9 +5378,10 @@ await section(39, async () => {
         // It was a fixed 0.55 in 1.7; one office (2.0, his word of 2026-11-30)
         // holds every unlit line at the palette's --prayer-unlit.
         unlit: Number(getComputedStyle(reader ?? document.documentElement).getPropertyValue("--prayer-unlit")) || 0,
-        barTitle: document.querySelector("[data-mobile-topbar]")?.hasAttribute("data-revealed") ?? false,
+        // In its own screen the prayer's name stands in the bar from the first.
+        barTitle: document.querySelector("[data-prayer-screen][data-open] .prayer-screen-bar p") ? document.querySelector(".prayer-screen-bar p").textContent === name : (document.querySelector("[data-mobile-topbar]")?.hasAttribute("data-revealed") ?? false),
       };
-    });
+    }, en["prayers.rule.third-hour.title"]);
     must(
       lit.following && lit.on === 1 && lit.bright > 0.95 && lit.unlit > 0 && lit.unlit < 0.95 && Math.abs(lit.back - lit.unlit) < 0.01,
       `${size.width}px: the line being read is lit and the rest step back to the palette's own dim (${lit.on} lit, ${lit.bright} against ${lit.back}, the palette's ${lit.unlit || "none"})`,
@@ -5334,12 +5390,12 @@ await section(39, async () => {
     await page.screenshot({ path: path.join(SHOTS, `prayers-hour-lines-${size.width}.png`) });
     // Reaching the end keeps the Hour for today (build 93 note 14: no Amen
     // button; every prayer counted as it is carried past the reading place).
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
     await page.waitForTimeout(700);
     const day = await today(page);
     const done = await page.evaluate(
-      (w) => ({ doxology: document.body.innerText.includes(w.complete), prayed: (document.querySelector("[data-prayer-reader] header")?.textContent ?? "").includes(w.prayed) }),
-      { complete: en["prayers.reader.complete"], prayed: en["shop.prayedToday"] },
+      (w) => ({ doxology: document.body.innerText.includes(w.complete), prayed: (document.querySelector(w.head)?.textContent ?? "").includes(w.prayed) }),
+      { complete: en["prayers.reader.complete"], prayed: en["shop.prayedToday"], head: PRAYER_HEAD },
     );
     must(
       done.doxology && done.prayed && (await kept(page, "third-hour")).includes(day),
@@ -5362,6 +5418,7 @@ await section(39, async () => {
     await page.waitForFunction(() => !!document.querySelector("h1#prayer-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(600);
     clean(`${size.width}px, the Akathist`, await screen(page), await page.evaluate(sticksOut));
+    await beginPrayer(page);
     const akathist = await page.evaluate(() => ({ stanza: document.querySelector("#kontakion-1-title")?.textContent?.trim() ?? "", text: document.body.innerText }));
     must(
       akathist.stanza === en["prayers.akathist.kontakion"].replace("{n}", "1") && akathist.text.includes("Hail, O Bride Unwedded!"),
@@ -5471,11 +5528,13 @@ await section(39, async () => {
     await tap(page.locator("#mine-tab-morning"));
     await page.waitForTimeout(700);
     await tap(page.locator("[data-mine-pray]"));
-    await page.waitForFunction(() => location.pathname.startsWith("/prayers/personal/morning") && document.querySelectorAll("[data-prayer-reader] section[id]").length > 0, null, { timeout: 20000 }).catch(() => {});
+    // In a screen of its own it opens over Your rule, which stays where it is.
+    await page.waitForFunction((over) => (over ? !!document.querySelector("[data-prayer-screen][data-open]") : location.pathname.startsWith("/prayers/personal/morning")) && document.querySelectorAll("[data-prayer-reader] section[id]").length > 0, PRAYER_SCREEN, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
+    if (PRAYER_SCREEN) must((await page.evaluate(() => location.pathname)).startsWith("/prayers/personal/") && !(await page.evaluate(() => location.pathname)).includes("morning"), `${size.width}px: Pray my rule opens it over Your rule, with no page between`);
     clean(`${size.width}px, Your morning rule`, await screen(page), await page.evaluate(sticksOut));
     const mine = await page.evaluate(() => ({
-      title: document.querySelector("h1#prayer-title")?.textContent?.trim() ?? "",
+      title: (document.querySelector("[data-prayer-screen][data-open] .prayer-screen-bar p") ?? document.querySelector("h1#prayer-title"))?.textContent?.trim() ?? "",
       steps: [...document.querySelectorAll("[data-prayer-reader] section[id]")].map((s) => s.id),
     }));
     must(
@@ -5483,7 +5542,7 @@ await section(39, async () => {
       `${size.width}px: Pray my rule opens Your morning rule, its ten prayers in the reader's order (${mine.steps.slice(0, 2).join(", ")})`,
     );
     // Reaching its end, as every rule's (build 93 note 14).
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
     await page.waitForTimeout(700);
     must((await kept(page, "mine-morning")).includes(await today(page)), `${size.width}px: praying it through keeps the day under mine-morning, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-reader-${size.width}.png`) });
@@ -5643,7 +5702,8 @@ await section(39, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/prayers/morning/");
     await page.waitForFunction(() => document.querySelectorAll("[data-prayer-words] [data-line]").length > 5, null, { timeout: 20000 }).catch(() => {});
-    await page.evaluate(() => window.scrollBy(0, Math.round(innerHeight * 1.2)));
+    await beginPrayer(page);
+    await page.evaluate(() => window.__room().scrollBy(0, Math.round(innerHeight * 1.2)));
     await page.waitForTimeout(900);
     const still = await page.evaluate(() => ({
       lit: document.querySelectorAll("[data-line][data-lit]").length,
@@ -5661,10 +5721,10 @@ await section(39, async () => {
     await go(page, "/prayers/hours/third-hour/");
     await page.waitForFunction(() => !!document.querySelector("h1#prayer-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
-    const greek = await page.evaluate(() => ({
+    const greek = await page.evaluate((at) => ({
       title: document.querySelector("h1#prayer-title")?.textContent?.trim() ?? "",
-      text: document.querySelector("[data-prayer-reader] header")?.textContent ?? "",
-    }));
+      text: document.querySelector(at)?.textContent ?? "",
+    }), PRAYER_HEAD);
     must(
       greek.title === el["prayers.rule.third-hour.title"] && greek.text.includes(el["prayers.reader.notInYourLanguage"]),
       `in Greek: "${greek.title}", and "${el["prayers.reader.notInYourLanguage"]}"`,
@@ -9201,11 +9261,15 @@ await section(52, async () => {
 // holdAtReadingPlace). Opened here as a tapped link opens one: the router.
 await section(53, async () => {
   console.log("\n53. A link to a verse lands on it, with the Greek on and off (build 90 note 9)");
-  // The verse standing at the reading place, two fifths down the screen, and
-  // how many verses wear their Greek.
+  // The verse standing at the reading place, and how many verses wear their Greek. The place is read as the page reads
+  // it: over the middle of the band the bars leave (lib/ui/readingPlace.ts, KEPT_AT), a line that every verse set there
+  // covers, a short one too. Two fifths of the window fell into the verse before a short one once the bar was lower (2.1).
   const standing = (page) =>
     page.evaluate(() => {
-      const line = innerHeight * 0.4;
+      const edges = (side) => [...document.querySelectorAll(`[data-screen-edge="${side}"]`)].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.bottom > 0 && b.top < innerHeight);
+      const head = Math.max(0, ...edges("top").map((b) => b.bottom));
+      const foot = Math.min(innerHeight, ...edges("bottom").map((b) => b.top));
+      const line = (head + foot) / 2;
       const rows = [...document.querySelectorAll("[id^=v]")].filter((x) => /^v\d+$/.test(x.id));
       const row = rows.find((x) => {
         const b = x.getBoundingClientRect();
@@ -9446,7 +9510,7 @@ await section(55, async () => {
     let still = 0;
     for (let i = 0; i < 100 && still < 6; i++) {
       await page.waitForTimeout(100);
-      const y = await page.evaluate(() => scrollY);
+      const y = await page.evaluate(() => window.__room().scrollTop);
       if (Math.abs(y - last) < 0.5) still++;
       else still = 0;
       last = y;
@@ -9462,10 +9526,10 @@ await section(55, async () => {
       await new Promise((r) => setTimeout(r, ms / steps));
     }
     if (hold) await new Promise((r) => setTimeout(r, hold));
-    const lift = await page.evaluate(() => scrollY);
+    const lift = await page.evaluate(() => window.__room().scrollTop);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await settle(page);
-    return Math.round((await page.evaluate(() => scrollY)) - lift);
+    return Math.round((await page.evaluate(() => window.__room().scrollTop)) - lift);
   };
   const swipe = async (cdp, page, dist, ms) => drag(cdp, page, 195, 560, dist, ms);
   // The verse lit, and the prayer it stands in.
@@ -9473,7 +9537,7 @@ await section(55, async () => {
     page.evaluate(() => {
       const el = document.querySelector("[data-prayer-reader] [data-lit]");
       const step = el?.closest("[data-step]");
-      return { step: step?.id ?? null, n: step ? [...step.querySelectorAll("[data-line]")].indexOf(el) + 1 : 0, of: step ? step.querySelectorAll("[data-line]").length : 0, y: Math.round(scrollY) };
+      return { step: step?.id ?? null, n: step ? [...step.querySelectorAll("[data-line]")].indexOf(el) + 1 : 0, of: step ? step.querySelectorAll("[data-line]").length : 0, y: Math.round(window.__room().scrollTop) };
     });
 
   // The First Hour at three sizes: nothing snaps, a held drag rests where it is let go, a flick runs on no further than the phone's own.
@@ -9483,11 +9547,12 @@ await section(55, async () => {
     const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await go(page, "/prayers/hours/first-hour/");
-    await page.waitForSelector("#psalm-89 [data-line]", { timeout: 20000 });
+    await page.waitForSelector("#psalm-89 [data-line]", { timeout: 20000, state: "attached" });
     await page.waitForTimeout(800);
-    const snap = await page.evaluate(() => ({ type: getComputedStyle(document.documentElement).scrollSnapType, easy: document.documentElement.hasAttribute("data-easy-scroll"), marks: document.querySelectorAll("[data-verse-stop], [data-verse-rests], [data-snap-edge]").length }));
+    await beginPrayer(page);
+    const snap = await page.evaluate(() => ({ type: getComputedStyle(window.__room()).scrollSnapType, easy: document.documentElement.hasAttribute("data-easy-scroll"), marks: document.querySelectorAll("[data-verse-stop], [data-verse-rests], [data-snap-edge]").length }));
     must(snap.type === "none" && !snap.easy && snap.marks === 0, `${where}: the prayers snap nothing (${JSON.stringify(snap)})`);
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight * 0.3, behavior: "instant" }));
+    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight * 0.3, behavior: "instant" }));
     await settle(page);
     const x = Math.round(width / 2);
     const y0 = Math.round(height * 0.7);
@@ -9517,8 +9582,9 @@ await section(55, async () => {
     const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await go(page, "/prayers/morning/");
-    await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000 });
+    await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000, state: "attached" });
     await page.waitForTimeout(800);
+    await beginPrayer(page);
     await page.evaluate(() => (window.__pulses = []));
     let arrivals = 0;
     let prev = (await lit(page)).step;
@@ -9560,6 +9626,12 @@ await section(55, async () => {
         };
         const band = () => {
           const h = innerHeight;
+          // In its own screen: what the words are whole in (components/prayers/screen/ground.ts).
+          const screen = document.querySelector("[data-prayer-screen][data-open]");
+          if (screen) {
+            const bar = screen.querySelector(".prayer-screen-bar");
+            return { top: Math.max(h * 0.22, bar.offsetTop + bar.offsetHeight + 2.5 * parseFloat(getComputedStyle(document.documentElement).fontSize)), bottom: h * 0.77 };
+          }
           const ins = insets();
           let top = ins.top;
           let bottom = h - ins.bottom;
@@ -9576,7 +9648,7 @@ await section(55, async () => {
         window.__middle = () => {
           const b = band();
           const room = b.bottom - b.top;
-          const left = document.documentElement.scrollHeight - (scrollY + innerHeight);
+          const left = window.__room().scrollHeight - (window.__room().scrollTop + innerHeight);
           const nearFoot = left < room ? 1 - Math.max(0, left) / room : 0;
           const place = b.top + room * (0.5 + 0.4 * nearFoot);
           const lines = [...document.querySelectorAll("[data-prayer-reader] [data-line]")];
@@ -9596,7 +9668,7 @@ await section(55, async () => {
             lit: !lit ? "none" : lit === line ? "same" : "other",
             middle: Math.round(b.top + room / 2),
             foot: nearFoot > 0,
-            y: Math.round(scrollY),
+            y: Math.round(window.__room().scrollTop),
           };
         };
         window.__pulses = [];
@@ -9608,7 +9680,7 @@ await section(55, async () => {
       const cdp = await ctx.newCDPSession(page);
       await go(page, "/");
       await go(page, to);
-      await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000 });
+      await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000, state: "attached" });
       await page.waitForTimeout(800);
       // Begin: the first prayer's first line stands over the middle, lit there with motion on.
       const begin = await page.evaluate(() => {
@@ -9622,6 +9694,7 @@ await section(55, async () => {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [begin] });
         await page.waitForTimeout(40);
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        if (PRAYER_SCREEN) await prayerStands(page);
         await settle(page);
         const at = await page.evaluate(() => {
           const first = document.querySelector("[data-prayer-reader] [data-step] [data-line]");
@@ -9659,8 +9732,9 @@ await section(55, async () => {
     const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await go(page, "/prayers/morning/");
-    await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000 });
+    await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000, state: "attached" });
     await page.waitForTimeout(800);
+    await beginPrayer(page);
     const ids = await page.evaluate(() => [...document.querySelectorAll("[data-prayer-reader] [data-step]")].map((s) => s.id));
     // From the top, as the page opens, to the foot.
     let prev = await lit(page);
@@ -10893,15 +10967,18 @@ await section(69, async () => {
         door: el.querySelector("a")?.getAttribute("href")?.startsWith("/prayers/bows") ?? false,
         quotes: [...el.querySelectorAll("blockquote")].map((q) => q.textContent),
         cites: [...el.querySelectorAll("figcaption")].map((c) => c.textContent),
-        underTitle: el.getBoundingClientRect().top > (document.getElementById("prayer-title")?.getBoundingClientRect().bottom ?? Infinity),
-        beforePrayers: Boolean(el.compareDocumentPosition(document.querySelector("[data-prayer-reader] > div") ?? el) & Node.DOCUMENT_POSITION_FOLLOWING),
+        // Under the page's name, or in the prayer's own screen under the bar that holds it.
+        underTitle: el.getBoundingClientRect().top > ((document.querySelector("[data-prayer-screen][data-open] .prayer-screen-bar") ?? document.getElementById("prayer-title"))?.getBoundingClientRect().bottom ?? Infinity),
+        beforePrayers: Boolean(el.compareDocumentPosition(document.querySelector("[data-prayer-reader] [data-step]") ?? el) & Node.DOCUMENT_POSITION_FOLLOWING),
       };
     });
   const at = async (when, href, set = {}) => {
     const opened = await open({ width: 390, height: 844, phone: true, set });
     await opened.page.clock.setFixedTime(new Date(when));
     await go(opened.page, href);
-    await opened.page.waitForSelector("[data-metany]", { timeout: 20000 }).catch(() => {});
+    await opened.page.waitForSelector("[data-metany]", { timeout: 20000, state: "attached" }).catch(() => {});
+    await opened.page.waitForTimeout(600);
+    await beginPrayer(opened.page);
     return opened;
   };
 
@@ -10952,7 +11029,7 @@ await section(69, async () => {
     await page.goBack();
     await page.waitForFunction(() => location.pathname.startsWith("/prayers/hours/first-hour"), null, { timeout: 15000 }).catch(() => {});
     await page.waitForSelector("[data-metany]", { timeout: 15000 }).catch(() => {});
-    const back = await page.evaluate(() => ({ path: location.pathname, line: Boolean(document.querySelector("[data-metany]")) }));
+    const back = await page.evaluate((own) => ({ path: location.pathname, line: Boolean(document.querySelector(own ? "[data-prayer-screen][data-open] [data-metany]" : "[data-metany]")) }), PRAYER_SCREEN);
     must(back.path.startsWith("/prayers/hours/first-hour") && back.line, `Back returns to the Hour, the line still under its title (${back.path})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -11263,10 +11340,11 @@ await section(72, async () => {
     const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await go(page, "/prayers/evening/");
-    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000 });
+    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
+    await beginPrayer(page);
     await page.waitForTimeout(900);
     const before = await endState(page);
-    must(!before.amen && !before.words && before.height > 200, `${w}: no Amen button, and the end keeps its room before it answers (${before.height}px)`);
+    must(!before.amen && !before.words && before.height >= (PRAYER_SCREEN ? 120 : 200), `${w}: no Amen button, and the end keeps its room before it answers (${before.height}px)`);
     await listen(page);
     // A hand through the rule to its end. The finger starts mid-screen, above
     // the chant question's card at the foot, which follows a finger down to
@@ -11281,7 +11359,7 @@ await section(72, async () => {
       }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await page.waitForTimeout(350);
-      const y = await page.evaluate(() => Math.round(window.scrollY));
+      const y = await page.evaluate(() => Math.round(window.__room().scrollTop));
       if (y === last) break;
       last = y;
     }
@@ -11302,8 +11380,9 @@ await section(72, async () => {
     // Opened again, complete already: the end at rest, no moment.
     await go(page, "/");
     await go(page, "/prayers/evening/");
-    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000 });
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
+    await beginPrayer(page);
+    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
     await page.waitForTimeout(900);
     const again = await endState(page);
     must(again.words === en["prayers.reader.complete"] && !again.moment && again.names.length === 0, `${w}: opened again, the end stands at rest and says it once more without moving (${again.names.length} animations)`);
@@ -11315,10 +11394,11 @@ await section(72, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/");
     await go(page, "/prayers/evening/");
-    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000 });
+    await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
+    await beginPrayer(page);
     await page.waitForTimeout(800);
     for (let k = 0; k < 40; k++) {
-      await page.evaluate(() => window.scrollBy({ top: 500, behavior: "instant" }));
+      await page.evaluate(() => window.__room().scrollBy({ top: 500, behavior: "instant" }));
       await page.waitForTimeout(120);
     }
     await page.waitForTimeout(400);
@@ -11359,7 +11439,7 @@ await section(73, async () => {
       }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await page.waitForTimeout(350);
-      const y = await page.evaluate(() => Math.round(window.scrollY));
+      const y = await page.evaluate(() => Math.round(window.__room().scrollTop));
       if (y === last) break;
       last = y;
     }
@@ -11399,8 +11479,9 @@ await section(73, async () => {
   must(laterStep !== null && laterStep !== firstStep && (await pulses()) === 0, `off: a hand through an event's steps feels nothing (${await pulses()} clicks; from step ${firstStep} to ${laterStep})`);
 
   await go(page, "/prayers/evening/");
-  await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000 });
+  await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
   await page.waitForTimeout(900);
+  await beginPrayer(page);
   await page.evaluate(() => (window.__pulses = []));
   await swipe(120);
   const words = await page.evaluate(() => document.querySelector("[data-rule-end] [data-rule-complete-words]")?.textContent?.trim() ?? "");
@@ -12460,6 +12541,625 @@ await section(85, async () => {
   must(Boolean(rides) && rides.write[1] <= rides.player[0], `and so does the journal's Write (${JSON.stringify(rides)})`);
   await heard.page.screenshot({ path: path.join(SHOTS, "write-player-390.png") });
   await heard.ctx.close();
+});
+
+/*
+ * 86. A new reader's very first screen, with the phone's own bars (2.1's last checker, December 27: "Begin", its only
+ * button, stood under the home line on every phone, was cut by the screen's edge on an iPhone 15 and gone altogether in
+ * the languages of long words). Whole, and as far above the bar's room as on every later step, in all 21 languages; and
+ * the picture over it from side to side, never ending at an edge inside the screen.
+ */
+await section(86, async () => {
+  console.log("\n86. Begin, on the first screen, clear of the phone's own bars");
+  const PHONES = [[360, 720, 32, 24], [360, 720, 32, 48], [360, 800, 32, 24], [375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [430, 932, 59, 34], [768, 1024, 24, 20], [820, 1180, 24, 20], [1024, 768, 24, 20], [1366, 1024, 24, 20]];
+  const langs = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(".json", ""));
+  const wrong = [];
+  let looked = 0;
+  const walk = async (lang) => {
+    const mark = JSON.stringify({ at: "today", from: "welcome", route: "new", seen: [] });
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
+    try {
+      const cdp = await ctx.newCDPSession(page);
+      await go(page, "/");
+      await page.locator('[data-first-steps="today"] .fs-day button').waitFor({ state: "visible", timeout: 25000 });
+      await page.waitForTimeout(1200);
+      for (const [width, height, top, bottom] of PHONES) {
+        await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const at = await page.evaluate(() => {
+          const steps = document.querySelector("[data-first-steps]");
+          const art = steps.querySelector(".mist-hero-art").getBoundingClientRect();
+          const img = steps.querySelector(".mist-hero-art img");
+          const words = document.createRange();
+          words.selectNodeContents(steps.querySelector("h1"));
+          const said = words.getBoundingClientRect();
+          // The church stands 4500 of the wide cut's 7600 pixels in, and is some 360 of them wide on each side of its cross.
+          const middle = art.left + (art.width * 4500) / 7600;
+          const half = (art.width * 360) / 7600;
+          const beside = innerWidth < 1024 ? 1 : document.documentElement.dir === "rtl" ? said.left - middle - half : middle - half - said.right;
+          const mark = steps.querySelector(".fs-top svg").getBoundingClientRect();
+          return { foot: innerHeight - steps.querySelector(".fs-day button").getBoundingClientRect().bottom, scrolls: steps.scrollHeight - steps.clientHeight, edge: Math.min(-art.left, art.right - innerWidth), shape: art.width / art.height / (img.naturalWidth / img.naturalHeight), beside, mark: document.documentElement.dir === "rtl" ? mark.right - said.right : said.left - mark.left };
+        });
+        looked += 1;
+        const clear = at.foot - bottom;
+        if (clear < 20 || at.scrolls > 0) wrong.push(`${lang}, ${width}x${height}, bars ${top} and ${bottom}: Begin ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
+        if (at.edge < 0) wrong.push(`${lang}, ${width}x${height}: the picture ends ${(-at.edge).toFixed(1)} inside the screen`);
+        // Until December 27 the apps had the phone's cut alone, and a tablet drew it 2.2 times too wide.
+        if (Math.abs(at.shape - 1) > 0.01) wrong.push(`${lang}, ${width}x${height}: the church is drawn ${at.shape.toFixed(2)} times as wide as it is`);
+        if (at.beside < 0) wrong.push(`${lang}, ${width}x${height}: the title runs ${(-at.beside).toFixed(1)} into the church`);
+        if (Math.abs(at.mark) > 24) wrong.push(`${lang}, ${width}x${height}: Purify's mark stands ${at.mark.toFixed(1)} from the title's own edge`);
+        if (lang === "el") await page.screenshot({ path: path.join(SHOTS, `begin-${lang}-${width}x${height}-${bottom}.png`) });
+      }
+    } catch (e) {
+      wrong.push(`${lang}: the first screen did not come (${firstLine(e)})`);
+    }
+    await ctx.close();
+  };
+  const left = [...langs];
+  await Promise.all([1, 2, 3].map(async () => { while (left.length) await walk(left.shift()); }));
+  for (const says of wrong) console.log(`        ${says}`);
+  must(looked === langs.length * PHONES.length && wrong.length === 0, `it is whole and clear of the bars, ${looked} times over: ${langs.length} languages on ${PHONES.length} screens`);
+
+  // And every step after it, walked as a reader walks them: the button at a step's foot is whole, clear of the bar, and
+  // nothing has to be scrolled to reach it. "Where are you coming from?" is asked again with its answer picked, when its
+  // line and Continue come: on the least phone Continue stood under the home line until December 27.
+  const STEPS = ["today", "prayer", "account", "background", "background, answered", "church", "church, answered", "intent, answered", "week"];
+  const PHONE = { size: { width: 393, height: 852 }, screens: [[393, 852, 59, 34], [375, 812, 50, 34], [360, 800, 32, 24], [360, 720, 32, 24]], langs: ["en", "el", "ka", "ar"] };
+  const TABLET = { size: { width: 834, height: 1194 }, screens: [[768, 1024, 24, 20], [834, 1194, 24, 20], [800, 1280, 24, 20], [1024, 768, 24, 20], [1194, 834, 24, 20], [1366, 1024, 24, 20], [1280, 800, 24, 20]], langs: ["en", "de", "ka", "ar"] };
+  const low = [];
+  const seen = new Set();
+  const along = async ({ size, screens }, lang) => {
+    const mark = JSON.stringify({ at: "today", from: "welcome", route: "new", seen: [] });
+    const { ctx, page } = await open({ ...size, phone: true, set: { "purify:onboarded": "", "CapacitorStorage.purify_locale": lang, "purify:onboarding.first": mark } });
+    let step = "today";
+    try {
+      const cdp = await ctx.newCDPSession(page);
+      const on = (name) => page.locator(`[data-first-steps="${name}"]`);
+      const foot = () => page.locator("[data-first-steps] [data-first-screen] button.bg-paper:not(.ob-pill):visible").last();
+      const look = async (name) => {
+        step = name;
+        await on(name.split(",")[0]).waitFor({ state: "visible", timeout: 25000 });
+        await page.waitForTimeout(1300);
+        for (const [width, height, top, bottom] of screens) {
+          await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(150);
+          const at = await page.evaluate(() => {
+            const steps = document.querySelector("[data-first-steps]");
+            const button = [...steps.querySelectorAll("[data-first-screen] button")].filter((b) => !b.closest(".fs-top, .fs-list, .fs-all li") && b.getClientRects().length).sort((a, b) => a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom).at(-1);
+            return { says: button?.innerText.trim() ?? "", foot: button ? innerHeight - button.getBoundingClientRect().bottom : -1, scrolls: steps.scrollHeight - steps.clientHeight };
+          });
+          seen.add(`${lang} ${name} ${width}x${height}`);
+          const clear = at.foot - bottom;
+          // The eleven of "What are you looking for?" scroll by design, behind a button that stays.
+          if (name.startsWith("intent")) at.scrolls = 0;
+          if (clear < 16 || at.scrolls > 0) low.push(`${lang}, ${name}, ${width}x${height}: "${at.says}" ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
+          if (lang === "ka" && (height === 720 || height === 768)) await page.screenshot({ path: path.join(SHOTS, `first-step-${name.replace(", ", "-")}-${lang}-${height}.png`) });
+        }
+      };
+      await go(page, "/");
+      await look("today");
+      await foot().tap();
+      await look("prayer");
+      await foot().tap();
+      await look("account");
+      await page.locator("[data-first-steps] [data-first-screen] button:visible").last().tap();
+      await look("background");
+      await page.locator("[data-first-steps] .ob-pill").first().tap();
+      await look("background, answered");
+      await foot().tap();
+      await look("church");
+      await page.locator("[data-first-steps] .fs-list button").nth(1).tap();
+      await look("church, answered");
+      await foot().tap();
+      await on("intent").waitFor({ state: "visible", timeout: 15000 });
+      await page.locator("[data-first-steps] .fs-all li > button").first().tap();
+      await look("intent, answered");
+      await foot().tap();
+      await look("week");
+    } catch (e) {
+      low.push(`${lang}: the walk stopped at "${step}" (${firstLine(e)})`);
+    }
+    await ctx.close();
+  };
+  for (const kind of [PHONE, TABLET]) await Promise.all(kind.langs.map((lang) => along(kind, lang)));
+  for (const says of low) console.log(`        ${says}`);
+  must(seen.size === 4 * STEPS.length * (PHONE.screens.length + TABLET.screens.length) && low.length === 0, `and so is the button of every step after it, ${seen.size} times over: ${STEPS.length} steps, 4 languages, ${PHONE.screens.length} phones and ${TABLET.screens.length} tablets`);
+});
+
+/*
+ * 87. Today on a tablet has one edge (2.1's last checker, December 27: the first screen's words began at the screen's edge,
+ * and the bar's "Today" and every card at the page's column). Asked of the first line, Begin, the day's saint, the bar's
+ * title and the card under them; and nothing of the day's row passes the column's other end.
+ */
+await section(87, async () => {
+  console.log("\n87. Today's first screen and the rest of the page begin at one line on a tablet");
+  for (const lang of ["en", "ka", "ar"]) {
+    const { ctx, page, errors } = await open({ width: 834, height: 1194, phone: true, set: { "CapacitorStorage.purify_locale": lang } });
+    await go(page, "/");
+    await page.locator(".tf-saint:visible, .tf-readings:visible").first().waitFor({ state: "visible", timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const off = [];
+    for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768], [1194, 834], [1366, 1024]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(250);
+      const at = await page.evaluate(() => {
+        const rtl = document.documentElement.dir === "rtl";
+        const seen = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
+        const words = (e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const start = (b) => (rtl ? innerWidth - b.right : b.left);
+        const bar = seen("h1")[0];
+        const column = document.querySelector(".tf ~ .cascade");
+        const inside = column ? start(column.getBoundingClientRect()) + parseFloat(getComputedStyle(column).paddingInlineStart) : NaN;
+        const row = seen(".tf-day *:not(img)").map((e) => e.getBoundingClientRect());
+        return {
+          at: { column: inside, bar: bar ? start(words(bar)) : NaN, line: start(words(seen(".tf-line")[0])), begin: start(seen(".tf-begin")[0].getBoundingClientRect()), day: Math.min(...row.map(start)) },
+          past: Math.max(...row.map((b) => (rtl ? b.width && innerWidth - b.left : b.right))) - (innerWidth - inside),
+        };
+      });
+      const lines = Object.values(at.at);
+      if (!(Math.max(...lines) - Math.min(...lines) <= 3)) off.push(`${width}: ${JSON.stringify(at.at, (k, v) => (typeof v === "number" ? Math.round(v) : v))}`);
+      if (at.past > 3) off.push(`${width}: the day's row passes the column by ${Math.round(at.past)}`);
+    }
+    must(off.length === 0, `${lang}: one line at five sizes${off.length ? ": " + off.join("; ") : ""}`);
+    must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+/*
+ * 88. A sheet pulled up and down (Edgar, December 28, 2026, of the bell's, on build 121: "pulling this up and down is
+ * buggy"). On his own phone's measure, under a real finger: how much of the page one move restyles (404 elements in 121,
+ * 16 mended; the count is the same on every machine, where a time is not), whether the sheet jumps when it is caught while
+ * it moves (56 and 61 px in 121), and whether the page shows under it when it is pulled past its top.
+ */
+await section(88, async () => {
+  console.log("\n88. A sheet pulled by the finger: nothing else is restyled, it does not jump, and it stands on its own ground");
+  const styles = fs.readdirSync(path.join(OUT, "_next/static"), { recursive: true }).filter((f) => String(f).endsWith(".css"));
+  const dear = styles.flatMap((f) => dearSelectors(fs.readFileSync(path.join(OUT, "_next/static", String(f)), "utf8")));
+  must(styles.length > 0 && dear.length === 0, `no selector of the ${styles.length} built stylesheets makes a small change restyle the page${dear.length ? ": " + dear.map((d) => `${d.selector} (${d.why})`).join("; ") : ""}`);
+
+  const { ctx, page, errors } = await open({ width: 407, height: 904, phone: true });
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, topMax: 40, bottom: 20, bottomMax: 20 } });
+  await go(page, "/");
+  await page.waitForTimeout(1500);
+  if (!(await tap(page.locator('[data-tour="bell"]:visible').first()))) return;
+  await page.waitForTimeout(900);
+  const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === null ? [] : [{ x: 200, y, id: 1 }] });
+  const slide = async (from, to, ms) => {
+    const n = Math.max(1, Math.round(ms / 16));
+    for (let i = 1; i <= n; i++) {
+      await finger("touchMove", from + ((to - from) * i) / n);
+      await page.waitForTimeout(16);
+    }
+  };
+  // Where the sheet's edge is drawn as a finger lands on it, before the app has heard of it and right after.
+  await page.evaluate(() => {
+    const panel = [...document.querySelectorAll('[role="dialog"] .will-change-transform')].at(-1);
+    const top = () => panel.getBoundingClientRect().top;
+    window.__sheet = { top, caught: [] };
+    let before = 0;
+    window.addEventListener("pointerdown", () => (before = top()), { capture: true });
+    window.addEventListener("pointerdown", () => window.__sheet.caught.push(Math.round((top() - before) * 10) / 10));
+  });
+  const top = () => page.evaluate(() => window.__sheet.top());
+  const half = await top();
+
+  const events = [];
+  cdp.on("Tracing.dataCollected", (e) => events.push(...e.value));
+  const traced = new Promise((done) => cdp.once("Tracing.tracingComplete", done));
+  await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline"] }, transferMode: "ReportEvents" });
+  await finger("touchStart", half + 20);
+  await slide(half + 20, half - 160, 400);
+  await slide(half - 160, half + 60, 400);
+  await slide(half + 60, half + 20, 100);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(500);
+  await cdp.send("Tracing.end");
+  await traced;
+  const counts = events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args?.elementCount ?? 0).sort((a, b) => a - b);
+  const middle = counts[counts.length >> 1];
+  must(counts.length > 20 && middle <= 60, `a move of the finger restyles ${middle} elements of the page's ${await page.evaluate(() => document.querySelectorAll("*").length)} (the middle of ${counts.length} moves; 60 at most)`);
+  must(Math.abs((await top()) - half) < 1, "let go where it was taken, it rests where it was");
+
+  // Flicked up and caught on its way; then let go at once, and it goes on to where it was going.
+  await finger("touchStart", half + 20);
+  await slide(half + 20, half - 70, 64);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(70);
+  await finger("touchStart", Math.max(90, (await top()) + 16));
+  await finger("touchEnd", null);
+  await page.waitForTimeout(700);
+  const full = await top();
+  // Pulled down a little from its full height, let go, and caught on its way.
+  await finger("touchStart", full + 20);
+  await slide(full + 20, full + 100, 96);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(70);
+  await finger("touchStart", (await top()) + 16);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(700);
+  const jumps = (await page.evaluate(() => window.__sheet.caught)).map(Math.abs);
+  must(jumps.length === 5 && Math.max(...jumps) < 1, `caught while it moves, up and down, it stays under the finger (${jumps.join(", ")} px)`);
+  must(full < half - 60, `and let go there, it goes on: from ${Math.round(half)} to ${Math.round(full)}`);
+
+  // Pulled past its top and held: the foot of the screen is the sheet's own ground, as it is when it rests.
+  if ((await top()) > full + 1) {
+    await finger("touchStart", half + 20);
+    await slide(half + 20, half - 200, 200);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(700);
+  }
+  const { default: sharp } = await import("sharp");
+  const ground = async () => {
+    const { data, info } = await sharp(await page.screenshot({ clip: { x: 0, y: 904 - 8, width: 407, height: 8 } })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const least = [255, 255, 255];
+    const most = [0, 0, 0];
+    for (let i = 0; i < data.length; i++) {
+      const c = i % info.channels;
+      least[c] = Math.min(least[c], data[i]);
+      most[c] = Math.max(most[c], data[i]);
+    }
+    return { least, most, one: most.every((m, c) => m - least[c] <= 2) };
+  };
+  const resting = await ground();
+  await finger("touchStart", full + 20);
+  await slide(full + 20, 2, 300);
+  const past = await top();
+  const held = await ground();
+  await finger("touchEnd", null);
+  must(past < full - 20 && held.one && held.most.every((m, c) => Math.abs(m - resting.most[c]) <= 2), `pulled ${Math.round(full - past)} px past its top, the screen's foot is still the sheet's (${JSON.stringify(resting.most)}, then ${JSON.stringify(held.least)} to ${JSON.stringify(held.most)})`);
+  // A slider in a sheet is the thumb's that draws it, though the thumb sinks (the checker of 122: drawn to the 14th
+  // century, it stopped at the 8th). And a saint's card on his web comes down by its little bar, as by his name.
+  const draw = async (x0, y0, x1, y1, ms) => {
+    const at = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: [{ x, y, id: 1 }] });
+    await at("touchStart", x0, y0);
+    const n = Math.max(2, Math.round(ms / 16));
+    for (let i = 1; i <= n; i++) {
+      await at("touchMove", x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n);
+      await page.waitForTimeout(16);
+    }
+  };
+  // On his phone the slider shows with nothing scrolled in the eras' sheet: it is then that a sheet takes a pull down.
+  await page.setViewportSize({ width: 434, height: 964 });
+  await go(page, "/history/");
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const era = [...document.querySelectorAll('button[aria-haspopup="dialog"]')].find((e) => e.offsetParent && /\d{3}/.test(e.textContent));
+    era?.scrollIntoView({ block: "center", behavior: "instant" });
+    era?.setAttribute("data-walk-era", "");
+  });
+  await page.waitForTimeout(400);
+  if (await tap(page.locator("[data-walk-era]"))) {
+    await page.waitForTimeout(1000);
+    const slider = () =>
+      page.evaluate(() => {
+        const input = document.querySelector('[role="dialog"] input[type="range"]');
+        const r = input.getBoundingClientRect();
+        return { x: r.left, y: r.top + r.height / 2, w: r.width, value: Number(input.value), max: Number(input.max), sheet: input.closest(".will-change-transform").getBoundingClientRect().top };
+      });
+    const edge = (await slider()).sheet;
+    await draw(200, edge + 16, 200, 80, 200);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(700);
+    const before = await slider();
+    const x = (value) => before.x + 11 + ((before.w - 22) * value) / before.max;
+    const to = Math.round(before.max * 0.7);
+    await draw(x(before.value), before.y, x(to), before.y + 16, 400);
+    const after = await slider();
+    must(before.y < 964 && Math.abs(after.value - to) <= 1 && Math.abs(after.sheet - before.sheet) < 1, `a slider in a sheet goes with a thumb that sinks 16 px (from ${before.value} to ${after.value}, wanted ${to}; the sheet moved ${Math.round(after.sheet - before.sheet)})`);
+    await finger("touchEnd", null);
+  } else must(false, "History has an era to tap");
+  await go(page, "/saints/basil-the-great/web/");
+  await page.waitForTimeout(2500);
+  const card = () => page.evaluate(() => ((e) => ({ state: e.dataset.state, top: e.getBoundingClientRect().top }))(document.querySelector("[data-saint-web-card]")));
+  await draw(200, (await card()).top + 40, 200, (await card()).top - 90, 130);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(900);
+  const stood = await card();
+  await draw(200, stood.top + 9, 200, stood.top + 99, 110);
+  await finger("touchEnd", null);
+  await page.waitForTimeout(900);
+  must(stood.state === "tall" && (await card()).state === "short", `a saint's card on his web comes down by its little bar (${stood.state}, then ${(await card()).state})`);
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
+// ---- 89. The next chapter opens when the reader keeps scrolling past the end, under a thumb.
+//
+// Edgar, December 28, 2026, on build 121, at the end of the first chapter of On the Mortality: "found another bug when
+// you scroll all the way down it doesnt go to the next section". Every finger in these walks lifted perfectly still, and
+// a thumb does not: it rolls back a few px, and the page drifts off its end with it (lib/reader/pullOnward.ts). All
+// thirteen ways a hand comes to the end: docs/plans/v2.1/pull-onward/pulls.mjs.
+await section(89, async () => {
+  console.log("\n89. The next chapter opens past the end, under a thumb that rolls back as it lifts");
+  for (const at of ["/saints/cyprian-of-carthage/on-the-mortality/", "/bible/titus/1/", "/councils/first-nicaea/the-twenty-canons/"]) {
+    const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 46, topMax: 46, bottom: 24, bottomMax: 24 } });
+    const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === null ? [] : [{ x: 210, y, id: 1 }] });
+    const slide = async (from, to, ms) => {
+      const n = Math.max(1, Math.round(ms / 16));
+      for (let i = 1; i <= n; i++) {
+        await finger("touchMove", from + ((to - from) * i) / n);
+        await page.waitForTimeout(16);
+      }
+    };
+    const where = () => page.evaluate(() => location.pathname + location.hash);
+    const end = async (px) => {
+      await page.evaluate((px) => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - px), px);
+      await page.waitForTimeout(400);
+    };
+    await go(page, at);
+    await page.waitForTimeout(1800);
+    const first = await where();
+    // A hard swipe that only runs out at the end never turns the page (a reader's report of November 30).
+    await end(200);
+    await finger("touchStart", 900);
+    await slide(900, 200, 320);
+    await finger("touchEnd", null);
+    await page.waitForTimeout(1200);
+    must((await where()) === first, `${at} a swipe that runs out at the end leaves the page where it is`);
+    // The pull, from where the last roll left the page.
+    await end(22);
+    await finger("touchStart", 760);
+    await slide(760, 470, 130);
+    await finger("touchMove", 474);
+    const ringed = await page.evaluate(() => [...document.querySelectorAll("[data-way-on], [data-keep-on]")].some((e) => getComputedStyle(e).outlineStyle !== "none"));
+    await finger("touchEnd", null);
+    await page.waitForTimeout(1500);
+    const second = await where();
+    must(second !== first, `${at} a pull opens the next (${second})`);
+    must(!ringed, `${at} and no ring is drawn round its name meanwhile`);
+    // And its name can be tapped.
+    await end(0);
+    const name = page.locator("[data-keep-on], [data-way-on]").first();
+    const box = await name.boundingBox();
+    if (box && box.height >= 44) await tap(name);
+    await page.waitForTimeout(1200);
+    must((await where()) !== second, `${at} a tap on the next one's name opens it (${Math.round(box?.height ?? 0)} px high)`);
+    must(errors.length === 0, `${at} no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// ---- 90. A thumb between two lines, and a thumb that rolls (2.1, the checker of 122, 2026-12-28).
+// Where the verses run on as a paragraph a verse was as tall as its letters, so a hold or two taps between two of its
+// lines did nothing. And a thumb rolls back as it lifts: the page goes back a little by itself, and the bars came with it
+// though the reader read on (lib/ui/scrollAway.ts, BACK_AFTER_PX).
+await section(90, async () => {
+  console.log("\n90. A thumb between two lines finds the verse, and a thumb that rolls as it lifts does not bring the bars back");
+  const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true });
+  const cdp = await ctx.newCDPSession(page);
+  const finger = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y, id: 1 }] });
+  for (const leading of ["normal", "loose"]) {
+    await go(page, "/bible/john/1/");
+    await page.evaluate((v) => localStorage.setItem("purify.reader.leading", v), leading);
+    await go(page, "/bible/john/1/");
+    await page.waitForTimeout(1800);
+    const verse = '.reading-flow > [id="v5"] p';
+    // The middle of the gap between the letters of its first two whole lines.
+    const gap = () =>
+      page.evaluate((sel) => {
+        const p = document.querySelector(sel);
+        p.scrollIntoView({ block: "center", behavior: "instant" });
+        const words = document.createRange();
+        words.selectNodeContents(p.lastElementChild);
+        const lines = [];
+        for (const r of words.getClientRects()) {
+          if (r.width < 2) continue;
+          const l = lines.find((l) => Math.abs(l.top - r.top) < 8);
+          if (l) Object.assign(l, { left: Math.min(l.left, r.left), right: Math.max(l.right, r.right) });
+          else lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+        }
+        for (let i = 0; i + 1 < lines.length; i++) {
+          const [a, b] = [lines[i], lines[i + 1]];
+          const left = Math.max(a.left, b.left);
+          const right = Math.min(a.right, b.right);
+          if (right - left > 60 && b.top > a.bottom) return { x: (left + right) / 2, y: (a.bottom + b.top) / 2, px: Math.round(b.top - a.bottom) };
+        }
+        return null;
+      }, verse);
+    let at = await gap();
+    await page.waitForTimeout(500); // A tap that lands while the page still glides only stops it.
+    must(Boolean(at), `${leading} lines: a verse of two lines, with ${at?.px} px between their letters`);
+    if (!at) continue;
+    for (let i = 0; i < 2; i++) {
+      await finger("touchStart", at.x, at.y);
+      await page.waitForTimeout(40);
+      await finger("touchEnd");
+      await page.waitForTimeout(110);
+    }
+    await page.waitForTimeout(500);
+    must((await page.locator('.reading-flow > [id="v5"]').getAttribute("data-hl")) === "true", `${leading} lines: two taps between them highlight the verse`);
+    at = await gap();
+    await page.waitForTimeout(500);
+    await finger("touchStart", at.x, at.y);
+    await page.waitForTimeout(900);
+    await finger("touchEnd");
+    await page.waitForTimeout(500);
+    must((await page.locator('[role="dialog"]:visible').count()) === 1, `${leading} lines: a hold between them opens its window`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
+    await page.evaluate(() => localStorage.removeItem("purify:bible:john:1:5"));
+  }
+  // A prayer's page is one still screen where the prayer has its own, so a lesson is read in its place.
+  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], [PRAYER_SCREEN ? "/prayers/learning/what-is-prayer/" : "/prayers/morning/", "data-bars-away"]]) {
+    await go(page, where);
+    await page.waitForTimeout(1500);
+    const away = () => page.evaluate((a) => document.body.hasAttribute(a), attr);
+    const back = [];
+    let came = 0;
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      await page.evaluate(() => {
+        window.__furthest = 0;
+        window.onscroll = () => (window.__furthest = Math.max(window.__furthest, scrollY));
+      });
+      // A hand keeps its own time: it does not wait until the page has answered its last move.
+      const sent = [finger("touchStart", 200, 720)];
+      const t0 = Date.now();
+      const until = async (ms) => page.waitForTimeout(Math.max(0, t0 + ms - Date.now()));
+      for (let k = 1; k <= 39; k++) {
+        await until(k * 16 - 8);
+        sent.push(finger("touchMove", 203, 720 - 330 * (1 - (1 - k / 39) ** 2)));
+      }
+      for (let k = 1; k <= 4; k++) {
+        await until(744 + k * 15 - 8);
+        sent.push(finger("touchMove", 203, 390 + 2 * k));
+      }
+      await until(804);
+      sent.push(finger("touchEnd"));
+      await Promise.all(sent);
+      await page.waitForTimeout(900);
+      back.push(await page.evaluate(() => Math.round(window.__furthest - scrollY)));
+      if (!(await away())) came++;
+    }
+    must(came === 0, `${where} read by four slow drags of a thumb that rolls 8 px as it lifts: the page went back ${back.join(", ")} px, and the bars came back ${came} times`);
+    // A finger drawn down on purpose, and only a little, still brings them.
+    await finger("touchStart", 200, 400);
+    for (let k = 1; k <= 8; k++) {
+      await finger("touchMove", 200, 400 + k * 6);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(120);
+    await finger("touchEnd");
+    await page.waitForTimeout(400);
+    must(!(await away()), `${where} a finger drawn 48 px down brings them back`);
+  }
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
+// ---- 91. What stands low on a page stands over a look's picture (2.1, the checker of 122, 2026-12-28).
+// On the 13 looks with a picture at the foot it lay over a chant's player, on a layer above it: holly where Play is. A tap
+// still found it, so no walk said a word. The screen says it: the player is drawn the same with the picture and without.
+await section(91, async () => {
+  console.log("\n91. A chant's player stands whole over a look's picture at the foot");
+  const { default: sharp } = await import("sharp");
+  for (const look of ["christmas2026", "athos", "mosaic", "rose"]) {
+    const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true, set: { "purify.reader.theme": look } });
+    await go(page, "/chants/agni-parthene/");
+    await page.waitForSelector(".chant-dock", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const at = await page.evaluate(() => {
+      const r = document.querySelector(".chant-dock")?.getBoundingClientRect();
+      const foot = getComputedStyle(document.body, "::after");
+      return { worn: document.documentElement.getAttribute("data-look"), foot: foot.display !== "none" && foot.content !== "none", dock: r ? { x: r.x + 24, y: r.y + 6, width: r.width - 48, height: r.height - 12 } : null };
+    });
+    must(at.worn === look && at.foot && Boolean(at.dock), `${look}: worn, its picture is at the foot, and the player is on the page`);
+    if (!at.dock) { await ctx.close(); continue; }
+    const drawn = async () => sharp(await page.screenshot({ clip: at.dock })).removeAlpha().raw().toBuffer();
+    const withIt = await drawn();
+    await page.addStyleTag({ content: "html body::after { display: none !important; }" });
+    await page.waitForTimeout(200);
+    const without = await drawn();
+    let other = 0;
+    for (let i = 0; i < withIt.length; i += 3) if (Math.max(Math.abs(withIt[i] - without[i]), Math.abs(withIt[i + 1] - without[i + 1]), Math.abs(withIt[i + 2] - without[i + 2])) > 6) other++;
+    const share = Math.round((other / (withIt.length / 3)) * 1000) / 10;
+    must(share < 0.5, `${look}: the player is drawn the same with the picture and without (${share}% of it is not)`);
+    must(errors.length === 0, `${look}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// ---- 92. The prayer in a screen of its own (2.1, his notes 83 and 84 of 2026-12-28, and his pick C, "only the words").
+// "make a nice smooth animation when you click begin and it makes a dedicated pop up to start the prayer rather then a all in
+// one page scroll screen": docs/plans/v2.1/prayer-screen/. Built behind one switch, so an export without it is held to have
+// none of it, and one with it to the whole of what he asked: from the prayer's page and from Today, at his phone's measure.
+await section(92, async () => {
+  console.log(`\n92. The prayer in a screen of its own (this export is built ${PRAYER_SCREEN ? "with it" : "without it"})`);
+  const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true, set: { "purify.motion": "on", "purify:chant.ask": "off" } });
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 46, topMax: 46, bottom: 24, bottomMax: 24, left: 0, leftMax: 0, right: 0, rightMax: 0 } }).catch(() => {});
+  const state = () =>
+    page.evaluate(() => {
+      const s = document.querySelector("[data-prayer-screen][data-open]");
+      const lit = s?.querySelector("[data-line][data-lit]");
+      const seen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(el).visibility !== "hidden"; };
+      return {
+        open: Boolean(s), path: location.pathname, hash: location.hash, y: Math.round(scrollY), screens: document.querySelectorAll("[data-prayer-screen][data-open]").length,
+        step: lit?.closest("[data-step]")?.id ?? null,
+        at: lit ? Math.round((100 * lit.getBoundingClientRect().top) / innerHeight) : null,
+        begins: s ? [...s.querySelectorAll("a, button")].filter((b) => seen(b) && b.textContent.trim() === "Begin").length : 0,
+        ground: s ? getComputedStyle(s.querySelector(".prayer-screen-ground")).backgroundColor : "",
+        drawn: s ? [...s.querySelectorAll("img, canvas, video")].filter((i) => seen(i) && Number(getComputedStyle(i).opacity) > 0).length : 0,
+        tabs: [...document.querySelectorAll("nav")].filter((n) => n.querySelectorAll('a[href*="/bible"]').length && seen(n) && Number(getComputedStyle(n.closest(".fixed") ?? n).opacity) > 0.02).length,
+      };
+    });
+  const pull = async (dy, roll) => {
+    const send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 217, y }] });
+    await send("touchStart", 400);
+    for (let i = 1; i <= 20; i++) { await send("touchMove", 400 + (dy * i) / 20); await page.waitForTimeout(16); }
+    for (let r = 1; r <= roll; r++) { await send("touchMove", 400 + dy - r); await page.waitForTimeout(6); }
+    await send("touchEnd");
+    await page.waitForTimeout(900);
+  };
+  await go(page, "/");
+  await page.waitForFunction(() => !!document.querySelector("#today-first a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
+  // Today stands still, and the prayer is laid out over it, unseen.
+  await page.waitForTimeout(3500);
+  const begin = page.locator("#today-first a[data-pray-hour]").first();
+  if (!PRAYER_SCREEN) {
+    const none = await page.evaluate(() => ({ screens: document.querySelectorAll("[data-prayer-screen]").length, hashes: [...document.querySelectorAll('a[href*="#begin"]')].length }));
+    must(none.screens === 0 && none.hashes === 0, `nothing of it is on Today, and no address asks for it (${none.screens} screens, ${none.hashes} addresses)`);
+    await go(page, "/prayers/evening/");
+    await page.waitForSelector("[data-prayer-reader] [data-line]", { timeout: 20000 });
+    must((await page.locator("[data-prayer-screen]").count()) === 0, "nor on a prayer's page");
+    await ctx.close();
+    return;
+  }
+  await page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  await tap(begin);
+  await prayerStands(page);
+  const over = await state();
+  must(over.open && over.path === "/" && over.screens === 1, `Begin on Today opens the prayer over Today (${over.path}${over.hash}, ${over.screens} screen)`);
+  must(over.begins === 0 && over.at >= 40 && over.at <= 56, `with no second Begin, its first line lit in the middle (${over.begins} Begin, ${over.step} at ${over.at}% of the height)`);
+  must(over.ground === "rgb(0, 0, 0)" && over.drawn === 0 && over.tabs === 0, `pure black, no picture and no tab bar in it (${over.ground}, ${over.drawn} pictures, ${over.tabs} bars)`);
+  await page.screenshot({ path: path.join(SHOTS, "prayer-screen-today.png") });
+  for (const roll of [0, 4, 8]) {
+    if (!(await state()).open) { await tap(begin); await prayerStands(page); }
+    await pull(330, roll);
+    const shut = await state();
+    must(!shut.open && shut.path === "/" && shut.y === over.y, `a pull down with a thumb that rolls back ${roll} px closes it, and Today is where it was (${shut.open ? "open" : "closed"}, ${shut.y} px down against ${over.y})`);
+  }
+  // Prayed to its end: Done, the day kept, and Today says so.
+  await tap(begin);
+  await prayerStands(page);
+  await page.evaluate(async () => { const r = window.__room(); for (let y = 0; y < r.scrollHeight; y += 260) { r.scrollTop = y; await new Promise((ok) => setTimeout(ok, 30)); } });
+  await page.waitForTimeout(2400);
+  await page.screenshot({ path: path.join(SHOTS, "prayer-screen-end.png") });
+  await tap(page.locator("[data-prayer-screen][data-open] [data-screen-done]"));
+  await page.waitForTimeout(1000);
+  const said = await page.evaluate(() => ({ open: !!document.querySelector("[data-prayer-screen][data-open]"), kept: Object.keys(localStorage).filter((k) => /^purify\.prayers\..*\.dates$/.test(k) && JSON.parse(localStorage.getItem(k) ?? "[]").length > 0) }));
+  must(!said.open && said.kept.length === 1, `prayed to its end, Done closes it and the day is kept once (${said.kept.join(", ") || "nothing kept"})`);
+
+  // On its own page: one still screen, one Begin, every word in it once; and an address that names a prayer opens it there.
+  await go(page, "/prayers/morning/");
+  await page.waitForSelector("[data-prayer-still] > header button", { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const still = await page.evaluate(() => ({ scrolls: document.documentElement.scrollHeight - innerHeight, begins: [...document.querySelectorAll("main a, main button")].filter((b) => b.textContent.trim() === "Begin" && getComputedStyle(b).visibility !== "hidden").length, once: document.querySelectorAll('[id="creed"]').length }));
+  must(still.scrolls <= 0 && still.begins === 1 && still.once === 1, `its own page is one still screen with one Begin (scrolls ${still.scrolls} px, ${still.begins} Begin, the Creed in it ${still.once} time)`);
+  await beginPrayer(page);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(900);
+  must(!(await state()).open, "Escape closes it");
+  await go(page, "/");
+  await go(page, "/prayers/morning/#creed");
+  await prayerStands(page);
+  await page.waitForTimeout(600);
+  const creed = await state();
+  must(creed.open && creed.step === "creed" && creed.at >= 38 && creed.at <= 58 && creed.hash === "", `an address that names a prayer opens it there: Saved, learning by heart, a quote kept (${creed.step} at ${creed.at}%${creed.hash ? `, still ${creed.hash}` : ""})`);
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
 });
 
 await browser.close();

@@ -16,6 +16,7 @@ import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react
 import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useBarOverPicture } from "@/components/mobile/barOverPicture";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { SaintFace } from "@/components/today/SaintFace";
 import { useKeptToday } from "@/components/today/PrayNowCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
@@ -150,9 +151,10 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
               </span>
             </Title>
             <div className="tf-act">
-              <Link href={prayer?.href ?? "/prayers"} data-f="begin" data-pray-hour="" className="tf-begin tap-press" suppressHydrationWarning>
+              {/* It opens the prayer over Today (2.1, his note 83). Before the page has woken it is the link the script wrote. */}
+              <PrayerDoorLink href={prayer?.href ?? "/prayers"} data-f="begin" data-pray-hour="" className="tf-begin tap-press" suppressHydrationWarning>
                 {t("today.prayNow.begin")}
-              </Link>
+              </PrayerDoorLink>
               <p className="tf-prayer">
                 <span data-f="prayer" className="tf-prayer-name" suppressHydrationWarning>
                   {prayer ? t(prayer.titleKey) : ""}
@@ -202,16 +204,12 @@ function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: bo
     }
     el.style.objectPosition = picture.focus ?? "";
     if (el.getAttribute("src") !== picture.src) el.setAttribute("src", picture.src);
-    if (el.complete) return;
-    // It comes in with a short fade when it has to be waited for.
+    if (el.complete && el.naturalWidth) return;
+    // It comes in with a short fade when it has to be waited for. One that never comes stays unseen: no mark of it.
     const come = () => el.removeAttribute("data-coming");
     el.setAttribute("data-coming", "");
     el.addEventListener("load", come);
-    el.addEventListener("error", come);
-    return () => {
-      el.removeEventListener("load", come);
-      el.removeEventListener("error", come);
-    };
+    return () => el.removeEventListener("load", come);
   }, [picture, rtl]);
   return (
     <div ref={hold} className="tf-pic">
@@ -251,7 +249,8 @@ function Saint({ saint, at, hidden }: { saint: FirstSaint; at: number; hidden: b
   const face = saint.saint ? COVER_FACES[saint.saint.slug] : undefined;
   return (
     <Link href={saint.href} data-saint={at} hidden={hidden} className="tf-saint" suppressHydrationWarning>
-      <span className="tf-face">
+      {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
+      <span className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}>
         <FacePlate size="disc" />
         {picture ? (
           <SaintFace

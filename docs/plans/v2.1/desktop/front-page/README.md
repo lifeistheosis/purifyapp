@@ -1,6 +1,6 @@
 # The website's new front page, built (note 64)
 
-**State, December 27, 2026: built whole, and yes to the page as built.** Edgar, 06:55 UTC: "Yes to the front page". A fresh checker then said no until two things were mended (`check.md`, 08:30 UTC). They are mended here, with everything else on that list, and **the checker's second word is yes** (11:28 UTC). It waits for his priest's word and for Edgar's own yes for `main`: neither yes above is that one. No code of it is on the branch: it is `front-page.patch`, and `round.json` is the page's own round, over round 2. The design and its reasons are in `../../suggestions/notes/64-front-page-rest/`.
+**State, December 27, 2026: built whole, and yes to the page as built.** Edgar, 06:55 UTC: "Yes to the front page". A fresh checker then said no until two things were mended (`check.md`, 08:30 UTC). They are mended here, with everything else on that list, and **the checker's second word is yes** (11:28 UTC). It waited for his priest's word and for Edgar's own yes for `main`; he gave that yes on December 28, ahead of the priest's word (below). **It is on `main` since December 28, 01:20 UTC: `live.md`.** The patches here are its history. The design and its reasons are in `../../suggestions/notes/64-front-page-rest/`.
 
 | A phone | A tablet | A computer |
 |---|---|---|
@@ -9,6 +9,22 @@
 `stills/` has six: the opening, the four Apostles and "Take Purify with you", on a phone and on a computer. The readers and the counts in all of them are made up.
 
 **To start it:** `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/front-page/round.json --at <folder>`, then in that folder `npm ci && npm run build && npm run start`, and open `/`. Without the database's keys it shows the committed store numbers.
+
+## Over what is live, December 28, 2026
+
+Edgar looked at the website at 00:43 UTC and found the old page: "still showing the old design". So this page was laid over `main` as it stands (`a7f94b281`), and proved there by the Overseer. The patch is the file its checker said yes to. Of its 112 files one met something newer, a test's list (`serverWords.test.ts`), where both sides' lines stand; hence the third way of `git apply`.
+
+| What | Result |
+|---|---|
+| Private words, page dates, lint, types, the apps' addresses | Yes, all |
+| The unit tests | 19,791 pass and one said no: `faintText.test.ts` wants more than 30 accent words in the app, and with the old sections gone 30 are left. It is a count, so that its reading is never empty, and no fault of the page: `count.patch` makes it 20 |
+| The website's build | Yes |
+| `tests/smoke/front-page.spec.ts` in a browser | 15 of 15 |
+| Looked at by eye | 1665 x 923 (his window), 390 x 844, 820 x 1180, and 1440 x 900 in Arabic: as in the pictures he said yes to. No picture is missing, nothing runs past the edge |
+
+**Edgar's word for `main`, typed to the Overseer about 00:57 UTC on December 28: "Put it live".** It answers the question "Shall the new front page go live tonight, before your priest has read its lines about the Church?", so the page goes up first and his priest reads the lines after. A word the priest changes goes up by a push of its own, and so do the 20 translations.
+
+`round-live.json` makes the tree of this push, `a81de78fed5f`: `on-live.patch` (the same patch, cut again over what is live, so that any copy can lay it on) and `count.patch`. What the page takes out of the shared stylesheet (`lm-band`, `lm-ink-gold`) nothing else uses. A fresh checker looked at this very tree and said yes at 01:17 UTC (`check.md`, "Third look"); the push, and what was seen after it, is in `live.md`.
 
 ## What it is
 

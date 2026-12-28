@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
+import { WhileOpen, useOverThis } from "@/components/prayers/screen/over";
 import { RecordPrayerOpened } from "@/components/prayers/RecordPrayerOpened";
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -12,6 +13,7 @@ import { libraryRules } from "@/lib/prayers/library";
 import { applyModern, modernFileFor } from "@/lib/prayers/modern";
 import { MY_RULE_IDS, composeRule, type MyRulePart } from "@/lib/prayers/myRule";
 import { useModernOverlays } from "@/lib/prayers/useModernRule";
+import { PRAYER_SCREEN } from "@/lib/prayers/screen";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { useIntentions } from "@/lib/prayers/storage";
 import { useMounted } from "@/lib/useMounted";
@@ -71,20 +73,24 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
   // page has read the rule there is nothing to go to, so it goes once it has,
   // at once, as Begin goes (goToPrayer): the prayer's first line at the
   // reading place, lit there, and its name, just above, takes the focus. It
-  // stood the prayer at the very top, under the bar, until build 81.
+  // stood the prayer at the very top, under the bar, until build 81. Where the
+  // prayer stands in a screen of its own (2.1), the screen opens there itself
+  // (components/prayers/screen/PrayerScreen.tsx).
+  const over = useOverThis();
   const landed = useRef(false);
   const steps = composed.rule.prayers.length;
   useEffect(() => {
-    if (!mounted || steps === 0 || landed.current) return;
+    if (PRAYER_SCREEN || !mounted || steps === 0 || landed.current) return;
     landed.current = true;
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (id) goToPrayer(id, { smooth: false });
   }, [mounted, steps]);
 
   // The rule lives on the device: nothing to show until the page has read it.
-  if (!mounted) return <div aria-hidden className="min-h-[60vh]" />;
+  if (!mounted) return over ? null : <div aria-hidden className="min-h-[60vh]" />;
 
   if (composed.rule.prayers.length === 0) {
+    if (over) return null;
     return (
       <div className="mx-auto flex max-w-[640px] flex-col items-center py-16 text-center">
         <h1 id="prayer-title" className="text-title font-bold leading-[1.12] text-paper">
@@ -104,7 +110,9 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
 
   return (
     <>
-      <RecordPrayerOpened id={MY_RULE_IDS[part]} titleKey={titleKey} href={`/prayers/personal/${part}`} />
+      <WhileOpen>
+        <RecordPrayerOpened id={MY_RULE_IDS[part]} titleKey={titleKey} href={`/prayers/personal/${part}`} />
+      </WhileOpen>
       <PrayerRuleReader
         rule={composed.rule}
         ruleHref={`/prayers/personal/${part}`}
@@ -115,7 +123,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
         // rule of their own through keeps the day (the owner's "do all" of 2026-11-23).
         dayStep="yourRule"
       />
-      {composed.missing > 0 ? (
+      {composed.missing > 0 && !over ? (
         <p className="mx-auto mt-6 max-w-[640px] font-sans text-caption text-paper/50">{t("prayers.mine.missingNote")}</p>
       ) : null}
     </>

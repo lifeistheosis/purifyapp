@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { ICON_RIGHTS } from "@/lib/saints/iconRights";
 
-import { COVERS, coverById } from "../covers";
+import { COVERS, RECUT, coverById } from "../covers";
 import { cleanCover, parsePage, serializePage } from "../page";
 
 describe("a page's cover", () => {
@@ -41,5 +41,12 @@ describe("a page's cover", () => {
     expect(cleanCover("../../etc/passwd")).toBeUndefined();
     expect(cleanCover("https://evil.example/x.jpg")).toBeUndefined();
     expect(coverById("not-offered.jpg")).toBeNull();
+  });
+
+  it("still opens for a page written before its icon was cut again", () => {
+    for (const [was, now] of Object.entries(RECUT)) {
+      expect(ICON_RIGHTS[was], was).toBeUndefined();
+      expect(coverById(was)?.id, was).toBe(now);
+    }
   });
 });

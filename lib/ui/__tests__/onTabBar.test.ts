@@ -40,6 +40,10 @@ describe("what stands on the tab bar goes with it (his note 52)", () => {
     expect(tab("[data-bars-away]")).toContain("transform var(--reader-away-duration) var(--reader-away-ease)");
     expect(on("[data-bars-away]")).toContain("translate var(--reader-away-duration) var(--reader-away-ease)");
     for (const away of ["", "[data-bars-away]"]) expect(on(away)).toContain("opacity var(--duration-fast) var(--ease-house)");
+    // The bar itself is as still, at rest and away, and says so after what it stills: at the same weight the later wins.
+    const still = ':where([data-motion="reduce"]) body[data-bars-screen] [data-tab-bar],\n:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-tab-bar]';
+    expect(body(still)).toBe("transition: none;");
+    expect(css.indexOf(`${still} {`)).toBeGreaterThan(css.indexOf("\nbody[data-bars-screen][data-bars-away] [data-tab-bar] {"));
     // Held still with motion off, by lib/ui/__tests__/stillMeansStill.test.ts, which weighs every such rule.
     expect(body(`:where([data-motion="reduce"]) body[data-bars-screen] ${ON_IT},\n:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] ${ON_IT}`)).toBe("transition: none;");
   });

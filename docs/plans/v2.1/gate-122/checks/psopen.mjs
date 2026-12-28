@@ -1,0 +1,18 @@
+// psopen.mjs [page] : Begin by a true finger, filmed at each frame, at the phone's speed and four times slower; then each way out: the arrow, the phone's Back, Escape. What moves, does it go one way, where does it end, is the page as it was left.
+import { launch, his, sleep, film, cut, PHONE, now, begin, arrow, stands, FILM, say, badly, oneWay, said, PICS } from "./ps.mjs"; const path = process.argv[2] ?? "/prayers/evening/"; const b = await launch();
+for (const slow of (process.env.SLOWS ?? "1,4").split(",").map(Number)) {
+  const a = await his(b, path, { init: PHONE, wait: 2600 }); await a.slow(slow); await sleep(400); const p0 = await now(a.page); const name = `${path} x${slow}`;
+  say(!p0.none && !p0.drawn && !p0.seen, `${name}: closed as the page stands`, JSON.stringify({ drawn: p0.drawn, seen: p0.seen, focus: p0.focus, tab: p0.tab }));
+  for (const out of ["arrow", "back", "escape"]) {
+    await film(a.page, FILM); await sleep(120); await begin(a); await stands(a.page, true); await sleep(500); let rows = await cut(a.page); let s = await now(a.page);
+    const i0 = rows.findIndex((r) => r.open === 1), i1 = rows.findIndex((r) => r.open === 1 && r.words === 0 && r.ground === 1 && r.bar === 1); const mv = rows.slice(i0, i1 + 1); const lastFinger = rows.findLastIndex((r) => r.fy != null); const w = oneWay(mv, "words", -1), g = oneWay(mv, "ground", 1), bar = oneWay(mv, "bar", 1); const after = rows.slice(i1); const drift = Math.max(...after.map((r) => r.line)) - Math.min(...after.map((r) => r.line)); const longest = Math.max(...mv.slice(1).map((r, i) => r.t - mv[i].t));
+    say(i0 > 0 && i1 > i0 && w.back === 0 && g.back === 0 && bar.back === 0 && drift < 0.6, `${name}: Begin, one movement`, `${(rows[i0].t - rows[lastFinger].t).toFixed(0)} ms after the finger left; ${(rows[i1].t - rows[i0].t).toFixed(0)} ms, ${mv.length} frames, the longest ${longest.toFixed(0)} ms; words from ${mv[0]?.words} by at most ${w.worst} a frame, back ${w.back}; ground back ${g.back}, bar back ${bar.back}; the first line then moves ${drift.toFixed(1)}`);
+    say(s.up && s.at && Math.abs((s.at[0]) - 482) < 40 && s.top <= 1 + s.long, `${name}: it stands`, `lit "${s.lit}" at ${s.at}, scrolled ${s.top} of ${s.long}, focus "${s.focus}", tab bar ${s.tab}, ${s.hist} entries, running ${s.anims}`);
+    if (slow === 1 && out === "arrow") await a.shot(`ps-open${path.replace(/\W+/g, "-")}`);
+    await film(a.page, FILM); await sleep(100); const t = Date.now(); if (out === "arrow") await arrow(a); else if (out === "back") console.log(`   ${await a.page.evaluate(() => window.__back(true))} hear Back`); else await a.page.keyboard.press("Escape");
+    const gone = await stands(a.page, false); await sleep(500); rows = await cut(a.page); const q = await now(a.page); const j1 = rows.findIndex((r) => r.open === 0); const j0 = rows.findIndex((r) => r.words > 0 || r.bar < 1); const mo = rows.slice(j0, j1); const w2 = oneWay(mo, "words", 1), g2 = oneWay(mo, "ground", -1);
+    say(gone && w2.back === 0 && g2.back === 0 && !q.seen && q.path === p0.path && q.pageY === p0.pageY && q.overlay === null && q.sheetUp === null && q.leaving === null && q.lock === p0.lock && q.tab === p0.tab && q.top !== undefined, `${name}: out by the ${out}`, `${(rows[j1]?.t - rows[j0]?.t).toFixed(0)} ms, ${mo.length} frames, back ${w2.back}/${g2.back}; page at ${q.pageY}, ${q.path}, lock ${q.lock}, tab bar ${q.tab}, focus "${q.focus}", ${q.hist} entries`);
+  }
+  if (said(a).length) say(false, `${name}: said`, said(a).join(" ").slice(0, 300)); await a.ctx.close();
+}
+console.log(`${badly()} said no`); await b.close();

@@ -127,7 +127,8 @@ export function CouncilReader({
   }
 
   return (
-    <article data-council-reader="" data-work-reader="" className={`pb-24 safe-pb-reader ${FONT_CLASSES[font]} ${SIZE_CLASSES[size]}`}>
+    // The page goes on under it, the source and the way to the council's page, and its end keeps the reader's room (safe-pb-reader, there).
+    <article data-council-reader="" data-work-reader="" className={`pb-10 ${FONT_CLASSES[font]} ${SIZE_CLASSES[size]}`}>
       {/* The section being read, and only it: a rule written with the page. */}
       <style>{`[data-council-reader] [data-council-part]:not([data-council-part="${head.n}"]) { display: none; }`}</style>
       <div key={head.n} className="mx-auto w-full max-w-[680px] xl:max-w-[36em]">
@@ -138,7 +139,7 @@ export function CouncilReader({
         {children}
       </div>
       <div className="mx-auto w-full max-w-[680px] xl:max-w-[36em]">
-        <KeepReading next={next} onGo={go} />
+        <KeepReading next={next} onGo={go} followed />
       </div>
       <MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} />
       <WorkContents

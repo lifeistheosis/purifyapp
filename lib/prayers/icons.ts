@@ -29,7 +29,7 @@ export const PRAYER_ICONS: Record<string, PrayerIcon> = {
     slug: "christ-pantocrator",
     title: "Christ Pantocrator",
     alt: "Christ Pantocrator, the icon of Christ as Almighty",
-    src: "/icons/prayer/christ-pantocrator.v2.jpg",
+    src: "/icons/prayer/christ-pantocrator.v3.jpg",
     source:
       "Saint Catherine's Monastery, Sinai, 6th c. Encaustic on panel. Public domain.",
   },

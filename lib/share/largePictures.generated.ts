@@ -38,8 +38,8 @@ export const LARGE_PICTURES: Readonly<Record<string, string>> = {
   "/history/media/first-council-of-constantinople.v1.jpg": "/covers/share/councils/first-council-of-constantinople.v1.jpg",
   "/history/media/first-council-of-nicaea.v1.jpg": "/covers/share/councils/first-council-of-nicaea.v1.jpg",
   "/saints/icons/ammon-of-nitria.jpg": "/covers/share/icons/ammon-of-nitria.jpg",
-  "/saints/icons/arsenius-the-great.jpg": "/covers/share/icons/arsenius-the-great.jpg",
-  "/saints/icons/hilarion-the-great.jpg": "/covers/share/icons/hilarion-the-great.jpg",
-  "/saints/icons/macarius-the-great.jpg": "/covers/share/icons/macarius-the-great.jpg",
-  "/saints/icons/seven-sleepers-of-ephesus.jpg": "/covers/share/icons/seven-sleepers-of-ephesus.jpg",
+  "/saints/icons/arsenius-the-great.v2.jpg": "/covers/share/icons/arsenius-the-great.jpg",
+  "/saints/icons/hilarion-the-great.v2.jpg": "/covers/share/icons/hilarion-the-great.jpg",
+  "/saints/icons/macarius-the-great.v2.jpg": "/covers/share/icons/macarius-the-great.jpg",
+  "/saints/icons/seven-sleepers-of-ephesus.v2.jpg": "/covers/share/icons/seven-sleepers-of-ephesus.jpg",
 };

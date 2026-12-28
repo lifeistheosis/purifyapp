@@ -62,6 +62,7 @@ import fs from "node:fs";
 import sharp from "sharp";
 
 import { READING_THEMES, themeAttributes } from "../lib/reader/readingModes.ts";
+import { lookFoot } from "./lib/look-foot.mjs";
 import { audit } from "./lib/pixel-audit.mjs";
 import { go } from "./lib/shell-server.mjs";
 import { openPhone } from "./mock-check.mjs";
@@ -108,14 +109,13 @@ const THEMES = READING_THEMES.map((theme) => {
 const SHEET = fs.readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 /**
  * A look's foot, as two shares of the screen (scripts/lib/pixel-audit.mjs says why two): where it
- * begins (--foot-clear from the screen's foot) and where it is a quarter drawn (72 percent of
- * that, the line scripts/scene-check.mjs holds the picture to). Null for a look with no foot.
+ * begins (--foot-clear from the screen's foot) and where it is a quarter drawn (half way up its
+ * fade, the line scripts/scene-check.mjs holds the picture to; scripts/lib/look-foot.mjs). Null for a look with no foot.
  */
 function footOf(look) {
   if (!look) return null;
-  const hasFoot = !/html\[data-look\]:not\(([^)]*)\) body::after/.exec(SHEET)?.[1].includes(`[data-look="${look}"]`);
-  const clear = hasFoot ? parseFloat(new RegExp(`html\\[data-look="${look}"\\] \\{[^}]*--foot-clear:\\s*(\\d+)px`).exec(SHEET)?.[1] ?? "0") : 0;
-  return clear ? { begins: (H - clear) / H, quarter: (H - clear * 0.72) / H } : null;
+  const foot = lookFoot(SHEET, look);
+  return foot ? { begins: (H - foot.begins) / H, quarter: (H - foot.quarter) / H } : null;
 }
 
 let failed = 0;

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { isNetworkFailure } from "@/lib/api/networkFailure";
@@ -17,6 +18,11 @@ describe("telling the engine's 'no connection' from a message of ours", () => {
       "FAILED TO FETCH",
       "net::ERR_INTERNET_DISCONNECTED",
       "GET https://example.test/api net::ERR_NAME_NOT_RESOLVED",
+      // Through the Supabase client, as Orders and the messages read (2.1, the checker of 122).
+      "TypeError: Failed to fetch",
+      "TypeError: Load failed",
+      "TypeError: The Internet connection appears to be offline.",
+      "FetchError: Network request failed",
     ]) {
       expect(isNetworkFailure(message), message).toBe(true);
     }
@@ -29,12 +35,29 @@ describe("telling the engine's 'no connection' from a message of ours", () => {
       "Couldn't load your payout status.",
       "We failed to fetch your cart, and here is why.",
       "Load failed for this seller only",
+      "TypeError: Cannot read properties of null (reading 'id')",
+      "PostgrestError: Failed to fetch",
       "Too many requests",
       "",
       null,
       undefined,
     ]) {
       expect(isNetworkFailure(message), String(message)).toBe(false);
+    }
+  });
+});
+
+describe("a read through the Supabase client with no network", () => {
+  it("ends in a message the shop's card knows, whatever name the client puts before it", async () => {
+    // The client itself, with an engine that has no signal: what Orders throws and its card is handed (lib/shop/buyerReads.ts).
+    for (const said of ["Failed to fetch", "Load failed"]) {
+      const noSignal = async () => {
+        throw new TypeError(said);
+      };
+      const client = createClient("https://example.test", "placeholder", { global: { fetch: noSignal as unknown as typeof fetch }, auth: { persistSession: false } });
+      const { error } = await client.from("shop_orders").select("id").retry(false);
+      expect(error?.message, said).toContain(said);
+      expect(isNetworkFailure(error?.message), error?.message).toBe(true);
     }
   });
 });

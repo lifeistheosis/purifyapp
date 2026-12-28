@@ -31,7 +31,7 @@ const DANIEL = pic("/saints/icons/daniel-the-stylite.jpg", 323, 420, "A monk wit
 const SYMEON = pic("/saints/icons/symeon-the-stylite.jpg", 315, 420, "An elderly monk with a white beard in a black hood, hands raised palm outward in prayer, standing inside a red pillar enclosure with arched panels, on a plain gold ground");
 const CITY = pic("/history/media/fall-of-constantinople-buondelmonti.v1.jpg", 801, 1200, "A hand-drawn map: the walled City with the dome of Hagia Sophia and the great columns among its houses, the land walls down its left side, and Pera across the blue water of the Golden Horn");
 
-const SPYRIDON = pic("/saints/icons/spyridon-of-trimythous.v2.jpg", 315, 420, "An old bishop with a long grey beard in his woven shepherd's hat, red phelonion and white omophorion, blessing and holding a jewelled Gospel, seated on a gold throne with his name in red across the top");
+const SPYRIDON = pic("/saints/icons/spyridon-of-trimythous.v3.jpg", 315, 420, "An old bishop with a long grey beard in his woven shepherd's hat, red phelonion and white omophorion, blessing and holding a jewelled Gospel, seated on a gold throne with his name in red across the top");
 const NICAEA = pic("/history/media/first-council-of-nicaea.v1.jpg", 941, 1200, "Icon of the First Ecumenical Council: the emperor Constantine enthroned among the bishops in their patterned vestments, the Gospel on a throne at the centre, and Arius below, bowed under an arch");
 const NICAEA_HAT = { ...NICAEA, alt: "A detail of the icon of the First Ecumenical Council: a bishop in a woven shepherd's hat among the Fathers in their patterned vestments" };
 

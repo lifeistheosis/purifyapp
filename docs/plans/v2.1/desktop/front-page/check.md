@@ -182,3 +182,31 @@ What Edgar never wants to see was tried too, in my first look: a stripe, small l
 - **On the day it goes up:** if the patch is still the blob named at the top, only what round 2 changed under it needs a look. `front-page.spec.ts` wants a browser: with this machine's own, a settings file that names `/opt/pw-browsers/chromium`.
 - A language is the cookie `purify_locale`. Wait for the page's `load`, never for a quiet network.
 - My tools are in `checks/checker/` (each says in its first line how it is run; `OUT` names the folder for pictures): `audit` finds what is cut, laid over or outside; `walk` photographs the page step by step, and `sheet.py` lays the pictures on one sheet; `pics` and `barred.py` hold every picture against both lists; `alts` and `lang` say what a screen reader is told; `overpic` measures words over a picture; `via` comes from the Bible wearing a palette; `bare` looks without the script, `broken` and `headings` with one that fails or is late; `arrow` presses the arrow; `moves` presses keys, goes away and comes back; `slow` goes down on a slow processor, `weigh` loads on a slow phone, `bytes` weighs the whole way; `who` and `bar` try each device, every address, the search and the languages; `numbers` with `made-up-stores` takes the sources of the stars away; `piece` lays one piece in many languages side by side; `mutate` and `mutall` break what a list names (`broken-things`) and say which test noticed; `older` takes away what an older browser lacks; `foot` looks for what still waits in the window; `open` goes through "Open Purify"; `twoexports.py` lays two app exports side by side. From the second look: `lands`, `takes`, `back`, `turned`, `calm`, `six`, `errs`, `find`, `past`, each named above beside what it showed.
+
+## Third look, over what is live
+
+**May it go live: yes, for my part, the tree `a81de78fed5f5e7e355a7145e6e1d97d8ec71573`** (`round-live.json`: `main` at `a7f94b281` and this page). Another fresh checker, December 28, 2026, on the website built and served from that tree, beside the live site on the same night. The page itself had its yes above; this look is at the page over today's website.
+
+| | Point | My word |
+|---|---|---|
+| 1 | The tree is `main` and this page, nothing else | **Yes.** `on-live.patch` holds the same 112 files as `front-page.patch` (`e55c39784818`), and every line added or taken out is the same; only places of lines differ. `count.patch` is one number in a test, with its comment. Nothing under `public/` is changed or taken away; no route, no `supabase/`, no price, no legal text, no setting |
+| 2 | By eye, top to foot | **Yes.** English at 1665 x 923, 1440 x 900, 1280 x 720, 820 x 1180, 390 x 844 and 360 x 740; Arabic, German and Greek at 390 and 1440. Nothing cut, laid over, missing or stuck. The console holds the known 404 of `/api/campaigns/open` and nothing else |
+| 3 | What is pressed, by mouse and by touch | **Yes.** The round arrow, Next through all three lines and back, all five verses, a saint, the arrows of the readers' words |
+| 4 | Links and stores | **Yes.** 66 addresses of our own, all 200. An iPhone gets the App Store first, an Android phone Google Play, a computer and a tablet both |
+| 5 | The words about the Church | **Yes,** word for word `PATH_ASK`, `PATH_CHURCH` and `PATH_DISCOVER`, on the page and in what the server sends. All nine readers' words are in the stores' own list; none is made up |
+| 6 | The rest of the website | **Yes.** /today, /theology, /history and /about are the same as live to the pixel at 1440 and 390, and so is /saints but for one small icon, the same file at another size. /shop and /pricing: below. The app's pop-up is the same to the pixel on an iPhone, and on Android but for the number of reviews |
+| 7 | For a search engine | **Yes.** Title, description, canonical, pictures for sharing and the structured data are those of the live page; one h1. `search-engine-walk.mjs` passes |
+
+**Small, and no reason to hold it:**
+
+- From 1024 wide up, the thin line over the footer stops where the door's picture begins. It is so in `desk.jpg` too, the picture he said yes to. `path.css`, `.path-door::after { inset: -1px }`, lies one pixel over it.
+- In Greek at 1440, the word for Constantinople under St. Andrew stands 8 px past its column, whole, and far from the window's edge.
+- The patch changes one heading off this page: `start.liturgy.arrive.watch.title`, on the first-Liturgy page, in German and Spanish. It was in the file that had its yes.
+
+**Not checked, and why:**
+
+- On /shop the free shipping line and the set's price, on /pricing the block with the sign-in button: this machine has neither the service key nor the web-billing key, so they read otherwise here. The patch touches none of their code (in the shop, one comment), and the rest of both pages is the same.
+- The stores' numbers as the live server prints them. Without the service key the page falls back on the file's own numbers and their date.
+- A real phone, a real finger, Safari and Firefox.
+
+**After the push, one look each:** `/` on a computer and on a phone, with the stores' numbers and their date; /shop; /pricing; and the canonical of `/`. A build that is not told its address names the onrender one; told `NEXT_PUBLIC_SITE_URL=https://purifyapp.net`, as the live server is, it names the right one.

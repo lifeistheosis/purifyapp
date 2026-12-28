@@ -12,7 +12,128 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | None yet: after the gate's first run is read |
+| 4. The named commit | **`6e0d915f76bb7404f077b54d304080df3de01831`**, December 28, 00:25 UTC, in place of `9495a1bd9`. Its walks: run 52194755828, 21 of them, read to their end (below): nothing to mend. No app code goes on the branch until 2.1 is with the stores, but a mend from his walk and, at his yes, the fasts of January |
+| 5. The checker | **Yes to the apps**, December 28, 01:38 UTC, on that commit alone: `../gate-2-1-last.md`. The website: yes, and live |
+| 6. The store's builds | **Both made and read,** December 28: Android 121 (`../build-121.md`, run 52203809064) and the iPhone's 42 (`../build-42.md`, run 52203931727, with App Store Connect). Google's three numbers in 121 are 48.9, 49.5 and 49.3, each over 25. **Neither goes to a store:** his walk of 121 found three things (row 7) |
+| 7. His walk of 121 | **Four words of his, all mended on the branch,** December 28: the sheet that lagged and jumped (`../sheet-pull/`), the next chapter that did not open under a thumb (`../pull-onward/`), the bottom bar bigger, then as tall as the other app's, with five new icons (note 65: 80 on Android, 65 on an iPhone; his yes at 05:58). And the fresh checker's first find, the patron saint's sheet that went in jerks (`../sheet-pull/`). Its next two, every slider in a sheet and the little bar of a saint's card, are mended after it, and two more: a verse held or tapped twice between two of its lines, and the bars that rose by the thumb's own roll (`thumbs.md`). And the garland of 2026 Christmas and Roses' pink rose stand whole on the taller bar again (note 65, `foot.jpg`). And three small ones more (`back-still-se.md`): Back from a long text's next part, the bar with motion reduced, Today on the smallest iPhone. These eight are in no export yet, for the last big one waits for the end of his walk. The app's code rests there but for what the checker and he find. One Android export, of `aa5499322`: 226.7 MB, 83.1 packed. Types 0, lint no error (27 old warnings), 19,915 unit tests passed since. **Next: the gate's walks and the fresh checker's word on that commit, then 122 and 43 at the Overseer's word.** No build is started before it And its last three (`low-and-ends.md`): a look's picture over the chants' player, the message field and the plans of Plus; the player's words with no network; a council's end |
+
+## What waits for the end of his walk of 121
+
+My last app code is `97050be13`: the checker has seen it on its own exports of both apps, and it holds (December 28,
+14:55 UTC). The app code after it is the prayer's own screen, another chat's (`../prayer-screen/README.md`). Its last two mends are in `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
+or the Overseer's word that the walk is done; then the one big export. Nothing else from the checker's "Can wait" goes into
+2.1, and Back to a long text's first part (`../gate-122.md`, 12) stays for after it (`../after.md`).
+
+**The checker's find 14, December 28: the first half is in, the second waits** (the Overseer's word, 16:14 UTC).
+
+- **A prayer kept from one of the four Hours, from Compline or from the Akathist opens at its place from Saved.** The address
+  was made by hand and wrong, `/prayers/<rule>` for all: a 404 on the website, where it is so until the next push, and an
+  empty screen in the apps. Mended in `lib/bookmarks.ts` alone. A bookmark keeps the rule and the prayer, never the address,
+  so those kept before open right too.
+- **Held by** `lib/__tests__/bookmarks.test.ts`: every prayer of every page of prayer, and every kind of thing one can keep,
+  against the lists the pages are built from. Three of its tests fail on the old code.
+- **Seen** at 390 by 844 in Chromium, by touch, on the site's own dev server: one kept the old way from each of the six, and
+  one from the Morning prayers, all open at their place. Types, lint, the unit suite (19,932): clean. **Not run:** an export,
+  the website's build, WebKit, a phone.
+- **An empty screen for any missing address with a `#`** stays as it is in 122 and 43: `../after.md`, its first line.
+
+**The checker's find 15, December 28: a sheet pulled up could close by itself** (the Overseer's yes, 16:29 UTC: it is Ven's
+note 78, "pulling this up and down is buggy", and new since 121).
+
+- **Why:** the sheet timed the finger by when the app heard it. Busy as the thumb lifts, the app hears the last moves all at
+  once, and a thumb's roll of 4 px reads as a flick down. Now each mark has the event's own time (`lib/ui/useDraggableSheet.ts`,
+  `begin` and `move`), as `SwipeRow` and the calendar's months do. When the sheet is still moving is asked as before.
+- **Held by** `lib/ui/__tests__/sheetHeld.test.ts`, which runs the hook itself: moves made slowly and heard at once leave it
+  open, a quick flick heard late closes it. Two of its tests fail on the old code.
+- **Seen** on the bell's sheet in Chromium, by touch at 390 by 844, on the site's own dev server (`checks/busy.mjs`), busy for
+  80 and 120 ms: the old code closed 57 of 60, the new one 0 of 50; a quick flick down closed it every time on both. Types,
+  lint, the unit suite (19,935): clean. **Not run:** an export, the website's build, WebKit, a phone, and by touch the pull on
+  what a sheet holds (its list), which takes the same two lines.
+
+**The checker's find 19, December 28: a quick flick down that did not close a sheet** (the Overseer's yes, 18:22 UTC). It came
+with the mend of 15 above.
+
+- **Why:** busy for 80 ms just as the thumb lands, the app hears of the flick only its end, and by then the landing is more
+  than 100 ms old and no longer counts. The thumb's roll back was all that was left.
+- **The mend:** the way is also read from where the finger was 100 ms ago, worked out between its marks. Where the two
+  readings agree in direction the greater counts, so a thumb that rests and then flicks is read as before. On what a sheet
+  holds, the landing is now the first mark. One sum for all: `addMark` and `liftSpeed` in `lib/ui/useDraggableSheet.ts`, for
+  the prayer's own screen to import.
+- **Held by** `lib/ui/__tests__/sheetHeld.test.ts`: busy for 40, 80 and 120 ms at the landing, in the middle and at the lift,
+  the moves heard as one or all at once, a roll of 0 to 8 px. Each pull up stays, each quick flick closes.
+- **Seen** on the bell's sheet in Chromium, by touch, on the site's own dev server (`checks/busy.mjs`): busy at the landing,
+  the code before closed 10 of 48 flicks, this one 48 of 48; 60 pulls up while busy, none closed it. Types, lint, the unit
+  suite (19,998): clean. **Not run:** an export, the website's build, WebKit, a phone.
+- **What it does not mend:** on what a sheet holds, with the app busy for longer than the whole flick (120 ms at the landing),
+  it hears one place and no speed: 9 of 10 stay. By the code it was so in 121. A second flick closes it.
+
+**The glow over Today's verse is off, December 28** (his "Yes" to "The glow over Today's verse: take it off?", 19:02 UTC, by
+the Overseer's order).
+
+- **Gone:** the soft light behind the Verse of the Day and Remember the verse, the halo round the verse's cross, and the glow
+  on a word Remember shows. Nothing else moved.
+- **The saint's band on Today keeps its lights:** his yes was for the verse alone. The first commit (`ea9006a8b`) took the halo
+  off the cross of a speaker with no face too; it is back as it was, as the band's own `.today-band-cross`.
+- **Seen** in Chromium on the site's own dev server, before and after: Today in the app's form at 434 by 964 on Dark, Light,
+  2026 Christmas, Mosaic, Incense, Holy Mountain and Forest, and at 360 by 640; the website's `/prayers/today` at 1280 (Dark,
+  Light, Mosaic) and 834; the band with no face. 322 places of words, marks and buttons compared: none moved.
+- **The head of Remember** keeps its 80 on the four looks and reads better: Mosaic 5.54 to 7.48:1, Incense 6.20 to 8.36, Holy
+  Mountain 6.21 to 8.45, Forest 6.24 to 8.44. Dark 4.91 to 5.37. Light 5.39 to 5.37, the white pool having paled its paper.
+- **Held by** `lib/ui/__tests__/verseFlat.test.ts` (it took the place of `verseLightFits.test.ts`): any class, old or new, that
+  puts a light over a verse fails. On the old code they fail. The export walk looks for a light by the computed style,
+  on Today's card and on You's kept verse.
+- Types, lint, the unit suite (20,002): clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
+  test and not seen in a browser (it asks for Plus).
+- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with a picture. Until then
+  it is in `docs/plans/v2.1/after.md` with the others.
+
+**The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
+94 of the next 365 days, in 121 and on the website.
+
+- **Why:** a reading that runs on into the next chapter ends its first run at a mark of ours, and the journal took it for a verse.
+- **The mend:** the journal's page of the day prints the reading's own reference, as Today does: "1 Timothy 3:14-4:5". So a
+  reading in parts is whole there too ("Hebrews 11:17-23, 27-31", where it had said 11:17-23). A page begun from it is named by
+  the same words, the book in the reader's language.
+- **A page already kept** with 999 in it is named by its first verse, "1 Timothy 3:14": its true end is not known. What a page
+  keeps has the same shape as before. An app of 121 that reads such a page still writes 999 itself.
+- **Looked at once:** nothing else in the journal takes the mark for a verse; a verse card refuses it.
+- **Held by** `lib/journal/__tests__/readingLabel.test.ts`: the page itself drawn for 365 days on both calendars, and pages kept.
+  Six of its seven fail on the old code. Types, lint, the unit suite (20,008): clean. Seen in Chromium in the app's form on
+  January 2, today's page and the page begun from it. **Not run:** an export, the website's build, WebKit, a phone.
+
+## What was run on the named commit, and what was not
+
+On `6e0d915f`, here: types, none wrong. Lint, no error (27 old warnings). The whole unit suite, 19,817 passed. Both exports,
+one after the other: 226.7 MB on disk and 83.0 packed each, under the ceilings (240 and 85). `apps-compat`: the apps in
+readers' hands lose nothing. On the Android export, the walk's sections 29, 46, 53, 86 and 87, every check passed: Begin on
+252 first screens (21 languages, 12 sizes), the button of 396 later steps, Today's one edge at five tablet sizes. The four
+feasts with an icon by eye on the export, at eight sizes.
+
+**Not run here:** the website's build (the checker's, before the next push); a real
+phone or tablet; the iPhone's export was built and weighed, not walked.
+
+## What the named commit's walks said
+
+Run 52194755828, read log by log on December 28, 01:20 to 01:45. **Its green says only that each walk ended:** three of them
+have lines that say No, and none is a fault of this build.
+
+- **Nothing failed** in the unit tests (19,817), the colours and the light looks in English and Arabic (lists 1
+  and 7), `exportwalk-1` and `-4` (sections 86 and 87 are in it), the Herald, the gift (25 of 25), right to left.
+  In the guards one dot, "·" over Today's evening picture, has no pixels to be read by and is left for the eye: it stands
+  well, and it is no word.
+- **The mends show.** Sections 29, 46 and 53, which said No in the first run, pass. The saint's picture not carried into his page, the
+  one finding of `motion-on-7` before, is gone.
+- **`exportwalk-2` and `-3`, six lines, the known ones, word for word:** section 21's file that is not at GitHub, the Arabic name
+  of the Bible at 360, Genesis 1 at 512, Pentecost's picture at a prayer page's head (two sizes), St. Cyril's old highlight (57).
+- **`motion-on-7`, two lines that were not there before:**
+  - `/start/` came in "in one frame" once. Not again in five walks here: the runner had drawn 19 frames of the switch.
+  - From `/support/` to `/pricing/` the fade passes through an almost empty screen for 0.22 to 0.26 s, where the walk allows 0.2.
+    In the three gates before it was 0.17 to 0.19 s and let through. Held here against the export of `9495a1bd9` on one machine,
+    five walks each: that one is over the limit once, this one every time. The new page stands at the same moment in both,
+    0.40 to 0.45 s after the tap; in this one the old page begins to leave 0.05 to 0.07 s sooner. So nobody waits longer. No
+    file of those two pages has changed, and why the tap is answered sooner is not known.
+    The checker then ran both exports in turn on a quiet machine, three times each: 250, 233 and 167 ms before, 233, 250 and 167
+    now. The same, so it is no change of this commit.
 
 ## What the gate's first run found
 
@@ -27,7 +148,9 @@ green job there says only that the walk ended: each log was read.
   120's tree, 0.63 to 0.66 before the new look). **Build 120 has the slowness;** 121 will not.
   `lib/ui/__tests__/cheapHas.test.ts` keeps the form out. **The live website has the same two classes** and gets this
   with the next push.
-- **"2 more" on Today read 4.49 to 1 on Light**, over the evening picture. Mended (`9cbafa61`).
+- **"2 more" on Today read 4.49 to 1 on Light**, over the evening picture. The first mend (`9cbafa61`) was wrong: it changed
+  nothing on Light and made seven light looks fainter. Mended by `1a328126`, which is live: 4.8 or more on every look, in
+  every language, and its test does the sum.
 - **The walk's own old lines, corrected** (`6b53bc31`): Community's profile (its name is DM Sans now, its top plain), and
   the bar on Discover, which steps aside as on every long page since round 12.
 - **As in the gate before, and not the app:** section 21's file that is not at GitHub, the Arabic name of the Bible at
@@ -36,12 +159,44 @@ green job there says only that the walk ended: each log was read.
 - Every tap walk, both lights, both languages, the rope, the player, the gift, the Herald, right to left and the unit
   tests: nothing failed.
 
+## After the named commit: the checker's finds in the apps
+
+Each is a commit of its own. The new commit for the builds is named once, with everything in it, when the checker says so.
+
+- **The tour's bar at the phone's larger letters** (`074feb3e`). Next ran off the screen, by 51 in German. Now whole in all 21
+  languages at 320, 360 and 390 and letters up to half again. Walked by the gate's `herald` step, its fifth part.
+- **Begin on a new reader's first screen** (`a55e337e`, then `34ef244e`). It stood under the home line on every phone and was gone
+  in the languages of long words (`first-screen-begin.jpg`: English before, then English, Russian and Greek after the first
+  of the two). Now 21 above the bar on 11 screens in all 21 languages; the church keeps its size while there is room. At the
+  largest letters on the smallest phone (360 by 720) the screen still scrolls a little to reach it.
+- **Continue under "Where are you coming from?"** (`34ef244e`), found by walking every step with a phone's bars: once an answer
+  was picked it came in under the home line, on 360 by 720 in English and Greek and on an iPhone 15 and less in Georgian.
+  Now whole in all 21 languages, for every answer, on eight phones; the one tight place left is Bulgarian on 360 by 720 with
+  a bar of three buttons, 15 above it. Before and after: `first-steps-continue.jpg`. The other steps were right.
+- The guard for both is section 86 of `scripts/export-walk.mjs`, in the gate's `exportwalk-4`. It says No on the old app.
+- **The first steps on a tablet** (`c6052c48`; `tablets.jpg`, before over after). The apps carried the phone's cut of the
+  church alone, so a tablet drew it 2.2 times too wide, the title ran into it and Begin lay under the tablet's own bar. They
+  now carry the front page's wide cut, with the front page's sizes, measures and bar. Right in all 21 languages at seven
+  tablet sizes. The other first steps were looked at in English, German, Georgian and Arabic. What is merely plain stays:
+  on an upright tablet the account's step has no picture.
+- **Today on a tablet has one edge** (the same commit): the bar, the first words, the day, the week's card and the cards
+  under them, from 768 wide. **The website's own Today at 768 to 1023** had its words 13 points before its bar: the
+  same rule mends it, and it goes up with the website's next push.
+- **The feasts on Today** (`ae0091d3`; `feasts.jpg`: Pascha and the Dormition before and after, Pentecost, the Nativity).
+  Pentecost's icon was asked for where the apps have no file; Christ's face stood under the bar's buttons on Pascha and
+  the Dormition. Both are right on phones, tablets, a turned phone, with the week's card and in Light; the website gets
+  the same with its next push. A picture that never comes is not seen. `firstScreenPictures.test.ts` holds all of it.
+- **The day's saint is carried into his page** (the same commit), and three old lines of the walk are put right.
+- The guards: sections 86 (every first step, phones and tablets) and 87 (Today's one edge) of `scripts/export-walk.mjs`.
+- What waits for January is in `../after.md`: Saved's saints and prayers stay on their device; Walking with Job's parts
+  open in one frame with less motion.
+
 ## The iPhone's packing
 
 - `scripts/ios-pack.mjs` packs the bundle's texts after `npx cap sync ios`; `ios/App/App/PackedRouter.swift` opens each
   as it is asked for. The switch: `pack` in `ios-release.yml`, on since the proof.
 - **The proof** is the same workflow with `proof` on: no build, nothing signed, sent or published, and the file on the
-  ios-release page (build 41, the safety net) stays as it is.
+  ios-release page stayed as it was (build 41 then; 42 since December 28).
   `gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/ios-release.yml/dispatches -f ref=ccr-07896cf2-bo0afd -F 'inputs[proof]=true' -F 'inputs[upload]=false'`
 - It asks two things. `files.sh`: our own Swift is asked for every file and each answer compared with the plain bundle.
   `simulator.sh`: the app in Apple's simulator, whose web view asks for every file, 48 at a time (that no second request

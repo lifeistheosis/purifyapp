@@ -124,7 +124,7 @@ export function WhereFrom({
       {preferLast ? null : preferNot}
 
       {/* The way on, at the foot over the horizon, once there is a line to have read. */}
-      <div className="mt-auto w-full pt-8 md:mt-8">
+      <div className="ob-wf-on mt-auto w-full pt-8 md:mt-8">
         {says ? (
           <div className="ob-rise mx-auto max-w-[400px]">
             <PrimaryButton onClick={onContinue}>{t("onboard.continue")}</PrimaryButton>

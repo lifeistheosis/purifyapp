@@ -8,6 +8,8 @@ Written by the Overseer on December 27, 2026, 19:30 UTC, for Updates' fresh chat
 - About 19:01: **"add EVERYTHING into v2.1"**
 - About 19:03, with five pictures of Play Console's "Android vitals": **"and while you are at it ensure all of this is fixed and optimize and improved in this update. the size too."**
 
+- About 21:03, to the Overseer's question whether 2.1 goes out on January 1 as it is with the new reader built right after it: **"Send out all the fixes for the website and the app. We'll approve on all of it."** Taken as: the website takes the named commit once, after its checker's yes; builds 121 and 42 are cut from it, after the checker's yes; 2.1 keeps January 1 and the reader comes right after. Not taken as a yes to what was not named to him there: SQL, legal words, what waits for his priest, a store's submission.
+
 They take the place of two older decisions: "the apps' 2.1 stays as it was tried" (`desktop/README.md`) and "2.1 is cut from its named commit, never from the branch's head". **2.1 is cut from the branch's head now, with the parts below. The branch is 2.1's line again, and until both builds are cut this one chat alone puts app code on it.** The fasts' patches may come in too, at his yes, if they come before the commit is named.
 
 Builds 119 and 41 (`build-119.md`, `build-41.md`) stay whole, as the safety net.
@@ -25,7 +27,31 @@ Builds 119 and 41 (`build-119.md`, `build-41.md`) stay whole, as the safety net.
 
 **The whole gate runs over the new look since 19:27 UTC, without the bar:** run 52159678100, on `27856a31f`. Read it first: what is red there is mended together with the bar.
 
-**It cannot go in now,** and he is told so with the reason: Orthodox History (his priest's answers, then a fresh checker); the front page (the website's alone; his priest); Pray Together (the largest; the privacy page, a priest, moderators); a page for each day (his priest on the fasts); the leaderboard, why members leave and "My saint is not here" (new tables, each at a typed yes of its own); the Reading Room (not built, 2.3). **With the submission, not in the build:** note 38, the App Store's subtitle, for his yes beside the store's pictures.
+**What cannot go in now** is the list below. The Overseer named only three of its rows to him on the day he said "everything" (Orthodox History, January's fasts, lost gifts), and left out the rest: he had to ask. **When he says everything, the first answer is what is not in it.** **With the submission, not in the build:** note 38, the App Store's subtitle, for his yes beside the store's pictures.
+
+## What he picked that 2.1 does not have
+
+His question, December 27, about 20:48 UTC: "Is there any other new screens or features that wasn't implemented into version 2.1? I do remember us picking new selections actually for like the reader, maybe some other stuff." Read from his notes, his answers and the drawings, then looked for in the branch's code and, for the share pictures, on the live website.
+
+| What | His yes | Where it stands | What it waits for |
+|---|---|---|---|
+| **The Reading Room (18): one reader for every book, the new room, a book's end** | December 26, 02:41 UTC, all three | Drawn, nothing built (`docs/plans/reading-room/`) | Large. The questions' answers, the privacy line and the month each want a typed yes |
+| With it: where the Fathers quote a verse; commentary on Kings and the Prophets | December 18 | Not begun | A drawing first for the first |
+| **Pray Together (49)** | December 26 | Drawn, a patch held | The largest: his priest, the privacy page, moderators |
+| "My saint is not here" (32) | December 26 | Drawn, a small patch held | One new column, at a typed yes; three lines in 21 languages |
+| Orthodox History (71 to 73, 76) | December 27 | Built whole | His priest, then a fresh checker |
+| The rest of the front page (64), the website alone | December 27 | **On the website since December 28** (`desktop/front-page/live.md`) | His priest's word on its lines, then 20 languages |
+| A page for each day (44), the website alone | December 26 | Drawn, a patch held | His priest on the fasts; eight feasts' icons |
+| Why members leave (8), the leaderboard (36), his admin | December 26 | Drawn, patches held | New tables, each at a typed yes |
+| Orthodox and Catholic side by side, the Pope (22), the website alone | December 26 | Drawn | His priest, then a typed yes |
+| Listen: two voices (13), the player's looks (21) and movement (20), the words in the version picked (53) | December 23 and 24 | Not built | His five keys; a screen recording of the player |
+| The life of Christ | His own wish, December 8 | A plan (`life-of-christ.md`) | His four calls |
+| Of the fifty of December 14: a share picture for each page (5), a feast's eve (17), Saved, Florilegium and journal as one page (29), a January recap (50); and two that want a plan first, one Today (46) and packs (49) | December 14 | Not built | Nobody has begun them |
+| Lost gifts (F-53); January's fasts | December 27; his priest | Saved for January; mended and tested | A fresh checker; his priest |
+
+**Not looked through one by one:** the content the older rounds promised (studies, councils, stories, prayers, full lives).
+
+**The Overseer's advice to him:** 2.1 keeps January 1, and the reader is the first thing built once his week opens again that morning, on the website first. His answer is above, about 21:03 UTC.
 
 ## Google's list
 
@@ -58,6 +84,7 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 ## What readers are told
 
 - **One line of the note changes,** at his typed yes (it is sent to readers). "Better" holds ten lines at most and has ten, and a line holds 60 letters. So the new look takes the place of Discover's own line: "Today, Discover, the Bible and the bottom bar are redrawn." Tried against `noteProblems`: right. `drop.json` keeps its words on Discover, which stay true.
+- **With the prayer's own screen in (December 28), two lines change instead of one,** still at his typed yes, and asked only once that screen is proven. "The Calendar is redrawn, and quick from day to day." becomes "Today, Discover, the Bible and the Calendar are redrawn."; Discover's line becomes "Begin opens your prayer on a screen of its own." Ten lines stay ten. The note's opening sentence already says that the Calendar is quick to move through. If the screen does not go out with 2.1, the one line above stands. Both were tried against `noteProblems` on December 28: right. Whoever puts them in (`data/changelog/entries.json`) also mends what names the two old lines in `docs/plans/v2.1/drop.json`: the Calendar point's first `has`, and the `has` of the "also" line on Discover, whose own words stay true. The checklist names neither. Then the note's and the drop's tests.
 - `data/changelog/checklists/2.1.json` gives the reason `site` to the gift's words, the first steps, their list of Churches and wide Theology. With this build that is no longer true. Each becomes `few`: a gift's reader alone, half of the new readers, an iPad held wide. The front page's title keeps `site`.
 - The website needs the same note before January 1: it goes with the one push that he is asked for anyway (`december-29.md`, step 5).
 - The tour's own bar and its pictures show the new one.
@@ -75,11 +102,11 @@ A run on GitHub's Mac takes about half an hour, so the size's proof is started e
 1. Read the gate's first run. Lay the bar, mend what is red, each its own commit. Types, the whole suite, lint, both exports (one after the other), the walk's sections above.
 2. Google's point 2, the one keep rule.
 3. The size: the two files, the workflow's step, the proof at GitHub (the workflow started by hand on this branch, `upload` off).
-4. **The commit is named here,** and its gate is started: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
+4. **The commit is `6e0d915f76bb7404f077b54d304080df3de01831`,** named December 28, 00:25 UTC, with every find of the checker's in the apps, and its walks run (52194755828): the ones the checker named, and three that open a screen touched since. The first, `9495a1bd9`, was named December 27, 20:53 UTC (run 52169966404, all 84 walks). They are started so: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`, and `-f 'inputs[steps]=["herald"]'` for some of them. No helper branch is needed any more, for the walks or for the builds.
 5. **A fresh checker, at max,** who built none of it: the gate's five parts and a release candidate's list (`.claude/rules/release.md`), on both exports, with the last gate's own page as the map (`gate-final.md`). What changed since `b52827f4b` is looked at first.
 6. At its yes, both builds from that commit by hand on this branch: "Android build" (120), then "iOS build (signed)" (42). His order of 19:01 is his word for the iPhone's build. Each file is opened and read before he is told.
 
-**The website takes the same commit, once, at his typed "put it live".** After the checker's yes and not before. It carries what the live website needs from this work: the true sentences on what a free account keeps (the welcome, You, the prayers on a computer, the page to sign up), the two style lines of the bell's panel that made every page slower since December 27, the faint word on Today in Light, and, at his yes, the note's new line with January 1's one word. Never on December 30 near 11:00 UTC. The checker's list: `with-everything/checker.md`.
+**Done: live since December 27, 22:20 UTC** (`with-everything/website-live.md`), at his word of 21:03 UTC, with one class more than the named commit; the note stays as he approved it. What follows is the plan as it stood. **The website takes the same commit, once, at his typed "put it live".** After the checker's yes and not before. It carries what the live website needs from this work: the true sentences on what a free account keeps (the welcome, You, the prayers on a computer, the page to sign up), the two style lines of the bell's panel that made every page slower since December 27, the faint word on Today in Light, and, at his yes, the note's new line with January 1's one word. Never on December 30 near 11:00 UTC. The checker's list: `with-everything/checker.md`.
 
 **The records to write:** `gate-final.md`'s successor, `build-120.md`, `build-42.md`, `docs/build/app-size.md`, `docs/WIDGETS.md` if the bundle's shape touches it, `docs/RELEASE.md` (the packing, and the walks started by hand), `docs/plans/his-notes.md`.
 

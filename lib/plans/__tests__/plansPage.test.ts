@@ -91,7 +91,7 @@ describe("a plan's own page", () => {
     expect(PAGE).toContain('data-plan-tile-picture="" data-carry={cover.src}>');
     expect(PAGE).toContain("<span aria-hidden data-carry={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity}");
     expect(HEAD).toContain("data-carry-into={cover.src}");
-    expect(CSS).toMatch(/\.cover-head:has\(> \.cover-head-picture\[style\*="view-transition-name"\]\) > \.cover-head-words \{\s*view-transition-name: cover-words;/);
+    expect(CSS).toMatch(/\.cover-head:has\(> \.cover-head-picture\[data-carrying\]\) > \.cover-head-words \{\s*view-transition-name: cover-words;/);
   });
 
   it("shades the picture with the page's own ground and nothing else: no rays, no stripe, no fixed colour but the old WebView's", () => {

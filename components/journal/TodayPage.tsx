@@ -6,10 +6,10 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Book } from "@/components/ui/icons/Book";
 import { Pen } from "@/components/ui/icons/Pen";
 import { Highlighter } from "@/components/ui/icons/Highlighter";
-import { localBookNames } from "@/lib/bible/books";
+import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { useChurchDayAtOnce } from "@/lib/calendar/useChurchDay";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { READING_KIND_KEY, verseSpan } from "@/lib/journal/churchDay";
+import { READING_KIND_KEY } from "@/lib/journal/churchDay";
 import type { JournalSource } from "@/lib/journal/entries";
 import { localDayKey } from "@/lib/journal/feed";
 import { highlightFrom } from "@/lib/saved/feed";
@@ -98,7 +98,8 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
           <p className="mt-5 font-sans text-caption font-semibold text-paper/70">{t("calendar.todaysReadings")}</p>
           <ul className="mt-1">
             {day.readings.map((r, i) => {
-              const label = `${t(READING_KIND_KEY[r.kind])} · ${bookName(r.book)} ${r.chapter}:${verseSpan(r.from, r.to)}`;
+              // The whole reference, as Today prints it: a reading may run on into the next chapter.
+              const label = `${t(READING_KIND_KEY[r.kind])} · ${referenceIn(r.label, r.book, books)}`;
               return (
                 <li key={`${r.book}-${r.chapter}-${r.from}`}>
                   <DayRow

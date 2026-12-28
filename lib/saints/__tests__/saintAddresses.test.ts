@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { GET as missingIcon } from "@/app/(app)/saints/icons/[file]/route";
 import { unknownSaintAddress } from "@/lib/saints/addresses";
 import { SAINTS, getSaint } from "@/lib/saints/saints";
 
@@ -72,14 +73,16 @@ describe("a made-up address under /saints", () => {
     }
     // The index, the icons (files, served before the proxy's answer counts),
     // anything with a dot in it, and other places.
-    for (const path of ["/saints", "/saints/", "/saints/icons/theotokos.jpg", "/saints/icons/not-a-file.jpg", "/saints/zzz/file.json", "/bible/john/1", "/saints/theotokos/akathist/1"]) {
+    for (const path of ["/saints", "/saints/", "/saints/icons/theotokos.v2.jpg", "/saints/icons/not-a-file.jpg", "/saints/zzz/file.json", "/bible/john/1", "/saints/theotokos/akathist/1"]) {
       expect(unknownSaintAddress(path), path).toBe(false);
     }
   });
 
-  it("answers a missing icon file 404 by a route of its own, on the website alone", () => {
-    const route = read("app/(app)/saints/icons/[file]/route.ts");
-    expect(route).toMatch(/export function GET\(\) \{\s*return new Response\("Not found", \{\s*status: 404,/);
+  it("answers a missing icon file 404 by a route of its own, on the website alone", async () => {
+    // Asked, not read: an icon cut again under a new name is sent on instead (./recutIcons.test.ts).
+    const res = await missingIcon(new Request("https://purifyapp.net/"), { params: Promise.resolve({ file: "not-a-file.jpg" }) });
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("Not found");
     expect(read("scripts/native-build.mjs")).toContain('["app", "(app)", "saints", "icons"],');
   });
 });

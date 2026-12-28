@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArtPlate } from "@/components/prayers/ArtPlate";
 import { TodayHeading } from "@/components/prayers/TodayHeading";
+import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { dayTimeline, hoursTimeline, litAt, type TimelineSlot } from "@/lib/prayers/dayTimeline";
+import { PRAYER_SCREEN } from "@/lib/prayers/screen";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
 import { useHour } from "@/lib/prayers/useHour";
 import { isKept } from "@/lib/rhythm/marks";
@@ -108,6 +110,20 @@ export function DayTimeline({
   );
 }
 
+/** The lit prayer's Begin. */
+const BEGIN = "mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night";
+
+/** A row is one link. With a Begin of its own the two stand side by side, where they stood. */
+function Row({ begin, className, ...link }: ComponentProps<typeof Link> & { begin: ReactNode }) {
+  if (!begin) return <Link {...link} className={className} />;
+  return (
+    <div className="flex items-start gap-4">
+      <Link {...link} className={cn("min-w-0 flex-1", className as string)} />
+      {begin}
+    </div>
+  );
+}
+
 function Rows({
   slots,
   lit,
@@ -132,6 +148,13 @@ function Rows({
   const { t, locale } = useTranslate();
   const kept = useKept(slots.map((s) => s.id));
   const time = new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric" });
+
+  const beginWords = (
+    <>
+      {t("today.prayNow.begin")}
+      <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
+    </>
+  );
 
   // The rows a computer shows, for the line's ends there: the held one has left its column.
   const shown = slots.filter((s) => s.id !== held);
@@ -169,8 +192,20 @@ function Rows({
                 compact && "lg:hidden",
               )}
             />
-            <Link
+            <Row
               href={slot.href}
+              // The prayer in a screen of its own (2.1, his note 83): Begin opens it here, and the rest of the row its page.
+              begin={
+                on && PRAYER_SCREEN ? (
+                  <PrayerDoorLink
+                    href={slot.href}
+                    aria-label={`${t("today.prayNow.begin")}: ${t(slot.titleKey)}`}
+                    className={cn("hit-44 tap-press", BEGIN, compact && "lg:hidden")}
+                  >
+                    {beginWords}
+                  </PrayerDoorLink>
+                ) : null
+              }
               aria-current={on ? "time" : undefined}
               // A part of the day the clock is not in steps back in its words alone, as
               // drawn (his pick "Lifted", the photo page's 9, 2026-11-09): its icon in
@@ -196,14 +231,11 @@ function Rows({
                 ) : null}
               </span>
               {on ? (
-                <span className={cn("mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night", compact && "lg:hidden")}>
-                  {t("today.prayNow.begin")}
-                  <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
-                </span>
+                PRAYER_SCREEN ? null : <span className={cn(BEGIN, compact && "lg:hidden")}>{beginWords}</span>
               ) : (
                 <ChevronRight size={16} className={cn("shrink-0 self-center text-paper/35 rtl:-scale-x-100", compact && "lg:hidden")} />
               )}
-            </Link>
+            </Row>
           </li>
         );
       })}

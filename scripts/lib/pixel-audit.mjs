@@ -45,7 +45,7 @@
 //
 // A look's foot, said exactly. The foot is the look's picture again, drawn
 // OVER the page's last lines by an eased share: nothing at --foot-clear from
-// the screen's foot, a quarter by 72 percent of that, whole at --foot-solid
+// the screen's foot, a quarter half way up its fade, whole at --foot-solid
 // (app/globals.css, "A foot"). A line inside it is veiled, and this measure
 // cannot see a veil over the ink (it holds the word's own colour to the
 // pixels behind it), so it would overstate such a line. Two shares say where

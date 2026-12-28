@@ -187,7 +187,8 @@ describe("the page, as it is written", () => {
 
   it("clicks in the frame the line is lit, from the line lit, never for the one the page opened on (build 97 note 1)", () => {
     const hook = code("components/prayers/service/useLitLine.ts");
-    expect(hook).toContain('window.addEventListener("scroll", schedule, { passive: true });');
+    // The scroll it hears is the page's, or the prayer's own screen's (lib/ui/readingPlace.ts, Scroll).
+    expect(hook).toContain("const quiet = scroll.onScroll(schedule);");
     expect(hook).toContain("if (!frame) frame = requestAnimationFrame(update);");
     // One frame: the line over the middle is found, lit, and asked about the click, in that order.
     const update = hook.slice(hook.indexOf("const update = () => {"), hook.indexOf("const schedule = () => {"));
@@ -221,12 +222,16 @@ describe("the page, as it is written", () => {
 
   it("keeps the verse at the reading place lit, with or without motion's say", () => {
     const reader = code("components/prayers/PrayerRuleReader.tsx");
-    expect(reader).toContain("useLitLine(article);");
+    // The page's own scroll, or the screen's, where the prayer stands in one (2.1, note 83).
+    expect(reader).toContain("const page = PRAYER_SCREEN ? null : PAGE_SCROLL;");
+    expect(reader).toContain("useLitLine(article, page);");
+    expect(code("components/prayers/screen/PrayerScreen.tsx")).toContain("useLitLine(article, scroll);");
   });
 
   it("counts a passed prayer as prayed, read from the store at the moment, the names with the wall's", () => {
     const reader = code("components/prayers/PrayerRuleReader.tsx");
-    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated });");
+    expect(reader).toContain("usePassedSteps(article, passed, { ready: hydrated, scroll: page });");
+    expect(code("components/prayers/screen/PrayerScreen.tsx")).toContain("usePassedSteps(article, onPassed, { ready, scroll: up ? scroll : null });");
     const fn = reader.slice(reader.indexOf("function passed(id: string)"), reader.indexOf("usePassedSteps(article"));
     expect(fn).toContain("const now = new Set(readSnap(rule.id).done);");
     expect(fn).toContain("persist(now);");

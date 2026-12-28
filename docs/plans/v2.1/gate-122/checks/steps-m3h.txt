@@ -1,0 +1,24 @@
+every-android|LIST=/home/user/mine/every-page.txt APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node every122.mjs /home/user/logs/m3/every-android.json 6
+every-android-read||python3 -I /home/user/mine/probes/readevery.py /home/user/logs/m3/every-android.json
+every-iphone|IP=1 LIST=/home/user/mine/every-page.txt APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-ios/out|node every122.mjs /home/user/logs/m3/every-iphone.json 6
+every-iphone-read||python3 -I /home/user/mine/probes/readevery.py /home/user/logs/m3/every-iphone.json
+tap3-121-a|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/old-android/out|node /home/user/mine/tap3.mjs 121 5
+tap3-m3-a|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node /home/user/mine/tap3.mjs m3 5
+tap3-m3-b|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node /home/user/mine/tap3.mjs m3 5
+tap3-121-b|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/old-android/out|node /home/user/mine/tap3.mjs 121 5
+bartap-121|TAG=121 APP_OUT=/home/user/exports/old-android/out|node bartap.mjs 5
+bartap-m3|TAG=m3 APP_OUT=/home/user/exports/m3-android/out|node bartap.mjs 5
+feet-a|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node stepfeet.mjs en,el,de,ar his,a720,a800,a800b,a412,a640
+feet-b|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-ios65/out|node stepfeet.mjs en,el,de,ar SE,mini,14,15,max
+feet-c|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node stepfeet.mjs es,ro,ru,fr,sr,uk,it,pt,bg his,a800b
+feet-d|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node stepfeet.mjs fil,tr,ka,hu,id,ne,pl,ur his,a800b
+feet-e|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node stepfeet.mjs en,el,de,ar his,a720 1.3
+feet-f|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node stepfeet.mjs en,el,de,ar his,a800b 1 second
+ask404|APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/m3-android/out|node /home/user/mine/ask404.mjs {"w":434,"h":964,"scale":2.8125}
+miss-android||node /home/user/mine/miss.mjs /home/user/exports/m3-android/out /home/user/app-new
+miss-iphone||node /home/user/mine/miss.mjs /home/user/exports/m3-ios/out /home/user/app-new
+last-words|NODE_USE_ENV_PROXY=1|node /home/user/app-new/scripts/last-words-walk.mjs /home/user/exports/m3-android/out --look christmas2026,rose
+last-words-2|NODE_USE_ENV_PROXY=1|node /home/user/app-new/scripts/last-words-walk.mjs /home/user/exports/m3-android/out --look mosaic,olive
+eyes-xmasall-1|LOOK=christmas2026 APP_OUT=/home/user/exports/m3-android/out TAG=m3xmas|node eyes.mjs 1/3
+eyes-xmasall-2|LOOK=christmas2026 APP_OUT=/home/user/exports/m3-android/out TAG=m3xmas|node eyes.mjs 2/3
+eyes-xmasall-3|LOOK=christmas2026 APP_OUT=/home/user/exports/m3-android/out TAG=m3xmas|node eyes.mjs 3/3

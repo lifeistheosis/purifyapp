@@ -105,11 +105,8 @@ export function EventPlate({
         }}
         style={focus}
         className={cn(
-          strip
-            ? "absolute inset-0 h-full w-full object-contain"
-            : picture.shape === "wide"
-              ? "absolute inset-0 h-full w-full object-cover"
-              : "relative block h-auto w-full",
+          "absolute inset-0 h-full w-full",
+          !strip && picture.shape === "wide" ? "object-cover" : "object-contain",
           "motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out",
           arrived ? "opacity-100" : "opacity-0",
           pan && "history-pan",
@@ -157,12 +154,14 @@ export function EventPlate({
 
   if (picture.shape === "whole") {
     // The frame is the picture's size before the picture is there (lib/history/media.ts,
-    // wholePlateWidth), so the account under it never moves when it arrives.
+    // wholePlateWidth), so the account under it never moves when it arrives. The frame says the
+    // height as well, never the picture: one that has failed keeps no proportions in the iPhone's
+    // engine, and the plate fell to a strip of 9px there (2.1, the checker of 122).
     return (
       <figure data-event-plate="whole" className={cn("flex flex-col items-center", className)}>
         <div
           className="relative overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10"
-          style={{ width: wholePlateWidth(picture, tallest) }}
+          style={{ width: wholePlateWidth(picture, tallest), aspectRatio: `${picture.width} / ${picture.height}` }}
         >
           {preview}
           {img}

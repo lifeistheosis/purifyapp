@@ -88,9 +88,9 @@ describe("the running line over the reader's pill", () => {
   it("lifts a look's foot by the same measure, only while it is open, and a browser with no @property keeps its foot", () => {
     const line = openLine();
     // Every stop of the foot's mask is measured from --foot-lift, which now carries the raise.
-    expect(CSS).toContain("--foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-raise, 0px));");
+    expect(CSS).toContain("--foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-raise, 0px));");
     expect(CSS).toMatch(/@property --foot-raise \{\s*syntax: "<length>";\s*inherits: false;\s*initial-value: 0px;\s*\}/);
-    const m = /html\[data-look\]:not\(\[data-look="nightsky"\], \[data-look="linen"\]\):has\(\[data-running-line\]\[data-open\]\) body::after \{\s*--foot-raise: max\(0px, calc\(var\(--tab-bar-h\) \+ var\(--now-playing-h\) \+ var\(--readings-flow-h, 0px\) \+ (\d+(?:\.\d+)?)px \+ (\d+(?:\.\d+)?)rem - var\(--foot-solid\)\)\);/.exec(CSS);
+    const m = /html\[data-look\]:not\(\[data-look="nightsky"\], \[data-look="linen"\]\):has\(\[data-running-line\]\[data-open\]\) body::after \{\s*--foot-raise: max\(0px, calc\(var\(--tab-bar-h\) \+ var\(--now-playing-h\) \+ var\(--readings-flow-h, 0px\) \+ (\d+(?:\.\d+)?)px \+ (\d+(?:\.\d+)?)rem - var\(--foot-up, 0px\) - var\(--foot-solid\)\)\);/.exec(CSS);
     expect(m, "the open line's rule for a look's foot").not.toBeNull();
     const [px, rem] = [Number(m![1]), Number(m![2])];
     expect(rem).toBe(line.rem);

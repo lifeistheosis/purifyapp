@@ -85,6 +85,7 @@ import {
   type Ring,
   type Stage,
 } from "@/lib/whatsNew/tourDom";
+import { fitTourBar } from "@/lib/whatsNew/tourBarFit";
 import { dispatchTour, getTourState, startTour, useTour } from "@/lib/whatsNew/tourStore";
 
 import { TourBar, TourRing, TourTitlePage, type NightEntrance, type TourWords } from "./TourLook";
@@ -103,8 +104,8 @@ const RING_OUT_MS = 160;
 const GONE_MS = 1000;
 /** Second plans for one stop at most, for a page that moves under it. */
 const REPLANS = 3;
-/** Until the bar has been measured. */
-const BAR_GUESS_PX = 57;
+/** Until the bar has been measured: Android's, the taller (app/globals.css, --tab-bar-full). */
+const BAR_GUESS_PX = 80;
 /** The intro's cross, from the document when the apps carry it, or the same picture from the bundle. */
 const CROSS_FILE = "/purify-cross-mark.png";
 
@@ -681,8 +682,16 @@ export function TourLayer() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [leave, next, back]);
 
-  // The keyboard goes to the way on: See what's new, then Next.
+  // The bar's words fit it at the phone's larger letters too, before it is first painted (lib/whatsNew/tourBarFit.ts).
   const at = state.phase === "step" ? state.index : null;
+  const barUp = at !== null;
+  const counts = (tour?.steps ?? []).map((_, i, all) => t("home.reviews.position", { index: i + 1, total: all.length })).join("\n");
+  useLayoutEffect(() => {
+    const row = barUp ? barRef.current?.querySelector<HTMLElement>("[data-tour-row]") : null;
+    return row ? fitTourBar(row, counts.split("\n")) : undefined;
+  }, [barUp, counts]);
+
+  // The keyboard goes to the way on: See what's new, then Next.
   useEffect(() => {
     if (offering) seeRef.current?.focus({ preventScroll: true });
   }, [offering]);

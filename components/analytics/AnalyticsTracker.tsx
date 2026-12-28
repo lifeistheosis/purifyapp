@@ -7,6 +7,7 @@ import { isAutomatedAgent } from "@/lib/analytics/bot";
 import { countVersionInUse } from "@/lib/analytics/featureCount";
 import { countFirstAct } from "@/lib/analytics/moreCount";
 import { countClose, countVisit } from "@/lib/analytics/screenCount";
+import { usePrayerOver } from "@/lib/prayers/screenOver";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
 import { screenOf } from "@/lib/analytics/screens";
 import { tagFromSearch, withoutTag } from "@/lib/analytics/tag";
@@ -142,7 +143,10 @@ function rememberInput() {
 }
 
 export function AnalyticsTracker() {
-  const pathname = usePathname();
+  // A prayer begun from Today or Prayers stands over that page and is counted as its own page always was (2.1).
+  const over = usePrayerOver()?.door.href;
+  const page = usePathname();
+  const pathname = over ?? page;
   const pathRef = useRef(pathname);
   const sentRef = useRef<string | null>(null);
   const humanRef = useRef(false);

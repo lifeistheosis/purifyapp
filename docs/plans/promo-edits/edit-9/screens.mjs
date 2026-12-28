@@ -40,6 +40,8 @@ const LISTED = fs
   .filter(Boolean)
   .map((l) => l.replace(/(\.v\d+)?\.\w+$/, ""));
 const NEVER = [/campaign/i, /new chant/i, /keeps your place/i, /every jurisdiction/i, /approved by/i, /reviewed by/i, /Plus for life/i, /year of Plus/i, /free week/i, /read to you/i];
+/** Days whose fast in our calendar still waits for an answer (docs/plans/v2.1/theophany-fast/README.md): no month that holds one is kept. */
+const WAITING = /[?&]d=2027-01-(02|03|05|06|18|19)\b/;
 
 /** The pictures of these that are on the heritage list, or among the ones its reading of December 2026 adds. */
 export const heldAmong = (names) => [...Object.keys(heritageNamedIn(names.join("\n"))), ...names.filter((n) => LISTED.some((l) => n.replace(/(\.v\d+)?\.\w+$/, "").endsWith(l)))];
@@ -114,7 +116,7 @@ function asDrawn() {
   return `<!doctype html>\n${root.outerHTML}`;
 }
 
-const book = fs.existsSync(path.join(MADE, "screens.json")) ? JSON.parse(fs.readFileSync(path.join(MADE, "screens.json"), "utf8")) : {};
+const book = {};
 const problems = [];
 
 export async function open(browser, seed = {}, more = {}) {
@@ -152,6 +154,11 @@ export async function open(browser, seed = {}, more = {}) {
   /** A listed picture that stands where the film never looks (under a bar, or below the film's foot) is taken out of the kept page, so not a part of it is in the film. */
   const leaveOut = (...names) => page.evaluate((ns) => ns.forEach((n) => document.querySelectorAll(`img[src*="${n}"]`).forEach((i) => (i.style.visibility = "hidden"))), names);
   const keep = async (name, { range = 0 } = {}) => {
+    // The app's opening cover lies over the page until its intro has played, however busy this machine is: never kept.
+    await page.waitForFunction(() => {
+      const cover = document.querySelector("[data-launch-frame]");
+      return !cover || getComputedStyle(cover).visibility === "hidden";
+    }, null, { timeout: 15000 });
     const pictures = await page.evaluate(picturesWithin, range);
     const words = await page.evaluate(wordsWithin, range);
     const names = [...new Set(pictures.map((p) => p.src.replace(ORIGIN, "")))];
@@ -159,6 +166,8 @@ export async function open(browser, seed = {}, more = {}) {
     if (held.length) problems.push(`${name}: shows ${held.join(", ")}`);
     for (const p of pictures) if (!p.ok) problems.push(`${name}: a picture did not load: ${p.src}`);
     for (const n of NEVER) if (n.test(words)) problems.push(`${name}: says ${n}`);
+    const days = await page.evaluate(() => [...document.querySelectorAll('[data-cal-section="month"] a')].map((a) => a.getAttribute("href") ?? ""));
+    for (const d of days) if (WAITING.test(d)) problems.push(`${name}: has a day whose fast waits for an answer: ${d}`);
     fs.writeFileSync(path.join(MADE, `${name}.html`), await page.evaluate(asDrawn));
     book[name] = { at: page.url().replace(ORIGIN, ""), range, pictures: names, heritage: held.length ? held : "none", words };
     console.log(`${name.padEnd(13)} ${held.length ? "HERITAGE" : "ok"}  ${names.filter((n) => !/icon|rope/.test(n) || /saints/.test(n)).join(" ").slice(0, 150)}`);
@@ -172,24 +181,8 @@ const SETS = {
   /** Today before a Church is chosen; Settings' own list, before and after the tap; Today after it. */
   async church(browser) {
     const a = await open(browser);
-    // Where the bar over the picture turns solid as the page goes up under it, for the scroll in the film.
-    const turn = await a.page.evaluate(async () => {
-      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      for (let y = 0; y <= 520; y += 4) {
-        scrollTo(0, y);
-        await frame();
-        if (document.documentElement.hasAttribute("data-bar-solid")) {
-          scrollTo(0, 0);
-          await frame();
-          return y;
-        }
-      }
-      scrollTo(0, 0);
-      return null;
-    });
     await a.wait(500);
-    await a.keep("today", { range: 340 });
-    book.today.turn = turn;
+    await a.keep("today");
     await a.go("/settings/calendar");
     await a.tap("[data-church-choose]");
     await a.wait(500);
@@ -211,10 +204,31 @@ const SETS = {
     await a.ctx.close();
   },
   /**
-   * The Calendar, as that Church keeps it: one day after another by a tap (a swipe turns the month, not the day). It stands
-   * a little down the page, so the month and the day's own saints are seen together. January 14, 15 and 16 stand side by
-   * side in one row, and the pictures of their saints are free; 9, 11 and 19 are not (St Theodore the Branded, the Holy
-   * Innocents, the Apostle Matthew).
+   * The two other tabs the film stops at, each reached by a tap in the bar, as a reader comes to them. The Bible's lines for
+   * a first visit have been seen (lib/bible/firstTime.ts), so the chapter stands as it does on every day after.
+   */
+  async tabs(browser) {
+    const a = await open(browser, { "purify.bible.hintSeen": "1", "purify.bible.introsSeen": '["john"]' });
+    for (const [name, tab] of [["discover", "Discover"], ["bible", "Bible"]]) {
+      await a.page.locator("nav a", { hasText: tab }).last().tap();
+      await a.wait(1800);
+      await a.keep(name);
+    }
+    await a.ctx.close();
+  },
+  /** The Life of one of the thirty, at its head: the ring comes to rest on his picture there. */
+  async life(browser) {
+    const a = await open(browser);
+    await a.go("/saints/apostle-luke");
+    await a.wait(700);
+    await a.keep("life");
+    await a.ctx.close();
+  },
+  /**
+   * The Calendar, as that Church keeps it, turned to February by the app's own arrow: January has days whose fast waits for
+   * an answer (WAITING). One day after another by a tap (a swipe turns the month, not the day). It stands a little down the
+   * page, so the month and what the day keeps are seen together. February 14 and 15, the forefeast and the feast of the
+   * Meeting of the Lord, stand side by side.
    */
   async calendar(browser) {
     const a = await open(browser, KEPT);
@@ -225,10 +239,10 @@ const SETS = {
       await a.page.evaluate((y) => scrollTo(0, y), CAL_TOP);
       await a.wait(500);
     };
+    await a.tap(a.page.locator('a[aria-label="February 2027"]'));
     await stand();
-    await a.leaveOut("apostle-matthew"); // the Gospel of the 7th, in a row the film's foot cuts off
-    await a.keep("cal-7");
-    for (const d of [14, 15, 16]) {
+    await a.keep("cal-1");
+    for (const d of [14, 15]) {
       await a.tap(a.page.locator('[data-cal-section="month"] a').filter({ has: a.page.locator(`span:text-is("${d}")`) }));
       await stand();
       await a.keep(`cal-${d}`);
@@ -298,7 +312,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       .map(([n, make]) => make(browser).catch((e) => problems.push(`${n}: ${e.message.split("\n")[0]}`))),
   );
   await browser.close();
-  fs.writeFileSync(path.join(MADE, "screens.json"), JSON.stringify(book, null, 1));
+  // Sets run side by side, so each adds its own to what is there by then.
+  const file = path.join(MADE, "screens.json");
+  fs.writeFileSync(file, JSON.stringify({ ...(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}), ...book }, null, 1));
   if (problems.length) {
     console.log(`\n${problems.length} problem(s):\n  ${problems.join("\n  ")}`);
     process.exitCode = 1;

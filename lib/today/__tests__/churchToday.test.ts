@@ -313,7 +313,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
     );
     expect(band).toMatch(/^<article data-today-saying="" data-face="none"/);
     expect(band).not.toContain("<img");
-    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="verse-cross-lit/);
+    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="today-band-cross inline-flex text-paper"><svg/);
     // The share mark goes up to the corner the face would have held.
     expect(band).toMatch(/<button[^>]*data-saying-share=""[^>]*class="[^"]*end-2\.5 top-2\.5/);
     expect(band).not.toContain("min-height");

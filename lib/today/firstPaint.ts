@@ -17,6 +17,7 @@ import { orthodoxPascha, paschaOf, type PaschaReckoning } from "@/lib/calendar/p
 import { CHURCH_KEY } from "@/lib/calendar/churchChoice";
 import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
 import { MY_RULE_KEY } from "@/lib/prayers/myRule";
+import { beginHref } from "@/lib/prayers/screenDoors";
 import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
 import { hourPrayer, paschaCount } from "@/lib/today/greeting";
@@ -105,11 +106,11 @@ export function firstTable({ days, locale, t, tn, rows }: { days: readonly strin
 
   function standard(part: HourRuleId): [string, string, string] {
     const p = hourPrayer(part, null);
-    return [p.href, t(p.titleKey), p.minutes ? t("today.minRead", { count: p.minutes }) : ""];
+    return [beginHref(p.href), t(p.titleKey), p.minutes ? t("today.minRead", { count: p.minutes }) : ""];
   }
   function own(part: HourRuleId): [string, string] {
     const p = hourPrayer(part, { part, href: `/prayers/personal/${part}`, minutes: 0 });
-    return [p.href, t(p.titleKey)];
+    return [beginHref(p.href), t(p.titleKey)];
   }
   /** The Paschas of these days and the first after them, as days from the first one. */
   function placeOf(pascha: (year: number) => Date): number[] {
@@ -178,7 +179,7 @@ const SCRIPT = [
   // The one picture, asked for here and nowhere else.
   "var rtl=document.documentElement.dir==='rtl',img=q('picture'),come=function(){img.removeAttribute('data-coming')};",
   "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
-  "if(!img.complete){img.setAttribute('data-coming','');img.onload=img.onerror=come}",
+  "if(!img.complete){img.setAttribute('data-coming','');img.onload=come}",
   "R.setAttribute('data-part',part);",
   // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.
   "var s=T.a[K][x],l=(T.r[style+'/'+order]||[])[x],row=q('day');",

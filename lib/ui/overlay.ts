@@ -264,6 +264,12 @@ function subscribeOverlay(onChange: () => void): () => void {
  * because the root there is `visible`). The root's `scrollbar-gutter: stable`
  * keeps its gutter under `hidden`, so nothing beside a sheet moves sideways
  * on a computer. Never put the lock back on the body.
+ *
+ * `data-scroll-locked` says the same to the stylesheet. A rule asked for the
+ * inline style itself, `html[style*="overflow: hidden"] … > span`, and so the
+ * browser restyled every span under whatever changed any inline style: the
+ * patron saint's sheet, pulled by a finger, 2,540 elements at each move
+ * (2026-12-28; scripts/lib/dear-selectors.mjs).
  */
 let scrollDepth = 0;
 let scrollRestore = "";
@@ -274,6 +280,7 @@ export function lockBodyScroll(): void {
   if (scrollDepth === 0) scrollRestore = root.style.overflow;
   scrollDepth += 1;
   root.style.overflow = "hidden";
+  root.dataset.scrollLocked = "";
 }
 
 export function unlockBodyScroll(): void {
@@ -284,5 +291,7 @@ export function unlockBodyScroll(): void {
   // any unbalanced call. Only a real 1 → 0 transition restores.
   if (scrollDepth === 0) return;
   scrollDepth -= 1;
-  if (scrollDepth === 0) document.documentElement.style.overflow = scrollRestore;
+  if (scrollDepth > 0) return;
+  document.documentElement.style.overflow = scrollRestore;
+  delete document.documentElement.dataset.scrollLocked;
 }
