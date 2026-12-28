@@ -93,7 +93,7 @@ try {
   // Community's head shows its picture on the Pray together half.
   await go(page, "/community");
   try {
-    await page.locator('img[src="/art/chat.webp"]').first().waitFor({ state: "visible", timeout: 15000 });
+    await page.locator('img[src="/art/chat.v2.webp"]').first().waitFor({ state: "visible", timeout: 15000 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await keep(page, "9-head-community", "/community, its head");
     sheet.push(path.join(SHOTS, "9-head-community.jpg"));

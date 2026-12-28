@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# looks122.sh <export's folder> <name> <size:reader>... : checkMock over every screen, one size and one reader after another. reader: new (no Plus, the Android shell) or member (nothing locked)
+O=$1; N=$2; shift 2; cd /home/user/app-new || exit 1
+for x in "$@"; do s=${x%:*}; r=${x#*:}; T=$(date +%s); if [ "$r" = new ]; then export SELLS_PLUS=1; else unset SELLS_PLUS; fi; NODE_USE_ENV_PROXY=1 timeout 7000 node --no-warnings scripts/guardrail-walk.mjs "$O" --workers 4 --size $s --looks /home/user/logs/looks-$N-$r-$s --json /home/user/logs/looks-$N-$r-$s.json > /home/user/logs/looks-$N-$r-$s.txt 2>&1; echo "$(date -u +%H:%M) $s, $r: exit $?, $(( ($(date +%s) - T) / 60 )) min | $(grep -E 'screens measured|screens of|failed' /home/user/logs/looks-$N-$r-$s.txt | tail -1 | cut -c1-200)"; done

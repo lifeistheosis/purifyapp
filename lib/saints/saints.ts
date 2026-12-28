@@ -396,7 +396,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "hilarion-the-great",
  byname: "Father of the Monks of Palestine",
- iconUrl: "/saints/icons/hilarion-the-great.jpg",
+ iconUrl: "/saints/icons/hilarion-the-great.v2.jpg",
  name: "St. Hilarion the Great",
  epithet: "Of Gaza · The Great",
  born: "c. 291 (Thabatha, near Gaza)",
@@ -1550,7 +1550,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-paul",
  byname: "The Apostle to the Nations",
- iconUrl: "/saints/icons/apostle-paul.v2.jpg",
+ iconUrl: "/saints/icons/apostle-paul.v3.jpg",
  name: "Holy Apostle Paul",
  epithet: "Apostle to the Nations · Chosen Vessel",
  born: "c. AD 5 (Tarsus in Cilicia)",
@@ -1961,7 +1961,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-matthew",
  byname: "The Evangelist",
- iconUrl: "/saints/icons/apostle-matthew.v2.jpg",
+ iconUrl: "/saints/icons/apostle-matthew.v3.jpg",
  name: "Holy Apostle and Evangelist Matthew",
  epithet: "Evangelist · Levi the Publican",
  born: "1st century (Galilee)",
@@ -2158,7 +2158,7 @@ export const SAINTS: Saint[] = [
  slug: "mary-magdalene",
  pronoun: "her",
  byname: "Equal-to-the-Apostles",
- iconUrl: "/saints/icons/mary-magdalene.v2.jpg",
+ iconUrl: "/saints/icons/mary-magdalene.v3.jpg",
  name: "St. Mary Magdalene",
  epithet: "Myrrhbearer · Equal-to-the-Apostles · Apostle to the Apostles",
  born: "1st century (Magdala on the Sea of Galilee)",
@@ -2408,7 +2408,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-jude",
  byname: "Thaddaeus, the Brother of James",
- iconUrl: "/saints/icons/apostle-jude.v2.jpg",
+ iconUrl: "/saints/icons/apostle-jude.v3.jpg",
  name: "Holy Apostle Jude",
  epithet: "Thaddaeus · Brother of James · Apostle to Armenia",
  born: "1st century (Galilee)",
@@ -2575,7 +2575,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "apostle-matthias",
  byname: "Numbered with the Eleven",
- iconUrl: "/saints/icons/apostle-matthias.v2.jpg",
+ iconUrl: "/saints/icons/apostle-matthias.v3.jpg",
  name: "Holy Apostle Matthias",
  epithet: "Successor to Judas Iscariot · One of the Seventy",
  born: "1st century (Bethlehem of Judaea, by tradition)",
@@ -3052,7 +3052,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "spyridon-of-trimythous",
  byname: "The Wonderworker",
- iconUrl: "/saints/icons/spyridon-of-trimythous.v2.jpg",
+ iconUrl: "/saints/icons/spyridon-of-trimythous.v3.jpg",
  name: "St. Spyridon of Trimythous",
  epithet: "Shepherd of Cyprus · Bishop of Trimythous · Wonderworker · Father of Nicaea",
  born: "c. 270 (Cyprus)",
@@ -4433,7 +4433,7 @@ export const SAINTS: Saint[] = [
     slug: "jerome-of-stridon",
     name: "St. Jerome",
     byname: "Jerome of Stridon",
-    iconUrl: "/saints/icons/jerome-of-stridon.v2.jpg",
+    iconUrl: "/saints/icons/jerome-of-stridon.v3.jpg",
     epithet: "Translator of the Scriptures · Ascetic of Bethlehem",
     born: "c. 347 (Stridon, Dalmatia)",
     reposed: "c. 420 (Bethlehem)",
@@ -5350,7 +5350,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "seven-sleepers-of-ephesus",
-    iconUrl: "/saints/icons/seven-sleepers-of-ephesus.jpg",
+    iconUrl: "/saints/icons/seven-sleepers-of-ephesus.v2.jpg",
     byname: "The Seven Youths of Ephesus",
     name: "The Seven Sleepers of Ephesus",
     epithet:

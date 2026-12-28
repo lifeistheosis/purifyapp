@@ -50,6 +50,15 @@ export const RECUT: Readonly<Record<string, string>> = {
   "florian-of-lorch.v2.jpg": "florian-of-lorch.v3.jpg",
   "arsenius-the-great.jpg": "arsenius-the-great.v2.jpg",
   "apostle-john.v2.jpg": "apostle-john.v3.jpg",
+  "jerome-of-stridon.v2.jpg": "jerome-of-stridon.v3.jpg",
+  "apostle-jude.v2.jpg": "apostle-jude.v3.jpg",
+  "apostle-paul.v2.jpg": "apostle-paul.v3.jpg",
+  "mary-magdalene.v2.jpg": "mary-magdalene.v3.jpg",
+  "seven-sleepers-of-ephesus.jpg": "seven-sleepers-of-ephesus.v2.jpg",
+  "apostle-matthias.v2.jpg": "apostle-matthias.v3.jpg",
+  "hilarion-the-great.jpg": "hilarion-the-great.v2.jpg",
+  "apostle-matthew.v2.jpg": "apostle-matthew.v3.jpg",
+  "spyridon-of-trimythous.v2.jpg": "spyridon-of-trimythous.v3.jpg",
   "theotokos.jpg": "theotokos.v2.jpg",
 };
 

@@ -1,0 +1,5 @@
+import { launch, his, sleep } from "./lib.mjs"; const b = await launch();
+for (const [ears, n, wait, second] of [[1, 3, 500, 0], [0, 3, 500, 0], [0, 2, 500, 0], [0, 3, 400, 0], [0, 3, 500, 4]]) { const a = await his(b, "/bible/john/1/", { wait: 2600 }); const { page, t } = a;
+  const v = await page.evaluate(([ears, n]) => { const e = document.getElementById(`v${n}`); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); if (ears) for (const k of ["touchstart", "touchend"]) window.addEventListener(k, () => {}, { capture: true, passive: true }); return { x: r.left + r.width / 2, y: r.top + 24, h: r.height, on: document.elementFromPoint(r.left + r.width / 2, r.top + 24)?.tagName }; }, [ears, n]); await sleep(wait);
+  for (const k of [0, 1]) { await t.down(v.x, v.y + k * second, true); await sleep(45); await t.up(0); if (!k) await sleep(120); } await sleep(700); console.log(`ears ${ears}, verse ${n} (${Math.round(v.h)} high, on ${v.on}), waited ${wait}, second ${second} lower:`, await page.evaluate((n) => localStorage.getItem(`purify:bible:john:1:${n}`), n)); await a.ctx.close(); }
+await b.close();

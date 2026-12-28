@@ -1,0 +1,54 @@
+// barover.mjs [only,...] : what stands over the bar, thing by thing, at his phone's measure and by touch: how far each of its buttons stands from the bar, whether the touch
+// lands on it, and the screen's foot as a picture. TAG=121 APP_OUT=... for the build before. IP=1: an iPhone of 393 by 852 with a foot of 34 (on an export from iphonebar.sh).
+import fs from "node:fs"; import { launch, his, life, sleep, go, PICS } from "./lib.mjs"; import { sheet } from "/home/user/checks/app.mjs";
+const tag = process.env.TAG ?? "new", IP = !!process.env.IP; const only = (process.argv[2] ?? "").split(",").filter(Boolean);
+const SIZE = IP ? { w: 393, h: 852, top: 59, foot: 34, iphone: 17 } : {}; const W = SIZE.w ?? +(process.env.W ?? 434), H = SIZE.h ?? +(process.env.H ?? 964), FOOT = SIZE.foot ?? +(process.env.FOOT ?? 24);
+const CART = { "purify:shop.cart": JSON.stringify([{ slug: "byzantine-three-beam-wall-cross", title: "Byzantine three-beam wall cross", priceCents: 100, currency: "usd", quantity: 2 }, { slug: "orthodox-cross-beanie", title: "Orthodox cross beanie", priceCents: 100, currency: "usd", quantity: 1 }]) };
+const tapOn = async (a, sel, wait = 900, nth = 0) => { const l = a.page.locator(sel).filter({ visible: true }).nth(nth); await l.waitFor({ timeout: 6000 }); await l.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await sleep(250); const q = await l.boundingBox(); await a.t.down(q.x + q.width / 2, q.y + q.height / 2); await sleep(50); await a.t.up(0); await sleep(wait); };
+const tab = (n) => `[data-tab-bar] li:nth-child(${n}) a`;
+const by = async (a, y) => { await a.page.evaluate((y) => scrollTo({ top: y === "end" ? 1e7 : y, behavior: "instant" }), y); await sleep(700); };
+const holdOn = async (a, sel) => { const l = a.page.locator(sel).filter({ visible: true }).first(); await l.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await sleep(400); const q = await l.evaluate((e) => { const r = e.getClientRects()[0]; return { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2 }; }); await a.t.down(q.x, q.y); await a.t.hold(700); await a.t.up(0); await sleep(1200); };
+const chant = async (a) => { await tapOn(a, "button[aria-label^='Play']", 2200); };
+const KEPT = life({ long: true });
+const JOBS = {
+  "player on Discover": [{}, "/chants/psalm-135/", async (a) => { await chant(a); await tapOn(a, tab(3), 2600); }],
+  "player on Prayers, drawn in": [{}, "/chants/psalm-135/", async (a) => { await chant(a); await tapOn(a, tab(4), 2600); await a.t.draw(210, 640, 212, 420, 420, 0); await sleep(1100); }],
+  "player on You, drawn in": [{ reader: "plus" }, "/chants/psalm-135/", async (a) => { await chant(a); await tapOn(a, tab(5), 2800); await a.t.draw(210, 640, 212, 420, 420, 0); await sleep(1100); }],
+  "a chant's own bar": [{}, "/chants/agni-parthene/", async (a) => { await by(a, 260); }],
+  "a chant playing": [{}, "/chants/agni-parthene/", async (a) => { await chant(a); }],
+  "pray with chant": [{}, "/prayers/morning/", async () => {}],
+  "the buying bar": [{}, "/shop/apparel/orthodox-cross-beanie/", async () => { await sleep(900); }],
+  "the cart": [{ store: { ...life(), ...CART } }, "/shop/cart/", async () => { await sleep(700); }],
+  "the cart in the shop's row": [{ store: { ...life(), ...CART } }, "/shop/", async () => { await sleep(700); }],
+  "write": [{ reader: "plus" }, "/journal/", async () => {}],
+  "undo": [{ store: KEPT }, "/saved/", async (a) => { const y = await a.page.evaluate(() => { const li = [...document.querySelectorAll("main li")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 30 && [...e.children].some((c) => getComputedStyle(c).touchAction === "pan-y"))[2]; li.scrollIntoView({ block: "center", behavior: "instant" }); const q = li.getBoundingClientRect(); return q.top + q.height / 2; }); await sleep(300); await a.t.draw(350, y, 130, y + 3, 520, 0); await sleep(900); }],
+  "a verse held": [{}, "/bible/john/3/", async (a) => { await holdOn(a, "#v7, [data-verse='7']"); }],
+  "a chapter's bar": [{}, "/bible/john/1/", async () => { await sleep(700); }],
+  "a psalm's dock": [{}, "/bible/psalms/1/", async (a) => { await sleep(700); const l = a.page.locator("button:has-text('Listen'), button[aria-label*='Listen']").filter({ visible: true }).first(); if (await l.count()) await tapOn(a, "button:has-text('Listen'), button[aria-label*='Listen']", 2600); }],
+  "a chapter read aloud": [{}, "/bible/john/3/", async (a) => { await tapOn(a, "button:has-text('Listen'), button[aria-label*='Listen']", 2600); }],
+  "a short word, over it": [{ reader: "plus" }, "/bible/john/3/", async (a) => { const q = await a.page.evaluate(() => { const e = document.querySelector("#v5, [data-verse='5']"); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getClientRects()[1] ?? e.getClientRects()[0]; return { x: r.left + Math.min(r.width / 2, 90), y: r.top + r.height / 2 }; }); await sleep(500); for (const k of [0, 1]) { await a.t.down(q.x, q.y); await sleep(40); await a.t.up(0); await sleep(k ? 700 : 110); } }],
+  "the profile's save strip": [{ reader: "plus" }, "/account/profile/edit/", async (a) => { await sleep(1500); const i = a.page.locator("main input").filter({ visible: true }).first(); await i.tap(); await i.fill("Anastasia of a longer name"); await sleep(400); await a.page.evaluate(() => document.activeElement?.blur()); await sleep(900); }],
+  "Theology's search": [{}, "/theology/", async () => {}],
+  "the rope": [{}, "/prayers/prayer-rope/", async () => {}],
+  "a saint's web": [{}, "/saints/nicholas-the-wonderworker/web/", async () => { await sleep(1500); }],
+  "the councils' map": [{}, "/councils/", async (a) => { await tapOn(a, "[data-tour=atlas]", 2400); }],
+  "a journey in History": [{}, "/history/conversion-of-kievan-rus/", async () => { await sleep(900); }],
+  "Plus's foot": [{}, "/premium/", async () => { await sleep(1200); }],
+  "today's readings": [{}, "/bible/", async (a) => { await tapOn(a, "[data-bible-readings] a", 3000); }],
+  "the EIKON Box's card": [{ reader: "pro", answers: { "/api/eikon-box/current": { eligible: true, drop: { id: "made-up", title: "January's box", periodMonth: "2027-01", status: "open", claimsOpenAt: null, claimsCloseAt: null, imageUrl: null, items: [] }, claim: null, savedAddress: null, suggestedAddress: null, box: null, waiting: 0 } } }, "/discover/", async () => { await sleep(1200); }],
+  "a life, with a chant on": [{}, "/chants/psalm-135/", async (a) => { await chant(a); await a.page.evaluate(() => window.next.router.push("/saints/basil-the-great/")); await sleep(3500); }],
+  "a Father's work": [{}, "/saints/basil-the-great/on-the-holy-spirit/", async (a) => { await by(a, 900); await a.t.draw(210, 400, 212, 520, 300, 0); await sleep(900); }],
+  "a field, the keyboard up": [{ reader: "plus" }, "/account/profile/edit/", async (a) => { await sleep(1500); const i = a.page.locator("main input").filter({ visible: true }).nth(1); await i.tap(); await a.page.evaluate(() => document.documentElement.setAttribute("data-keyboard", "up")); await sleep(900); }],
+  "the member's offer": [{}, "/account/", async () => { await sleep(900); }],
+  "chat": [{ reader: "catherine" }, "/community/", async () => { await sleep(1500); }],
+};
+const over = (page) => page.evaluate(() => { const nav = document.querySelector("[data-tab-bar]"); const N = nav?.getBoundingClientRect(); const S = nav && getComputedStyle(nav); const shown = nav && S.visibility !== "hidden" && +S.opacity > 0.5 && N.top < innerHeight - 10; const out = []; let under = 0;
+  for (const e of document.querySelectorAll("body *")) { const s = getComputedStyle(e); if (s.position !== "fixed" && s.position !== "sticky") continue; if (s.visibility === "hidden" || +s.opacity < 0.05) continue; if (nav && (e === nav || nav.contains(e) || e.contains(nav))) continue; const kids = [...e.querySelectorAll("a,button,input,textarea,[role=button],[role=slider]"), ...(e.matches("a,button") ? [e] : [])].filter((k) => k.getClientRects().length && getComputedStyle(k).visibility !== "hidden").map((k) => ({ k, r: k.getBoundingClientRect() })).filter(({ r }) => r.width > 6 && r.bottom > innerHeight - 260 && r.top < innerHeight && r.left < innerWidth && r.right > 0); if (!kids.length) continue;
+    const row = kids.map(({ k, r }) => { const x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = r.top + r.height / 2; const hit = y < innerHeight ? document.elementFromPoint(x, y) : null; const ok = hit ? k.contains(hit) || hit.contains(k) || (k.labels && [...k.labels].some((l) => l.contains(hit))) : false; const gap = (shown ? N.top : innerHeight) - r.bottom; if (shown && gap < -0.5 && getComputedStyle(k).pointerEvents !== "none") under++; return `${(k.getAttribute("aria-label") || k.textContent || k.placeholder || k.tagName).trim().replace(/\s+/g, " ").slice(0, 22)} ${Math.round(r.width)}x${Math.round(r.height)} gap ${gap.toFixed(1)}${ok ? "" : " NOT UNDER THE THUMB: " + (hit ? hit.tagName + "." + String(hit.className).slice(0, 40) : "outside")}`; });
+    const box = e.getBoundingClientRect(); const line = `[box ${Math.round(box.top)}..${Math.round(box.bottom)}] ` + row.slice(0, 6).join("; "); if (!out.some((o) => row.every((r) => o.includes(r)))) out.push(line); }
+  // The lowest words of the page itself that show, and whether the bar's top cuts one of them where the page has ended.
+  return { bar: shown ? `bar ${N.height.toFixed(0)} at ${N.top.toFixed(0)}` : "no bar", under, out }; });
+const names = Object.keys(JOBS).filter((n, i) => !only.length || only.includes(String(i)) || only.includes(n)); const b = await launch(); const q = names.map((n) => [Object.keys(JOBS).indexOf(n), n]); const lines = [], pics = [];
+await Promise.all([0, 1, 2].map(async () => { while (q.length) { const [i, n] = q.shift(); const [o, path, act] = JOBS[n]; let line = "", a; try { a = await his(b, path, { store: life(), scale: 1.5, ...SIZE, w: W, h: H, foot: FOOT, wait: 2300, ...o }); await act(a); const r = await over(a.page); line = `${r.under ? "NO " : "ok "} ${n}: ${r.bar} | ${r.out.join(" || ") || "nothing floats"}`; } catch (e) { line = `ERR ${n}: ${String(e).replace(/\s+/g, " ").slice(0, 170)}`; }
+  try { const f = `${PICS}/over-${tag}${IP ? "-ip" : ""}-${String(i).padStart(2, "0")}.png`; await a.page.screenshot({ path: f, clip: { x: 0, y: H - 420, width: W, height: 420 } }); pics[i] = [n, f]; } catch {} const th = (a?.said ?? []).filter((x) => x.startsWith("THROWN") && !x.includes("plugin is not implemented")); lines[i] = line.slice(0, 1100) + (th.length ? ` THROWN ${th[0].slice(0, 160)}` : ""); await a?.ctx.close(); } }));
+console.log(lines.filter(Boolean).map((l) => `${tag}${IP ? " iphone" : ""} ${l}`).join("\n")); await sheet(b, pics.filter(Boolean), `${PICS}/over-${tag}${IP ? "-ip" : ""}.png`, { cols: 7, w: 260, cap: 520 }); await b.close();

@@ -178,7 +178,7 @@ describe("a picture's own record", () => {
 
   it("says where the work is, for each one the first reading missed", () => {
     const says = new Map(records().map((one) => [one.file, one.says]));
-    for (const file of ["saints/icons/apostle-james-brother-of-the-lord.jpg", "covers/james.v1.jpg", "covers/mark.v1.jpg", "saints/icons/apostle-matthew.v2.jpg", "saints/icons/metrophanes-of-constantinople.jpg", "saints/icons/symeon-of-thessalonica.jpg"]) {
+    for (const file of ["saints/icons/apostle-james-brother-of-the-lord.jpg", "covers/james.v1.jpg", "covers/mark.v1.jpg", "saints/icons/apostle-matthew.v3.jpg", "saints/icons/metrophanes-of-constantinople.jpg", "saints/icons/symeon-of-thessalonica.jpg"]) {
       expect(says.get(file), file).toMatch(GREECE);
     }
     for (const file of ["saints/icons/prochorus-the-deacon.v2.jpg", "covers/johnPatmos.v1.jpg", "saints/icons/menas-of-egypt.jpg"]) expect(says.get(file), file).toMatch(ITALY);

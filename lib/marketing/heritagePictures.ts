@@ -102,7 +102,7 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   {
     named: "the Apostle Matthew (also the cover of his Gospel)",
     place: HILANDAR,
-    files: ["saints/icons/apostle-matthew.v2.jpg", "covers/authors/apostle-matthew.v1.jpg", "covers/share/authors/apostle-matthew.v1.jpg", "covers/matthew.v1.jpg"],
+    files: ["saints/icons/apostle-matthew.v3.jpg", "covers/authors/apostle-matthew.v1.jpg", "covers/share/authors/apostle-matthew.v1.jpg", "covers/matthew.v1.jpg"],
   },
   { named: "St Eutychius of Constantinople", place: HILANDAR, files: ["saints/icons/eutychius-of-constantinople.v2.jpg"] },
   { named: "St John Climacus", place: DIONYSIOU, files: ["saints/icons/john-climacus.jpg"] },

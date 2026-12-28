@@ -1,0 +1,2 @@
+// shotpage.mjs <page> <reader> <name> : one page as it opens, and the words of its buttons
+import { launch, his } from "./lib.mjs"; const b = await launch(); const a = await his(b, process.argv[2], { reader: process.argv[3] || null, wait: 2600 }); await a.shot(process.argv[4] ?? "page"); console.log(await a.page.evaluate(() => `${location.pathname} | ` + [...document.querySelectorAll("button, a[href]")].filter((e) => e.getClientRects().length).map((e) => (e.getAttribute("aria-label") || e.innerText).replace(/\s+/g, " ").slice(0, 40)).join(" | "))); await b.close();

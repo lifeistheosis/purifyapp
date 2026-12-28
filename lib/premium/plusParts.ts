@@ -60,7 +60,7 @@ export const PART_REFS = { ...TRY_CHAPTER, verse: 3, most: 4 } as const;
  * Magdalene's icon is in Clinton, Massachusetts, St Nicholas's in the
  * Kirillo-Belozersky monastery in Russia.
  */
-export const PART_COVERS: readonly string[] = ["mary-magdalene.v2.jpg", "nicholas-the-wonderworker.v2.jpg", "alexander-nevsky.jpg"];
+export const PART_COVERS: readonly string[] = ["mary-magdalene.v3.jpg", "nicholas-the-wonderworker.v2.jpg", "alexander-nevsky.jpg"];
 
 /**
  * Listen offline: the Prayer Rope Anthem as a saved recording's row, its own
