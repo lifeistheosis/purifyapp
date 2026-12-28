@@ -19,8 +19,8 @@ Kept by Updates' builder. Times are UTC.
 
 ## What waits for the end of his walk of 121
 
-The checker has seen `ba5b8fc83` and it holds. Since then two small things with no network are mended, at the Overseer's
-word: `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
+The app's code rests at `97050be13`: the checker has seen it on its own exports of both apps, and it holds (December 28,
+14:55 UTC). Its last two mends are in `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
 or the Overseer's word that the walk is done; then the one big export. Nothing else from the checker's "Can wait" goes into
 2.1, and Back to a long text's first part (`../gate-122.md`, 12) stays for after it (`../after.md`).
 
