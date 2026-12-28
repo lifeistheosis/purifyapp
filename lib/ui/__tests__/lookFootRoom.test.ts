@@ -56,7 +56,7 @@ describe("the foot's own lengths", () => {
     const android = /:root \{([^}]*--tab-bar-full[^}]*)\}\s*@supports \(-webkit-touch-callout: none\)/.exec(whole)![1];
     const three = (block: string) => ["--tab-bar-full", "--tab-bar-gap", "--tab-bar-took"].map((name) => px(block, name));
     expect(three(android)).toEqual([80, 6, 23]);
-    expect(three(iphone)).toEqual([65, 4, 0]);
+    expect(three(iphone)).toEqual([65, 4, 8]);
     expect(css.match(/--tab-bar-full: /g)).toHaveLength(2);
     expect(body("html.is-native")).toContain("--tab-bar-h: var(--tab-bar-full);");
     const tabBar = px(android, "--tab-bar-full");

@@ -73,14 +73,15 @@ describe("the saint's face on Today travels into his page", () => {
   });
 });
 
-describe("in the Android app the picture gives back what the taller tab bar took", () => {
-  // The bar grew from 57 to 80 (his word of 2026-12-28), and at 360 by 800 with three buttons it cut through the readings.
+describe("in the apps the picture gives back what the taller tab bar took", () => {
+  // The bar grew from 57 to 80, and to 65 on an iPhone (his word of 2026-12-28): at 360 by 800 with three buttons it cut
+  // through the readings, and at 375 by 667, the smallest iPhone, on an evening whose saint's name takes two lines.
   const WEEK = ':is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf';
 
-  it("as much as the bar grew, on Android alone", () => {
+  it("as much as the bar grew, on Android and on an iPhone", () => {
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-    expect(css).toMatch(/:root \{ --tab-bar-full: 80px;[^}]*--tab-bar-took: 23px; \} @supports \(-webkit-touch-callout: none\) \{ :root \{[^}]*--tab-bar-took: 0px; \} \}/);
-    expect(80 - 57).toBe(23);
+    expect(css).toMatch(/:root \{ --tab-bar-full: 80px;[^}]*--tab-bar-took: 23px; \} @supports \(-webkit-touch-callout: none\) \{ :root \{[^}]*--tab-bar-took: 8px; \} \}/);
+    expect([80 - 57, 65 - 57]).toEqual([23, 8]);
   });
 
   it("off its lower edge: the drawing itself keeps its size and its place", () => {

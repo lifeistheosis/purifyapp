@@ -326,14 +326,14 @@
 :root {
  --tab-bar-full: 80px;
  --tab-bar-gap: 6px;
- /* What it took of a first screen when it grew from 57: Today's picture gives it back (components/today/first-screen.css). */
+ /* What it took of a first screen when it grew from 57 (to 80, and to 65 on an iPhone): Today's picture gives it back (components/today/first-screen.css). */
  --tab-bar-took: 23px;
 }
 @supports (-webkit-touch-callout: none) {
  :root {
   --tab-bar-full: 65px;
   --tab-bar-gap: 4px;
-  --tab-bar-took: 0px;
+  --tab-bar-took: 8px;
  }
 }
 
@@ -1269,6 +1269,12 @@ body[data-bars-screen][data-bars-away] [data-tab-bar] {
   opacity var(--reader-away-duration) var(--reader-away-ease),
   transform var(--reader-away-duration) var(--reader-away-ease),
   visibility 0s linear var(--reader-away-duration);
+}
+/* Still with motion reduced: a reading screen wears data-bars-screen too, and these two stand after the reader's own
+   still rule above with the same weight, so the bar came back over 320ms there. */
+:where([data-motion="reduce"]) body[data-bars-screen] [data-tab-bar],
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-tab-bar] {
+ transition: none;
 }
 /* A page with a row of its own pinned under the bar keeps the bar (data-bars-away="foot", lib/ui/scrollAway.ts):
    without it the row hung in the air, the page passing above it. */

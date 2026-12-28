@@ -97,6 +97,18 @@ function subjectClasses(selector: string): string[] {
   return [...last.matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1]);
 }
 
+/**
+ * What the element a selector picks is named by: its classes and its attributes. A still rule is aimed at its classes,
+ * or, written for an element that has none, at its attributes (the tab bar is `[data-tab-bar]`: the bars' own rule of
+ * round 12 stood after its still one with the same weight, and with motion reduced it glided back for 320ms).
+ */
+function subjectNames(selector: string): { classes: string[]; all: string[] } {
+  const parts = selector.replace(/:where\([^)]*\)/g, " ").split(/\s*[\s>+~]\s*/).filter(Boolean);
+  const attributes = [...(parts[parts.length - 1] ?? "").replace(/:(is|not|has)\([^)]*\)?/g, "").matchAll(/\[([\w-]+)/g)].map((m) => m[1]);
+  const classes = subjectClasses(selector);
+  return { classes, all: [...classes, ...attributes] };
+}
+
 /** What a declaration sets moving: an animation, or the properties a transition carries. A duration alone moves nothing. */
 const familyOf = (prop: string) => (/^animation(-name)?$/.test(prop) ? "animation" : /^transition(-property)?$/.test(prop) ? "transition" : null);
 
@@ -145,11 +157,12 @@ describe("the stylesheet's still rules", () => {
     expect(stills.length).toBeGreaterThan(100);
     const losses: string[] = [];
     for (const move of moves) {
-      const classes = subjectClasses(move.selector);
-      // The still rules written for this element: aimed at its classes, of its kind.
+      const names = subjectNames(move.selector).all;
+      // The still rules written for this element: aimed at its classes, or at its attributes if it has none, of its kind.
       const aimed = stills.filter((s) => {
-        const own = subjectClasses(s.selector);
-        return s.family === move.family && own.length > 0 && own.every((c) => classes.includes(c));
+        const its = subjectNames(s.selector);
+        const own = its.classes.length ? its.classes : its.all;
+        return s.family === move.family && own.length > 0 && own.every((c) => names.includes(c));
       });
       if (!aimed.length) continue;
       const weight = weightOf(move.selector);

@@ -232,8 +232,14 @@ export function useLanding(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, owner, slug]);
 
+  // When the text opened: once for a text, and not anew at each step in it. A step back brings the browser's own place
+  // with it, and a reader who has touched the page is left there; asked anew, nobody had touched it since, and Back from
+  // the next chapter stood at the top (a council's document, and a Father's work on the website; 2026-12-28).
+  const since = useRef<{ text: string; at: number } | null>(null);
   useEffect(() => {
-    const opened = openedAt ?? performance.now();
+    const text = `${owner}/${slug}`;
+    if (since.current?.text !== text) since.current = { text, at: openedAt ?? performance.now() };
+    const opened = since.current.at;
     watchInput();
     const saved = loadPosition(owner, slug);
     const savedPlace: WorkPlace | null = saved ? { sectionN: saved.sectionN, paragraph: saved.paragraph } : null;

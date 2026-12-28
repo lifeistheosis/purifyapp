@@ -63,7 +63,7 @@
  object-fit: cover;
  object-position: 50% 30%;
 }
-/* In the Android app the picture gives back what the tab bar took, off its lower edge alone: the drawing keeps its size and
+/* In the apps the picture gives back what the tab bar took, off its lower edge alone: the drawing keeps its size and
    its place, so the readings under it stand where they stood against the bar. That near its end a drawing is darker than
    the page, so the cut is not seen; a stubbier phone, which cuts it higher up, has a short phone's fade (below). */
 @media (max-width: 1023.98px) {
