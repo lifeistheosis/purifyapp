@@ -11,7 +11,12 @@
 // on a page moves after it arrives, so what stands in for a picture stays when it cannot come.
 import { readFileSync } from "node:fs";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { EventPlate } from "@/components/history/EventPlate";
+import type { EventPicture } from "@/lib/history/media";
 
 /** The file's code without its comments, so words in a comment neither pass nor fail these. */
 function code(path: string): string {
@@ -44,8 +49,21 @@ describe("an event's plate stays as it opened when its picture cannot come (Gate
     // Preconditions: the stand-in the plate keeps.
     expect(plate).toContain("src={picture.preview}");
     expect(plate).toContain("relative aspect-[16/9] w-full");
-    expect(plate).toContain("style={{ width: wholePlateWidth(picture, tallest) }}");
+    expect(plate).toContain("style={{ width: wholePlateWidth(picture, tallest), aspectRatio: `${picture.width} / ${picture.height}` }}");
     expect(plate).toContain('arrived ? "opacity-100" : "opacity-0"');
+  });
+
+  it("the frame of a whole picture says its height, never the picture, which keeps no proportions once it has failed", () => {
+    // 2.1, the checker of 122: in the iPhone's engine (WebKit) /history/anthony-and-the-desert/ with no network stood 449px
+    // tall, then 9. An aspect-ratio on the picture itself is not enough: WebKitGTK 2.52 still drew the failed one square.
+    const picture = { src: "https://example.test/a.jpg", alt: "An icon", credit: "A credit", width: 915, height: 1200, shape: "whole" } as EventPicture;
+    const big = (html: string) => html.match(/<img [^>]*alt="An icon"[^>]*>/)?.[0] ?? "";
+    const whole = renderToStaticMarkup(createElement(EventPlate, { picture }));
+    expect(whole).toMatch(/<div class="relative overflow-hidden [^"]*" style="width:[^"]*;aspect-ratio:915 \/ 1200">/);
+    // In every shape the picture lies in its frame and gives it nothing.
+    for (const html of [whole, renderToStaticMarkup(createElement(EventPlate, { picture: { ...picture, shape: "wide" } as EventPicture })), renderToStaticMarkup(createElement(EventPlate, { picture, strip: "200px" }))]) {
+      expect(big(html)).toMatch(/class="absolute inset-0 h-full w-full object-(?:contain|cover) /);
+    }
   });
 });
 

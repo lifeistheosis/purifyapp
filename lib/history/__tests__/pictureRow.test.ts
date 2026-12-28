@@ -47,7 +47,7 @@ describe("an event's pictures, in one sideways row", () => {
     const plate = code("components/history/EventPlate.tsx");
     expect(plate).toContain("style={{ width: `min(100%, calc(${strip} * ${ratio.toFixed(4)}))` }}");
     expect(plate).toContain("style={{ height: strip }}");
-    expect(plate).toContain('? "absolute inset-0 h-full w-full object-contain"');
+    expect(plate).toMatch(/"absolute inset-0 h-full w-full",\s*!strip && picture\.shape === "wide" \? "object-cover" : "object-contain",/);
     expect(pictures).toContain('const STRIP_HEIGHT = "clamp(200px, 62vw, 460px)";');
   });
 });

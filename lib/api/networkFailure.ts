@@ -10,11 +10,14 @@
  * told "Failed to fetch". This lets a screen notice and say its own plain
  * line instead.
  *
+ * A read through the Supabase client puts the error's name before it: Orders
+ * said "TypeError: Failed to fetch" until 2.1 (postgrest-js, its own catch).
+ *
  * It matches the engines' fixed strings and nothing looser, so a message a
  * route wrote on purpose is never taken for one of them.
  */
 const NETWORK_FAILURE =
-  /^(failed to fetch|load failed|fetch failed|network request failed|networkerror when attempting to fetch resource\.?|the internet connection appears to be offline\.?|the network connection was lost\.?)$/i;
+  /^(?:(?:type|fetch)error: )?(failed to fetch|load failed|fetch failed|network request failed|networkerror when attempting to fetch resource\.?|the internet connection appears to be offline\.?|the network connection was lost\.?)$/i;
 
 export function isNetworkFailure(message: string | null | undefined): boolean {
   if (!message) return false;

@@ -17,18 +17,12 @@ Kept by Updates' builder. Times are UTC.
 | 6. The store's builds | **Both made and read,** December 28: Android 121 (`../build-121.md`, run 52203809064) and the iPhone's 42 (`../build-42.md`, run 52203931727, with App Store Connect). Google's three numbers in 121 are 48.9, 49.5 and 49.3, each over 25. **Neither goes to a store:** his walk of 121 found three things (row 7) |
 | 7. His walk of 121 | **Four words of his, all mended on the branch,** December 28: the sheet that lagged and jumped (`../sheet-pull/`), the next chapter that did not open under a thumb (`../pull-onward/`), the bottom bar bigger, then as tall as the other app's, with five new icons (note 65: 80 on Android, 65 on an iPhone; his yes at 05:58). And the fresh checker's first find, the patron saint's sheet that went in jerks (`../sheet-pull/`). Its next two, every slider in a sheet and the little bar of a saint's card, are mended after it, and two more: a verse held or tapped twice between two of its lines, and the bars that rose by the thumb's own roll (`thumbs.md`). And the garland of 2026 Christmas and Roses' pink rose stand whole on the taller bar again (note 65, `foot.jpg`). And three small ones more (`back-still-se.md`): Back from a long text's next part, the bar with motion reduced, Today on the smallest iPhone. These eight are in no export yet, for the last big one waits for the end of his walk. The app's code rests there but for what the checker and he find. One Android export, of `aa5499322`: 226.7 MB, 83.1 packed. Types 0, lint no error (27 old warnings), 19,915 unit tests passed since. **Next: the gate's walks and the fresh checker's word on that commit, then 122 and 43 at the Overseer's word.** No build is started before it And its last three (`low-and-ends.md`): a look's picture over the chants' player, the message field and the plans of Plus; the player's words with no network; a council's end |
 
-## The next round, when his walk of 121 is done
+## What waits for the end of his walk of 121
 
-The checker has seen `ba5b8fc83` and it holds. No app code before the checker's next find or the Overseer's word that the
-walk is done. Then, before the one big export, one small old thing goes along, if it stays a few lines: Orders with no
-network says "TypeError: Failed to fetch". It should say so in words the 21 catalogs already have, as the shop's other
-pages do. Nothing else from the checker's "Can wait" goes into 2.1, and Back to a long text's first part (`../gate-122.md`,
-12) stays for after it (`../after.md`).
-
-**Asked of the Overseer, December 28, 14:02 UTC:** the checker's find 13. On an iPhone with no network, a tall picture of
-an event in Orthodox History (`/history/anthony-and-the-desert/`) falls together to a strip of 9 px. So in 121. The mend is
-one line in `components/history/EventPlate.tsx`, the picture's own `aspect-ratio` on the "whole" shape, and a test. The
-builder's advice: take it along with Orders' words. Not built before the Overseer's word.
+The checker has seen `ba5b8fc83` and it holds. Since then two small things with no network are mended, at the Overseer's
+word: `no-network.md` (Orders' words, and an event's tall picture on an iPhone). No app code before the checker's next find
+or the Overseer's word that the walk is done; then the one big export. Nothing else from the checker's "Can wait" goes into
+2.1, and Back to a long text's first part (`../gate-122.md`, 12) stays for after it (`../after.md`).
 
 ## What was run on the named commit, and what was not
 

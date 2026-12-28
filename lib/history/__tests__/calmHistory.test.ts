@@ -305,10 +305,10 @@ describe("History's pictures", () => {
     // Under a step of the account, shorter, and as still (build 93 note 5).
     expect(wholePlateWidth({ width: 941, height: 1200 }, "200px")).toBe("min(100%, 941px, calc(200px * 941 / 1200))");
     const plate = code("components/history/EventPlate.tsx");
-    expect(plate).toContain("style={{ width: wholePlateWidth(picture, tallest) }}");
-    expect(plate).toContain('"relative block h-auto w-full"');
-    expect(plate).not.toMatch(/\bw-auto\b/);
-    // The picture's own width and height give its proportions before it comes.
+    // The frame gives the height too, by the picture's proportions; until 2.1 the picture did, and one that
+    // failed gave none in the iPhone's engine (lib/ui/__tests__/pictureStaysOffline.test.ts).
+    expect(plate).toContain("style={{ width: wholePlateWidth(picture, tallest), aspectRatio: `${picture.width} / ${picture.height}` }}");
+    expect(plate).not.toMatch(/\b[wh]-auto\b/);
     expect(plate).toContain("width={picture.width}");
     expect(plate).toContain("height={picture.height}");
     // A wide picture's frame was 16:9 from the start.
