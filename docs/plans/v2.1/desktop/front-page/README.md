@@ -1,6 +1,6 @@
 # The website's new front page, built (note 64)
 
-**State, December 27, 2026: built whole, and yes to the page as built.** Edgar, 06:55 UTC: "Yes to the front page". A fresh checker then said no until two things were mended (`check.md`, 08:30 UTC). They are mended here, with everything else on that list, and **the checker's second word is yes** (11:28 UTC). It waited for his priest's word and for Edgar's own yes for `main`; he gave that yes on December 28, ahead of the priest's word (below). No code of it is on the branch: it is `front-page.patch`, and `round.json` is the page's own round, over round 2. The design and its reasons are in `../../suggestions/notes/64-front-page-rest/`.
+**State, December 27, 2026: built whole, and yes to the page as built.** Edgar, 06:55 UTC: "Yes to the front page". A fresh checker then said no until two things were mended (`check.md`, 08:30 UTC). They are mended here, with everything else on that list, and **the checker's second word is yes** (11:28 UTC). It waited for his priest's word and for Edgar's own yes for `main`; he gave that yes on December 28, ahead of the priest's word (below). **It is on `main` since December 28, 01:20 UTC: `live.md`.** The patches here are its history. The design and its reasons are in `../../suggestions/notes/64-front-page-rest/`.
 
 | A phone | A tablet | A computer |
 |---|---|---|
@@ -24,7 +24,7 @@ Edgar looked at the website at 00:43 UTC and found the old page: "still showing 
 
 **Edgar's word for `main`, typed to the Overseer about 00:57 UTC on December 28: "Put it live".** It answers the question "Shall the new front page go live tonight, before your priest has read its lines about the Church?", so the page goes up first and his priest reads the lines after. A word the priest changes goes up by a push of its own, and so do the 20 translations.
 
-`round-live.json` makes the tree of this push, `a81de78fed5f`: `on-live.patch` (the same patch, cut again over what is live, so that any copy can lay it on) and `count.patch`. What the page takes out of the shared stylesheet (`lm-band`, `lm-ink-gold`) nothing else uses. Left before the push: a fresh checker's look at this tree.
+`round-live.json` makes the tree of this push, `a81de78fed5f`: `on-live.patch` (the same patch, cut again over what is live, so that any copy can lay it on) and `count.patch`. What the page takes out of the shared stylesheet (`lm-band`, `lm-ink-gold`) nothing else uses. A fresh checker looked at this very tree and said yes at 01:17 UTC (`check.md`, "Third look"); the push, and what was seen after it, is in `live.md`.
 
 ## What it is
 

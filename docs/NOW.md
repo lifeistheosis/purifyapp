@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-27, 22:24 UTC.
+One screen, rewritten when the state changes. The page before it: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-28, 01:32 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
@@ -24,11 +24,11 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. What is left for the website, and its days: `docs/plans/v2.1/desktop/README.md`, "The rounds".
 
-**Built, checked, and waiting for his priest:** the front page (`docs/plans/v2.1/desktop/front-page/`), then Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The new front page is live** at his word, before his priest had read its lines about the Church (`docs/plans/v2.1/desktop/front-page/live.md`): the priest's changes and 20 languages go up by a push of their own. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 84% on December 27, 19:10 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until both builds are cut, Updates' chat alone puts app code on it.
+Cards: `docs/roles/`. The week's limit: 84% on December 27, 19:10 UTC, his own reading, so what is left is 2.1's; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until both builds are cut, Updates' chat alone puts app code on it, and `main` is merged in only after that.
 
 What waits on him stands on his page; the last column is the rest.
 
@@ -46,7 +46,7 @@ Older things that waited on him: `docs/history/NOW-to-2026-12-25.md`.
 
 ## Live today
 
-- **Website:** main `64789f652` since 18:52 UTC on December 27 (`docs/plans/v2.1/desktop/last-part-live.md`; the way back is `419bd40d1`). All of 2.1 is in it; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `d59a14d04` since 01:29 UTC on December 28 (`docs/plans/v2.1/desktop/front-page/live.md`; the way back is `a7f94b281`). All of 2.1 is in it; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **The gate's walks** start by hand on this branch, with no helper branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 

@@ -40,7 +40,7 @@ His question, December 27, about 20:48 UTC: "Is there any other new screens or f
 | **Pray Together (49)** | December 26 | Drawn, a patch held | The largest: his priest, the privacy page, moderators |
 | "My saint is not here" (32) | December 26 | Drawn, a small patch held | One new column, at a typed yes; three lines in 21 languages |
 | Orthodox History (71 to 73, 76) | December 27 | Built whole | His priest, then a fresh checker |
-| The rest of the front page (64), the website alone | December 27 | Built, its checker's yes | His priest |
+| The rest of the front page (64), the website alone | December 27 | **On the website since December 28** (`desktop/front-page/live.md`) | His priest's word on its lines, then 20 languages |
 | A page for each day (44), the website alone | December 26 | Drawn, a patch held | His priest on the fasts; eight feasts' icons |
 | Why members leave (8), the leaderboard (36), his admin | December 26 | Drawn, patches held | New tables, each at a typed yes |
 | Orthodox and Catholic side by side, the Pope (22), the website alone | December 26 | Drawn | His priest, then a typed yes |

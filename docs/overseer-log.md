@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-28
 
+- 01:32 · Overseer · **The website's new front page is live** since 01:29 UTC (`d59a14d04`), at Ven's "Put it live". Seen at his own window's size, a phone, a tablet, in Arabic and in German, and used by mouse and by touch; 40 doors open, the apps in readers' hands get the same answers. Record: `front-page/live.md`. His priest's changes to its lines, with 20 languages, go up by a push of their own. `main` goes into the branch once both store builds are begun
+- 01:17 · Checker · Yes to that very tree (`front-page/check.md`, "Third look"). Three small things, none new: a thin line over the footer that stops one pixel early, one long Greek word, and a heading of the first-Liturgy page in German and Spanish
 - 00:57 · Ven · **"Put it live"**, typed here, to: "Shall the new front page go live tonight, before your priest has read its lines about the Church?" So the page goes up first, and his priest reads its lines after. The tree is `a81de78fed5f` (`front-page/round-live.json`); a fresh checker looks at it once, then the push
 - 00:55 · Overseer · The new front page stands on what is live: the build, 15 of 15 in a browser, and by eye at his own window's size, a phone, a tablet and in Arabic. One test's count is mended (30 accent words are left in the app, it wanted more). Left: a fresh checker's look, and Ven's word
 - 00:51 · Gate · The last short run on 2.1's commit `6e0d915f7`: 22 of 22 green (52194755828). The checker reads it now
