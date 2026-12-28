@@ -4,7 +4,7 @@ const { go, NATIVE_UA, serveLikeTheShell } = await import(new URL("../../../../s
 export const W = 407, H = 904;
 const OWN = "/opt/pw-browsers/chromium";
 export const launch = () => chromium.launch({ ...(existsSync(OWN) ? { executablePath: OWN } : {}), args: ["--enable-gpu-rasterization"] });
-export async function phone(b, web, { scale = 1, top = 40, foot = 20, page: path = "/today", keys = {}, w = W, h = H, before } = {}) {
+export async function phone(b, web, { scale = 1, top = 40, foot = 20, page: path = "/today/", keys = {}, w = W, h = H, before } = {}) {
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: "en-US", timezoneId: "America/New_York" });
   await serveLikeTheShell(c, web); if (before) await before(c);
   await c.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch {} window.androidBridge = { postMessage() {} }; window.Capacitor = { ...(window.Capacitor ?? {}), getPlatform: () => "android", isNativePlatform: () => true }; }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...keys });
