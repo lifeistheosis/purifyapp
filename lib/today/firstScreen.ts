@@ -31,9 +31,9 @@ export type FirstPicture = {
 
 export const HOUR_PICTURES: Readonly<Record<HourRuleId, FirstPicture>> = {
   // The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
-  morning: { src: "/today/morning.v1.webp", wide: "/today/morning-wide.v1.webp", wideRtl: "/today/morning-wide-rtl.v1.webp" },
+  morning: { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" },
   // The church is never turned: the lower bar of its cross slants one way.
-  evening: { src: "/today/evening.v1.webp", wide: "/today/evening-wide.v1.webp", wideRtl: "/today/evening-wide-rtl.v1.webp" },
+  evening: { src: "/today/evening.v2.webp", wide: "/today/evening-wide.v2.webp", wideRtl: "/today/evening-wide-rtl.v2.webp" },
 };
 
 /**

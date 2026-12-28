@@ -100,16 +100,7 @@ Over round 2 it goes on clean. Over the front page's patch and Orthodox History'
 
 ## The two pictures, larger
 
-They are 1024 wide, and on a sharp screen they are drawn over about twice that. Nothing here enlarges them. Wanted, of the very same pictures:
-
-| Now | Wanted |
-|---|---|
-| `docs/brand/art/mist/picked/onboarding-quiet.jpg`, 1024 by 765 | 2048 by 1530 |
-| `docs/brand/art/mist/picked/empty-offline.jpg`, 1024 by 1024 | 2048 by 2048 |
-
-For Edgar's Gemini, with the old picture: "Give me this exact picture again at twice the size, WIDTH by HEIGHT pixels, sharper, with nothing added, moved or changed."
-
-When they come: `node docs/plans/v2.1/desktop/today/pictures.mjs <the copy>/public/today <morning> <evening>`, then raise each file's version (v2) there and in `lib/today/firstScreen.ts`.
+Done on December 28, 2026, on our own machine: `docs/plans/v2.1/pictures/README.md`. The larger drawings are `docs/brand/art/mist/large/onboarding-quiet.webp` (2048 by 1530) and `empty-offline.webp` (2048 by 2048), and the six cuts are `v2`. To cut them again: `node docs/plans/v2.1/desktop/today/pictures.mjs <a folder>`, then copy over the ones that changed under a new version's name, there and in `lib/today/firstScreen.ts`.
 
 ## To run it again
 
