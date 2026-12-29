@@ -1,0 +1,2 @@
+// webonly.mjs : a browser for the website built here that can reach this machine and nothing else: every other address goes to a door that is shut, so no walk can ask, count or write anything outside.
+import { createRequire } from "node:module"; const { chromium } = createRequire(`${process.env.APP_TREE ?? "/home/user/app-new"}/package.json`)("playwright"); export const launch = () => chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox", "--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=localhost;127.0.0.1", "--disable-quic"] });
