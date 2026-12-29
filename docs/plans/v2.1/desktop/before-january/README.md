@@ -1,5 +1,7 @@
 # The website's last push before January 1
 
+**It did not go before January 1:** the week's limit was used up on December 29 (his word, 22:05 UTC). It goes on January 1 or after, at his typed word, and the letter a full day later. The checked tree stands as it is.
+
 **Its checker said yes** to this very tree at 05:13 UTC, December 29 (`check.md`). **It waits for** a "put it live" typed in the Overseer's chat; no word for it is given yet.
 
 **When:** December 30, after 13:00 UTC, in one push with whatever has its yes by then: the letter's saints without their red boxes (offered him 04:22 UTC, December 29) and January's fasts. Never near 11:00 UTC that day, when Keep Plus's letter goes out. It has to be live a full day before the letter of January 1, since a mailbox or our own cache may keep an old picture for a day under the same name, and before January 2 for the fasts.

@@ -4,6 +4,24 @@ Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in f
 
 **He asked for calm.** December 27, 16:07 UTC: "one this last push is done we calm down and archive chats". So until January 1 nothing new begins, no design, no build, no chat, but what 2.1 needs or he asks for himself; and a finished chat is closed once its hand-over is read and `get_session` shows nothing unpushed. Company's chat and "SSM" stay as they are. **December 29, 16:59 UTC:** "archive all other chats that aren't needed". Closed on it: the prayer's screen, the fasts, Posts, the old Saint Additions and the Overseer editor. Open are the Overseer, 2.1's builder, its checker, Company's and "SSM". A closed chat can be opened again.
 
+## He stopped at 99 percent
+
+December 29, 22:05 UTC: "we are at 99% weekly usage we will talk again soon." The limit starts anew on **January 1, 08:00 UTC**, and nothing of ours runs before that. His page had said 97 since 04:14 UTC, set by him, and the Overseer had not seen it: read `board/plan` at the start of each day.
+
+**What goes by itself:** Keep Plus's letter, December 30, 11:00 UTC. 2.1's note on the website, January 1.
+
+**His choice, told to him:** send Android 122 and iPhone 43 now, by his page of steps (the advice: the day holds, and the one thing lost is the card over Today's picture in a new reader's first week), or wait for a new pair. The sixteen pictures went to him as one file in the offered order: Today, St. Basil, Christ, the Greek, the Fathers, the book, the Calendar, the journal.
+
+**On January 1, in this order:**
+
+1. Ask him whether 122 and 43 are sent. **Sent:** what lies on the branch since `af89e2bbc` (the card's move, `66d9f23ce`), the card's new look at his yes, the camera's words and the fasts become 2.1.1, a version of its own. **Not sent:** the pair 123 and 44, by `docs/plans/v2.1/next-pair/README.md`, with the checker's yes.
+2. January's fasts on the website, at his priest's word and his typed yes: `round-with-fasts.json` in `docs/plans/v2.1/desktop/before-january/`. Question 3 is for January 2 and 3, the other two for January 5 and 6 and the Sunday letter of January 3.
+3. The website's push, at a new "put it live". The checked tree can go as it stands: it shows the card where it was. With the card moved it is a new tree, to be proved and checked.
+4. The letter of 2.1: a full day after that push, when a store serves 2.1, at his typed yes. Not on January 1.
+5. See that Keep Plus's letter went. Then his taps (`asks`), Google's form from his export, and the rows below.
+
+The builder and the checker rest and are not written to before that: each message wakes a chat and costs. The small tools for the live site, a build and Today's card: `docs/plans/v2.1/tools/`.
+
 ## Done
 
 - **The website, each push at his typed word.** December 27: `46d83cb2c`, `711110531`, `419bd40d1`, `64789f652` (with the migration for saved bookmarks), `a7f94b281` ("Send out all the fixes for the website and the app"). December 28: `d59a14d04`, the new front page ("Put it live"), and `dc16f3d95`, the mends of his walk ("push out the fixes to desktop if you have it"). What was seen: the `*live.md` papers in `docs/plans/v2.1/desktop/` and `docs/plans/v2.1/with-everything/website-live.md`. **Every yes for `main` is used up.**

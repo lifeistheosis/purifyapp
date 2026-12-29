@@ -1,0 +1,13 @@
+import { launch, phone } from "/home/user/purifyapp/docs/plans/v2.1/sheet-pull/lib.mjs";
+import { checkMock, printMockCheck, PALETTES } from "/home/user/purifyapp/scripts/mock-check.mjs";
+const { place, DAYS, WEB, keys } = await import("./card.mjs");
+const [day] = process.argv.slice(2);
+const b = await launch();
+const { c, page } = await phone(b, WEB, { scale: 2, page: "/today/", keys });
+await place(page, DAYS[day]);
+await page.screenshot({ path: `try/final-${day}-open.png` });
+await page.evaluate(() => { const y = document.querySelector("#wslot").getBoundingClientRect().top; document.scrollingElement.scrollTo(0, y - 420); });
+await page.waitForTimeout(700);
+await page.screenshot({ path: `try/final-${day}-down.png` });
+if (process.env.CHECK) printMockCheck(await checkMock(page, "#wslot", { pixels: true, palettes: PALETTES.slice(0, 1) }), `card ${day}`);
+await b.close();

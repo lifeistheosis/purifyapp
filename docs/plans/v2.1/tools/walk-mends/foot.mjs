@@ -1,0 +1,7 @@
+// foot.mjs: what stands at the foot of Evening prayers on a computer, 1 to 9 seconds after it opens, live and on the version before (none left: the built one)
+import { createRequire } from "node:module";
+const { chromium } = createRequire("/home/user/purifyapp/")("playwright");
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: "America/New_York" }); await ctx.route("**/api/track**", (r) => r.abort());
+const p = await ctx.newPage(); await p.goto("https://purifyapp.net/prayers/evening", { waitUntil: "load" });
+for (const s of [1, 2, 4, 7, 9]) { await p.waitForTimeout(s === 1 ? 1000 : s === 9 ? 2000 : s === 7 ? 3000 : s === 4 ? 2000 : 1000); console.log(s, "s", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.position === "fixed" && r.width > 60 && r.height > 20 && r.top > 600 && r.top < 900 && c.visibility !== "hidden"; }).map((e) => [e.className?.toString().slice(0, 60), (e.innerText ?? "").replace(/\s+/g, " ").slice(0, 90), "opacity " + getComputedStyle(e).opacity, Math.round(e.getBoundingClientRect().top)].join(" / ")).slice(0, 4)))); }
+await p.screenshot({ path: "/tmp/claude-0/s/087708310585/scratchpad/walk-mends/live/evening-later.png" }); await b.close();

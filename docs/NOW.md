@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 17:10 UTC.
+One screen, rewritten when the state changes. 2026-12-29, 22:15 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -13,10 +13,10 @@ One screen, rewritten when the state changes. 2026-12-29, 17:10 UTC.
 | By | What | Whose |
 |---|---|---|
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
-| Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then they ride in the new pair | His |
+| Jan 1 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first, before January 2 | His |
 | Dec 28 | Chant letters, sent. 2.1 does not wait for a chant | His |
-| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 84, finds 1 to 24 (`docs/plans/v2.1/gate-122.md`). **Android 122 and iPhone 43 are made and with him,** from `af89e2bbc` (`docs/plans/v2.1/build-122.md`, `build-43.md`), by his yes and the checker's. **His walk of 122 (note 85): no card over Today's picture, and a new look for that card (`docs/plans/v2.1/start-card/`). So a new pair, Android 123 and iPhone 44, goes to the stores.** 119 and 41: the safety net | Updates |
-| Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`) and taps the pictures and words. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits by December 30, by his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Him |
+| Now | **The week's limit stands at 99% (his word): all of ours rests until January 1, 08:00 UTC.** What comes then, in order: `docs/handoffs/overseer.md`, "He stopped at 99 percent". Android 122 and iPhone 43 are with him, checked (`docs/plans/v2.1/build-122.md`, `build-43.md`). The advice to him: send both now; the first week's card (note 85, `docs/plans/v2.1/start-card/`) comes with the update after. If he waits, 123 and 44 are made on January 1. 119 and 41: the safety net | Him |
+| Dec 30 | If he sends: the seven things of `docs/PHONE-WALK.md`, then his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`). Google's form waits for January | Him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
@@ -24,11 +24,11 @@ One screen, rewritten when the state changes. 2026-12-29, 17:10 UTC.
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**The website's next push:** December 30, at his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The website's next push:** January 1, at his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 84% on December 27, by his own reading; it starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until 2.1 is with the stores, Updates' chats alone put app code on it, and `main` is merged in only after that.
+Cards: `docs/roles/`. The week's limit starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until 2.1 is with the stores, Updates' chats alone put app code on it, and `main` is merged in only after that.
 
 What waits on him stands on his page; the last column is the rest.
 

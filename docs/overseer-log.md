@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 22:05 · Ven, in the chat · "we are at 99% weekly usage we will talk again soon."
+- 22:10 · Overseer · Everything rests until January 1, 08:00 UTC, when the week starts anew. The advice to Ven changes: send Android 122 and iPhone 43 now, so that January 1 holds, and the first week's card comes with the update after. What comes in January, in order: `docs/handoffs/overseer.md`, "He stopped at 99 percent". His page had said 97 since 04:14 UTC and the Overseer had missed it.
 - 16:58 · Updates' builder · Done: Today opens with its picture on every day, and the first week's card stands under the readings, in the apps and on the website (`66d9f23ce`). Types, tests, lint and the website's build pass; no app build yet. The Overseer read the change and looked at Today at his phone's size: right.
 - 16:59 · Ven, in the chat · "archive all other chats that aren't needed".
 - 17:08 · Overseer · Closed: the prayer's screen, the fasts, Posts, the old Saint Additions and the Overseer editor. Each one's open points are in its section's hand-over, and nothing was unsaved. Open: the Overseer, 2.1's builder and its checker (the new pair), Company's (its notes stand nowhere else) and "SSM" (as he asked).
