@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 03:58 · Updates' builder · The words for Apple's reviewers are written (`docs/plans/v2.1/review-notes.md`, 3,415 bytes of 4,000): 2.1 asks nothing new of either store, and no answer in the privacy forms has changed. The iPhone's own questions for the camera and the photos name the wrong uses, as in 2.0.
+- 03:59 · Overseer · Read and put behind their Copy button on Ven's page of steps. The two sentences go into the next pair if January's fasts make one (`docs/plans/v2.1/next-pair/`); a Report button on shop reviews is for after 2.1.
+- 03:58 · Updates' builder · The words for Apple's reviewers are written (`docs/plans/v2.1/review-notes.md`, 3,415 bytes of 4,000): 2.1 asks nothing new of either store, and no answer in the privacy forms has changed. The iPhone's own questions for the camera and the photos name the wrong uses, as in 2.0.
+- 04:01 · Overseer · Read and put behind their Copy button on Ven's page of steps. The two sentences go into the next pair if January's fasts make one (`docs/plans/v2.1/next-pair/`); a Report button on shop reviews is for after 2.1.
 - 03:41 · Overseer · The website's tree went to the checker of 122, who built none of it, with six things to look at; its word goes into `docs/plans/v2.1/desktop/before-january/check.md`.
 - 03:45 · Overseer · What stands in both stores' privacy forms today was read from their own public pages: Google shows 6 kinds of 17, Apple 7 of 17. Google takes its form from a file, so ours is filled in by `docs/plans/v2.1/store-forms/google.mjs` once Ven drops his own export into the chat. Tried on Google's own sample.
 - 03:47 · Overseer · The App Store's subtitle today is "Orthodox prayer and Scripture", not the one in our old paper: the ask on Ven's page was wrong and is mended, and he was told. Our description there has about five old lines (the prayer wall among them): to Posts. The words for Apple's reviewers: to Updates.

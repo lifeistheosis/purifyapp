@@ -55,9 +55,9 @@ One doubt in it is gone: the iPhone build does sell Plus. Its key is in the file
 ## His to weigh, before he pastes
 
 1. **Prayer campaigns are in the build and closed.** Apple's rule 2.5.19 forbids a "dormant" feature. 2.0 had them the same way and was let through; what Apple was told then is not known here. I would name them, as the block does. The other way is to open them on the website first; then that line goes, and the words of part B in `docs/app-store-review-notes.md` come back.
-2. **The iPhone's own question for the camera and the photos is not true.** It says "to attach to a prayer campaign or a post". The app uses them for a profile and for a picture behind a verse. 2.0 says the same. Only a new build can mend it (`ios/App/App/Info.plist`), so it should go into 44, if 44 is made.
+2. **The iPhone's own question for the camera and the photos is not true.** It says "to attach to a prayer campaign or a post". The app uses them for a profile and for a picture behind a verse. 2.0 says the same. Only a new build can mend it (`ios/App/App/Info.plist`): held for the next pair (`next-pair/README.md`).
 3. **Reviews in the shop have no Report button.** Rule 1.2 asks for one on what readers write. The block says nothing untrue; if Apple asks, it is a small thing for the next build.
-4. **The EIKON Box is a physical thing paid through Apple.** Rule 3.1.3(e) wants physical goods paid outside of it. Pro has been sold so since 1.8. Said plainly it may bring a question; kept quiet it would be worse.
+4. **The sentence on the EIKON Box** stays as it stands. The Overseer tells him why in the chat.
 
 ## What went out of the old block, and why
 

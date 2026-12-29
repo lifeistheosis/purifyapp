@@ -130,7 +130,8 @@ const PARTS = [
       {
         id: "a-review",
         title: "Tell Apple's reviewers what is in it",
-        body: `<p><b>App Review Information</b>, <b>Notes</b>. The sign-in for them stays as it was for 2.0. Fill in the last line: your iPhone and its system.</p>${TEXTS.review ? copy("review", "the notes") : later("The text")}`,
+        body: `<p><b>App Review Information</b>, <b>Notes</b>. The sign-in for them stays as it was for 2.0. Fill in the last line: your iPhone and its system.</p>${TEXTS.review ? copy("review", "the notes") : later("The text")}
+<p class="note">One sentence in it names the EIKON Box. Leave it in. Apple's own rule wants things we post to be paid outside the App Store, so it may bring a question. Hiding it would be worse.</p>`,
       },
       {
         id: "a-day",
