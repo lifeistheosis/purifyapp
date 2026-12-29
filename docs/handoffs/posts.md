@@ -17,12 +17,16 @@
 - **The words and the email:** maybe. "wait till everything is done this will be one of the last steps before we send out the new builds". Nothing in them changes until the final build stands.
 - **The stores:** both, on January 1.
 - **December 28, about 19:03 UTC, on his page:** yes to new store pictures, in the same design and with the same lines; yes to the six story cards; maybe, without a word, to the trailer, so nothing of it is rendered.
+- **December 29, 04:14 UTC, on his page:** yes to the App Store's new subtitle. Maybe, without a word, to the sixteen pictures, the six cards, the words for both stores and the letter of January 1. None of the four holds up 2.1. The Overseer offered him the two changes below, each drawn before and after.
 
 ## Open, in order
 
 | By | What | Whose |
 |---|---|---|
-| Dec 29 | He looks at three things: the App Store's sixteen (`docs/plans/v2.1/store/sheet.jpg`), the words (`docs/plans/v2.1/email-pictures/words.jpg`) and the letter (`letter.jpg` beside it). The six cards have his yes to the look (`docs/brand/kit/cards/2.1/sheet.jpg`). The Overseer shows them | Him |
+| His tap | **The two long texts for the stores,** 17 lines changed: `docs/plans/v2.1/store/description.md`. His page of steps holds both. Google's goes in with the release, not before | Him |
+| His yes | **The App Store pictures in a new order,** since search shows the first three and today they are three pages of text: 01 Today, 06 St. Basil, 05 Christ (Prayers), 02 the Greek, 03 the Fathers, 08 On the Incarnation, 07 the Calendar, 04 the journal. For the iPhone and the iPad alike. To do: give the files their new numbers in `docs/plans/v2.1/store/make.mjs` and on the sheet. No picture is taken again | Posts |
+| His yes | **The saints' picture without its red outline and the word New,** on the card and in the letter. The app draws both itself, and only for a reader who knew Purify before 2.1: so it is taken as a new reader sees it (`docs/plans/v2.1/email-pictures/shots.mjs`, `saints`), never painted over. **Still to find:** where the six prophets stand together then, since a new reader has no New list and the prophets have no group. Then draw the card and make `letter.patch` again | Posts |
+| His word | **The trailer:** his Maybe of December 28, without a word. The plan, ten stills and the code that draws them stand in `docs/plans/promo-edits/edit-9/`. Nothing is rendered before his yes. The sound is his, goes in last, and is never in the repository | Him, then Posts |
 | Dec 30, morning | He puts the sixteen, from 01 to 08, and the App Store's texts in App Store Connect, and Google Play's in Play Console, all from his page "Send 2.1 to the stores". The App Store shows the old pictures in a mixed order today, so he looks at the order before he sends. **He copies the words from `docs/plans/v2.1/drop.md` on the branch:** Admin, Drop shows the older ones until the website's next push | Him |
 | Before Jan 1 | The letter's patch goes up with the website: `docs/plans/v2.1/desktop/next-push.md`. A letter sent before that is the old one, with the invitation as a point and Sunday, January 3 on its picture | The Overseer |
 | After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
@@ -38,4 +42,5 @@
 - **The prayer rope does not keep its count** once a reader leaves the page. Never write that it keeps your place.
 - **The drafts of `lib/drop/compose.ts`** say a point's name twice when its short line is its name. Read each draft. To be fixed after the build.
 - **St. James is in no picture:** who holds his icon is not on record, and it may be Greece.
+- **The new pair (Android 123, iPhone 44) moves nothing in the sixteen,** by reading its change (`66d9f23c`): it touches Today only where the first week's card stands, and picture 01 shows none. They were not taken again.
 - **The store pictures in use** (`docs/plans/v1.9/store/`) still show the old Calendar, and stay until he puts 2.1's in.
