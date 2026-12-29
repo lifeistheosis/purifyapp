@@ -282,10 +282,12 @@ The same commit with the mends of finds 23 and 24 (`36f71fbcc`, `e005a0f42`) and
 | Twenty kinds of sheet at 393 by 852 and at 375 by 667 | `checks/wksheets.mjs`, each looked at | each stands on the screen's foot. The council's peek keeps its picture's place now with no network (13) | yes |
 | Every kind of page switch and Back, the bar's five, the very first tap | `checks/wkturn.mjs`, `checks/wkback.mjs`, `checks/wkfirsttap.mjs` | as in part 7. Theology comes back 20 px further down, for a line has come above the tile: the tile itself stands where the thumb left it, to a tenth of a pixel | yes |
 | The end of On the Mortality and of the canons of Ancyra, rolls of 0, 4 and 8; a new reader's first steps; 108 pages | `checks/wkends.mjs`, `checks/wksteps.mjs`, `checks/wklook.mjs`, each looked at | as in part 7; nothing wider than the screen, nothing thrown but the network's pictures | yes |
+| With the app's motion off: the evening prayers' page, the day's list and the Hours, every control tapped, the prayer's own screen opened and closed | the gate's movement walk with `--reduced`, `checks/ingate.sh` | 51 tapped, none failed, nothing moves that should be still | yes |
 | What each app weighs | the two exports beside 121's | 228 MB beside 227, nine files fewer | yes |
 
 ## Can wait
 
+- The Calendar's square of today, on a tablet held wide and on a computer (from 1024 wide): its ring is lighter along its right side and its foot than along the other two, for a border nobody gave a colour lies under it there (`components/calendar/CalendarCell.tsx`, `border-r border-b`). So in 121.
 - The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.
 - A row swept away (Saved, the journal, the bell) and the calendar's month: a quick push of 60 to 90 px goes when the thumb lifts still, and springs back when it rolls 4 px. The code is 2.0's.
 - One's own prayers: a prayer held at the screen's edge does not bring the list along, so a long list is moved in two goes. The code is 2.0's.
