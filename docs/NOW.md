@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 03:06 UTC.
+One screen, rewritten when the state changes. 2026-12-29, 03:51 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -16,7 +16,7 @@ One screen, rewritten when the state changes. 2026-12-29, 03:06 UTC.
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 does not wait for a chant | His |
 | Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82, finds 1 to 22 (`docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84), his pick "C", is on. **Android 122 and iPhone 43 are made and with him,** from `af89e2bbc` (`docs/plans/v2.1/build-122.md`, `build-43.md`), by his yes of 05:58 UTC and the checker's. **They are the pair for the stores.** 119 and 41: the safety net | Updates |
-| Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`). 2.1's pictures and words from it. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning | Posts and him |
+| Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`) and taps the pictures and words. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning, by his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
@@ -24,7 +24,7 @@ One screen, rewritten when the state changes. 2026-12-29, 03:06 UTC.
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**What the website's next push carries:** `docs/plans/v2.1/desktop/next-push.md`. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The website's next push:** proved, with its checker, then his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 

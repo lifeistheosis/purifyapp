@@ -1,0 +1,8 @@
+{
+  "what": "The same tree with January's fasts, once his priest's word and his own typed yes are both here (docs/plans/v2.1/theophany-fast/README.md). Questions 1 and 2 are january-5-and-6.patch, question 3 is december-20-to-24.patch. A no to one leaves its patch out.",
+  "over": "docs/plans/v2.1/desktop/before-january/round.json",
+  "of": [
+    "docs/plans/v2.1/theophany-fast/january-5-and-6.patch",
+    "docs/plans/v2.1/theophany-fast/december-20-to-24.patch"
+  ]
+}

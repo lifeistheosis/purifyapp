@@ -4,6 +4,14 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 03:41 · Overseer · The website's tree went to the checker of 122, who built none of it, with six things to look at; its word goes into `docs/plans/v2.1/desktop/before-january/check.md`.
+- 03:45 · Overseer · What stands in both stores' privacy forms today was read from their own public pages: Google shows 6 kinds of 17, Apple 7 of 17. Google takes its form from a file, so ours is filled in by `docs/plans/v2.1/store-forms/google.mjs` once Ven drops his own export into the chat. Tried on Google's own sample.
+- 03:47 · Overseer · The App Store's subtitle today is "Orthodox prayer and Scripture", not the one in our old paper: the ask on Ven's page was wrong and is mended, and he was told. Our description there has about five old lines (the prayer wall among them): to Posts. The words for Apple's reviewers: to Updates.
+- 03:49 · Overseer · Ven's steps for sending 2.1 stand on one private page, made by `docs/plans/v2.1/store-forms/steps.mjs`; to be made again when the reviewers' words, the description or a new pair come.
+- 03:38 · Overseer · The website's tree `286bb6519` is proved: private, page dates, apps-compat, lint, types, 20,096 tests, the website's build. The checker of 122 looks at it next, once its own quiet walks are through.
+- 03:27 · Updates' checker · The two built files held against what was walked: the same. The EIKON Box, on in the stores' builds alone and walked by nobody before, was walked on the built file: right, with two small old things for after 2.1 (`docs/plans/v2.1/gate-122.md`, part 13).
+- 03:27 · Updates · The card for less motion keeps off a prayer: a patch for the website's next push (`docs/plans/v2.1/desktop/motion-notice.patch`).
+- 03:32 · Overseer · The website's last push before January 1 is laid as one tree, with a second one for January's fasts (`docs/plans/v2.1/desktop/before-january/README.md`). It waits for its proof, its checker and his typed word.
 - 03:10 · Posts · 2.1's words, letter, cards and the App Store's sixteen pictures (full colour now) are ready from the final app. The letter waits as one patch for the website's next push (`docs/plans/v2.1/email-pictures/README.md`).
 - 03:11 · Overseer · All of it looked at and put on his page as taps: `store-pictures-look`, `cards-2-1`, `words-2-1`, `email-2-1`, and note 38 as `subtitle-2-1`. A yes there sends and posts nothing.
 - 03:06 · Overseer · The pictures' chat is closed: its work is in both builds and its page is `docs/plans/v2.1/pictures/README.md`.
