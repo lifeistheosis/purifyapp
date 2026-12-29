@@ -1,0 +1,27 @@
+{
+  "what": "The answers of ../store-forms.md for Google Play's Data safety form, in the ids of Google's own file. The answers are Edgar's.",
+  "top": {
+    "PSL_DATA_COLLECTION_COLLECTS_PERSONAL_DATA": true,
+    "PSL_DATA_COLLECTION_ENCRYPTED_IN_TRANSIT": true,
+    "PSL_DATA_COLLECTION_USER_REQUEST_DELETE": true
+  },
+  "kinds": {
+    "PSL_APPROX_LOCATION": { "name": "Approximate location", "required": true, "why": ["PSL_ANALYTICS"] },
+    "PSL_NAME": { "name": "Name", "required": false, "why": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"] },
+    "PSL_EMAIL": { "name": "Email address", "required": false, "why": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT", "PSL_DEVELOPER_COMMUNICATIONS", "PSL_ADVERTISING"] },
+    "PSL_USER_ACCOUNT": { "name": "User IDs", "required": false, "why": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"] },
+    "PSL_ADDRESS": { "name": "Address", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_PHONE": { "name": "Phone number", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_POLITICAL_RELIGIOUS": { "name": "Political or religious beliefs", "required": false, "why": ["PSL_APP_FUNCTIONALITY", "PSL_PERSONALIZATION", "PSL_ANALYTICS"] },
+    "PSL_PURCHASE_HISTORY": { "name": "Purchase history", "required": false, "why": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"] },
+    "PSL_OTHER_MESSAGES": { "name": "Other in-app messages", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_PHOTOS": { "name": "Photos", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_USER_INTERACTION": { "name": "App interactions", "required": true, "why": ["PSL_ANALYTICS", "PSL_APP_FUNCTIONALITY", "PSL_PERSONALIZATION"] },
+    "PSL_IN_APP_SEARCH_HISTORY": { "name": "In-app search history", "required": true, "why": ["PSL_ANALYTICS"] },
+    "PSL_USER_GENERATED_CONTENT": { "name": "Other user-generated content", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_OTHER_APP_ACTIVITY": { "name": "Other actions", "required": false, "why": ["PSL_APP_FUNCTIONALITY"] },
+    "PSL_CRASH_LOGS": { "name": "Crash logs", "required": true, "why": ["PSL_ANALYTICS", "PSL_APP_FUNCTIONALITY"] },
+    "PSL_PERFORMANCE_DIAGNOSTICS": { "name": "Diagnostics", "required": true, "why": ["PSL_ANALYTICS", "PSL_APP_FUNCTIONALITY"] },
+    "PSL_DEVICE_ID": { "name": "Device or other IDs", "required": true, "why": ["PSL_APP_FUNCTIONALITY", "PSL_ANALYTICS", "PSL_FRAUD_PREVENTION_SECURITY"] }
+  }
+}

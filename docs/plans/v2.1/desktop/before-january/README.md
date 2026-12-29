@@ -4,6 +4,8 @@
 
 **The tree:** `286bb65192699537f7f5bfd0b69082997cb6b548`, made by `round.json` over the live website (`dc16f3d95`): the branch at `53d40055c`, whose app code is the store builds' own (`af89e2bbc`), the front page of December 28 with its days, and three patches. Laid out in a folder of its own with `node --no-warnings scripts/overseer/round.mjs docs/plans/v2.1/desktop/before-january/round.json --at <folder>`.
 
+**Proved** on December 29, 03:38 UTC, by `scripts/overseer/prove.mjs` in that folder, every check yes: private, page dates, every store build in readers' hands still served, lint, types, 20,096 tests, the website's build. Its checker is the checker of 122, who built none of it; asked at 03:41 UTC, its word goes into `check.md` beside this page.
+
 **With January's fasts:** `round-with-fasts.json`, the same tree and their two held patches. They lie on it clean (December 29, 03:31 UTC). A no to one of the three questions leaves its patch out (`../../theophany-fast/README.md`).
 
 ## What a visitor meets that is new
