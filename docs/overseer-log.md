@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 01:55 · Updates · The note's two lines (`10d3689cc`) and the last two soft lights off (`af89e2bbc`) are on the branch: 20,045 unit tests pass, nothing moved by a pixel outside the band and the square.
+- 01:55 · Overseer · The commit for Android 122 and iPhone 43 is `af89e2bbc` now. The 28 walks of Today, the Calendar and What's new run on it (52428927682); then the checker's word.
 - 01:33 · Ven · "Take both off", to "Shall I take the last two soft lights off as well, on Today and in the Calendar?", with the picture. Typed in this chat. Updates' builder makes it a small commit of its own on top of the note's two lines; the last of the two is the pair's commit.
 - 01:26 · Ven · "Yes, both lines", to "Shall What's new in 2.1 get the two new lines I showed you?" Typed in this chat. Updates' builder puts exactly those two in, as a small commit of words on top; it becomes the pair's.
 - 01:07 · Overseer · The short run on the pair's commit `eb5814392` is through (52418231428): 23 walks, 610 controls tapped, none failed. The two odd lines of the run before did not come back. The checker's word is all that is left before Android 122 and iPhone 43.
