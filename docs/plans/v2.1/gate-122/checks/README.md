@@ -53,6 +53,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `stepshot.mjs <lang> <steps> [letters]` | The first steps walked to the named ones, a picture of each as it opens and after a thumb has drawn it up |
 | `intree.sh`, `looks-m4.sh` | A walk of the repository run from inside its own tree; the looks at every size, one after another |
 | `underfoot-plus.mjs`, `pricelook.mjs` | `underfoot.mjs` for a member, in the shop's messages and the plans; the plans' page at its top, middle and end on a look |
+| `tap3.mjs <name> <times>` | How long a tap on Today, Discover and the Bible takes to bring its page, five times each, for one export after another |
+| `tour5.mjs <tag> '{"w":..,"h":..}'`, `miss.mjs <export> <tree>`, `ask404.mjs`, `readevery.py` | The tour of what is new to its end at one phone's size; pictures and pages an export links to and does not hold; an address that is not there; the reader of `every122.mjs` |
+| `ctl.mjs` | Every button of a prayer's page and of the prayer, so that the new screen can be held against 121's page |
 | `livetap.mjs`, `bartap2.mjs` | A tap on the live website, four times slower, as it is and with the four slow style rules out; the bar's five taps, timed (`bartap.mjs` with its two blind spots mended) |
 | `every122.mjs`, `stepfeet.mjs` | The last checker's `every2.mjs` and `stepfeet.mjs`, with a word for which app (`IP=1`) and his own phone among the others |
 | `first.mjs`, `controls.mjs`, `first-move.mjs`, `btns.mjs`, `before.mjs`, `queue5.sh`, `queue6.sh`, `queue7.sh` | Small looks, and the queues that ran them one after another |
@@ -126,6 +129,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `modsame.py <old export> <new export> [--show]` | The code of two exports held against each other part by part, once the short names a build gives are set aside: which source files' code changed at all |
 | `ingate.sh <script> <tag> <name> ...`, `last-m.txt`, `last-r.txt` | One of the gate's own walks on my export, as the gate starts it; the lists for the mends of 23 and 24 and for the gate's new lines |
 | `atlasthrow.mjs [times]`, `debar.mjs` (`LL=de,it,...`) | How far the councils' map runs on after a finger, read from the map's own camera; the top bar of the morning and evening prayers in each language |
+| `webchant.mjs` | The website's prayer pages at eight sizes: whether the day's question about a chant, or the card on less motion, lies over a button |
 | `webback.mjs`, `webway.mjs` (`BASE=http://localhost:<port>`) | The website: every way back into a prayer (reload, another address, from within, Back and Forward, Escape); the end of a chapter, a work and a council by a wheel, a trackpad and the keys, there and in the app at a computer's width |
 | `psrest.mjs [times slower]` | What it costs a slow phone to keep the reader's line as the words come to rest |
 | `logdiff.sh <run> <older run> [walk...]`, `fails.py <run> <older run> [walk...]` | A gate's logs beside an older run's: every line that is new or gone; every walk in one table with only the new noes spelled out |
