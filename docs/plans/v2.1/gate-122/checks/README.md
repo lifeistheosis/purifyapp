@@ -143,6 +143,9 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `webchant.mjs` | The website's prayer pages at eight sizes: whether the day's question about a chant, or the card on less motion, lies over a button |
 | `webback.mjs`, `webway.mjs` (`BASE=http://localhost:<port>`) | The website: every way back into a prayer (reload, another address, from within, Back and Forward, Escape); the end of a chapter, a work and a council by a wheel, a trackpad and the keys, there and in the app at a computer's width |
 | `psrest.mjs [times slower]` | What it costs a slow phone to keep the reader's line as the words come to rest |
+| `built.sh <android run> <ios run>`, `unbr.mjs <the app's web part> <folder>`, `manifest.py <AndroidManifest.xml>` | The two built files: waited for, fetched and opened; the iPhone's packed texts unpacked; Android's number, version and rights read |
+| `box.mjs`, `boxcard.mjs`, `boxlooks.mjs` | The EIKON Box as a Pro member meets it, on a built file: its page in eleven states, its row on You, its card under a thumb, its words on every look |
+| `busy.mjs <page>...` | Whether a page left alone comes to rest: how much the browser works in four seconds with nobody touching it |
 | `logdiff.sh <run> <older run> [walk...]`, `fails.py <run> <older run> [walk...]` | A gate's logs beside an older run's: every line that is new or gone; every walk in one table with only the new noes spelled out |
 | `last.sh <tag> <a, b, ps, wk, looks, x>...`, `last-*.txt`, `q.sh` | **The whole last look at one commit's two exports**, list after list, each step alone on the machine: ways and comparisons, the release candidate's own line, the prayer's screen, the iPhone's engine, the looks at every size, the walks the gate does not run |
 | `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `side.mjs <out> <height> <picture>...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |

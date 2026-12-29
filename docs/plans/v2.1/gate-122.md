@@ -320,11 +320,24 @@ What's new at his phone's size on Dark and on Light, and in the iPhone's own eng
 
 ![The prayer's own screen](gate-122/prayer-screen.jpg)
 
+## 13. The two files that were built
+
+Android 122 (run 52434461525) and iPhone 43 (run 52434463882), both from `f82e2573d`, the pair's commit and papers alone. I took both from their download pages, opened them, and held what is inside against the exports I had walked.
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Android's two files | `checks/built.sh`, `checks/manifest.py` | the file for Google Play and the one for a phone carry the same 7,964 files of the web part, byte for byte. net.purifyapp.purify, number 122, version 2.1, Android 7 and up, not a debug build, the same 13 rights as 121 | yes |
+| The iPhone's file | `checks/unbr.mjs` | version 2.1, build 43, its widgets the same, iPhone and iPad, iOS 15 and up. All 7,371 packed texts open, each as long as it says | yes |
+| Both beside my own exports of the commit | `checks/pagesame.py`, `checks/modsame.py`, `checks/binsame.sh` | all 2,622 pages and all the data files (4,250; Android leaves out one, the hidden `.well-known`) the same word for word, all 602 pictures, sounds, letters and styles the same byte for byte. Of 1,611 parts of the code seven differ on Android and five on the iPhone: the store's own keys, the hour of the build, one part whose short names alone changed, and **the EIKON Box's switch, on in both files and off in every export a gate walks** | yes |
+| So the EIKON Box had been walked by nobody (the note of 121 says so too). I walked it on the built file, as a Pro member of the made-up house | `checks/box.mjs`, `checks/boxcard.mjs`, `checks/boxlooks.mjs`, looked at | its row on You at 360, 434 and 820 wide; its page in eleven states (no box yet, an address wanted, one offered, two waiting, set aside, packed, on its way, cancelled, closed, not Pro, not answered); 1,276 words measured on all 22 looks at his size, and more at 800 and 1032: none too dim, none past an edge. The card "Where should your box go?" goes by Not now, by its x and by its button, and does not come back; the prayer's own screen stands over it. Two small old things stand under "Can wait" | yes |
+
 ## Can wait
 
 - The Calendar's square of today, on a tablet held wide and on a computer (from 1024 wide): its ring is lighter along its right side and its foot than along the other two, for a border nobody gave a colour lies under it there (`components/calendar/CalendarCell.tsx`, `border-r border-b`). So in 121.
 - Prayers on the big iPad, on the Cappadocian look: "Hymns of praise" over its picture reads 4.41 to 1, and 4.5 is asked. So in 121.
 - The first steps, the older road, "Your rule" on a small Android phone (360 by 800): its button stands below the fold, and a thumb brings it. So in 121.
+- The EIKON Box, for a Pro member who has given no address yet: on a chapter of the Bible the chapter's own pill stands over the foot of the card "Where should your box go?", over "Not now" and the right half of "Add your address"; its x is free, and on every other page the card is whole. The card also comes over the Box's own page, which asks the same thing. So in 121, and by the code in 2.0.
+- The EIKON Box's five steps on a phone: "Being gathered" takes two lines (on the narrower phones "Set aside" too), so its little bar stands 8 px higher than the others (`components/eikonBox/DropProgress.tsx`, `items-center` on the list; `items-start` would hold them level). On a tablet they stand level. The file is 2.0's.
 - The gate's own movement check: on Community's threads its self-test misses two of the faults it draws itself and ends "FAILED". The same in every run, 121's too; what it finds elsewhere stands.
 - The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.
 - A row swept away (Saved, the journal, the bell) and the calendar's month: a quick push of 60 to 90 px goes when the thumb lifts still, and springs back when it rolls 4 px. The code is 2.0's.
