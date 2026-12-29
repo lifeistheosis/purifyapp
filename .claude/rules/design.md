@@ -42,6 +42,7 @@ These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkM
 - **The text design standard.** A section opens with one short heading and at most one quiet line. Labels are short nouns. Facts on one line are parted by middle dots. A note is one plain sentence. Built as `components/admin/money/Head.tsx`.
 - **One top bar.** It is the same on every page: the same buttons, in the same places. No design changes it, and a before and after is taken at one width, or it seems to move. The one exception, his yes: on Prayers and Bible the flame steps aside where the page's name would be cut.
 - **Each thing once on a screen.** List what the screen shows before drawing it. A thing that stands twice keeps its fuller place. The one exception: a player's bar always says what plays.
+- **Today opens with its picture,** whole: the picture, the greeting, Begin, the saint, the readings. No card stands over it; every card goes under the readings.
 - **One page for one thing.** No list page for a single item: its door opens the item, and the list returns with the second.
 
 ## Motion
