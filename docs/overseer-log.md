@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 03:10 · Posts · 2.1's words, letter, cards and the App Store's sixteen pictures (full colour now) are ready from the final app. The letter waits as one patch for the website's next push (`docs/plans/v2.1/email-pictures/README.md`).
+- 03:11 · Overseer · All of it looked at and put on his page as taps: `store-pictures-look`, `cards-2-1`, `words-2-1`, `email-2-1`, and note 38 as `subtitle-2-1`. A yes there sends and posts nothing.
+- 03:06 · Overseer · The pictures' chat is closed: its work is in both builds and its page is `docs/plans/v2.1/pictures/README.md`.
 - 03:07 · Overseer · The pictures' chat is closed: its work is in both builds and its page is `docs/plans/v2.1/pictures/README.md`.
 - 03:05 · Overseer · iPhone 43 is made, taken by Apple with no errors, and read whole (`docs/plans/v2.1/build-43.md`): all 7,371 packed texts open, 103.2 MB. **122 and 43 are the pair for the stores.** Not submitted: his walk first.
 - 02:51 · Overseer · Android 122 is made, read whole and with Ven (`docs/plans/v2.1/build-122.md`): signed as 121, 96.3 MB, its own pages open right at his phone's size, and Begin opens the prayer's screen. iPhone 43 is still being built.

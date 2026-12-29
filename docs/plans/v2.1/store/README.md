@@ -30,7 +30,7 @@ It takes about five minutes on a quiet machine, and ends with "all 16 pass", or 
 | 07 | Every feast and every fast | The Calendar, February 2027 | upright |
 | 08 | The Fathers, read in full | St. Athanasius the Great, On the Incarnation | turned |
 
-iPhone, 6.9 inches: 1320 by 2868. iPad, 13 inches: 2064 by 2752. PNG, 24-bit, no alpha: Apple's sizes, as read for 1.9 (`docs/plans/v1.9/store/README.md`).
+iPhone, 6.9 inches: 1320 by 2868. iPad, 13 inches: 2064 by 2752. PNG, 24-bit, no alpha: Apple's sizes, as read for 1.9 (`docs/plans/v1.9/store/README.md`). The maker reads the colour from the file's own head and refuses a palette: the first writing of this set, December 29 at 02:44 UTC, had 256 colours in each, as 1.9's in the store have. The second is the same sixteen pictures, in full colour, 14 MB in all.
 
 ## What differs from 1.9's design, and why
 

@@ -423,9 +423,13 @@ async function take(device, shot) {
   problems.push(...(await mockFaults(set.page, "[data-store-picture]")).map((f) => `checkMock, ${f}`));
   await set.ctx.close();
   const file = `${device.id}-${shot.n}-${shot.id}.png`;
-  const png = await sharp(shown).removeAlpha().png({ compressionLevel: 9, effort: 10 }).toBuffer();
+  // No `effort` here: with it sharp writes a palette of 256 colours, and says three channels all the same. So the file's own
+  // head is read: eight bits, colour type 2. Nothing is lost either way of packing, so the smaller one is written.
+  const packed = await Promise.all([false, true].map((adaptiveFiltering) => sharp(shown).removeAlpha().png({ compressionLevel: 9, adaptiveFiltering }).toBuffer()));
+  const png = packed.sort((a, b) => a.length - b.length)[0];
   const meta = await sharp(png).metadata();
-  if (meta.width !== device.canvas[0] || meta.height !== device.canvas[1] || meta.channels !== 3 || meta.hasAlpha) problems.push(`${meta.width} by ${meta.height}, ${meta.channels} channels: not what the store takes`);
+  if (meta.width !== device.canvas[0] || meta.height !== device.canvas[1]) problems.push(`${meta.width} by ${meta.height}: not what the store takes`);
+  if (png[24] !== 8 || png[25] !== 2) problems.push(`colour type ${png[25]} at ${png[24]} bits, a palette or an alpha: the store's page wants 24-bit colour`);
   fs.writeFileSync(path.join(MADE, file), png);
   console.log(`${problems.length ? "NO  " : "ok  "}${file}  ${(png.length / 1024).toFixed(0)} KB${problems.map((x) => `\n      ${x}`).join("")}`);
   return { file, device: device.id, line: shot.line, screen: shot.route, stands: L.stand, problems, ...record };
