@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 01:55 UTC.
+One screen, rewritten when the state changes. 2026-12-29, 02:38 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. 2026-12-29, 01:55 UTC.
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 29 | His typed yes to January's fasts, with his priest's word, in the Overseer's chat: then both builds are made once more with them | His |
 | Dec 28 | Chant letters, sent. 2.1 does not wait for a chant | His |
-| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82, finds 1 to 22 (`docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84), his pick "C", is on. **The gate is through on `eb5814392`** (52390628183, 52406006031, 52418231428). The pair's commit is `af89e2bbc`: the note's two lines, two lights off, at his yeses; its walks: 52428927682. At the checker's yes: **Android 122 and iPhone 43,** by his yes of 05:58 UTC. 119 and 41: the safety net | Updates |
+| Dec 28 | **Android 121 and iPhone 42 are not submitted.** Mended: notes 78 to 82, finds 1 to 22 (`docs/plans/v2.1/gate-122.md`). The prayer's own screen (83, 84), his pick "C", is on. **Android 122 and iPhone 43 are being built** since 02:37 UTC from `af89e2bbc` (runs 52434461525, 52434463882), by his yes of 05:58 UTC and the checker's of 02:36. Then each is read whole, and the APK goes to him. 119 and 41: the safety net | Updates |
 | Dec 29 | He walks the new pair (`docs/PHONE-WALK.md`). 2.1's pictures and words from it. The two privacy forms (`docs/plans/v2.1/store-forms.md`). Then he submits to both stores by December 30, morning | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
