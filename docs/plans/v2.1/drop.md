@@ -315,7 +315,7 @@ Purify 2.1 telah hadir. Gereja Anda, dan bacaan untuk setiap hari.
 • Gereja Anda: Bacaan hari ini, sebagaimana dibacakan Gereja Anda.
 • Tali doa: Satu simpul untuk setiap Doa Yesus.
 • Inggris modern: Dalam setiap doa, Ibadat Jam, dan Akathistos, jika Anda memilihnya.
-• Para Santo: 30 baru
+• Para Kudus: 30 baru
 • Bacaan: 11 baru
 </id>
 <ne-NP>
@@ -334,7 +334,7 @@ Purify 2.1 już jest. Twój Kościół i czytania na każdy dzień.
 • Czotki: Supeł na każdą Modlitwę Jezusową.
 • Współczesny angielski: W każdej modlitwie, w Godzinach i w Akatyście, jeśli go wybierzesz.
 • Święci: 30 nowości
-• Lektura: 11 nowości
+• Czytanie: 11 nowości
 </pl-PL>
 <ur>
 Purify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قراءتیں۔
