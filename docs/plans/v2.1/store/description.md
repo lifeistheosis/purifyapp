@@ -164,7 +164,7 @@ No noise. No clutter. Just Scripture, prayer, the saints and the beauty of the O
 - **Counted:** a dictionary of 100 words, seven steps in Start here, 21 languages, an introduction to each of the 78 books, History from Pentecost to 2019.
 - **Seen in the final build's own files, opened as a new reader's phone would:** the sign of the Cross on the prayer's new screen, the days to Pascha on the Calendar, "Pray with chant", Find a parish, the day's saint, fast and readings on Today.
 - **The prices** in Apple's text are those on the App Store's own page. Google's text names none.
-- **"A complete Orthodox prayer book"** is his word and no count. It holds more now than when he wrote it: the prayers after Communion and for the departed came with 2.1.
+- **"A complete Orthodox prayer book"** is a judgement, not a count, so it stays as he has it live. The book holds more than it did: the prayers after Communion and for the departed came with 2.1.
 - **The three licensed Bibles (NKJV, NIV, NLT) are not named:** they are switched off (`LICENSED_BIBLE`, his word of 2026-11-24), so all the Scripture a reader has is public domain, and the text may say so.
 - **Not added, since each would be a new selling line:** the Community, the shop, the EIKON Box, the seven Bibles to download.
 
