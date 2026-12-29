@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 03:27 · Updates' checker · The two built files held against what was walked: the same. The EIKON Box, on in the stores' builds alone and walked by nobody before, was walked on the built file: right, with two small old things for after 2.1 (`docs/plans/v2.1/gate-122.md`, part 13).
+- 03:27 · Updates · The card for less motion keeps off a prayer: a patch for the website's next push (`docs/plans/v2.1/desktop/motion-notice.patch`).
+- 03:32 · Overseer · The website's last push before January 1 is laid as one tree, with a second one for January's fasts (`docs/plans/v2.1/desktop/before-january/README.md`). It waits for its proof, its checker and his typed word.
 - 03:10 · Posts · 2.1's words, letter, cards and the App Store's sixteen pictures (full colour now) are ready from the final app. The letter waits as one patch for the website's next push (`docs/plans/v2.1/email-pictures/README.md`).
 - 03:11 · Overseer · All of it looked at and put on his page as taps: `store-pictures-look`, `cards-2-1`, `words-2-1`, `email-2-1`, and note 38 as `subtitle-2-1`. A yes there sends and posts nothing.
 - 03:06 · Overseer · The pictures' chat is closed: its work is in both builds and its page is `docs/plans/v2.1/pictures/README.md`.

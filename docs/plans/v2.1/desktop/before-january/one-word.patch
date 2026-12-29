@@ -1,0 +1,62 @@
+diff --git a/data/changelog/board.json b/data/changelog/board.json
+index 0caf0c166..add50a2bd 100644
+--- a/data/changelog/board.json
++++ b/data/changelog/board.json
+@@ -8,7 +8,7 @@
+       "Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.",
+       "The prayer rope is back, thirty saints join the Lives, and Today, Discover, the Bible and the Calendar are redrawn.",
+       "The prayers can be prayed in modern English, and Begin opens yours on a screen of its own.",
+-      "Update the app once your store has 2.1. The full note is below."
++      "Update the app once your store has 2.1."
+     ]
+   },
+   {
+diff --git a/docs/plans/v2.1/drop.json b/docs/plans/v2.1/drop.json
+index ed939700d..fd5f12821 100644
+--- a/docs/plans/v2.1/drop.json
++++ b/docs/plans/v2.1/drop.json
+@@ -492,7 +492,7 @@
+       "moment": "web",
+       "title": "Board message in the bell",
+       "subject": "2.1 is here",
+-      "text": "Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.\nThe prayer rope is back, thirty saints join the Lives, and Today, Discover, the Bible and the Calendar are redrawn.\nThe prayers can be prayed in modern English, and Begin opens yours on a screen of its own.\nUpdate the app once your store has 2.1. The full note is below.",
++      "text": "Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.\nThe prayer rope is back, thirty saints join the Lives, and Today, Discover, the Bible and the Calendar are redrawn.\nThe prayers can be prayed in modern English, and Begin opens yours on a screen of its own.\nUpdate the app once your store has 2.1.",
+       "note": "The first line is the headline and the rest is the body. Only the apps before 2.0 still show it, so it says to update."
+     },
+     {
+diff --git a/docs/plans/v2.1/drop.md b/docs/plans/v2.1/drop.md
+index dd8ed47fb..43fb7f909 100644
+--- a/docs/plans/v2.1/drop.md
++++ b/docs/plans/v2.1/drop.md
+@@ -354,7 +354,7 @@ Purify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قر
+ 
+ ### Board message in the bell
+ 
+-`board` · The weekly board · Admin, Patch notes, the board message · Ready · 396 of 900 characters
++`board` · The weekly board · Admin, Patch notes, the board message · Ready · 372 of 900 characters
+ 
+ > The first line is the headline and the rest is the body. Only the apps before 2.0 still show it, so it says to update.
+ 
+@@ -364,7 +364,7 @@ Purify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قر
+ Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
+ The prayer rope is back, thirty saints join the Lives, and Today, Discover, the Bible and the Calendar are redrawn.
+ The prayers can be prayed in modern English, and Begin opens yours on a screen of its own.
+-Update the app once your store has 2.1. The full note is below.
++Update the app once your store has 2.1.
+ ~~~
+ 
+ ### Discord announcement
+diff --git a/lib/drop/compose.ts b/lib/drop/compose.ts
+index dc0b37109..5a4cbdb6b 100644
+--- a/lib/drop/compose.ts
++++ b/lib/drop/compose.ts
+@@ -199,7 +199,8 @@ export function standardPieces(drop: Drop): Piece[] {
+       moment: "web",
+       title: "Board message in the bell",
+       subject: `${R} is here`,
+-      text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), "The full note is below."].join("\n"),
++      text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), `Update the app once your store has ${R}.`].join("\n"),
++      // Only the apps before 2.0 draw this message, over the note they were built with, so it never points at a note below.
+       note: "The first line is the headline and the rest is the body.",
+     },
+     {

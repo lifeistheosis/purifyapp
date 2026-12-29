@@ -4,12 +4,14 @@
 
 **When:** once more before January 1, since the website opens 2.1's note that day, and before January 2 if January's fasts have their two words. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
 
+**The tree is laid** (December 29): `before-january/README.md`, with its round file, a second one with January's fasts, and what its checker is asked.
+
 ## What it carries
 
 | What | From | Waits for |
 |---|---|---|
 | **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note has its two lines ("Yes, both lines", 01:26 UTC, December 29) | the branch, from `cf865fc7c` on | the website's own checker |
-| **2.1's note and the one word of the January 1 message** | `../december-29.md`, step 5 | his yes to the word |
+| **2.1's note and the one word of the January 1 message** | `before-january/one-word.patch` (why: `../december-29.md`, step 5) | his yes to the word, asked with the words for both stores |
 | **The letter of January 1, its pictures, and the bell's message:** the invitation is a small line, the note's two new lines are in, the pictures are the final pair's. Live before the letter is sent, or the old one goes | `../email-pictures/letter.patch`, on the branch from `84dbcd17f` on, laid before the one word of the row above: `git apply --index docs/plans/v2.1/email-pictures/letter.patch && node scripts/drop.mjs check` | his look at the letter: `../email-pictures/letter.jpg` |
 | **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
 | Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
