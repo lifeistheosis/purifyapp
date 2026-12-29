@@ -232,6 +232,19 @@ My own two exports of it, cut as the release will be between 21:36 and 21:41 UTC
 | The names prayed for (first, third, among the evening's, with a shared prayer), the ambience, a second finger, a tapped notification, the guide on bows, praying twice | `checks/psodd.mjs` | each as it should be, but for the place after Back (23) | but for 23 |
 | The newest small things: the verse and "Remember the verse" with no light behind them, the saint's band, "3:14-999" | `checks/newest.mjs`, looked at | plain on five looks; the faces whole at 434, 834 and 1024; "999" nowhere on January 2 | yes |
 
+## 10. The last look on `dd9aae4a0`
+
+The same commit with the mends of finds 23 and 24 (`36f71fbcc`, `e005a0f42`) and two changes to the walks. My own two exports of it, cut between 23:15 and 23:19 UTC, December 28.
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Both exports held against those of `712b4fc71` | `checks/pagesame.py`, `checks/modsame.py` | 2,621 of 2,622 pages in each app the same word for word, the last one but for its order; all 4,250 data files, every picture, sound and style the same bytes. Of the code only the prayer's own pieces changed: where the place is kept, the prayer's screen, the day's question about a chant, and the shell's part that sets the way back | yes |
+| Find 23, on his phone: a tapped notification early, in the middle and late in a prayer, on its own page and over Today; the chant's name in the player; the guide on bows; two pages on and two steps back; a second prayer begun; the app's motion off; the page's own arrow, which is an iPhone's only way back; the prayer's end | `checks/psback.mjs`, `checks/hourlit.mjs` | the same line at the same place, from the first frame, no click of the hand, the same marks of what was prayed. Closed and begun again it begins at its beginning, each time | yes |
+| The same for the readers a plain walk forgets: names prayed for, a shared prayer, one's own rule, German, Arabic, modern English, six sizes from 360 by 640 to an iPad, a processor four times slower, the widget, a rule gone on with from Prayers | `checks/psback2.mjs` | the same: the very line, and the beginning when begun again | yes |
+| The same on the website, in a phone's browser and on a computer, on a prayer's page and over Prayers today, English and German: a reload, another address and Back, a page from within and Back, Back and Forward, Escape and Begin | `checks/webback.mjs`, `checks/pweb.mjs` | 40 of 40: the very line; Escape and Begin begin at the beginning; the browser's history grows by one | yes |
+| The website built with the screen on: a chapter's, a work's and a council's end by a wheel, a trackpad and the keys | `checks/webway.mjs` | a long turn or one press of End stops at the end; rested, a new turn, Space, Page Down, End or the arrow goes on after half a second; back up never. As in 121 | yes |
+| The gate's short run on it (52406006031): 23 walks | each log read to its end beside run 52390628183 | 610 controls tapped, none failed; the 27 lines of find 24 and Compline's are gone; section 92, the ways back and the question at eight sizes, all pass; all 20,027 unit tests pass. Two lines are new, both of the movement walk and neither on a prayer: the small player from Bible to You, and the Bible's Search, each cut in one frame once | being walked alone |
+
 ## Can wait
 
 - The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.

@@ -1,5 +1,6 @@
 hourlit|@E|node hourlit.mjs
 psback2|@E|node psback2.mjs
+psback2-lang|ONLY=lang @E|node psback2.mjs
 psback2-ios|IOS=1 ONLY=size TAG=@Ti APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/@T-ios/out|node psback2.mjs
 psback-13|LETTERS=1.3 ONLY=notice,chant,guide,two,again,end @E|node psback.mjs
 psask-en|@E|node psask.mjs
