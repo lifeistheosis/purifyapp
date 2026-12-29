@@ -5,6 +5,7 @@
 ## Done
 
 - **December 29, from the final pair's commit (`af89e2bbc`):** the App Store's sixteen pictures (`docs/plans/v2.1/store/`), the six story cards taken again, and the letter's pictures. No picture shows January 2, 3, 5 or 6: his priest's word may still change those fasts.
+- **The long descriptions, the same day:** both whole texts, ready to paste, each changed line with its proof (`docs/plans/v2.1/store/description.md`). What the stores show today and what goes in with 2.1: `docs/launch/STORE-LISTINGS.md`. They wait for his yes.
 - **The words, the same day** (`docs/plans/v2.1/drop.json`): the note's two new lines are in, and the invitation is a small line, by his yes of December 26. Google Play has no room for it and does not tell it.
 - **The letter waits in a patch** with its pictures and the bell's message, since they are the website's: `docs/plans/v2.1/email-pictures/README.md`, "`letter.patch`".
 - **The story cards, changed at his word** (`99768d91`, `3e4a8eda`): six stills. The Sunday card is out, and modern English shows a prayer itself, the new words large, each old word small above the one that took its place. Each choice, and why: `docs/brand/kit/cards/2.1/README.md`. On his page again as `cards-2-1`; a yes there approves the look and posts nothing.
@@ -22,7 +23,7 @@
 | By | What | Whose |
 |---|---|---|
 | Dec 29 | He looks at three things: the App Store's sixteen (`docs/plans/v2.1/store/sheet.jpg`), the words (`docs/plans/v2.1/email-pictures/words.jpg`) and the letter (`letter.jpg` beside it). The six cards have his yes to the look (`docs/brand/kit/cards/2.1/sheet.jpg`). The Overseer shows them | Him |
-| Dec 30, morning | He puts the sixteen and the App Store's two texts in App Store Connect, and Google Play's text in Play Console. **He copies the words from `docs/plans/v2.1/drop.md` on the branch:** Admin, Drop shows the older ones until the website's next push | Him |
+| Dec 30, morning | He puts the sixteen, from 01 to 08, and the App Store's texts in App Store Connect, and Google Play's in Play Console, all from his page "Send 2.1 to the stores". The App Store shows the old pictures in a mixed order today, so he looks at the order before he sends. **He copies the words from `docs/plans/v2.1/drop.md` on the branch:** Admin, Drop shows the older ones until the website's next push | Him |
 | Before Jan 1 | The letter's patch goes up with the website: `docs/plans/v2.1/desktop/next-push.md`. A letter sent before that is the old one, with the invitation as a point and Sunday, January 3 on its picture | The Overseer |
 | After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
 | At his word | Google Play's pictures and banner, after Apple's. Both makers refuse a picture on either heritage list by themselves (`docs/plans/saints/heritage-list/`), 27 works among them that no other script names yet | Posts |
