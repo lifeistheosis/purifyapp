@@ -33,7 +33,7 @@ No count, no bar of progress, no "continue", no place kept.
 
 - The icon does not go away wholly at the first line. It goes as the prayer goes on, and it comes back at the end.
 - The chant's mark stands always, not only while one plays.
-- The daily question "Pray with chant?" stays on the page and never comes over the prayer. It comes only where its card has room: the page is one still screen, and on every iPhone from 375 to 440 wide and most Android phones the card lay over Chant and Ambience themselves (the tap walk of 122). There it does not come and the day's one question is kept. The card is measured against the page's buttons as it would come, never by a list of sizes (`components/player/PrayWithChant.tsx`).
+- The daily question "Pray with chant?" stays on the page and never comes over the prayer. It comes only where its card has room, 8 px clear of every button: the page is one still screen, and on every iPhone from 375 to 440 wide and most Android phones the card lay over Chant and Ambience themselves (the tap walk of 122), and at 434 by 964 it touched them. There it does not come and the day's one question is kept. The card is measured against the page's buttons as it would come, never by a list of sizes (`components/player/PrayWithChant.tsx`).
 
 ## Closing
 

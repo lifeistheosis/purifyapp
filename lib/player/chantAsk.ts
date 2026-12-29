@@ -72,13 +72,13 @@ export function chantAskLater(afterMs: number, playing: () => boolean, ask: () =
   return () => clearTimeout(id);
 }
 
-/** More of a button than this under the question's card is a button it lies over. */
-const OVER_PX = 2;
+/** The air between the question's card and a button: nearer than this, and it counts as lying over it. */
+const AIR_PX = 8;
 
 type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
 export const liesOver = (card: Box, button: Box): boolean =>
-  Math.min(card.right, button.right) - Math.max(card.left, button.left) > OVER_PX &&
-  Math.min(card.bottom, button.bottom) - Math.max(card.top, button.top) > OVER_PX;
+  Math.max(card.left, button.left) - Math.min(card.right, button.right) < AIR_PX &&
+  Math.max(card.top, button.top) - Math.min(card.bottom, button.bottom) < AIR_PX;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
