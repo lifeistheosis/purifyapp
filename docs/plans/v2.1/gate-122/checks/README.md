@@ -38,6 +38,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `run.sh <a run's number> [get]`, `chain1.sh` | How far a gate's run on GitHub is, and every job's file fetched; the first two exports and the website, one after another |
 | `plusfoot.mjs`, `shotpage.mjs`, `webrows.mjs`, `doors2.mjs`, `twotaps.mjs` (and `2`, `3`) | Small looks: the Plus sheet's foot, one page as it opens, the website's rows, a search's doors, a verse tapped twice |
 | `cut122.sh <commit>`, `looks122.sh <export> <name> <size:reader[:light or :ar]>...` | Both exports of one commit; every screen through the mock's rules at a size, for a new reader or a member, on the light looks or in Arabic |
+| `looks3.sh`, `lookfails.py <json>...` | The looks with a hold between two sizes (`PAUSE3`); what each look found, and on which screens |
 | `part5.sh` | The release candidate's own line, one thing after another: the 141 screens with no network, in Arabic, in German and on two light looks; every page opened once; the taps; the first steps; the looks at every size (`steps-m3g.txt`, `steps-m3h.txt`) |
 | `bartap.mjs [rounds]` | A tap on each of the bar's five, on a processor four times slower: how soon it is lit, how soon the page stands |
 | `underfoot.mjs [chant, price, buy, talk]`, `pinned.mjs [look]`, `webfoot.mjs` | What is pinned to a page's foot, taken with a look's own picture at the foot and without it, so what lies under that picture is named: one thing on every look, and over some 117 pages of every kind. The store and a conversation are stood in for. `webfoot.mjs`: the same for a chant on the website, in a phone's browser |
@@ -87,6 +88,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `beginfoot.mjs`, `small2.mjs`, `iphoneshots.mjs` | Small looks: Today's "Begin" over a look's foot on five phones; a word in its tile and how far a short page scrolls; pictures of an iPhone's size in the repository |
 | `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
 | `q2.sh` | The same queue with a hold of its own (`PAUSE2`), for the walks that only measure places and may run beside another |
+| `alone.sh <tag> [numbers]`, `last-t.txt` | Holds the queues, waits until nothing else runs, and walks the timing-sensitive list with the machine to itself: the lines of the gate's movement walk that came once, three times each |
 | `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
 | `praymap.mjs <file> [part of an address]`, `praysame.mjs <file> <file>` | Every page of prayer as numbers: its HTML, each line's place, what is lit, clicked and counted all the way down, Begin by a thumb, each press of Space; then two builds held against each other |
 | `landmap.mjs <file>`, `landsame.mjs <file> <file> [px]`, `verseway.mjs <address>` | Where a verse, a paragraph, a canon, a council's and an event's contents land, and the running line down long pages; two builds held against each other; one landing frame by frame |
@@ -129,6 +131,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `flickcom.mjs [sheet] [times] [far] [took]` | One sheet flicked again and again, each opened anew; for each flick that did not close it, where the finger was at each moment |
 | `newest.mjs` (`ONLY=verse,band,ref`) | The newest small changes for the eye: the verse with no light behind it, the saint's band on four days and three widths, "999" nowhere |
 | `modsame.py <old export> <new export> [--show]` | The code of two exports held against each other part by part, once the short names a build gives are set aside: which source files' code changed at all |
+| `daysame.py <old> <new>`, `binsame.sh <old> <new>` | Two exports cut on different days: every day of the tables they carry held against the other (the verse, Prayers today, the widget); every picture, sound, font and style by its bytes |
 | `ingate.sh <script> <tag> <name> ...`, `last-m.txt`, `last-r.txt` | One of the gate's own walks on my export, as the gate starts it; the lists for the mends of 23 and 24 and for the gate's new lines |
 | `atlasthrow.mjs [times]`, `debar.mjs` (`LL=de,it,...`) | How far the councils' map runs on after a finger, read from the map's own camera; the top bar of the morning and evening prayers in each language |
 | `webchant.mjs` | The website's prayer pages at eight sizes: whether the day's question about a chant, or the card on less motion, lies over a button |

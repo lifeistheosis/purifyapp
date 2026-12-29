@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# binsame.sh <old export> <new export> : every picture, sound, font and style of two exports by its bytes: which are new, gone or changed (the names the build gives its parts apart)
+A=$1; B=$2; l() { (cd "$1" && find . -type f ! -name '*.txt' ! -name '*.json' ! -name '*.html' ! -name '*.js' ! -name '*.map' -print0 | xargs -0 sha1sum | sort -k2); }; diff <(l "$A") <(l "$B") | grep '^[<>]' | head -20; echo "$(cd $B && find . -type f ! -name '*.txt' ! -name '*.json' ! -name '*.html' ! -name '*.js' | wc -l) files held against each other, $(diff <(l "$A") <(l "$B") | grep -c '^[<>]') lines differ"
