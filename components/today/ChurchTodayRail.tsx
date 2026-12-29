@@ -86,7 +86,7 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
  * no page, stands under the bands as a band of the same kind, each Father
  * beside his words: St Antony's cover, St Moses's fresco for Abba Moses, the
  * Fathers of Sinai for Abba Isaac and any Father with no picture of his own
- * (sheet r3-22), and the lit cross where no checked picture stands.
+ * (sheet r3-22), and the cross where no checked picture stands.
  *
  * This is a client component ON PURPOSE, and it is the same component
  * /prayers/today renders, so the two cannot drift. It used to be computed in
@@ -468,7 +468,7 @@ type BandSaint = {
  * words' picture shares (lib/today/saintFaces.ts, quoteFace; one held in
  * Greece or Italy stays here, lib/share/cardFace.ts): his cover
  * portrait, else an icon the app carries whose rights are recorded, else the
- * lit cross, never a stand-in (BUILD-80-NOTES 64). The share mark opens the
+ * cross, never a stand-in (BUILD-80-NOTES 64). The share mark opens the
  * picture sheet with his own looks, the Portrait, the Page and the Seal, as
  * his window did (round 3, r3-11).
  */

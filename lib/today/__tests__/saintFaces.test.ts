@@ -362,7 +362,7 @@ describe("the Fathers beside their sayings", () => {
     expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons/moses-the-black.jpg"))).toBe(false);
   });
 
-  it("takes a Father's picture as one entry, has the lit cross where none stands, and refuses an icon whose rights are not recorded", () => {
+  it("takes a Father's picture as one entry, has the cross where none stands, and refuses an icon whose rights are not recorded", () => {
     const moses = allSayings().find((s) => s.attribution === "Abba Moses")!;
     const isaac = allSayings().find((s) => s.attribution === "Abba Isaac")!;
     const recorded = "pimen-the-great.jpg";
@@ -370,7 +370,7 @@ describe("the Fathers beside their sayings", () => {
     // One entry: a recorded icon with no face placed by eye stands by the head of a standing figure.
     const withIsaac = { ...SAYING_FACES, "Abba Isaac": { icon: recorded } };
     expect(sayingFace(isaac, false, withIsaac)).toEqual({ src: `/saints/icons/${recorded}`, point: [0.5, ICON_FOCUS / 100 + 0.04], looks: "ahead", fallback: null });
-    // With no entry and no picture for all the Fathers, the lit cross.
+    // With no entry and no picture for all the Fathers, the cross.
     const { [DESERT_FATHERS]: _all, ...own } = SAYING_FACES;
     void _all;
     expect(sayingFace(isaac, false, own)).toBeNull();
@@ -418,7 +418,7 @@ describe("the faces for the saints' words", () => {
     expect(face?.fallback).toEqual({ src: "/saints/icons/john-chrysostom.v2.jpg", point: [0.53, 0.39], looks: "ahead" });
   });
 
-  it("shows St Alexander of Alexandria's engraving, cleared on 2026-11-11, where his words kept the lit cross (build 93 note 1)", () => {
+  it("shows St Alexander of Alexandria's engraving, cleared on 2026-11-11, where his words kept the cross (build 93 note 1)", () => {
     expect(quoteFace(brief("alexander-of-alexandria"), false)).toEqual({ src: "/saints/icons/alexander-of-alexandria.jpg", point: [0.48, 0.36], looks: "ahead", fallback: null });
     // Carried, so the same with no signal.
     expect(quoteFace(brief("alexander-of-alexandria"), true)?.src).toBe("/saints/icons/alexander-of-alexandria.jpg");

@@ -5370,35 +5370,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  );
 }
 
-/* The lit-lampada glow behind today's icon / cell. Tinted by --tone. */
-.lampada-glow {
- position: relative;
-}
-.lampada-glow::before {
- content: "";
- position: absolute;
- /* Was inset: -40% -40% -10% -40%, bleeding well outside the tile, under
-    filter: blur(6px), on an infinite 6.5s animation. Three problems in one
-    rule: the tile it sits in has overflow-hidden, so the bleed was clipped
-    back to a hard-edged square and the halo was never a halo; a blur filter
-    forces its own compositing layer; and the animation ran forever on the
-    one screen that already had two blended full-viewport planes.
-    Inset to the tile, no filter, no animation. The tone still reads. */
- inset: 0;
- background: radial-gradient(
- 60% 60% at 50% 45%,
- rgb(var(--tone, 183 176 163) / 0.22) 0%,
- rgb(var(--tone, 183 176 163) / 0.08) 45%,
- transparent 72%
- );
- z-index: 0;
- pointer-events: none;
-}
-.lampada-glow > * {
- position: relative;
- z-index: 1;
-}
-
 /* Hero cross entrance: a fade + slide-in from the right on first paint,
  timed to match the left-hand copy cascade. Pure CSS so it fires without
  client JS (and in background tabs).
@@ -5943,7 +5914,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
    reduced-motion rule that suppressed the first.
 
    halo-breathe drove an infinite 6.5s pulse on today's calendar tile behind a
-   blur filter; .lampada-glow is now a static tone wash, so there is nothing
+   blur filter. The tile has no light at all since 2.1, so there is nothing
    left to suppress and nothing left to pulse. .cell-halo was defined for the
    same job and never referenced by anything, in any file. */
 
@@ -6576,8 +6547,8 @@ html[data-reading-mode="black"] .lm-violet-wave {
 
 /* The calendar lays a paper grain and two faint washes, the day's colour
    and the season's, over its page. Here they would be the only lit pixels
-   of the ground, so the page stays black. Today's cell keeps its tone
-   (.lampada-glow): that is a mark, not the ground. */
+   of the ground, so the page stays black. Today's cell keeps its
+   ring in the day's tone: that is a mark, not the ground. */
 html[data-reading-mode="black"] .menaion-surface {
  background-image: none;
 }
@@ -13659,10 +13630,10 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
    59%, 48% at 64%, 80% at 69% and all of him from 74%; up, 28% at the foot
    and all from a third of the way up. Where the picture itself ends inside
    the fade across, on a band wide for its height, FacePortrait.tsx begins the
-   fade at the picture's edge instead (portraitFade). On Parchment he fades into the paper as
-   on Dark into the night. The soft light round his face, or round the lit
-   cross where no face stands, is left out on Parchment, where white cannot
-   glow. */
+   fade at the picture's edge instead (portraitFade). On Parchment he fades
+   into the paper as on Dark into the night. No light stands behind his words
+   or round the cross that stands where there is no face ("No spotlight, no
+   glow", 2.1). */
 .today-face-right {
  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.14) 59%, rgb(0 0 0 / 0.48) 64%, rgb(0 0 0 / 0.8) 69%, rgb(0 0 0) 74%);
  mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.14) 59%, rgb(0 0 0 / 0.48) 64%, rgb(0 0 0 / 0.8) 69%, rgb(0 0 0) 74%);
@@ -13674,20 +13645,6 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
 .today-face-foot {
  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.28), rgb(0 0 0) 32%);
  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.28), rgb(0 0 0) 32%);
-}
-.today-band-glow {
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
-}
-html[data-reading-mode="parchment"] .today-band-glow {
- display: none;
-}
-/* The cross of a speaker with no face, lit. The band's own: the verse's
-   cross wore the same light until 2.1. */
-.today-band-cross {
- filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
-}
-html[data-reading-mode="parchment"] .today-band-cross {
- filter: none;
 }
 /* A tap anywhere on the saint's band opens his page: the link on his name
    reaches over the band, under the source line and the share mark, which sit
@@ -13704,7 +13661,7 @@ html[data-reading-mode="parchment"] .today-band-cross {
 .today-band-link:active::after {
  background-color: rgb(255 255 255 / 0.03);
 }
-/* The band cuts its portrait and its glow at its rounded edge, and is never a
+/* The band cuts its portrait at its rounded edge, and is never a
    box that scrolls (gate 2.1-4): cut with overflow hidden, it could be scrolled
    inside, and a scroll into view of the source line at its foot moved all it
    holds 86px up in a frame that did not move, so Back came home to words lower

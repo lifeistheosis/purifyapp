@@ -97,9 +97,10 @@ function CalendarCellImpl({
  // Today: one thick ring in the day's own liturgical tone, no tinted
  // background. The ring used to be outline-gold/65, the same neutral for
  // every day of the year, which threw away the one thing the cell already
- // knows. --tone is set on this element just above.
+ // knows. --tone is set on this element just above. A pool of the tone lay
+ // in the square too, until 2.1 ("No spotlight, no glow").
  cell.isToday &&
- "lampada-glow outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)] z-[1]",
+ "outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)] z-[1]",
  // Selected (but not today): paper outline
  !cell.isToday &&
  isSelected &&
@@ -114,8 +115,8 @@ function CalendarCellImpl({
  >
  <div className="flex flex-col items-center gap-0.5 md:flex-row md:items-start md:justify-between md:gap-1">
  {/* Today's date, on a day with no feast, is set in the page's own ink,
- as the phone's calendar sets it (PhoneCalendar.tsx); the ring and the
- glow carry the day's tone. In the tone itself it fell under 4.5:1
+ as the phone's calendar sets it (PhoneCalendar.tsx); the ring
+ carries the day's tone. In the tone itself it fell under 4.5:1
  wherever the tone sat near the page (2026-11-13, the final check):
  an ordinary day's muted tone at 3.2 to 3.9 on Light and the light
  looks, a fast-free day's green at 3.8 to 4.4 on six of them, and a

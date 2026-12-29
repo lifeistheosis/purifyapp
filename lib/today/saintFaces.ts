@@ -487,7 +487,7 @@ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | und
  * named Father, card 6, the Fathers of Sinai of the early thirteenth century,
  * since no icon of Abba Isaac exists, and never St Isaac the Syrian's icon
  * (isaac-the-syrian.v2.jpg), another Isaac three centuries later. A Father with no entry, where no picture
- * stands for all of them, has the lit cross where he would stand, never a
+ * stands for all of them, has the cross where he would stand, never a
  * stand-in.
  */
 export const SAYING_FACES: Readonly<Record<string, SayingFace>> = {
@@ -504,7 +504,7 @@ export const DESERT_FATHERS = "desert-fathers";
 
 export type SayingFace = { cover: string } | { icon: string };
 
-/** The Father's face beside his saying, and on its picture; null for the lit cross. */
+/** The Father's face beside his saying, and on its picture; null for the cross. */
 export function sayingFace(
   saying: { speaker?: string; attribution: string },
   native: boolean,

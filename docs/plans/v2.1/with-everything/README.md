@@ -86,7 +86,7 @@ the Overseer's order).
   test and not seen in a browser (it asks for Plus).
 - **His next tap,** one for both, with `saint-band-light.png`: the light on the saint's band (`.today-band-glow`,
   `.today-band-cross`), and the pool of light in the Calendar's square of today on a tablet and a computer (`.lampada-glow`).
-  Until then both stay, and stand in `docs/plans/v2.1/after.md` with the others.
+  Given on December 29: both are off, below.
 
 **The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
 94 of the next 365 days, in 121 and on the website.
@@ -133,6 +133,8 @@ order).
   Dark, Light and Mosaic, and on a computer. The step at the edge, of 255: tablet 129 to 3, phone 24 to 2, computer 19 to 1.
 - **Held by** `lib/today/__tests__/saintFaces.test.ts`: every face, on both sides, at seven widths and nine heights. Types, lint,
   the unit suite (20,021): clean. **Not run:** an export, the website's build, WebKit, a phone.
+
+**The last two soft lights are off, December 29** (his "Take both off", 01:33 UTC): behind the saint's words on Today, with its cross's halo, and in the Calendar's square of today, which keeps its ring; nothing else moved by a pixel (`verseFlat.test.ts` holds it; that square is drawn from 1024 px, so a tablet held upright never had the light).
 
 ## What was run on the named commit, and what was not
 
