@@ -247,3 +247,8 @@ Each is a commit of its own. The new commit for the builds is named once, with e
 - **The second proof** (run 52165710323, on `14c55a0d`, with the new bar) is green from end to end: 7,971 files asked of
   our Swift, 0 differ; 7,370 packed texts at 0.43 ms each, the slowest 37; 7,953 asked by the web view, 48 at a time, 0
   differ; 95 MB of files. Today, John 1, St. Nicholas and Discover stand right with the new bar on an iPhone.
+
+## What Apple's reviewers are told (December 29)
+
+`docs/plans/v2.1/review-notes.md`: the block for App Store Connect, what is new for the stores (nothing), and whether an
+answer of `store-forms.md` has changed (no). Held against `af89e2bbc` and the file of build 43. Papers only.

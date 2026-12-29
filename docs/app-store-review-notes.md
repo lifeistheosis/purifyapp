@@ -1,5 +1,7 @@
 # App Review notes: Purify 1.9
 
+**For 2.1, paste from `docs/plans/v2.1/review-notes.md`, not from here.** This file is 1.9's.
+
 The one source for what Apple is told when 1.9 is submitted (OWNER-STEPS,
 R5d draws on this file and on nothing else). Rewritten 2026-11-10 for 1.9 by
 the arbiter's word. The earlier text, written for a build that sold nothing on
