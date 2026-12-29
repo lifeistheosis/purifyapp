@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 04:13 · Posts · Both stores' long descriptions are put right for 2.1 (`docs/plans/v2.1/store/description.md`): 17 lines, each with its proof, no price or term changed. The Overseer counted the Fathers (32), their books (33), the saints (361), the chapters read aloud (260) and the widgets (8) again: they stand.
+- 04:14 · Ven, on his page · Yes to the App Store's new subtitle, "Bible, prayer, saints calendar". Maybe, without a word, to the App Store's pictures, the six story cards, the words for both stores and the January 1 letter. None of the four holds up 2.1.
+- 04:22 · Overseer · Two changes offered him for those four, each drawn before and after: the App Store's pictures in an order that opens with Today, St. Basil and Christ (search shows the first three, and today they are three pages of text), and the saints' picture without its six red boxes, on the card and in the letter. His page of steps now holds both long texts.
 - 04:01 · Updates' builder · Held for a next pair: the iPhone's three sentences on the camera and the photos say what the app does (`docs/plans/v2.1/next-pair/camera-words.patch`). It lies on the store builds' commit alone and with January's fasts. Ven's page of steps was made again with one line of the reviewers' notes put right.
 - 03:58 · Updates' builder · The words for Apple's reviewers are written (`docs/plans/v2.1/review-notes.md`, 3,415 bytes of 4,000): 2.1 asks nothing new of either store, and no answer in the privacy forms has changed. The iPhone's own questions for the camera and the photos name the wrong uses, as in 2.0.
 - 03:59 · Overseer · Read and put behind their Copy button on Ven's page of steps. The two sentences go into the next pair if January's fasts make one (`docs/plans/v2.1/next-pair/`); a Report button on shop reviews is for after 2.1.

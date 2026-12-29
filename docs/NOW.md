@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 03:51 UTC.
+One screen, rewritten when the state changes. 2026-12-29, 04:22 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 

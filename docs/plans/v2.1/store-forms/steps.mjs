@@ -90,6 +90,16 @@ const PARTS = [
         title: "Paste what is new, all 21 languages at once",
         body: `<p>Into <b>Release notes</b>, over what stands there. Then <b>Next</b>, <b>Save</b>. If it asks for a share of readers, choose <b>100%</b>.</p>${copy("play", "the 21 languages")}`,
       },
+      ...(TEXTS.playabout
+        ? [
+            {
+              id: "g-about",
+              title: "Change the long text",
+              body: `<p>Once you said yes to its new lines on your page. <b>Grow users</b>, <b>Store presence</b>, <b>Store listings</b>, the main one. Into <b>Full description</b>, over what stands there, then <b>Save</b>.</p>${copy("playabout", "the long text")}
+<p class="note">It waits for January 1 with the rest, because Managed publishing is on.</p>`,
+            },
+          ]
+        : []),
       {
         id: "g-send",
         title: "Send it",
@@ -110,12 +120,14 @@ const PARTS = [
       {
         id: "a-shots",
         title: "Change the pictures",
-        body: `<p>I send you the sixteen as one file once you said yes to them. Take the old ones out and put the new ones in, 01 to 08: eight under <b>iPhone</b>, eight under <b>iPad</b>.</p>`,
+        body: `<p>I send you the sixteen as one file once you said yes to them. Take the old ones out and put the new ones in, 01 to 08: eight under <b>iPhone</b>, eight under <b>iPad</b>.</p>
+<p class="note">Then look at the order there. The first three are what people see in search. If you would keep the old pictures, skip this step: 2.1 can go without the new ones.</p>`,
       },
       {
         id: "a-words",
         title: "Paste the words",
-        body: `<p>Each into the field of the same name.</p><div class="row">${copy("promo", "Promotional Text")}${copy("apple", "What's New")}${TEXTS.about ? copy("about", "Description") : ""}${copy("keywords", "Keywords")}</div>${TEXTS.about ? "" : later("The description, with five old lines put right,")}<p class="note">Keywords and the line below go together, only if you said yes to the new subtitle. If a word stands in Keywords today that ours has not, tell me first.</p>`,
+        body: `<p>Each into the field of the same name.</p><div class="row">${copy("promo", "Promotional Text")}${copy("apple", "What's New")}${TEXTS.about ? copy("about", "Description") : ""}${copy("keywords", "Keywords")}</div>${TEXTS.about ? "" : later("The description, with five old lines put right,")}<p class="note">Keywords go in together with the line below. If a word stands there today that ours has not, tell me first.</p>${TEXTS.about ? `
+<p class="note">Description: once you said yes to its new lines on your page. If Apple says it is too long, take out the line on the prayer rope.</p>` : ""}`,
       },
       {
         id: "a-sub",
