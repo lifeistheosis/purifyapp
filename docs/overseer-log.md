@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 02:51 · Overseer · Android 122 is made, read whole and with Ven (`docs/plans/v2.1/build-122.md`): signed as 121, 96.3 MB, its own pages open right at his phone's size, and Begin opens the prayer's screen. iPhone 43 is still being built.
+- 02:49 · Posts · The App Store's sixteen pictures, the last set, are made from `af89e2bbc`. The Overseer found that each file holds 256 colours; Posts writes them again in full colour.
 - 02:36 · Checker · Yes: Android 122 and iPhone 43 may be built from `af89e2bbc`. The 28 walks of Today, the Calendar and What's new found nothing new (1,156 controls, none failed; one walk's machine hung, so it was walked by hand).
 - 02:37 · Overseer · Both builds began, at Ven's yes of December 28, 05:58 UTC: Android 122 (run 52434461525), iPhone 43 (run 52434463882), from `f82e2573d`, which is `af89e2bbc` and papers.
 - 01:55 · Updates · The note's two lines (`10d3689cc`) and the last two soft lights off (`af89e2bbc`) are on the branch: 20,045 unit tests pass, nothing moved by a pixel outside the band and the square.
