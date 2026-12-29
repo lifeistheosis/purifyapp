@@ -76,7 +76,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `watch.sh` | Waits, and ends at the first thing that wants an answer: the looks or the other walks are done, a step said no, or the app's code moved on the branch |
 | `wkserve.mjs <export> 80`, `wk.mjs` | **The iPhone's own engine** (WebKitGTK; how to install it: the page, part 7): an export served as the iPhone's shell serves it, and the small driver the rest stands on |
 | `wklook.mjs <name> <list> `, `wkall.txt`, `wklooks.txt`, `wktoday.mjs [look]` | In that engine: a picture of every page of a list, its end with `END=1`, on a look with `KEPT=...`; what each threw, what is wider than the screen; Today on a look from a fresh start |
-| `wkturn.mjs`, `wkfirst.mjs`, `wkplace.mjs` | In that engine: each kind of page switch and Back; the very first tap; a place kept |
+| `wkturn.mjs` (`BAR=1` the bar's five alone), `wkfirst.mjs`, `wkplace.mjs`, `wkfirsttap.mjs <address>`, `wkback.mjs <page> <link> [times]` | In that engine: each kind of page switch and Back; the very first tap, and what lies under it while the opening goes; a place kept; one way back again and again, by the tapped link's own place (a page may have grown above it) |
 | `wkdrag.mjs`, `wkends.mjs <page>...` | In that engine: the bell's sheet and its list; the end of a page by a finger that rolls back |
 | `serif.mjs` | One word of the reader's settings close up in Android's engine: whole. In the Linux build of the iPhone's engine its last letter is cut by a point, for there letters stand on whole points |
 | `wksteps.mjs <w> <h>`, `wksheets.mjs <w> <h> [name,name]`, `wkchips.mjs`, `stepchips.mjs` | In that engine: a new reader's first steps, and twenty kinds of sheet, a picture of each; do the answers of "Where are you coming from?" keep their rows when one is picked (there, and in Android's engine) |
@@ -139,7 +139,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `psrest.mjs [times slower]` | What it costs a slow phone to keep the reader's line as the words come to rest |
 | `logdiff.sh <run> <older run> [walk...]`, `fails.py <run> <older run> [walk...]` | A gate's logs beside an older run's: every line that is new or gone; every walk in one table with only the new noes spelled out |
 | `last.sh <tag> <a, b, ps, wk, looks, x>...`, `last-*.txt`, `q.sh` | **The whole last look at one commit's two exports**, list after list, each step alone on the machine: ways and comparisons, the release candidate's own line, the prayer's screen, the iPhone's engine, the looks at every size, the walks the gate does not run |
-| `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |
+| `sheet4.mjs <out> <columns> <width> <cap> name=file...`, `side.mjs <out> <height> <picture>...`, `nextcut.sh` | Pictures side by side; the next commit cut both ways |
 
 `../logs.tar.xz` holds what each of these said, so far as it was kept (packed again December 28, 14:21 UTC: `m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); it is packed once more when the word is given.
 
