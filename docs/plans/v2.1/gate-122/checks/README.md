@@ -86,6 +86,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `contact.mjs`, `sheetof.mjs`, `sheets.sh` | Many pictures on few sheets, to be looked at one by one |
 | `beginfoot.mjs`, `small2.mjs`, `iphoneshots.mjs` | Small looks: Today's "Begin" over a look's foot on five phones; a word in its tile and how far a short page scrolls; pictures of an iPhone's size in the repository |
 | `q.sh <folder> <steps file> [numbers]`, `steps-*.txt` | A queue: steps one after another, each alone on the machine, with one line each |
+| `q2.sh` | The same queue with a hold of its own (`PAUSE2`), for the walks that only measure places and may run beside another |
 | `avatar.sh new\|old` | The made-up readers' own pictures under the new or the old names, before a build is walked with a reader signed in |
 | `praymap.mjs <file> [part of an address]`, `praysame.mjs <file> <file>` | Every page of prayer as numbers: its HTML, each line's place, what is lit, clicked and counted all the way down, Begin by a thumb, each press of Space; then two builds held against each other |
 | `landmap.mjs <file>`, `landsame.mjs <file> <file> [px]`, `verseway.mjs <address>` | Where a verse, a paragraph, a canon, a council's and an event's contents land, and the running line down long pages; two builds held against each other; one landing frame by frame |
@@ -122,6 +123,7 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `psback.mjs` (`ONLY=notice,chant,guide,row,twice,two,again,calm`, `OLD=1` for 121) | **Find 23's mend**: deep in a prayer, away by each way there is, and Back: the same line at the same place from the first frame, the same marks; then on, closed, begun again |
 | `psback2.mjs` (`ONLY=names,lang,size,side,slow,link,row`), `hourlit.mjs` | The same for the readers a plain walk forgets: names prayed for, one's own rule, German, Arabic, modern English, other phones and tablets, four times slower, a link and the widget, a row of one's rule; which line is lit as an Hour of the Great Fast opens |
 | `psask.mjs` (`SIZES=`, `PAGES=`, `LANGS=`, `LETTERS=`, `STAY=0`) | **Find 24's mend**: at twenty sizes, on four prayers, the day's question comes only where its card touches none of the page's buttons, and is spent only when it comes; its fifteen seconds, both answers, a pull, Begin |
+| `askbegin.mjs` | The day's question stands and Begin is tapped: its card's opacity, whether a finger meets it, and what is there when the prayer is closed again, moment by moment |
 | `pscover.mjs [WxH:top:foot,...]`, `psfaint.mjs [WxH:top:foot] [page]` | **Find 24**: which of the still page's controls the day's question covers, and for how long; how strongly each line stands as a prayer opens |
 | `psnonet.mjs` | With no signal at all: Begin on ten prayers and over Today, every word there to the end |
 | `flickcom.mjs [sheet] [times] [far] [took]` | One sheet flicked again and again, each opened anew; for each flick that did not close it, where the finger was at each moment |
