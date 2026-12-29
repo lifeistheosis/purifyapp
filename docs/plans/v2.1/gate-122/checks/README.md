@@ -124,6 +124,10 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `wkpray.mjs [page]` | The prayer's screen in the iPhone's own engine |
 | `psback.mjs` (`ONLY=notice,chant,guide,row,twice,two,again,calm`, `OLD=1` for 121) | **Find 23's mend**: deep in a prayer, away by each way there is, and Back: the same line at the same place from the first frame, the same marks; then on, closed, begun again |
 | `lights.mjs <band, cal or note>` | The pair's last two commits, photographed and measured the same way before and after: Today's band (a face on either side, the bare cross), the Calendar's square of today and its ring, the two lines of What's new |
+| `bandday.mjs <day> <w>x<h> [look]` | Today where the band stands, on a day of your choice, for the eye |
+| `wklights.mjs` | The same three places in the iPhone's own engine (`wkserve.mjs` first; an address with `?wkday=2027-01-04T12:00:00-05:00` lives on that day) |
+| `weblights.mjs` | The same on the website's own build, and whether its styles still hold a word of the two lights. On the build before it says 5, so it can tell |
+| `avifs.mjs <export>`, `wkavif.mjs` | What every AVIF in the app is made of, and whether the iPhone's engine here draws it: none of 55, for this engine has no AVIF at all. It stands for an iPhone before iOS 16.4 |
 | `wkprayback.mjs [page,today,list,hour]`, `wdgt.mjs [link] [today or page]` | **Find 23** in the iPhone's engine, by the page's own arrow; what stands after a widget's link, and after each Back, step by step |
 | `psback2.mjs` (`ONLY=names,lang,size,side,slow,link,row`), `hourlit.mjs` | The same for the readers a plain walk forgets: names prayed for, one's own rule, German, Arabic, modern English, other phones and tablets, four times slower, a link and the widget, a row of one's rule; which line is lit as an Hour of the Great Fast opens |
 | `psask.mjs` (`SIZES=`, `PAGES=`, `LANGS=`, `LETTERS=`, `STAY=0`) | **Find 24's mend**: at twenty sizes, on four prayers, the day's question comes only where its card touches none of the page's buttons, and is spent only when it comes; its fifteen seconds, both answers, a pull, Begin |

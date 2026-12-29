@@ -1,6 +1,10 @@
 # The last look before builds 122 and 43
 
-**May builds 122 (Android) and 43 (the iPhone) be cut? No word yet.** The commit is named: `eb58143924672440c16511671733e7192adc62ed`, the prayer's own screen on. It is `dd9aae4a0` (part 10) with one rule changed: the day's question about a chant keeps 8 px from every button, or stays away. The last look is on it now, on my own two exports of it (part 11). Nothing known holds the pair. All finds before it, 1 to 25, are mended and seen, but for 12 and the second cause of 14 b, which wait for after 2.1. (December 29, being written.)
+**May builds 122 (Android) and 43 (the iPhone) be cut from `af89e2bbc99148042a747aae2dd694f161e947c7`: yes.** (December 29, 02:36 UTC.) The prayer's own screen is on in it, and proven. Nothing known holds the pair. Of all finds, 1 to 25, two wait for after 2.1 by the Overseer's word: 12, and the second cause of 14 b; the others are mended and seen. The branch's head may be taken too, as long as nothing but papers stands between (`git diff --stat af89e2bbc <head> -- . ':!docs'` says nothing).
+
+**For whoever starts the builds:** the iPhone's needs its number said, `build_number` 43. Left out, it would be 45. Android's is 122 by itself.
+
+**Still being walked, and told at once if anything is found:** the light looks at 800 and at 1032 wide for a new reader and all looks at 800 for a member, on the pair's own code (on `97050be13` they said nothing but the old line of "Hymns of praise"); the prayer's own screen once more from end to end on the pair's own export.
 
 Checker: a fresh chat that built none of it and mends nothing. His phone's measure: 434 by 964 at 2.8125, a status bar of 46, a gesture bar of 24, by touch. The thumb here rolls back 0, 4 and 8 px before it lifts, keeps its own time (it does not wait for a slow page), and when it is held it trembles by a third of a pixel, as a hand does.
 
@@ -284,10 +288,32 @@ The same commit with the mends of finds 23 and 24 (`36f71fbcc`, `e005a0f42`) and
 | The end of On the Mortality and of the canons of Ancyra, rolls of 0, 4 and 8; a new reader's first steps; 108 pages | `checks/wkends.mjs`, `checks/wksteps.mjs`, `checks/wklook.mjs`, each looked at | as in part 7; nothing wider than the screen, nothing thrown but the network's pictures | yes |
 | With the app's motion off: the evening prayers' page, the day's list and the Hours, every control tapped, the prayer's own screen opened and closed | the gate's movement walk with `--reduced`, `checks/ingate.sh` | 51 tapped, none failed, nothing moves that should be still | yes |
 | What each app weighs | the two exports beside 121's | 228 MB beside 227, nine files fewer | yes |
+| A member's 137 screens at 390 by 844 and on the big iPad (1032 by 1376), through the mock's rules on every look | the gate's look walk | 390: nothing failed. The iPad: one, "Hymns of praise" on the Cappadocian look, 4.41 to 1 where 4.5 is asked; on 121 the same, to the hundredth | yes |
+
+## 12. The pair's last two commits, `af89e2bbc`
+
+The commit of part 11 with the note's two lines (`10d3689cc`) and the last two soft lights off (`af89e2bbc`). My own two exports of it, cut between 01:55 and 02:00 UTC, December 29. What parts 1 to 11 say of the rest of the app stands for it too, for nothing else in it differs.
+
+| What | How | Seen | Good? |
+|---|---|---|---|
+| Every line of both | read | the note's two lines and their copies; the two lights' rules, their classes and the piece that drew one; comments; the tests ask more than before, none loosened | yes |
+| Their tests | on the code before and on this one | before: 19 say no. Now all 84 pass, and 806 more on the note, the notice, the drop and the build | yes |
+| Both exports beside those of `eb5814392` | `checks/pagesame.py`, `checks/daysame.py`, `checks/modsame.py`, `checks/binsame.sh` | of 2,622 pages one differs, What's new, by the two lines; all 4,250 data files the same word for word; one stylesheet differs, and has only lost the rules that are gone; of 1,611 parts of the code three differ: the band, the Calendar's square, and the one that carries the hour of the build. The same in both apps | yes |
+| Both lines are true | the code since 2.0, and the app | Today, Discover, the Bible and the Calendar were each remade since 2.0; Begin opens the prayer on its own screen, in both apps | yes |
+| What's new at 360, 390 and 434 wide, on Dark and Light, in English, German and Arabic | `checks/lights.mjs`, each looked at | each line stands on one line at 390 and 434; at 360 the first takes two. Nothing else on the page moved | yes |
+| Today's band, with a face on the left, on the right and with none, on Dark, Light and 2026 Christmas, at 434, 390 and 820 wide | `checks/lights.mjs`, looked at, and all 27 pictures held against those before, point by point | the ground is flat; no word and no picture moved. What differs lies inside the old light, 25 of 255 at most (54 in the cross's halo); on Light not one point differs | yes |
+| A saint's own day: St Athanasius on his phone, St Gregory on a tablet, January 30 on 2026 Christmas | `checks/bandday.mjs`, looked at | whole, flat, every word clear of the picture | yes |
+| The Calendar's square of today: four days, three looks, 1180 by 820, 1032 by 1376, 1280 by 800 | `checks/lights.mjs`, looked at | 36 of 36: the pool is gone, the ring whole over its neighbours, each side one colour from end to end. On a tablet held upright at 820 the month is the phone's, with its white circle: no such square there | yes |
+| The same three places in the iPhone's own engine, on an iPhone and on an iPad held wide | `checks/wklights.mjs`, looked at | no light, the ring whole, both lines of the note on one line | yes |
+| The website built from it | `checks/weblights.mjs`, looked at | it builds; no word of the two lights is left in its styles; the band and the square as in the apps | yes |
+| The gate's 28 walks of Today, the Calendar and What's new on it (run 52428927682) | each log read to its end beside runs 52390628183 and 52418231428 | 20,045 unit tests pass. 141 looks on dark and light, in English and Arabic, with nothing failed. 1,156 controls tapped, none failed. The export walk: 2,309 right, its six old noes, and the one that comes and goes with the walk's own speed (a fifth or a sixth depth map of the Fall of Constantinople: 5, 6, 6 here, alone). The movement walks: the old lines, and one new, the switch into What's new "cut" while the machine drew nothing for 378 ms; alone, three times, it is whole. The 28th, taps in Arabic, never began: GitHub's machine hung as it fetched the code. Walked here instead, on my own export: 11 screens, 220 controls tapped, none failed | yes |
 
 ## Can wait
 
 - The Calendar's square of today, on a tablet held wide and on a computer (from 1024 wide): its ring is lighter along its right side and its foot than along the other two, for a border nobody gave a colour lies under it there (`components/calendar/CalendarCell.tsx`, `border-r border-b`). So in 121.
+- Prayers on the big iPad, on the Cappadocian look: "Hymns of praise" over its picture reads 4.41 to 1, and 4.5 is asked. So in 121.
+- The first steps, the older road, "Your rule" on a small Android phone (360 by 800): its button stands below the fold, and a thumb brings it. So in 121.
+- The gate's own movement check: on Community's threads its self-test misses two of the faults it draws itself and ends "FAILED". The same in every run, 121's too; what it finds elsewhere stands.
 - The shop's Requests, signed in, with no network: it says "No requests yet." to a reader who may have some, for the read's own failure is not asked about (`components/shop/RequestsClient.tsx`). Old.
 - A row swept away (Saved, the journal, the bell) and the calendar's month: a quick push of 60 to 90 px goes when the thumb lifts still, and springs back when it rolls 4 px. The code is 2.0's.
 - One's own prayers: a prayer held at the screen's edge does not bring the list along, so a long list is moved in two goes. The code is 2.0's.
@@ -330,4 +356,5 @@ The same commit with the mends of finds 23 and 24 (`36f71fbcc`, `e005a0f42`) and
 ## Not checked
 
 - Before and after (`BeforeAfter`): no page in this repository has such a pair of pictures, so there was nothing to touch. Read in the code, it moves its line for a finger that only scrolls past; so in 2.0.
+- The iPhone's engine here (WebKit on Linux) draws no AVIF picture at all, so it stood for an iPhone before iOS 16.4: there the app takes the WebP beside it or the website's JPEG, by its own rule (`lib/media/carried.ts`). That a newer iPhone draws the 55 the app carries was not seen here: 41 of them are in build 121's iPhone twin byte for byte, the other fourteen were drawn anew since (his note 82) and are made in the same way (`checks/avifs.mjs`).
 - Everything here is Chromium with real touch events, and for part 7 the iPhone's engine on Linux with a pointer and made-up touches. Neither is a phone. The gate's 84 walks use Chromium alone. What an iPhone does by its own hand (how a swipe runs on, the swell past a page's end, the swipe back from the edge, its keyboard) only an iPhone shows.
