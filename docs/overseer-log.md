@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 16:58 · Updates' builder · Done: Today opens with its picture on every day, and the first week's card stands under the readings, in the apps and on the website (`66d9f23ce`). Types, tests, lint and the website's build pass; no app build yet. The Overseer read the change and looked at Today at his phone's size: right.
+- 16:59 · Ven, in the chat · "archive all other chats that aren't needed".
+- 17:08 · Overseer · Closed: the prayer's screen, the fasts, Posts, the old Saint Additions and the Overseer editor. Each one's open points are in its section's hand-over, and nothing was unsaved. Open: the Overseer, 2.1's builder and its checker (the new pair), Company's (its notes stand nowhere else) and "SSM" (as he asked).
 - 16:15 · Ven, in the chat, with a picture of Today on Android 122 · "looks good but don't out the starting card above our image keep this design and all of the cards under (starting day card for example) and we need to have a new design for that card also" (note 85).
 - 16:27 · Overseer · The move went to Updates' builder: Today opens with its picture on every day, and every card stands under the readings, in the apps and on the website.
 - 16:36 · Overseer · The first week's card drawn anew, in build 122's own Today, and sent to him with a before and after (`docs/plans/v2.1/start-card/README.md`): the day's own picture at the side, its name, a quiet Begin, seven marks. It is built at his yes, into a new pair, Android 123 and iPhone 44; 122 and 43 are then not submitted.

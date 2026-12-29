@@ -1,8 +1,8 @@
-# Hand-over: the Overseer, 2026-12-28, afternoon
+# Hand-over: the Overseer, 2026-12-29, evening
 
 Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in flight is in `docs/NOW.md` and is not said again here. What must stay private is told to a fresh chat in its starting message alone.
 
-**He asked for calm.** December 27, 16:07 UTC: "one this last push is done we calm down and archive chats". So until January 1 nothing new begins, no design, no build, no chat, but what 2.1 needs or he asks for himself; and a finished chat is closed once its hand-over is read and `get_session` shows nothing unpushed. Company's chat and "SSM" stay as they are.
+**He asked for calm.** December 27, 16:07 UTC: "one this last push is done we calm down and archive chats". So until January 1 nothing new begins, no design, no build, no chat, but what 2.1 needs or he asks for himself; and a finished chat is closed once its hand-over is read and `get_session` shows nothing unpushed. Company's chat and "SSM" stay as they are. **December 29, 16:59 UTC:** "archive all other chats that aren't needed". Closed on it: the prayer's screen, the fasts, Posts, the old Saint Additions and the Overseer editor. Open are the Overseer, 2.1's builder, its checker, Company's and "SSM". A closed chat can be opened again.
 
 ## Done
 
@@ -14,17 +14,14 @@ Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in f
 
 | By | What | Next step |
 |---|---|---|
-| On | **The prayer's own screen** (notes 83, 84, his pick "C"): its switch is on since `712b4fc71`, December 28, 21:29 UTC, for the apps and the website alike (`docs/plans/v2.1/prayer-screen/README.md`) | Its chat, session_01VuYTwc86BWtsBtETwzqCTy, stays open until the pair is out. Off again: `NEXT_PUBLIC_PRAYER_SCREEN=0`, or the one line in `lib/prayers/screen.ts` |
-| Dec 29 | **The last pair, Android 122 and iPhone 43,** at his yes of December 28, 05:58 UTC | **Both are made and read whole** (`docs/plans/v2.1/build-122.md`, `build-43.md`), from `af89e2bbc`; the checker's yes is of 02:36 UTC, December 29. He has the APK, and 43 is in TestFlight. He walks both (`docs/PHONE-WALK.md`), then submits himself |
-| Dec 29 | The note's two new lines, which name what is redrawn and the prayer's screen (`docs/plans/v2.1/with-everything.md`) | "Yes, both lines" (01:26 UTC, December 29). Updates' builder puts them in, a small commit of words on top; it becomes the pair's |
-| Before the pair | The light behind the saint's words on Today, and in the Calendar's square of today, off (the picture: `docs/plans/v2.1/with-everything/saint-band-light.png`) | "Take both off" (01:33 UTC, December 29). Updates' builder, a commit of its own on top of the note's two lines; the last of the two is the pair's commit. Then the walks of Today, the Calendar and What's new |
-| Dec 29 | The App Store's pictures, sixteen | He has the draft. At his yes Posts takes them once more from the final commit (`docs/plans/v2.1/store/README.md`). He puts them in himself |
-| Dec 29 | 2.1's words, email and six cards | Posts, from `docs/plans/v2.1/december-29.md`, step 5. The cards have his Yes and are shown once more |
+| On | **The prayer's own screen** (notes 83, 84, his pick "C"): its switch is on since `712b4fc71`, December 28, 21:29 UTC, for the apps and the website alike (`docs/plans/v2.1/prayer-screen/README.md`) | In Android 122 and iPhone 43, and on the website with its next push. Its chat is closed. Off again: `NEXT_PUBLIC_PRAYER_SCREEN=0`, or the one line in `lib/prayers/screen.ts` |
+| Now | **A new pair, Android 123 and iPhone 44,** for his find of December 29 (note 85): no card over Today's picture, and that card drawn anew. 122 and 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`, from `af89e2bbc`) are with him and are not submitted | The move is in the code (`66d9f23ce`). The new look waits for his yes, typed to the Overseer (`docs/plans/v2.1/start-card/`). What else rides with it: `docs/plans/v2.1/next-pair/README.md`. Then the gate, both builds, his walk, and he submits |
+| His yes | The App Store's sixteen pictures are final (`docs/plans/v2.1/store/README.md`). Offered: a new order, and the saints' picture without its red marks on the card and in the letter | `docs/handoffs/posts.md`, "Open, in order". The two long texts for the stores want one tap. He puts all of it in himself |
 | Dec 29 | The two stores' privacy forms (`docs/plans/v2.1/store-forms.md`) | His answers. Then he submits, by Wednesday morning |
 | Dec 29 | **January's fasts** (`docs/plans/v2.1/theophany-fast/`) | His priest's word and his own yes, both typed to the Overseer. On the website before January 2 and 3 |
 | Before Jan 1 | The website once more (`docs/plans/v2.1/desktop/next-push.md`) | At a new "put it live" |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes by itself, and on 31 to whoever came back | No push near that hour. See that it went; the figures go to him in the chat alone |
-| Jan 1 | 2.1 opens by itself | Its email goes only at his typed yes that day. The Overseer editor, session_01VuYTwc1qekL8Gg5GoJmqaf, is told of the final build |
+| Jan 1 | 2.1 opens by itself | Its email goes only at his typed yes that day. The pictures of 2.1 in his page's archive are taken again from the final build (`docs/plans/underseers/archive/README.md`): the Overseer's own since the Overseer editor is closed |
 | Jan 2 | The owner's report, after 05:10 UTC | Every account as it was before the free week |
 | Once 2.1 is with the stores | `main` goes into the branch by a real merge | Types, tests, lint. Then the builders' and checkers' chats are closed |
 | After the priest | **The front page's lines about the Church** (note 64; `docs/plans/v2.1/desktop/front-page/live.md`) | His words go in, then 20 languages and the small things, a push of their own. St. George's own days before April 23 |
@@ -37,6 +34,7 @@ Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in f
 | With him | The letters for the chants' recordings; the bracelet's main type; two sharper originals of icons; two larger drawings for Today | `docs/handoffs/theology.md`; `is_default` on Black in `/api/shop/catalog/product/icxc-bracelet`; `docs/plans/v2.1/pictures/README.md`; `docs/plans/v2.1/desktop/today/README.md` |
 | After 2.1 | The crown of candles, Paschal light, has his Yes: next he sees how it moves (`docs/handoffs/suggestions.md`, 3). The saints of the bishops' lines without a page, St. Barnabas and St. Tikhon first | Each section's next chat |
 | Jan 31 | February's verses of the day are chosen (note 19) | From February 1 the card shows one nobody chose |
+| After 2.1, at his word | **What the Overseer editor still had on its list:** Purify's activity on his phone (three choices of his); the drop kit put right from his notes; on the SSM board the "In the works" page on a phone, where a piece's detail stands in two narrow columns (`.wq-cols`), and the 2.0 trailer's hand edits not yet in the board's own source | `docs/plans/v2.0/owner-pulse.md`; `docs/plans/promo-edits/edit-7/RECORD.md`, "Found on the board"; `docs/handoffs/autoposter-shop.md` for the board. The board's own site and Pin in Community are live, and Traffic on a phone too |
 
 **To put to him, one at a time, when there is room:** the trailer, his Maybe without words: what would he change; the small picture of a pasted link (the advice: leave it); the privacy page's last small corrections in one go; Purify's own words about itself, "steward" on one page and "company" on another; `/api/community/clergy`; Google's rule of April 2027 on signing in and Apple's of the same month on Xcode 27 (all in `docs/plans/v2.1/after.md`).
 

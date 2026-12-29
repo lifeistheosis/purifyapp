@@ -12,7 +12,7 @@
 
 ## The visualizer
 
-"Purify Team View", on claude.ai, his alone (named "Purify Overseer" until 02:35 UTC on 2026-12-26): https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its editor is the chat "Overseer editor" (session_01VuYTwc1qekL8Gg5GoJmqaf), at his word of 2026-12-25: "i guess you will be the overseer editor". Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
+"Purify Team View", on claude.ai, his alone (named "Purify Overseer" until 02:35 UTC on 2026-12-26): https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its editor was the chat "Overseer editor" (session_01VuYTwc1qekL8Gg5GoJmqaf), at his word of 2026-12-25: "i guess you will be the overseer editor". That chat is closed since 2026-12-29, at his word; the Overseer edits the page now, from this folder. Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
 
 | The choice | Why | What it does for him |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Hand-over: Theology, 2026-12-27
 
-One chat of Theology waits on him: the fasts of January (session_01VuYTwaTALkDZfRoD8cYXi7). The chat of the two chants is closed since December 27; how an owner's yes becomes a chant stands under "Open". Everything that could be made without his word is made, checked and on the branch. Notes 44 and 22 are drawn, and the study on the Papacy is written again. The bishops of twelve Churches are gathered: that chat (session_01VuYTwazuZ9vCxwhT68ULc4) is finished, and nothing of it waits in a chat.
+No chat of Theology is open. The fasts of January wait for his priest's word and his own yes, both typed to the Overseer; the chat that made them (session_01VuYTwaTALkDZfRoD8cYXi7) is closed since December 29. The chat of the two chants is closed since December 27; how an owner's yes becomes a chant stands under "Open". Everything that could be made without his word is made, checked and on the branch. Notes 44 and 22 are drawn, and the study on the Papacy is written again. The bishops of twelve Churches are gathered: that chat (session_01VuYTwazuZ9vCxwhT68ULc4) is finished, and nothing of it waits in a chat.
 
 ## Done, on the branch
 
@@ -18,7 +18,7 @@ One chat of Theology waits on him: the fasts of January (session_01VuYTwaTALkDZf
 
 ## Open, and whose
 
-- **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the fasts' chat, by December 28** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
+- **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the Overseer's chat, in time for 2.1's new pair** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
 - **Note 44: his yes, on his page, 04:43 UTC on December 26.** Built after December 29, once the priest has answered.
 - **Note 22, the Pope: a priest's word on the sheet, then his own yes, both in the Overseer's chat, which then starts the build** (`asks/side-by-side`; the questions as a page of his: https://claude.ai/artifact/WmdVeEzF7FmA77bJSbEJ7W). The words wait for both, however long it takes. What follows from each of the priest's answers: the folder's `README.md`, "If the priest says otherwise".
 - **The study on the Papacy: a priest's word on the sheet, then his own yes, both in the Overseer's chat, by December 28** (`asks/papacy-study`; the questions as a page of his: https://claude.ai/artifact/MLS7LaMEeiArCD3kQYijss). Then it lands before 2.1's final build and goes up with the website: the folder's `README.md`, "How it lands". Without them it waits, and nothing breaks.
