@@ -1,7 +1,7 @@
 #!/bin/bash
 # jansix.sh : the six points on the website's tree (3100) beside the live one (3101), one walk after another; a line for each in logs/jansix.txt
 cd /home/user/122; export APP_TREE=/home/user/app-new; L=/home/user/logs; S=$L/jansix.txt; : > $S
-run() { local n=$1; shift; local t=$(date +%s); timeout 1500 env "$@" > $L/$n.txt 2>&1; echo "$(date -u +%H:%M) $n: exit $?, $(( $(date +%s) - t )) s, NO $(grep -c '^NO\|^??' $L/$n.txt)" >> $S; }
+run() { local n=$1; shift; local t=$(date +%s); timeout 1500 env "$@" > $L/$n.txt 2>&1; rc=$?; echo "$(date -u +%H:%M) $n: exit $rc, $(( $(date +%s) - t )) s, NO $(grep -c '^NO\|^??' $L/$n.txt)" >> $S; }
 run janless BASE=http://localhost:3100 node janless.mjs
 run janback-dark PORT_ON=3100 ONLY=en PATHS=/prayers/evening,/prayers/today,/prayers/hours/first-hour node webback.mjs
 run janback-light PORT_ON=3100 ONLY=en LOOK=light PATHS=/prayers/evening,/prayers/today,/prayers/hours/first-hour node webback.mjs
