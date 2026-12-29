@@ -1,34 +1,36 @@
 diff --git a/components/ui/MotionNotice.tsx b/components/ui/MotionNotice.tsx
-index 9a66eaf22..5b5ea2f93 100644
+index 9a66eaf22..5553a5ae1 100644
 --- a/components/ui/MotionNotice.tsx
 +++ b/components/ui/MotionNotice.tsx
 @@ -66,9 +66,11 @@ export function MotionNotice() {
      <div
        role="status"
        aria-live="polite"
-+      // Not drawn while a prayer's still page stands (PrayerRuleReader.tsx): it lay over Begin there. Unanswered, it comes
-+      // on the next page that has none.
++      // Not drawn while a prayer's still page stands (PrayerRuleReader.tsx), where it lay over Begin, nor while a prayer's
++      // own screen is open (screen/PrayerScreen.tsx), where it lay over the words. Unanswered, it comes on the next page.
        // Steps away while one of the app's fields has the keyboard (app/globals.css).
        data-foot-bar
 -      className="lm-card fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-2xl p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-paper/12 md:bottom-6"
-+      className="[body:has([data-prayer-still])_&]:hidden lm-card fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-2xl p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-paper/12 md:bottom-6"
++      className="[body:has(:is([data-prayer-still],.prayer-screen[data-open]))_&]:hidden lm-card fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-2xl p-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-paper/12 md:bottom-6"
        style={CARD_BG}
      >
        <p className="font-sans text-detail leading-[1.5] text-paper/85">{t("motion.notice.body")}</p>
 diff --git a/lib/ui/__tests__/motionNoticeWaits.test.ts b/lib/ui/__tests__/motionNoticeWaits.test.ts
 new file mode 100644
-index 000000000..e474663d5
+index 000000000..59e5ad0ea
 --- /dev/null
 +++ b/lib/ui/__tests__/motionNoticeWaits.test.ts
-@@ -0,0 +1,46 @@
-+// The card "Your browser asks for less motion" waits on a prayer's still page.
+@@ -0,0 +1,55 @@
++// The card "Your browser asks for less motion" waits while a prayer stands.
 +//
 +// What a reader would notice if this broke: in a browser that asks for less
 +// motion the card came a second and a half after the first page, and where
 +// that page was a prayer's it lay over Begin and its row on a phone, and over
 +// the question about a chant on a computer (the checker of 122, 2026-12-29).
-+// So while such a page stands the card is not drawn, and since it is spent
-+// only by an answer, it comes on the next page that has none.
++// A prayer begun from Today, with the card there unanswered, had it over its
++// words. So while such a page stands, or a prayer's own screen is open, the
++// card is not drawn, and since it is spent only by an answer, it comes on the
++// next page that has neither.
 +
 +import { readFileSync } from "node:fs";
 +import { createRequire } from "node:module";
@@ -36,18 +38,23 @@ index 000000000..e474663d5
 +
 +import { describe, expect, it } from "vitest";
 +
++import { dearSelectors } from "@/scripts/lib/dear-selectors.mjs";
++
 +const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 +const NOTICE = read("components/ui/MotionNotice.tsx");
-+const STILL = "[body:has([data-prayer-still])_&]:hidden";
++const STILL = "[body:has(:is([data-prayer-still],.prayer-screen[data-open]))_&]:hidden";
 +
 +/** The card's own classes, as they are written. */
 +const card = /data-foot-bar\s+className="([^"]*)"/.exec(NOTICE)?.[1].split(/\s+/) ?? [];
 +
-+describe("the motion notice on a prayer's still page", () => {
-+  it("is not drawn while the page stands, by the mark the page itself wears", () => {
++describe("the motion notice while a prayer stands", () => {
++  it("is not drawn over the still page or the open screen, by the marks they wear themselves", () => {
 +    expect(card).toContain("fixed");
 +    expect(card).toContain(STILL);
 +    expect(read("components/prayers/PrayerRuleReader.tsx")).toContain('<div data-prayer-still=""');
++    const screen = read("components/prayers/screen/PrayerScreen.tsx");
++    expect(screen).toMatch(/className=[^\n]*\bprayer-screen\b/);
++    expect(screen).toContain('data-open={drawn ? "" : undefined}');
 +  });
 +
 +  it("by a rule the stylesheet makes, and nothing on the card shows it again", async () => {
@@ -58,8 +65,10 @@ index 000000000..e474663d5
 +      loadStylesheet: async (id, base) => ({ path: id, base, content: readFileSync(join(home, `${id.replace("tailwindcss/", "")}.css`), "utf8") }),
 +    });
 +    const css = build(card);
-+    expect(css).toMatch(/body:has\(\[data-prayer-still\]\) & \{\s*display: none;\s*\}/);
++    expect(css).toMatch(/body:has\(:is\(\[data-prayer-still\],\s*\.prayer-screen\[data-open\]\)\) & \{\s*display: none;\s*\}/);
 +    expect(css.match(/display:/g)).toHaveLength(1);
++    // And a rule that costs the page nothing (cheapHas.test.ts).
++    expect(dearSelectors("body:has(:is([data-prayer-still], .prayer-screen[data-open])) .card { display: none; }")).toEqual([]);
 +  });
 +
 +  it("is spent by an answer alone, so the next page has it still", () => {
