@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 04:01 · Updates' builder · Held for a next pair: the iPhone's three sentences on the camera and the photos say what the app does (`docs/plans/v2.1/next-pair/camera-words.patch`). It lies on the store builds' commit alone and with January's fasts. Ven's page of steps was made again with one line of the reviewers' notes put right.
 - 03:58 · Updates' builder · The words for Apple's reviewers are written (`docs/plans/v2.1/review-notes.md`, 3,415 bytes of 4,000): 2.1 asks nothing new of either store, and no answer in the privacy forms has changed. The iPhone's own questions for the camera and the photos name the wrong uses, as in 2.0.
 - 03:59 · Overseer · Read and put behind their Copy button on Ven's page of steps. The two sentences go into the next pair if January's fasts make one (`docs/plans/v2.1/next-pair/`); a Report button on shop reviews is for after 2.1.
 - 03:58 · Updates' builder · The words for Apple's reviewers are written (`docs/plans/v2.1/review-notes.md`, 3,415 bytes of 4,000): 2.1 asks nothing new of either store, and no answer in the privacy forms has changed. The iPhone's own questions for the camera and the photos name the wrong uses, as in 2.0.
