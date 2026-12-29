@@ -13,6 +13,7 @@
 | **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
 | Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
 | No hard line where the icon begins beside the saint's words: two days of the year on a phone and a computer, every day on a tablet | `1d66da0db` | nothing |
+| In a browser that asks for less motion, the card that says so (once, a second and a half after the first page) lies over a prayer's still page: over Begin and its row on a phone, over the question about a chant on a computer. It needs room of its own there | `components/ui/MotionNotice.tsx`, found by the checker of 122 (`../gate-122.md`, "Can wait"): to be mended before this push | nothing |
 | The light behind the saint's words, and in the Calendar's square of today, off | `../with-everything/saint-band-light.png` | his tap (`asks/lights-2-1` on his page) |
 
 The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`).
