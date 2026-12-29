@@ -26,17 +26,15 @@ const ready = async (page, file) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-// The letter: its head, each of its points, and its foot, side by side.
+// The letter: its head, each point with a picture, and its foot, side by side. A point without one stands with the foot.
 async function theLetter() {
   const page = await browser.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, isMobile: true });
   await ready(page, letter);
   const { cards, end } = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll("h2")].map((h) => {
-      let e = h;
-      while (e && !(e.tagName === "TABLE" && e.querySelector("img"))) e = e.parentElement;
-      const r = e.getBoundingClientRect();
-      return [Math.round(r.top), Math.round(r.bottom)];
-    });
+    const cards = [...document.querySelectorAll("h2")]
+      .map((h) => h.closest("table"))
+      .filter((card) => card.querySelector("img"))
+      .map((card) => [Math.round(card.getBoundingClientRect().top), Math.round(card.getBoundingClientRect().bottom)]);
     return { cards, end: document.documentElement.scrollHeight };
   });
   const whole = await page.screenshot({ fullPage: true });
@@ -60,8 +58,9 @@ async function theWords() {
     return piece.channel === "push" ? `${piece.subject}\n\n${english}` : english;
   };
   const columns = [
-    ["App Store", "What's new · you submit it December 29", "appstore-whats-new"],
+    ["App Store", "What's new · it goes in with the build", "appstore-whats-new"],
     ["Google Play", "Release notes · with twenty more languages", "play-whats-new"],
+    ["App Store", "The promotional text, above What's new", "appstore-promo", "under"],
     ["Community", "The post in the app", "community-post"],
     ["Instagram", "The caption", "instagram-caption"],
     ["TikTok", "The caption", "tiktok-caption", "under"],
