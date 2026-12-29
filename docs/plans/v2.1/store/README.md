@@ -2,9 +2,11 @@
 
 His "Yes" on December 28, 2026 (19:02 UTC, on his page): new pictures for the stores, in the same design and with the same lines as now, with 2.1's own screens. **He sees them before he uses them, and he puts them in the stores himself.**
 
-**Where it stands:** ready to be made. `sheet.jpg` is a draft of the App Store's sixteen, for looking at, its screens from the branch at `a1304090` (Today's verse already without its light). The last set waits for the final pair's commit, since the prayer's own screen was still coming in.
+**Where it stands:** the last set is made, December 29, 02:44 UTC, from `af89e2bbc`, the commit Android 122 and iPhone 43 are cut from. All sixteen pass. `sheet.jpg` shows them side by side, and the sixteen files beside it are the ones to put in App Store Connect, in the order of their numbers. **They wait for his look.** Beside the draft of the evening before, twelve are the same point for point; the journal now names the whole Epistle of the day, on both devices, and today's square in the iPad's Calendar has lost its light.
 
-## The last set, one command
+**If the pair is built once more for January's fasts alone, these stay right:** no picture shows a day before February 1 or after February 28, 2027, and none of the nine questions touches those.
+
+## How it is made, one command
 
 ```
 git fetch origin ccr-07896cf2-bo0afd
