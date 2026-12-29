@@ -317,9 +317,9 @@ export function ChantPicker({
 }
 
 /**
- * Whether the question's card lies over one of the page's own buttons where it comes to stand. A prayer's page is one still
- * screen (2.1, lib/prayers/screen.ts), so nobody can scroll them out from under it, and on most phones the card would cover
- * the very control it asks about. Asked of the card itself, laid out and not yet seen, so any width, any letters and
+ * Whether the question's card lies over one of the page's own buttons, or all but touches it, where it comes to stand. A
+ * prayer's page is one still screen (2.1, lib/prayers/screen.ts), so nobody can scroll them out from under it, and on most
+ * phones the card would cover the very control it asks about. Asked of the card itself, laid out and not yet seen, so any width, any letters and
  * whatever stands under it are counted.
  */
 function onAButton(card: HTMLElement): boolean {

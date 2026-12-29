@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 00:36 · Overseer · The commit for Android 122 and iPhone 43 is `eb5814392` now: `dd9aae4a0` with 8 px of room round the day's question, read. The same 23 walks run on it (52418231428).
 - 00:26 · Overseer · The checker of 122 finds every way back into a prayer right, 40 of 40, and nothing that holds the pair. On his phone the day's question "Pray with chant?" stands with its edge on the Chant button's: the prayer screen's chat gives it 8 px of room in one last small commit, and that becomes the pair's.
 - 00:29 · Overseer · The checker of 122 finds every way back into a prayer right, 40 of 40, and nothing that holds the pair. On his phone the day's question "Pray with chant?" stands with its edge on the Chant button's: the prayer screen's chat gives it 8 px of room in one last small commit, and that becomes the pair's.
 

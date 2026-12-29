@@ -13232,9 +13232,10 @@ await section(92, async () => {
 
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   // The day's "Pray with chant?" on the still page (the tap walk's find, 2026-12-28): its card lay over Chant and Ambience,
-  // the control it asks about, at most phones' measure. With no room it does not come, and the day is not spent; at his
-  // phone's measure it comes as before. Looked at every tenth of a second, so a card that only flashes is seen too.
-  for (const [width, height, comes, letters] of [[360, 640], [375, 667], [390, 844, false], [402, 874, false], [434, 964, true], [434, 964, undefined, "21px"], [768, 1024], [1024, 768]]) {
+  // the control it asks about, at most phones' measure. Nearer than 8 px to a button it does not come, and the
+  // day is not spent (at his phone's measure the two outlines touched); where it has room it comes as before. Looked at every
+  // tenth of a second, so a card that only flashes is seen too.
+  for (const [width, height, comes, letters] of [[360, 640], [375, 667], [390, 844, false], [402, 874, false], [434, 964, false], [434, 964, false, "21px"], [480, 1040, true], [820, 1180, true], [1024, 768]]) {
     const where = `${width} by ${height}${letters ? ", larger letters" : ""}`;
     const ask = await open({ width, height, phone: true, set: { "purify.motion": "on" } });
     const insets = await ask.ctx.newCDPSession(ask.page);
@@ -13253,7 +13254,7 @@ await section(92, async () => {
           for (const b of controls) {
             const r = b.getBoundingClientRect();
             const c = card.getBoundingClientRect();
-            const on = Math.min(c.right, r.right) - Math.max(c.left, r.left) > 2 && Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top) > 2;
+            const on = Math.max(c.left, r.left) - Math.min(c.right, r.right) < 8 && Math.max(c.top, r.top) - Math.min(c.bottom, r.bottom) < 8;
             if (on || card.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) out.over.add(b.getAttribute("aria-label") || b.textContent.trim());
           }
         }
@@ -13263,7 +13264,7 @@ await section(92, async () => {
     }, [en["chant.ask.title"], PRAYER_HEAD]);
     must(
       seen.controls >= 3 && seen.over.length === 0 && Boolean(seen.spent) === seen.came && (comes === undefined || seen.came === comes),
-      `${where}: the day's question ${seen.came ? "comes" : "does not come"}, over ${seen.over.length ? seen.over.join(", ") : "none of the page's controls"}, and the day is ${seen.spent ? "spent" : "not spent"}`,
+      `${where}: the day's question ${seen.came ? "comes" : "does not come"}, on or against ${seen.over.length ? seen.over.join(", ") : "none of the page's controls"}, and the day is ${seen.spent ? "spent" : "not spent"}`,
     );
     must(ask.errors.length === 0, `${where}: no page errors${ask.errors.length ? ": " + ask.errors.slice(0, 2).join(" | ") : ""}`);
     await ask.ctx.close();

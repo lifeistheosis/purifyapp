@@ -183,13 +183,16 @@ describe("when a prayer asks", () => {
       expect(card.match(/markAsked\(\)/g)).toHaveLength(1);
     });
 
-    it("has no room where more than a hair of a button is under it", () => {
-      // Build 122 at 390 by 844: Chant and Ambience, 44 px high, wholly under the card.
+    it("has no room where a button is under it, touches it, or stands nearer than 8 px", () => {
+      // At 390 by 844 Chant and Ambience, 44 px high, stood wholly under the card; at 434 by 964 they touched its edge.
       const card = { left: 12, top: 676, right: 378, bottom: 744 };
       expect(liesOver(card, { left: 130, top: 690, right: 330, bottom: 734 })).toBe(true);
-      expect(liesOver(card, { left: 130, top: 634, right: 330, bottom: 678 })).toBe(false);
-      expect(liesOver(card, { left: 130, top: 635, right: 330, bottom: 679 })).toBe(true);
-      expect(liesOver(card, { left: 376, top: 690, right: 420, bottom: 734 })).toBe(false);
+      expect(liesOver(card, { left: 130, top: 631.7, right: 330, bottom: 675.7 })).toBe(true);
+      expect(liesOver(card, { left: 130, top: 625, right: 330, bottom: 669 })).toBe(true);
+      expect(liesOver(card, { left: 130, top: 623, right: 330, bottom: 667 })).toBe(false);
+      // Beside it on a wide screen, the same.
+      expect(liesOver(card, { left: 385, top: 690, right: 429, bottom: 734 })).toBe(true);
+      expect(liesOver(card, { left: 387, top: 690, right: 431, bottom: 734 })).toBe(false);
     });
 
     it("does not come once the reader has opened the picker first", () => {
