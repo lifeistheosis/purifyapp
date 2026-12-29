@@ -190,7 +190,8 @@ const tap = async (page, selector) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 const begin = async (page) => {
-  await page.locator("[data-first-step] a").scrollIntoViewIfNeeded();
+  // The card stands under the first screen: brought to the middle, clear of the tab bar.
+  await page.evaluate(() => document.querySelector("[data-first-step] a").scrollIntoView({ block: "center", behavior: "instant" }));
   await tap(page, "[data-first-step] a");
 };
 /** What the page shows of itself and of the frame, as measured. */

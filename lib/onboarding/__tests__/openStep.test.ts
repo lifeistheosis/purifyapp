@@ -71,13 +71,14 @@ describe("the week's card on Today", () => {
     expect(card).toContain("opening.current?.left()");
   });
 
-  it("stands first on Today, above the greeting, so its Begin is clear of the tab bar", () => {
+  it("stands under Today's first screen, before the verse of the day (his word of 2026-12-29)", () => {
     const at = (part: string) => {
       const i = today.indexOf(part);
       expect(i, part).toBeGreaterThan(-1);
       return i;
     };
-    expect(at("<FirstStepsNudge />")).toBeLessThan(at("<FirstScreen app"));
+    expect(at("<FirstStepsNudge />")).toBeGreaterThan(at("<FirstScreen app"));
+    expect(at("<FirstStepsNudge />")).toBeLessThan(at("<VerseOfDayCard />"));
   });
 });
 

@@ -22,21 +22,20 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
 import { WEEK_LENGTH, afterMet, localDay, stepPassed, stepTaken } from "@/lib/onboarding/week";
 import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
+import { movePage } from "@/lib/ui/inPageMove";
 
 /**
  * "Your Day 1": the first step the onboarding handoff chose for this reader
- * (lib/onboarding/space.ts, dayOneFor), first on Today once the overlay has
- * gone: above the greeting, so that it is whole and its Begin is clear of the
- * tab bar as Today opens (2026-11-22: under the greeting its Begin stood
- * under the tab bar, where a tap opens the Bible). It rises in and a band of light crosses it once, so the
- * eye lands on it after the slate. One suggestion, dismissible, gone once
- * taken.
+ * (lib/onboarding/space.ts, dayOneFor), right under Today's first screen,
+ * before the verse of the day. Never over the picture or above it (his word
+ * of 2026-12-29; from 2026-11-22 it stood first on the screen). It rises in
+ * and a band of light crosses it once. One suggestion, dismissible, gone
+ * once taken.
  *
  * While it shows, the streak's rope waits until it is taken or dismissed
  * (1.8, the owner's pick B of round 6, "Day 1 alone"). Both read whether it
  * is up from lib/onboarding/useDayOne.ts, so they change in the same render.
- * It is the first thing on the screen, so its space is under it (mb-4), and
- * the greeting follows; nothing stands over it to touch.
+ * What stands over it gives the space above; its own is under it (mb-4).
  *
  * With the roads on (1.9, lib/onboarding/flags.ts) the same card carries the
  * reader's first week: seven steps chosen by their road, one a day
@@ -307,7 +306,8 @@ function StepCard({
         </div>
         <button
           type="button"
-          onClick={onDismiss}
+          // It folds away and what stood under it glides up into its place, as the cards beside it do (./RoadCards.tsx).
+          onClick={(e) => movePage(onDismiss, { grows: [e.currentTarget.closest("[data-first-step]")] })}
           aria-label={t("onboard.nudge.dismiss")}
           className="-me-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-paper"
         >

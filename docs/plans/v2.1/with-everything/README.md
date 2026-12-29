@@ -252,3 +252,29 @@ Each is a commit of its own. The new commit for the builds is named once, with e
 
 `docs/plans/v2.1/review-notes.md`: the block for App Store Connect, what is new for the stores (nothing), and whether an
 answer of `store-forms.md` has changed (no). Held against `af89e2bbc` and the file of build 43. Papers only.
+
+## For 123 and 44, part 1: the first screen stands first (December 29)
+
+His word, with a picture of Today on a day with no card: "looks good but don't out the starting card above our image keep
+this design and all of the cards under (starting day card for example) and we need to have a new design for that card also".
+
+- **Today opens the same every day**, in the apps and on the website: the picture under the bar, the day, the greeting,
+  Begin, the saint, the readings. The first week's card comes right under the readings, before the Verse of the Day
+  (`first-screen-first.jpg`: a day with no card, day 1, day 1's card, a day kept).
+- What leaned on the card standing first is gone with it: the rules of `first-screen.css`, those of `globals.css`, their
+  tests. The bar is over the picture on every day of a first week as on any other.
+- **What else could come over the picture: nothing in the page.** Only this card's place did, which on the website also
+  holds the offers of an account and of reminders, so those moved with it. Every other notice is fixed at the foot, a
+  sheet over the page, or stood under the readings already.
+- **Seen in a browser** at 434 by 964, 360 by 640, 393 by 852, a tablet of 800, and the website at 1280 and 1440 too, on
+  Dark, Light and 2026 Christmas: the first screen measures the same to the pixel on a day with no card, day 1 and a day
+  kept, and on Dark also day 2, the week's end and the offer of an account. Closing the card, opening its page and coming
+  back, and keeping the day there leave the first screen and the scroll where they were. In the evening the streak's card
+  still waits for this one. On the website the held place stands still in all 40 openings of `still.mjs`.
+- **Run:** types, all unit tests, lint, the website's build. **Not run**, and waiting for part 2: the app export and the
+  gate walk, whose `week-card.mjs` and `day-frame.mjs` ask for the new order now and have only been read. No phone has
+  shown it: the apps' Today was seen from the website's build, with a phone's bars.
+  Not looked at: a turned phone, and any language but English. Two lines of the old walk `desktop/today/check-walks/
+  guards-today.mjs` name rules that are gone; it is a record of December 27 and stays as it was.
+- **Part 2, the card's new look:** `StepCard`, `KeptCard` and `CloseCard` are drawn as they were, all three in
+  `components/onboarding/FirstStepsNudge.tsx`.

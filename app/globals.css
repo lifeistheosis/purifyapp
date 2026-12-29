@@ -2659,20 +2659,19 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
    You's Ladder; Today's first screen (2.1), but not in Light, whose bar is
-   light over a picture that is night on every palette, nor under a new
-   reader's card, where no picture lies under the bar. */
+   light over a picture that is night on every palette. */
 @media (max-width: 767.98px) {
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar],
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] > button,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > button,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] .premium-pill,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
@@ -2682,7 +2681,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar] h1,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
@@ -7541,7 +7540,7 @@ html[data-reading-mode="parchment"] .ob-on-mark {
    pool of light, never rays. Shown again, and with the app's motion reduced,
    the card simply stands as it ends. */
 /* The first week on the website's Today (components/onboarding/WeekOnToday.tsx): on a computer the apps' card is one band
-   over the hour's prayer, as wide as it and with its corners, its words at the start and its one way on at the end. */
+   under the first screen, as wide as the page's column, its words at the start and its one way on at the end. */
 @media (min-width: 1024px) {
  [data-week-slot] > * > * { margin: 0; padding: 1.75rem 3rem; border-radius: 28px; }
  [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
@@ -11376,7 +11375,7 @@ a[data-going] {
    the bar. At the top of a page both are 0, and the bar wears nothing.
 
    The line fades on every page. The ground covers on every page but three, and there it fades with the line: the website's
-   front page and Today, whose pictures run up under the bar (Today's not in Light, nor under a new reader's card:
+   front page and Today, whose pictures run up under the bar (Today's not in Light:
    components/today/first-screen.css), and the EIKON store, black on every palette
    (components/shop/eikon/EikonBoutique.tsx). In a light one the store's bar goes from black to light and back, and with
    the ground that covers that was one frame. */
@@ -11387,7 +11386,7 @@ a[data-going] {
  opacity: var(--bar-in, 0);
 }
 html:has(.mist-hero, .eikon-veil-in) [data-bar-ground],
-html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.tf-week > [data-week-slot="asks"])) [data-bar-ground] {
+html:not([data-reading-mode="parchment"]):has(.tf) [data-bar-ground] {
  opacity: var(--bar-in, 0);
 }
 /* The blur. On those three it grows with the page, and is whole before the first word comes under the bar: the ground is
@@ -11396,7 +11395,7 @@ html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.t
    ground that covers, over what the hook wrote. It is on the bar itself: the bar is pictured apart (above), and a layer
    inside such an element has no page behind it to blur. */
 html:not(:has(.mist-hero, .eikon-veil-in, .tf)) [data-appnav][data-bar-covers],
-html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-appnav][data-bar-covers] {
+html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
  -webkit-backdrop-filter: blur(8px) !important;
  backdrop-filter: blur(8px) !important;
 }

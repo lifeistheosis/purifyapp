@@ -3,9 +3,10 @@
 // that day (docs/plans/onboarding-2.0.md, "A day of the week, worked on"), and this asks both of
 // the export in out/:
 //
-//   1. As Today opens for a new reader with a first week, is the card whole on the screen, its
-//      Begin between the top bar's foot and the tab bar's top? It stood under the greeting, its
-//      Begin under the tab bar, where a finger opens the Bible.
+//   1. As Today opens for a new reader with a first week, does the first screen stand first and
+//      whole, its picture from the top of the page under a clear bar, and the card right under the
+//      readings, before the verse of the day (his word of 2026-12-29: no card above the picture)?
+//      And brought up by the reader, is the card whole between the bars, its Begin under a finger?
 //   2. On a finger's tap of Begin, with motion on: is the card still on Today when the page's own
 //      transition begins, has Today not moved between the tap and that moment, and is the address
 //      the step's own? The step was written as taken at the tap, so the card went 4 ms after it
@@ -72,7 +73,12 @@ function geometry() {
   const floor = Math.min(innerHeight, ...[...document.querySelectorAll('[data-screen-edge="bottom"]')].filter(drawn).map((x) => x.getBoundingClientRect().top));
   const c = card.getBoundingClientRect();
   const b = begin.getBoundingClientRect();
-  return { top: Math.round(c.top), bottom: Math.round(c.bottom), beginBottom: Math.round(b.bottom), ceiling: Math.round(ceiling), floor: Math.round(floor), href: begin.getAttribute("href"), x: b.left + b.width / 2, y: b.top + b.height / 2, scrollY: Math.round(scrollY) };
+  // The first screen over it: its picture's head on the page, the foot of its readings, and what follows the card.
+  const y = (sel, edge) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect()[edge] + scrollY) : null; };
+  const verse = [...document.querySelectorAll("[data-first-step]")][0]?.closest(".cascade")?.querySelector(".rise-none");
+  const bar = document.querySelector("[data-tab-topbar]");
+  const first = { picture: y(".tf-pic", "top"), readings: y(".tf-day", "bottom"), card: Math.round(c.top + scrollY), verse: verse ? Math.round(verse.getBoundingClientRect().top + scrollY) : null, cardFoot: Math.round(c.bottom + scrollY), bar: bar ? getComputedStyle(bar).backgroundColor : null };
+  return { first, top: Math.round(c.top), bottom: Math.round(c.bottom), beginBottom: Math.round(b.bottom), ceiling: Math.round(ceiling), floor: Math.round(floor), href: begin.getAttribute("href"), x: b.left + b.width / 2, y: b.top + b.height / 2, scrollY: Math.round(scrollY) };
 }
 
 const browser = await chromium.launch(fs.existsSync(OWN) ? { executablePath: OWN } : {});
@@ -116,17 +122,26 @@ for (const [W, H] of SIZES) {
     // The slate passes into Today and the card rises in: read the screen at rest.
     await page.waitForTimeout(3000);
 
-    const g = await page.evaluate(geometry);
+    let g = await page.evaluate(geometry);
     console.log(`  ${W} by ${H}, ${from}, picked ${pick}`);
     if (!g) {
       fault("no card on Today");
       await ctx.close();
       continue;
     }
-    // 1. Whole on the screen as Today opens, its Begin clear of the tab bar.
-    const whole = g.scrollY === 0 && g.top >= g.ceiling - 1 && g.bottom <= g.floor + 1;
-    console.log(`    ${whole ? "ok  " : "    "} as Today opens: the card from ${g.top} to ${g.bottom}, Begin's foot at ${g.beginBottom}, between the top bar's foot at ${g.ceiling} and the tab bar's top at ${g.floor}`);
-    if (!whole) fault(g.scrollY !== 0 ? `Today opened scrolled to ${g.scrollY}` : "the card is not whole between the bars as Today opens");
+    // 1. The first screen first and whole, the card right under it, then the verse of the day.
+    const f = g.first;
+    const clear = /^(transparent|rgba\(.*, 0\))$/.test(f.bar ?? "");
+    const order = g.scrollY === 0 && Math.abs(f.picture) <= 4 && clear && f.card >= f.readings && f.card - f.readings <= 48 && f.verse !== null && f.verse >= f.cardFoot && f.verse - f.cardFoot <= 48;
+    console.log(`    ${order ? "ok  " : "    "} as Today opens: the picture from ${f.picture} under a ${clear ? "clear" : "solid"} bar, the readings to ${f.readings}, the card from ${f.card} to ${f.cardFoot}, the verse of the day from ${f.verse}`);
+    if (!order) fault(g.scrollY !== 0 ? `Today opened scrolled to ${g.scrollY}` : "the first screen, the card and the verse of the day do not stand in that order, close under one another");
+    // Brought up by the reader: whole between the bars.
+    await page.evaluate(() => document.querySelector("[data-first-step]").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(600);
+    g = await page.evaluate(geometry);
+    const whole = g.top >= g.ceiling - 1 && g.bottom <= g.floor + 1;
+    console.log(`    ${whole ? "ok  " : "    "} brought up: the card from ${g.top} to ${g.bottom}, Begin's foot at ${g.beginBottom}, between the top bar's foot at ${g.ceiling} and the tab bar's top at ${g.floor}`);
+    if (!whole) fault("the card is not whole between the bars when it is brought up");
 
     // 2. A finger on Begin, where it stands.
     const under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href") ?? null, [g.x, g.y]);
@@ -164,5 +179,5 @@ for (const [W, H] of SIZES) {
 }
 
 await browser.close();
-console.log(faults ? `\nthe week's card: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe week's card: whole as Today opens, and it stays until its page moves");
+console.log(faults ? `\nthe week's card: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe week's card: under the first screen, which stands whole, and it stays until its page moves");
 process.exit(faults ? 1 : 0);

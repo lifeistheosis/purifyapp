@@ -114,12 +114,6 @@ export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode;
 
   return (
     <div className="relative min-h-screen bg-night" style={toneStyle}>
-      {/* A new reader's day, or the offer to keep their place: first on the page, while there is one. */}
-      {first ? (
-        <div className="tf-week">
-          <WeekOnToday ask={ask} />
-        </div>
-      ) : null}
       {first}
 
       {/* max-w and px match components/nav/AppNav.tsx and
@@ -127,6 +121,9 @@ export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode;
           the Purify wordmark's at every width. Do not change one without the
           others. */}
       <div className="relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24">
+        {/* A new reader's day, or the offer to keep their place, right under the first screen, which stands whole every day
+            (his word of 2026-12-29). In the page's own column, so its edges are those of what follows. */}
+        {first ? <WeekOnToday ask={ask} /> : null}
         {first ? null : <TodayMasthead day={day} />}
 
         <div className={wide ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"}>

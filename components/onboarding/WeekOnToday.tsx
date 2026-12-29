@@ -1,7 +1,7 @@
 "use client";
 
-// The week's day, and the offer to keep one's place, at the head of the website's Today (December 27, by the first steps'
-// promise: a week named by its days). The cards are the apps' own (FirstStepsNudge.tsx, RoadCards.tsx); which
+// The week's day, and the offer to keep one's place, on the website's Today, right under its first screen (December 27, by
+// the first steps' promise: a week named by its days; under the picture by his word of December 29). The cards are the apps' own (FirstStepsNudge.tsx, RoadCards.tsx); which
 // of them stands, and when none does, is lib/onboarding/todayAsk.ts. On a phone they are as in the apps. On a computer the
 // card is one band across the page's own grid (app/globals.css, [data-week-on-today]).
 
@@ -108,7 +108,7 @@ export function WeekOnToday({ ask }: { ask: TodayAsk }) {
   useEffect(() => letHoldGo, []);
   if (native) return null;
   return (
-    <div data-week-slot={ask === null ? "" : "asks"} className="mb-8 lg:mb-6">
+    <div data-week-slot={ask === null ? "" : "asks"} className="mb-8 md:mb-12">
       {ask === null ? null : <div data-week-on-today={ask}>{ask === "day" || ask === "kept" ? <FirstStepsNudge /> : <KeepCard />}</div>}
       <div data-week-place aria-hidden>
         <div data-week-unseen className="p-5">

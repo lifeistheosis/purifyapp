@@ -1,7 +1,7 @@
 // The place of the week's card on the website's Today, held before the first paint (components/onboarding/WeekOnToday.tsx).
 //
-// A page opened from outside is drawn before the app wakes and knows whose first week it is, so the card pushed the page
-// down as it came. How tall it is depends on its words, the reader's language and the width of the screen. So the words of
+// A page opened from outside is drawn before the app wakes and knows whose first week it is, so the card pushed what
+// follows it down as it came. How tall it is depends on its words, the reader's language and the width of the screen. So the words of
 // the reader's own next cards are kept on their device while their week runs (./useWeekHold.ts), and this puts the due
 // card's words on <html> before anything paints: an unseen card in the page takes them, and with them the height the real
 // one will have (app/globals.css, the week's hold). For everyone else nothing is set, and no place is held.
