@@ -308,6 +308,18 @@ The commit of part 11 with the note's two lines (`10d3689cc`) and the last two s
 | The website built from it | `checks/weblights.mjs`, looked at | it builds; no word of the two lights is left in its styles; the band and the square as in the apps | yes |
 | The gate's 28 walks of Today, the Calendar and What's new on it (run 52428927682) | each log read to its end beside runs 52390628183 and 52418231428 | 20,045 unit tests pass. 141 looks on dark and light, in English and Arabic, with nothing failed. 1,156 controls tapped, none failed. The export walk: 2,309 right, its six old noes, and the one that comes and goes with the walk's own speed (a fifth or a sixth depth map of the Fall of Constantinople: 5, 6, 6 here, alone). The movement walks: the old lines, and one new, the switch into What's new "cut" while the machine drew nothing for 378 ms; alone, three times, it is whole. The 28th, taps in Arabic, never began: GitHub's machine hung as it fetched the code. Walked here instead, on my own export: 11 screens, 220 controls tapped, none failed | yes |
 
+The two lights, before and after: Today's band with a face and without, and the Calendar's square of today.
+
+![Today's band, before and after](gate-122/band-before-after.jpg)
+
+![The Calendar's square of today, before and after](gate-122/square-before-after.jpg)
+
+What's new at his phone's size on Dark and on Light, and in the iPhone's own engine; and the prayer's own screen at his phone's size: its page, the start, the middle, the end, the start on Light.
+
+![What's new](gate-122/note.jpg)
+
+![The prayer's own screen](gate-122/prayer-screen.jpg)
+
 ## Can wait
 
 - The Calendar's square of today, on a tablet held wide and on a computer (from 1024 wide): its ring is lighter along its right side and its foot than along the other two, for a border nobody gave a colour lies under it there (`components/calendar/CalendarCell.tsx`, `border-r border-b`). So in 121.

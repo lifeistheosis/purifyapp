@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 02:36 · Checker · Yes: Android 122 and iPhone 43 may be built from `af89e2bbc`. The 28 walks of Today, the Calendar and What's new found nothing new (1,156 controls, none failed; one walk's machine hung, so it was walked by hand).
+- 02:37 · Overseer · Both builds began, at Ven's yes of December 28, 05:58 UTC: Android 122 (run 52434461525), iPhone 43 (run 52434463882), from `f82e2573d`, which is `af89e2bbc` and papers.
 - 01:55 · Updates · The note's two lines (`10d3689cc`) and the last two soft lights off (`af89e2bbc`) are on the branch: 20,045 unit tests pass, nothing moved by a pixel outside the band and the square.
 - 01:55 · Overseer · The commit for Android 122 and iPhone 43 is `af89e2bbc` now. The 28 walks of Today, the Calendar and What's new run on it (52428927682); then the checker's word.
 - 01:33 · Ven · "Take both off", to "Shall I take the last two soft lights off as well, on Today and in the Calendar?", with the picture. Typed in this chat. Updates' builder makes it a small commit of its own on top of the note's two lines; the last of the two is the pair's commit.
