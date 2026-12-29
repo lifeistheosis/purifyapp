@@ -156,12 +156,15 @@ its own time: a script's finger that waits for each answer is slowed by a heavy 
 | `webonly.mjs` | The browser these walks open: it reaches this machine and nothing else |
 | `janless.mjs`, `janless2.mjs`, `janend.mjs` (`BASE`) | The website: the card "Your browser asks for less motion" on a first visit that begins on a prayer; and a prayer prayed to its end and Done on three looks, by finger and by wheel |
 | `strip.mjs` | On a computer, the last pixels at the right edge, where the scrollbar's room is, once Begin is pressed and under the search: the live tree beside January's, the scrollbars drawn as Windows draws them |
+| `probes/` | Quick questions asked once and kept as they were: the iPhone's engine on its first day, an icon's place, when a work's words come; and two patches to borrowed walks, one that asks a single change of tab again and again (`scripts/motion-walk.mjs`), one that names what stood out of place (`scripts/gate/inpage.mjs`) |
 
 `../logs.tar.xz` holds what each of these said, so far as it was kept, up to December 28, 14:21 UTC (`m3/` and `m4/` are the exports of `dd81ebcf0` and `ba5b8fc83`); `../logs-2.tar.xz` what they said after it, up to the word on the website's tree (`m16` is the code of `af89e2bbc`, `b122` the built Android file, `jan` and `web` the website). In the chains' own lists of December 28 and 29 "exit 0" says nothing: they printed the clock's answer, not the walk's. Mended December 29, 05:11 UTC, after each log was read for its end.
 
-**Not kept:** the pictures they take (some 550, 70 MB) and the exports. Both are made again from the named commits, and an export carries
-the website's public key, so it never comes into the repository. `/home/user/checks`, `/home/user/mine`, `/home/user/house` and
+**Not kept:** the pictures and films they take (2 GB, with the made-up phones' own stores), the gate's downloaded runs (400 MB, on GitHub)
+and the exports. All are made or fetched again from the named commits, and an export carries the website's public key, so it never comes into
+the repository. `/home/user/checks`, `/home/user/mine`, `/home/user/house` and
 `/home/user/runs` on this chat's machine are copies of what the repository already holds (`gate-final/checks`, `gate-2-1-last/checks`,
-`desktop/made-up-house`, and the older gates' `logs.tar.xz`); `/home/user/pgrst` is PostgREST as its makers publish it.
+`desktop/made-up-house`, and the older gates' `logs.tar.xz`); `/home/user/walkcopy` is a folder of links to one commit, for a walk that must not see the next one;
+`/home/user/wk` is the iPhone engine's own cache; `/home/user/pgrst` is PostgREST as its makers publish it.
 
 `open.mjs` crops any picture put at `/home/user/122/photo.jpg` (none is kept here).

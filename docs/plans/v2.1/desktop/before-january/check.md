@@ -13,6 +13,10 @@ Checker: the checker of builds 122 and 43, who built none of it and mends nothin
 | 5 | **January 1,** the server's clock and the browser's set to it (`jan1.mjs`, `jan1b.mjs`) | December 31 at 23:30 in New York: 2.0 everywhere, 2.1 nowhere. January 1: "Purify 2.1 is here" with both lines, each once, and the two old lines gone. The welcome opens once on a computer, its tour is three stops and home, and it does not come again; in a phone's browser it never opens by itself. A signed-in reader's bell has one red mark until it is read. The message the apps before 2.0 ask for no longer promises a note below it | yes |
 | 6 | **Weight,** beside the live ones, pictures left out (`pwebcost.mjs`) | Morning prayers and the front page: the same, to 1 KB and to the request. Today: 73 KB more (1,369 for 1,296 on a phone, 1,392 for 1,319 on a computer) in five requests, the prayer's screen, asked for half a second after the page, when it already stands | yes |
 
+Prayers today on this tree, on Dark, Light and 2026 Christmas: before Begin, the prayer, its end, and the page after Done, in a phone's browser and on a computer.
+
+![Prayers today, begun and prayed to its end on three looks](prayers-today.jpg)
+
 ## To know before January 1
 
 None of these is a fault of this tree, and none holds it back.

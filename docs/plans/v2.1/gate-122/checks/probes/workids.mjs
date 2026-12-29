@@ -1,0 +1,3 @@
+import { his, launch, sleep } from "./lib.mjs"; const b = await launch();
+for (const p of process.argv.slice(2)) { const a = await his(b, p, { wait: 1500 }); console.log(p, await a.page.evaluate(() => JSON.stringify({ s: [...document.querySelectorAll("[id^='s']")].map((e) => e.id).slice(0, 8), p: [...document.querySelectorAll("[id^='p-']")].map((e) => e.id).slice(0, 12), n: document.querySelectorAll("[id^='p-']").length, dp: [...document.querySelectorAll("[data-place]")].map((e) => e.dataset.place).slice(0, 6), way: [...document.querySelectorAll("[data-way-on]")].map((e) => e.getAttribute("href")), hrefs: [...document.querySelectorAll("a[href*='#']")].map((e) => e.getAttribute("href")).slice(0, 10) }))); await a.ctx.close(); }
+await b.close();

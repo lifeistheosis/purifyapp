@@ -1,0 +1,6 @@
+// worktime.mjs <address>... : a work or council opened at a place: second by second, when its words come and where the page stands
+import { his, launch, sleep } from "./lib.mjs"; const b = await launch(); const tag = process.env.TAG ?? "new";
+for (const p of process.argv.slice(2)) { const a = await his(b, p, { wait: 0 }); const { page } = a; const t0 = Date.now(); let was = "";
+  while (Date.now() - t0 < 7000) { const s = await page.evaluate(() => { const f = document.querySelector("[data-focus]"); const h = decodeURIComponent(location.hash.slice(1)); const e = h ? document.getElementById(h) : null; return `${location.pathname}${location.hash} y ${Math.round(scrollY)} of ${document.documentElement.scrollHeight - innerHeight}, places ${document.querySelectorAll("[id^='p-'],[data-place]").length}, sections ${document.querySelectorAll("[id^='s']").length}, named ${e ? Math.round(e.getBoundingClientRect().top) : "none"}, lit ${f ? f.id || f.textContent.slice(0, 20) : "none"}`; }).catch((e) => "moving"); if (s !== was) { console.log(`${tag} ${((Date.now() - t0) / 1000).toFixed(2)}: ${s}`); was = s; } await sleep(120); }
+  await a.shot(`${tag}-worktime${p.replace(/[^a-z0-9]+/gi, "-")}`); await a.ctx.close(); }
+await b.close();

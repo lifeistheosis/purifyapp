@@ -1,0 +1,22 @@
+--- a/scripts/gate/inpage.mjs
++++ b/scripts/gate/inpage.mjs
+@@ -63,9 +63,8 @@
+     return 1;
+   }
+ 
+-  /** How see-through it is drawn: its opacity times every ancestor's, and nothing for what is hidden (a prayer's screen, laid out and waiting over Today, 2.1). */
++  /** How see-through it is drawn: its opacity times every ancestor's. */
+   function opacityOf(el) {
+-    if (getComputedStyle(el).visibility !== "visible") return 0;
+     let o = 1;
+     for (let q = el; q && q.nodeType === 1; q = q.parentElement) {
+       o *= Number(getComputedStyle(q).opacity);
+@@ -832,7 +831,7 @@
+       for (const m of moved) {
+         if (moved.some((o) => o !== m && o.el.contains(m.el))) continue;
+         const corner = Math.abs(m.w.first.x) <= 2 && Math.abs(m.w.first.y) <= 2;
+-        s.misplaced.push({ t: performance.timeOrigin + t, name: nameOf(m.el), cls: classesOf(m.el), from: [Math.round(m.w.first.x), Math.round(m.w.first.y)], to: [Math.round(m.r.left), Math.round(m.r.top)], glided: m.glided.map(Math.round), corner, held: m.held && { name: m.held.name, moved: m.held.moved.map(Math.round) } });
++        s.misplaced.push({ t: performance.timeOrigin + t, name: nameOf(m.el) + ` {${(() => { const out = []; for (let q = m.el; q && out.length < 7; q = q.parentElement) out.push(q.tagName.toLowerCase() + [...q.attributes].filter((x) => /^data-|^aria-hidden|^inert|^id/.test(x.name)).map((x) => `[${x.name}=${x.value.slice(0, 20)}]`).join("") + "." + (q.getAttribute("class") || "").slice(0, 40) + (getComputedStyle(q).visibility === "hidden" ? "(unseen)" : "") + (getComputedStyle(q).opacity !== "1" ? `(${getComputedStyle(q).opacity})` : "")); return out.join(" < "); })()}}`, cls: classesOf(m.el), from: [Math.round(m.w.first.x), Math.round(m.w.first.y)], to: [Math.round(m.r.left), Math.round(m.r.top)], glided: m.glided.map(Math.round), corner, held: m.held && { name: m.held.name, moved: m.held.moved.map(Math.round) } });
+       }
+       const scroller = document.scrollingElement || document.documentElement;
+       for (const el of s.styled) if (s.wasStyled.has(el)) move++;
