@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 16:15 · Ven, in the chat, with a picture of Today on Android 122 · "looks good but don't out the starting card above our image keep this design and all of the cards under (starting day card for example) and we need to have a new design for that card also" (note 85).
+- 16:27 · Overseer · The move went to Updates' builder: Today opens with its picture on every day, and every card stands under the readings, in the apps and on the website.
+- 16:36 · Overseer · The first week's card drawn anew, in build 122's own Today, and sent to him with a before and after (`docs/plans/v2.1/start-card/README.md`): the day's own picture at the side, its name, a quiet Begin, seven marks. It is built at his yes, into a new pair, Android 123 and iPhone 44; 122 and 43 are then not submitted.
 - 16:04 · Ven, in the chat · "send the new android build". Android 122 sent again at once, the same file as at 02:51 UTC (checked against the download page). It is the newest: nothing changed in the app since.
 - 05:13 · 2.1's checker · Yes for the website's next update, tree `286bb6519`, all six points (`docs/plans/v2.1/desktop/before-january/check.md`): every page beside the live one, the prayer's screen, the card for less motion, the letter, January 1, the weight. Not checked: Safari, a real phone. Its quiet walks of the two built files are through too, nothing found.
 - 05:17 · Overseer · The website's next update waits for Ven's typed word. Planned for December 30 after 13:00 UTC, in one push with what has its yes by then, so the letter's new pictures are live a full day before it goes. Two looks in the admin after it are written beside it: words saved there would stand before the new ones.

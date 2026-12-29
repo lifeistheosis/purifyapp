@@ -1,9 +1,10 @@
 # If the pair is made once more: Android 123 and iPhone 44
 
-**Only at one word:** Edgar's typed yes to January's fasts, with his priest's, by December 29, 23:00 UTC. Nothing below is worth a new pair by itself. Without that word 122 and 43 go to the stores as they are.
+**It is made: note 85 asks for it** (December 29, 16:15 UTC). Today's cards go under its picture, his word already, and the first week's card is drawn anew, at his yes (`../start-card/README.md`). 122 and 43 are then not submitted. January's fasts ride along if his typed yes and his priest's come before the builds are begun; the pair does not wait for them.
 
-**In it, as one commit that the checker looks at alone:**
+**In it, as few commits as can be, which the checker looks at alone:**
 
+0. The card under the picture and in its new look (`../start-card/README.md`), with the new `rule.v2.webp`.
 1. January's fasts, `../theophany-fast/january-5-and-6.patch` and `december-20-to-24.patch`. A no to one question leaves its patch out (that folder's README).
 2. `camera-words.patch`: what the iPhone asks for the camera and the photos says what the app does with them. Today it speaks of "a prayer campaign or a post", as it did in 2.0; the app uses them for a profile, and behind a picture of words: a verse, a passage of the Fathers, a quote in Community, the invitation to a friend. The words, his to see with the first:
    - Camera: "Purify uses the camera when you take a photo for your profile, or to put behind a verse or other words you share."

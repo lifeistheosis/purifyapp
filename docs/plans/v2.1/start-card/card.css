@@ -1,0 +1,22 @@
+/* The first week's card, as it was drawn in build 122's own Today (README.md). The builder turns the see-through whites into the app's own colours. */
+.wkc{position:relative;overflow:hidden;border-radius:20px;background:rgb(255 255 255/.06);font-family:var(--font-sans);color:var(--color-paper);min-height:172px;display:flex;align-items:center}
+.wkc[data-kept]{min-height:124px}
+.wkc p{margin:0}
+.wkc img{position:absolute;inset-block:0;inset-inline-end:0;width:50%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,transparent,rgb(0 0 0/.55) 24%,#000 46%)}
+.wkc[data-kind="art"] img{width:66%;-webkit-mask-image:linear-gradient(to right,transparent 20%,rgb(0 0 0/.5) 42%,#000 66%)}
+.wkc[data-kept] img{opacity:.6;width:41%}
+.wkc-t{position:relative;width:56%;padding-block:20px;padding-inline:20px 0}
+.wkc-l{font-size:15px;line-height:1.35;color:rgb(255 255 255/.66)}
+.wkc-h{font-size:22px;line-height:1.16;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.wkc-l+.wkc-h{margin-top:5px}
+.wkc-b{font-size:15px;line-height:1.38;color:rgb(255 255 255/.66);margin-top:6px!important}
+.wkc-go{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:600;margin-top:14px!important}
+.wkc-marks{display:flex;gap:5px;margin-top:18px;max-width:172px}
+.wkc-marks i{flex:1;height:3px;border-radius:9px;background:rgb(255 255 255/.2)}
+.wkc-marks i[data-on="kept"],.wkc-marks i[data-on="now"]{background:var(--color-paper)}
+.wkc-x{position:absolute;top:5px;inset-inline-end:5px;width:44px;height:44px;display:grid;place-items:center;color:#fff}
+.wkc-x::before{content:"";position:absolute;inset:5px;border-radius:99px;background:rgb(0 0 0/.42)}
+.wkc-x svg{position:relative}
+[dir="rtl"] .wkc img{-webkit-mask-image:linear-gradient(to left,transparent,rgb(0 0 0/.55) 24%,#000 46%)}
+[dir="rtl"] .wkc[data-kind="art"] img{-webkit-mask-image:linear-gradient(to left,transparent 20%,rgb(0 0 0/.5) 42%,#000 66%)}
+[dir="rtl"] .wkc-go svg{transform:scaleX(-1)}

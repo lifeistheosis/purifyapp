@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2026-12-29** · "looks good but don't out the starting card above our image keep this design and all of the cards under (starting day card for example) and we need to have a new design for that card also". Of Today on Android 122, where the first week's card pushed the picture down · `.claude/rules/design.md`, "Today opens with its picture".
 - **2026-12-27** · "this should only show things that are yes, maybe, and no. free up the clutter", of "Needs you" on his page, and "also when you finish I want each line here its own card with a simplified design", of "Latest" · `docs/plans/underseers/lists/README.md`; `docs/plans/underseers/README.md`, "How an ask is written".
 - **2026-12-27** · "Yes to both changes", to "May both small changes go into 2.1, our own picture over "Join Plus" and the flame stepping aside?", with pictures. On a narrow phone "Prayers" stood cut to "Praye…" · `.claude/rules/design.md`, "One top bar".
 - **2026-12-27** · "we're going to do all the canonical ones ... Just do the major canonical ones, put their lineage." Of the line of bishops in History, which showed one Church's alone · `.claude/rules/content.md`, "No side between the canonical Churches".
