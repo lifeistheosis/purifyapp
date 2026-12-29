@@ -8,13 +8,13 @@
 
 | What | From | Waits for |
 |---|---|---|
-| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note gets its two lines (`../with-everything.md`, "What readers are told") | the branch, from `cf865fc7c` on | the website's own checker; his typed yes to the two lines |
+| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note has its two lines ("Yes, both lines", 01:26 UTC, December 29) | the branch, from `cf865fc7c` on | the website's own checker |
 | **2.1's note and the one word of the January 1 message** | `../december-29.md`, step 5 | his yes to the word |
 | **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
 | Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
 | No hard line where the icon begins beside the saint's words: two days of the year on a phone and a computer, every day on a tablet | `1d66da0db` | nothing |
 | In a browser that asks for less motion, the card that says so (once, a second and a half after the first page) lies over a prayer's still page: over Begin and its row on a phone, over the question about a chant on a computer. It needs room of its own there | `components/ui/MotionNotice.tsx`, found by the checker of 122 (`../gate-122.md`, "Can wait"): to be mended before this push | nothing |
-| The light behind the saint's words, and in the Calendar's square of today, off | `../with-everything/saint-band-light.png` | his tap (`asks/lights-2-1` on his page) |
+| The light behind the saint's words, and in the Calendar's square of today, off | `../with-everything/saint-band-light.png` | nothing: "Take both off", 01:33 UTC, December 29 |
 
 The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`).
 
