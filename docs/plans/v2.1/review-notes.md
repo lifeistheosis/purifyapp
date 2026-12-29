@@ -36,7 +36,7 @@ ACCOUNT DELETION
 You, Settings, Delete account (under Data). An order's record stays, without the account.
 
 PERMISSIONS
-The camera only if a reader takes a photo for their profile or to put behind a verse; saving to the photo library only when they save a picture they made; notifications only after a yes in the app. No location, contacts, microphone, health or tracking.
+The camera only if a reader takes a photo for their profile or to put behind a verse or other words; saving to the photo library only when they save a picture they made; notifications only after a yes in the app. No location, contacts, microphone, health or tracking.
 
 Tested on: [the phone and its system]
 
@@ -55,7 +55,7 @@ One doubt in it is gone: the iPhone build does sell Plus. Its key is in the file
 ## His to weigh, before he pastes
 
 1. **Prayer campaigns are in the build and closed.** Apple's rule 2.5.19 forbids a "dormant" feature. 2.0 had them the same way and was let through; what Apple was told then is not known here. I would name them, as the block does. The other way is to open them on the website first; then that line goes, and the words of part B in `docs/app-store-review-notes.md` come back.
-2. **The iPhone's own question for the camera and the photos is not true.** It says "to attach to a prayer campaign or a post". The app uses them for a profile and for a picture behind a verse. 2.0 says the same. Only a new build can mend it (`ios/App/App/Info.plist`): held for the next pair (`next-pair/README.md`).
+2. **The iPhone's own question for the camera and the photos is not true.** It says "to attach to a prayer campaign or a post". The app uses them for a profile and for a picture behind a verse or other words. 2.0 says the same. Only a new build can mend it (`ios/App/App/Info.plist`): held for the next pair (`next-pair/README.md`).
 3. **Reviews in the shop have no Report button.** Rule 1.2 asks for one on what readers write. The block says nothing untrue; if Apple asks, it is a small thing for the next build.
 4. **The sentence on the EIKON Box** stays as it stands. The Overseer tells him why in the chat.
 
