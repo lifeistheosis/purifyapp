@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-29
 
+- 16:04 · Ven, in the chat · "send the new android build". Android 122 sent again at once, the same file as at 02:51 UTC (checked against the download page). It is the newest: nothing changed in the app since.
 - 05:13 · 2.1's checker · Yes for the website's next update, tree `286bb6519`, all six points (`docs/plans/v2.1/desktop/before-january/check.md`): every page beside the live one, the prayer's screen, the card for less motion, the letter, January 1, the weight. Not checked: Safari, a real phone. Its quiet walks of the two built files are through too, nothing found.
 - 05:17 · Overseer · The website's next update waits for Ven's typed word. Planned for December 30 after 13:00 UTC, in one push with what has its yes by then, so the letter's new pictures are live a full day before it goes. Two looks in the admin after it are written beside it: words saved there would stand before the new ones.
 - 04:13 · Posts · Both stores' long descriptions are put right for 2.1 (`docs/plans/v2.1/store/description.md`): 17 lines, each with its proof, no price or term changed. The Overseer counted the Fathers (32), their books (33), the saints (361), the chapters read aloud (260) and the widgets (8) again: they stand.
