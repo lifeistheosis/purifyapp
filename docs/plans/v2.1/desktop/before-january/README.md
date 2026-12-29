@@ -1,10 +1,19 @@
 # The website's last push before January 1
 
-**It waits for:** its checker's yes on this very tree, then a "put it live" typed in the Overseer's chat. No word for it is given yet. It belongs live before the letter of January 1 is sent, or the old letter goes, and before January 2 if January's fasts have their two words. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
+**Its checker said yes** to this very tree at 05:13 UTC, December 29 (`check.md`). **It waits for** a "put it live" typed in the Overseer's chat; no word for it is given yet.
+
+**When:** December 30, after 13:00 UTC, in one push with whatever has its yes by then: the letter's saints without their red boxes (offered him 04:22 UTC, December 29) and January's fasts. Never near 11:00 UTC that day, when Keep Plus's letter goes out. It has to be live a full day before the letter of January 1, since a mailbox or our own cache may keep an old picture for a day under the same name, and before January 2 for the fasts.
+
+**If one of them comes in,** the tree is another one: its round file, `prove.mjs` again, and the checker's word on what is new. For the saints' picture that is one file, `public/whats-new/2.1/email-saints.jpg`, inside `../../email-pictures/letter.patch`.
+
+**After the push, his two looks in the admin,** since words saved there stand before the file's:
+
+1. Admin, Releases, step 1. If it says that the release's own file words 2.1 differently: "Put them in the queue", then Accept. The table then holds the note with both new lines, whatever stood there before, and the Releases page counts the note as accepted.
+2. Admin, Email, the release letter, "Change the words". If the button "Back to the original words" is there, older words were saved: press it. Then the letter is the one he saw.
 
 **The tree:** `286bb65192699537f7f5bfd0b69082997cb6b548`, made by `round.json` over the live website (`dc16f3d95`): the branch at `53d40055c`, whose app code is the store builds' own (`af89e2bbc`), the front page of December 28 with its days, and three patches. Laid out in a folder of its own with `node --no-warnings scripts/overseer/round.mjs docs/plans/v2.1/desktop/before-january/round.json --at <folder>`.
 
-**Proved** on December 29, 03:38 UTC, by `scripts/overseer/prove.mjs` in that folder, every check yes: private, page dates, every store build in readers' hands still served, lint, types, 20,096 tests, the website's build. Its checker is the checker of 122, who built none of it; asked at 03:41 UTC, its word goes into `check.md` beside this page.
+**Proved** on December 29, 03:38 UTC, by `scripts/overseer/prove.mjs` in that folder, every check yes: private, page dates, every store build in readers' hands still served, lint, types, 20,096 tests, the website's build. Its checker is the checker of 122, who built none of it.
 
 **With January's fasts:** `round-with-fasts.json`, the same tree and their two held patches. They lie on it clean (December 29, 03:31 UTC). A no to one of the three questions leaves its patch out (`../../theophany-fast/README.md`).
 

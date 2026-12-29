@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 04:22 UTC.
+One screen, rewritten when the state changes. 2026-12-29, 05:17 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -24,7 +24,7 @@ One screen, rewritten when the state changes. 2026-12-29, 04:22 UTC.
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**The website's next push:** proved, with its checker, then his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The website's next push:** proved and checked; December 30, at his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
