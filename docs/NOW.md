@@ -35,7 +35,7 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1 with everything: session_01VuYTwdiKzvgGYq41TyBmBi. Its checker: session_01VuYTwaZU7qhvM1bWLnmVJ5. Pictures: session_01VuYTweJwMzY6yNDZwuKUn1. Prayer screen: session_01VuYTwc86BWtsBtETwzqCTy | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | 2.1 with everything: session_01VuYTwdiKzvgGYq41TyBmBi. Its checker: session_01VuYTwaZU7qhvM1bWLnmVJ5. Prayer screen: session_01VuYTwc86BWtsBtETwzqCTy | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
 | Posts | session_01VuYTwa8hbGBS4Ppc9LqYqY: the stores' pictures from 2.1 (his Yes). The trailer: his Maybe, so stills only (`docs/plans/promo-edits/edit-9/PLAN.md`). The Orthodox edit (77) is with him | What he would change in the trailer |
