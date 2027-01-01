@@ -51,12 +51,45 @@ export type KeyboardWindow = {
   removeEventListener: (type: string, fn: () => void) => void;
 };
 
-/** Keep the flag with the keyboard. Returns the way to stop, which takes the flag down. */
-export function followKeyboard(win: KeyboardWindow = window as unknown as KeyboardWindow): () => void {
+/**
+ * The page laid to the screen's top again once an iPhone's keyboard has gone (2.1, N1: "i want the top bar to stay at the
+ * top at all times", with a gap over the bar on the page where a reader writes their name).
+ *
+ * The iPhone moves the page up to show the field and, now and then, does not move it all the way back: what is held at
+ * the top of the screen is left standing lower, until the page is next scrolled
+ * (https://developer.apple.com/forums/thread/797097, https://developer.apple.com/forums/thread/800125). So the page is
+ * scrolled, by one pixel and back, which no eye sees and no bar answers; and where it was left past its own end, to its end.
+ */
+export type SettledWindow = {
+  scrollX: number;
+  scrollY: number;
+  innerHeight: number;
+  document: { documentElement: Pick<HTMLElement, "scrollHeight"> };
+  scrollTo: (options: ScrollToOptions) => void;
+  requestAnimationFrame: (fn: () => void) => number;
+};
+
+export function settlePage(win: SettledWindow = window as unknown as SettledWindow): void {
+  const end = Math.max(0, win.document.documentElement.scrollHeight - win.innerHeight);
+  // A page that fits has nowhere to go, and a browser answers it with nothing.
+  if (end < 1) return;
+  const left = win.scrollX;
+  const top = Math.min(end, Math.max(0, win.scrollY));
+  const go = (to: number) => win.scrollTo({ left, top: to, behavior: "instant" });
+  go(top >= 1 ? top - 1 : top + 1);
+  win.requestAnimationFrame(() => go(top));
+}
+
+/** How long an iPhone's keyboard takes to leave, and a little over. */
+export const KEYBOARD_LEAVES_MS = 350;
+
+/** Keep the flag with the keyboard, and say when one has gone for good. Returns the way to stop, which takes the flag down. */
+export function followKeyboard(win: KeyboardWindow = window as unknown as KeyboardWindow, gone?: () => void): () => void {
   const vv = win.visualViewport;
   const root = win.document.documentElement;
   if (!vv) return () => {};
   let up = false;
+  let leaving: ReturnType<typeof setTimeout> | undefined;
   const check = () => {
     // A pinch zoom moves the visual viewport too: the reader's own doing, not a keyboard.
     if (Math.abs(vv.scale - 1) > 0.01) return;
@@ -64,8 +97,12 @@ export function followKeyboard(win: KeyboardWindow = window as unknown as Keyboa
     const next = covers && (up || takesTyping(win.document.activeElement));
     if (next === up) return;
     up = next;
+    clearTimeout(leaving);
     if (up) root.setAttribute(KEYBOARD_FLAG, "up");
-    else root.removeAttribute(KEYBOARD_FLAG);
+    else {
+      root.removeAttribute(KEYBOARD_FLAG);
+      if (gone) leaving = setTimeout(gone, KEYBOARD_LEAVES_MS);
+    }
   };
   vv.addEventListener("resize", check);
   vv.addEventListener("scroll", check);
@@ -73,6 +110,7 @@ export function followKeyboard(win: KeyboardWindow = window as unknown as Keyboa
   win.document.addEventListener("focusin", check, true);
   check();
   return () => {
+    clearTimeout(leaving);
     vv.removeEventListener("resize", check);
     vv.removeEventListener("scroll", check);
     win.removeEventListener("resize", check);
