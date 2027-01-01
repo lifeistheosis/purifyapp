@@ -85,8 +85,8 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 81 | Report a translation, on the website alone | Admin | His Yes (`admin/report-a-translation.md`): being made ready. Its table and the line on the privacy page are typed words of his |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
 | 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); his yes to an old drawing where no painted icon is free. Seventeen old icons whose rights are clear are ready (`saints/old-icons.jpg`; two cards on his page), then the thirteen; somebody who knows icons looks before they go live. Then the works, and the way through all of them |
-| 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
-| 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
+| 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | The Bible is settled (`reader/bibles.md`). How much goes into 2.1 is asked (`three-languages`). Then the list of saints |
+| 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | The Bibles are settled: the Portuguese mended by its printed page (331 misprints), for the website's push after the next; the Italian Diodati to add, once one Italian has read it |
 | 79 | Kurdish | Admin | His word: Kurmanji, the menus first |
 | 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
 | 83 | Store pages in each language | Posts, after 80 | Later |

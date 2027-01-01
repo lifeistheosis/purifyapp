@@ -27,6 +27,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `recap-shown` | N85: each reader's own, with one picture at the end to share, and no number of days on it (Matthew 6:5-6) | Yes. His priest reads the personal words first | **Yes** (January 1, 16:13 UTC) |
 | `icons-old` | N52: nine old icons whose rights are clear in place of nine without a painter's name on record; St. Euplus is a correction, a deacon shown as a bishop (`saints/old-icons.jpg`) | Yes. The three saints on their pillars are small and brown in the old book | |
 | `icons-drawn` | N52: eight more saints: the drawing of about 1600 in place of a painted icon, or wait until an old painted one is found | Wait. The color goes, and the faces are a few lines. Until then the eight have no painter's name on record | |
+| `three-languages` | N51, N54: how much of Spanish, Portuguese and Italian goes into 2.1 (`reader/bibles.md`, `docs/languages.md`) | In 2.1 the whole Bible, each day's verse and saints, and the prayers once a native reader has read them. The saints' lives and the Fathers' works follow without a new version, as the Bibles do | |
 
 **Set aside until 2.1 is whole,** since the new look changes what they show. They left his page on January 1, kept word for word in `set-aside.json`; the work stands where it was, and each is asked again with the finished app:
 
@@ -40,7 +41,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `cards-2-1` | The saints' card without its red boxes (the other five have his Yes) | `docs/handoffs/posts.md` |
 | `trailer-2-1` | The trailer's ten stills, his Maybe | `docs/plans/promo-edits/edit-9/` |
 
-**The question that decides 2.1's day,** asked once Commentaries has said which Bibles we may use: how much of Spanish, Portuguese and Italian goes into 2.1 (N51, N54). Recommended: everything a reader meets each day, which is the whole Bible, the verse and the saints of the day, the prayers once a native reader or a priest has read them, and every saint's life. The Fathers' works follow after 2.1, book by book: they are 6.35 million words in each language, and would hold 2.1 back far past Lent.
+**The question that decides 2.1's day** is `three-languages` above, asked on January 1 once Commentaries' table of the Bibles was read. The works are 6.35 million words in each language and would hold 2.1 back far past Lent.
 
 **Not asked:** N86, whether anyone else may see a reader's Vault. His note says private unless he says otherwise, so it is private.
 
