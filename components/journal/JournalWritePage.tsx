@@ -131,7 +131,7 @@ function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; on
       data-journal-head=""
       className="journal-write-head topbar-safe sticky top-0 z-30 border-b border-white/8 bg-night"
     >
-      <div className="relative mx-auto flex h-12 max-w-[760px] items-center justify-between gap-2 px-2">
+      <div data-bar-part="" className="relative mx-auto flex h-12 max-w-[760px] items-center justify-between gap-2 px-2">
         <button
           type="button"
           aria-label={t("nav.back")}

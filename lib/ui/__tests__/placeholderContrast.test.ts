@@ -274,11 +274,11 @@ describe("words stepped back, on every palette", () => {
     expect(short, short.join("\n")).toEqual([]);
   });
 
-  it("the mini player draws in at the reader's bars' pace, and comes back at theirs", () => {
-    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\)/);
-    expect(BARE).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-back-duration\) var\(--ease-house\)/);
-    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*transition:\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*opacity calc\(var\(--reader-away-duration\) - 320ms\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-away-duration\) - 320ms\);/);
-    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-pill \{\s*transition:\s*opacity calc\(var\(--reader-away-duration\) - 300ms\) var\(--reader-away-ease\) 220ms,\s*visibility 0s;/);
+  it("the mini player draws in and out in one movement of its own, at one pace, past the bars' half way (2.1, N22)", () => {
+    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\)/);
+    expect(BARE).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\)/);
+    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity calc\(var\(--reader-turn\) \* 0\.43\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-turn\) \* 0\.43\);/);
+    expect(BARE).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-pill \{\s*transition:\s*opacity calc\(var\(--reader-turn\) \* 0\.46\) var\(--reader-away-ease\) calc\(var\(--reader-turn\) \* 0\.26\),\s*visibility 0s;/);
     for (const selector of ["[data-mini-player][data-drawn] .mini-player-ground,", "[data-mini-player][data-drawn] .mini-player-card,", "[data-mini-player][data-drawn] .mini-player-pill {"]) {
       expect(CSS, selector).toContain(`:where([data-motion="reduce"]) ${selector}`);
     }

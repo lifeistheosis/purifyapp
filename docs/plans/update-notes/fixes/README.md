@@ -11,6 +11,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | N8 | The rope Up close is drawn from strips of a picture, and a strip that reaches a hair past the picture's own edge is drawn by the iPhone's engine as nothing at all (Android's trims it), so for about eight frames after a tap whole blocks of the rope were gone. | Each strip is cut to the picture before it is drawn. | `lib/prayers/__tests__/ropeGlide.test.ts` | His iPhone. Seen in the same engine on Linux: of the rope at rest, 58% was left at the worst frame before, 99% now (`walks/wkrope.mjs`, `frames/n8-before-after.webp`). |
 | N2 | While a chapter is read aloud its name comes up between the way back and the dots, and it stood in a row of 52px while they stand in one of 64 and 2px more. | The name stands in the same row: its middle is at 79.9 with theirs, where it was at 72. | `lib/ui/__tests__/topPlates.test.ts`, `lib/bible/__tests__/dockNamesWhole.test.ts` | His iPhone. Seen in English and Arabic (`walks/n2.mjs`, `frames/n2-before-after.webp`). |
 | N1 | An iPhone can leave the page moved after its keyboard goes, with a gap above what is pinned to the top: a fault of iOS 26 that Apple's developers report (forums 797097 and 800125). | When the keyboard has gone, the page is asked to stand where it is again: one pixel, and back. | `lib/ui/__tests__/keyboardFlag.test.ts` | **The gap itself.** It could not be brought about here: the bar stands at the top in every state tried, in both engines (`walks/n1.mjs`, `walks/wkbar.mjs`). The cause is read from the reports, not seen, so this one is only proved on his iPhone. |
+| N22 | The bars waited for 84px of scroll and then left by themselves in 560 ms; going up they came back after 32px with a fifth of the way in one frame: two switches, neither of them the finger. | They go with the finger, at one pace both ways, and finish at the nearer end. What cannot be drawn half way (the player's card, the reader's pill and round buttons) turns by itself past the middle. | `lib/ui/__tests__/followFinger.test.ts`, `lib/ui/__tests__/onTabBar.test.ts` | The pace under his own thumb, on his Android and on an iPhone. |
 
 `frames/` has the pictures, `walks/` the scripts that took them.
 
@@ -27,13 +28,21 @@ His Yes of January 1, drawn in `docs/plans/v2.1/start-card/`. One commit of its 
 - On the website the card's place is held before the page wakes, and is as tall as the card to the pixel, at 390, 430 and 1280 (`walks/held.mjs`).
 - The day's frame walked whole in the app (`scripts/gate/day-frame.mjs`): a day opened, kept, put back on Today, with no cut and no flash in its frames.
 
+## N22, the bars
+
+They set out after 12 to 15px down and 30 up, are there after about 75px more, take 410 to 460 ms under a slow thumb and 270 to 310 after a throw, the same both ways, and no frame moves them more than a seventh (`walks/bars.mjs`, the processor slowed six times). A thumb that rolls back moves nothing.
+
+**Nothing stands half made under a thumb that stops** (`walks/halves.mjs`; each picture is the first try over what is in now):
+
+- **The player's card** goes down with the tab bar whole and turns into its pill in one movement of 340 ms once the bars are three fifths gone; coming back it turns at two fifths. The 14px of scroll between the two are why a thumb that trembles there turns nothing twice. The pill's words begin before the card's have gone, so the plate is never empty (`walks/turn.mjs`). `frames/n22-half-card.webp`
+- **The reader's pill, the line over it and the two round buttons** stand whole until then, and go and come back the same way. So does the player in the reader, and the chapter's name between the buttons. `frames/n22-half-reader.webp`
+- **The top bar's words** ride up with its edge, in under the strip over the clock, as the tab bar's go down. It costs nothing that could be measured: the same number of frames drawn in each of seven drags, before and after, at six times slower. The strip is see-through on some pages, so each part of the bar is cut where the strip begins, and nothing stands behind the clock. `frames/n22-half-topbar.webp`
+- **The tab bar** goes down off the screen whole. It used to fade where it stood.
+- **Settings, You and Profile keep their bars, by name** (`keepsBars`, `lib/ui/scrollAway.ts`). On his phone all three are short. At 360 by 640 Settings scrolls a screen and a half, and two with large letters: its bars would have left. You and Profile never come to a screen, with letters half again as large (`walks/short.mjs`, `walks/keeps.mjs`).
+- Between the card and the tab bar a gap opens as they go, 8px to 38, since the card stops over the foot and the tab bar goes past it: the page's words pass there for that moment.
+- `frames/n22-before-after-light.webp`: the same thumb, the app before this over the first try, five stops down and four up. `frames/n22-john-arabic-rose.webp`: John 1, Arabic at 360 wide, the rose look.
+
 ## Shown first, not in yet
-
-**N22, the bars.** Before, they waited for 84px of scroll and then left by themselves in 560 ms; going up they came back after 32px with a fifth of the way in one frame. Now they go with the finger: they set out after 12 to 15px down and 30 up, are there after about 75px more, take 410 to 430 ms under a slow thumb and 270 to 295 after a throw, the same both ways, and no frame moves them more than a tenth (`walks/bars.mjs`; the same with the processor slowed six times). A thumb that rolls back moves nothing, and a thumb that lets go half way is finished to the nearer end.
-
-- **One thing looks different:** the tab bar goes down off the screen whole. It used to fade where it stood, and under a finger held half way its five names lay see-through over the page's words.
-- The reader's pill (the chapter, Listen) still fades as it did. It was his pick, and it is the one thing that is see-through under a held finger.
-- `frames/n22-before-after-light.webp`: the same thumb, before over after, five stops down and four up. `frames/n22-john-arabic-rose.webp`: John 1, Arabic at 360 wide, the rose look.
 
 **N38, what floats.** The sheets come in 255 to 305 ms and go in 280 to 320, no frame more than a sixth: nothing to mend there. What cut was smaller: the player's bar, the Copy pill, a post's menu and its tray, the tools over chosen words, the readings' bar and a photo over the page each left in one frame. They go in 160 ms now, as a toast does, and the player's bar and a post's menu come with a short rise.
 

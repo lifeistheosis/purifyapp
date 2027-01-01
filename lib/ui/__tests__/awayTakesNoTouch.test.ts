@@ -32,7 +32,7 @@ describe("the reader's controls while they step away", () => {
   it("take no touch, they and every control in them, for the whole of the leave", () => {
     // The three bars take none, and say so to what is in them.
     expect(css).toMatch(
-      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*body\[data-reader-away\] \[data-reader-pill\],\s*body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\] \{\s*pointer-events: none;\s*--bar-touch: none;\s*\}/,
+      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*body\[data-reader-away\] \[data-reader-pill\],\s*body\[data-reader-screen\]\[data-reader-going\] \[data-tab-bar\] \{\s*pointer-events: none;\s*--bar-touch: none;\s*\}/,
     );
     // Each control that sets its own touch reads the bar's word: the plates
     // by their rule, the pill's and the tab bar's inner box by their class.
@@ -49,7 +49,7 @@ describe("the reader's controls while they step away", () => {
   });
 
   it("is a rule outside every layer, so it holds over the pills' own pointer-events-auto", () => {
-    for (const rule of ["[data-reader-pill] .pointer-events-auto,", "body[data-reader-screen][data-reader-away] [data-tab-bar] {\n pointer-events: none;"]) {
+    for (const rule of ["[data-reader-pill] .pointer-events-auto,", "body[data-reader-screen][data-reader-going] [data-tab-bar] {\n pointer-events: none;"]) {
       const at = css.indexOf(rule);
       expect(at, rule).toBeGreaterThan(0);
       const before = css.slice(0, at);
@@ -60,7 +60,8 @@ describe("the reader's controls while they step away", () => {
 
   it("still lets them go hidden only at the end of the leave, as they fade", () => {
     expect(css).toMatch(
-      /body\[data-reader-away\] \[data-reader-pill\],\s*body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\] \{\s*opacity: 0;\s*visibility: hidden;\s*transition:\s*opacity var\(--reader-away-duration\) var\(--reader-away-ease\),\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*visibility 0s linear var\(--reader-away-duration\);/,
+      /body\[data-reader-away\] \[data-reader-pill\] \{\s*opacity: 0;\s*visibility: hidden;\s*transition:\s*opacity var\(--reader-turn\) var\(--reader-away-ease\),\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*visibility 0s linear var\(--reader-turn\);/,
     );
+    expect(css).toMatch(/body\[data-reader-screen\]\[data-reader-going\] \[data-tab-bar\] \{\s*visibility: hidden;\s*transform: translateY\(100%\);\s*transition:[^}]*visibility 0s linear var\(--reader-away-duration\);/);
   });
 });

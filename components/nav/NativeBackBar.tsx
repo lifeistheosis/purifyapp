@@ -92,10 +92,10 @@ export function NativeBackBar() {
       // On a long page it steps aside as every other top bar does (lib/ui/scrollAway.ts).
       data-back-bar=""
     >
-      <button type="button" onClick={() => goBack(router, "/")} aria-label={t("nav.back")} className={TOP_BACK}>
+      <button type="button" data-bar-part="" onClick={() => goBack(router, "/")} aria-label={t("nav.back")} className={TOP_BACK}>
         <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
       </button>
-      <div className="ms-auto flex shrink-0 items-center gap-0.5">
+      <div data-bar-part="" className="ms-auto flex shrink-0 items-center gap-0.5">
         {searchesItself(pathname) ? null : <SearchTrigger />}
         {info ? <SectionInfo section={info} /> : null}
       </div>

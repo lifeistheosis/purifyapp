@@ -412,22 +412,25 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
 
   it("puts them away together, hidden once faded, and brings them back", () => {
     const css = rules();
+    // The pill and the plates stand whole until the bars are past half way, then go by themselves (2.1, N22: held half way by a thumb they were see-through).
     expect(css).toMatch(
-      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*body\[data-reader-away\] \[data-reader-pill\],\s*body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\] \{\s*opacity: 0;\s*visibility: hidden;/,
+      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*body\[data-reader-away\] \[data-reader-pill\] \{\s*opacity: 0;\s*visibility: hidden;\s*transition:\s*opacity var\(--reader-turn\) var\(--reader-away-ease\),\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*visibility 0s linear var\(--reader-turn\);/,
     );
     expect(css).toMatch(/body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\] \{\s*transform: translateY\(-8px\);/);
-    // The tab bar sinks with the pill.
-    expect(css).toMatch(/body\[data-reader-away\] \[data-reader-pill\],\s*body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\] \{\s*transform: translateY\(12px\);/);
-    // Visible at once on the way back, and back in 320ms; hidden only once
-    // faded on the way out, over 560ms on an even curve (his word,
-    // 2026-11-09: "I want it to be slower ... so it could be more immersive").
+    // The pill sinks a little; the tab bar goes down off the screen whole, never through a fade (2.1, N22).
+    expect(css).toMatch(/body\[data-reader-away\] \[data-reader-pill\] \{\s*transform: translateY\(12px\);/);
+    // It goes with the finger, from the moment the bars set out.
+    // Visible at once on the way back; hidden only once it is down.
     expect(css).toMatch(
-      /\[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*\[data-reader-pill\],\s*body\[data-reader-screen\] \[data-tab-bar\] \{\s*transition:\s*opacity var\(--reader-back-duration\) var\(--ease-house\),\s*transform var\(--reader-back-duration\) var\(--ease-house\),\s*visibility 0s;/,
+      /\[data-mobile-topbar\]\[data-plates\] \[data-plates-row\],\s*\[data-reader-pill\] \{\s*transition:\s*opacity var\(--reader-turn\) var\(--reader-away-ease\),\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*visibility 0s;/,
     );
     expect(css).toMatch(
-      /body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\] \{\s*opacity: 0;\s*visibility: hidden;\s*transition:\s*opacity var\(--reader-away-duration\) var\(--reader-away-ease\),\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*visibility 0s linear var\(--reader-away-duration\);/,
+      /body\[data-reader-screen\] \[data-tab-bar\] \{\s*transition:\s*opacity var\(--reader-back-duration\) var\(--ease-house\),\s*transform var\(--reader-back-duration\) var\(--ease-house\),\s*visibility 0s;/,
     );
-    expect(css).toMatch(/:root \{\s*--reader-away-duration: 560ms;\s*--reader-back-duration: 320ms;\s*--reader-away-ease: cubic-bezier\(0\.37, 0, 0\.63, 1\);\s*\}/);
+    expect(css).toMatch(
+      /body\[data-reader-screen\]\[data-reader-going\] \[data-tab-bar\] \{\s*visibility: hidden;\s*transform: translateY\(100%\);\s*transition:\s*opacity var\(--reader-away-duration\) var\(--reader-away-ease\),\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*visibility 0s linear var\(--reader-away-duration\);/,
+    );
+    expect(css).toMatch(/:root \{\s*--reader-away-duration: 560ms;\s*--reader-back-duration: 320ms;\s*--reader-turn: 340ms;\s*--reader-away-ease: cubic-bezier\(0\.37, 0, 0\.63, 1\);\s*\}/);
   });
 
   it("takes everything else that rides the attribute at the same pace: the dock, its faces and its fade, its fall to the foot, the chapter's title and the mini player's lift", () => {
@@ -438,26 +441,27 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
       return css.slice(at, css.indexOf("}", at));
     };
     for (const selector of [
-      "body[data-reader-away] .reader-dock-ground",
-      "body[data-reader-away] .reader-dock-fade",
-      "body[data-reader-away] [data-reader-dock]",
-      "body[data-reader-away] [data-dock-title]",
-      "body[data-reader-screen][data-reader-away] .now-playing-lift",
+      "body[data-reader-going] [data-reader-dock]",
+      "body[data-reader-screen][data-reader-going] .now-playing-lift",
     ]) {
       expect(away(selector), selector).toContain("var(--reader-away-duration) var(--reader-away-ease)");
     }
+    // What changes its shape or fades does it by itself, past half way, at one pace both ways.
+    for (const selector of ["body[data-reader-away] .reader-dock-ground", "body[data-reader-away] .reader-dock-fade", "body[data-reader-away] [data-dock-title]"]) {
+      expect(away(selector), selector).toContain("var(--reader-turn) var(--reader-away-ease)");
+    }
     // The card's face goes over the first part of the shrinking, the pill's comes as the two meet, ending with it.
-    expect(away("body[data-reader-away] .reader-dock-card")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 320ms\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-away-duration\) - 320ms\)/);
-    expect(away("body[data-reader-away] .reader-dock-pill")).toMatch(/opacity calc\(var\(--reader-away-duration\) - 300ms\) var\(--reader-away-ease\) 220ms,\s*visibility 0s/);
+    expect(away("body[data-reader-away] .reader-dock-card")).toMatch(/opacity calc\(var\(--reader-turn\) \* 0\.43\) var\(--reader-away-ease\),\s*visibility 0s linear calc\(var\(--reader-turn\) \* 0\.43\)/);
+    expect(away("body[data-reader-away] .reader-dock-pill")).toMatch(/opacity calc\(var\(--reader-turn\) \* 0\.46\) var\(--reader-away-ease\) calc\(var\(--reader-turn\) \* 0\.26\),\s*visibility 0s/);
     // And each with its escape for reduced motion, at its weight.
     for (const selector of [
       "body[data-reader-away] .reader-dock,",
       "body[data-reader-away] .reader-dock-fade,",
-      "body[data-reader-away] [data-reader-dock],",
+      "body[data-reader-going] [data-reader-dock],",
       "body[data-reader-away] .reader-dock-card,",
       "body[data-reader-away] .reader-dock-pill,",
       "body[data-reader-away] [data-dock-title]",
-      "body[data-reader-screen][data-reader-away] .now-playing-lift,",
+      "body[data-reader-screen][data-reader-going] .now-playing-lift,",
     ]) {
       expect(css, selector).toContain(`:where([data-motion="reduce"]) ${selector}`);
     }
@@ -466,7 +470,7 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
   it("keeps a control the keyboard is on in sight, in a rule an old WebView may drop alone", () => {
     // A tapped button keeps the focus on Android; only the keyboard's holds them up.
     expect(rules()).toMatch(
-      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\]:has\(:focus-visible\),\s*body\[data-reader-away\] \[data-reader-pill\]:has\(:focus-visible\),\s*body\[data-reader-screen\]\[data-reader-away\] \[data-tab-bar\]:has\(:focus-visible\) \{\s*opacity: 1;\s*visibility: visible;\s*transform: none;\s*\}/,
+      /body\[data-reader-away\] \[data-mobile-topbar\]\[data-plates\] \[data-plates-row\]:has\(:focus-visible\),\s*body\[data-reader-away\] \[data-reader-pill\]:has\(:focus-visible\),\s*body\[data-reader-screen\]\[data-reader-going\] \[data-tab-bar\]:has\(:focus-visible\) \{\s*opacity: 1;\s*visibility: visible;\s*transform: none;\s*\}/,
     );
     expect(rules()).not.toMatch(/data-reader-away[^{]*:focus-within/);
   });
@@ -478,10 +482,10 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
       "[data-reader-pill],",
       "body[data-reader-screen] [data-tab-bar],",
       "body[data-reader-screen] .now-playing-lift,",
-      "body[data-reader-screen][data-reader-away] .now-playing-lift,",
+      "body[data-reader-screen][data-reader-going] .now-playing-lift,",
       "body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row],",
       "body[data-reader-away] [data-reader-pill],",
-      "body[data-reader-screen][data-reader-away] [data-tab-bar] {\n transition: none;",
+      "body[data-reader-screen][data-reader-going] [data-tab-bar] {\n transition: none;",
     ]) {
       expect(css, selector).toContain(`:where([data-motion="reduce"]) ${selector}`);
     }
@@ -521,7 +525,7 @@ describe("the tab bar steps away on the reading screens, and on the apps' long p
     const away = code("lib/ui/scrollAway.ts");
     expect(away).toContain('export const SCREEN_ATTR = "data-reader-screen";');
     expect(away).toMatch(/body\.setAttribute\(SCREEN_ATTR, ""\);/);
-    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
+    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*body\.removeAttribute\(GOING_ATTR\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
     // The hook is mounted by the reading screens and nowhere else: the
     // chapter's, and since round 3 r3-13 a theology study read part by part,
     // where "the tab bar steps away, as in the Bible"; and since round 6
@@ -538,7 +542,7 @@ describe("the tab bar steps away on the reading screens, and on the apps' long p
 
   it("brings what stands on it to the foot while it is away, in the apps alone, as focus mode does", () => {
     expect(rules()).toMatch(
-      /html\.is-native:not\(\.reader-focus\) body\[data-reader-screen\]\[data-reader-away\] \.now-playing-lift \{\s*translate: 0 calc\(var\(--tab-bar-h\) - 0\.375rem\);/,
+      /html\.is-native:not\(\.reader-focus\) body\[data-reader-screen\]\[data-reader-going\] \.now-playing-lift \{\s*translate: 0 calc\(var\(--tab-bar-h\) - 0\.375rem\);/,
     );
   });
 });

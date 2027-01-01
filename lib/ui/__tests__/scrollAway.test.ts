@@ -10,6 +10,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SLOP_DOWN_PX, SLOP_UP_PX, TRAVEL_PX } from "@/lib/ui/followFinger";
 import {
   AWAY_AFTER_PX,
   BACK_AFTER_PX,
@@ -20,6 +21,10 @@ import {
   watchScrollAway,
   type Away,
 } from "@/lib/ui/scrollAway";
+
+// The bars follow the finger now (2.1, N22), and followFinger.test.ts holds
+// that. The first three groups here are the rule with motion reduced, where
+// nothing follows: the controls are there or not.
 
 const SHOWN: Away = { away: false, run: 0, y: 1000 };
 
@@ -106,10 +111,14 @@ describe("the page's foot moving", () => {
   const fire = (type: string) => {
     for (const fn of [...(listeners.get(type) ?? [])]) fn();
   };
+  /** Every frame the watcher asks for, a phone's sixteen milliseconds apart, until it asks for none. */
   const flush = () => {
-    const due = frames;
-    frames = [];
-    for (const cb of due) cb(clock);
+    for (let i = 0; frames.length && i < 200; i += 1) {
+      const due = frames;
+      frames = [];
+      clock += 16;
+      for (const cb of due) cb(clock);
+    }
   };
   /** The reader's thumb moves the page to `y`. */
   const byHand = (y: number) => {
@@ -151,14 +160,18 @@ describe("the page's foot moving", () => {
     delete (globalThis as { window?: unknown }).window;
   });
 
+  /** Well past what takes it away, and what brings it back. */
+  const DOWN = 1000 + 2 * (SLOP_DOWN_PX + TRAVEL_PX);
+  const BACK = SLOP_UP_PX + TRAVEL_PX + 4;
+
   it("is what brought the card back at a page's end, with nothing said", () => {
     const seen: boolean[] = [];
     const stop = watchScrollAway((away) => seen.push(away));
-    byHand(1000 + AWAY_AFTER_PX + 6);
+    byHand(DOWN);
     expect(seen).toEqual([true]);
     // The room given back, a moment later, the thumb still down.
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
+    byItself(DOWN - BACK);
     expect(seen).toEqual([true, false]);
     stop();
   });
@@ -166,11 +179,11 @@ describe("the page's foot moving", () => {
   it("is the page's own once it is said, so the card stays drawn in", () => {
     const seen: boolean[] = [];
     const stop = watchScrollAway((away) => seen.push(away));
-    byHand(1000 + AWAY_AFTER_PX + 6);
+    byHand(DOWN);
     expect(seen).toEqual([true]);
     noteFootMoved();
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
+    byItself(DOWN - BACK);
     expect(seen).toEqual([true]);
     stop();
   });
@@ -178,12 +191,12 @@ describe("the page's foot moving", () => {
   it("and the reader's own scroll up after it still brings it back", () => {
     const seen: boolean[] = [];
     const stop = watchScrollAway((away) => seen.push(away));
-    byHand(1000 + AWAY_AFTER_PX + 6);
+    byHand(DOWN);
     noteFootMoved();
     clock += 30;
-    byItself(1000 + AWAY_AFTER_PX + 6 - BACK_AFTER_PX);
+    byItself(DOWN - 16);
     clock += FOOT_SETTLE_MS;
-    byHand(1000 + AWAY_AFTER_PX + 6 - 2 * BACK_AFTER_PX);
+    byHand(DOWN - 16 - BACK);
     expect(seen).toEqual([true, false]);
     stop();
   });
@@ -191,7 +204,7 @@ describe("the page's foot moving", () => {
   it("never keeps it away at the top of the page", () => {
     const seen: boolean[] = [];
     const stop = watchScrollAway((away) => seen.push(away));
-    byHand(1000 + AWAY_AFTER_PX + 6);
+    byHand(DOWN);
     noteFootMoved();
     byItself(TOP_PX);
     expect(seen).toEqual([true, false]);

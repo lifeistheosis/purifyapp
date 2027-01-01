@@ -259,6 +259,9 @@ const ROOM_GIVEN_BACK = 16;
  */
 function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: ReactNode; under?: boolean }) {
   const [drawn, setDrawn] = useState(false);
+  // Whether the bars have come to the end of their way.
+  const [rested, setRested] = useState(false);
+  const settled = drawn && rested;
   const shellRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -285,9 +288,11 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
   // is not read as the reader scrolling back up. Except at the very end of a
   // page, where giving the room back would move the page under the reader's
   // eyes by what it gave: there the pill keeps the card's room (more than it
-  // needs, never less) until it is a card again.
+  // needs, never less) until it is a card again. At the end of the way, both
+  // ways, never as it sets out: a scroll just after the foot has moved is
+  // counted as the page's own, and what follows the finger would stop there.
   useLayoutEffect(() => {
-    if (!drawn) return;
+    if (!settled) return;
     const root = document.documentElement;
     const left = root.scrollHeight - (window.scrollY + window.innerHeight);
     if (left < ROOM_GIVEN_BACK) return;
@@ -297,14 +302,21 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
       root.classList.remove("now-playing-drawn");
       noteFootMoved();
     };
-  }, [drawn]);
+  }, [settled]);
 
-  // Draws in on a scroll down, back on a scroll up and at a page's top. Not
-  // while the keyboard is on one of its controls: the one in hand would go.
+  // Draws in on a scroll down, back on a scroll up and at a page's top. It
+  // goes down with the bars whole, words and all, and turns into its pill in
+  // one movement of its own once they are past half way, and back the same way
+  // (lib/ui/followFinger.ts): drawn in by the finger, a thumb that stopped
+  // held an empty plate (2.1, N22). Not while the keyboard is on one of its
+  // controls: the one in hand would go.
   useEffect(
     () =>
-      watchScrollAway((away) => {
-        if (!keyboardOn(shellRef.current)) setDrawn(away);
+      watchScrollAway(null, {
+        half: (past) => {
+          if (!keyboardOn(shellRef.current)) setDrawn(past);
+        },
+        rest: setRested,
       }),
     [],
   );

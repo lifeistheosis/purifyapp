@@ -75,10 +75,10 @@ describe("the page's foot", () => {
     // The surface is as tall as the room says: 3.5rem is 56px, 2.5rem 40px.
     expect(css).toMatch(/\n\.mini-player \{[^}]*height: 3\.5rem;/);
     expect(css).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player \{[^}]*height: 2\.5rem;/);
-    // The class that gives the room back goes on and off with the pill, and
+    // The class that gives the room back goes on once the pill stands drawn in, and off with it, and
     // what it gives back is the difference, 16px, on the web and in the apps.
     const bar = fs.readFileSync(path.join(process.cwd(), "components/prayers/NowPlayingBar.tsx"), "utf8");
-    expect(bar).toMatch(/if \(!drawn\) return;[\s\S]*?root\.classList\.add\("now-playing-drawn"\);[\s\S]*?root\.classList\.remove\("now-playing-drawn"\);/);
+    expect(bar).toMatch(/if \(!settled\) return;[\s\S]*?root\.classList\.add\("now-playing-drawn"\);[\s\S]*?root\.classList\.remove\("now-playing-drawn"\);/);
     const given = Number(bar.match(/const ROOM_GIVEN_BACK = (\d+);/)?.[1]);
     expect(given).toBe(16);
     expect(Number(room("html\\.is-native\\.has-now-playing")) - Number(room("html\\.is-native\\.has-now-playing\\.now-playing-drawn"))).toBe(given);

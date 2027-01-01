@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { followDraw, nearerEnd, REST_MS, stepFollow, type Follow } from "@/lib/ui/followFinger";
 import { prefersReducedMotion } from "@/lib/ui/motion";
 
 /**
@@ -26,10 +27,10 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
  * screen the tab bar is as it always was.
  *
  * The rule, and why:
- *  - Down, the reader is reading: after a run of AWAY_AFTER_PX one way, the
- *    controls go. A nudge of a few pixels is not reading on.
- *  - Up, they want something: after BACK_AFTER_PX the controls are back,
- *    sooner than they left, because the wish is felt at once.
+ *  - Down and up, they go with the finger, at one pace both ways, and finish
+ *    at the nearer end when it lets go (2.1, N22; lib/ui/followFinger.ts, and
+ *    how far, how fast). A nudge of a few pixels is not reading on, and a
+ *    thumb's roll as it lifts is not a wish.
  *  - At the top of the chapter they always show: the title and the buttons
  *    are one opening, as the design draws them. Not at its foot: the pill and
  *    its fade would lie over the last lines just as they are read, and the
@@ -50,20 +51,18 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
  */
 
 /**
- * Down this far, one way, and the controls go: a few lines, so a small
- * scroll leaves them where they are (his word, 2026-11-09: "make it so that
- * you need to scroll just a little bit more"; it was 24, about one line).
- * Their pace, leaving and coming back, is app/globals.css's
- * --reader-away-duration and --reader-back-duration.
+ * With motion reduced nothing follows a finger: the controls are there or not.
+ * Down this far, one way, and they go: a few lines, so a small scroll leaves
+ * them where they are.
  */
 export const AWAY_AFTER_PX = 80;
 /**
- * Up this far and they are back. A thumb rolls back as it lifts, and by up to 8 px of roll the page went back 27: at 10
+ * And up this far they are back. A thumb rolls back as it lifts, and by up to 8 px of roll the page went back 27: at 10
  * the bars rose after a drag though the reader read on (2026-12-28). A finger drawn down on purpose passes 32 at once.
  */
 export const BACK_AFTER_PX = 32;
 /** The top of the page, where they always show. */
-export const TOP_PX = 64;
+export const TOP_PX = 24;
 /** A scroll this long after the reader's hand last moved is the page's own. */
 export const HAND_MS = 1200;
 /** A scroll this soon after the page's foot moved is the page's own. */
@@ -73,8 +72,8 @@ export const FOOT_SETTLE_MS = 300;
 export type Away = { away: boolean; run: number; y: number };
 
 /**
- * The next answer, from the last one and where the page is now. `byHand` is
- * whether the reader's hand moved it.
+ * With motion reduced: the next answer, from the last one and where the page
+ * is now. `byHand` is whether the reader's hand moved it.
  */
 export function stepAway(prev: Away, y: number, byHand: boolean): Away {
   if (y <= TOP_PX) return { away: false, run: 0, y };
@@ -122,37 +121,114 @@ export function noteFootMoved(): void {
   footSettlesAt = performance.now() + FOOT_SETTLE_MS;
 }
 
-/** Watches the window's scroll and says when the answer changes. Answers the way to stop. */
-export function watchScrollAway(onChange: (away: boolean) => void): () => void {
-  let state: Away = { away: false, run: 0, y: window.scrollY };
+/** What a watcher is told beside the turn itself (lib/ui/followFinger.ts): past the middle of the way, and at either end. */
+type Told = { rest?: (away: boolean) => void; half?: (past: boolean) => void };
+
+/** What a watcher may say of this moment: the controls stand in sight, whatever the finger does; or nothing. */
+type Say = "show" | null;
+
+/**
+ * Watches the window's scroll, and takes what steps aside with the finger.
+ * `turn` draws it in sight or away, `half` is told when it is past the middle
+ * of the way and `rest` when it has come to either end, `say` may hold it in sight. Answers the way to stop, and the way to
+ * bring everything back.
+ */
+function watch(turn: ((away: boolean) => void) | null, { rest, half, say }: Told & { say?: (y: number, setsOut: boolean) => Say } = {}): { stop: () => void; back: () => void } {
+  const drawn = followDraw(turn, { rest, half });
+  let want: Follow = { p: 0, run: 0, y: window.scrollY };
+  // With motion reduced: there or not, and nothing between.
+  let still: Away = { away: false, run: 0, y: window.scrollY };
   let hand = -Infinity;
+  let fingers = 0;
+  let moved = false;
+  let movedAt = -Infinity;
+  let last = 0;
   let raf = 0;
-  const check = () => {
+  const next = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  const frame = () => {
     raf = 0;
     const now = performance.now();
+    const y = window.scrollY;
     const byHand = now - hand <= HAND_MS && hand > pageMovedAt && now >= footSettlesAt;
-    const next = stepAway(state, window.scrollY, byHand);
-    if (next.away !== state.away) onChange(next.away);
-    state = next;
+    const said = say?.(y, want.p <= 0 && !drawn.away()) ?? null;
+    if (prefersReducedMotion()) {
+      moved = false;
+      const was = drawn.away();
+      still = said ? { away: false, run: 0, y } : stepAway({ ...still, away: was }, y, byHand);
+      want = { p: still.away ? 1 : 0, run: 0, y };
+      // At once: the stylesheet moves nothing, and no frame is drawn between.
+      if (still.away !== was) drawn.jump(still.away ? 1 : 0);
+      return;
+    }
+    if (said) want = { p: 0, run: 0, y };
+    else if (moved) want = stepFollow(want, y, byHand, TOP_PX);
+    // Let go half way, they finish at the nearer end.
+    if (!fingers && now - movedAt > REST_MS && want.p > 0 && want.p < 1) want = { ...want, p: nearerEnd(want.p), run: 0 };
+    moved = false;
+    const more = drawn.step(want.p, last ? now - last : 16);
+    last = now;
+    if (more || (want.p > 0 && want.p < 1)) next();
+    else last = 0;
   };
   const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(check);
+    moved = true;
+    movedAt = performance.now();
+    next();
   };
   const touched = () => {
     hand = performance.now();
   };
+  const count = (event?: Event) => {
+    fingers = (event as TouchEvent | undefined)?.touches?.length ?? 0;
+  };
+  const down = (event?: Event) => {
+    touched();
+    count(event);
+  };
+  // A page at rest under a finger that lifts has been still already: half the wait is enough.
+  const up = (event?: Event) => {
+    count(event);
+    movedAt = Math.max(movedAt, performance.now() - REST_MS / 2);
+  };
   const passive = { passive: true } as const;
   window.addEventListener("scroll", onScroll, passive);
-  for (const type of HANDS) window.addEventListener(type, touched, passive);
-  return () => {
-    cancelAnimationFrame(raf);
-    window.removeEventListener("scroll", onScroll);
-    for (const type of HANDS) window.removeEventListener(type, touched);
+  for (const type of HANDS) window.addEventListener(type, type === "touchstart" ? down : touched, passive);
+  window.addEventListener("touchend", up, passive);
+  window.addEventListener("touchcancel", up, passive);
+  return {
+    stop: () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      for (const type of HANDS) window.removeEventListener(type, type === "touchstart" ? down : touched);
+      window.removeEventListener("touchend", up);
+      window.removeEventListener("touchcancel", up);
+      drawn.drop();
+    },
+    back: () => {
+      want = { p: 0, run: 0, y: window.scrollY };
+      next();
+    },
   };
 }
 
-/** The attribute on <body> that says the page's controls are away. */
+/**
+ * Watches the window's scroll and says when what steps aside turns: `onTurn`
+ * as it sets out, either way (lib/ui/followFinger.ts holds the movements the
+ * turn starts, and moves them with the finger), `half` past the middle of the
+ * way, for what goes by itself, and `rest` at the end of it. Null where
+ * nothing follows. Answers the way to stop.
+ */
+export function watchScrollAway(onTurn: ((away: boolean) => void) | null, told?: Told): () => void {
+  return watch(onTurn, told).stop;
+}
+
+/** The attribute on <body> that says the page's controls are away: they turn once the bars are past half way. */
 export const AWAY_ATTR = "data-reader-away";
+
+/** The attribute on <body> that says the bars have set out: what follows the finger there, the tab bar and what stands on it. */
+export const GOING_ATTR = "data-reader-going";
 
 /**
  * The attribute on <body> that says the screen whose controls step away is
@@ -170,12 +246,10 @@ export function useScrollAway(): void {
   useEffect(() => {
     const body = document.body;
     body.setAttribute(SCREEN_ATTR, "");
-    const stop = watchScrollAway((away) => {
-      if (away) body.setAttribute(AWAY_ATTR, "");
-      else body.removeAttribute(AWAY_ATTR);
-    });
+    const stop = watchScrollAway((away) => void body.toggleAttribute(GOING_ATTR, away), { half: (past) => void body.toggleAttribute(AWAY_ATTR, past) });
     return () => {
       stop();
+      body.removeAttribute(GOING_ATTR);
       body.removeAttribute(AWAY_ATTR);
       body.removeAttribute(SCREEN_ATTR);
     };
@@ -209,11 +283,18 @@ export const END_PX = 24;
 /** A tap this near the top of the screen brings the bars back. */
 export const TOP_TAP_PX = 72;
 
-/** The next answer for the bars: as the reader's controls, but never on a short page, and back at the end. */
-export function stepBars(prev: Away, y: number, byHand: boolean, room: number, screen: number): Away {
-  if (room < screen * LONG_PAGE_SCREENS) return { away: false, run: 0, y };
-  if (y >= room - END_PX) return { away: false, run: 0, y };
-  return stepAway(prev, y, byHand);
+/** Where the bars stand in sight whatever the finger does: on a short page, and at a long one's end. */
+export function barsStay(y: number, room: number, screen: number): boolean {
+  return room < screen * LONG_PAGE_SCREENS || y >= room - END_PX;
+}
+
+/**
+ * The screens his word names as the ones whose bars always stay (2.1, N22: "always stay on short pages, like Settings
+ * and Profile"). They are short on his phone; on one of 360 by 640, or with the phone's largest letters, Settings
+ * scrolls more than a screen. So they say it by name: Settings and each part of it, You, and Profile.
+ */
+export function keepsBars(path: string): boolean {
+  return /^\/settings(?:\/|$)/.test(path) || /^\/account(?:\/profile)?\/?$/.test(path);
 }
 
 /** Which bars go: all of them, or the foot's alone where a row this device draws is pinned under the top one. */
@@ -240,48 +321,28 @@ export function useBarsAway(path: string): void {
   useEffect(() => {
     const body = document.body;
     body.setAttribute(BARS_SCREEN_ATTR, "");
-    let state: Away = { away: false, run: 0, y: window.scrollY };
-    let hand = -Infinity;
-    let raf = 0;
-    const show = (away: boolean) => {
-      if (away) body.setAttribute(BARS_AWAY_ATTR, barsThatGo());
-      else body.removeAttribute(BARS_AWAY_ATTR);
-    };
-    const back = () => {
-      if (state.away) show(false);
-      state = { away: false, run: 0, y: window.scrollY };
-    };
-    const check = () => {
-      raf = 0;
-      // A reader's screen keeps its own rule, and with motion reduced the bars stay still.
-      if (body.hasAttribute(SCREEN_ATTR) || prefersReducedMotion()) return back();
-      const now = performance.now();
-      const byHand = now - hand <= HAND_MS && hand > pageMovedAt && now >= footSettlesAt;
-      const room = document.documentElement.scrollHeight - window.innerHeight;
-      const next = stepBars(state, window.scrollY, byHand, room, window.innerHeight);
-      if (next.away && !state.away && keyedTabBar()) return back();
-      if (next.away !== state.away) show(next.away);
-      state = next;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    const touched = () => {
-      hand = performance.now();
-    };
+    const keeps = keepsBars(path);
+    const { stop, back } = watch(
+      (away) => {
+        if (away) body.setAttribute(BARS_AWAY_ATTR, barsThatGo());
+        else body.removeAttribute(BARS_AWAY_ATTR);
+      },
+      {
+        say: (y, setsOut) => {
+          // A reader's screen keeps its own rule, and with motion reduced the bars stay still.
+          if (body.hasAttribute(SCREEN_ATTR) || prefersReducedMotion()) return "show";
+          if (keeps || barsStay(y, document.documentElement.scrollHeight - window.innerHeight, window.innerHeight)) return "show";
+          return setsOut && keyedTabBar() ? "show" : null;
+        },
+      },
+    );
     // A tap at the top of the screen, where the top bar stood, brings them back.
     const tapped = (event: PointerEvent) => {
-      touched();
-      if (state.away && event.clientY <= TOP_TAP_PX) back();
+      if (body.hasAttribute(BARS_AWAY_ATTR) && event.clientY <= TOP_TAP_PX) back();
     };
-    const passive = { passive: true } as const;
-    window.addEventListener("scroll", onScroll, passive);
-    for (const type of HANDS) if (type !== "pointerdown") window.addEventListener(type, touched, passive);
-    window.addEventListener("pointerdown", tapped, passive);
+    window.addEventListener("pointerdown", tapped, { passive: true });
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      for (const type of HANDS) if (type !== "pointerdown") window.removeEventListener(type, touched);
+      stop();
       window.removeEventListener("pointerdown", tapped);
       body.removeAttribute(BARS_AWAY_ATTR);
       body.removeAttribute(BARS_SCREEN_ATTR);

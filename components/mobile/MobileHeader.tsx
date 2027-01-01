@@ -158,6 +158,8 @@ export function MobileHeader({
           reaching into the gutter. */}
       <div
         ref={rowRef}
+        // It goes up with the bar's foot as the bar rolls up (app/globals.css, data-bars-away).
+        data-bar-part=""
         className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px] [&[data-streak-aside]_:is([data-bar-streak],[data-bar-streak-hold])]:hidden"
       >
         {/* `title-in` lifts the title a few px as the screen arrives. Transform

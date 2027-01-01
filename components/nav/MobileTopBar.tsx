@@ -235,6 +235,7 @@ export function MobileTopBar({
         href="/"
         aria-label="Purify"
         data-topbar-brand=""
+        data-bar-part=""
         className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-gold-pale transition-colors hover:text-paper"
       >
         <PurifyMark size={22} />
@@ -244,6 +245,7 @@ export function MobileTopBar({
     back === true ? (
       <button
         type="button"
+        data-bar-part=""
         aria-label={t("nav.back")}
         onClick={() => goBack(router, backFallback ?? "/")}
         className={TOP_BACK}
@@ -253,6 +255,7 @@ export function MobileTopBar({
     ) : (
       <Link
         href={back}
+        data-bar-part=""
         aria-label={t("nav.back")}
         className={TOP_BACK}
         // A page of a room: back to where the reader was before the room,
@@ -322,7 +325,7 @@ export function MobileTopBar({
       className={cn("md:hidden native-md-flex", TOP_BAR)}
     >
       {backControl ?? brandControl}
-      <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>
+      <div data-bar-part="" className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>
         {center ? (
           <div className="flex min-w-0 justify-center">{center}</div>
         ) : revealTitleOn ? (
@@ -358,7 +361,7 @@ export function MobileTopBar({
           palette. The one exception is a page that searches its own list in
           a field of its own (`ownSearch`): one search on a screen. The menu
           closes the row on the web. */}
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div data-bar-part="" className="flex shrink-0 items-center gap-0.5">
         {beforeSearch}
         {ownSearch ? null : searchPlace ? (
           <button

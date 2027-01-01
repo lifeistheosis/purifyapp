@@ -266,10 +266,9 @@ describe("drawing in", () => {
     expect((2.5 / 3.5).toFixed(4)).toBe("0.7143");
     expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground,\s*\[data-mini-player\]\[data-drawn\] \.mini-player-card \{\s*transform: scale\(var\(--mini-player-sx, 0\.32\), 0\.7143\);\s*\}/);
     expect(block).toMatch(/\.mini-player-ground,\s*\.mini-player-card \{\s*transform-origin: 50% 100%;\s*will-change: transform, opacity;\s*\}/);
-    // Back at the reader's bars' return pace; drawn in at their leaving pace
-    // (his word, 2026-11-09: one pace for all that moves on that scroll).
-    expect(block).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-back-duration\) var\(--ease-house\),\s*opacity 120ms var\(--ease-house\);/);
-    expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-away-duration\) var\(--reader-away-ease\),\s*opacity 180ms var\(--reader-away-ease\) calc\(var\(--reader-away-duration\) - 260ms\);/);
+    // One movement of its own, at one pace both ways (2.1, N22), once the bars are past half way.
+    expect(block).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity 120ms var\(--ease-house\);/);
+    expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity calc\(var\(--reader-turn\) \* 0\.32\) var\(--reader-away-ease\) calc\(var\(--reader-turn\) \* 0\.54\);/);
     // The pill stands on its own ground, the same as the card's: one surface to the eye.
     const ground = 'const MINI_PLAYER_GROUND = "bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]";';
     expect(bar).toContain(ground);
@@ -304,7 +303,7 @@ describe("drawing in", () => {
   });
 
   it("goes by the Bible's own rule, on a scroll alone, and not while the keyboard is on it", () => {
-    expect(bar).toMatch(/watchScrollAway\(\(away\) => \{\s*if \(!keyboardOn\(shellRef\.current\)\) setDrawn\(away\);\s*\}\)/);
+    expect(bar).toMatch(/watchScrollAway\(null, \{\s*half: \(past\) => \{\s*if \(!keyboardOn\(shellRef\.current\)\) setDrawn\(past\);\s*\},\s*rest: setRested,\s*\}\)/);
     // A tap on the page does not draw it in (r3-05's open question, as drawn).
     expect(bar).not.toMatch(/addEventListener\("(click|pointerdown|touchstart)"/);
   });

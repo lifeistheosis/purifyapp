@@ -29,7 +29,23 @@ describe("what stands on the tab bar goes with it (his note 52)", () => {
   it("goes down by one length for all, so two that stand one over the other keep their distance", () => {
     expect(body(`html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] ${ON_IT}`)).toBe("translate: 0 calc(var(--tab-bar-h) - 0.375rem);");
     // The reader's own screens move the mini player by the same.
-    expect(css).toMatch(/body\[data-reader-screen\]\[data-reader-away\] \.now-playing-lift \{\s*translate: 0 calc\(var\(--tab-bar-h\) - 0\.375rem\);/);
+    expect(css).toMatch(/body\[data-reader-screen\]\[data-reader-going\] \.now-playing-lift \{\s*translate: 0 calc\(var\(--tab-bar-h\) - 0\.375rem\);/);
+  });
+
+  it("the top bar's words go up as the tab bar's go down: each part of each bar, by the bar's own row, cut where the strip over the clock begins (N22)", () => {
+    const BARS = ":is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar])";
+    const at = body(`body[data-bars-screen] ${BARS} [data-bar-part]`);
+    const gone = body(`body[data-bars-screen][data-bars-away="all"] ${BARS}:not(:has(:focus-visible)) [data-bar-part]`);
+    expect(at).toBe("clip-path: inset(calc(50% - var(--bar-row) / 2) -1rem -0.5rem -1rem);");
+    expect(gone).toContain("translate: 0 calc(-1 * var(--bar-row)); clip-path: inset(calc(50% + var(--bar-row) / 2) -1rem -0.5rem -1rem);");
+    // In the same time as the bar's foot, or the words would run ahead of it or be cut by it.
+    for (const one of ["translate", "clip-path"]) expect(gone).toContain(`${one} var(--reader-away-duration) var(--reader-away-ease)`);
+    // The bar's row: the tab's 0.5rem, 44, 0.5rem and hairline; every other bar's 48. And every bar says which its parts are.
+    expect(body("body[data-bars-screen] [data-tab-topbar].tab-topbar")).toBe("--bar-row: 61px;");
+    expect(body(`body[data-bars-screen] ${BARS}`)).toContain("--bar-row: 48px;");
+    for (const [file, parts] of [["components/mobile/MobileHeader.tsx", 1], ["components/journal/JournalWritePage.tsx", 1], ["components/nav/NativeBackBar.tsx", 2], ["components/nav/MobileTopBar.tsx", 5]] as const) {
+      expect(read(file).match(/data-bar-part=""/g), file).toHaveLength(parts);
+    }
   });
 
   it("leaves and comes back in the bar's own time, and keeps its fade for a sheet", () => {
@@ -89,7 +105,7 @@ describe("what stands on the tab bar goes with it (his note 52)", () => {
   });
 
   it("stays where it is while a keyboard's focus keeps the tab bar in sight", () => {
-    expect(code("lib/ui/scrollAway.ts")).toMatch(/if \(next\.away && !state\.away && keyedTabBar\(\)\) return back\(\);/);
+    expect(code("lib/ui/scrollAway.ts")).toContain('return setsOut && keyedTabBar() ? "show" : null;');
   });
 });
 

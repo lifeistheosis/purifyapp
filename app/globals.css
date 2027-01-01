@@ -542,20 +542,20 @@ html.is-native.has-now-playing .over-player {
 .mini-player-ground {
  opacity: 1;
  transition:
-  transform var(--reader-back-duration) var(--ease-house),
+  transform var(--reader-turn) var(--reader-away-ease),
   opacity 120ms var(--ease-house);
 }
-/* Drawing in at the reader's bars' pace (his word, 2026-11-09: the whole
-   bottom slower, one pace for all that moves on that scroll): the ground
-   shrinks over --reader-away-duration on the even curve, and the pill comes
-   in over it while it is still a little larger than the pill, so its corners,
-   squared by the shrinking, are never seen at the pill's ends; it comes back
-   at --reader-back-duration (above), from under the pill as it goes. */
+/* One movement of its own, once the bars are past half way, and the same back
+   (--reader-turn; 2.1, N22): the ground shrinks on the even curve, and the
+   pill comes in over it while it is still a little larger than the pill, so
+   its corners, squared by the shrinking, do not stand at the pill's ends. The
+   pill's words begin to come before the card's have gone, or the plate would
+   stand empty between them. */
 [data-mini-player][data-drawn] .mini-player-ground {
  opacity: 0;
  transition:
-  transform var(--reader-away-duration) var(--reader-away-ease),
-  opacity 180ms var(--reader-away-ease) calc(var(--reader-away-duration) - 260ms);
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity calc(var(--reader-turn) * 0.32) var(--reader-away-ease) calc(var(--reader-turn) * 0.54);
 }
 .mini-player-card,
 [data-mini-player][data-drawn] .mini-player-pill {
@@ -565,8 +565,8 @@ html.is-native.has-now-playing .over-player {
 }
 .mini-player-card {
  transition:
-  transform var(--reader-back-duration) var(--ease-house),
-  opacity var(--duration-fast) var(--ease-house) 120ms,
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity var(--duration-fast) var(--ease-house) 60ms,
   visibility 0s;
 }
 .mini-player-pill,
@@ -582,13 +582,13 @@ html.is-native.has-now-playing .over-player {
 }
 [data-mini-player][data-drawn] .mini-player-card {
  transition:
-  transform var(--reader-away-duration) var(--reader-away-ease),
-  opacity calc(var(--reader-away-duration) - 320ms) var(--reader-away-ease),
-  visibility 0s linear calc(var(--reader-away-duration) - 320ms);
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity calc(var(--reader-turn) * 0.43) var(--reader-away-ease),
+  visibility 0s linear calc(var(--reader-turn) * 0.43);
 }
 [data-mini-player][data-drawn] .mini-player-pill {
  transition:
-  opacity calc(var(--reader-away-duration) - 300ms) var(--reader-away-ease) 220ms,
+  opacity calc(var(--reader-turn) * 0.46) var(--reader-away-ease) calc(var(--reader-turn) * 0.26),
   visibility 0s;
 }
 :where([data-motion="reduce"]) .mini-player-ground,
@@ -1157,35 +1157,39 @@ html.is-native .under-plates {
    while it is away, as in focus mode, and goes back up with it; on the web,
    which has no tab bar, nothing moves.
 
-   Their pace (his word, 2026-11-09: "I want it to be slower ... so it
-   could be more immersive"): they leave over --reader-away-duration on an
-   even curve, so the eye sees them travel, and are hidden only once faded;
-   they come back sooner, because a reader scrolling up wants them. Longer
-   than the house ladder's slowest on purpose: this is the page's own
-   breath, not a control's answer. lib/ui/scrollAway.ts says how far the
-   reader reads on before they go. */
+   Their pace is the finger's (2.1, N22; lib/ui/followFinger.ts): the turn is
+   made here, by the attribute, and each movement it starts is held there and
+   moved with the page, at one pace both ways. The times below are then each
+   part's share of the way, which is why the two differ and it does not show;
+   they are its own time only where nothing follows, as on leaving a page.
+
+   The plates and the pill do not follow it. A thing that fades, held half
+   way by a thumb that stops, is a plate with half its words on it: so they
+   stand whole until the bars are past half way, then go by themselves, and
+   come back the same way, in --reader-turn. So do the dock and the mini
+   player, each into its pill and out of it. data-reader-going is set as the
+   bars set out, and data-reader-away past the middle (scrollAway.ts). */
 :root {
  --reader-away-duration: 560ms;
  --reader-back-duration: 320ms;
+ --reader-turn: 340ms;
  --reader-away-ease: cubic-bezier(0.37, 0, 0.63, 1);
 }
 [data-mobile-topbar][data-plates] [data-plates-row],
-[data-reader-pill],
-body[data-reader-screen] [data-tab-bar] {
+[data-reader-pill] {
  transition:
-  opacity var(--reader-back-duration) var(--ease-house),
-  transform var(--reader-back-duration) var(--ease-house),
+  opacity var(--reader-turn) var(--reader-away-ease),
+  transform var(--reader-turn) var(--reader-away-ease),
   visibility 0s;
 }
 body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row],
-body[data-reader-away] [data-reader-pill],
-body[data-reader-screen][data-reader-away] [data-tab-bar] {
+body[data-reader-away] [data-reader-pill] {
  opacity: 0;
  visibility: hidden;
  transition:
-  opacity var(--reader-away-duration) var(--reader-away-ease),
-  transform var(--reader-away-duration) var(--reader-away-ease),
-  visibility 0s linear var(--reader-away-duration);
+  opacity var(--reader-turn) var(--reader-away-ease),
+  transform var(--reader-turn) var(--reader-away-ease),
+  visibility 0s linear var(--reader-turn);
 }
 body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row] {
  transform: translateY(-8px);
@@ -1214,21 +1218,36 @@ body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row] {
 }
 body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row],
 body[data-reader-away] [data-reader-pill],
-body[data-reader-screen][data-reader-away] [data-tab-bar] {
+body[data-reader-screen][data-reader-going] [data-tab-bar] {
  pointer-events: none;
  --bar-touch: none;
 }
-body[data-reader-away] [data-reader-pill],
-body[data-reader-screen][data-reader-away] [data-tab-bar] {
+body[data-reader-away] [data-reader-pill] {
  transform: translateY(12px);
+}
+/* The tab bar goes down off the screen whole, as the top bar rolls up (2.1, N22), and never through a fade: it
+   follows the finger now, and under a finger held half way its five names lay see-through over the page's words. */
+body[data-reader-screen] [data-tab-bar] {
+ transition:
+  opacity var(--reader-back-duration) var(--ease-house),
+  transform var(--reader-back-duration) var(--ease-house),
+  visibility 0s;
+}
+body[data-reader-screen][data-reader-going] [data-tab-bar] {
+ visibility: hidden;
+ transform: translateY(100%);
+ transition:
+  opacity var(--reader-away-duration) var(--reader-away-ease),
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  visibility 0s linear var(--reader-away-duration);
 }
 body[data-reader-screen] .now-playing-lift {
  transition: translate var(--reader-back-duration) var(--ease-house);
 }
-body[data-reader-screen][data-reader-away] .now-playing-lift {
+body[data-reader-screen][data-reader-going] .now-playing-lift {
  transition: translate var(--reader-away-duration) var(--reader-away-ease);
 }
-html.is-native:not(.reader-focus) body[data-reader-screen][data-reader-away] .now-playing-lift {
+html.is-native:not(.reader-focus) body[data-reader-screen][data-reader-going] .now-playing-lift {
  translate: 0 calc(var(--tab-bar-h) - 0.375rem);
 }
 /* A control the keyboard is on stays in sight; one a finger tapped does not
@@ -1236,7 +1255,7 @@ html.is-native:not(.reader-focus) body[data-reader-screen][data-reader-away] .no
    :has() still puts them away. */
 body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row]:has(:focus-visible),
 body[data-reader-away] [data-reader-pill]:has(:focus-visible),
-body[data-reader-screen][data-reader-away] [data-tab-bar]:has(:focus-visible) {
+body[data-reader-screen][data-reader-going] [data-tab-bar]:has(:focus-visible) {
  opacity: 1;
  visibility: visible;
  transform: none;
@@ -1245,17 +1264,17 @@ body[data-reader-screen][data-reader-away] [data-tab-bar]:has(:focus-visible) {
 :where([data-motion="reduce"]) [data-reader-pill],
 :where([data-motion="reduce"]) body[data-reader-screen] [data-tab-bar],
 :where([data-motion="reduce"]) body[data-reader-screen] .now-playing-lift,
-:where([data-motion="reduce"]) body[data-reader-screen][data-reader-away] .now-playing-lift,
+:where([data-motion="reduce"]) body[data-reader-screen][data-reader-going] .now-playing-lift,
 :where([data-motion="reduce"]) body[data-reader-away] [data-mobile-topbar][data-plates] [data-plates-row],
 :where([data-motion="reduce"]) body[data-reader-away] [data-reader-pill],
-:where([data-motion="reduce"]) body[data-reader-screen][data-reader-away] [data-tab-bar] {
+:where([data-motion="reduce"]) body[data-reader-screen][data-reader-going] [data-tab-bar] {
  transition: none;
 }
 
 /* The bars step aside on every long page in the apps (2.1, round 12, 20, his yes of 2026-12-20, "as
-   recommended"; lib/ui/scrollAway.ts, useBarsAway): on a long page, as the reader scrolls down, the tab bar sinks
-   and fades as it does under the reader, and the top bar rolls up into the strip that stays over the status bar
-   (its foot drawn up over its words, which never move). They come back at the first scroll up, a tap at the top
+   recommended"; lib/ui/scrollAway.ts, useBarsAway): on a long page, as the reader scrolls down, the tab bar goes
+   down off the screen as it does under the reader, and the top bar rolls up into the strip that stays over the status bar
+   (its foot goes up, and its words with it). They come back at the first scroll up, a tap at the top
    of the screen and the page's end; a short page never hides them, and with motion reduced they stay still (the
    hook does not set the attribute). Nothing under the finger moves: a transform and a clip, never the layout.
    The reader's own screens keep their own rules, above. */
@@ -1268,13 +1287,33 @@ body[data-bars-screen] [data-tab-bar] {
 /* Its shape is said at rest too: no browser moves between no clip and one, so until his note 51 was looked into the
    bar went at once. At rest the clip lets half a rem out at the foot, for the keyboard's ring and Linen's stitches. */
 body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
+ --bar-row: 48px;
  clip-path: inset(0 0 -0.5rem 0);
  transition: clip-path var(--reader-back-duration) var(--ease-house), var(--bar-turn, background-color 0s);
 }
+/* Its words ride up with its foot, as the tab bar's go down (N22): the two bars are one motion, mirrored. They go in
+   under the strip, which is the bar's own ground and see-through on some pages, so each is cut where the strip begins:
+   it stands in the middle of the bar's row, so its top is half its own height from the row's half. Each part of a bar
+   says so of itself (data-bar-part), so a turn restyles those alone. */
+body[data-bars-screen] [data-tab-topbar].tab-topbar {
+ --bar-row: 61px;
+}
+body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) [data-bar-part] {
+ clip-path: inset(calc(50% - var(--bar-row) / 2) -1rem -0.5rem -1rem);
+}
+/* Under a press the button has its own, quicker. */
+body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) [data-bar-part]:not(:active) {
+ transition:
+  translate var(--reader-back-duration) var(--ease-house),
+  clip-path var(--reader-back-duration) var(--ease-house),
+  transform 220ms var(--ease-house),
+  filter 220ms var(--ease-house),
+  color var(--bar-fade) var(--ease-house),
+  background-color var(--bar-fade) var(--ease-house);
+}
 body[data-bars-screen][data-bars-away] [data-tab-bar] {
- opacity: 0;
  visibility: hidden;
- transform: translateY(12px);
+ transform: translateY(100%);
  pointer-events: none;
  --bar-touch: none;
  transition:
@@ -1293,6 +1332,17 @@ body[data-bars-screen][data-bars-away] [data-tab-bar] {
 body[data-bars-screen][data-bars-away="all"] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
  clip-path: inset(0 0 calc(100% - var(--inset-top)) 0);
  transition: clip-path var(--reader-away-duration) var(--reader-away-ease), var(--bar-turn, background-color 0s);
+}
+body[data-bars-screen][data-bars-away="all"] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]):not(:has(:focus-visible)) [data-bar-part] {
+ translate: 0 calc(-1 * var(--bar-row));
+ clip-path: inset(calc(50% + var(--bar-row) / 2) -1rem -0.5rem -1rem);
+ transition:
+  translate var(--reader-away-duration) var(--reader-away-ease),
+  clip-path var(--reader-away-duration) var(--reader-away-ease);
+}
+:where([data-motion="reduce"]) body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) [data-bar-part]:not(:active),
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away="all"] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]):not(:has(:focus-visible)) [data-bar-part] {
+ transition: none;
 }
 /* A bar the keyboard is in stays in sight. */
 body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
@@ -1524,20 +1574,20 @@ html.reader-focus .reader-dock-card {
 .reader-dock-ground {
  opacity: 1;
  transition:
-  transform var(--reader-back-duration) var(--ease-house),
+  transform var(--reader-turn) var(--reader-away-ease),
   opacity 120ms var(--ease-house);
 }
 body[data-reader-away] .reader-dock-ground,
 html.reader-focus .reader-dock-ground {
  opacity: 0;
 }
-/* Drawing in as the reader reads on, at the bars' pace: the ground gives way
+/* Drawing in as the reader reads on, in one movement of its own: the ground gives way
    to the pill's while it is still a little larger, so its corners, squared by
    the shrinking, are never seen at the pill's ends. */
 body[data-reader-away] .reader-dock-ground {
  transition:
-  transform var(--reader-away-duration) var(--reader-away-ease),
-  opacity 180ms var(--reader-away-ease) calc(var(--reader-away-duration) - 260ms);
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity calc(var(--reader-turn) * 0.32) var(--reader-away-ease) calc(var(--reader-turn) * 0.54);
 }
 .reader-dock-card,
 body[data-reader-away] .reader-dock-pill,
@@ -1548,8 +1598,8 @@ html.reader-focus .reader-dock-pill {
 }
 .reader-dock-card {
  transition:
-  transform var(--reader-back-duration) var(--ease-house),
-  opacity var(--duration-fast) var(--ease-house) 120ms,
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity var(--duration-fast) var(--ease-house) 60ms,
   visibility 0s;
 }
 .reader-dock-pill,
@@ -1566,13 +1616,13 @@ html.reader-focus .reader-dock-card {
 }
 body[data-reader-away] .reader-dock-card {
  transition:
-  transform var(--reader-away-duration) var(--reader-away-ease),
-  opacity calc(var(--reader-away-duration) - 320ms) var(--reader-away-ease),
-  visibility 0s linear calc(var(--reader-away-duration) - 320ms);
+  transform var(--reader-turn) var(--reader-away-ease),
+  opacity calc(var(--reader-turn) * 0.43) var(--reader-away-ease),
+  visibility 0s linear calc(var(--reader-turn) * 0.43);
 }
 body[data-reader-away] .reader-dock-pill {
  transition:
-  opacity calc(var(--reader-away-duration) - 300ms) var(--reader-away-ease) 220ms,
+  opacity calc(var(--reader-turn) * 0.46) var(--reader-away-ease) calc(var(--reader-turn) * 0.26),
   visibility 0s;
 }
 /* A control the keyboard is on keeps the card. */
@@ -1599,22 +1649,22 @@ body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reade
 /* The fade the card floats on goes with the card: the pill floats on the
    page alone, as the mini player's does. */
 .reader-dock-fade {
- transition: opacity var(--reader-back-duration) var(--ease-house);
+ transition: opacity var(--reader-turn) var(--reader-away-ease);
 }
 body[data-reader-away] .reader-dock-fade,
 html.reader-focus .reader-dock-fade {
  opacity: 0;
 }
 body[data-reader-away] .reader-dock-fade {
- transition: opacity var(--reader-away-duration) var(--reader-away-ease);
+ transition: opacity var(--reader-turn) var(--reader-away-ease);
 }
 [data-reader-dock] {
  transition: translate var(--reader-back-duration) var(--ease-house);
 }
-body[data-reader-away] [data-reader-dock] {
+body[data-reader-going] [data-reader-dock] {
  transition: translate var(--reader-away-duration) var(--reader-away-ease);
 }
-html.is-native:not(.reader-focus) body[data-reader-away] [data-reader-dock] {
+html.is-native:not(.reader-focus) body[data-reader-going] [data-reader-dock] {
  translate: 0 var(--tab-bar-h);
 }
 /* The plates stay while it plays, and the chapter stands between them. */
@@ -1628,17 +1678,17 @@ html.has-reader-dock body[data-reader-away] [data-mobile-topbar][data-plates] [d
  visibility: hidden;
  transform: translateY(-8px);
  transition:
-  opacity var(--reader-back-duration) var(--ease-house),
-  transform var(--reader-back-duration) var(--ease-house),
-  visibility 0s linear var(--reader-back-duration);
+  opacity var(--reader-turn) var(--reader-away-ease),
+  transform var(--reader-turn) var(--reader-away-ease),
+  visibility 0s linear var(--reader-turn);
 }
 body[data-reader-away] [data-dock-title] {
  opacity: 1;
  visibility: visible;
  transform: none;
  transition:
-  opacity var(--reader-away-duration) var(--reader-away-ease),
-  transform var(--reader-away-duration) var(--reader-away-ease),
+  opacity var(--reader-turn) var(--reader-away-ease),
+  transform var(--reader-turn) var(--reader-away-ease),
   visibility 0s;
 }
 /* The chapter's plate is a plate: the page's ground lifted by a breath of
@@ -1712,7 +1762,7 @@ html.is-native.has-text-pill .safe-pb {
 :where([data-motion="reduce"]) [data-dock-title],
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-fade,
-:where([data-motion="reduce"]) body[data-reader-away] [data-reader-dock],
+:where([data-motion="reduce"]) body[data-reader-going] [data-reader-dock],
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-ground,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-card,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-pill,
