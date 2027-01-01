@@ -100,6 +100,7 @@ import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
 import { announcePicture, ownName } from "@/lib/profile/myPicture";
 import type { MyProfile, ProfileSeed } from "@/lib/profile/publicProfile";
 import { afterMoves, isMovingInPage, movePage, partsAfter, partsBefore } from "@/lib/ui/inPageMove";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
 import { haptic, scrollBehavior } from "@/lib/ui/motion";
 import { Close } from "@/components/ui/icons/Close";
@@ -1176,7 +1177,7 @@ function CommunityScreen({
                     <PostList key={filter} posts={otherPosts} empty={filter === "following" ? t("community.followingEmpty") : t("community.questionsEmpty")} card={card} />
                   )}
                   <PutAside aside={ownList}>
-                    <PostList posts={allPosts} kind={kind} empty={t("community.filterEmpty")} card={card} />
+                    <PostList posts={allPosts} kind={kind} sought={focus?.postId} empty={t("community.filterEmpty")} card={card} />
                   </PutAside>
                 </>
               )}
@@ -1247,29 +1248,44 @@ function shownTo(posts: readonly CommunityPost[], deletedIds: ReadonlySet<string
  * Purify's own card (lib/community/feedRows.ts). With a `kind` chosen, the
  * posts of the other kinds are put out of sight where they stand, so choosing
  * one, and All again, builds no card.
+ *
+ * The posts of its first screens come with it, and the rest a moment after,
+ * in the background (lib/ui/useRowsNow.ts): fifty built at once held the page
+ * for a quarter of a second, for the two or three a phone shows. All of them
+ * at once for a reader who asks for one further down in that moment: by
+ * choosing a kind, or by a link or a notification (`sought`).
  */
 function PostList({
   posts,
   kind = null,
+  sought = null,
   empty,
   card,
 }: {
   posts: readonly CommunityPost[];
   kind?: CommunityPost["kind"] | null;
+  /** The post a link or a notification brings the reader to. */
+  sought?: string | null;
   /** Said when there is nothing to see in it. */
   empty: string;
   card: (post: CommunityPost, place: number) => ReactNode;
 }) {
   const rows = feedRows(posts, kind);
+  const [all, setAll] = useState(false);
+  if (!all && (kind !== null || rows.slice(FIRST_SCREEN_POSTS).some((r) => r.post.id === sought))) setAll(true);
+  const opened = useRowsNow(rows.length, FIRST_SCREEN_POSTS);
+  const now = all ? rows.length : opened;
   return (
     <>
       {rows.every((r) => r.away) ? <p className="py-10 text-center font-sans text-ui text-paper/55">{empty}</p> : null}
-      {rows.map(({ post, away, rule, place }) => (
+      {rows.slice(0, now).map(({ post, away, rule, place }) => (
         <div key={post.id} hidden={away}>
           {rule ? <hr className="border-paper/[0.08]" /> : null}
           {card(post, place)}
         </div>
       ))}
+      {/* The room of the rest, held: a post waits at the 320px PostCard gives it, in its own padding (py-4), with a hairline over it. */}
+      {now < rows.length ? <div aria-hidden data-posts-rest="" style={{ "--rest": rows.length - now } as CSSProperties} className="h-[calc(var(--rest)*(321px_+_2rem))]" /> : null}
     </>
   );
 }

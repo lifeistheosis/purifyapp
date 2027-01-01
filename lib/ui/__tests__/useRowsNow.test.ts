@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 /** The hook's first draw, on a page that comes the way the module says. */
-async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean; over?: boolean }, total: number, first: number) {
+async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean; over?: boolean; putBack?: boolean; moves?: Promise<void> }, total: number, first: number) {
   vi.resetModules();
+  vi.doMock("@/lib/ui/returnPlace", () => ({ isReturning: () => way.putBack ?? false }));
+  vi.doMock("@/lib/ui/inPageMove", () => ({ isMovingInPage: () => way.moves !== undefined, afterMoves: () => way.moves ?? Promise.resolve() }));
   vi.doMock("@/lib/ui/routeMotion", () => ({ bySwitch: () => way.bySwitch, isReturning: () => way.isReturning ?? false, inBrowserStep: () => way.inBrowserStep ?? false, untilSettled: () => 340 }));
   let effect: (() => unknown) | null = null;
   const sets: unknown[] = [];
@@ -21,7 +23,7 @@ async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrow
 describe("the rows drawn as a page opens", () => {
   afterEach(() => {
     vi.doUnmock("react");
-    vi.doUnmock("@/lib/ui/routeMotion");
+    for (const way of ["routeMotion", "returnPlace", "inPageMove"]) vi.doUnmock(`@/lib/ui/${way}`);
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -35,6 +37,8 @@ describe("the rows drawn as a page opens", () => {
   it("all of them on a step back, the app's own and the browser's: the place left may be far down", async () => {
     expect((await firstDraw({ bySwitch: true, isReturning: true }, 700, 18)).rows).toBe(700);
     expect((await firstDraw({ bySwitch: true, inBrowserStep: true }, 700, 18)).rows).toBe(700);
+    // And a list that comes over the network after its page has: the page is still being put back to the place.
+    expect((await firstDraw({ bySwitch: true, putBack: true }, 50, 8)).rows).toBe(50);
   });
 
   it("the first ones on a page a reader has just asked for, and the rest once its picture is over and the browser is idle", async () => {
@@ -52,6 +56,24 @@ describe("the rows drawn as a page opens", () => {
     expect(d.sets).toEqual([]);
     idle[0]();
     expect(d.sets).toEqual([true]);
+  });
+
+  it("the rest wait for a change inside the page that brought the list in, and never come to a part that is gone", async () => {
+    vi.useFakeTimers();
+    const idle: (() => void)[] = [];
+    vi.stubGlobal("window", { setTimeout, clearTimeout, requestIdleCallback: (f: () => void) => idle.push(f), cancelIdleCallback: () => {} });
+    let moved = () => {};
+    const moves = new Promise<void>((resolve) => (moved = resolve));
+    const stays = await firstDraw({ bySwitch: true, moves }, 50, 8);
+    stays.run();
+    const goes = await firstDraw({ bySwitch: true, moves }, 50, 8);
+    const leave = goes.run() as () => void;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(idle).toHaveLength(0);
+    leave();
+    moved();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(idle).toHaveLength(1);
   });
 
   it("a saint's shut doors are drawn once his page has opened, and a door that is open with it", () => {

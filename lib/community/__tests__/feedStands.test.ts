@@ -6,6 +6,8 @@
 import { createElement, useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { pageOpened, resetRouteMotionForTests } from "@/lib/ui/routeMotion";
+
 import { ASK_HASH } from "../halves";
 import type { CommunityPost, CommunityReply } from "../types";
 
@@ -116,6 +118,7 @@ class El extends EventTarget {
   get isConnected() {
     return true;
   }
+  scrollIntoView() {}
   setAttribute(k: string, v: string) {
     this.attributes.set(k, String(v));
   }
@@ -243,6 +246,7 @@ beforeEach(() => {
 afterEach(async () => {
   leave();
   await settle();
+  resetRouteMotionForTests();
   vi.unstubAllGlobals();
 });
 
@@ -379,5 +383,68 @@ describe("All's list is put aside, not thrown away", () => {
     at.choose("all");
     await settle();
     expect(seen()).toHaveLength(12);
+  });
+});
+
+describe("the posts of the first screens come first", () => {
+  /** The page has come by a switch, and its idle moments are the test's to give. */
+  const busy = () => {
+    const idle: (() => void)[] = [];
+    pageOpened();
+    Object.assign(window, { requestIdleCallback: (run: () => void) => idle.push(run), cancelIdleCallback() {} });
+    return idle;
+  };
+  const room = () => page.all().filter((e) => e.hasAttribute("data-posts-rest"));
+
+  it("with the room of the rest held, and the rest in an idle moment, with none of the first drawn again", async () => {
+    const idle = busy();
+    await open();
+    expect(seen()).toEqual(many(8).map((p) => p.id));
+    expect(room()).toHaveLength(1);
+    const first = cards();
+    fromNow();
+    expect(idle).toHaveLength(1);
+    idle[0]();
+    await settle();
+    expect(seen()).toHaveLength(12);
+    expect(room()).toEqual([]);
+    expect(first.every((c, i) => c === cards()[i])).toBe(true);
+    expect(at.drawn).toEqual(["p9", "p10", "p11", "p12"]);
+  });
+
+  it("but all of them at once for a link to one further down", async () => {
+    const idle = busy();
+    const linked = "00000000-0000-4000-8000-000000000011";
+    at.feed = many(12, (i) => (i === 11 ? { id: linked } : {}));
+    Object.assign(window.location, { hash: `#post-${linked}` });
+    await open();
+    expect(seen()).toHaveLength(12);
+    expect(room()).toEqual([]);
+    expect(idle.length).toBeLessThan(2);
+  });
+
+  it("and for a kind, in which the first may be further down; All after it throws none of them away", async () => {
+    busy();
+    at.feed = many(12, (i) => ({ kind: i > 8 ? "scripture" : "discussion" }));
+    await open();
+    at.choose("scripture");
+    await settle();
+    expect(seen()).toEqual(["p9", "p10", "p11", "p12"]);
+    fromNow();
+    at.choose("all");
+    await settle();
+    expect(seen()).toHaveLength(12);
+    expect(at.built).toEqual([]);
+  });
+
+  it("nobody waits to be told that a list is empty, and a short one holds no room", async () => {
+    busy();
+    at.feed = many(8);
+    await open();
+    expect(seen()).toHaveLength(8);
+    expect(room()).toEqual([]);
+    at.choose("father");
+    await settle();
+    expect(page.textContent).toContain("community.filterEmpty");
   });
 });
