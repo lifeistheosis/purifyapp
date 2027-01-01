@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 20:14 · Overseer · The website's next push has its tree: nine rows on the live `main`, each clean (`docs/plans/v2.1/desktop/after-january-1/`). Three more go in as they come up: the icons' mend, the policy's reports, the About page. Then it is proved and a fresh checker reads it.
+- 20:04 · The fixes · Both mends for the website's next push are made and tried on a started build: an icon that is not there is said so and never kept, and the policy's reports name the page and no more. "Who is this reader?" is asked once as Today opens. Next: the prayer rope's page, the one clock, a word's plain meaning.
+- 19:51 · The one design · Step 3 is made, every check yes, and held: Discover opens 0.2 s later in Roses on a slowed phone than before. It is mended first, then it goes up with a sheet of twenty pictures, before and now.
 - 20:03 · Overseer · The papers for his priest are with Ven, in two files. First one page, the nine fasts: three of them fall on January 2, 3, 5 and 6. Then twelve pages: nine questions with the words for newcomers and the councils, Lent's fasts, the sheet and the page for a parish, ten questions on the bishops (printed again in the look of the others, word for word), thirteen icons.
 - 19:53 · Saint Additions · The sheet of icons for his priest holds the thirteen alone, on three sides. The nine and the eight are out, by Ven's two answers; their patches are kept with what they are, the date and why.
 - 19:51 · Overseer · The Portuguese Bible is mended in the code. At Ven's Yes: 331 misprints and 1,035 missing stops put right by the printed page, and one narrow door in the guard of the apps in readers' hands, for a Bible's words alone. Types, lint, 1,327 tests and that guard say yes. Live with the website's next push, at his typed word.
