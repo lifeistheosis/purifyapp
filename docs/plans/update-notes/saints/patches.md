@@ -28,3 +28,31 @@ Looked for elsewhere: the slip stands in this one sentence. His short text, the 
 | German: born 1759, entered at nineteen | Born 1754, entered on November 20, 1778 | the same |
 
 With both in, the saints', the search engines' and Today's unit tests passed: 94 files, 2,727 tests (January 1, 14:55 UTC).
+
+## St. Anthony the Great, January 17
+
+**`anthony.patch`: a whole, large icon in place of a picture 152 wide.**
+
+- **The picture.** An icon of the 18th century from the Levant, public domain, the one his books and his sayings in the app already wear. It is cut from our own copy of 1536 by 1920 (`public/covers/share/authors/anthony-the-great.v1.jpg`) to 480 by 600, 43 KB. The old wall painting leaves: it was small, and it might not leave the app.
+- **Why not the fresco of Banjane** (soon after 1321, BLAGO Fund). Its eyes are scratched away. And its licence asks for the photographer's name wherever it stands: the widget of everyone whose patron he is, a journal banner and the Sunday letter have no room for a name, so he would have vanished from all three. It can open his story in cards (`story/anthony-the-great.md`), where the name has room.
+- **What changes by itself.** The Sunday letter of January 17 is about him, and it goes out with his face; until now it would have gone without.
+- The new name is `anthony-the-great.v2.jpg`. The line in `RECUT` is in the patch, so an old letter and a journal page that wears the old picture still open.
+
+## St. Xenia of Rome, January 24
+
+**`xenia.patch`: her entry, and a true icon in place of a black and white print.**
+
+| The page says | It should say | Source |
+|---|---|---|
+| "neither calls her Xenia. No fuller account in public-domain English has been found" | She was born Eusebia, of a noble Roman house; her parents had her marriage ready; she left in secret by sea with two servant women and took the name Xenia, "stranger"; at Mylasa she built a church of St. Stephen and a monastery for women, and died there in peace | [oca.org, January 24](https://www.oca.org/saints/all-lives/2027/01/24) and the Church of Greece, [January 24](https://apostoliki-diakonia.gr/eortologio/january/24-january/). Both tell it. Only the OCA gives the name Eusebia, which A Dictionary of Christian Biography II (1880) has too |
+| "Of the fifth century" under her name | "Founder of a monastery at Mylasa" | the same |
+
+Left out, because only one of the two says it: that she was made a deaconess, and the year 450.
+
+- **The picture.** St. Xenia in the painted calendar of the narthex of Peć, 1565, between St. Clement (January 23) and St. Xenophon (January 26), her name on the wall. BLAGO Fund, CC BY 4.0, and her page names the Fund: [its page](https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/NorthWall/2ndzone/IMG_2338.html). Cut from 1067 by 1600 to 450 by 600, 56 KB. Dečani has an older one, but its wall calls her a martyr, so it was left.
+- **No line in `RECUT`, on purpose.** An old address may not lead to a picture that must name its maker, and `lib/journal/__tests__/covers.test.ts` holds that. The old print stays in the app (18 KB), since a journal page may wear it.
+- **The Sunday letter.** It would have sent such a picture with no name under it. Two lines in `lib/email/saintCard.ts` leave it out, as the widget does, and a test holds it for every saint. So the letter of January 24 stands on its words.
+
+## Checked, January 1, 2027, 15:10 UTC
+
+All four together, and St. Anthony's and St. Xenia's each alone, apply over the branch and over `origin/main`. With all four in: typecheck 0 errors, 5,603 unit tests pass, lint clean, and the three pages were looked at in a browser at 393 by 852. Not run: the apps' builds. They add 79 KB to the apps.

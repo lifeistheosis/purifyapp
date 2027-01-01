@@ -36,8 +36,8 @@ Written by `count.mjs` from the app's own files. Every one of the 296 pictures w
 ## Days that do not wait
 
 - **January 2, St. Seraphim of Sarov.** His page says he was tonsured at nineteen. He came to Sarov on November 20, 1778 and was tonsured after eight years as a novice. Ready: `seraphim.patch`, and `seraphim-more.patch` for the rest of his page (`patches.md`).
-- **January 17, St. Anthony the Great.** His picture is 152 pixels wide. A large old fresco of him is found.
-- **January 24, St. Xenia of Rome.** Her page says that the books it used do not call her Xenia, and leaves it there. The Church's own page tells it: she was Eusebia, and took the name Xenia, "stranger", when she fled her marriage.
+- **January 17, St. Anthony the Great.** His picture is 152 pixels wide and may not leave the app. Ready: `anthony.patch`, a whole old icon at a good size.
+- **January 24, St. Xenia of Rome.** Her page says that the books it used do not call her Xenia, and leaves it there. The Church's own page tells it: she was Eusebia, and took the name Xenia, "stranger", when she fled her marriage. Ready: `xenia.patch`, her story and a true icon of her.
 
 ## How it was done
 
