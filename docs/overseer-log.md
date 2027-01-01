@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 22:59 · Ven · Every one of his 87 notes is to be accounted for, just as he gave it. They stand one by one in docs/plans/update-notes/status.md, and on his page: 14 finished, 16 partly in, 7 drawn with his yes, 6 waiting for his priest, 9 in the app and getting better, 10 worked out, 22 not begun, 3 for the chat alone
+- 22:59 · Overseer · Found while counting: a smaller door for Find a parish (N30) stood on no drawing list, the sheet of a verse to learn (N32) was not in the drawing, a grey square stands behind the round badges in the light looks (N14), and emoji reactions (N45) do not exist yet. Each has its chat now
+- 22:59 · Updates · Android 123 is cut from the commit that the gate and its checker walked, with a few small mends on top. The one design has gone on since (step 5, three of its pieces), and goes into the test build after it
+- 22:59 · Suggestions · The saint of the day tells his story in nine cards: drawn, on his page for his yes
 - 22:13 · Updates, the fixes · A store build can be cut from the very commit its checker read, while others go on pushing. For the website's push after the next: Community's feed opens at once after a quiet while, three pages are lighter, and the shop's films stand on the list of what a page may play. All read
 - 22:13 · Ven · A verse to learn, as a small lesson: Yes. The design's builder lays it with Today
 - 22:13 · Ven · The streak's design is right. Its sheet stays as dark as the app's is now, in Dark, True black and Candlelight, and with it every sheet; each other look keeps its own color. The flame gets three movements: completed, going to die out, at rest. He sees them move first

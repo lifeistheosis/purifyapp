@@ -2,7 +2,7 @@
 
 His notes N1 to N87, kept by another chat from December 29 to 31, 2026, and given to the Overseer on January 1, 2027 as one PDF. His words stand in quotes. What stands under them was written down by that chat: what was seen, what was agreed, and what is open. "Claude" there is that chat. The order is the PDF's: the shared design system first, then the pages (N57).
 
-N75, N77 and N78 are not work for this repository: he has them in the chat. Whose each note is and where it stands: `README.md`. **A line that says Open is asked of him, never guessed** (`README.md`, "What needs him").
+N75, N77 and N78 are not work for this repository: he has them in the chat. Where each note stands and whose it is: `status.md`. **A line that says Open is asked of him, never guessed** (`README.md`, "What needs him").
 
 ## 1. Foundation
 

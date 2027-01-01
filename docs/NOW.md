@@ -1,10 +1,10 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 21:52 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 22:59 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
-**His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules and whose each is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
+**His 87 update notes lead:** where each stands, by number, is `docs/plans/update-notes/status.md`; the order and the rules are `README.md` beside it. His words, January 1: "implement all changes in the latest v2.1 build", and "I want every single note accounted for just as I gave it to you".
 
 **The branch:** `main` is in it since January 1. Two chats put app code on it, the fixes and the design's builder. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`.
 
@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 123 for his phone, with all the fixes of his notes: the gate's walks run, and a checker reads it, session_01VuYTwbByZycQJV9hWMgsqn (`docs/plans/update-notes/test-builds/`) | Updates |
-| Now | One design system, his Yes of January 1: four of its six steps are in (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
+| Now | Android 123 for his phone, with all the fixes of his notes: cut from `9ec875ba3`, which the gate and a checker walk (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`), and a few small mends on top of it, never from the branch's head | Updates |
+| Now | One design system, his Yes of January 1: four of its six steps are in, the fifth is being built (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
