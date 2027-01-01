@@ -20,6 +20,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | Sign out without a signal | The sign-in library asks its server first, and when no answer comes it keeps the sign-in and says so; the page did not listen, and brought the reader to Today. | In the apps the phone forgets the sign-in by itself. The website is as it was: its server clears the cookies. | `lib/accounts/__tests__/signOutHere.test.ts`, on the library itself | Airplane mode on a real phone. |
 | A phone's leaving | It is said until it is heard. | The leave is one small mark on the phone until the website answers. While nobody is signed in it is said again: as the app opens, when the signal comes back, when the app comes to the front. Whoever signs in drops the mark first, and a registration waits for a leave already on its way, five seconds at most. The website's half waits as a patch for its next push: `patches/phone-leaves.patch`. | `lib/push/__tests__/phoneLeaves.test.ts`; the website's in the patch | A real phone with a real token: no browser has one. |
 | An icon's name | An icon that is not there is said so for that moment, and not kept. | Each icon is named by its own file where the site says how long it is kept, read from the folder as the site is built. Three icons under one more new name. For the website's next push: `patches/icons-kept.patch`. | `lib/saints/__tests__/iconKept.test.ts` | The live website, before its push. |
+| The policy's reports | They name the page and no more. | zod keeps to the site's policy by its own setting for that (`instrumentation-client.ts`), so a page has nothing to tell. A report that does come is kept as the kind of page, as the site's own counting names it (`lib/security/policyReport.ts`), for thirty days. For the website's next push: `patches/policy-reports.patch`, and after it one line of SQL by hand at Ven's yes, `patches/policy-reports.sql`. | `lib/security/__tests__/policyReports.test.ts` | The live website, before its push. |
 | "Who is this reader?" | Each part of the app asked the account server for itself, and the sign-in library puts the questions in a line, so what a reader has was known only once the line was through. | One answer, shared for half a minute, and only for the sign-in it was asked for (`lib/supabase/askWho.ts`). | `lib/supabase/__tests__/askWho.test.ts`, on the library itself | A real phone on a real network. |
 
 `frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
@@ -116,6 +117,21 @@ On a started build of the website: each icon that is there keeps its year or its
 
 - **Next takes no rule longer than 4,096 letters,** and then does not build the site at all. No unit test said so until the real build did; now one does. Eighty names stand in a rule, which is well under it.
 - **St. Anthony's, the Prophet Malachi's and St. Xenia's icons** have one more new name, the same bytes. A journal page that wears either of the first two opens with the newest, whichever name it kept. St. Xenia's asks for its maker's name, so it was never a page's cover and no older name leads to it; her older print stays.
+
+## The policy's reports
+
+Ten pages of a started build of the website, in a browser, have nothing to tell (`walks/policy.mjs`). What is kept of a report that comes, tried on the made-up house's own database:
+
+| Kept | How |
+|---|---|
+| The page | Its kind alone, such as "bible-chapter" (`lib/analytics/screens.ts`) |
+| What was not allowed, and the file that asked | A word ("eval"), one of the site's own files by its path, another site by its name |
+| The browser | Its family alone |
+| The page before it, and anything that stands for a reader | Not kept |
+
+- A report about a page that is not ours is not kept.
+- Rows go after thirty days, in the day's own job (`lib/ops/maintenance.ts`). No migration.
+- zod reads the same with the setting as without it; the test runs the installed library both ways, and a new version that names the setting otherwise fails there.
 
 ## "Who is this reader?", asked once
 
