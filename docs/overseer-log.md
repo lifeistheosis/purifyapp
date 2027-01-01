@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 14:16 · Updates, Community · Broken on the live website: no journal page can be shared, each is answered "Invalid page." The mend is a patch of four files with a test (`docs/plans/update-notes/community/share-page.patch`). The Overseer read both: it is true. It goes up with the website's next push, at Ven's word.
 - 14:12 · Overseer · The plan follows his No (`docs/plans/update-notes/README.md`, "The order"). The week's card is with the chat of the fixes, `main` is being merged into the branch, and seven questions made for the old look are set aside until 2.1 is whole. The repository can go private at any hour: what it changes stands in `docs/plans/his-notes.md`, 45.
 - 14:01 · Ven, in the chat · "why can't we make the repo private?"
 - 14:00 · Ven, on his page · "2.1 first, then the new look": No. So 2.1 waits until every note is in, and no store gets a build before that. "The first week's card, drawn again": Yes.
