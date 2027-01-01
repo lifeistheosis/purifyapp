@@ -11,6 +11,7 @@
 //     blocks on connectivity.
 
 import { apiFetch } from "@/lib/api/client";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import {
@@ -272,10 +273,9 @@ export function installPrayerSyncBridge(): () => void {
 
   async function checkAuth() {
     try {
-      const supa = createClient();
       const {
         data: { user },
-      } = await supa.auth.getUser();
+      } = await askWho();
       signedIn = !!user;
     } catch {
       signedIn = false;

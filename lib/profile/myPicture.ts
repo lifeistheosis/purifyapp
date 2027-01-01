@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { avatarSrc } from "@/lib/community/avatarSrc";
 import { readerName, shownName } from "@/lib/profile/readerName";
 import { signInPicture } from "@/lib/profile/signInPicture";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
@@ -159,9 +160,8 @@ function start() {
     window.setTimeout(() => void readOwnPicture(supabase, user.id, readerName(user), fallback), 0);
   };
 
-  // The one read that may take the lock: nobody is holding it on mount.
-  void supabase.auth
-    .getUser()
+  // The one read that may take the lock: nobody is holding it on mount. Shared with the other parts that open.
+  void askWho()
     .then(({ data }) => apply(data.user))
     .catch(() => {
       // A lock taken by another tab or call: the session event below still arrives.
