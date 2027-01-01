@@ -1,0 +1,269 @@
+{
+  "about": "Every word of Start here (N31) and of Your first Liturgy (N27), in the new order. A field that is a plain string is a key of lib/i18n/messages/en.json whose words stay as they are; an object is a new line under a new key, and `replaces` names what it takes the place of. newcomer.mjs holds it to the app and writes newcomer-words.md.",
+  "pages": [
+    {
+      "id": "start",
+      "title": "New here? Start here",
+      "route": "/start",
+      "cards": [
+        {
+          "id": "head",
+          "name": "The top",
+          "title": "start.title",
+          "lead": { "key": "start.lead", "text": "Seven small steps for anyone new to the Orthodox Church. Take them in your own time.", "replaces": ["start.eyebrow", "start.intro"] },
+          "items": []
+        },
+        {
+          "id": "steps",
+          "name": "The seven steps",
+          "numbered": true,
+          "folds": true,
+          "items": [
+            {
+              "id": "christ",
+              "title": { "key": "start.ask.christ.title", "text": "Who is Jesus Christ?" },
+              "body": { "key": "start.ask.christ.answer", "text": "Christians believe that Jesus is the Son of God, who became a human being to save us from sin and death. He was crucified, and on the third day he rose from the dead. Everything in the Orthodox Church is about him: the prayers, the holy pictures, the Sunday service. Four short books of the Bible, the Gospels, tell of his life, his death and his Resurrection." },
+              "door": { "key": "start.ask.christ.door", "text": "Read the first chapter of John", "href": "/bible/john/1" },
+              "note": { "key": "start.ask.christ.note", "text": "About five minutes. In its first line, “the Word” means Christ." },
+              "priest": true,
+              "rests": "John 1:1-14; 1 Corinthians 15:3-4; the Creed"
+            },
+            {
+              "id": "church",
+              "title": { "key": "start.ask.church.title", "text": "What is the Orthodox Church?" },
+              "body": { "key": "start.ask.church.answer", "text": "Christ sent out the men he had chosen, his Apostles, to teach and baptise people of every nation. The Church grew from them, and the Orthodox Church is that same Church, continued to this day. You may know it as Greek Orthodox or Serbian Orthodox. The languages and customs differ; the faith is the same." },
+              "more": { "key": "start.ask.church.others", "text": "For about a thousand years, Roman Catholics and Orthodox Christians were one Church. They parted slowly, and 1054 is the year usually given. Protestant Churches began in western Europe in the sixteenth century." },
+              "door": { "key": "start.ask.church.door", "text": "Read how it began", "href": "/history/pentecost" },
+              "note": { "key": "start.ask.church.note", "text": "The day of Pentecost, in Jerusalem, about the year 33." },
+              "priest": true,
+              "rests": "Matthew 28:19; the front page's own line, \"The Orthodox Church is that same Church, continued to this day\" (his yes of 2026-12-26, with his priest now); the History pages on Pentecost and on 1054"
+            },
+            {
+              "id": "faith",
+              "title": { "key": "start.ask.faith.title", "text": "What do Orthodox Christians believe?" },
+              "body": { "key": "start.ask.faith.answer", "text": "They believe in one God: the Father, the Son and the Holy Spirit. These are not three gods but one, and Christians call this the Holy Trinity. God made the world out of love. Jesus Christ, the Son, will come again, and the dead will rise. The Creed says what they believe on a single page. The bishops, who lead the Church, agreed its words at two great meetings in the fourth century, and it is said at the Sunday service to this day." },
+              "door": { "key": "start.liturgy.link.creed", "href": "/prayers/creed" },
+              "note": { "key": "start.ask.faith.note", "text": "About a minute." },
+              "priest": true,
+              "rests": "The Creed of 325 and 381; John 3:16"
+            },
+            {
+              "id": "icons",
+              "title": { "key": "start.ask.icons.title", "text": "Why icons and saints?" },
+              "body": { "key": "start.ask.icons.answer", "text": "An icon is a holy picture of Christ, his Mother Mary, the angels or the saints, made for prayer. People kiss it as you might kiss a photograph of someone you love. The honour goes to the person it shows, and worship is for God alone. Saints are people who lived close to God. Orthodox Christians believe that they are alive with Christ, and ask them to pray for us, as you might ask a friend." },
+              "door": { "key": "start.ask.icons.door", "text": "Read about the holy icons", "href": "/theology/the-holy-icons" },
+              "note": { "key": "start.ask.icons.note", "text": "About five minutes." },
+              "priest": true,
+              "rests": "The decree of the Seventh Ecumenical Council, 787; the pages The Holy Icons, Icons and idolatry (the photograph is its own example) and Praying to the saints"
+            },
+            {
+              "id": "prayer",
+              "title": { "key": "start.ask.prayer.title", "text": "How do Orthodox Christians pray?" },
+              "body": { "key": "start.ask.prayer.answer", "text": "In the morning and in the evening, often before an icon, with short prayers that have been handed down. They make the sign of the cross, and they also pray in their own words. If you would like to try, stand in silence before God for one minute. That is enough for a first day." },
+              "door": { "key": "ui.learnToPray", "href": "/prayers/learning/what-is-prayer" },
+              "note": { "key": "start.ask.prayer.note", "text": "Six short lessons. The first takes four minutes." },
+              "priest": true,
+              "rests": "Learn to pray: lesson 1's own \"Stand for one minute in silence before God\", lesson 2, and the morning and evening rules"
+            },
+            {
+              "id": "sunday",
+              "title": { "key": "start.ask.sunday.title", "text": "What happens on a Sunday?" },
+              "body": { "key": "start.ask.sunday.answer", "text": "Orthodox Christians gather for the Divine Liturgy, their main service. The Bible is read. Then bread and wine are offered to God, as Christ taught at the Last Supper. Orthodox Christians believe that these become his Body and Blood, and they receive them in Holy Communion. Anyone may come and watch." },
+              "door": { "key": "start.liturgy.title", "href": "/start/first-liturgy" },
+              "note": "onboard.day1.firstLiturgy.body",
+              "priest": true,
+              "rests": "The Divine Liturgy's own page; St Justin Martyr, First Apology 66 and 67"
+            },
+            {
+              "id": "parish",
+              "title": { "key": "start.ask.parish.title", "text": "Where is there a church near me?" },
+              "body": { "key": "start.ask.parish.answer", "text": "A local Orthodox church, with its people, is called a parish. You can come on a Sunday, or write to the priest first and say that you are new. Priests are used to questions, and you do not have to join anything. If one day you wish to become Orthodox, tell the priest. He will teach you, and there is no hurry." },
+              "door": { "key": "start.step.parish.title", "href": "/parishes" },
+              "note": { "key": "start.ask.parish.note", "text": "The lists that the Orthodox Churches keep themselves." },
+              "priest": true,
+              "rests": "What seven parishes tell their own visitors (read 2027-01-01); the page Find a parish"
+            }
+          ]
+        },
+        {
+          "id": "finish",
+          "name": "The finish, once all seven have been opened",
+          "title": { "key": "start.finish.title", "text": "You have taken all seven steps." },
+          "lead": { "key": "start.finish.body", "text": "Each day has its own saint, prayer and reading. You will find them on Today." },
+          "items": [{ "id": "today", "door": { "key": "orderGift.toToday", "href": "/prayers/today" } }]
+        },
+        { "id": "foot", "name": "The foot, always", "lead": "start.closing", "items": [] }
+      ]
+    },
+    {
+      "id": "liturgy",
+      "title": "Your first Liturgy",
+      "route": "/start/first-liturgy",
+      "cards": [
+        {
+          "id": "intro",
+          "name": "The opening",
+          "title": "start.liturgy.intro.title",
+          "lead": { "key": "start.liturgy.intro.what", "text": "The Divine Liturgy is the main service of the Orthodox Church, on Sunday mornings and on holy days. The Bible is read, bread and wine are offered to God, and Orthodox Christians receive them as Holy Communion.", "replaces": ["start.liturgy.intro.lead"] },
+          "items": [
+            { "id": "anyone", "body": { "key": "start.liturgy.intro.anyone", "text": "Anyone may come. You do not have to be Orthodox, or to know anyone there." }, "rests": "What the seven parishes say first" },
+            { "id": "calm", "body": "start.liturgy.intro.calm" },
+            { "id": "begin", "door": { "key": "today.prayNow.begin" } },
+            { "id": "find", "door": { "key": "start.step.parish.title", "href": "/parishes" } }
+          ],
+          "priest": true,
+          "rests": "The Divine Liturgy's own page"
+        },
+        {
+          "id": "before",
+          "name": "Card 1",
+          "folds": true,
+          "title": "start.liturgy.part.before.title",
+          "lead": { "key": "start.liturgy.part.before.short", "text": "The short answers. Open one to read more.", "replaces": ["start.liturgy.part.before.lead"] },
+          "items": [
+            { "id": "priest", "title": "start.liturgy.before.priest.title", "short": { "key": "start.liturgy.before.priest.short", "text": "A few days ahead, by phone or email." }, "body": "start.liturgy.before.priest.body" },
+            { "id": "time", "title": "start.liturgy.before.time.title", "short": { "key": "start.liturgy.before.time.short", "text": "Usually on Sunday morning." }, "body": "start.liturgy.before.time.body" },
+            { "id": "arrive", "title": "start.liturgy.before.arrive.title", "short": { "key": "start.liturgy.before.arrive.short", "text": "Ten or fifteen minutes early." }, "body": "start.liturgy.before.arrive.body" },
+            { "id": "length", "title": "start.liturgy.before.length.title", "short": { "key": "start.liturgy.before.length.short", "text": "About an hour and a half." }, "body": { "key": "start.liturgy.before.length.long", "text": "Usually about an hour and a half, sometimes closer to two hours. It is longer on great holy days, when a bishop leads it, and on the Sundays of Great Lent, the weeks of fasting before Pascha, which is Easter.", "replaces": ["start.liturgy.before.length.body"] }, "rests": "The present line, with the two Liturgies' names left out and Lent explained" },
+            { "id": "wear", "title": "start.liturgy.before.wear.title", "short": { "key": "start.liturgy.before.wear.short", "text": "Modest, neat clothes." }, "body": "start.liturgy.before.wear.body" },
+            { "id": "do", "title": { "key": "start.liturgy.before.do.title", "text": "What you have to do" }, "short": { "key": "start.liturgy.before.do.short", "text": "Nothing. You may simply watch." }, "body": { "key": "start.liturgy.before.do.body", "text": "Nothing is asked of you. Stand or sit as others do, listen and look. If you would like to sing, or to cross yourself with them, you may." }, "rests": "What the seven parishes say" },
+            { "id": "language", "title": { "key": "start.liturgy.before.language.title", "text": "The language" }, "short": { "key": "start.liturgy.before.language.short", "text": "It depends on the parish." }, "body": { "key": "start.liturgy.before.language.body", "text": "Some parishes use the language of the country, some an older church language such as Greek or Church Slavonic, and many use both. The parish's website usually says. A book or a sheet with the words often lies near the entrance." }, "rests": "The guide's own lines on each kind of church; the parishes' pages" },
+            { "id": "children", "title": "start.liturgy.before.children.title", "short": { "key": "start.liturgy.before.children.short", "text": "They are welcome." }, "body": "start.liturgy.before.children.body" },
+            { "id": "cost", "title": { "key": "start.liturgy.before.cost.title", "text": "What it costs" }, "short": { "key": "start.liturgy.before.cost.short", "text": "Nothing." }, "body": { "key": "start.liturgy.before.cost.body", "text": "There is no charge. In some parishes a plate is passed for gifts, and you may let it pass." }, "rests": "The parishes' pages" },
+            { "id": "communion", "title": "start.liturgy.during.communion.title", "short": { "key": "start.liturgy.before.communion.short", "text": "For Orthodox Christians who have prepared. Visitors stay in their place." }, "priest": true, "rests": "The guide's own item on Communion, in short" }
+          ]
+        },
+        {
+          "id": "arrive",
+          "name": "Card 2",
+          "title": "start.liturgy.part.arrive.title",
+          "lead": "start.liturgy.part.arrive.lead",
+          "items": [
+            { "id": "narthex", "title": "start.liturgy.arrive.narthex.title", "body": { "key": "start.liturgy.arrive.narthex.in", "text": "You come in through the narthex, the entrance hall. There is usually a stand of candles there, and often an icon, a holy picture, that people greet with a bow and a kiss as they come in.", "replaces": ["start.liturgy.arrive.narthex.body"] } },
+            { "id": "candles", "title": "start.liturgy.arrive.candles.title", "body": "start.liturgy.arrive.candles.body", "why": { "key": "start.liturgy.why.lights", "text": "Lights and incense before the icons are an ancient custom. The Seventh Ecumenical Council, a great meeting of the Church's bishops in 787, named them in its decree on the holy icons.", "replaces": ["start.liturgy.why.candles"] }, "quotes": [{ "text": "incense and lights may be offered according to ancient pious custom", "file": "data/councils/second-nicaea/the-decree-on-the-holy-icons.json", "at": "The Seventh Ecumenical Council, the Decree", "kept": true }] },
+            { "id": "icons", "title": { "key": "start.liturgy.arrive.icon.title", "text": "The icons", "replaces": ["start.liturgy.arrive.icons.title", "start.liturgy.arrive.honour.title", "start.liturgy.arrive.watch.title"] }, "body": { "key": "start.liturgy.arrive.icon.body", "text": "Orthodox Christians cross themselves and bow, then kiss the icon. It is honour, not worship: worship is given to God alone, and the honour passes to the person the icon shows. You may simply bow, or look. No one minds, and no one is checking.", "replaces": ["start.liturgy.arrive.honour.body", "start.liturgy.arrive.watch.body"] }, "how": "start.liturgy.arrive.icons.body", "why": { "key": "start.liturgy.why.icons", "text": "The Seventh Ecumenical Council, at Nicaea in 787, defined that icons are given honour and never the worship that belongs to God alone. Its decree is in Purify, in full.", "replaces": ["start.liturgy.why.honour"] }, "quotes": [{ "text": "to these should be given due salutation and honourable reverence (ἀσπασμὸν καὶ τιμητικὴν προσκύνησιν), not indeed that true worship of faith (λατρείαν) which pertains alone to the divine nature", "file": "data/councils/second-nicaea/the-decree-on-the-holy-icons.json", "at": "The Seventh Ecumenical Council, the Decree", "kept": true }, { "text": "For the honour which is paid to the image passes on to that which the image represents, and he who reveres the image reveres in it the subject represented.", "file": "data/councils/second-nicaea/the-decree-on-the-holy-icons.json", "at": "The Seventh Ecumenical Council, the Decree", "kept": true }], "priest": true, "rests": "The decree of the Seventh Ecumenical Council; the three present items made one" },
+            { "id": "place", "title": "start.liturgy.arrive.place.title", "body": { "key": "start.liturgy.arrive.place.where", "text": "Silence your phone. Stand or sit toward the middle or the back, where you can see what others do. In some parishes men stand on the right and women on the left; if you see that, follow it.", "replaces": ["start.liturgy.arrive.place.body"] } }
+          ]
+        },
+        {
+          "id": "notice",
+          "name": "Card 3, new",
+          "title": { "key": "start.liturgy.part.notice.title", "text": "What you will notice" },
+          "lead": { "key": "start.liturgy.part.notice.lead", "text": "These go on all through the service." },
+          "items": [
+            { "id": "screen", "title": "start.liturgy.during.screen.title", "body": { "key": "start.liturgy.notice.screen", "text": "At the front stands a screen of icons, the iconostasis, with Christ to the right of its central doors and his Mother, the Virgin Mary, to the left. Behind it is the altar, the holy table where the bread and wine are offered.", "replaces": ["start.liturgy.during.screen.body"] }, "priest": true, "rests": "The present line, with the Mother of God named so that a stranger knows who she is" },
+            { "id": "priest", "title": { "key": "start.liturgy.notice.priest.title", "text": "The priest", "replaces": ["start.liturgy.during.clergy.title"] }, "body": { "key": "start.liturgy.notice.priest.body", "text": "The priest leads the prayers. Most of the time he faces the altar, as the people do, because they are praying to God together. A deacon, where there is one, sings short prayers for the Church and the world, and the people answer: “Lord, have mercy”.", "replaces": ["start.liturgy.during.clergy.body"] }, "why": { "key": "start.liturgy.why.east", "text": "Christians have turned to the East to pray since the first centuries. St Basil the Great, a bishop of the fourth century, gives the reason." }, "quotes": [{ "text": "Thus we all look to the East at our prayers, but few of us know that we are seeking our own old country, Paradise, which God planted in Eden in the East.", "file": "data/saints/basil-the-great/on-the-holy-spirit.json", "at": "St Basil the Great, On the Holy Spirit, chapter 27, section 66" }], "priest": true, "rests": "St Basil, On the Holy Spirit 27.66; the parishes' pages, which are asked this" },
+            { "id": "singing", "title": { "key": "start.liturgy.notice.singing.title", "text": "The singing" }, "body": { "key": "start.liturgy.notice.singing.body", "text": "Almost everything is sung or chanted, by a few singers, by a choir or by everyone. In most parishes there are no instruments, only voices. Join in if you know the words, or listen." }, "rests": "The guide's own customs on chant; the parishes' pages" },
+            { "id": "incense", "title": "start.liturgy.during.incense.title", "body": { "key": "start.liturgy.notice.incense", "text": "The priest or deacon swings a censer, a small burner on chains, before the altar, the icons and the people. The smoke that rises is a picture of prayer rising to God, as a psalm in the Bible says. People bow their heads as he passes.", "replaces": ["start.liturgy.during.incense.body"] }, "why": { "key": "start.liturgy.why.psalm", "text": "At Vespers, the evening service, the Church sings the psalm that likens prayer to incense rising before God.", "replaces": ["start.liturgy.why.incense"] }, "quotes": [{ "text": "Let my prayer be set forth before thee as incense; the lifting up of my hands as an evening sacrifice.", "file": "data/bible/psalms/140.json", "at": "Psalm 140:2 (141:2 in most Bibles)", "kept": true }] },
+            { "id": "cross", "title": "start.liturgy.during.cross.title", "body": { "key": "start.liturgy.notice.cross", "text": "People cross themselves often: when the Father, the Son and the Holy Spirit are named, when a prayer begins or ends, and before an icon. Orthodox Christians join the thumb and first two fingers of the right hand and touch the forehead, the abdomen, the right shoulder and the left. Join in if you wish, or stand quietly.", "replaces": ["start.liturgy.during.cross.body"] }, "why": "start.liturgy.why.cross", "quotes": [{ "text": "to sign with the sign of the cross those who have trusted in the name of our Lord Jesus Christ", "file": "data/saints/basil-the-great/on-the-holy-spirit.json", "at": "St Basil the Great, On the Holy Spirit, chapter 27, section 66", "kept": true }], "door": { "key": "start.step.cross.title", "href": "/prayers/learning/sign-of-the-cross" }, "priest": true, "rests": "The lesson's own four places (editorial standards, item 13: the abdomen, not the chest)" },
+            { "id": "standing", "title": "start.liturgy.during.standing.title", "body": "start.liturgy.during.standing.body", "why": "start.liturgy.why.standing", "quotes": [{ "text": "We pray standing, on the first day of the week, but we do not all know the reason.", "file": "data/saints/basil-the-great/on-the-holy-spirit.json", "at": "St Basil the Great, On the Holy Spirit, chapter 27, section 66", "kept": true }, { "text": "it seems good to the holy Synod that prayer be made to God standing.", "file": "data/councils/first-nicaea/the-twenty-canons.json", "at": "The First Ecumenical Council, Canon 20", "kept": true }] }
+          ]
+        },
+        {
+          "id": "during",
+          "name": "Card 4",
+          "title": "start.liturgy.part.during.title",
+          "lead": { "key": "start.liturgy.part.during.halves", "text": "It has two halves: first the Bible is read, then bread and wine are offered. You do not need to follow every word.", "replaces": ["start.liturgy.part.during.lead"] },
+          "numbered": true,
+          "items": [
+            { "id": "opening", "title": { "key": "start.liturgy.during.opening.title", "text": "It begins" }, "body": { "key": "start.liturgy.during.opening.body", "text": "The priest blesses the kingdom of the Father, the Son and the Holy Spirit. Prayers for the whole world follow, with psalms and hymns." }, "priest": true, "rests": "The Liturgy's own opening; its page in Theology" },
+            { "id": "little", "title": { "key": "start.liturgy.during.gospel.title", "text": "The Gospel book is carried in", "replaces": ["start.liturgy.during.little.title"] }, "body": { "key": "start.liturgy.during.gospel.body", "text": "The book of the four Gospels, which tell of Christ's life, is carried out in procession and back in through the central doors. This is the Little Entrance. The readings follow soon after.", "replaces": ["start.liturgy.during.little.body"] } },
+            { "id": "readings", "title": "start.liturgy.during.readings.title", "body": { "key": "start.liturgy.during.readings.two", "text": "A reader chants a passage from the letters of the Apostles or the Book of Acts. Then the priest or deacon reads from the Gospel while everyone stands. A sermon may follow, or come at the end.", "replaces": ["start.liturgy.during.readings.body"] }, "why": { "key": "start.liturgy.why.readings", "text": "Around the year 155 St Justin Martyr, a Christian teacher in Rome, described the Sunday service to the emperor. The Scriptures were read then too, and a sermon followed." }, "quotes": [{ "text": "And on the day called Sunday, all who live in cities or in the country gather together to one place, and the memoirs of the apostles or the writings of the prophets are read, as long as time permits; then, when the reader has ceased, the president verbally instructs, and exhorts to the imitation of these good things.", "file": "data/saints/justin-martyr/first-apology.json", "at": "St Justin Martyr, the First Apology, chapter 67" }], "priest": true, "rests": "St Justin, First Apology 67" },
+            { "id": "great", "title": { "key": "start.liturgy.during.gifts.title", "text": "The bread and wine are carried in", "replaces": ["start.liturgy.during.great.title"] }, "body": { "key": "start.liturgy.during.gifts.body", "text": "While a slow hymn is sung, the bread and wine are carried out in procession and in through the central doors to the altar. This is the Great Entrance. Many bow their heads as they pass.", "replaces": ["start.liturgy.during.great.body"] } },
+            { "id": "creed", "title": "start.liturgy.during.creed.title", "body": { "key": "start.liturgy.during.creed.all", "text": "Everyone says or sings the Creed together, a short statement of what Christians believe. It comes from two great meetings of the Church's bishops, at Nicaea in 325 and at Constantinople in 381.", "replaces": ["start.liturgy.during.creed.body"] }, "door": { "key": "start.liturgy.link.creed", "href": "/prayers/creed" } },
+            { "id": "heart", "title": { "key": "start.liturgy.during.heart.title", "text": "The heart of the Liturgy" }, "body": { "key": "start.liturgy.during.heart.body", "text": "The priest thanks God for making the world and for saving it, and says the words of Christ at the Last Supper. He asks God to send the Holy Spirit upon the people and upon the bread and wine. Orthodox Christians believe that the bread and wine become the Body and Blood of Christ. This is the Eucharist, which means thanksgiving. Many bow their heads, and in some parishes people kneel." }, "why": { "key": "start.liturgy.why.heart", "text": "These are the words the priest prays, and what St Justin Martyr wrote of this food in the second century." }, "quotes": [{ "text": "thou wilt send thy Holy Spirit upon us, and upon these Gifts here spread forth.", "file": "data/theology/the-divine-liturgy.json", "at": "The Divine Liturgy of St John Chrysostom, in the Service Book of Isabel Florence Hapgood (1906)" }, { "text": "the food which is blessed by the prayer of His word, and from which our blood and flesh by transmutation are nourished, is the flesh and blood of that Jesus who was made flesh.", "file": "data/saints/justin-martyr/first-apology.json", "at": "St Justin Martyr, the First Apology, chapter 66" }], "priest": true, "rests": "The Liturgy's own prayer; St Justin, First Apology 66. It names no moment at which the bread and wine are changed" },
+            { "id": "father", "title": { "key": "start.liturgy.during.father.title", "text": "The Lord's Prayer" }, "body": { "key": "start.liturgy.during.father.body", "text": "Everyone says or sings the Our Father together, the prayer that Christ gave his disciples. Join in if you know it. The priest alone says the words that close it." }, "priest": true, "rests": "Matthew 6:9-13; the order of the Liturgy" },
+            { "id": "communion", "title": "start.liturgy.during.communion.title", "body": { "key": "start.liturgy.during.communion.see", "text": "People come forward, often with their arms crossed, and receive from the cup with a spoon, baptised babies too. Communion is for Orthodox Christians who have prepared to receive it, usually with prayer, fasting and confession. If you are not Orthodox, please stay in your place while others receive. It is not a judgement on you: the Church has kept Communion this way since the first centuries.", "replaces": ["start.liturgy.during.communion.body"] }, "why": "start.liturgy.why.communion", "quotes": [{ "text": "And this food is called among us Εὐχαριστία [the Eucharist], of which no one is allowed to partake but the man who believes that the things which we teach are true, and who has been washed with the washing that is for the remission of sins, and unto regeneration, and who is so living as Christ has enjoined.", "file": "data/saints/justin-martyr/first-apology.json", "at": "St Justin Martyr, the First Apology, chapter 66", "kept": true }], "priest": true, "rests": "The present item word for word, with one sentence before it that says what a visitor sees" },
+            { "id": "bread", "title": "start.liturgy.during.bread.title", "body": "start.liturgy.during.bread.body" }
+          ]
+        },
+        {
+          "id": "after",
+          "name": "Card 5",
+          "title": "start.liturgy.part.after.title",
+          "lead": "start.liturgy.part.after.lead",
+          "items": [
+            { "id": "coffee", "title": "start.liturgy.after.coffee.title", "body": "start.liturgy.after.coffee.body" },
+            { "id": "priest", "title": "start.liturgy.after.priest.title", "body": "start.liturgy.after.priest.body" },
+            { "id": "again", "title": "start.liturgy.after.again.title", "body": "start.liturgy.after.again.body" }
+          ]
+        },
+        {
+          "id": "customs",
+          "name": "Card 6",
+          "title": "start.liturgy.kind.title",
+          "lead": { "key": "start.liturgy.kind.choose", "text": "The faith and the Liturgy are the same in all of these. The language, the music and the customs differ. The parish's name or its website usually says which it is. Choose it to see what you may find there.", "replaces": ["start.liturgy.kind.lead"] },
+          "items": [
+            { "id": "list", "say": "The twelve rows, their notes, languages and customs, and the three lines under Not sure: not part of this change. They stay word for word, in their order." },
+            { "id": "customs", "body": "start.liturgy.customs.lead" }
+          ],
+          "priest": true,
+          "rests": "One faith and one Liturgy; no Church is set before another"
+        },
+        {
+          "id": "ready",
+          "name": "The finish",
+          "title": "start.liturgy.ready.title",
+          "lead": "start.liturgy.ready.lead",
+          "items": [
+            { "id": "when", "title": "start.liturgy.when.title", "body": "start.liturgy.when.lead", "say": "This Sunday, Next Sunday, Another day, Not sure yet: as they are." },
+            { "id": "checklist", "title": "start.liturgy.ready.checklist", "say": "Its six lines, as they are. \"Read what happens during the Liturgy\" is ticked by itself once card 4 has been read." },
+            { "id": "next", "title": "start.liturgy.ready.next", "say": "The Creed, the Sign of the Cross, Find a parish, Read the guide again, Back to Start here: as they are." }
+          ]
+        }
+      ]
+    }
+  ],
+  "terms": [
+    { "word": "Apostles", "at": "start.ask.church.answer" },
+    { "word": "Creed", "at": "start.ask.faith.answer" },
+    { "word": "icon", "at": "start.ask.icons.answer" },
+    { "word": "Gospels", "at": "start.ask.christ.answer" },
+    { "word": "Holy Communion", "at": "start.ask.sunday.answer" },
+    { "word": "Divine Liturgy", "at": "start.ask.sunday.answer" },
+    { "word": "parish", "at": "start.ask.parish.answer" },
+    { "page": "liturgy", "word": "Divine Liturgy", "at": "start.liturgy.intro.what" },
+    { "page": "liturgy", "word": "Great Lent", "at": "start.liturgy.before.length.long" },
+    { "page": "liturgy", "word": "Pascha", "at": "start.liturgy.before.length.long" },
+    { "page": "liturgy", "word": "Church Slavonic", "at": "start.liturgy.before.language.body" },
+    { "page": "liturgy", "word": "Holy Communion", "at": "start.liturgy.intro.what" },
+    { "page": "liturgy", "word": "narthex", "at": "start.liturgy.arrive.narthex.in" },
+    { "page": "liturgy", "word": "icon", "at": "start.liturgy.arrive.narthex.in" },
+    { "page": "liturgy", "word": "Ecumenical Council", "at": "start.liturgy.why.lights" },
+    { "page": "liturgy", "word": "iconostasis", "at": "start.liturgy.notice.screen" },
+    { "page": "liturgy", "word": "altar", "at": "start.liturgy.notice.screen" },
+    { "page": "liturgy", "word": "deacon", "at": "start.liturgy.notice.priest.body" },
+    { "page": "liturgy", "word": "St Basil", "at": "start.liturgy.why.east" },
+    { "page": "liturgy", "word": "censer", "at": "start.liturgy.notice.incense" },
+    { "page": "liturgy", "word": "Vespers", "at": "start.liturgy.why.psalm" },
+    { "page": "liturgy", "word": "Little Entrance", "at": "start.liturgy.during.gospel.body" },
+    { "page": "liturgy", "word": "St Justin", "at": "start.liturgy.why.readings" },
+    { "page": "liturgy", "word": "Great Entrance", "at": "start.liturgy.during.gifts.body" },
+    { "page": "liturgy", "word": "Creed", "at": "start.liturgy.during.creed.all" },
+    { "page": "liturgy", "word": "Eucharist", "at": "start.liturgy.during.heart.body" },
+    { "page": "liturgy", "word": "antidoron", "at": "start.liturgy.during.bread.body" },
+    { "page": "liturgy", "word": "Vigil", "at": "start.liturgy.after.again.body" }
+  ],
+  "retired": {
+    "start.liturgy.intro.yes": "the guide asks nothing before it gives something",
+    "start.liturgy.intro.notYet": "the same",
+    "start.liturgy.step.kind": "its card is now one with the customs",
+    "start.liturgy.step.when": "the day is asked on the last card",
+    "start.liturgy.card.lead": "step 6 of Start here is the guide's door, so its box goes",
+    "start.liturgy.card.open": "the same",
+    "start.step.prayer.title": "its step is now How do Orthodox Christians pray?",
+    "start.step.prayer.body": "the same",
+    "start.step.cross.body": "the lesson on the cross follows the first lesson by itself",
+    "start.step.morning.title": "the morning rule is lesson 5 of the same course",
+    "start.step.morning.body": "the same",
+    "start.step.gospel.title": "the plan's Begin asks for Plus; John's first chapter is open to everyone",
+    "start.step.gospel.body": "the same",
+    "start.step.catechism.title": "its page has no questions to answer yet",
+    "start.step.catechism.body": "the same",
+    "start.step.day.title": "the calendar is for somebody who already keeps it; Today is the finish"
+  },
+  "elsewhere": {
+    "start.step.day.body": "lib/onboarding/week.ts",
+    "start.step.parish.body": "lib/onboarding/week.ts"
+  }
+}
