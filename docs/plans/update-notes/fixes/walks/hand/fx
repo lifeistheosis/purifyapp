@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# fx <old|new> <script> [args]: a walk on one of the two exports
+T=$1; shift; export TAG=$T APP_TREE=/home/user/app-old APP_OUT=/home/user/exports/$T; cd /home/user/fx && exec timeout ${LIM:-110} node "$@"

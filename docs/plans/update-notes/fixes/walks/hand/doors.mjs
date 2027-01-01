@@ -1,0 +1,4 @@
+import { createRequire } from "node:module"; const { chromium } = createRequire("/home/user/purifyapp/package.json")("playwright");
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] }); const c = await b.newContext({ viewport: { width: +(process.env.W ?? 390), height: 844 }, hasTouch: true }); await c.addInitScript(() => { localStorage.setItem("purify:onboarding.seen", "1"); localStorage.setItem("purify:cookie-consent", "essential"); });
+const p = await c.newPage(); for (const a of process.argv.slice(2)) { await p.goto("http://localhost:3100" + a, { waitUntil: "load", timeout: 60000 }); await p.waitForTimeout(2500); console.log(a, p.url(), await p.evaluate(() => [...document.querySelectorAll("button[aria-haspopup=dialog],button[aria-haspopup]")].filter((e) => e.offsetParent).map((e) => e.getAttribute("aria-label") || e.textContent.trim()).slice(0, 12))); }
+await b.close();

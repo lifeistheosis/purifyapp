@@ -1,0 +1,2 @@
+import { launch, reader, sleep } from "../lib.mjs"; const b = await launch(); const a = await reader(b, "/", { wait: 2500, scale: 1 });
+console.log(await a.page.evaluate(() => [...document.querySelectorAll("a.tap-press.font-heading")].filter((e) => getComputedStyle(e).display === "inline" && e.offsetParent).slice(0, 3).map((e) => { const li = e.closest("li") ?? e.parentElement, x = li.getBoundingClientRect().height; e.style.display = "inline-block"; return [e.textContent.slice(0, 20), x, li.getBoundingClientRect().height]; }))); await b.close();

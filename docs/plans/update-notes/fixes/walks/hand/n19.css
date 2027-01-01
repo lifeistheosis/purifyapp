@@ -1,0 +1,3 @@
+.press-card:active { background-color: inherit; opacity: .86; }
+html.is-native { -webkit-tap-highlight-color: transparent; }
+html.is-native :is(a[href], button, summary):active:not(:disabled, .inset-0, .touch-none, .cursor-grab, .tap-press, .press-card, .theology-row, .set-link, .search-row, .prayer-action, [class*="active:"]) { opacity: .72; }

@@ -31,7 +31,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | Three pages that carried node's crypto | A draw of the day's questions and a pattern for a gift's code stood in files of the server, and the browser was sent all that those files stand on: 440 KB. | The two small things stand in files of their own. The day's five are the same five: the browser only looks them up. | `lib/build/__tests__/noNodeInTheBrowser.test.ts`, every file a browser is sent | The size in a built site. |
 | A shop piece's film | It lies in the library's storage, and the site's policy named that for pictures alone. | Named for films too, as the line above it does for pictures. | `lib/security/__tests__/cspMedia.test.ts` | The live website, before its push. |
 
-`frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
+`frames/` has the pictures, `walks/` the scripts that took them. `walks/hand/` has the small tools used on the way. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
 
 ## The first week's card, in its new look
 

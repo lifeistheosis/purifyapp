@@ -1,0 +1,2 @@
+// see.mjs <path> <name> [js to run first]: one page of an export on his phone, pictured
+import { launch, reader, TAG, FX, sleep } from "../lib.mjs"; const b = await launch(); const a = await reader(b, process.argv[2], { wait: 2400, ...(JSON.parse(process.env.HOW ?? "{}")) }); if (process.argv[4]) { console.log(JSON.stringify(await a.page.evaluate(process.argv[4]))); await sleep(+(process.env.THEN ?? 900)); } await a.page.screenshot({ path: `${FX}/${TAG}-${process.argv[3]}.png`, scale: "css" }); await b.close();
