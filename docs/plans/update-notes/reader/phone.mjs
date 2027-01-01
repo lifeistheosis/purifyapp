@@ -49,9 +49,10 @@ function answer(route, file) {
 /**
  * A reader's phone at an address of the app. `l`: the app's language. `set`: what the phone already keeps. `online`:
  * whether the website and the recordings answer. `scale` 1 for a look of one's own, his 2.8125 for a picture. `from`:
- * another export than out/, such as one made with a patch. `init`: a script of one's own, before the app's.
+ * another export than out/, such as one made with a patch. `init`: a script of one's own, before the app's. `pub`: another
+ * folder than public/ for what the website answers, such as one with a Bible mended.
  */
-export async function phone(address, { w = 434, h = 964, scale = 2.8125, l = "en", set = {}, online = true, ready, calm = false, ua = NATIVE_UA, from = OUT, init } = {}) {
+export async function phone(address, { w = 434, h = 964, scale = 2.8125, l = "en", set = {}, online = true, ready, calm = false, ua = NATIVE_UA, from = OUT, init, pub = path.join(ROOT, "public") } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: "dark", locale: l, isMobile: true, hasTouch: true, userAgent: ua, reducedMotion: calm ? "reduce" : "no-preference" });
   await ctx.addInitScript((v) => { for (const [k, x] of Object.entries(v)) if (localStorage.getItem(k) === null) localStorage.setItem(k, x); }, {
     "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:language": l, "CapacitorStorage.purify_locale": l, "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()), ...set,
@@ -67,7 +68,7 @@ export async function phone(address, { w = 434, h = 964, scale = 2.8125, l = "en
       if (url.pathname === "/api/community/posts") return r.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify({ posts: [] }) });
       // The word study: public, and the texts are public domain. Asked of the live website once, and kept.
       if (url.pathname === "/api/bible/word") return answer(r, fetched(url.href));
-      const f = path.join(ROOT, "public", decodeURIComponent(url.pathname));
+      const f = path.join(pub, decodeURIComponent(url.pathname));
       if (/^\/(covers|history|audio|shop|saints|bibles|art)\//.test(url.pathname) && fs.existsSync(f) && fs.statSync(f).isFile()) return answer(r, f);
       out.push(`${r.request().method()} ${url.pathname}`);
       return r.fulfill({ status: 404, headers: CORS, body: "" });

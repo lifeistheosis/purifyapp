@@ -137,6 +137,27 @@ all.verse = async () => {
   await p.ctx.close();
   await picture("n50-as-it-is", [one, two, three]);
 };
+// N54: two verses of the Portuguese Bible as they stand today, and with its misprints mended.
+//   READER_MENDED=<a public/ folder with the mend laid on it> node pictures.mjs almeida
+all.almeida = async () => {
+  const mended = process.env.READER_MENDED; if (!mended) return console.log("almeida: READER_MENDED is not set");
+  const rows = [];
+  for (const [at, v] of [["/bible/matthew/4/", 16], ["/bible/mark/10/", 39]]) for (const pub of [undefined, mended]) {
+    const p = await phone(at, { ready: "#v1", init: files, ...(pub ? { pub } : {}) }); await inBible(p, /Almeida/);
+    const verse = `[data-downloaded-verse] >> nth=${v - 1}`; await bring(p, verse, 300);
+    const box = await p.page.locator(verse).boundingBox(); rows.push({ f: await take(p), box, w: p.w }); await p.ctx.close();
+  }
+  // Each verse alone on the page's own ground, the two sides of a row equally tall.
+  const w = 720, gap = 28, pad = 10, parts = [];
+  for (let i = 0; i < rows.length; i += 2) {
+    const pair = await Promise.all(rows.slice(i, i + 2).map(async (r) => { const m = await sharp(r.f).metadata(), k = m.width / r.w; return sharp(r.f).extract({ left: 0, top: Math.round((r.box.y - 2) * k), width: m.width, height: Math.round((r.box.height - 2) * k) }).resize({ width: w }).toBuffer({ resolveWithObject: true }); }));
+    const h = Math.max(...pair.map((x) => x.info.height));
+    for (const x of pair) { const [r, g, b] = await sharp(x.data).extract({ left: 2, top: 2, width: 1, height: 1 }).raw().toBuffer(); parts.push(await sharp(x.data).extend({ top: pad, bottom: h - x.info.height + pad, background: { r, g, b } }).toBuffer({ resolveWithObject: true })); }
+  }
+  const top = parts[0].info.height + gap;
+  await sharp({ create: { width: w * 2 + gap, height: top + parts[2].info.height, channels: 3, background: "#3a3a3c" } }).composite(parts.map((x, i) => ({ input: x.data, left: (i % 2) * (w + gap), top: i < 2 ? 0 : top }))).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(HERE, "img", "almeida-before-after.jpg"));
+  console.log("almeida-before-after", `${Math.round(fs.statSync(path.join(HERE, "img", "almeida-before-after.jpg")).size / 1024)} KB`);
+};
 const asked = process.argv.slice(2);
 for (const k of asked.length ? asked : Object.keys(all)) { try { await all[k](); } catch (e) { console.log(`${k}: ${String(e).slice(0, 300)}`); process.exitCode = 1; } }
 await browser.close();

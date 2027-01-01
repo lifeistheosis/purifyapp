@@ -7,7 +7,7 @@ My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N
 | 1 | N60 to N69, the ten reader tools | This page | Done, January 1. Both patches go to the chat of the fixes |
 | 2 | N50, the verse of the day read alone | `verse-alone.md` | Done, January 1. The two cut verses go to his ear |
 | 3 | N60, a plain meaning first | This page, "How the card keeps the Lord's name" | Two pictures for his card, `img/ask/` |
-| 4 | N54 and N51, the Bibles | `bibles.md` | In hand |
+| 4 | N54 and N51, the Bibles | `bibles.md`: the one table for Ven stands first | Done, January 1. `patches/almeida.patch` goes to the chat of the fixes |
 | 5 | February's verses of the day, and Lent's forty lines and questions | `../lent/forty-days.md` | By January 31 |
 | 6 | The World English Bible's Study, level with the King James's | `patches/` | After part 5 |
 | 7 | N35, a choice of voice | `voices.md` | After part 6 |
