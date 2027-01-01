@@ -22,7 +22,7 @@ Object.assign(globalThis, {
   },
 });
 
-const { bibleDownload, downloadBible, readBibleBook, removeBible, savedBibles, resetBibleStoreForTests, bookUrl, FAILED_WORDS, REACH_PATH } = await import("@/lib/bible/downloads/store");
+const { bibleDownload, bookHere, downloadBible, readBibleBook, removeBible, renewBible, savedBibles, resetBibleStoreForTests, bookUrl, FAILED_WORDS, REACH_PATH } = await import("@/lib/bible/downloads/store");
 const { readBibleChoice, writeBibleChoice } = await import("@/lib/bible/downloads/choice");
 const { SITE_URL } = await import("@/lib/site");
 
@@ -55,10 +55,13 @@ const plugin = {
       files.set(p, data);
       return { uri: `file:///data/${p}` };
     },
-    readFile: async ({ path: p }: { path: string }) => {
+    readFile: async ({ path: p, offset = 0, length }: { path: string; offset?: number; length?: number }) => {
       const data = files.get(p);
       if (data === undefined) throw new Error("File does not exist");
-      return { data };
+      return { data: length ? Buffer.from(data).subarray(offset, offset + length).toString("utf8") : data };
+    },
+    deleteFile: async ({ path: p }: { path: string }) => {
+      if (!files.delete(p)) throw new Error("File does not exist");
     },
     rmdir: async ({ path: p }: { path: string }) => {
       for (const k of [...files.keys()]) if (k.startsWith(`${p}/`)) files.delete(k);
@@ -329,5 +332,166 @@ describe("reading a book for a page", () => {
     expect(await readBibleBook(RU, "mark", { native: false, fetcher })).toBeNull();
     offline = false;
     expect((await readBibleBook(RU, "mark", { native: false, fetcher }))?.book).toBe("mark");
+  });
+});
+
+describe("words mended on the website since (2.1)", () => {
+  const MENDED = ["mark", "john"];
+  const FIRST = "В начале было Слово, и Слово было у Бога, и Слово было Бог.";
+  const at = (book: string, hash = "") => `bibles/${RU}/${book}${hash && `.${hash}`}.json`;
+  const hashOf = (book: string) => `mended-${book}`;
+  /** The website once two books were mended: their words, their hashes, and the list's version. */
+  const mended = (change?: (url: string, body: string) => string | null) =>
+    website((url, body) => {
+      const book = /\/([a-z0-9-]+)\.json$/.exec(url)?.[1] ?? "";
+      let out = body;
+      if (book === "index") {
+        const list = JSON.parse(body) as { version: string; books: { book: string; hash: string }[] };
+        list.version = "mended";
+        for (const b of list.books) if (MENDED.includes(b.book)) b.hash = hashOf(b.book);
+        out = JSON.stringify(list);
+      } else if (MENDED.includes(book)) out = body.replace(/"hash":"[0-9a-f]+"/, `"hash":"${hashOf(book)}"`).replace(FIRST, "MENDED");
+      return change ? change(url, out) : out;
+    });
+  const verse = async () => (await readBibleBook(RU, "john", { native: true, plugin }))?.chapters[0][0][1];
+  const books = () => asked.map((a) => a.url.split("/").pop()).filter((f) => f !== "index.json");
+
+  beforeEach(async () => {
+    await downloadBible(RU, { fetcher: website(), plugin, native: true });
+    asked.length = 0;
+  });
+
+  it("come to the phone when the Bible is opened: the changed books alone, with nothing shown", async () => {
+    expect(await verse()).toBe(FIRST);
+    const shown: unknown[] = [];
+    const watching = mended((_, body) => (shown.push(bibleDownload(RU)), body));
+    expect(await renewBible(RU, { fetcher: watching, plugin, native: true })).toBe("renewed");
+    expect(asked[0]).toEqual({ url: `${SITE_URL}/bibles/${RU}/index.json`, cache: "no-cache" });
+    expect(books()).toEqual(["mark.json", "john.json"]);
+    // Never a download to the reader: no bar, no notice, no failure.
+    expect(new Set(shown)).toEqual(new Set([null]));
+    expect(savedBibles()[RU]).toMatchObject({ version: "mended", renewed: { mark: "mended-mark", john: "mended-john" } });
+    expect(savedBibles()[RU].books).toHaveLength(78);
+    // The old file is gone, and every other book is as it was.
+    expect(files.size).toBe(78);
+    expect(files.has(at("john"))).toBe(false);
+    expect(files.get(at("luke"))).toBe(fs.readFileSync(path.join(ROOT, "public/bibles", RU, "luke.json"), "utf8"));
+    // The next page is drawn with the new words at once, and read from the phone after the app is opened again.
+    expect(bookHere(RU, "john")?.chapters[0][0][1]).toBe("MENDED");
+    resetBibleStoreForTests();
+    expect(await verse()).toBe("MENDED");
+  });
+
+  it("keep the old until the new are whole, and go on where they stopped", async () => {
+    const before = { ...savedBibles()[RU] };
+    let lost = true;
+    const flaky = mended((url, body) => (lost && url.endsWith("/john.json") ? null : body));
+    expect(await renewBible(RU, { fetcher: flaky, plugin, native: true })).toBe("stopped");
+    expect(await verse()).toBe(FIRST);
+    expect(savedBibles()[RU]).toEqual({ ...before, renewed: { mark: "mended-mark" } });
+    lost = false;
+    asked.length = 0;
+    expect(await renewBible(RU, { fetcher: flaky, plugin, native: true })).toBe("renewed");
+    expect(books()).toEqual(["john.json"]);
+    expect(await verse()).toBe("MENDED");
+  });
+
+  it("are never kept unchecked, half written, or unlisted: the old stay", async () => {
+    const wrong = mended((url, body) => (url.endsWith("/mark.json") ? body.replace("mended-mark", "another") : body));
+    expect(await renewBible(RU, { fetcher: wrong, plugin, native: true })).toBe("stopped");
+    expect(asked.filter((a) => a.url.endsWith("/mark.json")).map((a) => a.cache)).toEqual(["default", "reload"]);
+
+    const full = { ...plugin, Filesystem: { ...plugin.Filesystem, writeFile: async () => Promise.reject(new Error("ENOSPC")) } } as typeof plugin;
+    expect(await renewBible(RU, { fetcher: mended(), plugin: full, native: true })).toBe("stopped");
+
+    // A phone that keeps the file and will not keep the list: the list names the old one, so the old one stays.
+    const set = window.localStorage.setItem;
+    window.localStorage.setItem = () => {
+      throw new Error("QuotaExceededError");
+    };
+    expect(await renewBible(RU, { fetcher: mended(), plugin, native: true })).toBe("stopped");
+    window.localStorage.setItem = set;
+
+    for (const book of ["mark", "john"]) expect(files.get(at(book))).toBe(fs.readFileSync(path.join(ROOT, "public/bibles", RU, `${book}.json`), "utf8"));
+    expect(savedBibles()[RU].renewed).toBeUndefined();
+  });
+
+  it("are asked for once while the app is open, and where nothing changed only the list is asked", async () => {
+    expect(await renewBible(RU, { fetcher: website(), plugin, native: true })).toBe("same");
+    expect(asked).toHaveLength(1);
+    expect(await renewBible(RU, { fetcher: mended(), plugin, native: true })).toBeNull();
+    expect(asked).toHaveLength(1);
+  });
+
+  it("are not asked for on the website, for a Bible that is not on the phone, or where the phone saves data", async () => {
+    expect(await renewBible(RU, { fetcher: mended(), plugin, native: false })).toBeNull();
+    expect(await renewBible("es-reina-valera-1909", { fetcher: mended(), plugin, native: true })).toBeNull();
+    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+    expect(await renewBible(RU, { fetcher: mended(), plugin, native: true })).toBeNull();
+    Reflect.deleteProperty(navigator, "connection");
+    expect(asked).toHaveLength(0);
+  });
+
+  it("stop for a Bible taken off the phone, and leave nothing behind", async () => {
+    let writing = false;
+    const slow = {
+      ...plugin,
+      Filesystem: {
+        ...plugin.Filesystem,
+        writeFile: async (o: Parameters<typeof plugin.Filesystem.writeFile>[0]) => {
+          writing = true;
+          await new Promise((r) => setTimeout(r, 20));
+          return plugin.Filesystem.writeFile(o);
+        },
+      },
+    } as typeof plugin;
+    const going = renewBible(RU, { fetcher: mended(), plugin: slow, native: true });
+    for (let i = 0; i < 200 && !writing; i++) await new Promise((r) => setTimeout(r, 2));
+    expect(writing).toBe(true);
+    await removeBible(RU, slow);
+    expect(await going).toBe("stopped");
+    await new Promise((r) => setTimeout(r, 60));
+    expect(files.size).toBe(0);
+    expect(savedBibles()[RU]).toBeUndefined();
+  });
+
+  it("let a page that is reading the old file have it whole", async () => {
+    let open = () => {};
+    const gate = new Promise<void>((r) => (open = r));
+    const slow = {
+      ...plugin,
+      Filesystem: {
+        ...plugin.Filesystem,
+        readFile: async (o: Parameters<typeof plugin.Filesystem.readFile>[0]) => {
+          if (!o.length) await gate;
+          return plugin.Filesystem.readFile(o);
+        },
+      },
+    } as typeof plugin;
+    const page = readBibleBook(RU, "john", { native: true, plugin: slow });
+    const going = renewBible(RU, { fetcher: mended(), plugin: slow, native: true });
+    await new Promise((r) => setTimeout(r, 40));
+    expect(savedBibles()[RU].renewed).toHaveProperty("john");
+    open();
+    expect((await page)?.chapters[0][0][1]).toBe(FIRST);
+    expect(await going).toBe("renewed");
+    expect(files.has(at("john"))).toBe(false);
+  });
+
+  it("are told by the first words of a book's file: what it is, and the hash its list names", () => {
+    const shelf = path.join(ROOT, "public/bibles");
+    for (const id of fs.readdirSync(shelf)) {
+      const list = JSON.parse(fs.readFileSync(path.join(shelf, id, "index.json"), "utf8")) as { books: { book: string; hash: string }[] };
+      for (const { book, hash } of list.books) {
+        const start = JSON.stringify({ bible: id, book, hash }).slice(0, -1);
+        expect(fs.readFileSync(path.join(shelf, id, `${book}.json`), "utf8").startsWith(start), `${id}/${book}`).toBe(true);
+      }
+    }
+  });
+
+  it("are asked for once a chapter in that Bible has stood a moment", () => {
+    const page = fs.readFileSync(path.join(ROOT, "lib/bible/downloads/useShownBible.ts"), "utf8");
+    expect(page).toMatch(/setTimeout\(\(\) => void renewBible\(id\), SETTLED_MS\)/);
+    expect(page).toMatch(/clearTimeout\(settled\);\s*\}, \[id, book, chapter\]\)/);
   });
 });

@@ -13,7 +13,7 @@ import { useIsNative } from "@/lib/platform/native";
 import { downloadableBible, hasBook, type DownloadableBible } from "./catalog";
 import { useBibleChoice } from "./choice";
 import { biblePage, type BiblePage } from "./page";
-import { bookHere, readBibleBook, useBibles } from "./store";
+import { bookHere, readBibleBook, renewBible, useBibles } from "./store";
 
 export type ShownBible = {
   /** The Bible the chapter is shown in, or null for the English. */
@@ -33,6 +33,9 @@ export function useShownBible(book: string): ShownBible {
   if (!bible || (native && !saved[bible.id])) return ENGLISH;
   return hasBook(bible, book) ? { shown: bible, lacking: null } : { shown: null, lacking: bible };
 }
+
+/** How long a chapter stands before the website is asked whether its Bible's words were mended. */
+const SETTLED_MS = 2500;
 
 /** Its page comes with the map of its verse numbers to the app's (null where that cannot be had): a verse's mark, highlight and note are found by it. */
 export type BibleText = { state: "loading" } | { state: "ready"; page: BiblePage; map: CompareMap | null } | { state: "failed" };
@@ -67,6 +70,14 @@ export function useBibleText(bible: DownloadableBible | null, book: string, chap
       live = false;
     };
   }, [bible, key, here, book, chapter, appChapters]);
+  // Words mended on the website since this Bible was downloaded come while the chapter stands (renewBible):
+  // this page keeps the words it has, and the next one opened shows the new.
+  const id = bible?.id;
+  useEffect(() => {
+    if (!id) return;
+    const settled = window.setTimeout(() => void renewBible(id), SETTLED_MS);
+    return () => window.clearTimeout(settled);
+  }, [id, book, chapter]);
   if (!bible) return null;
   return here ?? (read?.key === key ? read.text : { state: "loading" });
 }
