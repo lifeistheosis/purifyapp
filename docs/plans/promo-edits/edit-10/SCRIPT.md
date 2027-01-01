@@ -6,6 +6,7 @@ January 1, 2027. Words by the Overseer, for Ven to read aloud and change. **Noth
 
 - 17:10 UTC: "a immersive edit with the fathers, councils, western and eastern art included in this edit", and "allow me to make the voice over just add a script in captions".
 - 17:21 UTC: "analyze the script the guy used on his video and the linguistic style he used. the formatting the explanation of his brand. and let's use that with ours. and also the intro of his video is him. since we don't have any recording of us we can do a different but still eyes catching visual".
+- 17:47 UTC: "im fine with a horizontal and a portrait version", "of the edit".
 
 ## What the reference does, and we do
 
@@ -22,7 +23,7 @@ January 1, 2027. Words by the Overseer, for Ven to read aloud and change. **Noth
 
 ## The script
 
-Tall, 1080 by 1920, about two minutes: 202 words, 175 of them his own, and room for silence. Captions carry every word he says.
+**Two shapes, at his word:** portrait, 1080 by 1920 (TikTok, Reels, Shorts), and horizontal, 1920 by 1080 (YouTube). One voice, one cut, one script: each picture is framed again for each shape, and the eyes of the opening keep one spot in both. About two minutes: 202 words, 175 of them his own, and room for silence. Captions carry every word he says.
 
 | | He says | On the picture | Where it stands |
 |---|---|---|---|
@@ -48,13 +49,13 @@ Tall, 1080 by 1920, about two minutes: 202 words, 175 of them his own, and room 
 
 ## The pictures
 
-Every one from a large file, its maker, year, holder and right written down, none held in Greece or Italy (`docs/plans/saints/heritage-list/`). Nothing in an icon is redrawn: a face may be turned a little and set so that its eyes stand where the last one's stood. Dark at the foot, so the captions read. Letters: his words in DM Sans; the cards, the Fathers and the Creed in the reading letter.
+Every one from a large file that holds both shapes, its maker, year, holder and right written down, none held in Greece or Italy (`docs/plans/saints/heritage-list/`). Nothing in an icon is redrawn: a face may be turned a little and set so that its eyes stand where the last one's stood. Dark at the foot, so the captions read. Letters: his words in DM Sans; the cards, the Fathers and the Creed in the reading letter.
 
 ## Before it is posted
 
 1. Ven says the script is right, or changes a line.
-2. One sheet of stills with the captions on them, and his yes.
+2. One sheet of stills with the captions on them, in both shapes, and his yes.
 3. He records his voice: one quiet room, the phone a hand away, the whole script twice. He sends it with the song's file.
-4. One render, cut to his voice. He gets a second copy with his voice alone, so that he can add the song inside the app he posts from.
+4. One render of each shape, cut to his voice. Of each he gets a second copy with his voice alone, so that he can add the song inside the app he posts from.
 5. His priest reads the words or sees the film: they speak of the Creed and the Church.
 6. He posts it. The song belongs to a label, and a post can be muted for it. Never as a paid advert.

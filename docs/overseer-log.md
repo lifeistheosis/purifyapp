@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:53 · Ven · The edit in two shapes, portrait and horizontal. His words: "im fine with a horizontal and a portrait version", "of the edit". Written into promo-edits/edit-10/SCRIPT.md, passed on to Posts, and the opening drawn wide and sent to him.
+- 17:53 · The checker · St. John's face is cut from the side on pages 320 wide, too. An ordinary iPhone with its display set larger is that narrow, so the mend goes in before the website's push: tree cc05f473018c is being proved, and the checker builds it and walks the card on it.
 - 17:47 · Updates, the fixes · The keyboard on Android no longer styles the whole page again. Community's longest stop, six times slower: 187 ms to 55 as it comes, 151 to 55 as it goes. The week's card is free of the X on the narrowest pages too (14b614571), and the move to Xcode 27 is written down for February (fixes/xcode-27.md). The member's sheet and "page not found" read by the Overseer: right.
 - 17:47 · Overseer · A second copy of the website's update is being proved, with that last eye mended. Tree cc05f473018c, round-with-the-eye.json. The checked one, ac6e6d5a58b6, goes up at once if Ven's word comes first.
 - 17:42 · Overseer · The website's first push of January has its checker's yes. Tree ac6e6d5a58b6, said at 17:37 UTC, nine of ten points yes; one small thing for the next push, King David's eye under the card's X on pages narrower than about 325 px. It waits for Ven's own typed word.
