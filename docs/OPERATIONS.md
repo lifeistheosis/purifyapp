@@ -14,7 +14,7 @@ Older versions and the reasons: `docs/history/guardrails/`.
 
 ## Starting
 
-Run `git config core.hooksPath .githooks` once on the branch, so the push guard covers you. Read your card, `docs/NOW.md` and your section's last baton in `docs/handoffs/`, then only what the job needs. Say back what is open and whose it is before you begin.
+Run `git config core.hooksPath .githooks` once, so the push guard covers you. Read your card, `docs/NOW.md` and your section's last baton in `docs/handoffs/`, then only what the job needs. Say back what is open and whose it is before you begin.
 
 ## Between chats
 
@@ -33,14 +33,16 @@ Run `git config core.hooksPath .githooks` once on the branch, so the push guard 
 
 ## Saving
 
-- **Nothing lives only in a chat's machine.** `scripts/keep-check.mjs` runs as a turn ends and names what is not committed or not pushed. Do what it says, never answer it with "I am holding it here". Saving is not deploying, and needs no yes.
+- **Nothing lives only in a chat's machine.** `scripts/keep-check.mjs` runs as a turn ends and names what is not committed or not pushed. Do what it says. Saving is not deploying, and needs no yes.
 - Work whose checks still fail cannot pass the push guard. Save all of it as a patch beside its record under `docs/`, push that, and say it is unfinished.
 - Work starts inside a repository. Work in purify-ads that should not redeploy the board goes on a branch `keep/<topic>`.
-- A film goes to the board's Editor with its full-size file in the same step as its light copy. A file too big for git is named to him, with its size, before work depends on it.
+- A film goes to the board's Editor with its full-size file beside its light copy. A file too big for git is named to him, with its size, before work depends on it.
 
 ## Done means proved
 
 **A fix:** a test that fails on the old code and passes on the new; typecheck, the whole unit suite and lint clean; the app export and the website build where `AGENTS.md`, "Done", asks for them; `checkMock` with pixels on each touched screen at 390, 800 and 1032 wide, on every palette and look and in Arabic; each touched control tapped as a reader taps it; one report with the commits.
+
+**A redesign:** measured too as on an older Android phone, the processor slowed six times.
 
 **A release candidate:** the pre-build gate passes on one export, cut as the release will be (`.claude/rules/release.md`). No app code lands while it runs. A change after it means a new export and a new check of what changed.
 

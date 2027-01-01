@@ -8,6 +8,8 @@ Nothing here has a day unless one is written. The details of each line are in th
 
 The website takes each part as it is done. **2.1 goes fully live on January 1, 2027** (his word, 2026-12-25), read as the stores too, which waits on his word; 2.2 to 2.5 still reach the apps together (`v2.1/talk-2026-12-23.md`, the last section).
 
+**Since January 1, 2027 his 87 update notes lead** (`update-notes/README.md`). They bring much of 2.2 to 2.5 forward: the reading room, praying together, every section redrawn. Which version each reaches is his to say.
+
 - **2.1, Your Church.** Twenty-four Churches and their readings, the new calendar, 30 saints, the prayers in modern English, a lighter app, the prayer rope, "Come with me on Sunday", Discover in its own pictures, pages that open whole. Finished 2026-12-24. Its day is January 1, 2027.
 - **2.2, Listen.** The Bible, the saints, history, the councils and theology read aloud in two voices. The daily ten minutes. The Gospels in Lent, by 15 March 2027. Bedtime saints and their animals. The music players' movement. In the car.
 - **2.3, The Reading Room.** One reading screen. Words that open a card. Questions at the end of a book, with a month of Plus. Orthodox and Catholic, Orthodox and Protestant, side by side.

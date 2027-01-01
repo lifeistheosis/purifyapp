@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 13:33 · Ven, in the chat, with his 87 update notes · "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
+- 13:53 · Overseer · His notes are kept in his own words, with whose each is and the order: the fixes first, one design system, then the pages (`docs/plans/update-notes/README.md`). Eight chats begin, each with one first step.
 - 13:30 · Ven, in the chat · "remember these changes and /compact". The hand-over says where each thing stands and what each of his answers sets going (`docs/handoffs/overseer.md`).
 - 09:22 · Overseer · The website's January tree is proved, every check yes (`docs/plans/v2.1/desktop/before-january/README.md`). Its checker waits for Ven's answer on the card's new look, so that one push and one check carry both.
 - 09:05 · Ven, in the chat · "continue"

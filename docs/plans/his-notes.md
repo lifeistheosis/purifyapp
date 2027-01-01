@@ -4,6 +4,8 @@ His word, 2026-12-23: "all you're really going to do is just take notes from now
 
 So until the upgrade the overseer writes down, and nothing is checked, drawn or built. Each note: a number, its kind (fix, change, idea, patch note), the section, what he said, and any question left open. The order of work is set with him after the upgrade (`docs/plans/after-upgrade.md`).
 
+**The 87 update notes of January 1, 2027** have a page of their own, N1 to N87: `update-notes/README.md`. The numbers here are the older ones.
+
 **Where each stands** was checked one by one on 2026-12-25, at his "Start all in on my notes": `his-notes/all-in-2026-12-25.md`. Where a row below and that page differ, that page is newer.
 
 | # | Date | Kind | Section | His note | Open question |

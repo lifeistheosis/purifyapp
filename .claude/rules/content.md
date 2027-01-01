@@ -21,4 +21,5 @@ paths:
 - **No side between the canonical Churches.** The lines of their bishops stand together, by age and never by rank. Who is in communion with whom is told on History's own pages alone.
 - A saint's icon has its rights recorded, or stands on the list of permissions awaited.
 - **Chant words as sung, one to one.** Every line a recording sings is shown in the words it sings, each word timed, checked line by line against the singing. No printing's words are laid over it, and no permission is waited for. He accepts that a holder may ask for words or a recording to come down. This is for chants alone. The record: `docs/chants/lyrics-check.md`.
+- **A new language waits for its reader.** No prayer and no Bible text goes live in a new language before a priest or a native speaker has read it.
 - No em dashes in our own words. The voice is "Edgar, the Purify Team".

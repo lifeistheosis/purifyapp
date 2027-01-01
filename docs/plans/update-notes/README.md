@@ -1,0 +1,112 @@
+# The update notes: N1 to N87
+
+His word, January 1, 2027, 13:33 UTC, with the list: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
+
+The notes in his own words: `notes.md`. They are called N1 to N87, because `docs/plans/his-notes.md` has 85 of its own. The calm of December 27 is over for these notes.
+
+## The order
+
+1. **The fixes first.** They go into 2.1's app, with the first week's card in its new look once he says yes. Until that pair is cut (Android 123, iPhone 44), only the chat of the fixes puts app code on the branch.
+2. **Then `main` comes into the branch,** so the website and the apps are one line again before anything is redrawn.
+3. **One design system, before any page** (N57). Drawn by Suggestions, shown to him, and at his yes built once, for the whole app, by Updates.
+4. **Then the pages,** each drawn on that system, each with its own yes, and built by the section that holds it, in its own files.
+5. Each group ends with a fresh checker, then a test build for him. The stores and the website wait for his word, as always.
+
+Asked on his page: does a finished 2.1 go to the stores with the fixes, and the new look follow as its own update? Steps 1 to 3 are the same whatever he answers.
+
+## For every section
+
+- **His words are the brief.** Read your notes in `notes.md`. What another chat noticed or suggested there is not his word.
+- **See what is there first,** in the app and in the code. Much of this exists, and nothing is built twice. Your rows in `docs/plans/v2.1/after.md` and your last hand-over say what was already found.
+- **Before the system has his yes, no page is drawn.** What can be done until then: find out, measure, mend what is broken, and prepare words, data and sounds. It stands in `docs/plans/update-notes/<your folder>/`, as papers, pictures and patches.
+- **A design is shown before it is built:** the app's own screen at his phone's size (434 by 964 at 2.8125), before and after, one way and not three, few words. `checkMock` passes first.
+- **What needs him goes to the Overseer,** one thing at a time: a title, one short sentence, its picture, what you recommend and the risk. The Overseer puts it on his page, so that he never has many at once. An Open line is never guessed.
+- **Shared files have one hand:** `app/globals.css`, `components/ui/`, `lib/reader/readingModes.ts`. They belong to the chat of the fixes now, and to the builder of the system after. A section keeps its styles in its own files.
+- **The app has almost no room:** 84.3 MB of 85.0 packed, 227.9 of 240 on a phone. What a note adds is fetched when it is asked for, or its weight is found elsewhere first.
+- **An older phone decides** (N56): each redesign is measured with the processor slowed six times, scrolled and opened by a finger. A sheet that blurs the whole page behind it, or redraws shadows as it moves, does not pass.
+- **Large letters, strong contrast, a screen reader** (N59), **and Arabic and Urdu** (N84) are part of every drawing and every check, not a step at the end.
+- **The apps in readers' hands keep working** (`AGENTS.md`). A page may take a new name (N87): its old address still opens it.
+- **No prayer or Bible text goes live in a new language** before a priest or a native speaker has read it (N82).
+- **The week's room is shared.** Do the first step, save it, report in one line and stop. At most three helpers at once.
+
+## Whose each note is
+
+"Now": being worked on. "System": waits for the design system. "Ask": a question for him first. Changed by the Overseer as reports come in.
+
+| N | In a few words | Whose | Stands at |
+|---|---|---|---|
+| 57 | One design system before the pages | Suggestions | Now |
+| 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | Now |
+| 59 | Large text, contrast, screen readers | Suggestions, then everyone | Now |
+| 56 | Speed as on an older phone | The fixes make the measure; everyone uses it | Now |
+| 19 | No grey box on a press | Updates, the fixes | Now |
+| 22 | The bars follow the finger, both ways | Updates, the fixes | Now |
+| 38 | What floats comes and goes smoothly | Updates, the fixes | Now |
+| 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Now |
+| 3 | A chapter opens without moving | Updates, the fixes | Now |
+| 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | Now |
+| 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | Now |
+| 20 | No floating link on a long press | Updates, the fixes | Now |
+| 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved after the pair |
+| 73 | A store rating, asked at a good moment | Updates, the fixes | After the fixes |
+| 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System |
+| 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
+| 70 | What the first steps give a reader | Suggestions | System |
+| 71 | Widgets | Suggestions | System |
+| 55 | Few, useful notifications | Admin finds out what is sent | Now |
+| 50 | The verse of the day, read alone | Commentaries | Now |
+| 60 to 69 | The ten reader tools, refined | Commentaries | Now: what each lacks |
+| 4, 23, 48 | The book and chapter picker, the reader's settings, the best reader | Commentaries | System |
+| 35 | A choice of voice | Commentaries | Now: what it takes |
+| 36, 37 | Ambience: looks, sounds, motion | Commentaries | System |
+| 24 | The reading room, with what readers say of a book | Commentaries | Ask, then system |
+| 87 | It is called the Library | Commentaries | Now: where the name stands |
+| 39 | A beginner's level, the Ecumenical Councils first | Theology | Now: the words |
+| 27, 31 | Your first Liturgy; New here | Theology | Now: the words |
+| 25, 15 | Prayers and Chants, from the start | Theology | Now: what each holds; then system |
+| 16, 17 | Orthodox History and its line of bishops | Theology | Built whole on December 27, waits for his priest; held against these notes now |
+| 49 | The music player | Theology | System |
+| 26, 30 | Discover: warmer, and sizes that say what matters | Suggestions | With the system |
+| 28, 29 | Come with me on Sunday; Find a parish | Suggestions | System |
+| 18 | Search | Suggestions; its faults on both phones first | System |
+| 10, 11, 40 | Settings, fewer pages, Security | Suggestions | System |
+| 12, 13 | The Florilegium and the journal | Suggestions | System |
+| 72 | The page of Purify Plus. No price or term changes | Suggestions | System |
+| 58 | Report, block and someone who looks, before posting grows | Updates, Community | Now |
+| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Now, then ask |
+| 44, 47 | Community and a member's sheet, fast | Updates, Community | Now: the speed; then system |
+| 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
+| 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
+| 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
+| 80 | How complete each language is, counted | Admin | Now |
+| 81 | Report a translation, on the website alone | Admin | Now: a drawing |
+| 53 | The owner's emails: what they say, then how they look | Admin | Now |
+| 52 | Every saint: life, works, icon | Saint Additions | Now: the count and the way |
+| 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
+| 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
+| 79 | Kurdish | After 80 | Ask |
+| 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
+| 83 | Store pages in each language | Posts, after 80 | Later |
+| 76 | Great Lent | Posts, with Theology | Now: a plan |
+| 74 | A kit for a parish | Posts | Now: a plan |
+
+"The users' Vault" is a place in the app. "The Vault" alone is where unused work is kept.
+
+## The chats
+
+| Folder | Chat | First step |
+|---|---|---|
+| `fixes/` | Updates: the fixes, then 2.1's pair | N1, 2, 3, 6, 7, 8, 19, 20, 22, 38 and the fade of N14, each with a test that fails on the old code |
+| `system/` | Suggestions: one design system | What is there, the system, and three screens in Dark, Light and one Garden look |
+| `community/` | Updates: Community | What keeps it safe, the clergy form's faults, and why it lags |
+| `admin/` | Admin: languages counted, the owner's emails | The count of 21 languages, and a brief that says what is true today |
+| `saints/` | Saint Additions: every saint | The count, the way of working, the list of Hispanic saints, one story in cards |
+| `reader/` | Commentaries: the Bible and the Library | The ten tools walked as a reader, the verse read alone, which Bibles we may use |
+| `prayers/` | Theology: prayers, councils, history | The councils for a beginner, the two guides' words, what Prayers holds |
+| `lent/` | Posts: Great Lent and the parish kit | One plan for Lent, and what the kit holds |
+
+Who is open today: `docs/NOW.md`.
+
+## What needs him
+
+On his page, one card each. What is asked now and what he answered: `asks.md`.

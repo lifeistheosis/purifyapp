@@ -16,6 +16,7 @@ Nothing designed ships without his yes.
 ## How a design is made
 
 - **Mockups.** Draw from the app's own component, rendered from the app export, and change only what is proposed. Never draw interface by hand. `checkMock` (`scripts/mock-check.mjs`) passes before he sees it, and its by-eye list is answered.
+- **One system first, then the pages** (`docs/plans/update-notes/README.md`).
 - **Phone first**, 360 to 412 wide, then wider.
 - **Every design is justified**: a short reason for each choice (what it is, why, what it does for the reader).
 - **Orthodox first, open to everyone.** What a newcomer meets (the front page, the first steps, a store picture, an advert) makes sense in one look to someone who is not Orthodox, and is no less Orthodox for it. **The front page is for everyone who comes,** and answers first what a Christian who is not Orthodox asks: who passed down the Scriptures, where the Church of the Apostles went. What only an Orthodox reader knows how to use, a prayer rope for one, does not stand on it.
