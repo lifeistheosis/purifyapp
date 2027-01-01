@@ -157,15 +157,17 @@ describe("the page once an iPhone's keyboard has gone (2.1, N1: no gap over the 
   /** A page so tall on a screen so tall, scrolled to `y`, which keeps each place it is sent to. */
   const page = (tall: number, screen: number, y: number) => {
     const went: number[] = [];
+    const min: (string | null)[] = [];
+    const style = { setProperty: (_: string, v: string | null) => void min.push(v), removeProperty: () => (min.push(null), "") };
     const win: SettledWindow = {
       scrollX: 0,
       scrollY: y,
       innerHeight: screen,
-      document: { documentElement: { scrollHeight: tall } },
+      document: { documentElement: { scrollHeight: tall, style } },
       scrollTo: (o) => void went.push(o.top!),
       requestAnimationFrame: (fn) => (fn(), 0),
     };
-    return { win, went };
+    return { win, went, min };
   };
 
   it("is scrolled by one pixel and back, so what is held at the top is laid to the top again", () => {
@@ -178,16 +180,24 @@ describe("the page once an iPhone's keyboard has gone (2.1, N1: no gap over the 
     }
   });
 
-  it("is brought back to its end or its top where the keyboard left it past one, and a page that fits is not touched", () => {
+  it("has a pixel to go on a page that fits the screen, for that one frame: writing in the Journal, the sign-in", () => {
+    const { win, went, min } = page(852, 852, 0);
+    settlePage(win);
+    expect(went).toEqual([1, 0]);
+    expect(min).toEqual(["853px", null]);
+    // And a longer page keeps its own length.
+    const long = page(1600, 852, 240);
+    settlePage(long.win);
+    expect(long.min).toEqual([]);
+  });
+
+  it("is brought back to its end or its top where the keyboard left it past one", () => {
     const over = page(1600, 852, 1030);
     settlePage(over.win);
     expect(over.went.at(-1)).toBe(748);
     const above = page(1600, 852, -60);
     settlePage(above.win);
     expect(above.went.at(-1)).toBe(0);
-    const fits = page(852, 852, 0);
-    settlePage(fits.win);
-    expect(fits.went).toEqual([]);
   });
 
   it("waits until the keyboard has left, and for nothing if the next field takes it up again", () => {
