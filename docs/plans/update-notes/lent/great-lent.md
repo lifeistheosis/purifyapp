@@ -1,6 +1,6 @@
 # Great Lent 2027: one plan (N76)
 
-For Ven, to pick in January. Posts, January 1, 2027. Nothing here is built, posted or sent.
+For Ven. Posts, January 1, 2027. **His Yes: the same day, 14:41 UTC.** Nothing here is built, posted or sent yet.
 
 **Recommended: one thing to join, The Gospels in Lent.** All four Gospels, heard or read, about eleven minutes a day for the forty days, then Holy Week to Pascha. Free for everyone. You said yes to it on December 24; this page adds the days around it, the posts and the dates.
 
@@ -41,7 +41,7 @@ Your dates are right, and the same on both calendars. Only fixed feasts differ: 
 
 | By | What |
 |---|---|
-| January 17 | **You** pick. **Admin** tells you in the chat how many began and finished the Nativity Fast's plan |
+| January 17 | **Admin** tells you in the chat how many began and finished the Nativity Fast's plan |
 | January 31 | **Updates:** the five new things, for the website and for 2.1. **Commentaries:** a line and a question for each day, from those the Gospels plan has. **Theology:** Lent's fasts on one page for your priest, and the saints of its Sundays on their days |
 | February 7 | **You** try it, on the test website and your phone |
 | February 14 | **Commentaries:** the verses of the day to May 2, for your yes. Lent's weekdays have no Gospel in church, so they come from that day's chapters. **Overseer:** can 2.1 make March 5? |
@@ -59,6 +59,6 @@ Your dates are right, and the same on both calendars. Only fixed feasts differ: 
 
 **Not chosen:** the Church's lessons of Lent (on Today already, not recorded, harder for a newcomer); forty days with the Fathers (no English free to use for the Ladder or the whole Great Canon); a prayer campaign (not open yet).
 
-## What you decide
+## Decided
 
-**Is this the plan for Lent, free for everyone?**
+**This is the plan for Lent, free for everyone.** Your Yes, January 1.

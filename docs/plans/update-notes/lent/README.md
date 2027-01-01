@@ -7,7 +7,11 @@ Posts, January 1, 2027. What was found, how it was checked, and what it leaves f
 | `great-lent.md` | N76: one plan for Great Lent, on one page |
 | `forty-days.md`, `forty-days.mjs` | The chapters of each of the forty days, and the script that laid them out |
 | `parish-kit.md` | N74: the parish kit, on one page |
-| `sheet.png`, `sheet.mjs` | The draft of the parish's sheet, and the script that draws it from the forty days |
+| `sheet.html` | The parish's sheet: open it, type the parish and its services, print. Left empty, it prints the lines to write on |
+| `sheet-letter.pdf`, `sheet-a4.pdf` | The same sheet to write on by hand, for each paper |
+| `bulletin.txt` | The three lines for the bulletin, or to say after the Liturgy |
+| `sheet.png`, `sheet-typed.png`, `sheet-page.png` | How it comes out of the printer, by hand and typed, and the page on a phone |
+| `sheet.mjs` | The script that makes and checks all of these, from the forty days and the three lines |
 
 ## The dates, and how they were checked
 
@@ -55,11 +59,24 @@ All 89 Gospel chapters answer at Purify's own address for the recordings (asked 
 - **For visitors:** the OCA's Diocese of the Midwest, [First Visit](https://domoca.org/files/Parish%20Health/webinar%20files/Session-4-First-Visit-Welcoming-Atmosphere--distributed.pdf): the bulletin, a literature rack, a card with the church's name and address, a booklet. A parish of St. John of Damascus keeps [a welcome card and a visitor's card](https://stjohnd.org/greeters/). The OCA's [I'm New Here](https://www.oca.org/resource-handbook/parishdevelopment/im-new-here): it is the parishioners, not the priest alone, who greet.
 - **Not checked:** what a priest himself says. No priest has been asked; that is the kit's first step.
 
-## The sheet, and why each choice
+## What he said
 
-It is a draft to be looked at, and says so on itself: its address does not exist yet. The script refuses a sheet that runs past the paper, cuts a word, carries a dash or prints on more than one page, on Letter and on A4. Every chapter of the four Gospels stands on it once, in order, each day on its own date (read back on January 1).
+**Yes to both,** tapped on his page on January 1 at 14:41 UTC: Great Lent's plan, free for everyone, and the parish's sheet, his own priest the first to have it. He hands it over himself: nothing goes to a priest from us.
 
-- **The parish's name first, ours last and small.** It is the priest's sheet.
+## The sheet, in both its versions
+
+Both are one page, `sheet.html`. **Typed:** he writes his parish and its services on his own computer or phone, sees them on the sheet, and prints. **By hand:** the same page left empty, or the two PDFs made from it. Both say "Draft" until `purifyapp.net/lent` is live and his priest has read them.
+
+**Nothing typed can leave the page.** It has no form and keeps nothing, and its own rule (a Content-Security-Policy) forbids it every address; an attempt to send was refused.
+
+**Proved on January 1,** by `sheet.mjs`, which refuses the sheet otherwise: nine ways of filling it in, each on one page of Letter and of A4, nothing cut, every letter at least a centimetre from the edge. Among them a made-up parish of 98 letters with four services, the two fields filled to their limit, and names in Greek, Cyrillic and Romanian. It was laid out once as an older Safari would, and both buttons were pressed. The design kit's check passes on the page at 360, 390, 412 and 1032 wide, on its five palettes. Every chapter of the four Gospels stands on the sheet once, in order, each day on its own date.
+
+**Not checked:** a real Safari or Firefox, a real printer, his own phone.
+
+**Why each choice, on the sheet:**
+
+- **The parish first, ours last and small.** It is the priest's sheet. Typed, his parish stands as its heading; a long name takes a second line, and a saint's name stays beside its "Saint".
+- **The services have a full line.** In Lent a parish has more than one a week, and that is what a priest needs most. Typed, they are parted by middle dots, and none is broken in two while it fits a line.
 - **Seven weeks of seven days,** the shape of the calendar a parish already hangs up, so a person finds today at once.
 - **The chapters are the largest thing in each day.** They are what one looks for.
 - **The Sundays are named, and no fixed feast is,** so one sheet serves both calendars.
@@ -68,23 +85,9 @@ It is a draft to be looked at, and says so on itself: its address does not exist
 - **No picture, no verse, no square code to scan.** Nothing to ask leave for, and nothing to argue over.
 - **DM Sans,** Purify's own letters, and the plan's own name, The Gospels in Lent, as in the app and the posts.
 
-**Not run:** the design kit's check. It measures screens on the app's five palettes, and this is paper.
+**And on the page round it:** two fields and one button, so there is nothing to learn. The sheet stands under them and changes as he types, so he sees what he prints. The bulletin's lines are last, with a button that copies them. It is made from the design kit; its two fields are its own, since the kit has none, and light as the app's do when tapped. The page takes the new look when that has his yes; the paper does not change.
 
-**After his Yes, and not before** (the Overseer's reading, January 1, 14:30 UTC):
-
-1. "Services" gets a full line of its own, under the parish's: in Lent a parish has more than one service a week, and that line is what a priest needs most.
-2. A second version he can type his parish and its services into before he prints, beside the one to write on by hand. What he types stays in his own file.
-
-**The three lines, a draft for his priest:** "This Lent we read the four Gospels together, a little each day, from Clean Monday, March 15, to Friday, April 23. Take a sheet from the table: it gives each day's chapters, for any Bible. If you miss a day, read today's with everyone."
-
-## Two cards for his page, for the Overseer
-
-| | Great Lent 2027 | The parish kit |
-|---|---|---|
-| The sentence | All four Gospels in the forty days, about eleven minutes a day, free for everyone. | One sheet a priest prints for his people, and one honest page for him. |
-| Under More | I recommend yes. It is the Gospels in Lent, your yes of December 24, with the days before and after it, your posts and the dates. The risk: the apps get it only inside 2.1, so 2.1 must go to the stores by March 5. The website opens it on February 21 either way. | I recommend yes, with your own priest the first to have it. Nothing is sold in it, and nobody's name is collected. The risk: a priest may feel that a company is using his parish, and paper cannot be called back. So he reads it first. |
-| The picture | `sheet.png` | `sheet.png` |
-| The choices | Yes, No | Yes, No |
+**When it goes live (Updates):** first `purifyapp.net/lent` answers and his priest has read it. Then `DRAFT` in `sheet.mjs` is turned off and the script is run again. `sheet.html` is whole and needs nothing else, so it can be served as `app/invest/route.ts` serves its page, which also carries its own rule. What it must keep: that rule, and its print rules.
 
 ## Eleven fasting days for Theology and his priest
 

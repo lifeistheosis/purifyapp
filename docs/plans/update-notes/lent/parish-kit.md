@@ -1,8 +1,8 @@
 # The parish kit (N74)
 
-For Ven. Posts, January 1, 2027. Nothing here is built, printed or sent.
+For Ven. Posts, January 1, 2027. **His Yes: the same day, 14:41 UTC.** The sheet and the three lines are made; nothing is printed, on the website or sent.
 
-**Recommended: one sheet and one page.** A sheet a priest prints and hands out: the four Gospels in forty days, for any Bible, with his parish's name at its head. And one honest page for the priest himself. Your own priest reads both before anyone. The draft of the sheet: `sheet.png`.
+**Recommended: one sheet and one page.** A sheet a priest prints and hands out: the four Gospels in forty days, for any Bible, with his parish's name at its head. And one honest page for the priest himself. Your own priest reads both before anyone. The sheet as it prints: `sheet.png` by hand, `sheet-typed.png` typed.
 
 **The risk is trust.** A priest who feels that a company is using his parish closes the door, and tells others. So nothing is sold in it, nobody's name is collected and no blessing is claimed. And paper cannot be called back, so the sheet carries its year and where to tell us of a mistake.
 
@@ -12,7 +12,7 @@ For Ven. Posts, January 1, 2027. Nothing here is built, printed or sent.
 
 | Piece | What it is | Ready |
 |---|---|---|
-| **The sheet** | One side, black on white, for any printer. Seven weeks of seven days, Clean Monday to Pascha: each day its chapters, each Sunday its name. At the head, the parish's name and services. At the foot, one small line: hear each day's reading, free, and our address | February 21 |
+| **The sheet** | One side, black on white, for any printer. Seven weeks of seven days, Clean Monday to Pascha: each day its chapters, each Sunday its name. At the head, the parish's name and its services, which he types before he prints or writes by hand. What he types is sent to no one. At the foot, one small line: hear each day's reading, free, and our address | February 21 |
 | **Three lines** | For the bulletin, or to say after the Liturgy. They do not name Purify | February 21 |
 | **A page for the priest** | Who makes Purify (a company, not a Church), that it claims no bishop's blessing, whose texts it uses, that the voice is a computer's, what is free and what is paid, and where to write when something is wrong | February 21 |
 | **A card for a friend** | "Come with me on Sunday", with the parish's own name, place and hour | After N28 |
@@ -42,7 +42,7 @@ For Ven. Posts, January 1, 2027. Nothing here is built, printed or sent.
 
 | By | What |
 |---|---|
-| January 31 | **Posts:** the sheet and the three lines. **Theology:** the page for the priest. **You** give both to your priest |
+| January 31 | **Posts:** the sheet and the three lines (made January 1). **Theology:** the page for the priest. **You** give both to your priest |
 | February 14 | His changes are in |
 | February 21 | **Updates:** both open on the website with Lent's push, at an address that is kept every year |
 | March 14 | People take the sheet home, the day before Clean Monday |
@@ -55,6 +55,6 @@ For Ven. Posts, January 1, 2027. Nothing here is built, printed or sent.
 2. Does he need his bishop's blessing to give it out?
 3. The names of the Sundays, and the two lines: ask your priest, come to church.
 
-## What you decide
+## Decided
 
-**May your own priest be the first to have it?**
+**Your own priest is the first to have it,** from your hand. Your Yes, January 1.
