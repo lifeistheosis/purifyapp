@@ -107,14 +107,13 @@ const i18nRatchet =
         },
       ];
 
-// Web-only English-by-design surfaces: seller console, admin, and the
-// language-editor recruitment page are out of the i18n ratchet.
+// Web-only English-by-design surfaces: the seller console and the admin are
+// out of the i18n ratchet.
 const i18nRatchetExempt = [
   {
     files: [
       "app/(app)/shop/seller/**/*.tsx",
       "app/admin/**/*.tsx",
-      "app/(app)/language-editor/**/*.tsx",
     ],
     rules: { "react/jsx-no-literals": "off" },
   },

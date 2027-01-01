@@ -76,7 +76,7 @@ describe("words a page chooses on the server by the reader's language", () => {
   const choosers = [...sourceFiles("app"), ...sourceFiles("components")].filter(inTheApps).filter((file) => /\bgetServerLocale\(/.test(code(file)));
 
   it("reads what the apps leave out", () => {
-    expect(skipped).toContain("app/(app)/language-editor");
+    expect(skipped).toContain("app/(app)/support/contact");
     expect(skipped.length).toBeGreaterThan(10);
   });
 

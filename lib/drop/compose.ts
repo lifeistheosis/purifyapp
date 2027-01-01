@@ -199,7 +199,8 @@ export function standardPieces(drop: Drop): Piece[] {
       moment: "web",
       title: "Board message in the bell",
       subject: `${R} is here`,
-      text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), "The full note is below."].join("\n"),
+      text: [...first(4).map((p) => `${p.name}: ${p.short.charAt(0).toLowerCase()}${p.short.slice(1)}.`), `Update the app once your store has ${R}.`].join("\n"),
+      // Only the apps before 2.0 draw this message, over the note they were built with, so it never points at a note below.
       note: "The first line is the headline and the rest is the body.",
     },
     {

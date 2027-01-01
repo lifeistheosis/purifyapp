@@ -242,7 +242,7 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   // January's saints (1.9, push 2): their settled page icons on their books.
   "philip-of-moscow": bundled("philip-of-moscow.jpg", 15),
   "sylvester-of-rome": bundled("sylvester-of-rome.jpg", 18),
-  "prophet-malachi": bundled("prophet-malachi.jpg", 18),
+  "prophet-malachi": bundled("prophet-malachi.v2.jpg", 18),
   "apostle-timothy": bundled("apostle-timothy.jpg", 18),
   // Build 93 notes 1 and 12 (Updates 2, 2026-11-11): St Alexander's engraving
   // of about 1899 and St Adrian's woodcut of 1493, settled as their page

@@ -234,6 +234,11 @@ export type BoardTask = {
   byItself: boolean;
   /** True when the rhythm generated it, rather than a person. */
   auto: boolean;
+  /**
+   * Set on an open step of a release whose turn has not come (releaseRows.ts): "step" while one before it is not
+   * finished, "file" while all that is left in it waits by the drop's own file. On the Calendar, asked nowhere.
+   */
+  waits?: "step" | "file";
 };
 
 export type StoredTask = {
@@ -245,6 +250,9 @@ export type StoredTask = {
   status: TaskStatus;
   rule_key: string | null;
   auto: boolean;
+  /** Set by releaseRows.ts as the row is read, never stored: closed because its work is done, or not his turn yet. */
+  byItself?: boolean;
+  waits?: BoardTask["waits"];
 };
 
 /**
@@ -298,8 +306,9 @@ export function mergeBoard(opts: {
       category: isTaskCategory(s.category) ? s.category : "task",
       dueOn: s.due_on,
       status: s.status,
-      byItself: false,
+      byItself: s.byItself ?? false,
       auto: s.auto,
+      ...(s.waits ? { waits: s.waits } : {}),
     });
   }
 
@@ -332,10 +341,10 @@ export const RETIRED_RULES: ReadonlySet<string> = new Set(["notes", "update"]);
  */
 export const TEAM_RULES: ReadonlySet<string> = new Set(["board", "email-weekly", "email-monthly", "shop-feast"]);
 
-/** Whether a task needs his hand or his word. */
-export function waitsOnHim(t: Pick<BoardTask, "ruleKey">): boolean {
+/** Whether a task needs his hand or his word. A release's step that waits for another does not, until its turn. */
+export function waitsOnHim(t: Pick<BoardTask, "ruleKey" | "waits">): boolean {
   const family = ruleFamily(t.ruleKey);
-  return family === null || !TEAM_RULES.has(family);
+  return !t.waits && (family === null || !TEAM_RULES.has(family));
 }
 
 /** How a run of one rhythm is said when more than one of it was missed. */
@@ -474,7 +483,7 @@ export function morningMail(
 export function dueSummary(tasks: readonly BoardTask[], today: string) {
   const open = tasks.filter((t) => t.status === "open");
   return {
-    overdue: open.filter((t) => t.dueOn < today),
+    overdue: open.filter((t) => t.dueOn < today && !t.waits),
     today: open.filter((t) => t.dueOn === today),
     later: open.filter((t) => t.dueOn > today),
     done: tasks.filter((t) => t.status === "done"),

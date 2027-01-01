@@ -247,6 +247,10 @@ const nextConfig: NextConfig = isNative
           // 2.1 (his note 5 of 2026-12-23): About tells a reader, in every language, to write through /contact, and the
           // address answered 404. The form's own is /support/contact.
           { source: "/contact", destination: "/support/contact", permanent: true },
+          // 2.1 (note N81): "Become a language editor" still said that Purify is in English and German, and nothing
+          // has led to it since every language opened. Who reads a language well can write to us. Not permanent:
+          // a page for them may stand here again (N82), and browsers keep a permanent one.
+          { source: "/language-editor", destination: "/support/contact", permanent: false },
         ];
       },
       async headers() {

@@ -114,6 +114,7 @@ export const SCREENS = [
   "faq",
   "legal",
   "support",
+  // Retired (2.1): its address leads to the contact page. The word stays, as every word does.
   "language-editor",
   "email-lists",
   // The shop.

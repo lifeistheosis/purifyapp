@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveAudience, type Audience } from "@/lib/push/audience";
+import { AUDIENCES, resolveAudience } from "@/lib/push/audience";
 import { webPushConfigured, apnsConfigured, fcmConfigured } from "@/lib/push/send";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * dry-run). No message is sent here.
  */
 const schema = z.object({
-  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
+  audience: z.enum(AUDIENCES),
 });
 
 export async function POST(req: Request) {
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   }
 
   const admin = createAdminClient();
-  const resolved = await resolveAudience(admin, parsed.data.audience as Audience);
+  const resolved = await resolveAudience(admin, parsed.data.audience);
 
   return NextResponse.json({
     web: resolved.webCount,

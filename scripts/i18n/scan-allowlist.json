@@ -24,7 +24,6 @@
   ],
   "dirPrefixes": [
     "app/(app)/shop/seller/",
-    "app/admin/",
-    "app/(app)/language-editor/"
+    "app/admin/"
   ]
 }

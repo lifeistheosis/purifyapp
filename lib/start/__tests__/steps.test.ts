@@ -58,6 +58,13 @@ describe("the seven steps", () => {
     }
   });
 
+  it("open on something that is there for everyone", () => {
+    // A plan's Begin asks for Plus, and the daily questions are not written yet: a newcomer met a lock at the fourth
+    // step and an empty page at the fifth (January 1, 2027).
+    const dead = START_STEPS.filter((s) => s.href.startsWith("/plans/") || s.href === "/catechism");
+    expect(dead.map((s) => s.href)).toEqual([]);
+  });
+
   it("have a title and a line under it in the catalog", () => {
     for (const step of START_STEPS) {
       expect(MESSAGES[step.titleKey], step.titleKey).toBeTruthy();

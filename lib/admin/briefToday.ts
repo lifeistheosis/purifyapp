@@ -200,7 +200,9 @@ export async function readToday(
   const draft = boardTask ? await boardDraft(admin, now).catch(() => null) : null;
 
   const next = addDays(clock.day, 1);
-  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t)).map((t) => t.title);
+  // A release's step is said the day before even while the one before it is open: today may finish that. One whose
+  // own file says it waits is not.
+  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t) && t.waits !== "file").map((t) => t.title);
 
   return {
     day: clock.day,

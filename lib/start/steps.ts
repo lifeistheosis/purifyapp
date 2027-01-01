@@ -5,8 +5,8 @@
 // and no first step. This is the first step, and the six after it.
 //
 // It adds nothing to read. Every step opens something the app already has:
-// the first three lessons, a reading plan, the day's catechism, the
-// calendar, the parish finder. So there is no new teaching here to be wrong
+// the first three lessons, a Gospel, the Creed, the calendar, the parish
+// finder. So there is no new teaching here to be wrong
 // about, only an order, and the order ends where it should: at a parish.
 //
 // The words for each step are catalog lines (lib/i18n/messages), so they
@@ -25,8 +25,10 @@ export const START_STEPS: readonly StartStep[] = [
   { id: "prayer", href: "/prayers/learning/what-is-prayer", titleKey: "start.step.prayer.title", bodyKey: "start.step.prayer.body" },
   { id: "cross", href: "/prayers/learning/sign-of-the-cross", titleKey: "start.step.cross.title", bodyKey: "start.step.cross.body" },
   { id: "morning", href: "/prayers/learning/morning-rule", titleKey: "start.step.morning.title", bodyKey: "start.step.morning.body" },
-  { id: "gospel", href: "/plans/gospels", titleKey: "start.step.gospel.title", bodyKey: "start.step.gospel.body" },
-  { id: "catechism", href: "/catechism", titleKey: "start.step.catechism.title", bodyKey: "start.step.catechism.body" },
+  // John's first chapter, as the first week opens it: a plan's Begin asks for Plus.
+  { id: "gospel", href: "/bible/john/1", titleKey: "start.step.gospel.title", bodyKey: "onboard.day1.gospelJohn.body" },
+  // The Creed, while the daily questions are not written: /catechism says "Nothing to answer yet."
+  { id: "catechism", href: "/theology/creed", titleKey: "start.step.catechism.title", bodyKey: "creed.title" },
   { id: "day", href: "/calendar", titleKey: "start.step.day.title", bodyKey: "start.step.day.body" },
   { id: "parish", href: "/parishes", titleKey: "start.step.parish.title", bodyKey: "start.step.parish.body" },
 ];

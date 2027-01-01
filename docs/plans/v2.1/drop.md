@@ -19,11 +19,11 @@ The drop day is **Fri 1 Jan 2027**. Written out on 2027-01-01: the day itself.
 ## What the release is
 
 - ⛪ **Your Church.** Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
-- ✉️ **Come with me on Sunday.** Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.
 - 📿 **The prayer rope.** It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.
 - 🙏 **Prayers in modern English.** Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.
 - ☦️ **Thirty new saints.** The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.
 - 📅 **The Calendar, redrawn.** The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.
+- 📖 **Also new.** Today, Discover and the Bible are redrawn. Begin opens your prayer on a screen of its own. Find a parish has an invitation to send a friend.
 
 Also:
 
@@ -36,6 +36,7 @@ Also:
 - Begin opens your prayer on a screen of its own.
 - Chants stand in shelves, and the player is one bar.
 - Beside the Old Testament stands its Greek, or its Hebrew.
+- Find a parish has an invitation to send a friend.
 - The store is easier to read.
 - With Purify Plus, the prayer rope can be seen up close.
 
@@ -369,9 +370,9 @@ Purify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قر�
 2.1 is here
 
 Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
-The prayer rope is back, thirty saints join the Lives, and the Calendar is redrawn.
-The prayers can be prayed in modern English, and you can invite a friend to the Liturgy on Sunday.
-Update the app once your store has 2.1. The full note is below.
+The prayer rope is back, thirty saints join the Lives, and Today, Discover, the Bible and the Calendar are redrawn.
+The prayers can be prayed in modern English, and Begin opens yours on a screen of its own.
+Update the app once your store has 2.1.
 ~~~
 
 ### Discord announcement

@@ -128,6 +128,25 @@ describe("the brief's today", () => {
   });
 });
 
+describe("tomorrow's heads-up", () => {
+  // A release's steps are asked one at a time (lib/admin/releaseRows.ts), and the day before each is still said:
+  // the step before it may well be finished today.
+  const step = (moment: string, over: Partial<BoardTask> = {}) => task(`drop:2.1:m:${moment}`, { category: "update", auto: false, dueOn: "2026-11-23", ...over });
+
+  it("says a release's step the day before it, though the one before it is still open", async () => {
+    state.tasks = [step("submit", { dueOn: "2026-11-22" }), step("web", { waits: "step" })];
+    const t = await readToday({} as never, SUNDAY_0730, desk(), "brief");
+    expect(t.needs.map((n) => n.text)).toEqual(["drop:2.1:m:submit"]);
+    expect(t.tomorrow).toEqual(["drop:2.1:m:web"]);
+  });
+
+  it("does not say one whose own file says that it waits", async () => {
+    state.tasks = [step("submit", { waits: "file" })];
+    const t = await readToday({} as never, SUNDAY_0730, desk(), "brief");
+    expect(t.tomorrow ?? []).toEqual([]);
+  });
+});
+
 describe("the panel's today", () => {
   it("says a piece the brief named goes at the time the brief gave it", async () => {
     const d = desk({ announcement: { day: "2026-11-22", at: "2026-11-22T12:31:00Z", pieces: [{ ruleKey: "email-weekly:2026-W47", kind: "weekly", periodKey: "2026-W47" }] } });
