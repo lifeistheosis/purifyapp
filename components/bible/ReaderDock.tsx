@@ -424,9 +424,10 @@ export function ReaderDock({
         className="md:hidden native-md-flex pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-center"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        {/* Centred in the bar, and where a long name takes a third line (Russian at 320: "1-е
-            Фессалоникийцам" and four more) the title hangs down from the bar's top, never up past it. */}
-        <div className="flex h-[52px] min-w-0 max-w-[calc(100%-8rem)] items-center-safe">
+        {/* Centred in the plates' own row, the same height and the same 2px down, so the name stands on one line with the
+            way back and the dots (2.1, N2: in a row of 52px it stood 8px above them). Where a long name takes a third line
+            (Russian at 320: "1-е Фессалоникийцам" and four more) the title hangs down from the row's top, never up past it. */}
+        <div className="flex h-[var(--plates-row-h)] min-w-0 max-w-[calc(100%-8rem)] items-center-safe pt-[2px]">
           <button
             type="button"
             aria-haspopup="dialog"
