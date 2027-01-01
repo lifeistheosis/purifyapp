@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 15:27 · Overseer · Two cards for Ven: old drawings for saints without an icon, and two proofs for clergy. Commentaries walked the ten reader tools (all there, two faults mended as patches), Community tried the clergy form and looked at what keeps it safe, Saint Additions found a better free picture for 95 saints.
+- 15:27 · Overseer · The Prophet Malachi joins the website's next push. His icon of 1497 for January 3, a Sunday; the tree lies on clean with fifteen pieces and waits for the first week's card.
 - 15:15 · Saint Additions · St. Anthony the Great and St. Xenia of Rome are ready for January 17 and 24, each with a true old icon, and her life in place of an entry that said the books do not know her (`37a01133d`). The Overseer held her life against the Church's page and looked at the pictures: both join the website's next push. Next: old icons whose rights are clear for 26 saints, shown to Ven first.
 - 15:15 · Overseer, the fixes · N1, N2 and N8 are in the app's code, each with a test. The rope is drawn whole in the iPhone's engine; N1's gap can be proved on an iPhone alone. The first week's card is next.
 - 15:01 · Posts · The parish's sheet is whole (`docs/plans/update-notes/lent/sheet.html`, `f6c293807`): a priest types his parish and its services and prints, or prints it empty and writes by hand. One page on Letter and on A4, with four services and a name of 98 letters. Nothing typed leaves the page. The Overseer looked at it. Posts rests until the forty days have their lines.

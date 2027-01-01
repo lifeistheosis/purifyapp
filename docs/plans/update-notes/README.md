@@ -38,7 +38,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 | N | In a few words | Whose | Stands at |
 |---|---|---|---|
-| 57 | One design system before the pages | Suggestions | Now |
+| 57 | One design system before the pages | Suggestions | On paper, January 1: every one of the 22 looks is eleven colors, each with one job (`system/system.md`). Its three screens are being drawn for his yes |
 | 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | Now |
 | 59 | Large text, contrast, screen readers | Suggestions, then everyone | Now |
 | 56 | Speed as on an older phone | The fixes make the measure; everyone uses it | Now |
@@ -56,9 +56,9 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
 | 70 | What the first steps give a reader | Suggestions | System |
 | 71 | Widgets | Suggestions | System |
-| 55 | Few, useful notifications | Admin | What is sent, and what is wrong: `admin/README.md`, 3. A switch for each kind and a quiet night: asked (`notify-switches`) |
-| 50 | The verse of the day, read alone | Commentaries | Now |
-| 60 to 69 | The ten reader tools, refined | Commentaries | Now: what each lacks |
+| 55 | Few, useful notifications | Admin | What is sent, and what is wrong: `admin/README.md`, 3. A switch for each kind and a quiet night: asked (`notify-switches`). "Everyone" leaves the panel with the website's next push (`admin/no-everyone.patch`) |
+| 50 | The verse of the day, read alone | Commentaries | It can be done for every verse we have, with nothing to record (`reader/verse-alone.md`). How the player looks: System |
+| 60 to 69 | The ten reader tools, refined | Commentaries | Walked on January 1: all ten are there, and most stop at the King James (`reader/README.md`). Two faults are mended as patches, for the fixes. A plain meaning for a word: his page, next |
 | 4, 23, 48 | The book and chapter picker, the reader's settings, the best reader | Commentaries | System |
 | 35 | A choice of voice | Commentaries | Now: what it takes |
 | 36, 37 | Ambience: looks, sounds, motion | Commentaries | System |
@@ -75,8 +75,8 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 10, 11, 40 | Settings, fewer pages, Security | Suggestions | System |
 | 12, 13 | The Florilegium and the journal | Suggestions | System |
 | 72 | The page of Purify Plus. No price or term changes | Suggestions | System |
-| 58 | Report, block and someone who looks, before posting grows | Updates, Community | Now |
-| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Now, then ask |
+| 58 | Report, block and someone who looks, before posting grows | Updates, Community | Looked at on January 1 (`community/safety/README.md`). Its first round wants two small tables: his typed yes |
+| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Tried on January 1 (`community/clergy/README.md`): two proofs for each rank, asked (`clergy-proof`). Then the drawing, the SQL and a line of the privacy page, one at a time |
 | 44, 47 | Community and a member's sheet, fast | Updates, Community | Now: the speed; then system |
 | 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
 | 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
@@ -84,7 +84,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
 | 81 | Report a translation, on the website alone | Admin | Planned on one page (`admin/report-a-translation.md`): asked (`report-translation`) |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
-| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Three saints of January are mended for the website's next push (`saints/patches.md`). Now old icons whose rights are clear for 26 saints, shown to him first; then the 65 without one, then the way through all of them |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); old drawings where no painted icon is free: asked (`saint-drawings`). Now old icons whose rights are clear for 26 saints, shown to him first; then the works, and the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | After 80 | Ask |
@@ -108,6 +108,8 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | Posts, with the stores' texts | "Available in 21 languages" is true of the menus alone. Say which languages have the Bible, and promise no prayers or library in the others | With 2.1's words |
 | Updates, with build 123 | Five minutes of his: the panel's test notification to his own Android phone. No record says that one was ever seen on Android (`admin/README.md`, 3) | With the build |
 | Updates, on the day of 2.1 | Its notification goes to "Update alerts" in the panel, never to "Everyone", which stands there first and reaches readers who asked for prayers alone | The day of 2.1 |
+| Updates, the fixes | On Android the keyboard comes with two short stops on every page with a box to write in: the stylesheet asks the window's height (`community/clergy/README.md`, part 1, row 11). A member's sheet jumps the first time it opens: Community brings the patch | After N22, N38 and N19 |
+| Updates, the fixes | The reader's two patches: a tap on a word opens its own verse, and only a word that opens something wears the line; a verse's Fathers open at one height (`reader/patches/`) | After the week's card |
 | Updates, for Lent | Build the forty days as a plan (`lib/plans/plans.ts`), not as a path: only a plan is counted, and the one number of May 10 needs it | January 31 |
 | Everyone | To meet Great Lent, 2.1 goes to the stores by March 5 | March 5 |
 

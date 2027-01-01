@@ -1,5 +1,5 @@
 diff --git a/data/seo/page-dates.json b/data/seo/page-dates.json
-index 03f31e73c..fba14ad3b 100644
+index 03f31e73c..3f5296904 100644
 --- a/data/seo/page-dates.json
 +++ b/data/seo/page-dates.json
 @@ -186,7 +186,7 @@
@@ -11,6 +11,15 @@ index 03f31e73c..fba14ad3b 100644
      "/saints/anthony-the-great/life-of-antony": ["ede0a19f5506", "2026-11-11"],
      "/saints/anthony-the-roman": ["f2f7d99b5107", "2026-11-11"],
      "/saints/antony-kauleas-of-constantinople": ["bd7a0d3cdde5", "2026-12-06"],
+@@ -673,7 +673,7 @@
+     "/saints/prophet-jeremiah/life-of-jeremiah": ["5550f2366929", "2026-12-12"],
+     "/saints/prophet-joel": ["3233b2e65477", "2026-12-13"],
+     "/saints/prophet-joel/life-of-joel": ["5be601179fad", "2026-12-12"],
+-    "/saints/prophet-malachi": ["114abc4bbfef", "2026-11-11"],
++    "/saints/prophet-malachi": ["51739a9107f4", "2027-01-01"],
+     "/saints/prophet-malachi/the-prophecy-of-malachi": ["418d7f90a368", "2026-12-12"],
+     "/saints/prophet-micah": ["36174a9c20bc", "2026-11-11"],
+     "/saints/prophet-micaiah": ["20142e0f7428", "2026-11-11"],
 @@ -698,7 +698,7 @@
      "/saints/savva-of-storozhevsk": ["85f00133e650", "2026-11-11"],
      "/saints/sebastian-and-companions": ["59793f221b12", "2026-11-11"],
