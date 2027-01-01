@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:19 · Admin · The notification switches are proved on the apps' own export too, 20 of 20, and two more patches are saved on the way: "Report a translation" and the languages in his panel, neither seen whole yet (af9d9ac09). Nothing for Ven now
+- 17:19 · Updates, the fixes · The member's sheet in Community goes up once and stays, on every tab; every card, link and row now answers a press; "page not found" has its room between the bars. Next the keyboard on Android
 - 17:15 · Overseer · A new edit, Ven's idea of 17:10 UTC: the Fathers, the councils, western and eastern art, his own voice and his song, the words as captions. The script is written with its sources, "They had names", 170 words, about 86 seconds (docs/plans/promo-edits/edit-10/SCRIPT.md), and is with him to change. Posts draws one sheet of stills; no video before his yes
 - 17:09 · Overseer · The website's update is proved whole with its last mend (tree ac6e6d5a58b6: 20,156 tests, types, lint, page dates, the apps in readers' hands, the build, every check yes), and I looked at the first week's card in it on three phone sizes: every face whole. It waits for its checker's word, then for Ven's "put it live"
 - 17:09 · Updates, the fixes · A press answers in the shape of what is pressed, with no grey box behind it (N19, 65162c123). Code and frames looked at by me; Android's own box can only be seen gone on his phone
