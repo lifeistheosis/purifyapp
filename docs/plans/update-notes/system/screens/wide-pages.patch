@@ -1,0 +1,80 @@
+diff --git a/app/system-pieces.css b/app/system-pieces.css
+index b338724..93cc74f 100644
+--- a/app/system-pieces.css
++++ b/app/system-pieces.css
+@@ -294,6 +294,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
+   border-bottom-color: transparent;
+  }
+ }
++/* A page wider than a phone's. A look takes the drawing's wide cut, as Dark does (FirstScreen.tsx, --sheet-wide): its dark side
++   is the page's own color there. In a light look that side would stand as a block. So an upright tablet keeps the phone's
++   cut, from edge to edge; and from 1024, where the words stand beside it, the wide one comes out of the page on every side. */
++@media (min-width: 768px) {
++ html:not([data-reading-mode="parchment"]) .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++}
++@media (min-width: 768px) and (max-width: 1023.98px) {
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic {
++  --sky: 34%;
++ }
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic .print::before {
++  -webkit-mask-position: 50% 48%;
++  mask-position: 50% 48%;
++ }
++}
++@media (min-width: 1024px) {
++ html[data-reading-mode="parchment"] .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 73%;
++  --round: radial-gradient(59% 78% at var(--middle) 48%, #000 66%, rgb(0 0 0 / 0.78) 76%, rgb(0 0 0 / 0.38) 87%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
++  --level: linear-gradient(to bottom, transparent 8%, rgb(0 0 0 / 0.26) 16%, rgb(0 0 0 / 0.7) 25%, #000 36%, #000 62%, rgb(0 0 0 / 0.72) 74%, rgb(0 0 0 / 0.28) 86%, transparent 97%);
++  -webkit-mask-image: var(--round), var(--level);
++  mask-image: var(--round), var(--level);
++  -webkit-mask-composite: source-in;
++  mask-composite: intersect;
++ }
++ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 82%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 27%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 33%;
++ }
++}
+ 
+ /* 8. A look, as a reader picks it: a piece of its own page, its sign whole, and its name on its own card. The one that is
+    worn has its name on its own accent, with a check: chosen is said the same way everywhere. */
+diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
+index 47a855d..fc02927 100644
+--- a/components/today/FirstScreen.tsx
++++ b/components/today/FirstScreen.tsx
+@@ -198,8 +198,10 @@ function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: bo
+   useIsoLayoutEffect(() => {
+     const el = img.current;
+     if (!picture || !el) return;
+-    print.current?.style.setProperty("--sheet", `url("${picture.src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`);
+     const across = (rtl ? picture.wideRtl : picture.wide) ?? picture.wide ?? null;
++    const sheet = (src: string) => `url("${src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`;
++    print.current?.style.setProperty("--sheet", sheet(picture.src));
++    print.current?.style.setProperty("--sheet-wide", sheet(across ?? picture.src));
+     if ((wide.current?.getAttribute("srcset") ?? null) !== across) {
+       if (across) wide.current?.setAttribute("srcset", across);
+       else wide.current?.removeAttribute("srcset");
+diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
+index e2bd7ce..29868e5 100644
+--- a/lib/today/firstPaint.ts
++++ b/lib/today/firstPaint.ts
+@@ -180,7 +180,7 @@ const SCRIPT = [
+   "var rtl=document.documentElement.dir==='rtl',img=q('picture'),come=function(){img.removeAttribute('data-coming')};",
+   "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
+   // Its print in a colored look: the same file, as the mask (components/ui/Print.tsx).
+-  "var S=q('print');if(S)S.setAttribute('style','--sheet:url('+P[0]+') '+(P[3]||'50% 30%')+' / cover no-repeat');",
++  "var S=q('print'),at=') '+(P[3]||'50% 30%')+' / cover no-repeat';if(S)S.setAttribute('style','--sheet:url('+P[0]+at+';--sheet-wide:url('+(P[rtl?2:1]||P[0])+at);",
+   "if(!img.complete){img.setAttribute('data-coming','');img.onload=come}",
+   "R.setAttribute('data-part',part);",
+   // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.

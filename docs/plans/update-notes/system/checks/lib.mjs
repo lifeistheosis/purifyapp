@@ -92,9 +92,9 @@ export function supabaseRef(dir = `${OUT}/_next/static/chunks`) {
 }
 let REF;
 
-/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null. */
+/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. */
 export async function openApp(b, to, o = {}) {
-  const { look = null, day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, reader = "1", lang = "en", store = {}, reduce = false, answers = {}, wait = 1800, letters = null } = o;
+  const { look = null, day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, reader = "1", lang = "en", store = {}, plus = true, reduce = false, answers = {}, wait = 1800, letters = null } = o;
   const now = Date.parse(`${day}T${time}:00-05:00`);
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: lang === "en" ? "en-US" : lang, timezoneId: "America/New_York", serviceWorkers: "block" });
   const asked = [], said = [];
@@ -107,7 +107,7 @@ export async function openApp(b, to, o = {}) {
     "/api/streak": { state: "ok", current: 4, best: 23, keptToday: false, lastKept: strip[5].date, saved: false, strip, today: strip[6].date },
     "/api/profile/patron-saint": { slug: PROFILE.patronSaint.slug },
     "/api/community/posts": { posts: posts(now), nextCursor: null, hasMore: false },
-    "/api/me/entitlement": { plus: true, pro: false, until: "2027-07-01T00:00:00Z" },
+    "/api/me/entitlement": plus ? { plus: true, pro: false, until: "2027-07-01T00:00:00Z" } : { plus: false, pro: false, until: null },
     ...answers,
   };
   const web = async (route) => {
@@ -131,7 +131,7 @@ export async function openApp(b, to, o = {}) {
     const one = (q.headers().accept ?? "").includes("vnd.pgrst.object");
     const rows = {
       "/rest/v1/profiles": [{ id: UID, display_name: NAME, avatar_url: PICTURE, has_password: true, handle: "catherine" }],
-      "/rest/v1/entitlements": [{ user_id: UID, is_supporter: false, plus_until: "2027-07-01T00:00:00Z", plus_source: "stripe", pro_until: null, auto_renew: true }],
+      "/rest/v1/entitlements": !plus ? [] : [{ user_id: UID, is_supporter: false, plus_until: "2027-07-01T00:00:00Z", plus_source: "stripe", pro_until: null, auto_renew: true }],
     }[u.pathname] ?? [];
     if (one) return rows[0] ? json(route, rows[0]) : json(route, { code: "PGRST116", message: "no rows", details: "", hint: null }, 406);
     return json(route, rows);

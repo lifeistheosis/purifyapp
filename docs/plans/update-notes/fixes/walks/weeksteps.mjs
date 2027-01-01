@@ -1,0 +1,1 @@
+export const WEEK_STEPS = { gospelJohn: "onboard.day1.gospelJohn.title", gospelsPlan: "onboard.day1.gospelsPlan.title", psalter: "discover.tile.psalter", maryOfEgypt: "onboard.week.maryOfEgypt", jesusPrayer: "onboard.day1.jesusPrayer.title", signOfCross: "onboard.day1.signOfCross.title" };

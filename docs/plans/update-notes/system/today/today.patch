@@ -1,0 +1,3072 @@
+diff --git a/app/system-pieces.css b/app/system-pieces.css
+index b33872479..93cc74fb1 100644
+--- a/app/system-pieces.css
++++ b/app/system-pieces.css
+@@ -294,6 +294,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
+   border-bottom-color: transparent;
+  }
+ }
++/* A page wider than a phone's. A look takes the drawing's wide cut, as Dark does (FirstScreen.tsx, --sheet-wide): its dark side
++   is the page's own color there. In a light look that side would stand as a block. So an upright tablet keeps the phone's
++   cut, from edge to edge; and from 1024, where the words stand beside it, the wide one comes out of the page on every side. */
++@media (min-width: 768px) {
++ html:not([data-reading-mode="parchment"]) .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++}
++@media (min-width: 768px) and (max-width: 1023.98px) {
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic {
++  --sky: 34%;
++ }
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic .print::before {
++  -webkit-mask-position: 50% 48%;
++  mask-position: 50% 48%;
++ }
++}
++@media (min-width: 1024px) {
++ html[data-reading-mode="parchment"] .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 73%;
++  --round: radial-gradient(59% 78% at var(--middle) 48%, #000 66%, rgb(0 0 0 / 0.78) 76%, rgb(0 0 0 / 0.38) 87%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
++  --level: linear-gradient(to bottom, transparent 8%, rgb(0 0 0 / 0.26) 16%, rgb(0 0 0 / 0.7) 25%, #000 36%, #000 62%, rgb(0 0 0 / 0.72) 74%, rgb(0 0 0 / 0.28) 86%, transparent 97%);
++  -webkit-mask-image: var(--round), var(--level);
++  mask-image: var(--round), var(--level);
++  -webkit-mask-composite: source-in;
++  mask-composite: intersect;
++ }
++ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 82%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 27%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 33%;
++ }
++}
+ 
+ /* 8. A look, as a reader picks it: a piece of its own page, its sign whole, and its name on its own card. The one that is
+    worn has its name on its own accent, with a check: chosen is said the same way everywhere. */
+diff --git a/components/citations/SourceLine.tsx b/components/citations/SourceLine.tsx
+index c9d29bb38..b5cc6c9eb 100644
+--- a/components/citations/SourceLine.tsx
++++ b/components/citations/SourceLine.tsx
+@@ -91,12 +91,11 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
+       data-cite={cite.kind}
+       lang={locale}
+       dir={textDir(locale)}
+-      className={cn("tap-press hit-44 inline-flex max-w-full items-start gap-1.5 text-paper/60 hover:text-paper", words, className)}
++      className={cn("tap-press hit-44 inline-block max-w-full text-paper/60 hover:text-paper", words, className)}
+     >
+-      <span className="min-w-0">
+-        <Words cite={cite} t={t} />
+-      </span>
+-      <ChevronRight size={14} className="mt-[3px] shrink-0 rtl:-scale-x-100" />
++      <Words cite={cite} t={t} />
++      {/* The arrow follows the last word, on whichever line that is, and never stands alone on one. */}
++      <span aria-hidden className="relative top-[0.05em] text-[1.5em] leading-[0]">{"\u00a0\u203a"}</span>
+     </Link>
+   );
+ }
+diff --git a/components/councils/CouncilWords.tsx b/components/councils/CouncilWords.tsx
+index 4af5a183a..6a6fdc4ed 100644
+--- a/components/councils/CouncilWords.tsx
++++ b/components/councils/CouncilWords.tsx
+@@ -59,7 +59,7 @@ export function CouncilWords({
+       <h2 id="council-words" className="font-sans text-caption font-semibold text-paper/55">
+         {t("study.heresies.inTheirWords")}
+       </h2>
+-      <blockquote lang="en" dir="ltr" className="mt-2.5 font-heading text-title-sm italic leading-[1.42] text-paper">
++      <blockquote lang="en" dir="ltr" className="mt-2.5 font-serif text-title-sm italic leading-[1.42] text-paper">
+         {`${OPEN}${text}${CLOSE}`}
+       </blockquote>
+       <SourceLine cite={shown} className="mt-2.5" />
+diff --git a/components/onboarding/WeekCard.tsx b/components/onboarding/WeekCard.tsx
+index 4d88d7bf9..26ed02173 100644
+--- a/components/onboarding/WeekCard.tsx
++++ b/components/onboarding/WeekCard.tsx
+@@ -33,6 +33,7 @@ export function WeekCard({
+   title,
+   line,
+   marks,
++  run,
+   action,
+   href,
+   onOpen,
+@@ -51,6 +52,8 @@ export function WeekCard({
+   line?: string | null;
+   /** How many of the seven are lit, up to today. None on a card that stands outside a week. */
+   marks?: number;
++  /** A count too long for marks, a fast's forty days: how much of its one line is filled, 0 to 1. */
++  run?: number;
+   action?: string;
+   href?: string;
+   onOpen?: () => void;
+@@ -88,6 +91,7 @@ export function WeekCard({
+             ))}
+           </span>
+         ) : null}
++        {run !== undefined ? <span aria-hidden className="week-card-marks week-card-run" style={{ "--run": `${Math.round(run * 100)}%` } as CSSProperties} /> : null}
+       </span>
+     </>
+   );
+@@ -111,7 +115,7 @@ export function WeekCard({
+           aria-label={t("onboard.nudge.dismiss")}
+           className="week-card-x tap-press"
+         >
+-          <Close size={14} />
++          <Close size={14} data-mock-allow="palette" data-mock-why="it stands on a dark round of its own over the picture, in every look" />
+         </button>
+       ) : null}
+     </div>
+diff --git a/components/streak/StreakFlame.tsx b/components/streak/StreakFlame.tsx
+index 2c56d8137..68b156b25 100644
+--- a/components/streak/StreakFlame.tsx
++++ b/components/streak/StreakFlame.tsx
+@@ -3,7 +3,7 @@
+ import { useId } from "react";
+ 
+ import { cn } from "@/lib/cn";
+-import { EMBER, FLAMES, PENDING_STOPS, fromFoot, type Stops } from "@/lib/streak/flames";
++import { EMBER, FLAMES, PENDING, fromFoot, type Stops } from "@/lib/streak/flames";
+ import type { TierLevel } from "@/lib/streak/tiers";
+ 
+ /**
+@@ -87,7 +87,7 @@ function Gradient({ id, stops }: { id: string; stops: Stops }) {
+   return (
+     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+       {stops.map(([offset, color]) => (
+-        <stop key={offset} offset={offset} stopColor={color} />
++        <stop key={offset} offset={offset} style={{ stopColor: color }} />
+       ))}
+     </linearGradient>
+   );
+@@ -144,14 +144,11 @@ export function StreakFlame({
+         focusable="false"
+         className={cn("shrink-0 overflow-visible", className)}
+       >
+-        <defs>
+-          <Gradient id={outer} stops={PENDING_STOPS} />
+-        </defs>
++        {/* Its own red, laid thin over what it stands on: dark red on a dark look, pale on a light one, where it read as a black drop. */}
+         <path
+           d={paint.outer}
+-          fill={`url(#${outer})`}
++          style={{ fill: PENDING }}
+           stroke="var(--color-streak)"
+-          strokeOpacity={0.75}
+           strokeWidth={stroke}
+           strokeLinejoin="round"
+         />
+diff --git a/components/streak/StreakSheet.tsx b/components/streak/StreakSheet.tsx
+index 7bcc48a4d..14f433bc0 100644
+--- a/components/streak/StreakSheet.tsx
++++ b/components/streak/StreakSheet.tsx
+@@ -1,19 +1,27 @@
+ "use client";
+ 
+ import Link from "next/link";
++import { useRouter } from "next/navigation";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
++import { useKeptToday } from "@/components/today/PrayNowCard";
+ import { Check } from "@/components/ui/icons/Check";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { readLastRead } from "@/lib/bible/lastRead";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
+ import { cn } from "@/lib/cn";
+ import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+-import { TIER_NAME, tierLadder, tierLevel, type LadderStep } from "@/lib/streak/tiers";
++import { READINGS_RULE, dayWalk, hrefOf, leadsOn, goToReading, startReadingsFlow } from "@/lib/readings/flow";
++import { FLAME_STEPS, flameOf, nextStep } from "@/lib/streak/steps";
+ import { useStreak, type StreakView } from "@/lib/streak/useStreak";
+-import { FlameStage, StreakFlame } from "./StreakFlame";
++import { firstReadings, ymdOf } from "@/lib/today/firstScreen";
++import { NEW_WORDS } from "@/lib/today/newWords";
++import { OPEN_STORY, storyOf, useStoryRead } from "@/lib/today/stories";
++import { StreakFlame, type FlameState } from "./StreakFlame";
+ import { WeekStrip } from "./WeekStrip";
+ 
++import "./streak-sheet.css";
++
+ /**
+  * Where "Pray" and "Read" go: the rule of the hour, and the chapter left open.
+  *
+@@ -29,164 +37,173 @@ export function keepDayLinks(): { pray: string; read: string } {
+   };
+ }
+ 
+-/** The big flame, in the streak's own design, and the count. */
++/** The flame, or as many candles as the streak carries, and the count. */
+ export function StreakHero({ view, size = 84 }: { view: StreakView; size?: number }) {
+   const { tn } = useTranslate();
+-  const state = view.current === 0 ? "out" : view.keptToday ? "lit" : "pending";
++  const state: FlameState = view.current === 0 ? "out" : view.keptToday ? "lit" : "pending";
++  const { flame, lights } = flameOf(view.current);
+   return (
+     <div className="flex flex-col items-center text-center">
+-      {/* The glow sits inside the stage's own box, so a sheet's scrolling
+-          body has nothing to cut (FlameStage). */}
+-      <FlameStage size={size} glow={state === "lit"}>
+-        <span className={cn("relative", view.atRisk && "streak-pulse", state === "out" && "text-paper")}>
+-          <StreakFlame size={size} state={state} tier={tierLevel(view.current)} flicker={state === "lit"} />
+-        </span>
+-      </FlameStage>
+-      {/* relative: the number and its label are drawn over the glow's lower
+-          edge, never under it. A streak that has lapsed shows no zero: the
+-          grey flame, and the line under it says how to begin again (2.1, the
++      <span className={cn("streak-lights", view.atRisk && "streak-pulse", state === "out" && "text-paper")} data-lights={lights}>
++        {Array.from({ length: lights }, (_, i) => (
++          <StreakFlame key={i} size={lights === 1 ? size : i === 1 && lights === 3 ? Math.round(size * 0.86) : Math.round(size * 0.7)} state={state} tier={flame} flicker={state === "lit"} />
++        ))}
++      </span>
++      {/* A streak that has lapsed shows no zero: the grey flame, and the line under it says how to begin again (2.1, the
+           fifty, 14, his yes of 2026-12-14). */}
+       {view.current > 0 ? (
+         <>
+-          <p className="relative mt-3 font-sans text-display-sm font-bold leading-none tabular-nums text-streak">{view.current}</p>
+-          <p className="relative mt-1.5 font-sans text-ui font-semibold text-paper">{tn("streak.daysInARow", view.current)}</p>
++          <p className="streak-count">{view.current}</p>
++          <p className="ui-text streak-days">{tn("streak.daysInARow", view.current)}</p>
+         </>
+       ) : null}
+     </div>
+   );
+ }
+ 
+-/**
+- * One flame on the way: lit once the streak has reached it, the next one
+- * with the days left and how far along the streak is, the ones after it
+- * dim, so the reader sees every design before it is theirs.
+- */
+-function Step({ step, first }: { step: LadderStep; first: boolean }) {
+-  const { t, tn } = useTranslate();
+-  const lit = step.state === "lit";
+-  const next = step.state === "next";
+-  const at = step.tier.at;
+-  const done = next && step.left !== null ? at - step.left : 0;
++/** How near the next step is: a mark for each day where there are few of them, one line where there are many. */
++function Nearer({ days }: { days: number }) {
++  const next = nextStep(days);
++  if (!next || days === 0) return null;
++  const all = next.to - next.from;
++  const on = days - next.from;
+   return (
+-    <li className={cn("flex items-center gap-3 px-4 py-3", !first && "border-t border-paper/[0.06]")}>
+-      <span
+-        aria-hidden
+-        className={cn("inline-flex w-7 shrink-0 justify-center", next && "opacity-60", step.state === "later" && "opacity-25")}
+-      >
+-        <StreakFlame size={30} tier={step.level} />
+-      </span>
+-      <div className="min-w-0 flex-1">
+-        <p
+-          className={cn(
+-            "font-sans text-ui font-semibold leading-tight",
+-            step.current ? "text-streak" : lit || next ? "text-paper" : "text-paper/45",
+-          )}
+-        >
+-          {t(TIER_NAME[step.tier.id])}
+-        </p>
+-        <p className={cn("mt-0.5 font-sans text-caption tabular-nums", lit || next ? "text-paper/55" : "text-paper/45")}>
+-          {tn("streak.days", at)}
+-          {step.current ? ` · ${t("streak.tierNow")}` : null}
+-        </p>
+-        {next ? (
+-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper/10" aria-hidden>
+-            <div className="h-full rounded-full bg-streak" style={{ width: `${Math.max(4, Math.round((done / at) * 100))}%` }} />
+-          </div>
+-        ) : null}
++    <div className="streak-next">
++      <div aria-hidden className="ui-track">
++        {all <= 20 ? (
++          Array.from({ length: all }, (_, i) => <i key={i} data-on={i < on || undefined} />)
++        ) : (
++          <i className="streak-run" style={{ "--run": `${Math.round((on / all) * 100)}%` } as React.CSSProperties} />
++        )}
+       </div>
+-      {lit ? (
+-        <span className="inline-flex shrink-0 text-streak">
+-          <Check size={18} strokeWidth={2.2} />
+-          <span className="sr-only">{t("streak.tierLit")}</span>
+-        </span>
+-      ) : next && step.left !== null ? (
+-        <p className="shrink-0 self-start pt-px font-sans text-caption font-semibold text-streak tabular-nums">
+-          {tn("streak.toGo", step.left)}
+-        </p>
+-      ) : null}
+-    </li>
++      <p className="ui-text">{NEW_WORDS.toStep(next.left, next.flame ? next.flame.the : String(next.to))}</p>
++    </div>
+   );
+ }
+ 
+-/** Every flame a streak grows through (lib/streak/tiers.ts), and the best run beside them. */
+-function FlameLadder({ current, best }: { current: number; best: number }) {
++/** Every flame a streak grows through, and the best run beside them. */
++function Flames({ current, best }: { current: number; best: number }) {
+   const { t, tn } = useTranslate();
+-  const steps = tierLadder(current);
++  const now = flameOf(current);
+   return (
+-    <section aria-labelledby="streak-flames" className="mt-7">
+-      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
+-        <h3 id="streak-flames" className="text-body leading-tight text-paper">
++    <section aria-labelledby="streak-flames" className="mt-8">
++      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
++        <h3 id="streak-flames" className="ui-heading">
+           {t("streak.tiersTitle")}
+         </h3>
+         {best > 0 ? (
+-          <p className="font-sans text-caption text-paper/50">
+-            {t("streak.bestLabel")}{" "}
+-            <span className="font-semibold text-paper/80 tabular-nums">{tn("streak.days", best)}</span>
++          <p className="ui-line">
++            {t("streak.bestLabel")} {tn("streak.days", best)}
+           </p>
+         ) : null}
+       </div>
+-      <ol className={INDEX_LIST_LOOK}>
+-        {steps.map((step, i) => (
+-          <Step key={step.tier.id} step={step} first={i === 0} />
+-        ))}
++      <ol className="ui-group streak-flames">
++        {FLAME_STEPS.map((f) => {
++          const lit = current >= f.at;
++          return (
++            <li key={f.id} className="ui-row" data-lit={lit || undefined}>
++              <span aria-hidden className="streak-small" data-lights={f.lights}>
++                {Array.from({ length: f.lights }, (_, i) => (
++                  <StreakFlame key={i} size={f.lights === 1 ? 30 : f.lights === 2 ? 22 : 18} tier={f.flame} />
++                ))}
++              </span>
++              <span className="ui-words">
++                {f.name}
++                <small>
++                  {tn("streak.days", f.at)}
++                  {current > 0 && f.id === now.id ? ` · ${t("streak.tierNow")}` : null}
++                </small>
++              </span>
++              {lit ? (
++                <span>
++                  <Check size={20} />
++                  <span className="sr-only">{t("streak.tierLit")}</span>
++                </span>
++              ) : null}
++            </li>
++          );
++        })}
+       </ol>
+-      {steps.every((s) => s.state === "lit") ? (
+-        <p className="mt-2.5 px-1 font-sans text-detail text-paper/60">{t("streak.allBadges")}</p>
+-      ) : null}
++      {current >= FLAME_STEPS[FLAME_STEPS.length - 1].at ? <p className="ui-line mt-3">{t("streak.allBadges")}</p> : null}
+     </section>
+   );
+ }
+ 
++/**
++ * The next thing of the day that is not done yet: the hour's prayer, which keeps the day; then the saint's story; then the
++ * Gospel. So the sheet always ends in one thing to do, and after the last of them it says the day is done.
++ */
++function useNext(onClose: () => void): { label: string; href: string; onClick: () => void } | null {
++  const router = useRouter();
++  const kept = useKeptToday();
++  const day = useChurchDay();
++  const story = storyOf(day?.headlineSaint?.slug);
++  const [read] = useStoryRead(story?.slug ?? null, day ? ymdOf(day.today) : "");
++  const rule = ruleIdForHour(new Date().getHours());
++  if (!kept(rule)) return { label: rule === "evening" ? NEW_WORDS.beginEvening : NEW_WORDS.beginMorning, href: `/prayers/${rule}`, onClick: onClose };
++  if (story && !read)
++    return {
++      label: NEW_WORDS.meetSaint(story.minutes),
++      href: "/",
++      onClick: () => {
++        onClose();
++        router.push("/");
++        window.setTimeout(() => window.dispatchEvent(new Event(OPEN_STORY)), 340);
++      },
++    };
++  const walk = day ? dayWalk(day) : [];
++  const at = day ? firstReadings(day).findIndex((r) => r.kind === "gospel") : -1;
++  if (walk[at] && !kept(READINGS_RULE))
++    return {
++      label: NEW_WORDS.readGospel,
++      href: hrefOf(walk[at]),
++      onClick: () => {
++        if (leadsOn(walk)) {
++          startReadingsFlow(walk);
++          goToReading(at);
++        }
++        onClose();
++      },
++    };
++  return null;
++}
++
+ export function StreakSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+   const { t } = useTranslate();
+-  const view = useStreak();
+-  const status = view.keptToday ? t("streak.keptToday") : view.current > 0 ? t("streak.notYet") : t("streak.start");
+-  const links = open && !view.keptToday ? keepDayLinks() : null;
+-
+   return (
+     <Sheet open={open} onClose={onClose} title={t("streak.title")} desktop openFull>
+-      <div className="pt-1">
+-        <StreakHero view={view} />
+-        <p
+-          className={cn(
+-            "mx-auto mt-3 max-w-[320px] text-center font-sans text-detail leading-snug",
+-            view.atRisk ? "font-semibold text-streak" : "text-paper/70",
+-          )}
+-        >
+-          {status}
+-        </p>
+-
+-        <WeekStrip strip={view.strip} className="mt-5" />
+-
+-        {links ? (
+-          <div className="mt-4 grid grid-cols-2 gap-2">
+-            <Link
+-              href={links.pray}
+-              onClick={onClose}
+-              className="inline-flex min-h-12 items-center justify-center rounded-pill bg-crimson px-4 font-sans text-ui font-semibold text-white"
+-            >
+-              {t("streak.pray")}
+-            </Link>
+-            <Link
+-              href={links.read}
+-              onClick={onClose}
+-              className="inline-flex min-h-12 items-center justify-center rounded-pill border border-paper/20 px-4 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+-            >
+-              {t("streak.read")}
+-            </Link>
+-          </div>
+-        ) : null}
+-
+-        <FlameLadder current={view.current} best={view.best} />
+-
+-        {view.signedIn ? null : (
+-          <p className="mt-5 text-center font-sans text-detail text-paper/60">
+-            <Link href="/signin?next=/" onClick={onClose} className="underline decoration-paper/30 underline-offset-2 hover:text-paper">
+-              {t("streak.signIn")}
+-            </Link>
+-          </p>
+-        )}
+-      </div>
++      {open ? <StreakBody onClose={onClose} /> : null}
+     </Sheet>
+   );
+ }
++
++function StreakBody({ onClose }: { onClose: () => void }) {
++  const { t, locale } = useTranslate();
++  const view = useStreak();
++  const next = useNext(onClose);
++  // A day a save held is named, so the reader knows why the flame still burns; how many saves there are is never said.
++  const held = view.strip.find((d) => d.state === "saved");
++  const weekday = (date: string) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
++  return (
++    <div className="streak-sheet">
++      <StreakHero view={view} />
++      <Nearer days={view.current} />
++      <WeekStrip strip={view.strip} className="mt-6" />
++      {held ? <p className="ui-line mt-2 text-center">{t("streak.daySaved", { day: weekday(held.date) })}</p> : null}
++      {next ? (
++        <Link href={next.href} onClick={next.onClick} className="ui-full tap-press mt-5 flex w-full">
++          {next.label}
++        </Link>
++      ) : null}
++      <p className="ui-line mt-3 text-center">{t(view.keptToday ? (next ? "streak.keptShort" : "streak.keptToday") : view.current > 0 ? "streak.notYet" : "streak.start")}</p>
++      <Flames current={view.current} best={view.best} />
++      {view.signedIn ? null : (
++        <p className="ui-line mt-5 text-center">
++          <Link href="/signin?next=/" onClick={onClose} className="hit-44">
++            {t("streak.signIn")}
++          </Link>
++        </p>
++      )}
++    </div>
++  );
++}
+diff --git a/components/streak/WeekStrip.tsx b/components/streak/WeekStrip.tsx
+index 6a62cf41e..f7f70859c 100644
+--- a/components/streak/WeekStrip.tsx
++++ b/components/streak/WeekStrip.tsx
+@@ -51,8 +51,8 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
+           <li
+             key={d.date}
+             className={cn(
+-              "flex flex-col items-center gap-1.5 rounded-xl py-2",
+-              last && "bg-paper/[0.05] ring-1 ring-inset ring-paper/10",
++              "flex flex-col items-center gap-1.5 rounded-[14px] py-2",
++              last && "bg-[var(--fill)]",
+             )}
+             aria-label={d.state === "missed" ? longDay(d.date) : t(LABEL[d.state], { day: longDay(d.date) })}
+           >
+diff --git a/components/streak/streak-sheet.css b/components/streak/streak-sheet.css
+new file mode 100644
+index 000000000..d540c9f5b
+--- /dev/null
++++ b/components/streak/streak-sheet.css
+@@ -0,0 +1,68 @@
++/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. */
++.streak-sheet {
++ padding-top: calc(var(--spacing) * 3);
++}
++/* The rows stand on the sheet itself, from edge to edge: no card on a card (system.md, "Sheet"). */
++.streak-flames {
++ margin-inline: calc(var(--spacing) * -5);
++ border-radius: 0;
++ background: none;
++}
++.streak-flames > .ui-row {
++ padding-inline: calc(var(--spacing) * 5);
++}
++.streak-lights {
++ display: flex;
++ align-items: flex-end;
++ gap: 2px;
++}
++.streak-count {
++ margin-top: 12px;
++ color: var(--red);
++ font-family: var(--font-sans);
++ font-size: 34px;
++ font-weight: 700;
++ font-variant-numeric: tabular-nums;
++ line-height: 1;
++}
++.streak-days {
++ margin-top: 4px;
++ font-weight: 600;
++}
++.streak-next {
++ display: grid;
++ gap: 10px;
++ margin: calc(var(--spacing) * 6) auto 0;
++ max-width: 300px;
++ text-align: center;
++}
++.streak-next .ui-track > i {
++ height: 6px;
++}
++.streak-next .ui-track > i[data-on] {
++ background: var(--red);
++}
++.streak-next .streak-run {
++ background: linear-gradient(to right, var(--red) var(--run), var(--line) var(--run));
++}
++:dir(rtl).streak-next .streak-run {
++ background: linear-gradient(to left, var(--red) var(--run), var(--line) var(--run));
++}
++.streak-small {
++ display: flex;
++ width: 44px;
++ align-items: flex-end;
++ justify-content: center;
++}
++.streak-small[data-lights="3"] {
++ gap: 0;
++}
++.streak-flames > li:not([data-lit]) > .streak-small {
++ opacity: 0.35;
++}
++.streak-flames > li:not([data-lit]) > .ui-words {
++ color: var(--quiet);
++}
++.streak-flames > li > span:last-child:not(.ui-words) {
++ color: var(--red);
++}
+diff --git a/components/today/FastPathCard.tsx b/components/today/FastPathCard.tsx
+new file mode 100644
+index 000000000..0122d1f2f
+--- /dev/null
++++ b/components/today/FastPathCard.tsx
+@@ -0,0 +1,36 @@
++"use client";
++
++// A fast's own days on Today (N34, N76): the day a reader on its path is on, or, in the week before the fast and through
++// it, the way to begin. It wears the first week's card, so the one card that asks is always the same card. The Nativity
++// Fast's path is the one the app has; Great Lent's forty days take this place from February 21 (docs/plans/update-notes/
++// lent/great-lent.md): its own label, "Day 12 of 40", the day's chapters, the same line.
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { WeekCard } from "@/components/onboarding/WeekCard";
++import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { useSpace } from "@/lib/onboarding/useSpace";
++import { WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
++import { NATIVITY_PATH } from "@/lib/reading/nativity";
++import { useNativityRow } from "@/lib/reading/useNativityRow";
++
++export function FastPathCard() {
++  const day = useChurchDay();
++  const { fastApplies } = useSpace();
++  const [style] = useCalendarStyleDefault();
++  const { t } = useTranslate();
++  const row = useNativityRow(day?.today ?? null, style);
++  if (!row || !fastApplies) return null;
++  const on = row.kind === "day" ? row : null;
++  return (
++    <WeekCard
++      state="waits"
++      picture={WEEK_PICTURES.fathersPath}
++      eyebrow={t("today.nativity.label")}
++      title={on ? t("today.nativity.day", { n: on.n, total: on.of }) : t("today.nativity.invite")}
++      action={t(on ? "reading.featured.read" : "today.prayNow.begin")}
++      run={on ? (on.n - 1) / on.of : undefined}
++      href={`/reading/paths/${NATIVITY_PATH}${on ? `#day-${on.n}` : ""}`}
++    />
++  );
++}
+diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
+index 47a855dc8..d488fdfc7 100644
+--- a/components/today/FirstScreen.tsx
++++ b/components/today/FirstScreen.tsx
+@@ -11,16 +11,18 @@
+ // never null: React lets a text it wrote be another by then, and throws the page away over one where it wrote none.
+ 
+ import Link from "next/link";
+-import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
++import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+ 
+ import { Reference } from "@/components/bible/Reference";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { useBarOverPicture } from "@/components/mobile/barOverPicture";
+ import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
+ import { SaintFace } from "@/components/today/SaintFace";
++import { SaintStory } from "@/components/today/SaintStory";
+ import { useKeptToday } from "@/components/today/PrayNowCard";
+ import { PictureCreditNote } from "@/components/saints/PictureCredit";
+-import { FacePlate } from "@/components/ui/CrossPlate";
++import { Cross } from "@/components/ui/icons/Cross";
++import { Play } from "@/components/ui/icons/Play";
+ import { localBookNames, referenceIn } from "@/lib/bible/books";
+ import type { ReadingRef } from "@/lib/calendar/orthodox";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+@@ -28,6 +30,7 @@ import { usePaschaReckoning } from "@/lib/calendar/useChurch";
+ import { useChurchDay, type ChurchDay } from "@/lib/calendar/useChurchDay";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { getLocale } from "@/lib/i18n/locales";
++import { readerTypeOf } from "@/lib/onboarding/readerType";
+ import { useSpace } from "@/lib/onboarding/useSpace";
+ import { isNativeClient } from "@/lib/platform/native";
+ import { todayRuleCard } from "@/lib/prayers/myRule";
+@@ -36,10 +39,14 @@ import { useHour } from "@/lib/prayers/useHour";
+ import { useMyRule } from "@/lib/prayers/useMyRule";
+ import { useNameDayToday } from "@/lib/profile/useNameDayToday";
+ import { dayWalk, goToReading, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
++import { listenParts, startListening } from "@/lib/readings/listen";
++import { useStreak } from "@/lib/streak/useStreak";
+ import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
+-import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
++import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+ import { hourPrayer, paschaCount } from "@/lib/today/greeting";
+-import { COVER_FACES, iconPoint, saintPicture } from "@/lib/today/saintFaces";
++import { saintPicture } from "@/lib/today/saintFaces";
++import { NEW_WORDS } from "@/lib/today/newWords";
++import { OPEN_STORY, doorOf, hookOf, keptOf, storyOf, useStoryRead } from "@/lib/today/stories";
+ import { useFirstName } from "@/lib/today/useFirstName";
+ import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
+ 
+@@ -73,6 +80,7 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
+   const kept = useKeptToday();
+   const name = useFirstName(!app);
+   const nameDay = useNameDayToday();
++  const { atRisk } = useStreak();
+   const screen = useRef<HTMLElement>(null);
+   const picture = useRef<HTMLDivElement>(null);
+   const line = useRef<HTMLParagraphElement>(null);
+@@ -167,6 +175,15 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
+                     <Dot />
+                     {t("shop.prayedToday")}
+                   </span>
++                  {/* From 6 pm with the day not kept: Begin is what keeps the flame, so it is said here, once (N21). */}
++                  {app && atRisk ? (
++                    <span data-flame="">
++                      <span data-dot="">
++                        <Dot />
++                      </span>
++                      {NEW_WORDS.keepsFlame}
++                    </span>
++                  ) : null}
+                 </span>
+               </p>
+             </div>
+@@ -198,8 +215,10 @@ function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: bo
+   useIsoLayoutEffect(() => {
+     const el = img.current;
+     if (!picture || !el) return;
+-    print.current?.style.setProperty("--sheet", `url("${picture.src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`);
+     const across = (rtl ? picture.wideRtl : picture.wide) ?? picture.wide ?? null;
++    const sheet = (src: string) => `url("${src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`;
++    print.current?.style.setProperty("--sheet", sheet(picture.src));
++    print.current?.style.setProperty("--sheet-wide", sheet(across ?? picture.src));
+     if ((wide.current?.getAttribute("srcset") ?? null) !== across) {
+       if (across) wide.current?.setAttribute("srcset", across);
+       else wide.current?.removeAttribute("srcset");
+@@ -234,7 +253,7 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
+   return (
+     <div data-f="day" data-held={waiting ? "" : undefined} className="tf-day" suppressHydrationWarning>
+       {saints.map(({ key, row }, i) => (
+-        <Saint key={key} saint={row} at={i} hidden={waiting} />
++        <Saint key={key} saint={row} at={i} hidden={waiting} day={day} />
+       ))}
+       {readings.map((r, i) => (
+         <Readings key={r.key} list={r.row} day={r.day} at={i} hidden={waiting} />
+@@ -245,39 +264,104 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
+ 
+ const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
+ 
+-function Saint({ saint, at, hidden }: { saint: FirstSaint; at: number; hidden: boolean }) {
++/**
++ * His place on Today (N33): his icon in a plate, his name, and under it the first line of his story, which opens over the
++ * screen. With no story written yet, the line is his title and the tap opens his page, as before; with no page, the name
++ * alone stands beside the cross. Once the story is read its ring is quiet, and what it left with the reader stands in the
++ * line's place for the rest of the day.
++ */
++function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidden: boolean; day: ChurchDay | null }) {
+   const { t } = useTranslate();
++  const { level, background } = useSpace();
+   const native = isNativeClient();
++  const plate = useRef<HTMLSpanElement>(null);
++  const [from, setFrom] = useState<DOMRect | null | undefined>(undefined);
+   const picture = saintPicture(saint.saint, native);
+-  const face = saint.saint ? COVER_FACES[saint.saint.slug] : undefined;
++  const story = storyOf(saint.saint?.slug);
++  const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
++  // The streak's sheet opens it too, when the day's prayer is done.
++  const told = story !== null && !hidden;
++  useEffect(() => {
++    if (!told) return;
++    const open = () => setFrom(plate.current?.getBoundingClientRect() ?? null);
++    window.addEventListener(OPEN_STORY, open);
++    return () => window.removeEventListener(OPEN_STORY, open);
++  }, [told]);
++  // His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt").
++  const title = saint.saint?.epithet?.split(" · ").find((part) => !saint.name.toLowerCase().includes(part.toLowerCase()));
++  const walk = day ? dayWalk(day) : [];
++  const gospel = day ? firstReadings(day).findIndex((r) => r.kind === "gospel") : -1;
+   return (
+-    <Link href={saint.href} data-saint={at} hidden={hidden} className="tf-saint" suppressHydrationWarning>
+-      {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
+-      <span className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}>
+-        <FacePlate size="disc" />
+-        {picture ? (
+-          <SaintFace
+-            picture={picture}
+-            // His face at the middle: of his cover, or of an icon it was found in by eye. Any other icon is a figure
+-            // whose head is near its top.
+-            {...(picture.kind === "cover" || iconPoint(picture.src) ? { centred: { cover: face ? ([face[0], face[1]] as const) : null } } : { zoom: 1.7 })}
+-            // Unseen rows ask for nothing; the website's comes at the size of the circle.
+-            lazy
+-            width={native ? undefined : 256}
+-            className="absolute inset-0"
+-          />
+-        ) : null}
+-        <PictureCreditNote src={picture?.src ?? null} />
+-      </span>
+-      <span className="tf-part">
+-        <span className="tf-label">{t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}</span>
+-        <span className="tf-white">
+-          <span lang="en" dir="ltr">
++    <>
++      <Link
++        href={saint.href}
++        data-saint={at}
++        data-story={story ? (read ? "read" : "new") : undefined}
++        hidden={hidden}
++        className="tf-saint tap-press"
++        onClick={
++          story
++            ? (e) => {
++                e.preventDefault();
++                setFrom(plate.current?.getBoundingClientRect() ?? null);
++              }
++            : undefined
++        }
++        suppressHydrationWarning
++      >
++        {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
++        <span className="tf-plate">
++          <span ref={plate} className="tf-icon" data-carry={picture && !story ? saint.saint?.iconUrl || undefined : undefined}>
++            <Cross size={44} aria-hidden className="tf-cross" />
++            {picture ? <SaintFace picture={picture} lazy width={native ? undefined : 256} className="absolute inset-0" /> : null}
++            <PictureCreditNote src={picture?.src ?? null} />
++          </span>
++        </span>
++        <span className="tf-tale">
++          <span className="tf-label">
++            {t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}
++            {story ? (
++              <>
++                <Dot />
++                {t("today.minRead", { count: story.minutes })}
++              </>
++            ) : null}
++          </span>
++          <span lang="en" dir="ltr" className="tf-name">
+             {saint.name}
+           </span>
++          {story || title ? (
++            <span lang="en" dir="ltr" className="tf-hook" data-said={read || undefined}>
++              {story ? (read ? keptOf(story) : hookOf(story)) : title}
++            </span>
++          ) : null}
+         </span>
+-      </span>
+-    </Link>
++      </Link>
++      {story && from !== undefined && picture ? (
++        <SaintStory
++          story={story}
++          picture={{ src: picture.src, avif: picture.kind === "cover" ? picture.avif : null }}
++          from={from}
++          door={doorOf(story.slug, readerTypeOf(level, background))}
++          next={
++            walk[gospel]
++              ? {
++                  label: NEW_WORDS.thenGospel,
++                  href: hrefOf(walk[gospel]),
++                  onClick: leadsOn(walk)
++                    ? () => {
++                        startReadingsFlow(walk);
++                        goToReading(gospel);
++                      }
++                    : undefined,
++                }
++              : null
++          }
++          onRead={markRead}
++          onClose={() => setFrom(undefined)}
++        />
++      ) : null}
++    </>
+   );
+ }
+ 
+@@ -288,6 +372,10 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+   const books = localBookNames(t);
+   // A tap on one begins the day's readings as one walk, at that one, as "Read all" does from the first.
+   const walk = dayWalk(day);
++  // The same passages read aloud, only the verses read today (lib/readings/listen.ts).
++  const parts = listenParts(walk, (item) => ({ title: referenceIn(item.label, item.places[0].book, books), artist: t(KIND[item.kind]) }));
++  // With no connection and the book not saved nothing can play: a line under the readings says so.
++  const [unheard, setUnheard] = useState(false);
+   return (
+     <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
+       {list.map((r, i) => (
+@@ -310,6 +398,21 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+           </span>
+         </Link>
+       ))}
++      {parts.length ? (
++        <button
++          type="button"
++          aria-label={t("readAloud.listen")}
++          onClick={() => void startListening(parts).then((came) => came !== "replaced" && setUnheard(came === "unheard"))}
++          className="tf-listen tap-press"
++        >
++          <Play size={16} className="translate-x-px" data-mock-allow="mirror" data-mock-why="a play mark points right in every language, as media controls do" />
++        </button>
++      ) : null}
++      {unheard ? (
++        <p role="status" className="tf-unheard">
++          {t("chants.needsConnection")}
++        </p>
++      ) : null}
+     </div>
+   );
+ }
+diff --git a/components/today/HistoryDayBand.tsx b/components/today/HistoryDayBand.tsx
+index 7661cc658..89532e308 100644
+--- a/components/today/HistoryDayBand.tsx
++++ b/components/today/HistoryDayBand.tsx
+@@ -29,7 +29,7 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+     <Link
+       href={`/history/${event.slug}`}
+       data-today-band="history"
+-      className="press-card relative block min-h-[124px] w-full overflow-hidden rounded-[18px] bg-night-deep text-start"
++      className="press-card relative block min-h-[168px] w-full overflow-hidden rounded-[22px] bg-night-deep text-start"
+     >
+       {picture ? (
+         <>
+@@ -49,10 +49,10 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+           <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
+         </>
+       ) : null}
+-      <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
+-        <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
+-        <span className="mt-0.5 block font-heading text-lede font-bold leading-tight text-paper">{event.title}</span>
+-        <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">
++      <span className={picture ? "relative block max-w-[60%] p-5" : "relative block p-5"}>
++        <span className="ui-line block">{t("study.history.onThisDay")}</span>
++        <span className="ui-heading mt-1 block">{event.title}</span>
++        <span className="ui-line mt-1 block">
+           {event.displayDate}
+           {kept ? ` ${t("study.commemoratedToday")}` : null}
+         </span>
+diff --git a/components/today/RememberCard.tsx b/components/today/RememberCard.tsx
+index b84cd7e36..3f43be1f8 100644
+--- a/components/today/RememberCard.tsx
++++ b/components/today/RememberCard.tsx
+@@ -58,25 +58,15 @@ import {
+   type RememberStep,
+ } from "@/lib/remember/schedule";
+ 
+-const noop = () => () => {};
+-
+-const PILL = "tap-press inline-flex h-11 items-center gap-1.5 rounded-pill px-[18px] font-sans text-ui font-semibold disabled:opacity-50";
+-// Rule 1 of the fifteen screens (1.9): Today holds one white button, the
+-// lead's Begin, so the card's answer is the quiet outlined button.
+-const SOLID = "border border-paper/22 bg-paper/[0.03] text-paper";
+-const QUIET = "border border-paper/20 text-paper";
++import "./learn-card.css";
+ 
+-// A blank: the word is there but unseen, so the line does not move when it
+-// is shown, over a line where it goes. Shown, it is white, with the
+-// motion switch on (lib/ui/motion.ts) as a fade.
+-const BLANK =
+-  "inline-block border-b-[1.5px] border-paper/70 leading-[1.15] motion-safe:transition-[color] motion-safe:duration-[var(--duration-base)] motion-safe:ease-[var(--ease-house)]";
++const noop = () => () => {};
+ 
+ export function RememberCard({ className }: { className?: string }) {
+   const { t } = useTranslate();
+   const plus = usePlusFeatures();
+   const upgrade = useUpgradeModal();
+-  const { list, store, saved } = useLearning();
++  const { list, store } = useLearning();
+   const learn = useLearnSheets();
+   // The schedule lives on the device: nothing is drawn until the page is.
+   const client = useSyncExternalStore(noop, () => true, () => false);
+@@ -160,8 +150,6 @@ export function RememberCard({ className }: { className?: string }) {
+         // A quote is the edition's English; a verse kept from a downloaded Bible, and the reader's own words, run as they are written.
+         textLang={due?.kind === "quote" ? "en" : due?.kind === "own" || kept ? null : "en"}
+         step={step}
+-        // "A verse you saved" only of a verse that is saved.
+-        plainLine={Boolean(due && !saved.has(due.key))}
+         failed={Boolean(fetched) && !text}
+         shown={shown}
+         back={back}
+@@ -210,7 +198,6 @@ export function RememberCardView({
+   onLocked,
+   badge,
+   className,
+-  plainLine = false,
+   onChange,
+   blanks,
+   finished,
+@@ -248,8 +235,6 @@ export function RememberCardView({
+   /** Beside the card's name: a mark the place showing it adds (the preview's Example). */
+   badge?: ReactNode;
+   className?: string;
+-  /** Said from memory, the line that names no saved verse (a quote, the reader's own words, a verse taken by its place). */
+-  plainLine?: boolean;
+   /** Opens the sheet that chooses what to learn; with none, there is no Change on the card (the Plus page's preview). */
+   onChange?: () => void;
+   /** The words a set names to blank (2.0, lib/remember/sets.ts); with none, the card's own rule. */
+@@ -259,6 +244,9 @@ export function RememberCardView({
+ }) {
+   const { t } = useTranslate();
+   const words = useMemo(() => (text ? stepWords(text, step, blanks) : []), [text, step, blanks]);
++  // A blank is a plate: a tap shows that one word, for a reader who only stopped at it.
++  const [given, setGiven] = useState<{ of: string | null; at: readonly number[] }>({ of: null, at: [] });
++  const open = given.of === text ? given.at : [];
+   // Keyboard focus stays in the card when the buttons under it change.
+   const rowRef = useRef<HTMLDivElement>(null);
+   const statusRef = useRef<HTMLParagraphElement>(null);
+@@ -270,167 +258,176 @@ export function RememberCardView({
+     if (!regain.current) return;
+     regain.current = false;
+     if (back) statusRef.current?.focus();
+-    // The first button of the face that is shown: the other keeps its room, inert.
+-    else rowRef.current?.querySelector<HTMLButtonElement>("button:not([inert] *)")?.focus();
++    else rowRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+   }, [back, shown]);
+ 
+   // Only when the buttons the reader is on are about to be replaced.
+   const holdFocus = () => {
+     regain.current = rowRef.current?.contains(document.activeElement) ?? false;
+   };
+-  const show = (open: boolean) => {
+-    holdFocus();
+-    onShow(open);
+-  };
+-  const reply = (answer: boolean) => {
+-    holdFocus();
+-    onReply(answer);
+-  };
+ 
+   return (
+-    <section
+-      aria-labelledby={titleId}
+-      className={cn("lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep px-5 pb-[18px] pt-[22px] text-center", className)}
+-    >
+-      <div className="relative">
+-        {/* On four dark looks the head's ink rises, to read over 4.5:1 on the
+-            card (.remember-head, app/globals.css). */}
+-        <p id={titleId} className="remember-head font-sans text-[13px] font-semibold text-paper/60">
+-          {title ?? t("remember.title")}
+-          <span className="text-paper/45"> · {t("plus.badge")}</span>
++    <section aria-labelledby={titleId} className={cn("learn ui-card", className)}>
++      <div className="learn-head">
++        <p id={titleId} className="ui-line">
++          {title ?? t("you.verse.learn")}
+           {badge}
+         </p>
++        {/* Which of the three steps this is: missing words, first letters, from memory. The line under the verse says it in words. */}
++        {text && !back && !finished ? (
++          <span aria-hidden className="ui-track learn-step">
++            {[1, 2, 3].map((n) => (
++              <i key={n} data-on={n <= step || undefined} />
++            ))}
++          </span>
++        ) : null}
++        {/* What is learned can be changed at any time (build 93 note 11). */}
++        {onChange && !back && !finished ? (
++          <button type="button" data-learn-change="" onClick={onChange} className="ui-line learn-change tap-press hit-44">
++            {t("learn.change")}
++          </button>
++        ) : null}
++      </div>
+ 
+-        {finished ? (
+-          // The finish (2.0; his rule of 2026-11-22, "a high quality smooth finish animation"): the set's
+-          // name rises into place, a short rule draws out from its middle, and the line comes in under it,
+-          // in the house's motion (.set-finish-*, app/globals.css). Motion off, it is all there at once.
+-          <div data-set-finish="" role="status" className="mt-2">
+-            <p lang="en" dir="ltr" className="set-finish-title font-heading text-[24px] font-bold leading-tight text-paper">
+-              {finished.title}
+-            </p>
+-            <span aria-hidden className="set-finish-rule mx-auto mt-3.5 block h-px w-10 bg-paper/40" />
+-            <p className="set-finish-line mt-3.5 font-serif text-[18px] leading-[1.62] text-paper/90">{t("learn.setKnown")}</p>
+-          </div>
+-        ) : back ? (
+-          <p ref={statusRef} tabIndex={-1} role="status" className="mt-3 flex items-center justify-center gap-2 font-sans text-ui text-paper/75 outline-none">
+-            {knew ? <Check size={16} className="check-draw shrink-0" /> : null}
+-            {back}
++      {finished ? (
++        // The finish (2.0; his rule of 2026-11-22, "a high quality smooth finish animation"): the set's
++        // name rises into place and the line comes in under it, in the house's motion (.set-finish-*,
++        // app/globals.css). Motion off, it is all there at once.
++        <div data-set-finish="" role="status">
++          <p lang="en" dir="ltr" className="set-finish-title ui-heading">
++            {finished.title}
+           </p>
+-        ) : (
+-          <>
+-            {href ? (
+-              <Link
+-                href={href}
+-                className="tap-press hit-44 mt-2 inline-block font-heading text-[24px] font-bold leading-tight text-paper"
+-                {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}
+-              >
+-                {reference}
+-              </Link>
+-            ) : (
+-              <p className="mt-2 font-heading text-[24px] font-bold leading-tight text-paper">{reference}</p>
+-            )}
++          <p className="set-finish-line ui-line mt-1">{t("learn.setKnown")}</p>
++        </div>
++      ) : back ? (
++        <p ref={statusRef} tabIndex={-1} role="status" className="learn-back">
++          {knew ? <Check size={20} className="check-draw shrink-0" /> : null}
++          {back}
++        </p>
++      ) : (
++        <>
++          {href ? (
++            <Link href={href} className="ui-heading tap-press hit-44 inline-block" {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}>
++              {reference}
++            </Link>
++          ) : (
++            <p className="ui-heading">{reference}</p>
++          )}
+ 
+-            {text ? (
+-              <>
+-                <p className="mt-2.5 font-serif text-[18px] leading-[1.62] text-paper/90" {...(textLang ? { lang: textLang, dir: textDir(textLang) } : { dir: "auto" })}>
+-                  <BlankedVerse words={words} shown={shown} blank={t("remember.blank")} firsts={step === 2} />
+-                </p>
+-                <p className="mt-2 font-sans text-caption text-paper/50">
+-                  {t(step === 3 ? (plainLine ? "remember.lineMemory" : "remember.line") : step === 2 ? "remember.lineFirst" : "remember.lineBlanks")}
+-                </p>
+-              </>
+-            ) : failed ? (
+-              <p className="mt-2 font-sans text-detail italic text-paper/50">{t("remember.offline")}</p>
+-            ) : (
+-              <div aria-hidden className="mt-3 space-y-3 pb-1">
+-                <Skeleton className="mx-auto h-5 w-full" weight="faint" />
+-                <Skeleton className="mx-auto h-5 w-2/3" weight="faint" />
+-              </div>
+-            )}
++          {text ? (
++            <>
++              <p className="learn-verse" {...(textLang ? { lang: textLang, dir: textDir(textLang) } : { dir: "auto" })}>
++                <BlankedVerse
++                  words={words}
++                  shown={shown}
++                  open={open}
++                  blank={t("remember.blank")}
++                  firsts={step === 2}
++                  onWord={(i) => (locked ? onLocked() : setGiven({ of: text, at: [...open, i] }))}
++                />
++              </p>
++              <p className="ui-line learn-hint">{t(step === 3 ? "remember.lineMemory" : step === 2 ? "remember.lineFirst" : "remember.lineBlanks")}</p>
++            </>
++          ) : failed ? (
++            <p className="ui-line mt-2">{t("remember.offline")}</p>
++          ) : (
++            <div aria-hidden className="mt-3 space-y-3 pb-1">
++              <Skeleton className="h-5 w-full" weight="faint" />
++              <Skeleton className="h-5 w-2/3" weight="faint" />
++            </div>
++          )}
+ 
+-            {/* What Show the words shows, said for a screen reader. */}
+-            <p aria-live="polite" className="sr-only">
+-              {shown ? words.filter((w) => w.blank).map((w) => w.word).join(", ") : ""}
+-            </p>
++          {/* What Show the words shows, said for a screen reader. */}
++          <p aria-live="polite" className="sr-only">
++            {shown ? words.filter((w) => w.blank).map((w) => w.word).join(", ") : ""}
++          </p>
+ 
+-            {text || !failed ? (
+-              <div ref={rowRef} className="mt-4 flex flex-wrap items-center justify-center gap-2">
+-                {locked ? (
+-                  <button type="button" disabled={!text} onClick={onLocked} className={cn(PILL, SOLID)}>
+-                    {t("remember.show")}
+-                    <PlusLock size={13} />
++          {/* One thing to do at a time: say it, then see it, then say how it went. */}
++          {text || !failed ? (
++            <div ref={rowRef} className="learn-acts">
++              {shown ? (
++                <>
++                  <button
++                    type="button"
++                    onClick={() => {
++                      holdFocus();
++                      onReply(false);
++                    }}
++                    className="ui-quiet tap-press"
++                  >
++                    {t("remember.notYet")}
+                   </button>
+-                ) : (
+-                  <>
+-                    {/* Show the words, and the two it turns into, Hide and Not yet,
+-                        share one place, as wide as the wider of the two: the row is
+-                        not centred again at the tap, so nothing moves under the
+-                        finger and I know it stays where it stood (1.9, the gate's tap
+-                        walk: Show the words moved 10px and Not yet came under the
+-                        finger). The face not shown keeps its room, unseen and inert. */}
+-                    <span data-remember-turn="" className="grid">
+-                      <span inert={shown} className={cn("col-start-1 row-start-1 flex", shown && "invisible")}>
+-                        <button type="button" disabled={!text} onClick={() => show(true)} className={cn(PILL, QUIET, "w-full justify-center")}>
+-                          {t("remember.show")}
+-                        </button>
+-                      </span>
+-                      <span inert={!shown} className={cn("col-start-1 row-start-1 flex gap-2", !shown && "invisible")}>
+-                        <button type="button" onClick={() => show(false)} className={cn(PILL, QUIET, "flex-auto justify-center")}>
+-                          {t("remember.hide")}
+-                        </button>
+-                        <button type="button" onClick={() => reply(false)} className={cn(PILL, QUIET, "flex-auto justify-center")}>
+-                          {t("remember.notYet")}
+-                        </button>
+-                      </span>
+-                    </span>
+-                    <button type="button" disabled={!text} onClick={() => reply(true)} className={cn(PILL, SOLID)}>
+-                      {t("remember.knew")}
+-                    </button>
+-                  </>
+-                )}
+-              </div>
+-            ) : null}
+-          </>
+-        )}
+-        {/* What is learned can be changed at any time (build 93 note 11). */}
+-        {onChange ? (
+-          <p className="mt-2">
+-            <button type="button" data-learn-change="" onClick={onChange} className="tap-press hit-44 inline-flex items-center font-sans text-caption font-semibold text-paper/60">
+-              {t("learn.change")}
+-            </button>
+-          </p>
+-        ) : null}
+-      </div>
++                  <button
++                    type="button"
++                    onClick={() => {
++                      holdFocus();
++                      onReply(true);
++                    }}
++                    className="ui-quiet tap-press"
++                  >
++                    <Check size={18} aria-hidden />
++                    {t("remember.knew")}
++                  </button>
++                </>
++              ) : (
++                <button
++                  type="button"
++                  disabled={!text}
++                  onClick={() => {
++                    if (locked) return onLocked();
++                    holdFocus();
++                    onShow(true);
++                  }}
++                  className="ui-quiet tap-press"
++                >
++                  {t("remember.show")}
++                  {locked ? <PlusLock size={14} /> : null}
++                </button>
++              )}
++            </div>
++          ) : null}
++        </>
++      )}
+     </section>
+   );
+ }
+ 
+ /**
+- * The verse with its blanks: each blanked word unseen over its line, white
+- * once shown. With `firsts` (1.9, the second step), each blank keeps
+- * its first letter in sight.
++ * The verse with its blanks. Each is a plate as wide as its word, so nothing moves when the word comes: with
++ * `firsts` (the second step) its first letter stands on it.
+  */
+-function BlankedVerse({ words, shown, blank, firsts = false }: { words: BlankedWord[]; shown: boolean; blank: string; firsts?: boolean }) {
++function BlankedVerse({
++  words,
++  shown,
++  open,
++  blank,
++  firsts = false,
++  onWord,
++}: {
++  words: BlankedWord[];
++  shown: boolean;
++  open: readonly number[];
++  blank: string;
++  firsts?: boolean;
++  onWord: (at: number) => void;
++}) {
+   return words.map((w, i) => (
+     <Fragment key={i}>
+       {i ? " " : null}
+       {w.blank ? (
+         <span className="whitespace-nowrap">
+           {w.lead}
+-          {firsts && !shown ? (
+-            <span className={BLANK}>
+-              {w.first}
+-              <span aria-hidden className="select-none text-transparent">
+-                {w.word.slice(w.first.length)}
+-              </span>
+-              <span className="sr-only">{blank}</span>
++          {shown || open.includes(i) ? (
++            <span className="learn-word" data-on="">
++              {w.word}
+             </span>
+           ) : (
+-            <span className={cn(BLANK, shown ? "text-paper" : "select-none text-transparent")}>
+-              <span aria-hidden={shown ? undefined : true}>{w.word}</span>
+-              {shown ? null : <span className="sr-only">{blank}</span>}
+-            </span>
++            <button type="button" aria-label={firsts ? `${w.first}, ${blank}` : blank} onClick={() => onWord(i)} className="learn-word hit-44">
++              <span aria-hidden>
++                {firsts ? <span className="learn-first">{w.first}</span> : null}
++                {firsts ? w.word.slice(w.first.length) : w.word}
++              </span>
++            </button>
+           )}
+           {w.tail}
+         </span>
+diff --git a/components/today/SaintStory.tsx b/components/today/SaintStory.tsx
+new file mode 100644
+index 000000000..8486878e4
+--- /dev/null
++++ b/components/today/SaintStory.tsx
+@@ -0,0 +1,202 @@
++"use client";
++
++// A saint's story, over the whole screen (N33; the system's "story", docs/plans/update-notes/system/system.md, 5): one
++// card at a time, thin tracks at the top, a tap goes on and a tap at the start side goes back. No clock drives it: a slow
++// reader is never hurried. His icon stands whole and his words under it, never over it. What the Lord, the saint and
++// Scripture say is in the book's letters, what is told in the app's own, so the eye sees what is quoted.
++
++import Link from "next/link";
++import { useEffect, useRef, useState, type MouseEvent } from "react";
++import { createPortal } from "react-dom";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { SayingPicture } from "@/components/today/TodaySayingCard";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { Close } from "@/components/ui/icons/Close";
++import { Share } from "@/components/ui/icons/Share";
++import { useAndroidBack } from "@/lib/platform/useAndroidBack";
++import { NEW_WORDS } from "@/lib/today/newWords";
++import { sayingWith } from "@/lib/today/saying";
++import { keptOf, type SaintStory as Story, type StoryDoor } from "@/lib/today/stories";
++import { useEscape } from "@/lib/ui/escape";
++import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
++import { useReducedMotion } from "@/lib/ui/motion";
++import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
++import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
++
++import "./story.css";
++
++/** His words, and what is told of him, apart. */
++function Voices({ text }: { text: string }) {
++  // Three dots stay with the word before them, at a line's end and never at its start.
++  return text.replaceAll(" ...", "\u00a0...").split(/(“[^”]*”)/).map((part, i) => (part.startsWith("“") ? <span key={i} className="story-said">{part}</span> : part));
++}
++
++export function SaintStory({
++  story,
++  picture,
++  from,
++  door,
++  next,
++  onRead,
++  onClose,
++}: {
++  story: Story;
++  picture: { src: string; avif: string | null };
++  /** Where his icon stood on Today: it grows out of its place. */
++  from: DOMRect | null;
++  door: StoryDoor;
++  /** What comes after his story: the day's Gospel. */
++  next: { label: string; href: string; onClick?: () => void } | null;
++  /** The last card was reached. */
++  onRead: () => void;
++  onClose: () => void;
++}) {
++  const { t } = useTranslate();
++  const [at, setAt] = useState(0);
++  const [making, setMaking] = useState(false);
++  const root = useRef<HTMLDivElement>(null);
++  const icon = useRef<HTMLSpanElement>(null);
++  const was = useRef<DOMRect | null>(from);
++  const still = useReducedMotion();
++  const last = story.cards.length - 1;
++  const card = story.cards[at];
++  // A card that is one quotation and nothing else stands alone: no icon, larger letters.
++  const alone = /^“[^”]*”$/.test(card.text);
++  const kind = at === 0 ? "cover" : at === last ? "end" : alone ? "alone" : "told";
++  // The words it leaves with the reader, whole and with their source, as the app's own checked saying has them.
++  const saying = sayingWith(story.slug, keptOf(story));
++  const go = (by: 1 | -1) => setAt((n) => Math.min(last, Math.max(0, n + by)));
++
++  useEscape(!making, onClose);
++  useAndroidBack(!making, onClose);
++  useEffect(() => {
++    const back = document.activeElement as HTMLElement | null;
++    setOverlayOpen(true);
++    lockBodyScroll();
++    root.current?.focus({ preventScroll: true });
++    return () => {
++      setOverlayOpen(false);
++      unlockBodyScroll();
++      back?.focus({ preventScroll: true });
++    };
++  }, []);
++  useEffect(() => {
++    if (at === last) onRead();
++  }, [at, last, onRead]);
++
++  // The keyboard: the arrows turn the cards, and Tab stays inside the story.
++  useEffect(() => {
++    const onKey = (e: KeyboardEvent) => {
++      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
++        const by = (e.key === "ArrowRight") === (document.documentElement.dir !== "rtl") ? 1 : -1;
++        setAt((n) => Math.min(last, Math.max(0, n + by)));
++      }
++      if (e.key === "Tab" && root.current) {
++        const stops = focusablesIn(root.current);
++        e.preventDefault();
++        stops[nextIndex(stops.length, stops.indexOf(document.activeElement as HTMLElement), e.shiftKey)]?.focus();
++      }
++    };
++    document.addEventListener("keydown", onKey);
++    return () => document.removeEventListener("keydown", onKey);
++  }, [last]);
++
++  // The icon goes from one place to its next in one movement: out of Today, and then to its smaller place.
++  useIsoLayoutEffect(() => {
++    const el = icon.current;
++    const now = el && el.offsetParent !== null ? el.getBoundingClientRect() : null;
++    const before = was.current;
++    was.current = now;
++    if (!el || !now || !before || still || (Math.abs(before.width - now.width) < 1 && Math.abs(before.top - now.top) < 1)) return;
++    el.animate(
++      [{ transformOrigin: "0 0", transform: `translate(${before.left - now.left}px, ${before.top - now.top}px) scale(${before.width / now.width})` }, { transformOrigin: "0 0", transform: "none" }],
++      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
++    );
++  }, [at, still]);
++
++  const tap = (e: MouseEvent<HTMLElement>) => {
++    if ((e.target as Element).closest("a, button")) return;
++    const box = e.currentTarget.getBoundingClientRect();
++    const share = (e.clientX - box.left) / box.width;
++    go((document.documentElement.dir === "rtl" ? 1 - share : share) < 0.3 ? -1 : 1);
++  };
++
++  return createPortal(
++    <div
++      ref={root}
++      role="dialog"
++      aria-modal="true"
++      aria-label={story.cards[0].title}
++      tabIndex={-1}
++      data-card={kind}
++      className="story"
++    >
++      <div className="story-top">
++        <div role="img" aria-label={`${at + 1} / ${story.cards.length}`} className="ui-track">
++          {story.cards.map((_, i) => (
++            <i key={i} data-on={i <= at || undefined} />
++          ))}
++        </div>
++        <button type="button" aria-label={t("common.close")} onClick={onClose} className="ui-icon story-close">
++          <Close size={22} />
++        </button>
++      </div>
++      {/* The stage answers a tap anywhere, as every story does; the two buttons after it say the same to a keyboard and a screen reader. */}
++      <div role="presentation" className="story-stage" onClick={tap}>
++        <span ref={icon} className="story-icon">
++          <picture>
++            {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
++            <img src={picture.src} alt={kind === "cover" ? NEW_WORDS.storyIcon(story.cards[0].title ?? "") : ""} decoding="async" />
++          </picture>
++        </span>
++        <div key={at} aria-live="polite" lang="en" dir="ltr" className="story-words">
++          {card.title ? <h2 className="story-title">{card.title}</h2> : null}
++          {card.day ? <p className="story-quiet">{card.day}</p> : null}
++          <p className="story-text">
++            <Voices text={card.text} />
++          </p>
++          {card.gloss ? <p className="story-quiet">{card.gloss}</p> : null}
++        </div>
++      </div>
++      <div className="story-foot">
++        {kind === "cover" ? <p className="story-quiet">{NEW_WORDS.tap}</p> : null}
++        {kind === "end" ? (
++          <>
++            <Link href={door.href} onClick={onClose} className="ui-full tap-press">
++              {door.label}
++            </Link>
++            <div className="story-after">
++              {next ? (
++                <Link
++                  href={next.href}
++                  onClick={() => {
++                    next.onClick?.();
++                    onClose();
++                  }}
++                  className="story-next tap-press"
++                >
++                  {next.label}
++                  <ChevronRight size={17} aria-hidden className="rtl:-scale-x-100" />
++                </Link>
++              ) : null}
++              {saying ? (
++                <button type="button" aria-label={t("today.verse.shareAsPicture")} aria-haspopup="dialog" onClick={() => setMaking(true)} className="ui-icon story-share">
++                  <Share size={21} />
++                </button>
++              ) : null}
++            </div>
++          </>
++        ) : null}
++        <button type="button" onClick={() => go(-1)} disabled={at === 0} className="story-step">
++          {t("common.back")}
++        </button>
++        <button type="button" onClick={() => go(1)} disabled={at === last} className="story-step">
++          {t("common.next")}
++        </button>
++      </div>
++      {making && saying ? <SayingPicture saying={saying} onClose={() => setMaking(false)} /> : null}
++    </div>,
++    document.body,
++  );
++}
+diff --git a/components/today/SpeakerBand.tsx b/components/today/SpeakerBand.tsx
+index ed9e64454..c0aafd008 100644
+--- a/components/today/SpeakerBand.tsx
++++ b/components/today/SpeakerBand.tsx
+@@ -17,7 +17,7 @@ import { FacePortrait } from "./FacePortrait";
+ import { ShareMark } from "./SaintWindow";
+ 
+ /** Words this long are set a step smaller, as his window set them, so a long saying does not make a tower of the band. */
+-export const LONG_WORDS = 180;
++export const LONG_WORDS = 90;
+ 
+ type Props = {
+   /** "Today's Saint", "From the Desert Fathers". */
+@@ -30,6 +30,8 @@ type Props = {
+   who?: string | null;
+   /** The line every quotation wears, opening the words where they stand. */
+   cite: ShownCite | null;
++  /** Where `who` opens, for a verse, whose name is its place. */
++  whoHref?: string;
+   /** His face, or null for the cross. */
+   face: QuoteFace | null;
+   /** Share as a picture. */
+@@ -60,13 +62,15 @@ type Props = {
+  * ground: the soft light behind the words and round the cross came off in 2.1
+  * ("No spotlight, no glow", .claude/rules/design.md).
+  */
+-export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, shareMark, ...attributes }: Props) {
++export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, onShare, shareMark, ...attributes }: Props) {
+   const { t, locale } = useTranslate();
+   // His picture could not be had at all: the band takes its form for no face.
+   const [faceless, setFaceless] = useState(false);
+   const shown = face && !faceless ? face : null;
+   const side = shown ? standsOn(shown.looks, getLocale(locale).dir === "rtl") : null;
+   const long = words.length > LONG_WORDS;
++  // The place is the link, and the printed edition stands there: here the line says whose, which work and where in it.
++  const source: ShownCite | null = cite?.kind === "father" ? { ...cite, edition: undefined } : (cite ?? null);
+ 
+   return (
+     <article
+@@ -77,7 +81,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+       // mirror check of scripts/mock-check.mjs is told why it does not turn.
+       data-mock-allow="mirror"
+       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
+-      className="today-band relative isolate rounded-[18px] bg-night-deep text-start"
++      className="today-band relative isolate rounded-[22px] bg-night-deep text-start"
+       style={side ? { minHeight: BAND_PORTRAIT.minHeight } : undefined}
+     >
+       {shown && side ? (
+@@ -94,19 +98,19 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+         />
+       ) : null}
+ 
+-      <div className={cn(side === "right" ? "mr-auto w-[58%] pb-4 pl-4 pr-3 pt-3.5" : side === "left" ? "ml-auto w-[55%] pb-4 pl-1 pr-4 pt-3.5" : "px-4 pb-[17px] pt-4")}>
++      <div className={cn(side === "right" ? "mr-auto w-[60%] py-5 pl-5 pr-3" : side === "left" ? "ml-auto w-[57%] py-5 pl-1 pr-5" : "p-5")}>
+         {side ? (
+-          <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
++          <span className="ui-line block">{eyebrow}</span>
+         ) : (
+           <span className="flex items-center gap-[9px] pe-10">
+             <span aria-hidden data-band-cross="" className="inline-flex text-paper">
+               <Cross size={20} />
+             </span>
+-            <span className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
++            <span className="ui-line">{eyebrow}</span>
+           </span>
+         )}
+         {name ? (
+-          <Link href={name.href} lang="en" dir="ltr" className="today-band-link -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px] font-heading text-lede font-bold leading-tight text-paper">
++          <Link href={name.href} lang="en" dir="ltr" className="today-band-link ui-heading -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px]">
+             {name.text}
+           </Link>
+         ) : null}
+@@ -114,8 +118,8 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+           lang="en" dir="ltr"
+           data-band-words=""
+           className={cn(
+-            "font-heading italic font-medium text-paper/90",
+-            long ? "text-[15px] leading-[1.42]" : "text-[16px] leading-[1.44]",
++            "font-serif text-paper",
++            long ? "text-[17px] leading-[1.45]" : "text-[20px] leading-[1.4]",
+             side ? "mt-2" : "mt-2.5 pe-5",
+           )}
+         >
+@@ -124,11 +128,18 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+         {who ? (
+           // The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it
+           // ran from right to left and a screen reader read it as Arabic (the app walk, on a day of St Antony's).
+-          <p lang="en" dir="ltr" className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">
+-            {who}
++          <p lang="en" dir="ltr" className="mt-3 font-sans text-[15px] font-semibold leading-[1.35] text-paper">
++            {whoHref ? (
++              <Link href={whoHref} className="tap-press hit-44 relative z-[1] inline-block">
++                {who}
++                <span aria-hidden className="relative top-[0.05em] text-[1.5em] font-normal leading-[0] text-paper/60">{"\u00a0\u203a"}</span>
++              </Link>
++            ) : (
++              who
++            )}
+           </p>
+         ) : null}
+-        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[13px]", side === "left" && "pr-8")} /> : null}
++        {source ? <SourceLine cite={source} className={cn("relative z-[1] text-[13px]", who ? "mt-0.5" : "mt-3", side === "left" && "pr-8")} /> : null}
+       </div>
+ 
+       <button
+diff --git a/components/today/TodayMobileV3.tsx b/components/today/TodayMobileV3.tsx
+index 565dbe567..1de3e0539 100644
+--- a/components/today/TodayMobileV3.tsx
++++ b/components/today/TodayMobileV3.tsx
+@@ -1,20 +1,17 @@
+ import { MobileHeader } from "@/components/mobile/MobileHeader";
+ import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
+ import { VerseOfDayCard } from "./VerseOfDayCard";
+-import { PrayRail } from "./PrayNowCard";
+-import { ChurchTodayRail } from "./ChurchTodayRail";
+ import { RememberCard } from "./RememberCard";
+-import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
++import { WordCard } from "./WordCard";
++import { FastPathCard } from "./FastPathCard";
+ import { FirstScreen } from "./FirstScreen";
+ import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
+ import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
+-import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
+ import { CatechismCard } from "@/components/catechism/CatechismCard";
+ import { WidgetTipCard } from "@/components/widget/WidgetTip";
+ import { FirstLiturgyReminder } from "./FirstLiturgyReminder";
+ import { NameDayCard } from "./NameDayCard";
+ import { TodayDiptychs } from "@/components/prayers/TodayDiptychs";
+-import { T } from "@/components/i18n/T";
+ 
+ /**
+  * Mobile-only Today shell (v6.10 rework; Beta 2.3 i18n pass; 1.7 layout).
+@@ -64,24 +61,19 @@ export function TodayMobileV3() {
+             rest of the page no longer plays. */}
+         <div className="cascade cascade-tight cascade-rise px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
+ 
+-          {/* A new reader's step for today, right under the readings while one is up. */}
+-          <div className="mt-4">
++          {/* One card that asks, never two: a new reader's step for today; else the day of a fast's path; else the account and
++              the reminders after a first step; else one question for a reader who skipped them; else what Plus is. The
++              first that stands is the only one shown. Each decides for itself and renders nothing otherwise, so the page holds no gap. */}
++          <div className="one-ask">
+             <FirstStepsNudge />
++            <FastPathCard />
++            <KeepCard />
++            <SecondChanceCard />
++            <PlusIntroCard />
+           </div>
+ 
+-          {/* The streak stands at the top right of the bar (2.0, his word of
+-              2026-12-05), so its rope leaves Today (each thing once) and keeps
+-              the You tab. From 6 pm, a streak going and today not kept, the
+-              evening card still asks for the day. It waits while the Day 1
+-              card shows (his pick B of round 6, "Day 1 alone"). */}
+-          <StreakAtRisk className="mt-4" waitsForDayOne />
+-
+-          {/* The roads (1.9, off for readers: lib/onboarding/flags.ts). After
+-              a first step, the account and the reminders in one offer; and
+-              for a reader who skipped the questions, one of them, a day on. */}
+-          <KeepCard className="mt-4" />
+-          <SecondChanceCard className="mt-4" />
+-          <PlusIntroCard className="mt-4" />
++          {/* The streak is the flame in the bar; from 6 pm, with the day not kept, the line under Begin says what Begin
++              keeps (N21). Its evening card stood here. */}
+ 
+           {/* Your name day (1.8): the patron's icon, name and words, on that
+               day only, above the day's word because it is the reader's. */}
+@@ -99,7 +91,7 @@ export function TodayMobileV3() {
+               block and displaces it. That sheet portals to <body> now, so this
+               is defence in depth: kept because the card is the obvious place
+               for the next inline overlay, and the failure is silent. */}
+-          <div className="rise-none mt-4">
++          <div className="rise-none my-9">
+             <VerseOfDayCard />
+           </div>
+ 
+@@ -115,31 +107,11 @@ export function TodayMobileV3() {
+           <FirstLiturgyReminder className="mt-4" />
+           <CatechismCard className="mt-4" />
+ 
+-          {/* Pray (1.8, his pick B of round 13, "The hour, large"): the hour's
+-              prayer as one card, then the rest of the day's rule and the
+-              Prayer Rope Anthem as small tiles. */}
+-          <PrayRail className="mt-8" />
+-
+-          {/* The "Explore" grid stood here: four tiles to /prayers, /bible,
+-              /saints and /calendar. Two were the same href as a tab 200px
+-              below it and the other two lit the Discover tab, so it restated
+-              the tab bar and called Bible "Scripture" while the tab said
+-              "Bible". The tab bar is the navigation. */}
+-
+-          {/* The Church today (1.8, his pick B of round 12, "Bands"): the
+-              saint with his face, the fast as marks, the readings over a
+-              manuscript, then the rest of the day as rows. */}
+-          <p className="mt-8 mb-3 font-sans text-caption text-paper/55">
+-            <T k="today.churchToday" />
+-          </p>
+-          <ChurchTodayRail said />
+-
+-          {/* A saved verse to say from memory, once a day (1.7, Plus). */}
+-          <RememberCard className="mt-6" />
+-
+-          {/* A line from the reader's own florilegium, one a day in turn
+-              (1.9). Nothing while they have gathered nothing. */}
+-          <FlorilegiumLineCard className="mt-4" />
++          {/* A verse to say from memory (1.7, Plus), and one word of a Father: from the reader's own Florilegium where they
++              have gathered any. "Pray" and "The Church today" stood here (N34): the hour's prayer is Begin and the rest are
++              one tap away in Prayers; the saint, the fast and the readings stand on the first screen, once. */}
++          <RememberCard className="mt-4" />
++          <WordCard className="mt-4" />
+ 
+           {/* The widget tip: once, in a shell that has a widget, after a
+               reader's second day. Under the Church's day because that is what
+diff --git a/components/today/TodaySayingCard.tsx b/components/today/TodaySayingCard.tsx
+index 28510783d..c16944b93 100644
+--- a/components/today/TodaySayingCard.tsx
++++ b/components/today/TodaySayingCard.tsx
+@@ -53,17 +53,10 @@ import { exported } from "@/lib/errors/exported";
+ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
+ 
+ export function TodaySayingCard({ saying }: { saying: Saying }) {
+-  const { t, locale } = useTranslate();
++  const { t } = useTranslate();
+   const [making, setMaking] = useState(false);
+   const line = saying.shown ?? staticShown(saying.cite);
+   const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);
+-  // The same objects while the saying is the same: the sheet draws its preview again when they change.
+-  const words = useMemo(() => ({ text: saying.text, reference: saying.attribution, lang: "en" }), [saying]);
+-  const quote = useMemo(
+-    () => (making ? sayingQuote(saying, { head: t("today.sayingEyebrow"), face, lang: locale }) : undefined),
+-    [making, saying, face, t, locale],
+-  );
+-  const work = line && (line.kind === "father" || line.kind === "text") ? line.work : null;
+   return (
+     <>
+       <SpeakerBand
+@@ -77,18 +70,30 @@ export function TodaySayingCard({ saying }: { saying: Saying }) {
+         onShare={() => setMaking(true)}
+         shareMark="data-saying-share"
+       />
+-      {making ? (
+-        <PictureSheet
+-          open={making}
+-          onClose={() => setMaking(false)}
+-          words={words}
+-          title={saying.attribution}
+-          name={saying.attribution}
+-          caption={work ? `${saying.attribution}\n${work}` : saying.attribution}
+-          referenceLabel={saying.attribution}
+-          quote={quote}
+-        />
+-      ) : null}
++      {making ? <SayingPicture saying={saying} onClose={() => setMaking(false)} /> : null}
+     </>
+   );
+ }
++
++/** A saying as a picture: from its band here, and from the end of his story (components/today/SaintStory.tsx). */
++export function SayingPicture({ saying, onClose }: { saying: Saying; onClose: () => void }) {
++  const { t, locale } = useTranslate();
++  const line = saying.shown ?? staticShown(saying.cite);
++  const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);
++  // The same objects while the saying is the same: the sheet draws its preview again when they change.
++  const words = useMemo(() => ({ text: saying.text, reference: saying.attribution, lang: "en" }), [saying]);
++  const quote = useMemo(() => sayingQuote(saying, { head: t("today.sayingEyebrow"), face, lang: locale }), [saying, face, t, locale]);
++  const work = line && (line.kind === "father" || line.kind === "text") ? line.work : null;
++  return (
++    <PictureSheet
++      open
++      onClose={onClose}
++      words={words}
++      title={saying.attribution}
++      name={saying.attribution}
++      caption={work ? `${saying.attribution}\n${work}` : saying.attribution}
++      referenceLabel={saying.attribution}
++      quote={quote}
++    />
++  );
++}
+diff --git a/components/today/VerseCardActions.tsx b/components/today/VerseCardActions.tsx
+index 803cfd8d0..e92698647 100644
+--- a/components/today/VerseCardActions.tsx
++++ b/components/today/VerseCardActions.tsx
+@@ -9,7 +9,6 @@ import { Pause } from "@/components/ui/icons/Pause";
+ import { Play } from "@/components/ui/icons/Play";
+ import { Share } from "@/components/ui/icons/Share";
+ import { Sheet } from "@/components/ui/Sheet";
+-import { cn } from "@/lib/cn";
+ import { shareLink } from "@/lib/site";
+ import { copyText as putOnClipboard } from "@/lib/ui/copyText";
+ import { softTick } from "@/lib/ui/softTick";
+@@ -27,10 +26,6 @@ import { exported } from "@/lib/errors/exported";
+  */
+ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
+ 
+-/** A round action, as the owner's pick B of round 10 draws them: a ring on a breath of white. */
+-const ROUND =
+-  "tap-press grid h-11 w-11 place-items-center rounded-full border bg-paper/[0.04] text-paper motion-safe:transition-colors hover:bg-paper/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+-
+ /**
+  * The Verse of the Day's actions (1.8, the owner's pick B of round 10, "The
+  * light"): three round buttons under the verse, in the middle.
+@@ -59,7 +54,6 @@ export function VerseCardActions({
+   verse,
+   translated,
+   listen,
+-  moreBeside = false,
+ }: {
+   refLabel: string;
+   href: string;
+@@ -82,12 +76,6 @@ export function VerseCardActions({
+    * it is; and the words the card shows, so a part of a verse is heard as shown.
+    */
+   listen?: { title: string; by: string; shown?: string | null };
+-  /**
+-   * The card's other ways (···) beside its three round actions, as one group, not pinned to the card's far edge
+-   * (2.1, designs-2: the overseer's fix in his yes of 2026-12-18). The website's Today asks for it; the phone's
+-   * Today tab keeps its own until he says.
+-   */
+-  moreBeside?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const router = useRouter();
+@@ -241,15 +229,9 @@ export function VerseCardActions({
+ 
+   return (
+     <>
+-      <div className="relative mt-4 flex items-center justify-center gap-3.5">
+-        <button
+-          type="button"
+-          onClick={toggleFav}
+-          aria-pressed={fav}
+-          aria-label={t("common.save")}
+-          className={cn(ROUND, fav ? "reader-lit border-paper/45" : "border-paper/15")}
+-        >
+-          <Heart size={19} filled={fav} />
++      <div className="vod-acts">
++        <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={t("common.save")} className="ui-icon vod-act tap-press">
++          <Heart size={20} filled={fav} />
+         </button>
+         {heard.available ? (
+           <button
+@@ -261,17 +243,18 @@ export function VerseCardActions({
+                 if (!heardIt) say("chants.needsConnection");
+               });
+             }}
++            aria-pressed={heard.playing}
+             aria-label={heard.playing ? t("readAloud.pause") : t("readAloud.listen")}
+-            className={cn(ROUND, heard.playing ? "reader-lit border-paper/45" : "border-paper/15")}
++            className="ui-icon vod-act tap-press"
+           >
+             {/* The triangle's weight sits left of its box: a pixel right centres
+                 it. It points right in every language, as media controls do, so
+                 the pixel stays right in Arabic too. */}
+             {heard.playing ? (
+-              <Pause size={17} />
++              <Pause size={18} />
+             ) : (
+               <Play
+-                size={17}
++                size={18}
+                 className="translate-x-px"
+                 data-mock-allow="mirror"
+                 data-mock-why="a play mark points right in every language, as media controls do; its pixel centres it by eye"
+@@ -286,30 +269,18 @@ export function VerseCardActions({
+             setPicture(true);
+           }}
+           aria-label={t("common.share")}
+-          className={cn(ROUND, "border-paper/15")}
++          className="ui-icon vod-act tap-press"
+         >
+-          <Share size={19} />
++          <Share size={20} />
+         </button>
+         {/* The card's other ways, beside the three: the chapter, a copy, a link. */}
+-        <button
+-          type="button"
+-          onClick={() => setMore(true)}
+-          aria-label={t("today.verse.moreActions")}
+-          className={cn(
+-            "hit-44 grid h-9 w-9 place-items-center rounded-full text-paper/50 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
+-            !moreBeside && "absolute end-0 top-1/2 -translate-y-1/2",
+-          )}
+-        >
+-          <More size={18} />
++        <button type="button" onClick={() => setMore(true)} aria-label={t("today.verse.moreActions")} className="ui-icon vod-act tap-press">
++          <More size={20} />
+         </button>
+-        {toast && (
+-          <div
+-            role="status"
+-            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper px-3 py-1 font-sans text-caption font-semibold text-night shadow-lg"
+-          >
+-            {toast}
+-          </div>
+-        )}
++        {/* What was just done, said at the row's end: nothing covers the verse. */}
++        <p role="status" className="ui-line vod-done">
++          {toast}
++        </p>
+       </div>
+ 
+       {/* Sheet portals to <body>, holds the overlay flag across the whole
+diff --git a/components/today/VerseOfDayView.tsx b/components/today/VerseOfDayView.tsx
+index 0ce033cc2..3d2cea88b 100644
+--- a/components/today/VerseOfDayView.tsx
++++ b/components/today/VerseOfDayView.tsx
+@@ -15,6 +15,8 @@ import {
+   type VerseOfDayEntry,
+ } from "@/lib/today/verseOfDay.types";
+ import { VerseCardActions } from "./VerseCardActions";
++
++import "./verse-card.css";
+ import { T } from "@/components/i18n/T";
+ import { textDir } from "@/lib/i18n/textDir";
+ 
+@@ -42,12 +44,11 @@ const KIND_KEY = { gospel: "bible.kindGospelLong", epistle: "bible.kindEpistleLo
+ export function VerseOfDayView({
+   table: bundled,
+   headingId,
+-  moreBeside = false,
+ }: {
+   table: Record<string, VerseOfDayEntry>;
+   /** See VerseOfDayCard: promotes the label to a named `<h2>`. */
+   headingId?: string;
+-  /** See VerseCardActions: the card's ··· beside its three actions. */
++  /** Kept for the website's Today: the ··· stands beside the others everywhere now. */
+   moreBeside?: boolean;
+ }) {
+   // In the apps, the days a content pack carries stand in front of the
+@@ -85,75 +86,70 @@ export function VerseOfDayView({
+   const verseLang = translated ? translated.language : vod?.text ? "en" : undefined;
+ 
+   return (
+-    <article className="relative px-1 pb-2 pt-4 text-center">
+-      <div className="relative">
+-        <span aria-hidden className="inline-flex text-paper">
+-          <Cross size={24} />
++    <article className="vod">
++      {/* The inline font is not a style preference: globals.css sets
++          h1..h6 to Lora 700 UNLAYERED, which beats any font-* utility,
++          so an <h2 className="font-sans"> would still render as bold
++          Lora and this small label would change face the moment it
++          became a heading. */}
++      <Label id={headingId} style={headingId ? { fontFamily: "var(--font-sans)", fontWeight: 400 } : undefined} className="ui-line vod-label">
++        <span aria-hidden className="vod-cross">
++          <Cross size={20} />
+         </span>
+-        {/* The inline font is not a style preference: globals.css sets
+-            h1..h6 to Lora 700 UNLAYERED, which beats any font-* utility,
+-            so an <h2 className="font-sans"> would still render as bold
+-            Lora and this small label would change face the moment it
+-            became a heading. */}
+-        <Label
+-          id={headingId}
+-          style={headingId ? { fontFamily: "var(--font-sans)", fontWeight: 600 } : undefined}
+-          className="mt-2 font-sans text-[13px] font-semibold leading-snug text-paper/55"
+-        >
++        <span>
+           <T k="today.verseOfDay" />
+           {kind ? ` · ${kind}` : null}
+-        </Label>
++        </span>
++      </Label>
+ 
+-        {/* The verse whole and its reference open the chapter. */}
+-        <Link href={vod?.href ?? "/bible"} className="tap-press mt-3 block">
+-          <p lang={verseLang} dir={textDir(verseLang)} className="font-serif text-[21px] font-medium leading-[1.45] text-paper">
+-            {translated ? translated.text : vod?.text ?? (
+-              <span className="text-paper/45 italic">
+-                <T k="today.loadingVerse" />
+-              </span>
+-            )}
+-          </p>
+-          {/* The book in the reader's language, as the day's readings are,
+-              then which Bible the words are from (1.8), more quietly. */}
+-          <p className="mt-2.5 font-sans text-detail font-semibold text-paper/60">
+-            {vod ? <Reference>{referenceIn(vod.label, vod.book, books)}</Reference> : " "}
+-            {vod ? <span className="font-normal text-paper/45">{edition}</span> : null}
+-          </p>
+-        </Link>
++      {/* The verse whole and its reference open the chapter. */}
++      <Link href={vod?.href ?? "/bible"} className="vod-open tap-press">
++        <p lang={verseLang} dir={textDir(verseLang)} className="vod-verse">
++          {translated ? translated.text : vod?.text ?? (
++            <span className="ui-line">
++              <T k="today.loadingVerse" />
++            </span>
++          )}
++        </p>
++        {/* The book in the reader's language, as the day's readings are,
++            then which Bible the words are from (1.8), more quietly. */}
++        <p className="ui-line">
++          {vod ? (
++            <span className="vod-place">
++              <Reference>{referenceIn(vod.label, vod.book, books)}</Reference>
++            </span>
++          ) : (
++            " "
++          )}
++          {vod ? edition : null}
++        </p>
++      </Link>
+ 
+-        {/* The label sits outside the link, so a tap on it is never a tap
+-            into the chapter. */}
+-        {machine && (
+-          <div lang={machine.language} dir={textDir(machine.language)} className="mt-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+-            <p className="font-sans text-caption leading-snug text-paper/60">
+-              {translated ? machine.note : machine.original}
+-            </p>
+-            <button
+-              type="button"
+-              onClick={() => setEnglish((open) => !open)}
+-              className="hit-44 -my-2 py-2 font-sans text-caption font-semibold text-paper/80 underline decoration-paper/30 underline-offset-4 hover:text-paper"
+-            >
+-              {english ? machine.showTranslation : machine.showOriginal}
+-            </button>
+-          </div>
+-        )}
++      {/* The label sits outside the link, so a tap on it is never a tap
++          into the chapter. */}
++      {machine && (
++        <div lang={machine.language} dir={textDir(machine.language)} className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
++          <p className="ui-line">{translated ? machine.note : machine.original}</p>
++          <button type="button" onClick={() => setEnglish((open) => !open)} className="hit-44 -my-2 py-2 font-sans text-detail font-semibold text-paper">
++            {english ? machine.showTranslation : machine.showOriginal}
++          </button>
++        </div>
++      )}
+ 
+-        {vod && (
+-          <VerseCardActions
+-            refLabel={vod.label}
+-            href={vod.href}
+-            shareText={vod.text ?? vod.label}
+-            shareUrl={vod.href}
+-            book={vod.book}
+-            bookName={vod.bookName}
+-            chapter={vod.chapter}
+-            verse={vod.verse}
+-            translated={translated ?? undefined}
+-            moreBeside={moreBeside}
+-            listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
+-          />
+-        )}
+-      </div>
++      {vod && (
++        <VerseCardActions
++          refLabel={vod.label}
++          href={vod.href}
++          shareText={vod.text ?? vod.label}
++          shareUrl={vod.href}
++          book={vod.book}
++          bookName={vod.bookName}
++          chapter={vod.chapter}
++          verse={vod.verse}
++          translated={translated ?? undefined}
++          listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
++        />
++      )}
+     </article>
+   );
+ }
+diff --git a/components/today/WordCard.tsx b/components/today/WordCard.tsx
+new file mode 100644
+index 000000000..75e0b4dfc
+--- /dev/null
++++ b/components/today/WordCard.tsx
+@@ -0,0 +1,77 @@
++"use client";
++
++// One word at the page's foot, once a day, in the look he picked for a Father's words ("the face beside the word",
++// October 31, 2026: components/today/SpeakerBand.tsx). A line of the reader's own Florilegium where they have gathered any
++// (N5: it was a grey box with no face, no source line and no way to share it); on the few days an event of the Church's
++// history falls on, that event; else a saying of the Desert Fathers. Never a word of the day's own saint: his face and his
++// name stand at the head of the page already, and what he said belongs to his story.
++
++import { useMemo, useState } from "react";
++
++import { HistoryDayBand } from "@/components/today/HistoryDayBand";
++import { SpeakerBand } from "@/components/today/SpeakerBand";
++import { TodaySayingCard } from "@/components/today/TodaySayingCard";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { openedByTap } from "@/components/ui/openedByTap";
++import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import type { ShownCite } from "@/lib/citations/cite";
++import { exported } from "@/lib/errors/exported";
++import { useFlorilegia } from "@/lib/florilegium/florilegium";
++import { gatheringHref, lineHref } from "@/lib/florilegium/href";
++import { lineForDay } from "@/lib/florilegium/todayLine";
++import { todaysHistoryEvent } from "@/lib/history/onThisDay";
++import { isNativeClient } from "@/lib/platform/native";
++import { todayKey } from "@/lib/rhythm/dayKey";
++import { quoteFace } from "@/lib/today/saintFaces";
++import { sayingForDay } from "@/lib/today/saying";
++
++const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
++
++export function WordCard({ className }: { className?: string }) {
++  const day = useChurchDay();
++  const [style] = useCalendarStyleDefault();
++  const { florilegia } = useFlorilegia();
++  if (!day) return null;
++  const line = lineForDay(florilegia, todayKey(day.today));
++  const event = line ? null : todaysHistoryEvent(day.today, style);
++  const today = day.headlineSaint?.slug;
++  const saying = [0, 1, 2].map((n) => sayingForDay(new Date(day.today.getTime() + n * 86_400_000))).find((s) => s && (!today || s.speaker !== today));
++  return (
++    <div className={className}>
++      {line ? <GatheredBand line={line} /> : event ? <HistoryDayBand event={event} /> : saying ? <TodaySayingCard saying={saying} /> : null}
++    </div>
++  );
++}
++
++/** A line the reader gathered: its gathering's name opens the gathering, its source opens the words where they stand. */
++function GatheredBand({ line }: { line: NonNullable<ReturnType<typeof lineForDay>> }) {
++  const { t } = useTranslate();
++  const [making, setMaking] = useState(false);
++  const { item, florilegium, fromStarter } = line;
++  const father = item.kind === "scripture" ? null : item;
++  const by = item.kind === "scripture" ? item.reference : item.author;
++  const href = lineHref(item);
++  const cite: ShownCite | null = father && father.work && href ? { kind: "father", href, author: father.author, work: father.work, place: "" } : null;
++  // The same objects while the line is the same: the sheet draws its preview again when they change.
++  const face = useMemo(() => (father?.saintSlug ? quoteFace({ slug: father.saintSlug }, isNativeClient()) : null), [father]);
++  const words = useMemo(() => ({ text: item.text, reference: by, ...(father?.work ? { note: father.work } : {}) }), [item, by, father]);
++  return (
++    <>
++      <SpeakerBand
++        data-florilegium-line={fromStarter ? "starter" : "own"}
++        eyebrow={t(fromStarter ? "study.florilegium.title" : "community.yourFlorilegium")}
++        name={{ text: florilegium.title, href: gatheringHref(florilegium.id) }}
++        words={item.text}
++        who={cite ? null : by}
++        whoHref={item.kind === "scripture" ? (href ?? undefined) : undefined}
++        cite={cite}
++        face={face}
++        onShare={() => setMaking(true)}
++        shareMark="data-saying-share"
++      />
++      {item.note ? <p className="ui-line mt-2 px-4">{item.note}</p> : null}
++      {making ? <PictureSheet open={making} onClose={() => setMaking(false)} words={words} title={by} name={by} caption={father?.work ? `${by}\n${father.work}` : by} referenceLabel={by} /> : null}
++    </>
++  );
++}
+diff --git a/components/today/first-screen.css b/components/today/first-screen.css
+index 27de87b57..d2535386f 100644
+--- a/components/today/first-screen.css
++++ b/components/today/first-screen.css
+@@ -101,6 +101,16 @@
+   mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+  }
+ }
++/* A phone on its side: the bar is solid there and the picture low, so the monk is held lower, whole under the bar. */
++@media (min-width: 768px) and (max-width: 1023.98px) and (max-height: 480px) {
++ .tf[data-app][data-part="morning"] .tf-pic img {
++  object-position: 50% 16%;
++ }
++ .tf[data-app][data-part="morning"] .tf-pic .print::before {
++  -webkit-mask-position: 50% 16%;
++  mask-position: 50% 16%;
++ }
++}
+ @supports not (-webkit-touch-callout: none) {
+  @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) {
+   .tf[data-app]:not([data-part="feast"]) .tf-pic {
+@@ -220,30 +230,75 @@
+ }
+ .tf-day {
+  display: grid;
+- gap: 1.25rem;
+- padding: 1.75rem var(--edge) 0;
++ gap: 1.5rem;
++ padding: 2rem var(--edge) 0;
+ }
+ /* The row's place, until the reader's day is known: the saint's face and one line of readings. */
+ .tf-day[data-held] {
+- min-height: calc(56px + 1.25rem + 44px + 1.75rem);
++ min-height: calc(150px + 1.5rem + 44px + 2rem);
+ }
++/* His icon in a plate, four wide by five tall, and beside it his name and the first line of his story. */
+ .tf-saint {
+- display: flex;
++ display: grid;
++ grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+- gap: 0.875rem;
++ gap: calc(var(--spacing) * 5);
+  min-width: 0;
+ }
+-.tf-face {
++.tf-plate {
++ width: 120px;
++}
++.tf-icon {
+  position: relative;
+- flex: none;
+- width: 56px;
+- height: 56px;
++ display: grid;
++ aspect-ratio: 4 / 5;
++ place-items: center;
+  overflow: hidden;
+- border-radius: 999px;
++ border-radius: 14px;
++ background: var(--fill);
+ }
+-.tf-face img {
+- width: 100%;
+- height: 100%;
++/* Where he has no picture yet, the cross stands for him, on a flat plate. */
++.tf-cross {
++ color: var(--quiet);
++}
++/* A story not read yet wears the accent's thin ring, as every story does; once read, the hairline's. */
++.tf-saint[data-story] .tf-plate {
++ border-radius: 19px;
++ padding: 5px;
++ box-shadow: inset 0 0 0 2px var(--accent);
++}
++.tf-saint[data-story="read"] .tf-plate {
++ box-shadow: inset 0 0 0 1px var(--line);
++}
++.tf-tale {
++ display: grid;
++ gap: 3px;
++ min-width: 0;
++}
++.tf-name {
++ font-size: 22px;
++ font-weight: 600;
++ line-height: 1.2;
++ letter-spacing: -0.015em;
++ color: var(--color-paper);
++}
++.tf-hook {
++ margin-top: 3px;
++ font-size: 17px;
++ line-height: 1.4;
++ color: var(--color-paper);
++ text-wrap: pretty;
++}
++.tf-hook[data-said] {
++ font-family: var(--font-serif);
++}
++/* His name and his story are English in every language: where the page reads from the right they still stand beside him. */
++[dir="rtl"] .tf-tale > [dir="ltr"] {
++ text-align: right;
++}
++.tf-saint:not([data-story]) .tf-hook {
++ font-size: 15px;
++ color: var(--soft);
+ }
+ .tf-part {
+  display: grid;
+@@ -257,13 +312,41 @@
+  align-items: flex-start;
+  gap: 1rem;
+ }
+-.tf-readings > * {
+- flex: 0 0 calc(50% - 0.5rem);
++.tf-readings > a {
++ flex: 1 1 0;
+  min-width: min-content;
+ }
++/* Under the readings, when Listen had nothing it could play. */
++.tf .tf-unheard {
++ flex: 1 0 100%;
++ margin-top: calc(var(--spacing) * -2);
++ color: var(--quiet);
++ font-size: 15px;
++ line-height: 1.35;
++}
++.tf-listen {
++ display: grid;
++ flex: none;
++ width: 44px;
++ height: 44px;
++ place-items: center;
++ border-radius: 999px;
++ background: var(--fill);
++ color: var(--ink);
++}
+ 
+ /* ── A computer ── */
+ @media (min-width: 1024px) {
++ /* The words stand beside the picture here: what Begin keeps has a line of its own, so it never runs over it. */
++ .tf [data-flame] {
++  display: block;
++ }
++ .tf [data-flame]::first-letter {
++  text-transform: uppercase;
++ }
++ .tf [data-flame] > [data-dot] {
++  display: none;
++ }
+  .tf[data-app] {
+   --edge: calc(50% - 420px);
+  }
+@@ -429,3 +512,22 @@ html[data-reading-mode="parchment"] .tf {
+   color: revert-layer;
+  }
+ }
++
++/* One card that asks, never two (../TodayMobileV3.tsx): the first that stands is the one shown. */
++.one-ask {
++ margin-top: calc(var(--spacing) * 5);
++}
++/* A count too long for marks: one line, filled as far as the reader has come. */
++.week-card-run {
++ width: 100%;
++ height: 3px;
++ border-radius: 9px;
++ background: linear-gradient(to right, var(--accent) var(--run), var(--line) var(--run));
++}
++[dir="rtl"] .week-card-run {
++ background: linear-gradient(to left, var(--accent) var(--run), var(--line) var(--run));
++}
++.one-ask:empty,
++.one-ask > :not(:first-child) {
++ display: none;
++}
+diff --git a/components/today/learn-card.css b/components/today/learn-card.css
+new file mode 100644
+index 000000000..2ccf3728e
+--- /dev/null
++++ b/components/today/learn-card.css
+@@ -0,0 +1,70 @@
++/* A verse to learn by heart: components/today/RememberCard.tsx. */
++.learn-head {
++ display: flex;
++ align-items: center;
++ gap: 12px;
++ margin-bottom: 4px;
++}
++.learn-step {
++ flex: none;
++ width: 52px;
++}
++.learn-change {
++ margin-inline-start: auto;
++ font-weight: 600;
++ color: var(--ink);
++}
++.learn-verse {
++ margin-top: 10px;
++ color: var(--ink);
++ font-family: var(--font-serif);
++ font-size: 20px;
++ line-height: 1.75;
++ text-wrap: pretty;
++}
++/* A line with blanks is a finger high, so a tap never takes the word over it or under it. */
++.learn-verse:has(.learn-word) {
++ line-height: 2.2;
++}
++/* A blank is a plate as wide as its word. Shown, the word stands on its plate, so nothing moves. */
++.learn-word {
++ display: inline-block;
++ border-radius: 8px;
++ padding: 1px 6px;
++ margin-inline: -1px;
++ background: var(--fill);
++ color: transparent;
++ font: inherit;
++ line-height: 1.35;
++}
++.learn-word[data-on],
++.learn-first {
++ color: var(--ink);
++}
++.learn-hint {
++ margin-top: 10px;
++}
++.learn-acts {
++ display: flex;
++ gap: calc(var(--spacing) * 2);
++ margin-top: calc(var(--spacing) * 4);
++}
++/* On a page wider than a phone's a button is as wide as on a phone. */
++@media (min-width: 640px) {
++ .learn-acts {
++  max-width: 24rem;
++ }
++}
++.learn-acts > * {
++ flex: 1;
++}
++.learn-back {
++ display: flex;
++ align-items: center;
++ gap: 10px;
++ color: var(--ink);
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.35;
++ outline: none;
++}
+diff --git a/components/today/story.css b/components/today/story.css
+new file mode 100644
+index 000000000..6da82535f
+--- /dev/null
++++ b/components/today/story.css
+@@ -0,0 +1,243 @@
++/*
++ * A saint's story, over the whole screen: components/today/SaintStory.tsx. His icon stands large in one place on every
++ * card, as wide as the words under it, and only the words change, so the eye never has to look for them; where the words
++ * are one quotation alone, the icon goes and they stand by themselves. Sizes, sides and colors are the system's
++ * (docs/plans/update-notes/system/system.md).
++ */
++.story {
++ --side: calc(var(--spacing) * 5);
++ --wide: calc(min(100vw, 560px) - 2 * var(--side));
++ /* The tracks and the way out take 64, the longest card 220, and the room about it and under it 44: the icon has the rest. */
++ --room: calc(100svh - var(--inset-top) - var(--inset-bottom) - 328px);
++ position: fixed;
++ inset: 0;
++ z-index: 58;
++ display: grid;
++ grid-template-rows: auto minmax(0, 1fr) auto;
++ padding-top: var(--inset-top);
++ padding-bottom: var(--inset-bottom);
++ background: var(--page);
++ color: var(--ink);
++ font-family: var(--font-sans);
++ outline: none;
++ user-select: none;
++ -webkit-user-select: none;
++}
++.story-top,
++.story-stage,
++.story-foot {
++ width: 100%;
++ max-width: 560px;
++ margin-inline: auto;
++ padding-inline: var(--side);
++}
++.story-top {
++ position: relative;
++ height: 64px;
++ padding-top: 10px;
++}
++.story-close {
++ position: absolute;
++ top: 17px;
++ inset-inline-end: calc(var(--side) - 11px);
++}
++/* Words longer than their room, in large letters: the icon's foot gives way first, and then the card is scrolled. */
++.story-stage {
++ display: flex;
++ flex-direction: column;
++ align-items: flex-start;
++ min-height: 0;
++ padding-bottom: calc(var(--spacing) * 3);
++ overflow-y: auto;
++ overscroll-behavior: contain;
++ cursor: pointer;
++}
++/* Whole, four by five. On a low phone its foot gives way, never his face or his hands; where the phone's own letters are
++   set larger it gives way further, as far as the end of his beard. */
++.story-icon {
++ flex: 0 1 auto;
++ width: var(--wide);
++ height: min(var(--wide) * 1.25, var(--room));
++ min-height: max(var(--wide) * 0.53, var(--wide) * 0.72 / var(--letters, 1));
++ overflow: hidden;
++ border-radius: 22px;
++ will-change: transform;
++}
++.story-icon img {
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++ object-position: 50% 0;
++}
++.story-words {
++ flex: none;
++ width: 100%;
++ margin-top: calc(var(--spacing) * 5);
++}
++.story-words > * + * {
++ margin-top: 4px;
++}
++.story .story-title {
++ font-family: inherit;
++ font-size: 28px;
++ font-weight: 600;
++ line-height: 1.16;
++ letter-spacing: -0.02em;
++}
++.story-quiet {
++ color: var(--quiet);
++ font-size: 15px;
++ line-height: 1.4;
++}
++.story-text {
++ font-size: 22px;
++ font-weight: 500;
++ line-height: 1.36;
++ letter-spacing: -0.012em;
++ text-wrap: pretty;
++}
++.story-said {
++ font-family: var(--font-serif);
++ letter-spacing: 0;
++}
++.story:is([data-card="cover"], [data-card="end"]) .story-text {
++ margin-top: calc(var(--spacing) * 3);
++ font-size: 17px;
++ font-weight: 400;
++ line-height: 1.45;
++ letter-spacing: 0;
++}
++/* One quotation, alone. */
++.story[data-card="alone"] .story-icon {
++ display: none;
++}
++.story[data-card="alone"] .story-stage {
++ justify-content: safe center;
++}
++.story[data-card="alone"] .story-words {
++ max-width: 640px;
++ margin-top: 0;
++ margin-inline: auto;
++}
++.story[data-card="alone"] .story-text {
++ font-size: 34px;
++ line-height: 1.34;
++}
++.story[data-card="alone"] .story-quiet {
++ margin-top: calc(var(--spacing) * 5);
++}
++/* The end: what is left with the reader, and the one way on. */
++.story[data-card="end"] .story-title {
++ font-size: 22px;
++ letter-spacing: -0.015em;
++}
++.story[data-card="end"] .story-said {
++ display: block;
++ margin-top: calc(var(--spacing) * 3);
++ font-size: 28px;
++ font-weight: 500;
++ line-height: 1.28;
++}
++.story-foot {
++ position: relative;
++ display: grid;
++ padding-bottom: calc(var(--spacing) * 2);
++}
++.story[data-card="cover"] .story-foot {
++ padding-bottom: calc(var(--spacing) * 4);
++}
++/* One way on, whole; under it, what comes after it, and the words to send to somebody. */
++.story-after {
++ display: flex;
++ min-height: 52px;
++ align-items: center;
++ justify-content: space-between;
++}
++.story-next {
++ display: inline-flex;
++ min-height: 44px;
++ align-items: center;
++ gap: 4px;
++ color: var(--ink);
++ font-size: 15px;
++ font-weight: 600;
++}
++.story-share {
++ margin-inline: auto -11px;
++}
++/* The same two steps for a keyboard and a screen reader: seen when the keyboard stands on them. */
++.story-step {
++ position: absolute;
++ inset-block-end: calc(var(--spacing) * 2);
++ inset-inline-start: var(--side);
++ min-height: 44px;
++ border-radius: 14px;
++ padding-inline: 20px;
++ background: var(--fill);
++ color: var(--ink);
++ font-size: 15px;
++ font-weight: 600;
++ opacity: 0;
++ pointer-events: none;
++}
++.story-step:last-child {
++ inset-inline: auto var(--side);
++}
++.story-step:focus-visible {
++ opacity: 1;
++}
++/* A narrow or a low phone: the three largest sizes come down one step. */
++@media (max-width: 404.98px), (max-height: 699.98px) {
++ .story-text {
++  font-size: 20px;
++ }
++ .story[data-card="alone"] .story-text {
++  font-size: 28px;
++ }
++ .story[data-card="end"] .story-said {
++  font-size: 22px;
++ }
++}
++/* A screen wider than it is tall: his icon at the start, and his words and the way on beside it. */
++@media (min-aspect-ratio: 1/1) {
++ .story :is(.story-top, .story-stage, .story-foot) {
++  max-width: 1040px;
++  padding-inline: max(var(--side), env(safe-area-inset-left, 0px));
++ }
++ .story .story-stage {
++  flex-direction: row;
++  align-items: flex-start;
++  gap: calc(var(--spacing) * 9);
++ }
++ .story .story-icon {
++  flex: none;
++  width: auto;
++  height: min(100%, 560px);
++  min-height: 0;
++  max-width: 42%;
++  aspect-ratio: 4 / 5;
++ }
++ .story .story-words.story-words {
++  flex: 1;
++  align-self: center;
++  margin-top: 0;
++ }
++ /* The way on begins where the words do. */
++ .story .story-foot > :is(.ui-full, .story-after) {
++  --beside: calc(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 190px) * 0.8);
++  max-width: 440px;
++  margin-inline-start: calc(min(var(--beside), 42%) + var(--spacing) * 9);
++ }
++}
++:where([data-motion="full"]) .story {
++ animation: story-opens 260ms var(--ease-house) both;
++}
++:where([data-motion="full"]) .story-words {
++ animation: story-words 260ms var(--ease-house) both;
++}
++@keyframes story-opens {
++ from { opacity: 0; }
++}
++@keyframes story-words {
++ from { opacity: 0; transform: translateY(8px); }
++}
+diff --git a/components/today/verse-card.css b/components/today/verse-card.css
+new file mode 100644
+index 000000000..5a215ca30
+--- /dev/null
++++ b/components/today/verse-card.css
+@@ -0,0 +1,56 @@
++/* The Verse of the Day, open on the page: components/today/VerseOfDayView.tsx. Scripture is the largest thing under the
++   readings, so it has no box; what can be done with it stands under it, four of one size. */
++.vod-label {
++ display: flex;
++ align-items: center;
++ gap: 8px;
++}
++.vod-cross {
++ display: inline-flex;
++ flex: none;
++ color: var(--ink);
++}
++.vod-open {
++ display: block;
++ margin-top: 10px;
++}
++.vod-verse {
++ color: var(--ink);
++ font-family: var(--font-serif);
++ font-size: 25px;
++ font-weight: 500;
++ line-height: 1.4;
++ letter-spacing: -0.005em;
++ text-wrap: pretty;
++}
++.vod-open > .ui-line {
++ margin-top: 10px;
++}
++.vod-place {
++ color: var(--ink);
++ font-weight: 600;
++}
++.vod-acts {
++ display: flex;
++ align-items: center;
++ gap: calc(var(--spacing) * 2);
++ margin-top: calc(var(--spacing) * 4);
++}
++.vod-act {
++ flex: none;
++ background: var(--fill);
++}
++.vod-act[aria-pressed="true"] {
++ background: var(--accent);
++ color: var(--on);
++}
++.vod-done {
++ flex: 1;
++ padding-inline-start: 6px;
++ text-wrap: balance;
++}
++@media (max-width: 379.98px) {
++ .vod-verse {
++  font-size: 22px;
++ }
++}
+diff --git a/components/ui/Sheet.tsx b/components/ui/Sheet.tsx
+index aeaedb8ba..0411bdc63 100644
+--- a/components/ui/Sheet.tsx
++++ b/components/ui/Sheet.tsx
+@@ -188,15 +188,15 @@ export function Sheet({
+       aria-modal="true"
+       aria-label={title}
+     >
+-      {/* Backdrop. Its opacity and blur are driven by the sheet's position. */}
++      {/* The page behind it, dimmed and not blurred. Its opacity is driven by the sheet's position. */}
+       <button
+         ref={scrimRef}
+         type="button"
+         tabIndex={-1}
+         aria-label={t("common.close")}
+         onClick={onClose}
+-        className="absolute inset-0 bg-night/60"
+-        style={{ opacity: 0 }}
++        className="absolute inset-0"
++        style={{ opacity: 0, background: "var(--scrim)" }}
+       />
+       {/* fill and keyboard: the panel stands in a box the size of what the
+           keyboard has left, which lets the pointer through to the scrim. */}
+@@ -208,7 +208,7 @@ export function Sheet({
+           ref={panelRef}
+           data-sheet-panel={card ? undefined : ""}
+           className={cn(
+-            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform",
++            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-[28px] bg-[var(--card)] will-change-transform",
+             fill
+               ? "pointer-events-auto h-[calc(100%-env(safe-area-inset-top,0px)-0.75rem)] max-h-full"
+               : keyboard
+@@ -216,7 +216,7 @@ export function Sheet({
+                 : "max-h-[85dvh]",
+             // Desktop: a capped, centred panel lifted off the edge, so it reads
+             // as a floating menu rather than a bar across the whole screen.
+-            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border",
++            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:shadow-[0_8px_32px_rgb(0_0_0/0.3)]",
+             card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
+             panelClassName,
+           )}
+@@ -227,11 +227,11 @@ export function Sheet({
+               browser claiming the gesture before the pointer handlers see it. */}
+           <div className="cursor-grab touch-none select-none active:cursor-grabbing" {...grab}>
+             <div className="flex justify-center pb-1.5 pt-2.5">
+-              <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
++              <span aria-hidden className="block h-1 w-9 rounded-full bg-[var(--line)]" />
+             </div>
+             {header ?? (
+-              <div className="flex items-center justify-between gap-3 px-4 pb-2">
+-                <p className="min-w-0 truncate font-sans text-ui font-semibold text-paper">{title}</p>
++              <div className="flex items-center justify-between gap-3 pb-2 pe-3 ps-5">
++                <p className="min-w-0 font-sans text-[17px] font-semibold leading-[1.3] text-paper">{title}</p>
+                 {titleExtra ? <span className="me-auto shrink-0">{titleExtra}</span> : null}
+                 <button
+                   type="button"
+@@ -244,10 +244,10 @@ export function Sheet({
+               </div>
+             )}
+           </div>
+-          {lead ? <div className="shrink-0 px-4">{lead}</div> : null}
++          {lead ? <div className="shrink-0 px-5">{lead}</div> : null}
+           <div
+             ref={bodyRef}
+-            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-4 pb-5 " + (bodyClassName ?? "")}
++            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-5 pb-5 " + (bodyClassName ?? "")}
+           >
+             {children}
+           </div>
+diff --git a/lib/streak/__tests__/tiers.test.ts b/lib/streak/__tests__/tiers.test.ts
+index ec93a2e72..90cca101f 100644
+--- a/lib/streak/__tests__/tiers.test.ts
++++ b/lib/streak/__tests__/tiers.test.ts
+@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
+ import { getMessages } from "@/lib/i18n";
+ import { LOCALES } from "@/lib/i18n/locales";
+ import { MILESTONES } from "../compute";
+-import { EMBER, FLAMES, PENDING_STOPS } from "../flames";
++import { EMBER, FLAMES, PENDING } from "../flames";
+ import { TIER_NAME, TIERS, nextTier, tierFor, tierLadder, tierLevel, type TierLevel } from "../tiers";
+ 
+ describe("the flames", () => {
+@@ -134,10 +134,12 @@ function colours(): string[] {
+     const f = FLAMES[level];
+     for (const stops of [f.outerStops, f.mid?.stops ?? [], f.core.stops]) for (const [, c] of stops) out.push(c);
+   }
+-  for (const stops of [PENDING_STOPS, EMBER.outerStops, EMBER.coreStops]) for (const [, c] of stops) out.push(c);
+   return out;
+ }
+ 
++/** What a flame that is not burning is drawn in: the look's own red over the card, and nothing else. */
++const resting = [PENDING, ...[...EMBER.outerStops, ...EMBER.coreStops].map(([, c]) => c)];
++
+ describe("the flames' colours", () => {
+   it("are all red: no gold, no yellow, no orange, at any flame", () => {
+     // The owner keeps the streak red, and has banned yellow and gold from
+@@ -156,6 +158,13 @@ describe("the flames' colours", () => {
+     for (const c of colours()) expect(gold, c).not.toContain(c.toLowerCase());
+   });
+ 
++  it("take an unlit or a held flame's red from the look, over the card it stands on, and from nowhere else", () => {
++    for (const c of resting) {
++      expect(c).toContain("var(--red)");
++      expect(c.replace(/var\(--(red|card)\)|color-mix|in srgb|[\d%(), ]/g, ""), c).toBe("");
++    }
++  });
++
+   it("give every flame its own outline", () => {
+     const outlines = ([1, 2, 3, 4, 5] as TierLevel[]).map((l) => FLAMES[l].outer);
+     expect(new Set(outlines).size).toBe(5);
+diff --git a/lib/streak/flames.ts b/lib/streak/flames.ts
+index b42ef4e5d..9a617e207 100644
+--- a/lib/streak/flames.ts
++++ b/lib/streak/flames.ts
+@@ -85,13 +85,16 @@ export const FLAMES: Record<TierLevel, FlamePaint> = {
+   },
+ };
+ 
++/** The look's own red, laid over what the flame stands on: a flame not burning is as dark, or as pale, as its look. */
++const over = (share: number) => `color-mix(in srgb, var(--red) ${share}%, var(--card))`;
++
+ /** An unlit flame: today not kept yet. Its outline in the streak's red. */
+-export const PENDING_STOPS: Stops = [[0, "#5e2622"], [1, "#2e1110"]];
++export const PENDING = over(24);
+ 
+ /** A day a save held: the first flame, banked low. */
+ export const EMBER = {
+-  outerStops: [[0, "#8a3a33"], [0.55, "#6b2420"], [1, "#3f1614"]] as Stops,
+-  coreStops: [[0, "#c1272d"], [1, "#7a2a26"]] as Stops,
++  outerStops: [[0, over(66)], [1, over(42)]] as Stops,
++  coreStops: [[0, "var(--red)"], [1, over(74)]] as Stops,
+ };
+ 
+ /** The SVG transform that scales a layer by `scale` from the flame's foot. */
+diff --git a/lib/streak/steps.ts b/lib/streak/steps.ts
+new file mode 100644
+index 000000000..5a35fce16
+--- /dev/null
++++ b/lib/streak/steps.ts
+@@ -0,0 +1,31 @@
++// The steps of a streak, nearer to each other (N21: "7 days to 40 days is impractical"). Between the candle and the lamp
++// stand two candles and three; between the lamp and the crown, sixty and eighty days; after a hundred, every fifty.
++// The five flames are lib/streak/tiers.ts's own; the two new ones are its candle, twice and three times.
++
++import type { TierLevel } from "./tiers";
++
++/** `the`: its name inside a sentence, "3 days to the Candle". */
++export type Flame = { id: string; name: string; the: string; at: number; flame: TierLevel; lights: 1 | 2 | 3 };
++
++export const FLAME_STEPS: readonly Flame[] = [
++  { id: "spark", name: "Spark", the: "the Spark", at: 1, flame: 1, lights: 1 },
++  { id: "candle", name: "Candle", the: "the Candle", at: 7, flame: 2, lights: 1 },
++  { id: "twoCandles", name: "Two candles", the: "two candles", at: 14, flame: 2, lights: 2 },
++  { id: "threeCandles", name: "Three candles", the: "three candles", at: 21, flame: 2, lights: 3 },
++  { id: "lamp", name: "Lamp", the: "the Lamp", at: 40, flame: 3, lights: 1 },
++  { id: "crown", name: "Crown", the: "the Crown", at: 100, flame: 4, lights: 1 },
++  { id: "allFlame", name: "All flame", the: "All flame", at: 365, flame: 5, lights: 1 },
++];
++const MARKS = [1, 7, 14, 21, 40, 60, 80, 100, 150, 200, 250, 300, 350, 365];
++
++/** The flame a streak of `days` carries; the first one's shape before there is any. */
++export const flameOf = (days: number): Flame => [...FLAME_STEPS].reverse().find((f) => days >= f.at) ?? FLAME_STEPS[0];
++
++/** The next step: where it begins and ends, the days left, and the flame it brings, if it brings one. */
++export function nextStep(days: number): { from: number; to: number; left: number; flame: Flame | null } | null {
++  const to = MARKS.find((m) => m > days);
++  if (!to) return null;
++  const before = [...MARKS].reverse().find((m) => m <= days) ?? 0;
++  const from = before === 1 ? 0 : before;
++  return { from, to, left: to - days, flame: FLAME_STEPS.find((f) => f.at === to) ?? null };
++}
+diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
+index e2bd7ce7b..29868e53f 100644
+--- a/lib/today/firstPaint.ts
++++ b/lib/today/firstPaint.ts
+@@ -180,7 +180,7 @@ const SCRIPT = [
+   "var rtl=document.documentElement.dir==='rtl',img=q('picture'),come=function(){img.removeAttribute('data-coming')};",
+   "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
+   // Its print in a colored look: the same file, as the mask (components/ui/Print.tsx).
+-  "var S=q('print');if(S)S.setAttribute('style','--sheet:url('+P[0]+') '+(P[3]||'50% 30%')+' / cover no-repeat');",
++  "var S=q('print'),at=') '+(P[3]||'50% 30%')+' / cover no-repeat';if(S)S.setAttribute('style','--sheet:url('+P[0]+at+';--sheet-wide:url('+(P[rtl?2:1]||P[0])+at);",
+   "if(!img.complete){img.setAttribute('data-coming','');img.onload=come}",
+   "R.setAttribute('data-part',part);",
+   // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.
+diff --git a/lib/today/newWords.ts b/lib/today/newWords.ts
+new file mode 100644
+index 000000000..9dd6c88c8
+--- /dev/null
++++ b/lib/today/newWords.ts
+@@ -0,0 +1,16 @@
++// The drawing's new words, all in one place. At the build each goes into the 21 catalogs (lib/i18n/messages/) and this file goes.
++export const NEW_WORDS = {
++  /** Under Begin, from 6 pm, while the day is not kept. */
++  keepsFlame: "keeps your flame lit",
++  /** On a story's first card alone. */
++  tap: "Tap to go on",
++  /** The story's second way on. */
++  thenGospel: "Then today’s Gospel",
++  storyIcon: (name: string) => `An icon of ${name}`,
++  beginMorning: "Begin Morning Prayers",
++  beginEvening: "Begin Evening Prayers",
++  meetSaint: (minutes: number) => `Meet today’s saint · ${minutes} min`,
++  readGospel: "Read today’s Gospel",
++  /** How near the next step of the streak is. */
++  toStep: (left: number, to: string) => `${left === 1 ? "1 day" : `${left} days`} to ${to}`,
++} as const;
+diff --git a/lib/today/saying.ts b/lib/today/saying.ts
+index 91026c779..81a78c223 100644
+--- a/lib/today/saying.ts
++++ b/lib/today/saying.ts
+@@ -75,6 +75,12 @@ export function sayingForDay(day: Date): Saying | null {
+   return SAYINGS[dayOfYear(day) % SAYINGS.length];
+ }
+ 
++/** The saying of a Father that holds these words of his, whole and with its source: what his story's end shares. */
++export function sayingWith(slug: string, words: string): Saying | null {
++  const core = words.replace(/[“”]/g, "").trim();
++  return SAYINGS.find((s) => s.speaker === slug && s.text.includes(core)) ?? null;
++}
++
+ /** Every saying, for tests and for a future index. */
+ export function allSayings(): Saying[] {
+   return SAYINGS;
+diff --git a/lib/today/stories/anthony-the-great.json b/lib/today/stories/anthony-the-great.json
+new file mode 100644
+index 000000000..b89979d67
+--- /dev/null
++++ b/lib/today/stories/anthony-the-great.json
+@@ -0,0 +1,37 @@
++{
++  "slug": "anthony-the-great",
++  "minutes": 1,
++  "cards": [
++    {
++      "title": "St. Anthony the Great",
++      "day": "January 17",
++      "text": "Hurt and alone, he asked the Lord: where were You? This is his story, and the answer he was given."
++    },
++    {
++      "text": "Egypt, about the year 270. Anthony is about twenty. His father and mother have died. He has a little sister, and three hundred acres of good land."
++    },
++    {
++      "text": "He walks into church as the Gospel is read: “If thou wilt be perfect, go and sell that thou hast, and give to the poor.” He goes straight out and gives his land away. He leaves his sister in good hands, and keeps nothing."
++    },
++    {
++      "text": "He goes to pray alone in a tomb, away from the village. One night demons beat him, and he is found as if dead. His family and neighbours sit round him in church. At midnight he wakes, and asks a friend to carry him back."
++    },
++    {
++      "text": "He cannot stand, so he prays lying down. Then the roof seems to open. A ray of light comes down to him, and the pain is gone. He asks: “Where wert thou?”"
++    },
++    {
++      "text": "“Antony, I was here, but I waited to see thy fight ... I will ever be a succour to thee.”",
++      "gloss": "Succour: help in trouble"
++    },
++    {
++      "text": "He goes into the desert and prays alone for nearly twenty years. When friends break down his door, he comes out well, and at peace. Others come to live as he does, until the desert is full of monks."
++    },
++    {
++      "text": "Even the emperor Constantine writes to him. Anthony tells the monks: “Do not be astonished if an emperor writes to us, for he is a man; but rather wonder that God wrote the Law for men and has spoken to us through His own Son.”"
++    },
++    {
++      "title": "Take this with you today",
++      "text": "He is a hundred and five years old. Two monks are beside him at the end. He tells them to “ever breathe Christ, and trust Him.”"
++    }
++  ]
++}
+diff --git a/lib/today/stories/index.ts b/lib/today/stories/index.ts
+new file mode 100644
+index 000000000..0c9c228e8
+--- /dev/null
++++ b/lib/today/stories/index.ts
+@@ -0,0 +1,64 @@
++"use client";
++
++// The saints' stories (N33): one to ten cards for a saint, about a minute, opened from his place on Today.
++// The words are Saint Additions' (docs/plans/update-notes/saints/story/), one file for each saint, taken as they stand.
++
++import { useCallback, useSyncExternalStore } from "react";
++
++import type { ReaderType } from "@/lib/onboarding/readerType";
++
++import anthony from "./anthony-the-great.json";
++
++export type StoryCard = { title?: string; day?: string; text: string; gloss?: string };
++export type SaintStory = { slug: string; minutes: number; cards: StoryCard[] };
++/** What the last card opens: it alone changes with the reader (lib/onboarding/road.ts). `minutes` where it is known. */
++export type StoryDoor = { label: string; href: string };
++
++const STORIES: Readonly<Record<string, SaintStory>> = { "anthony-the-great": anthony as SaintStory };
++const DOORS: Readonly<Record<string, Record<ReaderType, StoryDoor>>> = {
++  "anthony-the-great": {
++    // No prayer to St. Anthony stands in the app, so an Orthodox reader has the book those words are from, at the place.
++    orthodox: { label: "Read his Life by St. Athanasius", href: "/saints/anthony-the-great/life-of-antony#p-2-93" },
++    learning: { label: "Read his life, 3 min", href: "/saints/anthony-the-great" },
++    new: { label: "What is a monk?", href: "/dictionary#monastic" },
++  },
++};
++
++export const storyOf = (slug: string | null | undefined): SaintStory | null => (slug ? (STORIES[slug] ?? null) : null);
++export const doorOf = (slug: string, type: ReaderType): StoryDoor => DOORS[slug]?.[type] ?? { label: "Read his life", href: `/saints/${slug}` };
++
++/** Its first sentence: the reason to tap, under his name on Today. */
++export const hookOf = (story: SaintStory): string => /^.*?[.?!](?=\s|$)/.exec(story.cards[0].text)?.[0] ?? story.cards[0].text;
++/** What the last card leaves with the reader: it stands in the hook's place for the rest of the day. */
++export const keptOf = (story: SaintStory): string => /“[^”]*”(?!.*“)/.exec(story.cards[story.cards.length - 1].text)?.[0] ?? story.cards[story.cards.length - 1].text;
++
++/** Opens the day's story from elsewhere: the streak's sheet, the end of a prayer. */
++export const OPEN_STORY = "purify:story.open";
++const KEY = "purify:story.read";
++const EVENT = "purify:story";
++const subscribe = (on: () => void) => {
++  window.addEventListener(EVENT, on);
++  return () => window.removeEventListener(EVENT, on);
++};
++const kept = () => {
++  try {
++    return window.localStorage.getItem(KEY) ?? "";
++  } catch {
++    return "";
++  }
++};
++
++/** Whether this day's story has been read to its end on this device, and the way to say so. */
++export function useStoryRead(slug: string | null, day: string): [boolean, () => void] {
++  const stored = useSyncExternalStore(subscribe, kept, () => "");
++  const mark = `${day} ${slug}`;
++  const read = useCallback(() => {
++    try {
++      window.localStorage.setItem(KEY, mark);
++    } catch {
++      // Blocked storage: the ring comes back, and nothing else is lost.
++    }
++    window.dispatchEvent(new Event(EVENT));
++  }, [mark]);
++  return [slug !== null && stored === mark, read];
++}
+diff --git a/lib/ui/useDraggableSheet.ts b/lib/ui/useDraggableSheet.ts
+index 08b441492..bd0488cc3 100644
+--- a/lib/ui/useDraggableSheet.ts
++++ b/lib/ui/useDraggableSheet.ts
+@@ -60,8 +60,6 @@ const DISSOLVE_MS = 160;
+ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"; // --ease-house
+ const EASE_OUT = "cubic-bezier(0.4, 0, 1, 1)";
+ 
+-/** The scrim at rest: how dark, and how blurred. */
+-const SCRIM_BLUR_PX = 10;
+ 
+ /** How far the scrim reaches under a bottom sheet's top edge, past its
+  *  rounded corners (rounded-t-3xl is 24px), so they still show it. */
+@@ -329,14 +327,6 @@ export function useDraggableSheet({
+       // 2026-11-29: "everytime something like this window pops up its laggy";
+       // measured on the campaign's menu at 1556 by 934: ten frames in 0.9s
+       // past 25ms and the worst 67, with the blur). The page dims there, unblurred.
+-      if (fullBleed.current && !scrim.style.backdropFilter) {
+-        const blur = `blur(${SCRIM_BLUR_PX}px)`;
+-        scrim.style.backdropFilter = blur;
+-        scrim.style.setProperty("-webkit-backdrop-filter", blur);
+-      } else if (!fullBleed.current && scrim.style.backdropFilter) {
+-        scrim.style.backdropFilter = "";
+-        scrim.style.removeProperty("-webkit-backdrop-filter");
+-      }
+     }
+   }, [restAt]);
+ 

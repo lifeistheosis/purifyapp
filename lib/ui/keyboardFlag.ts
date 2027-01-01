@@ -59,25 +59,31 @@ export type KeyboardWindow = {
  * the top of the screen is left standing lower, until the page is next scrolled
  * (https://developer.apple.com/forums/thread/797097, https://developer.apple.com/forums/thread/800125). So the page is
  * scrolled, by one pixel and back, which no eye sees and no bar answers; and where it was left past its own end, to its end.
+ * A page that fits the screen (writing in the Journal, the sign-in) has nowhere to go, so it is made a pixel longer for
+ * the one frame.
  */
 export type SettledWindow = {
   scrollX: number;
   scrollY: number;
   innerHeight: number;
-  document: { documentElement: Pick<HTMLElement, "scrollHeight"> };
+  document: { documentElement: Pick<HTMLElement, "scrollHeight"> & { style: Pick<CSSStyleDeclaration, "setProperty" | "removeProperty"> } };
   scrollTo: (options: ScrollToOptions) => void;
   requestAnimationFrame: (fn: () => void) => number;
 };
 
 export function settlePage(win: SettledWindow = window as unknown as SettledWindow): void {
-  const end = Math.max(0, win.document.documentElement.scrollHeight - win.innerHeight);
-  // A page that fits has nowhere to go, and a browser answers it with nothing.
-  if (end < 1) return;
+  const root = win.document.documentElement;
+  const end = Math.max(0, root.scrollHeight - win.innerHeight);
+  const fits = end < 1;
+  if (fits) root.style.setProperty("min-height", `${win.innerHeight + 1}px`);
   const left = win.scrollX;
   const top = Math.min(end, Math.max(0, win.scrollY));
   const go = (to: number) => win.scrollTo({ left, top: to, behavior: "instant" });
   go(top >= 1 ? top - 1 : top + 1);
-  win.requestAnimationFrame(() => go(top));
+  win.requestAnimationFrame(() => {
+    go(top);
+    if (fits) root.style.removeProperty("min-height");
+  });
 }
 
 /** How long an iPhone's keyboard takes to leave, and a little over. */
