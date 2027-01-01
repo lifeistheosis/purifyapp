@@ -1,0 +1,375 @@
+{
+  "about": "The books' own words on the eleven fasting days of Lent 2027 where the Lenten Triodion and our calendar differ. `en` is our own translation. Lent fell on the same days in 2021, so a Church's calendar of 2021 is this Lent.",
+  "read": "2027-01-01",
+  "line": "Some Churches allow wine and oil today. Ask your priest.",
+  "sources": {
+    "goa": {
+      "short": "The Greek Archdiocese",
+      "who": "The Greek Orthodox Archdiocese of America, Calendar of Saints, Feasts, and Readings, 2027",
+      "what": "As the site KRIOS gives it day by day, checked there on November 1, 2026. The Archdiocese's own page does not open for a program",
+      "url": "https://kriosgreece.com/sacred-days/"
+    },
+    "triodion": {
+      "short": "The Lenten Triodion",
+      "who": "The Lenten Triodion, translated by Mother Mary and Archimandrite Kallistos (Ware), 1978, “The Rules of Fasting”",
+      "what": "As the Orthodox Church in America prints it, Fasting and Fast-Free Seasons of the Church. The Serbian Orthodox Diocese of Eastern America prints the same rules: https://www.easterndiocese.org/news_170226_1",
+      "url": "https://www.oca.org/liturgics/outlines/fasting-fast-free-seasons-of-the-church"
+    },
+    "typ32": {
+      "short": "Typikon",
+      "who": "The Russian Typikon, Moscow, 2002",
+      "what": "Chapter 32, on the holy forty days",
+      "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/32"
+    },
+    "typ48": {
+      "short": "Typikon",
+      "who": "The Russian Typikon, Moscow, 2002",
+      "what": "Chapter 48, the months",
+      "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/48"
+    },
+    "typ49": {
+      "short": "Typikon",
+      "who": "The Russian Typikon, Moscow, 2002",
+      "what": "Chapter 49, the Triodion",
+      "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/49"
+    },
+    "antioch": {
+      "short": "Antioch",
+      "who": "The Antiochian Orthodox Archdiocese of North America",
+      "what": "Fasting and Great Lent, as OrthoChristian.Com prints it from antiochian.org",
+      "url": "https://orthochristian.com/60132.html"
+    },
+    "antioch21": {
+      "short": "Antioch",
+      "who": "The Antiochian Orthodox Archdiocese of North America",
+      "what": "Liturgical Instructions for Spring, 2021",
+      "url": "https://antiochianprodsa.blob.core.windows.net/liturgicalinstructions/Liturgical%20Instructions%20Spring%202021.pdf"
+    },
+    "cyprus": {
+      "short": "Cyprus",
+      "who": "The Church of Cyprus",
+      "what": "The fasts of the church year 2027",
+      "url": "https://churchofcyprus.org.cy/events/%ce%bf%ce%b9-%ce%bd%ce%b7%cf%83%cf%84%ce%b5%ce%af%ce%b5%cf%82-%ce%ba%ce%b1%cf%84%ce%ac-%cf%84%ce%bf-%ce%b5%ce%ba%ce%ba%ce%bb%ce%b7%cf%83%ce%b9%ce%b1%cf%83%cf%84%ce%b9%ce%ba%cf%8c-%ce%ad%cf%84%ce%bf-2"
+    },
+    "ilia": {
+      "short": "Ilia",
+      "who": "The Church of Greece, Metropolis of Ilia",
+      "what": "When and how we fast",
+      "url": "https://www.imilias.gr/pote-kai-pos-nisteyome"
+    },
+    "paraclete": {
+      "short": "the Paraclete",
+      "who": "The Church of Greece, Monastery of the Paraclete, Oropos",
+      "what": "The fasts and relaxations of our Church, a table, on the site of the Monastery of Pantokrator",
+      "url": "https://www.impantokratoros.gr/nhsteia.el.aspx"
+    },
+    "serbian": {
+      "short": "the Serbian parish",
+      "who": "The Serbian Orthodox Church, parish in Stuttgart",
+      "what": "The fast",
+      "url": "https://spcstuttgart.de/post-cir/"
+    },
+    "russian": {
+      "short": "the Russian parish",
+      "who": "Holy Trinity Russian Orthodox Church, a parish of the Patriarchate of Moscow",
+      "what": "Its daily calendar for 2027",
+      "url": "https://www.holytrinityorthodox.com/htc/ocalendar/"
+    },
+    "holyweek": {
+      "short": "The Orthodox Church in America",
+      "who": "The Orthodox Church in America",
+      "what": "The Orthodox Faith, Worship: Holy Week",
+      "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/holy-week"
+    }
+  },
+  "quotes": [
+    {
+      "s": "goa",
+      "day": "March 24, March 31, April 7, April 14, April 16, April 23 and May 1",
+      "say": "Strict fast"
+    },
+    {
+      "s": "goa",
+      "day": "March 26, April 15 and April 29",
+      "say": "Wine and oil allowed"
+    },
+    {
+      "s": "goa",
+      "day": "April 23",
+      "say": "Great Martyr George"
+    },
+    {
+      "s": "goa",
+      "day": "May 3",
+      "say": "George the Great Martyr and Triumphant"
+    },
+    {
+      "s": "triodion",
+      "say": "Wine and oil are permitted on the following days, if they fall on a weekday in the second, third, fourth, fifth or sixth week"
+    },
+    {
+      "s": "triodion",
+      "say": "Holy Forty Martyrs of Sebaste (Mar. 9), Forefeast of the Annunciation (Mar. 24), Synaxis of the Archangel Gabriel (Mar. 26), Repose of St. Innocent (Mar. 31), Repose of St. Tikhon, Patriarch of Moscow (Apr. 7), Holy Greatmartyr and Victorybearer George (Apr. 23)"
+    },
+    {
+      "s": "triodion",
+      "say": "Wine and oil are also allowed on Wednesday and Thursday of the fifth week, because of the vigil for the Great Canon."
+    },
+    {
+      "s": "triodion",
+      "say": "Wine is allowed-and, according to some authorities, oil as well-on Friday in the same week, because of the vigil for the Akathist Hymn."
+    },
+    {
+      "s": "triodion",
+      "say": "On Holy Thursday one meal is eaten, with wine and oil (i.e., olive oil)."
+    },
+    {
+      "s": "triodion",
+      "say": "they may use wine but not oil; for on this one Saturday, alone among Saturdays of the year, olive oil is not permitted."
+    },
+    {
+      "s": "typ32",
+      "say": "В пяток 1-я недели, и в среду великаго канона, и в великий четверток, аще нецыи уставы и повелевают на елей разрешати, но не творится за честность дней.",
+      "en": "On Friday of the first week, and on the Wednesday of the Great Canon, and on Great Thursday, though some typika order leave for oil, it is not done, for the honour of the days."
+    },
+    {
+      "s": "typ32",
+      "say": "В навечерие же праздника Благовещения, прежде субботы святаго праведнаго Лазаря, разрешаем на елей и вино.",
+      "en": "But on the eve of the feast of the Annunciation, before the Saturday of the holy and righteous Lazarus, we allow oil and wine."
+    },
+    {
+      "s": "typ48",
+      "say": "На трапезе же разрешаем на вино и елей, в кийлибо день случится, во славу Пресвятыя Богородицы.",
+      "en": "At table we allow wine and oil, on whatever day it falls, for the glory of the most holy Mother of God."
+    },
+    {
+      "s": "typ48",
+      "say": "На трапезе же разрешение вина и елеа.",
+      "en": "At table, leave for wine and oil."
+    },
+    {
+      "s": "typ49",
+      "say": "На трапезе разрешаем на елей, и вина причащаемся труда ради бденнаго, хотящаго быти: Внимающии же спастися, воздержанию прилежат",
+      "en": "At table we allow oil, and take wine, for the labour of the vigil that is to come. But those who attend to their salvation keep to abstinence."
+    },
+    {
+      "s": "typ49",
+      "say": "На трапезе же ядим елей, и вино пием, труда ради бывшаго. Нецыи же уставы разрешати точию на вино попущают, на елей же не оставляют.",
+      "en": "At table we eat oil, and drink wine, for the labour that has been. But some typika allow wine only, and no oil."
+    },
+    {
+      "s": "typ49",
+      "say": "Во святыя же горы типице разсуждает: На святых мученик 40, На Предтечевы главы обретение, В среду Крестопоклонную, На великий канон, и на неседальное, ясти два варения со елеем, и испивати по две чаши вина.",
+      "en": "The typikon of the Holy Mountain has it that on the Forty Holy Martyrs, on the finding of the Forerunner’s head, on the Wednesday of the Cross, at the Great Canon and at the Akathist, two boiled dishes are eaten with oil, and two cups of wine are drunk."
+    },
+    {
+      "s": "typ49",
+      "say": "На трапезе пием вино, труда ради бденнаго, хотящаго быти.",
+      "en": "At table we drink wine, for the labour of the vigil that is to come."
+    },
+    {
+      "s": "typ49",
+      "say": "Таже входим в трапезу, и ядим варение с елеем. Пием же и вино",
+      "en": "Then we go in to table, and eat a boiled dish with oil. We drink wine also."
+    },
+    {
+      "s": "typ49",
+      "say": "и по 6 смоквей, или фиников, и по единой мерней чаши вина.",
+      "en": "and 6 figs or dates each, and one measured cup of wine each."
+    },
+    {
+      "s": "typ49",
+      "say": "Ведомо же буди: яко Евангелие от Матфеа все чтется: подобне и от Марка, и от Луки. От Иоанна же чтется до начала святых страстей, яве яко до Ныне прославися Сын человеческий: Чтется же тако в трех днех, сиречь в понедельник, во вторник, в среду",
+      "en": "Be it known that the Gospel of Matthew is read whole, and likewise those of Mark and of Luke. That of John is read as far as the beginning of the holy Passion, that is, to “Now is the Son of man glorified”. So it is read in three days: on Monday, on Tuesday, on Wednesday."
+    },
+    {
+      "s": "antioch",
+      "say": "the Holy Forty Martyrs of Sebaste (March 9), the Forefeast of the Annunciation (March 24) and the Synaxis of the Archangel Gabriel (March 26), wine and oil are permitted."
+    },
+    {
+      "s": "antioch",
+      "say": "On Holy Thursday, wine is allowed in remembrance of the Last Supper."
+    },
+    {
+      "s": "antioch",
+      "say": "Holy Saturday is the only Saturday in the entire year when oil is not permitted."
+    },
+    {
+      "s": "antioch21",
+      "say": "On Bright Monday, May 3, we celebrate St. George (transferred from April 23)."
+    },
+    {
+      "s": "cyprus",
+      "say": "Καταλύονται μόνο Σάββατο και Κυριακή. Κατ’ εξαίρεση, καταλύονται και την Παρασκευή, 26 Μαρτίου 2027, εορτή της Συνάξεως του Αρχαγγέλου Γαβριήλ.",
+      "en": "Wine and oil are allowed on Saturday and Sunday only. By exception they are allowed also on Friday, March 26, 2027, the feast of the Synaxis of the Archangel Gabriel."
+    },
+    {
+      "s": "cyprus",
+      "say": "Το Μεγάλο Σάββατο δεν καταλύεται οίνος και έλαιο",
+      "en": "On Great Saturday there is no wine and oil."
+    },
+    {
+      "s": "ilia",
+      "say": "Των Αγίων Τεσσαράκοντα Μαρτύρων επιτρέπεται η κατάλυση οίνου και ελαίου.",
+      "en": "On the Forty Holy Martyrs leave is given for wine and oil."
+    },
+    {
+      "s": "ilia",
+      "say": "26 Σύναξις Αρχαγγέλου Γαβριήλ",
+      "en": "26, the Synaxis of the Archangel Gabriel (in its list of the days with leave for wine and oil)"
+    },
+    {
+      "s": "ilia",
+      "say": "Το Μεγάλο Σάββατο, το μοναδικό Σάββατο του έτους που νηστεύουμε, είναι ημέρα αυστηρής νηστείας.",
+      "en": "Great Saturday, the only Saturday of the year that we fast, is a day of strict fast."
+    },
+    {
+      "s": "paraclete",
+      "say": "26 Σύναξις Αρχαγγέλου Γαβριήλ Οίν. και ελ.",
+      "en": "26, the Synaxis of the Archangel Gabriel: wine and oil."
+    },
+    {
+      "s": "paraclete",
+      "say": "9 Των εν Σεβαστεία αγίων 40 Μαρτύρων Οίν. και ελ.",
+      "en": "9, the holy 40 Martyrs of Sebaste: wine and oil."
+    },
+    {
+      "s": "paraclete",
+      "say": "3) Της Μεγάλης Εβδομάδος: Ξηροφαγία.",
+      "en": "3) Of Great Week: dry food."
+    },
+    {
+      "s": "serbian",
+      "say": "Вино и уље дозвољени су само суботом и недељем, али и на дан св. четрдесеторице мученика",
+      "en": "Wine and oil are allowed on Saturday and Sunday only, but also on the day of the holy Forty Martyrs."
+    },
+    {
+      "s": "serbian",
+      "say": "за последњу недељу поста коју постимо „на води“, осим Велики Четвртак на који разрешавамо на уље и вино.",
+      "en": "for the last week of the fast, which we fast “on water”, except Great Thursday, on which we allow oil and wine."
+    },
+    {
+      "s": "serbian",
+      "say": "Такође строго постимо и Велику Суботу као једину посну суботу у току године.",
+      "en": "We also fast strictly on Great Saturday, the only fasting Saturday in the year."
+    },
+    {
+      "s": "russian",
+      "day": "March 22",
+      "say": "Great Lent. By Monastic Charter: Strict Fast (Bread, Vegetables, Fruits)"
+    },
+    {
+      "s": "russian",
+      "day": "April 6",
+      "say": "Great Lent. Food with Oil"
+    },
+    {
+      "s": "russian",
+      "day": "April 8",
+      "say": "Great Lent. By Monastic Charter: Food without Oil"
+    },
+    {
+      "s": "russian",
+      "day": "April 14",
+      "say": "Great Lent. By Monastic Charter: Strict Fast (Bread, Vegetables, Fruits)"
+    },
+    {
+      "s": "russian",
+      "day": "April 15, April 16 and April 29",
+      "say": "Great Lent. Food with Oil"
+    },
+    {
+      "s": "holyweek",
+      "say": "During the first three days of Holy Week, the Church prescribes that the entire Four Gospels be read at the Hours up to the point in each where the passion of Christ begins."
+    }
+  ],
+  "days": [
+    {
+      "day": "The Forty Martyrs",
+      "when": "Monday, March 22, Old Calendar. On the New they fall before Lent.",
+      "is": "strict",
+      "would": "Wine and oil",
+      "shows": "The Forty Martyrs of Sebaste. Wine and oil allowed.",
+      "books": "[ilia] and [paraclete], in Greece: wine and oil. [triodion], [antioch] and [serbian]: the same. [typ49] 49, from the Holy Mountain: two dishes “with oil, and two cups of wine”. [russian] differs: “Strict Fast”."
+    },
+    {
+      "day": "The eve of the Annunciation",
+      "when": "Wednesday, March 24. Old Calendar: Tuesday, April 6.",
+      "is": "strict",
+      "would": "Strict, and the line",
+      "shows": "Strict fast. No meat, dairy, fish, wine, or oil. + the line",
+      "books": "[goa]: “Strict fast”. [cyprus]: wine and oil “on Saturday and Sunday only”, and on March 26. But [triodion] and [antioch] allow both, [russian] oil, and [typ48] 48 both, “for the glory of the most holy Mother of God”."
+    },
+    {
+      "day": "The Archangel Gabriel",
+      "when": "Friday, March 26. Old Calendar: Thursday, April 8.",
+      "is": "strict",
+      "would": "Wine and oil",
+      "shows": "The Archangel Gabriel. Wine and oil allowed.",
+      "books": "[goa]: “Wine and oil allowed”. [cyprus]: allowed “by exception”. [triodion], [antioch], [ilia], [paraclete] and [typ48] 48: the same. [russian] differs: “Food without Oil”."
+    },
+    {
+      "day": "The day before the Great Canon",
+      "when": "Wednesday, April 14.",
+      "is": "strict",
+      "would": "Strict, and the line",
+      "shows": "Strict fast. No meat, dairy, fish, wine, or oil. + the line",
+      "books": "[goa]: “Strict fast”. [cyprus], [serbian] and [russian]: the same. [typ32] 32: “it is not done, for the honour of the days”. But [triodion] allows both, and so does [typ49] 49, “for the labour of the vigil that is to come”."
+    },
+    {
+      "day": "The Great Canon",
+      "when": "Thursday, April 15.",
+      "is": "strict",
+      "would": "Wine and oil",
+      "shows": "The Great Canon of St. Andrew of Crete. Wine and oil allowed.",
+      "books": "[goa]: “Wine and oil allowed”. [triodion]: the same. [russian]: “Food with Oil”. [typ49] 49: both, “for the labour that has been. But some typika allow wine only”. [cyprus] and [serbian] differ: neither."
+    },
+    {
+      "day": "The eve of the Akathist",
+      "when": "Friday, April 16.",
+      "is": "strict",
+      "would": "Strict, and the line",
+      "shows": "Strict fast. No meat, dairy, fish, wine, or oil. + the line",
+      "books": "[goa]: “Strict fast”. [cyprus] and [serbian]: the same. But [triodion] allows wine, “and, according to some authorities, oil as well”, [typ49] 49 wine, and [russian] oil."
+    },
+    {
+      "day": "St George",
+      "when": "Friday, April 23, New Calendar. On the Old he falls after Pascha.",
+      "is": "strict",
+      "would": "Strict, and the line",
+      "shows": "Strict fast. No meat, dairy, fish, wine, or oil. + the line",
+      "books": "[goa]: “Strict fast”, and his name here and on Bright Monday, May 3. [antioch21] moved him there in 2021, when Lent had these same days: “transferred from April 23”. But [triodion] allows wine and oil on April 23."
+    },
+    {
+      "day": "Holy Thursday",
+      "when": "April 29.",
+      "is": "strict",
+      "would": "Wine and oil",
+      "shows": "Holy Thursday. Wine and oil allowed.",
+      "books": "[goa]: “Wine and oil allowed”. [triodion]: “one meal is eaten, with wine and oil”. [typ49] 49 and [serbian]: both. [russian]: “Food with Oil”. [antioch]: wine, and no word of oil. [typ32] 32: no oil, “for the honour of the days”. [cyprus] and [paraclete]: neither."
+    },
+    {
+      "day": "Great Saturday",
+      "when": "May 1. Our calendar now says “wine and oil”. January’s sheet asks this too: one answer will do.",
+      "is": "wine and oil",
+      "would": "Strict, and no oil",
+      "shows": "Great Saturday. Strict fast. No meat, dairy, fish, or oil. + what he says of wine",
+      "books": "[goa], [ilia] and [serbian]: a strict fast. [triodion]: “wine but not oil”, on this Saturday “alone among Saturdays of the year”. [typ49] 49: “one measured cup of wine each”. [cyprus]: “no wine and oil”.",
+      "also": "And wine?"
+    },
+    {
+      "day": "St Innocent and St Tikhon of Moscow",
+      "when": "March 31 and April 7. Old Calendar: April 13 and 20.",
+      "is": "strict",
+      "would": "Strict, and the line",
+      "shows": "Strict fast. No meat, dairy, fish, wine, or oil. + the line",
+      "books": "[goa]: “Strict fast” on both days. The Orthodox Church in America adds both saints to [triodion|the Triodion’s list]: wine and oil."
+    },
+    {
+      "day": "The Gospels in Lent",
+      "when": "The app will offer all four whole, beside the Church’s lessons and never in their place.",
+      "would": "Our reason: “The Church reads all four in Holy Week.”",
+      "books": "[typ49] 49: on Holy Week’s first three days Matthew, Mark and Luke are read “whole”, and John “as far as the beginning of the holy Passion”. [holyweek]: all four, “up to the point in each where the passion of Christ begins”."
+    }
+  ]
+}
