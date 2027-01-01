@@ -35,7 +35,7 @@ Old Catholic Bibles, typed from the printed page by [Emendatio](https://emendati
 
 ### What I recommend for 2.1
 
-1. **The mended Portuguese, now.** It needs no build: it goes with the next website push, at his yes, and reaches the apps already in readers' hands. The risk is small: every change is listed with its page, and the list can be taken off again.
+1. **The mended Portuguese, now.** It needs no build: it goes with a website push, at his yes, and reaches the apps already in readers' hands. The risk is small: every change is listed with its page, and the list can be taken off again. **The push guard refuses it today,** so his yes covers two things, the text and a narrow door in the guard ("What the guard says", below).
 2. **The Italian Diodati,** as one more Bible to download. Small to middle: its 150 words are mended by the page first, as the Portuguese was. It waits on one Italian reader, best a priest.
 3. **After 2.1, the second Bibles:** Figueiredo first, then Torres Amat with his italics.
 
@@ -89,7 +89,21 @@ The version must come out as `6e582e007093`. `build.mjs` run a second time refus
 | The whole unit suite, with the patch and both mends of part 1; lint on the files; the types | 20,096 passed, 11 skipped; clean; clean |
 | The app's export, and the app used in it at his phone's size | Built. The mended Bible downloads, opens, and shows the two verses of the picture. The licence page has its new line in English, Portuguese and Arabic, nothing runs over, no error |
 
-**What it does to the apps in readers' hands (1.9 and 2.0).** They check each book against the website's own list, and the two change together, so a download goes on working.
+**What it does to the apps in readers' hands (1.9 and 2.0).** Read in their own code, at the commits they were cut from:
+
+| The phone | What happens |
+|---|---|
+| Downloads it after the push | Gets the mended text whole. The app asks for the list fresh, holds each book against it, and asks again for a book it kept from before |
+| Stopped halfway before the push | Begins again from the first book, so no phone holds half of each |
+| Is downloading in the very minutes of the push | May stop and say the Bible is not available. Tapping once more works |
+| Has it already | Keeps the old text until it is downloaded again |
+
+No address, no file's shape and no verse's number changes: 67 files before and after, the same books, chapters and verse numbers in each.
+
+**What the guard says.** `node scripts/apps-compat.mjs`, run on a commit that holds the mended text, **refuses it**: "missing 0, changed 61", the sixty mended books and their list, and nothing else. It is right by its rule: it holds every file the apps stream to the store builds, byte for byte, and cannot tell a mended word from a broken file. Two ways on:
+
+1. **A narrow door, for the Bibles alone (what I recommend).** A book may change when the website's own list names it as it now is, and its chapters and verse numbers are the same as before; anything else is refused as today. The risk: a later change that spoils words, and keeps the shape, would pass this guard. The test of the mends stands against that, since it takes the list off and must find the old text, letter for letter. It changes a rule of his (`AGENTS.md`, "never break the apps already in readers' hands"), so it waits for his yes.
+2. **The mended text at a new address.** No rule changes. But the readers of today keep the misprints, the website holds the Bible twice, and 2.1 needs more code.
 
 **What a reader may notice.**
 - A phone that already holds the Portuguese Bible keeps the old text until it is downloaded again. A few lines of code could renew it quietly; I can make them.
