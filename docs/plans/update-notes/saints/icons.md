@@ -1,6 +1,6 @@
 # The icons: what we have, what was found, what is still missing
 
-**The thirteen who had no picture and now have one waiting:** `the-65-found.jpg`. Every address is in `icons-found.json`. No picture was made, redrawn or changed by a model: each is an old painting or an old book's drawing, only cut and made smaller.
+**The thirteen who had no picture and now have one waiting:** `the-65-found.jpg`, ready in `new-icons.patch` (`patches.md`). Every address is in `icons-found.json`. No picture was made, redrawn or changed by a model: each is an old painting or an old book's drawing, only cut and made smaller.
 
 ## Where all 361 stand, January 1, 2027
 
@@ -35,12 +35,12 @@ For St. Sava of Serbia the fresco of Mileševa, painted near his own lifetime an
 | St. Arsacius of Constantinople | October 11 | [Gračanica, Kosovo](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Columns/Northwest_column/Middle_zone/GRACANICA_1_090A0121.html), by 1321 |
 | St. Atticus of Constantinople | January 8 | [Gračanica, Kosovo](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Sanctuary_Space/East_side/GRACANICA_1_090A7384.html), by 1321 |
 | St. Flavian of Constantinople | February 16 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Prothesis/SNAGORICANE_1_080A6334.html), about 1317 |
-| St. Gennadius of Constantinople | November 17 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5500.html), about 1317 |
+| St. Gennadius of Constantinople | November 17 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5499.html), about 1317 |
 | St. George the Chozebite | January 8 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n176), about 1600 |
 | St. Irenarchus and the Seven Women | November 28 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n104), about 1600 |
 | St. Lazarus of Mount Galesion | November 7 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n78), about 1600 |
 | St. Macrina the Younger | July 19 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n392), about 1600 |
-| St. Maximian of Constantinople | April 21 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5527.html), about 1317 |
+| St. Maximian of Constantinople | April 21 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5600.html), about 1317 |
 | St. Theodore I of Constantinople | December 27 | [The calendar of Emperor Basil](https://archive.org/details/gri_33125009877719/page/n301), about 985 |
 | Sts. Nicander and Hermas | November 4 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n72), about 1600 |
 | Sts. Onesiphorus and Porphyrius | November 9 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5048.html), about 1317 |
@@ -137,6 +137,21 @@ Nothing better and free was found.
 - **Among others, 6:** The Holy Archangel Raphael; The Holy Archangel Uriel; The Holy Archangel Selaphiel; The Holy Archangel Jegudiel; The Holy Archangel Barachiel; The Holy Archangel Jeremiel.
 - **Given by him, with no painter named. Each is best replaced by an old icon whose rights are clear, 11:** St. Nikolaj Velimirović; St. Cyprian of Carthage; St. Sixtus, Pope of Rome; St. Herman of Alaska; St. Tikhon of Zadonsk; St. Anthony the Roman; St. Or of the Thebaid; St. Myron, Bishop of Crete; Sts. Theodore and Vasily of the Kiev Caves; St. Abraham of Smolensk; St. Phanourios the Newly-Revealed.
 
+## Where else to look, when this goes on
+
+Found on January 1, 2027, and not used yet:
+
+| The source | What is there | Rights |
+|---|---|---|
+| [Nationalmuseum, Stockholm](https://collection.nationalmuseum.se/en/) | 348 icons. Among them Alexander of Svir, Metropolitan Peter, Michael with Florus and Laurus, Peter of Athos with Onuphrius, the Nine Martyrs of Cyzicus, Spyridon, Charalampus, Zosima and Savvaty, Anthony and Theodosius of the Caves, prophets and apostles | Public domain. The pages open; the picture files refuse a plain download, and each page has its own Download button. Nobody goes around that: a person presses it, or the museum is asked |
+| [Library of Congress, Prokudin-Gorskii](https://www.loc.gov/collections/prokudin-gorskii/) | Colour photographs of about 1909 to 1915, icons and frescoes among them. Ask by place: Zadonsk, Smolensk, Novgorod | Public domain |
+| [Wellcome Collection](https://wellcomecollection.org/search/works) | A few icons | Read on each page |
+| Old books on archive.org | Wilpert on the catacombs (1903), the papal tombs (1909) and the mosaics of Rome (1916), for Sts. Lawrence, Stephen, Cyprian and Sixtus; the mosaics of Ravenna; Likhachev's Russian icons (1906); Kondakov, *The Russian Icon* (1928) | Free by age |
+
+**These refused our machines and are not asked again:** Wikimedia Commons, goarch.org, hathitrust.org, patriarchia.ru, basilica.ro, the Heidelberg library, the Finnish museums' search, Helsinki's icon museum, KU Leuven, Harvard's library search.
+
+**The pattern book lacks some days:** September 5 to 8, December 12 and 13, July 28 to 31, August 27 to 29.
+
 ## For one who knows the icons
 
 One priest or iconographer looks once at the sheet of a batch before it goes live. Two things need an answer and not only a look:
@@ -163,4 +178,6 @@ The frescoes are free, and the BLAGO Fund has to be named wherever one is shown.
 5. A line in `RECUT` (`lib/journal/covers.ts`) when the new one is free. Not when its maker must be named: then the old file stays, since a journal page may wear it.
 6. `scripts/emit-saint-briefs.mjs`, `scripts/page-dates.mjs`, the tests.
 
-**Their weight.** 95 pictures at 50 KB are 4.7 MB, and the apps have almost no room. The four patches of January add 117 KB. The rest wait until the pictures are fetched when a page asks for them, or until room is made elsewhere (`the-way.md`).
+**Their weight.** 95 pictures at 50 KB are 4.7 MB, and the apps have almost no room. What is ready adds 822 KB, and `lighter-icons.patch` gives 601 KB back. The rest wait until the pictures are fetched when a page asks for them, or until room is made elsewhere.
+
+**How they could be fetched (a proposal, app code, not begun):** the addresses stay as they are. A short list names the files an app does not carry; `isStreamedMedia` (`lib/media/streamed.ts`) answers for that list, and `scripts/native-build.mjs` sets them aside. Every place that draws an icon by itself then asks through `streamedUrl()`: the saint's page, the hero, the name day card, the round faces, the covers, the calendar, search. The saints of the coming days are kept on the phone, so that Today never waits. Measured on 43 icons: as WebP they weigh 86 percent of what they do now, as AVIF 76.

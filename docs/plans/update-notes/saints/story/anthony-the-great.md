@@ -79,7 +79,7 @@ About a minute to read. The longest card has 45 words.
 
 **Left out on purpose:** the shape the demon takes in Life 6, whose words would wound a reader today; the beasts; the judge in Alexandria before whom he stood in a clean robe (Life 46); how he learned one good thing from each person he met, "like the prudent bee" (Life 3 and 4). The last two are good enough for another year.
 
-**The picture.** His icon in the app is 152 x 420, too small to fill a screen. One that can is being looked for among the free frescoes (`../icons.md`). None is drawn or remade.
+**The picture.** His icon in the app is 152 x 420, too small to fill a screen. His page takes a free old icon (`../anthony.patch`). The story opens with a fresco of him at St. Niketas, Banjane near Skopje, painted soon after 1321, which is large enough, with the BLAGO Fund's name under it (`../icons-found.json`). None is drawn or remade.
 
 ## The form, for every saint
 

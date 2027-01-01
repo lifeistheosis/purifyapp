@@ -66,37 +66,82 @@ Left out, because only one of the two says it: that she was made a deaconess, an
 
 All five together, in any order, and each alone (St. Seraphim's second needs his first) apply over the branch and over `origin/main`. With all five in: typecheck 0 errors, 5,828 unit tests pass over the folders they touch, lint clean, and the four pages were looked at in a browser at 393 by 852. Not run: the apps' builds. They add 117 KB to the apps.
 
-## Seventeen old icons, for his Yes or No
+## Seventeen old icons: nine, and eight drawings
 
-**`old-icons.patch`: an old icon whose rights are clear for seventeen saints. `old-icons.jpg` shows them all, before and after.** Nothing goes live before one who knows icons has looked.
+Two questions on his page since January 1, 16:18 UTC, and a patch for each answer. **Lay one of the three, never two of them:** the halves touch neighbouring lines.
+
+| His answer | The patch | The apps grow by |
+|---|---|---|
+| Yes to the nine | `old-icons-nine.patch` | 145 KB |
+| The drawings for the eight, and not the nine | `old-icons-drawn.patch` | 118 KB |
+| Both | `old-icons.patch`, all seventeen | 263 KB |
+
+If the nine are in already and the eight come later: `git apply -R old-icons-nine.patch`, then `old-icons.patch`. `old-icons.jpg` shows them before and after. It was made before August 3 was mended, and shows St. Dalmatus alone. Nothing goes live before one who knows icons has looked.
 
 All are public domain or CC0, so none needs a name beside it: each old address leads to the new picture (`RECUT`), and each may stand in the widget, a journal page and a letter. Each was looked at by eye: the right saint, whole, and sharp on a phone.
 
-| Saint | The picture | When and where | Name read on it | Its page |
-|---|---|---|---|---|
-| St. Peter of Moscow | Painted icon, the Deesis row | 1497, Kirillo-Belozersky Monastery | In red beside him | [Peter of Moscow](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_18_-_Peter_of_Moscow.jpg) |
-| The Prophet Micah | Painted icon, the prophets' row | the same | On his scroll, his own words | [Micah, Elijah, Gideon](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_03._Micah,_Elijah,_Gideon.jpg) |
-| The Prophet Samuel | Painted icon, the prophets' row | the same | In red beside him | [Nathan, Haggai, Samuel](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_02._Nathan,_Haggai,_Samuel.jpg) |
-| St. Stephen the Protomartyr | Wall painting, the sanctuary | about 1192, Panagia tou Arakos, Lagoudera, Cyprus. CC0 | In Greek: "Saint Stephen, the First Martyr" | on record in `lib/reading/authorCovers.ts` |
-| St. Alexander of Svir | Painted icon: the Holy Trinity comes to him | 1785 to 1799, Finnish National Gallery. CC0 | In the writing above | [A IV 3308](https://www.kansallisgalleria.fi/en/object/476560) |
-| St. Symeon the Stylite | Miniature, in one brown colour | about 985, the calendar of Emperor Basil II, in the facsimile of 1907 | Beside it, September 1 | [page 2](https://archive.org/details/gri_33125009877719/page/n26) |
-| St. Daniel the Stylite | the same | the same | Beside it, December 11 | [page 237](https://archive.org/details/gri_33125009877719/page/n261) |
-| St. Alypius the Stylite | the same | the same | Beside it, November 26 | [page 208](https://archive.org/details/gri_33125009877719/page/n232) |
-| St. Basil the Blessed | Drawing, black with one brown | about 1600, the icon painters' pattern book called the Stroganov, printed in Moscow in 1869 | Above him, August 2 | [leaf 406](https://archive.org/details/stroganovskiiiko00mosk/page/n406) |
-| St. Dalmatus | the same | the same | August 3 | [leaf 408](https://archive.org/details/stroganovskiiiko00mosk/page/n408) |
-| St. Dometius the Persian | the same | the same | August 7 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
-| St. Aemilian of Cyzicus | the same | the same | August 8 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
-| St. Lawrence the Archdeacon | the same | the same | August 10 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
-| St. Euplus of Catania | the same | the same | August 11 | [leaf 416](https://archive.org/details/stroganovskiiiko00mosk/page/n416) |
-| St. Myron of Cyzicus | the same | the same | August 17 | [leaf 420](https://archive.org/details/stroganovskiiiko00mosk/page/n420) |
-| St. Andrew Stratelates | the same | the same | August 19 | [leaf 422](https://archive.org/details/stroganovskiiiko00mosk/page/n422) |
-| Sts. Adrian and Natalia | the same | the same | August 26 | [leaf 428](https://archive.org/details/stroganovskiiiko00mosk/page/n428) |
+| | Saint | The picture | When and where | Name read on it | Its page |
+|---|---|---|---|---|---|
+| nine | St. Peter of Moscow | Painted icon, the Deesis row | 1497, Kirillo-Belozersky Monastery | In red beside him, partly worn | [Peter of Moscow](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_18_-_Peter_of_Moscow.jpg) |
+| nine | The Prophet Micah | Painted icon, the prophets' row | the same | On his scroll, his own words: "And thou, Bethlehem" | [Micah, Elijah, Gideon](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_03._Micah,_Elijah,_Gideon.jpg) |
+| nine | The Prophet Samuel | Painted icon, the prophets' row | the same | In red beside him | [Nathan, Haggai, Samuel](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_02._Nathan,_Haggai,_Samuel.jpg) |
+| nine | St. Stephen the Protomartyr | Wall painting, the sanctuary | about 1192, Panagia tou Arakos, Lagoudera, Cyprus. CC0 | In Greek: "Saint Stephen, the First Martyr" | on record in `lib/reading/authorCovers.ts` |
+| nine | St. Alexander of Svir | Painted icon: the Holy Trinity comes to him | 1785 to 1799, Finnish National Gallery. CC0 | In the writing above | [A IV 3308](https://www.kansallisgalleria.fi/en/object/476560) |
+| nine | St. Symeon the Stylite | Miniature, in one brown colour | about 985, the calendar of Emperor Basil II, in the facsimile of 1907 | At the head of the page, September 1 | [page 2](https://archive.org/details/gri_33125009877719/page/n26) |
+| nine | St. Daniel the Stylite | the same | the same | At the head of the page, December 11 | [page 237](https://archive.org/details/gri_33125009877719/page/n261) |
+| nine | St. Alypius the Stylite | the same | the same | At the head of the page, November 26 | [page 208](https://archive.org/details/gri_33125009877719/page/n232) |
+| nine | St. Euplus of Catania | Drawing, black with one brown | about 1600, the icon painters' pattern book called the Stroganov, printed in Moscow in 1869 | Above him, August 11. A deacon, as he was | [leaf 416](https://archive.org/details/stroganovskiiiko00mosk/page/n416) |
+| drawn | St. Basil the Blessed | the same | the same | August 2 | [leaf 406](https://archive.org/details/stroganovskiiiko00mosk/page/n406) |
+| drawn | Sts. Isaac, Dalmatus and Faustus | the same | the same | August 3, all three: Isaac at the left, Faustus in the middle, Dalmatus at the right | [leaf 408](https://archive.org/details/stroganovskiiiko00mosk/page/n408) |
+| drawn | St. Dometius the Persian | the same | the same | August 7 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
+| drawn | St. Aemilian of Cyzicus | the same | the same | August 8 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
+| drawn | St. Lawrence the Archdeacon | the same | the same | August 10 | [leaf 414](https://archive.org/details/stroganovskiiiko00mosk/page/n414) |
+| drawn | St. Myron of Cyzicus | the same | the same | August 17 | [leaf 420](https://archive.org/details/stroganovskiiiko00mosk/page/n420) |
+| drawn | St. Andrew Stratelates | the same | the same | August 19 | [leaf 422](https://archive.org/details/stroganovskiiiko00mosk/page/n422) |
+| drawn | Sts. Adrian and Natalia | the same | the same | August 26 | [leaf 428](https://archive.org/details/stroganovskiiiko00mosk/page/n428) |
 
-- **The drawings stand, as the book has them.** Cut at the shoulders they look unfinished. Standing, with their hands and their books, they are whole and sharp. They keep their own paper and lines: nothing colored, nothing redrawn, no model. Each gives way the day a painted icon is free.
-- **Left out, because their icon asks for a name:** Pimen the Great, Thaddeus of Edessa, Titus of Crete, Eusignius, Photius and Anicetus, Diomedes, Florus and Laurus, Agathonicus, Lupus, Symeon of the Wonderful Mountain. Frescoes of them are found (`icons-found.json`), CC BY 4.0. An old address may not lead to a picture that must name its maker.
+- **The drawings stand, as the book has them.** Cut at the shoulders they look unfinished. Standing, with their hands and their books, they are whole and sharp. They keep their own paper and lines: nothing colored, nothing redrawn, no model, and never tinted with a look. Each gives way the day a painted icon is free.
+- **Ten have a fresco that asks for a name:** Pimen the Great, Thaddeus of Edessa, Titus of Crete, Eusignius, Photius and Anicetus, Diomedes, Florus and Laurus, Agathonicus, Lupus, Symeon of the Wonderful Mountain (`icons-found.json`, CC BY 4.0). Settled with the Overseer on January 1: the fresco stands on the saint's page with the Fund's name, and the old address, the widget, a journal page and a letter take a second picture that needs no name. Not made yet.
 - **Left out, because the drawing shows two of the three:** the Patriarchs Alexander, John and Paul.
 - **Left as he is, at his word of December 27:** St. George.
-- **Also in the patch:** the crops of the round faces and of four book covers, one accepted line in `scripts/check-picture-edges.mjs` (the white line painted on St. Stephen's wall), the two cards of the brand kit that show the pillar saints, and a test that now holds a standing figure by its height (600 of the 728 pixels a phone draws), since it is narrower than the others.
-- **The apps grow by 233 KB** (782 KB for the seventeen, where 549 were).
+- **Also in the patches:** the crops of the round faces and of four book covers, one accepted line in `scripts/check-picture-edges.mjs` (the white line painted on St. Stephen's wall), the two cards of the brand kit that show the pillar saints, and a test that now holds a standing figure by its height (600 of the 728 pixels a phone draws), since it is narrower than the others.
 
-**Checked, January 1, 2027, 16:10 UTC.** With this patch and the five above: they apply in every order tried over the branch and over `origin/main`; typecheck 0 errors; lint clean; the whole unit suite, 20,198 tests pass. One fails, and it fails on the branch without any patch too: `lib/discover/__tests__/tilePreviews.test.ts` asks for `node scripts/tile-previews.mjs` after somebody's new tile picture. Twelve of the seventeen pages were opened in a browser as a phone shows them, and all seventeen were looked at in both round frames. Not run: the apps' builds and the website's.
+## The first pictures of thirteen saints who had none
+
+**`new-icons.patch`: eight paintings and five drawings.** His Yes to the drawings where a saint has no picture: January 1, 15:54 UTC. Lay it after `malachi.patch`; with the others the order is free. Nothing goes live before one who knows icons has looked. The apps grow by 561 KB.
+
+| Saint | Day | The picture | When and where | How we know him | Its page |
+|---|---|---|---|---|---|
+| St. Arsacius of Constantinople | October 11 | Wall painting, the north-west pillar | about 1321, Gračanica. CC BY 4.0 | The first of four, named above them in Slavonic: Arsacius, Nectarius, Atticus and Sisinnius | [0121](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Columns/Northwest_column/Middle_zone/GRACANICA_1_090A0121.html) |
+| St. Atticus of Constantinople | January 8 | Wall painting, the sanctuary | the same | In Slavonic beside him. The first letters are worn away | [7384](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Sanctuary_Space/East_side/GRACANICA_1_090A7384.html) |
+| St. Flavian of Constantinople | February 16 | Wall painting, the prothesis | about 1317, St. George, Staro Nagoričane. CC BY 4.0 | The wall names a bishop Flavian in Greek, and not his city. **For one who knows** | [6334](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Prothesis/SNAGORICANE_1_080A6334.html) |
+| St. Gennadius of Constantinople | November 17 | Wall painting, the south-east column | the same | In Greek, beside St. Anatolius, whom he followed | [5499](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5499.html) |
+| St. Maximian of Constantinople | April 21 | Wall painting, the north-east column | the same | In Greek, beside St. Proclus, who followed him | [5600](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5600.html) |
+| Sts. Onesiphorus and Porphyrius | November 9 | Wall painting, the south-east column | the same | In Greek: Porphyrius at the left, Onesiphorus at the right | [5048](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5048.html) |
+| St. Theodore I of Constantinople | December 27 | Miniature, in one brown colour | about 985, the calendar of Emperor Basil II, in the facsimile of 1907 | The page says which Theodore: keeper of the vessels of the Great Church, made patriarch when Constantine had died | [page 277](https://archive.org/details/gri_33125009877719/page/n301) |
+| St. Antony Kauleas of Constantinople | February 12 | the same | the same | The page names him Antony, called Kauleas | [page 393](https://archive.org/details/gri_33125009877719/page/n418) |
+| Sts. Nicander and Hermas | November 4 | Drawing, black with one brown | about 1600, the same pattern book | Above them. Nicander the bishop at the right, Hermas the priest at the left | [leaf 72](https://archive.org/details/stroganovskiiiko00mosk/page/n72) |
+| St. Lazarus of Mount Galesion | November 7 | the same | the same | Above him | [leaf 78](https://archive.org/details/stroganovskiiiko00mosk/page/n78) |
+| St. Irenarchus and the Seven Women | November 28 | the same | the same | Above him. He is drawn alone, and the description says so | [leaf 104](https://archive.org/details/stroganovskiiiko00mosk/page/n104) |
+| St. George the Chozebite | January 8 | the same | the same | Above him | [leaf 176](https://archive.org/details/stroganovskiiiko00mosk/page/n176) |
+| St. Macrina the Younger | July 19 | the same | the same | Above her. The book draws no halo on that page | [leaf 392](https://archive.org/details/stroganovskiiiko00mosk/page/n392) |
+
+- **The six wall paintings name their photographer** under the picture, in a line with the licence and the address: "Photograph by Branko Jovanović, BLAGO Fund" (`lib/credits/saintPictures.ts`). So they are not in the widget, on Discord, in a journal's banner or in a letter. The other seven are free, and may stand in all of them.
+- **No letter is needed any more** for St. George the Chozebite, Sts. Nicander and Hermas, St. Lazarus, Sts. Onesiphorus and Porphyrius and St. Irenarchus (`docs/1.9-build/ICON-PERMISSIONS.md` says so in the patch).
+- **Where each was cut:** `cuts.json`, for these and for the seventeen.
+
+## Room for them: nine icons at the size a screen draws them
+
+**`lighter-icons.patch`.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So the five, the nine and the thirteen together add 221 KB in place of 822. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
+
+## The sheet for one who knows icons
+
+**`icons-for-a-priest.pdf`: 22 icons on four sides**, in the look of the other papers for his priest (`../prayers/README.md`): each picture, its saint and day, what it is, how he is named on it, its page, and Yes, No and a line. It holds the nine and the thirteen. If he takes the drawings of the eight too: lay `old-icons.patch` and `new-icons.patch` on, and run `node docs/plans/update-notes/saints/icons-for-a-priest.mjs --drawings`, which adds a fifth side. The script takes names, days and addresses from the app's own record, and stops at a picture without its rights.
+
+## Checked, January 1, 2027, 16:47 UTC
+
+- All ten patches apply in each of the 18 orders tried, over the branch and over `origin/main`.
+- **With the five, the nine and the thirteen in:** typecheck 0 errors, lint clean, the whole unit suite: 20,289 tests pass, none fails.
+- **With the five, the eight drawings, the thirteen and the lighter icons in:** typecheck 0 errors, 4,639 tests pass over the folders they touch.
+- Every one of the thirty pages was opened in a browser as a phone shows it (393 by 852, at 2.8), and every picture was looked at in both round frames. None is among the pictures with white at an edge.
+- **Not run:** the apps' builds and the website's, and `scripts/page-dates.mjs`, which the push to `main` asks for.
