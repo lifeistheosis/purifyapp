@@ -149,7 +149,8 @@ export type HistoryEventMeta = {
     /** The file's own pixels, so the plate holds its place before it loads. */
     width: number;
     height: number;
-    /** CSS object-position for a wide plate, when the subject is off centre. */
+    /** CSS object-position for a wide plate, when the subject is off centre; and for Today's card, which is wide and low on
+     *  a tablet, where a holy face stands near the picture's top. */
     focus?: string;
     alt: string;
     /** The work depicted. */
@@ -882,6 +883,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
       shape: "whole",
       width: 1200,
       height: 748,
+      focus: "50% 4%",
       alt: "Mosaic of the Theotokos enthroned with Christ, St Constantine on her left offering a model of the walled city and St Justinian on her right offering a model of Hagia Sophia, their names in Greek beside them.",
       work: "The southwestern entrance mosaic, Hagia Sophia, Constantinople",
       artist: "Byzantine mosaicists; photograph by Myrabella",
@@ -1565,6 +1567,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
       shape: "whole",
       width: 1200,
       height: 1000,
+      focus: "50% 4%",
       alt: "Mosaic of Christ enthroned with a Gospel book, the emperor Constantine IX Monomachos offering a purse at his right and the Empress Zoe holding a scroll at his left, their names in Greek on the gold.",
       work: "Christ between Constantine IX Monomachos and the Empress Zoe, Hagia Sophia, Constantinople",
       artist: "Byzantine mosaicists (photograph by Myrabella, CC0)",
