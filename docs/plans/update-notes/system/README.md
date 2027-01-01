@@ -8,7 +8,15 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 | 2 | The system: one page and its tables, with the real values | `system.md`, `roles.json` | Done, January 1. It waits for his yes |
 | 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | Done, January 1. It waits for his yes |
 
-No other page is drawn before his yes to the system. After it, in this order: Today and the first steps, Discover with Search and the parishes, Settings and You, then Plus and the widgets.
+**On his page since January 1, as three cards:** `system` (the colors and the pieces), `system-flowers` (where the flowers and the garland stand), `discover-light` (N26). If he says No to the flowers alone, the colors go on and the flowers keep today's place, without the shadow.
+
+**After his yes, in this order.** Nothing before it.
+
+1. The order for Updates, who build it once: the 22 blocks, the pictures and the signs, the pieces. One page a builder can follow, with the checks it must pass.
+2. Today's rest and the first steps, drawn on it (N34, N33's story, N70).
+3. Discover with Search and the parishes. Then Settings and You, then Plus and the widgets.
+
+**To mend when the flowers are opened again:** two specks of the old print stand beside the roses, right of the pink one's lowest bud and left of the red one's stem (`screens/flowers.mjs`).
 
 ## What part 1 says to the chats at work now
 

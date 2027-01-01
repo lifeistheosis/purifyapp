@@ -136,7 +136,7 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Quiet button | `fill`, `ink`, 44 high, 15 / 600, corner 14 | |
 | Icon button | 44 to the finger, the icon 22 to 24, no plate. Over a picture, a plate of black at 0.5 | 13 kinds |
 | Choice | A track of `fill`, 44 high, corner 14; the chosen part is the accent | 18 kinds of switch, choice and tabs |
-| Chip | 36 high, round, `fill`. Only to filter what is on the screen | |
+| Chip | 36 high to the eye, 44 to the finger, round, `fill`. Only to filter what is on the screen | |
 | Switch, slider, check | On: the accent, with an `on` knob. Off: `fill`, with a quiet knob | |
 | Field | `fill`, 52 high, corner 14. In use: a fine quiet edge and the caret, no ring | 7 kinds |
 | Sheet | `card`, corner 28, on the scrim. No blur. Its rows are a group, not pills | `components/ui/Sheet.tsx`, and 31 by hand |
