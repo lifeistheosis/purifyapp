@@ -9,11 +9,11 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 | 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | **His Yes, the same minute:** the system, the flowers at each page's end, Discover's light |
 | 4 | The order for the builder: the files, six steps, what goes and what it was for, what must not change, what proves it | `build.md` | Done, January 1 |
 | 5 | How every other chat draws its page on the system, with the pieces by name | `draw.md`, `screens/kit.webp` | Done, January 1 |
-| 6 | Today whole: what stands under the picture and the readings (N33, N34, N5, N21, N32) | `today/` | Next |
+| 6 | Today whole: what stands under the picture and the readings (N33, N34, N5, N21, N32) | `today/` (its `README.md` is the short page for him) | Drawn, January 1. Waits for his yes |
 
 **After it, each at its own yes:** the first steps (N70), then Discover with Search, the parishes and the page for a friend (N28, N29), then Settings and You, then Plus and the widgets.
 
-**Mended since he saw it:** the specks beside the roses are gone (`screens/flowers.mjs`); in Dark, True black and Candlelight the top bar, the tab bar and Today's first screen are today's own to the pixel; the first week's card, which got his Yes the same day, wears the system; a drawing's print takes the sharper of its two files.
+**Mended since he saw it:** the specks beside the roses are gone (`screens/flowers.mjs`); in Dark, True black and Candlelight the top bar, the tab bar and Today's first screen are today's own to the pixel; the first week's card, which got his Yes the same day, wears the system; a drawing's print takes the sharper of its two files; on a tablet, a computer and a phone's side, Today's picture and Reading mode's page stand as they should (`screens/wide-pages.patch`, for the builder; `screens/wide-pages.webp`).
 
 ## What part 1 says to the chats at work now
 
@@ -37,6 +37,6 @@ On the drawing itself: the app's own export with `screens/system.patch` on its b
 | By eye | The three screens in Dark, Light and Roses; 2026 Christmas and Linen; the evening; a feast day, its icon in its own colors; Arabic; letters a third larger; strong contrast; less motion, where nothing moves; a WebView that cannot print a drawing |
 | The drawing's code | `tsc` and lint pass. 15 of the app's tests fail on it, each for a thing his yes changes (`build.md`) |
 
-**Not checked, since it is a drawing and not a build:** Ven's own iPhone, a tablet and a computer; every screen but the three. `build.md` says who looks, and when.
+**Not checked, since it is a drawing and not a build:** Ven's own iPhone, a real tablet, a real computer (their sizes were looked at in a browser); every screen but the three. `build.md` says who looks, and when.
 
-**To look for yourself:** `checks/over.mjs` (a screen in any looks, scrolled, at any day and hour), `checks/ways.mjs` (another language, larger letters), `checks/odd.mjs` (an old WebView, strong contrast), `checks/calm.mjs` (less motion), `checks/at.mjs` (what stands at a point). Each takes any address of the app, and says at its top how it is called.
+**To look for yourself:** `checks/over.mjs` (a screen in any looks, scrolled, at any day and hour), `checks/ways.mjs` (another language, larger letters), `checks/odd.mjs` (an old WebView, strong contrast), `checks/calm.mjs` (less motion), `checks/at.mjs` (what stands at a point), `checks/sheet.mjs` (pictures in rows with their words, as one file). Each takes any address of the app, and says at its top how it is called.
