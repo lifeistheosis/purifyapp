@@ -37,7 +37,7 @@ import type { BadgeId } from "@/lib/profile/badges";
 import { patronFor } from "@/lib/profile/patrons";
 
 /** The name and the line under it, on the page's own ground. */
-export const NAME_ON_PAGE = "block break-words font-heading text-[30px] font-semibold leading-[1.15] text-paper";
+export const NAME_ON_PAGE = "block break-words font-heading text-title font-semibold leading-[1.15] text-paper";
 export const LINE_ON_PAGE = "mt-1 flex items-center gap-1.5 font-sans text-detail text-paper/70";
 
 /** The Pro cross draws its ring in the crimson token: beside a reader's own name it is the ink. */

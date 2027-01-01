@@ -301,14 +301,6 @@ describe("the light behind the prayer is the palette's own (1.9, build 90 note 8
     expect(light(PALETTES.find((p) => p.id === "nightsky")!)).toBeNull();
   });
 
-  it("the lit line's glow is the palette's ink, never a white typed in", () => {
-    const lit = rules(':where([data-motion="full"]) [data-prayer-reader][data-following] [data-line][data-lit]').join("\n");
-    expect(lit).toMatch(/text-shadow:\s*0 0 18px color-mix\(in srgb, var\(--color-paper\) 35%, transparent\);/);
-    expect(lit).not.toMatch(/rgba?\(/);
-    // On paper, where light cannot glow, none.
-    expect(rules('html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit]').join("")).toMatch(/text-shadow:\s*none;/);
-  });
-
   it("Candlelight keeps the season on a prayer page: the fast's light, as in the Bible", () => {
     const light = bare("components/prayers/service/PrayerLight.tsx");
     // The palette worn, not the one stored, says whether the page is in Candlelight.

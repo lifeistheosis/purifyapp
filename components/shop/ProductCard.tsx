@@ -220,10 +220,10 @@ export function ProductCard({
       <div className="flex flex-col gap-3 pt-3">
         {/* The name is whole, however long. Set apart, so an English name keeps its order in Arabic ("33-Knot" read "Knot-33"),
             and is not cut by another language's hyphens ("Pantocra-tor" in German). */}
-        <h3 className="shop-ink line-clamp-4 hyphens-manual break-words text-pretty text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 lg:text-[16px]">
+        <h3 className="shop-ink line-clamp-4 hyphens-manual break-words text-pretty text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 lg:text-body">
           <bdi>{product.title}</bdi>
         </h3>
-        <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
+        <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
           {priceLabel}
           {/* What is left stands by the price: after the dates it was cut off on a phone. */}
           {urgency.label ? <span className="text-caption font-medium text-paper/70">{left}</span> : null}

@@ -735,7 +735,7 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         });
         await page.evaluate(() => window.scrollTo(0, 0));
         await sleep(page, 300);
-        const practice = 'a.lm-card[href^="/prayers/akathists"]';
+        const practice = 'a.ui-card[href^="/prayers/akathists"]';
         if (!(await page.locator(practice).count())) note(going, ["Prayers has no Akathists tile to tap"], "/prayers/");
         else {
           await page.locator(practice).first().scrollIntoViewIfNeeded();

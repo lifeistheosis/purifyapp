@@ -148,7 +148,7 @@ export function FeaturedWork({
                   focusY={card.cover?.focusY}
                   size="hero"
                   priority
-                  className={cn("w-[200px] md:w-[220px]", styles.posterShadow)}
+                  className="w-[200px] md:w-[220px]"
                 />
               </Link>
             </div>

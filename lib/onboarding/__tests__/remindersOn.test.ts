@@ -131,7 +131,7 @@ describe("the moment reminders turn on", () => {
 
   it("moves on the sheet's clock: the line, the morning card and its mark, the evening card, the line drawn, its mark, then Continue", () => {
     const drawn = draw();
-    const timed = [...drawn.matchAll(/class="(ob-on-[a-z]+|ob-rise)[^"]*" style="animation-delay:(\d+)ms"/g)].map(
+    const timed = [...drawn.matchAll(/class="(?:ui-card )?(ob-on-[a-z]+|ob-rise)[^"]*" style="animation-delay:(\d+)ms"/g)].map(
       ([, cls, ms]) => `${cls} ${ms}`,
     );
     // In the order drawn: each item's line and mark come before its time and card.
@@ -152,10 +152,10 @@ describe("the moment reminders turn on", () => {
     for (const drawn of [draw(), draw({ fresh: false })]) {
       expect(drawn).not.toMatch(/gold|yellow|amber|festal/);
     }
-    const cards = [...draw().matchAll(/class="(ob-on-card [^"]*)"/g)].map((m) => m[1]);
+    const cards = [...draw().matchAll(/class="(ui-card ob-on-card [^"]*)"/g)].map((m) => m[1]);
     expect(cards).toHaveLength(2);
-    // lm-card: a lighter paper on Parchment and the card grey on True black.
-    for (const c of cards) expect(c).toMatch(/\blm-card\b.*\bfrom-paper\/\[0\.06\] to-paper\/\[0\.03\]/);
+    // The one card of every page: each look paints it (app/pieces.css).
+    for (const c of cards) expect(c).not.toMatch(/\b(bg|from|to|border)-/);
     // The day's line and its marks are the prayers page's (DayTimeline).
     expect(draw()).toMatch(/class="ob-on-line absolute start-\[7px\] top-\[11px\] -bottom-\[27px\] w-px bg-paper\/15"/);
     expect(draw()).toMatch(/class="ob-on-mark absolute start-\[3px\] top-\[6\.5px\] size-\[9px\] rounded-full bg-paper"/);

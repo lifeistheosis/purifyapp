@@ -117,7 +117,7 @@ function Door({ door, light }: { door: FeelingDoor; light: string }) {
           data-feeling={door.slug}
           data-door-icon={src ? (loaded ? "shown" : "waiting") : undefined}
           className={cn(
-            "dark-island relative block aspect-[4/5] overflow-hidden rounded-[8px] bg-night shadow-[0_12px_24px_-12px_rgba(0,0,0,0.85)]",
+            "dark-island relative block aspect-[4/5] overflow-hidden rounded-[8px] bg-night",
             src && ARRIVE,
             !arrived && "opacity-0",
           )}

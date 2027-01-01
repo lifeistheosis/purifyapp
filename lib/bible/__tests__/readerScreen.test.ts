@@ -229,7 +229,7 @@ describe("the chapter opens like a book", () => {
 
   it("folds Before you read to one line under the title, opening in place", () => {
     const intro = screen.slice(screen.indexOf("{intro && introFacts ? ("), screen.indexOf("{intro && !introFacts"));
-    expect(intro).toMatch(/^\{intro && introFacts \? \(\s*<details className="page-open-after group\/intro /);
+    expect(intro).toMatch(/^\{intro && introFacts \? \(\s*<details className="ui-card p-0 page-open-after group\/intro /);
     expect(intro).toMatch(/<summary[^>]*>\s*<T k="bible\.beforeYouRead" \/>/);
     // Closed until a tap: no `open` on either fold.
     expect(intro).not.toMatch(/<details\b[^>]*\sopen[\s>=]/);
@@ -298,11 +298,10 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     }
   });
 
-  it("lights what is on white: a switch that is on", () => {
+  it("fills a switch that is on with the page's ink", () => {
     const settings = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(settings).toContain('"reader-lit border-paper bg-paper text-night"');
+    expect(settings).toContain('"border-paper bg-paper text-night"');
     expect(settings).not.toMatch(/border-gold text-night bg-gold/);
-    expect(rules()).toMatch(/\.reader-lit \{\s*box-shadow: 0 0 14px -2px rgb\(255 255 255 \/ 0\.42\);/);
   });
 
   it("opens the one search as a screen of its own, turned to the Bible, over the pill, down to the keyboard", () => {
@@ -373,7 +372,7 @@ describe("the floating pill, with Listen", () => {
     expect(button).toContain('const word = playing ? t("readAloud.pause") : t("readAloud.listen");');
     expect(button).toContain("aria-label={word}");
     // White, softly lit, its word giving way on the narrowest phones, and wherever the name needs the room.
-    expect(button).toMatch(/className="reader-lit [^"]*\bbg-paper\b[^"]*\btext-night\b/);
+    expect(button).toMatch(/className="[^"]*\bbg-paper\b[^"]*\btext-night\b/);
     expect(button).toMatch(/<span aria-hidden className=\{cn\("max-\[390px\]:hidden group-data-\[fit=1\]:hidden", wordGivesWay && "hidden"\)\}>\s*\{word\}/);
     // The verse being read is lit by the follower the screen already mounts.
     expect(code(SCREEN)).toContain("<ReadAloudFollow book={slug} chapter={chapter} bible={downloaded?.bible ?? null} />");

@@ -45,7 +45,7 @@ export function ContentNotYetTranslated({
   return (
     <div
       role="status"
-      className="my-6 rounded-md border border-gold/30 bg-gold/[0.04] px-4 py-3"
+      className="ui-card my-6"
     >
       <p className="font-sans text-caption font-semibold text-gold/85 mb-1">
         {title === titleKey ? "" : title}

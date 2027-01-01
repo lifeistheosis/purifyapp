@@ -49,7 +49,7 @@ export function ShopWays({ stores, signed = false, className }: { stores: readon
       {/* The tray's edge and the space between its two halves are the set's, so its second column stands on the page's
           own. A row is tapped to the tray's edge; its title is level with the one beside it. A last row that stands alone is given
           the whole width (globals.css), but for a signed-in reader, where one more may still come beside it. */}
-      <ul data-may-grow={guest ? undefined : ""} className="grid rounded-2xl border border-paper/10 bg-night-soft/50 px-4 tab:grid-cols-2 tab:gap-x-6 md:gap-x-10 md:px-6">
+      <ul data-may-grow={guest ? undefined : ""} className="ui-group grid px-4 tab:grid-cols-2 tab:gap-x-6 md:gap-x-10 md:px-6">
         {rows.map((row) => (
           <li key={row.href} className="shop-way">
             <Link
@@ -57,7 +57,7 @@ export function ShopWays({ stores, signed = false, className }: { stores: readon
               className="tap-press group -mx-4 flex h-full items-center justify-between gap-4 px-4 py-4 tab:-mx-3 tab:px-3 md:-mx-5 md:px-5 md:py-6"
             >
               <span className="flex min-w-0 flex-col gap-3 self-start">
-                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-[16px]">{row.title}</span>
+                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-body">{row.title}</span>
                 {row.line ? (
                   <span className="shop-ink block max-w-[56ch] text-pretty font-sans text-detail leading-[1.4] text-paper/70 group-hover:text-paper/85">{row.line}</span>
                 ) : null}

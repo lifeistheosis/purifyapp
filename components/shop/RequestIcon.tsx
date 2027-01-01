@@ -34,7 +34,7 @@ export function RequestIcon({
     <span
       aria-hidden
       className={cn(
-        "relative block shrink-0 overflow-hidden bg-night-soft shadow-[0_10px_18px_-10px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-paper/10",
+        "relative block shrink-0 overflow-hidden bg-night-soft ring-1 ring-inset ring-paper/10",
         className,
       )}
       style={{ width, height }}

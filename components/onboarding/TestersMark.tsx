@@ -75,13 +75,13 @@ export function TestersMark() {
     <div
       ref={mark}
       role="status"
-      className="testers-mark lm-card fixed start-3 z-[95] flex max-w-[calc(100vw-1.5rem)] items-center rounded-pill bg-night-soft shadow-[0_10px_28px_-12px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-paper/25"
+      className="testers-mark fixed start-3 z-[95] flex max-w-[calc(100vw-1.5rem)] items-center rounded-pill bg-card shadow-float"
     >
       <Link
         href="/settings#testers"
         className="inline-flex min-h-11 min-w-0 items-center gap-2 ps-3.5 font-sans text-caption font-semibold text-paper"
       >
-        <span aria-hidden className="testers-dot size-1.5 shrink-0 rounded-full bg-paper" />
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-paper" />
         <span className="line-clamp-2 py-1.5 leading-snug">{who ? t("testers.mark", { who }) : t("testers.title")}</span>
       </Link>
       <button

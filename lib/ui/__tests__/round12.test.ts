@@ -77,16 +77,16 @@ describe("19. You: Learn by heart as a row", () => {
 describe("6. The prayer book as a plain list", () => {
   it("its parts by name, with no numeral before them", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
-    expect(book).not.toMatch(/\.numeral\b|font-serif text-\[15px\] font-medium italic/);
+    expect(book).not.toMatch(/\.numeral\b|font-serif text-ui font-medium italic/);
     expect(read("lib/prayers/book.ts")).not.toMatch(/NUMERALS|numeral:/);
   });
 
   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
     // Its name, and nothing over it.
-    expect(book).toContain('<span className="flex-1 font-heading text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
+    expect(book).toContain('<span className="flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>');
     // A new prayer says New there until it is opened (2.1).
-    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-[13px] tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
+    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
     expect(book).not.toMatch(/book-leader|\bLeader\b/);
     expect(read("app/globals.css")).not.toContain(".book-leader");
   });

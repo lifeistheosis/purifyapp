@@ -109,7 +109,7 @@ export function PrayerCornerSet({
     return (
       <section
         aria-labelledby="set-offer"
-        className={cn("grid gap-6 rounded-2xl border border-paper/10 bg-night-soft/50 p-4 tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6", className)}
+        className={cn("ui-card grid gap-6 tab:grid-cols-2 tab:items-center md:gap-x-10", className)}
       >
         {/* Three across; on a tablet the icon large and the other two beside it, as tall together as the words are. */}
         <ul className="grid grid-cols-3 gap-2 tab:gap-3">
@@ -147,7 +147,7 @@ export function PrayerCornerSet({
             </div>
             <div className={cn("flex flex-col gap-3", unread && "invisible")} aria-hidden={unread || undefined}>
               {/* A row, not a sentence: in Arabic two prices side by side in one line ran into each other. */}
-              <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] leading-[1.3] text-paper lg:text-[16px]">
+              <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui leading-[1.3] text-paper lg:text-body">
                 {unread || offPercent > 0 ? (
                   <span className="tabular-nums text-paper/60 line-through">{formatPrice(priced.listCents, currency)}</span>
                 ) : null}
@@ -177,10 +177,10 @@ export function PrayerCornerSet({
   return (
     <section
       aria-labelledby="set-compact"
-      className={cn("rounded-2xl border border-paper/10 bg-night-soft/50 p-4 md:p-5", className)}
+      className={cn("ui-card", className)}
     >
       <div>
-        <h2 id="set-compact" className="text-lede text-paper">
+        <h2 id="set-compact" className="text-title-sm text-paper">
           {t("shop.setComplete")}
         </h2>
         <p className="mt-1.5 font-serif text-body leading-[1.55] text-paper/65">{t("shop.setBody")}</p>

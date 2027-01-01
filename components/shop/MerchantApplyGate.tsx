@@ -42,7 +42,7 @@ export function MerchantApplyGate() {
   }
   if (state === "unresolved") {
     return (
-      <div className="mt-5 rounded-lg border border-paper/10 bg-night-soft/60 p-6">
+      <div className="ui-card mt-5">
         <p className="font-serif text-body text-paper/70 leading-[1.65]">
           {t("ui.weCouldnTConfirmYour")}
         </p>
@@ -67,7 +67,7 @@ export function MerchantApplyGate() {
     );
   }
   return (
-    <div className="mt-5 rounded-lg border border-paper/10 bg-night-soft/60 p-6">
+    <div className="ui-card mt-5">
       <p className="font-serif text-body text-paper/70 leading-[1.65]">
         {t("shop.applicationsAreTiedToA")}
       </p>

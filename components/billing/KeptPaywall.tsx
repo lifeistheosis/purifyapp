@@ -238,7 +238,7 @@ export function FeatureRow({
       data-lit={lit ? "" : undefined}
       className={cn(
         "relative flex items-center gap-3.5 rounded-[18px] p-3 ring-1 ring-inset",
-        lit ? "bg-paper/[0.07] ring-paper/50 shadow-[0_0_30px_-10px_rgba(255,255,255,0.5)]" : "bg-paper/[0.035] ring-paper/[0.08]",
+        lit ? "bg-paper/[0.07] ring-paper/50" : "bg-paper/[0.035] ring-paper/[0.08]",
         onTry && "has-[button:active]:bg-paper/[0.07]",
       )}
     >
@@ -432,7 +432,7 @@ function PlanSwitch({
       wide ? "flex-[1.8]" : "flex-1",
       whole && "min-w-fit",
       life && "px-1 text-[13.5px]",
-      on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
+      on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
     );
   return (
     <div className={cn("flex gap-1 bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10", life ? "rounded-pill" : "flex-wrap rounded-[26px]")}>

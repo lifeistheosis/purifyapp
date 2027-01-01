@@ -58,7 +58,7 @@ export function PlanTodayCard({
   const sources = guide?.introSources ?? [];
   return (
     <>
-      <section aria-labelledby="plan-today" data-plan-today="" className="mt-5 rounded-[22px] bg-night-soft p-5 ring-1 ring-inset ring-paper/10 md:p-7">
+      <section aria-labelledby="plan-today" data-plan-today="" className="ui-card mt-5">
         <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: dayNumber, total })}</p>
         <h2 id="plan-today" className="mt-1.5 text-balance text-heading leading-[1.1] text-paper">
           {reference}

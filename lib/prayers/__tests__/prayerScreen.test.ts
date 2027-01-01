@@ -119,9 +119,7 @@ describe("the ground: only the words", () => {
     expect(own.length).toBeGreaterThan(2000);
     expect(own).toMatch(/\.prayer-screen-ground \{\n background: var\(--color-night\);/);
     expect(own).not.toMatch(/radial-gradient|box-shadow|filter:|url\(/);
-    // The lit line's own glow stays on the page of 121 and does not come along.
-    expect(own).toMatch(/\.prayer-screen \[data-prayer-reader\]\[data-following\] \[data-line\]\[data-lit\] \{\n text-shadow: none;/);
-    expect(own.match(/text-shadow/g)).toHaveLength(1);
+    expect(own).not.toMatch(/text-shadow/);
     // Candlelight's light in a fast is a glow: a look's picture alone is taken along.
     expect(own).not.toMatch(/candle-season[^\n]*\{/);
   });

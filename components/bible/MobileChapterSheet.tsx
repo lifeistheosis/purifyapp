@@ -39,7 +39,7 @@ import { TranslationList, useTranslationChoice } from "./TranslationList";
  *    switch: the owner's note 65, "cut out the whole entire Old Testament
  *    and New Testament selectors".
  *  - It opens on the book being read, its chapters as a grid under its row,
- *    the chapter being read lit white (.reader-lit; ink on Parchment). A tap
+ *    the chapter being read filled with the page's ink. A tap
  *    on another book opens its grid in its place, and keeps the row where
  *    the finger is.
  *  - At its foot, the three doors the tab's page held: today's readings,
@@ -167,7 +167,7 @@ export function MobileChapterSheet({
       <div ref={placeList} data-books-sheet="" className={turned ? TURN : undefined}>
         {bibleCanon().map(({ testament, categories }) => (
           <section key={testament} aria-labelledby={`books-${testament}`}>
-            <h2 id={`books-${testament}`} className="px-1 pb-0.5 pt-5 text-[21px] leading-[1.2] text-paper">
+            <h2 id={`books-${testament}`} className="px-1 pb-0.5 pt-5 text-title-sm leading-[1.2] text-paper">
               {t(testament === "OT" ? "bible.theOldTestament" : "bible.theNewTestament")}
             </h2>
             {categories.map((cat) => (
@@ -305,7 +305,7 @@ function BookRow({
       >
         {/* min-w-0 so a long name wraps inside the row and does not push the
             note off its end. */}
-        <span className="inline-flex min-w-0 items-center gap-2 font-heading text-[16px] font-semibold leading-tight text-paper">
+        <span className="inline-flex min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
           <span className="min-w-0">{t(`bible.books.${book.slug}`)}</span>
           {/* Saved to listen offline (1.9). */}
           <SavedBookMark book={book.slug} />
@@ -333,7 +333,7 @@ function BookRow({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums transition-colors motion-reduce:transition-none",
                     reading
-                      ? "reader-lit bg-paper text-night"
+                      ? "bg-paper text-night"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >

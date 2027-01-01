@@ -49,9 +49,9 @@ describe("what is brought in is raised, what is typed is the page, and none stan
   const figureOf = (src: string) => src.slice(src.indexOf("<figure"), src.indexOf(">", src.indexOf("className=", src.indexOf("<figure"))) + 200);
 
   it("Scripture and a Father's words stand on the house's tray; a quote of one's own on the page itself", () => {
-    expect(figureOf(verse)).toContain("theology-tray relative rounded-[18px]");
-    expect(figureOf(father)).toContain("theology-tray relative rounded-[18px]");
-    expect(own.slice(own.indexOf("<figure"), own.indexOf("<label"))).not.toMatch(/theology-tray|\bbg-|\bborder\b/);
+    expect(figureOf(verse)).toContain("ui-group relative");
+    expect(figureOf(father)).toContain("ui-group relative");
+    expect(own.slice(own.indexOf("<figure"), own.indexOf("<label"))).not.toMatch(/ui-card|ui-group|\bbg-|\bborder\b/);
   });
 
   it("no rule down a side of any of them", () => {
@@ -96,7 +96,7 @@ describe("each wears the mark of what it is: its tool's own glyph (build 93 note
   });
 
   it("the two raised forms are not alike: Scripture's place is a heading, a Father's source a small line", () => {
-    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-heading text-\[17px\] font-semibold\b/);
+    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-heading text-body font-semibold\b/);
     expect(father).toMatch(/data-page-library-source="" className="[^"]*\bfont-sans text-caption font-semibold\b/);
   });
 });
@@ -173,6 +173,6 @@ describe("a quote of one's own: the writer's, in the writer's words", () => {
   });
 
   it("who said it is a field a finger can find: 44px high, 16px type", () => {
-    expect(own).toMatch(/className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-\[16px\]/);
+    expect(own).toMatch(/className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-body/);
   });
 });

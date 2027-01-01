@@ -42,7 +42,7 @@ export function FlowBarShell({ children }: { children: React.ReactNode }) {
       // What stands at the foot of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="bottom"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2 rounded-[18px] bg-night-soft py-2 pl-4 pr-2 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10">
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2 rounded-[18px] bg-night-soft py-2 pl-4 pr-2 shadow-float ring-1 ring-inset ring-paper/10">
         {children}
       </div>
     </div>

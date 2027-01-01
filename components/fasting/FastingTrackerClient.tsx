@@ -62,7 +62,7 @@ const ruleFor = (d: Date, style: CalStyle, reckoning: PaschaReckoning) =>
  *   the count       two quiet lines, a number and its sentence each. They
  *                   were two bordered tiles of uneven height, a 0 in each,
  *                   and the first thing a new reader saw.
- *   recent days     marks in one tray (.theology-tray), oldest first as a
+ *   recent days     marks in one tray (.ui-card), oldest first as a
  *                   week reads: each day its fast's own mark in a ring,
  *                   filled once marked, its date under it; a tap opens the
  *                   day under the marks, its name, its fast and the same
@@ -197,7 +197,7 @@ export function FastingTrackerClient() {
             2026-12-20: a page's name is its title). */}
         <header className="text-center">
           <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance text-[34px] leading-[1.08] text-paper md:max-w-none md:text-[44px]">
+          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance text-heading leading-[1.08] text-paper md:max-w-none">
             {t("today.fastEyebrow")}
           </h1>
           <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
@@ -207,11 +207,11 @@ export function FastingTrackerClient() {
         <section
           aria-labelledby={`${ids}-today`}
           data-fast-today=""
-          className="dark-island reveal-rise relative mt-7 overflow-hidden rounded-[22px] border border-paper/12 bg-night-deep px-5 pb-5 pt-5"
+          className="ui-card dark-island reveal-rise relative mt-7 overflow-hidden px-5 pb-5 pt-5"
           style={{ animationDelay: "120ms" }}
         >
           <p className="font-sans text-caption font-semibold text-paper/60">{t("calendar.todayLink")}</p>
-          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 text-[26px] leading-[1.15] text-paper">
+          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 text-title leading-[1.15] text-paper">
             <FastGlyph kind={todayFast.kind} size={22} />
             <span className="min-w-0">{todayLabel}</span>
           </h2>
@@ -272,10 +272,10 @@ export function FastingTrackerClient() {
 
         {/* Recent days as marks in one tray: each day its fast's own mark in a ring, filled once the reader has
             marked it (Kept, In part and Broke alike), its date under it. A tap opens the day under the marks. */}
-        <h2 className="reveal-rise mt-8 text-[20px] leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
+        <h2 className="reveal-rise mt-8 text-title-sm leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
           {t("fasting.recentDays")}
         </h2>
-        <div data-fast-days="" className="theology-tray reveal-rise mt-3 rounded-[20px] px-2 py-3" style={{ animationDelay: "280ms" }}>
+        <div data-fast-days="" className="ui-card reveal-rise mt-3" style={{ animationDelay: "280ms" }}>
           <ul className="grid grid-cols-7 gap-y-2">
             {[...recent].reverse().map((r) => {
               const m = byDay.get(r.key)?.status;

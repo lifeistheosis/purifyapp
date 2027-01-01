@@ -95,14 +95,14 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                 <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]">
                   <span className="flex items-end">
                     {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
-                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-sans text-[22px] font-semibold leading-[1.15] tracking-[-0.015em] text-paper">
+                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-sans text-title-sm font-semibold leading-[1.15] tracking-[-0.015em] text-paper">
                       {door.title}
                       {door.badge}
                     </span>
                     {door.count ?? null}
                   </span>
                   {lines ? (
-                    <span data-door-line="" className="relative mt-1.5 block font-sans text-[15px] leading-[1.35] text-paper/70">
+                    <span data-door-line="" className="relative mt-1.5 block font-sans text-ui leading-[1.35] text-paper/70">
                       {door.line}
                     </span>
                   ) : null}

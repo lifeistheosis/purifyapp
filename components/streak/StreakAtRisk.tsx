@@ -38,7 +38,7 @@ export function StreakAtRisk({ className, waitsForDayOne = false, waits = false 
         {tn("streak.atRiskTitle", view.current)}
       </h2>
       <div className="flex items-center gap-2.5">
-        <span aria-hidden className="shrink-0 font-sans text-[20px] font-bold leading-none tabular-nums text-paper/85">
+        <span aria-hidden className="shrink-0 font-sans text-title-sm font-bold leading-none tabular-nums text-paper/85">
           {tn("streak.days", view.current)}
         </span>
         <p className="min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">{t("streak.atRiskBody")}</p>

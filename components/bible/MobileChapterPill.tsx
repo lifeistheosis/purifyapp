@@ -304,7 +304,7 @@ export function MobileChapterPill({
           <ChapterVerseStatus chapterKey={textKey ? `${slug}/${chapter}/${textKey}` : `${slug}/${chapter}`} totalVerses={totalVerses} />
           <div
             className={cn(
-              "flex h-14 min-w-0 max-w-full items-center gap-0.5 border border-paper/10 bg-night-soft px-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.55)]",
+              "flex h-14 min-w-0 max-w-full items-center gap-0.5 border border-paper/10 bg-night-soft px-1.5 shadow-float",
               "group rounded-pill data-[fit=2]:h-auto data-[fit=2]:flex-col data-[fit=2]:rounded-[28px] data-[fit=2]:py-1",
               covered ? "pointer-events-none" : "pointer-events-auto",
             )}
@@ -319,7 +319,7 @@ export function MobileChapterPill({
                 aria-haspopup="dialog"
                 onClick={() => setSheetOpen(true)}
                 aria-label={pickLabel}
-                className="flex h-11 min-w-0 items-center px-2 font-sans text-[15px] font-semibold leading-tight text-paper group-data-[fit=2]:h-auto group-data-[fit=2]:min-h-11 group-data-[fit=2]:py-1"
+                className="flex h-11 min-w-0 items-center px-2 font-sans text-ui font-semibold leading-tight text-paper group-data-[fit=2]:h-auto group-data-[fit=2]:min-h-11 group-data-[fit=2]:py-1"
               >
                 {/* Whole: at 1 it may take two lines, broken between words; at 2, the row its own, as many lines as it needs. */}
                 <span ref={nameRef} className="min-w-0 group-data-[fit=0]:truncate group-data-[fit=2]:[overflow-wrap:anywhere]">

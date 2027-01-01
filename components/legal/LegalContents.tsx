@@ -141,7 +141,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
                 type="button"
                 aria-current={i === reading ? "true" : undefined}
                 onClick={() => goTo(s)}
-                className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2 py-2 text-start font-sans text-[13.5px] leading-[1.3] text-paper/65 aria-[current]:font-semibold aria-[current]:text-paper"
+                className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2 py-2 text-start font-sans text-detail leading-[1.3] text-paper/65 aria-[current]:font-semibold aria-[current]:text-paper"
               >
                 {name(s)}
               </button>
@@ -155,7 +155,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
   return (
     // The reader's own language for the list's name, whatever language the text around it is in. In the
     // apps it stays on a tablet too, where a wide page of the website has the rail (native-md-block).
-    <div ref={anchor} data-legal-contents="fold" lang={locale} dir={textDir(locale)} className="theology-tray mt-7 overflow-hidden rounded-[18px] px-1.5 py-1 native-md-block">
+    <div ref={anchor} data-legal-contents="fold" lang={locale} dir={textDir(locale)} className="ui-group mt-7 native-md-block">
       <button
         type="button"
         aria-expanded={open}
@@ -165,7 +165,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
         onClick={() => movePage(() => setOpen((was) => !was), { grows: [anchor.current] })}
         className="theology-row flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-2.5 text-start"
       >
-        <span className="min-w-0 flex-1 font-heading text-[16px] font-semibold leading-tight text-paper">{t("saints.contents")}</span>
+        <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-tight text-paper">{t("saints.contents")}</span>
         {sections.length > 0 ? <span className={WAY_FACT}>{sections.length}</span> : null}
         <ChevronDown size={16} className={`shrink-0 text-paper/55 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
       </button>
@@ -175,7 +175,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
             <button
               type="button"
               onClick={() => goTo(s)}
-              className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2.5 py-2 text-start font-serif text-[15px] leading-[1.3] text-paper/88"
+              className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2.5 py-2 text-start font-serif text-ui leading-[1.3] text-paper/88"
             >
               {name(s)}
             </button>

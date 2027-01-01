@@ -87,17 +87,17 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
 
   it("Scripture is a raised card, its place at its head", () => {
     const verse = figureOf(out, "But whosoever drinketh");
-    expect(verse).toContain("theology-tray");
+    expect(verse).toContain("ui-group");
     expect(verse).not.toMatch(/\bborder\b/);
     expect(out.indexOf("John 4:14")).toBeLessThan(out.indexOf("But whosoever drinketh"));
-    expect(out).toMatch(/font-heading text-\[17px\] font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
+    expect(out).toMatch(/font-heading text-body font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
   });
 
   it("a quote, the reader's own or the library's (a plain quote here), is never raised and never boxed", () => {
     for (const text of ["Words a friend said to me.", "Lord, have mercy."]) {
       const quote = figureOf(out, text);
       expect(quote).toContain("data-shared-quote");
-      expect(quote).not.toContain("theology-tray");
+      expect(quote).not.toMatch(/ui-card|ui-group/);
       expect(quote).not.toMatch(/\bborder\b|rounded-/);
     }
     expect(out).toMatch(/ps-\[23px\] italic[^>]*>Words a friend said to me\./);
@@ -106,7 +106,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
   it("a card whose words were not had keeps its place and the way to the verse", () => {
     const html = render({ ...shared, verses: {} });
     const verse = figureOf(html, "John 4:14");
-    expect(verse).toContain("theology-tray");
+    expect(verse).toContain("ui-group");
     expect(html).toContain("Open to read");
     expect(html).not.toMatch(/<blockquote[^>]*><\/blockquote>/);
   });

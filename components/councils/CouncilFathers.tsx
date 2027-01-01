@@ -64,18 +64,18 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
       <FatherFace face={f} shape="portrait" />
       {/* A Father's name, byname and part in the council are English (build 90 note 4). */}
       <span lang="en" dir="ltr" className="block min-w-0 flex-1">
-        <span className="block font-heading text-[16px] font-semibold leading-[1.2] text-paper">{f.name}</span>
-        {f.byname ? <span className="mt-0.5 block font-sans text-[13px] leading-snug text-paper/50">{f.byname}</span> : null}
+        <span className="block font-heading text-body font-semibold leading-[1.2] text-paper">{f.name}</span>
+        {f.byname ? <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/50">{f.byname}</span> : null}
         <span className="mt-2 block font-sans text-caption leading-[1.45] text-paper/80">{f.role}</span>
       </span>
     </span>
   );
   const card =
-    "block rounded-[20px] bg-night-soft p-3.5 shadow-[0_22px_36px_-22px_rgba(0,0,0,0.95)] ring-1 ring-inset ring-paper/8 overflow-hidden";
+    "ui-card block p-3.5 overflow-hidden";
 
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">
-      <h2 id="council-fathers" className="text-[18px] leading-tight text-paper">
+      <h2 id="council-fathers" className="text-title-sm leading-tight text-paper">
         {t("study.councils.fathersAssociated")}
       </h2>
       <div ref={cardPlace} className="mt-3" aria-live="polite">
@@ -113,7 +113,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
                     className={cn(
                       "block rounded-full motion-safe:transition-shadow motion-safe:duration-200",
                       on
-                        ? "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper),0_0_18px_3px_rgb(255_255_255/0.3)]"
+                        ? "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper)]"
                         : "shadow-[0_0_0_1px_rgb(255_255_255/0.12)]",
                     )}
                   >
@@ -169,7 +169,7 @@ export function FatherFace({ face, shape }: { face: Pick<CouncilFace, "picture">
       aria-hidden
       dir="ltr"
       className={cn(
-        "dark-island relative block shrink-0 overflow-hidden bg-night shadow-[0_10px_20px_-10px_rgba(0,0,0,0.9)]",
+        "dark-island relative block shrink-0 overflow-hidden bg-night",
         box,
       )}
     >

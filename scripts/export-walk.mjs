@@ -2728,7 +2728,7 @@ await section(27, async () => {
         cut: books.filter((a) => a.scrollWidth > a.clientWidth + 1).map(flat),
         switch: document.querySelectorAll("[data-route-content] [role=tablist]").length,
         // Anything drawn in another look: the old band, a tinted card or tile, a pill, gold.
-        others: [...front.querySelectorAll(".lm-feature, .lm-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']")].filter((e) => seen(e) && !e.closest("[data-tab-topbar]")).length,
+        others: [...front.querySelectorAll(".ui-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']")].filter((e) => seen(e) && !e.closest("[data-tab-topbar]")).length,
         barTop: Math.round(bar ? bar.getBoundingClientRect().top : innerHeight),
       };
     });
@@ -3192,10 +3192,10 @@ await section(46, async () => {
       const box = (el) => el?.getBoundingClientRect();
       const learn = document.querySelector("[data-you-learn]");
       const share = document.querySelector("[data-you-share]");
-      const card = document.querySelector("[data-you-verse] .lm-card");
+      const card = document.querySelector("[data-you-verse] .ui-card");
       return {
         text: (document.querySelector("[data-you-verse]")?.textContent ?? "").replace(/\s+/g, " "),
-        flat: !!document.querySelector("[data-you-verse] .lm-card svg"),
+        flat: !!document.querySelector("[data-you-verse] .ui-card svg"),
         oneBar: !!learn && !!share && learn.parentElement === share.parentElement && Math.abs(box(learn).top - box(share).top) < 1 && box(share).bottom <= box(card).bottom + 1,
         learn: (learn?.textContent ?? "").replace(/\s+/g, " ").trim(),
         share: (share?.textContent ?? "").trim(),

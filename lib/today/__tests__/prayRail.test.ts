@@ -134,7 +134,7 @@ describe("Pray, drawn", () => {
     // The hour's prayer leads from Today's lead now (FirstScreen).
     expect(out).not.toContain("data-pray-hour");
     expect(out).not.toContain(`src="${sectionMedia("prayers")!.src}"`);
-    expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
+    expect(out).toMatch(/<ul class="ui-group">/);
     const rows = [...out.matchAll(/<li[\s>]/g)];
     expect(rows.length).toBeGreaterThan(2);
     expect(out).not.toMatch(/(?<![\w/-])bg-paper(?![\w/-])/);

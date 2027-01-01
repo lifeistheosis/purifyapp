@@ -416,7 +416,7 @@ export function PrayerRuleReader({
           same with the title of every prayer"). Each source is named once, with the rule a prayer
           was brought from and the prayers it carries; a prayer's other wordings name theirs. */}
       {sources.length ? (
-        <details data-prayer-sources="" className="group/sources mt-12 rounded-[18px] border border-paper/10 bg-paper/[0.03]">
+        <details data-prayer-sources="" className="ui-card p-0 group/sources mt-12">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-sans text-caption font-medium text-paper/70 [&::-webkit-details-marker]:hidden">
             {t("study.history.sources")}
             <ChevronDown size={16} className="shrink-0 transition-transform motion-reduce:transition-none duration-200 group-open/sources:rotate-180" aria-hidden />

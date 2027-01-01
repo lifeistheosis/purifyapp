@@ -39,10 +39,6 @@ describe("the switch", () => {
     expect(sw).not.toMatch(/transition-\[[^\]]*transform/);
   });
 
-  it("lights the open half white", () => {
-    expect(bodies('.community-half[aria-selected="true"]')).toMatch(/text-shadow:\s*0 0 12px rgb\(255 255 255 \/ 0\.55\);/);
-    expect(bodies('.community-half[aria-selected="true"] svg')).toMatch(/drop-shadow\(0 0 6px rgb\(255 255 255 \/ 0\.75\)\)/);
-  });
 });
 
 describe("Pray together's head", () => {
@@ -70,13 +66,10 @@ describe("the lights", () => {
     expect(block).not.toMatch(/gold|#d4af37|#c9a25a|yellow/i);
   });
 
-  it("go out on Parchment, where white cannot glow", () => {
-    expect(css).toMatch(
-      /html\[data-reading-mode="parchment"\] :is\(\.community-half\[aria-selected="true"\], \.community-tab\[aria-selected="true"\], \.community-lit, \.community-on-picture \.community-head-title\)\s*\{\s*text-shadow:\s*none;/,
-    );
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] :is\([^)]*\.community-lit svg[^)]*\)\s*\{\s*filter:\s*none;/);
+  it("hold no shadow under the name on paper, and keep the open word's rule", () => {
+    expect(bodies('html[data-reading-mode="parchment"] .community-on-picture .community-head-title')).toMatch(/text-shadow:\s*none;/);
     // The open word's rule is ::before (::after is .hit-44's, the word's 44px to a finger).
-    expect(bodies('html[data-reading-mode="parchment"] .community-tab[aria-selected="true"]::before')).toMatch(/box-shadow:\s*none;/);
+    expect(bodies('.community-tab[aria-selected="true"]::before')).toMatch(/background/);
   });
 
   it("each colour mix has a plain value before it, for a WebView without color-mix", () => {

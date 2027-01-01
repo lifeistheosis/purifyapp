@@ -248,7 +248,7 @@ export function JournalClient() {
               is at the foot of the screen (WriteButton). */}
           <header className="text-center">
             <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-            <h1 id="journal-title" className="page-open-title mt-3 text-[34px] leading-[1.08] text-paper md:text-[44px]">
+            <h1 id="journal-title" className="page-open-title mt-3 text-heading leading-[1.08] text-paper">
               {t("journal.title")}
             </h1>
             <p className="page-open-sub mx-auto mt-2.5 max-w-[34ch] text-balance font-serif text-[17px] italic leading-[1.45] text-paper/75">{t("journal.lede")}</p>
@@ -309,20 +309,20 @@ export function JournalClient() {
 
               {items.length === 0 ? (
                 <section aria-labelledby="journal-empty" data-journal-empty="" className="mt-8">
-                  <p id="journal-empty" role="heading" aria-level={2} className="font-heading text-[20px] font-semibold leading-[1.25] text-paper">
+                  <p id="journal-empty" role="heading" aria-level={2} className="font-heading text-title-sm font-semibold leading-[1.25] text-paper">
                     {t("journal.emptyTitle")}
                   </p>
                   {/* A thing to act on is a row in the house's tray, with the
                       pen today's readings wear: until build 95 the question
                       stood as plain words between two hairlines, and nothing
                       said a tap on it begins a page. */}
-                  <div className="theology-tray mt-3 overflow-hidden rounded-[20px] px-1.5 py-1">
+                  <div className="ui-group mt-3">
                     <button
                       type="button"
                       onClick={() => begin({ kind: "reflection", body: "", prompt: { text: t(emptyPromptKey(now)) } })}
                       className="theology-row tap-press flex min-h-[64px] w-full items-center gap-3 rounded-[14px] px-2.5 py-3 text-start"
                     >
-                      <span className="min-w-0 flex-1 font-serif text-lede leading-[1.45] text-paper">{t(emptyPromptKey(now))}</span>
+                      <span className="min-w-0 flex-1 font-serif text-read leading-[1.45] text-paper">{t(emptyPromptKey(now))}</span>
                       <span className="shrink-0 text-paper/70">
                         <Pen size={18} />
                       </span>

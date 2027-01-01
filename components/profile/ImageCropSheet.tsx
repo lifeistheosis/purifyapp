@@ -232,7 +232,7 @@ export function ImageCropSheet({
     >
       <div className="space-y-4 pt-1">
         {failed || tooBig ? (
-          <p className="rounded-xl border border-paper/10 bg-paper/[0.04] p-4 font-sans text-detail text-paper/75">
+          <p className="ui-card font-sans text-detail text-paper/75">
             {t("profile.cropFailed")}
           </p>
         ) : (

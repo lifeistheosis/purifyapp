@@ -161,7 +161,7 @@ export default async function SellerOverviewPage() {
       {/* The ask, only once the three things it depends on are actually done.
           openStep.blockedBy is set by sellerSetupSteps until then. */}
       {ctx.store && openStepReady ? (
-        <div className="mt-4 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
+        <div className="ui-card mt-4">
           <p className="font-sans text-ui font-semibold text-paper">
             Ready when you are.
           </p>
@@ -169,7 +169,7 @@ export default async function SellerOverviewPage() {
         </div>
       ) : null}
       {!ctx.store ? (
-        <div className="mt-5 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
+        <div className="ui-card mt-5">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared.
           </p>
@@ -185,7 +185,7 @@ export default async function SellerOverviewPage() {
           <li key={c.label}>
             <Link
               href={c.href}
-              className="press-card block rounded-lg border border-paper/10 bg-night-soft/60 p-5"
+              className="ui-card press-card block"
             >
               <p className="font-sans text-caption font-semibold text-paper/55">
                 {c.label}
@@ -223,7 +223,7 @@ export default async function SellerOverviewPage() {
               <li key={o.id}>
                 <Link
                   href={`/shop/seller/orders/${o.id}`}
-                  className="press-card flex items-center justify-between gap-4 rounded-lg border border-paper/10 bg-night-soft/60 p-4"
+                  className="ui-card press-card flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-sans text-ui font-semibold text-paper">

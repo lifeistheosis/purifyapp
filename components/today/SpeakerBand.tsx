@@ -77,7 +77,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
       // mirror check of scripts/mock-check.mjs is told why it does not turn.
       data-mock-allow="mirror"
       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
-      className="today-band relative isolate rounded-[18px] bg-night-deep text-start"
+      className="ui-card p-0 today-band relative isolate text-start"
       style={side ? { minHeight: BAND_PORTRAIT.minHeight } : undefined}
     >
       {shown && side ? (
@@ -115,7 +115,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           data-band-words=""
           className={cn(
             "font-serif italic font-medium text-paper/90",
-            long ? "text-[15px] leading-[1.42]" : "text-[16px] leading-[1.44]",
+            long ? "text-ui leading-[1.42]" : "text-body leading-[1.44]",
             side ? "mt-2" : "mt-2.5 pe-5",
           )}
         >
@@ -128,7 +128,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
             {who}
           </p>
         ) : null}
-        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[13px]", side === "left" && "pr-8")} /> : null}
+        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-detail", side === "left" && "pr-8")} /> : null}
       </div>
 
       <button

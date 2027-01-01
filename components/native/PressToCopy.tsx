@@ -307,7 +307,7 @@ export function PressToCopy() {
           ref={pillHere}
           data-press-pill=""
           className={
-            "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-night font-sans text-detail font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-colors duration-150 " +
+            "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-night font-sans text-detail font-semibold shadow-float transition-colors duration-150 " +
             (copied ? "border-emerald-500/60 text-emerald-300" : "border-paper/20 text-paper")
           }
         >

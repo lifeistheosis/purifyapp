@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { getPrayerIcon } from "@/lib/prayers/icons";
 
 const LABEL = "block font-sans text-detail font-semibold text-paper/80";
-const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-[16px] leading-[24px] text-paper focus:outline-none";
+const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none";
 
 /**
  * Editing a campaign, as its creator, whenever they open it (2.0; his word,
@@ -101,7 +101,7 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
 
         {/* Its title, as it was started: shown, never a field. */}
         <p className={`${LABEL} mt-4`}>{t("journal.page.title")}</p>
-        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-heading text-[19px] font-semibold leading-[26px] text-paper">
+        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-heading text-body font-semibold leading-[26px] text-paper">
           {campaign.title}
         </p>
         <p className="mt-1 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.edit.titleStays")}</p>

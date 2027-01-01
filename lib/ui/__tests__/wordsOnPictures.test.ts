@@ -15,8 +15,8 @@ import { asWorn } from "@/lib/looks/__tests__/asWorn";
  * under the reading room's poster on Light (3.63:1) and the Plus pill over
  * the Pantocrator (3.07:1 on Candlelight). What mended each is held here: a
  * soft edge of the page's own ground at the letters (.words-halo), each
- * line's ink at the share it was measured at, the poster's warm shade on
- * Light and the plate under the pill. To change one, measure it again.
+ * line's ink at the share it was measured at, and the
+ * plate under the pill. To change one, measure it again.
  */
 
 const ROOT = process.cwd();
@@ -140,18 +140,6 @@ describe("the words that wear it, at the ink they were measured at", () => {
 
   it("leaves no older shadow of its own on You's words", () => {
     expect(CSS).not.toContain(".you-hero-ink");
-  });
-});
-
-describe("the reading room's poster", () => {
-  const ROOM = bare(read("components/reading/room.module.css"));
-
-  it("throws a warm shade on Light, softer, and keeps its deep one on the dark", () => {
-    expect(read("components/reading/FeaturedWork.tsx")).toContain('className={cn("w-[200px] md:w-[220px]", styles.posterShadow)}');
-    expect(rule(ROOM, ".posterShadow")).toMatch(/box-shadow: 0 32px 70px -26px rgb\(0 0 0 \/ 0\.9\);/);
-    const light = rule(ROOM, 'html[data-reading-mode="parchment"] .posterShadow');
-    expect(light).toMatch(/box-shadow: [^;]*rgb\(70 52 20 \/ 0\.\d+\);/);
-    expect(light).not.toMatch(/rgb\(0 0 0/);
   });
 });
 

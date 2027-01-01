@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD_BG } from "@/components/ui/Graphite";
 import { Close } from "@/components/ui/icons/Close";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
@@ -128,8 +127,7 @@ export function WidgetTipCard({ className }: { className?: string }) {
       {done ? null : (
         <aside
           aria-labelledby="widget-tip-title"
-          className={cn("lm-card relative overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-paper/10", className)}
-          style={CARD_BG}
+          className={cn("ui-card relative overflow-hidden", className)}
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

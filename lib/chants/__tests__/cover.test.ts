@@ -279,13 +279,6 @@ describe("the player's picture", () => {
 });
 
 describe("the plate's cross", () => {
-  const css = fs.readFileSync("app/globals.css", "utf8");
-
-  it("glows white on the dark palettes and is the plain ink on Parchment", () => {
-    expect(css).toMatch(/\.cross-plate-mark \{\s*filter: drop-shadow\(0 0 3px rgb\(255 255 255 \/ 0\.85\)\) drop-shadow\(0 0 10px rgb\(255 255 255 \/ 0\.35\)\);\s*\}/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.cross-plate-mark \{\s*filter: none;\s*\}/);
-  });
-
   it("is black, white and grey only", () => {
     const plate = fs.readFileSync("components/ui/CrossPlate.tsx", "utf8");
     // The page's tokens and white, nothing tinted.

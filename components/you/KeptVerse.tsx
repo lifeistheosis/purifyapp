@@ -139,13 +139,13 @@ export function KeptVerse({
         <Cross size={24} />
       </span>
       {wide ? null : (
-        <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
+        <span id="you-verse-title" className="mt-2 block font-sans text-detail font-semibold leading-snug text-paper/60">
           {t(chosen ? "learn.learning" : "you.verse.title")}
         </span>
       )}
       {words ? (
         <span
-          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-[21px] leading-[1.5]" : "mt-[11px] text-[18px] leading-[1.47]")}
+          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-title-sm leading-[1.5]" : "mt-[11px] text-body leading-[1.47]")}
           {...(english ?? { dir: "auto" })}
         >
           {words.text}
@@ -167,7 +167,7 @@ export function KeptVerse({
 
   return (
     <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
-      <div className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}>
+      <div className={cn("ui-card p-0 relative overflow-hidden text-center", wide && "h-full min-h-[300px]")}>
         <div className={cn("relative", wide && "flex h-full min-h-[inherit] flex-col")}>
           {href ? (
             <Link href={href} className={cn("tap-press px-[22px] pb-1 pt-5", wide ? "flex flex-1 flex-col items-center justify-center px-8" : "block", coming && "[&>*]:invisible")}>

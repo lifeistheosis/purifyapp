@@ -141,7 +141,7 @@ export function CalendarGrid({
           The five hues come from FAST_META, which is what the tiles and the
           badges read, rather than being hand-typed here a second time. They
           were duplicated, and the duplicate had already drifted. */}
-      <div className="mt-6 rounded-xl border border-paper/12 bg-paper/[0.03] px-4 py-3">
+      <div className="ui-card mt-6">
         <div className="flex flex-wrap gap-x-5 gap-y-2.5 font-sans text-caption">
           <span className="inline-flex items-center gap-1.5 text-festal">
             <Cross size={14} />

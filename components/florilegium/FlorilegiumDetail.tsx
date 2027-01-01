@@ -99,7 +99,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
             this one has none, and the name in the bar over it is for the eye alone (aria-hidden,
             components/nav/MobileTopBar.tsx). Unseen, so the page looks as it did. */}
         <h1 className="sr-only">{t("study.florilegium.title")}</h1>
-        <p className="font-serif text-lede italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
+        <p className="font-serif text-read italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
         <Link
           href="/florilegium"
           className="tap-press mt-6 inline-flex h-12 items-center rounded-pill border border-paper/20 bg-paper/[0.05] px-6 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
@@ -129,7 +129,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
               aria-hidden
               data-gathering-picture=""
               data-carry-into={gatheringCarry(f.id)}
-              className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-night-soft shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] print:hidden"
+              className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-night-soft print:hidden"
             >
               <CoverArt src={picture.src} fallback={picture.fallback} size={144} className="absolute inset-0 h-full w-full" />
               <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/10" />
@@ -178,11 +178,11 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
             <div className={FLOR_TRAY}>
               {native ? (
                 <button type="button" onClick={() => void shareText(f.title, florilegiumAsText(f))} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
                 </button>
               ) : (
                 <button type="button" onClick={printPart} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
                 </button>
               )}
             </div>
@@ -337,7 +337,7 @@ export function ItemCard({
           </div>
         </div>
       ) : item.note ? (
-        <div className="mb-3 mt-1.5 rounded-[14px] bg-paper/[0.05] px-3.5 py-3" data-gathered-note="">
+        <div className="ui-card mb-3 mt-1.5" data-gathered-note="">
           <p className="font-sans text-caption font-semibold text-paper/60">{t("bible.yourNote")}</p>
           <p dir="auto" className="mt-1 font-serif text-detail leading-[1.6] text-paper/85">
             {item.note}

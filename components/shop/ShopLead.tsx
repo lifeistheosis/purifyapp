@@ -112,10 +112,10 @@ export function ShopLead({
               </span>
               {/* The same words, sizes and spaces as a card's (ProductCard, `front`), level with New in's on a computer. */}
               <span className="flex flex-col gap-3 pt-3">
-                <span className="shop-ink block text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-[16px]">
+                <span className="shop-ink block text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-body">
                   <bdi>{icon.title}</bdi>
                 </span>
-                <span className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
+                <span className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
                   {formatPrice(icon.price_cents, icon.currency)}
                   {urgency?.label ? (
                     <span className="text-caption font-medium text-paper/70">{urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}</span>
@@ -131,12 +131,12 @@ export function ShopLead({
           <div aria-hidden className={cn(CELL, "invisible flex flex-col", icon && image && "tab:hidden")}>
             <span className={cn(PLACE, "min-h-[43vw]")} />
             <span className="flex flex-col gap-3 pt-3">
-              <span className="shop-ink block font-sans text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] lg:text-[16px]">
+              <span className="shop-ink block font-sans text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] lg:text-body">
                 {"\u00a0"}
                 <br />
                 {"\u00a0"}
               </span>
-              <span className="shop-ink block text-[15px] leading-[1.3] lg:text-[16px]">{"\u00a0"}</span>
+              <span className="shop-ink block text-ui leading-[1.3] lg:text-body">{"\u00a0"}</span>
               <span className="shop-ink hidden text-caption leading-[1.35] tab:block">{"\u00a0"}</span>
             </span>
           </div>

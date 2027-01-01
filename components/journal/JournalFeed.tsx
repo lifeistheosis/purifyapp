@@ -293,7 +293,7 @@ export function JournalFeed({
               className="search-field search-door tap-press mt-5 flex h-[48px] w-full min-w-0 items-center gap-2.5 rounded-pill ps-[15px] pe-3 text-start"
             >
               <Search size={19} className="search-glass shrink-0" />
-              <span className="min-w-0 flex-1 truncate font-sans text-[16px] text-paper/45">{t("journal.search")}</span>
+              <span className="min-w-0 flex-1 truncate font-sans text-body text-paper/45">{t("journal.search")}</span>
               <PlusMark className="shrink-0" />
             </button>
           ) : (
@@ -305,7 +305,7 @@ export function JournalFeed({
       {groups.map((g) => (
         <section key={g.day} aria-labelledby={`journal-day-${g.day}`} className="mt-8">
           {/* A heading by role, the day's name in Lora (every h1 to h6 is, globals.css). */}
-          <p id={`journal-day-${g.day}`} role="heading" aria-level={2} data-journal-day="" className="font-heading text-[20px] font-semibold leading-[1.25] text-paper">
+          <p id={`journal-day-${g.day}`} role="heading" aria-level={2} data-journal-day="" className="font-heading text-title-sm font-semibold leading-[1.25] text-paper">
             {g.day === "undated" ? dayName(g.day) : g.day === today || g.day === yesterday ? dayName(g.day) : weekdayOf(g.day)}
             {/* On paper "Today" means nothing a week later: the date beside it (1.9). */}
             {g.day === today ? <span className="hidden print:inline">{`, ${dayName(g.day, false)}`}</span> : null}

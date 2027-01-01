@@ -48,7 +48,7 @@ export function FaqList({ questions, eyebrow, h1, lead, leadLang }: { questions:
  <details
  key={i}
  open={i === 0}
- className="group rounded-md border border-paper/12 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors"
+ className="ui-card p-0 group transition-colors"
  >
  <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4">
  <span className="font-sans text-body md:text-body font-semibold text-paper leading-tight">

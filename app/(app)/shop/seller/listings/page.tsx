@@ -27,7 +27,7 @@ export default async function SellerListingsPage() {
     return (
       <div className="max-w-[720px] pb-16">
         <h1 className="text-heading text-paper">Listings</h1>
-        <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
+        <div className="ui-card mt-6">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared
           </p>
@@ -55,7 +55,7 @@ export default async function SellerListingsPage() {
       </div>
 
       {products.length === 0 ? (
-        <div className="mt-8 rounded-lg border border-paper/10 bg-night-soft/60 p-8">
+        <div className="ui-card mt-8">
           <p className="font-heading font-semibold text-title text-paper">
             Nothing listed yet.
           </p>
@@ -73,7 +73,7 @@ export default async function SellerListingsPage() {
               <li key={p.id}>
                 <Link
                   href={`/shop/seller/listings/${p.id}`}
-                  className="press-card group block overflow-hidden rounded-lg border border-paper/10 bg-night-soft/60"
+                  className="ui-card p-0 press-card group block overflow-hidden"
                 >
                   <div className="relative aspect-square overflow-hidden bg-paper/[0.04]">
                     {image ? (

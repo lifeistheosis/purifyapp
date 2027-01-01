@@ -157,3 +157,57 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 - A piece's name in the shop stays at 500, and two lines of the first opening at 500 and 700, as they were drawn and approved.
 
 **Not looked at:** a phone.
+
+## Step 5. The pieces
+
+### 5a. Flat
+
+What lies on a page is seen by its ground: no shadow, no glow, no light inside it. What floats over a page (a sheet, a menu, a pill over the words, the player, a note that comes and goes) has one shadow, `--shadow-float`, the same in every look.
+
+| What went | How many |
+|---|---|
+| Rules in `app/globals.css` left with nothing in them | about 95 |
+| Shadows and glows in the components | 73 classes in 104 files |
+| Names of shadows | Seven became one |
+| Glows (`checks/glows.mjs`) | 118 before. The 29 it still counts are not glows of a page: the soft edge that keeps a word readable over a picture, the sung words, the opening's cross and the Plus mark |
+
+`lib/looks/__tests__/flat.test.ts` refuses a second shadow, a glow and a light inside, in the stylesheets and in the components. A line round a thing is an edge, and stays.
+
+**Stays as it was:** the readers' own profile looks and medals, the gift and its box, the shop's box, the first opening, the page that sells Plus, the Plus mark in the top bar (the bar does not move by a pixel), and the words of a chant as they are sung (`left.md`).
+
+
+| Proof | |
+|---|---|
+| `shadows.mjs pages` and `all`, in Light | 0 kinds of shadow on 62 pages and 13 screens |
+| `same.mjs` on Today in the three grey looks, by day, by evening, on a feast, in Arabic, with letters a third larger | 20 of 20 the same |
+| `bars.mjs` | 62 tops, 8 differ by 0.3% at most: the hair in the chevron, as before |
+| `front.mjs`, with no look and with Roses | The same but for one faint light under the opening's arrow, 5 of 255 at most, which the front page keeps by its own class again |
+| The unit suite | 20,419 passed, and two spoke: a council's Father held a glow (rewritten), and a highlight in the journal had lost the 3 px it reaches past its words (put back: it is ink and no shadow) |
+
+### 5b. The letters
+
+Seven sizes in all: 34 the greeting, 28 a page's name, 22 the name of a section, a card and a tile, 17 text and a row's name, 15 a second line and a label, 13 a caption, 19 the top bar. The classes keep their old names (`text-title`, `text-title-sm`, `text-body`, `text-ui`, `text-detail`, `text-caption`, `text-eyebrow`) and take the new measures; the old names go in step 6.
+
+**Stays as it was:** the head of a Bible's chapter and of a Father's work keep 40, and 44 on a wide screen: they are the title page of a book, and Ven was not shown them smaller (`left.md`).
+
+| Proof | |
+|---|---|
+| `voice.mjs`, 558 screens: 62 pages in Light, Dark and Roses, in English, German, Russian and Arabic | Two new faults, both mended with the row (5d): a letter on a plate at 4.23:1, and a name in Russian cut in the Saints' tiles |
+| `same.mjs` | The same, 20 of 20 |
+
+### 5c. The card, and the group of rows
+
+One card (`.ui-card`) and one tray of rows (`.ui-group`), on the color `card`, corner 22, nothing else on them. Out of the stylesheet: the glass and the gradient cards (`lm-card`, `lm-feature`, `lm-violet`, `lm-gold`), `you-flat`, `theology-tray`, `shop-raise`, `set-panel`, the rules drawn between rows by hand, the light behind Discover's page and the sheen on its tiles; in the components `CARD_BG` and `BOOK_BG`, each a gradient under another name. A card inside a card is a step of `fill`, corner 14.
+
+| Proof | |
+|---|---|
+| `same.mjs` | 20 of 20 the same |
+| `bars.mjs` | 62 tops, 8 differ by 0.3% at most (the sign-in page 1.3%: its name is a step smaller) |
+| `shadows.mjs pages` and `all`, in Light | 0 on 62 pages and 13 screens |
+| By eye at 434: Today, Prayers, Theology, You, Settings, the shop, Discover, Community, a council, the reader's sheet, Plus, Saints, History, in Dark, Light and Roses | One card on every one of them |
+| `front.mjs`, with no look and with Roses | The same, 8 of 8 |
+| Types, lint | 0 errors |
+| The whole unit suite | 20,445 passed; seven named the old cards and were rewritten to hold the new one, and pass |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
+
+**Not looked at:** a phone. The wide screens and the largest letters are looked at with the last piece, since the rows and the buttons on these cards change next.

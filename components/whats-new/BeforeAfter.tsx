@@ -92,7 +92,7 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
           else return;
           e.preventDefault();
         }}
-        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-night shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
+        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-night shadow-float"
         style={{ left: `${at}%` }}
       >
         <ChevronLeft size={14} />

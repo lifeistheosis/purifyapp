@@ -138,7 +138,7 @@ export function CardGiftClient() {
   return (
     <section className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
       <div className="relative mx-auto w-full max-w-md px-[18px]">
-        <div className="set-panel">
+        <div className="ui-group">
           <div>
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
               {card ? (

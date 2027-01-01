@@ -23,9 +23,9 @@ describe("a reader who has never chosen a size", () => {
     expect(BIBLE_START_SIZE).toBe("lg");
     const shown = sizeShown({ ...pick(storedSize(null)) }, BIBLE_START_SIZE);
     expect(shown).toBe("lg");
-    // Large is 19px on a phone (text-lede, --text-lede: 19px).
-    expect(read("components/reader/ReaderPrefs.tsx")).toMatch(/lg: "text-lede md:text-title-sm /);
-    expect(read("app/globals.css")).toMatch(/--text-lede: 19px;/);
+    // Large is 19px on a phone (text-read, --text-read: 19px).
+    expect(read("components/reader/ReaderPrefs.tsx")).toMatch(/lg: "text-read md:text-title-sm /);
+    expect(read("app/globals.css")).toMatch(/--text-read: 19px;/);
   });
 
   it("is a reader with nothing stored, or something that is no size", () => {

@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
 /** The rounded list every group of rows sits in. Shared, so a row that is
     not a list of links (the study row's two halves) is still this look. */
 export const INDEX_LIST_LOOK =
-  "overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]";
+  "ui-group";
 
 export function IndexEyebrow({ children }: { children: ReactNode }) {
   return (

@@ -192,7 +192,7 @@ function NamedayChoice({ value, onChange }: { value: string; onChange: (mmdd: st
 
   return (
     <div className="mt-5">
-      <div className="set-panel">
+      <div className="ui-group">
         <WayRow
           lead={
             <WayPlate>

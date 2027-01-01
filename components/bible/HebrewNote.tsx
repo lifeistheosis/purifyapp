@@ -24,7 +24,7 @@ export function HebrewChapterNote({ state }: { state: "book" | "chapter" | "apar
   if (!on || (GREEK_FIRST && choice !== "hebrew")) return null;
   const key = state === "book" ? "bible.hebrew.notInBook" : state === "chapter" ? "bible.hebrew.notInChapter" : "bible.hebrew.apart";
   return (
-    <p data-hebrew-note={state} className="mb-8 rounded-md border border-paper/10 bg-paper/[0.03] px-4 py-3 font-sans text-detail leading-[1.55] text-paper/65">
+    <p data-hebrew-note={state} className="ui-card mb-8 font-sans text-detail leading-[1.55] text-paper/65">
       {t(key)}
     </p>
   );

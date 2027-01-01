@@ -99,7 +99,7 @@ export function SearchField({
         placeholder={placeholder}
         aria-label={label ?? placeholder}
         // 16px: an iPhone zooms the page into a field set any smaller.
-        className="h-full min-w-0 flex-1 bg-transparent font-sans text-[16px] text-paper placeholder:text-paper/55"
+        className="h-full min-w-0 flex-1 bg-transparent font-sans text-body text-paper placeholder:text-paper/55"
       />
       {value ? (
         <button
@@ -161,7 +161,7 @@ export function SearchDoor({
       )}
     >
       <Search size={19} className="search-glass shrink-0" />
-      <span className="min-w-0 truncate font-sans text-[16px] text-paper/45">{placeholder}</span>
+      <span className="min-w-0 truncate font-sans text-body text-paper/45">{placeholder}</span>
     </button>
   );
 }

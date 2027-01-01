@@ -46,7 +46,7 @@ describe("the streak card, never a zero", () => {
     const hold = draw(StreakCard, {});
     expect(hold).toContain("data-streak-card-hold");
     // Hidden unless the prepaint has marked a kept day, so a new reader's page never closes a gap.
-    expect(hold).toMatch(/class="hidden [^"]*\[html\[data-kept\]_&amp;\]:block/);
+    expect(hold).toMatch(/class="[^"]*\bhidden [^"]*\[html\[data-kept\]_&amp;\]:block/);
   });
 
   it("says the count and the day while a streak is going", () => {

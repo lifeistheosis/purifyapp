@@ -217,18 +217,18 @@ describe("the journal's page in the approved look", () => {
 
   it("opens as a chapter opens: the mark, its name, one line in italics, the short rule", () => {
     expect(client).toMatch(/<header className="text-center">\s*<PurifyMark aria-hidden size=\{22\}/);
-    expect(client).toMatch(/<h1 id="journal-title" className="page-open-title [^"]*text-\[34px\]/);
+    expect(client).toMatch(/<h1 id="journal-title" className="page-open-title [^"]*text-heading/);
     expect(client).toMatch(/className="page-open-sub [^"]*italic[^"]*">\{t\("journal\.lede"\)\}/);
     expect(client).toContain('className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25"');
   });
 
   it("today's page stands on the night, as the one thing that leads", () => {
-    expect(today).toMatch(/className="dark-island [^"]*rounded-\[22px\] border border-paper\/12 bg-night-deep/);
+    expect(today).toMatch(/className="ui-card dark-island /);
   });
 
   it("an empty journal's question is a row to tap, in the house's tray, with the pen", () => {
     const empty = client.slice(client.indexOf('data-journal-empty=""'), client.indexOf("<JournalFeed"));
-    expect(empty).toMatch(/<div className="theology-tray /);
+    expect(empty).toMatch(/<div className="ui-group /);
     expect(empty).toMatch(/className="theology-row tap-press flex min-h-\[64px\] w-full/);
     expect(empty).toContain("<Pen size={18} />");
   });

@@ -29,7 +29,7 @@ export function PlaceChips({
 }) {
   const { t } = useTranslate();
   return (
-    <div role="group" aria-labelledby={labelledBy} data-place-ticks className="set-panel">
+    <div role="group" aria-labelledby={labelledBy} data-place-ticks className="ui-group">
       {PRAY_PLACES.map((place) => {
         const on = value.includes(place);
         return (

@@ -1,24 +1,18 @@
-// The light of the reading mode that is on, never cut (build 102 note 2).
+// The look that is on is not cut by its row (build 102 note 2).
 // His word, 2026-12-04 about 21:47 UTC, on screenshots of the Bible's reader
-// settings and the Reading mode page: "when you look at the selected theme,
-// there's a white glow in the back. The white glow is fine, but if you see
-// that the white glow is actually getting cut off in both images, fix it so
-// that it doesn't get cut off."
+// settings and the Reading mode page: what marks the chosen look "is actually
+// getting cut off in both images, fix it so that it doesn't get cut off."
 //
 // A row swept sideways (overflow-x: auto) cuts whatever reaches past its top,
-// and the page that is on is lifted 3px and lit by a white light blurred 22px.
-// Settings' row gave it 16px above, the Reading mode page's shelves and the
-// reader's shelf 14px, so the light stopped in a straight line 11 to 13px
-// above the page. Measured on the export at 390 by 844 (Dark): the light is
-// drawn to 21px past the page's edge, and with 28px above, what is drawn and
-// what the light would be with nothing cutting it are the same to the pixel.
+// and the look that is on is lifted 3px and ringed. It had a white light round
+// it too, until the one design took every glow out of the app (2027-01-01).
 //
 // What this holds:
-//   - Settings' row gives the lift and the light their room above;
+//   - Settings' row gives the lift and the ring their room above;
 //   - it is drawn higher by what it gained, so its swatches stand where they
 //     stood (the offsets build 102 had);
 //   - what stands above it is still a finger's: the row's head is drawn over the
-//     row that now reaches under it;
+//     row that reaches under it;
 //   - the other two rows, the Reading mode page's shelves and the reader's shelf,
 //     draw a look as its tile (app/pieces.css, .look), which says it is on by its
 //     name's own ground: no light and no lift, so nothing is there to be cut.
@@ -51,29 +45,27 @@ const px = (v: string | undefined) => {
 };
 const top = (d: Record<string, string>) => px((d["padding-block"] ?? "").split(/\s+/)[0]);
 
-// The light of the page that is on, read from its own rule.
+// The mark of the look that is on, read from its own rule.
 const ON = decls('.set-mode[aria-pressed="true"] .set-mode-swatch');
 const LIFT = -px(ON.translate.split(/\s+/)[1]);
-const LIGHT = (() => {
-  const white = ON["box-shadow"].split(/,(?![^(]*\))/).find((s) => /rgb\(255 255 255/.test(s));
-  expect(white, "the page that is on carries a white light").toBeTruthy();
-  const [x, y, blur] = (white as string).trim().split(/\s+/);
-  expect([x, y]).toEqual(["0", "0"]);
-  return px(blur);
+const RING = (() => {
+  const [x, y, blur, spread] = ON["box-shadow"].split(/\s+/);
+  expect([x, y, blur], "a ring, with no light round it").toEqual(["0", "0", "0"]);
+  return px(spread);
 })();
-/** What the light needs above the page at rest: its lift, its blur, and 3px to spare. */
-const ROOM = LIFT + LIGHT + 3;
+/** What the mark needs above the look at rest: its lift, its ring, and 3px to spare. */
+const ROOM = LIFT + RING + 3;
 
-describe("the light of the reading mode that is on is never cut by its row (build 102 note 2)", () => {
-  it("reads the light as the owner saw it: lifted 3px, blurred 22px", () => {
+describe("the mark of the look that is on is never cut by its row (build 102 note 2)", () => {
+  it("is lifted 3px, in a ring of 2px", () => {
     expect(LIFT).toBe(3);
-    expect(LIGHT).toBe(22);
+    expect(RING).toBe(2);
   });
 
-  it("the row that is swept with a light in it gives the lift and the light their room above", () => {
+  it("the row that is swept with it gives it its room above", () => {
     const row = decls(".set-mode-row");
     expect(row["overflow-x"], "it is swept, so it cuts what reaches past it").toBe("auto");
-    expect(top(row), `room above for a ${LIFT}px lift and a ${LIGHT}px light`).toBeGreaterThanOrEqual(ROOM);
+    expect(top(row), `room above for a ${LIFT}px lift and a ${RING}px ring`).toBeGreaterThanOrEqual(ROOM);
   });
 
   it("a look's tile has no light and no lift, on the two rows that are swept without that room", () => {

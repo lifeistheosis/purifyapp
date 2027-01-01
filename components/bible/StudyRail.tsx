@@ -57,7 +57,7 @@ function CommentaryCard({
  const paras = full ? paragraphs : brief ? [] : shown;
 
  return (
- <div className="rounded-md border border-paper/10 bg-paper/[0.03] overflow-hidden">
+ <div className="ui-card p-0 overflow-hidden">
  <button
  type="button"
  onClick={() => setOpen((v) => !v)}

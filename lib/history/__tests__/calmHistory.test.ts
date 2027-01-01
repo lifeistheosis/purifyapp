@@ -221,11 +221,8 @@ describe("an event's page", () => {
     expect(save).toContain("`tap-press ${TOP_PLATE} ");
     // It knows its state in the first frame: no gate that draws it unsaved first.
     expect(save).not.toMatch(/useEffect|useState|mounted/);
-    // Saved, lit white with a soft white glow; on Parchment the plain ink.
-    expect(save).toContain('className={saved ? "history-saved-lit" : undefined}');
-    const css = read("app/globals.css");
-    expect(css).toMatch(/\n\.history-saved-lit \{\n filter: drop-shadow\(0 0 3px rgb\(255 255 255 \/ 0\.85\)\) drop-shadow\(0 0 8px rgb\(255 255 255 \/ 0\.35\)\);\n\}/);
-    expect(css).toMatch(/\nhtml\[data-reading-mode="parchment"\] \.history-saved-lit \{\n filter: none;\n\}/);
+    // Saved, its drawing is filled.
+    expect(save).toContain("filled={saved} />");
   });
 
   it("lands a tapped part at the foot of the pinned row of parts", () => {

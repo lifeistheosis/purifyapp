@@ -95,7 +95,7 @@ describe("the panel", () => {
 
   it("is the board's own rows in one lit panel, and nothing when there is none", () => {
     expect(panel).toContain("if (campaigns.length === 0) return null;");
-    expect(panel).toMatch(/className="set-panel">\s*\{campaigns\.map\(\(c\) => \(\s*<BoardRow key=\{c\.id\} campaign=\{c\} onOpen=\{onOpen\} \/>/);
+    expect(panel).toMatch(/className="ui-group">\s*\{campaigns\.map\(\(c\) => \(\s*<BoardRow key=\{c\.id\} campaign=\{c\} onOpen=\{onOpen\} \/>/);
   });
 
   it("is rows that open a page, never pills, and has no bar down its side", () => {

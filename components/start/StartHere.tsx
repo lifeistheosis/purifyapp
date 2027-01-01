@@ -49,7 +49,7 @@ export function StartHere() {
               width={icon.width}
               height={icon.height}
               decoding="async"
-              className="h-auto w-[min(168px,44vw)] rounded-[14px] bg-night-soft ring-1 ring-inset ring-paper/10 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
+              className="h-auto w-[min(168px,44vw)] rounded-[14px] bg-night-soft ring-1 ring-inset ring-paper/10"
             />
               ) : null
             }

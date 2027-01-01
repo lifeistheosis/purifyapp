@@ -91,7 +91,7 @@ describe("the legal texts' one look", () => {
   it("no legal text or part wears gold, and none sets a size from the old scale", () => {
     for (const [name, src] of [["Terms", terms], ["shop", shop], ["privacy", privacy], ["contents", contents], ["frame", frame], ["look", read("components/legal/legalStyle.ts")]] as const) {
       expect(/\bgold\b/.test(src.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "")), `${name}: gold`).toBe(false);
-      expect(/text-(?:body|lede|display|display-sm|title-sm)\b/.test(src), `${name}: an old size`).toBe(false);
+      expect(/text-(?:lede|display|display-sm|display-lg)\b/.test(src), `${name}: an old size`).toBe(false);
       expect(/border-(?:l|s|r|e|x)-\[?\d/.test(src), `${name}: a side stripe`).toBe(false);
     }
   });

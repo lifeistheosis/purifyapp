@@ -120,7 +120,7 @@ export default async function SellerOrderPage({
         </div>
       ) : null}
 
-      <section aria-label="Items" className="mt-6 rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+      <section aria-label="Items" className="ui-card mt-6">
         <h2 className="text-caption text-paper/55">
           Items
         </h2>
@@ -149,7 +149,7 @@ export default async function SellerOrderPage({
         </dl>
       </section>
 
-      <section aria-label="Ship to" className="mt-5 rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+      <section aria-label="Ship to" className="ui-card mt-5">
         <h2 className="text-caption text-paper/55">
           Ship to
         </h2>
@@ -204,7 +204,7 @@ export default async function SellerOrderPage({
       </section>
 
       {settledRefunds.length > 0 ? (
-        <section aria-label="Refund history" className="mt-5 rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+        <section aria-label="Refund history" className="ui-card mt-5">
           <h2 className="text-caption text-paper/55">
             Refund history
           </h2>

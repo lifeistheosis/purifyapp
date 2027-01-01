@@ -28,7 +28,7 @@ export function DayRule({ iso }: { iso: string }) {
     day: "numeric",
   });
   return (
-    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-[13px] font-semibold text-paper/50">
+    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-detail font-semibold text-paper/50">
       {label}
     </li>
   );
@@ -106,7 +106,7 @@ export function Composer({
         onSubmit={send}
         className={cn(fixed ? "shop-composer" : "sticky bottom-0 z-10 mt-6 bg-night/95 pb-2 pt-3 backdrop-blur safe-pb")}
       >
-        <div className="shop-raise flex items-end gap-2 rounded-[26px] py-[7px] pe-[7px] ps-4">
+        <div className="bg-fill flex items-end gap-2 rounded-[26px] py-[7px] pe-[7px] ps-4">
           <label className="min-w-0 flex-1">
             <span className="sr-only">{t("shop.reply")}</span>
             <textarea dir="auto"

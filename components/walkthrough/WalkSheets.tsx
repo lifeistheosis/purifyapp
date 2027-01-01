@@ -98,7 +98,7 @@ export function NoteBody({
   return (
     <div data-walk-note-sheet className="pb-2">
       <p className="font-sans text-caption text-paper/55">{t("walk.verseRef", { book: bookLabel, chapter, verse: note.verse })}</p>
-      <p lang="en" dir="ltr" className="mt-2 font-serif text-lede leading-[1.4] text-paper">
+      <p lang="en" dir="ltr" className="mt-2 font-serif text-read leading-[1.4] text-paper">
         {note.hook}
       </p>
       <p lang="en" dir="ltr" className="mt-3 font-sans text-body leading-[1.6] text-paper/80">

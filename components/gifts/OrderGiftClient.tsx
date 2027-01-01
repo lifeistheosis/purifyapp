@@ -73,7 +73,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 /** The gift pages' one white button. */
 export const PILL =
-  "rule-pray tap-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-60";
+  "tap-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-60";
 
 /**
  * What Plus opens: the /plan page's own features, five of them. Once the gift
@@ -474,7 +474,7 @@ export function OrderGiftClient() {
         <p id="gift-caption" className="gift-caption text-paper/62">{t("orderGift.caption")}</p>
 
         {/* The ticket: the gift above its torn line, the stub below. */}
-        <div className="set-panel mt-4">
+        <div className="ui-group mt-4">
           <div>
             <div className="flex items-center gap-4 px-[18px] pb-4 pt-[18px]">
               <div className="min-w-0 flex-1">
@@ -545,7 +545,7 @@ export function OrderGiftClient() {
         {others.length > 0 ? (
           <div className="mt-6">
             <p className="set-h">{t("orderGift.otherOrders")}</p>
-            <div className="set-panel mt-2.5">
+            <div className="ui-group mt-2.5">
               {others.map((o) => {
                 const Plate = o.claimed ? Check : !o.delivered ? Truck : Hourglass;
                 return (
@@ -580,7 +580,7 @@ export function OrderGiftClient() {
           <form onSubmit={claimByNumber} className="mt-6">
             <p className="set-h">{t("orderGift.otherTitle")}</p>
             <p className="set-hint">{t("orderGift.otherBody")}</p>
-            <div className="set-panel mt-2.5 px-4 pb-4 pt-3.5">
+            <div className="ui-group mt-2.5 px-4 pb-4 pt-3.5">
               <div>
                 <label className="block font-sans text-detail font-semibold text-paper/80">
                   {t("orderGift.numberLabel")}
@@ -624,7 +624,7 @@ export function OrderGiftClient() {
             what is theirs now, each row a way straight to it. */}
         <div className="gift-feats mt-7">
           <p className="set-h">{lit ? t("plus.active.unlocked") : t("orderGift.featuresTitle")}</p>
-          <div className="set-panel mt-2.5">
+          <div className="ui-group mt-2.5">
             {FEATURES.map(({ Icon, title, desc, href }, i) => {
               const inner = (
                 <div className="set-lab">

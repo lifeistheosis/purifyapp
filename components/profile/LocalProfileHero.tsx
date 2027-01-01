@@ -47,7 +47,7 @@ export function LocalProfileHero() {
   }
 
   return (
-    <section className="mt-10 rounded-lg border border-paper/15 bg-paper/[0.03] p-6 md:p-7">
+    <section className="ui-card mt-10">
       <ReaderIdentity
         name={account.name}
         picture={null}

@@ -72,10 +72,10 @@ export function CampaignBoard() {
           <h1 id={BOARD_TITLE} className="text-title leading-[1.1] text-paper">
             {t("community.prayerCampaigns")}
           </h1>
-          <p className="mt-3 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
+          <p className="mt-3 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
           <Link
             href="/campaigns/new"
-            className="tap-press reader-lit mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+            className="tap-press mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
           >
             <Plus size={17} />
             {t("shop.startACampaign")}
@@ -128,7 +128,7 @@ export function CampaignBoard() {
           ) : board.campaigns.length === 0 ? (
             <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.newlyAskedNone")}</p>
           ) : (
-            <div className="set-panel" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
+            <div className="ui-group" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
               {shown.map((c) => (
                 <BoardRow key={c.id} campaign={c} />
               ))}
@@ -142,7 +142,7 @@ export function CampaignBoard() {
         <PrayedByMany kind={chosen} />
 
         {/* The reader's own, and the rules, as rows of a panel of their own. */}
-        <div className="set-panel mt-9">
+        <div className="ui-group mt-9">
           <Link href="/campaigns/mine" className={DOOR_ROW}>
             <WayPlate>
               <Lampada size={18} />

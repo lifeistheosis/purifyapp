@@ -425,7 +425,7 @@ onContextMenu={openContextMenu}
 
  {/* Saved user note */}
  {ann.note && !editing && (
- <div className="mt-2 rounded-md border border-paper/15 bg-paper/[0.04] px-3 py-2">
+ <div className="ui-card mt-2">
  <p className="font-sans text-caption text-paper/45 mb-1">
  {t("bible.yourNote")}
  </p>
@@ -437,7 +437,7 @@ onContextMenu={openContextMenu}
 
  {/* The notes on some of its words, each under the words it is on. */}
  {noted.map(({ mark }) => (
- <div key={mark.id} className="mt-2 rounded-md border border-paper/15 bg-paper/[0.04] px-3 py-2">
+ <div key={mark.id} className="ui-card mt-2">
  <p lang="en" dir="ltr" className="font-serif text-caption italic text-paper/55 mb-1 line-clamp-2">
  {mark.q}
  </p>

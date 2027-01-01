@@ -32,7 +32,7 @@ export async function MiraclesSection({ slug }: { slug: string }) {
     {content.sections.map((sec) => (
      <article key={sec.n}>
       {sec.title && (
-       <h2 lang="en" dir="ltr" className="mb-4 text-title-sm leading-[1.2] text-paper md:text-title">
+       <h2 lang="en" dir="ltr" className="mb-4 text-title-sm leading-[1.2] text-paper">
         {sec.title}
        </h2>
       )}
@@ -56,7 +56,7 @@ export async function MiraclesSection({ slug }: { slug: string }) {
 
       <div lang="en" dir="ltr" className="space-y-5">
        {sec.paragraphs.map((p, i) => (
-        <p key={i} className={`font-serif text-lede leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
+        <p key={i} className={`font-serif text-read leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
          {p}
         </p>
        ))}

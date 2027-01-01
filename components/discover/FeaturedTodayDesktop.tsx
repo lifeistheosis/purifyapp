@@ -51,7 +51,7 @@ export function FeaturedTodayDesktop({
         {topic ? (
           <Link
             href={`/topics/${topic.slug}`}
-            className="group rounded-2xl border border-paper/12 bg-paper/[0.04] p-6 transition-colors hover:border-paper/30 hover:bg-paper/[0.07]"
+            className="ui-card group transition-colors"
           >
             <p className="font-sans text-caption font-semibold text-paper/55">
               {t("discover.tile.topics")}
@@ -67,7 +67,7 @@ export function FeaturedTodayDesktop({
         {council ? (
           <Link
             href={`/councils/${council.slug}`}
-            className="group rounded-2xl border border-paper/12 bg-paper/[0.04] p-6 transition-colors hover:border-paper/30 hover:bg-paper/[0.07]"
+            className="ui-card group transition-colors"
           >
             <p className="font-sans text-caption font-semibold text-paper/55">
               {t("discover.tile.councils")}

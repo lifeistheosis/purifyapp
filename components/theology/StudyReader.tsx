@@ -49,7 +49,7 @@ export function ReaderPartLine({ total }: { total: number }) {
   const { t } = useTranslate();
   const part = usePart(total);
   return (
-    <p aria-live="polite" className="truncate font-sans text-[13px] font-medium leading-tight text-paper/55">
+    <p aria-live="polite" className="truncate font-sans text-detail font-medium leading-tight text-paper/55">
       {t("paths.part", { n: part, total })}
     </p>
   );
@@ -168,7 +168,7 @@ export function StudyReader({
                 lang={heading ? "en" : undefined}
                 dir={textDir(heading ? "en" : undefined)}
                 // On the subject's light: a step stronger on the dimmest palettes (globals.css, .reader-part-heading).
-                className="reader-part-heading text-[13.5px] leading-snug text-paper/58"
+                className="reader-part-heading text-detail leading-snug text-paper/58"
               >
                 {heading || t("paths.part", { n, total })}
               </h2>
@@ -187,12 +187,12 @@ export function StudyReader({
         />
 
         {/* Up next: the next part, or after the last what the path brings next. */}
-        <div data-reader-next="" className="theology-tray mt-10 flex items-center gap-3 rounded-[22px] px-3.5 py-[13px]">
+        <div data-reader-next="" className="ui-card mt-10 flex items-center gap-3 px-3.5 py-[13px]">
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-caption font-semibold text-paper/55">
               {nextHeading !== null ? `${t("walk.upNext")} · ${part + 1}` : t("walk.upNext")}
             </span>
-            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-heading text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right">
+            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-paper rtl:text-right">
               {nextHeading !== null ? nextHeading || t("paths.part", { n: part + 1, total }) : end.title ?? t("study.apologetics.goDeeper")}
             </span>
           </span>
@@ -200,7 +200,7 @@ export function StudyReader({
             <button
               type="button"
               onClick={() => showPart(part + 1)}
-              className="reader-lit tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"
+              className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
             >
               {t("common.next")}
               <ChevronRight size={15} className="rtl:-scale-x-100" />
@@ -209,7 +209,7 @@ export function StudyReader({
             <Link
               href={end.href}
               onClick={() => (end.read ? noteOpened(end.read, end.read.step) : undefined)}
-              className="reader-lit tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"
+              className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
             >
               {t("common.next")}
               <ChevronRight size={15} className="rtl:-scale-x-100" />

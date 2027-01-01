@@ -34,7 +34,7 @@ describe("a prayer page, words first", () => {
 
   it("names its sources once, in a closed fold at the end, with the rule each prayer came from", () => {
     const reader = code("components/prayers/PrayerRuleReader.tsx");
-    expect(reader).toContain('<details data-prayer-sources="" className="group/sources mt-12 rounded-[18px] border border-paper/10 bg-paper/[0.03]">');
+    expect(reader).toContain('<details data-prayer-sources="" className="ui-card p-0 group/sources mt-12">');
     expect(reader).not.toMatch(/<details[^>]*data-prayer-sources[^>]*\bopen\b/);
     expect(reader).toContain('{t("study.history.sources")}');
     expect(reader).toContain('{s.from ? <p className="font-medium text-paper/80">{t("prayers.mine.fromRule", { rule: s.from })}</p> : null}');

@@ -128,7 +128,7 @@ export function EventPlate({
   ) : null;
 
   const credit = (
-    <figcaption lang="en" dir="ltr" className="mt-2 font-sans text-[13px] leading-snug text-paper/50">{picture.credit}</figcaption>
+    <figcaption lang="en" dir="ltr" className="mt-2 font-sans text-detail leading-snug text-paper/50">{picture.credit}</figcaption>
   );
 
   if (strip) {

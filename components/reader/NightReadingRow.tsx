@@ -111,7 +111,7 @@ export function NightReadingRow({
         "flex w-full items-center gap-3 rounded-[14px] border px-3.5 text-start font-sans transition-colors",
         touch ? "min-h-14 py-2.5" : "min-h-12 py-2",
         on
-          ? "reader-lit border-paper bg-paper text-night"
+          ? "border-paper bg-paper text-night"
           : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:border-paper/30 hover:bg-paper/10",
       )}
     >
@@ -121,7 +121,7 @@ export function NightReadingRow({
         <span className={cn("mt-0.5 block text-caption leading-snug", on ? "text-night/70" : "text-paper/55")}>{hint}</span>
         {locked && !allowed ? (
           // As on the palette chips: the brand's name, which never translates.
-          <span className="mt-0.5 block text-[13px] font-semibold tracking-[0.6px] text-gold-pale/80">Purify Plus</span>
+          <span className="mt-0.5 block text-detail font-semibold tracking-[0.6px] text-gold-pale/80">Purify Plus</span>
         ) : null}
       </span>
       <span className="shrink-0 text-detail font-semibold">{on ? t("common.on") : t("common.off")}</span>

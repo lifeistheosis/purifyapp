@@ -95,7 +95,7 @@ export function StepView({
               <h2 className="flex min-h-[22px] items-center justify-between gap-3 text-caption text-paper/55">
                 <span>{tn(LABEL[part.kind], part.items.length)}</span>
                 {part.kind === "question" ? null : (
-                  <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
+                  <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
                 )}
               </h2>
               {part.kind === "question" ? (
@@ -106,10 +106,10 @@ export function StepView({
                       href={read.href}
                       data-read-state={s}
                       onClick={() => noteOpened(read, step.id)}
-                      className={`${s === "next" ? "path-lit" : "theology-tray"} tap-press block rounded-[16px] px-3.5 py-3`}
+                      className={`ui-card ${s === "next" ? "path-lit " : ""}tap-press block px-3.5 py-3`}
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span lang="en" dir="ltr" className="font-heading text-[17px] font-semibold leading-tight text-paper">
+                        <span lang="en" dir="ltr" className="font-heading text-body font-semibold leading-tight text-paper">
                           {read.title}
                         </span>
                         {s === "read" ? (
@@ -120,7 +120,7 @@ export function StepView({
                         ) : null}
                       </span>
                       {qi === 0 && step.short ? (
-                        <span lang="en" dir="ltr" className="mt-[5px] block font-serif text-[14px] italic leading-[1.48] text-paper/80 rtl:text-right">
+                        <span lang="en" dir="ltr" className="mt-[5px] block font-serif text-ui italic leading-[1.48] text-paper/80 rtl:text-right">
                           {step.short}
                         </span>
                       ) : null}
@@ -145,12 +145,12 @@ export function StepView({
                         <span className="min-w-0 flex-1">
                           <span
                             lang="en" dir="ltr"
-                            className={`block font-heading text-[17px] font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-paper/60" : "text-paper"}`}
+                            className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-paper/60" : "text-paper"}`}
                           >
                             {read.title}
                           </span>
                         </span>
-                        <span className="shrink-0 whitespace-nowrap font-sans text-[13px] tabular-nums text-paper/52">
+                        <span className="shrink-0 whitespace-nowrap font-sans text-detail tabular-nums text-paper/52">
                           <ReadMeta read={read} progress={progress} />
                         </span>
                         {s === "read" ? (
@@ -172,7 +172,7 @@ export function StepView({
       </ol>
 
       {/* Up next, at the step's end: the next step, or after the ninth the whole library. */}
-      <div data-step-next="" className="theology-tray mt-8 flex items-center gap-3 rounded-[22px] p-3.5">
+      <div data-step-next="" className="ui-card mt-8 flex items-center gap-3 p-3.5">
         {next ? (
           <span aria-hidden className="w-[42px] shrink-0">
             <WholeIcon src={next.picture.src} className="aspect-[4/5] w-full rounded-[6px]" />
@@ -186,7 +186,7 @@ export function StepView({
           <span
             lang={next ? "en" : undefined}
             dir={textDir(next ? "en" : undefined)}
-            className="mt-1 block font-heading text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right"
+            className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-paper rtl:text-right"
           >
             {next ? next.title : t("study.apologetics.goDeeper")}
           </span>
@@ -194,7 +194,7 @@ export function StepView({
         <Link
           href={next ? `/theology/path/${next.id}` : "/theology#go-deeper"}
           onClick={walkOn}
-          className="reader-lit tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"
+          className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
         >
           {t("common.next")}
           <ChevronRight size={15} className="rtl:-scale-x-100" />

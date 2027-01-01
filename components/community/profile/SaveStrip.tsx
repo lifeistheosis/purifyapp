@@ -81,7 +81,7 @@ export function SaveStrip({
       >
         <div
           className={cn(
-            "mx-auto flex min-h-14 max-w-md items-center gap-3 rounded-[18px] bg-night-soft py-1.5 pe-1.5 ps-4 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+            "mx-auto flex min-h-14 max-w-md items-center gap-3 rounded-[18px] bg-night-soft py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-paper/10",
             motion,
           )}
         >

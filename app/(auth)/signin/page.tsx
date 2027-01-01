@@ -32,7 +32,7 @@ export default async function SignInPage({
       {error ? (
         <div
           role="alert"
-          className="mb-5 rounded-md border border-crimson/45 bg-crimson/[0.08] px-4 py-3"
+          className="ui-card mb-5"
         >
           <p className="font-sans text-caption font-semibold text-crimson-soft mb-1">
             <T k="ui.signInFailed" />

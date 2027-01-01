@@ -63,7 +63,7 @@ export function ProfileDevices() {
       <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
         {t("ui.devices")}
       </p>
-      <div className="rounded-md border border-paper/12 bg-paper/[0.03] divide-y divide-paper/8 overflow-hidden">
+      <div className="ui-group divide-y divide-line">
         <div className="px-5 py-4">
           <p className="font-sans text-ui font-semibold text-paper">
             {label}

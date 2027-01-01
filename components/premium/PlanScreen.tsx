@@ -203,7 +203,7 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
         />
         <div className="reveal-rise absolute inset-x-0 bottom-2 px-5 md:px-8" style={delay(0)}>
           <p className="font-sans text-caption font-semibold text-paper/70">{t("ui.yourPlan")}</p>
-          <h1 className="mt-1 text-[36px] leading-[1.1] text-paper [text-shadow:0_0_26px_rgba(255,255,255,0.26),0_2px_12px_rgba(0,0,0,0.6)] md:text-display-sm">
+          <h1 className="mt-1 text-[36px] leading-[1.1] text-paper [text-shadow:0_2px_12px_rgba(0,0,0,0.6)] md:text-display-sm">
             {name}
           </h1>
           <p className="mt-1.5 max-w-[460px] font-sans text-ui leading-relaxed text-paper/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">{lede}</p>

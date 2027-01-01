@@ -57,7 +57,7 @@ export function ClergyWelcome({
       title={title}
       header={
         <div className="flex items-start justify-between gap-3 px-4">
-          <p className="min-w-0 py-1.5 font-sans text-[24px] font-semibold leading-8 text-paper">{title}</p>
+          <p className="min-w-0 py-1.5 font-sans text-title-sm font-semibold leading-8 text-paper">{title}</p>
           <button type="button" aria-label={t("common.close")} onClick={onClose} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper">
             <Close size={16} />
           </button>
@@ -84,10 +84,10 @@ export function ClergyWelcome({
     >
       <div className="pb-2" data-clergy-welcome>
         <p className="font-sans text-ui text-paper/75">{t("clergy.welcome.lead")}</p>
-        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-paper/12 bg-paper/[0.04] p-4">
+        <div className="ui-card mt-4 flex items-center gap-4">
           <CommunityAvatar name={name} url={photo} size={56} />
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-sans text-[18px] font-semibold leading-6 text-paper">
+            <p className="flex items-center gap-2 font-sans text-body font-semibold leading-6 text-paper">
               <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
               <ClergySeal mark={mark} size={20} />
             </p>

@@ -141,7 +141,7 @@ export function MultiVerseClient() {
             return (
               <div
                 key={`unresolved-${i}`}
-                className="rounded-md border border-paper/12 bg-paper/[0.02] px-5 py-4"
+                className="ui-card"
               >
                 <p className="font-sans text-caption font-semibold text-paper/55 mb-1">
                   <T k="bible.multiCouldNotResolve" />

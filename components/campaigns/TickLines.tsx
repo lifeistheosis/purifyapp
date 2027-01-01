@@ -26,7 +26,7 @@ export function TickLines<T extends string | number>({
   labelledBy: string;
 }) {
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="set-panel">
+    <div role="radiogroup" aria-labelledby={labelledBy} className="ui-group">
       {options.map((o, i) => {
         const on = o.id === value;
         return (

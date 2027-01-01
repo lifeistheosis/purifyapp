@@ -50,7 +50,7 @@ export default function FlorilegiumPage() {
                 </p>
               </div>
             </div>
-            <p className="mt-4 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">
+            <p className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">
               <T k="study.florilegium.definition" />
             </p>
           </header>

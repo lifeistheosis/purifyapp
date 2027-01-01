@@ -43,7 +43,7 @@ describe("a long message, folded", () => {
     // the feed brings it (build 95 note 10): the same words, as they now stand.
     expect(client).toContain("<MentionText text={view.body} links={Boolean(post.author_staff || post.author_verified)} />");
     expect(client).not.toMatch(/post\.body\.replace\(/);
-    expect(client).toMatch(/"mt-2 whitespace-pre-wrap break-words font-sans text-\[15px\] leading-\[22px\] text-paper\/85"/);
+    expect(client).toMatch(/"mt-2 whitespace-pre-wrap break-words font-sans text-ui leading-\[22px\] text-paper\/85"/);
     // A shared line keeps its own lines too, in its card.
     expect(client).toMatch(/"whitespace-pre-line font-serif text-\[17px\] font-medium leading-\[1\.5\] text-paper"/);
   });

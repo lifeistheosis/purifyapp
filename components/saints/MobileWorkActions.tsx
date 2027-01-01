@@ -71,7 +71,7 @@ export function MobileWorkActions() {
         <div className="space-y-2.5 pt-1">
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen("settings")} className={row}>
             <span className="inline-flex min-w-0 items-center gap-2">
-              <span aria-hidden className="inline-flex shrink-0 items-baseline font-serif text-[14px] font-semibold leading-none">
+              <span aria-hidden className="inline-flex shrink-0 items-baseline font-serif text-ui font-semibold leading-none">
                 <span>A</span>
                 <span>a</span>
               </span>

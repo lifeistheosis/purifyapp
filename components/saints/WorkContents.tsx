@@ -31,8 +31,8 @@ import { usePartWords } from "./partWords";
  *    components/reading/ShareWorkRow.tsx).
  *  - A work in two levels lists its larger parts as the Bible lists its
  *    books, "Conference 10 · 14 ch", the one being read opened at its
- *    chapters as a grid, the chapter being read lit white (.reader-lit; ink
- *    on Parchment) with its own title under the grid. A part the edition
+ *    chapters as a grid, the chapter being read filled with the
+ *    page's ink, with its own title under the grid. A part the edition
  *    leaves out stands in its place, quiet: "Conference 12, Not in this
  *    edition". A tap on another part opens its grid in its place, and keeps
  *    the row where the finger is.
@@ -175,7 +175,7 @@ export function WorkContents({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums motion-safe:transition-colors",
                     reading
-                      ? "reader-lit bg-paper text-night"
+                      ? "bg-paper text-night"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >
@@ -186,7 +186,7 @@ export function WorkContents({
           })}
         </ul>
         {lit && caption ? (
-          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-[15px] italic leading-[1.4] text-paper/72">
+          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-ui italic leading-[1.4] text-paper/72">
             <span className="me-1.5 font-sans text-caption font-semibold not-italic text-paper/50">{lit.label}</span>
             {caption}
           </p>
@@ -217,7 +217,7 @@ export function WorkContents({
                         reading && "bg-paper/[0.05]",
                       )}
                     >
-                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-[16px] leading-tight", reading ? "font-semibold text-paper" : "text-paper/85")}>
+                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-body leading-tight", reading ? "font-semibold text-paper" : "text-paper/85")}>
                         {e.title}
                       </span>
                     </button>
@@ -238,7 +238,7 @@ export function WorkContents({
                 return (
                   <li key={e.key} className={line} data-omitted="">
                     <div className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="min-w-0 font-heading text-[16px] font-semibold leading-tight text-paper/45">{say(e.name)}</span>
+                      <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper/45">{say(e.name)}</span>
                       <span className="shrink-0 font-sans text-caption text-paper/45">{t("reading.part.notInEdition")}</span>
                     </div>
                   </li>
@@ -260,7 +260,7 @@ export function WorkContents({
                       isOpen && "bg-paper/[0.05]",
                     )}
                   >
-                    <span className="min-w-0 font-heading text-[16px] font-semibold leading-tight text-paper">{say(e.name)}</span>
+                    <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper">{say(e.name)}</span>
                     <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-sans text-detail tabular-nums", isOpen ? "text-paper/70" : "text-paper/45")}>
                       {e.sections.length} {t("bible.chAbbrev")}
                       {isOpen ? <ChevronDown size={15} className="rotate-180" /> : null}

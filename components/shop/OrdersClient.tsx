@@ -72,8 +72,8 @@ export function OrdersClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-[30px] leading-[1.12] text-paper">{t("shop.yourOrders")}</h1>
-        <p className="mt-1.5 font-sans text-[13px] leading-snug text-paper/60">{t("shop.ordersLede")}</p>
+        <h1 className="text-title leading-[1.12] text-paper">{t("shop.yourOrders")}</h1>
+        <p className="mt-1.5 font-sans text-detail leading-snug text-paper/60">{t("shop.ordersLede")}</p>
       </header>
       <OrdersList orders={orders} now={now} onChanged={reload} className="mt-6" />
     </div>
@@ -141,9 +141,8 @@ function Group({
         <span
           className={cn(
             "font-sans font-semibold",
-            rail ? "text-[13px] text-paper/70" : "text-[15px]",
+            rail ? "text-detail text-paper/70" : "text-ui",
             !rail && (unfinished ? "text-paper/60" : "text-paper"),
-            !rail && group.mark === "now" && "shop-lit",
           )}
         >
           {label}
@@ -193,22 +192,22 @@ function OrderCard({ order, now, rail, current }: { order: BuyerOrder; now: numb
     <li
       className={cn(
         "press-card relative flex items-center gap-3",
-        rail ? "rounded-2xl p-3" : "shop-raise rounded-[20px] p-3",
-        rail && current && "shop-raise ring-1 ring-paper/50",
+        rail ? "rounded-2xl p-3" : "ui-card p-3",
+        rail && current && "bg-fill",
       )}
     >
       <OrderPieces items={order.items} width={rail ? 44 : 50} height={rail ? 56 : 62} />
       <div className="min-w-0 flex-1">
-        <p className={cn("font-sans font-semibold leading-[1.3] text-paper", rail ? "truncate text-[14.5px]" : "text-[15px]")}>
+        <p className={cn("font-sans font-semibold leading-[1.3] text-paper", rail ? "truncate text-ui" : "text-ui")}>
           <Link href={`/shop/orders/detail?id=${order.id}`} aria-current={current ? "page" : undefined} className="after:absolute after:inset-0">
             {first}
             {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
           </Link>
         </p>
-        <p className="mt-[3px] font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
+        <p className="mt-[3px] font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-paper/50">
           {orderConfirmationNumber(order.id)}
         </p>
-        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-paper/80", rail ? "text-caption" : "text-[13px]")}>{line}</p> : null}
+        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-paper/80", rail ? "text-caption" : "text-detail")}>{line}</p> : null}
       </div>
       {!rail ? <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" /> : null}
     </li>
@@ -238,7 +237,7 @@ function UnfinishedRow({ order, onRemoved }: { order: BuyerOrder; onRemoved?: ()
     // note 4); this is a basket that is there, waiting to be paid for or removed.
     <li className="flex items-center gap-3 rounded-2xl border border-paper/15 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-sans text-[13.5px] font-semibold text-paper/80">
+        <p className="truncate font-sans text-detail font-semibold text-paper/80">
           {first}
           {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
         </p>

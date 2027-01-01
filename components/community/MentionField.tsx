@@ -178,7 +178,7 @@ export function MentionField(
           id={listId}
           role="listbox"
           aria-label={t("community.mentionSuggestions")}
-          className="absolute left-0 top-full z-30 mt-1 w-full max-w-[280px] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-2xl"
+          className="absolute left-0 top-full z-30 mt-1 w-full max-w-[280px] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-float"
         >
           {hits.map((h, i) => (
             <li

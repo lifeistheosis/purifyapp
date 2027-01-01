@@ -78,7 +78,7 @@ function Group({
       <p role="heading" aria-level={2} className="mb-2 px-1 font-sans text-caption text-paper/50">
         {title}
       </p>
-      <div className="divide-y divide-paper/[0.06] overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]">
+      <div className="ui-group divide-y divide-line">
         {children}
       </div>
     </div>

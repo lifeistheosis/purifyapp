@@ -44,7 +44,7 @@ function Mark({ shown }: { shown: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[13px] font-sans font-semibold",
+        "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-detail font-sans font-semibold",
         shown ? "rise-in bg-gold text-night" : "invisible",
       )}
     >
@@ -91,7 +91,7 @@ export function QuestionCard({
       </p>
       <p
         id={promptId}
-        className="mt-3 font-heading text-title-sm md:text-title font-semibold leading-[1.3] text-paper"
+        className="mt-3 font-heading text-title-sm font-semibold leading-[1.3] text-paper"
       >
         {question.prompt}
       </p>

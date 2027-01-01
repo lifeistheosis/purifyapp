@@ -71,14 +71,14 @@ export function SectionMasthead({
 
   const credit = (where?: string) => (
     // The picture's credit is written as its record has it, in English (build 90 note 4).
-    <figcaption lang="en" dir="ltr" className={cn(where, "font-sans text-[13px] leading-snug text-paper/50")}>
+    <figcaption lang="en" dir="ltr" className={cn(where, "font-sans text-detail leading-snug text-paper/50")}>
       {media.work} · {media.artist} · {media.license}
     </figcaption>
   );
 
   if (media.portrait) {
     return (
-      <figure className="icon-niche relative mb-6 overflow-hidden rounded-[26px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] ring-1 ring-inset ring-paper/10">
+      <figure className="icon-niche relative mb-6 overflow-hidden rounded-[26px] ring-1 ring-inset ring-paper/10">
         <div className="flex items-stretch gap-4 p-4">
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-1">
             <div>
@@ -101,7 +101,7 @@ export function SectionMasthead({
             alt={media.alt}
             width={media.width}
             height={media.height}
-            className="h-auto w-[42%] max-w-[176px] shrink-0 self-center rounded-[18px] object-cover shadow-[0_14px_28px_-12px_rgba(0,0,0,0.85)] ring-1 ring-premium/35"
+            className="h-auto w-[42%] max-w-[176px] shrink-0 self-center rounded-[18px] object-cover ring-1 ring-premium/35"
           />
         </div>
       </figure>
@@ -109,7 +109,7 @@ export function SectionMasthead({
   }
 
   return (
-    <figure className="relative mb-6 overflow-hidden rounded-[26px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] ring-1 ring-inset ring-paper/10">
+    <figure className="relative mb-6 overflow-hidden rounded-[26px] ring-1 ring-inset ring-paper/10">
       <div className="relative flex aspect-[16/9] w-full flex-col">
         {/* The wash's own colour, the page's ground, under the picture. A
             layer, not the plate's own background, so the plate's inset

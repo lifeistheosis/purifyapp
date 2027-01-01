@@ -138,7 +138,7 @@ export function NameDayCard({ className }: { className?: string }) {
   const words = saintWordsFor(slug);
 
   return (
-    <article data-name-day="" className={cn("rounded-2xl border border-paper/10 bg-paper/[0.03] p-3.5", className)}>
+    <article data-name-day="" className={cn("ui-card p-3.5", className)}>
       <div className="flex items-center gap-3">
         {saint.iconUrl ? (
           // The app's own icon, in the calendar's frame (three wide by four

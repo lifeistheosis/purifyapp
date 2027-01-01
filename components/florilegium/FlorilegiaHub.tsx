@@ -168,7 +168,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
               </form>
             ) : (
               <button type="button" onClick={begin} data-florilegium-begin="" className={FLOR_ROW}>
-                <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
+                <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
               </button>
             )}
           </li>
@@ -191,7 +191,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
                   href={starterHref(s.id)}
                   data-starter={s.id}
                   data-kept={kept ? "" : undefined}
-                  className="tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] bg-night-soft p-3 ring-1 ring-inset ring-paper/10"
+                  className="ui-card tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-3"
                 >
                   {/* The picture in a frame of its own, cut to the tile's
                       shape: what travels to the head of the page the tile
@@ -207,7 +207,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
                       the picture above its melt, and "The Song of the Theotokos"
                       read 3.58:1 on Candlelight, "The Prologue of John" 3.93 on
                       Stone (Admin's run at 800 and 1032, 2026-11-12). */}
-                  <h3 data-carry-over="" className="relative text-[16px] leading-[1.15] text-paper words-halo">{t(s.nameKey)}</h3>
+                  <h3 data-carry-over="" className="relative text-body leading-[1.15] text-paper words-halo">{t(s.nameKey)}</h3>
                   {kept ? (
                     // In words: the tick alone said nothing a reader could read (build 89 note 6).
                     <p data-carry-over="" className="relative mt-1 flex items-start gap-1.5 font-sans text-caption leading-[1.35] text-paper/85" data-starter-kept="">

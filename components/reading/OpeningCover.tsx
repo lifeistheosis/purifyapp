@@ -25,7 +25,7 @@ import { forgetWorkAbout, openWorkAbout } from "@/lib/saints/workNow";
  * cover held up, as the walks' and About this book's have.
  */
 const HELD_UP =
-  "w-[clamp(112px,calc(32vh_-_110px),160px)] md:w-[clamp(112px,calc(32vh_-_110px),160px)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]";
+  "w-[clamp(112px,calc(32vh_-_110px),160px)] md:w-[clamp(112px,calc(32vh_-_110px),160px)]";
 
 /**
  * A book opens on its cover (1.9; the owner's yes of 2026-11-10 to "a cover

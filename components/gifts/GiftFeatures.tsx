@@ -10,7 +10,7 @@ export function GiftFeatures() {
   return (
     <div className="gift-feats mt-7">
       <p className="set-h">{t("orderGift.featuresTitle")}</p>
-      <div className="set-panel mt-2.5">
+      <div className="ui-group mt-2.5">
         {FEATURES.map(({ Icon, title, desc }) => (
           <div key={title} className="set-row">
             <div className="set-lab">

@@ -190,7 +190,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
   const label = t("prayers.today.whereYouLeftOff");
   return (
     <section aria-label={label} data-you-pickup="" className={className}>
-      <div className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]">
+      <div className="ui-card p-0 you-pickup relative overflow-hidden">
         <Link
           href={first.href}
           data-pickup={first.key.split(":")[0]}
@@ -205,7 +205,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             </span>
             {/* A place's name is read whole, on as many lines as it needs: cut to one line, "Morning prayers"
                 read "Morning Pray..." and a work "Homilies on the Gospel..." (checkMock's cut, round 3). */}
-            <span className="mt-[5px] block font-heading text-[23px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+            <span className="mt-[5px] block font-heading text-title-sm font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
             {first.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{first.detail}</span> : null}
             <span className="mt-[5px] block truncate font-sans text-detail text-paper/60">{first.note}</span>
             {first.far !== null ? (
@@ -255,11 +255,11 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
         href={first.href}
         data-pickup={first.key.split(":")[0]}
         data-pickup-first=""
-        className="you-pickup you-flat lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
+        className="ui-card you-pickup tap-press relative flex items-center gap-5 overflow-hidden pe-5"
       >
         <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-[26px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+          <span className="block font-heading text-title font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
           {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
           <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
           {first.far !== null ? (
@@ -279,7 +279,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
               key={r.key}
               href={r.href}
               data-pickup={r.key.split(":")[0]}
-              className="you-flat lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
+              className="ui-card tap-press flex items-center gap-3.5 overflow-hidden p-3 pe-4 motion-safe:transition-colors"
             >
               <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
               <span className="min-w-0 flex-1">

@@ -301,7 +301,7 @@ export function CartClient() {
             on md+, where it stays in view. */}
         <div
           ref={summaryRef}
-          className="mt-6 rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:sticky md:top-24 md:mt-0 md:p-6"
+          className="ui-card mt-6 md:sticky md:top-24 md:mt-0"
         >
           <div className="flex items-baseline justify-between">
             <p className="font-sans text-ui text-paper/70">

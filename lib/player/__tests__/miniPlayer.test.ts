@@ -225,7 +225,7 @@ describe("the ring", () => {
     expect(html).toContain("cross-plate-mark");
   });
 
-  it("is white and glowing while it plays, grey while it waits, from the top round", () => {
+  it("is the page's ink while it plays, grey while it waits, from the top round", () => {
     const lit = renderToStaticMarkup(createElement(RingCover, { art: null, played: 0.5, lit: true, size: "card" }));
     const waiting = renderToStaticMarkup(createElement(RingCover, { art: null, played: 0.5, lit: false, size: "card" }));
     const half = ringArc(44, 0.5);
@@ -242,10 +242,6 @@ describe("the ring", () => {
     expect(lit).toContain('stroke-opacity="0.16"');
   });
 
-  it("glows white on the dark palettes and is the plain ink on Parchment", () => {
-    expect(css).toMatch(/\.mini-player-ring-lit \{\s*filter: drop-shadow\(0 0 3px rgb\(255 255 255 \/ 0\.95\)\) drop-shadow\(0 0 7px rgb\(255 255 255 \/ 0\.45\)\);\s*\}/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.mini-player-ring-lit \{\s*filter: none;\s*\}/);
-  });
 });
 
 describe("drawing in", () => {
@@ -255,7 +251,7 @@ describe("drawing in", () => {
   // busiest. Measured the same day with the main thread held busy for 1.2s after the draw-in began:
   // the old surface moved in 0 of 36 frames the screen drew, this one in 28 of 35.
   it("draws the card in to its pill by transform and opacity alone, which the compositor draws on its own", () => {
-    const block = css.slice(css.indexOf("/* The card and its pill are one surface to the eye."), css.indexOf("/* The cover's ring, lit while it plays"));
+    const block = css.slice(css.indexOf("/* The card and its pill are one surface to the eye."), css.indexOf("\n.mini-player-seat {"));
     expect(block.length).toBeGreaterThan(500);
     // Nothing the main thread lays out or paints is moved: no width, height or corner in any transition.
     for (const t of block.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|border-radius|box-shadow|background)\b/);
@@ -270,7 +266,7 @@ describe("drawing in", () => {
     expect(block).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity 120ms var\(--ease-house\);/);
     expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity calc\(var\(--reader-turn\) \* 0\.32\) var\(--reader-away-ease\) calc\(var\(--reader-turn\) \* 0\.54\);/);
     // The pill stands on its own ground, the same as the card's: one surface to the eye.
-    const ground = 'const MINI_PLAYER_GROUND = "bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]";';
+    const ground = 'const MINI_PLAYER_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.06]";';
     expect(bar).toContain(ground);
     expect(bar.match(/MINI_PLAYER_GROUND\)/g)).toHaveLength(2);
     // The card's ground and face are held to the box's foot at the card's own height: nothing in them moves when the box does.

@@ -215,7 +215,7 @@ function NoteCard({
   return (
     <article
       ref={cardRef}
-      className="rounded-2xl bg-paper/[0.035] px-4 pb-1.5 pt-3.5 ring-1 ring-inset ring-paper/10"
+      className="ui-card px-4 pb-1.5 pt-3.5"
     >
       {brief && !label ? null : (
         <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -457,7 +457,7 @@ export function MobileCommentarySheet({
       <div
         ref={panelRef}
         data-sheet-panel="wide"
-        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-[0_-12px_40px_rgba(0,0,0,0.32)] will-change-transform"
+        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-float will-change-transform"
       >
         {/* The whole top of the sheet is the handle. touch-none stops the
             browser claiming the gesture before the pointer handlers see it. */}

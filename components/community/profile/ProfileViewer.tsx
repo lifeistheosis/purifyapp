@@ -468,7 +468,7 @@ export function ProfileViewer({
                 {t(POST_KIND_KEYS[p.kind])} · {timeAgo(p.createdAt)}
               </p>
               {p.title ? (
-                <p dir="auto" className="mt-1 font-heading text-[16px] font-semibold leading-snug text-paper">
+                <p dir="auto" className="mt-1 font-heading text-body font-semibold leading-snug text-paper">
                   <SymbolText text={p.title} />
                 </p>
               ) : null}
@@ -565,7 +565,7 @@ export function ProfileViewer({
         ref={panelRef}
         data-profile-card
         className={cn(
-          "relative top-full flex max-h-[92dvh] w-full -translate-y-full flex-col overflow-hidden rounded-t-3xl border-t shadow-2xl will-change-transform motion-reduce:min-h-[92dvh] md:top-1/2 md:max-h-[86vh] md:max-w-[600px] md:-translate-y-1/2 md:rounded-2xl md:border md:motion-reduce:min-h-0",
+          "relative top-full flex max-h-[92dvh] w-full -translate-y-full flex-col overflow-hidden rounded-t-3xl border-t shadow-float will-change-transform motion-reduce:min-h-[92dvh] md:top-1/2 md:max-h-[86vh] md:max-w-[600px] md:-translate-y-1/2 md:rounded-2xl md:border md:motion-reduce:min-h-0",
           surfaceClass(surface),
           surface.themed ? "border-white/10" : "border-paper/15",
         )}
@@ -578,7 +578,7 @@ export function ProfileViewer({
         <div className="absolute inset-x-0 top-0 z-20 h-8 cursor-grab touch-none select-none active:cursor-grabbing md:hidden" {...grab}>
           <div className="flex justify-center pt-2.5">
             {/* Over the banner's picture: a dark island, white on every palette, by the palette's own tokens. */}
-            <span aria-hidden className="dark-island block h-1.5 w-11 rounded-full bg-paper/55 shadow-sm" />
+            <span aria-hidden className="dark-island block h-1.5 w-11 rounded-full bg-paper/55" />
           </div>
         </div>
         <button

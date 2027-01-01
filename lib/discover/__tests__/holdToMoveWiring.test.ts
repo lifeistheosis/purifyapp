@@ -152,7 +152,7 @@ describe("a door moved without a drag", () => {
 describe("the look of a held door", () => {
   it("rises and casts its shadow by transform and opacity alone, with an escape for reduced motion", () => {
     expect(CSS).toMatch(/\[data-door-list\] > li\[data-lifted\] \[data-door-face\] \{\s*transform: scale\(1\.03\);\s*\}/);
-    expect(CSS).toMatch(/\[data-door-face\]::after \{[^}]*box-shadow: var\(--shadow-pop\);[^}]*opacity: 0;[^}]*transition: opacity var\(--duration-fast\) var\(--ease-house\);/);
+    expect(CSS).toMatch(/\[data-door-face\]::after \{[^}]*box-shadow: var\(--shadow-float\);[^}]*opacity: 0;[^}]*transition: opacity var\(--duration-fast\) var\(--ease-house\);/);
     expect(CSS).toMatch(/\[data-door-list\]\[data-moving\] > li:not\(\[data-lifted\]\) \{\s*transition: transform var\(--duration-fast\) var\(--ease-house\);\s*\}/);
     expect(CSS).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-door-face\],\s*:where\(\[data-motion="reduce"\]\) \[data-door-face\]::after,\s*:where\(\[data-motion="reduce"\]\) \[data-door-list\]\[data-moving\] > li:not\(\[data-lifted\]\) \{\s*transition: none;\s*\}/);
     expect(CSS).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-door-list\] > li\[data-lifted\] \[data-door-face\] \{\s*transform: none;\s*\}/);

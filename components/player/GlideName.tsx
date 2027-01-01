@@ -30,7 +30,7 @@ const GLIDE_WHY =
   "a long track name glides slowly along its line to show itself whole (lib/ui/titleGlide.ts); with motion reduced it stands still, and is read whole in the button's label and in Now Playing";
 
 /** The dock's title: its type as drawn. */
-const DOCK_TYPE = "font-sans text-[15px] font-semibold leading-tight text-paper";
+const DOCK_TYPE = "font-sans text-ui font-semibold leading-tight text-paper";
 
 /**
  * Whether the surface the line stands on is drawn in to its small pill (the

@@ -42,7 +42,7 @@ export function OpeningArrow() {
         type="button"
         onClick={go}
         aria-label={t("common.continue")}
-        className="pointer-events-auto grid size-11 place-items-center rounded-full border border-paper/20 bg-night/85 text-paper/70 shadow-lg backdrop-blur transition-colors duration-200 hover:border-paper/50 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+        className="pointer-events-auto grid size-11 place-items-center rounded-full border border-paper/20 bg-night/85 text-paper/70 shadow-[0_16px_48px_rgba(73,66,78,0.12)] backdrop-blur transition-colors duration-200 hover:border-paper/50 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
       >
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
           <path d="M12 5 L12 18" />

@@ -161,7 +161,7 @@ function Row({
       className={cn(
         "flex items-stretch",
         // The one that is lit is one rounded row; the others are parted by a straight line, with none over the first.
-        current ? "rounded-[14px] bg-paper/[0.06]" : !first && "border-t border-paper/[0.06]",
+        current ? "ui-card p-0" : !first && "border-t border-paper/[0.06]",
       )}
     >
       <button
@@ -176,7 +176,7 @@ function Row({
           <span className="block font-sans text-detail font-semibold text-paper/85" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
             {name}
           </span>
-          <span className="mt-1 line-clamp-3 font-serif text-[15.5px] leading-[1.5] text-paper/75" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
+          <span className="mt-1 line-clamp-3 font-serif text-ui leading-[1.5] text-paper/75" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
             {text}
           </span>
           {under}
@@ -293,7 +293,7 @@ function Offered({ book, chapter, verse, label, onTake }: { book: string; chapte
   const books = useMemo(() => localBookNames(t), [t]);
   const words = useVerseWords(book, chapter, verse, true);
   return (
-    <div data-learn-offered="" className="mt-3 rounded-[16px] border border-paper/10 bg-paper/[0.03] px-4 py-3.5">
+    <div data-learn-offered="" className="ui-card mt-3">
       <p className="font-sans text-detail font-semibold text-paper/85">{referenceIn(label, book, books)}</p>
       <p className="mt-1 font-serif text-[16px] leading-[1.55] text-paper/85" dir="auto">
         {words.text ?? (words.status === "missing" ? <span className={NOTE}>{t("remember.offline")}</span> : <span className={NOTE}>{t("common.loading")}</span>)}

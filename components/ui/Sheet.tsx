@@ -208,7 +208,7 @@ export function Sheet({
           ref={panelRef}
           data-sheet-panel={card ? undefined : ""}
           className={cn(
-            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform",
+            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-float will-change-transform",
             fill
               ? "pointer-events-auto h-[calc(100%-env(safe-area-inset-top,0px)-0.75rem)] max-h-full"
               : keyboard

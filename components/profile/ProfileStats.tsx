@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD, CARD_BG, Eyebrow, ICON_TILE_SM } from "@/components/ui/Graphite";
+import { CARD, Eyebrow, ICON_TILE_SM } from "@/components/ui/Graphite";
 import { Book } from "@/components/ui/icons/Book";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
 import { Pen } from "@/components/ui/icons/Pen";
@@ -59,8 +59,7 @@ export function ProfileStats() {
           {readingItems.map((it) => (
             <li
               key={it.id}
-              className={cn(CARD, "flex-row items-start justify-between gap-3 rounded-[22px] p-5 hover:translate-y-0 md:p-5")}
-              style={CARD_BG}
+              className={cn(CARD, "flex-row items-start justify-between gap-3")}
             >
               {/* The number leads, its mark beside it: the same four facts in about
                   two thirds of the height (2026-11-29). */}

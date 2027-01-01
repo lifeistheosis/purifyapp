@@ -31,7 +31,7 @@ export function InviteFriend() {
           setSent(invitation(t, locale, dayOf(new Date())));
           setOpen(true);
         }}
-        className="theology-tray tap-press mt-3 flex w-full max-w-[64ch] items-center gap-3 rounded-[20px] px-4 py-3.5 text-start"
+        className="ui-card tap-press mt-3 flex w-full max-w-[64ch] items-center gap-3 px-4 py-3.5 text-start"
       >
         <span className="min-w-0 flex-1">
           <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">{t("invite.title")}</span>

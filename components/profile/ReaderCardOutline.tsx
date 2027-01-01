@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
  */
 export function CardOutline() {
   return (
-    <div aria-hidden data-profile-outline="card" className="flex h-[337px] flex-col items-center rounded-[20px] border border-paper/10 bg-night-soft pt-8">
+    <div aria-hidden data-profile-outline="card" className="ui-card flex h-[337px] flex-col items-center pt-8">
       <Skeleton weight="mid" rounded="rounded-full" className="size-[88px]" />
       <Skeleton weight="strong" className="mt-6 h-6 w-36" />
       <Skeleton weight="faint" className="mt-3 h-3.5 w-24" />
@@ -17,5 +17,5 @@ export function CardOutline() {
 }
 
 export function TrayOutline() {
-  return <div aria-hidden data-profile-outline="tray" className="h-[199px] rounded-[20px] border border-paper/10 bg-paper/[0.03]" />;
+  return <div aria-hidden data-profile-outline="tray" className="ui-card p-0 h-[199px]" />;
 }

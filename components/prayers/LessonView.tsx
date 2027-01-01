@@ -44,7 +44,7 @@ function LessonText({ blocks, lang, marks = [] }: { blocks: Block[]; lang: strin
         const gap = i === 0 ? "" : b.kind === "heading" ? "mt-12" : blocks[i - 1].kind === "heading" ? "mt-3" : "mt-[1.85em]";
         if (b.kind === "heading") {
           return (
-            <h2 key={i} className={cn(gap, "text-lede leading-snug text-paper")}>
+            <h2 key={i} className={cn(gap, "text-title-sm leading-snug text-paper")}>
               {b.lines[0]}
             </h2>
           );
@@ -121,7 +121,7 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
           <h2 id="lesson-prayer" className="text-caption text-paper/55">
             <T k="footer.prayer" />
           </h2>
-          <div lang={lang} dir={textDir(lang)} className="mt-4 whitespace-pre-line font-serif text-lede leading-[1.75] text-paper">
+          <div lang={lang} dir={textDir(lang)} className="mt-4 whitespace-pre-line font-serif text-read leading-[1.75] text-paper">
             {modernPrayer ?? lesson.prayer}
           </div>
         </section>

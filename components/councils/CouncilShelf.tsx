@@ -49,7 +49,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
             id="shelf-title"
             lang="en"
             dir="ltr"
-            className="mt-1.5 text-[26px] leading-[1.1] text-balance text-paper md:text-display-sm"
+            className="mt-1.5 text-title leading-[1.1] text-balance text-paper md:text-display-sm"
           >
             {council.byname}
           </h1>
@@ -110,7 +110,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
         ) : null}
 
         {council.picture ? (
-          <p data-council-credit="" className="mt-10 font-sans text-[13px] leading-snug text-paper/45">
+          <p data-council-credit="" className="mt-10 font-sans text-detail leading-snug text-paper/45">
             {council.picture.credit}
           </p>
         ) : null}

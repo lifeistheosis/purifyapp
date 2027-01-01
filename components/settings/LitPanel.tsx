@@ -46,7 +46,7 @@ export function Section({
     <section id={id} className="mt-7 scroll-mt-24 first:mt-0">
       {head ? <h2 className="set-h">{head}</h2> : null}
       {hint ? <p className="set-hint">{hint}</p> : null}
-      <div className={cn("set-panel", (head || hint) && "mt-3")}>{children}</div>
+      <div className={cn("ui-group", (head || hint) && "mt-3")}>{children}</div>
     </section>
   );
 }

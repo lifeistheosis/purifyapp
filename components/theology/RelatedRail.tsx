@@ -66,7 +66,7 @@ export function RelatedRail({
               <Link href={link.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
                 <RelatedMark group={g} link={link} />
                 <span className="min-w-0 flex-1">
-                  <span lang="en" dir="ltr" className="block font-heading text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
+                  <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper rtl:text-right">
                     {link.label}
                   </span>
                   <span className="mt-0.5 block font-sans text-detail text-paper/65">
@@ -93,9 +93,9 @@ export function RelatedRail({
               <p className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-paper/55">
                 <T k={GROUP_LABEL[g]} />
                 {/* At the label's own share: /40 read 2.31:1 on Light and under 4.5:1 on all five palettes (checkMock, 2026-11-10). */}
-                <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{links.length}</span>
+                <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{links.length}</span>
               </p>
-              <ul className="theology-tray mt-2 overflow-hidden rounded-[18px] py-1">
+              <ul className="ui-group mt-2 overflow-hidden py-1">
                 {links.map((l) => (
                   <li key={l.href} className="theology-rule">
                     <Link
@@ -103,7 +103,7 @@ export function RelatedRail({
                       className="theology-row mx-1.5 flex min-h-[44px] items-center gap-3 rounded-[14px] px-3 py-2 theology-row-leaves"
                     >
                       {/* A related saint's, council's or study's name is English (build 90 note 4). */}
-                      <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-[15px] font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
                         {l.label}
                       </span>
                       <ChevronRight size={14} className="shrink-0 text-paper/32 rtl:-scale-x-100" />

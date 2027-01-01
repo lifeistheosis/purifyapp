@@ -19,7 +19,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 const field =
   "w-full rounded-[14px] shop-well px-3.5 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:ring-1 focus:ring-paper/40";
-const labelCls = "font-sans text-[13px] font-semibold text-paper/60";
+const labelCls = "font-sans text-detail font-semibold text-paper/60";
 
 type Kind = ShopIconRequest["request_type"];
 const KINDS: { id: Kind; key: string }[] = [
@@ -150,8 +150,8 @@ export function RequestIconForm({
 
   if (state === "done") {
     return (
-      <div className="shop-raise rounded-[20px] p-6">
-        <p className="font-heading text-[22px] font-semibold text-paper">{t("shop.yourRequestIsWithUs")}</p>
+      <div className="ui-card">
+        <p className="font-heading text-title-sm font-semibold text-paper">{t("shop.yourRequestIsWithUs")}</p>
         <p className="mt-3 font-serif text-body leading-[1.65] text-paper/70">{t("shop.weReadEveryRequestAnd")}</p>
         <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper">
           <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -164,12 +164,12 @@ export function RequestIconForm({
   return (
     <form onSubmit={onSubmit}>
       {chosen ? (
-        <div className="shop-raise shop-arrive flex items-center gap-3.5 rounded-[20px] p-3.5" data-chosen>
+        <div className="ui-card shop-arrive flex items-center gap-3.5 p-3.5" data-chosen>
           <RequestIcon src={chosen.saint?.icon ?? null} width={66} height={88} className="rounded-[10px]" />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-[13px] text-paper/60">{t("shop.saintOrSubject")}</p>
-            <p className="mt-0.5 font-heading text-[19px] font-semibold leading-[1.25] text-paper">{chosen.subject}</p>
-            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-[13px] text-paper/60">{chosen.saint.line}</p> : null}
+            <p className="font-sans text-detail text-paper/60">{t("shop.saintOrSubject")}</p>
+            <p className="mt-0.5 font-heading text-body font-semibold leading-[1.25] text-paper">{chosen.subject}</p>
+            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-detail text-paper/60">{chosen.saint.line}</p> : null}
           </div>
           <button
             type="button"
@@ -178,7 +178,7 @@ export function RequestIconForm({
               setChosen(null);
               requestAnimationFrame(() => inputRef.current?.focus());
             }}
-            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-[13px] font-semibold text-paper/80 hover:text-paper"
+            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-detail font-semibold text-paper/80 hover:text-paper"
           >
             {t("shop.requestChange")}
           </button>
@@ -211,7 +211,7 @@ export function RequestIconForm({
             />
           </div>
           {open ? (
-            <ul id={listId} role="listbox" aria-label={t("shop.saintOrSubject")} className="shop-raise mt-2 divide-y divide-paper/[0.09] overflow-hidden rounded-[18px]">
+            <ul id={listId} role="listbox" aria-label={t("shop.saintOrSubject")} className="ui-group mt-2 divide-y divide-line">
               {options.map((o, i) => (
                 // The row is the option; the keys belong to the field, where focus stays.
                 // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -233,7 +233,7 @@ export function RequestIconForm({
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-sans text-[15px] font-semibold text-paper">
+                    <span className="block truncate font-sans text-ui font-semibold text-paper">
                       {o.saint ? o.saint.name : t("shop.requestAskAsWritten", { text: o.subject })}
                     </span>
                     <span className="block truncate font-sans text-caption text-paper/60">
@@ -266,7 +266,7 @@ export function RequestIconForm({
         </label>
       ) : null}
 
-      <div ref={moreBox} className="shop-raise mt-4 overflow-hidden rounded-[18px]">
+      <div ref={moreBox} className="ui-card p-0 mt-4 overflow-hidden">
         <button
           type="button"
           aria-expanded={more}
@@ -277,7 +277,7 @@ export function RequestIconForm({
           className="flex min-h-[56px] w-full items-center gap-3 px-3.5 py-3 text-start"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-[14.5px] font-semibold text-paper">{t("shop.requestMoreDetails")}</span>
+            <span className="block font-sans text-ui font-semibold text-paper">{t("shop.requestMoreDetails")}</span>
             <span className="block font-sans text-caption text-paper/60">{t("shop.requestMoreDetailsLine")}</span>
           </span>
           <ChevronDown size={18} className={cn("shrink-0 text-paper/50", more && "rotate-180")} />
@@ -330,7 +330,7 @@ export function RequestIconForm({
       <button
         type="submit"
         disabled={state === "busy" || subject.length < 2}
-        className="shop-btn-lit tap-press mt-[18px] inline-flex min-h-[52px] w-full items-center justify-center rounded-pill px-8 font-sans text-[15px] font-semibold disabled:opacity-60"
+        className="shop-btn-lit tap-press mt-[18px] inline-flex min-h-[52px] w-full items-center justify-center rounded-pill px-8 font-sans text-ui font-semibold disabled:opacity-60"
       >
         {state === "busy" ? t("clergy.sending") : t("clergy.send")}
       </button>

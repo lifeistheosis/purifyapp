@@ -55,7 +55,7 @@ export function CouncilWords({
   const quote = useMemo(() => (making ? { ...subject, pageHead: t(pageHeadKey), lang: locale } : undefined), [making, subject, t, pageHeadKey, locale]);
   const work = shown.kind === "father" ? shown.work : null;
   return (
-    <section aria-labelledby="council-words" data-council-words="" className="mt-8 rounded-[18px] border border-paper/8 bg-paper/[0.03] px-4 pb-4 pt-3.5">
+    <section aria-labelledby="council-words" data-council-words="" className="ui-card mt-8 px-4 pb-4 pt-3.5">
       <h2 id="council-words" className="text-caption text-paper/55">
         {t("study.heresies.inTheirWords")}
       </h2>
@@ -69,7 +69,7 @@ export function CouncilWords({
           onClick={() => setMaking(true)}
           aria-haspopup="dialog"
           data-council-share=""
-          className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night"
+          className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
         >
           <Share size={18} />
           {t("today.verse.shareAsPicture")}
@@ -78,7 +78,7 @@ export function CouncilWords({
           <Link
             href={where}
             data-council-source=""
-            className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-[15px] font-semibold text-paper"
+            className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-ui font-semibold text-paper"
           >
             <Book size={18} />
             {t("today.saintWords.readSource")}

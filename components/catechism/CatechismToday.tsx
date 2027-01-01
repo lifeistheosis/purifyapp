@@ -33,7 +33,7 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
         data-look="line"
         className={cn("today-small tap-press flex items-center gap-3 border-y border-paper/8 py-[13px] pe-1 ps-1", className)}
       >
-        <Cross size={18} className="today-glyph-lit shrink-0 text-paper" />
+        <Cross size={18} className="shrink-0 text-paper" />
         <span className="min-w-0 flex-1">
           <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t("catechism.card.eyebrow")}</span>
           <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("catechism.title")}</span>
@@ -48,7 +48,7 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
       href="/catechism"
       data-look="card"
       className={cn(
-        "today-small press-card flex items-center gap-3 rounded-[22px] border border-paper/11 bg-paper/[0.035] px-[18px] py-4 hover:bg-paper/[0.06]",
+        "ui-card today-small press-card flex items-center gap-3 px-[18px] py-4",
         className,
       )}
     >

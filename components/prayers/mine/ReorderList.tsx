@@ -144,7 +144,7 @@ export function ReorderList({
         {rows.map((row, i) => (
           <li
             key={row.key}
-            className="rule-step relative flex items-center gap-3 motion-safe:transition-transform motion-safe:duration-150 data-[dragging]:z-10 data-[dragging]:rounded-[14px] data-[dragging]:bg-night-soft data-[dragging]:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] data-[dragging]:transition-none"
+            className="rule-step relative flex items-center gap-3 motion-safe:transition-transform motion-safe:duration-150 data-[dragging]:z-10 data-[dragging]:rounded-[14px] data-[dragging]:bg-night-soft data-[dragging]:shadow-float data-[dragging]:transition-none"
           >
             <span aria-hidden className="rule-node" data-lit={row.lit ? "" : undefined}>
               {row.lit ? <Orans size={15} /> : i + 1}
@@ -156,7 +156,7 @@ export function ReorderList({
               aria-haspopup="dialog"
               className="tap-press flex min-h-14 min-w-0 flex-1 flex-col items-start justify-center py-2.5 text-start"
             >
-              <span data-step-title lang={row.lang} dir={textDir(row.lang)} className="max-w-full truncate font-heading text-[15.5px] font-semibold leading-snug text-paper">
+              <span data-step-title lang={row.lang} dir={textDir(row.lang)} className="max-w-full truncate font-heading text-ui font-semibold leading-snug text-paper">
                 {row.title}
               </span>
               {row.meta ? <span className="mt-0.5 max-w-full truncate font-sans text-caption text-paper/55">{row.meta}</span> : null}

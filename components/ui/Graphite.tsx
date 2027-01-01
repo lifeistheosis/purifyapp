@@ -4,8 +4,7 @@
 //
 // First written inline on Discover (2026-09-26, redone at the owner's
 // request); the Prayers hub uses the same pieces, so they live here now. The
-// card turns to paper on Light through lm-card (app/globals.css, "Light mode:
-// surfaces drawn for dark"), so its dark gradient never shows on paper.
+// card is the one card of every page (.ui-card, app/pieces.css).
 //
 // Override any of these with cn(), never by appending to the string: two
 // paddings or two margins in one class list resolve by stylesheet order, not
@@ -41,14 +40,9 @@ export function Eyebrow({
   );
 }
 
-/** The graphite card. Pair with style={CARD_BG}. */
+/** The graphite card. Pair with. */
 export const CARD =
-  "lm-card group relative flex flex-col overflow-hidden rounded-[28px] p-7 ring-1 ring-inset ring-paper/10 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.5)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8";
-
-export const CARD_BG = {
-  background:
-    "radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.06) 0%, transparent 55%), linear-gradient(155deg, #26262b 0%, #1a1a1d 60%, #151518 100%)",
-};
+  "ui-card group relative flex flex-col overflow-hidden";
 
 export const ICON_TILE =
   "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paper/[0.07] text-paper/85 ring-1 ring-inset ring-paper/10";

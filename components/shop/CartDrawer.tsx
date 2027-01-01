@@ -139,7 +139,7 @@ export function CartDrawer() {
           // English, the left in Arabic (it stayed right, by left and right).
           "fixed inset-y-0 end-0 z-50 flex w-full max-w-[400px] flex-col bg-night transition-[translate,box-shadow] motion-reduce:transition-none duration-300 ease-out",
           // Its shadow only while it is open: closed, it fell down the side of every page of the shop.
-          open ? "translate-x-0 shadow-2xl" : "ltr:translate-x-full rtl:-translate-x-full",
+          open ? "translate-x-0 shadow-float" : "ltr:translate-x-full rtl:-translate-x-full",
         )}
       >
         <header
@@ -190,7 +190,7 @@ export function CartDrawer() {
                   return (
                     <li
                       key={lineKey(item)}
-                      className="flex gap-3 rounded-xl border border-paper/10 bg-night-soft/60 p-3"
+                      className="ui-card flex gap-3 p-3"
                     >
                       {/* Its picture stays (no data-carry): the drawer starts sliding away on the tap, before
                           the page is pictured, and a picture lifted from it would leave from where the slide

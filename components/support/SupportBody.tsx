@@ -84,7 +84,7 @@ export function SupportBody() {
               <Link
                 key={w.href}
                 href={w.href}
-                className="group block rounded-md border border-paper/15 bg-paper/[0.03] p-5 transition-colors hover:border-paper/35 hover:bg-paper/[0.06]"
+                className="ui-card group block transition-colors"
               >
                 <p className="font-sans text-body font-semibold leading-tight text-paper">
                   <T k={w.title} />
@@ -101,7 +101,7 @@ export function SupportBody() {
         </section>
 
         {/* The core stays free */}
-        <section className="mt-12 rounded-lg border border-paper/12 bg-paper/[0.02] p-6" aria-labelledby="support-free">
+        <section className="ui-card mt-12" aria-labelledby="support-free">
           <h2 id="support-free" className={`${LABEL} mb-3`}>
             <T k="support.coreStaysFree" />
           </h2>
@@ -111,7 +111,7 @@ export function SupportBody() {
         </section>
 
         {/* Write to us */}
-        <section className="mt-10 rounded-lg border border-paper/12 bg-paper/[0.03] p-6" aria-labelledby="support-write">
+        <section className="ui-card mt-10" aria-labelledby="support-write">
           <h2 id="support-write" className={`${LABEL} mb-3`}>
             <T k="ambassador.contact" />
           </h2>

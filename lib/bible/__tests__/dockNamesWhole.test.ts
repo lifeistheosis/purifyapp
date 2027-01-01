@@ -47,7 +47,7 @@ describe("the reader's dock, a book's name", () => {
   });
 
   it("sends the chapter's controls down a line when it needs the room, the controls as one group", () => {
-    expect(DOCK).toContain('<div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-[14px]">');
+    expect(DOCK).toContain('<div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-ui">');
     expect(DOCK).toContain('<span className="ms-auto flex shrink-0 items-center gap-2">');
   });
 

@@ -99,7 +99,7 @@ describe("surfaces drawn for dark say what they do on Light", () => {
     for (const f of all) {
       for (const m of readFileSync(f, "utf8").matchAll(/(?<![\w-])lm-([a-z]+(?:-[a-z]+)*)\b/g)) used.add(`lm-${m[1]}`);
     }
-    expect(used.size).toBeGreaterThan(3);
+    expect(used.size).toBeGreaterThan(1);
     const missing = [...used].filter(
       (c) => !CSS.includes(`html[data-reading-mode="parchment"] .${c}`),
     );

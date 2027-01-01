@@ -185,7 +185,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
                 {row.done ? <Check size={15} strokeWidth={2.6} /> : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cn("block truncate font-sans text-[15px] font-semibold leading-snug", row.done ? "text-paper/50" : "text-paper")}>
+                <span className={cn("block truncate font-sans text-ui font-semibold leading-snug", row.done ? "text-paper/50" : "text-paper")}>
                   {titleOf(row)}
                 </span>
                 {subOf(row, says[i]) ? <span className="mt-0.5 block truncate font-sans text-detail text-paper/55">{subOf(row, says[i])}</span> : null}
@@ -234,7 +234,6 @@ function RowLink({ opens, ...link }: { opens: boolean } & ComponentProps<typeof 
 /**
  * How much of the day's rule is checked, as the design draws it: a ring and
  * the count in it. Drawn for the eye; the line beside it says it in words.
- * The lit arc glows white (globals.css, .rule-ring-lit).
  */
 function RuleRing({ done, total }: { done: number; total: number }) {
   const r = 31;
@@ -245,7 +244,7 @@ function RuleRing({ done, total }: { done: number; total: number }) {
       {/* The glow is on the svg, not the arc: a filter on an svg's own shape
           is not drawn by every WebView. The track is faint enough that its
           share of the glow is too. */}
-      <svg viewBox="0 0 74 74" className="rule-ring-lit absolute inset-0 size-full -rotate-90">
+      <svg viewBox="0 0 74 74" className="absolute inset-0 size-full -rotate-90">
         <circle cx="37" cy="37" r={r} fill="none" stroke="currentColor" strokeOpacity={0.14} strokeWidth={7} />
         {done > 0 ? (
           <circle
@@ -260,7 +259,7 @@ function RuleRing({ done, total }: { done: number; total: number }) {
           />
         ) : null}
       </svg>
-      <span dir="ltr" className="relative font-sans text-[15px] font-bold tabular-nums">
+      <span dir="ltr" className="relative font-sans text-ui font-bold tabular-nums">
         {done}/{total}
       </span>
     </span>

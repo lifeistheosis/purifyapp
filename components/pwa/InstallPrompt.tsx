@@ -189,7 +189,7 @@ export function InstallPrompt() {
           "calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
       }}
     >
-      <div className="rounded-2xl border border-gold/45 bg-night/95 backdrop-blur shadow-[0_12px_36px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3">
+      <div className="rounded-2xl border border-gold/45 bg-night/95 backdrop-blur shadow-float p-4 flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-sans text-detail font-semibold text-paper leading-tight">
             {t("ui.addPurifyToYourHome")}

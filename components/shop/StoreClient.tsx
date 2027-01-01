@@ -267,7 +267,7 @@ export function StoreClient({ slug }: { slug: string }) {
         </>
       )}
 
-      <section aria-label={t("shop.howItWorks")} className="mt-14 rounded-lg border border-paper/10 bg-night-soft/60 p-6 md:p-8">
+      <section aria-label={t("shop.howItWorks")} className="ui-card mt-14">
         <h2 className="text-title text-paper">
           {t("shop.how")} {store.public_name} {t("shop.works")}
         </h2>

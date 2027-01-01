@@ -38,11 +38,6 @@ describe("the clergy seal", () => {
     expect(html).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
-  it("glows softly white, and not at all on Parchment", () => {
-    expect(bodies(".clergy-seal")).toMatch(/filter:\s*drop-shadow\(0 0 4px rgb\(255 255 255 \/ 0\.45\)\)/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] :is\([^)]*\.clergy-seal[^)]*\)\s*\{\s*filter:\s*none;/);
-  });
-
   it("keeps its contract: a label spoken once, no tab stop, nothing for no mark", () => {
     const html = renderToStaticMarkup(createElement(ClergySeal, { mark: "clergy" }));
     expect(html).toContain('role="img"');

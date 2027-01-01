@@ -131,7 +131,7 @@ export function TextPill({
         >
           <div
             className={cn(
-              "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.55)]",
+              "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-float",
               covered ? "pointer-events-none" : "pointer-events-auto",
             )}
           >
@@ -141,7 +141,7 @@ export function TextPill({
               lang={nameLang}
               dir={textDir(nameLang)}
               className={cn(
-                "flex h-11 min-w-0 items-center font-sans text-[15px] font-semibold leading-tight text-paper",
+                "flex h-11 min-w-0 items-center font-sans text-ui font-semibold leading-tight text-paper",
                 turns ? "px-2" : "ps-3 pe-1",
               )}
             >

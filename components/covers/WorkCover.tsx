@@ -86,9 +86,9 @@ const WIDTH: Record<CoverSize, string> = {
 
 /** A poster's corners and the shadow behind it, by scale. */
 const POSTER: Record<CoverScale, string> = {
-  tiny: "rounded-[4px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.7)]",
-  shelf: "rounded-[6px] shadow-[0_12px_24px_-12px_rgba(0,0,0,0.85)]",
-  large: "rounded-[8px] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]",
+  tiny: "rounded-[4px]",
+  shelf: "rounded-[6px]",
+  large: "rounded-[8px]",
 };
 
 /** The ground a picture arrives on: black, lit softly from above. */

@@ -44,8 +44,8 @@ export function MutedReadersCard() {
   }
 
   return (
-    <section className="rounded-lg border border-paper/12 bg-paper/[0.02] p-6">
-      <h2 className="mb-1 text-body text-paper">{t("community.mutedTitle")}</h2>
+    <section className="ui-card">
+      <h2 className="mb-1 text-title-sm text-paper">{t("community.mutedTitle")}</h2>
       <p className="mb-5 font-sans text-detail leading-[1.55] text-paper/60">{t("community.mutedHint")}</p>
 
       {mutes === null ? (

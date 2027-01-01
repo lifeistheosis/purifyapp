@@ -698,7 +698,7 @@ function PartRows() {
   const parts = SETTINGS_PARTS.filter((p) => p !== "storage" || native);
   return (
     <nav aria-label={t("settings.title")} data-settings-parts="" className="mt-7">
-      <ul className="overflow-hidden rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]">
+      <ul className="ui-group">
         {parts.map((p, i) => (
           <li key={p} className="relative">
             {/* The hairline between rows begins where the words do. */}
@@ -708,7 +708,7 @@ function PartRows() {
               <span className="flex min-w-0 items-center gap-2.5 font-heading text-ui font-semibold leading-tight text-paper">
                 {t(PART_TITLE[p])}
               </span>
-              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-[13px]" />
+              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-detail" />
               <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
             </Link>
           </li>

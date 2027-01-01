@@ -67,7 +67,7 @@ export function NotDownloadedNotice({
   const detected = useOnline();
   const canDownload = online === undefined ? detected : online;
   return (
-    <div className="rounded-md border border-paper/12 bg-paper/[0.02] px-5 py-8 text-center">
+    <div className="ui-card text-center">
       <p className="font-heading font-semibold text-lede text-paper/75">Not downloaded yet</p>
       <p className="mt-2 font-sans text-detail text-paper/45">
         {canDownload

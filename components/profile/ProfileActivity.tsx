@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { KIND_LABEL_KEY, KindIcon, savedSource, savedTitle, shortDate } from "@/components/saved/kinds";
-import { CARD, CARD_BG, CTA, Eyebrow, ICON_TILE_SM, PILL } from "@/components/ui/Graphite";
+import { CARD, CTA, Eyebrow, ICON_TILE_SM, PILL } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { bookmarkHref, useBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/cn";
@@ -48,7 +48,7 @@ export function ProfileActivity() {
         </Link>
       </div>
       {hydrated && items.length === 0 ? (
-        <div className={cn(CARD, "mt-5 rounded-[22px] p-6 hover:translate-y-0 md:p-7")} style={CARD_BG}>
+        <div className={cn(CARD, "mt-5")}>
           <p className="max-w-[60ch] font-serif text-ui leading-[1.6] text-paper/70">
             {t("ui.nothingSavedYetBookmarkA")}
           </p>
@@ -61,8 +61,7 @@ export function ProfileActivity() {
               <li key={b.id} className="min-w-0">
                 <Link
                   href={bookmarkHref(b)}
-                  className={cn(CARD, "h-full rounded-[22px] p-6 md:p-6")}
-                  style={CARD_BG}
+                  className={cn(CARD, "h-full")}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span aria-hidden className={ICON_TILE_SM}>

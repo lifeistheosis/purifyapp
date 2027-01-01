@@ -111,7 +111,7 @@ export function TrySwitch<T extends string>({
             onClick={() => onChange(o.id)}
             className={cn(
               "paywall-choice min-h-11 min-w-0 flex-1 rounded-pill px-2 font-sans text-detail font-semibold",
-              on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.6)]" : "text-paper/60 hover:text-paper",
+              on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
               o.className,
             )}
           >

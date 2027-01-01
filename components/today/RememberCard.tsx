@@ -290,12 +290,12 @@ export function RememberCardView({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep px-5 pb-[18px] pt-[22px] text-center", className)}
+      className={cn("ui-card relative overflow-hidden px-5 pb-[18px] pt-[22px] text-center", className)}
     >
       <div className="relative">
         {/* On four dark looks the head's ink rises, to read over 4.5:1 on the
             card (.remember-head, app/globals.css). */}
-        <p id={titleId} className="remember-head font-sans text-[13px] font-semibold text-paper/60">
+        <p id={titleId} className="remember-head font-sans text-detail font-semibold text-paper/60">
           {title ?? t("remember.title")}
           <span className="text-paper/45"> · {t("plus.badge")}</span>
           {badge}
@@ -306,7 +306,7 @@ export function RememberCardView({
           // name rises into place, a short rule draws out from its middle, and the line comes in under it,
           // in the house's motion (.set-finish-*, app/globals.css). Motion off, it is all there at once.
           <div data-set-finish="" role="status" className="mt-2">
-            <p lang="en" dir="ltr" className="set-finish-title font-heading text-[24px] font-semibold leading-tight text-paper">
+            <p lang="en" dir="ltr" className="set-finish-title font-heading text-title-sm font-semibold leading-tight text-paper">
               {finished.title}
             </p>
             <span aria-hidden className="set-finish-rule mx-auto mt-3.5 block h-px w-10 bg-paper/40" />
@@ -322,13 +322,13 @@ export function RememberCardView({
             {href ? (
               <Link
                 href={href}
-                className="tap-press hit-44 mt-2 inline-block font-heading text-[24px] font-semibold leading-tight text-paper"
+                className="tap-press hit-44 mt-2 inline-block font-heading text-title-sm font-semibold leading-tight text-paper"
                 {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}
               >
                 {reference}
               </Link>
             ) : (
-              <p className="mt-2 font-heading text-[24px] font-semibold leading-tight text-paper">{reference}</p>
+              <p className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">{reference}</p>
             )}
 
             {text ? (

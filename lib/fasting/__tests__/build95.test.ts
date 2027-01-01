@@ -21,7 +21,7 @@ describe("the Fast opens as a chapter opens", () => {
   it("the mark, the small line, the title and the short rule, with the house's own motion", () => {
     expect(page).toMatch(/<header className="text-center">/);
     expect(page).toMatch(/<PurifyMark aria-hidden size=\{22\} className="page-open-sub /);
-    expect(page).toMatch(/<h1 className="page-open-title [^"]*text-\[34px\]/);
+    expect(page).toMatch(/<h1 className="page-open-title [^"]*text-heading/);
     expect(page).toMatch(/className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper\/25"/);
   });
 });
@@ -29,7 +29,7 @@ describe("the Fast opens as a chapter opens", () => {
 describe("today leads, on the night", () => {
   it("is the one dark island of the page, named with the calendar's own mark", () => {
     expect(page.match(/\bdark-island\b/g)).toHaveLength(1);
-    expect(page).toMatch(/data-fast-today=""\s+className="dark-island [^"]*rounded-\[22px\] border border-paper\/12 bg-night-deep/);
+    expect(page).toMatch(/data-fast-today=""\s+className="ui-card dark-island /);
     expect(page).toContain("<FastGlyph kind={todayFast.kind} size={22} />");
     // The day's own words, as the calendar has them, and what the day keeps from.
     expect(page).toContain("t(`calendar.fast.${todayFast.ruleId}.rule`)");
@@ -53,7 +53,7 @@ describe("one switch, not rows of pills", () => {
   });
 
   it("a recent day is one mark (2.1, round 12, 16): a tap opens its day, its fast and its switch under the marks", () => {
-    expect(page).toMatch(/<div data-fast-days="" className="theology-tray /);
+    expect(page).toMatch(/<div data-fast-days="" className="ui-card /);
     expect(page).toMatch(/aria-expanded=\{chosen\}\s+aria-controls=\{`\$\{ids\}-day`\}/);
     // Shut, the switch is out of reach of a finger, a keyboard and a screen reader.
     expect(page).toMatch(/inert=\{!openDay\}/);

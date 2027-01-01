@@ -83,8 +83,8 @@ describe("Today: the day leads once, with the screen's one white button", () => 
   });
 
   it("draws the verse on the page, without a box, and the fast as a row in one tray", () => {
-    expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|lm-card|bg-night-deep)\b/);
-    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="theology-tray /);
+    expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|ui-card|bg-night-deep)\b/);
+    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="ui-card /);
   });
 });
 
@@ -179,13 +179,13 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
   // Each is the quiet now, one voice that holds on all of those grounds in every look (lib/ui/__tests__/faintText.test.ts).
   it("writes the verse to learn's head, a step's count and a search door's name at a share that is the quiet, with no rule for one look", () => {
     const card = read("components/today/RememberCard.tsx");
-    expect(card).toContain('className="remember-head font-sans text-[13px] font-semibold text-paper/60"');
+    expect(card).toContain('className="remember-head font-sans text-detail font-semibold text-paper/60"');
     expect(card).toContain('<span className="text-paper/45"> · {t("plus.badge")}</span>');
     const hub = read("components/theology/TheologyHub.tsx");
     expect(hub.match(/text-caption font-semibold text-paper\/55">\s*\{t\("readingsFlow\.of"/g) ?? []).toHaveLength(2);
     expect(read("components/search/SearchRows.tsx")).toContain('id === current ? "text-paper" : "text-paper/75"');
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.theology-tray|\.lm-card)[^{]*\.text-paper\\\//);
+    expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.ui-card|\.ui-group)[^{]*\.text-paper\\\//);
   });
 
   // Found by the export walk (section 50, Updates 33): the profile kept a grid

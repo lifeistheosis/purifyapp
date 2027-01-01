@@ -121,7 +121,7 @@ describe("a council's page (C, at a glance)", () => {
     // No letter, no halo, no second drawing of a face.
     for (const gone of ["Halo", "initial", "data-father-halo", "useArrivingImage", "<img"]) expect(fathers, gone).not.toContain(gone);
     expect(fathers).toContain("aria-pressed={on}");
-    expect(fathers).toContain("0_0_0_3.5px_var(--color-paper),0_0_18px_3px_rgb(255_255_255/0.3)");
+    expect(fathers).toContain("0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper)]");
     // A council with one Father has no row to choose from.
     expect(fathers).toContain("fathers.length > 1 ?");
     // The word under each face is whole, never cut (build 83: "Athanasi..." at

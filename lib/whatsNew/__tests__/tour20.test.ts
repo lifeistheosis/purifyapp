@@ -384,7 +384,7 @@ describe("the first stop in a right-to-left language", () => {
     const inbox = read("components/community/NotificationsInbox.tsx");
     const unread = inbox.slice(inbox.indexOf("export function UnreadDot"), inbox.indexOf("export const KIND_KEYS"));
     expect(unread).toContain("absolute -end-0.5 -top-0.5");
-    expect(inbox).toContain("reader-lit absolute -end-0.5 -top-0.5");
+    expect(inbox).toContain("absolute -end-0.5 -top-0.5");
     expect(inbox).not.toMatch(/absolute -right-0\.5 -top-0\.5/);
   });
 });

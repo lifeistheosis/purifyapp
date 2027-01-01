@@ -5,7 +5,7 @@
  * Plus page's preview of it.
  *
  * The raised tray, its rows and their plates are the house's, first drawn
- * for Theology (app/globals.css, `.theology-tray`, `.theology-row`,
+ * for Theology (app/globals.css, `.ui-card`, `.theology-row`,
  * `.theology-plate`, `.theology-rule`) and worn by the four pages the owner
  * passed on 2026-11-10 (components/theology/wayStyle.ts). They are the
  * ground and the ink and their mixes, so they hold in every palette.
@@ -15,10 +15,10 @@
 export const FLOR_TITLE = "florilegium-title";
 
 /** A part's name, in Lora, never a small label in capitals. */
-export const FLOR_H2 = "text-[17px] leading-tight text-paper";
+export const FLOR_H2 = "text-title-sm leading-tight text-paper";
 
 /** One raised tray of rows. */
-export const FLOR_TRAY = "theology-tray overflow-hidden rounded-[20px] px-1.5 py-1";
+export const FLOR_TRAY = "ui-group";
 
 /** A row of a tray: a place to go, or one thing to do. */
 export const FLOR_ROW = "theology-row flex min-h-[60px] w-full items-center gap-3 rounded-[14px] px-2 py-2 text-start";
@@ -27,7 +27,7 @@ export const FLOR_ROW = "theology-row flex min-h-[60px] w-full items-center gap-
 export const FLOR_PLATE = "theology-plate grid size-9 shrink-0 place-items-center rounded-[11px] text-paper/85";
 
 /** A count at a line's end: small, in tabular figures. */
-export const FLOR_FACT = "shrink-0 whitespace-nowrap font-sans text-[12.5px] tabular-nums text-paper/55";
+export const FLOR_FACT = "shrink-0 whitespace-nowrap font-sans text-caption tabular-nums text-paper/55";
 
 /** A page's name, in Lora at title size. */
 export const FLOR_H1 = "text-title leading-[1.1] text-paper";

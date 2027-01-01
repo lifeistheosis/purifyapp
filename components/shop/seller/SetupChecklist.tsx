@@ -51,7 +51,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
   return (
     <section
       aria-label={t("shop.setupTitle")}
-      className="mt-5 rounded-lg border border-paper/25 bg-paper/[0.04] p-5 md:p-6"
+      className="ui-card mt-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-title text-paper">

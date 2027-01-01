@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
  */
 export function KeepTray({ className }: { className?: string }) {
   return (
-    <div data-profile-keeps="" className={cn("overflow-hidden rounded-[20px] border border-paper/10 bg-paper/[0.03] empty:hidden", className)}>
+    <div data-profile-keeps="" className={cn("ui-card p-0 overflow-hidden empty:hidden", className)}>
       <PatronSaintPicker />
       {CHURCH_SETTING_OPEN ? <ChurchChoice /> : null}
     </div>

@@ -143,7 +143,7 @@ export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode;
               {verse ?? (
                 <div
                   aria-hidden
-                  className="h-[300px] rounded-[28px] border border-paper/10 bg-paper/[0.03]"
+                  className="ui-card p-0 h-[300px]"
                 />
               )}
             </section>

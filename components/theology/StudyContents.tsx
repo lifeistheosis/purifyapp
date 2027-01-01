@@ -55,7 +55,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
               <span
                 lang={part.heading ? "en" : undefined}
                 dir={textDir(part.heading ? "en" : undefined)}
-                className={`min-w-0 flex-1 font-heading text-[14.5px] font-semibold leading-[1.28] rtl:text-right ${state === "next" ? "text-paper" : "text-paper/86"}`}
+                className={`min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] rtl:text-right ${state === "next" ? "text-paper" : "text-paper/86"}`}
               >
                 {part.heading || t("paths.part", { n, total })}
               </span>
@@ -66,7 +66,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
         {end.passages > 0 ? (
           <li data-part-state="end" className="relative flex min-h-[44px] items-center gap-[13px] py-1.5">
             <span aria-hidden className="w-[22px] shrink-0" />
-            <span className="min-w-0 flex-1 font-sans text-[13px] text-paper/55">{t("study.theology.fromTheFathers")}</span>
+            <span className="min-w-0 flex-1 font-sans text-detail text-paper/55">{t("study.theology.fromTheFathers")}</span>
             <Faces fathers={end.fathers} count={end.passages} />
           </li>
         ) : null}
@@ -74,7 +74,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
       <Link
         href={`/theology/${slug}/read#part-${resume}`}
         data-study-begin=""
-        className="reader-lit tap-press mt-4 flex h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night md:w-auto md:min-w-[280px]"
+        className="tap-press mt-4 flex h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night md:w-auto md:min-w-[280px]"
       >
         {begun ? t("common.continue") : t("onboard.day1.open")}
         {/* On the button's own ground: at 55% it read 3.97:1 on Dark, Candlelight and Monastery (the gate's first run). */}
@@ -93,7 +93,7 @@ function Faces({ fathers, count }: { fathers: ContentsFather[]; count: number })
           <FatherFace key={f.key} father={f} size={26} />
         ))}
       </span>
-      <span className="font-sans text-[13px] font-semibold tabular-nums text-paper/55">{count}</span>
+      <span className="font-sans text-detail font-semibold tabular-nums text-paper/55">{count}</span>
       <span lang="en" dir="ltr" className="sr-only">
         {fathers.map((f) => f.name).join(", ")}
       </span>

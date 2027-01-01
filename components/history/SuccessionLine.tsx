@@ -216,7 +216,7 @@ export function SuccessionLine({ lead }: { lead: ReactNode }) {
           return (
             <section key={era} aria-labelledby={`succession-era-${era}`} className="pb-4">
               <div className="history-era-head -mx-5 border-b border-paper/8 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0" data-under-bar="">
-                <h2 id={`succession-era-${era}`} className="flex min-h-12 items-center gap-2.5 text-lede leading-tight text-paper">
+                <h2 id={`succession-era-${era}`} className="flex min-h-12 items-center gap-2.5 text-title-sm leading-tight text-paper">
                   <span className="min-w-0 text-balance">
                     <T k={eraKey(era, "label")} />
                   </span>

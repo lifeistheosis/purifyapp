@@ -270,7 +270,7 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
                         aria-pressed={held}
                         className={cn(
                           "community-tray-choice tap-press hit-44 inline-flex items-center justify-center text-balance text-center font-sans font-semibold leading-tight transition-colors hover:bg-paper/[0.07]",
-                          compact ? "min-h-[34px] rounded-[10px] px-[11px] text-[13px]" : "min-h-10 rounded-[12px] px-[13px] text-[14px]",
+                          compact ? "min-h-[34px] rounded-[10px] px-[11px] text-detail" : "min-h-10 rounded-[12px] px-[13px] text-ui",
                           held && "community-lit",
                         )}
                       >
@@ -280,7 +280,7 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
                   );
                 })
               ) : (
-                <p className={cn("font-sans font-semibold text-crimson-soft", compact ? "px-2.5 text-[13px]" : "px-3 text-[13px]")}>
+                <p className={cn("font-sans font-semibold text-crimson-soft", compact ? "px-2.5 text-detail" : "px-3 text-detail")}>
                   {t("community.respondFailed")}
                 </p>
               )}

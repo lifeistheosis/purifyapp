@@ -275,22 +275,11 @@ describe("the new screens' addresses", () => {
 });
 
 describe("the revamp's look", () => {
-  it("lights what is in hand white, and steps the glow aside on Parchment", () => {
-    for (const selector of [".path-lit", '.path-plate[data-state="current"]', '.path-node[data-state="next"]', '.part-segment[data-state="current"]']) {
-      expect(rule(selector), selector).toMatch(/rgb\(255 255 255 \/ 0\.\d+\)/);
+  it("marks what is in hand by an edge", () => {
+    for (const selector of ['.path-plate[data-state="current"]', '.path-node[data-state="next"]']) {
+      expect(rule(selector), selector).toMatch(/box-shadow: (inset )?0 0 0 [\d.]+px /);
       expect(css, selector).toContain(`html[data-reading-mode="parchment"] ${selector} {`);
     }
-  });
-
-  it("throws the plates' shadow in a light page's own ink, never black under a name", () => {
-    // The Themes chat's sweep: black at nine tenths darkened the first line of
-    // the name under each plate on Light ("III" at 4.32:1).
-    const light = rule('html[data-reading-mode="parchment"] .path-plate:not([data-state="current"])');
-    expect(light, "Light's own rule for the plates").not.toBe("");
-    expect(light).toContain("color-mix(in srgb, var(--color-paper) 55%, transparent)");
-    expect(light).not.toMatch(/rgb\(0 0 0/);
-    // Light's, and so every light look's: no copy behind [data-look] alone.
-    expect(css).not.toContain('html[data-look][data-reading-mode="parchment"] .path-plate');
   });
 
   it("keeps every motion behind Purify's motion switch", () => {
@@ -302,7 +291,7 @@ describe("the revamp's look", () => {
   });
 
   it("draws its surfaces from the ground and the ink, with a plain value first for an old WebView", () => {
-    for (const selector of [".path-lit", ".path-node", ".theology-entry", ".council-film::after"]) {
+    for (const selector of [".path-node", ".theology-entry", ".council-film::after"]) {
       const body = rule(selector);
       expect(body, selector).toContain("color-mix(in srgb, var(--color-");
       // The plain value comes first, the mix after it, which an old WebView skips.

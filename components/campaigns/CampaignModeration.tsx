@@ -56,7 +56,7 @@ import { handleBeside } from "@/lib/profile/readerName";
 
 const QUIET = "border-paper/25 text-paper/75";
 const STRONG = "border-paper/60 text-paper";
-const BOX = "mt-3 space-y-1.5 rounded-lg border border-paper/10 bg-paper/[0.04] p-3 font-sans text-detail text-paper/85";
+const BOX = "ui-card mt-3 space-y-1.5 p-3 font-sans text-detail text-paper/85";
 
 const WHY: Record<HeldWhy, { label: string; tone: string }> = {
   crisis: { label: "mod.campaignCrisis", tone: STRONG },
@@ -203,7 +203,7 @@ function WaitingCard({
   const length = c.days ? (last ? t("campaigns.lengthTo", { length: lengthText(c.days, t, tn), date: last }) : lengthText(c.days, t, tn)) : "";
   const place = placeText(c, locale);
   return (
-    <article data-mod-campaign="" className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+    <article data-mod-campaign="" className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={QUIET}>{t(why.includes("reports") ? "mod.hidden" : "mod.campaignWaiting")}</Chip>
         <Chip className={QUIET}>{t("mod.campaign")}</Chip>
@@ -276,7 +276,7 @@ function ReportedCard({
   const ticked = isReason(r.reason_code) ? t(REPORT_REASON_LABEL[r.reason_code]) : null;
   const reason = [ticked, r.reason].filter(Boolean).join(" ");
   return (
-    <article data-mod-campaign-report="" className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+    <article data-mod-campaign-report="" className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={STRONG}>{t("mod.reported")}</Chip>
         <Chip className={QUIET}>{t("mod.campaign")}</Chip>
@@ -334,7 +334,7 @@ function PictureCard({
   const [seen, setSeen] = useState(false);
   const reported = p.reports.length > 0;
   return (
-    <article data-mod-campaign-picture="" className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+    <article data-mod-campaign-picture="" className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={reported ? STRONG : QUIET}>{t(p.shown ? "mod.reported" : reported ? "mod.hidden" : "mod.pictureWaiting")}</Chip>
         <Chip className={QUIET}>{t("mod.picture")}</Chip>

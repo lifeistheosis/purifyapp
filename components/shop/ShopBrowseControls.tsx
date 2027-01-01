@@ -150,7 +150,7 @@ export function ShopBrowseControls({
 
       {/* Desktop inline facet panel. */}
       {panelOpen ? (
-        <div id="shop-facets" className="mt-4 hidden rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:block">
+        <div id="shop-facets" className="ui-card mt-4 hidden md:block">
           {editor}
         </div>
       ) : null}

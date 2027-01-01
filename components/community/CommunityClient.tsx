@@ -944,7 +944,7 @@ function CommunityScreen({
         {praying ? (
           <PrayTogether signedIn={Boolean(me)} campaign={campaign} />
         ) : result?.state === "dark" ? (
-          <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
+          <div className="ui-card text-center">
             <p className="font-heading font-semibold text-lede text-paper/80">
               {t("community.openingSoon")}
             </p>
@@ -958,7 +958,7 @@ function CommunityScreen({
                 Without this the reader has a feed that looks like the global
                 one but is not, and no way to tell. */}
             {groupId ? (
-              <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-gold/25 bg-gold/[0.04] px-4 py-3">
+              <div className="ui-card mb-5 flex items-center justify-between gap-3 px-4 py-3">
                 <p className="min-w-0 font-sans text-detail text-paper/80">
                   {t("community.groupThreadHeading")}
                 </p>
@@ -1018,7 +1018,7 @@ function CommunityScreen({
                   asking={filter === "questions"}
                 />
               ) : authSettled ? (
-                <div className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-5 text-center">
+                <div className="ui-card text-center">
                   <p className="font-sans text-ui text-paper/70">
                     {t("community.signInToPost")}
                   </p>
@@ -1039,7 +1039,7 @@ function CommunityScreen({
             </div>
 
             {giftSent ? (
-              <p role="status" className="mt-5 rounded-xl border border-premium/30 bg-premium/[0.06] px-4 py-3 font-sans text-detail text-paper/85">
+              <p role="status" className="ui-card mt-5 font-sans text-detail text-paper/85">
                 {t("community.giftSent")}
               </p>
             ) : null}
@@ -1048,17 +1048,17 @@ function CommunityScreen({
             {moderator && !groupId ? (
               <Link
                 href="/community/moderate"
-                className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-paper/15 bg-paper/[0.04] px-4 py-3 font-sans text-detail text-paper/85 transition-colors hover:border-paper/30"
+                className="ui-card mt-5 flex items-center justify-between gap-3 px-4 py-3 font-sans text-detail text-paper/85 transition-colors"
               >
                 <span className="font-semibold">{t("community.modButton")}</span>
-                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "reader-lit bg-paper text-night" : "bg-paper/10 text-paper/60")}>
+                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "bg-paper text-night" : "bg-paper/10 text-paper/60")}>
                   {modWaiting === null ? "…" : tn("community.modWaiting", modWaiting)}
                 </span>
               </Link>
             ) : null}
 
             {gone ? (
-              <p role="status" className="mt-5 rounded-xl border border-paper/12 bg-paper/[0.03] px-4 py-3 font-sans text-detail text-paper/70">
+              <p role="status" className="ui-card mt-5 font-sans text-detail text-paper/70">
                 {t("community.postGone")}
               </p>
             ) : null}
@@ -1088,7 +1088,7 @@ function CommunityScreen({
                     setLinked(null);
                     setFocus(null);
                   }}
-                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full border border-paper/15 bg-night text-paper/70 shadow-pop transition-colors hover:text-paper"
+                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full border border-paper/15 bg-night text-paper/70 shadow-float transition-colors hover:text-paper"
                 >
                   <Close size={15} />
                 </button>
@@ -1120,7 +1120,7 @@ function CommunityScreen({
                 // through the box's own mt-2, the box) 4px down the moment the
                 // feed could not be reached (Updates 88 and 91, Community
                 // offline: y 343 then 347). It starts where the outline did.
-                <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
+                <div className="ui-card text-center">
                   <p className="font-heading font-semibold text-lede text-paper/80">
                     {t("community.loadFailed")}
                   </p>
@@ -1156,7 +1156,7 @@ function CommunityScreen({
                 </div>
               ) : result.posts.length === 0 ? (
                 // Starts where the outline did, as the card above.
-                <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
+                <div className="ui-card text-center">
                   <p className="font-heading font-semibold text-lede text-paper/80">
                     {t("community.quietHere")}
                   </p>
@@ -1448,14 +1448,14 @@ function Composer({
           type="button"
           data-compose-open="field"
           onClick={() => flushSync(() => show({ from: "field" }))}
-          className="community-well min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
+          className="min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
         >
           {fieldAsks ? t("community.askPrompt") : groupId ? t("community.composePromptGroup") : t("community.composePrompt")}
         </button>
       </div>
       {avatarError ? <p className="mt-2 font-sans text-detail text-rose-300">{avatarError}</p> : null}
       {notice ? (
-        <p role="status" className="mt-2 rounded-lg border border-paper/15 bg-paper/[0.05] px-3 py-2 font-sans text-detail text-paper/80">
+        <p role="status" className="ui-card mt-2 font-sans text-detail text-paper/80">
           {notice}
         </p>
       ) : null}
@@ -2274,15 +2274,15 @@ function PostCardInner({
                 written: its writer is not named (lib/community/withdrawn.ts). */}
             {removed ? (
               <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 font-sans leading-tight">
-                <span className="text-[14.5px] text-paper/70">{t("community.removedByAuthor")}</span>
-                <span className="text-[13px] text-paper/50">· {timeAgo(post.created_at)}</span>
+                <span className="text-ui text-paper/70">{t("community.removedByAuthor")}</span>
+                <span className="text-detail text-paper/50">· {timeAgo(post.created_at)}</span>
               </p>
             ) : (
             <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 leading-tight">
               <AuthorButton
                 seed={seed}
                 smallBecause="a 44px reach here would cover the post's first line and the menu beside the name; the picture beside it and the menu's View profile are the 44px ways to the profile"
-                className="inline-flex min-w-0 max-w-full items-center gap-1 font-sans text-[14.5px] font-semibold text-paper"
+                className="inline-flex min-w-0 max-w-full items-center gap-1 font-sans text-ui font-semibold text-paper"
               >
                 <span
                   {...READERS_WORDS}
@@ -2301,7 +2301,7 @@ function PostCardInner({
                   Outside the name's button (1.9): a tap on the cross says what
                   it means, and a tap on the name still opens the profile. */}
               <SupporterMarkButton tier={post.author_mark} />
-              <span className="font-sans text-[13px] text-paper/50">
+              <span className="font-sans text-detail text-paper/50">
                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
                 {/* Changed since it was written: said once, as quietly as when. */}
                 {view.edited_at ? ` · ${t("community.edited")}` : null}
@@ -2390,7 +2390,7 @@ function PostCardInner({
               which has none, and not this card's own copy in the moment
               between deleting here and the feed's next read. */}
           {view.title && !editing && !removed && !feast ? (
-            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 text-paper", announcement ? "text-[21px] leading-[1.22]" : "text-[19px] leading-[1.28]")}>
+            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 text-paper", announcement ? "text-title-sm leading-[1.22]" : "text-body leading-[1.28]")}>
               <SymbolText text={view.title} />
             </h3>
           ) : null}
@@ -2402,7 +2402,7 @@ function PostCardInner({
             // 1.8 it was the house quotation, a rule beside the words, which
             // the sheet replaces with this card (r3-02, Anna's verse).
             <figure className="community-quote mt-2.5 rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center">
-              <PurifyMark size={22} className="community-quote-mark mx-auto mb-2.5 block text-paper" />
+              <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
               <blockquote>
                 <p
                   ref={quoteFold}
@@ -2468,7 +2468,7 @@ function PostCardInner({
               dir="auto"
               {...READERS_WORDS}
               className={cn(
-                "mt-2 whitespace-pre-wrap break-words font-sans text-[15px] leading-[22px] text-paper/85",
+                "mt-2 whitespace-pre-wrap break-words font-sans text-ui leading-[22px] text-paper/85",
                 longBody && folded && "post-fold",
               )}
               style={longBody && folded ? foldLines(pinned ? 4 : 6, BODY_LEAD) : undefined}
@@ -2485,7 +2485,7 @@ function PostCardInner({
               onClick={() => movePage(() => setUnfolded((v) => !v), { grows: [cardRef.current] })}
               aria-expanded={unfolded}
               aria-controls={`${partsId}-quote ${partsId}-words`}
-              className="hit-44 mt-1.5 inline-flex items-center gap-1 font-sans text-[13.5px] font-semibold text-paper/90 hover:text-paper"
+              className="hit-44 mt-1.5 inline-flex items-center gap-1 font-sans text-detail font-semibold text-paper/90 hover:text-paper"
             >
               {unfolded ? t("community.showLess") : t("community.readMore")}
               <ChevronDown size={15} className={cn("motion-safe:transition-transform", unfolded && "rotate-180")} />
@@ -2523,7 +2523,7 @@ function PostCardInner({
               // line up two things of different heights when one of them is a bare
               // text button: the optical baseline lands wherever the shorter one's
               // box happens to put it.
-              className="hit-44 ms-auto inline-flex h-9 items-center gap-1 ps-1 font-sans text-[13px] font-semibold text-paper/60 hover:text-paper"
+              className="hit-44 ms-auto inline-flex h-9 items-center gap-1 ps-1 font-sans text-detail font-semibold text-paper/60 hover:text-paper"
             >
               {tn("community.replyCount", shownCount)}
               <ChevronDown size={14} className={cn("motion-safe:transition-transform", open && "rotate-180")} />
@@ -2552,7 +2552,7 @@ function PostCardInner({
                   <SkeletonList rows={Math.min(Math.max(post.reply_count, 0), 3)} />
                 </div>
               ) : repliesState === "error" && replies === null ? (
-                <div className="rounded-lg border border-paper/10 bg-black/20 p-4 text-center">
+                <div className="ui-card text-center">
                   <p className="font-sans text-detail text-paper/70">
                     {t("community.repliesFailed")}
                   </p>
@@ -2669,7 +2669,7 @@ function PostCardInner({
                               onCancel={() => setEditingReply(null)}
                             />
                           ) : (
-                          <p dir="auto" {...READERS_WORDS} className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] text-paper/85">
+                          <p dir="auto" {...READERS_WORDS} className="mt-0.5 whitespace-pre-wrap break-words font-sans text-detail leading-[1.48] text-paper/85">
                             <MentionText text={r.body} links={Boolean(r.author_staff)} />
                           </p>
                           )}
@@ -2718,7 +2718,7 @@ function PostCardInner({
                 })
               )}
               {replyNotice ? (
-                <p role="status" className="rounded-lg border border-paper/15 bg-paper/[0.05] px-3 py-2 font-sans text-caption text-paper/80">
+                <p role="status" className="ui-card font-sans text-caption text-paper/80">
                   {replyNotice}
                 </p>
               ) : null}
@@ -2743,7 +2743,7 @@ function PostCardInner({
                       // In the posted reply's own type and spacing, so nothing
                       // moves when it lands.
                       className={
-                        "mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] " +
+                        "mt-0.5 whitespace-pre-wrap break-words font-sans text-detail leading-[1.48] " +
                         (p.status === "failed" ? "text-paper/50" : "text-paper/60")
                       }
                     >

@@ -33,7 +33,7 @@ const draw = (what: ReactElement, lang = "en") =>
 const rows = (day: ChurchDay, lang = "en") => {
   at.day = day;
   const out = draw(createElement(TodayPage, { onWriteFrom: () => {} }), lang);
-  return [...out.matchAll(/<span class="block font-sans text-\[15px\][^"]*">([^<]*)<\/span>/g)].map((m) => m[1]);
+  return [...out.matchAll(/<span class="block font-sans text-ui[^"]*">([^<]*)<\/span>/g)].map((m) => m[1]);
 };
 
 function Kept({ source }: { source: JournalSource }) {

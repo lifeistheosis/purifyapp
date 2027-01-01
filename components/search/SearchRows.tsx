@@ -113,7 +113,7 @@ export function Eyebrow({ label, count, end, className }: { label: ReactNode; co
   return (
     <div className={cn("flex items-baseline gap-2 font-sans text-caption font-semibold text-paper/55", className)}>
       <span className="min-w-0 truncate">{label}</span>
-      {count !== undefined ? <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/45">{count}</span> : null}
+      {count !== undefined ? <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/45">{count}</span> : null}
       {end ? <span className="ms-auto shrink-0 normal-case tracking-normal">{end}</span> : null}
     </div>
   );
@@ -206,7 +206,7 @@ export function ResultRow({
     >
       {saint ? <Face src={row.picture} name={row.label} size={face} /> : <Plate glyph={glyphFor(row, door)} />}
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-[15px] font-semibold leading-[1.25] text-paper/92">
+        <span className="block font-heading text-ui font-semibold leading-[1.25] text-paper/92">
           <Hit text={row.label} query={query} />
         </span>
         {line ? (
@@ -274,7 +274,7 @@ export function WordRow({
     <div className="flex items-center">
       <button type="button" onClick={onSearch} className="search-row flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded-[12px] px-1.5 text-start">
         <G size={18} className="shrink-0 text-paper/42" />
-        <span className="min-w-0 flex-1 truncate font-sans text-[15.5px] text-paper/88">
+        <span className="min-w-0 flex-1 truncate font-sans text-ui text-paper/88">
           {rest !== undefined ? (
             <>
               <span className="text-paper/55">{typed}</span>
@@ -284,7 +284,7 @@ export function WordRow({
             typed
           )}
         </span>
-        {count !== undefined ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/50">{count}</span> : null}
+        {count !== undefined ? <span className="shrink-0 font-sans text-detail tabular-nums text-paper/50">{count}</span> : null}
       </button>
       {/* A shortcut for the finger; the row itself is the way in for a keyboard. */}
       <button
@@ -336,7 +336,7 @@ export function DayLine({
     >
       {face ? <Face src={face.src} name={face.name} size={30} /> : <Plate glyph={glyph} />}
       <span className="min-w-0 flex-1">
-        <span className="block break-words font-heading text-[15px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+        <span className="block break-words font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>
         {sub ? <span className="mt-[3px] block truncate font-sans text-caption leading-[1.4] text-paper/52">{sub}</span> : null}
       </span>
       <ChevronRight size={13} className="shrink-0 text-paper/30 rtl:-scale-x-100" />
@@ -377,7 +377,7 @@ export function EmptyLine({ children }: { children: ReactNode }) {
 export function OfflineLine() {
   const { t } = useTranslate();
   return (
-    <p role="status" className="flex items-center gap-2.5 rounded-[12px] border border-paper/[0.08] bg-paper/[0.045] px-3 py-2.5 font-sans text-[13px] font-medium leading-[1.4] text-paper/72">
+    <p role="status" className="ui-card flex items-center gap-2.5 px-3 py-2.5 font-sans text-detail font-medium leading-[1.4] text-paper/72">
       <NoSignal size={18} className="shrink-0 text-paper/60" />
       {t("search.offline")}
     </p>
@@ -428,7 +428,7 @@ export function TopBand({
       data-idx={0}
       data-active={active || undefined}
       className={cn(
-        "press-card relative block h-[132px] w-full overflow-hidden rounded-[20px] text-start shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09),0_20px_34px_-20px_rgb(0_0_0/0.95)]",
+        "press-card relative block h-[132px] w-full overflow-hidden rounded-[20px] text-start shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]",
         active && "ring-2 ring-paper/70",
       )}
     >
@@ -446,7 +446,7 @@ export function TopBand({
       {/* The name first in the reading order, as every row reads (its name,
           then what it is); the eyebrow is drawn above it. */}
       <span className="relative flex h-full w-[64%] flex-col justify-end ps-4 pe-2 pb-[13px] pt-3.5">
-        <span className="mt-[5px] line-clamp-2 font-heading text-[18.5px] font-semibold leading-[1.17] text-paper">
+        <span className="mt-[5px] line-clamp-2 font-heading text-body font-semibold leading-[1.17] text-paper">
           <Hit text={row.label} query={query} />
         </span>
         {line ? <span className="mt-[5px] line-clamp-2 font-sans text-caption leading-[1.4] text-paper/72">{line}</span> : null}
@@ -506,7 +506,7 @@ export function Doors({
             onClick={() => onPick(id)}
             className={cn(
               "search-door-tile flex shrink-0 flex-col items-center text-center font-sans font-semibold",
-              small ? "gap-1.5 text-[13px]" : "gap-[7px] text-[13px]",
+              small ? "gap-1.5 text-detail" : "gap-[7px] text-detail",
               // The chosen door in full ink and its lit tile, the others in the quiet. A door that is off (the shop with
               // no signal) says so by its grey picture; its name still reads.
               id === current ? "text-paper" : "text-paper/75",

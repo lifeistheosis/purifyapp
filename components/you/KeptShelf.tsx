@@ -234,17 +234,17 @@ function Tile({
           style={{ objectPosition: cover?.focus }}
         />
         <span aria-hidden className="you-tile-shade absolute inset-0" />
-        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-xl bg-night/70 px-[7px] font-sans text-[13px] font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
+        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-xl bg-night/70 px-[7px] font-sans text-detail font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
           {count}
         </span>
         <span className="absolute inset-x-2.5 bottom-2.5 text-start">
           {whole ? (
-            <span className={cn("block truncate font-heading font-semibold", LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]", "leading-[1.15] text-paper")}>
+            <span className={cn("block truncate font-heading font-semibold", LONG_WORD.test(name) ? "text-ui" : "text-body", "leading-[1.15] text-paper")}>
               {name}
             </span>
           ) : (
             // Two lines where it needs them, and never cut: "Your journal" lost its end at 390.
-            <span className="-me-1 block break-words max-[340px]:-me-2 max-[340px]:tracking-[-0.02em] font-heading text-[16px] font-semibold leading-[1.15] text-paper" style={{ fontSize: `clamp(11px / var(--letters, 1), (100cqw - 17px) / (${WIDEST[locale]} * var(--letters, 1)), 16px)` }}>
+            <span className="-me-1 block break-words max-[340px]:-me-2 max-[340px]:tracking-[-0.02em] font-heading text-body font-semibold leading-[1.15] text-paper" style={{ fontSize: `clamp(11px / var(--letters, 1), (100cqw - 17px) / (${WIDEST[locale]} * var(--letters, 1)), 16px)` }}>
               {name}
             </span>
           )}

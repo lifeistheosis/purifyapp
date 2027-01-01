@@ -45,7 +45,7 @@ export function CitationCard({ c }: { c: ResolvedCitation }) {
             {c.gloss}
           </p>
         ) : (
-          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-[15px] font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
             {c.ownWork ? c.saintName : c.workTitle}
           </p>
         )}

@@ -113,7 +113,7 @@ const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] 
  */
 const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-paper";
 const MIDDLE_RING_CLASS =
-  "rounded-full shadow-[0_0_0_4px_var(--color-night),0_0_0_5.5px_color-mix(in_srgb,var(--color-paper)_55%,transparent),0_14px_40px_rgb(0_0_0/0.55)]";
+  "rounded-full shadow-[0_0_0_4px_var(--color-night),0_0_0_5.5px_color-mix(in_srgb,var(--color-paper)_55%,transparent)]";
 const MIDDLE_NAME_CLASS = "mt-2.5 text-center font-heading text-[16px] font-semibold leading-[1.2] text-paper";
 
 /**

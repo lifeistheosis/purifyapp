@@ -125,7 +125,7 @@ export function PageBlocks({
         <figure data-page-cover="" className="mb-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server */}
           <img src={cover.src} alt={cover.alt} className="block h-44 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-[13px] text-paper/70">{cover.credit}</figcaption>
+          <figcaption className="mt-1.5 px-1 font-sans text-detail text-paper/70">{cover.credit}</figcaption>
         </figure>
       ) : null}
       <label className="block">
@@ -143,7 +143,7 @@ export function PageBlocks({
             document.querySelector<HTMLTextAreaElement>('[data-journal-composer] [data-page-text] textarea')?.focus();
           }}
           placeholder={t("journal.page.title")}
-          className={cn("block h-12 w-full bg-transparent text-[24px] font-semibold leading-[1.25] text-paper placeholder:text-paper/55 focus:outline-none", font, align)}
+          className={cn("block h-12 w-full bg-transparent text-title font-semibold leading-[1.25] text-paper placeholder:text-paper/55 focus:outline-none", font, align)}
         />
       </label>
 
@@ -302,7 +302,7 @@ function TextBlock({
 const BLOCK_INSET = "ps-[23px]";
 
 /**
- * Scripture on the page: a raised card, the house's own (.theology-tray). Its
+ * Scripture on the page: a raised card, the house's own (.ui-card). Its
  * place is its heading, in the reading face, and opens the passage at the
  * verse; under it the words from the app's own Bible, verbatim, in the size
  * the app reads at. Never edited here.
@@ -329,12 +329,12 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       // Asked for a second time, the verse is not laid again: it is brought
       // into view and its edge lit for a moment (usePage, show).
       className={cn(
-        "theology-tray relative rounded-[18px] px-4 pb-4 pt-1.5 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
+        "ui-group relative px-4 pb-4 pt-1.5 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
         noticed ? "outline-paper/60" : "outline-transparent",
       )}
     >
       <figcaption className="pe-9">
-        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-[17px] font-semibold leading-tight text-paper">
+        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
           <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
           <span className="min-w-0">{label}</span>
         </Link>
@@ -390,7 +390,7 @@ function VerseCardWords({ block, verses }: { block: VerseCardBlock; verses: numb
 function LibraryCard({ index, block, onRemove }: { index: number; block: Extract<PageBlock, { type: "library" }>; onRemove: () => void }) {
   const { t } = useTranslate();
   return (
-    <figure data-page-block={index} data-page-library="" className="theology-tray relative rounded-[18px] px-4 pb-1 pt-4">
+    <figure data-page-block={index} data-page-library="" className="ui-group relative px-4 pb-1 pt-4">
       <blockquote dir="auto" className="whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-paper/90">
         {block.text}
       </blockquote>
@@ -456,7 +456,7 @@ function QuoteCard({
           maxLength={BY_MAX}
           onChange={(e) => onBy(e.target.value)}
           placeholder={t("journal.page.quoteBy")}
-          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-[16px] text-paper/85 placeholder:text-paper/55 focus:outline-none"
+          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-body text-paper/85 placeholder:text-paper/55 focus:outline-none"
         />
       </label>
       <RemoveButton high onClick={onRemove} label={t("common.remove")} />
@@ -480,7 +480,7 @@ function HeadingBlock({ index, text, look, onText, onRemove }: { index: number; 
           data-page-heading=""
           onChange={(e) => onText(e.target.value)}
           placeholder={t("journal.page.headingPlaceholder")}
-          className={cn("block min-h-11 w-full bg-transparent text-[20px] font-semibold leading-[1.3] text-paper placeholder:text-paper/55 focus:outline-none", look)}
+          className={cn("block min-h-11 w-full bg-transparent text-title-sm font-semibold leading-[1.3] text-paper placeholder:text-paper/55 focus:outline-none", look)}
         />
       </label>
       <RemoveButton onClick={onRemove} label={t("common.remove")} />
@@ -620,7 +620,7 @@ function CalloutBlock({
   }, [text]);
   const next = CALLOUT_ICONS[(CALLOUT_ICONS.indexOf(icon) + 1) % CALLOUT_ICONS.length];
   return (
-    <div data-page-block={index} data-page-callout={icon} className="relative flex items-start gap-1 rounded-2xl bg-paper/[0.07] py-1.5 pe-12 ps-1.5">
+    <div data-page-block={index} data-page-callout={icon} className="ui-card relative flex items-start gap-1 py-1.5 pe-12 ps-1.5">
       <button type="button" onClick={() => onIcon(next)} aria-label={t("journal.page.calloutIcon")} className="tap-press grid h-11 w-11 shrink-0 place-items-center text-paper/85">
         {CALLOUT_ICON[icon]({ size: 20 })}
       </button>
@@ -866,7 +866,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
           maxLength={NOTEBOOK_MAX}
           onChange={(e) => editor.setNotebook(cleanNotebook(e.target.value) ? e.target.value : "")}
           placeholder={t("journal.page.notebookPlaceholder")}
-          className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-[16px] text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+          className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
         />
       </label>
       {offered.length > 0 || current ? (
@@ -922,7 +922,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
             }}
             onBlur={() => (tag.trim() ? addTag() : undefined)}
             placeholder={t("journal.page.addTag")}
-            className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-[16px] text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+            className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
           />
         </label>
       ) : null}
@@ -1011,7 +1011,7 @@ function StyleRows({ editor }: { editor: PageEditor }) {
 
 /** One of Plus's blocks in the More panel: its icon, its name, and the Plus mark without Plus. */
 /** The tray More's rows lie in: the faint list the rows on You are (components/you/YouRows.tsx). */
-const MORE_TRAY = "overflow-hidden rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]";
+const MORE_TRAY = "ui-group";
 
 /** One of More's rows: its glyph, its whole name on as many lines as it needs, and without Plus the mark. */
 function MoreChoice({ icon, label, locked, page = false, cover = false, onClick }: { icon: ReactNode; label: string; locked: boolean; page?: boolean; cover?: boolean; onClick: () => void }) {
@@ -1044,7 +1044,7 @@ function Tool({ icon, label, pressed, onClick }: { icon: ReactNode; label: strin
       // The keyboard stays up: a tool takes no focus from the words.
       onPointerDown={(e) => e.preventDefault()}
       className={cn(
-        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-[13px] font-semibold leading-none motion-safe:transition-colors",
+        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-detail font-semibold leading-none motion-safe:transition-colors",
         pressed ? "bg-paper text-night" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
       )}
     >

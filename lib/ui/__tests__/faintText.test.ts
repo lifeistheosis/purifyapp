@@ -9,8 +9,8 @@
 //
 // This holds the rest: that no share is written outside the two lists, that
 // the lists weigh what they should, and that the quiet holds 4.5:1 on the
-// grounds that are none of the three: a graphite card's lit corner, the web
-// saint's sheet, a tray, a 4 percent box, Settings' panel.
+// grounds that are none of the three: the web saint's sheet, a
+// step of fill, a 4 percent box.
 //
 // What a reader would notice if this broke: captions, dates and counts too
 // faint to read in one look, most likely a light one.
@@ -45,7 +45,6 @@ const ratio = (a: Rgb, b: Rgb) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
-const isLight = (look: Look) => lum(hex(look.ink)) < lum(hex(look.page));
 const WHITE: Rgb = [255, 255, 255];
 
 /** Every .tsx the app is made of, read from the source, so that a share written tomorrow is held the day it is written. */
@@ -99,13 +98,6 @@ describe("the two voices", () => {
 });
 
 describe("the quiet, on the grounds that are none of a look's three", () => {
-  /** A card's lights at their fullest over its first color: the lightest any of its words can stand on. */
-  const graphite = (() => {
-    const bg = /export const CARD_BG = \{[\s\S]*?\};/.exec(readFileSync(join(process.cwd(), "components/ui/Graphite.tsx"), "utf8"))?.[0] ?? "";
-    const glow = Number(/rgba\(255,\s*255,\s*255,\s*(0?\.\d+)\)/.exec(bg)?.[1]);
-    expect(glow > 0 && glow < 0.2).toBe(true);
-    return mix(WHITE, hex(bg), glow);
-  })();
   const plan = (() => {
     const bg = /export function premiumCardBg[\s\S]*?\n\}/.exec(readFileSync(join(process.cwd(), "components/premium/PremiumUI.tsx"), "utf8"))?.[0] ?? "";
     const head = Number(/strength === "full"\s*\?\s*"radial-gradient\([^"]*rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
@@ -114,8 +106,7 @@ describe("the quiet, on the grounds that are none of a look's three", () => {
     return mix(WHITE, mix(WHITE, hex(/linear-gradient\(155deg, (#[0-9a-f]{6})/i.exec(bg)?.[1] ?? ""), corner), head);
   })();
   const sheet = /\.saint-web-card \{[^}]*linear-gradient\(180deg, color-mix\(in srgb, var\(--color-paper\) (\d+(?:\.\d+)?)%, var\(--color-night-soft\)\), color-mix\(in srgb, #000 (\d+(?:\.\d+)?)%, var\(--color-night-soft\)\)\)/.exec(CSS);
-  const tray = /\.theology-tray \{[^}]*color-mix\(in srgb, var\(--color-paper\) (\d+)%, var\(--color-night\)\) 0%/.exec(CSS);
-  if (!sheet || !tray) throw new Error("no ground for the web saint's sheet, or for a tray");
+  if (!sheet) throw new Error("no ground for the web saint's sheet");
 
   it.each(LOOKS)("%s: 4.5:1 or more on each of them", (_id, look) => {
     const [page, card, ink, quiet] = [look.page, look.card, look.ink, look.quiet].map(hex);
@@ -126,9 +117,7 @@ describe("the quiet, on the grounds that are none of a look's three", () => {
       "a face with no picture, on a card": mix(ink, card, 0.06),
       "the web saint's sheet, at its top": mix(ink, card, Number(sheet[1]) / 100),
       "the web saint's sheet, at its foot": mix([0, 0, 0], card, Number(sheet[2]) / 100),
-      "a tray, at its top": mix(ink, page, Number(tray[1]) / 100),
-      // These two are dark by design: a light look wears Dark's colors on them, which the first of the looks holds.
-      ...(isLight(look) ? {} : { "a graphite card's lit corner": graphite, "Settings' panel where it is lightest": mix(WHITE, mix(ink, card, 0.04), 0.065) }),
+      "a step of fill, in a card": hex(look.fill),
     };
     const short = Object.entries(grounds)
       .map(([where, ground]) => ({ where, r: ratio(quiet, ground) }))

@@ -8,7 +8,7 @@ import { T } from "@/components/i18n/T";
 import { PlanUpgradeCta } from "@/components/premium/PlanStatus";
 import { PlusTrialLine } from "@/components/premium/PlanWords";
 import { FeatureTile, PREMIUM_CHIP, PlusCheck, premiumCardBg } from "@/components/premium/PremiumUI";
-import { CARD, CARD_BG } from "@/components/ui/Graphite";
+import { CARD } from "@/components/ui/Graphite";
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import { cn } from "@/lib/cn";
 import { PLAN_PRICE_CENTS } from "@/lib/premium/plans";
@@ -141,7 +141,7 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
   const level = "lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0";
   if (tone === "plain") {
     return (
-      <div id={id} data-plan-card="free" className={cn(CARD, level, "scroll-mt-24 hover:translate-y-0 md:p-7")} style={CARD_BG}>
+      <div id={id} data-plan-card="free" className={cn(CARD, level, "scroll-mt-24")}>
         {children}
       </div>
     );
@@ -151,7 +151,7 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
       id={id}
       data-plan-card={tone}
       className={cn(
-        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] md:p-7",
+        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset md:p-7",
         level,
         tone === "pro" ? "ring-paper/25" : "ring-paper/[0.12]",
       )}

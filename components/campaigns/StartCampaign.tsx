@@ -354,13 +354,13 @@ export function StartCampaign() {
               <span className="community-head-shade absolute inset-0" />
             </div>
             <div className="relative mx-auto w-full max-w-[640px] px-5" style={{ paddingTop: `calc(${INSET_TOP} + 4.375rem)` }}>
-              <h1 id="campaign-new-title" className="community-head-title text-[30px] leading-[36px] text-paper">
+              <h1 id="campaign-new-title" className="community-head-title text-title leading-[36px] text-paper">
                 {t("shop.startAPrayerCampaign")}
               </h1>
               {writer && writer !== "out" ? (
                 <div className="mt-3.5 flex items-center gap-3">
                   <CommunityAvatar name={goesBy} url={writer.avatar} size={38} />
-                  <p className="min-w-0 truncate font-sans text-[15px] font-semibold leading-tight text-paper">{goesBy}</p>
+                  <p className="min-w-0 truncate font-sans text-ui font-semibold leading-tight text-paper">{goesBy}</p>
                 </div>
               ) : (
                 <div aria-hidden className="mt-3.5 h-[38px]" />
@@ -442,7 +442,7 @@ export function StartCampaign() {
                     autoComplete="off"
                     placeholder={t("campaigns.new.namePlaceholder")}
                     aria-describedby="campaign-name-hint"
-                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-sans text-[17px] leading-[26px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-sans text-body leading-[26px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
                   />
                   <p id="campaign-name-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
                     {t("campaigns.new.nameHint")}
@@ -460,7 +460,7 @@ export function StartCampaign() {
                     maxLength={WORDS_MAX}
                     placeholder={t("shop.oneOrTwoLinesNo")}
                     aria-describedby="campaign-words-hint"
-                    className="mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2.5 font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2.5 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
                   />
                   <p id="campaign-words-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
                     {t("campaigns.new.counsel")}
@@ -468,7 +468,7 @@ export function StartCampaign() {
                 </div>
 
                 {/* The rest, a row each, as Your rule sets its rows. */}
-                <div className="set-panel mt-6">
+                <div className="ui-group mt-6">
                   {whom === "living" ? (
                     <WayRow
                       lead={
@@ -612,7 +612,7 @@ export function StartCampaign() {
               </p>
             ) : null}
             <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[13px] text-paper/70">
+              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-detail text-paper/70">
                 {kept ? <Lock size={14} className="shrink-0 text-paper/70" /> : <Globe className="shrink-0 text-paper/70" />}
                 <span className="truncate">{kept ? t("campaigns.onlyCircle", { circle: kept.name }) : t("community.postingPublicly")}</span>
               </p>
@@ -621,7 +621,7 @@ export function StartCampaign() {
                 onClick={() => void send()}
                 disabled={!ready}
                 className={cn(
-                  "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-[14.5px] font-semibold motion-safe:transition-colors",
+                  "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-ui font-semibold motion-safe:transition-colors",
                   ready ? "compose-lit border-paper bg-paper text-night" : "border-paper/[0.14] bg-paper/[0.035] text-paper/40",
                 )}
               >
@@ -784,7 +784,7 @@ export function StartCampaign() {
                 enterKeyHint="done"
                 aria-invalid={townFits(town) ? undefined : true}
                 aria-describedby="campaign-place-note"
-                className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-[16px] leading-[24px] text-paper focus:outline-none"
+                className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none"
               />
               {townFits(town) ? null : (
                 <p role="alert" data-campaign-place-error="" className="mt-3 font-sans text-detail text-crimson-soft">

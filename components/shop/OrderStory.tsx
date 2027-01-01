@@ -52,10 +52,10 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
   if (off) {
     // Refunded or cancelled: off the road, so one line says so instead of a ladder.
     return (
-      <section aria-label={t("shop.orderProgress")} data-story className="shop-raise rounded-[22px] px-4 py-[18px]">
+      <section aria-label={t("shop.orderProgress")} data-story className="ui-card">
         <p className="flex items-center gap-3.5">
           <span aria-hidden className="shop-mark" data-state="done" />
-          <span className="min-w-0 flex-1 font-sans text-[15px] font-semibold text-paper">{t(STATUS_KEY[off])}</span>
+          <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{t(STATUS_KEY[off])}</span>
           {order.updated_at ? <span className="shrink-0 font-sans text-caption text-paper/60">{day(order.updated_at)}</span> : null}
         </p>
       </section>
@@ -78,7 +78,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
         return eikon ? (
           <div className="mt-2 flex items-center gap-3.5">
             <EikonBox width={66} />
-            <p className="min-w-0 font-sans text-[13px] leading-[1.35] text-paper/60">{t("shop.shippedBoxAhead")}</p>
+            <p className="min-w-0 font-sans text-detail leading-[1.35] text-paper/60">{t("shop.shippedBoxAhead")}</p>
           </div>
         ) : null;
       }
@@ -98,7 +98,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
             {tracking ? (
               <div className="min-w-0">
                 <p className="font-sans text-caption text-paper/60">{link?.carrier ?? t("shop.tracking")}</p>
-                <p className="break-all font-sans text-[13px] tabular-nums text-paper/90">{trackingInFours(tracking)}</p>
+                <p className="break-all font-sans text-detail tabular-nums text-paper/90">{trackingInFours(tracking)}</p>
               </div>
             ) : null}
           </div>
@@ -120,9 +120,9 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
     const meaning = stepMeaningKey(s.word);
     return (
       <>
-        {meaning ? <p className="mt-1.5 font-serif text-[14.5px] leading-[1.5] text-paper/80">{t(meaning)}</p> : null}
+        {meaning ? <p className="mt-1.5 font-serif text-ui leading-[1.5] text-paper/80">{t(meaning)}</p> : null}
         {estimate ? (
-          <p className="shop-well mt-2.5 rounded-[14px] px-3 py-2.5 font-sans text-[13.5px] leading-snug text-paper/90">
+          <p className="shop-well mt-2.5 rounded-[14px] px-3 py-2.5 font-sans text-detail leading-snug text-paper/90">
             {estimate.late
               ? t("shop.shipEstimateLate")
               : t("shop.shipEstimate", { from: day(estimate.from.toISOString()), to: day(estimate.to.toISOString()) })}
@@ -133,7 +133,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
   }
 
   return (
-    <section aria-label={t("shop.orderProgress")} data-story className="shop-raise rounded-[22px] px-4 py-[18px]">
+    <section aria-label={t("shop.orderProgress")} data-story className="ui-card">
       <ol>
         {steps.map((s, i) => (
           <li
@@ -149,9 +149,8 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
               <div className="flex items-baseline justify-between gap-3">
                 <span
                   className={cn(
-                    "font-sans text-[15px] font-semibold leading-snug",
+                    "font-sans text-ui font-semibold leading-snug",
                     s.state === "todo" ? "text-paper/50" : "text-paper",
-                    s.state === "now" && "shop-lit",
                   )}
                 >
                   {t(STATUS_KEY[s.word])}

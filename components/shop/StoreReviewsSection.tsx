@@ -84,7 +84,7 @@ export function StoreReviewsSection({
           {data.reviews.map((r) => (
             <li
               key={r.id}
-              className="rounded-xl border border-paper/10 bg-night-soft/60 p-4"
+              className="ui-card"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

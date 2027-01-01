@@ -128,7 +128,7 @@ export function MarksLayer() {
                   // The notes are the reader's own words, not the text: a hold on one selects nothing.
                   <div data-mk-paint="" data-mk-ui="" className="mt-2 space-y-2">
                     {p.notes.map((n) => (
-                      <div key={n.id} className="rounded-md border border-paper/15 bg-paper/[0.04] px-3 py-2">
+                      <div key={n.id} className="ui-card">
                         {n.words ? (
                           <p className="mb-1 line-clamp-2 font-serif text-caption italic text-paper/55">{n.words}</p>
                         ) : (

@@ -91,8 +91,11 @@ describe("Discover's doors", () => {
     const css = read("app", "globals.css");
     expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]"');
     const past = Number(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - (\d+)px\) \* 100\), calc\(100% \+ 24px\)\);/.exec(css)![1]);
-    const name = Number(/text-\[(\d+)px\] font-semibold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
-    const [, size, leading] = /mt-1\.5 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
+    // A tile's name is 22 and its line 15 (app/globals.css, "Letters").
+    const letter = (name: string) => Number(new RegExp(`--text-${name}: (\\d+)px;`).exec(css)![1]);
+    const name = letter(/text-(title-sm) font-semibold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
+    const says = /mt-1\.5 block font-sans text-(ui) leading-\[([\d.]+)\]/.exec(TILES)!;
+    const [size, leading] = [letter(says[1]), Number(says[2])];
     const [foot, gap, line] = [18, 6, size * leading]; // pb-[18px], mt-1.5
     expect(foot + name + gap + line).toBeLessThan(past - 4);
     expect(foot + name + gap + 2 * line).toBeGreaterThan(past + 4);

@@ -325,7 +325,7 @@ export function YouMobile() {
       {/* One quiet line, and only once there is something to say. No streak,
           no "today", no count of what was not done. */}
       {catechisms > 0 && (
-        <p data-you-catechisms="" className="mt-5 flex items-center gap-[9px] px-1 font-serif text-[13.5px] leading-snug text-paper/60">
+        <p data-you-catechisms="" className="mt-5 flex items-center gap-[9px] px-1 font-serif text-detail leading-snug text-paper/60">
           <Seal size={17} className="shrink-0 text-paper/70" />
           {tn("catechism.accountCount", catechisms)}
         </p>

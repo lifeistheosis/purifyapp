@@ -146,7 +146,7 @@ export function ModerationClient() {
       ) : loaded.state === "not-moderator" ? (
         <Gate text={t("mod.notModerator")} href="/community#conversations" cta={t("mod.back")} />
       ) : loaded.state === "error" ? (
-        <div className="mt-6 rounded-2xl border border-paper/10 bg-black/20 p-6 text-center">
+        <div className="ui-card mt-6 text-center">
           <p className="font-sans text-ui text-paper/75">{t("mod.loadFailed")}</p>
           <button
             type="button"
@@ -264,7 +264,7 @@ export function ModerationClient() {
 
 function Gate({ text, href, cta }: { text: string; href: string; cta: string }) {
   return (
-    <div className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.03] p-6 text-center">
+    <div className="ui-card mt-6 text-center">
       <p className="font-sans text-ui text-paper/75">{text}</p>
       <Link href={href} className="mt-3 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night">
         {cta}
@@ -353,7 +353,7 @@ function HoldCard({
   const authorName = request ? request.name : target?.author_name;
   const authorHandle = request ? request.handle : target?.author_handle;
   return (
-    <article className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+    <article className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         {/* Words that may mean danger are filed under a reason the table allows, and say what they are here. */}
         {danger ? <Chip className={DANGER_TONE}>{t("mod.campaignCrisis")}</Chip> : <Chip className={REASON_TONE[hold.reason]}>{t(`mod.reason.${hold.reason}`)}</Chip>}
@@ -368,14 +368,14 @@ function HoldCard({
       {words ? (
         <div className="mt-3 space-y-2">
           <p className="font-sans text-eyebrow font-semibold text-paper/50">{t("mod.asWritten")}</p>
-          <p className="whitespace-pre-wrap break-words rounded-lg border border-paper/10 bg-black/25 p-3 font-sans text-detail text-paper/85">
+          <p className="rounded-[14px] bg-fill whitespace-pre-wrap break-words p-3 font-sans text-detail text-paper/85">
             {[hold.original_title, hold.original_body].filter(Boolean).join("\n\n")}
           </p>
           <p className="font-sans text-eyebrow font-semibold text-paper/50">{t("mod.asShown")}</p>
           <p className="line-clamp-4 whitespace-pre-wrap break-words font-sans text-detail text-paper/60">{shownText}</p>
         </div>
       ) : (
-        <p className="mt-3 line-clamp-6 whitespace-pre-wrap break-words rounded-lg border border-paper/10 bg-black/25 p-3 font-sans text-detail text-paper/85">
+        <p className="rounded-[14px] bg-fill mt-3 line-clamp-6 whitespace-pre-wrap break-words p-3 font-sans text-detail text-paper/85">
           {shownText || t("mod.noText")}
         </p>
       )}
@@ -411,7 +411,7 @@ function ReportCard({
   if (report.is_profile) {
     const p = report.profile;
     return (
-      <article className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+      <article className="ui-card">
         <div className="flex flex-wrap items-center gap-2">
           <Chip className="border-crimson/50 text-crimson-soft">{t("mod.reported")}</Chip>
           <Chip className="border-paper/15 text-paper/60">{t("mod.profile")}</Chip>
@@ -421,7 +421,7 @@ function ReportCard({
           </span>
         </div>
         {report.reason ? <p className="mt-2 font-sans text-caption text-paper/55">{t("mod.reasonGiven", { reason: report.reason })}</p> : null}
-        <div className="mt-3 space-y-1 rounded-lg border border-paper/10 bg-black/25 p-3 font-sans text-detail text-paper/80">
+        <div className="rounded-[14px] bg-fill mt-3 space-y-1 p-3 font-sans text-detail text-paper/80">
           {p?.status ? <p>{p.status}</p> : null}
           {p?.bio ? <p className="whitespace-pre-wrap break-words">{p.bio}</p> : null}
           {p?.parish ? <p className="text-paper/60">{p.parish}</p> : null}
@@ -448,7 +448,7 @@ function ReportCard({
   const removed = target?.status === "removed";
   const hidden = target?.status === "held";
   return (
-    <article className="rounded-2xl border border-paper/10 bg-paper/[0.03] p-4">
+    <article className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className="border-crimson/50 text-crimson-soft">{t("mod.reported")}</Chip>
         <Chip className="border-paper/15 text-paper/60">{isReply ? t("mod.reply") : t("mod.post")}</Chip>
@@ -459,7 +459,7 @@ function ReportCard({
         </span>
       </div>
       {report.reason ? <p className="mt-2 font-sans text-caption text-paper/55">{t("mod.reasonGiven", { reason: report.reason })}</p> : null}
-      <p className="mt-3 line-clamp-6 whitespace-pre-wrap break-words rounded-lg border border-paper/10 bg-black/25 p-3 font-sans text-detail text-paper/85">
+      <p className="rounded-[14px] bg-fill mt-3 line-clamp-6 whitespace-pre-wrap break-words p-3 font-sans text-detail text-paper/85">
         {text || t("mod.noText")}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -521,7 +521,7 @@ function LogList({ rows }: { rows: ModLogLine[] }) {
     (LOGGED as readonly string[]).includes(action) ? t(`mod.action.${action}`) : action.replace(/_/g, " ");
   if (rows.length === 0) return <p className="mt-5 py-10 text-center font-sans text-ui text-paper/55">{t("mod.logEmpty")}</p>;
   return (
-    <ul className="mt-5 divide-y divide-paper/8 overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]">
+    <ul className="ui-group mt-5 divide-y divide-line">
       {rows.map((r) => (
         <li key={r.id} className="px-4 py-3">
           <p className="font-sans text-detail text-paper/85">

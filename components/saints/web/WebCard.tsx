@@ -434,7 +434,7 @@ export function WebCard({
             {/* On a phone the folded card says the years alone: the years and the kinds ran past its
                 edge at 360 ("c. 361–c. 408 · History · In…", 2.1, the fifty, 38), and the tall card
                 and the web's own key name the kinds. A saint with no years keeps the kinds here. */}
-            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/80" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
+            <span className="mt-[5px] block truncate font-sans text-detail font-medium leading-4 text-paper/80" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
               {years ? <span>{years}</span> : null}
               {/* The dot takes the line's own ink: at 30 percent it read 1.76:1 on Light and no more than 2.2 anywhere. */}
               {years && kinds.length ? <span aria-hidden className="mx-[7px] max-md:hidden">·</span> : null}
@@ -463,8 +463,8 @@ export function WebCard({
             >
               <WebAvatar node={node} size={54} className="saint-web-card-face" />
               <div className="min-w-0 flex-1">
-                <h2 lang="en" dir="ltr" className="text-[19px] leading-[1.22] text-paper rtl:text-right">{name}</h2>
-                {years ? <p className="mt-[5px] font-sans text-[13px] font-medium text-paper/60">{years}</p> : null}
+                <h2 lang="en" dir="ltr" className="text-body leading-[1.22] text-paper rtl:text-right">{name}</h2>
+                {years ? <p className="mt-[5px] font-sans text-detail font-medium text-paper/60">{years}</p> : null}
               </div>
               <button
                 ref={lessRef}
@@ -501,13 +501,13 @@ export function WebCard({
                         <Link
                           href={href}
                           prefetch={false}
-                          className="hit-44 flex items-start gap-2 font-sans text-[13px] font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
+                          className="hit-44 flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
                         >
                           {head}
                           <ChevronRight size={11} className="mt-0.5 shrink-0 text-paper/35 rtl:-scale-x-100" />
                         </Link>
                       ) : (
-                        <p className="flex items-start gap-2 font-sans text-[13px] font-semibold leading-4 text-paper/60">{head}</p>
+                        <p className="flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60">{head}</p>
                       )
                     ) : null}
                     <p
@@ -515,7 +515,7 @@ export function WebCard({
                       dir="ltr"
                       className={cn(
                         "mt-[5px] text-paper/85",
-                        tie.kind === "life" ? "font-serif text-[15px] italic leading-[1.46]" : "font-sans text-[14.5px] leading-[1.45]",
+                        tie.kind === "life" ? "font-serif text-ui italic leading-[1.46]" : "font-sans text-ui leading-[1.45]",
                       )}
                     >
                       {tie.text}
@@ -530,7 +530,7 @@ export function WebCard({
                 <>
                   <Link
                     href={`/saints/${node.person.slug}`}
-                    className="saint-web-way-lit tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                    className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
                   >
                     {byPronoun(node.person.pronoun, {
                       his: t("saints.web.openHisPage"),
@@ -559,7 +559,7 @@ export function WebCard({
               ) : (
                 <Link
                   href={`/councils/${node.slug}`}
-                  className="saint-web-way-lit tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                  className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
                 >
                   {t("saints.web.openCouncil")}
                 </Link>
@@ -600,7 +600,7 @@ export function WebCard({
       >
         <span aria-hidden className="saint-web-grab saint-web-grab-small" />
         <WebAvatar node={node} size={18} className="saint-web-handle-face" />
-        <span lang="en" dir="ltr" className="min-w-0 font-sans text-[13px] font-semibold leading-[1.2] text-paper">{short}</span>
+        <span lang="en" dir="ltr" className="min-w-0 font-sans text-detail font-semibold leading-[1.2] text-paper">{short}</span>
         <ChevronDown size={14} className="shrink-0 rotate-180 text-paper/50" />
       </button>
     </>

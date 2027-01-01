@@ -20,7 +20,6 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlusMark } from "@/components/billing/PlusMark";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
-import { CARD_BG } from "@/components/ui/Graphite";
 import { Close } from "@/components/ui/icons/Close";
 import { cn } from "@/lib/cn";
 import {
@@ -106,8 +105,7 @@ function TipCard({
     <aside
       aria-labelledby={id}
       data-road-card={id}
-      className={cn("lm-card relative overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-paper/10", className)}
-      style={CARD_BG}
+      className={cn("ui-card relative overflow-hidden", className)}
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">

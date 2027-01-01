@@ -73,7 +73,7 @@ const CARD_H = "--reader-dock-card-h";
 /** The pill's height (globals.css, .reader-dock). */
 const PILL_PX = 52;
 /** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
-const DOCK_GROUND = "bg-night-soft shadow-[0_14px_34px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.08]";
+const DOCK_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.08]";
 /** The page's foot, which keeps the card's room: a reader's page, and a page with a text's own pill. */
 const FOOT_ROOM = ".safe-pb-reader, html.has-text-pill .safe-pb";
 
@@ -308,7 +308,7 @@ export function ReaderDock({
                   ellipsis beside Listen). When it and the controls do not
                   fit on one line, the controls go down a line and the card
                   grows with it (--reader-dock-card-h, measured below). */}
-              <div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-[14px]">
+              <div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-ui">
                 <span className="flex min-w-0 max-w-full items-center">
                   {turns ? <DockArrow target={prev} label={prevLabel} back /> : null}
                   {onPick ? (
@@ -427,7 +427,7 @@ export function ReaderDock({
             aria-haspopup="dialog"
             onClick={onPick}
             aria-label={pickLabel}
-            className="reader-dock-title tap-press hit-44 pointer-events-auto flex min-h-10 min-w-0 items-center gap-1.5 rounded-pill px-3.5 py-1 text-center font-sans text-[15px] font-semibold leading-tight"
+            className="reader-dock-title tap-press hit-44 pointer-events-auto flex min-h-10 min-w-0 items-center gap-1.5 rounded-pill px-3.5 py-1 text-center font-sans text-ui font-semibold leading-tight"
           >
             {/* Shown whole: a long name takes a second line (the gate's confirm run, 2026-11-12). */}
             <span lang={nameLang} dir={textDir(nameLang)} className="min-w-0 [overflow-wrap:anywhere]">{name}</span>

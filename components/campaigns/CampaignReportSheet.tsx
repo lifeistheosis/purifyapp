@@ -86,7 +86,7 @@ export function CampaignReportSheet({
           onChange={(e) => setWords(e.target.value)}
           rows={2}
           maxLength={500}
-          className="mt-2 block min-h-11 w-full resize-none rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-[16px] leading-[24px] text-paper field-sizing-content focus:outline-none"
+          className="mt-2 block min-h-11 w-full resize-none rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper field-sizing-content focus:outline-none"
         />
         {error ? (
           <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">

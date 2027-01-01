@@ -104,7 +104,7 @@ export function RuleHead({
               <PrayerDoorLink
                 href={pray.href}
                 data-mine-pray
-                className="rule-pray tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper ps-6 pe-5 font-sans text-ui font-semibold text-night"
+                className="tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper ps-6 pe-5 font-sans text-ui font-semibold text-night"
               >
                 {t("prayers.mine.pray")}
                 <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -122,7 +122,7 @@ export function RuleHead({
               type="button"
               data-mine-start=""
               onClick={start.onStart}
-              className="rule-action-follow rule-pray tap-press inline-flex min-h-12 min-w-0 items-center gap-1.5 rounded-pill bg-paper py-1 ps-6 pe-5 text-start font-sans text-ui font-semibold leading-tight text-night"
+              className="rule-action-follow tap-press inline-flex min-h-12 min-w-0 items-center gap-1.5 rounded-pill bg-paper py-1 ps-6 pe-5 text-start font-sans text-ui font-semibold leading-tight text-night"
             >
               {start.label}
               <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

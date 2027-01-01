@@ -95,7 +95,7 @@ export function WriteStoreReviewForm({
   return (
     <form
       onSubmit={submit}
-      className="mt-4 rounded-xl border border-paper/10 bg-night-soft/60 p-5"
+      className="ui-card mt-4"
     >
       <p className="font-sans text-ui font-semibold text-paper">
         {t("shop.review")} {storeName}

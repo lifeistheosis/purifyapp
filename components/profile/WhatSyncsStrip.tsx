@@ -29,7 +29,7 @@ export function WhatSyncsStrip() {
         {ITEMS.map((it) => (
           <li
             key={it.label}
-            className="rounded-md border border-paper/12 bg-paper/[0.03] px-4 py-4"
+            className="ui-card"
           >
             <p className="font-heading font-semibold text-body text-paper leading-tight">
               {it.label}

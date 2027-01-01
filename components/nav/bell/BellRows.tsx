@@ -207,7 +207,7 @@ function PinnedCard({
       </span>
     </>
   );
-  const look = "block min-h-11 overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03] transition-colors active:bg-paper/[0.06]";
+  const look = "ui-group block min-h-11 transition-colors active:bg-fill";
   return item.href?.startsWith("https://") ? (
     <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={look}>
       {words}

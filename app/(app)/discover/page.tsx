@@ -71,15 +71,6 @@ export default async function DiscoverPage() {
       <NotInApps>
         <div className="hidden md:contents native-md-hidden">
           <section className="relative overflow-hidden bg-night min-h-[calc(100dvh-72px)] md:px-8 md:py-16">
-            {/* The front page hero's candle glow, in white, behind the heading. */}
-            <div
-              aria-hidden
-              className="page-halo pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-              style={{
-                background:
-                  "radial-gradient(ellipse 70% 60% at 20% 10%, rgba(255,255,255,0.05) 0%, transparent 65%)",
-              }}
-            />
             <article className="relative mx-auto w-full max-w-[1240px] px-5 pt-6 pb-10 md:pt-6 md:pb-0">
               {/* Hero */}
               <header className="max-w-[780px]">

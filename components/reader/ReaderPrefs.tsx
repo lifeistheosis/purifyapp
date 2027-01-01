@@ -64,7 +64,7 @@ const FOCUS_KEY = "purify.reader.focus";
 const PREFS_EVENT = "purify:reader-prefs";
 
 // Verse-body text classes per size. Each step must be a distinct size at
-// BOTH breakpoints: previously md and lg both mapped to md:text-lede, so
+// BOTH breakpoints: previously md and lg both mapped to the same size, so
 // "Large" was a no-op on desktop. Scale (mobile → desktop):
 //   sm 14→17 · md 17→19 · lg 19→22 · xl 22→28
 // On a computer wider than 1280px (2.0, his word of 2026-11-30: "make it
@@ -74,9 +74,9 @@ const PREFS_EVENT = "purify:reader-prefs";
 // tenth larger at 1680px and a sixth at 1920px, where it stops. The reading
 // columns grow with it in em (36em), so a line keeps its seventy-odd letters.
 export const SIZE_CLASSES: Record<ReaderSize, string> = {
-  sm: "text-ui md:text-body xl:[font-size:clamp(17px,calc(11.56px+0.425vw),19.72px)] leading-[1.55]",
-  md: "text-body md:text-lede xl:[font-size:clamp(19px,calc(12.92px+0.475vw),22.04px)] leading-[1.6]",
-  lg: "text-lede md:text-title-sm xl:[font-size:clamp(22px,calc(14.96px+0.55vw),25.52px)] leading-[1.65]",
+  sm: "text-read-sm md:text-body xl:[font-size:clamp(17px,calc(11.56px+0.425vw),19.72px)] leading-[1.55]",
+  md: "text-body md:text-read xl:[font-size:clamp(19px,calc(12.92px+0.475vw),22.04px)] leading-[1.6]",
+  lg: "text-read md:text-title-sm xl:[font-size:clamp(22px,calc(14.96px+0.55vw),25.52px)] leading-[1.65]",
   xl: "text-title-sm md:text-title xl:[font-size:clamp(28px,calc(19.04px+0.7vw),32.48px)] leading-[1.7]",
 };
 
@@ -574,7 +574,7 @@ function FocusExit({ onExit }: { onExit: () => void }) {
           title={t("ui.exitFocusReadingEsc")}
           data-reader-exit
           className={cn(
-            "hit-44 inline-flex h-10 items-center gap-2 rounded-pill border border-paper/15 bg-night-soft px-4 font-sans text-detail font-medium text-paper/85 shadow-pop hover:border-paper/35 hover:text-paper",
+            "hit-44 inline-flex h-10 items-center gap-2 rounded-pill border border-paper/15 bg-night-soft px-4 font-sans text-detail font-medium text-paper/85 shadow-float hover:border-paper/35 hover:text-paper",
             "focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
             "motion-safe:transition-opacity motion-safe:duration-300",
             visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",

@@ -126,7 +126,7 @@ export function LocaleMenu({
       // language window formatting"): three on a computer, two on a tablet, so every
       // language is in view at once, where one column of 20rem scrolled; and its lines
       // at the caption's size, where they were 11px. A phone keeps the one column.
-      className={`absolute ${position} z-50 grid w-[38rem] grid-cols-1 gap-x-1 text-start sm:grid-cols-2 lg:w-[50rem] lg:grid-cols-3 max-w-[calc(100vw-2rem)] max-h-[min(80vh,42rem)] overflow-y-auto overscroll-contain rounded-xl border border-paper/12 bg-night-soft p-2 shadow-xl shadow-black/40 [scrollbar-width:thin]`}
+      className={`absolute ${position} z-50 grid w-[38rem] grid-cols-1 gap-x-1 text-start sm:grid-cols-2 lg:w-[50rem] lg:grid-cols-3 max-w-[calc(100vw-2rem)] max-h-[min(80vh,42rem)] overflow-y-auto overscroll-contain rounded-xl border border-paper/12 bg-night-soft p-2 shadow-float [scrollbar-width:thin]`}
     >
       {/* Menu title */}
       <li

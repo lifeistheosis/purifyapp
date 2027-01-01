@@ -72,7 +72,7 @@ export function ReleaseDetails({
       dir="ltr"
       data-mock-allow="mirror"
       data-mock-why="a release's notes are English, and read left to right under Arabic and Urdu (build 90 note 4)"
-      className="group/rel rounded-md border border-paper/10 bg-night-soft/40 open:bg-night-soft/70 transition-colors"
+      className="ui-card p-0 group/rel transition-colors"
     >
       <summary className="cursor-pointer list-none min-h-11 px-4 py-3">
         {/* The words wrap on the left; the chevron keeps the top right whatever wraps. */}

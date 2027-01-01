@@ -104,7 +104,7 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
       <span className="min-w-0 flex-1 self-center">
         <span className="flex items-baseline gap-6">
           {/* Whole, however long: a note that says why something was taken down says it at its end. */}
-          <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-[15px] leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>
+          <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-ui leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>
             <Line item={item} />
           </span>
           <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0">{relativeTime(item.at, locale)}</span>
@@ -323,7 +323,7 @@ export function BellPanel({
       }}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-4rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-overlay",
+        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-4rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-float",
         "end-[max(2rem,calc((100%-1240px)/2+2rem))] origin-top-right rtl:origin-top-left",
         "transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         visible ? "opacity-100 translate-y-0 scale-100" : "pointer-events-none opacity-0 -translate-y-1.5 scale-[0.985]",
@@ -332,7 +332,7 @@ export function BellPanel({
       <div className={cn("grid max-h-[min(500px,calc(100dvh-7rem))] min-h-[min(400px,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)]", pinned ? "grid-cols-[minmax(0,37fr)_minmax(0,63fr)]" : "grid-cols-1")}>
         {pinned ? <Pinned update={update} video={video} onOpen={onClose} /> : null}
         <div className="flex min-h-0 flex-col">
-          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-[20px] font-semibold leading-tight tracking-[-0.01em] text-paper">{t("settings.notifications")}</p>
+          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-title-sm font-semibold leading-tight tracking-[-0.01em] text-paper">{t("settings.notifications")}</p>
           {/* A line the keyboard comes to stands clear of the soft edge at the foot (app/globals.css, [data-bell-list]). */}
           <div ref={list} data-bell-list="" className="scrollbar-panel min-h-0 flex-1 scroll-pb-14 scroll-pt-10 overflow-y-auto overscroll-contain px-4 pb-12">
             {downloads}

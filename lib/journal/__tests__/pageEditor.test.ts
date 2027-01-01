@@ -79,7 +79,7 @@ describe("the page's parts, from the house's own", () => {
   });
 
   it("the title keeps its size on a phone, and the page's fields draw no square frame", () => {
-    expect(css).toContain('[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 24px;');
+    expect(css).toContain('[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 28px;');
     expect(css).toContain("[data-journal-composer] :is(textarea, input):focus-visible,\n[data-page-props-panel] input:focus-visible {\n outline: none;");
   });
 });
@@ -100,12 +100,12 @@ describe("Plus's blocks in the editor (step 2)", () => {
     expect(check).toContain("aria-checked={item.done}");
     expect(check).toMatch(/grid h-11 w-11 shrink-0 place-items-center/);
     const callout = blocks.slice(blocks.indexOf("function CalloutBlock"), blocks.indexOf("function RemoveButton"));
-    expect(callout).toContain("rounded-2xl bg-paper/[0.07]");
+    expect(callout).toContain("ui-card relative");
     expect(callout).not.toMatch(/border-s-|border-l-|border-r-|border-e-/);
   });
 
   it("a heading keeps its size on a phone", () => {
-    expect(css).toContain('[data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 20px;');
+    expect(css).toContain('[data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 22px;');
   });
 });
 

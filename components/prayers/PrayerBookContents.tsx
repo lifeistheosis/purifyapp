@@ -83,11 +83,6 @@ const FOLD_MS = 240;
 const FOLD_HOLD_MS = FOLD_MS + 80;
 
 
-const BOOK_BG = {
-  background:
-    "radial-gradient(115% 70% at 88% 4%, rgba(255,255,255,0.06) 0%, transparent 55%), linear-gradient(170deg, #26262b 0%, #1b1b1e 45%, #161619 100%)",
-};
-
 /** The one akathist the book carries (lib/prayers/akathists.ts), named under the row. */
 const AKATHIST_KEY = "prayers.akathist.theotokos.title";
 
@@ -197,8 +192,7 @@ export function PrayerBookContents({
     <div
       ref={book}
       data-prayer-book=""
-      className="prayer-book lm-card relative overflow-hidden rounded-[28px] py-1.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10"
-      style={BOOK_BG}
+      className="ui-group prayer-book relative py-1.5"
     >
       {/* The book's chapters, as one thing: the page goes until their end is
           in sight when one opens. Inside the card, whose held length is not
@@ -287,12 +281,12 @@ function Chapter({
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className={cn("block text-[17.5px] leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>
+            <span className={cn("block text-body leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>
               {t(chapter.nameKey)}
               {isOpen ? null : <NewNumber section="prayers" n={fresh} />}
             </span>
             {isOpen ? null : (
-              <span className="mt-[3px] line-clamp-2 font-sans text-[13px] font-normal leading-[1.42] text-paper/50">{preview}</span>
+              <span className="mt-[3px] line-clamp-2 font-sans text-detail font-normal leading-[1.42] text-paper/50">{preview}</span>
             )}
           </span>
           <ChevronDown size={17} className="book-turn mt-[3px] shrink-0 text-paper/50" />
@@ -323,8 +317,8 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
         {/* The length sits on the name's last line, and under the name where one long word needs the row (a phone's
             larger letters). */}
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline-last gap-x-2">
-          <span className="flex-1 font-heading text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
-          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-[13px] tabular-nums text-paper/55">
+          <span className="flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>
+          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper/55">
             {length ? <span data-book-length="">{length}</span> : null}
           </NewUntilOpened>
         </span>
@@ -354,7 +348,7 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
         <span
           aria-hidden
           data-carry={icon?.src}
-          className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft shadow-[0_6px_14px_-6px_rgba(0,0,0,0.8)]"
+          className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft"
         >
           {icon ? (
             <ArrivingImage
@@ -368,7 +362,7 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
           <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/12" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("book-lit-name block font-heading text-[15.5px] font-semibold leading-[1.2]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
+          <span className={cn("block font-heading text-ui font-semibold leading-[1.2]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
           <span className={cn("mt-0.5 block font-sans text-caption leading-[1.35]", lit ? "text-paper/85" : "text-paper/55")}>{line}</span>
         </span>
         <ChevronRight size={14} className={cn("shrink-0 rtl:-scale-x-100", lit ? "text-paper/80" : "text-paper/34")} />

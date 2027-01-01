@@ -34,10 +34,10 @@ import { textDir } from "@/lib/i18n/textDir";
 
 /** The lyrics' sizes: a step above the reader's verse sizes, since a prayer page is read standing. */
 export const LINE_SIZE: Record<ReaderSize, string> = {
-  sm: "text-body md:text-lede",
-  md: "text-lede md:text-title-sm",
+  sm: "text-body md:text-read",
+  md: "text-read md:text-title-sm",
   lg: "text-title-sm md:text-title",
-  xl: "text-title md:text-heading",
+  xl: "text-title md:text-read-xl",
 };
 
 /**

@@ -21,7 +21,7 @@ describe("a prayer's page", () => {
   it("opens on its icon from the screen's top on a phone, melting into the page, and keeps the plate from a tablet up", () => {
     expect(head).toContain('<div data-prayer-head-picture="" className="under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
     expect(head).toMatch(/<img src=\{head\.src\}[^>]*className="picture-melt aspect-\[4\/5\] max-h-\[62svh\] w-full object-cover"/);
-    expect(head).toContain('<ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />');
+    expect(head).toContain('<ArtPlate id={artId} size="md" className="hidden md:block" />');
     // The name stands on the icon's foot.
     expect(head).toContain('className="doctrine-shadow relative -mt-16 text-title');
   });

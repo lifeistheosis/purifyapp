@@ -372,7 +372,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 
       {/* The prayer, whole, with the name in it: the prayer book's words, in
           the English the reader picked, and where they are printed. */}
-      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-lede leading-tight text-paper focus:outline-none">
+      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-title-sm leading-tight text-paper focus:outline-none">
         {t("campaigns.thePrayer")}
       </h2>
       {campaign.for_whom === "departed" ? (
@@ -461,7 +461,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                 <div className="saint-head-in mt-4 flex items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
                   <CommunityAvatar name={creator} url={null} size={38} />
                   <p className="min-w-0 font-sans text-detail leading-snug text-paper/70">
-                    <span className="block truncate text-[15px] font-semibold text-paper">{creator}</span>
+                    <span className="block truncate text-ui font-semibold text-paper">{creator}</span>
                     {started ? <span className="block truncate">{t("campaigns.startedOn", { date: started })}</span> : null}
                     {/* Where it is, if its creator said: a town and a country as typed and chosen, never read from a device. */}
                     {place ? (
@@ -486,7 +486,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               {/* The three things a reader does with it, as its card under
                   Pray together has them (components/community/CampaignCard.tsx). */}
               <div className="saint-head-in mt-5 flex items-center gap-2" style={{ "--i": 3 } as CSSProperties}>
-                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "reader-lit shrink-0 bg-paper text-night")}>
+                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "shrink-0 bg-paper text-night")}>
                   <Lampada size={18} />
                   {t("streak.pray")}
                 </a>
@@ -556,7 +556,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} title={campaign.title} desktop openFull>
         {/* Settings' own rows (components/settings/LitPanel.tsx): a glyph on
             its plate, the words, and what the row does. */}
-        <div className="set-panel mb-1 mt-1">
+        <div className="ui-group mb-1 mt-1">
           {mine ? (
             <>
               {/* Its picture and what it asks for are its creator's to change at any time (2.0; his word,

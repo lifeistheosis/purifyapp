@@ -51,7 +51,6 @@ export function FeaturedToday({
             eyebrow={<T k="ui.featuredTopic" />}
             title={topic.title}
             href={`/topics/${topic.slug}`}
-            tint="warm"
           >
             <p className="mt-2 font-serif italic text-ui text-paper/75 leading-[1.5]">
               {topic.definition}
@@ -69,7 +68,6 @@ export function FeaturedToday({
             eyebrow={<T k="ui.featuredCouncil" />}
             title={council.byname}
             href={`/councils/${council.slug}`}
-            tint="gold"
           >
             <p className="mt-2 font-sans text-detail text-paper/65 leading-[1.55]">
               <T k="ui.readTheCanonsTheCreed" />

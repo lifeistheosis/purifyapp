@@ -86,7 +86,7 @@ export function WayPage({
               </p>
             </div>
           </div>
-          <p className="mt-4 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">
+          <p className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">
             <T k={lead} />
           </p>
         </header>
@@ -106,7 +106,7 @@ export function WayPage({
               <li key={w.key} className="theology-rule">
                 <Link href={w.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-heading text-[17px] font-semibold leading-[1.3] text-paper">
+                    <span className="block truncate font-heading text-body font-semibold leading-[1.3] text-paper">
                       <T k={w.label} />
                     </span>
                     <span className="mt-0.5 block truncate font-sans text-detail text-paper/65">

@@ -104,7 +104,7 @@ export function ServiceHeader({
         <img src={head.src} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: head.focus }} className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
       </div>
-      <ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />
+      <ArtPlate id={artId} size="md" className="hidden md:block" />
       <h1
         id={titleId}
         className="doctrine-shadow relative -mt-16 text-title leading-[1.12] text-paper text-balance md:mt-6 md:text-heading"
@@ -138,7 +138,7 @@ export function ServiceHeader({
         <button
           type="button"
           onClick={onBegin}
-          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper px-6 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           {t("today.prayNow.begin")}
         </button>

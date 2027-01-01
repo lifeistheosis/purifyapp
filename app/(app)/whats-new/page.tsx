@@ -86,7 +86,7 @@ async function WhatsNewContent() {
           <Link
             href="/whats-new/earlier"
             data-earlier-updates=""
-            className="tap-press mt-10 flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-paper/10 bg-paper/[0.03] px-4 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/25"
+            className="ui-card tap-press mt-10 flex min-h-[52px] items-center justify-between gap-3 px-4 font-sans text-ui font-semibold text-paper transition-colors"
           >
             <T k="whatsnew.earlier" />
             <ChevronRight size={15} className="shrink-0 text-paper/55 rtl:-scale-x-100" />

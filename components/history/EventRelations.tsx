@@ -104,7 +104,7 @@ export function EventRelations({ meta }: { meta: HistoryEventMeta }) {
     <section className="mt-14 border-t border-paper/10 pt-8">
       {preceded.length || resulted.length ? (
         <div className="mb-10">
-          <h2 className="text-lede leading-snug text-paper">
+          <h2 className="text-title-sm leading-snug text-paper">
             <T k="study.history.chainOfEvents" />
           </h2>
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
@@ -116,7 +116,7 @@ export function EventRelations({ meta }: { meta: HistoryEventMeta }) {
 
       {groups.length ? (
         <div className="mb-10">
-          <h2 className="text-lede leading-snug text-paper">
+          <h2 className="text-title-sm leading-snug text-paper">
             <T k="study.relatedInPurify" />
           </h2>
           <div className="mt-4 space-y-5">

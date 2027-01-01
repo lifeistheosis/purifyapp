@@ -75,7 +75,7 @@ export function RefundDecisionCard({
         {t("shop.reason")} {REFUND_REASON_LABELS[reason]}
       </p>
       {details ? (
-        <p className="mt-2 rounded-md bg-night/60 p-3 font-serif text-body text-paper/80 leading-[1.6]">
+        <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-paper/80 leading-[1.6]">
           &ldquo;{details}&rdquo;
         </p>
       ) : null}

@@ -91,7 +91,7 @@ describe("What's new opens on the update itself", () => {
     expect(PAGE).toContain('<section className="bg-night ');
     expect(PAGE).not.toMatch(/text-display/);
     const board = read("components/whats-new/ReleaseBoard.tsx");
-    expect(board).not.toMatch(/set-panel|font-heading/);
+    expect(board).not.toMatch(/ui-group|font-heading/);
     // A row as the Saints page draws one: the page's own ground until it is touched.
     expect(board).toContain('className={cn("press-card hover:bg-paper/[0.04]", look)}');
     expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain('<span aria-hidden className="absolute inset-0 bg-black/25" />');
