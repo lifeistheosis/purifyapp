@@ -1,6 +1,6 @@
 # The walks of January 1's checker
 
-What looked at the tree of `../check-january-1.md`, kept for the next one. The first to need them: the push that mends King David's eye (`david-under-325.jpg`).
+What looked at the tree of `../check-january-1.md`, kept for the next one. The first to need them: the push that mends St. John at the end of a day's page (`john-at-the-days-end.jpg`). `david-under-325.jpg` is the eye that was mended before it.
 
 **To use them.** They were written for one room, `/home/user/checker`, and name it. Copy `../../made-up-house/` there as `house`, this folder as `tests`, and start the house by its own page. Link `tests/node_modules` to the tree's. Then:
 
@@ -14,7 +14,8 @@ Four pages at once at the most, and never beside a build. Nothing in them is rea
 
 | Tool | What it says |
 |---|---|
-| `shown.mjs` | The measure behind the card's walks: for each picture, where the face is from the crown to the beard, where the eyes are, where the cross begins. It says what is cut, and how far each eye is from the round of the X. **A new picture needs its own line here** |
+| `faces-walk.mjs 360,390` | **Every saint's face in the three places the card stands, across as well as down**: cut, in the dark of the fade, under the X. `LANGS=en,fr,uk` asks it in other languages: their longer words make the card taller, and a face moves with it. `AT=3` keeps the fourth day, `PLACES`, `ONLY` and `PAGES` choose some, `ALL=1` prints each |
+| `shown.mjs` | The measure behind the card's other walks, which looks down a face and not across: for each picture, where the face is from the crown to the beard, where the eyes are, where the cross begins. It says what is cut, and how far each eye is from the round of the X. **A new picture needs its own line here** |
 | `week-walk.mjs` | All 43 cards a first week can hold: place, picture, words, door, faces, crosses, what moved. Widths: `320` to `1440`, `964` is a phone on its side, `z289` is a 434 phone at 150%; `-ar`, `-light`, `-rose` after a width |
 | `ends-walk.mjs` | The same card at the end of a day's own page |
 | `week-life.mjs finger\|mouse\|keys` | A day opened, kept, put away, and the days after it |
