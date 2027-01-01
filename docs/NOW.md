@@ -1,12 +1,12 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 14:46 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 15:01 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
 **His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules for every section and whose each note is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
 
-**The branch:** the chat of the fixes alone puts app code on it until the design system is begun. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. `main` is being merged in now, by the Overseer.
+**The branch:** the fixes' chat alone puts app code on it until the design system is begun. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. The Overseer is merging `main` in.
 
 ## The next thing that matters: 2.1, with every note in it
 
@@ -25,13 +25,13 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved. The card's new look and two mends join it, then its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved. The card's new look, two mends and St. Seraphim's page, right for January 2, join it; then its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next on January 8. Each chat does one step, reports and stops. What waits on him stands on his page; the last column is the rest.
+Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next on January 8. Each chat does one step, reports and stops. What waits on him is on his page; the last column is the rest.
 
 | Section | Open chats | Also waits on him |
 |---|---|---|

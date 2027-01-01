@@ -10,6 +10,8 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `kurdish` | N79: Kurdish begins with Kurmanji, the menus first, or with Sorani | Kurmanji: more readers, Latin letters. Prayers and the Bible only after a native reader (N82) | |
 | `lent-plan` | N76: one thing to join in Great Lent, all four Gospels in the forty days, free for everyone (`lent/great-lent.md`) | Yes. The idea has his yes of December 24; that it is free for everyone is new | **Yes** (January 1, 14:41 UTC): each section has its part, by the days in `lent/great-lent.md`. The website opens it at his typed word, by February 21 |
 | `parish-sheet` | N74: one printed sheet with the same forty days, and an honest page for the priest, his own priest first (`lent/parish-kit.md`, `lent/sheet.png`) | Yes | **Yes** (January 1, 14:41 UTC): Posts makes it whole, and Ven hands it to his priest himself |
+| `notify-switches` | N55: each kind of notification with its own switch, morning and evening prayer apart, feasts and fasts as a new one, and nothing sounds from ten at night to seven (`admin/README.md`, 3) | Yes. A reply at night is read in the morning. The fasts' words go to his priest first | |
+| `report-translation` | N81: a quiet link at the foot of the website, where a reader sends a wrong line and the right words (`admin/report-a-translation.md`) | Yes. After it, two typed words of his: one new table, one line on the privacy page | |
 
 **Set aside until 2.1 is whole,** since the new look changes what they show. They left his page on January 1, kept word for word in `set-aside.json`; the work stands where it was, and each is asked again with the finished app:
 
