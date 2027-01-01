@@ -2,6 +2,11 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2027-01-01
+
+- 09:05 · Ven, in the chat · "continue"
+- 09:15 · Overseer · The week's room is back. Both stores show 2.0. Keep Plus's letter went on both days, none failed. 2.1's note opened on the website by itself and looks right on a phone and a computer. The website's next tree, with Today's cards under its picture, is laid out and being proved. Asked of Ven: has he sent 122 and 43, or shall the pair be made once more with the card in its new look.
+
 ## 2026-12-29
 
 - 22:05 · Ven, in the chat · "we are at 99% weekly usage we will talk again soon."

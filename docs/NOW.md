@@ -1,12 +1,12 @@
 # Now
 
-One screen, rewritten when the state changes. 2026-12-29, 22:15 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 09:15 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
-**2.1's app gets everything.** Edgar, December 27: "add EVERYTHING into v2.1", with Google's list and "the size too". The plan and safety net: `docs/plans/v2.1/with-everything.md`. Calm until January 1: no new work but what 2.1 needs or he asks.
+**2.1's app gets everything.** Edgar, December 27: "add EVERYTHING into v2.1", with Google's list and "the size too". The plan and safety net: `docs/plans/v2.1/with-everything.md`. Calm until it is in the stores: no new work but what 2.1 needs or he asks.
 
-## The next day that matters: 2.1, on January 1, 2027
+## The next thing that matters: 2.1 in both stores
 
 `node scripts/herald.mjs` says what is ready.
 
@@ -15,20 +15,19 @@ One screen, rewritten when the state changes. 2026-12-29, 22:15 UTC.
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Jan 1 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first, before January 2 | His |
 | Dec 28 | Chant letters, sent. 2.1 does not wait for a chant | His |
-| Now | **The week's limit stands at 99% (his word): all of ours rests until January 1, 08:00 UTC.** What comes then, in order: `docs/handoffs/overseer.md`, "He stopped at 99 percent". Android 122 and iPhone 43 are with him, checked (`docs/plans/v2.1/build-122.md`, `build-43.md`). The advice to him: send both now; the first week's card (note 85, `docs/plans/v2.1/start-card/`) comes with the update after. If he waits, 123 and 44 are made on January 1. 119 and 41: the safety net | Him |
-| Dec 30 | If he sends: the seven things of `docs/PHONE-WALK.md`, then his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`). Google's form waits for January | Him |
-| Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
-| Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
+| Now | **Both stores still show 2.0.** Asked of him (January 1): has he sent Android 122 and iPhone 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`), and if not, his yes to the first week's card in its new look (note 85, `docs/plans/v2.1/start-card/`), for one finished pair, 123 and 44 (`docs/plans/v2.1/next-pair/README.md`). 119 and 41: the safety net | Him, then Updates |
+| Then | The seven things of `docs/PHONE-WALK.md` on both phones, then his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Him |
+| Jan 1 | 2.1's note is open on the website since midnight, New York. The free week of Plus ends tonight, 11:59 PM | |
 
 ## His 85 notes
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**The website's next push:** January 1, at his typed word (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The website's next push:** at his typed word, with Today's cards under its picture (`round-january.json`, being proved) (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit starts anew on January 1, 08:00 UTC. **The branch is 2.1's line again:** until 2.1 is with the stores, Updates' chats alone put app code on it, and `main` is merged in only after that.
+Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next on January 8. **The branch is 2.1's line again:** until 2.1 is with the stores, Updates' chats alone put app code on it, and `main` is merged in only after that.
 
 What waits on him stands on his page; the last column is the rest.
 
@@ -44,7 +43,7 @@ What waits on him stands on his page; the last column is the rest.
 
 ## Live today
 
-- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`): his walk's mends, at his word of 19:03 UTC. All of 2.1 is in it but the prayer's own screen; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`): his walk's mends, at his word of 19:03 UTC. All of 2.1 is in it but the prayer's own screen; it tells of 2.1 since January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **The gate's walks** start by hand on this branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 

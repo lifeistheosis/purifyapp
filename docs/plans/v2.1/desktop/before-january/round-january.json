@@ -1,0 +1,11 @@
+{
+  "what": "The website's first push of January: everything of round.json beside it (the prayer's own screen, the letter with its pictures, the last two lights off, faces in Today's circle, the card for less motion) with Today's cards under its picture on every day of a first week (note 85, 66d9f23ce). Over main as it is live since December 28, 2026, 20:29 UTC. It waits for a word of its own, typed in the Overseer's chat.",
+  "base": "66d9f23ce",
+  "of": [
+    "commit d59a14d04b32736a636f8d2aee2f70ae819a3bb0",
+    "docs/plans/v2.1/desktop/walk-mends/dates.patch",
+    "docs/plans/v2.1/email-pictures/letter.patch",
+    "docs/plans/v2.1/desktop/motion-notice.patch",
+    "docs/plans/v2.1/desktop/before-january/one-word.patch"
+  ]
+}

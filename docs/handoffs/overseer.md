@@ -12,6 +12,8 @@ December 29, 22:05 UTC: "we are at 99% weekly usage we will talk again soon." Th
 
 **His choice, told to him:** send Android 122 and iPhone 43 now, by his page of steps (the advice: the day holds, and the one thing lost is the card over Today's picture in a new reader's first week), or wait for a new pair. The sixteen pictures went to him as one file in the offered order: Today, St. Basil, Christ, the Greek, the Fathers, the book, the Calendar, the journal.
 
+**January 1, 09:05 UTC: "continue".** Seen by 09:15: both stores show 2.0; Keep Plus's letter went on both days and none failed; 2.1's note opened on the website by itself and looks right on a phone and a computer; no new tap. The advice to him turns once more: if he has not sent 122 and 43, one finished pair is better than two releases, since the week's room is back. The website's tree with Today's cards under its picture is `round-january.json`.
+
 **On January 1, in this order:**
 
 1. Ask him whether 122 and 43 are sent. **Sent:** what lies on the branch since `af89e2bbc` (the card's move, `66d9f23ce`), the card's new look at his yes, the camera's words and the fasts become 2.1.1, a version of its own. **Not sent:** the pair 123 and 44, by `docs/plans/v2.1/next-pair/README.md`, with the checker's yes.
