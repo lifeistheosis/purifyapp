@@ -7592,22 +7592,33 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 .week-card[data-wide] { --name-to: 62cqw; }
 [dir="rtl"] .week-card { --melt: to left; }
 .week-card[data-state="kept"] { min-height: 124px; --name-to: 58cqw; }
+/* The picture takes a share of the card, and never more than its height allows: --shape is how wide it may be for its
+   height, a little over what the widest phone gives it. A box with no such end grew wide and low on a tablet and on a
+   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. */
 .week-card > img {
+ --shape: 1.18;
  position: absolute;
  inset-block: 0;
  inset-inline-end: 0;
- width: 50%;
+ width: auto;
+ max-width: 50%;
  height: 100%;
+ aspect-ratio: var(--shape);
  object-fit: cover;
  -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
  mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
 }
 .week-card[data-wide] > img {
- width: 66%;
+ --shape: 1.54;
+ max-width: 66%;
  -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
  mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
 }
-.week-card[data-state="kept"] > img { width: 41%; opacity: 0.6; }
+.week-card[data-state="kept"] > img { --shape: 1.32; max-width: 41%; opacity: 0.6; }
+/* A card wider than a phone's has room to spare: an icon says for itself how wide it may stand there (--whole). */
+@container (min-width: 440px) {
+ .week-card:not([data-wide]) > img { --shape: var(--whole); }
+}
 .week-card-words {
  position: relative;
  display: flex;
@@ -7660,13 +7671,10 @@ html[data-reading-mode="parchment"] .ob-on-mark {
    under the first screen, as wide as the page's column, its words at the start and its one way on at the end. */
 @media (min-width: 1024px) {
  [data-week-slot] > * > * { margin: 0; }
- /* The week's own card is as wide as they are. Its picture keeps the shape it has on a phone: wider, it cut a saint's face. */
+ /* The week's own card is as wide as they are. */
  [data-week-slot] .week-card { min-height: 200px; border-radius: 28px; }
  [data-week-slot] .week-card[data-state="kept"],
  html[data-week-hold="k"] [data-week-slot] [data-week-unseen="week"] { min-height: 148px; }
- [data-week-slot] .week-card > img { width: 232px; }
- [data-week-slot] .week-card[data-wide] > img { width: 360px; }
- [data-week-slot] .week-card[data-state="kept"] > img { width: 232px; }
  [data-week-slot] .week-card-words { padding-inline-start: 3rem; }
  [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { padding: 1.75rem 3rem; border-radius: 28px; }
  [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }

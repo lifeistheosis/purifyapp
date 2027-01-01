@@ -13,14 +13,18 @@ export type WeekPicture = {
   at: string;
   /** A wide drawing, which takes two thirds of the card; an icon, or a picture as narrow as one, takes half. */
   wide: boolean;
+  /** How wide a narrow one may be for its height on a card wider than a phone's: a square shows a tall icon from the
+   *  hair to the beard. */
+  whole: number;
 };
 
-const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true });
-const narrow = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: false });
+const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true, whole: 1.54 });
+const narrow = (src: string, at = "50% 50%", whole = 1.18): WeekPicture => ({ src, at, wide: false, whole });
 
 const START = wide("/art/start.v2.webp");
 const RULE = wide("/art/rule.v2.webp", "50% 42%");
-const JOHN = narrow("/covers/john.v1.jpg", "50% 0%");
+// Wider than a square, where the card's close lay over his eye on a day that is kept.
+const JOHN = narrow("/covers/john.v1.jpg", "50% 0%", 1.25);
 // Two of its windows: as wide as the others it showed four, and none of them whole.
 const YEAR = narrow("/art/calendar.v2.webp", "66% 50%");
 const READING = wide("/art/reading.v2.webp", "60% 50%");
@@ -28,7 +32,7 @@ const READING = wide("/art/reading.v2.webp", "60% 50%");
 const COUNCILS = wide("/art/councils.v2.webp", "50% 60%");
 const HISTORY = wide("/art/history.v2.webp");
 const THEOLOGY = wide("/art/theology.v2.webp");
-const PENTECOST = narrow("/today/pentecost.v1.webp", "50% 40%");
+const PENTECOST = narrow("/today/pentecost.v1.webp", "50% 40%", 1);
 const PARISH = wide("/art/parish.v2.webp");
 
 export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture>> = {
@@ -38,7 +42,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
   morningRule: RULE,
   morningPrayers: RULE,
   readings: wide("/art/bible.v2.webp", "60% 50%"),
-  psalter: narrow("/covers/david.v1.jpg", "50% 14%"),
+  psalter: narrow("/covers/david.v1.jpg", "50% 14%", 1.18),
   gospelJohn: JOHN,
   gospelsPlan: JOHN,
   churchYear: YEAR,
@@ -63,9 +67,9 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
   job: wide("/art/walkthroughs.v2.webp"),
   pentecost: PENTECOST,
   ignatius: PENTECOST,
-  maryOfEgypt: narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%"),
-  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg"),
-  signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%"),
+  maryOfEgypt: narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1),
+  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 50%", 0.96),
+  signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%", 1),
   firstLiturgy: PARISH,
   parish: PARISH,
 };
