@@ -7,8 +7,8 @@ The first step is to find out and to measure. No page is drawn and no app code i
 | Part | Note | Paper | Stands at |
 |---|---|---|---|
 | 1 | N58, safety | `safety/README.md` | Done, January 1: what stands, what the stores ask, ten things missing in order, one way in three rounds. `safety/check.mjs` proves round 1's reports |
-| 2 | N43, verified clergy | `clergy/README.md` | In hand |
-| 3 | N44, N47, N42, the lag | `lag/README.md` | After part 2 |
+| 2 | N43, verified clergy | `clergy/README.md`, and where to look for each Church: `clergy/directories.md` | Done, January 1: twelve faults with their causes, what proves each rank, what is kept and how long, who looks, one way in five short steps |
+| 3 | N44, N47, N42, the lag | `lag/README.md` | In hand |
 | 4 | N85, N86, what an account can tell | `account/README.md` | After part 3 |
 
 ## Broken, met on the way
