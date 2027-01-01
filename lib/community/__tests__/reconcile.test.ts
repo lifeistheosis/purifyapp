@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { reconcilePosts, sameEntries, sameMembers } from "../reconcile";
+import { reconcilePosts, sameEntries, sameLists, sameMembers } from "../reconcile";
 import type { CommunityPost } from "../types";
 
 function post(id: string, likes = 0): CommunityPost {
@@ -50,6 +50,28 @@ describe("reconcilePosts", () => {
     const prev = [post("a")];
     const next = [{ ...post("a"), pinned_at: "2026-10-01T00:00:00Z" }];
     expect(reconcilePosts(prev, next)[0]).toBe(next[0]);
+  });
+
+  it("keeps a post whose campaign's card says the same, and takes one whose card has changed", () => {
+    const campaign = (status: "active" | "answered") => ({ id: "c1", title: "For Anna", for_whom: "living" as const, banner: null, status });
+    const prev = [{ ...post("a"), campaign: campaign("active") }];
+    expect(reconcilePosts(prev, [{ ...post("a"), campaign: campaign("active") }])).toBe(prev);
+    const next = [{ ...post("a"), campaign: campaign("answered") }];
+    expect(reconcilePosts(prev, next)[0]).toBe(next[0]);
+    expect(reconcilePosts(prev, [post("a")])[0]).not.toBe(prev[0]);
+  });
+});
+
+describe("sameLists", () => {
+  it("keeps the map when every list says the same, and each list that does when another has changed", () => {
+    const prev: Record<string, string[]> = { a: ["amen"], b: ["amen", "glory"] };
+    expect(sameLists(prev, { a: ["amen"], b: ["amen", "glory"] })).toBe(prev);
+    const next = { a: ["amen"], b: ["amen"], c: ["glory"] };
+    const out = sameLists(prev, next);
+    expect(out).toEqual(next);
+    expect(out.a).toBe(prev.a);
+    expect(out.b).toBe(next.b);
+    expect(sameLists(prev, { a: ["amen"] })).toEqual({ a: ["amen"] });
   });
 });
 
