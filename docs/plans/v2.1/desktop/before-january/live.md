@@ -26,7 +26,7 @@ On the live site, 19:14 to 19:25 UTC. The tools read only, and nobody was signed
 | **A prayer** | Begin opens its own dark screen: the first line lit, the rest dim |
 | **Start here** | Each of its seven steps opens a page with something on it, and none asks for Plus. The fourth is John 1, the fifth the Creed |
 | **St. Seraphim,** for tomorrow's feast | The page whole, his picture sharp |
-| **The Prophet Malachi, St. Anthony, St. Xenia of Rome** | The pages are right. **Their new pictures were missing for some readers.** Ven is asked for the quick mend in the chat; the lasting one goes with the next push |
+| **The Prophet Malachi, St. Anthony, St. Xenia of Rome** | The pages are right. **Their new pictures were missing for some readers** until Ven cleared them, January 1, about 20:18 UTC. Asked again at 20:27 from two places: there. The lasting mend goes with the next push |
 | A shared journal page that does not exist | Says so |
 | `/language-editor` | Leads to the contact page |
 

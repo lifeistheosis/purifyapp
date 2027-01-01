@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 20:41 · Overseer · The website's next update is proved whole: fourteen rows, every check yes. A fresh checker reads it next, by `docs/plans/v2.1/desktop/after-january-1/check-list.md`
+- 20:31 · Overseer · Two cards on his page: the streak with one next step, and a verse to learn as a small lesson
+- 20:31 · Updates, the design · Step 3 of 6 is on the branch: our own drawings wear each look's two colors, and the flowers stand whole at the end of the page
+- 20:24 · Theology · The About page names the company in 21 languages, with two small lines beside it, for the website's next update
+- 20:22 · Updates, the fixes · Two mends for the website and Today's last card are on the branch and in the next update
+- 20:18 · Ven · His two taps: the three new icons are cleared, and Yes to Today, shorter. Every reader we can ask for sees the icons again since 20:27
 - 20:14 · Overseer · The website's next push has its tree: nine rows on the live `main`, each clean (`docs/plans/v2.1/desktop/after-january-1/`). Three more go in as they come up: the icons' mend, the policy's reports, the About page. Then it is proved and a fresh checker reads it.
 - 20:04 · The fixes · Both mends for the website's next push are made and tried on a started build: an icon that is not there is said so and never kept, and the policy's reports name the page and no more. "Who is this reader?" is asked once as Today opens. Next: the prayer rope's page, the one clock, a word's plain meaning.
 - 19:51 · The one design · Step 3 is made, every check yes, and held: Discover opens 0.2 s later in Roses on a slowed phone than before. It is mended first, then it goes up with a sheet of twenty pictures, before and now.

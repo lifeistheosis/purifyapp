@@ -3,6 +3,8 @@
   "base": "74e1dd3ae2a8ace587cf71479e33e15486be01b2",
   "of": [
     "docs/plans/update-notes/fixes/patches/phone-leaves.patch",
+    "docs/plans/update-notes/fixes/patches/icons-kept.patch",
+    "docs/plans/update-notes/fixes/patches/policy-reports.patch",
     "docs/plans/update-notes/system/today/heads.patch",
     "docs/plans/update-notes/admin/notice-names.patch",
     "docs/plans/update-notes/admin/quiet-night.patch",
@@ -10,6 +12,9 @@
     "docs/plans/update-notes/admin/switch-words.patch",
     "docs/plans/v2.1/desktop/after-january-1/languages-counted.patch",
     "docs/plans/update-notes/admin/languages-page.patch",
-    "commit 9ed0568cd"
+    "commit 9ed0568cd",
+    "docs/plans/update-notes/prayers/about-company.patch",
+    "docs/plans/update-notes/prayers/small-lines.patch",
+    "docs/plans/v2.1/desktop/after-january-1/dates.patch"
   ]
 }

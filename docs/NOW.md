@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 20:05 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 20:41 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -15,7 +15,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 | By | What | Whose |
 |---|---|---|
 | Now | The fixes of his notes (most are in). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
-| Now | One design system, his Yes of January 1: being built, six steps (`docs/plans/update-notes/system/build.md`); then the pages, each at its own yes | Its builder, then each section |
+| Now | One design system, his Yes of January 1: three of its six steps are in (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
@@ -25,9 +25,9 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`). Three new icons are missing for some readers: the quick mend is his, asked in the chat; the lasting one is with the fixes.
+**The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`), its three icons for everyone since he cleared them at 20:18.
 
-**The next push,** January 2 at the earliest, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
+**The next push** is whole and proved (`docs/plans/v2.1/desktop/after-january-1/`), and a fresh checker reads it. January 2 at the earliest, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 

@@ -1,0 +1,10 @@
+tree   43fad33bd24eb0ad87c6f9b2d8743528772c0237, on main 74e1dd3ae2a8
+yes  private             0s  nothing found
+yes  page dates          1s  page dates: all 819 are true.
+yes  lint                8s  64 files, nothing
+yes  apps               11s  apps-compat: the website at HEAD still serves every store build named in data/release/live-apps.json.
+yes  types             121s  0 errors
+yes  tests             312s  Tests 20281 passed | 10 skipped (20291)
+yes  website's build   232s  Generating static pages using 2 workers (0/6921) ...
+
+Every check says yes
