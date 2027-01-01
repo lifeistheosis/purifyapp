@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 17:47 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 18:43 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,7 +14,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | The fixes of his notes (twelve are in, with the first week's card). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
+| Now | The fixes of his notes (twelve are in). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
 | Now | One design system, his Yes of January 1: being built, six steps (`docs/plans/update-notes/system/build.md`); then the pages, each at its own yes | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
@@ -25,7 +25,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-tonight.json` is proved and has its checker's yes (17:37 UTC). In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-every-language.json` is proved and goes up once its checker says yes. Until then, `round-with-the-eye.json`, which has it (18:17 UTC). In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
