@@ -24,7 +24,7 @@ His notes: "and new here start here needs a full revamp"; "your first liturgy sy
 
 ## What a newcomer needs, and in which order
 
-Seven parishes' own pages for visitors were read on January 1 for what people ask them. In nearly all, the order is the same: may I come; what is it; what do I wear; when and how long; do I stand; will I understand it; must I give; may my children make noise; may I take Communion; why does the priest turn his back; what happens after; how does one become Orthodox. Only facts were taken, and no words.
+Seven pages that parishes wrote for their own visitors were read on January 1. Each has its own order, and between them they answer the same questions again and again: may I come; what is it; what do I wear; when is it and how long; do I stand; will I understand it; is there a collection; what about my children; may I take Communion; why does the priest turn his back; what happens after. Some add how one becomes Orthodox. Only facts were taken, and no words.
 
 Before all of that comes the question under it: who is this about, and what is this Church. So Start here begins with Christ, which is common ground with most who come, and ends at a church door.
 

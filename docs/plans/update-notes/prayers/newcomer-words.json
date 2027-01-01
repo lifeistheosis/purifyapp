@@ -81,7 +81,7 @@
               "door": { "key": "start.step.parish.title", "href": "/parishes" },
               "note": { "key": "start.ask.parish.note", "text": "The lists that the Orthodox Churches keep themselves." },
               "priest": true,
-              "rests": "What seven parishes tell their own visitors (read 2027-01-01); the page Find a parish"
+              "rests": "What parishes tell their own visitors (seven pages, read 2027-01-01); the page Find a parish"
             }
           ]
         },
@@ -106,7 +106,7 @@
           "title": "start.liturgy.intro.title",
           "lead": { "key": "start.liturgy.intro.what", "text": "The Divine Liturgy is the main service of the Orthodox Church, on Sunday mornings and on holy days. The Bible is read, bread and wine are offered to God, and Orthodox Christians receive them as Holy Communion.", "replaces": ["start.liturgy.intro.lead"] },
           "items": [
-            { "id": "anyone", "body": { "key": "start.liturgy.intro.anyone", "text": "Anyone may come. You do not have to be Orthodox, or to know anyone there." }, "rests": "What the seven parishes say first" },
+            { "id": "anyone", "body": { "key": "start.liturgy.intro.anyone", "text": "Anyone may come. You do not have to be Orthodox, or to know anyone there." }, "rests": "What the parishes' pages say first" },
             { "id": "calm", "body": "start.liturgy.intro.calm" },
             { "id": "begin", "door": { "key": "today.prayNow.begin" } },
             { "id": "find", "door": { "key": "start.step.parish.title", "href": "/parishes" } }
@@ -126,7 +126,7 @@
             { "id": "arrive", "title": "start.liturgy.before.arrive.title", "short": { "key": "start.liturgy.before.arrive.short", "text": "Ten or fifteen minutes early." }, "body": "start.liturgy.before.arrive.body" },
             { "id": "length", "title": "start.liturgy.before.length.title", "short": { "key": "start.liturgy.before.length.short", "text": "About an hour and a half." }, "body": { "key": "start.liturgy.before.length.long", "text": "Usually about an hour and a half, sometimes closer to two hours. It is longer on great holy days, when a bishop leads it, and on the Sundays of Great Lent, the weeks of fasting before Pascha, which is Easter.", "replaces": ["start.liturgy.before.length.body"] }, "rests": "The present line, with the two Liturgies' names left out and Lent explained" },
             { "id": "wear", "title": "start.liturgy.before.wear.title", "short": { "key": "start.liturgy.before.wear.short", "text": "Modest, neat clothes." }, "body": "start.liturgy.before.wear.body" },
-            { "id": "do", "title": { "key": "start.liturgy.before.do.title", "text": "What you have to do" }, "short": { "key": "start.liturgy.before.do.short", "text": "Nothing. You may simply watch." }, "body": { "key": "start.liturgy.before.do.body", "text": "Nothing is asked of you. Stand or sit as others do, listen and look. If you would like to sing, or to cross yourself with them, you may." }, "rests": "What the seven parishes say" },
+            { "id": "do", "title": { "key": "start.liturgy.before.do.title", "text": "What you have to do" }, "short": { "key": "start.liturgy.before.do.short", "text": "Nothing. You may simply watch." }, "body": { "key": "start.liturgy.before.do.body", "text": "Nothing is asked of you. Stand or sit as others do, listen and look. If you would like to sing, or to cross yourself with them, you may." }, "rests": "What the parishes' pages say" },
             { "id": "language", "title": { "key": "start.liturgy.before.language.title", "text": "The language" }, "short": { "key": "start.liturgy.before.language.short", "text": "It depends on the parish." }, "body": { "key": "start.liturgy.before.language.body", "text": "Some parishes use the language of the country, some an older church language such as Greek or Church Slavonic, and many use both. The parish's website usually says. A book or a sheet with the words often lies near the entrance." }, "rests": "The guide's own lines on each kind of church; the parishes' pages" },
             { "id": "children", "title": "start.liturgy.before.children.title", "short": { "key": "start.liturgy.before.children.short", "text": "They are welcome." }, "body": "start.liturgy.before.children.body" },
             { "id": "cost", "title": { "key": "start.liturgy.before.cost.title", "text": "What it costs" }, "short": { "key": "start.liturgy.before.cost.short", "text": "Nothing." }, "body": { "key": "start.liturgy.before.cost.body", "text": "There is no charge. In some parishes a plate is passed for gifts, and you may let it pass." }, "rests": "The parishes' pages" },

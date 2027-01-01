@@ -308,7 +308,7 @@ It nearly always goes well. Go with an open heart, watch, and pray as you can. N
 | New here? Start here | Why icons and saints? | The decree of the Seventh Ecumenical Council, 787; the pages The Holy Icons, Icons and idolatry (the photograph is its own example) and Praying to the saints |
 | New here? Start here | How do Orthodox Christians pray? | Learn to pray: lesson 1's own "Stand for one minute in silence before God", lesson 2, and the morning and evening rules |
 | New here? Start here | What happens on a Sunday? | The Divine Liturgy's own page; St Justin Martyr, First Apology 66 and 67 |
-| New here? Start here | Where is there a church near me? | What seven parishes tell their own visitors (read 2027-01-01); the page Find a parish |
+| New here? Start here | Where is there a church near me? | What parishes tell their own visitors (seven pages, read 2027-01-01); the page Find a parish |
 | Your first Liturgy | Going to your first Liturgy? | The Divine Liturgy's own page |
 | Your first Liturgy | Holy Communion | The guide's own item on Communion, in short |
 | Your first Liturgy | The icons | The decree of the Seventh Ecumenical Council; the three present items made one |
