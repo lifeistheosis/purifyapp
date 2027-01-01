@@ -35,12 +35,12 @@ describe("the feed's states take the outline's place without moving", () => {
   });
   it("the card when the feed cannot be reached has no top margin of its own", () => {
     const card = firstOf(/result\.state === "error" \? \(/);
-    expect(card).toMatch(/rounded-2xl/);
+    expect(card).toMatch(/\bui-card\b/);
     expect(margins(card)).toEqual([]);
   });
   it("nor has the card when the community is quiet", () => {
     const card = firstOf(/result\.posts\.length === 0 \? \(/);
-    expect(card).toMatch(/rounded-2xl/);
+    expect(card).toMatch(/\bui-card\b/);
     expect(margins(card)).toEqual([]);
   });
 });

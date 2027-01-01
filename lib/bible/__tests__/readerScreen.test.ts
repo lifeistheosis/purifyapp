@@ -229,7 +229,7 @@ describe("the chapter opens like a book", () => {
 
   it("folds Before you read to one line under the title, opening in place", () => {
     const intro = screen.slice(screen.indexOf("{intro && introFacts ? ("), screen.indexOf("{intro && !introFacts"));
-    expect(intro).toMatch(/^\{intro && introFacts \? \(\s*<details className="page-open-after group\/intro /);
+    expect(intro).toMatch(/^\{intro && introFacts \? \(\s*<details className="ui-card p-0 page-open-after group\/intro /);
     expect(intro).toMatch(/<summary[^>]*>\s*<T k="bible\.beforeYouRead" \/>/);
     // Closed until a tap: no `open` on either fold.
     expect(intro).not.toMatch(/<details\b[^>]*\sopen[\s>=]/);

@@ -378,21 +378,25 @@ describe("the material", () => {
   });
 
   it("is built on the page's tokens, so every palette carries it", () => {
-    for (const sel of [".ui-group", ".set-plate", ".set-track", ".set-switch", ".set-well"]) {
+    for (const sel of [".set-plate", ".set-track", ".set-switch", ".set-well"]) {
       const body = Object.values(decls(sel)).join(";");
       expect(body, sel).toMatch(/var\(--color-(night|paper)/);
       expect(body, sel).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     }
   });
 
-  it("lights nothing on Parchment, and gives True black a hairline", () => {
+  it("stands on the look's own card, the same in every look", () => {
+    const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
+    expect(pieces).toMatch(/\n \.ui-card,\n \.ui-group \{[^}]*background: var\(--card\);/);
+    expect(RULES.filter(([sel]) => sel.includes(".ui-group"))).toEqual([]);
+  });
+
+  it("lights nothing on Parchment", () => {
     for (const sel of [".set-mode-swatch"]) {
       const shadow = decls(`html[data-reading-mode="parchment"] ${sel}`)["box-shadow"];
       expect(shadow, sel).toBeDefined();
       expect(shadow, sel).not.toMatch(/rgb\(255 255 255/);
     }
-    expect(decls('html[data-reading-mode="parchment"] .ui-group').background).toMatch(/#f9f3e5/);
-    expect(decls('html[data-reading-mode="black"] .ui-group')["box-shadow"]).toBe("inset 0 0 0 1px rgb(255 255 255 / 0.1)");
   });
 
   it("opens still: every transition waits for the screen to be up, and each has its escape", () => {
