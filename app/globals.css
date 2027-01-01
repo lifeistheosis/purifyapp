@@ -599,6 +599,76 @@ html.is-native.has-now-playing .over-player {
 :where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player-pill {
  transition: none;
 }
+/* What the card stands on (2.1, N38: a heading's words showed in the gap between the bar and the tabs). The tabs'
+   own ground goes up behind the card to its middle, where it is gone: no line of it, and nothing over the page above.
+   It is the card's alone: as the card draws in to its pill and the tabs go, it goes with them, and with a computer's
+   bar, which stands by itself in a corner of the window, it is not drawn. */
+.mini-player-seat {
+ position: absolute;
+ inset-inline: 0;
+ bottom: 0;
+ height: calc(1.75rem + env(safe-area-inset-bottom) + 0.375rem);
+ background-image: linear-gradient(to top, var(--color-night) calc(env(safe-area-inset-bottom) + 0.375rem), transparent);
+ pointer-events: none;
+ transition: opacity var(--reader-turn) var(--reader-away-ease);
+}
+html.is-native .mini-player-seat {
+ bottom: -8px;
+ height: calc(1.75rem + 8px);
+ background-image: linear-gradient(to top, var(--color-night) 8px, transparent);
+}
+[data-mini-player][data-drawn] .mini-player-seat {
+ opacity: 0;
+ transition: opacity calc(var(--reader-turn) * 0.43) var(--reader-away-ease);
+}
+@media (min-width: 768px) {
+ html:not(.is-native) .mini-player-seat {
+  display: none;
+ }
+}
+/* The bar comes as a toast does, a short rise, and goes the same way (.gone-softly). */
+.mini-player-comes {
+ animation: undo-in 240ms var(--ease-house) backwards;
+}
+.mini-player-seat-comes {
+ animation: seat-in 240ms var(--ease-house) backwards;
+}
+@keyframes seat-in {
+ from { opacity: 0; }
+}
+:where([data-motion="reduce"]) .mini-player-seat,
+:where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player-seat {
+ transition: none;
+}
+:where([data-motion="reduce"]) .mini-player-comes,
+:where([data-motion="reduce"]) .mini-player-seat-comes {
+ animation: none;
+}
+
+/* What floats goes as gently as it came (2.1, N38; lib/ui/goesSoftly.ts): the copy left where it stood, which the
+   script sinks and fades. Nothing in it begins again, and it has no name of its own in a page switch. */
+.gone-softly {
+ position: fixed;
+ pointer-events: none;
+}
+.gone-softly *,
+.gone-softly *::before,
+.gone-softly *::after {
+ animation: none !important;
+ transition: none !important;
+ view-transition-name: none !important;
+}
+/* A post's menu, and a photo over the page: each was there in one frame. */
+.menu-comes {
+ animation: press-pill-in 160ms var(--ease-house) backwards;
+}
+.photo-comes {
+ animation: seat-in 200ms var(--ease-house) backwards;
+}
+:where([data-motion="reduce"]) .menu-comes,
+:where([data-motion="reduce"]) .photo-comes {
+ animation: none;
+}
 
 /* The cover's ring, lit while it plays: white with a soft white glow (the
    owner, 2026-10-28: the accent is a glowing white). On Parchment, where

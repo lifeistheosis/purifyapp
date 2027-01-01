@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 
 /**
  * The ⋯ menu on a post and on a profile.
@@ -70,6 +71,7 @@ export function ActionMenu({
   const [place, setPlace] = useState<Place | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const listHere = useGoesSoftly(listRef);
   const listId = useId();
 
   // Where the list goes: under the button, or above it near the bottom of
@@ -158,13 +160,13 @@ export function ActionMenu({
       {open && place && typeof document !== "undefined"
         ? createPortal(
             <div
-              ref={listRef}
+              ref={listHere}
               id={listId}
               role="menu"
               aria-label={label}
               tabIndex={-1}
               onKeyDown={onKeyDown}
-              className="fixed z-[95] min-w-[11rem] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-2xl"
+              className="menu-comes fixed z-[95] min-w-[11rem] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-2xl"
               style={place}
             >
               {items.map((item) => (

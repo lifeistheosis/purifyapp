@@ -12,6 +12,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | N2 | While a chapter is read aloud its name comes up between the way back and the dots, and it stood in a row of 52px while they stand in one of 64 and 2px more. | The name stands in the same row: its middle is at 79.9 with theirs, where it was at 72. | `lib/ui/__tests__/topPlates.test.ts`, `lib/bible/__tests__/dockNamesWhole.test.ts` | His iPhone. Seen in English and Arabic (`walks/n2.mjs`, `frames/n2-before-after.webp`). |
 | N1 | An iPhone can leave the page moved after its keyboard goes, with a gap above what is pinned to the top: a fault of iOS 26 that Apple's developers report (forums 797097 and 800125). | When the keyboard has gone, the page is asked to stand where it is again: one pixel, and back. | `lib/ui/__tests__/keyboardFlag.test.ts` | **The gap itself.** It could not be brought about here: the bar stands at the top in every state tried, in both engines (`walks/n1.mjs`, `walks/wkbar.mjs`). The cause is read from the reports, not seen, so this one is only proved on his iPhone. |
 | N22 | The bars waited for 84px of scroll and then left by themselves in 560 ms; going up they came back after 32px with a fifth of the way in one frame: two switches, neither of them the finger. | They go with the finger, at one pace both ways, and finish at the nearer end. What cannot be drawn half way (the player's card, the reader's pill and round buttons) turns by itself past the middle. | `lib/ui/__tests__/followFinger.test.ts`, `lib/ui/__tests__/onTabBar.test.ts` | The pace under his own thumb, on his Android and on an iPhone. |
+| N38 | What floats came with a short rise and left in one frame: what React takes off the page is off it at once. And nothing stood between the player's bar and the tabs, so the page's words showed there. | It leaves a still copy of itself, which sinks a little and fades in 160 ms, as a toast does; the thing itself is closed from the first moment. The tabs' own ground goes up behind the card. | `lib/ui/__tests__/goesSoftly.test.ts` | How it feels on his phone. |
 
 `frames/` has the pictures, `walks/` the scripts that took them.
 
@@ -42,9 +43,10 @@ They set out after 12 to 15px down and 30 up, are there after about 75px more, t
 - Between the card and the tab bar a gap opens as they go, 8px to 38, since the card stops over the foot and the tab bar goes past it: the page's words pass there for that moment.
 - `frames/n22-before-after-light.webp`: the same thumb, the app before this over the first try, five stops down and four up. `frames/n22-john-arabic-rose.webp`: John 1, Arabic at 360 wide, the rose look.
 
-## Shown first, not in yet
+## N38, what floats
 
-**N38, what floats.** The sheets come in 255 to 305 ms and go in 280 to 320, no frame more than a sixth: nothing to mend there. What cut was smaller: the player's bar, the Copy pill, a post's menu and its tray, the tools over chosen words, the readings' bar and a photo over the page each left in one frame. They go in 160 ms now, as a toast does, and the player's bar and a post's menu come with a short rise.
+The sheets come in 255 to 305 ms and go in 280 to 320, no frame more than a sixth: nothing to mend there. What cut was smaller, and each was looked at going, held at four moments, in dark and in Light (`walks/goes.mjs`): the player's bar at Stop, the Copy pill, a post's menu, the candle's tray, the tools over chosen words, the readings' bar. A review's photo in the shop was looked at in dark. The player's bar, a post's menu and the photo come softly too.
 
+- A card that stood on nearly all of its ground with a blur behind it (the tools over chosen words) goes on its whole ground: what fades has no blur, and the page's words would show through it at once.
 - **The gap under the player's bar:** the tabs' own ground goes up behind the card to its middle, so no words show in it. Only behind the card: as the card draws in to its pill, it goes.
-- `frames/n38-gap-before-after.webp`, and `frames/n38-goes.webp`: the bar going, then a menu coming and going.
+- `frames/n38-gap-before-after.webp`; `frames/n38-goes.webp`: the bar going, then, in Light, a menu coming and going, and the tools over chosen words.

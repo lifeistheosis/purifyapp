@@ -19,6 +19,7 @@ import { MARK_HOST, MARK_TEXT, lineBoxes, measureWords, offsetIn, wordAt, type B
 import { parsePlace, readAt, writeAt, type MarkPlace } from "@/lib/marks/place";
 import { shareLink } from "@/lib/site";
 import { copyText } from "@/lib/ui/copyText";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
 import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
@@ -446,6 +447,7 @@ export function SelectionTools() {
 
   // A selection made under where the card will stand is brought up above it.
   const cardRef = useRef<HTMLDivElement>(null);
+  const cardHere = useGoesSoftly(cardRef);
   const liftedFor = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!sel || wide || !boxes.length || gesture.current.drag) return;
@@ -634,7 +636,7 @@ export function SelectionTools() {
             }
           >
             <div
-              ref={cardRef}
+              ref={cardHere}
               role="dialog"
               aria-modal="false"
               aria-label={t("saints.words.tools")}

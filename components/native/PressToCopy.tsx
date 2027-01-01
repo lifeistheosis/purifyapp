@@ -56,6 +56,7 @@ import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { copyText } from "@/lib/ui/copyText";
 import { useEscape } from "@/lib/ui/escape";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
 import { haptic } from "@/lib/ui/motion";
 import { setOverlayOpen } from "@/lib/ui/overlay";
@@ -96,6 +97,7 @@ export function PressToCopy() {
   /** Held in the prayer's own screen (2.1), which scrolls and closes by itself: the pill lies over it and takes no finger. */
   const [inPrayer, setInPrayer] = useState(false);
   const pill = useRef<HTMLDivElement>(null);
+  const pillHere = useGoesSoftly(pill);
   const held = useRef<HTMLElement | null>(null);
   const openedAt = useRef(0);
   // The finger that opened the pill is still on the glass when it appears,
@@ -302,7 +304,7 @@ export function PressToCopy() {
             because it holds seven things; this holds Copy, and on the
             library's pages Quote in journal beside it. */}
         <div
-          ref={pill}
+          ref={pillHere}
           data-press-pill=""
           className={
             "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-night font-sans text-detail font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-colors duration-150 " +

@@ -75,6 +75,7 @@ import { noteCarryFrom } from "@/lib/player/carry";
 import { EVERYTHING, hostsEverything, playsOnPage, usePagePlayer } from "@/lib/player/pagePlayer";
 import { openNowPlaying, useNowPlayingSheet } from "@/lib/player/sheet";
 import { pause, play, unload, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 import { noteFootMoved, watchScrollAway } from "@/lib/ui/scrollAway";
 import { cn } from "@/lib/cn";
 
@@ -265,6 +266,14 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
   const shellRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
+  // It rises in as it comes, and goes as gently (N38: the wind's own bar was there, and not there, in one frame).
+  // Only as it comes: the reader's page sets it aside and brings it back in a move of its own.
+  const [coming, setComing] = useState(true);
+  useEffect(() => {
+    const id = window.setTimeout(() => setComing(false), COMING_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+  const shellHere = useGoesSoftly(shellRef);
 
   // The floating reader elements (MobileChapterPill, MobileVerseToolbar,
   // MobileWorkPill) sit a fixed distance above the tab bar, which is 0 on the
@@ -343,7 +352,7 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
 
   return (
     <div
-      ref={shellRef}
+      ref={shellHere}
       // z-55 keeps it above the tab bar (z-50) so it is never covered, and
       // `now-playing-lift` moves it ABOVE the bar inside the native shell
       // (globals.css): both pinned to bottom-0 once hid the whole tab bar for
@@ -362,7 +371,9 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
       data-under-sheet={under ? "" : undefined}
       aria-hidden={under || undefined}
     >
-      <div className="mx-auto max-w-md">
+      {/* What the card stands on: the page's words never run through the gap under it (N38). */}
+      <div aria-hidden className={cn("mini-player-seat", coming && "mini-player-seat-comes")} />
+      <div className={cn("relative mx-auto max-w-md", coming && "mini-player-comes")}>
         {/* The box, with no ground of its own: the card's ground, the card
             and the pill on its own ground stand at its foot (app/globals.css,
             "The card and its pill are one surface to the eye"). */}
@@ -388,6 +399,9 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
     </div>
   );
 }
+
+/** How long the bar takes to come (app/globals.css, .mini-player-comes), and a little over. */
+const COMING_MS = 320;
 
 /** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
 const MINI_PLAYER_GROUND = "bg-night-soft shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.06]";

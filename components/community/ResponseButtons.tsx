@@ -19,6 +19,7 @@ import {
   type ResponseKind,
   type TrayPlace,
 } from "@/lib/community/responses";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 import { visibleBand } from "@/lib/ui/readingPlace";
 
 /**
@@ -98,6 +99,7 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
   const [pending, setPending] = useState(0);
   const candleRef = useRef<HTMLButtonElement | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
+  const trayHere = useGoesSoftly(trayRef);
   // Opened with Enter or Space: focus goes into the tray, and comes back.
   const byKeys = useRef(false);
   const trayId = useId();
@@ -232,7 +234,7 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
       {tray && typeof document !== "undefined"
         ? createPortal(
             <div
-              ref={trayRef}
+              ref={trayHere}
               id={trayId}
               role={choosing ? "group" : "alert"}
               aria-label={choosing ? t("community.respond") : undefined}

@@ -8,6 +8,8 @@
 
 import { useEffect, useLayoutEffect } from "react";
 
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
+
 // On the server there is no page to mark, and useLayoutEffect only warns.
 const useMarkEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -31,8 +33,10 @@ export function FlowBarShell({ children }: { children: React.ReactNode }) {
     root.classList.add("has-readings-flow");
     return () => root.classList.remove("has-readings-flow");
   }, []);
+  const here = useGoesSoftly<HTMLDivElement>();
   return (
     <div
+      ref={here}
       className="now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-4"
       style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
       // What stands at the foot of the screen (lib/ui/readingPlace.ts).

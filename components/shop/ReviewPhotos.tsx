@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { Close } from "@/components/ui/icons/Close";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 
@@ -64,6 +65,7 @@ function PhotoLightbox({
   const { t } = useTranslate();
   const many = photos.length > 1;
   const touchX = useRef<number | null>(null);
+  const here = useGoesSoftly<HTMLDivElement>();
 
   const step = useCallback(
     (delta: number) => {
@@ -89,10 +91,11 @@ function PhotoLightbox({
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
+      ref={here}
       role="dialog"
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${photos.length}`}
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-night/95 backdrop-blur-sm"
+      className="photo-comes fixed inset-0 z-[110] flex items-center justify-center bg-night/95 backdrop-blur-sm"
       onTouchStart={(e) => {
         touchX.current = e.touches[0]?.clientX ?? null;
       }}
