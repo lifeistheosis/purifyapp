@@ -45,10 +45,10 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 19 | No grey box on a press | Updates, the fixes | Now |
 | 22 | The bars follow the finger, both ways | Updates, the fixes | Yes from the Overseer, January 1, with three changes: nothing stands half made under a thumb that stops (the player's card, the reader's pill, the top bar's words) |
 | 38 | What floats comes and goes smoothly | Updates, the fixes | Yes from the Overseer, January 1: going in |
-| 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Now |
+| 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Both in the app's code, January 1. N1 is mended where the keyboard leaves the page a little low; only an iPhone can prove it |
 | 3 | A chapter opens without moving | Updates, the fixes | In the app's code, January 1 |
 | 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | In the app's code, January 1 |
-| 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | The cause is proved in the iPhone's engine, and mended: going in |
+| 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | In the app's code, January 1, seen in the iPhone's engine before and after |
 | 20 | No floating link on a long press | Updates, the fixes | In the app's code, January 1 |
 | 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved before April |
 | 73 | A store rating, asked at a good moment | Updates, the fixes | After the fixes |
@@ -84,7 +84,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
 | 81 | Report a translation, on the website alone | Admin | Planned on one page (`admin/report-a-translation.md`): asked (`report-translation`) |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
-| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). The missing icons now, then the way through all of them |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Three saints of January are mended for the website's next push (`saints/patches.md`). Now old icons whose rights are clear for 26 saints, shown to him first; then the 65 without one, then the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | After 80 | Ask |
