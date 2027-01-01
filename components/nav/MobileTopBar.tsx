@@ -18,6 +18,7 @@ import { WebOnly } from "@/components/platform/PlatformGate";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
+import { followIds } from "@/lib/ui/followIds";
 import { topInset } from "@/lib/ui/rootMargin";
 
 /**
@@ -166,7 +167,8 @@ export function MobileTopBar({
   // The title arrives when the page's heading has gone up under the bar. One
   // observer, which only speaks when the heading crosses the bar's foot, and
   // an attribute on the bar: no React state and no work while scrolling.
-  // Looked up again on a new address, whose page has a heading of its own.
+  // Looked up again on a new address, whose page has a heading of its own,
+  // and when the page draws its heading anew.
   //
   // A bar over a picture (`overlay`) keeps two marks (build 90 note 3). Its
   // ground turns solid (data-solid) as soon as the head's first words reach
@@ -180,53 +182,54 @@ export function MobileTopBar({
   useEffect(() => {
     const bar = barRef.current;
     if (!revealTitleOn || !bar) return;
-    const heading = document.getElementById(revealTitleOn);
-    const clear = overlay;
-    const first = clear ? (solidFrom ? document.getElementById(solidFrom) : null) ?? heading : null;
     const mark = (name: string, on: boolean) => (on ? bar.setAttribute(name, "") : bar.removeAttribute(name));
-    if (!heading || typeof IntersectionObserver === "undefined") {
-      // Nothing to wait for: the bar keeps its title, solid.
-      mark("data-revealed", true);
-      mark("data-solid", true);
-      return;
-    }
-    const foot = () => bar.offsetHeight;
-    // Where the page is now (a page come back to may be scrolled), before
-    // the observers' first word arrives a frame later.
-    let gone = heading.getBoundingClientRect().bottom <= foot() + 1;
-    let reached = first ? first.getBoundingClientRect().top < foot() : true;
-    mark("data-revealed", gone);
-    mark("data-solid", gone || reached);
-    const margin = { rootMargin: topInset(foot()) };
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        const top = entry.rootBounds?.top ?? 0;
-        gone = !entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1;
-        mark("data-revealed", gone);
-        mark("data-solid", gone || reached);
-      },
-      { ...margin, threshold: 0 },
-    );
-    io.observe(heading);
-    // The first words: wholly below the bar's foot, the bar stays clear; any
-    // of them under it, solid. Asked again at each quarter of the line, so a
-    // line that slips under by a fraction of a pixel (a Theology path's
-    // kicker, at 50.8px under a 51px bar) is caught as it goes on.
-    const firstIo = first
-      ? new IntersectionObserver(
-          ([entry]) => {
-            const top = entry.rootBounds?.top ?? 0;
-            reached = entry.boundingClientRect.top < top;
-            mark("data-solid", gone || reached);
-          },
-          { ...margin, threshold: [0, 0.25, 0.5, 0.75, 1] },
-        )
-      : null;
-    if (first && firstIo) firstIo.observe(first);
-    return () => {
-      io.disconnect();
-      firstIo?.disconnect();
-    };
+    // The title that stands on the page now: words that come late bring another (lib/ui/followIds.ts).
+    return followIds([revealTitleOn, solidFrom], ([heading, firstWords]) => {
+      const first = overlay ? firstWords ?? heading : null;
+      if (!heading || typeof IntersectionObserver === "undefined") {
+        // Nothing to wait for: the bar keeps its title, solid.
+        mark("data-revealed", true);
+        mark("data-solid", true);
+        return () => {};
+      }
+      const foot = () => bar.offsetHeight;
+      // Where the page is now (a page come back to may be scrolled), before
+      // the observers' first word arrives a frame later.
+      let gone = heading.getBoundingClientRect().bottom <= foot() + 1;
+      let reached = first ? first.getBoundingClientRect().top < foot() : true;
+      mark("data-revealed", gone);
+      mark("data-solid", gone || reached);
+      const margin = { rootMargin: topInset(foot()) };
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          const top = entry.rootBounds?.top ?? 0;
+          gone = !entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1;
+          mark("data-revealed", gone);
+          mark("data-solid", gone || reached);
+        },
+        { ...margin, threshold: 0 },
+      );
+      io.observe(heading);
+      // The first words: wholly below the bar's foot, the bar stays clear; any
+      // of them under it, solid. Asked again at each quarter of the line, so a
+      // line that slips under by a fraction of a pixel (a Theology path's
+      // kicker, at 50.8px under a 51px bar) is caught as it goes on.
+      const firstIo = first
+        ? new IntersectionObserver(
+            ([entry]) => {
+              const top = entry.rootBounds?.top ?? 0;
+              reached = entry.boundingClientRect.top < top;
+              mark("data-solid", gone || reached);
+            },
+            { ...margin, threshold: [0, 0.25, 0.5, 0.75, 1] },
+          )
+        : null;
+      if (first && firstIo) firstIo.observe(first);
+      return () => {
+        io.disconnect();
+        firstIo?.disconnect();
+      };
+    });
   }, [revealTitleOn, solidFrom, overlay, pathname]);
 
   const brandControl =
