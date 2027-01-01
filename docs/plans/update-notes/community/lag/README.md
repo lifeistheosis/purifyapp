@@ -13,6 +13,8 @@ His words: "full community section revamp. a cleaner, less laggy, minimal design
 
 Measured on the app's own export at his phone's size, touched by a finger, with the processor slowed six times, in a Community of fifty posts by made-up people. The server answers 0.2 to 0.25 seconds late, as over a fair connection. Each figure is the middle of three runs, and in the tables of the patches of up to eleven. The machine itself is twice as fast at one hour as at another, so a before and an after are always taken in turn, and figures of two different tables are not to be held against each other.
 
+**Figures of a scroll taken before 20:00 UTC on January 1 read too heavy.** The measuring tool (Playwright) puts a touch listener of its own on the page, and with it every scroll runs on the page's own thread. On a phone it does not: the app has no listener of that kind itself (looked at on Community, Saints and Discover). A before against an after, measured the same way, still holds, though a gain can look smaller in it than it is. Here it touched one figure alone, the quick thumb at the end of part 2, and that one is measured again. The sheet pulled down reads the same with it and without. `scripts/slow-phone.mjs` takes the listener away, and so does `measure/open.mjs` now.
+
 ## In one look
 
 | What he feels | Why | Before | With its mend |
@@ -24,7 +26,7 @@ Measured on the app's own export at his phone's size, touched by a finger, with 
 | An open sheet is heavy, and so is pulling it down | The banner never stops drifting, above a page that is blurred. So the whole screen is drawn again sixty times a second, for as long as the sheet is open | Of every 1,000 ms, 575 go into drawing. Pulled: 643 | 0. Pulled: 159. **With the drawing** |
 | Two looks cannot be compared | The choices stand two to five screens under the card they change | At no choice is one pixel of the card in sight | Its top stays in sight the whole time. **With the drawing** |
 
-**What does not cost.** The frames, the pictures, the icons and the shadow. Without them nothing opens sooner. Nor does the candle, the one frame that moves.
+**What does not cost.** The frames, the pictures, the icons and the shadow. Without them nothing opens sooner. Only under a quick thumb do the pictures cost: the end of part 2. Nor does the candle, the one frame that moves.
 
 ## 1. A member's sheet (N47)
 
@@ -104,7 +106,21 @@ A like, a letter, the replies and the other tabs are as quick as they were, or a
 
 **No look changed.** 36 pictures of Community before and after, at 434 and 390 wide and in Arabic: 24 the same to the pixel. The twelve others stand further down, where posts are laid out at another moment: the same posts looked at by their number are the same to the pixel, 14 of 14. A member's sheet and five places of the editor, at rest: the same, but for at most 113 points of four million by a shade no eye sees.
 
-**Wrong in this paper until tonight.** It said that a quick thumb would find more pictures ready if the posts were laid out ahead. Tried in the app itself, it does not: 130, 122, 130 and 129 of 158 pictures in time as it is, 128, 139, 128 and 130 laid out ahead. So no patch does it.
+**What a quick thumb waits for: the faces.** Six throws, about eleven posts far, 158 pictures due. Five runs each, in turn, with the tool's listener away and each post given a face of its own that comes 0.15 seconds late:
+
+| | Pictures in time, of 158 | Missed, by Chrome's own count |
+|---|---|---|
+| Before the patches | 112 | 83 |
+| With them | 120 | 76 |
+| With them, the posts laid out ahead as well | 119 | 73 |
+| With them, each face there at once, not faded in | **128** | **57** |
+| With them, no pictures at all | 138 | 37 |
+
+*The last two rows are from a second sitting, in turn with the row "With them", which read 118 and 75 there.*
+
+So the patches do little for a quick thumb, and laying the posts out ahead does nothing more. Each face is loaded as its post comes near, and fades in for 0.32 seconds in the middle of the throw: that is half of what the pictures cost. It is the whole app's way with a picture, so it stands in part 6.
+
+Two things were wrong here before, both of them mine. The first figures had the tool's listener in them. And the made-up fifty are written by eight people, so the first posts had brought every face already: with those eight the patches seemed to help a good deal (110 in time before, 126 with them), and in a Community of many they do not.
 
 **What is quick already:** a tap on a tab, a like, a letter typed, each answered in 0.03 to 0.08 seconds. Three replies open in 0.14.
 
@@ -160,7 +176,7 @@ What changes the look goes in with the pages that are drawn on the design system
 
 ## 5. The patches, for the chat of the fixes
 
-Four go on now, in this order: `step-8`, `step-6`, `step-4`, `tiles`. Later `step-7`, and `step-7-privacy` with it or before it: a test of step 7 fails until the page says it. All six lie on `a3d19f7b4` as they are, in this order and with the page's words first, and so do `../account/read-days.patch` and every other patch that touches the page.
+Four go on now, in this order: `step-8`, `step-6`, `step-4`, `tiles`. Later `step-7`, and `step-7-privacy` with it or before it: a test of step 7 fails until the page says it. All six lie on `c2845eaea` as they are, in this order and with the page's words first, and so do `../account/read-days.patch` and every other patch that touches the page.
 
 | Patch | What it changes | Its tests |
 |---|---|---|
@@ -210,7 +226,7 @@ Walked in the built app: a mute, a sign-out, another account, a day gone by, and
 
 **The apps already out (step 4).** The feed and the replies have one new field, `author_colors`, which they do not read. Over fifty posts there is no other difference in the answer. It is 2 KB longer. No new question to the database, and none for a private profile. A member whose color needs Plus and who shows no mark of it is given no color, and their sheet opens grey as it does today.
 
-**Checked** on `3495c9a47`, which has the same app code, with all six in: types (0 errors), lint on the 38 files, the whole unit suite (20,259 pass, 10 skipped, none failed). The app's export and the website's build are from one commit of the fixes before it, and were walked: the kept posts let go (`letgo.mjs`), Community opened in the eight ways of `kept.mjs`, and the privacy page looked at in both languages at a phone's width.
+**Checked** on `c2845eaea`, which holds the fixes' shared answer (part 6), with all six and `read-days` in: types (0 errors), lint, the whole unit suite (20,379 pass, 10 skipped, none failed). The app's export and the website's build are from an earlier commit (`f944b465d`), and were walked: the kept posts let go (`letgo.mjs`), Community opened in the eight ways of `kept.mjs`, and the privacy page looked at in both languages at a phone's width.
 
 On `25b9d9824`, with step 7 before its two mends: the export and the website walked as written in part 2, and step 4 against the built server, one member with colors, two without. In the app's own walk (`scripts/export-walk.mjs`) every check of Community and its profiles passes (sections 47, 49 and 50), and so do 9, 13, 85 and 88. In section 81 four checks fail, with the patches and without them: they count how the tab bar fades, and since N22 it goes down whole. Not run: the walk's other sections, and the iPhone's export, which shares every line of it.
 
@@ -219,8 +235,8 @@ On `25b9d9824`, with step 7 before its two mends: the export and the website wal
 Found on the way. None of it is Community's alone, so none of it is mended here.
 
 - **In the apps, Export on the page Data saves no file, and says that it did** ("Exported 12 entries."). `components/profile/ProfileData.tsx` makes a download, and neither shell takes one. `components/account/ExportLibrary.tsx` has the way: in the apps it hands its file to the phone's share sheet (`shareFile`). Read in the code of both shells, not tried on a phone. On the website it works.
-- **"Who is this reader?" is asked 25 to 27 times as the app opens,** and "has this reader Plus?" 14 to 16 times. Each part of the app asks for itself, and each waits in line for the one before (`supabase.auth.getUser()`). Where one answer takes 150 ms, the line is over four seconds long: what the reader has is known after 1.55 to 4.25 seconds. With one answer shared for thirty seconds (a trial in the built app): 0.84 to 1.13 seconds, and 40 to 42 questions in all where there were 66.
-  *Where:* `lib/entitlements/client.ts` (4), `lib/sync/` (7), `lib/profile/preferences.ts` (2), `lib/community/social.ts`, `groupAccess.ts`, `blocks.ts`, `PrayerSyncBridge`, `ProfilePrefsBridge`. `lib/supabase/resolveUser.ts` already reads the session without asking, and is the way. *Risk:* small. The server checks every write for itself.
+- **Mended on the branch since January 1 (`ef5ece254`):** "who is this reader?" was asked 25 to 27 times as the app opened, and "has this reader Plus?" 14 to 16 times, each waiting for the one before. What the reader has was known after 1.55 to 4.25 seconds. Now one answer is shared for half a minute (`lib/supabase/askWho.ts`), and by the fixes' own measure it is known after 1.0 second where it was 4.0.
+- **A picture fades in under a moving thumb.** Every face, icon and cover that comes over the network fades in for 0.32 seconds (`lib/ui/useArrivingImage.ts`, `.img-arrive`), also in the middle of a throw, where nobody sees it fade. In Community that costs a quick thumb 10 of 158 pictures, and 18 of the 75 that Chrome counts as missed (part 2). *The way:* while the page is being scrolled, a picture that has come whole is shown at once; at rest it fades in as today. *Risk:* small, since it still never comes in bands. But it is a movement he asked for (build 85, note 52), so he sees it first. Measured in Community alone, with the fade taken away in the built app. No code is written.
 - **Ten rules in `app/globals.css` end in a bare tag after a `:has()`,** such as `html:has(.you-hero) ... [data-tab-actions] > button`, and the same with `h1`, `footer` and `:is(a, button)`; one more asks `:has(.giftbox:not([data-leaving]))`. So one plain box added anywhere makes the browser style 153 parts of the page again. With the buttons and titles named by a mark of their own: 4. It is worth about 13 of the 127 ms a tap on a name takes, and little more: it comes last of the three. `lib/ui/__tests__/cheapHas.test.ts` and `scripts/lib/dear-selectors.mjs` do not know this form yet.
 - **The live feed answers in 0.2 seconds while somebody is using it, and in up to 1.9 after a quiet while** (`FEED_MEMO_MS`, 45 seconds, `lib/community/feedMemo.ts`). If the server hands out the last feed at once and fetches the new one behind it, nobody waits, and the phones already out gain it too. A post taken down has to leave the kept feed in the same moment.
 

@@ -1,0 +1,3 @@
+# Every post with a face of its own, on the build with the patches: as it is, with no fade, with no picture at all.
+cd /home/user/purifyapp/docs/plans/update-notes/community/lag/measure; export APP_TREE=/home/user/walkapp WEB_PORT=3100 TIMES=1 APP_OUT=/home/user/walkapp/out-final; L=/home/user/logs/swipe/faces.txt; : > $L
+A=("own faces" "own faces, no fade" "own faces, no pictures"); for r in 1 2 3 4 5; do for i in 0 1 2; do k=$([ $((r % 2)) = 1 ] && echo $i || echo $((2 - i))); echo "${A[$k]} |$(timeout 90 node swipe.mjs "${A[$k]}" | grep -v "^NOT" | tr '\n' ' ')" >> $L; done; done; echo done >> $L
