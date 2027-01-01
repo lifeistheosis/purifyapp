@@ -150,6 +150,8 @@ export async function openApp(b, to, o = {}) {
   await page.clock.setFixedTime(new Date(now));
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+  // letters: 1.35 is a phone whose letters are set a third larger. The app scales its own letters this way (lib/ui/phoneTextSize.ts), and Capacitor does on Android.
+  if (letters) await ctx.addInitScript((v) => { const set = () => { const h = document.documentElement?.style; h?.setProperty("-webkit-text-size-adjust", `${v * 100}%`); h?.setProperty("--letters", String(v)); }; set(); document.addEventListener("DOMContentLoaded", () => { set(); window.dispatchEvent(new Event("purify:letters")); }); }, letters);
   await go(page, to);
   await page.waitForTimeout(wait);
   await still(page);
