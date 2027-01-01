@@ -1,11 +1,12 @@
 // Icons for somebody who knows them to look at, before a reader sees one: each picture, its name and day, what it is, and
 // a box to tick.
 //
-//   node docs/plans/update-notes/saints/icons-for-a-priest.mjs [--drawings] [<out.pdf>]
+//   node docs/plans/update-notes/saints/icons-for-a-priest.mjs [<out.pdf>]
 //
-// Lay old-icons-nine.patch and new-icons.patch on first (with --drawings, old-icons.patch in place of the first): the
-// pictures, names, days and addresses are read from the app itself, and a picture without its rights on record stops the
-// script. In the look of the other papers for a priest (../prayers/). It holds no name of a reader.
+// The thirteen saints who have no picture yet. Lay new-icons.patch on first: the pictures, names, days and addresses are
+// read from the app itself, and a picture without its rights on record stops the script. The nine and the eight of
+// patches.md are not here, at Ven's word of January 1, 2027. In the look of the other papers for a priest (../prayers/).
+// It holds no name of a reader.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,23 +16,10 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../../..");
-const args = process.argv.slice(2);
-const DRAWINGS = args.includes("--drawings");
 
 /* ---------- What each is: [slug, when and where, how we know who it is] ---------- */
 
 const GROUPS = [
-  {
-    name: "Icons, and the wall of a church",
-    say: "Each is a part of the painting named under it.",
-    rows: [
-      ["peter-of-moscow", "Icon, 1497. Kirillo-Belozersky Monastery.", "His name is on it in red, partly worn away."],
-      ["stephen-the-protomartyr", "Wall painting, about 1192. Panagia tou Arakos, Lagoudera, Cyprus.", "His name is on the wall in Greek."],
-      ["prophet-micah", "Icon, 1497. Kirillo-Belozersky Monastery.", "His own words are on the scroll: “And thou, Bethlehem”."],
-      ["prophet-samuel", "Icon, 1497. Kirillo-Belozersky Monastery.", "His name is on it in red."],
-      ["alexander-of-svir", "Icon, 1785 to 1799. Finnish National Gallery.", "The Holy Trinity comes to him in the forest. The lines above name him."],
-    ],
-  },
   {
     name: "From the walls of two churches",
     say: "Gračanica Monastery, about 1321, and St. George’s at Staro Nagoričane, about 1317. Each is a part of the painting. Photographs by Branko Jovanović for the BLAGO Fund, CC BY 4.0.",
@@ -45,21 +33,9 @@ const GROUPS = [
     ],
   },
   {
-    name: "From the calendar of the Emperor Basil II",
-    say: "Small pictures painted in Constantinople about the year 985. The book is in the Vatican Library. These are from the printed copy of 1907, which gives them in one brown.",
-    rows: [
-      ["symeon-the-stylite", "Page 2.", "Named at the head of the page."],
-      ["alypius-the-stylite", "Page 208.", "Named at the head of the page."],
-      ["daniel-the-stylite", "Page 237.", "Named at the head of the page."],
-      ["theodore-i-of-constantinople", "Page 277.", "The page says which Theodore: keeper of the vessels of the Great Church, made patriarch when Constantine had died."],
-      ["antony-kauleas-of-constantinople", "Page 393.", "The page names him Antony, called Kauleas."],
-    ],
-  },
-  {
     name: "From the painters’ pattern book",
-    say: "Drawings that Russian icon painters worked from, made about the year 1600 and printed in Moscow in 1869: the Stroganov pattern book. Each saint is named above his drawing. Nothing is redrawn. Each stands only until a painted icon is free to use.",
+    say: "Drawings that Russian icon painters worked from, made about the year 1600 and printed in Moscow in 1869: the Stroganov pattern book. Each saint is named above the drawing. Nothing is redrawn. Each stands only until a painted icon is free to use.",
     rows: [
-      ["euplus-of-catania", "", "Drawn as a deacon."],
       ["nicander-and-hermas", "", "Nicander the bishop at the right, Hermas the priest at the left."],
       ["lazarus-of-galesion", "", ""],
       ["irenarchus-and-the-seven-women", "", "Drawn alone, without the seven women."],
@@ -67,38 +43,30 @@ const GROUPS = [
       ["macrina-the-younger", "", "The book draws no halo on this page."],
     ],
   },
-];
-if (DRAWINGS) {
-  GROUPS.push({
-    name: "From the same pattern book",
-    say: "These eight saints have a painted icon in the app today. Would the drawing be better until an old painted one is found?",
+  {
+    name: "From the calendar of the Emperor Basil II",
+    say: "Small pictures painted in Constantinople about the year 985. The book is in the Vatican Library. These are from the printed copy of 1907, which gives them in one brown.",
     rows: [
-      ["lawrence-the-archdeacon", "", ""],
-      ["basil-the-blessed", "", "Without clothes, as he went in every season."],
-      ["dalmatus-of-constantinople", "", "Isaac at the left, Faustus in the middle, Dalmatus at the right."],
-      ["dometius-the-persian", "", ""],
-      ["aemilian-of-cyzicus", "", ""],
-      ["myron-of-cyzicus", "", ""],
-      ["andrew-stratelates", "", ""],
-      ["adrian-and-natalia", "", ""],
+      ["theodore-i-of-constantinople", "Page 277.", "The page says which Theodore: keeper of the vessels of the Great Church, made patriarch when Constantine had died."],
+      ["antony-kauleas-of-constantinople", "Page 393.", "The page names him Antony, called Kauleas."],
     ],
-  });
-}
+  },
+];
 
 /* ---------- Names, days and sources are the app's own ---------- */
 
 const saints = Object.fromEntries(JSON.parse(readFileSync(join(ROOT, "data/calendar/profiled-saints.json"), "utf8")).map((s) => [s.slug, s]));
 const rights = readFileSync(join(ROOT, "lib/saints/iconRights.ts"), "utf8");
-const SITES = { "commons.wikimedia.org": "Wikimedia Commons", "www.kansallisgalleria.fi": "Finnish National Gallery", "www.blagofund.org": "BLAGO Fund", "archive.org": "archive.org" };
+const SITES = { "www.blagofund.org": "BLAGO Fund", "archive.org": "archive.org" };
 function held(slug) {
   const s = saints[slug];
-  if (!s?.iconUrl) throw new Error(`${slug}: no picture in the app. Lay the two patches on first.`);
+  if (!s?.iconUrl) throw new Error(`${slug}: no picture in the app. Lay new-icons.patch on first.`);
   const file = s.iconUrl.split("/").at(-1);
   const at = rights.indexOf(`\n  "${file}": {`);
   const row = at < 0 ? "" : rights.slice(at, rights.indexOf("\n  },", at));
   const href = row.match(/evidenceUrl: "([^"]+)"/)?.[1];
   const path = join(ROOT, "public", s.iconUrl);
-  if (!row.includes('status: "verified"') || !href || !existsSync(path)) throw new Error(`${file}: its rights are not on record. Lay the two patches on first.`);
+  if (!row.includes('status: "verified"') || !href || !existsSync(path)) throw new Error(`${file}: its rights are not on record. Lay new-icons.patch on first.`);
   const last = decodeURIComponent(new URL(href).pathname).split("/").at(-1);
   const site = SITES[new URL(href).host];
   const where = site === "archive.org" ? `, ${last.replace(/^n/, "leaf ")}` : site === "BLAGO Fund" ? `, ${last.replace(".html", "")}` : "";
@@ -115,8 +83,7 @@ const item = ([slug, what, known]) => {
   n += 1;
   return `<div class="saint"><div class="pic"><img src="${s.src}" alt=""></div><h3>${n}. ${esc(s.name)}</h3><p>${[`${s.day}.`, what, known].filter(Boolean).map(esc).join(" ")}</p><p class="src"><a href="${esc(s.href)}">${esc(s.site)}</a></p><div class="answer">${box("Yes")}${box("No")}<span class="rule"></span></div></div>`;
 };
-const sections = GROUPS.map((g) => `<section><h2>${esc(g.name)}</h2><p class="say">${esc(g.say)}</p><div class="grid${g.rows.length > 6 ? " four" : ""}">${g.rows.map(item).join("")}</div></section>`);
-const WORDS = { 22: "Twenty-two", 30: "Thirty" };
+const sections = GROUPS.map((g) => `<section><h2>${esc(g.name)}</h2><p class="say">${esc(g.say)}</p><div class="grid${g.rows.length < 3 ? " two" : ""}">${g.rows.map(item).join("")}</div></section>`);
 
 const CROSS = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 176">${readFileSync(join(ROOT, "components/ui/PurifyMark.tsx"), "utf8").match(/<rect[^>]*\/>/g).join("").replace(/\s+/g, " ")}</svg>`)}`;
 const face = (file) => `data:font/woff2;base64,${readFileSync(join(ROOT, "app/fonts/google", file)).toString("base64")}`;
@@ -136,10 +103,10 @@ section + section { break-before: page; }
 h2 { font-size: 12.5pt; line-height: 1.2; font-weight: 700; }
 .say { font-size: 9.6pt; margin-block-start: 0.6mm; max-width: 176mm; text-wrap: pretty; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm 7mm; margin-block-start: 4mm; }
-.pic { height: 75mm; display: flex; align-items: flex-end; }
+.pic { height: 72mm; display: flex; align-items: flex-end; }
 .pic img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 2mm; }
-.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6mm 5mm; }
-.four .pic { height: 78mm; }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.two .pic { height: 104mm; }
 h3 { font-size: 10.4pt; line-height: 1.22; font-weight: 700; margin-block-start: 1.8mm; text-wrap: balance; }
 .saint > p { margin-block-start: 0.5mm; text-wrap: pretty; }
 .saint > .src { font-size: 7.4pt; color: #444; margin-block-start: 0.4mm; overflow-wrap: anywhere; }
@@ -151,15 +118,16 @@ a { color: inherit; text-decoration: underline; text-decoration-color: #aaa; tex
 `;
 
 const count = GROUPS.reduce((k, g) => k + g.rows.length, 0);
-const title = `${WORDS[count] ?? count} icons for the saints’ pages`;
+if (count !== 13) throw new Error(`${count} icons, and the title says thirteen.`);
+const title = "Thirteen icons for the saints’ pages";
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${CSS}</style></head><body>
 <header><span class="mark"></span><h1>${title}</h1>
-<p>For the app Purify. No reader sees one of them before this look. Is each the right saint, and may it stand as the icon on that saint’s page? The line is for a word, where you would change something.</p></header>
+<p>For the app Purify, where these saints have no picture yet. No reader sees one before this look. Is each the right saint, and may it stand as the icon on that saint’s page? The line is for a word, where you would change something.</p></header>
 ${sections.join("\n")}
 </body></html>`;
 
-const out = resolve(args.find((a) => !a.startsWith("--")) ?? join(HERE, "icons-for-a-priest.pdf"));
+const out = resolve(process.argv[2] ?? join(HERE, "icons-for-a-priest.pdf"));
 const file = join(tmpdir(), `icons-for-a-priest-${process.pid}.html`);
 writeFileSync(file, html);
 const { chromium } = createRequire(import.meta.url)("playwright");
