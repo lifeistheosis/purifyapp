@@ -6,7 +6,7 @@ For Ven, to pick in January. Posts, January 1, 2027. Nothing here is built, post
 
 **The risk is 2.1's day.** The apps can get this only inside 2.1, which waits until every note is in. To meet Lent, 2.1 must go to the stores by March 5. The website does not wait: joining opens there on February 21 either way.
 
-**Why this one.** The Church reads all four Gospels in Holy Week's first three days. Few parishes can, so some priests begin weeks earlier and ask their people to follow at home. A newcomer understands it at once, any Bible will do, and Heart has already read all 89 chapters.
+**Why this one.** The Church reads all four Gospels in Holy Week's first three days. Few parishes can, so Russian ones begin in Lent's fifth or sixth week, and one priest suggests that people follow along at home. A newcomer understands it at once, any Bible will do, and Heart has already read all 89 chapters.
 
 ## The days
 
@@ -21,7 +21,7 @@ Your dates are right, and the same on both calendars. Only fixed feasts differ: 
 ## Why they come back each day
 
 - **It is short, and it ends.** It can be heard on the road, with the phone locked.
-- **Everyone is on the same day,** whoever joined when. The app, the posts and a parish's sheet all say "Day 12 of 40".
+- **Everyone is on the same day,** whoever joined when. The app, the posts and a parish's sheet all count the same "Day 12".
 - **It stands where they already look:** under the day's fast on Today, and on the home screen.
 - **A missed day waits.** Nothing is counted against anyone, and nobody is asked how they fasted.
 

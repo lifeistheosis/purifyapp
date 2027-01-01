@@ -7,6 +7,7 @@ Posts, January 1, 2027. What was found, how it was checked, and what it leaves f
 | `great-lent.md` | N76: one plan for Great Lent, on one page |
 | `forty-days.md`, `forty-days.mjs` | The chapters of each of the forty days, and the script that laid them out |
 | `parish-kit.md` | N74: the parish kit, on one page |
+| `sheet.png`, `sheet.mjs` | The draft of the parish's sheet, and the script that draws it from the forty days |
 
 ## The dates, and how they were checked
 
@@ -46,13 +47,39 @@ All 89 Gospel chapters answer at Purify's own address for the recordings (asked 
 ## That the Church reads all four Gospels in Holy Week
 
 - The Orthodox Church in America, [Holy Week](https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/holy-week): they are appointed for the Hours of its first three days, up to the Passion in each; where a parish cannot, one whole Gospel is sometimes read before Holy Thursday, at home or together.
-- A Russian parish's page by a protopresbyter, [Reading the Four Gospels in Holy Week or the end of Great Lent](https://orthodox.net/greatlent/gospels-reading-lectionay-holy-week-great-lent.html): parishes begin in the fifth or sixth week, and he invites the people to follow the same chapters. So a priest's own list of the Gospels for Lent exists already, in the order Matthew, Mark, Luke, John.
+- A Russian parish's page by a protopresbyter, [Reading the Four Gospels in Holy Week or the end of Great Lent](https://orthodox.net/greatlent/gospels-reading-lectionay-holy-week-great-lent.html): Russian parishes begin in the fifth or sixth week of Lent; his own list has 24 readings over three weeks, in the order Matthew, Mark, Luke, John, and he suggests that lay people follow them too. So a priest's own list of the Gospels exists already.
 
 ## What a parish uses already
 
 - **For Lent:** a calendar of services with the rule of the fast and what to read, as [one parish's for 2024](https://lasvegasorthodox.com/wp-content/uploads/2024/04/St-Paul-Lenten-Guide-2024.pdf); and a priest's own list of the Gospels, above.
 - **For visitors:** the OCA's Diocese of the Midwest, [First Visit](https://domoca.org/files/Parish%20Health/webinar%20files/Session-4-First-Visit-Welcoming-Atmosphere--distributed.pdf): the bulletin, a literature rack, a card with the church's name and address, a booklet. A parish of St. John of Damascus keeps [a welcome card and a visitor's card](https://stjohnd.org/greeters/). The OCA's [I'm New Here](https://www.oca.org/resource-handbook/parishdevelopment/im-new-here): it is the parishioners, not the priest alone, who greet.
 - **Not checked:** what a priest himself says. No priest has been asked; that is the kit's first step.
+
+## The sheet, and why each choice
+
+It is a draft to be looked at, and says so on itself: its address does not exist yet. The script refuses a sheet that runs past the paper, cuts a word, carries a dash or prints on more than one page, on Letter and on A4. Every chapter of the four Gospels stands on it once, in order, each day on its own date (read back on January 1).
+
+- **The parish's name first, ours last and small.** It is the priest's sheet.
+- **Seven weeks of seven days,** the shape of the calendar a parish already hangs up, so a person finds today at once.
+- **The chapters are the largest thing in each day.** They are what one looks for.
+- **The Sundays are named, and no fixed feast is,** so one sheet serves both calendars.
+- **Holy Week has no chapters.** The Church reads then, and the sheet says: come to church.
+- **Black on white, no grey.** A copy of a copy stays sharp.
+- **No picture, no verse, no square code to scan.** Nothing to ask leave for, and nothing to argue over.
+- **DM Sans,** Purify's own letters, and the plan's own name, The Gospels in Lent, as in the app and the posts.
+
+**Not run:** the design kit's check. It measures screens on the app's five palettes, and this is paper.
+
+**The three lines, a draft for his priest:** "This Lent we read the four Gospels together, a little each day, from Clean Monday, March 15, to Friday, April 23. Take a sheet from the table: it gives each day's chapters, for any Bible. If you miss a day, read today's with everyone."
+
+## Two cards for his page, for the Overseer
+
+| | Great Lent 2027 | The parish kit |
+|---|---|---|
+| The sentence | All four Gospels in the forty days, about eleven minutes a day, free for everyone. | One sheet a priest prints for his people, and one honest page for him. |
+| Under More | I recommend yes. It is the Gospels in Lent, your yes of December 24, with the days before and after it, your posts and the dates. The risk: the apps get it only inside 2.1, so 2.1 must go to the stores by March 5. The website opens it on February 21 either way. | I recommend yes, with your own priest the first to have it. Nothing is sold in it, and nobody's name is collected. The risk: a priest may feel that a company is using his parish, and paper cannot be called back. So he reads it first. |
+| The picture | `sheet.png` | `sheet.png` |
+| The choices | Yes, No | Yes, No |
 
 ## Eleven fasting days for Theology and his priest
 
