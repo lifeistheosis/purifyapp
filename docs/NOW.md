@@ -27,7 +27,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 **The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`), its three icons for everyone since 20:27.
 
-**The next push** is whole and proved (`docs/plans/v2.1/desktop/after-january-1/`), and its checker reads it. January 2 at the earliest, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
+**The next push** has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`); one small row joins it first. January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
