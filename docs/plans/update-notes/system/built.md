@@ -55,3 +55,57 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 **Tests:** the ones that held a look's own share of the ink now hold the two voices, through one helper (`lib/looks/__tests__/asWorn.ts`) that reads a look as a page wears it. `premiumPlanCardEarned.test.ts` went with the one rule it held.
 
 **Not looked at:** a phone. `checks/mock.mjs` on the Reading mode page: its rows of small Bible pages did not finish in a quarter of an hour, and step 3 draws them another way, so it is measured then (`seen.mjs` did read its words in all 22). The first week's card as another chat changed it in the last merge went through its own tests and the push guard, not through a new export.
+
+
+## Step 3. The pictures, and a look's sign
+
+**Commit:** 6bb8f656f, and the merge 6f58f9e91 that it was proved on. January 1, 2027.
+
+**What stands now**
+
+- **The flowers stand whole at the end of the page**, in the flow, after the last card: Today, Discover, Prayers, You and the Bible's front, in the apps and on the website. The same sign is under a chapter's name and on the look's tile. Nothing lies under it or over it.
+- **Our own drawings are printed in the look's two colors** in every look with a hue: Today, Discover's doors, the Bible's front, the first week's card. An icon, a painting and a book's cover are never printed. The two colors lie over the drawing as inks (`background-blend-mode`), so an old WebView can do it too.
+- **A look is picked from tiles that are pieces of its own page**, in Settings, the reader's sheet, the Plus sheet and the moment one is earned.
+- The fade at the foot of a page, the room kept for it, and the blur behind a sheet are gone.
+- Groups G of `build.md` is empty; F and H keep two rules each, named there. About 1,400 lines fewer than before.
+- **Ten pictures left the app** (700 KB) and wait in `kept/`, each with its size and its source, for the Vault by way of Posts. One came: Forest's cone, 42 KB.
+
+**Found by looking, and mended before the commit**
+
+| Where | What was wrong |
+|---|---|
+| The website's Today on a phone, in a light look | The picture ended as a dark block with the date on it. The melting was written for the apps alone |
+| Today on a phone on its side, in a light look | The monk without his head |
+| The Bible's front from 600 to 1023 wide, on paper | The picture's dark walls stood as two blocks at the page's edges |
+| The line over the reader's pill ("v 7 of 38") | It stood on the fade that is gone, and the verse showed round its words. It has the pill's own card |
+| The website's Today, and Discover and Prayers on a computer | No flowers at the end |
+| 2026 Christmas, Mosaic, Damask, Stone on a wide screen | The garland was as wide as the screen and so a whole screen high. From 480 wide on, a band runs on at the height it has there |
+| Holy Mountain on a wide screen | The monastery's tower cut off. It stays within 560 and whole |
+| Any page with the line at its end, on a computer with a scrollbar | It slid 8 pixels sideways. The line has no width of its own now |
+| Discover in every look, on a slow phone | It opened later than before: 26 frames lost against 12. Each drawing was cut out as a mask of its own. Laid as inks it is the same picture (27 screens side by side: a third of one step of 255 apart) and as quick as before |
+| Damask | Its rings did not meet where the band repeats. The drawing is eight rings wide |
+
+**How it was proved**
+
+| Looked at | Result |
+|---|---|
+| Types, lint, the whole unit suite on the commit's own tree | 0 errors, 0 findings, 20,273 passed, 10 skipped as before, none failed |
+| The app's export and the website's build, one after the other | Both build |
+| Today's first screen and its two bars in the grey looks: morning, evening, January 6, Arabic, large letters (`same.mjs`) | 11 of 11 the same, to the pixel |
+| The website's front page, 4 widths, no look and Roses (`front.mjs`) | 8 of 8 the same |
+| Every word on the 13 screens and on 30 more addresses, in 22 looks (`checks/seen.mjs`) | The words in the fade are gone with the fade: 176 weak ones on a psalm, the prayers and the rope are 0. What is left was so before: three books' covers and Candlelight's "Prayers" in the top bar, both in `left.md`. One verse number counted low because the bar cuts it in half at that scroll |
+| `checks/mock.mjs` on 13 screens in 22 looks, the Reading mode page for the first time | 0 faults on twelve. Community has its two old ones, which wait for step 5 |
+| By eye: the end of Today, Prayers, You and the Bible in 8 looks; the tiles in Settings, the reader's sheet, the Plus sheet, its preview in German at 360, and the earned moment; Today and the Bible at 600 to 1920 and on four phones on their side, morning and evening, in Arabic; the website's Today at 12 sizes | The nine above, mended. Nothing else cut, and nothing over a face |
+| The four plates the quote pictures use, before beside now | The same to the eye: specks of the scan are gone |
+| A page that slides sideways, on the website at 1280 with a scrollbar | None of five |
+| The apps in readers' hands (`scripts/apps-compat.mjs`) | The website at this commit still serves them all |
+| A slow phone, the processor six times slower, in Roses, before and now turn about, six times (`scripts/slow-phone.mjs`) | Discover opens with 14 frames lost against 14, in 595 ms against 569. Today 19 against 16, in 700 against 649: inside the scatter of single runs (15 to 29). Scrolling loses 3 against 1, and 4 against 3, of about 145. The Bible's front was measured with the mask only: 6 against 5 |
+| The iPhone's engine, as Ubuntu builds it (`checks/wk.mjs`): Today, Discover and the Bible's front in Dark, Light, Roses and 2026 Christmas | The print and the melting are whole in all twelve |
+| Strong contrast (`checks/odd.mjs`): the same three in Roses and Dark | Whole. The Bible's front keeps its second words quiet there, where Today's turn full: it was so before, and goes with step 5 |
+
+**Known, and not of this step**
+
+- A shadow drawn for a dark page still lies on paper under Today's "The Fast" card, the sheet's head and the reader's pill. It was so before. It is the first thing of step 5, in `build.md`.
+- On a very busy or slow phone, a reader with Plus can see the "Plus" button in the top bar on the first opening, and their look falls back to Dark with it: the app waits 3 seconds for the answer and then does not ask again until the next page. The same in the build from before the one design. Told to the Overseer.
+
+**Not looked at:** a phone, and Apple's own build of the iPhone's engine. The glow round the "Listen" button is as it was and goes in step 5.
