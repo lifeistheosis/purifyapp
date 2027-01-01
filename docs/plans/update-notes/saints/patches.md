@@ -1,6 +1,17 @@
 # Patches for the saints' pages, each with its source
 
-Each is its own file, made over the branch and over `origin/main`, and tested on both with `git apply --check`. None is applied. After a patch goes in, `node scripts/page-dates.mjs` gives the page its new day: the push guard asks for it on a push to `main`.
+Each is its own file, made over the branch and over `origin/main`. After a patch goes in, `node scripts/page-dates.mjs` gives the page its new day: the push guard asks for it on a push to `main`.
+
+## Where each stands, January 1, 2027, 19:55 UTC
+
+| The patch | What it is | Where it stands |
+|---|---|---|
+| `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Four saints of January, made true | **Live** with the website's January update. Looked at on [St. Seraphim's](https://purifyapp.net/saints/seraphim-of-sarov), [the Prophet Malachi's](https://purifyapp.net/saints/prophet-malachi), [St. Anthony's](https://purifyapp.net/saints/anthony-the-great) and [St. Xenia's](https://purifyapp.net/saints/xenia-of-rome) pages |
+| `new-icons.patch` | The first pictures of thirteen saints | Ready. Waits for his priest's look (`icons-for-a-priest.pdf`), then for Ven's tap |
+| `lighter-icons.patch` | Nine icons at the size a screen draws them | Ready, for the same round |
+| `old-icons-nine.patch` | January 1, 2027. Old icons for nine saints, in place of today's pictures | **Not laid on.** Ven said No on January 1, 19:32 UTC. Kept since each picture is found, proved and cut, should he ever ask for one |
+| `old-icons-drawn.patch` | January 1, 2027. Drawings of about 1600 for eight saints | **Not laid on.** Ven said "Wait for an icon" on January 1, 19:32 UTC. Kept since the drawing is still the only old free picture found of each |
+| `old-icons.patch` | January 1, 2027. The two before it in one, all seventeen | **Not laid on,** by the same two answers. Kept since the halves cannot lie on each other, and this one shows how they go together |
 
 ## St. Seraphim of Sarov, January 2
 
@@ -68,15 +79,14 @@ All five together, in any order, and each alone (St. Seraphim's second needs his
 
 ## Seventeen old icons: nine, and eight drawings
 
-Two questions on his page since January 1, 16:18 UTC, and a patch for each answer. **Lay one of the three, never two of them:** the halves touch neighbouring lines.
+**Ven answered both questions on January 1, 2027, 19:32 UTC.**
 
-| His answer | The patch | The apps grow by |
-|---|---|---|
-| Yes to the nine | `old-icons-nine.patch` | 145 KB |
-| The drawings for the eight, and not the nine | `old-icons-drawn.patch` | 118 KB |
-| Both | `old-icons.patch`, all seventeen | 263 KB |
+- **The nine: No.** They stay as they are. St. Euplus stays too. If a painted icon of him as a deacon is ever met, in color and with clear rights, it gets a card of its own.
+- **The eight: wait for an icon.** They keep the pictures they have until an old painted icon of each is found.
 
-If the nine are in already and the eight come later: `git apply -R old-icons-nine.patch`, then `old-icons.patch`. `old-icons.jpg` shows them before and after. It was made before August 3 was mended, and shows St. Dalmatus alone. Nothing goes live before one who knows icons has looked.
+So none of the three patches is laid on, now or later, unless he says otherwise. What follows is the record of what was found. `old-icons.jpg` shows the seventeen before and after; it was made before August 3 was mended, and shows St. Dalmatus alone.
+
+Should he ever ask: the halves touch neighbouring lines, so only one of the three is laid on. `old-icons-nine.patch` adds 145 KB to the apps, `old-icons-drawn.patch` 118 KB, `old-icons.patch` both.
 
 All are public domain or CC0, so none needs a name beside it: each old address leads to the new picture (`RECUT`), and each may stand in the widget, a journal page and a letter. Each was looked at by eye: the right saint, whole, and sharp on a phone.
 
@@ -101,14 +111,14 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 | drawn | Sts. Adrian and Natalia | the same | the same | August 26 | [leaf 428](https://archive.org/details/stroganovskiiiko00mosk/page/n428) |
 
 - **The drawings stand, as the book has them.** Cut at the shoulders they look unfinished. Standing, with their hands and their books, they are whole and sharp. They keep their own paper and lines: nothing colored, nothing redrawn, no model, and never tinted with a look. Each gives way the day a painted icon is free.
-- **Ten have a fresco that asks for a name:** Pimen the Great, Thaddeus of Edessa, Titus of Crete, Eusignius, Photius and Anicetus, Diomedes, Florus and Laurus, Agathonicus, Lupus, Symeon of the Wonderful Mountain (`icons-found.json`, CC BY 4.0). Settled with the Overseer on January 1: the fresco stands on the saint's page with the Fund's name, and the old address, the widget, a journal page and a letter take a second picture that needs no name. Not made yet.
+- **Ten have a fresco that asks for a name:** Pimen the Great, Thaddeus of Edessa, Titus of Crete, Eusignius, Photius and Anicetus, Diomedes, Florus and Laurus, Agathonicus, Lupus, Symeon of the Wonderful Mountain (`icons-found.json`, CC BY 4.0). How it could be done was settled with the Overseer on January 1: the fresco on the saint's page with the Fund's name, and a second picture that needs no name at the old address, in the widget, on a journal page and in a letter. **Not made, and not before Ven is asked:** his No to the nine came after it, and this is the same question.
 - **Left out, because the drawing shows two of the three:** the Patriarchs Alexander, John and Paul.
 - **Left as he is, at his word of December 27:** St. George.
 - **Also in the patches:** the crops of the round faces and of four book covers, one accepted line in `scripts/check-picture-edges.mjs` (the white line painted on St. Stephen's wall), the two cards of the brand kit that show the pillar saints, and a test that now holds a standing figure by its height (600 of the 728 pixels a phone draws), since it is narrower than the others.
 
 ## The first pictures of thirteen saints who had none
 
-**`new-icons.patch`: eight paintings and five drawings.** His Yes to the drawings where a saint has no picture: January 1, 15:54 UTC. Lay it after `malachi.patch`; with the others the order is free. Nothing goes live before one who knows icons has looked. The apps grow by 561 KB.
+**`new-icons.patch`: eight paintings and five drawings.** His Yes to the drawings where a saint has no picture: January 1, 15:54 UTC. It lies on the branch and on `origin/main` as both stand now. Nothing goes live before one who knows icons has looked. The apps grow by 561 KB.
 
 | Saint | Day | The picture | When and where | How we know him | Its page |
 |---|---|---|---|---|---|
@@ -128,20 +138,20 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 
 - **The six wall paintings name their photographer** under the picture, in a line with the licence and the address: "Photograph by Branko Jovanović, BLAGO Fund" (`lib/credits/saintPictures.ts`). So they are not in the widget, on Discord, in a journal's banner or in a letter. The other seven are free, and may stand in all of them.
 - **No letter is needed any more** for St. George the Chozebite, Sts. Nicander and Hermas, St. Lazarus, Sts. Onesiphorus and Porphyrius and St. Irenarchus (`docs/1.9-build/ICON-PERMISSIONS.md` says so in the patch).
+- **They go in with the fixes' mend for January's three pictures, or after it, never before** (`docs/plans/v2.1/desktop/next-push.md`). Their file names are new, and a picture asked for while the website changes over is remembered as missing: for a day under these names, for a year under a name with a version, as January's three had. Until they are live, nobody asks the live website for these names.
 - **Where each was cut:** `cuts.json`, for these and for the seventeen.
 
 ## Room for them: nine icons at the size a screen draws them
 
-**`lighter-icons.patch`.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So the five, the nine and the thirteen together add 221 KB in place of 822. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
+**`lighter-icons.patch`.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So with the thirteen in, the apps are 40 KB lighter than today, and not 561 KB heavier. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
 
 ## The sheet for one who knows icons
 
-**`icons-for-a-priest.pdf`: 22 icons on four sides**, in the look of the other papers for his priest (`../prayers/README.md`): each picture, its saint and day, what it is, how he is named on it, its page, and Yes, No and a line. It holds the nine and the thirteen. If he takes the drawings of the eight too: lay `old-icons.patch` and `new-icons.patch` on, and run `node docs/plans/update-notes/saints/icons-for-a-priest.mjs --drawings`, which adds a fifth side. The script takes names, days and addresses from the app's own record, and stops at a picture without its rights.
+**`icons-for-a-priest.pdf`: the thirteen, on three sides**, in the look of the other papers for his priest (`../prayers/README.md`): each picture, its saint and day, what it is, how he is named on it, its page, and Yes, No and a line. The nine and the eight were on an earlier print of January 1 and are out since his answers. To print it again, lay `new-icons.patch` on and run `node docs/plans/update-notes/saints/icons-for-a-priest.mjs`. It takes names, days and addresses from the app's own record, and stops at a picture without its rights.
 
-## Checked, January 1, 2027, 16:47 UTC
+## Checked, January 1, 2027, 19:55 UTC
 
-- All ten patches apply in each of the 18 orders tried, over the branch and over `origin/main`.
-- **With the five, the nine and the thirteen in:** typecheck 0 errors, lint clean, the whole unit suite: 20,289 tests pass, none fails.
-- **With the five, the eight drawings, the thirteen and the lighter icons in:** typecheck 0 errors, 4,639 tests pass over the folders they touch.
-- Every one of the thirty pages was opened in a browser as a phone shows it (393 by 852, at 2.8), and every picture was looked at in both round frames. None is among the pictures with white at an edge.
-- **Not run:** the apps' builds and the website's, and `scripts/page-dates.mjs`, which the push to `main` asks for.
+- **What would go in now, the thirteen and the lighter icons, with the five of January under them:** typecheck 0 errors, and 4,615 tests pass over the folders they touch, none fails. Both patches lie on the branch and on `origin/main`.
+- **Earlier that day, with the nine in as well:** the whole unit suite, 20,289 tests, none failed, and lint clean.
+- Every one of the pages was opened in a browser as a phone shows it (393 by 852, at 2.8), and every picture was looked at in both round frames. None is among the pictures with white at an edge.
+- **Not run:** the whole suite and lint without the nine, the apps' builds and the website's, and `scripts/page-dates.mjs`, which the push to `main` asks for.
