@@ -21,7 +21,7 @@ His Yes of January 1, drawn in `docs/plans/v2.1/start-card/`. One commit of its 
 
 - `card/dark.webp`, `light.webp`, `rose.webp`, `ar.webp`, `360.webp`, `computer.webp`: seven days that wait, six kept, the week's end, in each (`walks/card.mjs`).
 - **A name's size:** 22px as drawn. Only where its longest word would be cut in two it is smaller ("Excommunications" on a phone 360 wide), measured over all 30 names in the 21 languages (`walks/words.mjs`).
-- **On a computer** the card is as wide as the page and its picture is not: as wide, it cut St. Gregory's face.
+- **At every width the picture follows the card's height** (`--shape`), and an icon says for itself how wide it may stand on a card wider than a phone's (`whole`, `lib/onboarding/weekPicture.ts`). It had followed the card's width alone: on a tablet, on a phone held on its side and on a computer's kept day it cut Christ's face under the nose, St. Gregory at the brow and the cross off the church. Every picture looked at, waiting and kept, at 560, 612, 700, 768, 820, 834, 964 by 434, 1023, 1024 and 1440 (`walks/cardwide.mjs`); at 360, 390 and 434 nothing moved. `card/wide-820.webp`, `card/wide-1440.webp`: before, and now.
 - **Christ's icon** (the sign of the Cross) is held at the top of its picture, so His face is whole.
 - **Two things the drawing did not say:** the X on a kept day puts that card away for the day, and tomorrow's comes as it would (`purify:week.away`). The week's end keeps its line "Tomorrow: ..." where a step follows it.
 - **One thing it could not keep:** on St. John's day the X touches the crown of his head. It is the edge of a picture that is square, and no way of holding it frees the corner. His face is clear. In Arabic it does not touch.
