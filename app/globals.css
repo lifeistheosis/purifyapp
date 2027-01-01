@@ -439,6 +439,18 @@ html.is-native [data-journey] {
 html.is-native .safe-pb {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
 }
+/* A short page in the apps does not scroll (2.1, N7). A page's ground asks to be as tall as the screen, or as the screen
+   less the website's 72px bar, so that on the website it reaches the footer. In the apps it stands between the top bar
+   and the room .safe-pb leaves for the tab bar, so every page that fitted still scrolled by those two: 129px on Profile,
+   201 on each part of Settings and in the shop, over nothing. Here the frame's own ground is under every page, the same
+   colour, so a page's ground is as tall as what stands on it. One that is dark on every palette has to reach the tab
+   bar itself, and asks for just the room between the bars. */
+html.is-native main.safe-pb :is(.min-h-screen, .min-h-dvh, .min-h-\[calc\(100dvh-72px\)\]) {
+ min-height: 0;
+}
+html.is-native main.safe-pb .dark-island:is(.min-h-screen, .min-h-dvh, .min-h-\[calc\(100dvh-72px\)\]) {
+ min-height: calc(100dvh - var(--inset-top) - 3rem - var(--inset-bottom) - var(--tab-bar-h) - var(--now-playing-h) - var(--readings-flow-h));
+}
 html.is-native .safe-pb-reader {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px);
 }
