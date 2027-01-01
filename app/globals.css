@@ -3629,7 +3629,7 @@ html.is-native body {
  }
 }
 /* A tablet held upright: where a language needs a line more, the picture gives a little, so the round arrow at the foot of
-   the window (HomeSectionScroller) stands clear of the day. */
+   the window (OpeningArrow) stands clear of the day. */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
  .mist-hero-stage {
   grid-template-rows: minmax(max(42svh, 18rem), 1fr) auto;
@@ -3724,30 +3724,37 @@ html.is-native body {
  right: auto;
  width: calc(100cqw + var(--mist) * 4800);
  background: var(--strips) calc(var(--at) * 1cqw - var(--mist) * 2400) calc(var(--mist) * var(--band) * -1) / calc(var(--mist) * 4800) calc(var(--mist) * 1200) repeat-x;
- animation: mist-go var(--pace) linear infinite;
+ animation: mist-go calc(var(--pace) * var(--quick, 1)) linear infinite;
  will-change: transform;
+}
+/* On a phone the picture is small, and each step of its mist with it: it goes a little quicker there, so that to the eye it
+   goes as it does on a computer. */
+@media (max-width: 767.98px) {
+ .mist-hero-mist {
+  --quick: 0.8;
+ }
 }
 .mist-hero-mist > [data-layer="far-a"] {
  --rows: 200;
  --band: 20;
- --pace: 184s;
+ --pace: 115s;
 }
 .mist-hero-mist > [data-layer="far-b"] {
  --rows: 200;
  --band: 260;
- --pace: 282s;
+ --pace: 176s;
 }
 .mist-hero-mist > [data-layer="near-a"] {
  --row: 1390;
  --rows: 320;
  --band: 500;
- --pace: 110s;
+ --pace: 69s;
 }
 .mist-hero-mist > [data-layer="near-b"] {
  --row: 1390;
  --rows: 320;
  --band: 860;
- --pace: 166s;
+ --pace: 104s;
 }
 @keyframes mist-come {
  from {
@@ -3817,7 +3824,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
  padding-top: 1.5rem;
 }
 @media (min-width: 768px) {
- /* Room for the round arrow (HomeSectionScroller), which stands over the foot of the window. */
+ /* Room for the round arrow (OpeningArrow), which stands over the foot of the window. */
  .mist-hero-day {
   padding-bottom: 6.5rem;
  }
@@ -3858,7 +3865,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
    @supports block below). This said "always on, like the front page's
    phones" from 2026-09-30, by analogy: his word of 2026-09-27, motion that
    stays, named the front page's phones alone
-   (components/marketing/AppsSection.tsx), and they keep it. `both` here is on
+   (components/marketing/front/path/PathApp.tsx), and they keep it. `both` here is on
    leaves, never on a wrapper. */
 @keyframes eikon-veil {
  from { opacity: 0; }
@@ -5885,9 +5892,8 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  animation: none;
 }
 
-/* Gentle vertical nudge for the home "next section" scroll control, a
-   small hint that the button advances the page one panel at a time. Played
-   through `motion-safe:` on the arrow (HomeSectionScroller), so it runs when
+/* Gentle vertical nudge that says "there is more below": the round arrow at the front page's opening (OpeningArrow), and
+   the end of a chapter and of a saint's page (KeepScrolling, KeepReading). Played through `motion-safe:`, so it runs when
    Purify's motion is on, whatever the browser's own setting says. */
 @keyframes scroller-nudge {
  0%,
@@ -6401,12 +6407,6 @@ html[data-reading-mode="parchment"] .lm-hero {
   radial-gradient(ellipse 55% 45% at 80% 70%, rgb(255 255 255 / 0.35) 0%, transparent 70%),
   linear-gradient(180deg, #f6efe0 0%, #f1e8d4 55%, #ebe1cb 100%) !important;
 }
-/* A band set into the page (the home page's verse): a deeper paper, in the
-   page's own ink (the band is white on the dark palettes, its words night). */
-html[data-reading-mode="parchment"] .lm-band {
- background: #e8dec6 !important;
- color: var(--color-paper) !important;
-}
 /* The account header's violet mood, on paper. */
 html[data-reading-mode="parchment"] .lm-violet {
  background: radial-gradient(120% 80% at 80% 90%, rgb(124 82 196 / 0.13) 0%, transparent 60%),
@@ -6431,13 +6431,6 @@ html[data-reading-mode="parchment"] .lm-gold {
   linear-gradient(155deg, #f9f3e5 0%, #f1e8d4 100%) !important;
 }
 
-/* Gold text written as a literal on a page surface: ink gold on paper. */
-html[data-reading-mode="parchment"] .lm-ink-gold {
- color: var(--color-premium-ink);
-}
-html[data-reading-mode="parchment"] .lm-ink-gold:hover {
- color: var(--color-premium-bright);
-}
 /* A white image drawn for a dark ground (the home page's cross): ink. */
 html[data-reading-mode="parchment"] .lm-invert {
  filter: invert(0.9) sepia(0.3) drop-shadow(0 8px 30px rgb(70 52 20 / 0.22));
@@ -6518,8 +6511,7 @@ html[data-reading-mode="parchment"] .dark-island,
    black. The feature band draws none, so it is given one here, in the
    place of a drop shadow that cannot show on this ground.
 
-   lm-band, lm-ink-gold and lm-invert need nothing: the band is black
-   already, and the other two are right on any dark page. */
+   lm-invert needs nothing: it is right on any dark page. */
 html[data-reading-mode="black"] .lm-card,
 html[data-reading-mode="black"] .lm-violet {
  background: var(--color-night-soft) !important;
@@ -15908,25 +15900,6 @@ html[data-look] .lm-hero {
 html[data-look] .lm-hero[role="dialog"] {
  background: var(--color-night) !important;
 }
-/* The website's front page holds one verse on a band (lm-band in
-   app/page.tsx: white on the dark palettes since his word of 2026-11-28).
-   Every look sets it on the look's second ground, a step from the page, in
-   the look's own ink: on a light look a deeper paper, as Light's own band
-   is; on a dark look the look's soft ground, where it stayed black, a black
-   band across a forest or a mosaic (the arbiter, 2026-11-13). The citation
-   keeps the look's gold there, as it had before the band turned white.
-   lib/ui/__tests__/lookSurfaces.test.ts holds it. */
-html[data-look] .lm-band {
- background: var(--color-night-soft) !important;
- color: var(--color-paper) !important;
-}
-html[data-look]:not([data-reading-mode="parchment"]) .lm-band .lm-ink-gold {
- color: color-mix(in oklab, var(--color-gold) 80%, transparent);
-}
-html[data-look]:not([data-reading-mode="parchment"]) .lm-band .lm-ink-gold:hover {
- color: var(--color-gold);
-}
-
 /* A light look on Light's rules. Light's own surfaces are paper typed in as
    cream; under a look each is the look's own paper, mixed from its tokens,
    so no cream is left on a pink, a lilac or a white page. */

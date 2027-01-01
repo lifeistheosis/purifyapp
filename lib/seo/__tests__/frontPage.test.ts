@@ -15,7 +15,7 @@ const PAGE = read("app/page.tsx");
 
 describe("the front page's one heading", () => {
   it("is the opening's, the same on a phone and on a computer: the document holds one <h1>", () => {
-    const parts = ["components/marketing", "components/marketing/front", "components/marketing/phoneHome"].flatMap((dir) =>
+    const parts = ["components/marketing", "components/marketing/front", "components/marketing/front/path"].flatMap((dir) =>
       readdirSync(join(process.cwd(), dir)).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`),
     );
     const opens = ["app/page.tsx", ...parts].filter((f) => /<h1[\s>]/.test(read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")));
@@ -40,7 +40,12 @@ describe("the front page tells a search engine that Purify is an app", () => {
 
   it("once, and on the website alone", () => {
     expect(PAGE.match(/appJsonLd\(/g)).toHaveLength(1);
-    // Inside the part the apps' export leaves out.
-    expect(PAGE.indexOf("appJsonLd(")).toBeGreaterThan(PAGE.indexOf("{IS_STATIC_EXPORT || !proof ? null : ("));
+    // Inside the part the apps' export leaves out, with all of the website's page.
+    const parts = PAGE.split("{IS_STATIC_EXPORT || !proof ? null : (");
+    expect(parts).toHaveLength(2);
+    for (const part of ["appJsonLd(", "<WebOnly>", "<FrontOpening", "<OpeningArrow", "<FrontPath"]) {
+      expect(parts[0], part).not.toContain(part.endsWith("(") ? part : `${part} `);
+      expect(parts[1], part).toContain(part);
+    }
   });
 });

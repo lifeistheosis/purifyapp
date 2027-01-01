@@ -1,0 +1,1082 @@
+/*
+ * The front page under its first screen (2.1; components/marketing/front/path/, and
+ * docs/plans/v2.1/suggestions/notes/64-front-page-rest/): one night with the picture over it, on every palette.
+ *
+ * On a phone and a tablet each piece follows the one before: its words, its thing, and where it leads. On a computer the
+ * words of every piece share one place at the left, near where the title stood, and stand still in it while the things go
+ * by at the right with the visitor's own scroll. Nothing snaps. The spaces are the opening's: 8, 12, 16, 24, 40, 64.
+ */
+.path {
+ --path-bar: 73px;
+ --path-side: 1.25rem;
+ --path-view: calc(100svh - var(--path-bar));
+ --path-row: max(34rem, var(--path-view));
+ --path-lead: max(1.5rem, calc((var(--path-view) - 26rem) / 2));
+ /* Which side a row goes on to: 1 is the right. */
+ --hand: 1;
+ overflow-x: clip;
+}
+:where([dir="rtl"]) .path {
+ --hand: -1;
+}
+/* How far the app's phone has risen, 0 to 1, where a script has to say it (PathApp.tsx): its own, and not handed down to what
+   stands in it, so that a scroll styles one thing anew and not all it holds. */
+@property --went {
+ syntax: "<number>";
+ inherits: false;
+ initial-value: 1;
+}
+.path-thing {
+ position: relative;
+}
+/* What a keyboard reaches stands clear of the top bar and of the window's foot. A ring is drawn 2px outside a thing: where
+   the page's edge, or the box a row moves in, would cut it, it is drawn inside. */
+.path :is(a, button, [role="button"]) {
+ scroll-margin-block: 1rem;
+}
+:is(.path-saint, .path-row):focus-visible {
+ outline-offset: -2px;
+}
+.path-foot {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 1.25rem 1.5rem;
+ margin-top: 1.5rem;
+}
+.path-inner {
+ width: 100%;
+ max-width: 1240px;
+ margin-inline: auto;
+ padding-inline: var(--path-side);
+}
+@media (min-width: 768px) {
+ .path {
+  --path-side: 2rem;
+ }
+}
+/* A phone and a tablet: one column. */
+@media (max-width: 1023.98px) {
+ .path-piece {
+  display: flex;
+  flex-direction: column;
+  padding: 4rem var(--path-side) 0;
+ }
+ /* The words and the thing are one column: where a piece leads comes last, after what it opens onto. */
+ .path-words {
+  display: contents;
+ }
+ .path-thing {
+  order: 1;
+  margin-top: 1.5rem;
+ }
+ .path-foot {
+  order: 2;
+ }
+ /* Learn: what turns the words stands with them. */
+ .path-learn .path-foot {
+  order: 0;
+ }
+}
+/* A tablet: the icon stands beside its words. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+ .path-piece {
+  padding-top: 6.5rem;
+ }
+ .path-learn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: 2.5rem;
+ }
+ .path-learn .path-first {
+  grid-row: 2;
+ }
+ .path-learn .path-foot {
+  grid-row: 4;
+ }
+ .path-learn .path-thing {
+  grid-area: 1 / 2 / -1 / 2;
+  align-self: center;
+  margin-top: 0;
+ }
+}
+/* A computer: the words at the left, the things at the right. */
+@media (min-width: 1024px) {
+ .path-grid {
+  --in: calc((min(1240px, 100%) - 8rem) / 11);
+  display: grid;
+  grid-template-columns:
+   [edge-start] minmax(2rem, 1fr) [words-start] calc(var(--in) * 5) [words-end] 4rem [thing-start] calc(var(--in) * 6)
+   [thing-end] minmax(2rem, 1fr) [edge-end];
+ }
+ .path-piece {
+  display: contents;
+ }
+ .path-words {
+  grid-column: words;
+  align-self: center;
+ }
+ .path-thing {
+  display: flex;
+  align-items: center;
+  grid-column: thing;
+  min-height: var(--path-row);
+ }
+ .path-thing-wide {
+  grid-column: thing-start / edge-end;
+ }
+}
+/* All the words in one place, once the script that changes them is there (PathStage.tsx, data-shares). Until then, without
+   it, and on a window too low to hold them, each piece keeps its own words beside its thing. */
+@media (min-width: 1024px) and (min-height: 600px) {
+ .path-grid[data-shares] {
+  grid-template-rows: repeat(6, auto);
+ }
+ :where([data-shares]) .path-words {
+  position: sticky;
+  top: calc(var(--path-bar) + var(--path-lead));
+  grid-row: 1 / -1;
+  align-self: start;
+  height: calc(var(--path-view) - var(--path-lead));
+  margin-top: var(--path-lead);
+ }
+ /* They change in the title's own motion: up and gone as one, then the next from below, one line after another; going
+    back, the other way. The first of them wait so for their place to come into the window (PathStage.tsx). */
+ :where([data-shares]) .path-words[data-at] {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+   opacity 0.2s ease-in,
+   transform 0.2s ease-in;
+ }
+ :where([data-shares]) .path-words[data-at="gone"] {
+  --way: -1;
+  transform: translateY(-0.75rem);
+ }
+ :where([data-shares]) .path-words[data-at="next"] {
+  transform: translateY(0.75rem);
+ }
+ :where([data-shares]) .path-words[data-at="on"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition:
+   opacity 0.2s ease-out,
+   transform 0.3s var(--ease-house);
+ }
+ :where([data-shares]) .path-words:not([data-at="on"]) [data-comes] {
+  opacity: 0;
+  transform: translateY(calc(var(--way, 1) * 1.5rem));
+  transition:
+   opacity 0s 0.2s,
+   transform 0s 0.2s;
+ }
+ :where([data-shares]) .path-words[data-at="on"] [data-comes] {
+  transition:
+   opacity 0.55s ease-out,
+   transform 0.9s var(--ease-house);
+  /* Not before the last have gone: one alone is ever there. */
+  transition-delay: calc(0.2s + var(--beat) * 0.075s);
+ }
+ /* What a keyboard reaches stands there at once, as soon as the last have gone: its ring does not come in with it. */
+ :where([data-shares]) .path-words[data-at="on"]:has(:focus-visible),
+ :where([data-shares]) .path-words[data-at="on"]:has(:focus-visible) [data-comes] {
+  transition:
+   opacity 0s 0.2s,
+   transform 0s 0.2s;
+ }
+ /* As they come to share it, those not shown are gone at once. */
+ [data-shares="still"] :is(.path-words[data-at], .path-words[data-at] [data-comes]) {
+  transition: none;
+ }
+}
+/* Words that take turns in one place (Said, bits.tsx), in the same motion: they go, are changed, and the next come up. */
+.path-said {
+ display: block;
+}
+.path-said[data-turned] {
+ animation: path-comes 0.4s var(--ease-house) backwards;
+}
+.path-said[data-going] {
+ opacity: 0;
+ transform: translateY(-0.5rem);
+ transition:
+  opacity 0.18s ease-in,
+  transform 0.18s ease-in;
+}
+@keyframes path-comes {
+ from {
+  opacity: 0;
+  transform: translateY(0.65rem);
+ }
+}
+.path [data-words]::before {
+ content: attr(data-words);
+}
+:where([data-motion="reduce"]) :is(.path-words[data-at], .path-words[data-at] [data-comes], .path-said) {
+ transform: none;
+ transition: none;
+ animation: none;
+}
+/*
+ * What comes. Each part comes in once, as the visitor reaches it (PathNight.tsx says when: his word of 2026-12-26, "i want
+ * clean reveal animations for each part"). One motion for all of them, the title's: up out of the night, soon seen and
+ * slow to settle. What differs is only what the thing is: words rise, a row comes from its side, an icon settles in its
+ * frame, his two pictures come out of the dark, and from each Apostle a line is drawn to today. Nothing but a fade and a
+ * move, so nothing on the page shifts and a slow phone keeps up.
+ */
+@media screen {
+ :where([data-motion="full"]) .path [data-wait] {
+  opacity: 0;
+ }
+}
+.path [data-coming] {
+ animation:
+  path-shows var(--shows, 0.6s) ease-out var(--after, 0s) backwards,
+  path-moves var(--moves, 0.95s) var(--ease-house) var(--after, 0s) backwards;
+}
+@keyframes path-shows {
+ from {
+  opacity: 0;
+ }
+}
+@keyframes path-moves {
+ from {
+  transform: var(--from, translateY(1.5rem));
+ }
+}
+.path [data-comes="verse"] {
+ --from: translateY(0.75rem);
+}
+.path [data-comes="side"] {
+ --from: translateX(calc(var(--hand) * 2.5rem));
+ --moves: 1s;
+}
+.path [data-comes="face"] {
+ --from: translateY(1.75rem);
+ --shows: 0.6s;
+ --moves: 1s;
+}
+.path [data-comes="dark"] {
+ --from: scale(0.965);
+ --shows: 1.3s;
+ --moves: 1.8s;
+}
+/* The frame of an icon only shows: what moves is the icon in it. */
+.path [data-comes="icon"] {
+ --from: none;
+ --shows: 0.8s;
+}
+.path [data-coming] > :first-child > .path-icon,
+.path-kin-frame[data-coming] .path-kin-icon {
+ animation: path-settles 1.5s var(--ease-house) var(--after, 0s) backwards;
+}
+@keyframes path-settles {
+ from {
+  transform: scale(1.06);
+ }
+}
+/* Christ first and alone: His name comes once His icon is seen. */
+.path [data-comes="name"] {
+ --from: translateY(0.75rem);
+}
+.path [data-comes="name"][data-coming] {
+ animation-delay: calc(var(--after, 0s) + 0.2s);
+}
+/* An Apostle comes with his name and his Church; then the line is drawn from him to today, and the bishop's name is there as
+   the line reaches it. All four stand there within a second and a half. */
+.path [data-comes="kin"] {
+ --from: translateY(1rem);
+ --shows: 0.5s;
+ --moves: 0.8s;
+}
+.path [data-comes="kin"][data-coming] .path-kin-way {
+ animation: path-draws 0.45s ease-in-out calc(var(--after, 0s) + 0.25s) backwards;
+}
+.path [data-comes="kin"][data-coming] :is(.path-kin-today, .path-kin-head) {
+ animation: path-shows 0.4s ease-out calc(var(--after, 0s) + 0.6s) backwards;
+}
+@keyframes path-draws {
+ from {
+  transform: var(--drawn-from);
+ }
+}
+/* The verse that is open turns white once they stand there: "the light shineth in darkness". */
+.path [data-coming][data-lights] {
+ animation:
+  path-shows var(--shows, 0.6s) ease-out var(--after, 0s) backwards,
+  path-moves var(--moves, 0.95s) var(--ease-house) var(--after, 0s) backwards,
+  path-lights 0.9s ease-in-out calc(var(--after, 0s) + 0.35s) backwards;
+}
+@keyframes path-lights {
+ from {
+  color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ }
+}
+@media (max-width: 1023.98px) {
+ .path [data-comes="face"] {
+  --from: translateX(calc(var(--hand) * 2.5rem));
+ }
+}
+/* Learn: three lines in one place, all in as many rows, so what stands under them stands still: on a phone their letters
+   are a hair closer, and on a computer their box is a little wider than the other words'. A browser that holds the page to
+   what it sees would else move it as a line changes. */
+.path-learn,
+.path-learn .path-words {
+ overflow-anchor: none;
+}
+@media (max-width: 1023.98px) {
+ :where(html:not([dir="rtl"])) .path-learn .path-first :is(h2, .font-semibold[data-words]) {
+  letter-spacing: -0.0375em;
+ }
+}
+@media (min-width: 1024px) {
+ .path-learn .path-first {
+  width: calc(100% + 2rem);
+ }
+}
+/* Its three pictures are in one place too, whole. They change softly: what was there goes into the night, and only then
+   the next comes out of it. Laid over each other, the Lord's eyes would look out of a saint's shoulder. */
+.path-icons {
+ position: relative;
+ width: min(100%, calc((100svh - 9rem) * 0.95));
+ aspect-ratio: 1290 / 1359;
+ overflow: hidden;
+ border-radius: 12px;
+}
+.path-icon {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ visibility: hidden;
+ opacity: 0;
+ transform: scale(1.05);
+ transition:
+  opacity 0.34s ease-in-out,
+  transform 0s 0.34s,
+  visibility 0s 0.34s;
+}
+.path-icon[data-shown] {
+ visibility: visible;
+ opacity: 1;
+ transform: none;
+ transition:
+  opacity 0.62s ease-in-out 0.24s,
+  transform 1s var(--ease-house) 0.24s,
+  visibility 0s 0.24s;
+}
+:where([data-motion="reduce"]) .path-icon[data-shown],
+:where([data-motion="reduce"]) .path-icon {
+ transition: none;
+}
+@media (min-width: 1024px) {
+ .path-icons {
+  width: min(100%, calc((var(--path-row) - 4rem) * 0.95));
+ }
+}
+/* His two pictures go into the night at their edges under the night's own colour, laid over them. A mask would look the same,
+   and leave steps of one grey there that on a good screen, in a dark room, are seen as rings. */
+.path-chanters::after,
+.path-door::after {
+ content: "";
+ position: absolute;
+ inset: -1px;
+ background:
+  linear-gradient(to right, var(--color-night) 1px, transparent 22%, transparent 78%, var(--color-night) calc(100% - 1px)),
+  linear-gradient(to bottom, var(--color-night) 1px, transparent 16%, transparent 80%, var(--color-night) calc(100% - 1px));
+ pointer-events: none;
+}
+/* Sing: his picture is mixed with a ground of its own, the page's, so what is darkest in it is the page itself. */
+.path-chanters {
+ position: relative;
+ isolation: isolate;
+ width: calc(100% + 2 * var(--path-side));
+ margin-inline: calc(-1 * var(--path-side));
+ background: var(--color-night);
+}
+.path-chanters img {
+ mix-blend-mode: lighten;
+}
+.path-play {
+ position: relative;
+ display: flex;
+ align-items: center;
+ gap: 1rem;
+}
+@media (max-width: 1023.98px) {
+ .path-sing .path-thing {
+  margin: 0 calc(-1 * var(--path-side));
+  padding: 0 var(--path-side);
+ }
+ /* The round button stands on the picture's foot. */
+ .path-sing .path-foot {
+  position: relative;
+  margin-top: -1rem;
+ }
+}
+@media (min-width: 1024px) {
+ .path-chanters {
+  width: min(100%, calc((var(--path-row) - 4rem) * 1.338));
+  margin-inline: 0;
+ }
+}
+/* Read: the verses, each its own to tap. On a phone they run on, as a Gospel is printed, so that the verse and the Father
+   on it share one screen. There the letters grow with a wide phone, and the lines break on all of them alike: 19.4 letter
+   sizes to a line. From 20.3 to 21.3 the second verse would stand alone on one, too low for a thumb. */
+.path-verses {
+ margin-top: 0.75rem;
+ color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ font-family: var(--font-sans);
+ font-size: max(1.0625rem, (100vw - 2.5rem) / 19.4);
+ line-height: 1.6;
+ text-wrap: pretty;
+}
+.path-verse {
+ padding-block: 0.3em;
+ cursor: pointer;
+ -webkit-tap-highlight-color: transparent;
+ transition: color 0.2s ease;
+}
+.path-verse-n {
+ margin-inline-end: 0.3em;
+ font-size: 0.8125rem;
+ color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+}
+@media (hover: hover) {
+ .path-verse:hover {
+  color: color-mix(in srgb, var(--color-paper) 80%, transparent);
+ }
+}
+.path-verse[aria-pressed="true"] {
+ color: var(--color-paper);
+}
+.path-answer {
+ margin-top: 1.5rem;
+}
+@media (max-width: 1023.98px) {
+ .path-answer {
+  order: 2;
+ }
+}
+/* On anything wider each verse stands by itself, a thumb tall. */
+@media (min-width: 480px) {
+ .path-verses {
+  --size: 1.375rem;
+  --line: calc(var(--size) * 1.4);
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-size: var(--size);
+  line-height: var(--line);
+  letter-spacing: -0.015em;
+ }
+ .path-verse {
+  position: relative;
+  padding: 0.375rem 0;
+  padding-inline-start: 2rem;
+ }
+ .path-verse-n {
+  position: absolute;
+  inset-inline-start: 0;
+  line-height: var(--line);
+  letter-spacing: 0;
+ }
+}
+@media (min-width: 1024px) {
+ .path-answer {
+  margin-top: 2.5rem;
+ }
+ .path-verses {
+  --size: 1.625rem;
+  --line: calc(var(--size) * 1.35);
+ }
+}
+/* Where they came from: Jesus Christ, then four Apostles by their icons, each with his Church and its bishop today. Every icon is
+   five wide and six tall, with one corner, and never a line round it. */
+.path-kin {
+ --kin-icon: clamp(54px, 17vw, 68px);
+ --kin-name: clamp(16px, 4.9vw, 19px);
+ --kin-church: 15px;
+ width: 100%;
+}
+.path-kin[data-tight] {
+ --kin-name: clamp(13.5px, 4.1vw, 16.5px);
+}
+.path-kin-icon {
+ display: block;
+ width: 100%;
+ height: auto;
+ aspect-ratio: 5 / 6;
+ border-radius: 8px;
+ object-fit: cover;
+}
+/* He is as wide as two of the four, and His name stands beside Him in the largest letters of the piece. */
+.path-kin-christ {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 1rem;
+ align-items: end;
+}
+.path-kin-frame {
+ overflow: hidden;
+ border-radius: 10px;
+}
+.path-kin-frame .path-kin-icon {
+ border-radius: 0;
+}
+.path-kin-name {
+ color: var(--color-paper);
+ font-family: var(--font-sans);
+ /* 34px from a phone 390 wide on; under it, as large as "Hesukristo" has room for. */
+ font-size: clamp(26px, 10vw - 5px, 34px);
+ font-weight: 600;
+ line-height: 1.06;
+ letter-spacing: -0.035em;
+}
+.path-kin-heads {
+ display: flex;
+ justify-content: space-between;
+ gap: 1rem;
+ margin-top: 1.5rem;
+}
+.path-kin-head {
+ display: none;
+}
+.path-kin-four {
+ display: grid;
+ gap: 0.875rem;
+ margin-top: 0.75rem;
+}
+/* A phone: a row for each. The line runs from his name to today's; where a language's names leave it no room on one line,
+   today's comes under his, at the line's end, and nothing is cut. */
+.path-kin-four > li {
+ position: relative;
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ align-content: center;
+ column-gap: 0.625rem;
+ min-height: calc(var(--kin-icon) * 6 / 5);
+ padding-inline-start: calc(var(--kin-icon) + 0.75rem);
+}
+.path-kin-four .path-kin-icon {
+ position: absolute;
+ inset-block-start: 0;
+ inset-inline-start: 0;
+ width: var(--kin-icon);
+}
+.path-kin-apostle,
+.path-kin-today {
+ color: var(--color-paper);
+ font-family: var(--font-sans);
+ font-size: var(--kin-name);
+ font-weight: 600;
+ line-height: 1.3;
+ letter-spacing: -0.025em;
+}
+/* The other way to begin, should the priest rather have it (lib/marketing/frontPath.ts, PATH_ASK). */
+.path-kin-called {
+ display: block;
+ margin-bottom: 0.4rem;
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ font-size: 15px;
+ font-weight: 400;
+ line-height: 1.4;
+ letter-spacing: 0;
+}
+/* The whole of him opens his page: his icon, his name and his Church. The name alone is a thumb high too, without moving
+   anything, and the keyboard's ring stands round the whole. */
+.path-kin-apostle {
+ padding-block: 0.875rem;
+ margin-block: -0.875rem;
+}
+.path-kin-apostle::after {
+ content: "";
+ position: absolute;
+ inset-block: 0;
+ inset-inline: 0 40%;
+ border-radius: 8px;
+}
+.path-kin-apostle:focus-visible {
+ outline-color: transparent;
+}
+:where(html:not([data-input="pointer"])) .path-kin-apostle:focus-visible::after {
+ outline: 2px solid color-mix(in srgb, var(--color-paper) 70%, transparent);
+ outline-offset: 4px;
+}
+.path-kin-church {
+ order: 1;
+ flex-basis: 100%;
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ font-family: var(--font-sans);
+ font-size: var(--kin-church);
+ line-height: 1.5;
+}
+.path-kin-now {
+ display: flex;
+ flex: 1 1 auto;
+ align-items: baseline;
+ gap: 0.625rem;
+}
+.path-kin-way {
+ position: relative;
+ bottom: 0.25em;
+ flex: 1 1 auto;
+ min-width: 0.875rem;
+ height: 1px;
+ /* It is drawn from the Apostle to today. */
+ --drawn-from: scaleX(0);
+ transform-origin: left;
+ background: color-mix(in srgb, var(--color-paper) 40%, transparent);
+}
+:where([dir="rtl"]) .path-kin-way {
+ transform-origin: right;
+}
+.path-kin-today {
+ white-space: nowrap;
+}
+.path-kin-others {
+ margin-top: 1.5rem;
+ text-wrap: pretty;
+}
+/* From a tablet on: the four side by side, two of them as wide as He is, and the line runs down. */
+@media (min-width: 640px) {
+ .path-kin {
+  --kin-gap: clamp(12px, 3.3cqi, 20px);
+  --kin-name: clamp(16px, 3.33cqi, 20px);
+  --kin-church: clamp(14px, 2.66cqi, 16px);
+  max-width: 40rem;
+  container-type: inline-size;
+ }
+ .path-kin[data-tight] {
+  --kin-name: clamp(14px, 2.95cqi, 18px);
+  --kin-church: clamp(13px, 2.4cqi, 15px);
+ }
+ .path-kin-christ {
+  gap: var(--kin-gap);
+ }
+ .path-kin-name {
+  font-size: clamp(40px, 10cqi, 60px);
+  line-height: 1.02;
+ }
+ .path-kin-heads > :last-child {
+  display: none;
+ }
+ .path-kin-head {
+  display: block;
+  white-space: nowrap;
+ }
+ .path-kin-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto);
+  gap: 0 var(--kin-gap);
+  margin-top: 0.5rem;
+ }
+ .path-kin-four > li {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding: 0;
+ }
+ .path-kin-four .path-kin-icon {
+  position: static;
+  width: 100%;
+  border-radius: 10px;
+ }
+ .path-kin-today {
+  white-space: normal;
+ }
+ .path-kin-apostle {
+  margin-top: -0.15rem;
+ }
+ .path-kin-apostle::after {
+  grid-row: 1 / 4;
+  inset: 0;
+ }
+ .path-kin-church {
+  order: 0;
+  line-height: 1.4;
+ }
+ .path-kin-now {
+  display: grid;
+  grid-row: 4 / 7;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+ }
+ .path-kin-way {
+  position: static;
+  width: 1px;
+  min-width: 0;
+  height: clamp(28px, 7cqi, 44px);
+  margin-block: 0.6rem 0.5rem;
+  --drawn-from: scaleY(0);
+  transform-origin: top;
+ }
+ .path-kin-today {
+  grid-row: 3;
+ }
+}
+/* A computer: the whole of it stands in one window, and on a low one it is a little smaller. */
+@media (min-width: 1024px) {
+ .path-kin {
+  width: min(100%, max(26rem, calc((var(--path-view) - 284px) / 0.9)));
+  max-width: none;
+ }
+}
+/* Discover: one row of faces on a phone, a wall of them on a computer. The one named has a fine edge, and the name stands
+   under the row, or under the words. */
+.path-who {
+ margin-top: 1rem;
+}
+@media (max-width: 1023.98px) {
+ .path-who {
+  order: 2;
+ }
+ .path-faces .path-foot {
+  order: 3;
+ }
+}
+@media (min-width: 1024px) {
+ .path-who {
+  margin-top: 2.5rem;
+ }
+}
+.path-saint {
+ position: relative;
+ display: block;
+ overflow: hidden;
+ aspect-ratio: 4 / 5;
+ border-radius: 12px;
+ background: color-mix(in srgb, var(--color-paper) 6%, transparent);
+}
+.path-saint::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border: 1.5px solid color-mix(in srgb, var(--color-paper) 85%, transparent);
+ border-radius: inherit;
+ opacity: 0;
+ transition: opacity 0.2s ease;
+}
+.path-saint[data-on]::after {
+ opacity: 1;
+}
+.path-saint > img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+@media (max-width: 1023.98px) {
+ .path-wall {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline: calc(-1 * var(--path-side));
+  padding-inline: var(--path-side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+ }
+ .path-wall::-webkit-scrollbar {
+  display: none;
+ }
+ .path-column {
+  display: contents;
+ }
+ .path-column > li {
+  flex: none;
+  order: var(--place);
+  width: 10.5rem;
+ }
+ .path-column > li[data-wall] {
+  display: none;
+ }
+}
+@media (min-width: 1024px) {
+ .path-wall {
+  --tall: calc((var(--path-row) + 3rem) / 4);
+  --lost: 7rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: var(--path-row);
+  /* Not hidden: a hidden box can still be scrolled, and a keyboard would shift the wall, its shade with it. */
+  overflow: clip;
+ }
+ /* It goes into the night at its head and its foot: the ground's own colour, laid over it. A mask would look the same, and
+    have it all drawn twice on every frame. */
+ .path-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--color-night), transparent var(--lost), transparent calc(100% - var(--lost)), var(--color-night));
+  pointer-events: none;
+ }
+ .path-column {
+  --high: calc(var(--tall) - 0.75rem);
+  display: grid;
+  flex: none;
+  gap: 0.75rem;
+  width: calc(var(--high) * 0.8);
+ }
+ .path-column:nth-child(even) {
+  --way: -1;
+ }
+ .path-saint {
+  height: var(--high);
+  aspect-ratio: auto;
+ }
+ /* The wall runs out at the window's edge. In two shapes of window it would leave a sliver of a column there, too narrow to
+    see or to point at: its icons are cut a little narrower, and the last shows a good third. */
+ .path-wall {
+  container-type: size;
+ }
+ @container (min-aspect-ratio: 43/50) and (max-aspect-ratio: 47/50) {
+  .path-column {
+   width: calc((100% - 3rem) / 4.4);
+  }
+ }
+ @container (min-aspect-ratio: 32/50) and (max-aspect-ratio: 36/50) {
+  .path-column {
+   width: calc((100% - 2.25rem) / 3.4);
+  }
+ }
+ /* A column wholly past the edge is not there: a keyboard would come to faces nobody sees. */
+ @container not (min-aspect-ratio: 43/50) {
+  .path-column:nth-child(n + 5) {
+   display: none;
+  }
+ }
+ @container not (min-aspect-ratio: 32/50) {
+  .path-column:nth-child(n + 4) {
+   display: none;
+  }
+ }
+}
+/* The columns pass each other a little as the wall goes by. The scroll itself moves them, with no script: where a browser
+   cannot do that, and for a visitor who asks for less motion, the wall stands still. */
+@supports (animation-timeline: view()) {
+ @media (min-width: 1024px) {
+  .path-wall {
+   view-timeline: --path-wall block;
+  }
+  :where([data-motion="full"]) .path-column {
+   animation: path-pass linear both;
+   animation-timeline: --path-wall;
+  }
+ }
+}
+@keyframes path-pass {
+ from {
+  transform: translateY(calc(var(--way, 1) * -2.5rem));
+ }
+ to {
+  transform: translateY(calc(var(--way, 1) * 2.5rem));
+ }
+}
+/* The app. The rating, very large: the figure at the left, its stars and what each store says at the right. */
+.path-great {
+ --figure: 110px;
+ --star: 30px;
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.75rem 1.25rem;
+}
+.path-great-n {
+ margin-inline-start: -0.045em;
+ color: var(--color-paper);
+ font-family: var(--font-sans);
+ font-size: var(--figure);
+ font-weight: 600;
+ line-height: 0.74;
+ letter-spacing: -0.055em;
+ font-variant-numeric: lining-nums;
+}
+.path-great [role="img"] {
+ gap: 0;
+ margin-inline-start: calc(var(--star) * -0.1);
+}
+.path-great [role="img"] svg {
+ width: var(--star);
+ height: var(--star);
+}
+.path-great-two {
+ --figure: 76px;
+ --star: 26px;
+ align-items: flex-start;
+ gap: 1.5rem 2.5rem;
+}
+.path-great-two .path-great-n {
+ margin-bottom: 1.1rem;
+}
+/* The phone, a plain body cut to itself, close: as tall as the window lets it be. */
+.path-app-stage {
+ width: 100%;
+}
+.path-app-phone {
+ --left: calc(1 - var(--went));
+ --from-y: 5.5rem;
+ display: block;
+ width: min(100%, 21rem);
+ margin-inline: auto;
+ transform: translate3d(0, calc(var(--left) * var(--from-y)), 0);
+ will-change: transform;
+}
+.path-app-phone > img {
+ display: block;
+ width: 100%;
+ height: auto;
+}
+/* It rises until it stands in its place. The scroll itself moves it; where a browser cannot do that, a script does
+   (PathApp.tsx). It follows no motion setting. */
+@supports (animation-timeline: view()) {
+ .path-app-stage {
+  view-timeline: --path-phone block;
+ }
+ .path-app-phone {
+  animation: path-rises linear both;
+  animation-timeline: --path-phone;
+  animation-range: cover 0% cover 85svh;
+ }
+}
+@keyframes path-rises {
+ from {
+  transform: translate3d(0, var(--from-y), 0);
+ }
+}
+@media (max-width: 1023.98px) {
+ .path-app .path-thing {
+  margin-top: 2.5rem;
+ }
+}
+@media (min-width: 1024px) {
+ .path-great {
+  --figure: 164px;
+  --star: 40px;
+  gap: 1.5rem 1.75rem;
+ }
+ .path-great-two {
+  --figure: 104px;
+  --star: 34px;
+ }
+ .path-app-phone {
+  width: min(100%, calc((var(--path-row) - 3rem) / 2.08));
+ }
+}
+/* On a low window the words, the figure and the two stores stand closer, so that a language of long words has them all in
+   sight: a small laptop leaves the page about 640. */
+@media (min-width: 1024px) and (max-height: 820px) {
+ .path-great:not(.path-great-two) {
+  --figure: 140px;
+ }
+ .path-app .path-words > p {
+  margin-top: 1.125rem;
+ }
+ .path-app .path-words > :last-child {
+  margin-top: 1.75rem;
+ }
+}
+@media (min-width: 1024px) and (max-height: 720px) {
+ .path-great,
+ .path-great:not(.path-great-two) {
+  --figure: 104px;
+  --star: 28px;
+  gap: 1rem 1.25rem;
+ }
+ .path-app .path-words > :is(p, div, :last-child) {
+  margin-top: 1.125rem;
+ }
+}
+/* What readers say: a row to the window's edges, its first at the page's own left edge. */
+.path-reviews {
+ padding-top: 4rem;
+}
+.path-row {
+ --side: calc(max(0px, (100% - 1240px) / 2) + var(--path-side));
+ display: flex;
+ gap: 2.5rem;
+ margin-top: 1.5rem;
+ padding-inline: var(--side);
+ scroll-padding-inline: var(--side);
+ overflow-x: auto;
+ overscroll-behavior-x: contain;
+ scrollbar-width: none;
+}
+.path-row::-webkit-scrollbar {
+ display: none;
+}
+.path-row > li {
+ flex: none;
+ width: min(78vw, 20rem);
+}
+@media (min-width: 768px) {
+ .path-reviews {
+  padding-top: 6.5rem;
+ }
+ .path-row {
+  gap: 4rem;
+  margin-top: 2.5rem;
+ }
+}
+/* The close: the opening again, with the church's door where the church stood. */
+.path-close {
+ margin-top: 4rem;
+}
+.path-close-stage {
+ position: relative;
+}
+.path-door {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 1200 / 897;
+}
+.path-close-words {
+ position: relative;
+ z-index: 1;
+ width: 100%;
+ max-width: 1240px;
+ margin-inline: auto;
+ padding: 0 var(--path-side) 2.5rem;
+}
+/* Beside the door where the window is wide enough for both; a tablet held upright has them as a phone has, the door over the
+   words. */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+ .path-close {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--path-row);
+  margin-top: 4rem;
+ }
+ .path-close-stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+ }
+ .path-door {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: auto;
+  height: 100%;
+ }
+ /* It turns with the page: the opening stands as far from the words whichever side they are. It holds no cross and no letter. */
+ :where([dir="rtl"]) .path-door img {
+  transform: scaleX(-1);
+ }
+ .path-close-words {
+  /* How far in from its own side of the picture the opening begins, by the picture's height: no word lies on the light. */
+  --opening: 0.669;
+  padding-bottom: 0;
+ }
+ .path-close-words > * {
+  max-width: calc(100vw - 2rem - var(--path-side) - max(0px, (100vw - 1240px) / 2) - var(--path-row) * var(--opening));
+ }
+}

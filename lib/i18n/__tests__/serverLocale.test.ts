@@ -31,7 +31,6 @@ const ROOT = process.cwd();
 const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
   "app/layout.tsx": "the page's lang attribute alone; MessagesProvider sets it on the device",
   "app/page.tsx": "the website's front page, left out of the apps (serverWords.test.ts)",
-  "components/marketing/MadeOfStrip.tsx": "a part of the website's front page alone",
   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (serverWords.test.ts)",
   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (serverWords.test.ts)",
   // The rest of the sweep, as listed to the arbiter on 2026-11-10, is the
