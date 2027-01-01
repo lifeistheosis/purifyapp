@@ -56,6 +56,7 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 
 **Not looked at:** a phone. `checks/mock.mjs` on the Reading mode page: its rows of small Bible pages did not finish in a quarter of an hour, and step 3 draws them another way, so it is measured then (`seen.mjs` did read its words in all 22). The first week's card as another chat changed it in the last merge went through its own tests and the push guard, not through a new export.
 
+**Mended on January 1, in a commit of its own: this step cut the top of every icon on a phone.** The rule that laid the page's own color on both bars also caught the bar that should lie clear over a picture until the reader scrolls. On a saint's page, a chant's, a plan's, a theology page and a collection, in every look, a band of the page's color stood over the picture: St John Chrysostom lost the top of his head. The claim above, "nothing over anything", was wrong: no check looked at those pages' tops. `checks/bars.mjs` does now, on all 62 pages, and `clearBar.test.ts` holds the rule. In the same commit the room beside a theology page's icon stands on the page's color, not the card's: it was a cold grey in the light looks.
 
 ## Step 3. The pictures, and a look's sign
 

@@ -87,6 +87,20 @@ html[data-look="nightsky"],
  backdrop-filter: none;
 }
 
+/* On a phone the bar over a saint's picture, a chant's or a plan's lies clear on it, until the reader scrolls
+   (app/globals.css, "A page bar over a picture"). */
+@media (max-width: 767.98px) {
+ .topbar-safe.topbar-safe[data-overlay]:not([data-solid], [data-front-page] *) {
+  background: transparent;
+ }
+}
+
+/* The room beside a subject's icon (components/theology/WholeIcon.tsx) is lit by the icon itself, in grey, and melts into the
+   page: so it stands on the page's color. On the card's near-white it was cold. */
+.whole-icon {
+ background-color: var(--page);
+}
+
 /* One voice for titles: a page's name, a section's, a card's and a row's are the sans at 600, its letters a hair closer.
    The serif is for what is read: Scripture, a prayer, a life, a book. In the base layer, so a class beside a title still
    has the last word. Never closer in Arabic or Urdu, whose letters join; and the two top bars keep theirs, as drawn.

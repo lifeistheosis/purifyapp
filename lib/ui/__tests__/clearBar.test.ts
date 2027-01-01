@@ -141,6 +141,8 @@ describe("a bar that starts clear over a picture turns solid at the head's first
     expect(css).toContain("[data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {");
     expect(css).not.toMatch(/\[data-overlay\]:not\(\[data-revealed\]\)/);
     expect(css).toContain("[data-mobile-topbar][data-revealed] [data-topbar-title][data-reveal] {");
+    // The rule that lays the page's own color on every bar leaves the clear one clear: for a day it cut the top of every icon (January 1, 2027).
+    expect(read("app/pieces.css")).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.topbar-safe\.topbar-safe\[data-overlay\]:not\(\[data-solid\], \[data-front-page\] \*\) \{\s*background: transparent;/);
   });
 
   it("a clear plate has a fine edge of paper at 13%, as the new post page's Close", () => {
