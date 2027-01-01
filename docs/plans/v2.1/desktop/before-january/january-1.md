@@ -1,6 +1,6 @@
 # The website's first push of January
 
-The tree is made by `round-tonight.json`: **`ac6e6d5a58b6b711cd3db11add12e9d6c5a8fb0b`**, 24 pieces, laid January 1, 16:55 UTC. (It was `c4439a5a06d3` before the week's card was mended for tablets and a computer's kept day, `a8c1e397c`, and `5d32972e2752` before St. John's eyes were free of its X on a phone, `john.patch`. Each differs from the one before in the card's four files and in nothing else.) It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
+The tree is made by `round-tonight.json`: **`ac6e6d5a58b6b711cd3db11add12e9d6c5a8fb0b`**, 24 pieces, laid January 1, 16:55 UTC. (It was `c4439a5a06d3` before the week's card was mended for tablets and a computer's kept day, `a8c1e397c`, and `5d32972e2752` before St. John's eyes were free of its X on a phone, `john.patch`. Each differs from the one before in the card's four files and in nothing else.) **Proved whole at 17:07 UTC** by `scripts/overseer/prove.mjs`, every check yes: 20,156 tests, types, lint, every page's date, the store builds still served, the build. Then the Overseer opened it: the card waiting and kept, each picture, at 360, 390 and 434 wide, every face whole and no eye under the X. It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
 
 ## What is new over the live website (`dc16f3d95`)
 

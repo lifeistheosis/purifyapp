@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:09 · Overseer · The website's update is proved whole with its last mend (tree ac6e6d5a58b6: 20,156 tests, types, lint, page dates, the apps in readers' hands, the build, every check yes), and I looked at the first week's card in it on three phone sizes: every face whole. It waits for its checker's word, then for Ven's "put it live"
+- 17:09 · Updates, the fixes · A press answers in the shape of what is pressed, with no grey box behind it (N19, 65162c123). Code and frames looked at by me; Android's own box can only be seen gone on his phone
 - 17:02 · Overseer · The website's tree is ac6e6d5a58b6: St. John's eyes are free of the card's X on a phone (john.patch, the app's part of 546fc7b57). The whole proof runs, and its checker walks the very same tree
 - 17:02 · Saint Additions · 22 old icons stand on one sheet for the priest, each with its saint, day, age and source (icons-for-a-priest.pdf, looked at by me). Thirteen of those saints had no picture at all. Patches: old-icons-nine, old-icons-drawn, new-icons, and lighter-icons, which makes room for them. It rests now
 - 17:02 · Admin · Each notification has its own switch, seen in a browser in every state. Six patches, four of them for the website's push after today's. The table for reported translations is written as SQL and waits for Ven's typed yes (read whole by me)
