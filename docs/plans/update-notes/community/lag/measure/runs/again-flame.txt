@@ -1,0 +1,21 @@
+today {"pfx-rise: the screen's":6,"pfx-breathe: the screen's":2,"visibility: the page's work, reason 8232 [\"visibility\"]":11,"pfx-ember: the screen's":11,"pfx-fall: the screen's":31,"opacity: the screen's":11,"bm-aurora-a: the screen's":2,"bm-aurora-b: the screen's":1,"af-flame: the screen's":1,"bm-shimmer: the screen's":1,"bm-dome: the screen's":1,"bm-glow: the screen's":1,"bm-drift: the screen's":1}
+   at Banner color: the page 462 ms of each 1,000, drawing 4, pictures 0 a second
+      a choice: the page 741 ms, stops [167]
+   at Avatar frame: the page 466 ms of each 1,000, drawing 21, pictures 59 a second
+      a choice: the page 657 ms, stops [181]
+   at Profile effect: the page 390 ms of each 1,000, drawing 201, pictures 60 a second
+      a choice: the page 646 ms, stops [93,57,52,51]
+the flame stands still {"visibility: the page's work, reason 8232 [\"visibility\"]":11,"opacity: the screen's":11,"pfx-fall: the screen's":29,"pfx-fall: the page's work, reason 8232 [\"visibility\"]":1,"pfx-fall: the page's work, reason 131072 []":1,"bm-dome: the screen's":1,"pfx-rise: the screen's":6,"pfx-ember: the screen's":11,"bm-aurora-a: the screen's":2,"bm-glow: the screen's":1,"bm-drift: the screen's":1,"bm-aurora-b: the screen's":1,"pfx-breathe: the screen's":2,"bm-shimmer: the screen's":1}
+   at Banner color: the page 309 ms of each 1,000, drawing 6, pictures 0 a second
+      a choice: the page 680 ms, stops [164,51]
+   at Avatar frame: the page 400 ms of each 1,000, drawing 7, pictures 0 a second
+      a choice: the page 595 ms, stops [184]
+   at Profile effect: the page 201 ms of each 1,000, drawing 187, pictures 60 a second
+      a choice: the page 377 ms, stops [91]
+the flame asks for a layer of its own {"opacity: the screen's":20,"visibility: the page's work, reason 8232 [\"visibility\"]":13,"pfx-fall: the screen's":31,"pfx-ember: the screen's":11,"bm-glow: the screen's":1,"pfx-rise: the screen's":6,"bm-drift: the screen's":1,"bm-shimmer: the screen's":1,"pfx-breathe: the screen's":2,"bm-dome: the screen's":1,"af-flame: the screen's":1,"bm-aurora-b: the screen's":1,"bm-aurora-a: the screen's":2}
+   at Banner color: the page 553 ms of each 1,000, drawing 7, pictures 0 a second
+      a choice: the page 711 ms, stops [208]
+   at Avatar frame: the page 507 ms of each 1,000, drawing 26, pictures 60 a second
+      a choice: the page 739 ms, stops [140]
+   at Profile effect: the page 314 ms of each 1,000, drawing 184, pictures 60 a second
+      a choice: the page 438 ms, stops [85]

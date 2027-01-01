@@ -1,0 +1,7 @@
+today        127/158 drawn, worst gap 90, over 25 ms 22, thread 436 screen 102 ms a second, long [54,51,50], moved 3622 | 123/158 drawn, worst gap 89, over 25 ms 23, thread 468 screen 111 ms a second, long [64,56,52,51], moved 3814
+all drawn    138/158 drawn, worst gap 73, over 25 ms 12, thread 534 screen 88 ms a second, long [63,60,58,57,56,55,55,53,53], moved 3626 | 143/158 drawn, worst gap 57, over 25 ms 10, thread 510 screen 85 ms a second, long [54,54,53,53,53,51,50], moved 3621
+no frames    137/158 drawn, worst gap 73, over 25 ms 19, thread 427 screen 103 ms a second, long [], moved 3784 | 136/159 drawn, worst gap 73, over 25 ms 22, thread 366 screen 90 ms a second, long [], moved 3804
+no pictures  140/158 drawn, worst gap 56, over 25 ms 21, thread 330 screen 92 ms a second, long [53,51], moved 3793 | 139/158 drawn, worst gap 56, over 25 ms 18, thread 317 screen 92 ms a second, long [53], moved 3808
+no icons     128/158 drawn, worst gap 59, over 25 ms 26, thread 298 screen 81 ms a second, long [], moved 3792 | 138/158 drawn, worst gap 56, over 25 ms 20, thread 294 screen 83 ms a second, long [], moved 3794
+no blur      125/158 drawn, worst gap 92, over 25 ms 20, thread 430 screen 44 ms a second, long [91,59], moved 3635 | 130/158 drawn, worst gap 73, over 25 ms 23, thread 385 screen 36 ms a second, long [], moved 3628
+done

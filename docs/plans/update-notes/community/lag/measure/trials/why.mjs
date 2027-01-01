@@ -1,0 +1,8 @@
+// Who reads, writes or takes away the kept posts as the app starts, when, and from where in the code.
+import { launch, open, go } from "../open.mjs";
+const KEY = "purify:community.last"; const b = await launch(); const a = await open(b, { reader: "catherine", reduce: false }); a.page.setDefaultTimeout(12000);
+await a.page.addInitScript((k) => { window.__log = [["start", document.visibilityState, localStorage.getItem(k) !== null]]; const t0 = performance.now(); for (const m of ["getItem", "setItem", "removeItem"]) { const real = Storage.prototype[m]; Storage.prototype[m] = function (x, ...r) { if (x === k) window.__log.push([m, Math.round(performance.now() - t0), document.visibilityState, (new Error().stack ?? "").split("\n").slice(2, 4).map((l) => l.trim().slice(-60)).join(" < ")]); return real.call(this, x, ...r); }; } }, KEY);
+await go(a.page, "/about/"); await a.page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ shape: 1, who: "x", at: Date.now() - 24.01 * 3600e3, posts: [{ id: "p" }], mine: null })), KEY);
+await go(a.page, "/bible/"); await a.page.waitForTimeout(2500); console.log(JSON.stringify(await a.page.evaluate((k) => [localStorage.getItem(k) !== null, location.pathname, Date.now(), window.__log], KEY), null, 1));
+await go(a.page, "/account/data/"); await a.page.waitForTimeout(1500); await a.page.screenshot({ path: "/tmp/claude-0/s/137635483044/scratchpad/page/data.png" }); console.log(await a.page.evaluate(() => [location.pathname, document.querySelectorAll('input[type="file"]').length, [...document.querySelectorAll("section")].filter((s) => s.querySelector('input[type="file"]')).map((s) => [s.className.slice(0, 40), [...s.querySelectorAll("button")].map((x) => x.textContent)])]));
+await b.close();

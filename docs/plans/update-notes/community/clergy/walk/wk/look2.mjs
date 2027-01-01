@@ -1,0 +1,2 @@
+// What a page asked for in that engine, and how long each took.
+import { open, sleep } from "./wk.mjs"; const k = await open({ w: 453, h: 860 }); try { await k.frame("/account/profile/edit/", 393, 852); await sleep(6000); console.log(JSON.stringify(await k.run(`function(){return performance.getEntriesByType("resource").filter(function(e){return /__web|purifyapp|api\\//.test(e.name)}).map(function(e){return e.name.replace(location.origin,"").slice(0,120)+" "+Math.round(e.duration)})}`), null, 1)); } finally { await k.close(); }
