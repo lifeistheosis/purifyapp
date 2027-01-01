@@ -27,6 +27,9 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | The policy's reports | They name the page and no more. | zod keeps to the site's policy by its own setting for that (`instrumentation-client.ts`), so a page has nothing to tell. A report that does come is kept as the kind of page, as the site's own counting names it (`lib/security/policyReport.ts`), for thirty days. For the website's next push: `patches/policy-reports.patch`, and after it one line of SQL by hand at Ven's yes, `patches/policy-reports.sql`. | `lib/security/__tests__/policyReports.test.ts` | The live website, before its push. |
 | "Who is this reader?" | Each part of the app asked the account server for itself, and the sign-in library puts the questions in a line, so what a reader has was known only once the line was through. | One answer, shared for half a minute, and only for the sign-in it was asked for (`lib/supabase/askWho.ts`). | `lib/supabase/__tests__/askWho.test.ts`, on the library itself | A real phone on a real network. |
 | A late answer about Plus | A page waits three seconds to hear what its reader has, and an answer that came after that was thrown away, so on a very slow first opening a member saw the Plus button until the next page. | The page waits no longer than before, and the late answer is taken when it comes, if nothing newer was asked and the same reader is still here (`lib/entitlements/client.ts`). The plan's own page takes it too. Who may have what is as it was. | `lib/entitlements/__tests__/lateAnswer.test.ts` | A real slow phone. |
+| The live feed after a quiet while | The feed held on the server was let go of after 45 seconds, so the first reader after that waited for the whole read, up to 1.9 seconds. | The last one is handed out at once and the new one is read behind it, for as long as nothing has changed since. A post taken down leaves it in that moment. | `lib/community/__tests__/feedAtOnce.test.ts`, `feedLetGo.test.ts`, `feedMemo.test.ts` | The live website, before its push. |
+| Three pages that carried node's crypto | A draw of the day's questions and a pattern for a gift's code stood in files of the server, and the browser was sent all that those files stand on: 440 KB. | The two small things stand in files of their own. The day's five are the same five: the browser only looks them up. | `lib/build/__tests__/noNodeInTheBrowser.test.ts`, every file a browser is sent | The size in a built site. |
+| A shop piece's film | It lies in the library's storage, and the site's policy named that for pictures alone. | Named for films too, as the line above it does for pictures. | `lib/security/__tests__/cspMedia.test.ts` | The live website, before its push. |
 
 `frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
 
@@ -180,6 +183,21 @@ Community's find (`../community/lag/README.md`, part 6). The built app opened by
 - **The marks of what is new** write back to the account upon what it answers, so they share a question on its way and never an answer already given (`now`).
 - **Who still asks for itself** is a list with a reason for each, in the test: a purchase, the linked sign-ins, the shop's forms. None runs as the app opens.
 - "Has this reader Plus?" is asked as often as before, 13 times. To share that one is to risk telling a reader who has just bought Plus that they have none, so it is left.
+
+## The live feed, at once
+
+For the website's push after the next one, with the two rows under it. Each is a commit of its own. No app needs a new build for the feed: the phones already out gain it, and the answer they read has the same fields.
+
+| What happens | What the next reader is given |
+|---|---|
+| Nothing, for however long | The last feed at once, and the new one is read behind it |
+| A post comes, goes, is edited, pinned or put back; its writer's page is cleared; the account is deleted; a campaign it carries is taken down | A feed read then, also when an older read was under way |
+| A like, an answer's count, a new picture or name | The kept one for its 45 seconds, as before, and after that a feed read then |
+| The day turns | A feed read then: yesterday's saint never comes back |
+
+- **A test holds every place that writes what a feed shows** to one of these, or names it with its reason.
+- **One look late** is only what the server is not told of: a name changed straight from the phone, a row changed by hand. The next ask, twenty seconds on, has it.
+- On a started site with a made-up house's posts: 1.0 second for the first read, 0.02 for an ask after fifty quiet seconds.
 
 ## N56, an older phone: one script for every section
 
