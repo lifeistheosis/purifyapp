@@ -4,8 +4,9 @@
 //   node docs/plans/update-notes/prayers/newcomer.mjs --write   the same, then newcomer-words.md anew
 //
 // Asked of it: a kept line is a line of en.json; a new one has a key of its own and breaks none of the rules of the words;
-// every church word is explained in the line where it first stands; every quotation is word for word in the app's own file;
-// every door opens; every line of the two pages as they are is kept, replaced or retired; and no line that goes is used elsewhere.
+// every church word is explained in the line where it first stands, and those left out stand nowhere; every quotation is word
+// for word in the app's own file; every door opens; every line of the two pages as they are is kept, replaced or retired; and
+// no line that goes is used elsewhere, but where a new one is given for it (`beside`).
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,7 +16,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../../..");
 const json = (...p) => JSON.parse(readFileSync(join(...p), "utf8"));
 const en = json(REPO, "lib/i18n/messages/en.json");
-const { pages, terms, retired, elsewhere } = json(HERE, "newcomer-words.json");
+const { pages, terms, leftOut, retired, elsewhere, beside } = json(HERE, "newcomer-words.json");
 
 /** What the order leaves alone: read by the app as it is, and named once in newcomer.md. */
 const UNTOUCHED = [
@@ -36,7 +37,7 @@ function strings(o) {
 }
 const files = new Map();
 const textOf = (file) => {
-  if (!files.has(file)) files.set(file, flat(strings(json(REPO, file)).join(" ")));
+  if (!files.has(file)) files.set(file, flat(file.endsWith(".json") ? strings(json(REPO, file)).join(" ") : readFileSync(join(REPO, file), "utf8")));
   return files.get(file);
 };
 
@@ -61,6 +62,13 @@ function opens(href) {
 const used = new Set();
 const gone = new Map(Object.entries(retired));
 const made = new Map();
+/** The rules every new line keeps, wherever it stands. */
+function rules(text, say) {
+  if (/[—–]|--|\s{2}|!|"/.test(text)) say("a dash, a double space, a shout or a straight quotation mark");
+  if (/\b(just|very|really|actually|literally|must|should)\b/i.test(text)) say(`"${text.match(/\b(just|very|really|actually|literally|must|should)\b/i)[0]}"`);
+  if (/baptiz|toward\b|honor\b|savior/i.test(text)) say("an American spelling");
+  for (const s of text.match(/[^.?]+[.?]?/g) ?? []) if (count(s) > 30) say(`a sentence of ${count(s)} words: ${s.trim().slice(0, 60)}`);
+}
 function line(where, field, value) {
   const given = typeof value === "string" ? { key: value } : value;
   const say = (w) => wrong.push(`${where} ${field}: ${w}`);
@@ -76,9 +84,7 @@ function line(where, field, value) {
   if (!kept) {
     if (made.has(given.key) && made.get(given.key) !== text) say(`${given.key} says two things`);
     made.set(given.key, text);
-    if (/[—–]|--|\s{2}|!|"/.test(text)) say("a dash, a double space, a shout or a straight quotation mark");
-    if (/\b(just|very|really|actually|literally|must|should)\b/i.test(text)) say(`"${text.match(/\b(just|very|really|actually|literally|must|should)\b/i)[0]}"`);
-    for (const s of text.match(/[^.?]+[.?]?/g) ?? []) if (count(s) > 30) say(`a sentence of ${count(s)} words: ${s.trim().slice(0, 60)}`);
+    rules(text, say);
   }
   if (given.href && !opens(given.href)) say(`${given.href} opens nothing`);
   return { field, key: given.key, text, kept, href: given.href };
@@ -92,7 +98,13 @@ const made_ = pages.map((page) => {
       const at = `${where}/${item.id}`;
       for (const q of item.quotes ?? []) if (!textOf(q.file).includes(flat(q.text))) wrong.push(`${at}: not word for word in ${q.file}: ${q.text.slice(0, 50)}`);
       if (item.priest && !item.rests) wrong.push(`${at}: nothing it rests on`);
-      return { ...item, lines: FIELDS.filter((f) => item[f]).map((f) => line(at, f, item[f])) };
+      const lines = FIELDS.filter((f) => item[f]).map((f) => line(at, f, item[f]));
+      // Words of a service that stand inside a line of ours.
+      for (const q of item.said ?? []) {
+        if (!textOf(q.file).includes(flat(q.text))) wrong.push(`${at}: not word for word in ${q.file}: ${q.text.slice(0, 50)}`);
+        if (!lines.some((l) => l.text.includes(`“${q.text}”`))) wrong.push(`${at}: no line says “${q.text.slice(0, 50)}”`);
+      }
+      return { ...item, lines };
     });
     return { ...card, head, items };
   });
@@ -107,6 +119,22 @@ for (const { word, at, page } of terms) {
   const parts = p.cards.flatMap((c) => [c.head, ...c.items.map((i) => i.lines)]);
   const first = parts.find((lines) => lines.some((l) => says.test(l.text)));
   if (!first?.some((l) => l.key === at)) wrong.push(`"${word}" is explained at ${at}, and first stands at ${first?.find((l) => says.test(l.text))?.key ?? "no line"}`);
+}
+for (const p of made_) for (const l of inOrder(p)) for (const word of leftOut) if (new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, "iu").test(l.text)) wrong.push(`${l.key} says "${word}", which is left out`);
+// What the rest of the app says of Start here.
+for (const b of beside) {
+  const source = readFileSync(join(REPO, b.file), "utf8");
+  b.text ??= made.get(b.key);
+  if (!b.text) { wrong.push(`${b.where}: no words`); continue; }
+  rules(b.text, (w) => wrong.push(`${b.where}: ${w}`));
+  if (b.key && Object.hasOwn(en, b.key)) wrong.push(`${b.key} is there already, and a changed line needs a key of its own`);
+  if (b.key && made.has(b.key) && made.get(b.key) !== b.text) wrong.push(`${b.key} says two things`);
+  if (b.key) made.set(b.key, b.text);
+  for (const old of b.replaces ?? []) {
+    if (!Object.hasOwn(en, old)) wrong.push(`${b.where} replaces ${old}, which is not there`);
+    if (!old.startsWith("onboard.day1.") && !source.includes(old)) wrong.push(`${b.file} does not use ${old}`);
+    gone.set(old, `now ${b.key}`);
+  }
 }
 for (const key of Object.keys(retired)) {
   if (!Object.hasOwn(en, key)) wrong.push(`retired ${key} is not there`);
@@ -127,7 +155,7 @@ function look(dir) {
       for (const [, key] of readFileSync(join(REPO, at), "utf8").matchAll(/"(start\.[\w.]+)"/g)) {
         if (!gone.has(key)) continue;
         if (at.startsWith("scripts/")) walks.set(at, new Set([...(walks.get(at) ?? []), key]));
-        else wrong.push(`${key} goes, and ${at} uses it`);
+        else if (!beside.some((b) => b.file === at && b.replaces?.includes(key))) wrong.push(`${key} goes, and ${at} uses it`);
       }
     }
   }
@@ -190,11 +218,19 @@ if (process.argv.includes("--write")) {
     }
   }
   out.push(
-    "## What each doctrinal line rests on",
+    "## Where the rest of the app speaks of Start here",
+    "",
+    "| Where | New words |",
+    "|---|---|",
+    ...beside.map((b) => `| ${b.where} (\`${b.file}\`) | ${b.text} |`),
+    "",
+    "## What the lines rest on",
+    "",
+    "**P**: his priest reads it. The others repeat one of those, or say what a page or a source in the app says already.",
     "",
     "| Where | The line | It rests on |",
     "|---|---|---|",
-    ...priest.map((x) => `| ${x.p.title} | ${(x.lines.find((l) => l.field === "title") ?? x.lines[0]).text} | ${x.rests} |`),
+    ...made_.flatMap((p) => p.cards.flatMap((c) => c.items.filter((i) => i.rests).map((i) => `| ${p.title}, ${c.name.toLowerCase()} | ${(i.lines.find((l) => l.field === "title") ?? i.lines[0]).text}${i.priest ? " (P)" : ""} | ${i.rests} |`))),
     "",
     "## Lines that go",
     "",

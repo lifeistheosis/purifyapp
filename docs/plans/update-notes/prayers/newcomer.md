@@ -7,12 +7,12 @@ His notes: "and new here start here needs a full revamp"; "your first liturgy sy
 ## In short
 
 - **Start here answers, where it gave tasks.** Seven questions a stranger has, each with a plain answer on the page and one page to read after it.
-- **Your first Liturgy gives first and asks last.** Ten short answers before anything else; the day and the kind of church come at the end.
-- It never pushes: nobody is told to pray, to sign up, to join or to come back by a day.
+- **Your first Liturgy gives first and asks last.** Ten short answers before anything else; the kind of church and the day come at the end.
+- Nobody is pushed: no line tells a reader to pray, to sign up, to join or to come back by a day.
 
 ## What they say today
 
-**Start here** is seven tasks in a list: begin with one short prayer, learn the Sign of the Cross, keep a morning rule, read a Gospel, learn the faith each day, follow the Church's day, find a parish. Opened one by one on the live site today:
+**Start here** is seven tasks in a list: begin with one short prayer, learn the Sign of the Cross, keep a morning rule, read a Gospel, learn the faith each day, follow the Church's day, find a parish. Opened one by one on the live site on January 1:
 
 1. It never says what the Orthodox Church is, nor what it believes. It asks a stranger to pray and to cross himself first.
 2. **Step 5 opens an empty page**: "Nothing to answer yet." The daily questions are not written.
@@ -28,6 +28,18 @@ Seven pages that parishes wrote for their own visitors were read on January 1. E
 
 Before all of that comes the question under it: who is this about, and what is this Church. So Start here begins with Christ, which is common ground with most who come, and ends at a church door.
 
+**Then two read every line of the first draft.** One read it as three strangers: a young man of no faith, a Baptist who knows her Bible, and somebody of 60 whose English is a second language. The other held each line against the Church's own texts, and every quotation against its book.
+
+| | Found | Done |
+|---|---|---|
+| As a stranger | It hurt most at Communion: the reason given to a baptised visitor judged her own faith | "Those who share the cup share one faith and one Church", and what to do if somebody waves her forward |
+| | Nothing said what a visitor may leave out | "You may simply look", "You may listen", "you may stay as you are", "You may leave out the kiss" |
+| | Ten Church names were explained once and never needed again | They are left out: narthex, iconostasis, censer, antidoron, the two Entrances, Vespers, Vigil, Pascha, Great Lent. The dictionary keeps them |
+| | Old quotations that answered nobody's question | Eight went, and four from the Bible came in their place |
+| The doctrine | Start here never said that Christ is himself God | It says so in its first sentence |
+| | God in three Persons, the judgement, and why Mary is called the Mother of God were missing | Each is there, in one sentence |
+| | One place's custom told as everyone's: kissing the cross at the end, confession before each Communion, everybody singing the Creed | "In many parishes", and "as their priest guides them" |
+
 ## Start here, new
 
 | | The question | Its one page | Why it stands there |
@@ -35,32 +47,40 @@ Before all of that comes the question under it: who is this about, and what is t
 | 1 | Who is Jesus Christ? | John, chapter 1 | Jesus first. Free for everyone, five minutes |
 | 2 | What is the Orthodox Church? | Pentecost, in History | What most have never been told; and how it stands to Rome and to the Protestants, in three neutral sentences |
 | 3 | What do Orthodox Christians believe? | The Creed | One page that the Church itself wrote |
-| 4 | Why icons and saints? | The Holy Icons | The first thing a visitor sees, and what most Christians ask |
-| 5 | How do Orthodox Christians pray? | Learn to pray | One minute of silence, if he would like to try; the six lessons carry on |
-| 6 | What happens on a Sunday? | Your first Liturgy | The guide is now a step of the way, not a box under it |
-| 7 | Where is there a church near me? | Find a parish | The way ends where it should |
+| 4 | What are icons and saints? | The Holy Icons | The first thing a visitor sees, and what most Christians ask |
+| 5 | How do Orthodox Christians pray? | What is prayer? | One minute of silence, for whoever would like to try; the other five lessons carry on |
+| 6 | What happens on a Sunday? | Your first Liturgy | The guide is now one of the seven, not a box under them |
+| 7 | Is there a church near me? | Find a parish | The way ends where it should |
 
-**How it works.** Seven rows, each a question. The first one not opened yet stands open with its answer; a tap opens another in its place. What was opened keeps a quiet mark, on the device alone, and a page opened in the first week counts here too. No number of steps done, no days. When all seven have been opened, a finish: "You have taken all seven steps", and the way to Today.
+**How it works.** Seven rows, each a question, closed. A tap opens the answer in its place, and another tap the next. What was opened keeps a quiet mark, on the device alone. Nothing is counted, and no order is asked. Under the seven, one line and the way to Today. At the foot his last line stays: "Purify can help you pray and read. It does not take the place of a parish or a priest."
 
-**What stays:** the name, "Seven small steps" (so Discover's tile, search and the stores' text stay true), and his last line, "Purify can help you pray and read. It does not take the place of a parish or a priest."
+**What goes:** "Seven small steps", since these are questions and not steps. It stands in three more places, and each has its new words in `newcomer-words.md`: the picture in Discover, the first week, and what a search engine shows.
 
 ## Your first Liturgy, new
 
 | Today | New |
 |---|---|
 | Going? Yes, or just reading | **The opening**: what the Liturgy is, anyone may come, "It nearly always goes well". One button, Begin |
-| Which kind of church? (12 rows) | **1. Before you go**: ten short answers in one look, each opening for more. The priest first, as he asked |
-| When? | **2. When you get there**: the entrance, the candles, the icons, a place |
-| Before you go | **3. What you will notice** (new): the screen, the priest and why he faces the altar, the singing, incense, the cross, standing |
+| Which kind of church? (12 rows) | **1. Before you go**: ten short answers in one look, each opening for more |
+| When? | **2. When you get there**: the entrance, the candles, the sign of the cross, the icons, a place |
+| Before you go | **3. What you will notice** (new): the screen, the priest and why he faces the altar, the singing, incense, standing and sitting |
 | When you get there | **4. During the Liturgy**: its two halves in nine moments, with the heart of it told at last |
-| During the Liturgy (11 items) | **5. After the Liturgy**: as it is |
+| During the Liturgy (11 items) | **5. After the Liturgy**: coffee, the priest, coming back |
 | After the Liturgy | **6. Which kind of church is it?**: the list as it is, and its customs under it on the same card |
 | Your parish's customs | **The finish, You are ready**: the day, the reminder, the checklist |
 | You are ready | |
 
-**Three items became one:** how people greet an icon, why, and "if you would rather watch". **The Church's names come after the plain ones, once:** "The bread and wine are carried in. This is the Great Entrance."
+**Three items became one:** how people greet an icon, why, and "if you would rather watch".
 
-**What stays word for word:** the twelve kinds of church with their customs, and "Not sure"; "you may see"; the priest first, "if you can", with time to answer; who receives Communion; the blessed bread; honour, not worship; the six lines of the checklist; the reminder and "Did you go?" on Today. Of its lines 54 are new and the rest are in 21 languages already.
+**Card 6 can be opened early too,** from "The language" on card 1, for whoever wants to know before going. It stays the last card, because one of its own lines says so.
+
+**What stays word for word:**
+
+- The twelve kinds of church with their customs, "Not sure", and "you may see".
+- His own two lines: "It nearly always goes well", and the priest, "if you can", with time to answer, "It makes everything easier". The stranger would cut both; they are his, so they stay, once each. The priest stands last of the ten now, so that it reads as an offer and not as the first thing asked.
+- The six lines of the checklist, and "Did you go?" on Today.
+
+The reminder on Today takes two of the new lines, so that it and the guide say the same.
 
 ## One part for both, and for the councils
 
@@ -68,16 +88,24 @@ A row that opens in its place: the question, the plain answer, one page to go to
 
 ## What it takes
 
-- **Small to build, and mostly words.** A changed line gets a new key, so a language that was missed shows as missing and not as an old line. 81 new lines and 45 that go: about 5.5 KB more a language, near 0.15 MB in all 21 before the download packs it.
-- Two lines that leave these pages are still used by the first week and stay. Two test files and two walks of the gate tap the old lines and change with them (`newcomer.mjs` names them).
+- **Small to build, and mostly words.** A changed line gets a new key, so a language that was missed shows as missing and not as an old line. 98 new lines and 66 that go: about 5 KB more a language, near 0.15 MB in all 21 before the download packs it.
+- Two lines that leave these pages are still used by the first week and stay. Four test files in `lib/start/__tests__/` and two walks of the gate hold the old lines and change with them (`newcomer.mjs` names the walks).
 - A plan kept on a phone under the old order opens at the opening where its card is gone; its day, its kind of church and its checklist are kept.
 - On the website the seven answers stay in the page while closed, so a search engine reads them.
 - **Risk:** Start here now says what the Church believes, in our words. It goes to nobody before his priest has read it. Until then the page could lose its two bad doors alone: step 4 to John's first chapter, step 5 to the Creed.
 
 ## For the clergy
 
-Nineteen lines are marked P in `newcomer-words.md`, about 1,250 words, with what each rests on. Three ask the most of him: what the Orthodox Church is and how it stands to Rome (Start here, 2), what becomes of the bread and wine (the guide, card 4, line 6, which names no moment), and who receives Communion.
+Nine passages are marked P in `newcomer-words.md`, about 800 words: five answers of Start here, and in the guide the candles, the heart of the Liturgy, Communion and the blessed bread. Three ask the most of him: what the Orthodox Church is and how it stands to Rome, what becomes of the bread and wine (it names no moment), and who receives Communion.
+
+**Three questions a stranger still has, and no line of ours answers.** They want a priest's words before ours: What does the Church think of Christians who are not Orthodox? How is a person saved? Why do you pray for the dead? The third has a study of its own in Theology (`prayer-for-the-departed`); the first two belong beside the side by side pages (`docs/plans/v2.1/side-by-side/`).
 
 ## For another section
 
-The ten short answers would serve "Come with me on Sunday" (N28, Suggestions) as they are: whoever is invited asks the same ten.
+- **Suggestions:** the ten short answers would serve "Come with me on Sunday" (N28) as they are: whoever is invited asks the same ten.
+- **Posts, with the stores' texts:** the long text for both stores says "Start here: seven steps" (`docs/plans/v2.1/store/description.md`). With this in 2.1 it is "seven short answers".
+
+## Found while reading, and not touched
+
+- **The lesson on the Sign of the Cross** says that Tertullian's Christians made it "when they rise". His own words do not have that: "at every going in and out, when we put on our clothes and shoes, when we bathe, when we sit at table, when we light the lamps, on couch, on seat" (The Chaplet 3), and it was traced on the forehead.
+- **The study of the Divine Liturgy** says the Creed "is sung by everyone". In many parishes the choir sings it.
