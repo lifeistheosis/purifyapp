@@ -18,19 +18,20 @@ describe("digestTokenMatches", () => {
   });
 });
 
+// Made up, and round so that it shows.
 const inputs: DigestInputs = {
   generatedAt: "2026-11-24T18:00:00.000Z",
-  accounts: { total: 3591, new7: 146, newPrev7: 200, new30: 837 },
-  readers: { signedIn7: 180, signedInPrev7: 170, sessions7: 4984, sessionsPrev7: 0, pageviews7: 75750 },
+  accounts: { total: 1000, new7: 30, newPrev7: 40, new30: 120 },
+  readers: { signedIn7: 200, signedInPrev7: 100, sessions7: 500, sessionsPrev7: 0, pageviews7: 2600 },
   plus: {
-    paid: 23, trial: 0, trialsKnown: true, comped: 14, gifted: 3, legacy: 0, developer: 0, test: 0,
-    bySource: { apple: 11, google: 12, gift: 3, comp: 14 },
-    cancelling: 5, billingIssue: 1, estimatedMrrCents: 22977,
+    paid: 20, trial: 0, trialsKnown: true, comped: 10, gifted: 10, legacy: 0, developer: 0, test: 0,
+    bySource: { apple: 10, google: 10, gift: 10, comp: 10 },
+    cancelling: 5, billingIssue: 1, estimatedMrrCents: 10000,
   },
   shop: { paidOrders30: 0, paidRevenueCents30: 0 },
-  costs: { monthlyCents: 30000, from: "lines" },
-  keep: { cancelled30: 6, uncancelled30: 1 },
-  daily: [{ day: "2026-11-24", visitors: 577, views: 4115, signups: 15 }],
+  costs: { monthlyCents: 20000, from: "lines" },
+  keep: { cancelled30: 10, uncancelled30: 1 },
+  daily: [{ day: "2026-11-24", visitors: 100, views: 400, signups: 10 }],
   letters: { free_week_on: { sent: 12, pending: 0, skipped: 1, failed: 0 } },
   sources: { revenuecat: true, mercury: false, stripe: true },
 };
@@ -38,12 +39,12 @@ const inputs: DigestInputs = {
 describe("buildDigest", () => {
   it("works out the rates", () => {
     const d = buildDigest(inputs);
-    expect(d.rates.plusConversionPct).toBe(0.6);
-    expect(d.rates.cancellingPct).toBe(21.7);
-    expect(d.rates.newAccountsChangePct).toBe(-27);
+    expect(d.rates.plusConversionPct).toBe(2);
+    expect(d.rates.cancellingPct).toBe(25);
+    expect(d.rates.newAccountsChangePct).toBe(-25);
     expect(d.rates.sessionsChangePct).toBeNull();
-    expect(d.rates.pageviewsPerSession).toBe(15.2);
-    expect(d.rates.costsCoveredPct).toBe(65.1); // 22977 * 0.85 = 19530 of 30000
+    expect(d.rates.pageviewsPerSession).toBe(5.2);
+    expect(d.rates.costsCoveredPct).toBe(42.5); // 10000 * 0.85 = 8500 of 20000
   });
   it("carries no personal data", () => {
     expect(digestHasNoPersonalData(buildDigest(inputs))).toBe(true);
