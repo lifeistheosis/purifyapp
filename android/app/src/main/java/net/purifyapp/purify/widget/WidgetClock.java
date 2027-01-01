@@ -23,14 +23,21 @@ import java.util.Locale;
  * <p>updatePeriodMillis is 0 in every widget's info file. The system clamps
  * that setting to 30 minutes at best and wakes the app to honour it, which is
  * waste for content that changes once a day. Each widget kind sets one
- * inexact alarm instead: the next local midnight, or for Pray now the next of
- * midnight and 17:00, when the morning rule gives way to the evening one.
+ * inexact alarm instead: the next local midnight, or the next hour its look
+ * changes at, when it names any (Pray now the three hours the prayer turns
+ * at, the Verse the hour its picture does).
  */
 public final class WidgetClock {
 
     static final String ACTION_TICK = "net.purifyapp.purify.WIDGET_MIDNIGHT";
 
-    /** The hour the evening rule begins, the same boundary the Today card uses. */
+    /**
+     * The one clock for the day's prayers, lib/prayers/ruleForHour.ts said again for a launcher that has no web page to
+     * ask: the morning prayers from 4:00, the midday prayers from 11:00, the evening prayers from 17:00 until 4:00.
+     * lib/prayers/__tests__/oneClock.test.ts holds the two to each other.
+     */
+    static final int MORNING_HOUR = 4;
+    static final int MIDDAY_HOUR = 11;
     static final int EVENING_HOUR = 17;
 
     private WidgetClock() {}
@@ -53,6 +60,18 @@ public final class WidgetClock {
         return key(c);
     }
 
+    /** The prayer an hour calls for, by its name in what the app hands over. */
+    static String prayerAt(int hour) {
+        if (hour >= EVENING_HOUR || hour < MORNING_HOUR) return "evening";
+        return hour < MIDDAY_HOUR ? "morning" : "midday";
+    }
+
+    /** The prayer this hour calls for. */
+    static String prayer() {
+        return prayerAt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+    }
+
+    /** Whether the day's verse wears its evening picture: until midnight, when the next day's verse comes. */
     static boolean isEvening() {
         return Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= EVENING_HOUR;
     }
@@ -65,28 +84,33 @@ public final class WidgetClock {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** One alarm for the next change: midnight, or 17:00 first when it is nearer and asked for. */
-    static void scheduleNext(Context context, Class<?> provider, boolean atEvening) {
+    /** The next change after `now`: midnight, or the first of `hours` still to come today. */
+    static Calendar nextTurn(Calendar now, int... hours) {
+        Calendar next = at(now, 0);
+        next.add(Calendar.DAY_OF_MONTH, 1);
+        for (int hour : hours) {
+            Calendar turn = at(now, hour);
+            if (turn.after(now) && turn.before(next)) next = turn;
+        }
+        return next;
+    }
+
+    /** That hour on that day, a few seconds in, so the clock has turned when the widget reads it. */
+    private static Calendar at(Calendar day, int hour) {
+        Calendar c = (Calendar) day.clone();
+        c.set(Calendar.HOUR_OF_DAY, hour);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 5);
+        c.set(Calendar.MILLISECOND, 0);
+        return c;
+    }
+
+    /** One alarm for the next change: midnight, or the nearest of the hours this family turns at. */
+    static void scheduleNext(Context context, Class<?> provider, int... hours) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
 
-        Calendar next = Calendar.getInstance();
-        next.add(Calendar.DAY_OF_MONTH, 1);
-        next.set(Calendar.HOUR_OF_DAY, 0);
-        next.set(Calendar.MINUTE, 0);
-        next.set(Calendar.SECOND, 5);
-        next.set(Calendar.MILLISECOND, 0);
-
-        if (atEvening) {
-            Calendar evening = Calendar.getInstance();
-            evening.set(Calendar.HOUR_OF_DAY, EVENING_HOUR);
-            evening.set(Calendar.MINUTE, 0);
-            evening.set(Calendar.SECOND, 5);
-            evening.set(Calendar.MILLISECOND, 0);
-            if (evening.getTimeInMillis() > System.currentTimeMillis()) next = evening;
-        }
-
-        long delay = next.getTimeInMillis() - System.currentTimeMillis();
+        long delay = nextTurn(Calendar.getInstance(), hours).getTimeInMillis() - System.currentTimeMillis();
         // setExact needs a permission on Android 12+ that this app does not
         // hold and does not need: a saint's name arriving a few minutes late
         // is not worth asking a reader for an exact-alarm grant. set() is

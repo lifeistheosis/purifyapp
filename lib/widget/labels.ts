@@ -1,7 +1,8 @@
 import type { FastRuleId } from "@/lib/calendar/orthodox";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { getRuleMeta } from "@/lib/prayers/rules";
-import { EVENING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
+import { prayerFor } from "@/lib/prayers/hourPrayer";
+import { emptyMyRule, type MyRule } from "@/lib/prayers/myRule";
+import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
 
 /**
  * Every word a home screen widget shows, in the reader's language: the
@@ -15,9 +16,10 @@ import { EVENING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
  *
  * Most of the words are the app's own, from the keys its screens use, so a
  * widget says what the app says: "Verse of the Day" is today.verseOfDay, the
- * minutes beside a rule are the Today card's, the streak's line under its
- * number is the streak sheet's. Only what no screen says has a key of its own,
- * under `widget.` in lib/i18n/messages.
+ * prayer of the hour and its minutes are the ones over Begin on Today
+ * (lib/prayers/hourPrayer.ts), the streak's line under its number is the
+ * streak sheet's. Only what no screen says has a key of its own, under
+ * `widget.` in lib/i18n/messages.
  *
  * Two of them agree with a number, and so follow it: `dayStreak` ("day in a
  * row", "days in a row") with the count the streak entry carries, which the
@@ -52,6 +54,15 @@ export type LabelsInput = {
   streak?: number | null;
   /** Days from today to the patron's name day, which `nameDayIn` agrees with. */
   nameDayIn?: number | null;
+  /** The reader's own rule, which stands before the day's prayers where it has that half (lib/prayers/ruleForHour.ts). */
+  rule?: MyRule | null;
+};
+
+/** The small word over each prayer: the part of the day it belongs to. */
+const PART: Readonly<Record<HourRuleId, string>> = {
+  morning: "prayers.tabs.morning",
+  midday: "prayers.timeline.part.midday",
+  evening: "prayers.tabs.evening",
 };
 
 /**
@@ -125,15 +136,14 @@ function feastDate(locale: string, month: number, day: number): string | undefin
 }
 
 /**
- * The hour the Evening Rule begins (lib/prayers/ruleForHour.ts), as this
- * language tells the time: "5 PM" where the clock has twelve hours, "17:00"
- * where it has twenty-four, since "17" alone reads as a number and not an
- * hour.
+ * The hour a prayer begins (lib/prayers/ruleForHour.ts), as this language
+ * tells the time: "5 PM" where the clock has twelve hours, "17:00" where it
+ * has twenty-four, since "17" alone reads as a number and not an hour.
  */
-function eveningHour(locale: string): string | undefined {
+function hourOf(locale: string, hour: number): string | undefined {
   try {
     const lang = dateLocale(locale);
-    const at = new Date(Date.UTC(2023, 0, 1, EVENING_FROM_HOUR));
+    const at = new Date(Date.UTC(2023, 0, 1, hour));
     const resolved = new Intl.DateTimeFormat(lang, { hour: "numeric", timeZone: "UTC" }).resolvedOptions();
     const twelve = resolved.hourCycle ? resolved.hourCycle === "h11" || resolved.hourCycle === "h12" : resolved.hour12 === true;
     const options: Intl.DateTimeFormatOptions = twelve ? { hour: "numeric" } : { hour: "numeric", minute: "2-digit" };
@@ -185,11 +195,16 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
   const { locale } = input;
   const streak = count(input.streak);
   const nameDayIn = count(input.nameDayIn);
-  const minutes = (id: "morning" | "evening") => {
-    const m = getRuleMeta(id)?.estimatedMinutes;
-    return typeof m === "number" && m > 0 ? t("today.minRead", { count: m }) : undefined;
+  const rule = input.rule ?? emptyMyRule();
+  const morning = prayerFor("morning", rule);
+  const midday = prayerFor("midday", rule);
+  const evening = prayerFor("evening", rule);
+  const minutes = (m: number | null) => (m !== null && m > 0 ? t("today.minRead", { count: m }) : undefined);
+  const at = (key: string, hour: number) => {
+    const time = hourOf(locale, hour);
+    return time ? t(key, { time }) : undefined;
   };
-  const hour = eveningHour(locale);
+  const eveningNext = at("widget.afterMidday", EVENING_FROM_HOUR);
 
   const words: Record<string, string | undefined> = {
     // The faces.
@@ -198,14 +213,22 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
     thisWeek: t("widget.thisWeek"),
     today: t("calendar.today"),
     noFast: t("calendar.fast.none"),
-    morning: t("prayers.tabs.morning"),
-    evening: t("prayers.tabs.evening"),
-    morningPrayers: t("prayers.rule.morning.title"),
-    eveningPrayers: t("prayers.rule.evening.title"),
-    morningMinutes: minutes("morning"),
-    eveningMinutes: minutes("evening"),
+    // What stands at the morning's, the midday's and the evening's hours. A
+    // reader's own morning stands until the evening, so at midday it is the
+    // morning's word, name and minutes that the widget is handed.
+    morning: t(PART[morning.part]),
+    midday: t(PART[midday.part]),
+    evening: t(PART[evening.part]),
+    morningPrayers: t(morning.titleKey),
+    middayPrayers: t(midday.titleKey),
+    eveningPrayers: t(evening.titleKey),
+    morningMinutes: minutes(morning.minutes),
+    middayMinutes: minutes(midday.minutes),
+    eveningMinutes: minutes(evening.minutes),
     prayedToday: t("shop.prayedToday"),
-    afterMorning: hour ? t("widget.afterMorning", { time: hour }) : undefined,
+    // What comes after each: after one's own morning, the evening.
+    afterMorning: midday.part === "midday" ? at("widget.afterMorning", MIDDAY_FROM_HOUR) : eveningNext,
+    afterMidday: eveningNext,
     afterEvening: t("widget.afterEvening"),
     dayStreak: tn("streak.daysInARow", streak ?? usualCount(locale)),
     // The streak sheet's own line: a streak to keep, or one to begin.

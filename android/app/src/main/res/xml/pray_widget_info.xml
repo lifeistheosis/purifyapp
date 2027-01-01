@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The Pray now family's declaration (docs/WIDGETS.md): one look, the
-  morning rule until 17:00 and the evening rule after, so nothing to
-  configure. Four cells wide by default, as the mock's Android widget; two
-  cells and up.
+  prayer of the hour (the morning's, the midday's or the evening's), so
+  nothing to configure. Four cells wide by default, as the mock's Android
+  widget; two cells and up.
 
   updatePeriodMillis is 0 on purpose, as for every Purify widget: the
   provider sets its own alarm for the next change

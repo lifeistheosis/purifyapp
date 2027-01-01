@@ -24,6 +24,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { readLastRead } from "@/lib/bible/lastRead";
 import { lessonsFor } from "@/lib/prayers/learning";
 import { MY_RULE_IDS } from "@/lib/prayers/myRule";
+import { HOUR_RULES } from "@/lib/prayers/ruleForHour";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
 import { keyOf } from "./dayKey";
 import { isKept, rhythm, strandKey, type StrandId } from "./marks";
@@ -101,13 +102,13 @@ export function useDailyRhythm(): DailyRhythm | null {
 
     // Which rule is being offered right now. Before noon the morning rule,
     // after it the evening one. The strand counts as kept if ANY rule of the
-    // day was prayed today, the Morning or Evening Rule or a part of the
-    // reader's own rule (1.7, lib/prayers/myRule.ts), because the question a
+    // day was prayed today, the Morning, the Midday or the Evening Rule or a
+    // part of the reader's own (1.7, lib/prayers/myRule.ts), because the question a
     // rhythm asks is "did you pray", not "did you pray the one we happened to
     // show you".
     const hour = new Date().getHours();
     const activeRule = hour < 12 ? "morning" : "evening";
-    const dayRules = ["morning", "evening", MY_RULE_IDS.morning, MY_RULE_IDS.evening];
+    const dayRules = [...HOUR_RULES, MY_RULE_IDS.morning, MY_RULE_IDS.evening];
     const prayerKept = dayRules.some((id) => isKept(id, dayKey));
 
     const gospel = day.readings.find((r) => r.kind === "gospel");

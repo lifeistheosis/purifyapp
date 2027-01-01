@@ -55,8 +55,10 @@ export const READY_AHEAD_PAGES = [
   "/prayers/", // the Prayers tab
   "/discover/", // the Discover tab
   "/account/", // the You tab
-  "/prayers/morning/", // Today's Begin before noon, and the Prayers tab's first row
-  "/prayers/evening/", // Today's Begin after noon
+  // Today's Begin, and the Prayers tab's first row: the three prayers of the day (lib/prayers/ruleForHour.ts).
+  "/prayers/morning/",
+  "/prayers/midday/",
+  "/prayers/evening/",
   "/saints/", // Discover's first tile
   "/settings/", // You's way to Settings
 ] as const;

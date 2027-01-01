@@ -10,6 +10,7 @@ import { getMessages } from "@/lib/i18n";
 import { forgetDeviceDatesForTests } from "@/lib/i18n/deviceDates";
 import { LOCALES, type LocaleCode } from "@/lib/i18n/locales";
 import { interpolate, resolvePluralKey } from "@/lib/i18n/plural";
+import { addItem, emptyMyRule } from "@/lib/prayers/myRule";
 
 import { buildDayTable } from "../dayTable";
 import { FAST_RULE_IDS, usualCount, widgetLabels, type LabelsInput } from "../labels";
@@ -93,8 +94,10 @@ describe("the labels in the contract", () => {
     expect(labels.today0).toBe("Today");
     expect(labels.noFast).toBe("No fast");
     expect(labels.morning).toBe("Morning");
+    expect(labels.midday).toBe("Midday");
     expect(labels.evening).toBe("Evening");
     expect(labels.morningPrayers).toBe("Morning prayers");
+    expect(labels.middayPrayers).toBe("Midday prayers");
     expect(labels.eveningPrayers).toBe("Evening prayers");
     expect(labels.prayedToday).toBe("Prayed today");
     expect(labels.coming).toBe("Coming");
@@ -121,18 +124,37 @@ describe("the labels in the contract", () => {
 });
 
 describe("Pray now", () => {
-  it("gives each rule's minutes from the rule's own data", () => {
+  it("gives each prayer's minutes from its own data", () => {
     const labels = labelsIn("en");
     expect(labels.morningMinutes).toBe("8 min");
+    expect(labels.middayMinutes).toBe("5 min");
     expect(labels.eveningMinutes).toBe("8 min");
     expect(labelsIn("hu").morningMinutes).toBe("8 perc");
   });
 
-  it("names the hour the Evening Rule begins, the way the language tells the time", () => {
-    expect(labelsIn("en").afterMorning).toBe("Evening prayers at 5 PM");
-    expect(labelsIn("de").afterMorning).toBe("Abendgebete um 17:00");
-    expect(labelsIn("ru").afterMorning).toBe("Вечерние молитвы в 17:00");
+  it("names what comes next and its hour, the way the language tells the time", () => {
+    expect(labelsIn("en").afterMorning).toBe("Midday prayers at 11 AM");
+    expect(labelsIn("de").afterMorning).toBe("Mittagsgebete um 11:00");
+    expect(labelsIn("uk").afterMorning).toBe("Полуденні молитви об 11:00");
+    expect(labelsIn("en").afterMidday).toBe("Evening prayers at 5 PM");
+    expect(labelsIn("de").afterMidday).toBe("Abendgebete um 17:00");
+    expect(labelsIn("ru").afterMidday).toBe("Вечерние молитвы в 17:00");
     expect(labelsIn("en").afterEvening).toBe("Morning prayers tomorrow");
+  });
+
+  it("says a reader's own rule where they have that half, its morning until the evening", () => {
+    const rule = { ...addItem(emptyMyRule(), "morning", { kind: "names" }), minutes: { morning: 6, evening: 0 } };
+    const labels = labelsIn("en", { rule });
+    for (const at of ["morning", "midday"]) {
+      expect(labels[at], at).toBe("Morning");
+      expect(labels[`${at}Prayers`], at).toBe("Your morning rule");
+      expect(labels[`${at}Minutes`], at).toBe("6 min");
+    }
+    // What comes after it is the evening, whichever of the two it was kept at.
+    expect([labels.afterMorning, labels.afterMidday]).toEqual(["Evening prayers at 5 PM", "Evening prayers at 5 PM"]);
+    expect([labels.evening, labels.eveningPrayers, labels.eveningMinutes]).toEqual(["Evening", "Evening prayers", "8 min"]);
+    // A rule kept without its minutes says none, not the day's prayer's.
+    expect(labelsIn("en", { rule: addItem(emptyMyRule(), "evening", { kind: "names" }) }).eveningMinutes).toBeUndefined();
   });
 });
 

@@ -7,16 +7,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import nextUpdate from "@/data/changelog/next-update.json";
+import { addItem, emptyMyRule } from "@/lib/prayers/myRule";
 import { isUnverified } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import type { StripDay } from "@/lib/streak/compute";
 
 import { WIDGET_KEYS } from "../bridge";
 import {
-  PRAYED_RULES,
   calendarStyleEntry,
   patronEntry,
   patronFacts,
+  prayedDates,
   prayedEntry,
   readPatronAnswer,
   streakEntry,
@@ -82,26 +83,30 @@ describe("the streak", () => {
 });
 
 describe("the prayers", () => {
-  it("are the Morning and Evening Rules, by the ids their marks are kept under", () => {
-    expect(PRAYED_RULES).toEqual({ morning: "morning", evening: "evening" });
+  it("are the three of the day, by the ids their marks are kept under, and the reader's own rule where it stands", () => {
+    const asked = (id: string) => [id];
+    expect(prayedDates(emptyMyRule(), asked)).toEqual({ morning: ["morning"], midday: ["midday"], evening: ["evening"] });
+    expect(prayedDates(addItem(emptyMyRule(), "morning", { kind: "names" }), asked)).toEqual({ morning: ["mine-morning"], midday: ["mine-morning"], evening: ["evening"] });
+    expect(prayedDates(addItem(emptyMyRule(), "evening", { kind: "names" }), asked)).toEqual({ morning: ["morning"], midday: ["midday"], evening: ["mine-evening"] });
   });
 
-  it("hand over the last day each rule was finished", () => {
+  it("hand over the last day each was finished", () => {
     const morning = ["2026-10-12", "2026-10-14", "2026-10-13"];
     const evening = ["2026-10-10"];
-    expect(JSON.parse(prayedEntry(morning, evening, TODAY))).toEqual({ morning: TODAY, evening: "2026-10-10" });
+    expect(JSON.parse(prayedEntry({ morning, midday: [], evening }, TODAY))).toEqual({ morning: TODAY, midday: null, evening: "2026-10-10" });
   });
 
-  it("say null for a rule never finished, and pass over what is not a day", () => {
-    expect(JSON.parse(prayedEntry([], ["nonsense", 5, null, "2026-02-30"], TODAY))).toEqual({
+  it("say null for one never finished, and pass over what is not a day", () => {
+    expect(JSON.parse(prayedEntry({ morning: [], midday: [undefined], evening: ["nonsense", 5, null, "2026-02-30"] }, TODAY))).toEqual({
       morning: null,
+      midday: null,
       evening: null,
     });
   });
 
   it("do not count a day that has not come here yet", () => {
     // A mark from a phone in a zone ahead is tomorrow's, not today's.
-    expect(JSON.parse(prayedEntry(["2026-10-13", "2026-10-15"], [], TODAY)).morning).toBe("2026-10-13");
+    expect(JSON.parse(prayedEntry({ morning: ["2026-10-13", "2026-10-15"], midday: [], evening: [] }, TODAY)).morning).toBe("2026-10-13");
   });
 });
 
@@ -256,7 +261,7 @@ describe("every entry at once", () => {
       calendarStyle: "old",
       labels: { today: "Today" },
       streak: VIEW,
-      prayed: { morning: [TODAY], evening: [] },
+      prayed: { morning: [TODAY], midday: [], evening: [] },
       patron: facts,
       remember: { none: true },
     });
@@ -264,7 +269,7 @@ describe("every entry at once", () => {
     for (const value of Object.values(entries)) expect(typeof value).toBe("string");
     expect(entries.calendarStyle).toBe("old");
     expect(JSON.parse(entries.labels!)).toEqual({ today: "Today" });
-    expect(JSON.parse(entries.prayed!)).toEqual({ morning: TODAY, evening: null });
+    expect(JSON.parse(entries.prayed!)).toEqual({ morning: TODAY, midday: null, evening: null });
     expect(JSON.parse(entries.patron!).nameDay).toBe("2026-12-19");
     expect(JSON.parse(entries.update!)).toEqual({ name: null, version: null, date: null });
     expect(JSON.parse(entries.remember!)).toEqual({ none: true });
@@ -276,13 +281,13 @@ describe("every entry at once", () => {
       calendarStyle: "new",
       labels: null,
       streak: { ...VIEW, ready: false },
-      prayed: { morning: [], evening: [] },
+      prayed: { morning: [], midday: [], evening: [] },
       patron: undefined,
     });
     expect(entries.labels).toBeUndefined();
     expect(entries.streak).toBeUndefined();
     expect(entries.patron).toBeUndefined();
     expect(entries.remember).toBeUndefined();
-    expect(widgetEntries({ today: TODAY, calendarStyle: "new", labels: null, streak: null, prayed: { morning: [], evening: [] }, patron: null }).patron).toBeNull();
+    expect(widgetEntries({ today: TODAY, calendarStyle: "new", labels: null, streak: null, prayed: { morning: [], midday: [], evening: [] }, patron: null }).patron).toBeNull();
   });
 });

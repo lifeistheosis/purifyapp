@@ -28,7 +28,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 import { getRuleMeta } from "@/lib/prayers/rules";
 import { isFastDay, seasonFor } from "@/lib/prayers/season";
 import { useRecentPrayers } from "@/lib/prayers/storage";
-import { suggestRules, timeOfDayAt } from "@/lib/prayers/suggest";
+import { suggestRules } from "@/lib/prayers/suggest";
 import { useMounted } from "@/lib/useMounted";
 
 type Card = { id: string; href: string; title: string; description?: string; minutes?: number; resume: boolean };
@@ -96,7 +96,7 @@ export function PrayNow({
     });
   }
   for (const r of suggestRules({
-    tod: timeOfDayAt(new Date()),
+    now: new Date(),
     season: seasonFor(today, reckoning),
     isFast: fastApplies && isFastDay(today, style, reckoning),
     max: hourOnly ? 1 : SLOTS - cards.length,

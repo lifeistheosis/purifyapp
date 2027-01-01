@@ -51,15 +51,15 @@ public abstract class PurifyWidgetProvider extends AppWidgetProvider {
     /** One look at one size. May throw; the reader then sees a plain line, never a blank card. */
     protected abstract RemoteViews draw(Context context, int appWidgetId, String variant, boolean wide) throws Exception;
 
-    /** Pray now turns over at 17:00 as well as at midnight. */
-    protected boolean changesAtEvening() {
-        return false;
+    /** The hours this family's look changes at besides midnight, none for most. */
+    protected int[] turnsAt() {
+        return new int[0];
     }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) manager.updateAppWidget(id, views(context, manager, id));
-        WidgetClock.scheduleNext(context, getClass(), changesAtEvening());
+        WidgetClock.scheduleNext(context, getClass(), turnsAt());
     }
 
     @Override

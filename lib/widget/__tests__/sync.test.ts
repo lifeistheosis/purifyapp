@@ -93,8 +93,11 @@ describe("when the sync pushes", () => {
     expect(sync).toMatch(/window\.setTimeout\(\(\) => \{\s*void whenLanguageSettled\(\)/);
   });
 
-  it("pushes again on a prayer, a calendar setting, and a return to the front", () => {
+  it("pushes again on a prayer, the reader's own rule, a calendar setting, and a return to the front", () => {
     expect(sync).toMatch(/addEventListener\(PRAYER_EVENT, /);
+    // The reader's own rule is what Pray now names before the day's prayers.
+    expect(sync).toMatch(/window\.addEventListener\(MY_RULE_EVENT, /);
+    expect(sync).toMatch(/window\.removeEventListener\(MY_RULE_EVENT, /);
     expect(sync).toMatch(/addEventListener\(CALENDAR_STYLE_EVENT, /);
     expect(sync).toMatch(/document\.addEventListener\("visibilitychange", /);
     expect(sync).toMatch(/removeEventListener\(PRAYER_EVENT, /);

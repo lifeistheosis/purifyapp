@@ -19,7 +19,7 @@ when it is placed (Android: a small configure screen; iPhone: Edit Widget).
 |---|---|---|
 | Verse | Minimal (default), On Mosaic art | The verse in the Bible |
 | Today | Saint and fast (default), The week, Rotating | The Calendar |
-| Pray now | one: morning until 17:00, evening after | The rule, ready to begin |
+| Pray now | one: the prayer of the hour, by the app's one clock (lib/prayers/ruleForHour.ts): morning from 4:00, midday from 11:00, evening from 17:00 until 4:00 | The prayer, ready to begin |
 | Streak | Number (default), Ring | Today |
 | Countdown | Next fast (default), Next feast, Next Purify update | The Calendar (the update: What's New) |
 | My saint | one: the reader's patron saint | That saint's page |
@@ -116,7 +116,7 @@ changed since the last call.
 | `calendarStyle` | `"new"` or `"old"` | the reader's calendar setting changes, and on every open |
 | `labels` | JSON object of label strings (below), in the app's language | the language changes, and on every open |
 | `streak` | JSON `{ count, keptToday, week: boolean[7], on: "YYYY-MM-DD" }` | the streak changes, and on every open |
-| `prayed` | JSON `{ morning: "YYYY-MM-DD" or null, evening: "YYYY-MM-DD" or null }` | a morning or evening rule is finished |
+| `prayed` | JSON `{ morning, midday, evening }`, each `"YYYY-MM-DD"` or null: the day what stands at those hours was last said, the day's prayer or the reader's own rule in its place | a prayer is finished, or the reader's own rule changes |
 | `patron` | JSON `{ slug, name, nameDay: "YYYY-MM-DD", nameDayAfter: "YYYY-MM-DD", icon: "public/..." or null }` or absent | the reader's patron saint is saved in the app, and on every open |
 | `update` | JSON `{ name, version, date: "YYYY-MM-DD" or null }` | on every open (from the packs when they carry one) |
 | `remember` | JSON `{ none: true }`, or `{ days: { "YYYY-MM-DD": { ref, step, words, line } or { ref, words, line, done: true } } }` | a verse is saved or taken off the bookmarks, Remember the verse is answered, and on every open (from 1.9) |
@@ -155,9 +155,10 @@ string the widget sets as it is, already in the app's language and already
 filled in, so a widget never formats a sentence:
 
 - Faces: `verseOfTheDay`, `todayInTheChurch`, `thisWeek`, `today`, `noFast`,
-  `morning`, `evening`, `morningPrayers`, `eveningPrayers`,
-  `morningMinutes` ("8 min"), `eveningMinutes`, `prayedToday`,
-  `afterMorning` ("Evening prayers at 5 pm"), `afterEvening` ("Morning
+  `morning`, `midday`, `evening`, `morningPrayers`, `middayPrayers`,
+  `eveningPrayers`, `morningMinutes` ("8 min"), `middayMinutes`,
+  `eveningMinutes`, `prayedToday`, `afterMorning` ("Midday prayers at 11
+  am"), `afterMidday` ("Evening prayers at 5 pm"), `afterEvening` ("Morning
   prayers tomorrow"), `dayStreak`, `keepIt` ("Pray or read today to keep
   it."), `keptToday`, `coming`, `days`, `day` (after the number one only), `today0` (what a countdown says on the
   day itself), `nextUpdate`, `soon`, `mySaint`, `nameDayToday`,
@@ -202,7 +203,8 @@ The targets are fixed and checked by `lib/widget/open.ts`, the same way
 
 - `widget/verse/<book>/<chapter>/<verse>` (book and numbers checked)
 - `widget/calendar`, `widget/today`, `widget/whats-new`
-- `widget/pray/morning`, `widget/pray/evening`
+- `widget/pray/morning`, `widget/pray/midday`, `widget/pray/evening` (the reader's own rule
+  where it has that half)
 - `widget/saint/<slug>` (slug checked against the saints the app knows)
 
 Anything else opens Today.
@@ -211,8 +213,9 @@ Anything else opens Today.
 
 Package `net.purifyapp.purify.widget`. One provider per family, all sharing
 `WidgetData` (reads the asset once and the preferences), `WidgetLooks`
-(colours and text sizes), `WidgetClock` (today's key, and one inexact alarm
-for the next local midnight, plus 17:00 for Pray now) and `WidgetRefresh`
+(colours and text sizes), `WidgetClock` (today's key, the prayers' hours, and
+one inexact alarm for the next local midnight or the next hour a family turns
+at: 4:00, 11:00 and 17:00 for Pray now) and `WidgetRefresh`
 (redraw every family). The old `DayWidgetProvider` keeps its class name, so a
 widget a reader has already placed becomes the Today family's default variant
 instead of disappearing.

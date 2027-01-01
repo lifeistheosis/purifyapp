@@ -28,7 +28,7 @@
     <string name="widget_verse_label">Verse of the Day</string>
     <string name="widget_verse_description">The day\'s verse, plain or on Mosaic art</string>
     <string name="widget_pray_label">Pray now</string>
-    <string name="widget_pray_description">Morning prayers until 5 pm, evening prayers after, one tap to begin</string>
+    <string name="widget_pray_description">The prayers of the hour, morning, midday and evening, one tap to begin</string>
     <string name="widget_streak_label">Streak</string>
     <string name="widget_streak_description">Your streak and the week, as a number or a ring</string>
     <string name="widget_countdown_label">Countdown</string>

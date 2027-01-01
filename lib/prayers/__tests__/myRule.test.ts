@@ -221,6 +221,8 @@ describe("on Today", () => {
   it("leads with the reader's rule only when it has the part the hour calls for", () => {
     const rule = { ...addItem(emptyMyRule(), "morning", p("morning", "trisagion")), minutes: { morning: 3, evening: 0 } };
     expect(todayRuleCard(rule, "morning")).toEqual({ part: "morning", id: "mine-morning", href: "/prayers/personal/morning", minutes: 3 });
+    // A rule of one's own has no midday: its morning stands until the evening (lib/prayers/ruleForHour.ts, halfOf).
+    expect(todayRuleCard(rule, "midday")).toEqual(todayRuleCard(rule, "morning"));
     expect(todayRuleCard(rule, "evening")).toBeNull();
     expect(todayRuleCard(emptyMyRule(), "morning")).toBeNull();
   });
@@ -237,6 +239,7 @@ describe("the half Your rule opens on", () => {
 
   it("is the hour's half when it has prayers", () => {
     expect(openingPart(both, "morning")).toBe("morning");
+    expect(openingPart(both, "midday")).toBe("morning");
     expect(openingPart(both, "evening")).toBe("evening");
   });
 

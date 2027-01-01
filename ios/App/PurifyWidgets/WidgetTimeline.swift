@@ -172,6 +172,19 @@ extension Moment {
     var openToRefresh: String {
         words.text("openToRefresh", "Open Purify to refresh")
     }
+
+    /// The prayer this moment calls for. What an app from before the midday
+    /// prayers handed over has no word for them, and stays on the phone after
+    /// an update until the app is opened once: until then the morning stands
+    /// until the evening, as it did, and the card keeps the reader's language.
+    var prayer: DayPrayer {
+        let prayer = CivilDay.prayer(at: date)
+        let handed = !words.text("morningPrayers", "").isEmpty
+        if prayer == .midday && handed && words.text("middayPrayers", "").isEmpty {
+            return .morning
+        }
+        return prayer
+    }
 }
 
 // MARK: - Timelines
@@ -179,8 +192,9 @@ extension Moment {
 /// When each widget turns over. Every widget gets an entry for now and one
 /// for the next local midnight, so the new day's saint is there the moment
 /// the day begins even if the phone asks late for the next timeline. Pray
-/// now adds 17:00, when the morning rule gives way to the evening one, and
-/// the rotating Today face adds a step every twenty minutes: iOS does not let
+/// now adds the hours the prayer turns at, today's still to come and the next
+/// day's, so a late phone never leaves the evening standing in the morning.
+/// The rotating Today face adds a step every twenty minutes: iOS does not let
 /// a widget animate on its own, so it turns as its entries change.
 enum Timelines {
     static let rotationStep: TimeInterval = 20 * 60
@@ -195,8 +209,8 @@ enum Timelines {
         var dates: [Date] = [now]
         var policy: TimelineReloadPolicy = .atEnd
 
-        if family == .pray, let evening = CivilDay.evening(of: now), evening > now {
-            dates.append(evening)
+        if family == .pray {
+            dates += CivilDay.turns(of: now).filter { $0 > now }
         }
 
         let homeScreen = context.family == .systemSmall || context.family == .systemMedium
@@ -217,6 +231,11 @@ enum Timelines {
         }
 
         dates.append(midnight)
+        if family == .pray {
+            dates += CivilDay.turns(of: midnight)
+            // A fresh timeline at midnight all the same: these are for a phone that is late to ask.
+            policy = .after(midnight)
+        }
         let entries = dates.map { date in Timelines.entry(family, look: look, at: date, in: context) }
         return Timeline(entries: entries, policy: policy)
     }

@@ -163,6 +163,7 @@ struct HandedStreak: Decodable {
 
 struct HandedPrayed: Decodable {
     let morning: String?
+    let midday: String?
     let evening: String?
 }
 
@@ -267,6 +268,16 @@ struct Words {
     }
 }
 
+// MARK: - The day's prayers
+
+/// The three prayers of the day, each by its name in what the app hands over
+/// and in the address its tap opens.
+enum DayPrayer: String {
+    case morning
+    case midday
+    case evening
+}
+
 // MARK: - Civil days on the phone
 
 /// Today as the phone sees it. The table's keys are Gregorian dates, so this
@@ -306,16 +317,27 @@ enum CivilDay {
         return calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
     }
 
-    /// The hour the evening rule begins, the same boundary the Today card
-    /// and Android's WidgetClock use.
+    /// The one clock for the day's prayers, lib/prayers/ruleForHour.ts said
+    /// again for a widget that has no web page to ask, as Android's WidgetClock
+    /// says it: the morning prayers from 4:00, the midday prayers from 11:00,
+    /// the evening prayers from 17:00 until 4:00.
+    /// lib/prayers/__tests__/oneClock.test.ts holds them to each other.
+    static let morningHour = 4
+    static let middayHour = 11
     static let eveningHour = 17
 
-    static func evening(of date: Date) -> Date? {
-        calendar.date(bySettingHour: eveningHour, minute: 0, second: 0, of: date)
+    /// The prayer the hour of `date` calls for.
+    static func prayer(at date: Date) -> DayPrayer {
+        let hour = calendar.component(.hour, from: date)
+        if hour >= eveningHour || hour < morningHour { return .evening }
+        return hour < middayHour ? .morning : .midday
     }
 
-    static func isEvening(_ date: Date) -> Bool {
-        calendar.component(.hour, from: date) >= eveningHour
+    /// The moments the prayer turns, on the day `date` falls on.
+    static func turns(of date: Date) -> [Date] {
+        [morningHour, middayHour, eveningHour].compactMap { hour in
+            calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date)
+        }
     }
 
     /// The day a YYYY-MM-DD key names, at noon here.

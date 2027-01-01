@@ -29,9 +29,13 @@ export type FirstPicture = {
   focus?: string;
 };
 
+// The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
+const BY_DAY: FirstPicture = { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" };
+
 export const HOUR_PICTURES: Readonly<Record<HourRuleId, FirstPicture>> = {
-  // The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
-  morning: { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" },
+  morning: BY_DAY,
+  // The picture stays at eleven, where the prayer turns: there are two drawings, and it is still day.
+  midday: BY_DAY,
   // The church is never turned: the lower bar of its cross slants one way.
   evening: { src: "/today/evening.v2.webp", wide: "/today/evening-wide.v2.webp", wideRtl: "/today/evening-wide-rtl.v2.webp" },
 };

@@ -21,7 +21,7 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import { PATRON_HOME } from "@/lib/profile/patronEvent";
 import { getBook } from "@/lib/bible/books";
-import { getRuleMeta } from "@/lib/prayers/rules";
+import { prayerDoor } from "@/lib/prayers/prayerDoor";
 
 /** What every widget's address starts with. The scheme is the app's id. */
 export const WIDGET_PREFIX = "net.purifyapp.purify://widget/";
@@ -32,15 +32,6 @@ const TODAY = "/";
 /** The address a widget carries for a target ("calendar", "verse/john/3/16"). */
 export function widgetUrl(target: string): string {
   return WIDGET_PREFIX + target;
-}
-
-/**
- * A daily rule's own screen, from the rule registry, so the widget opens the
- * rule where the app keeps it. Both rules are in the registry; Today stands in
- * only if one ever left it.
- */
-function ruleRoute(id: "morning" | "evening"): string {
-  return getRuleMeta(id)?.href ?? TODAY;
 }
 
 /** The targets that carry nothing of their own, letter for letter. */
@@ -55,8 +46,11 @@ const FIXED = new Map<string, () => string>([
   // (build 89, note 17: "it directs you to the app but there's no setting
   // for it in the app").
   ["patron", () => PATRON_HOME],
-  ["pray/morning", () => ruleRoute("morning")],
-  ["pray/evening", () => ruleRoute("evening")],
+  // The prayer the widget names, where the app keeps it: the reader's own rule
+  // where it has that half, as Begin on Today (lib/prayers/prayerDoor.ts).
+  ["pray/morning", () => prayerDoor("morning")],
+  ["pray/midday", () => prayerDoor("midday")],
+  ["pray/evening", () => prayerDoor("evening")],
 ]);
 
 /** A chapter or a verse number as a widget writes one: 1 to 999, no leading zero. */

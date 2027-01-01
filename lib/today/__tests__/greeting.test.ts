@@ -6,7 +6,6 @@ import { GREAT_FEASTS, feastDate } from "@/lib/shop/feasts";
 import {
   dayLead,
   greatFeastOn,
-  hourPrayer,
   paschaCount,
   TRIODION_DAYS,
   type DayLead,
@@ -75,17 +74,6 @@ describe("who leads the day", () => {
       expect(churchDay(day).day.headline?.name, feast.key).toBe(feast.name);
     }
     expect(greatFeastOn(civil(2026, 11, 8), civil(2026, 11, 8))).toBeNull();
-  });
-
-  it("offers the hour's prayers the Pray rail leads with", () => {
-    expect(hourPrayer("morning", null)).toEqual({ href: "/prayers/morning", titleKey: "today.prayNow.morningFallback", minutes: 8 });
-    expect(hourPrayer("evening", null)).toEqual({ href: "/prayers/evening", titleKey: "today.prayNow.eveningFallback", minutes: 8 });
-    // A rule of the reader's own leads, as on the rail.
-    expect(hourPrayer("evening", { part: "evening", href: "/prayers/personal/evening", minutes: 12 })).toEqual({
-      href: "/prayers/personal/evening",
-      titleKey: "prayers.mine.eveningTitle",
-      minutes: 12,
-    });
   });
 });
 

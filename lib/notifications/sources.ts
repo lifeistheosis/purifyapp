@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api/client";
 import { christmasSeason, giftSeasonYear } from "@/lib/gifts/season";
 import type { KeptNotifications } from "@/lib/notifications/kept";
+import { prayerDoor } from "@/lib/prayers/prayerDoor";
 import { productHref } from "@/lib/shop/productHref";
 import { bannerOf } from "@/lib/whatsNew/banner";
 import { toldVersion } from "@/lib/whatsNew/opens";
@@ -82,7 +83,7 @@ export function reminderItems(kept: KeptNotifications | null, now: Date): FeedIt
       key: `reminder:${day}:${which}`,
       kind: "reminder",
       at: at.toISOString(),
-      href: `/prayers/${which}`,
+      href: prayerDoor(which),
       fresh: false,
       title: which,
     });
