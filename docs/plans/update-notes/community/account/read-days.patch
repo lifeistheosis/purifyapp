@@ -1,0 +1,436 @@
+diff --git a/components/bible/ChapterEnd.tsx b/components/bible/ChapterEnd.tsx
+index f06555d64..6267fc067 100644
+--- a/components/bible/ChapterEnd.tsx
++++ b/components/bible/ChapterEnd.tsx
+@@ -1,11 +1,12 @@
+ "use client";
+ 
+-import { useRef, useState } from "react";
++import { useEffect, useRef, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ReadingFinish } from "@/components/reader/ReadingFinish";
+ import { WayOn, type FirstLine } from "@/components/reader/WayOn";
+ import { getBook, nextChapter } from "@/lib/bible/books";
++import { watchChapterRead } from "@/lib/bible/chapterRead";
+ import { useBibleText, useShownBible } from "@/lib/bible/downloads/useShownBible";
+ import { firstWords } from "@/lib/bible/firstWords";
+ import { markCarriedOn } from "@/lib/bible/firstTime";
+@@ -32,15 +33,19 @@ export const CHAPTER_END = "chapter-end";
+  *    never says "Chapter read" until it is opened again; the way on comes once its place is below the screen, so a reader
+  *    who left early and reads to the end is carried on as ever.
+  *  - The last chapter of a book leads to the next book's first; the Bible's last leads nowhere.
++ *  - Where it says "Chapter read" the device keeps the day, once the chapter has truly been read (lib/bible/chapterRead.ts).
+  */
+ export function ChapterEnd({
+   slug,
+   chapter,
++  verses,
+   v,
+   nextLine,
+ }: {
+   slug: string;
+   chapter: number;
++  /** How many verses the chapter has, in the Bible it is shown in. */
++  verses: number;
+   /** The licensed translation asked for, carried on to the next chapter. */
+   v?: string;
+   /** The next chapter's first words in the app's own Bible. */
+@@ -57,13 +62,16 @@ export function ChapterEnd({
+   const place = useRef<HTMLDivElement>(null);
+   const unseen = useOnceBelow(place, Boolean(was) && !within);
+   const next = within || (was && !unseen) ? null : nextChapter(slug, chapter);
++  const whole = within !== "readings" && was !== "readings";
++  const finish = useRef<HTMLDivElement>(null);
++  useEffect(() => (whole ? watchChapterRead(finish.current, { book: slug, chapter, verses }) : undefined), [whole, slug, chapter, verses]);
+   return (
+     <>
+-      {within === "readings" || was === "readings" ? null : (
+-        <div className="mt-14">
++      {whole ? (
++        <div ref={finish} className="mt-14">
+           <ReadingFinish id={CHAPTER_END} name={`${t(`bible.books.${slug}`)} ${chapter}`} line={t("bible.chapterRead")} />
+         </div>
+-      )}
++      ) : null}
+       {next ? <NextChapter from={slug} to={next} v={v} english={nextLine} /> : <div ref={place} />}
+     </>
+   );
+diff --git a/components/bible/ChapterScreen.tsx b/components/bible/ChapterScreen.tsx
+index 57e75cbe0..5f7ce4026 100644
+--- a/components/bible/ChapterScreen.tsx
++++ b/components/bible/ChapterScreen.tsx
+@@ -507,7 +507,7 @@ export function ChapterScreen({
+                 <div data-chapter-foot="">
+                   {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
+                       end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
+-                  <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} v={licensedId ?? undefined} nextLine={nextLine} />
++                  <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} verses={verses} v={licensedId ?? undefined} nextLine={nextLine} />
+ 
+                   {/* What readers are saying about this chapter in Community, and a
+                       way to start a conversation about it. */}
+diff --git a/lib/bible/__tests__/chapterEndDrawn.test.ts b/lib/bible/__tests__/chapterEndDrawn.test.ts
+index dc6a74336..ded336061 100644
+--- a/lib/bible/__tests__/chapterEndDrawn.test.ts
++++ b/lib/bible/__tests__/chapterEndDrawn.test.ts
+@@ -26,7 +26,7 @@ const walk = { day: "", at: 0, part: 0, items: [{ label: "", kind: "gospel", pla
+ const plan = { at: 0, items: [{ book: "matthew", chapter: 2 }] };
+ 
+ const end = () => {
+-  const html = renderToStaticMarkup(createElement(ChapterEnd, { slug: "matthew", chapter: 2, nextLine: "In those days" }));
++  const html = renderToStaticMarkup(createElement(ChapterEnd, { slug: "matthew", chapter: 2, verses: 23, nextLine: "In those days" }));
+   return { finish: html.includes("data-finish="), way: html.includes('href="/bible/matthew/3"') };
+ };
+ 
+diff --git a/lib/bible/__tests__/chapterRead.test.ts b/lib/bible/__tests__/chapterRead.test.ts
+new file mode 100644
+index 000000000..05b7dcdb3
+--- /dev/null
++++ b/lib/bible/__tests__/chapterRead.test.ts
+@@ -0,0 +1,108 @@
++// A chapter kept as read to its end (lib/bible/chapterRead.ts). What a reader would notice if this broke: a book told as
++// read that they only passed through, or one they read over two evenings left out.
++import { readFileSync } from "node:fs";
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { readDays } from "@/lib/reading/readDays";
++
++import { watchChapterRead } from "../chapterRead";
++
++const store = new Map<string, string>();
++const page = { visibilityState: "visible" };
++let atEnd: (is: boolean) => void = () => {};
++let looking = 0;
++
++beforeEach(() => {
++  store.clear();
++  page.visibilityState = "visible";
++  looking = 0;
++  vi.useFakeTimers({ now: new Date("2027-02-01T12:00:00") });
++  vi.stubGlobal("document", page);
++  vi.stubGlobal("window", {
++    location: { hash: "" },
++    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
++  });
++  vi.stubGlobal("IntersectionObserver", class {
++    constructor(tell: (e: { isIntersecting: boolean }[]) => void) { atEnd = (isIntersecting) => tell([{ isIntersecting }]); }
++    observe() { looking += 1; }
++    disconnect() { looking -= 1; }
++  });
++});
++afterEach(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++});
++
++const finish = {} as HTMLElement;
++const open = (verses: number, chapter = 3) => watchChapterRead(finish, { book: "john", chapter, verses });
++const read = (s: number) => vi.advanceTimersByTime(s * 1000);
++const kept = () => readDays()["2027"] ?? {};
++
++describe("a chapter read to its end", () => {
++  it("is kept on its day, once the finish is on the screen", () => {
++    open(36);
++    read(120);
++    expect(kept()).toEqual({});
++    atEnd(true);
++    read(1);
++    expect(kept()).toEqual({ "bible/john/3": "02-01" });
++    expect([looking, vi.getTimerCount()]).toEqual([0, 0]);
++  });
++
++  it("is not one flung through on the way to the next", () => {
++    const leave = open(36);
++    read(3);
++    atEnd(true);
++    read(4);
++    leave!();
++    read(60);
++    expect(kept()).toEqual({});
++    expect([looking, vi.getTimerCount()]).toEqual([0, 0]);
++  });
++
++  it("is one left at its thirtieth verse and finished the next day", () => {
++    store.set("purify:bible:last", JSON.stringify({ book: "john", bookName: "John", chapter: 3, verse: 30, totalVerses: 36, ts: 1 }));
++    open(36);
++    atEnd(true);
++    read(6);
++    expect(kept()).toEqual({});
++    read(1);
++    expect(kept()).toEqual({ "bible/john/3": "02-01" });
++  });
++
++  it("is one of two verses, whose end is in sight as it opens, after the time a lesson's end asks", () => {
++    open(2);
++    atEnd(true);
++    read(1);
++    expect(kept()).toEqual({});
++    read(1);
++    expect(kept()).toEqual({ "bible/john/3": "02-01" });
++  });
++
++  it("is not counted while the phone is put away", () => {
++    open(36);
++    page.visibilityState = "hidden";
++    read(3600);
++    page.visibilityState = "visible";
++    atEnd(true);
++    read(35);
++    expect(kept()).toEqual({});
++    read(1);
++    expect(kept()).toEqual({ "bible/john/3": "02-01" });
++  });
++
++  it("asks nothing of the phone a second time in the same year", () => {
++    store.set("purify:read-days", JSON.stringify({ "2027": { "bible/john/3": "01-07" } }));
++    expect(open(36)).toBeUndefined();
++    expect([looking, vi.getTimerCount()]).toEqual([0, 0]);
++    expect(kept()).toEqual({ "bible/john/3": "01-07" });
++  });
++
++  it("is watched only where the page says \"Chapter read\", never over a reading that is part of one", () => {
++    const end = readFileSync("components/bible/ChapterEnd.tsx", "utf8");
++    expect(end).toContain('const whole = within !== "readings" && was !== "readings";');
++    expect(end).toContain("useEffect(() => (whole ? watchChapterRead(finish.current,");
++    expect(end).toMatch(/\{whole \? \(\s*<div ref=\{finish\} className="mt-14">\s*<ReadingFinish /);
++  });
++});
+diff --git a/lib/bible/chapterRead.ts b/lib/bible/chapterRead.ts
+new file mode 100644
+index 000000000..793bad3c1
+--- /dev/null
++++ b/lib/bible/chapterRead.ts
+@@ -0,0 +1,36 @@
++import { arrivalVerse, readLastRead, verseOfHash } from "@/lib/bible/lastRead";
++import { keepReadDay, readInYear } from "@/lib/reading/readDays";
++
++/** How long a chapter's end stands on the screen at the least: as long as a lesson's before it counts as read (components/prayers/LessonEnd.tsx). */
++const AT_LEAST = 2;
++
++/**
++ * Keeps a chapter as read to its end (lib/reading/readDays.ts) once its finish, "Chapter read", is whole on the screen
++ * and the page has been looked at for a second for each verse from the one it opened at to the last. Nobody reads a
++ * verse faster: a chapter flung through on the way to the next is not kept, and one left at its thirtieth verse and
++ * finished the next day is. Counted only while the page is seen, as the streak's twenty seconds are
++ * (components/streak/KeepDay.tsx). Returns its undoing.
++ */
++export function watchChapterRead(finish: HTMLElement | null, at: { book: string; chapter: number; verses: number }): (() => void) | undefined {
++  const id = `bible/${at.book}/${at.chapter}`;
++  if (!finish || typeof IntersectionObserver === "undefined" || readInYear(id)) return;
++  const from = arrivalVerse(readLastRead(), at, verseOfHash(window.location.hash));
++  const due = Math.max(AT_LEAST, at.verses - from + 1);
++  let seen = 0;
++  let here = false;
++  // Over the bars at the foot of the screen, where a reader can see it.
++  const look = new IntersectionObserver(([entry]) => void (here = entry.isIntersecting), { rootMargin: "0px 0px -12% 0px", threshold: 1 });
++  const each = setInterval(() => {
++    if (document.visibilityState !== "visible") return;
++    seen += 1;
++    if (!here || seen < due) return;
++    stop();
++    keepReadDay(id);
++  }, 1000);
++  const stop = () => {
++    look.disconnect();
++    clearInterval(each);
++  };
++  look.observe(finish);
++  return stop;
++}
+diff --git a/lib/reading/__tests__/readDays.test.ts b/lib/reading/__tests__/readDays.test.ts
+new file mode 100644
+index 000000000..a11278052
+--- /dev/null
++++ b/lib/reading/__tests__/readDays.test.ts
+@@ -0,0 +1,69 @@
++// The day something was read to its end (docs/plans/update-notes/community/account/): a chapter, a work, a council.
++// What a reader would notice if this broke: a recap of their year that leaves out a book they read, or tells of one they
++// did not; and what they read, sent or shown to somebody else.
++import { readFileSync } from "node:fs";
++
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++import { allChapterParams } from "@/lib/bible/books";
++
++import { keepReadDay, parseReadDays, readDays, readInYear, withReadDay } from "../readDays";
++import { markReadToEnd } from "../readToEnd";
++
++const KEY = "purify:read-days";
++const store = new Map<string, string>();
++
++beforeEach(() => {
++  store.clear();
++  vi.stubGlobal("window", {
++    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
++    dispatchEvent: () => true,
++  });
++});
++
++describe("the days things were read to their end", () => {
++  it("keep the first day in a year, and a day in each year a book is read again", () => {
++    keepReadDay("bible/john/3", "2027-02-01");
++    keepReadDay("bible/john/3", "2027-05-09");
++    keepReadDay("bible/john/3", "2028-01-06");
++    expect(readDays()).toEqual({ "2027": { "bible/john/3": "02-01" }, "2028": { "bible/john/3": "01-06" } });
++    expect([readInYear("bible/john/3", "2027-12-31"), readInYear("bible/john/3", "2029-01-01"), readInYear("bible/john/4", "2027-12-31")]).toEqual([true, false, false]);
++  });
++
++  it("are written once: read again in the same year, nothing is stored anew", () => {
++    const once = withReadDay({}, "council/first-nicaea", "2027-06-13");
++    expect(withReadDay(once, "council/first-nicaea", "2027-06-20")).toBe(once);
++  });
++
++  it("know every chapter of the Bible, and take nothing that is not one of the three kinds", () => {
++    const all = allChapterParams().reduce((kept, c) => withReadDay(kept, `bible/${c.book}/${c.chapter}`, "2027-03-01"), {});
++    expect(Object.keys(parseReadDays(JSON.stringify(all))["2027"])).toHaveLength(allChapterParams().length);
++    for (const id of ["prayer/morning", "bible/john", "bible/john/0", "work/athanasius-the-great", "council/", "day:gospel"]) expect(withReadDay({}, id, "2027-03-01"), id).toEqual({});
++    for (const day of ["2027-13-01", "2027-3-1", "1999-03-01", ""]) expect(withReadDay({}, "bible/john/3", day), day).toEqual({});
++  });
++
++  it("are read strictly: a value off its shape is nothing, and what is whole beside it stays", () => {
++    for (const raw of [null, "", "not json", "[]", "7", '{"2027":["bible/john/3"]}', '{"year":{"bible/john/3":"02-01"}}']) expect(parseReadDays(raw), String(raw)).toEqual({});
++    expect(parseReadDays('{"2027":{"bible/john/3":"02-01","bible/john/4":7,"x":"02-01"}}')).toEqual({ "2027": { "bible/john/3": "02-01" } });
++  });
++
++  it("come with a work and a council too, each time one is read, and the list of both stays as it was", () => {
++    store.set("purify:read-to-end", JSON.stringify({ councils: [], works: ["athanasius-the-great/on-the-incarnation"] }));
++    markReadToEnd("work", "athanasius-the-great/on-the-incarnation");
++    markReadToEnd("council", "first-nicaea");
++    expect(Object.keys(Object.values(readDays())[0]).sort()).toEqual(["council/first-nicaea", "work/athanasius-the-great/on-the-incarnation"]);
++    expect(JSON.parse(store.get("purify:read-to-end")!)).toEqual({ councils: ["first-nicaea"], works: ["athanasius-the-great/on-the-incarnation"] });
++  });
++
++  it("are simply not kept where storage is closed", () => {
++    vi.stubGlobal("window", { localStorage: { getItem: () => { throw new Error("closed"); }, setItem: () => { throw new Error("closed"); } } });
++    expect(() => keepReadDay("bible/john/3", "2027-02-01")).not.toThrow();
++    expect(readDays()).toEqual({});
++  });
++
++  it("stay on the device: nothing that is sent knows their key", () => {
++    for (const file of ["lib/sync/kept.ts", "lib/sync/keptMerge.ts", "components/profile/SyncBridge.tsx"]) expect(readFileSync(file, "utf8"), file).not.toContain("readDays");
++    expect(readFileSync("lib/reading/readDays.ts", "utf8")).toContain(`const KEY = "${KEY}";`);
++    expect(readFileSync("lib/reading/readDays.ts", "utf8")).not.toMatch(/apiFetch|fetch\(|supabase/);
++  });
++});
+diff --git a/lib/reading/readDays.ts b/lib/reading/readDays.ts
+new file mode 100644
+index 000000000..0c8b280df
+--- /dev/null
++++ b/lib/reading/readDays.ts
+@@ -0,0 +1,81 @@
++"use client";
++
++import { todayKey, type DayKey } from "@/lib/rhythm/dayKey";
++
++/**
++ * The day something was read to its end (2.1; docs/plans/update-notes/community/account/): a chapter of the Bible, a
++ * work of the Fathers, a council.
++ *
++ * Until now the app said "Chapter read" and forgot it, and kept a work or a council read to its end without its day
++ * (./readToEnd.ts, for the earned palettes). The recap of a year and the users' Vault can tell only what carries one.
++ *
++ * What is kept is the first day in each year, so that a book read again is told in that year too. No time, no place in
++ * it and no count, and nothing of prayer. It never leaves the device, with Plus as without, and the privacy page says
++ * so. It belongs to the account signed in there, as everything a reader keeps does (lib/accounts/ownership.ts).
++ *
++ *   purify:read-days = { "2027": { "bible/john/3": "02-01", "work/athanasius-the-great/on-the-incarnation": "03-12" } }
++ *
++ * Never pruned: the whole Bible read in one year is about 37 KB.
++ */
++
++export type ReadDays = Readonly<Record<string, Readonly<Record<string, string>>>>;
++
++const KEY = "purify:read-days";
++const NONE: ReadDays = {};
++const YEAR = /^20\d\d$/;
++const DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
++const ID = /^(bible\/[a-z0-9-]{1,40}\/[1-9]\d{0,2}|work\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}|council\/[a-z0-9-]{1,80})$/;
++
++const isMap = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
++
++/** A stored value read strictly: anything off its shape is nothing. Pure, for its test. */
++export function parseReadDays(raw: string | null): ReadDays {
++  if (!raw) return NONE;
++  try {
++    const v = JSON.parse(raw) as unknown;
++    if (!isMap(v)) return NONE;
++    const out: Record<string, Record<string, string>> = {};
++    for (const [year, things] of Object.entries(v)) {
++      if (!YEAR.test(year) || !isMap(things)) continue;
++      const kept = Object.entries(things).filter((e): e is [string, string] => ID.test(e[0]) && typeof e[1] === "string" && DAY.test(e[1]));
++      if (kept.length) out[year] = Object.fromEntries(kept);
++    }
++    return out;
++  } catch {
++    return NONE;
++  }
++}
++
++/** The store with one more thing read to its end on `day`; the same store when that year has it already. Pure. */
++export function withReadDay(store: ReadDays, id: string, day: DayKey): ReadDays {
++  const year = day.slice(0, 4);
++  const on = day.slice(5);
++  if (!ID.test(id) || !YEAR.test(year) || !DAY.test(on) || store[year]?.[id]) return store;
++  return { ...store, [year]: { ...store[year], [id]: on } };
++}
++
++/** What was read to its end, and on which day; nothing on the server or where storage is closed. */
++export function readDays(): ReadDays {
++  if (typeof window === "undefined") return NONE;
++  try {
++    return parseReadDays(window.localStorage.getItem(KEY));
++  } catch {
++    return NONE;
++  }
++}
++
++/** Whether it was read to its end in the year of `day` already. */
++export const readInYear = (id: string, day: DayKey = todayKey()): boolean => Boolean(readDays()[day.slice(0, 4)]?.[id]);
++
++/** Keep that something was read to its end on `day`. Once a year: again in the same one changes nothing. */
++export function keepReadDay(id: string, day: DayKey = todayKey()): void {
++  if (typeof window === "undefined") return;
++  const before = readDays();
++  const next = withReadDay(before, id, day);
++  if (next === before) return;
++  try {
++    window.localStorage.setItem(KEY, JSON.stringify(next));
++  } catch {
++    /* a private window, or storage that is full: it is simply not remembered */
++  }
++}
+diff --git a/lib/reading/readToEnd.ts b/lib/reading/readToEnd.ts
+index 2fcd6e856..c25be01c8 100644
+--- a/lib/reading/readToEnd.ts
++++ b/lib/reading/readToEnd.ts
+@@ -2,15 +2,18 @@
+ 
+ import { useSyncExternalStore } from "react";
+ 
++import { keepReadDay } from "./readDays";
++
+ /**
+  * What this reader has read to its end (1.9, rec 79: the earned palettes).
+  *
+  * A council's page counts once its foot has come into view
+  * (app/(app)/councils/[slug]/page.tsx, components/reading/ReadToEndMark.tsx),
+  * a work once the foot of its last chapter has (components/saints/
+- * WritingReader.tsx). Nothing else is kept: no time, no count, no place, and
+- * nothing leaves the device. lib/reader/earned.ts reads it to say how far a
+- * reader is towards the Councils and Cappadocian palettes.
++ * WritingReader.tsx). Nothing else is kept here: no time, no count, no place,
++ * and nothing leaves the device. The day it was read is ./readDays.ts's.
++ * lib/reader/earned.ts reads this to say how far a reader is towards the
++ * Councils and Cappadocian palettes.
+  *
+  * Storage, per device: purify:read-to-end = { councils: [slug], works: ["saint/work"] }.
+  * Never pruned: it is at most the 19 councils and the works a reader finishes.
+@@ -64,6 +67,7 @@ function read(): ReadToEnd {
+ /** Record that a council's page or a work has been read to its end. */
+ export function markReadToEnd(kind: ReadToEndKind, id: string): void {
+   if (typeof window === "undefined") return;
++  keepReadDay(`${kind}/${id}`);
+   const before = read();
+   const next = withReadToEnd(before, kind, id);
+   if (next === before) return;

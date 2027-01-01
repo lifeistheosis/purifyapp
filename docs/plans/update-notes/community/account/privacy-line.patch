@@ -1,0 +1,27 @@
+diff --git a/components/legal/PrivacyText.tsx b/components/legal/PrivacyText.tsx
+index 9aadd86c2..ef2f00f62 100644
+--- a/components/legal/PrivacyText.tsx
++++ b/components/legal/PrivacyText.tsx
+@@ -168,7 +168,9 @@ function PrivacyEn() {
+  with Purify Plus your highlights, notes and bookmarks too;
+  nothing on the device is removed. Your calendar style stays on
+  this device. Signing out never deletes what is saved on the
+- device.
++ device. On this device alone, signed in or not, Purify also remembers
++ what you have read to its end (a chapter of the Bible, a work of the
++ Fathers, a council) and the day. We never receive it.
+  </p>
+  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+  Nothing in either path is sold, shared, or used to train models.
+@@ -1060,7 +1062,10 @@ function PrivacyDe() {
+  betest, mit deinem Konto bewahrt, und mit Purify Plus auch deine
+  Markierungen, Notizen und Lesezeichen; auf dem Gerät wird nichts
+  entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Die Abmeldung
+- löscht niemals, was auf dem Gerät gespeichert ist.
++ löscht niemals, was auf dem Gerät gespeichert ist. Nur auf diesem
++ Gerät, angemeldet oder nicht, merkt sich Purify auch, was du bis zum
++ Ende gelesen hast (ein Kapitel der Bibel, ein Werk der Väter, ein
++ Konzil), und den Tag. Wir erhalten es nie.
+  </p>
+  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+  Nichts auf beiden Wegen wird verkauft, geteilt oder zum Training
