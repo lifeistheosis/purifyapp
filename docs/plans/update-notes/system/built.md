@@ -112,3 +112,48 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 - On a very busy or slow phone, a reader with Plus can see the "Plus" button in the top bar on the first opening, and their look falls back to Dark with it: the app waits 3 seconds for the answer and then does not ask again until the next page. The same in the build from before the one design. Told to the Overseer.
 
 **Not looked at:** a phone, and Apple's own build of the iPhone's engine. The glow round the "Listen" button is as it was and goes in step 5.
+
+## Step 4. One voice for titles
+
+**Commit:** `4759f4d2d`. January 1, 2027.
+
+**The sheet:** `step4.webp`, four pages in Light, before above and now below. The icons' tops are step 2's mend.
+
+**What stands now**
+
+- **A page's name, a section's, a card's and a row's are the app's sans at 600**, its letters a hair closer (-0.012em), by one rule in `app/pieces.css`, "One voice for titles". Never closer in Arabic or Urdu. The two top bars' names stay as they were drawn, to the pixel.
+- **The serif is for what is read**: Scripture, a prayer, a life, a book, a Father's words, and the covers of books.
+- The rule stands in the base layer, so a class beside a title has the last word again. The old one stood outside the layers and beat every class. Nineteen screens wore a mark to get out from under it, and nine labels a style by hand: all gone.
+- A title carries no face, no weight and no closeness of its own in 308 files. `lib/ui/__tests__/titles.test.ts` refuses a new one.
+
+**Kept in the serif, each for its reason**
+
+| Where | Why |
+|---|---|
+| "Pray without ceasing." on Prayers | It is Scripture. The fourth quotation that wore a title's class; `build.md` named three |
+| The speaker's words on Today, a council's words, the words in a saint's window | Quotations |
+| The ornate face in the reader's settings | One of the three a reader can choose to read in |
+| Books' and studies' covers, the EIKON seal, a page in the reader's journal | A picture, or the face its writer chose |
+| The admin, and the column names at the website's foot | They keep 700: the two places the design leaves alone |
+
+**How it was proved**
+
+| What | Result |
+|---|---|
+| Every page and the open sheets at 390, 800 and 1032, in German, Russian and Arabic (`checks/voice.mjs`, new: 558 screens) | No title cut, none over its neighbour, none out of place. What it found stands in 25 screens and was so before this step, but for one: the German date on "Prayers for today" is 1.6 px wider when the checker sets German from right to left, which no reader sees |
+| Today's first screen and its two bars in Dark, True black and Candlelight, morning, evening, January 6, Arabic and large letters (`same.mjs`) | 20 of 20 the same, to the pixel. The bar's name had grown a pixel in the making, and that was mended first |
+| The website's front page, 4 widths, no look and Roses (`front.mjs`) | 8 of 8 the same. The foot's column names had grown lighter in the making, and keep their 700 |
+| The top of all 62 pages (`checks/bars.mjs`, new) | As before the work began. This is how step 2's fault was found (above) |
+| By eye: 12 screens in Light and in Roses beside the export before; Today, Discover, Prayers, Saints, History and Settings at 600, 768, 834, 1280, 1920, a phone on its side, Arabic, and German with letters half as large again | Titles whole, one hand on every screen |
+| Types, lint | 0 errors |
+| The whole unit suite, on the tree that was pushed | 20,416 passed, 0 failed, 10 skipped as before |
+| The app's export, the website's build | Both pass |
+| `scripts/apps-compat.mjs` | The website still serves the store builds |
+
+**Known, and not of this step**
+
+- The sizes of titles (34, 28, 22, 17) are step 5's, with the heading.
+- "The Fast" has a dark card on a light page. It goes with the card, in step 5.
+- A piece's name in the shop stays at 500, and two lines of the first opening at 500 and 700, as they were drawn and approved.
+
+**Not looked at:** a phone.
