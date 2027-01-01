@@ -15,9 +15,12 @@
 //      the same attributes it set them with. This is the authoritative clear.
 //   2. Also run a client signOut for the native app, whose static bundle has
 //      no API routes and keeps its session client-side; there the fetch is a
-//      harmless no-op and this is what signs it out.
+//      harmless no-op and this is what signs it out. With no answer from the
+//      accounts' server the phone forgets the sign-in by itself
+//      (lib/accounts/signOutHere.ts).
 //   3. Always navigate home, with a hard-timeout fallback, so a wedged call
-//      can never trap the reader on "Signing you out…".
+//      can never trap the reader on "Signing you out…". In the apps the
+//      sign-in is forgotten then too: a call still waiting has not ended it.
 // Before any of it, in the phone apps, the phone is taken off the account
 // (lib/push/native.ts unlinkNative), or it would go on showing that
 // account's notifications to whoever holds it next. It needs the session, so
@@ -31,18 +34,24 @@
 
 import { useEffect } from "react";
 import { forgetAccount } from "@/lib/accounts/saved";
+import { signOutHere } from "@/lib/accounts/signOutHere";
 import { signOutWay } from "@/lib/accounts/switch";
 import { isNativeClient } from "@/lib/platform/native";
 import { unlinkNative } from "@/lib/push/native";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { forgetNativeSession } from "@/lib/supabase/nativeStore";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 export default function SignOutPage() {
   const { t } = useTranslate();
   useEffect(() => {
-    const { switching, landing } = signOutWay(window.location.search, isNativeClient());
-    const goHome = () => window.location.assign(landing);
+    const native = isNativeClient();
+    const { switching, landing } = signOutWay(window.location.search, native);
+    const goHome = () => {
+      if (native) forgetNativeSession();
+      window.location.assign(landing);
+    };
     const fallback = window.setTimeout(goHome, 4000);
     if (!switching) {
       const leaving = readLocalSessionUser()?.id;
@@ -56,7 +65,7 @@ export default function SignOutPage() {
       // Clear the browser session first so any live components read as
       // signed-out immediately (and this is the whole sign-out on native).
       try {
-        await createClient().auth.signOut({ scope: "local" });
+        await signOutHere(createClient().auth, native);
       } catch {
         /* ignore — the server clear below is authoritative on the web */
       }
