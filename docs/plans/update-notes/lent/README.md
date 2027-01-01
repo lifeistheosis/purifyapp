@@ -70,6 +70,11 @@ It is a draft to be looked at, and says so on itself: its address does not exist
 
 **Not run:** the design kit's check. It measures screens on the app's five palettes, and this is paper.
 
+**After his Yes, and not before** (the Overseer's reading, January 1, 14:30 UTC):
+
+1. "Services" gets a full line of its own, under the parish's: in Lent a parish has more than one service a week, and that line is what a priest needs most.
+2. A second version he can type his parish and its services into before he prints, beside the one to write on by hand. What he types stays in his own file.
+
 **The three lines, a draft for his priest:** "This Lent we read the four Gospels together, a little each day, from Clean Monday, March 15, to Friday, April 23. Take a sheet from the table: it gives each day's chapters, for any Bible. If you miss a day, read today's with everyone."
 
 ## Two cards for his page, for the Overseer
