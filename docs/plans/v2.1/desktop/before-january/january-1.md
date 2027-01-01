@@ -1,6 +1,18 @@
 # The website's first push of January
 
-The tree is made by `round-tonight.json`: **`ac6e6d5a58b6b711cd3db11add12e9d6c5a8fb0b`**, 24 pieces, laid January 1, 16:55 UTC. (It was `c4439a5a06d3` before the week's card was mended for tablets and a computer's kept day, `a8c1e397c`, and `5d32972e2752` before St. John's eyes were free of its X on a phone, `john.patch`. Each differs from the one before in the card's four files and in nothing else.) **Proved whole at 17:07 UTC** by `scripts/overseer/prove.mjs`, every check yes: 20,156 tests, types, lint, every page's date, the store builds still served, the build. Then the Overseer opened it: the card waiting and kept, each picture, at 360, 390 and 434 wide, every face whole and no eye under the X. **Its checker said yes at 17:37 UTC** (`check-january-1.md`), with one small thing for the next push: on a page narrower than about 325 px the X lies over one of King David's eyes. It waits for a "put it live" of Ven's own, typed in the Overseer's chat. What came before it, and his two looks in the admin after the push: `README.md`.
+**The tree that goes up: `73c6ff54b5472c909668eb586178f3fda3537b1d`**, laid by `round-every-language.json` as one commit on the live website's `dc16f3d95`. **Proved whole at 18:26 UTC on January 1** by `scripts/overseer/prove.mjs`, every check yes: 20,156 tests, types, lint, every page's date, the store builds still served, the build. **Its checker said yes at 18:50 UTC** (`check-january-1.md`), with no fault open on it. It waits for Ven's typed word, for this very tree.
+
+How it came to be, each tree the one before with the first week's card mended and nothing else:
+
+| Tree | Its list | What was mended |
+|---|---|---|
+| `c4439a5a06d3` | | |
+| `5d32972e2752` | | The card on tablets, and a computer's kept day (`a8c1e397c`) |
+| `ac6e6d5a58b6` | `round-tonight.json` | St. John's eyes free of the close on a phone (`john.patch`). The Overseer opened this one: the card waiting and kept, each picture, at 360, 390 and 434 |
+| `cc05f473018c` | `round-with-the-eye.json` | King David's eye, and two faces on pages under 325 px (`david.patch`) |
+| **`73c6ff54b547`** | **`round-every-language.json`** | Every face whole and lit in all 21 languages, at a day's end as on Today (`every-language.patch`) |
+
+**If the push is made on another day than January 1 by UTC,** every page's date is written again first (`scripts/page-dates.mjs`): the tree's name changes then, and its checker is told.
 
 ## What is new over the live website (`dc16f3d95`)
 

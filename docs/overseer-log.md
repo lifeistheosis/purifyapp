@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 18:50 · The checker · Yes to the website's newest tree, with no fault open. `73c6ff54b547`: 1,950 faces measured on the week's card, in English at 17 widths and in all 21 languages at five, every one whole and in the light. It waits for Ven's typed word.
+- 18:44 · Posts · All three groups of pictures for the new edit are in. The Library of Congress for the living Church, and seven free paintings for the martyrs and for what happened to Rome. Saved next as `docs/plans/promo-edits/edit-10/PICTURES.md`.
 - 18:41 · Overseer · The edit's stills, drawn again from the reference. "i don't like the stills. remember use the reference" (17:56). Eighteen horizontal frames, each beside the reference's own, and nine portrait: with Ven. Pictures, look, letters and tools: `docs/plans/promo-edits/edit-10/STILLS.md`.
 - 18:38 · Overseer · The website's newest tree is proved whole. `73c6ff54b547`: the week's card whole in all 21 languages; 20,156 tests, types, lint, the build, the apps in readers' hands. Its checker walks it. `cc05f473018c` has its yes since 18:17.
 - 18:33 · The one design · Step 2 of 6 is on the branch. Every page, card, line and word takes its color from one place in all 22 looks; the shadow at the foot is gone (N14).
