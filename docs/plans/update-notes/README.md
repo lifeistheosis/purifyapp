@@ -70,7 +70,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 16, 17 | Orthodox History and its line of bishops | Theology | Built whole on December 27, waits for his priest; held against these notes now |
 | 49 | The music player | Theology | System |
 | 26, 30 | Discover: warmer, and sizes that say what matters | Suggestions | His Yes to more light in Discover's pictures: built with the system. The page after Today |
-| 28, 29 | Come with me on Sunday; Find a parish | Suggestions | Asked (`come-with-me`): a page the friend opens, in place of a picture. Drawn on the system |
+| 28, 29 | Come with me on Sunday; Find a parish | Suggestions | His **Yes** to a page the friend opens, in place of a picture. Drawn together, on the system, after Today |
 | 18 | Search | Suggestions; its faults on both phones first | System |
 | 10, 11, 40 | Settings, fewer pages, Security | Suggestions | System |
 | 12, 13 | The Florilegium and the journal | Suggestions | System |
@@ -79,12 +79,12 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 43 | Verified clergy: its faults, and what proves it | Updates, Community | Tried on January 1 (`community/clergy/README.md`). His Yes to two proofs for each rank. Then the drawing on the system, the SQL and a line of the privacy page, one at a time |
 | 44, 47 | Community and a member's sheet, fast | Updates, Community | Now: the speed; then system |
 | 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
-| 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
+| 85 | The 2026 recap, July 1, 2027 | Updates, Community | His three answers are in (`asks.md`): 2026 alone, each reader's own, of prayer nothing but the day. Drawn by Suggestions after the pages of 2.1; its player goes into a version before July |
 | 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
 | 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. His Yes to a page in his admin: now, as a patch |
 | 81 | Report a translation, on the website alone | Admin | His Yes (`admin/report-a-translation.md`): being made ready. Its table and the line on the privacy page are typed words of his |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
-| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); his yes to an old drawing where no painted icon is free. Now old icons whose rights are clear for 26 saints, and the thirteen; somebody who knows icons looks before they go live. Then the works, and the way through all of them |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); his yes to an old drawing where no painted icon is free. Seventeen old icons whose rights are clear are ready (`saints/old-icons.jpg`; two cards on his page), then the thirteen; somebody who knows icons looks before they go live. Then the works, and the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | Admin | His word: Kurmanji, the menus first |

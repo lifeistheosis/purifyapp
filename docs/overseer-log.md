@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 16:18 · Overseer · The website's update passes every check, and its checker stops it for one thing. 20,164 tests, types, lint, page dates, the apps in readers' hands and the build say yes to tree c4439a5a06d3. On a tablet, and on one kept card on a computer, the week's card cuts a face or a cross. It is with the card's maker; the tree is laid again after it.
+- 16:18 · Overseer · Four more answers from Ven, 16:13 and 16:14 UTC. The friend's page for a Sunday: Yes, with Suggestions. The recap: 2026 alone, each reader's own, and what it tells: with Community, which writes it down.
+- 16:18 · Overseer · The bars go with the finger now (N22). Looked at held half way, and its code read: nothing stands half made. In the branch since 1c1a5a80d; it goes out with Android 123.
+- 16:18 · Overseer · Two cards on old icons stand on Ven's page. Nine old ones in place of nine without a painter's name, and eight saints where a drawing would take a painted icon's place: wait, as advised.
 - 16:07 · Overseer · His thirteen answers are with their chats, each with its next step (`docs/plans/update-notes/asks.md`). One more card stands on his page: what "Come with me on Sunday" becomes (N28).
 - 16:04 · Overseer · The website's next push has its tree, `c4439a5a06d3`, 22 pieces, and is proved and checked now. The whole test suite had found one gap: the week's card brought a picture without its small preview (`120ea91e4`).
 - 16:02 · Ven, on his page · Yes to a word's plain meaning first, to one clock for the prayers, and to the languages counted in his admin. Ambience: new pictures for the six old sounds.
