@@ -1,6 +1,6 @@
 # The website's first push of January
 
-The tree is made by `round-tonight.json`: **`c4439a5a06d32d400f74ba6939c48c6edf9621b3`**, 22 pieces, whole since January 1, 16:04 UTC. (Ten minutes before, without the small preview of the card's picture, `120ea91e4`, it was `d728e04226a9`; the two are the same but for that line.) It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
+The tree is made by `round-tonight.json`: **`5d32972e2752c5791493366fb06e6612b34435e2`**, 23 pieces, laid January 1, 16:34 UTC. (Before the week's card was mended for tablets and a computer's kept day, `a8c1e397c`, it was `c4439a5a06d3`; the two differ in that commit's four files and in nothing else.) It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
 
 ## What is new over the live website (`dc16f3d95`)
 
@@ -9,7 +9,7 @@ All that the checker of December 29 said yes to (`check.md`; the table in `READM
 | A reader meets | From |
 |---|---|
 | Today opens with its picture. Every card stands under the readings | His word of December 29 (note 85), `66d9f23ce` |
-| The first week's card in its new look, each day with its picture (every day of it in six looks: `docs/plans/update-notes/fixes/card/`) | His Yes, January 1. `737cb09ac` and `120ea91e4`, drawn in `docs/plans/v2.1/start-card/` |
+| The first week's card in its new look, each day with its picture (every day of it in six looks: `docs/plans/update-notes/fixes/card/`) | His Yes, January 1. `737cb09ac`, `120ea91e4` and `a8c1e397c`, drawn in `docs/plans/v2.1/start-card/` |
 | "New here? Start here": the fourth step opens John, chapter 1, and the fifth the Creed. On the live website one leads to a plan that asks for Plus, and the other to an empty page | `docs/plans/update-notes/prayers/start-doors.patch` |
 | A journal page can be shared again. On the live website each is answered "Invalid page." | `4e064f64a` |
 | St. Seraphim of Sarov's page as the Church tells his life (January 2), the Prophet Malachi's icon of 1497 in place of a print (January 3, a Sunday: the letter of that day is about him), St. Anthony the Great's whole old icon (January 17), St. Xenia of Rome's life and a true icon of her (January 24) | `docs/plans/update-notes/saints/patches.md` |
