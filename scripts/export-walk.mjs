@@ -3051,7 +3051,7 @@ await section(46, async () => {
         identity: (() => {
           const a = document.querySelector("[data-you-identity]");
           return a
-            ? { href: a.getAttribute("href") ?? "", name: (a.querySelector(".font-heading")?.textContent ?? "").trim(), text: (a.textContent ?? "").replace(/\s+/g, " ").trim(), box: box(a) }
+            ? { href: a.getAttribute("href") ?? "", name: (a.querySelector("[data-reader-name]")?.textContent ?? "").trim(), text: (a.textContent ?? "").replace(/\s+/g, " ").trim(), box: box(a) }
             : null;
         })(),
         badges: [...document.querySelectorAll("[data-you-badges] [role=img]")].map((li) => ({ label: li.getAttribute("aria-label") ?? "", color: getComputedStyle(li).color })),
@@ -3258,7 +3258,7 @@ await section(46, async () => {
       document.body.append(probe);
       const inkRgb = getComputedStyle(probe).color;
       probe.remove();
-      const name = document.querySelector("[data-you-identity] .font-heading");
+      const name = document.querySelector("[data-you-identity] [data-reader-name]");
       // Gold and yellow: a warm hue with real colour in it, in the tab's own text and grounds.
       const gold = [];
       for (const el of document.querySelectorAll("[data-you-hero] *, [data-you-pickup] *, [data-you-verse] *, [data-you-kept] > div *, [data-you-rows] *")) {
@@ -6108,7 +6108,7 @@ await section(40, async () => {
     await clean(`${w}px, the journal`, page);
     const first = await page.evaluate(() => (document.querySelector("[data-journal-entry]")?.innerText ?? "").replace(/\s+/g, " "));
     must(first.includes(answer) && first.includes(flat(guide.gospels.days[0].q).slice(0, 30)) && first.includes(en["journal.kind.question"]), `${w}px: the answer is in the journal under its question ("${first.slice(0, 70)}")`);
-    // Today's page (1.9, docs/1.9-build/JOURNAL.md): the weekday in Lora, the
+    // Today's page (1.9, docs/1.9-build/JOURNAL.md): the weekday in DM Sans (2.1's one design, step 4; Lora before), the
     // date and the Church's day under it, and the day's readings to write
     // from, each a row to tap. Write is the journal's one button, below.
     const todayPage = await page.evaluate(() => {
@@ -6123,7 +6123,7 @@ await section(40, async () => {
       };
     });
     const onDay = new Date();
-    must(Boolean(todayPage) && todayPage.head === new Intl.DateTimeFormat("en", { weekday: "long" }).format(onDay) && /Lora/.test(todayPage.font), `${w}px: today's page is headed by the weekday in Lora ("${todayPage?.head}")`);
+    must(Boolean(todayPage) && todayPage.head === new Intl.DateTimeFormat("en", { weekday: "long" }).format(onDay) && /dm sans/i.test(todayPage.font), `${w}px: today's page is headed by the weekday in DM Sans ("${todayPage?.head}")`);
     must(Boolean(todayPage) && todayPage.line.startsWith(new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(onDay)) && todayPage.line.includes(" · "), `${w}px: under it the date and the Church's day ("${todayPage?.line.slice(0, 90)}")`);
     must(
       Boolean(todayPage) && todayPage.rows.length >= 1 && todayPage.rows.every((r) => r.h >= 44 && r.text !== en["journal.write"]),
@@ -6237,7 +6237,7 @@ await section(40, async () => {
     await page.waitForTimeout(700);
     must((await page.evaluate(() => document.querySelectorAll("[data-journal-entry]").length)) === before, `${w}px: Undo brings the entry back`);
 
-    // A past day is headed as a diary's page is: its weekday in Lora, then its
+    // A past day is headed as a diary's page is: its weekday in DM Sans, then its
     // date, its feast or saints, and its fast when it keeps one.
     const past = new Date(onDay.getFullYear(), onDay.getMonth(), onDay.getDate() - 2, 10);
     await page.evaluate((iso) => {
@@ -6255,8 +6255,8 @@ await section(40, async () => {
       return last ? { head: last.textContent ?? "", font: getComputedStyle(last).fontFamily, line: next?.matches("[data-journal-day-line]") ? (next.textContent ?? "") : "" } : null;
     });
     must(
-      Boolean(pastDay) && pastDay.head === new Intl.DateTimeFormat("en", { weekday: "long" }).format(past) && /Lora/.test(pastDay.font) && pastDay.line.startsWith(new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(past)) && pastDay.line.includes(" · "),
-      `${w}px: a past day is headed by its weekday in Lora, then its date and its Church's day ("${pastDay?.head}", "${pastDay?.line.slice(0, 90)}")`,
+      Boolean(pastDay) && pastDay.head === new Intl.DateTimeFormat("en", { weekday: "long" }).format(past) && /dm sans/i.test(pastDay.font) && pastDay.line.startsWith(new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(past)) && pastDay.line.includes(" · "),
+      `${w}px: a past day is headed by its weekday in DM Sans, then its date and its Church's day ("${pastDay?.head}", "${pastDay?.line.slice(0, 90)}")`,
     );
     // A page (1.9, docs/1.9-build/JOURNAL.md): a title, a verse card found
     // with Verse, Plus's checklist from More, kept as text and opened again as
@@ -13056,16 +13056,19 @@ await section(90, async () => {
       if (!(await away())) came++;
     }
     must(came === 0, `${where} read by four slow drags of a thumb that rolls 8 px as it lifts: the page went back ${back.join(", ")} px, and the bars came back ${came} times`);
-    // A finger drawn down on purpose, and only a little, still brings them.
-    await finger("touchStart", 200, 400);
-    for (let k = 1; k <= 8; k++) {
-      await finger("touchMove", 200, 400 + k * 6);
-      await page.waitForTimeout(16);
+    // A finger drawn down on purpose brings them. They go with it since 2.1 (N22, lib/ui/followFinger.ts) and finish at
+    // the nearer end, so a little of it leaves them as they were, and twice that little has them back.
+    for (const [far, brings] of [[48, false], [96, true]]) {
+      await finger("touchStart", 200, 400);
+      for (let k = 1; k <= far / 6; k++) {
+        await finger("touchMove", 200, 400 + k * 6);
+        await page.waitForTimeout(16);
+      }
+      await page.waitForTimeout(120);
+      await finger("touchEnd");
+      await page.waitForTimeout(600);
+      must((await away()) !== brings, `${where} a finger drawn ${far} px down ${brings ? "brings them back" : "leaves them as they were"}`);
     }
-    await page.waitForTimeout(120);
-    await finger("touchEnd");
-    await page.waitForTimeout(400);
-    must(!(await away()), `${where} a finger drawn 48 px down brings them back`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
@@ -13073,31 +13076,50 @@ await section(90, async () => {
 
 // ---- 91. What stands low on a page stands over a look's picture (2.1, the checker of 122, 2026-12-28).
 // On the 13 looks with a picture at the foot it lay over a chant's player, on a layer above it: holly where Play is. A tap
-// still found it, so no walk said a word. The screen says it: the player is drawn the same with the picture and without.
+// still found it, so no walk said a word. Since the one design's step 3 the picture is at the end of a tab's page, in the
+// flow (app/pieces.css, .page-end), and on no layer at all. So: it is really there at that end, above the tab bar, and on a
+// chant's page no layer of the look is drawn over the player, which is the same with the look's pictures and without.
 await section(91, async () => {
-  console.log("\n91. A chant's player stands whole over a look's picture at the foot");
+  console.log("\n91. A look's picture is at the end of the page, and a chant's player stands whole");
   const { default: sharp } = await import("sharp");
   for (const look of ["christmas2026", "athos", "mosaic", "rose"]) {
     const { ctx, page, errors } = await open({ width: 434, height: 964, phone: true, set: { "purify.reader.theme": look } });
+    await go(page, "/prayers/");
+    await page.waitForFunction(() => [...document.querySelectorAll(".page-end")].some((e) => e.getClientRects().length), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(600);
+    const end = await page.evaluate(async () => {
+      const e = [...document.querySelectorAll(".page-end")].find((x) => x.getClientRects().length);
+      const r = e?.getBoundingClientRect();
+      const url = e ? /url\("?([^")]+)"?\)/.exec(getComputedStyle(e).backgroundImage)?.[1] : null;
+      const img = new Image();
+      if (url) img.src = url;
+      const wide = url ? await img.decode().then(() => img.naturalWidth, () => 0) : 0;
+      const tabs = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect();
+      return { worn: document.documentElement.getAttribute("data-look"), tall: r ? Math.round(r.height) : 0, foot: r ? Math.round(r.bottom) : null, tabs: tabs ? Math.round(tabs.top) : null, url: url?.split("/").pop() ?? null, wide };
+    });
+    must(end.worn === look && end.tall >= 60 && end.wide > 0 && end.tabs !== null && end.foot <= end.tabs, `${look}: worn, and its picture is at the end of Prayers, whole above the tab bar (${end.url}, ${end.wide} wide; ${end.tall} tall, its foot at ${end.foot}, the tab bar at ${end.tabs})`);
     await go(page, "/chants/agni-parthene/");
     await page.waitForSelector(".chant-dock", { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const at = await page.evaluate(() => {
       const r = document.querySelector(".chant-dock")?.getBoundingClientRect();
-      const foot = getComputedStyle(document.body, "::after");
-      return { worn: document.documentElement.getAttribute("data-look"), foot: foot.display !== "none" && foot.content !== "none", dock: r ? { x: r.x + 24, y: r.y + 6, width: r.width - 48, height: r.height - 12 } : null };
+      const layer = (el, which) => { const s = getComputedStyle(el, which); return s.content !== "none" && s.display !== "none"; };
+      const layers = [document.documentElement, document.body].flatMap((el) => ["::before", "::after"].filter((w) => layer(el, w)).map((w) => `${el.tagName.toLowerCase()}${w}`));
+      return { worn: document.documentElement.getAttribute("data-look"), layers, dock: r ? { x: r.x + 24, y: r.y + 6, width: r.width - 48, height: r.height - 12 } : null };
     });
-    must(at.worn === look && at.foot && Boolean(at.dock), `${look}: worn, its picture is at the foot, and the player is on the page`);
+    must(at.worn === look && at.layers.length === 0 && Boolean(at.dock), `${look}: worn, the player is on the page, and no layer of the look is drawn over it (${at.layers.join(", ") || "none"})`);
     if (!at.dock) { await ctx.close(); continue; }
     const drawn = async () => sharp(await page.screenshot({ clip: at.dock })).removeAlpha().raw().toBuffer();
     const withIt = await drawn();
-    await page.addStyleTag({ content: "html body::after { display: none !important; }" });
+    await page.addStyleTag({ content: "html::before, html::after, html body::before, html body::after, .page-end { display: none !important; }" });
     await page.waitForTimeout(200);
     const without = await drawn();
     let other = 0;
     for (let i = 0; i < withIt.length; i += 3) if (Math.max(Math.abs(withIt[i] - without[i]), Math.abs(withIt[i + 1] - without[i + 1]), Math.abs(withIt[i + 2] - without[i + 2])) > 6) other++;
     const share = Math.round((other / (withIt.length / 3)) * 1000) / 10;
-    must(share < 0.5, `${look}: the player is drawn the same with the picture and without (${share}% of it is not)`);
+    must(share < 0.5, `${look}: the player is drawn the same with the look's pictures and without (${share}% of it is not)`);
     must(errors.length === 0, `${look}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
