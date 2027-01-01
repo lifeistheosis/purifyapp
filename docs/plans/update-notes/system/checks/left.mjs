@@ -1,0 +1,15 @@
+// left.mjs <grounds.json> : across all pages, the pieces that keep another look's ground. Each look is held against its own family's first look (Dark, or Light), and each class is named once.
+import fs from "node:fs"; const g = JSON.parse(fs.readFileSync(process.argv[2])); const LIGHT = ["2026 Christmas", "Jordan", "Blush", "Roses", "Lavender", "Olive", "Stone", "Linen"]; const DARKS = ["Monastery", "Councils", "Cappadocian", "Night sky", "Dawn", "Incense", "Holy Mountain", "Forest", "Mosaic", "Damask"];
+const kinds = { "dark in every light look": new Map(), "Light's own cream in the other light looks": new Map(), "Dark's own grey in the colored dark looks": new Map() };
+const solid = (v) => { const m = /\|(\d+),(\d+),(\d+),([\d.]+)$/.exec(v); return m && +m[4] > 0.9 ? [+m[1], +m[2], +m[3]] : null; };
+const lum = ([r, g2, b]) => [r, g2, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+const inks = (v) => { const c = [...v.matchAll(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g)].filter((m) => m[4] === undefined || +m[4] > 0.8).map((m) => [+m[1], +m[2], +m[3]]); return c; };
+const darkish = (v) => { const s = solid(v); if (s && lum(s) < 0.06) return true; const c = inks(v); return c.length > 0 && c.every((x) => lum(x) < 0.08); };
+for (const [page, { per, names }] of Object.entries(g)) names.forEach((n, i) => {
+  const v = (l) => per[l][i] ?? ""; if (!v("Dark") && !v("Light")) return; if (n.w > 430 && n.h > 900) return;
+  const put = (k, looks) => { const key = n.at || n.cls || "?"; const m = kinds[k]; const o = m.get(key) ?? { n: 0, pages: new Set(), looks: new Set(), eg: n, v: "" }; o.n++; o.pages.add(page); looks.forEach((l) => o.looks.add(l)); o.v ||= k[0] === "d" ? v("Roses") : k[0] === "L" ? v("Light") : v("Dark"); m.set(key, o); };
+  const inLight = ["Light", ...LIGHT].filter((l) => darkish(v(l)) && v(l) === v("Dark")); if (inLight.length >= 8) put("dark in every light look", inLight);
+  const cream = LIGHT.filter((l) => v(l) && v(l) === v("Light") && v("Light") !== v("Dark") && (solid(v(l)) || inks(v(l)).length)); if (cream.length >= 4) put("Light's own cream in the other light looks", cream);
+  const grey = DARKS.filter((l) => v(l) && v(l) === v("Dark") && v("Dark") !== v("Light") && (solid(v(l)) ? lum(solid(v(l))) < 0.2 : inks(v(l)).length && darkish(v(l)))); if (grey.length >= 2) put("Dark's own grey in the colored dark looks", grey);
+});
+for (const [k, m] of Object.entries(kinds)) { const list = [...m.entries()].sort((a, b) => b[1].pages.size - a[1].pages.size || b[1].n - a[1].n); console.log(`\n## ${k}: ${list.length} kinds of piece, ${list.reduce((t, [, o]) => t + o.n, 0)} places`); for (const [key, o] of list.slice(0, +(process.argv[3] ?? 60))) console.log(`${String(o.pages.size).padStart(3)}p ${String(o.n).padStart(3)}x ${o.eg.w}x${o.eg.h} ${key}${o.eg.island ? " (island)" : ""} ${JSON.stringify(o.eg.says)} in ${o.looks.size}: ${[...o.looks].slice(0, 4).join(", ")}${o.looks.size > 4 ? " ..." : ""} on ${[...o.pages].slice(0, 4).join(" ")} | ${o.v.slice(0, 70)}`); }
