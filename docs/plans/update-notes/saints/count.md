@@ -11,7 +11,7 @@ Written by `count.mjs --write` from the app's own files. Never edited by hand. W
 - A Life in another's old words: 86, and 33 of those are a later compiler's alone (Butler, Baring-Gould), not a witness's.
 - Works: 175 have at least one text (270 in all), 186 have none. 50 have words of their own, 16 of them only a piece.
 - By kind: own 127, witness 86, retelling 36, Scripture on the saint 17, other 3, hymns to the saint 1.
-- Languages: en 361, ar 10, bg 10, de 65, el 10, es 10, fil 10, fr 10, hu 10, id 10, it 10, ka 10, ne 10, pl 10, pt 10, ro 10, ru 10, sr 10, tr 10, uk 10, ur 10. No text of a saint is in any language but English.
+- Languages: en 361, ar 10, bg 10, de 65, el 10, es 10, fil 10, fr 10, hu 10, id 10, it 10, ka 10, ne 10, pl 10, pt 10, ro 10, ru 10, sr 10, tr 10, uk 10, ur 10. The ten in every language have the short entry there, 55 in German their life. No work of a saint is in any language but English.
 - Whole in all three (a true icon, a life with its source, 21 languages): 9.
 - The calendar names 311 more, with no page.
 

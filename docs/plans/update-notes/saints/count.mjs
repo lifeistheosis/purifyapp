@@ -225,7 +225,7 @@ const summary = [
   `  A Life in another's old words: ${T.life.witness}, and ${T.life.compilerAlone} of those are a later compiler's alone (Butler, Baring-Gould), not a witness's.`,
   `Works: ${T.works.any} have at least one text (${T.works.books} in all), ${T.works.none} have none. ${T.works.own} have words of their own, ${T.works.ownPieceOnly} of them only a piece.`,
   `  By kind: ${Object.entries(T.works.byKind).map(([k, n]) => `${k} ${n}`).join(", ")}.`,
-  `Languages: ${Object.entries(T.languages).map(([c, n]) => `${c} ${n}`).join(", ")}. No text of a saint is in any language but English.`,
+  `Languages: ${Object.entries(T.languages).map(([c, n]) => `${c} ${n}`).join(", ")}. The ten in every language have the short entry there, 55 in German their life. No work of a saint is in any language but English.`,
   `Whole in all three (a true icon, a life with its source, 21 languages): ${T.whole}.`,
   `The calendar names ${T.calendarWithoutPage} more, with no page.`,
 ];
