@@ -44,7 +44,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `cards-2-1` | The saints' card without its red boxes (the other five have his Yes) | `docs/handoffs/posts.md` |
 | `trailer-2-1` | The trailer's ten stills, his Maybe | `docs/plans/promo-edits/edit-9/` |
 
-**To be typed in the Overseer's chat, one at a time,** since a tap is not enough for SQL and for legal text. None is asked yet: each comes when the push that needs it is near.
+**To be typed in the Overseer's chat,** since a tap is not enough for SQL and for legal text. None is asked yet: each comes when the push that needs it is near. Each SQL is a question of its own. The privacy page's lines that are ready on that day are asked in one question, every one of them word for word.
 
 | What | Word for word in | Goes with |
 |---|---|---|
@@ -52,6 +52,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | The privacy page's line on it | `admin/report-a-translation.md`, "One line for the privacy page" | The same push |
 | The privacy page on notifications: a browser can be here for more than the prayers, and its time zone is kept, which the page never said | `admin/switches-privacy.patch` | The push that carries the switches |
 | The privacy page on what is read to its end: remembered with its day, on the phone alone | `community/account/privacy-line.patch` | The app, with `read-days.patch`, and the website's push just before it |
+| The privacy page on Community's last posts: they stay on the device for a day at most, so that Community opens at once, and go at sign-out. Two older sentences there are put right with it | Community writes it (`community/`) | The app, with `community/lag/step-7.patch`, which waits for it |
 | Verified clergy: the SQL, then a line of the privacy page | Not written yet | After its drawing |
 | The recap: a line of the privacy page | Not written yet | Before July 1 |
 

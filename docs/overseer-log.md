@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 18:54 · Overseer · Community's five mends for its lag are read, and right. Four go into the app in their order (`step-8`, `step-6`, `step-4`, `tiles`). The fifth keeps the last posts on the phone for a day, which the privacy page does not say yet: it waits for a line there, at Ven's typed yes.
 - 18:50 · The checker · Yes to the website's newest tree, with no fault open. `73c6ff54b547`: 1,950 faces measured on the week's card, in English at 17 widths and in all 21 languages at five, every one whole and in the light. It waits for Ven's typed word.
 - 18:44 · Posts · All three groups of pictures for the new edit are in. The Library of Congress for the living Church, and seven free paintings for the martyrs and for what happened to Rome. Saved next as `docs/plans/promo-edits/edit-10/PICTURES.md`.
 - 18:41 · Overseer · The edit's stills, drawn again from the reference. "i don't like the stills. remember use the reference" (17:56). Eighteen horizontal frames, each beside the reference's own, and nine portrait: with Ven. Pictures, look, letters and tools: `docs/plans/promo-edits/edit-10/STILLS.md`.
