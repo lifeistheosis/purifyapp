@@ -22,7 +22,7 @@ Nothing else may run beside them: a second job on the machine stands in the numb
 | `switch.mjs` | The sheet's height at each tab, the first opening and the second |
 | `clothes.mjs <a name>` | What a member's sheet wears at each moment after the tap: grey or its own colors, its banner, its picture |
 | `kept.mjs "<cases>"` | Community opened again, frame by frame: what stands in the first picture and what moves after it. `first,again,new,scrolled,staff,offline,back,amen` |
-| `letgo.mjs` | The kept posts are let go: a mute, a sign-out, another account on the same phone. It leaves a mute in the throwaway database |
+| `letgo.mjs` | The kept posts are let go: a mute, a sign-out, another account on the same phone, a day gone by. And they are in no file that a reader takes along. With `WEB_NEW=<the port of the website with step 7>` also the website, opened at five addresses. It leaves a mute in the throwaway database |
 | `open.mjs` | The export opened as his phone's shell opens it (434 by 964 at 2.8125, with its bars) |
 | `lib.mjs` | What a moment costs, from Chrome's own trace |
 | `variants.mjs`, `fix.mjs` | The trials: what each one takes away. The names in `fix.mjs` are those of one build. In another, a script says at its end what it did not find |

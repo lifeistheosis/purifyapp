@@ -20,27 +20,28 @@ index d0fa60758..1103be19f 100644
        const leaving = readLocalSessionUser()?.id;
        if (leaving) forgetAccount(leaving);
 diff --git a/components/accounts/AccountsGuard.tsx b/components/accounts/AccountsGuard.tsx
-index 68daafa0a..4aadb4ecb 100644
+index 68daafa0a..e613e90f9 100644
 --- a/components/accounts/AccountsGuard.tsx
 +++ b/components/accounts/AccountsGuard.tsx
-@@ -13,13 +13,15 @@
+@@ -13,13 +13,16 @@
  //
  // Its listener is the first one made (RootFrame mounts this before every bridge), so it runs first
  // when Supabase says SIGNED_IN. It also keeps the device's list of accounts current
 -// (lib/accounts/saved.ts): each account that signs in here, with its name and email as they are now.
 +// (lib/accounts/saved.ts): each account that signs in here, with its name and email as they are now. And when a reader
 +// signs out, what Community last showed them is let go (lib/community/keptFeed.ts): every way of signing out is said here.
++// So it is when it is a day old: this stands on every page, so it knows of each time Purify is opened or comes back.
  
  import { useEffect } from "react";
  
  import { RESTART_KEY, SWITCHED_KEY, deviceOwner, reconcileOwner } from "@/lib/accounts/ownership";
  import { accountLabel, rememberAccount } from "@/lib/accounts/saved";
  import { nextPath } from "@/lib/auth/nextPath";
-+import { letGoOfKeptFeed } from "@/lib/community/keptFeed";
++import { letGoOfKeptFeed, letGoOfOldFeed } from "@/lib/community/keptFeed";
  import { isNativeClient } from "@/lib/platform/native";
  import { createClient } from "@/lib/supabase/client";
  
-@@ -49,6 +51,7 @@ export function guardStep(owner: string | null, account: string, restartedFor: s
+@@ -49,6 +52,7 @@ export function guardStep(owner: string | null, account: string, restartedFor: s
  export function AccountsGuard() {
    useEffect(() => {
      const { data } = createClient().auth.onAuthStateChange((event, session) => {
@@ -48,8 +49,22 @@ index 68daafa0a..4aadb4ecb 100644
        const user = session?.user;
        if (!user || (event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
        rememberAccount(accountLabel(user));
+@@ -80,5 +84,13 @@ export function AccountsGuard() {
+     });
+     return () => data.subscription.unsubscribe();
+   }, []);
++  useEffect(() => {
++    const opened = () => {
++      if (document.visibilityState === "visible") letGoOfOldFeed();
++    };
++    opened();
++    document.addEventListener("visibilitychange", opened);
++    return () => document.removeEventListener("visibilitychange", opened);
++  }, []);
+   return null;
+ }
 diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
-index e6a331d0e..fa644b143 100644
+index 3a5e23add..d60ae5a79 100644
 --- a/components/community/CommunityClient.tsx
 +++ b/components/community/CommunityClient.tsx
 @@ -1,6 +1,7 @@
@@ -399,6 +414,46 @@ index b7b7983ec..60a80eec7 100644
        router.push(url);
        if (!sameScreen) return;
        // The router changes a # on the screen the reader is already on with
+diff --git a/components/profile/ProfileData.tsx b/components/profile/ProfileData.tsx
+index 72284ffbe..a7c5ea990 100644
+--- a/components/profile/ProfileData.tsx
++++ b/components/profile/ProfileData.tsx
+@@ -2,12 +2,16 @@
+ 
+ import { useRef, useState } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { KEPT_FEED_KEY } from "@/lib/community/keptFeed";
+ import { downloadFile } from "@/lib/ui/downloadFile";
+ 
++/** What a reader takes along: every entry of Purify's but what Community last showed, which is not theirs to keep (lib/community/keptFeed.ts). */
++export const takenAlong = (key: string) => key.startsWith("purify:") && key !== KEPT_FEED_KEY;
++
+ /**
+  * Export, import, and force-sync of the user's local-and-server data.
+  *
+- * Export: every `purify:*` localStorage entry gets bundled into a JSON
++ * Export: every `purify:*` localStorage entry of the reader's own gets bundled into a JSON
+  * download. No server round-trip; this is the local source of truth.
+  *
+  * Import: read a previously exported file and merge entries into
+@@ -42,7 +46,7 @@ export function ProfileData({
+     for (let i = 0; i < window.localStorage.length; i++) {
+       const k = window.localStorage.key(i);
+       if (!k) continue;
+-      if (!k.startsWith("purify:")) continue;
++      if (!takenAlong(k)) continue;
+       const v = window.localStorage.getItem(k);
+       if (v !== null) out[k] = v;
+     }
+@@ -86,7 +90,7 @@ export function ProfileData({
+         }
+         let n = 0;
+         for (const [k, v] of Object.entries<string>(data.entries)) {
+-          if (!k.startsWith("purify:")) continue;
++          if (!takenAlong(k)) continue;
+           window.localStorage.setItem(k, v);
+           n++;
+         }
 diff --git a/lib/accounts/__tests__/ownership.test.ts b/lib/accounts/__tests__/ownership.test.ts
 index 6ccd6844a..f60d9f040 100644
 --- a/lib/accounts/__tests__/ownership.test.ts
@@ -778,10 +833,10 @@ index 9a12a967f..acf13505c 100644
 +});
 diff --git a/lib/community/__tests__/keptFeed.test.ts b/lib/community/__tests__/keptFeed.test.ts
 new file mode 100644
-index 000000000..30a6b427e
+index 000000000..ef8eeb97e
 --- /dev/null
 +++ b/lib/community/__tests__/keptFeed.test.ts
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,234 @@
 +// What Community last showed, kept on the device: whose it is, for how long, and when it is let go. What breaks if this
 +// does is trust: another reader of the same phone shown what was read before them, somebody who was blocked still there,
 +// or words that were taken down days ago.
@@ -808,6 +863,13 @@ index 000000000..30a6b427e
 +const posts = (...ids: string[]) => ids.map((id) => ({ id, body: `words of ${id}` }) as CommunityPost);
 +
 +let box: MemoryStorage;
++/** The page as the phone sees it: in front or away, and who listens for its coming back. */
++let page: { visibilityState: "visible" | "hidden"; addEventListener: (kind: string, heard: () => void) => void; removeEventListener: () => void };
++let turned: (() => void)[];
++const turns = (to: typeof page.visibilityState) => {
++  page.visibilityState = to;
++  for (const heard of turned) heard();
++};
 +/** As a page that has just started: nothing is known of what an earlier one did. */
 +const start = async () => {
 +  vi.resetModules();
@@ -819,6 +881,9 @@ index 000000000..30a6b427e
 +  vi.useFakeTimers({ toFake: ["Date"], now: NOON });
 +  box = new MemoryStorage();
 +  vi.stubGlobal("window", { localStorage: box.asStorage });
++  turned = [];
++  page = { visibilityState: "visible", addEventListener: (kind, heard) => void (kind === "visibilitychange" && turned.push(heard)), removeEventListener() {} };
++  vi.stubGlobal("document", page);
 +});
 +afterEach(() => {
 +  vi.useRealTimers();
@@ -931,6 +996,47 @@ index 000000000..30a6b427e
 +    }
 +  });
 +
++  it("when Purify is opened a day later, on whatever page, or comes back then: not shown is not enough", async () => {
++    for (const how of ["opened", "comes back"] as const) {
++      vi.setSystemTime(NOON);
++      const stands = await kept();
++      const { AccountsGuard } = await import("@/components/accounts/AccountsGuard");
++      vi.setSystemTime(NOON + DAY - 1);
++      AccountsGuard();
++      expect(stands(), how).toBe(true);
++      turns("hidden");
++      vi.setSystemTime(NOON + DAY);
++      turns("hidden");
++      expect(stands(), how).toBe(true);
++      if (how === "opened") {
++        page.visibilityState = "visible";
++        AccountsGuard();
++      } else turns("visible");
++      expect(stands(), how).toBe(false);
++    }
++  });
++
++  it("and what is asked for at that moment is kept: never yesterday's posts again, with the reader's own part", async () => {
++    const { keepingFeed, keptFeed, letGoOfOldFeed } = await start();
++    keepingFeed("u1")({ posts: posts("p1") });
++    vi.setSystemTime(NOON + DAY);
++    const keep = keepingFeed("u1");
++    letGoOfOldFeed();
++    keep({ mine: MINE });
++    expect(box.length).toBe(0);
++    keep({ posts: posts("p2") });
++    expect(keptFeed("u1")).toEqual({ posts: posts("p2"), mine: MINE });
++  });
++
++  it("when nobody can read it, or say how old it is", async () => {
++    const { letGoOfOldFeed, KEPT_FEED_KEY } = await start();
++    for (const broken of ["{", "null", "[]", '{"shape":1,"who":"u1"}', `{"shape":1,"who":"u1","at":${NOON + 1}}`, `{"shape":0,"who":"u1","at":${NOON},"posts":[{"id":"p1"}]}`]) {
++      box.setItem(KEPT_FEED_KEY, broken);
++      letGoOfOldFeed();
++      expect(box.length, broken).toBe(0);
++    }
++  });
++
 +  it("when they sign out, by whatever way", async () => {
 +    const stands = await kept();
 +    const { AccountsGuard } = await import("@/components/accounts/AccountsGuard");
@@ -946,6 +1052,23 @@ index 000000000..30a6b427e
 +    const steps = /useEffect\(\(\) => \{([\s\S]*?)\n {2}\}, \[\]\);/.exec(page)![1];
 +    expect(steps.indexOf("letGoOfKeptFeed();")).toBeGreaterThan(-1);
 +    expect(steps.indexOf("letGoOfKeptFeed();")).toBeLessThan(steps.indexOf("await"));
++  });
++});
++
++describe("it stays on the device", () => {
++  it("and is in no file a reader takes along, nor comes in by one", async () => {
++    const { KEPT_FEED_KEY } = await start();
++    const { takenAlong } = await import("@/components/profile/ProfileData");
++    expect(["purify:bible:john:3:16", KEPT_FEED_KEY, "purify:streak", "another.site"].filter(takenAlong)).toEqual(["purify:bible:john:3:16", "purify:streak"]);
++    const card = readFileSync(join(process.cwd(), "components/profile/ProfileData.tsx"), "utf8");
++    // Once as the file is written, once as it is read.
++    expect(card.match(/if \(!takenAlong\(k\)\) continue;/g)).toHaveLength(2);
++    expect(card.match(/startsWith\("purify:"\)/g)).toHaveLength(1);
++  });
++
++  it("and the privacy page says so, in words that are held there", () => {
++    const held = readFileSync(join(process.cwd(), "lib/admin/__tests__/privacyLines.test.ts"), "utf8");
++    expect(held.includes("lib/community/keptFeed.ts"), "the page says it before the app does it").toBe(true);
 +  });
 +});
 diff --git a/lib/community/client.ts b/lib/community/client.ts
@@ -995,23 +1118,26 @@ index d4e5c4f14..564157937 100644
    }
 diff --git a/lib/community/keptFeed.ts b/lib/community/keptFeed.ts
 new file mode 100644
-index 000000000..206ff79f4
+index 000000000..ced0fdbb6
 --- /dev/null
 +++ b/lib/community/keptFeed.ts
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,108 @@
 +// What Community last showed, kept on the device, so that it opens on it and not on an empty page (2.1, his note 44).
 +// Every opening asked for the feed anew with nothing to show meanwhile, though most of it was what it had been an hour
 +// before. Now the last answer stands until the next has come, and a post that did not change stays as it is
 +// (./reconcile.ts). It is also something to read with no connection.
 +//
 +// These are other people's words, and one of them may have been taken down since. So they are kept
-+//  - for a day at the most, from the moment they were read;
++//  - for a day at the most, from the moment they were read: what is older is not shown, and goes from the device as soon as
++//    Purify is opened again, on whatever page (components/accounts/AccountsGuard.tsx);
 +//  - for the reader they were read for, since what that reader blocked and muted is left out of them;
 +//  - until the reader signs out (components/accounts/AccountsGuard.tsx, app/(auth)/signout/page.tsx), another account signs in here
 +//    (lib/accounts/ownership.ts), or they block or mute somebody (./client.ts). An answer that was asked for before
 +//    that is not kept either;
 +//  - and never with a post the reader has deleted.
-+// Everyone's posts alone: no group's thread, and neither Following nor Ask a Priest.
++// Everyone's posts alone: no group's thread, and neither Following nor Ask a Priest. And on this device alone: the file a
++// reader exports goes without them (components/profile/ProfileData.tsx). The privacy page tells the reader that they are
++// kept, and when they go: what is changed here is changed there first (lib/admin/__tests__/privacyLines.test.ts).
 +
 +import type { MyCommunityState } from "./client";
 +import type { CommunityPost } from "./types";
@@ -1038,14 +1164,17 @@ index 000000000..206ff79f4
 +/** What stands on the device, as this run wrote it. */
 +let wrote: Kept | null = null;
 +
++/** A day at the most; and a time still to come says that the clock was changed. */
++function young(kept: Kept | null): kept is Kept {
++  const age = Date.now() - (kept?.at ?? NaN);
++  return kept?.shape === SHAPE && age >= 0 && age < KEPT_FEED_MS;
++}
++
 +/** What is kept for this reader (null: nobody is signed in), or null when there is nothing to show. */
 +export function keptFeed(reader: string | null): KeptFeed | null {
 +  try {
 +    const kept = JSON.parse(window.localStorage.getItem(KEPT_FEED_KEY) ?? "null") as Kept | null;
-+    if (kept?.shape !== SHAPE || kept.who !== (reader ?? "")) return null;
-+    const age = Date.now() - kept.at;
-+    // A day at the most; and a time still to come says that the clock was changed.
-+    return age >= 0 && age < KEPT_FEED_MS && kept.posts.length > 0 ? { posts: kept.posts, mine: kept.mine } : null;
++    return young(kept) && kept.who === (reader ?? "") && kept.posts.length > 0 ? { posts: kept.posts, mine: kept.mine } : null;
 +  } catch {
 +    return null;
 +  }
@@ -1078,8 +1207,23 @@ index 000000000..206ff79f4
 +/** Nothing is kept until the feed is asked for again: for the moments named above, and for a post the reader deletes. */
 +export function letGoOfKeptFeed(post?: string): void {
 +  lettings += 1;
-+  wrote = null;
 +  if (post) deleted.add(post);
++  takeAway();
++}
++
++/** As Purify is opened: what would not be shown any more goes. An answer on its way is kept all the same when it comes. */
++export function letGoOfOldFeed(): void {
++  try {
++    const kept = window.localStorage.getItem(KEPT_FEED_KEY);
++    if (kept === null || young(JSON.parse(kept))) return;
++  } catch {
++    // What cannot be read goes too.
++  }
++  takeAway();
++}
++
++function takeAway(): void {
++  wrote = null;
 +  try {
 +    window.localStorage.removeItem(KEPT_FEED_KEY);
 +  } catch {
