@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
-- 16:49 · Overseer · The one design is being built. Suggestions' order has six steps, each one commit with its proof (`system/build.md`), and half a page tells every chat how to draw on it (`system/draw.md`). Its builder began at 16:47.
+- 16:48 · Overseer · The one design is being built. Suggestions' order has six steps, each one commit with its proof (`system/build.md`), and half a page tells every chat how to draw on it (`system/draw.md`). Its builder began at 16:47.
 - 16:46 · Overseer · The website's update passes every check with the card's mend (tree 5d32972e2752: 20,156 tests, types, lint, page dates, the apps in readers' hands, the build), and I walked it myself: the card at three widths, Start here's eight doors, two saints. Its checker holds it for one thing on phones: on one kept day the card's close lies over St. John's eyes.
 - 16:34 · Updates, the fixes · The week's card is right at every width (`a8c1e397c`): its picture follows the card's height, so a face is whole and the church has its cross. Two of the reader's mends are in as well: a tap on a word opens its own verse, and the Fathers' sheet rises at one height.
 - 16:30 · Theology · The envelope for his priest is whole: nine questions with the words behind them, Lent's fasting days on one side, and the page for a parish's priest. It waits for one sentence he says Yes or No to (`priest-computer`).
