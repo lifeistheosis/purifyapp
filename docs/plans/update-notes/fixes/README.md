@@ -19,6 +19,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | An address with a `#` | The app's start tries an inner address, and a page the bundle does not hold is known by the second load that follows; with a `#` that second load is only a move inside the page, so it never came and the screen stayed empty. | Such an address is asked about first: the bundle has a payload beside every page it has. If it is not there, Today at once. | `lib/nav/__tests__/entry.test.ts` | An iPhone, where a missing payload is a request that fails and not a 404: held by the test alone. |
 | Sign out without a signal | The sign-in library asks its server first, and when no answer comes it keeps the sign-in and says so; the page did not listen, and brought the reader to Today. | In the apps the phone forgets the sign-in by itself. The website is as it was: its server clears the cookies. | `lib/accounts/__tests__/signOutHere.test.ts`, on the library itself | Airplane mode on a real phone. |
 | A phone's leaving | It is said until it is heard. | The leave is one small mark on the phone until the website answers. While nobody is signed in it is said again: as the app opens, when the signal comes back, when the app comes to the front. Whoever signs in drops the mark first, and a registration waits for a leave already on its way, five seconds at most. The website's half waits as a patch for its next push: `patches/phone-leaves.patch`. | `lib/push/__tests__/phoneLeaves.test.ts`; the website's in the patch | A real phone with a real token: no browser has one. |
+| An icon's name | An icon that is not there is said so for that moment, and not kept. | Each icon is named by its own file where the site says how long it is kept, read from the folder as the site is built. Three icons under one more new name. For the website's next push: `patches/icons-kept.patch`. | `lib/saints/__tests__/iconKept.test.ts` | The live website, before its push. |
 | "Who is this reader?" | Each part of the app asked the account server for itself, and the sign-in library puts the questions in a line, so what a reader has was known only once the line was through. | One answer, shared for half a minute, and only for the sign-in it was asked for (`lib/supabase/askWho.ts`). | `lib/supabase/__tests__/askWho.test.ts`, on the library itself | A real phone on a real network. |
 
 `frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
@@ -108,6 +109,13 @@ Find 14 of 2.1's checker. Opened on `/history/no-such-day/#place` and on a saint
 ## Sign out without a signal
 
 Touched in the app with a signal, with none, with a server that never answers, and with one that answers 500 (`walks/out.mjs`). Before, the account stayed open in the last three, and after the app was opened again with the signal back. Now it is gone from the phone in all four, and stays gone. Home comes as soon as before: two seconds, and six where nothing answers. The accounts kept for the switcher are not touched.
+
+## An icon's name
+
+On a started build of the website: each icon that is there keeps its year or its day, an older name leads on to the newest, and a name that is not there is said so for that moment.
+
+- **Next takes no rule longer than 4,096 letters,** and then does not build the site at all. No unit test said so until the real build did; now one does. Eighty names stand in a rule, which is well under it.
+- **St. Anthony's, the Prophet Malachi's and St. Xenia's icons** have one more new name, the same bytes. A journal page that wears either of the first two opens with the newest, whichever name it kept. St. Xenia's asks for its maker's name, so it was never a page's cover and no older name leads to it; her older print stays.
 
 ## "Who is this reader?", asked once
 

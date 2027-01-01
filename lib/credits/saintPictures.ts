@@ -61,7 +61,7 @@ export const CREDITED_SAINT_PICTURES: Readonly<Record<string, SaintPictureCredit
     deed: "https://creativecommons.org/licenses/by/4.0/",
     source: "https://www.blagofund.org/Archives/Ljubostinja/Pictures/Interior/Narthex/Portraits_of_rulers/LJUBOSTINJA_1_080A1394.html",
   },
-  "/saints/icons/xenia-of-rome.v2.jpg": {
+  "/saints/icons/xenia-of-rome.v3.jpg": {
     name: "BLAGO Fund",
     kind: "photograph",
     licence: "CC BY 4.0",

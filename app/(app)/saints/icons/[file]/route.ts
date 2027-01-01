@@ -10,6 +10,9 @@ import { RECUT } from "@/lib/journal/covers";
 // in that place, for missing files alone: a file that is there is served
 // before it is reached.
 //
+// It is said for that moment, as for every other picture's name that is not
+// there.
+//
 // An icon cut again under a new name (2.1) is sent on to it: a Sunday letter
 // already in a reader's mail names the old file by its address.
 //
@@ -28,7 +31,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
     status: 404,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "private, no-cache, no-store",
       "X-Robots-Tag": "noindex",
     },
   });
