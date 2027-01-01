@@ -86,7 +86,7 @@ The version must come out as `6e582e007093`. `build.mjs` run a second time refus
 | The patch and the two commands on a clean copy of the branch | The same files again |
 | The list taken off (the test does it each time) | The module's own text, letter for letter: nothing was changed that is not listed |
 | Stray signs, brackets, verse ends | None stray, every bracket closes, and 21 verses end without a stop because the printed page ends them so |
-| The tests of `lib/bible`, `lib/credits`, `lib/downloads` and `lib/i18n`; lint on the files; the types | 1,076 passed; clean; clean |
+| The whole unit suite, with the patch and both mends of part 1; lint on the files; the types | 20,096 passed, 11 skipped; clean; clean |
 | The app's export, and the app used in it at his phone's size | Built. The mended Bible downloads, opens, and shows the two verses of the picture. The licence page has its new line in English, Portuguese and Arabic, nothing runs over, no error |
 
 **What it does to the apps in readers' hands (1.9 and 2.0).** They check each book against the website's own list, and the two change together, so a download goes on working.
@@ -145,4 +145,4 @@ None of the app's readings for 2027 comes from the twelve missing books, so no r
 
 Torres Amat and Figueiredo were set beside one printed page each, Wisdom 3, and the words match. That is one page of each, not the whole. Torres Amat's typists found 19 errors in the 35,320 words they checked.
 
-**Not run:** the whole unit suite with this patch (the four folders it touches were), and the website's build. No Portuguese reader has read the mended text.
+**Not done:** no Portuguese reader has read the mended text.
