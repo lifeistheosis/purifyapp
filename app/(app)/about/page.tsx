@@ -69,7 +69,8 @@ function AboutEn() {
  <strong className="text-paper"><T k="footer.newTestament" /></strong><T k="ui.theKingJamesVersionOf" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.greek" /></strong><T k="ui.nestle1904PolytonicWithStrong" />
+ <strong className="text-paper"><T k="ui.greek" /></strong><T k="ui.nestle1904PolytonicWithStrong" />{" "}
+ <T k="about.plainMeanings" />
  </li>
  <li>
  <strong className="text-paper"><T k="footer.theFathers" /></strong><T k="ui.schaffSAnteNiceneAnd" />

@@ -57,7 +57,8 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <strong className="text-paper"><T k="ui.neuesTestament" /></strong><T k="ui.dieKingJamesBibelVon" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.griechisch" /></strong><T k="ui.nestle1904PolytonischMitStrong" />
+ <strong className="text-paper"><T k="ui.griechisch" /></strong><T k="ui.nestle1904PolytonischMitStrong" />{" "}
+ <T k="about.plainMeanings" />
  </li>
  <li>
  <strong className="text-paper"><T k="ui.dieVTer" /></strong><T k="ui.schaffsAnteNiceneUndNicene" />

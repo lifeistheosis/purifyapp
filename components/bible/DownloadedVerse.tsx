@@ -11,6 +11,7 @@ import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { readWordMarks, toggleWordRange, useWordMarks, wordMarksKey } from "@/lib/bible/downloads/wordMarks";
 import { colorById, HIGHLIGHT_COLORS, highlightLabelNow, lastHighlightColor, rememberHighlightColor } from "@/lib/bible/highlightColors";
 import { highlightVars } from "@/lib/bible/highlightPalette";
+import { plainMeaning } from "@/lib/bible/plainMeaning";
 import { answersPress, isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
 import { loadWebGreekVerse, webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
 import { useBookmarks } from "@/lib/bookmarks";
@@ -522,6 +523,7 @@ export function DownloadedVerse({
         <WordPopover
           token={token}
           entry={token.s ? (cardGreek?.strongs[token.s] ?? null) : null}
+          plain={plainMeaning(cardGreek?.strongs[token.s ?? ""], token.s, `${book} ${chapter}:${verse}`, words)}
           anchorRect={word.rect}
           english={word.english}
           onClose={() => setWord(null)}

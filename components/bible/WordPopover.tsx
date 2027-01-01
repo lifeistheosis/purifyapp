@@ -8,6 +8,8 @@ import type { Token } from "@/lib/bible/load";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { StrongsDefinition } from "@/components/bible/StrongsDefinition";
+import { sayTheSame } from "@/lib/bible/plainMeaning";
+import { cn } from "@/lib/cn";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { setOverlayOpen } from "@/lib/ui/overlay";
@@ -151,6 +153,8 @@ function friendlyParse(code: string, t: (key: string) => string): string {
 type WordPopoverProps = {
  token: Token;
  entry: StrongsEntry | null;
+ /** The word's plain meaning, said first (N60; lib/bible/plainMeaning.ts). None where Strong's stands alone, and in Hebrew. */
+ plain?: string | null;
  anchorRect: DOMRect;
  onClose: () => void;
  /** Opens every place this word stands (the Plus word study). Set only for
@@ -188,6 +192,7 @@ export function WordPopover(props: WordPopoverProps) {
 function WordAnchored({
  token,
  entry,
+ plain,
  anchorRect,
  onClose,
  onWordStudy,
@@ -235,7 +240,7 @@ function WordAnchored({
  let left =
  anchorRect.left + anchorRect.width / 2 - POPOVER_W / 2;
  left = Math.max(PAD, Math.min(left, window.innerWidth - POPOVER_W - PAD));
- const ESTIMATED_H = 160;
+ const ESTIMATED_H = plain ? 190 : 160;
  const aboveTop = anchorRect.top - ESTIMATED_H - 8;
  const belowTop = anchorRect.bottom + 8;
  const flipAbove =
@@ -272,21 +277,23 @@ function WordAnchored({
  </span>
  </p>
 
- <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} script={script} />
+ <WordDetails token={token} entry={entry} plain={plain} onWordStudy={onWordStudy} script={script} />
  </div>,
  document.body,
  );
 }
 
-/** Everything below the word: lemma, definition, parse, the word study. */
+/** Everything below the word: lemma, plain meaning, Strong's definition, parse, the word study. */
 function WordDetails({
  token,
  entry,
+ plain,
  onWordStudy,
  script,
 }: {
  token: Token;
  entry: StrongsEntry | null;
+ plain?: string | null;
  onWordStudy?: () => void;
  script?: WordPopoverProps["script"];
 }) {
@@ -308,12 +315,19 @@ function WordDetails({
  </p>
  )}
 
- {/* Strong's definition */}
- {entry?.d && (
- <p lang="en" dir="ltr" className="mt-3 font-sans text-ui text-paper/85 leading-[1.5]">
+ {/* The plain meaning first, in the size the page is read in (N60). */}
+ {plain ? (
+ <p lang="en" dir="ltr" className="mt-3 font-sans text-body text-paper leading-[1.5]">
+ {plain}
+ </p>
+ ) : null}
+
+ {/* Strong's definition, whole: under the plain meaning, or alone where there is none. Once, where the two are the same words. */}
+ {entry?.d && !(plain && sayTheSame(plain, entry.d)) ? (
+ <p lang="en" dir="ltr" className={cn("font-sans text-ui leading-[1.5]", plain ? "mt-1.5 text-paper/70" : "mt-3 text-paper/85")}>
  <StrongsDefinition text={entry.d} />
  </p>
- )}
+ ) : null}
 
  {/* Parse (small, scholar-friendly) + Strong's badge */}
  <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-paper/10">
@@ -356,7 +370,7 @@ let openSheet: { handOff: () => void } | null = null;
 
 /** The phone's word card: a bottom sheet. It slides away first and only then
  *  hands the close back to the verse, which unmounts it. */
-function WordSheet({ token, entry, onClose, onWordStudy, english, script }: WordPopoverProps) {
+function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script }: WordPopoverProps) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
   // Taking another's place: it dissolves in where that one stood, not rising from the foot again.
@@ -443,7 +457,7 @@ function WordSheet({ token, entry, onClose, onWordStudy, english, script }: Word
       </div>
       {/* Its words scroll in their own place and never pull the card down (data-sheet-nodrag). */}
       <div ref={bodyRef} data-sheet-nodrag="" className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
-        <WordDetails token={token} entry={entry} onWordStudy={onWordStudy} script={script} />
+        <WordDetails token={token} entry={entry} plain={plain} onWordStudy={onWordStudy} script={script} />
       </div>
     </div>,
     document.body,

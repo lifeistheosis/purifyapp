@@ -20,6 +20,7 @@ import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
+import { plainMeaning } from "@/lib/bible/plainMeaning";
 import { webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
 import { englishOccurrences, greekFor, openWordHover, WORD_LIT, type WordHover } from "@/lib/bible/wordAlign";
 
@@ -134,6 +135,7 @@ function webGreekReady(slug: string, wantedChapters: readonly number[]): { page:
 /** One WEB verse: its words, and the Greek beside them where it has any. */
 export function WebVerse({
   label,
+  at,
   words,
   greek,
   strongs,
@@ -144,6 +146,8 @@ export function WebVerse({
   mark: fathersMark = null,
 }: {
   label: number | string;
+  /** The verse's place, "john 1:1", for what the card of one of its words says first (lib/bible/plainMeaning.ts). */
+  at: string;
   words: string;
   greek: WebGreekVerse | undefined;
   strongs: Record<string, StrongsEntry>;
@@ -296,6 +300,7 @@ export function WebVerse({
         <WordPopover
           token={token}
           entry={token.s ? (strongs[token.s] ?? null) : null}
+          plain={plainMeaning(strongs[token.s ?? ""], token.s, at, words)}
           anchorRect={open.rect}
           english={open.english}
           onClose={() => setOpen(null)}
