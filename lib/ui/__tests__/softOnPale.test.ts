@@ -31,3 +31,18 @@ describe("the shade of a sheet and of the reader's pill", () => {
     expect(rules).toEqual([['html[data-reading-mode="parchment"] .soft-on-pale', "box-shadow: 0 8px 32px rgb(0 0 0 / 0.3);"]]);
   });
 });
+
+// And the same shade under two small pictures darkened the ground of the words beneath them (the gate on 9ec875ba3): a
+// door's name in Search, at 4.05 to 4.36 to one in Light, and "Words" and "Size" under "Share as a picture", at 3.48 and 3.85.
+describe("a picture with words under it", () => {
+  it("a door of Search casts nothing on its own name", () => {
+    const rule = /\.search-door-pic \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);");
+  });
+
+  it("the picture to share casts nothing on what stands under it", () => {
+    const canvas = read("components/share/PictureSheet.tsx").match(/"[^"\n]*h-\[min\(348px,36dvh\)\][^"\n]*"/g) ?? [];
+    expect(canvas.length).toBeGreaterThan(0);
+    for (const line of canvas) expect(line).not.toMatch(/\bshadow-/);
+  });
+});

@@ -315,7 +315,7 @@ function Choices({
           role="img"
           aria-label={t("picture.preview")}
           className={cn(
-            "block h-[min(348px,36dvh)] w-auto max-w-full rounded-[14px] bg-night-deep shadow-[0_18px_40px_rgba(0,0,0,0.6)] motion-safe:transition-opacity",
+            "block h-[min(348px,36dvh)] w-auto max-w-full rounded-[14px] bg-night-deep motion-safe:transition-opacity",
             !fits && "opacity-25",
           )}
         />
