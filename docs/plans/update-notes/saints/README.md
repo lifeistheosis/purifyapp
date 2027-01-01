@@ -12,13 +12,15 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1e | N52, seventeen old icons whose rights are clear: nine, and eight drawings | `patches.md`; `old-icons-nine.patch`, `old-icons-drawn.patch`, `old-icons.patch` for both; `old-icons.jpg` | Ready. Two cards on his page |
 | 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | Ready. Waits for one who knows icons |
 | 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | Ready |
-| 1h | N52, the sheet for one who knows icons, 22 pictures | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. For his priest, by Ven's own hand |
+| 1h | N52, the sheet for one who knows icons, 22 pictures | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
 | 2 | N33, one saint in cards | `story/anthony-the-great.md` | Written. A fresh check is still to come |
 | 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | Half done, a draft |
 | 4 | The way through all of them | | Not begun as a paper. What it rests on is below |
 
 ## Where the half-done stands
+
+**First when the Overseer writes again:** one short list of icons in the Nationalmuseum, Stockholm, at most twelve, for saints who have none or a poor one, each with its own page, so that Ven can press Download himself. Nothing here is laid on before one who knows icons has looked and Ven has tapped.
 
 - **Painted icons of the eight for whom only a drawing is found so far.** Not begun. To look at: the icons that show August day by day, the mosaics of Ravenna for St. Lawrence, the Stroganov painters' icons for Sts. Adrian and Natalia, the seventeenth-century icons of St. Basil. Where to look: `icons.md`, "Where else to look".
 - **Ten saints whose free fresco must name the Fund.** Settled how, not made (`patches.md`, under the seventeen). The second pictures, which need no name, are seen in the pattern book for Photius and Anicetus (leaf 416), Diomedes (420), Florus and Laurus (422) and Titus (428). To find: Thaddeus, Agathonicus and Lupus about leaves 424 to 426, Eusignius about 410, Symeon of the Wonderful Mountain on May 24. St. Pimen's leaf is missing from the book.
