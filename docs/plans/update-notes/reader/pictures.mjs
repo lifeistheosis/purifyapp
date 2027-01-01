@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { HERE, OUT, bring, browser, drag, go, hold, middle, phone, sharp, shot, tap, twice } from "./phone.mjs";
+import { HERE, OUT, bring, browser, drag, files, go, hold, inBible, middle, phone, sharp, shot, tap, twice } from "./phone.mjs";
 
 const PATCHED = process.env.READER_PATCHED ?? OUT;
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "reader-"));
@@ -38,13 +38,22 @@ const all = {
     const q = await john({ from: PATCHED }); await hold(q, at); const three = await take(q); await q.ctx.close();
     await picture("n60-wrong-verse", [one, two, three]);
   },
-  // N60: every word wears the line, and a quarter of them open nothing; with the patch, only those that open.
+  // N60: every word wears the line, and many of them open nothing; with the patch, only those that open.
   async card() {
-    const open = async (o) => { const p = await phone("/bible/matthew/5/", { ready: "#v1", ...o }); await bring(p, "#v11", 430); await hold(p, "#v11 [data-word-idx='5']"); return p; };
+    const open = async (o) => { const p = await phone("/bible/genesis/1/", { ready: "#v1", ...o }); await bring(p, "#v2", 430); await hold(p, "#v2 [data-word-idx='5']"); return p; };
     const p = await open({}), one = await take(p); await p.ctx.close();
     const q = await open({ from: PATCHED }), two = await take(q);
-    await tap(q, "[data-verse-focus] [data-word-idx='1']", { after: 1200 }); const three = await take(q); await q.ctx.close();
+    await tap(q, "[data-verse-focus] [data-word-idx='2']", { after: 1200 }); const three = await take(q); await q.ctx.close();
     await picture("n60-words-that-open", [one, two, three]);
+  },
+  // N60, N65, N66: the Bible of his own picture beside the King James: its Study has three rows, and with the patch its words open.
+  async web() {
+    const study = '[data-verse-focus] [role=menuitem]:has-text("Study")';
+    const p = await phone("/bible/romans/2/", { ready: "#v1" }); await bring(p, "#v4", 430); await hold(p, "#v4 [data-word-idx='5']"); await tap(p, study, { after: 1200 }); const one = await take(p); await p.ctx.close();
+    const fourth = "[data-downloaded-verse] >> nth=3", open = async (o) => { const q = await phone("/bible/romans/2/", { ready: "#v1", init: files, ...o }); await inBible(q, /World English/); await bring(q, fourth, 430); await hold(q, fourth); return q; };
+    const q = await open({}); await tap(q, study, { after: 1200 }); const two = await take(q); await q.ctx.close();
+    const r = await open({ from: PATCHED }); await r.page.waitForSelector("[data-verse-focus] [data-word-opens]"); await tap(r, '[data-verse-focus] [data-word-opens]:has-text("repentance")', { after: 1200 }); const three = await take(r); await r.ctx.close();
+    await picture("n60-n66-world-english", [one, two, three]);
   },
   // N60: what a word's card says, and every place the word stands.
   async meaning() {
@@ -88,8 +97,8 @@ const all = {
   async compare() {
     const p = await john(); await hold(p, "#v5 [data-word-idx='5']"); await tap(p, item("Study"), { after: 1100 }); const one = await take(p);
     await tap(p, '[role=dialog] button:has-text("Compare")', { after: 2400 }); const two = await take(p);
-    await p.page.evaluate(() => { const d = [...document.querySelectorAll("[role=dialog]")].pop(); [...d.querySelectorAll("*")].find((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))?.scrollTo(0, 9999); });
-    await p.page.waitForTimeout(600); const three = await take(p); await p.ctx.close();
+    await p.page.evaluate(() => { const e = [...document.querySelectorAll("[role=dialog] li, [role=dialog] section, [role=dialog] article, [role=dialog] p")].filter((x) => /World English/.test(x.textContent)).pop(); e?.scrollIntoView({ block: "end", behavior: "instant" }); });
+    await p.page.waitForTimeout(900); const three = await take(p); await p.ctx.close();
     await picture("n65-compare", [one, two, three]);
   },
   // N66: the linked verses, and back with the list shut.

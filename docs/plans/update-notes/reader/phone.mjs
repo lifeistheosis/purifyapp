@@ -112,8 +112,31 @@ export async function drag(p, by, { x = Math.round(p.w / 2), from = by < 0 ? Mat
   await p.page.waitForTimeout(after);
 }
 /** The page moved so that a thing stands at `y` on the screen, by script. */
-export async function bring(p, selector, y = 300) { await p.page.evaluate(([s, to]) => { const e = document.querySelector(s); scrollBy({ top: e.getBoundingClientRect().top - to, behavior: "instant" }); }, [selector, y]); await p.page.waitForTimeout(450); }
+export async function bring(p, selector, y = 300) { await p.page.locator(selector).first().evaluate((e, to) => scrollBy({ top: e.getBoundingClientRect().top - to, behavior: "instant" }), y); await p.page.waitForTimeout(450); }
 export const shot = (p, to, o = {}) => p.page.screenshot({ path: path.isAbsolute(to) ? to : path.join(HERE, "img", `${to}.jpg`), type: "jpeg", quality: 86, ...o });
+/** A stand-in for the phone's own files, so a Bible can be downloaded (`init: files`): as docs/plans/v2.1/gate-122/checks/downbible.mjs. */
+export const files = () => {
+  const kept = new Map(), m = ["mkdir", "writeFile", "readFile", "deleteFile", "rmdir", "stat", "readdir", "getUri", "rename", "checkPermissions", "requestPermissions"];
+  const put = () => Object.assign(window.Capacitor, {
+    PluginHeaders: [{ name: "Filesystem", methods: m.map((name) => ({ name, rtype: "promise" })) }],
+    nativePromise: async (_, method, o = {}) => {
+      const p = o.path;
+      if (method === "writeFile") { kept.set(p, o.data); return { uri: `file:///${p}` }; }
+      if (method === "readFile" || method === "stat") { if (!kept.has(p)) throw new Error("File does not exist"); return method === "stat" ? { type: "file", size: kept.get(p).length, uri: p, ctime: 0, mtime: 0 } : { data: kept.get(p) }; }
+      if (/Permissions/.test(method)) return { publicStorage: "granted" };
+      return { uri: `file:///${p}`, files: [] };
+    },
+  });
+  if (window.Capacitor) put(); else document.addEventListener("DOMContentLoaded", () => window.Capacitor && put(), { once: true });
+};
+/** Opens one of the Bibles a reader downloads, as they do: the list, its row, and the chapter in it. Needs `init: files`. */
+export async function inBible(p, name) {
+  await tap(p, 'button[aria-haspopup="dialog"]:has-text("KJV")', { after: 1200 });
+  const row = p.page.locator("[role=dialog] button").filter({ hasText: name }).first();
+  await row.scrollIntoViewIfNeeded(); await p.page.waitForTimeout(400); await tap(p, row, { after: 600 });
+  await p.page.waitForFunction(() => localStorage.getItem("purify:bibles.saved"), null, { timeout: 30000 }); await p.page.waitForTimeout(1500);
+  if (await p.page.locator("[role=dialog]").count()) { await p.page.keyboard.press("Escape"); await p.page.waitForTimeout(900); }
+}
 /** What can be tapped and read on the screen, in order: for a look without a picture. */
 export const says = (p, selector = "body") => p.page.evaluate((s) => {
   const root = [...document.querySelectorAll(s)].pop();
