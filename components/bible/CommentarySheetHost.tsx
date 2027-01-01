@@ -48,10 +48,13 @@ export function CommentarySheetHost({
     opener,
     () => ({
       open: (verse, heading = null) => {
-        setShown({ verse, heading });
-        if (notes) return;
+        if (notes) return setShown({ verse, heading });
+        // It rises once its notes are read, in one draw with them (2.1, N61). Until then it rose empty and
+        // short, and a sheet that fills after it has risen rests at its full height and not at 60%: the
+        // first tap in a chapter opened it over the verse, the next ones under it.
         void loadChapterCommentary(book, chapter).then((data) => {
           if (data) setRead({ key: `${book}/${chapter}`, data });
+          setShown({ verse, heading });
         });
       },
     }),

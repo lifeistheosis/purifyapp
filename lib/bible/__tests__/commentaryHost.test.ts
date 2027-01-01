@@ -22,8 +22,15 @@ describe("the Fathers' sheet holds its own state, so a tap draws the sheet alone
     const host = read("components/bible/CommentarySheetHost.tsx");
     expect(host).toContain("const [shown, setShown] = useState<{ verse: number; heading: string | null } | null>(null);");
     expect(host).toContain("const notes = commentary ?? (read?.key === key ? read.data : null);");
-    expect(host).toMatch(/useImperativeHandle\(\s*opener,\s*\(\) => \(\{\s*open: \(verse, heading = null\) => \{\s*setShown\(\{ verse, heading \}\);\s*if \(notes\) return;\s*void loadChapterCommentary\(book, chapter\)/);
+    expect(host).toMatch(/useImperativeHandle\(\s*opener,\s*\(\) => \(\{\s*open: \(verse, heading = null\) => \{\s*if \(notes\) return setShown\(\{ verse, heading \}\);/);
     expect(host).toContain("onClose={() => setShown(null)}");
+  });
+
+  // 2.1, N61: opened before its notes were read, it rose empty, filled, and stayed at its full height.
+  it("the first open waits for the notes, and both are drawn at once", () => {
+    const host = read("components/bible/CommentarySheetHost.tsx");
+    expect(host).toMatch(/void loadChapterCommentary\(book, chapter\)\.then\(\(data\) => \{\s*if \(data\) setRead\(\{ key: `\$\{book\}\/\$\{chapter\}`, data \}\);\s*setShown\(\{ verse, heading \}\);\s*\}\);/);
+    expect(host.match(/setShown\(\{/g)).toHaveLength(2);
   });
 
   it("a chapter of the app's own Bibles holds no open verse and no notes: it asks the sheet to open", () => {
