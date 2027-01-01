@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 13:55 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 14:00 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -35,14 +35,14 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates, the fixes | being started | The app's fingerprint from Play Console |
-| Updates, Community | being started | |
-| Suggestions | being started | |
-| Commentaries | being started | |
-| Theology | being started | His priest: the fasts, the papacy study, the Pope's page, the front page, the bishops' lines. The letter to Souroti |
-| Saint Additions | being started | |
-| Admin | being started. Lost gifts (F-53): saved (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
-| Posts | being started. The Orthodox edit (77) is with him | What he would change in the trailer |
+| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES | The app's fingerprint from Play Console |
+| Updates, Community | session_01VuYTwbJ6g5zKK1wxu8BdJY | |
+| Suggestions | session_01VuYTwbxx1yUArCCPjU5pa5 | |
+| Commentaries | session_01VuYTwc73g6fdGdr8Z8xLm4 | |
+| Theology | session_01VuYTwcBs9SigvwbF1sPNHf | His priest: the fasts, the papacy study, the Pope's page, the front page, the bishops' lines. The letter to Souroti |
+| Saint Additions | session_01VuYTwcUo8C9MXZpECamjaL | |
+| Admin | session_01VuYTwdApgEnCvcvxkgRBw9. Lost gifts (F-53): saved (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
+| Posts | session_01VuYTwb81hVDYy7dUTUmqa9. The Orthodox edit (77) is with him | What he would change in the trailer |
 | Shop | None | The bracelet's main type |
 | Company | Quiet; its chat holds private notes. "SSM" stays too | |
 
