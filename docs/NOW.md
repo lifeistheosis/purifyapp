@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 21:32 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 21:52 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | The fixes of his notes: all but one are in. A bar of the new design is being mended; then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
-| Now | One design system, his Yes of January 1: three of its six steps are in (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
+| Now | Android 123 for his phone, with all the fixes of his notes: the gate's walks run, and a checker reads it, session_01VuYTwbByZycQJV9hWMgsqn (`docs/plans/update-notes/test-builds/`) | Updates |
+| Now | One design system, his Yes of January 1: four of its six steps are in (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |

@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2027-01-01** · "No", by tap, to the card "2.1 first, then the new look", which would have sent 2.1 to the stores at once and his notes after it. So 2.1 waits until every one of his notes is in it · `.claude/rules/release.md`, "The website and the apps move apart".
 - **2027-01-01** · His Yes, by tap, to the card "The Portuguese Bible, its misprints mended", which said: "Your Yes also opens one small door in your own rule: a file the apps fetch never changes. From now on a Bible's words may be mended, and nothing else of it. The guard still refuses everything else." · `AGENTS.md`, "Never break the apps already in readers' hands"; `scripts/apps-compat.mjs`.
 - **2027-01-01** · "these stills are surprisingly beautiful. also I would want our long form videos to look like this." Of the stills of promo edit 10, drawn again from the reference he gave · `.claude/rules/posts.md`, "Long videos"; `docs/plans/long-form.md`.
 - **2026-12-31** · "sounds right", to "Priest or native speaker check: no prayer or Bible text goes live in a new language without one" (N82 of `docs/plans/update-notes/notes.md`) · `.claude/rules/content.md`, "A new language waits for its reader".
