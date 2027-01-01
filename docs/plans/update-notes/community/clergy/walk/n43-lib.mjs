@@ -1,0 +1,24 @@
+// His phone: 434 by 964 at 2.8125. The bars of an Android phone with the gesture line, and a keyboard that makes the web view shorter, as the app's own shell does (patches/@capacitor-community+safe-area).
+import fs from "node:fs"; import path from "node:path";
+import { launch, openApp, go, ORIGIN, OUT, touch } from "../../../../v2.1/gate-final/checks/app.mjs";
+export { launch, go, touch, ORIGIN };
+export const W = +(process.env.W ?? 434), H = +(process.env.H ?? 964), SCALE = +(process.env.SCALE ?? 2.8125), TOP = +(process.env.TOP ?? 46), FOOT = +(process.env.FOOT ?? 24), KB = +(process.env.KB ?? 340);
+export const SHOTS = process.env.SHOTS ?? "/home/user/house/shots/n43"; fs.mkdirSync(SHOTS, { recursive: true });
+const bars = (t) => t.replace(/env\(safe-area-inset-top(,[^()]*)?\)/g, `${TOP}px`).replace(/env\(safe-area-inset-bottom(,[^()]*)?\)/g, "var(--zz-foot, " + FOOT + "px)");
+// In a script only whole style values: a class name that holds env() must stay as it is, or the stylesheet no longer knows it.
+const barred = (t, css) => (css ? bars(t) : t.replace(/(["'`])((?:calc|env|max|min)\([^"'`]*?)\1/g, (_, q, v) => q + bars(v) + q));
+// The app as it is a while after its start: the code of other pages is read already, and the phone's pace is known (lib/nav/readyAhead.ts, lib/ui/deviceSpeed.ts). Both jobs run once after each start and would stand in the numbers.
+const SETTLED = process.env.SETTLED === "1"; const ready = (t) => (SETTLED ? t.replace('function b(){if(!(0,n.l)()||u||o.size===t.length||"hidden"===document.visibilityState)return;', 'function b(){return;if(!(0,n.l)()||u||o.size===t.length||"hidden"===document.visibilityState)return;') : t);
+export async function open(b, o = {}) {
+  const app = await openApp(b, { w: W, h: H, scale: SCALE, reduce: false, ...o });
+  if (SETTLED) await app.ctx.addInitScript(() => { try { localStorage.setItem("purify.motion.device", "ok"); localStorage.setItem("purify.motion.device.at", String(Date.now())); } catch {} });
+  // The bars, in the styles and in the scripts' own styles.
+  await app.ctx.route((u) => u.origin === ORIGIN && /\.(css|js)$/.test(u.pathname), (r) => { const f = OUT + decodeURIComponent(new URL(r.request().url()).pathname); if (!fs.existsSync(f)) return r.fallback(); const t = fs.readFileSync(f, "utf8"); if (o.letters && o.letters !== 1 && f.endsWith(".css")) return r.fallback(); return r.fulfill({ status: 200, contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: (o.still && f.endsWith(".css") ? still : (x) => x)((o.css ?? ((x) => x))(f.endsWith(".js") ? ready(barred(t, false)) : barred(t, true), f)) }); });
+  return app;
+}
+/** The keyboard's slide: 250 ms, thirteen sizes, as the patched shell follows it. */
+export async function keyboard(page, up = true, kb = KB) { const N = 13; for (let i = 1; i <= N; i++) { const k = 1 - Math.pow(1 - i / N, 2.2); await page.setViewportSize({ width: W, height: Math.round(H - (up ? k : 1 - k) * kb) }); await page.waitForTimeout(16); } if (process.env.NOFOOT !== "1") await page.evaluate((u) => document.documentElement.style.setProperty("--zz-foot", u ? "0px" : ""), up); await page.waitForTimeout(450); }
+export const state = (page) => page.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (!d) return null; const r = (e) => { const b = e?.getBoundingClientRect(); return b ? [Math.round(b.top), Math.round(b.bottom)] : null; }; const body = d.querySelector(".overflow-y-auto"); const f = [...d.querySelectorAll("input,textarea")]; const send = [...d.querySelectorAll("button")].filter((x) => x.className.includes("bg-paper")).pop(); return { innerHeight, panel: r(body?.parentElement), title: r(d.querySelector("p.truncate")), body: r(body), scroll: Math.round(body?.scrollTop ?? 0), scrollMax: body ? Math.round(body.scrollHeight - body.clientHeight) : 0, ranks: r(d.querySelector('[role="radiogroup"]')), fields: f.map((x) => ({ at: r(x), on: document.activeElement === x, type: x.tagName, hint: x.enterKeyHint, auto: x.autocomplete, cap: x.autocapitalize })), send: { at: r(send), off: send?.disabled, text: send?.textContent } }; });
+
+/** A trial: every question the stylesheet asks of the window's height is answered once, at the phone's full size, so the keyboard's coming changes none of them. */
+export const still = (t) => t.replace(/@media([^{]*(?:height|orientation|aspect-ratio)[^{]*)\{/g, (_, q) => `@media${q.replace(/\((min|max)-height:([\d.]+)px\)/g, (m, k, n) => ((k === "min" ? H >= +n : H <= +n) ? "(min-width:0px)" : "(max-width:0px)")).replace(/\((min|max)-aspect-ratio:([\d.]+)\/([\d.]+)\)/g, (m, k, a, b) => ((k === "min" ? W / H >= a / b : W / H <= a / b) ? "(min-width:0px)" : "(max-width:0px)")).replace(/\(orientation:(portrait|landscape)\)/g, (m, k) => ((k === "portrait") === (H >= W) ? "(min-width:0px)" : "(max-width:0px)"))}{`);

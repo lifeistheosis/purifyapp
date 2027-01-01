@@ -1,0 +1,17 @@
+Measured 2027-01-01 15:04 to 15:10 UTC, sheet.mjs (light trace, 3 runs, middle), his size, x6 slower, answer after 700 ms. tap=ms to the first picture after the tap; thread=ms of the page's thread in the first 1.9 s; screen=ms of drawing (headless, processor draws).
+today            tap 176 | slide lost 2/26 gap 33 | thread 1374 (style 293 layout 202 paint 345 script 262) long 155,129 | screen 951 | rest/s screen 657 thread 404 60 pictures | drag/s screen 695 thread 457
+no bounce        tap 176 | thread 1055 (287 148 227 238) screen 876 | rest 626 398 | drag 675 443 | card 574
+no blur          tap 168 | thread 1244 screen 549 | rest 309 351 | drag 364 400
+no specks        tap 176 | thread 1124 screen 789 | rest 468 335 | drag 535 335
+still banner     tap 176 | thread 1309 screen 834 | rest 188 356 | drag 451 387
+no frame         tap 160 | thread 1192 screen 891 | rest 605 375 | drag 634 393
+no pictures      tap 168 | thread 1282 screen 852 | rest 567 366 | drag 618 402
+no shadow        tap 168 | thread 1242 screen 861 | rest 574 388 | drag 614 387
+nothing moves    tap 176 | thread 1029 screen 703 | rest 3 220 0 pictures | drag 237 290
+as I would have  tap 152 | thread 853 (198 79 203 214) long 113,102 screen 301 | rest 3 232 0 pictures | drag 129 333
+page behind away tap 176 | thread 1153 screen 782 | rest 523 306 | drag 569 337
+buttons by name  tap 160 | thread 1222 screen 862 | rest 605 318 | drag 640 388
+BOUNCE: first opening with the answer after the slide: 592 -> 887 -> 592 in 0.6 s (basil, 6 posts), 562 -> 887 -> 624 (philip). Answer inside the slide: one frame at 887 at most. Second opening: 887 and stays. ProfileDoors: closed panels keep all (room null) for one frame: 908, then 427, then 132. Mend: maxHeight: room ?? 0. After: 592 -> 574; philip 562 -> 478.
+:has(): 10 rules name a bare tag after :has() -> a box added anywhere has 153 parts styled (of them the page's buttons), 4 with names; sheet 388 -> 239 (own 237). Smallest pair for a plain box: html:has(.prayers-hero)... > button + :has(.giftbox:not([data-leaving])). Flag on <html> stays from Today.
+live feed: 0.17-0.21 s warm, 1.9 s first, after 62 s rest 0.76, 1.08, 1.06 s. profile not there: 0.22-0.46 s.
+COUNTS: Community's opening builds 1,105 parts at once (50 posts); once 1,118 again 31 ms later when /mine came after the feed. Tab All again: 1,102 new. Poll: 37+57. Like: 0 (few). Tap on a name ~60.

@@ -126,7 +126,7 @@ The notification of July 1 is Admin's, at his word that day. The recap itself ne
 | The day's reading, John 3:1-15, walked to its end | No |
 | The First Council of Nicaea, to its foot | Yes, and the earned palettes still count it |
 
-Two new tests (14 cases) stand in the patch, and two of them fail on the code of today. Types, lint and the neighbouring tests pass. Not run: the whole suite, an app export, an iPhone. The chat that lays it does.
+The walk is `chapter-read.mjs`. Two new tests (14 cases) stand in the patch, and two of them fail on the code of today. Types, lint and the neighbouring tests pass. Not run: the whole suite, an app export, an iPhone. The chat that lays it does.
 
 **The privacy page's line, legal text: it waits for Ven's typed yes.** Word for word in `privacy-line.patch`, as a paragraph of its own right after the one that says what stays on the device, and held by `privacyLines.test.ts`:
 
