@@ -282,6 +282,13 @@ const STASH_PATHS = [
   ["public", "saint_widget_v2.png"],
   ["public", "pray_widget_v2.png"],
   ["public", "calendar_widget_v2.png"],
+  // Christ's icon over the four Apostles on the website's front page (2.1,
+  // components/marketing/front/path/PathApostles.tsx), which the export does
+  // not render either: 0.22 MB in two files, all this folder holds. The folder
+  // and not its files, since History's line is to be read from it on the
+  // website (docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md).
+  // Appended, for the reason above.
+  ["public", "history", "line"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

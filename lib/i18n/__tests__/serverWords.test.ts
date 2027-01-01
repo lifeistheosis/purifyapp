@@ -38,6 +38,8 @@ const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
   "components/marketing/front/FrontOpening.tsx": "the first screen of the website's front page (app/page.tsx)",
   "components/marketing/front/FrontTitle.tsx": "the title on that same first screen (app/page.tsx)",
   "components/marketing/front/FrontDays.tsx": "the day on that same first screen (app/page.tsx)",
+  "components/marketing/front/path/PathApostles.tsx": "the four Apostles on that same page (app/page.tsx)",
+  "components/marketing/front/path/PathClose.tsx": "the end of that same page (app/page.tsx)",
   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (native-md-hidden)",
   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
   "app/(app)/prayers/today/page.tsx": "the first screen's script on the website's Today alone (IS_STATIC_EXPORT)",

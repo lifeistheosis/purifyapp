@@ -101,9 +101,6 @@ const NAMED: Named = {
   "components/desktop/DiscordPreviewCard.tsx: bg-[#1b1c1f]": "Discord's own colours: a picture of a message in Discord, on the website",
   "components/desktop/DiscordPreviewCard.tsx: bg-[#111214]": "Discord's own colours: a picture of a message in Discord, on the website",
   "components/desktop/DiscordPreviewCard.tsx: bg-[#4e5058]": "Discord's own colours: a picture of a message in Discord, on the website",
-  "components/marketing/storeBits.tsx: bg-[#0d0d0f]": "a phone's own frame, drawn round a store picture on the website",
-  "components/marketing/storeBits.tsx: bg-[#101013]": "a phone's own screen behind a store picture on the website",
-  "components/marketing/storeBits.tsx: bg-black": "a phone's camera and its island, drawn on the website",
   "components/mobile/BookSpine.tsx: bg-[#c4c4c9]": "a book's spine band in its group's own colour: " + PICTURE,
   "components/mobile/BookSpine.tsx: bg-[#eaeaec]": "a book's spine band in its group's own colour: " + PICTURE,
   "components/mobile/BookSpine.tsx: bg-[#6b85b5]": "a book's spine band in its group's own colour: " + PICTURE,
@@ -141,9 +138,6 @@ const NAMED: Named = {
   "components/ui/Graphite.tsx: #26262b": LM_CARD,
   "components/ui/Graphite.tsx: #1a1a1d": LM_CARD,
   "components/ui/Graphite.tsx: #151518": LM_CARD,
-  "app/page.tsx: #26262b": LM_CARD,
-  "app/page.tsx: #1a1a1d": LM_CARD,
-  "app/page.tsx: #151518": LM_CARD,
   "components/prayers/PrayerBookContents.tsx: #26262b": LM_CARD,
   "components/prayers/PrayerBookContents.tsx: #1b1b1e": LM_CARD,
   "components/prayers/PrayerBookContents.tsx: #161619": LM_CARD,
@@ -268,7 +262,7 @@ describe("the stylesheet draws no surface in a fixed colour that a look cannot r
   });
 });
 
-// ── The front page's verse band ────────────────────────────────────────────
+// ── The first launch ──────────────────────────────────────────────────────
 
 describe("the first launch's dialogs stand on the look's own ground", () => {
   // Every lm-hero is cleared under a look, which is right for the website's
@@ -288,47 +282,6 @@ describe("the first launch's dialogs stand on the look's own ground", () => {
       expect(at, file).toBeGreaterThan(-1);
       expect(code.slice(code.lastIndexOf("<div", at), at), file).toContain('role="dialog"');
     }
-  });
-});
-
-describe("the website's front-page verse band is the look's own on every look", () => {
-  // It was painted by the light looks alone (html[data-look][data-reading-mode=
-  // "parchment"] .lm-band): on a dark look it stayed bg-black, a black band
-  // across a forest or a mosaic (the arbiter, 2026-11-13).
-  it("one rule for every look, dark and light, on the look's second ground", () => {
-    const at = CSS.indexOf("\nhtml[data-look] .lm-band {");
-    expect(at, "html[data-look] .lm-band").toBeGreaterThan(-1);
-    expect(CSS.slice(at, CSS.indexOf("}", at))).toContain("background: var(--color-night-soft) !important;");
-  });
-
-  it("no rule narrows it back to the light looks", () => {
-    expect(CSS).not.toMatch(/html\[data-look\]\[data-reading-mode="parchment"\] \.lm-band/);
-  });
-
-  it("the band on the page still wears the class the looks reach", () => {
-    expect(uncomment(read("app/page.tsx"))).toMatch(/bg-paper text-night text-center lm-band/);
-  });
-
-  it("is white on the dark palettes, the palette's paper with its night for the ink (his word, 2026-11-28)", () => {
-    // "make this places background white rather than black": the band and its
-    // verse are tokens, so each palette's own white and ink paint it, and Light
-    // and the looks set the band and its words together, never the one alone.
-    const page = uncomment(read("app/page.tsx"));
-    expect(page).not.toMatch(/\bbg-black\b/);
-    for (const rule of ['\nhtml[data-reading-mode="parchment"] .lm-band {', "\nhtml[data-look] .lm-band {"]) {
-      const at = CSS.indexOf(rule);
-      expect(at, rule).toBeGreaterThan(-1);
-      expect(CSS.slice(at, CSS.indexOf("}", at)), rule).toContain("color: var(--color-paper) !important;");
-    }
-  });
-
-  it("the verse's citation under it is 44 tall to the touch, its words where they stood", () => {
-    // checkMock on the band failed its link, "NAHUM 1:7, BRENTON'S SEPTUAGINT", at 20px tall (2026-11-13).
-    // Its box starts 12px higher (mt-4 from mt-7) and centres its line in 44, so the words do not move.
-    // In sentence case since the fifteen screens' rule 3 (1.9): the small line, never capitals spaced out.
-    expect(uncomment(read("app/page.tsx"))).toContain(
-      'className="lm-ink-gold mt-4 inline-flex min-h-11 items-center font-sans text-caption font-semibold text-night/70',
-    );
   });
 });
 

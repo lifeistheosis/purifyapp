@@ -31,7 +31,7 @@ import type { ShopProductFull } from "@/lib/shop/types";
  * on a timer, and a browser without the feature shows the same frames still.
  * With motion reduced the frames stand still too, as every motion in the app
  * does (the arbiter's call, 2026-11-14): the owner's word to keep motion on
- * named the front page's phones alone (components/marketing/AppsSection.tsx).
+ * named the front page's phones alone (components/marketing/front/path/PathApp.tsx).
  */
 
 function firstSentence(md: string | null): string | null {
