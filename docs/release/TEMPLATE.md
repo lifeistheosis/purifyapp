@@ -47,6 +47,10 @@ How each step works is in `docs/RELEASE.md`.
       2 history stories, 2 prayers new since the last store build): the bump's test refuses it otherwise, and the
       day moves. The counter is on the admin's Strategy, Next update.
 - [ ] `node scripts/release.mjs bump <version>`
+- [ ] `node scripts/languages.mjs`, straight after the bump and once all the words are
+      in: how complete each of the 21 languages is (`docs/languages.md`), and
+      what moved since the last release. Commit both files it writes. A
+      language that fell is named to the owner, with what it lacks.
 - [ ] `androidVersionCode` and `iosBuildNumber` in `lib/appUpdate/release.ts`
       left as they were.
 

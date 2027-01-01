@@ -1,0 +1,4 @@
+{
+  "note": "What a native speaker or a priest has read of our own translations, and called right. One row for each reading: the language's code, the part (menus, prayers, saints, works), the units read (a rule's id, a saint's slug; leave it out for the whole part), by \"native speaker\" or \"priest\", and the day. Never a name: who it was is told to Ven alone. A text changed after its reading is read again. node scripts/languages.mjs counts it (docs/languages.md).",
+  "readings": []
+}

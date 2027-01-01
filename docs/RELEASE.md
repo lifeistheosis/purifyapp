@@ -11,6 +11,7 @@ node scripts/release.mjs new 1.6      # start docs/plans/v1.6/ with the checklis
 # write the note in docs/plans/v1.6/
 node scripts/release.mjs note 1.6     # the note goes into entries.json, patches.json and the checklist
 node scripts/release.mjs bump 1.6     # the six version identifiers move together
+node scripts/languages.mjs            # how complete each language is now, and what moved since the last release
 node scripts/release-pictures.mjs 1.6 # the screenshots listed in docs/plans/v1.6/pictures.json
 node scripts/release.mjs email        # the release email, written as pages to open and read
 node scripts/drop.mjs new 1.6         # the drop: every word that tells people, in one checked file
@@ -317,6 +318,9 @@ the card again in Play Console once the first shrunk build is uploaded.
   time and makes sure each rule catches its own.
 - `lib/whatsNew/__tests__/board.test.ts`: a board message more than 30 days
   older than the current release's note, which every store build would carry.
+- `lib/i18n/__tests__/languageCompletion.test.ts`: a version whose languages
+  were not counted (`node scripts/languages.mjs`, which writes `docs/languages.md`), or
+  a translation in the app that the count does not know.
 - `lib/release/__tests__/`: the release tool's own rules for `board`, `back`
   and `live`, each fault planted one at a time.
 - `node scripts/release.mjs check`: the versions, the note, the checklist and

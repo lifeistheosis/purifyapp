@@ -1,0 +1,1787 @@
+{
+ "note": "Written by node scripts/languages.mjs (the count is scripts/language-completion.mjs), never by hand. Percents are of the English words a reader of the language gets in it.",
+ "version": "2.1",
+ "counted": "2027-01-01",
+ "languages": {
+  "en": {
+   "name": "English",
+   "all": 100,
+   "parts": {
+    "menus": {
+     "percent": 100,
+     "words": 36267,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 5964,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 100,
+     "words": 936501,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 78,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 100,
+     "words": 18200,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 27,
+     "of": 27
+    },
+    "saints": {
+     "percent": 100,
+     "words": 95064,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 361,
+     "of": 361
+    },
+    "works": {
+     "percent": 100,
+     "words": 6350409,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 270,
+     "of": 270
+    },
+    "audio": {
+     "percent": 100,
+     "words": 180382,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 260,
+     "of": 260
+    }
+   },
+   "chants": 3
+  },
+  "es": {
+   "name": "Spanish",
+   "all": 36.8,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 84.6,
+     "words": 793133,
+     "missing": 143368,
+     "ours": 0,
+     "read": 0,
+     "units": 66,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "ro": {
+   "name": "Romanian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "el": {
+   "name": "Greek",
+   "all": 39.5,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 97.8,
+     "words": 916069,
+     "missing": 20432,
+     "ours": 0,
+     "read": 0,
+     "units": 77,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 2
+  },
+  "ru": {
+   "name": "Russian",
+   "all": 39.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 100,
+     "words": 936501,
+     "missing": 0,
+     "ours": 0,
+     "read": 0,
+     "units": 78,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "fr": {
+   "name": "French",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 1
+  },
+  "de": {
+   "name": "German",
+   "all": 26.5,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 21.9,
+     "words": 3997,
+     "missing": 14203,
+     "ours": 3997,
+     "read": 0,
+     "units": 9,
+     "of": 27
+    },
+    "saints": {
+     "percent": 22.6,
+     "words": 21498,
+     "missing": 73566,
+     "ours": 21498,
+     "read": 0,
+     "units": 65,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "sr": {
+   "name": "Serbian",
+   "all": 36.8,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 84.6,
+     "words": 793133,
+     "missing": 143368,
+     "ours": 0,
+     "read": 0,
+     "units": 66,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 2
+  },
+  "uk": {
+   "name": "Ukrainian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "it": {
+   "name": "Italian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "pt": {
+   "name": "Portuguese",
+   "all": 36.8,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 84.6,
+     "words": 793133,
+     "missing": 143368,
+     "ours": 0,
+     "read": 0,
+     "units": 66,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "bg": {
+   "name": "Bulgarian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "ar": {
+   "name": "Arabic",
+   "all": 36.8,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 84.6,
+     "words": 793133,
+     "missing": 143368,
+     "ours": 0,
+     "read": 0,
+     "units": 66,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 3
+  },
+  "fil": {
+   "name": "Filipino",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "tr": {
+   "name": "Turkish",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "ka": {
+   "name": "Georgian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "hu": {
+   "name": "Hungarian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "id": {
+   "name": "Indonesian",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "ne": {
+   "name": "Nepali",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "pl": {
+   "name": "Polish",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  },
+  "ur": {
+   "name": "Urdu",
+   "all": 19.9,
+   "parts": {
+    "menus": {
+     "percent": 99.4,
+     "words": 36075,
+     "missing": 192,
+     "ours": 36075,
+     "read": 0,
+     "units": 5921,
+     "of": 5964
+    },
+    "bible": {
+     "percent": 0,
+     "words": 0,
+     "missing": 936501,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 78
+    },
+    "prayers": {
+     "percent": 0,
+     "words": 0,
+     "missing": 18200,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 27
+    },
+    "saints": {
+     "percent": 0.8,
+     "words": 855,
+     "missing": 94209,
+     "ours": 855,
+     "read": 0,
+     "units": 10,
+     "of": 361
+    },
+    "works": {
+     "percent": 0,
+     "words": 0,
+     "missing": 6350409,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 270
+    },
+    "audio": {
+     "percent": 0,
+     "words": 0,
+     "missing": 180382,
+     "ours": 0,
+     "read": 0,
+     "units": 0,
+     "of": 260
+    }
+   },
+   "chants": 0
+  }
+ },
+ "chants": 6,
+ "linesInTheCode": [
+  {
+   "file": "components/eikonBox/AddressForm.tsx",
+   "lines": 8
+  },
+  {
+   "file": "components/eikonBox/DropProgress.tsx",
+   "lines": 2
+  },
+  {
+   "file": "components/eikonBox/EikonBoxBridge.tsx",
+   "lines": 4
+  },
+  {
+   "file": "components/eikonBox/EikonBoxClient.tsx",
+   "lines": 6
+  },
+  {
+   "file": "components/email/FirstWeekClient.tsx",
+   "lines": 6
+  },
+  {
+   "file": "components/email/UnsubscribeClient.tsx",
+   "lines": 4
+  },
+  {
+   "file": "components/offline/OfflineStates.tsx",
+   "lines": 3
+  },
+  {
+   "file": "components/support/ContactForm.tsx",
+   "lines": 7
+  },
+  {
+   "file": "components/whats-new/BeforeAfter.tsx",
+   "lines": 1
+  },
+  {
+   "file": "components/whats-new/ChangelogControls.tsx",
+   "lines": 2
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The Fathers' commentary on the Bible",
+   "words": 6663973,
+   "files": {}
+  },
+  {
+   "name": "The Councils",
+   "words": 147321,
+   "files": {
+    "de": 1
+   }
+  },
+  {
+   "name": "Orthodox History",
+   "words": 69597,
+   "files": {}
+  },
+  {
+   "name": "Theology",
+   "words": 56816,
+   "files": {}
+  },
+  {
+   "name": "The reading plans",
+   "words": 32928,
+   "files": {}
+  },
+  {
+   "name": "Apologetics",
+   "words": 12422,
+   "files": {}
+  },
+  {
+   "name": "The heresies",
+   "words": 7928,
+   "files": {}
+  },
+  {
+   "name": "Each day's saints and feasts",
+   "words": 5242,
+   "files": {}
+  },
+  {
+   "name": "The dictionary",
+   "words": 4881,
+   "files": {}
+  },
+  {
+   "name": "The topics",
+   "words": 3204,
+   "files": {}
+  }
+ ],
+ "asked": {
+  "verseOfTheDay": [
+   "tr"
+  ],
+  "privacy": [
+   "de"
+  ],
+  "terms": []
+ },
+ "releases": [
+  {
+   "version": "2.0",
+   "counted": "2027-01-01",
+   "from": "the commit the stores' 2.0 was cut from (data/release/live-apps.json), counted after the day",
+   "languages": {
+    "en": {
+     "all": 100,
+     "menus": 100,
+     "bible": 100,
+     "prayers": 100,
+     "saints": 100,
+     "works": 100,
+     "audio": 100
+    },
+    "es": {
+     "all": 36.4,
+     "menus": 97.5,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ro": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "el": {
+     "all": 39,
+     "menus": 97.5,
+     "bible": 97.8,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ru": {
+     "all": 39.5,
+     "menus": 97.5,
+     "bible": 100,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "fr": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "de": {
+     "all": 26.8,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 25.1,
+     "saints": 23,
+     "works": 0,
+     "audio": 0
+    },
+    "sr": {
+     "all": 36.4,
+     "menus": 97.5,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "uk": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "it": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "pt": {
+     "all": 36.4,
+     "menus": 97.5,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "bg": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ar": {
+     "all": 36.4,
+     "menus": 97.4,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "fil": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "tr": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ka": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "hu": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "id": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ne": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "pl": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    },
+    "ur": {
+     "all": 19.5,
+     "menus": 97.5,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0,
+     "works": 0,
+     "audio": 0
+    }
+   }
+  },
+  {
+   "version": "2.1",
+   "counted": "2027-01-01",
+   "languages": {
+    "en": {
+     "all": 100,
+     "menus": 100,
+     "bible": 100,
+     "prayers": 100,
+     "saints": 100,
+     "works": 100,
+     "audio": 100
+    },
+    "es": {
+     "all": 36.8,
+     "menus": 99.4,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ro": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "el": {
+     "all": 39.5,
+     "menus": 99.4,
+     "bible": 97.8,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ru": {
+     "all": 39.9,
+     "menus": 99.4,
+     "bible": 100,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "fr": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "de": {
+     "all": 26.5,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 21.9,
+     "saints": 22.6,
+     "works": 0,
+     "audio": 0
+    },
+    "sr": {
+     "all": 36.8,
+     "menus": 99.4,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "uk": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "it": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "pt": {
+     "all": 36.8,
+     "menus": 99.4,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "bg": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ar": {
+     "all": 36.8,
+     "menus": 99.4,
+     "bible": 84.6,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "fil": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "tr": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ka": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "hu": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "id": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ne": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "pl": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    },
+    "ur": {
+     "all": 19.9,
+     "menus": 99.4,
+     "bible": 0,
+     "prayers": 0,
+     "saints": 0.8,
+     "works": 0,
+     "audio": 0
+    }
+   }
+  }
+ ]
+}
