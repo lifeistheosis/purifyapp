@@ -137,6 +137,21 @@ describe("Up close, between two pictures", () => {
     }
   });
 
+  it("asks a picture for nothing past its own edge, where the iPhone's engine would draw none of the piece (2.1, N8)", () => {
+    // WebKit lays an ImageBitmap only when the piece asked for lies whole inside it, counted in single precision.
+    const f = Math.fround;
+    for (const name of FRAMINGS) {
+      const { w, h } = ropeUpClose.framings[name];
+      for (let by = -1 / 16; by <= 1 / 16; by += 1 / 640) {
+        for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(name, by)) {
+          const inside = f(sx) >= 0 && f(sy) >= 0 && f(f(sx) + f(sw)) <= w && f(f(sy) + f(sh)) <= h;
+          expect(inside, `${name}, ${by.toFixed(4)}: ${[sx, sy, sw, sh].map((n) => n.toFixed(2))} of ${w} by ${h}`).toBe(true);
+          for (const n of [dx, dy, dw, dh]) expect(Number.isFinite(n)).toBe(true);
+        }
+      }
+    }
+  });
+
   it("covers the rope's line whole, no ground between two bands, however far it has moved", () => {
     for (const name of FRAMINGS) {
       const { h, hand } = ropeUpClose.framings[name];
@@ -149,7 +164,10 @@ describe("Up close, between two pictures", () => {
             expect(top, `${name} ${by} at column ${x}`).toBeLessThanOrEqual(to + 0.01);
             to = Math.max(to, foot);
           }
-          expect(to, `${name} ${by} at column ${x}`).toBeGreaterThanOrEqual(h);
+          // Down to the foot; or, drawn back a little, to where the picture's own last row has come (at most a knot's sixteenth,
+          // under the tab bar, and the picture before it still lies there until the rope is past the middle).
+          const last = h - 36 * 16 * Math.max(0, -by);
+          expect(to, `${name} ${by} at column ${x}`).toBeGreaterThanOrEqual(last);
         }
       }
     }
