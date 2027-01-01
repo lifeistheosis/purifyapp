@@ -7,6 +7,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { NEW_RELEASE, holdNew, inRelease, markAllSeen, markSeen, useNewMarks, type LibrarySection } from "@/lib/library/newMarks";
 import { startSeenSync } from "@/lib/library/seenSync";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -161,7 +162,7 @@ export function NewOnPage({ className }: { className?: string }) {
 /** Mounted once in the root frame: what the reader opens is seen, and what is seen goes with their account. */
 export function NewSeen() {
   const pathname = usePathname();
-  useEffect(() => startSeenSync(createClient()), []);
+  useEffect(() => startSeenSync(createClient(), () => askWho({ now: true })), []);
   useEffect(() => {
     if (pathname) markSeen(pathname);
   }, [pathname]);

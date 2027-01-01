@@ -1,5 +1,6 @@
 "use client";
 
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { canSyncPlaces } from "@/lib/sync/gate";
@@ -78,7 +79,7 @@ export async function pushAllLocalBookmarks() {
     const supabase = createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return;
     await flushTombstones(supabase, "bookmarks", user.id);
     const items = readLocal().filter((b) => SYNCABLE_KINDS.has(b.kind));
@@ -113,7 +114,7 @@ export async function pullServerBookmarks() {
     const supabase = createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return;
     // Every bookmark, in pages. This read named no limit, and one request stops
     // at 1,000 rows without an error, so past that a new phone was handed the

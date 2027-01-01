@@ -29,6 +29,7 @@
 
 import { fillSpaceFromAccount, readFocus, writeFocus, type Focus } from "@/lib/onboarding/state";
 import { isTesting } from "@/lib/onboarding/testing";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -65,7 +66,7 @@ export async function pushProfilePrefs(): Promise<void> {
     const supa = createClient();
     const {
       data: { user },
-    } = await supa.auth.getUser();
+    } = await askWho();
     if (!user) return;
 
     const local = localSnapshot();
@@ -90,7 +91,7 @@ export async function pullProfilePrefs(): Promise<void> {
     const supa = createClient();
     const {
       data: { user },
-    } = await supa.auth.getUser();
+    } = await askWho();
     if (!user) return;
 
     // The onboarding answers travel in user_metadata (lib/onboarding/

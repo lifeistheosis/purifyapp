@@ -7,6 +7,7 @@ import { canSyncPlaces } from "@/lib/sync/gate";
 import { readPlansForSync, writePlansFromSync } from "@/lib/plans/progress";
 import { readAllPositions, readClearedPositions, writePositionsFromSync } from "@/lib/reader/position";
 import { rememberStore, writeScheduleFromSync } from "@/lib/remember/schedule";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 
 import {
@@ -231,7 +232,7 @@ async function session(): Promise<{ supabase: SupabaseClient; userId: string } |
   const supabase = createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await askWho();
   if (!user) return null;
   if (!(await keptTable(supabase))) return null;
   return { supabase, userId: user.id };

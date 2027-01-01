@@ -1,5 +1,6 @@
 "use client";
 
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { canSyncPlaces } from "@/lib/sync/gate";
@@ -72,7 +73,7 @@ export async function pushAllLocalFlorilegia() {
     const supabase = createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return;
 
     const local = readLocal();
@@ -119,7 +120,7 @@ export async function pullServerFlorilegia() {
     const supabase = createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return;
 
     // Both in pages. Neither read named a limit, and one request stops at

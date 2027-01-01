@@ -13,6 +13,7 @@
 // what the account holds. Neither side ever shrinks, on any path.
 
 import { apiFetch } from "@/lib/api/client";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { deviceMatchesAccount } from "@/lib/accounts/gate";
@@ -64,7 +65,7 @@ export async function pullCollectionProgress(): Promise<void> {
     const supa = createClient();
     const {
       data: { user },
-    } = await supa.auth.getUser();
+    } = await askWho();
     if (!user) return;
     const { data, error } = await supa
       .from("collection_progress")

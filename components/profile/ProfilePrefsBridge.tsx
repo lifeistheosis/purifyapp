@@ -34,6 +34,7 @@ import { syncCollectionProgressOnSignIn } from "@/lib/catechism/progressSync";
 import { clearFaithAnswersFromAccount } from "@/lib/onboarding/accountSync";
 import { flushClergyRequest } from "@/lib/onboarding/clergyRequest";
 import { syncProfilePrefsOnSignIn } from "@/lib/profile/preferences";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 
 export function ProfilePrefsBridge() {
@@ -46,7 +47,7 @@ export function ProfilePrefsBridge() {
       try {
         const {
           data: { user },
-        } = await supa.auth.getUser();
+        } = await askWho();
         if (user && !cancelled) {
           // The device's answers, sets and request go only to the account they belong to
           // (lib/accounts/gate.ts, the account switcher).

@@ -1,6 +1,6 @@
 "use client";
 
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient, User, UserResponse } from "@supabase/supabase-js";
 
 import { getSeenSnapshot, markWhatsNewSeen, subscribeSeen } from "@/lib/whatsNew/seenStore";
 import { toldVersion } from "@/lib/whatsNew/opens";
@@ -37,7 +37,11 @@ function toldHere(): string | null {
 
 const somethingLeft = () => marksLeft() || whatsNewUnseen(getSeenSnapshot(), toldVersion());
 
-export function startSeenSync(supabase: SupabaseClient): () => void {
+/** `askUser`: how the account is asked for. The app shares the question with its other parts (lib/supabase/askWho.ts). */
+export function startSeenSync(
+  supabase: SupabaseClient,
+  askUser: () => Promise<UserResponse> = () => supabase.auth.getUser(),
+): () => void {
   let who: string | null = null;
   let theirs: SeenRecord = NOTHING_SEEN;
   let answeredAt = 0;
@@ -66,8 +70,7 @@ export function startSeenSync(supabase: SupabaseClient): () => void {
     asking = true;
     const silent = window.setTimeout(accountSilent, SILENT_AFTER_MS);
     window.setTimeout(() => {
-      void supabase.auth
-        .getUser()
+      void askUser()
         .then(({ data }) => {
           if (data.user) take(data.user, true);
         })
