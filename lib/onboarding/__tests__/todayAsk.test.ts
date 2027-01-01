@@ -96,12 +96,13 @@ describe("one thing at a time", () => {
 describe("where it stands", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("on the website's Today, first, and before the evening's streak", () => {
+  it("on the website's Today, right under its first screen, and before the evening's streak", () => {
     const page = read("components/prayers/PrayersTodayClient.tsx");
     expect(page).toContain("const ask = useTodayAsk();");
     const drawn = page.slice(page.indexOf("return ("));
-    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeGreaterThan(-1);
-    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeLessThan(drawn.indexOf("{first}\n"));
+    expect(drawn.indexOf("{first}\n")).toBeGreaterThan(-1);
+    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeGreaterThan(drawn.indexOf("{first}\n"));
+    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeLessThan(drawn.indexOf("<StreakAtRisk"));
     expect(drawn).toContain('<StreakAtRisk waits={ask === "day"}');
   });
 

@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
+import type { Place } from "@/lib/prayers/screenHistory";
+
 /**
  * The prayer is drawn over another page and not in its own (OverPage.tsx): it has no head and no Begin there, it opens when
  * that page's Begin asks, and it waits again when it has closed. Null on a prayer's page.
@@ -15,8 +17,8 @@ export const useOverThis = (): OverThis | null => useContext(PrayerOver);
 
 /** A Begin's asking. Apart from the above, so that the tap draws the screen anew and not every word in it. */
 export type Asked = {
-  /** The prayer it opens at, or its beginning. */
-  step: string | undefined;
+  /** Where in the prayer it opens. */
+  at: Place;
   /** It was open already when the reader came back to this page: it stands there, and does not rise again. */
   still: boolean;
   /** Which asking this is: each opens it once. */

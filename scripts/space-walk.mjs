@@ -142,7 +142,9 @@ for (const viewport of WINDOWS) {
       if (now >= y) break;
       y = now;
     }
-    say(y === head && backs <= parts.length + 2, `Shift and Space came back to the head in ${backs} presses`);
+    // The prayer's own screen opens at a whole pixel, rounded up so that a pull from rest has nothing left to scroll
+    // (beginsAt, lib/prayers/screenMove.ts); Space goes to the same line unrounded. Less than a pixel parts the two.
+    say(Math.abs(y - head) <= (own ? 1 : 0) && backs <= parts.length + 2, `Shift and Space came back to the head in ${backs} presses (${y}, from ${head})`);
     await ctx.close();
   }
 }

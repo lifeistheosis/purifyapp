@@ -140,7 +140,6 @@ const ACCEPTED = {
   // sky, and no cut inside it would keep the figure whole.
   "saints/icons/sylvester-of-rome.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",
   "saints/icons/gordius-of-caesarea.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",
-  "saints/icons/prophet-malachi.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",
   "saints/icons/polyeuctus-of-melitene.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",
   "saints/icons/theodosius-the-cenobiarch.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",
   "saints/icons/tatiana-of-rome.jpg": "a print of the Lives of the Saints (before 1911): its own ground, white where it is sky",

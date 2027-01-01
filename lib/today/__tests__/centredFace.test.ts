@@ -1,8 +1,12 @@
 // A face brought to the middle of its round frame (2.1, the How you feel pages; the overseer's note on the
 // drawing: St John's and St Paul's heads stood cut at the frame's top).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { COVER_FACES, centredFace, centredStyle, iconPoint } from "@/lib/today/saintFaces";
+import { COVER_FACES, centredFace, centredStyle, centredWide, iconPoint } from "@/lib/today/saintFaces";
 
 /** Where the face lands in the frame, and where the picture's edges land, for a cut and a point. */
 function landing(point: readonly [number, number], tall: number) {
@@ -65,5 +69,47 @@ describe("a face brought to the middle of its frame", () => {
     expect(iconPoint("/saints/icons/prophet-moses.jpg")).toEqual([0.5, 0.5]);
     expect(iconPoint("/saints/icons/king-solomon.jpg")).toEqual([0.46, 0.3]);
     expect(iconPoint("/saints/icons/no-such-icon.jpg")).toBeNull();
+  });
+});
+
+// Today's circle showed only the brow of St Charalampus (February 10; Posts, 2026-12-28): his face is low in his icon,
+// where it was written down by eye, and the circle cut every icon near its top all the same.
+describe("the circle at the top of Today", () => {
+  it("brings to its middle the face of an icon it was found in by eye", () => {
+    const screen = readFileSync(join(process.cwd(), "components/today/FirstScreen.tsx"), "utf8");
+    expect(screen).toContain('picture.kind === "cover" || iconPoint(picture.src) ? { centred:');
+  });
+
+  it.each([
+    "charalampus-of-magnesia.jpg",
+    "macarius-the-great.v2.jpg",
+    "xenophon-and-mary.jpg",
+    "cyrus-and-john.jpg",
+    "apostle-onesimus.jpg",
+    "juliana-of-nicomedia.jpg",
+    "holy-innocents.v2.jpg",
+    "anysia-of-thessaloniki.v2.jpg",
+    "demetrius-of-thessalonica.jpg",
+  ])("%s stands in the middle, with no edge of the icon inside", async (file) => {
+    const { width, height } = await sharp(join(process.cwd(), "public/saints/icons", file)).metadata();
+    const tall = height! / width!;
+    const point = iconPoint(`/saints/icons/${file}`)!;
+    expect(point).not.toBeNull();
+    if (tall >= 1) {
+      const l = landing(point, tall);
+      for (const side of l.face) expect(Math.abs(side - 0.5)).toBeLessThan(0.08);
+      expect([l.left <= 1e-6, l.right >= 1 - 1e-6, l.top <= 1e-6, l.bottom >= 1 - 1e-6]).toEqual([true, true, true, true]);
+      return;
+    }
+    // Wider than tall: the frame is cut at the face, so the face stands at its own point until it is moved.
+    const style = centredWide(point);
+    const [dx, dy, zoom] = /^translate\((-?[\d.]+)%, (-?[\d.]+)%\) scale\(([\d.]+)\)$/.exec(style.transform)!.slice(1).map(Number);
+    expect(style.objectPosition).toBe(point.map((n) => `${Math.round(n * 100)}%`).join(" "));
+    expect(style.transformOrigin).toBe(style.objectPosition);
+    for (const [at, move] of [[point[0], dx / 100], [point[1], dy / 100]]) {
+      expect(at + move).toBeCloseTo(0.5, 2);
+      expect(at - at * zoom + move).toBeLessThanOrEqual(0);
+      expect(at + (1 - at) * zoom + move).toBeGreaterThanOrEqual(1);
+    }
   });
 });

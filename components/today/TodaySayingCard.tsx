@@ -30,7 +30,7 @@
 // (components/today/SpeakerBand.tsx): St Antony's cover from the reading room
 // beside his, the fresco of St Moses the Ethiopian at Dionysiou beside Abba
 // Moses', and the Fathers of Sinai beside Abba Isaac's and any Father's with
-// no picture of his own (the owner's picks of sheet r3-22); the lit cross
+// no picture of his own (the owner's picks of sheet r3-22); the cross
 // where no checked picture stands, never a stand-in. Who stands beside which
 // saying is one small map, lib/today/saintFaces.ts SAYING_FACES, so a picture
 // checked later is one entry there; the picture of the saying shares the same

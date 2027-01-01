@@ -5,21 +5,30 @@
  * page that came with its prayer already up adds none: Back then leaves for where the reader was, once. In the apps the
  * phone's Back is asked for elsewhere (lib/platform/useAndroidBack.ts), and no entry is ever added.
  *
- * Every open prayer also says on its entry that it is open. So a reader who goes from it to the guide on bowing, and comes
- * back, finds the prayer as it was, and not the page under it with its Begin: as on the page of build 121.
+ * Every open prayer also says on its entry that it is open, and where the reader is in it. So a reader who goes from it to
+ * another page (the guide on bowing, a chant's own page, a notification) and comes back finds the prayer as it was, at the
+ * same line in the same place, as on the page of build 121; and so does a page the browser reads again. It is kept nowhere
+ * else: a prayer begun is begun at its beginning.
  */
 
 import { isNativeClient } from "@/lib/platform/native";
 
 const KEY = "purifyPrayer";
 
-type Open = {
+/** Where in an open prayer. Nothing of it: at its beginning. */
+export type Place = {
+  /** The prayer in it. */
+  step?: string;
+  /** Which of that prayer's lines, and how far down the screen it stands. Not said by an address, only by a reader who was there. */
+  line?: number;
+  top?: number;
+};
+
+type Open = Place & {
   /** The prayer's own address. */
   href: string;
   /** The entry was made for it, and goes with it. */
   own: boolean;
-  /** The prayer in it that it opened at, or from which the reader went on to another page. */
-  step?: string;
 };
 
 /** What the entry the reader stands on says of an open prayer. */
@@ -41,10 +50,11 @@ export function prayerCame(href: string, step: string | undefined, tapped: boole
   say({ href, own: tapped && !isNativeClient(), step }, window.location.pathname + window.location.search);
 }
 
-/** The reader goes on to another page from this prayer. */
-export function prayerLeft(step: string | undefined): void {
+/** Where the reader is in it, said as the words come to rest: once they have gone on, the entry is the next page's. */
+export function prayerAt(href: string, { step, line, top }: Place): void {
   const open = openHere();
-  if (open) say({ ...open, step });
+  if (open?.href !== href || (open.step === step && open.line === line && open.top === top)) return;
+  say({ href, own: open.own, step, line, top });
 }
 
 /** It has gone: its entry goes with it, or says it no more. */

@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 
+import type { PlanCounts } from "@/lib/owner/planCounts";
+
 /**
  * The owner's digest: the few totals a chat reads to tell him how Purify is
  * doing, served by /api/owner/digest to a holder of OWNER_DIGEST_TOKEN.
@@ -66,6 +68,8 @@ export type DigestInputs = {
   daily: { day: string; visitors: number; views: number; signups: number }[] | null;
   /** The free week's letters by how each send ended (email_sends), so a send to every reader can be checked. Null: not read. */
   letters: Record<string, { sent: number; pending: number; skipped: number; failed: number }> | null;
+  /** Each reading plan, begun and finished (lib/owner/planCounts.ts). Null: not read. */
+  plans: PlanCounts | null;
   /** Which outside sources this server holds a key for, so a chat can check Render's setup. */
   sources: { revenuecat: boolean; mercury: boolean; stripe: boolean };
 };

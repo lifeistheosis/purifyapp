@@ -1,0 +1,193 @@
+{
+ "export": "af89e2bb",
+ "set": "the last set",
+ "day": "2027-02-12",
+ "pictures": [
+  {
+   "file": "appstore-ipad-13-01-today.png",
+   "device": "appstore-ipad-13",
+   "line": "The day's saint, fast and readings",
+   "screen": "/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/today/morning-wide.v2.webp",
+    "/covers/authors/meletius-of-antioch.v1.avif"
+   ]
+  },
+  {
+   "file": "appstore-ipad-13-02-greek.png",
+   "device": "appstore-ipad-13",
+   "line": "The Greek beside the verse",
+   "screen": "/bible/john/1/",
+   "stands": "side",
+   "problems": [],
+   "pictures": []
+  },
+  {
+   "file": "appstore-ipad-13-03-fathers.png",
+   "device": "appstore-ipad-13",
+   "line": "The Fathers on the verse you are reading",
+   "screen": "/bible/genesis/1/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/basil-the-great.jpg"
+   ]
+  },
+  {
+   "file": "appstore-ipad-13-04-journal.png",
+   "device": "appstore-ipad-13",
+   "line": "A journal kept by the Church's day",
+   "screen": "/journal/",
+   "stands": "side",
+   "problems": [],
+   "pictures": []
+  },
+  {
+   "file": "appstore-ipad-13-05-prayers.png",
+   "device": "appstore-ipad-13",
+   "line": "The daily prayers, morning and evening",
+   "screen": "/prayers/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/sections/prayers.v4.jpg",
+    "/icons/prayer/pentecost.jpg",
+    "/art/rope/black-wool/arc/lit-tile.webp",
+    "/audio/art/anthem.jpg",
+    "/icons/prayer/theotokos-of-vladimir.jpg",
+    "/icons/prayer/three-hierarchs.v2.jpg"
+   ]
+  },
+  {
+   "file": "appstore-ipad-13-06-saint.png",
+   "device": "appstore-ipad-13",
+   "line": "The lives of the saints",
+   "screen": "/saints/basil-the-great/",
+   "stands": "side",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/basil-the-great.jpg",
+    "https://purifyapp.net/covers/saints/basil-the-great.v1.avif"
+   ]
+  },
+  {
+   "file": "appstore-ipad-13-07-calendar.png",
+   "device": "appstore-ipad-13",
+   "line": "Every feast and every fast",
+   "screen": "/calendar/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/marcian-the-emperor.v2.jpg",
+    "/saints/icons/apostle-peter.v3.jpg",
+    "/saints/icons/apostle-mark.jpg",
+    "/saints/icons/apostle-paul.v3.jpg",
+    "/saints/icons/apostle-john.v3.jpg"
+   ],
+   "days": "2027-02-01 to 2027-02-28"
+  },
+  {
+   "file": "appstore-ipad-13-08-reading.png",
+   "device": "appstore-ipad-13",
+   "line": "The Fathers, read in full",
+   "screen": "/saints/athanasius-the-great/on-the-incarnation/",
+   "stands": "side",
+   "problems": [],
+   "pictures": [
+    "/covers/authors/athanasius-the-great.v1.avif"
+   ]
+  },
+  {
+   "file": "appstore-iphone-6.9-01-today.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The day's saint, fast and readings",
+   "screen": "/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/today/morning.v2.webp",
+    "/covers/authors/meletius-of-antioch.v1.avif"
+   ]
+  },
+  {
+   "file": "appstore-iphone-6.9-02-greek.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The Greek beside the verse",
+   "screen": "/bible/john/1/",
+   "stands": "side",
+   "problems": [],
+   "pictures": []
+  },
+  {
+   "file": "appstore-iphone-6.9-03-fathers.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The Fathers on the verse you are reading",
+   "screen": "/bible/genesis/1/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/basil-the-great.jpg"
+   ]
+  },
+  {
+   "file": "appstore-iphone-6.9-04-journal.png",
+   "device": "appstore-iphone-6.9",
+   "line": "A journal kept by the Church's day",
+   "screen": "/journal/",
+   "stands": "side",
+   "problems": [],
+   "pictures": []
+  },
+  {
+   "file": "appstore-iphone-6.9-05-prayers.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The daily prayers, morning and evening",
+   "screen": "/prayers/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/sections/prayers.v4.jpg",
+    "/icons/prayer/pentecost.jpg",
+    "/art/rope/black-wool/arc/lit-tile.webp",
+    "/audio/art/anthem.jpg"
+   ]
+  },
+  {
+   "file": "appstore-iphone-6.9-06-saint.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The lives of the saints",
+   "screen": "/saints/basil-the-great/",
+   "stands": "side",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/basil-the-great.jpg",
+    "https://purifyapp.net/covers/saints/basil-the-great.v1.avif"
+   ]
+  },
+  {
+   "file": "appstore-iphone-6.9-07-calendar.png",
+   "device": "appstore-iphone-6.9",
+   "line": "Every feast and every fast",
+   "screen": "/calendar/",
+   "stands": "front",
+   "problems": [],
+   "pictures": [
+    "/saints/icons/meletius-of-antioch.v3.jpg"
+   ],
+   "days": "2027-02-01 to 2027-02-28"
+  },
+  {
+   "file": "appstore-iphone-6.9-08-reading.png",
+   "device": "appstore-iphone-6.9",
+   "line": "The Fathers, read in full",
+   "screen": "/saints/athanasius-the-great/on-the-incarnation/",
+   "stands": "side",
+   "problems": [],
+   "pictures": [
+    "/covers/authors/athanasius-the-great.v1.avif"
+   ]
+  }
+ ]
+}

@@ -27,6 +27,7 @@ function stubClient(
       const thenable = {
         select: () => thenable,
         gt: () => thenable,
+        eq: () => thenable,
         order: () => thenable,
         range: (from: number, to: number) => ((window = [from, Math.min(to, from + 999)]), thenable),
         then: (resolve: (v: unknown) => unknown) =>
@@ -43,8 +44,8 @@ function stubClient(
 describe("resolveAudience", () => {
   it("reports an error instead of silently returning zero recipients", async () => {
     // Neither push table exists: exactly production's state today.
-    const supa = stubClient({});
-    const r = await resolveAudience(supa, "all");
+    const supa = stubClient({ profiles: { data: [] } });
+    const r = await resolveAudience(supa, "updates");
 
     expect(r.total).toBe(0);
     expect(r.errors.length).toBe(2);
@@ -54,10 +55,11 @@ describe("resolveAudience", () => {
 
   it("stays quiet when the tables exist and are simply empty", async () => {
     const supa = stubClient({
+      profiles: { data: [] },
       push_subscriptions: { data: [] },
       device_push_tokens: { data: [] },
     });
-    const r = await resolveAudience(supa, "all");
+    const r = await resolveAudience(supa, "updates");
 
     expect(r.total).toBe(0);
     expect(r.errors).toEqual([]);
@@ -65,6 +67,7 @@ describe("resolveAudience", () => {
 
   it("resolves real destinations across both transports", async () => {
     const supa = stubClient({
+      profiles: { data: [{ id: "u1" }] },
       push_subscriptions: {
         data: [{ endpoint: "https://x/1", p256dh: "k", auth: "a", user_id: "u1" }],
       },
@@ -72,7 +75,7 @@ describe("resolveAudience", () => {
         data: [{ token: "t1", platform: "android", user_id: "u1" }],
       },
     });
-    const r = await resolveAudience(supa, "all");
+    const r = await resolveAudience(supa, "updates");
 
     expect(r.webCount).toBe(1);
     expect(r.nativeCount).toBe(1);
@@ -116,6 +119,7 @@ describe("resolveAudience", () => {
   // the first thousand of each kind and reported that as everyone.
   it("reaches every destination past the first thousand", async () => {
     const supa = stubClient({
+      profiles: { data: Array.from({ length: 2300 }, (_, i) => ({ id: `u${i}` })) },
       push_subscriptions: {
         data: Array.from({ length: 2300 }, (_, i) => ({ endpoint: `https://x/${i}`, p256dh: "k", auth: "a", user_id: `u${i}` })),
       },
@@ -123,7 +127,7 @@ describe("resolveAudience", () => {
         data: Array.from({ length: 1001 }, (_, i) => ({ token: `t${i}`, platform: "android", user_id: `u${i}` })),
       },
     });
-    const r = await resolveAudience(supa, "all");
+    const r = await resolveAudience(supa, "updates");
 
     expect(r.webCount).toBe(2300);
     expect(r.nativeCount).toBe(1001);

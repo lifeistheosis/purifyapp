@@ -329,6 +329,15 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
   "andrew-of-crete.jpg": [0.48, 0.39],
   "charalampus-of-magnesia.jpg": [0.51, 0.52],
   "blaise-of-sebaste.jpg": [0.5, 0.32],
+  // Faces low, small or to one side in their icons, which the circle at the top of Today cut away (January to March
+  // looked over, 2026-12-28): St Macarius' fresco, and the others of the days beside it, each face by eye.
+  "macarius-the-great.v2.jpg": [0.48, 0.35],
+  "xenophon-and-mary.jpg": [0.3, 0.27],
+  "cyrus-and-john.jpg": [0.33, 0.29],
+  "apostle-onesimus.jpg": [0.71, 0.56],
+  "juliana-of-nicomedia.jpg": [0.49, 0.45],
+  "holy-innocents.v2.jpg": [0.79, 0.24],
+  "anysia-of-thessaloniki.v2.jpg": [0.42, 0.55],
 };
 
 /** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
@@ -386,6 +395,17 @@ export function centredStyle(
     // A move down is a share of the picture's own height.
     transform: `translate(${share(fx + x - fx * zoom)}, ${share((fy + y) / tall - fy * zoom)}) scale(${zoom})`,
   };
+}
+
+/**
+ * The same for a picture wider than tall (St Onesimus's, a scene): its people are small in it, so it comes as close as
+ * centredFace ever brings one. It fills the frame's height and is cut at its face, so the face stands at `point` in the
+ * frame, whatever the picture's shape; then it is moved to the middle, as far as leaves no edge inside (faceShift).
+ */
+export function centredWide([fx, fy]: readonly [number, number], zoom = 2.4): { objectPosition: string; transformOrigin: string; transform: string } {
+  const share = (n: number) => `${+(n * 100).toFixed(2)}%`;
+  const at = `${share(fx)} ${share(fy)}`;
+  return { objectPosition: at, transformOrigin: at, transform: `translate(${share(faceShift(fx, zoom))}, ${share(faceShift(fy, zoom))}) scale(${zoom})` };
 }
 
 /**
@@ -467,7 +487,7 @@ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | und
  * named Father, card 6, the Fathers of Sinai of the early thirteenth century,
  * since no icon of Abba Isaac exists, and never St Isaac the Syrian's icon
  * (isaac-the-syrian.v2.jpg), another Isaac three centuries later. A Father with no entry, where no picture
- * stands for all of them, has the lit cross where he would stand, never a
+ * stands for all of them, has the cross where he would stand, never a
  * stand-in.
  */
 export const SAYING_FACES: Readonly<Record<string, SayingFace>> = {
@@ -484,7 +504,7 @@ export const DESERT_FATHERS = "desert-fathers";
 
 export type SayingFace = { cover: string } | { icon: string };
 
-/** The Father's face beside his saying, and on its picture; null for the lit cross. */
+/** The Father's face beside his saying, and on its picture; null for the cross. */
 export function sayingFace(
   saying: { speaker?: string; attribution: string },
   native: boolean,
@@ -545,4 +565,37 @@ export function placePortrait(
     width,
     height,
   };
+}
+
+/**
+ * The fade across a portrait from his side (.today-face-right and -left in app/globals.css): how much of him shows, at
+ * how much of the band's width.
+ */
+export const PORTRAIT_FADE = [
+  [55, 0],
+  [59, 0.14],
+  [64, 0.48],
+  [69, 0.8],
+  [74, 1],
+] as const;
+
+/**
+ * The fade for a portrait whose own inner edge stands inside it, or null for one that reaches past it, which the style
+ * sheet's fade serves. On a band wider for its height the picture ends sooner than the fade does, and it began there in
+ * one step, an upright line beside the words (St John Chrysostom's days on a 434 px phone, every day on a tablet; found
+ * 2026-12-28). So the fade begins at the picture's edge, from nothing, with the same steps: all of him still by 74% of
+ * the band, or a fifth of the picture's width on where that is further. He keeps his place and size.
+ */
+export function portraitFade(
+  { width: W }: { width: number },
+  place: { left: number; width: number },
+  side: BandSide,
+): string | null {
+  const [from, to] = [PORTRAIT_FADE[0][0], PORTRAIT_FADE[PORTRAIT_FADE.length - 1][0]];
+  const inner = side === "right" ? place.left : W - place.left - place.width;
+  const edge = (inner / W) * 100;
+  if (!(edge > from)) return null;
+  const end = Math.max(to, edge + ((0.2 * place.width) / W) * 100);
+  const steps = PORTRAIT_FADE.map(([at, shows]) => `rgb(0 0 0 / ${shows}) ${(edge + ((at - from) / (to - from)) * (end - edge)).toFixed(3)}%`);
+  return `linear-gradient(to ${side}, ${steps.join(", ")})`;
 }

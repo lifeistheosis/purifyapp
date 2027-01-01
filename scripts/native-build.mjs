@@ -91,9 +91,12 @@ const STASH_PATHS = [
   ["app", "api"],
   ["app", "(app)", "campaigns", "[id]"],
   ["app", "(app)", "florilegium", "[id]"],
-  // Internal routes with no useful static form in the bundle: the editorial
-  // language tool and the admin dashboard (force-dynamic, online-only, not
-  // part of the app).
+  // A retired slot: "Become a language editor", whose address leads to the
+  // contact page since 2.1 (next.config.ts). The slot stays, empty, so every
+  // entry after it keeps its place (lib/build/__tests__/stashOrder.test.ts).
+  null,
+  // The admin dashboard: no useful static form in the bundle (force-dynamic,
+  // online-only, not part of the app).
   //
   // bible/multi used to be stashed here as "purely query-driven". That was the
   // cause of an Android beta bug reported 2026-07-26: the search bar pushes to
@@ -102,7 +105,6 @@ const STASH_PATHS = [
   // ?q= route is perfectly exportable as a static shell whose client child
   // reads useSearchParams, which is what /campaigns/detail already does, so it
   // now ships. Do not re-stash it.
-  ["app", "(app)", "language-editor"],
   ["app", "admin"],
   // The owner dashboard. As of v4 its content lives inside the admin shell as
   // three tabs behind an Operations | Owner switch, and this tree holds a

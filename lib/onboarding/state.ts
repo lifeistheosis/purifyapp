@@ -83,6 +83,8 @@ const AGAIN_KEY = "purify:onboarding.again";
 const RETURNING_KEY = "purify:returning";
 // Where the reader stands in their first week (./week.ts, WeekState).
 const WEEK_KEY = "purify:week";
+// The day (the device's own) on which the card of a day already kept was put away: it stays away until tomorrow's comes.
+const WEEK_AWAY_KEY = "purify:week.away";
 // The day the questions were finished or skipped, the device's own
 // (YYYY-MM-DD), so the one question a skip is offered later waits a day.
 const ONBOARDED_DAY_KEY = "purify:onboarded.day";
@@ -121,6 +123,7 @@ export const SPACE_KEYS: readonly string[] = [
   AGAIN_KEY,
   RETURNING_KEY,
   WEEK_KEY,
+  WEEK_AWAY_KEY,
   HOLD_KEY,
   ONBOARDED_DAY_KEY,
   SECOND_CHANCE_KEY,
@@ -254,6 +257,7 @@ export function markOnboarded(opts: { again?: boolean } = {}): void {
     // A fresh Day 1 card for a fresh answer, and a first week from its first day.
     window.localStorage.removeItem(NUDGE_DISMISSED_KEY);
     window.localStorage.removeItem(WEEK_KEY);
+    window.localStorage.removeItem(WEEK_AWAY_KEY);
     window.localStorage.removeItem(HOLD_KEY);
     window.localStorage.setItem(ONBOARDED_DAY_KEY, localDay(new Date()));
     if (opts.again) window.localStorage.setItem(AGAIN_KEY, "1");
@@ -564,6 +568,14 @@ export function writeWeek(week: WeekState): void {
 /** The week as one primitive, for useSyncExternalStore snapshots. */
 export function weekSnapshot(): string {
   return readString(WEEK_KEY) ?? "";
+}
+
+/** Whether the card of the day kept today was put away. It says nothing of the week itself: tomorrow's step comes as it would. */
+export function keptCardAway(today: string): boolean {
+  return readString(WEEK_AWAY_KEY) === today;
+}
+export function putKeptCardAway(today: string): void {
+  writeString(WEEK_AWAY_KEY, today);
 }
 
 /** The day the questions were finished or skipped (the device's own), or null for a device from before it was kept. */

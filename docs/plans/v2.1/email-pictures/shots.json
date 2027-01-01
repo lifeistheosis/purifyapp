@@ -1,5 +1,6 @@
 {
   "day": "2027-01-01T09:30:00-05:00",
+  "calendar": "2027-02-12T09:30:00-05:00",
   "view": [
     412,
     846
@@ -7,6 +8,7 @@
   "scale": 3,
   "pictures": {
     "church": {
+      "shows": [],
       "email": {
         "cut": [
           0,
@@ -32,16 +34,8 @@
         "bytes": 49149
       }
     },
-    "invitation": {
-      "email": {
-        "cut": "whole",
-        "file": "public/whats-new/2.1/email-invitation.jpg",
-        "width": 720,
-        "height": 900,
-        "bytes": 24474
-      }
-    },
     "rope": {
+      "shows": [],
       "email": {
         "cut": [
           0,
@@ -52,7 +46,7 @@
         "file": "public/whats-new/2.1/email-rope.jpg",
         "width": 720,
         "height": 650,
-        "bytes": 29431
+        "bytes": 29433
       },
       "card": {
         "cut": [
@@ -64,35 +58,44 @@
         "file": "docs/brand/kit/cards/2.1/rope.jpg",
         "width": 936,
         "height": 1170,
-        "bytes": 60775
+        "bytes": 60758
       }
     },
     "english": {
+      "shows": [],
       "email": {
         "cut": [
           0,
-          92,
+          366,
           412,
           240
         ],
         "file": "public/whats-new/2.1/email-english.jpg",
         "width": 720,
         "height": 419,
-        "bytes": 35930
+        "bytes": 33861
       }
     },
     "saints": {
+      "shows": [
+        "/saints/icons/prophet-moses.jpg",
+        "/saints/icons/prophet-isaiah.jpg",
+        "/saints/icons/prophet-jeremiah.jpg",
+        "/saints/icons/prophet-ezekiel.jpg",
+        "/saints/icons/prophet-zechariah.jpg",
+        "/saints/icons/prophet-joel.jpg"
+      ],
       "email": {
         "cut": [
           0,
           58,
           412,
-          372
+          344
         ],
         "file": "public/whats-new/2.1/email-saints.jpg",
         "width": 720,
-        "height": 650,
-        "bytes": 44953
+        "height": 601,
+        "bytes": 41466
       },
       "card": {
         "cut": [
@@ -104,33 +107,34 @@
         "file": "docs/brand/kit/cards/2.1/saints.jpg",
         "width": 936,
         "height": 1170,
-        "bytes": 111623
+        "bytes": 111853
       }
     },
     "calendar": {
+      "shows": [],
       "email": {
         "cut": [
           0,
           146,
           412,
-          500
+          446
         ],
         "file": "public/whats-new/2.1/email-calendar.jpg",
         "width": 720,
-        "height": 874,
-        "bytes": 26124
+        "height": 779,
+        "bytes": 23844
       },
       "card": {
         "cut": [
           0,
-          146,
+          155,
           412,
           515
         ],
         "file": "docs/brand/kit/cards/2.1/calendar.jpg",
         "width": 936,
         "height": 1170,
-        "bytes": 41180
+        "bytes": 48573
       }
     },
     "banner": {

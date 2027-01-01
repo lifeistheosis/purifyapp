@@ -82,10 +82,11 @@ the Overseer's order).
 - **Held by** `lib/ui/__tests__/verseFlat.test.ts` (it took the place of `verseLightFits.test.ts`): any class, old or new, that
   puts a light over a verse fails. On the old code they fail. The export walk looks for a light by the computed style,
   on Today's card and on You's kept verse.
-- Types, lint, the unit suite (20,002): clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
+- Types, lint, the unit suite (20,002), the website's build: clean. **Not run:** an export, WebKit, a phone; the word Remember shows was read by the
   test and not seen in a browser (it asks for Plus).
-- **His next tap:** the light on the saint's band (`.today-band-glow`, `.today-band-cross`), asked with a picture. Until then
-  it is in `docs/plans/v2.1/after.md` with the others.
+- **His next tap,** one for both, with `saint-band-light.png`: the light on the saint's band (`.today-band-glow`,
+  `.today-band-cross`), and the pool of light in the Calendar's square of today on a tablet and a computer (`.lampada-glow`).
+  Given on December 29: both are off, below.
 
 **The journal wrote our own end mark, December 28** (found by Posts, by the Overseer's order): "Epistle · 1 Timothy 3:14-999", on
 94 of the next 365 days, in 121 and on the website.
@@ -100,6 +101,40 @@ the Overseer's order).
 - **Held by** `lib/journal/__tests__/readingLabel.test.ts`: the page itself drawn for 365 days on both calendars, and pages kept.
   Six of its seven fail on the old code. Types, lint, the unit suite (20,008): clean. Seen in Chromium in the app's form on
   January 2, today's page and the page begun from it. **Not run:** an export, the website's build, WebKit, a phone.
+
+**The faces in the circle at the top of Today, December 28** (found by Posts, by the Overseer's order). On February 10 the circle
+showed only the brow of St. Charalampus.
+
+- **Why:** the place of his face was written down by eye, but the circle used such a place only for the website's portraits. It
+  cut every icon the app carries near its top.
+- **The mend:** the circle brings a face to its middle wherever its place is written. January to March looked over on both
+  calendars: seven more were cut away or hung at the edge, and are placed now: St. Macarius (January 19), Sts. Xenophon and Mary
+  (January 26), Sts. Cyrus and John (January 31), St. Onesimus (February 15; his picture is a scene, wider than tall), and on the
+  Old Calendar St. Juliana, the Holy Innocents and St. Anysia. The same mend puts right St. Andrew of Crete (July 4) and
+  St. Demetrius (October 26).
+- **Left as it is:** March 26, the Synaxis of the Archangel Gabriel. The icon is of all the angels, and the circle shows Christ
+  in their midst.
+- **Seen** in Chromium in the app's form at 434 wide, before and after, on ten of those days; every other placed face of the year
+  on a drawn sheet. The rest of the year's icons, whose faces have no place written, were not looked at.
+- **Held by** `lib/today/__tests__/centredFace.test.ts`; 8 of its 15 fail on the old code. Types, lint, the unit suite (20,018):
+  clean. **Not run:** an export, the website's build, WebKit, a phone.
+
+**The hard line at the icon's edge on the saint's band, December 28** (seen on the picture for his tap, by the Overseer's
+order).
+
+- **Why:** the icon fades into the band between 55 and 74% of its width. On a band wide for its height the icon itself ends
+  inside that fade, so it began in one step.
+- **How many days:** in 2027, 213 days have a band with a face (214 on the Old Calendar). On a phone 434 wide, and on a computer
+  1280 wide, two had the line, both St. John Chrysostom's (January 27, November 13). At 390 the same two, too faint to see; at
+  360 none. On a tablet all 213, and plainly.
+- **The mend:** there the fade begins at the icon's own edge, from nothing (`portraitFade` in `lib/today/saintFaces.ts`). The
+  face keeps its place and size, and a band with no line is drawn as before.
+- **Seen** in Chromium before and after: St. John's day and St. Anthony's, one on each side, at 434 and on a tablet of 834 on
+  Dark, Light and Mosaic, and on a computer. The step at the edge, of 255: tablet 129 to 3, phone 24 to 2, computer 19 to 1.
+- **Held by** `lib/today/__tests__/saintFaces.test.ts`: every face, on both sides, at seven widths and nine heights. Types, lint,
+  the unit suite (20,021): clean. **Not run:** an export, the website's build, WebKit, a phone.
+
+**The last two soft lights are off, December 29** (his "Take both off", 01:33 UTC): behind the saint's words on Today, with its cross's halo, and in the Calendar's square of today, which keeps its ring; nothing else moved by a pixel (`verseFlat.test.ts` holds it; that square is drawn from 1024 px, so a tablet held upright never had the light).
 
 ## What was run on the named commit, and what was not
 
@@ -212,3 +247,34 @@ Each is a commit of its own. The new commit for the builds is named once, with e
 - **The second proof** (run 52165710323, on `14c55a0d`, with the new bar) is green from end to end: 7,971 files asked of
   our Swift, 0 differ; 7,370 packed texts at 0.43 ms each, the slowest 37; 7,953 asked by the web view, 48 at a time, 0
   differ; 95 MB of files. Today, John 1, St. Nicholas and Discover stand right with the new bar on an iPhone.
+
+## What Apple's reviewers are told (December 29)
+
+`docs/plans/v2.1/review-notes.md`: the block for App Store Connect, what is new for the stores (nothing), and whether an
+answer of `store-forms.md` has changed (no). Held against `af89e2bbc` and the file of build 43. Papers only.
+
+## For 123 and 44, part 1: the first screen stands first (December 29)
+
+His word, with a picture of Today on a day with no card: "looks good but don't out the starting card above our image keep
+this design and all of the cards under (starting day card for example) and we need to have a new design for that card also".
+
+- **Today opens the same every day**, in the apps and on the website: the picture under the bar, the day, the greeting,
+  Begin, the saint, the readings. The first week's card comes right under the readings, before the Verse of the Day
+  (`first-screen-first.jpg`: a day with no card, day 1, day 1's card, a day kept).
+- What leaned on the card standing first is gone with it: the rules of `first-screen.css`, those of `globals.css`, their
+  tests. The bar is over the picture on every day of a first week as on any other.
+- **What else could come over the picture: nothing in the page.** Only this card's place did, which on the website also
+  holds the offers of an account and of reminders, so those moved with it. Every other notice is fixed at the foot, a
+  sheet over the page, or stood under the readings already.
+- **Seen in a browser** at 434 by 964, 360 by 640, 393 by 852, a tablet of 800, and the website at 1280 and 1440 too, on
+  Dark, Light and 2026 Christmas: the first screen measures the same to the pixel on a day with no card, day 1 and a day
+  kept, and on Dark also day 2, the week's end and the offer of an account. Closing the card, opening its page and coming
+  back, and keeping the day there leave the first screen and the scroll where they were. In the evening the streak's card
+  still waits for this one. On the website the held place stands still in all 40 openings of `still.mjs`.
+- **Run:** types, all unit tests, lint, the website's build. **Not run**, and waiting for part 2: the app export and the
+  gate walk, whose `week-card.mjs` and `day-frame.mjs` ask for the new order now and have only been read. No phone has
+  shown it: the apps' Today was seen from the website's build, with a phone's bars.
+  Not looked at: a turned phone, and any language but English. Two lines of the old walk `desktop/today/check-walks/
+  guards-today.mjs` name rules that are gone; it is a record of December 27 and stays as it was.
+- **Part 2, the card's new look:** `StepCard`, `KeptCard` and `CloseCard` are drawn as they were, all three in
+  `components/onboarding/FirstStepsNudge.tsx`.

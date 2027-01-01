@@ -63,8 +63,9 @@ describe("the heritage list", () => {
       if (picture.why) expect(picture.why.length, picture.named).toBeGreaterThan(60);
       else expect(note, picture.named).toContain(picture.named);
     }
-    // The note's 31 and the Joshua cover beside them; then the 27 of "Read again".
-    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(59);
+    // The note's 31 and the Joshua cover beside them; then the 27 of "Read again"; less St Anthony's wall painting, gone
+    // from the app since his page took the icon his books wear (January 2027).
+    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(58);
     const places = [
       ...["Dionysiou", "Stavronikita", "Protaton", "Hosios Loukas", "Nea Moni", "Loutraki", "Veria", "Loverdos", "Heraklion", "San Vitale", "Sant'Apollinare Nuovo", "Sancta Sanctorum"],
       ...["Vatopedi", "Hilandar", "Simonos Petra", "Benaki Museum", "Byzantine and Christian Museum", "Ephorate of Antiquities", "Museum of Icons", "Biblioteca Estense", "Marciana", "Palazzo Medici Riccardi", "Arian Baptistery"],

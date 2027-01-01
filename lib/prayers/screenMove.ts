@@ -99,15 +99,12 @@ export function timeOf(from: number, to: number, still: boolean): number {
 }
 
 // ── The finger ───────────────────────────────────────────────────────────
-// The sheets' own rules of 2026-12-28 (lib/ui/useDraggableSheet.ts), with their own numbers: one thumb, one feel.
+// The sheets' own rules of 2026-12-28 (lib/ui/useDraggableSheet.ts), with their own numbers: one thumb, one feel. How fast it
+// left is their one sum, liftSpeed.
 // lib/prayers/__tests__/screenMove.test.ts holds the two alike.
 
 /** Movement before a finger is a pull. */
 export const SLOP_PX = 6;
-/** A thumb rolls back by up to this as it lifts: the speed it leaves with is the one it had before. */
-export const ROLL_PX = 8;
-/** Only the last moment of a finger's way says how fast it left. */
-export const SAMPLE_MS = 100;
 /** Pulled this far, or this share of its way where that is less, the screen closes. */
 export const CLOSE_PX = 140;
 export const CLOSE_SHARE = 0.4;
@@ -119,24 +116,24 @@ export const CLOSE_SHARE = 0.4;
 export const AT_START_PX = 32;
 
 /**
+ * Where the prayer begins: the room laid over its first words (`lead`), and how far down its scroll it opens (`home`).
+ * `whole` is where words stand whole under the bar, and `room` what is left over the first line's own heading once that line
+ * stands at its place, which a short screen has less of. What stands before the first line may rise into the soft edge by
+ * as much as a pull forgives. Taller than that (the Great Fast's rule for bows at the First Hour) it stands whole, and the
+ * first line under it: a pull at the beginning closes the prayer, so nobody could reach what was hidden above.
+ */
+export function beginsAt(whole: number, room: number): { lead: number; home: number } {
+  const over = Math.max(0, Math.ceil(whole - room));
+  return { lead: Math.floor(Math.max(whole, room)), home: over > AT_START_PX ? 0 : over };
+}
+
+/**
  * What a finger moves that has come `moved` px down since it took the screen, with `left` px of the scroll still above: those
  * first, and then the screen, in the one gesture and with no jump under it.
  */
 export function sharedBy(moved: number, left: number): { scroll: number; pulled: number } {
   if (left <= 0) return { scroll: 0, pulled: moved };
   return { scroll: Math.max(0, left - moved), pulled: Math.max(0, moved - left) };
-}
-
-export type Sample = { t: number; y: number };
-
-/** A finger's speed as it lifts, in px per ms, down being more than 0. Its last roll back is not a turn. */
-export function speedOf(samples: readonly Sample[]): number {
-  const first = samples[0];
-  const last = samples[samples.length - 1];
-  if (!first || !last) return 0;
-  const far = samples.reduce((a, s) => ((s.y - a.y) * (last.y - first.y) > 0 ? s : a), first);
-  const turn = Math.abs(far.y - last.y) <= ROLL_PX ? far : last;
-  return (turn.y - first.y) / Math.max(1, turn.t - first.t);
 }
 
 /**

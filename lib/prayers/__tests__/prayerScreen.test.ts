@@ -32,7 +32,7 @@ import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
 import { GROUND, bandOf, groundStyle } from "@/components/prayers/screen/ground";
 import { getMessages } from "@/lib/i18n";
 import { libraryRules } from "@/lib/prayers/library";
-import { openHere, prayerCame, prayerClosed, prayerLeft, prayerOpened } from "@/lib/prayers/screenHistory";
+import { openHere, prayerAt, prayerCame, prayerClosed, prayerOpened } from "@/lib/prayers/screenHistory";
 import { LIT_AT, placeIn } from "@/lib/ui/readingPlace";
 
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -49,9 +49,21 @@ function draw(id: string, on: boolean): string {
 const wordsOf = (html: string) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 describe("the switch", () => {
-  it("is off unless a build asks for it: 2.1 goes with the page of 121 until the whole of it is proven", async () => {
-    const { PRAYER_SCREEN } = await vi.importActual<{ PRAYER_SCREEN: boolean }>("@/lib/prayers/screen");
-    expect(PRAYER_SCREEN).toBe(false);
+  it("is on, and only a build that says 0 has the page of 121", async () => {
+    const said = async (value: string | undefined) => {
+      vi.stubEnv("NEXT_PUBLIC_PRAYER_SCREEN", value);
+      vi.resetModules();
+      return (await vi.importActual<{ PRAYER_SCREEN: boolean }>("@/lib/prayers/screen")).PRAYER_SCREEN;
+    };
+    try {
+      expect(await said(undefined)).toBe(true);
+      expect(await said("")).toBe(true);
+      expect(await said("1")).toBe(true);
+      expect(await said("0")).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   it("off, nothing of the screen is drawn", () => {
@@ -246,13 +258,36 @@ describe("the ways out of it", () => {
       expect(openHere()).toBeNull();
     });
 
-    it("remembers the prayer the reader went on from, to the guide on bowing", () => {
-      browser("/prayers/hours");
-      prayerLeft("trisagion");
+    it("remembers the line the reader is at, and where it stands, for the way back from any other page (find 23)", () => {
+      const b = browser("/prayers/hours");
+      const at = { step: "trisagion", line: 2, top: 379 };
+      prayerAt("/prayers/hours/first-hour", at);
       expect(openHere()).toBeNull();
       prayerOpened("/prayers/hours/first-hour");
-      prayerLeft("trisagion");
-      expect(openHere()).toEqual({ href: "/prayers/hours/first-hour", own: true, step: "trisagion" });
+      prayerAt("/prayers/hours/first-hour", at);
+      expect(openHere()).toEqual({ href: "/prayers/hours/first-hour", own: true, ...at });
+      // Only the open prayer's own, and at its beginning again there is nothing to remember.
+      prayerAt("/prayers/morning", { step: "creed", line: 0, top: 10 });
+      expect(openHere()).toMatchObject(at);
+      prayerAt("/prayers/hours/first-hour", {});
+      expect(openHere()).toEqual({ href: "/prayers/hours/first-hour", own: true });
+      expect(b.entries).toHaveLength(2);
+    });
+
+    it("keeps no place beyond that: a prayer closed and begun again begins", () => {
+      browser("/prayers/today");
+      prayerOpened("/prayers/morning");
+      prayerAt("/prayers/morning", { step: "creed", line: 3, top: 379 });
+      prayerClosed();
+      expect(openHere()).toBeNull();
+      prayerOpened("/prayers/morning");
+      expect(openHere()).toEqual({ href: "/prayers/morning", own: true });
+    });
+
+    it("is said as the words come to rest, never while they move, and asks no mark that motion off does not have", () => {
+      const screen = read("components/prayers/screen/PrayerScreen.tsx");
+      expect(screen).toMatch(/scroll\.onScroll\(\(\) => \{\n\s+window\.clearTimeout\(rest\);\n\s+rest = window\.setTimeout\(keepPlace, REST_MS\);\n\s+\}\)/);
+      expect(screen.slice(screen.indexOf("const keepPlace"), screen.indexOf("[href, band]"))).not.toContain("data-lit");
     });
   });
 });

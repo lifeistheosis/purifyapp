@@ -203,11 +203,11 @@ describe("a Begin on another page", () => {
 });
 
 describe("a prayer over Today is that prayer still", () => {
-  const drawn = (how: "waits" | "open" | "its page") => {
+  const drawn = (how: "waits" | "open" | "its page", id = "creed", step?: string) => {
     at.on = true;
-    const value = how === "its page" ? null : { href: "/prayers/creed" };
-    const asked = how === "open" ? { step: undefined, still: false, n: 1 } : null;
-    return inApp(h(PrayerOver, { value } as never, h(PrayerAsked, { value: asked } as never, h(PrayerRuleReader, { rule: libraryRule("creed", "en") as Rule, ruleHref: "/prayers/creed", titleKey: "prayers.rule.creed.title" } as never) as never) as never));
+    const value = how === "its page" ? null : { href: `/prayers/${id}` };
+    const asked = how === "open" ? { at: { step }, still: false, n: 1 } : null;
+    return inApp(h(PrayerOver, { value } as never, h(PrayerAsked, { value: asked } as never, h(PrayerRuleReader, { rule: libraryRule(id, "en") as Rule, ruleHref: `/prayers/${id}`, titleKey: `prayers.rule.${id}.title` } as never) as never) as never));
   };
 
   it("is the screen alone: no head of the page, no Begin, and every word", () => {
@@ -216,6 +216,28 @@ describe("a prayer over Today is that prayer still", () => {
     expect(html).not.toContain("data-prayer-still");
     expect(html).not.toMatch(/>Begin</);
     expect(wordsOf(html.split('data-prayer-screen=""')[1])).toBe(wordsOf(drawn("its page").split('data-prayer-screen=""')[1]));
+  });
+
+  it("waits with its first prayers alone, so Today carries little of it, and the rest are drawn once it stands", () => {
+    const steps = (html: string) => [...html.matchAll(/<section id="([^"]+)" data-step/g)].map((m) => m[1]);
+    const whole = steps(drawn("its page", "morning"));
+    const waits = drawn("waits", "morning");
+    expect(steps(waits)).toEqual(whole.slice(0, 2));
+    expect(waits).not.toContain("data-screen-end");
+    // Opened at a prayer further down (Saved, a quote kept), every word above it is there at once.
+    const named = drawn("open", "morning", whole[9]);
+    expect(steps(named)).toEqual(whole);
+    expect(named).toContain("data-screen-end");
+    const screen = read("components/prayers/screen/PrayerScreen.tsx");
+    expect(screen).toMatch(/onUp: \(\) => \{\s+setSettled\(true\);\s+startTransition\(\(\) => setSome\(null\)\);/);
+    // Drawn asleep, and woken when the device has a moment, or by the tap itself.
+    expect(waits).toContain('data-asleep=""');
+    expect(drawn("its page", "morning")).not.toContain("data-asleep");
+    expect(read("app/globals.css")).toMatch(/\.prayer-screen\[data-asleep\] \{\s+content-visibility: hidden;/);
+    expect(screen).toMatch(/requestIdleCallback\(wake/);
+    expect(screen).toMatch(/removeAttribute\("data-asleep"\);\s+setAwake\(true\);\s+if \(step \|\| !lead\.current\?\.style\.height\) toStart\(\);/);
+    // The list is the reader's own, so drawing the screen anew draws no prayer again.
+    expect(screen).toContain("prayers: ReactNode[];");
   });
 
   it("is laid out before the tap, closed, and nothing is said of it until it is asked for", () => {
@@ -269,8 +291,8 @@ describe("a line held in the prayer (the checker's find 18, December 28, 2026)",
     expect(pill).toMatch(/if \(pill\.current\?\.contains\(e\.target as Node\)\) return;\s+e\.preventDefault\(\);\s+e\.stopPropagation\(\);/);
   });
 
-  it("a quote's way back is to the prayer, at its words", () => {
-    expect(pill).toContain('if (inPrayer) prayerLeft(held.current?.closest("[data-step]")?.id);');
+  it("leaves the way back from the journal to the prayer itself, which knows the line (screenHistory.ts)", () => {
+    expect(pill).not.toContain("screenHistory");
   });
 });
 

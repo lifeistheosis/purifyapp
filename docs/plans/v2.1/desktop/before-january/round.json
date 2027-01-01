@@ -1,0 +1,11 @@
+{
+  "what": "The website's last push before January 1: the prayer's own screen (Begin opens it), 2.1's note with its two new lines, the last two soft lights off, faces in Today's circle, the letter of January 1 with its pictures, and the card for less motion that steps aside for a prayer. Over main as it is live since December 28, 2026, 20:29 UTC. It waits for a word of its own, typed in the Overseer's chat.",
+  "base": "53d40055c84ccf773f9591a20400e6903c34fb9d",
+  "of": [
+    "commit d59a14d04b32736a636f8d2aee2f70ae819a3bb0",
+    "docs/plans/v2.1/desktop/walk-mends/dates.patch",
+    "docs/plans/v2.1/email-pictures/letter.patch",
+    "docs/plans/v2.1/desktop/motion-notice.patch",
+    "docs/plans/v2.1/desktop/before-january/one-word.patch"
+  ]
+}

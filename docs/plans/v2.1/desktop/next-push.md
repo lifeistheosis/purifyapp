@@ -1,32 +1,32 @@
 # The website's next push
 
-What is ready for `main`, so that it can go up at one typed "put it live" from Edgar in the Overseer's chat, and only after a fresh checker's yes on that very tree. The last push was December 28, 01:20 UTC (`front-page/live.md`).
+**The last one:** December 28, 2026, 20:19 UTC, `dc16f3d95`, the mends of Edgar's walk (`walk-mends/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up.
+
+**When:** once more before January 1, since the website opens 2.1's note that day, and before January 2 if January's fasts have their two words. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
+
+**The tree is laid** (December 29): `before-january/README.md`, with its round file, a second one with January's fasts, and what its checker is asked.
 
 ## What it carries
 
-The mends of his walk of Android 121. They were made for the apps, and the website shares the code:
+| What | From | Waits for |
+|---|---|---|
+| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note has its two lines ("Yes, both lines", 01:26 UTC, December 29) | the branch, from `cf865fc7c` on | the website's own checker |
+| **2.1's note and the one word of the January 1 message** | `before-january/one-word.patch` (why: `../december-29.md`, step 5) | his yes to the word, asked with the words for both stores |
+| **The letter of January 1, its pictures, and the bell's message:** the invitation is a small line, the note's two new lines are in, the pictures are the final pair's. Live before the letter is sent, or the old one goes | `../email-pictures/letter.patch`, on the branch from `84dbcd17f` on, laid before the one word of the row above: `git apply --index docs/plans/v2.1/email-pictures/letter.patch && node scripts/drop.mjs check` | his look at the letter: `../email-pictures/letter.jpg` |
+| **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
+| Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
+| No hard line where the icon begins beside the saint's words: two days of the year on a phone and a computer, every day on a tablet | `1d66da0db` | nothing |
+| In a browser that asks for less motion, the card that says so no longer lies over a prayer: it is not drawn on a prayer's still page, nor while a prayer's own screen is open (begun from Today, it lay over the words), and comes on the next page, until it is answered | `motion-notice.patch` beside this page, held off the branch until 2.1 is with the stores. It lies on `af89e2bbc`: `git apply --index docs/plans/v2.1/desktop/motion-notice.patch && npx vitest run lib/ui/__tests__/motionNoticeWaits.test.ts lib/ui/__tests__/cheapHas.test.ts` | nothing |
+| The light behind the saint's words, and in the Calendar's square of today, off | `../with-everything/saint-band-light.png` | nothing: "Take both off", 01:33 UTC, December 29 |
 
-- pulled sheets follow the finger (note 78); the next chapter opens past the end of a page (note 80); a council's end;
-- sharper pictures (note 82), with their new names;
-- the checker's finds (`../gate-122.md`): sliders in a sheet, a saint's card, a verse between two lines, Back in a council's document and in a Father's work;
-- **what a look's picture hides at a phone's foot**: a chant's player, the plans on the page that sells Plus, the shop's messages (mended in `ba5b8fc83`, `../with-everything/low-and-ends.md`). Seen on the live website, December 28, 10:58 UTC, at 390 wide with 2026 Christmas on: on `/chants/agni-parthene` no Play is to be seen, only the holly;
-- with no connection: words on Orders instead of a raw error, and a tall picture in Orthodox History keeps its place (`97050be13`, `../with-everything/no-network.md`);
-- **a prayer kept from one of the four Hours, from Compline or from the Akathist opens from Saved** (`2a9c6c43f`): until then the live website answers 404 there;
-- the prayer's own screen (notes 83 and 84): he picked C on December 28; it goes up if it is proven by then.
-
-What does not change on the website: the bottom bar and its icons are the apps' alone.
-
-## What must go together
-
-The icons' new names and `app/(app)/saints/icons/[file]/route.ts`, which sends the old names on. Never one without the other: emails and shared pages ask for the old names.
-
-## Tried on December 28, 10:58 UTC
-
-The branch at `59c95f5b4` and `main` at `d59a14d04` join with no conflict (tree `9bd92400`). `node scripts/apps-compat.mjs --web <tree>`: nothing that 1.9 and 2.0 stream is missing or changed. 57 pictures go from `public/`, and no line of the joined code asks for one of them. To be done again on the tree that goes up.
+The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`).
 
 ## Before it goes up
 
-1. The app's code stands still: his walk is done, the gate's last run is read.
-2. The tree, whole, with `scripts/overseer/prove.mjs`; its checker looks at it in a phone's browser and on a computer, on Dark, Light and 2026 Christmas.
-3. January's fasts go in with it if his priest's word and his own yes are there; it does not wait for them. They must be live before January 2.
-4. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
+1. The app's code stands still: the last pair of builds is made, or its commit is named.
+2. The tree over the live `main` by a round file, `walk-mends/round.json` as the pattern, proved whole with `scripts/overseer/prove.mjs`.
+3. A fresh checker on that very tree, on a computer and in a phone's browser, on Dark, Light and 2026 Christmas: the prayer's own screen first, with a keyboard and a mouse.
+
+## What must go together
+
+An icon's new name and `app/(app)/saints/icons/[file]/route.ts`, which sends the old one on. Never one without the other: letters and shared pages ask for the old names.

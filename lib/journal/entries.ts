@@ -3,6 +3,8 @@
 import { countJournalPageWritten } from "@/lib/analytics/featureCount";
 import { useSyncExternalStore } from "react";
 
+import { MAX_BODY } from "./page";
+
 /**
  * The journal's own entries (1.7, the owner's note 23: "the journal feels
  * thin and not made for phones").
@@ -63,8 +65,7 @@ export type JournalDraft = {
 export const JOURNAL_KEY = "purify:journal";
 const DRAFT_KEY = "purify:journal.draft";
 export const JOURNAL_EVENT = "purify:journal";
-/** The longest entry, the same as the server's check. */
-export const MAX_BODY = 20_000;
+export { MAX_BODY };
 
 export function isJournalKind(v: unknown): v is JournalKind {
   return v === "reflection" || v === "prayer" || v === "question";

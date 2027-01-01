@@ -16,6 +16,9 @@ vi.mock("@/lib/admin/dayCounts.server", () => ({
     })),
 }));
 
+import { OPENS_AT } from "@/lib/whatsNew/opens";
+import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
+
 import { openedTitle, readBriefFigures, saleLines, topOpened } from "../briefFigures";
 import { spanFor } from "../ownerBrief";
 import { plannerEvidence } from "../plannerEvidence";
@@ -157,6 +160,34 @@ describe("the reads", () => {
     const asked = d.calls.filter((c) => readerTables.has(c.table)).map((c) => `${c.table}: ${c.columns}`);
     expect(asked.length).toBeGreaterThanOrEqual(5);
     for (const a of asked) expect(a).not.toMatch(/author|user_id|email|handle|name/);
+  });
+});
+
+describe("a release in the brief", () => {
+  // The site may carry a version in silence for days, its note accepted, before readers are told of it
+  // (lib/whatsNew/opens.ts). The brief said that it "was published" on the day he accepted the note.
+  const own = featureRelease(CURRENT_VERSION);
+  const DAY = 86_400_000;
+  const noted = (version: string, at: number) =>
+    fakeDb({ patch_notes: () => ({ data: [{ version, title: "A title", published_at: new Date(at).toISOString(), status: "published" }] }) });
+  const saidOnTheMorningAfter = async (db: unknown, at: number) =>
+    (await readBriefFigures(db as never, spanFor(new Date(Date.parse(`${new Date(at).toISOString().slice(0, 10)}T12:30:00Z`) + DAY), false))).context.map((c) => c.line);
+
+  it("is said on the day readers are told of it, and not on the day its note was accepted", async () => {
+    const accepted = OPENS_AT - 3 * DAY;
+    expect(await saidOnTheMorningAfter(noted(own, accepted), accepted)).toEqual([]);
+    const weekday = new Date(OPENS_AT).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+    expect(await saidOnTheMorningAfter(noted(own, accepted), OPENS_AT)).toEqual([`Purify ${own} opened on the website on ${weekday}.`]);
+  });
+
+  it("is said once, though its note was accepted on that day or after it", async () => {
+    expect(await saidOnTheMorningAfter(noted(own, OPENS_AT + 3_600_000), OPENS_AT)).toHaveLength(1);
+    expect(await saidOnTheMorningAfter(noted(own, OPENS_AT + 2 * DAY), OPENS_AT + 2 * DAY)).toEqual([]);
+  });
+
+  it("still says a refinement of it, on the day its own note came", async () => {
+    const at = OPENS_AT + 5 * DAY;
+    expect((await saidOnTheMorningAfter(noted(`${own}.1`, at), at))[0]).toContain(`Purify ${own}.1 was published on `);
   });
 });
 

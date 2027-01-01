@@ -244,9 +244,14 @@ describe("the frame", () => {
   });
 
   it("wears the week's own card once the day is kept, as Today draws it", () => {
-    const card = "lm-card relative overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]";
-    expect(frame).toContain(card);
-    expect(flat("components/onboarding/FirstStepsNudge.tsx")).toContain(card.replace("relative overflow-hidden", "relative mb-4 overflow-hidden"));
+    // One component draws both (components/onboarding/WeekCard.tsx), so the card that opened the day closes it.
+    for (const file of ["components/onboarding/DayFrame.tsx", "components/onboarding/FirstStepsNudge.tsx"]) {
+      expect(flat(file), file).toContain('import { WeekCard } from "./WeekCard";');
+      expect(flat(file), file).toContain('state="kept"');
+      expect(flat(file), file).not.toMatch(/className="[^"]*lm-card/);
+    }
+    expect(frame).toMatch(/<WeekCard ref=\{card\} data-day-kept=""/);
+    expect(frame).toContain('action={t("catechism.backToToday")} href={todayHref()}');
   });
 });
 

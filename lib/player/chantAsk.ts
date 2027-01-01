@@ -50,7 +50,7 @@ export function shouldAsk(playing: boolean, now: Date = new Date()): boolean {
   return read(ASKED_KEY) !== localDay(now);
 }
 
-/** Asked: not again until tomorrow, whatever the answer. */
+/** Asked, once it has come to stand: not again until tomorrow, whatever the answer. */
 export function markAsked(now: Date = new Date()): void {
   write(ASKED_KEY, localDay(now));
 }
@@ -62,16 +62,23 @@ export function markAsked(now: Date = new Date()): void {
  * gone, or the reader answered first by opening the picker themselves. Until
  * 2026-10-17 the picker did not call it off, so a reader who tapped Chant in
  * the first moment had the question rise over the picker they had just
- * opened (the export walk, section 39).
+ * opened (the export walk, section 39). The question that comes says so
+ * itself (markAsked): one that has no room does not come, and is not spent.
  */
 export function chantAskLater(afterMs: number, playing: () => boolean, ask: () => void): () => void {
   const id = setTimeout(() => {
-    if (!shouldAsk(playing())) return;
-    markAsked();
-    ask();
+    if (shouldAsk(playing())) ask();
   }, afterMs);
   return () => clearTimeout(id);
 }
+
+/** The air between the question's card and a button: nearer than this, and it counts as lying over it. */
+const AIR_PX = 8;
+
+type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+export const liesOver = (card: Box, button: Box): boolean =>
+  Math.max(card.left, button.left) - Math.min(card.right, button.right) < AIR_PX &&
+  Math.max(card.top, button.top) - Math.min(card.bottom, button.bottom) < AIR_PX;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

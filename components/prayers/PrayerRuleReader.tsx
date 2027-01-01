@@ -371,27 +371,23 @@ export function PrayerRuleReader({
       notInYourLanguage={locale !== "en" && locale !== contentLocale}
     />
   );
-  const words = (
-    <div className="mt-1">
-      {rule.prayers.map((p, i) => (
-        <Fragment key={p.id}>
-          {i === commemorationAt ? commemorationStep : null}
-          {/* The reader's own "Those I pray for" is drawn as the step above. */}
-          {ownStep && i === placement.index ? null : (
-            <PrayerStep
-              ruleId={rule.id}
-              // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
-              prayer={withDepartedNames(p, departed.map((n) => n.name))}
-              title={stepTitle(p)}
-              contentLang={contentLocale}
-              bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
-            />
-          )}
-        </Fragment>
-      ))}
-      {commemorationAt === rule.prayers.length ? commemorationStep : null}
-    </div>
-  );
+  const prayers = rule.prayers.map((p, i) => (
+    <Fragment key={p.id}>
+      {i === commemorationAt ? commemorationStep : null}
+      {/* The reader's own "Those I pray for" is drawn as the step above. */}
+      {ownStep && i === placement.index ? null : (
+        <PrayerStep
+          ruleId={rule.id}
+          // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
+          prayer={withDepartedNames(p, departed.map((n) => n.name))}
+          title={stepTitle(p)}
+          contentLang={contentLocale}
+          bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}
+        />
+      )}
+    </Fragment>
+  ));
+  if (commemorationAt === rule.prayers.length) prayers.push(<Fragment key={COMMEMORATION_ID}>{commemorationStep}</Fragment>);
   const wallLeft = commemorationDone && wall.length > 0 ? t("prayers.wall.left") : null;
   const sourceRows = sources.map((s) => (
     <li key={`${s.from ?? ""}|${s.source}`} className="font-sans text-caption leading-[1.6]">
@@ -456,10 +452,9 @@ export function PrayerRuleReader({
           onPassed={passed}
           icon={serviceHeadArt(artId ?? rule.id)}
           end={{ complete: allDone, wallLeft, sources: sources.length ? sourceRows : null }}
-        >
-          {afterHead}
-          {words}
-        </PrayerScreen>
+          before={afterHead}
+          prayers={prayers}
+        />
       </>
     );
   }
@@ -478,7 +473,7 @@ export function PrayerRuleReader({
         {head}
         {afterHead}
 
-        {words}
+        <div className="mt-1">{prayers}</div>
         {end}
       </article>
     </>

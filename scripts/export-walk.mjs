@@ -947,8 +947,9 @@ await section(13, async () => {
   console.log("\n13. With no signal");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, "onLine", { configurable: true, get: () => false }));
-  const reads = async (to, words) => {
+  const reads = async (to, words, first = async () => {}) => {
     await go(page, to);
+    await first();
     await page
       .waitForFunction((w) => w.every((x) => document.body.innerText.toLowerCase().includes(x.toLowerCase())), words, { timeout: 20000 })
       .catch(() => {});
@@ -962,7 +963,8 @@ await section(13, async () => {
   // kind; "Today's Readings" is only said on a day with none.
   const today = await reads("/", ["Verse of the Day", "The Church today", "Gospel"]);
   must(has(today, ["Verse of the Day", "The Church today", "Gospel"]), "Today draws its verse and its readings");
-  const rule = await reads("/prayers/morning/", ["In the name of the Father"]);
+  // A prayer's words are read where a reader reads them: in its own screen, at Begin (2.1).
+  const rule = await reads("/prayers/morning/", ["In the name of the Father"], () => beginPrayer(page));
   must(has(rule, ["In the name of the Father"]), "the Morning Rule opens with its prayers");
   const chapter = await reads("/bible/john/1/", ["In the beginning was the Word"]);
   must(has(chapter, ["In the beginning was the Word"]), "a chapter of the Bible opens");
@@ -5316,8 +5318,9 @@ await section(39, async () => {
     await page.waitForTimeout(800);
     clean(`${size.width}px, the Hours`, await screen(page), await page.evaluate(sticksOut));
     const hours = await page.evaluate(() => ({
-      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")),
-      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.textContent ?? "").trim()),
+      // The lit Hour's Begin is a link of its own where the prayer has its own screen: the same row still.
+      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")).filter((href) => !href.includes("#")),
+      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.closest("li")?.textContent ?? "").trim()),
       sharp: [...document.querySelectorAll('[data-route-content] ol img[src^="/icons/prayer/"]')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).length,
     }));
     must(hours.rows.length === 5 && hours.sharp === 5, `${size.width}px: the five Hours, each with its icon sharp at the phone's pixels (${hours.rows.length} rows, ${hours.sharp} sharp icons)`);
@@ -12989,8 +12992,8 @@ await section(90, async () => {
     await page.waitForTimeout(700);
     await page.evaluate(() => localStorage.removeItem("purify:bible:john:1:5"));
   }
-  // A prayer's page is one still screen where the prayer has its own, so a lesson is read in its place.
-  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], [PRAYER_SCREEN ? "/prayers/learning/what-is-prayer/" : "/prayers/morning/", "data-bars-away"]]) {
+  // A prayer's page is one still screen where the prayer has its own, so the guide on bowing is read in its place.
+  for (const [where, attr] of [["/bible/john/1/", "data-reader-away"], [PRAYER_SCREEN ? "/prayers/bows/" : "/prayers/morning/", "data-bars-away"]]) {
     await go(page, where);
     await page.waitForTimeout(1500);
     const away = () => page.evaluate((a) => document.body.hasAttribute(a), attr);
@@ -13104,7 +13107,7 @@ await section(92, async () => {
   };
   await go(page, "/");
   await page.waitForFunction(() => !!document.querySelector("#today-first a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
-  // Today stands still, and the prayer is laid out over it, unseen.
+  // Today stands still, and the prayer waits over it, unseen.
   await page.waitForTimeout(3500);
   const begin = page.locator("#today-first a[data-pray-hour]").first();
   if (!PRAYER_SCREEN) {
@@ -13116,6 +13119,8 @@ await section(92, async () => {
     await ctx.close();
     return;
   }
+  const drawn = () => page.evaluate(() => { const s = document.querySelector("[data-prayer-screen]"); return { prayers: s?.querySelectorAll("[data-step]").length ?? 0, end: Boolean(s?.querySelector("[data-screen-end]")), fills: s ? s.querySelector("[data-prayer-reader]").getBoundingClientRect().bottom >= innerHeight : false }; });
+  const before = await drawn();
   await page.evaluate(() => window.scrollTo({ top: 40, behavior: "instant" }));
   await page.waitForTimeout(400);
   await tap(begin);
@@ -13124,6 +13129,8 @@ await section(92, async () => {
   must(over.open && over.path === "/" && over.screens === 1, `Begin on Today opens the prayer over Today (${over.path}${over.hash}, ${over.screens} screen)`);
   must(over.begins === 0 && over.at >= 40 && over.at <= 56, `with no second Begin, its first line lit in the middle (${over.begins} Begin, ${over.step} at ${over.at}% of the height)`);
   must(over.ground === "rgb(0, 0, 0)" && over.drawn === 0 && over.tabs === 0, `pure black, no picture and no tab bar in it (${over.ground}, ${over.drawn} pictures, ${over.tabs} bars)`);
+  const whole = await page.waitForFunction(() => Boolean(document.querySelector("[data-prayer-screen] [data-screen-end]")), null, { timeout: 5000 }).then(drawn, () => null);
+  must(!before.end && before.fills && whole?.prayers > before.prayers, `over Today only its first prayers wait, to the foot of the screen, and the rest come once it stands (${before.prayers}, then ${whole?.prayers} and its end)`);
   await page.screenshot({ path: path.join(SHOTS, "prayer-screen-today.png") });
   for (const roll of [0, 4, 8]) {
     if (!(await state()).open) { await tap(begin); await prayerStands(page); }
@@ -13160,6 +13167,108 @@ await section(92, async () => {
   must(creed.open && creed.step === "creed" && creed.at >= 38 && creed.at <= 58 && creed.hash === "", `an address that names a prayer opens it there: Saved, learning by heart, a quote kept (${creed.step} at ${creed.at}%${creed.hash ? `, still ${creed.hash}` : ""})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
+
+  // Down a prayer and on to another page, by anything that leads there (the chant's name in the player, a notification), and
+  // Back: the same line in the same place, and Begin after it begins (the checker's find 23, December 28, 2026).
+  for (const [how, set, letters] of [["with motion on", { "purify.motion": "on" }], ["with motion off", { "purify.motion": "off" }], ["with larger letters", { "purify.motion": "on" }, "21px"]]) {
+    const back = await open({ width: 434, height: 964, phone: true, set: { ...set, "purify:chant.ask": "off" } });
+    const place = () =>
+      back.page.evaluate(() => {
+        const s = document.querySelector("[data-prayer-screen][data-open]");
+        const room = s?.querySelector("[data-prayer-screen-body]");
+        if (!room) return { open: false };
+        const lines = [...s.querySelectorAll("[data-step] [data-line]")];
+        const tops = lines.map((l) => Math.round(l.getBoundingClientRect().top - room.getBoundingClientRect().top));
+        const i = Math.max(0, tops.findLastIndex((t) => t <= room.clientHeight / 2));
+        return { open: s.getAttribute("role") === "dialog", y: Math.round(room.scrollTop), line: i, top: tops[i], says: lines[i].textContent.trim().slice(0, 24) };
+      });
+    const larger = () => (letters ? back.page.evaluate((size) => { document.documentElement.style.fontSize = size; }, letters) : null);
+    const leave = async (go, to) => {
+      await go();
+      await back.page.waitForFunction((to) => location.pathname.startsWith(to) && !document.querySelector("[data-prayer-screen][data-open]"), to, { timeout: 15000 }).catch(() => {});
+      await back.page.waitForTimeout(800);
+      await back.page.goBack();
+      await prayerStands(back.page);
+      await back.page.waitForTimeout(900);
+    };
+    for (const [where, address, door] of [["on its own page", "/prayers/evening/", `${PRAYER_HEAD} [data-service-actions] > button`], ["over Today", "/", "#today-first a[data-pray-hour]"]]) {
+      await go(back.page, address);
+      await back.page.waitForSelector(door, { timeout: 20000 }).catch(() => {});
+      await larger();
+      await back.page.waitForTimeout(address === "/" ? 3500 : 1200);
+      await tap(back.page.locator(door).first());
+      await prayerStands(back.page);
+      const start = await place();
+      await back.page.waitForFunction(() => Boolean(document.querySelector("[data-prayer-screen] [data-screen-end]")), null, { timeout: 5000 }).catch(() => {});
+      await back.page.evaluate(() => { const r = document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]"); r.scrollTop = Math.min(1500, (r.scrollHeight - r.clientHeight) * 0.6); });
+      await back.page.waitForTimeout(900);
+      const was = await place();
+      await leave(() => back.page.evaluate(() => window.next.router.push("/calendar/")), "/calendar");
+      const now = await place();
+      must(was.y > 300 && now.open && now.line === was.line && Math.abs(now.top - was.top) <= 2, `${how}, ${where}: another page and Back, and the reader is at their line ("${was.says}" at ${was.top} px, then ${now.open ? `"${now.says}" at ${now.top} px` : "closed"})`);
+      await back.page.keyboard.press("Escape");
+      await back.page.waitForTimeout(1200);
+      await tap(back.page.locator(door).first());
+      await prayerStands(back.page);
+      const again = await place();
+      must(again.open && Math.abs(again.y - start.y) <= 1, `${how}, ${where}: closed and begun again, it begins (${again.y} px down)`);
+    }
+    // The guide on bows, tapped before the words have come to rest.
+    await go(back.page, "/prayers/hours/first-hour/");
+    await back.page.waitForSelector(`${PRAYER_HEAD} [data-service-actions] > button`, { timeout: 20000 }).catch(() => {});
+    await larger();
+    await back.page.waitForTimeout(1200);
+    await beginPrayer(back.page);
+    const guide = '[data-prayer-screen][data-open] a[href*="/prayers/bows"]';
+    await back.page.evaluate(() => { document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]").scrollTop += 60; });
+    await back.page.waitForTimeout(100);
+    const was = await place();
+    await leave(() => back.page.evaluate((sel) => document.querySelector(sel)?.click(), guide), "/prayers/bows");
+    const now = await place();
+    must(now.open && now.line === was.line && Math.abs(now.top - was.top) <= 2, `${how}: from an Hour to the guide on bows and back, the same (${was.top} px, then ${now.open ? now.top : "closed"})`);
+    must(back.errors.length === 0, `${how}: no page errors${back.errors.length ? ": " + back.errors.slice(0, 2).join(" | ") : ""}`);
+    await back.ctx.close();
+  }
+
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  // The day's "Pray with chant?" on the still page (the tap walk's find, 2026-12-28): its card lay over Chant and Ambience,
+  // the control it asks about, at most phones' measure. Nearer than 8 px to a button it does not come, and the
+  // day is not spent (at his phone's measure the two outlines touched); where it has room it comes as before. Looked at every
+  // tenth of a second, so a card that only flashes is seen too.
+  for (const [width, height, comes, letters] of [[360, 640], [375, 667], [390, 844, false], [402, 874, false], [434, 964, false], [434, 964, false, "21px"], [480, 1040, true], [820, 1180, true], [1024, 768]]) {
+    const where = `${width} by ${height}${letters ? ", larger letters" : ""}`;
+    const ask = await open({ width, height, phone: true, set: { "purify.motion": "on" } });
+    const insets = await ask.ctx.newCDPSession(ask.page);
+    await insets.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 46, topMax: 46, bottom: 24, bottomMax: 24, left: 0, leftMax: 0, right: 0, rightMax: 0 } }).catch(() => {});
+    if (letters) await ask.ctx.addInitScript((size) => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("font-size", size, "important")), letters);
+    await go(ask.page, "/prayers/morning/");
+    await ask.page.waitForSelector(`${PRAYER_HEAD} [data-service-actions] > button`, { timeout: 20000 }).catch(() => {});
+    const seen = await ask.page.evaluate(async ([name, head]) => {
+      const out = { came: false, over: new Set(), spent: null, controls: 0 };
+      for (let i = 0; i < 35; i++) {
+        const card = [...document.querySelectorAll("[role=dialog]")].find((d) => d.getAttribute("aria-label") === name);
+        const controls = [...document.querySelectorAll(`${head} :is(a[href], button)`)].filter((b) => !card?.contains(b) && b.getClientRects().length && getComputedStyle(b).visibility !== "hidden");
+        out.controls = controls.length;
+        if (card) {
+          out.came = true;
+          for (const b of controls) {
+            const r = b.getBoundingClientRect();
+            const c = card.getBoundingClientRect();
+            const on = Math.max(c.left, r.left) - Math.min(c.right, r.right) < 8 && Math.max(c.top, r.top) - Math.min(c.bottom, r.bottom) < 8;
+            if (on || card.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) out.over.add(b.getAttribute("aria-label") || b.textContent.trim());
+          }
+        }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return { ...out, over: [...out.over], spent: localStorage.getItem("purify:chant.asked") };
+    }, [en["chant.ask.title"], PRAYER_HEAD]);
+    must(
+      seen.controls >= 3 && seen.over.length === 0 && Boolean(seen.spent) === seen.came && (comes === undefined || seen.came === comes),
+      `${where}: the day's question ${seen.came ? "comes" : "does not come"}, on or against ${seen.over.length ? seen.over.join(", ") : "none of the page's controls"}, and the day is ${seen.spent ? "spent" : "not spent"}`,
+    );
+    must(ask.errors.length === 0, `${where}: no page errors${ask.errors.length ? ": " + ask.errors.slice(0, 2).join(" | ") : ""}`);
+    await ask.ctx.close();
+  }
 });
 
 await browser.close();

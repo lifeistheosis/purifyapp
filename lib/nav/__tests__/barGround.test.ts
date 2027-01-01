@@ -412,8 +412,8 @@ describe("the bar that wears it", () => {
     expect(rules("[data-bar-ground]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual([
       "[data-bar-ground] { opacity: var(--bar-cover, 0); }",
       "html:has(.mist-hero, .eikon-veil-in) [data-bar-ground], " +
-        // Today's lies under it but in Light, whose bar is light, and under a new reader's card.
-        'html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.tf-week > [data-week-slot="asks"])) [data-bar-ground] { opacity: var(--bar-in, 0); }',
+        // Today's lies under it but in Light, whose bar is light. A new reader's card changes nothing: it stands under the picture.
+        'html:not([data-reading-mode="parchment"]):has(.tf) [data-bar-ground] { opacity: var(--bar-in, 0); }',
     ]);
     expect(rules("[data-bar-line]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual(["[data-bar-line] { opacity: var(--bar-in, 0); }"]);
     expect(code("components/marketing/front/FrontOpening.tsx")).toContain('className="mist-hero"');
@@ -427,7 +427,7 @@ describe("the bar that wears it", () => {
     expect(blur.map(([s, b]) => [s, b.match(/(-webkit-)?backdrop-filter:[^;]*/g)])).toEqual([
       [
         "html:not(:has(.mist-hero, .eikon-veil-in, .tf)) [data-appnav][data-bar-covers], " +
-          'html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-appnav][data-bar-covers]', [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
+          'html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers]', [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
     ]);
     // Nothing of it moves by itself: the page and the driver say where it stands.
     expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);

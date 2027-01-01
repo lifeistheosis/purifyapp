@@ -214,6 +214,8 @@ An error refuses the drop. A warning is for a person to read.
   What the owner then writes in the composer is his own: there digits,
   exclamation marks and emoji are allowed (his word, 2026-12-08; the same
   file, "What the owner writes by hand"), and the send route holds it to that.
+  It goes to Update alerts, the readers who turned them on, and never to
+  everyone (`lib/push/audience.ts`).
 - **D2.4 The release email says the same.** Its points are written in
   `lib/whatsNew/releaseEmail.ts`, where the send route reads them. The drop
   does not copy them: it holds every point marked `email` to that file, word

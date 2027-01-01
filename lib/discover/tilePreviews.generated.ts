@@ -10,6 +10,7 @@ export const TILE_PREVIEWS: Readonly<Record<string, { src: string; of: string }>
   "/art/plus.v2.webp": { src: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAQCdASoQAAkAAsBMJaQAAgR3wQAA/vijsW7Da7UqRZ9IRCei6aIgB/01jybTVrAuOPhnn+gAAA==", of: "3646c9972d0d" },
   "/art/quiet.webp": { src: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAwAAsBMJaQAAucRJmSAAAD+8R96Kt9oawbgV4ct46IIClI5Cxl09/O+XOGQJ8xfICeCuu3Fnwa/hBtH9Ep39YAAAA==", of: "4bbbbd8f7835" },
   "/art/reading.v2.webp": { src: "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQAAkAAsBMJaQAAudlhBwcAP767NmiX5hk+lX8T2RPmp4w3tE1igToaFwSQAAA", of: "dbafb3f1cab6" },
+  "/art/rule.v2.webp": { src: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABwAQCdASoQAAwAAsBMJaQAAkbQAAD++nNh5v4mHzq15YOU7waa5Cw5SVZLo4D3TOqcboxkQAA=", of: "151456c759b1" },
   "/art/rule.webp": { src: "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAQCdASoQAAwAAsBMJaQAAkbQAAD++nNwy9ZPuSatfVrywcp3g01yEzcsfi1I0v5EJdkgZG9WAAAA", of: "99c74d496e6e" },
   "/art/saints.v2.webp": { src: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoQAAkAAsBMJaQAAubh0cwAAP7Q//O87EW/TuVRMaH9Rflee7Os6nhCMsqzvD7ONdAAAA==", of: "eff8fbc51c87" },
   "/art/shop.v2.webp": { src: "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAwAAsBMJaQAAud/oyAAAP767uZjnfUoQwTtNjiaXSnC+s81yeZ1Hd0KI+Fz6/NPS8CD91joUwAA", of: "50cb456dfc9c" },

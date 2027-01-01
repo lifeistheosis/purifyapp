@@ -46,9 +46,8 @@ describe("Christ's face stands clear of the bar's buttons on Pascha and the Dorm
     expect(CSS).toContain('.tf[data-part="feast"] .tf-pic { container-type: size;');
   });
 
-  it("under the bar, under the fade that the week's card brings, and near the top in Light", () => {
+  it("under the bar, and near the top in Light", () => {
     expect(CSS).toMatch(/\.tf \{[^}]*--halo: var\(--under\);/);
-    expect(CSS).toMatch(/:not\(\[data-week-slot=""\]\)\)\) \+ \.tf \{ --under: 0px; --halo: 20cqh; \}/);
     expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.tf \{ --under: 0px; --halo: 6cqh; \}/);
   });
 });
@@ -59,11 +58,41 @@ describe("on a tablet in the apps, Today has one edge", () => {
     expect(read("components/today/TodayMobileV3.tsx")).toContain("px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]");
   });
 
-  it("the first screen's words and the week's card begin on it", () => {
+  it("the first screen's words begin on it", () => {
     expect(CSS).toContain(".tf[data-app] { --edge: max(1.25rem, 50% - 360px); }");
     expect(CSS).toContain(".tf[data-app] { --edge: calc(50% - 420px); }");
-    expect(CSS).toContain(".tf-week:has(+ .tf[data-app]) { padding-inline: max(1.25rem, 50% - 360px); }");
-    expect(CSS).toContain(".tf-week:has(+ .tf[data-app]) { max-width: none; margin-inline: 0; padding-inline: calc(50% - 420px); }");
+  });
+});
+
+// His word of December 29, 2026: "don't put the starting card above our image, keep this design and all of the cards under".
+describe("the first screen stands first and whole every day", () => {
+  const app = read("components/today/TodayMobileV3.tsx").replace(/\{?\/\*[\s\S]*?\*\/\}?/g, "");
+  const web = read("components/prayers/PrayersTodayClient.tsx");
+  const drawn = web.slice(web.indexOf("return (")).replace(/\{?\/\*[\s\S]*?\*\/\}?/g, "");
+
+  it("in the apps it is the first thing under the bar, and every card of the page comes after it", () => {
+    expect(app).toMatch(/<MobileHeader titleKey="nav\.today" \/>\s*<FirstScreen app \/>/);
+    const parts = [...app.slice(app.indexOf("<FirstScreen app")).matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]);
+    // The week's card is the first of them, before the evening's streak and the verse of the day.
+    expect(parts.slice(0, 3)).toEqual(["FirstScreen", "FirstStepsNudge", "StreakAtRisk"]);
+    expect(parts.indexOf("VerseOfDayCard")).toBeGreaterThan(1);
+  });
+
+  it("on the website it is the first thing of the page, and the week's place is the first under it", () => {
+    expect(drawn).toMatch(/style=\{toneStyle\}>\s*\{first\}\s*<div/);
+    expect(drawn.match(/<[A-Z]\w+/g)?.slice(0, 3)).toEqual(["<WeekOnToday", "<TodayMasthead", "<StreakAtRisk"]);
+  });
+
+  it("no card changes its picture or the bars over it", () => {
+    expect(CSS).not.toMatch(/week/);
+    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const both = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]).filter((s) => /\.tf\b/.test(s));
+    expect(both.length).toBeGreaterThanOrEqual(5);
+    expect(both.filter((s) => /week/.test(s))).toEqual([]);
+  });
+
+  it("closed, the card folds away and what follows glides up, as every card there does", () => {
+    expect(read("components/onboarding/WeekCard.tsx")).toContain("onClick={(e) => movePage(onClose, { grows: [e.currentTarget.parentElement] })}");
   });
 });
 
@@ -76,8 +105,6 @@ describe("the saint's face on Today travels into his page", () => {
 describe("in the apps the picture gives back what the taller tab bar took", () => {
   // The bar grew from 57 to 80, and to 65 on an iPhone (his word of 2026-12-28): at 360 by 800 with three buttons it cut
   // through the readings, and at 375 by 667, the smallest iPhone, on an evening whose saint's name takes two lines.
-  const WEEK = ':is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf';
-
   it("as much as the bar grew, on Android and on an iPhone", () => {
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
     expect(css).toMatch(/:root \{ --tab-bar-full: 80px;[^}]*--tab-bar-took: 23px; \} @supports \(-webkit-touch-callout: none\) \{ :root \{[^}]*--tab-bar-took: 8px; \} \}/);
@@ -89,11 +116,6 @@ describe("in the apps the picture gives back what the taller tab bar took", () =
     expect(CSS).toContain(
       "@media (max-width: 1023.98px) { .tf[data-app] .tf-pic { height: calc(max(52svh, 20rem) - var(--tab-bar-took)); } .tf[data-app] .tf-pic img { height: max(52svh, 20rem); } }",
     );
-  });
-
-  it("with the week's card first as well, where the picture has a fade of its own to its foot", () => {
-    expect(CSS).toContain(`@media (max-width: 1023.98px) { ${WEEK}[data-app] .tf-pic { height: calc(max(34svh, 15rem) - var(--tab-bar-took)); } }`);
-    expect(CSS).toContain(`${WEEK} .tf-pic img { height: 100%;`);
   });
 
   it("and where a stubbier phone cuts a drawing before it is dark, it has the short phone's fade", () => {

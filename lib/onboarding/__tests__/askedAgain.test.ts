@@ -130,7 +130,9 @@ describe("where a reader who is back is taken", () => {
   });
 
   it("is shown the week's steps as their next step, not their first week", () => {
-    expect(card).toContain('eyebrow={again ? t("onboard.returning.nextEyebrow") : t("onboard.week.eyebrow", { n: week.index + 1 })}');
+    expect(card).toContain('eyebrow={again ? t("onboard.returning.nextEyebrow") : t("onboard.week.title")}');
+    // The count is the marks' to say; said aloud it stands in the words, and never for a reader who is back.
+    expect(card).toContain('spoken={again ? undefined : t("onboard.week.eyebrow", { n: week.index + 1 })}');
   });
 
   it("stands for a reader who has answered, in every walk and picture, by a number no version reaches", () => {

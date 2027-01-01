@@ -1,0 +1,30 @@
+diff --git a/ios/App/App/Info.plist b/ios/App/App/Info.plist
+index 5b7a86387..f1aa99887 100644
+--- a/ios/App/App/Info.plist
++++ b/ios/App/App/Info.plist
+@@ -50,16 +50,18 @@
+ 	<false/>
+ 	<key>LSRequiresIPhoneOS</key>
+ 	<true/>
+-	<!-- Load-bearing, not paperwork. CommunityClient and CreateCampaignClient
+-	     both render an image file input, and both ship in the export;
+-	     WKWebView's picker offers "Take Photo", and iOS terminates the app
+-	     the instant it reaches the camera with no purpose string. -->
++	<!-- Load-bearing, not paperwork. The profile's pictures and the reader's
++	     own photo behind a picture of words (PictureSheet) are image file
++	     inputs in the export; WKWebView's picker offers "Take Photo", and iOS
++	     terminates the app the instant it reaches the camera with no purpose
++	     string. Each sentence says what the build does: if pictures on prayer
++	     campaigns ever go into a store build, name them here in that build. -->
+ 	<key>NSCameraUsageDescription</key>
+-	<string>Purify uses the camera so you can take a photo to attach to a prayer campaign or a post.</string>
++	<string>Purify uses the camera when you take a photo for your profile, or to put behind a verse or other words you share.</string>
+ 	<key>NSPhotoLibraryUsageDescription</key>
+-	<string>Purify uses your photo library so you can attach an existing photo to a prayer campaign or a post.</string>
++	<string>Purify uses your photos when you choose one for your profile, or to put behind a verse or other words you share.</string>
+ 	<key>NSPhotoLibraryAddUsageDescription</key>
+-	<string>Purify saves an image to your photo library when you choose to save one you have shared.</string>
++	<string>Purify adds a picture to your photos when you choose to save one you made in Purify.</string>
+ 	<!-- The app icon's shortcuts: touch and hold the icon on the Home Screen
+ 	     and iOS offers these three, in this order. All a shortcut carries is
+ 	     an address, and here the type IS the address: AppDelegate hands it to

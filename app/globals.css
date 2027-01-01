@@ -2659,20 +2659,19 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
    You's Ladder; Today's first screen (2.1), but not in Light, whose bar is
-   light over a picture that is night on every palette, nor under a new
-   reader's card, where no picture lies under the bar. */
+   light over a picture that is night on every palette. */
 @media (max-width: 767.98px) {
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar],
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] > button,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > button,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] .premium-pill,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
@@ -2682,7 +2681,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar] h1,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
@@ -5377,35 +5376,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  );
 }
 
-/* The lit-lampada glow behind today's icon / cell. Tinted by --tone. */
-.lampada-glow {
- position: relative;
-}
-.lampada-glow::before {
- content: "";
- position: absolute;
- /* Was inset: -40% -40% -10% -40%, bleeding well outside the tile, under
-    filter: blur(6px), on an infinite 6.5s animation. Three problems in one
-    rule: the tile it sits in has overflow-hidden, so the bleed was clipped
-    back to a hard-edged square and the halo was never a halo; a blur filter
-    forces its own compositing layer; and the animation ran forever on the
-    one screen that already had two blended full-viewport planes.
-    Inset to the tile, no filter, no animation. The tone still reads. */
- inset: 0;
- background: radial-gradient(
- 60% 60% at 50% 45%,
- rgb(var(--tone, 183 176 163) / 0.22) 0%,
- rgb(var(--tone, 183 176 163) / 0.08) 45%,
- transparent 72%
- );
- z-index: 0;
- pointer-events: none;
-}
-.lampada-glow > * {
- position: relative;
- z-index: 1;
-}
-
 /* Hero cross entrance: a fade + slide-in from the right on first paint,
  timed to match the left-hand copy cascade. Pure CSS so it fires without
  client JS (and in background tabs).
@@ -5949,7 +5919,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
    reduced-motion rule that suppressed the first.
 
    halo-breathe drove an infinite 6.5s pulse on today's calendar tile behind a
-   blur filter; .lampada-glow is now a static tone wash, so there is nothing
+   blur filter. The tile has no light at all since 2.1, so there is nothing
    left to suppress and nothing left to pulse. .cell-halo was defined for the
    same job and never referenced by anything, in any file. */
 
@@ -6568,8 +6538,8 @@ html[data-reading-mode="black"] .lm-violet-wave {
 
 /* The calendar lays a paper grain and two faint washes, the day's colour
    and the season's, over its page. Here they would be the only lit pixels
-   of the ground, so the page stays black. Today's cell keeps its tone
-   (.lampada-glow): that is a mark, not the ground. */
+   of the ground, so the page stays black. Today's cell keeps its
+   ring in the day's tone: that is a mark, not the ground. */
 html[data-reading-mode="black"] .menaion-surface {
  background-image: none;
 }
@@ -7532,7 +7502,7 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 }
 .ob-exit { animation: ob-exit 420ms var(--ease-house) forwards; pointer-events: none; }
 
-/* The Day 1 card on Today: it rises in, and a band of light crosses it once. */
+/* The Day 1 card on Today: it rises in, once. */
 @keyframes ob-day1-in {
  from { opacity: 0; transform: translateY(14px) scale(0.985); }
  to { opacity: 1; transform: translateY(0) scale(1); }
@@ -7540,36 +7510,129 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 .ob-day1-in {
  animation: ob-day1-in 620ms var(--ease-house) 180ms backwards;
 }
-@keyframes ob-sheen {
- from { transform: translateX(-120%) skewX(-18deg); }
- to { transform: translateX(260%) skewX(-18deg); }
+/* The first week's card (components/onboarding/WeekCard.tsx; his Yes of January 1, 2027, docs/plans/v2.1/start-card/):
+   the day's picture at the side, melting into a calm, flat ground; the day's name; a quiet Begin; seven small marks. The
+   words keep to the ground's side, so none stands over anything drawn. */
+.week-card {
+ container-type: inline-size;
+ position: relative;
+ display: flex;
+ align-items: center;
+ overflow: hidden;
+ min-height: 172px;
+ border-radius: 20px;
+ background: color-mix(in srgb, var(--color-paper) 6%, var(--color-night));
+ color: var(--color-paper);
+ font-family: var(--font-sans);
+ --melt: to right;
+ --name-to: var(--week-name-to, 56cqw);
 }
-.ob-sheen::after {
- content: "";
+.week-card[data-wide] { --name-to: 62cqw; }
+[dir="rtl"] .week-card { --melt: to left; }
+.week-card[data-state="kept"] { min-height: 124px; --name-to: 58cqw; }
+/* The picture takes a share of the card, and never more than its height allows: --shape is how wide it may be for its
+   height, a little over what the widest phone gives it. A box with no such end grew wide and low on a tablet and on a
+   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. One that would have
+   its face under the card's close on a low card is drawn larger there, past the card's foot (--tall). */
+.week-card > img {
+ --shape: 1.18;
  position: absolute;
- inset: 0 auto 0 0;
- width: 40%;
- pointer-events: none;
- background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.10), transparent);
- transform: translateX(-120%) skewX(-18deg);
- animation: ob-sheen 1400ms var(--ease-house) 900ms 1 backwards;
+ inset-block: 0;
+ inset-inline-end: 0;
+ width: auto;
+ max-width: 50%;
+ /* Never taller than so many times its own width: on a card whose words take a line more, a face drawn by the height
+    alone grew past the picture's side, or into the part that fades. */
+ --room: 50cqw;
+ --most: 2.1;
+ height: max(100%, min(100% * var(--tall, 1), var(--most) * var(--room)));
+ aspect-ratio: calc(var(--shape) / var(--tall, 1));
+ object-fit: cover;
+ --held: var(--at);
+ object-position: var(--held);
+ -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1)));
+ mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1)));
 }
-/* The week's close (2.0, docs/plans/onboarding-2.0.md, 5.1 and mock-up 14):
-   on the day the seventh is kept, the first time the card is shown, a soft
-   light of the palette's own comes down into it from its top, brightens and
-   settles to half, and the sentence comes up, then tomorrow's step. 1.4 s on
-   the house curve, each part in one steady move, never a pop that settles; a
-   pool of light, never rays. Shown again, and with the app's motion reduced,
-   the card simply stands as it ends. */
+.week-card[data-wide] > img {
+ --shape: 1.54;
+ max-width: 66%;
+ -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+ mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+}
+.week-card[data-state="kept"] > img { --shape: 1.32; --tall: var(--kept-tall, 1); --room: 41cqw; max-width: 41%; opacity: 0.6; }
+@container (max-width: 280px) {
+ .week-card > img,
+ .week-card[data-state="kept"] > img { --tall: var(--small-tall, 1); --most: 2.6; --held: var(--small-at, var(--at)); }
+}
+/* Read from the right, the picture fades toward its other side: a face that stands there is held, and lit, for itself. */
+[dir="rtl"] .week-card > img { --fade: var(--rtl-fade, 1); object-position: var(--rtl-at, var(--held)); }
+/* A card wider than a phone's has room to spare: an icon says for itself how wide it may stand there (--whole). */
+@container (min-width: 440px) {
+ .week-card:not([data-wide]) > img { --shape: var(--whole); }
+}
+.week-card-words {
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ width: 56%;
+ padding-block: 20px;
+ padding-inline-start: 20px;
+}
+.week-card-line { font-size: 15px; line-height: 1.35; color: color-mix(in srgb, var(--color-paper) 66%, transparent); }
+/* 22px, and smaller only where the name's own longest word would be cut in two (--longest, its width in em). It ends where
+   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. */
+.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+.week-card-line + .week-card-title { margin-top: 5px; }
+.week-card-after { margin-top: 6px; }
+.week-card-go { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 16px; font-weight: 600; }
+.week-card-marks { display: flex; gap: 5px; margin-top: 18px; max-width: min(172px, calc(50cqw - 20px)); }
+.week-card-marks > i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 9px; background: color-mix(in srgb, var(--color-paper) 20%, transparent); }
+.week-card-marks > i[data-on]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-paper); }
+/* A day just kept: its mark fills, from the side the words begin on. At the week's end all seven fill, one after another,
+   and the sentence comes up with them. */
+@keyframes week-mark-fills {
+ from { transform: translateX(var(--unfilled, -101%)); }
+ to { transform: none; }
+}
+[dir="rtl"] .week-card-marks { --unfilled: 101%; }
+.week-card-marks > i[data-fills]::before { animation: week-mark-fills 560ms var(--ease-house) 320ms both; animation-delay: inherit; }
+.week-card-marks > i[data-fills] { animation-delay: 320ms; }
+.week-card[data-moving] .week-card-title { animation: week-close-line 770ms var(--ease-house) 280ms both; }
+.week-card[data-moving] .week-card-after { animation: week-close-line 770ms var(--ease-house) 490ms both; }
+:where([data-motion="reduce"]) .week-card-marks > i[data-fills]::before,
+:where([data-motion="reduce"]) .week-card[data-moving] :is(.week-card-title, .week-card-after) {
+ animation: none;
+}
+/* The way to put it away: a dark round of its own, so it is seen over any picture, a full 44px to a finger. */
+.week-card-x {
+ position: absolute;
+ top: 5px;
+ inset-inline-end: 5px;
+ display: grid;
+ place-items: center;
+ width: 44px;
+ height: 44px;
+ border-radius: 99px;
+ color: #fff;
+}
+.week-card-x::before { content: ""; position: absolute; inset: 5px; border-radius: inherit; background: rgb(0 0 0 / 0.42); }
+.week-card-x > svg { position: relative; }
+
 /* The first week on the website's Today (components/onboarding/WeekOnToday.tsx): on a computer the apps' card is one band
-   over the hour's prayer, as wide as it and with its corners, its words at the start and its one way on at the end. */
+   under the first screen, as wide as the page's column, its words at the start and its one way on at the end. */
 @media (min-width: 1024px) {
- [data-week-slot] > * > * { margin: 0; padding: 1.75rem 3rem; border-radius: 28px; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child { display: contents; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :first-child { order: 1; flex: 1; max-width: 46rem; margin-inline-end: auto; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :last-child { order: 3; margin: 0; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :last-child { order: 2; flex-shrink: 0; margin: 0; }
+ [data-week-slot] > * > * { margin: 0; }
+ /* The week's own card is as wide as they are. */
+ [data-week-slot] .week-card { min-height: 200px; border-radius: 28px; }
+ [data-week-slot] .week-card[data-state="kept"],
+ html[data-week-hold="k"] [data-week-slot] [data-week-unseen="week"] { min-height: 148px; }
+ [data-week-slot] .week-card-words { padding-inline-start: 3rem; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { padding: 1.75rem 3rem; border-radius: 28px; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child { display: contents; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child > :first-child { order: 1; flex: 1; max-width: 46rem; margin-inline-end: auto; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child > :last-child { order: 3; margin: 0; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :last-child { order: 2; flex-shrink: 0; margin: 0; }
 }
 /* The week's hold (lib/onboarding/weekHold.ts): the card's place before the page wakes, by an unseen card with the due one's
    own words. Without the mark on <html>, or with the real card there, nothing of it is drawn. */
@@ -7577,19 +7640,25 @@ html:not([data-week-hold]) [data-week-slot=""],
 html:not([data-week-hold]) [data-week-place],
 [data-week-on-today]:not(:empty) + [data-week-place] { display: none; }
 [data-week-place] { visibility: hidden; pointer-events: none; }
-[data-w="eyebrow"]::before { content: var(--week-eyebrow, ""); }
-[data-w="title"]::before { content: var(--week-title, ""); }
-[data-w="line"]::before { content: var(--week-line, ""); }
+:is([data-w="eyebrow"], [data-w="small"])::before { content: var(--week-eyebrow, ""); }
+:is([data-w="title"], [data-w="name"])::before { content: var(--week-title, ""); }
+:is([data-w="line"], [data-w="after"])::before { content: var(--week-line, ""); }
 [data-w="second"]::before { content: var(--week-second, ""); }
-[data-w="button"]::before { content: var(--week-button, ""); }
-html[data-week-hold="d"] [data-w="button"]::after { content: ""; width: 14px; }
+:is([data-w="button"], [data-w="go"])::before { content: var(--week-button, ""); }
 [data-w="eyebrow"] + [data-w="title"] { margin-top: 0.5rem; }
 html[data-week-hold="a"] [data-w="eyebrow"],
-html:not([style*="--week-line"]) [data-w="line"],
+html:not([style*="--week-line"]) :is([data-w="line"], [data-w="after"]),
 html:not([style*="--week-second"]) [data-w="second"],
-html[data-week-hold="k"] [data-w="foot"],
-html[data-week-hold="k"] [data-w="close"] { display: none; }
+html:not([style*="--week-eyebrow"]) [data-w="small"],
+html:not([style*="--week-button"]) [data-w="go"],
+html:is([data-week-hold="d"], [data-week-hold="k"]) [data-week-unseen="tip"],
+html:is([data-week-hold="a"], [data-week-hold="r"]) [data-week-unseen="week"] { display: none; }
+html[data-week-hold="k"] [data-week-unseen="week"] { min-height: 124px; --name-to: 58cqw; }
 html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
+/* The finish of a first Liturgy (components/today/FirstLiturgyReminder.tsx), as the week's close was first drawn (2.0,
+   docs/plans/onboarding-2.0.md, 5.1): a soft light of the palette's own comes down into the card from its top, brightens
+   and settles to half, and the sentence comes up, then the line under it. Shown again, and with the app's motion reduced,
+   the card simply stands as it ends. The week's own card takes its two lines' coming from here (week-close-line). */
 @keyframes week-close-pool {
  0% { opacity: 0; transform: translateY(-22%); }
  45% { opacity: 1; transform: none; }
@@ -7636,7 +7705,6 @@ html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
   stroke-dashoffset: 0;
 }
 :where([data-motion="reduce"]) .ob-slate-mark.is-ready .ob-slate-glow { animation: none; }
-:where([data-motion="reduce"]) .ob-sheen::after { animation: none; display: none; }
 :where([data-motion="reduce"]) .ob-progress,
 :where([data-motion="reduce"]) .ob-choice,
 :where([data-motion="reduce"]) .ob-pick,
@@ -11397,7 +11465,7 @@ a[data-going] {
    the bar. At the top of a page both are 0, and the bar wears nothing.
 
    The line fades on every page. The ground covers on every page but three, and there it fades with the line: the website's
-   front page and Today, whose pictures run up under the bar (Today's not in Light, nor under a new reader's card:
+   front page and Today, whose pictures run up under the bar (Today's not in Light:
    components/today/first-screen.css), and the EIKON store, black on every palette
    (components/shop/eikon/EikonBoutique.tsx). In a light one the store's bar goes from black to light and back, and with
    the ground that covers that was one frame. */
@@ -11408,7 +11476,7 @@ a[data-going] {
  opacity: var(--bar-in, 0);
 }
 html:has(.mist-hero, .eikon-veil-in) [data-bar-ground],
-html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.tf-week > [data-week-slot="asks"])) [data-bar-ground] {
+html:not([data-reading-mode="parchment"]):has(.tf) [data-bar-ground] {
  opacity: var(--bar-in, 0);
 }
 /* The blur. On those three it grows with the page, and is whole before the first word comes under the bar: the ground is
@@ -11417,7 +11485,7 @@ html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.t
    ground that covers, over what the hook wrote. It is on the bar itself: the bar is pictured apart (above), and a layer
    inside such an element has no page behind it to blur. */
 html:not(:has(.mist-hero, .eikon-veil-in, .tf)) [data-appnav][data-bar-covers],
-html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-appnav][data-bar-covers] {
+html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
  -webkit-backdrop-filter: blur(8px) !important;
  backdrop-filter: blur(8px) !important;
 }
@@ -13649,10 +13717,12 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
    the corners' reason above. The figures are the sheet's shade turned over:
    across, nothing of him to 55% of the band's width from his side, 14% at
    59%, 48% at 64%, 80% at 69% and all of him from 74%; up, 28% at the foot
-   and all from a third of the way up. On Parchment he fades into the paper as
-   on Dark into the night. The soft light round his face, or round the lit
-   cross where no face stands, is left out on Parchment, where white cannot
-   glow. */
+   and all from a third of the way up. Where the picture itself ends inside
+   the fade across, on a band wide for its height, FacePortrait.tsx begins the
+   fade at the picture's edge instead (portraitFade). On Parchment he fades
+   into the paper as on Dark into the night. No light stands behind his words
+   or round the cross that stands where there is no face ("No spotlight, no
+   glow", 2.1). */
 .today-face-right {
  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.14) 59%, rgb(0 0 0 / 0.48) 64%, rgb(0 0 0 / 0.8) 69%, rgb(0 0 0) 74%);
  mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.14) 59%, rgb(0 0 0 / 0.48) 64%, rgb(0 0 0 / 0.8) 69%, rgb(0 0 0) 74%);
@@ -13664,20 +13734,6 @@ html[data-reading-mode="parchment"] .today-glyph-lit {
 .today-face-foot {
  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.28), rgb(0 0 0) 32%);
  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.28), rgb(0 0 0) 32%);
-}
-.today-band-glow {
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
-}
-html[data-reading-mode="parchment"] .today-band-glow {
- display: none;
-}
-/* The cross of a speaker with no face, lit. The band's own: the verse's
-   cross wore the same light until 2.1. */
-.today-band-cross {
- filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75)) drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
-}
-html[data-reading-mode="parchment"] .today-band-cross {
- filter: none;
 }
 /* A tap anywhere on the saint's band opens his page: the link on his name
    reaches over the band, under the source line and the share mark, which sit
@@ -13694,7 +13750,7 @@ html[data-reading-mode="parchment"] .today-band-cross {
 .today-band-link:active::after {
  background-color: rgb(255 255 255 / 0.03);
 }
-/* The band cuts its portrait and its glow at its rounded edge, and is never a
+/* The band cuts its portrait at its rounded edge, and is never a
    box that scrolls (gate 2.1-4): cut with overflow hidden, it could be scrolled
    inside, and a scroll into view of the source line at its foot moved all it
    holds 86px up in a frame that did not move, so Back came home to words lower
@@ -14545,6 +14601,10 @@ html:not([data-reading-mode], [data-look]) .prayer-screen {
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);
 }
+/* Over Today it is drawn asleep, neither styled nor laid out until the phone has a moment (PrayerScreen.tsx, awake). */
+.prayer-screen[data-asleep] {
+ content-visibility: hidden;
+}
 .prayer-screen[data-open] {
  visibility: visible;
 }
@@ -14681,10 +14741,21 @@ html[data-look] .prayer-screen-edge-foot {
  opacity: 0.42;
 }
 /* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
-   no room for it. */
+   no room for it. On Night sky the stars go as it comes: none shines through His face. */
 @media (min-width: 768px), (max-height: 500px) {
  .prayer-screen-icon {
   display: none;
+ }
+}
+@media (max-width: 767.98px) and (min-height: 500.02px) {
+ html[data-look="nightsky"]:not([data-motion="reduce"]) .prayer-screen-ground::before {
+  transition: opacity 640ms var(--ease-house);
+ }
+ html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-ground::before {
+  opacity: 0;
+ }
+ html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-edge-top {
+  background: var(--color-night);
  }
 }
 .prayer-screen[data-at-end] .prayer-screen-edge-foot {

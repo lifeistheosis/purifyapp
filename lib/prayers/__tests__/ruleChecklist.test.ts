@@ -9,6 +9,7 @@ import { getMessages } from "@/lib/i18n";
 import { libraryRule } from "@/lib/prayers/library";
 import { emptyMyRule, type MyRule, type MyRulePart } from "@/lib/prayers/myRule";
 import { ruleToday } from "@/lib/prayers/ruleToday";
+import { beginHref } from "@/lib/prayers/screenDoors";
 
 /**
  * Your rule today as it is drawn (1.8, the owner's merged pick of round 4):
@@ -58,7 +59,7 @@ describe("the checklist", () => {
   it("begins at the start while nothing is marked", () => {
     const html = draw(RULE, []);
     expect(html).toContain("0 done, 5 to go");
-    expect(html).toContain('href="/prayers/personal/morning"');
+    expect(html).toContain(`href="${beginHref("/prayers/personal/morning")}"`);
     expect(html).toContain("Pray my rule");
     expect(html).not.toContain("Continue:");
   });

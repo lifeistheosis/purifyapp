@@ -13,8 +13,8 @@ import { READING_THEMES, themeAttributes } from "@/lib/reader/readingModes";
  * (3.19 to 3.88 on the light looks), a fast-free day's green 3.80 to 4.43 on
  * six light looks, and a fast day's crimson 3.30 to 3.60 on every dark
  * palette, at 800 and 1032 wide. It is set now in the page's own ink, as the
- * phone's calendar sets it (PhoneCalendar.tsx); the ring and the glow carry
- * the day's tone, and a feast keeps its rubric.
+ * phone's calendar sets it (PhoneCalendar.tsx); the ring carries the day's
+ * tone, and a feast keeps its rubric.
  *
  * What it cannot see: the screen. The export check holds /calendar/ at 390,
  * 800 and 1032 with checkMock { pixels: true } on the five palettes and the
@@ -54,7 +54,6 @@ const rgbOf = (v: string | undefined): Rgb | undefined => {
 const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]: Rgb) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const ratio = (a: Rgb, b: Rgb) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-const over = (fg: Rgb, alpha: number, bg: Rgb) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha)) as Rgb;
 
 /** The five palettes and the fourteen looks, each as the app wears it. */
 const PALETTES: [string, string | null, string | null][] = [
@@ -68,17 +67,16 @@ const PALETTES: [string, string | null, string | null][] = [
     return [theme.label, mode, look];
   }),
 ];
-const TONES = ["tone-gold", "tone-crimson", "tone-green", "tone-muted"];
 
 describe("today's date on the calendar's month", () => {
   it("is set in the page's own ink on a day with no feast, and takes no colour from the day's tone", () => {
     expect(CELL).toContain('cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85"');
     expect(CELL).not.toMatch(/color:\s*`rgb\(\$\{rgb\}\)`/);
-    // The ring and the glow keep the day's tone.
-    expect(CELL).toContain("lampada-glow outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)]");
+    // The ring keeps the day's tone.
+    expect(CELL).toContain("outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)]");
   });
 
-  it("reads 4.5:1 or more on every palette and look, on each ground and under the glow of each tone", () => {
+  it("reads 4.5:1 or more on every palette and look, on each ground", () => {
     // Nineteen until the season's look, 2026 Christmas (2.0).
     expect(PALETTES).toHaveLength(20);
     for (const [name, mode, look] of PALETTES) {
@@ -87,16 +85,9 @@ describe("today's date on the calendar's month", () => {
       expect(ink, `${name}'s ink`).toBeDefined();
       const grounds = ["color-night", "color-night-soft", "color-night-deep"].map((g) => rgbOf(token(selectors, g)));
       expect(grounds[0], `${name}'s page`).toBeDefined();
-      for (const tone of TONES) {
-        const fg = rgbOf(token(selectors, tone));
-        expect(fg, `${name}'s ${tone}`).toBeDefined();
-        for (const ground of grounds) {
-          if (!ground) continue;
-          // The glow is the tone at 22% at its heart (.lampada-glow::before).
-          for (const glow of [0, 0.22]) {
-            expect(ratio(ink!, over(fg!, glow, ground)), `${name}, ${tone} at ${glow}`).toBeGreaterThanOrEqual(4.5);
-          }
-        }
+      // Nothing lies between the date and its ground: the pool of the day's tone came off in 2.1 (verseFlat.test.ts).
+      for (const ground of grounds) {
+        if (ground) expect(ratio(ink!, ground), name).toBeGreaterThanOrEqual(4.5);
       }
     }
   });

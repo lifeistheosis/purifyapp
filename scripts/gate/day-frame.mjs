@@ -182,15 +182,20 @@ const card = (page) =>
   page.evaluate(() => {
     const c = document.querySelector("[data-first-step]");
     const k = document.querySelector("[data-first-step-kept]");
-    const words = (x) => (x ? [...x.querySelectorAll("p")].map((p) => p.textContent.trim()) : null);
-    return { step: words(c), href: c?.querySelector("a")?.getAttribute("href") ?? null, kept: words(k), keptLinks: k ? k.querySelectorAll("a, button").length : 0 };
+    // What the card says as it is heard (components/onboarding/WeekCard.tsx): its marks show the count, the name of its door says it.
+    const words = (x) => (x ? [...x.querySelectorAll(".week-card-line, .week-card-title")].map((p) => p.textContent.trim()) : null);
+    const step = words(c);
+    if (step && /^Your first week$/.test(step[0])) step[0] = c.querySelector("a")?.getAttribute("aria-label")?.match(/^Your first week · \d of 7/)?.[0] ?? step[0];
+    // The kept card leads nowhere: its one button only puts it away for the day.
+    return { step, href: c?.querySelector("a")?.getAttribute("href") ?? null, kept: words(k), keptLinks: k ? k.querySelectorAll("a").length : 0 };
   });
 const tap = async (page, selector) => {
   const box = await page.locator(selector).first().boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 };
 const begin = async (page) => {
-  await page.locator("[data-first-step] a").scrollIntoViewIfNeeded();
+  // The card stands under the first screen: brought to the middle, clear of the tab bar.
+  await page.evaluate(() => document.querySelector("[data-first-step] a").scrollIntoView({ block: "center", behavior: "instant" }));
   await tap(page, "[data-first-step] a");
 };
 /** What the page shows of itself and of the frame, as measured. */
@@ -233,7 +238,7 @@ const measure = (page) =>
       column: column ? padded(column) : null,
       mark: mark ? { words: mark.textContent.trim(), ...r(mark) } : null,
       done: done ? { words: done.textContent.trim(), ...r(done) } : null,
-      kept: kept ? { words: [...kept.querySelectorAll("p")].map((x) => x.textContent.trim()), link: link?.textContent.trim() ?? null, href: link?.getAttribute("href") ?? null, linkHit: !!hit && link.contains(hit), ...r(kept) } : null,
+      kept: kept ? { words: [...kept.querySelectorAll(".week-card-title, .week-card-line")].map((x) => x.textContent.trim()), link: link?.querySelector(".week-card-go")?.textContent.trim() ?? null, href: link?.getAttribute("href") ?? null, linkHit: !!hit && link.contains(hit), ...r(kept) } : null,
       after,
       fixed,
       ceiling: Math.round(Math.max(0, ...[...document.querySelectorAll('[data-screen-edge="top"]')].map((x) => x.getBoundingClientRect().bottom))),
@@ -594,11 +599,18 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
 }
 
 // The reader moves down through the prayer as a hand does, a part of a screen at a time, to its end.
+// Where the prayer has a screen of its own (2.1, lib/prayers/screen.ts), it is begun first and scrolls by itself.
 const prayThrough = async (page) => {
+  const begins = page.locator("[data-prayer-still] > header [data-service-actions] > button").first();
+  if ((await begins.count()) && !(await page.locator("[data-prayer-screen][data-open]").count())) {
+    await begins.tap();
+    await page.waitForTimeout(1500);
+  }
   for (let i = 0; i < 80; i++) {
     const done = await page.evaluate(() => {
-      window.scrollBy(0, 260);
-      return Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+      const room = document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement;
+      room.scrollBy(0, 260);
+      return Math.ceil(room.scrollTop + room.clientHeight) >= room.scrollHeight;
     });
     await page.waitForTimeout(120);
     if (done) break;
@@ -667,7 +679,7 @@ console.log("\n  A prayer's day (the second day, the Creed)");
     await still(page, "prayer-1-said");
 
     // Told again (the page read on, the store heard twice): the day is kept once.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => (document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement).scrollTo(0, 0));
     await prayThrough(page);
     const again = await prayer(page);
     check(new RegExp(`"at":2,"day":"${DAY}","passed":0`).test(again.kept ?? ""), "read through again, the day is still kept once", `after a second reading the week is ${again.kept}`);
@@ -846,7 +858,7 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
     // The week's close (C1, mock-up 14, his yes of 2026-12-02): the week said kept in one sentence,
     // with the step after it by name (the guide's road goes on to Find a parish).
     check(
-      !kept.step && kept.kept?.[0] === "Day 7 of 7, kept" && kept.kept[1] === "Your first week is kept." && kept.kept[2] === "Tomorrow: Find a parish" && kept.keptLinks === 0,
+      !kept.step && kept.kept?.[0] === "Your first week is kept." && kept.kept[1] === "Tomorrow: Find a parish" && kept.keptLinks === 0,
       `Today says the week's last day is kept, and the week with it: "${kept.kept?.join('", "')}"`,
       `Today shows ${JSON.stringify(kept)}`,
     );
@@ -1085,13 +1097,19 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
     });
     check(foot.pill && foot.bar && apart(foot.pill, foot.bar), `the Testers mark stands over the readings' bar, not on it (the mark ${foot.pill?.top} to ${foot.pill?.bottom}, the bar ${foot.bar?.top} to ${foot.bar?.bottom})`, `the Testers mark (${JSON.stringify(foot.pill)}) stands on the readings' bar (${JSON.stringify(foot.bar)})`);
     await still(page, "readings-1b-bar");
-    // The line under the step's name says what the walk is, and "them" only of more than one.
-    check(total > 1 ? c.step[2] === "Read them in one go" : c.step.length === 2, total > 1 ? `the card's line is the app's own for this walk: "${c.step[2]}"` : "of one reading the card says no line", `of ${total} reading${total === 1 ? "" : "s"} the card says ${JSON.stringify(c.step.slice(2))}`);
+    // The card says the step's name and no more (docs/plans/v2.1/start-card/): its picture says what the day is.
+    check(c.step.length === 2, "the card says the step's name, and no line under it", `of ${total} reading${total === 1 ? "" : "s"} the card says ${JSON.stringify(c.step.slice(2))}`);
     let walked = total > 0;
     for (let i = 1; walked && i < total; i++) {
       await page.locator('[data-screen-edge="bottom"]').getByRole("button", { name: /^Next: / }).tap();
       await page.waitForTimeout(2800);
       b = await bar();
+      // A reading that runs over two chapters (Hebrews 7:26-8:2, on January 1) has a page for each: one more Next, under the same number.
+      if (new RegExp(`^${i} of ${total}`).test(b.words?.[0] ?? "")) {
+        await page.locator('[data-screen-edge="bottom"]').getByRole("button", { name: /^Next: / }).tap();
+        await page.waitForTimeout(2800);
+        b = await bar();
+      }
       if (!new RegExp(`^${i + 1} of ${total}`).test(b.words?.[0] ?? "") || !/"at":1/.test(b.kept ?? "") || b.frame || b.week) {
         fault(`at reading ${i + 1} of ${total} the bar says ${JSON.stringify(b.words)}, the week is ${b.kept}, the frame: ${b.frame}, the week's words: ${b.week}`);
         walked = false;
@@ -1190,7 +1208,7 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
     const ctx = await reader({ ...PRACTICING, ...weekAt(3), ...ON }, { scale: STILLS ? 2 : 1 });
     let page = await today(ctx, on(without));
     const c = await card(page);
-    if (c.step?.[1] !== "The Church's year" || c.step[2] !== OWN_LINE || c.href?.replace(/\/$/, "") !== CALENDAR) fault(`on ${day}, a day whose lead has no page, the step is ${JSON.stringify(c.step)} (${c.href}), not the calendar under its own line`);
+    if (c.step?.[1] !== "The Church's year" || c.step.length !== 2 || c.href?.replace(/\/$/, "") !== CALENDAR) fault(`on ${day}, a day whose lead has no page, the step is ${JSON.stringify(c.step)} (${c.href}), not the calendar`);
     else {
       ok(`on a day whose lead has no page in the app (${day}) the step is the calendar, under its own line`);
       await begin(page);

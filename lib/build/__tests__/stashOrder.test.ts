@@ -10,12 +10,12 @@ import fs from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-/** The list as it stands: a new entry goes after the last of these. */
+/** The list as it stands: a new entry goes after the last of these. A null is a retired slot, which keeps its place. */
 const ORDER = [
   '["app", "api"]',
   '["app", "(app)", "campaigns", "[id]"]',
   '["app", "(app)", "florilegium", "[id]"]',
-  '["app", "(app)", "language-editor"]',
+  "null",
   '["app", "admin"]',
   '["app", "owner"]',
   '["app", "(app)", "shop", "seller"]',
@@ -48,7 +48,7 @@ describe("the native export's stash list", () => {
     const list = src
       .slice(start, src.indexOf("\n];", start))
       .split("\n")
-      .filter((l) => /^ {2}\[/.test(l))
+      .filter((l) => /^ {2}(\[|null,)/.test(l))
       .map((l) => l.trim().replace(/,$/, ""));
     expect(list.slice(0, ORDER.length)).toEqual(ORDER);
   });

@@ -23,6 +23,7 @@
 const RC_PROJECT = "proj2ed00c93";
 
 import { categorize, summarizeBank, unnoted } from "../lib/owner/bank.mjs";
+import { planLines } from "../lib/owner/planLines.mjs";
 import { shopLines } from "../lib/owner/shopLines.mjs";
 
 
@@ -106,6 +107,7 @@ async function main() {
     } else if (d.costs === null) console.log("Running costs: could not read");
     if (d.keep) console.log(`Last 30 days: ${d.keep.cancelled30} cancelled in the store, ${d.keep.uncancelled30} turned renewal back on`);
     else if (d.keep === null) console.log("Cancellations: could not read");
+    for (const line of planLines(d.plans)) console.log(line);
   }
   const r = report.revenuecat;
   console.log("");

@@ -1120,10 +1120,11 @@ function plant(kind) {
         el.style.transition = `opacity 380ms ${curve} 500ms`;
         el.style.opacity = "1";
       }
-    } else if (kind === "corner") {
+    } else if (kind === "corner" || kind === "cornerhidden") {
       const box = document.createElement("div");
       box.textContent = "Search Purify";
       box.style.cssText = "position:fixed;left:0;top:0;width:150px;height:48px;border-radius:24px;background:#f0f0f0;color:#000;display:flex;align-items:center;justify-content:center";
+      if (kind === "cornerhidden") box.style.visibility = "hidden";
       document.body.appendChild(box);
       await frame();
       await frame();
@@ -1343,6 +1344,7 @@ const CASES = [
   ["the same outline still drawn after the page let it go, with motion on", "outlinestays", "on", [], { dip: true }],
   ["with motion reduced, that outline gone after six frames and the ground bare for fifteen: blank", "outlinebare", "reduce", ["blank"], { dip: true }],
   ["a box flashed at the corner before it is placed (and moved there at once)", "corner", "on", ["flash", "misplaced", "jump"]],
+  ["the same box, hidden all the while (a prayer's own screen, waiting over Today)", "cornerhidden", "on", []],
   ["a jump: something above grows 140px at once (an instant change, so a cut too)", "jump", "on", ["jump", "cut"]],
   ["with motion reduced, a sheet that slides up", "slide", "reduce", ["moves"]],
   ["a crossfade on the house curve, in a third of a second", "fade", "on", []],

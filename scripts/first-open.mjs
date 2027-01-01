@@ -72,8 +72,10 @@ function arm(target) {
   window.__fo = fo;
   document.addEventListener("pointerdown", () => { if (!fo.tap) { fo.tap = performance.now(); performance.mark("fo-tap"); } }, { capture: true });
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) fo.shifts.push(e.startTime); }).observe({ type: "layout-shift" }); } catch {}
+  // A Begin that opens the prayer over Today (2.1, lib/prayers/screen.ts) goes to no page: its first line stands instead.
+  const over = () => document.querySelector("[data-prayer-screen][data-open]");
   const heading = () => {
-    for (const h of document.querySelectorAll("[data-route-content] h1, main h1")) {
+    for (const h of over()?.querySelectorAll("[data-line]") ?? document.querySelectorAll("[data-route-content] h1, main h1")) {
       const r = h.getBoundingClientRect();
       if (r.width > 2 && r.height > 2) return h;
     }
@@ -90,7 +92,7 @@ function arm(target) {
   let sig = "";
   const frame = (now) => {
     if (!fo.tap) return requestAnimationFrame(frame);
-    const here = location.pathname === target;
+    const here = location.pathname === target || Boolean(over());
     if (here && !fo.commit) fo.commit = now;
     const h = here ? heading() : null;
     const ok = !!h && shown(h);

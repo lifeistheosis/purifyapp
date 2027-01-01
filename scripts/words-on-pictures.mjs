@@ -85,6 +85,245 @@ async function wear(page, mode) {
 }
 
 /**
+ * How many stands a word needs to be read whole, or, with `part`, the word brought to that stand: half of what its
+ * scroller shows at a time, each half in the middle of it. One stand for a word that is no taller than that.
+ */
+function bringUp(node, part) {
+  let room = node.parentElement;
+  while (room && !(/auto|scroll|overlay/.test(getComputedStyle(room).overflowY) && room.scrollHeight > room.clientHeight)) room = room.parentElement;
+  const seen = room && room !== document.body && room !== document.documentElement ? room.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+  const top = Math.max(seen.top, 0);
+  const half = (Math.min(seen.bottom, innerHeight) - top) / 2;
+  const box = node.getBoundingClientRect();
+  if (part !== null) (room ?? document.scrollingElement).scrollBy({ top: box.top + half * (part + 0.5) - (top + half), behavior: "instant" });
+  return { half, parts: half > 0 ? Math.max(1, Math.ceil(box.height / half)) : 1 };
+}
+
+/** The words' lines as they stand now (with `only`, those of one stand of bringUp's), each on the pixels behind it: the worst. */
+async function readLines(page, el, own, only) {
+  const info = await el.evaluate((node, [own, only]) => {
+    const cs = getComputedStyle(node);
+    // Any colour syntax (color-mix computes to oklab), read back as sRGB
+    // through a canvas, as the mock checker reads it; and the opacity of
+    // every box it is in.
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 1;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.fillStyle = "rgba(0, 0, 0, 0)";
+    cx.fillStyle = cs.color;
+    cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data;
+    let opacity = 1;
+    for (let n = node; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+    const range = document.createRange();
+    // The element's words, or with `own` only the words that are its own: the checker tells a word by its
+    // own text, and an element's children may wear other colours and are told apart.
+    // Lines from the words' text alone: a range over the element's contents also gives the box of every
+    // element inside it, and a mark with no words (a lit point, an icon) was read as a line with no
+    // letters, its own colour the ground (Updates' find, 2026-11-11: Prayers' lit Hours tile, "Now" at
+    // 1.00:1 on Light beside its ink dot, 8.35 with the dot hidden).
+    const textsOf = (el) => {
+      const out = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.textContent.trim()) out.push(t);
+      return out;
+    };
+    const rects = [];
+    const parts = own ? [...node.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()) : textsOf(node);
+    for (const part of parts) {
+      range.selectNodeContents(part);
+      rects.push(...range.getClientRects());
+    }
+    const said = own ? parts.map((part) => part.textContent) : [node.textContent];
+    // Each line, cut to the element's own box and to every box around it that clips: a clamped paragraph
+    // still reports the lines it hides, and those lie over whatever is below it. The clamp may be the
+    // element's own or a box it stands in.
+    const box = node.getBoundingClientRect();
+    const seen = { left: Math.max(box.left, 0), top: Math.max(box.top, 0), right: Math.min(box.right, innerWidth), bottom: Math.min(box.bottom, innerHeight) };
+    for (let n = node.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      const ps = getComputedStyle(n);
+      const b = n.getBoundingClientRect();
+      if (ps.overflowX !== "visible") {
+        seen.left = Math.max(seen.left, b.left);
+        seen.right = Math.min(seen.right, b.right);
+      }
+      if (ps.overflowY !== "visible") {
+        seen.top = Math.max(seen.top, b.top);
+        seen.bottom = Math.min(seen.bottom, b.bottom);
+      }
+    }
+    // Of a word brought up half a screen at a time, only the lines this stand brings to the middle (bringUp, above).
+    const lines = rects
+      .filter((r) => !only || Math.max(0, Math.min(Math.floor((r.top + r.height / 2 - box.top) / only.half), only.parts - 1)) === only.part)
+      .map((r) => {
+        const left = Math.max(r.left, seen.left);
+        const top = Math.max(r.top, seen.top);
+        const right = Math.min(r.right, seen.right);
+        const bottom = Math.min(r.bottom, seen.bottom);
+        return { x: Math.floor(left), y: Math.floor(top), w: Math.ceil(right - left), h: Math.ceil(bottom - top) };
+      })
+      .filter((r) => r.w > 2 && r.h > 6);
+    // One line, one pair of photographs. Chrome gives the hyphen it draws where a word breaks at a soft hyphen
+    // a box of its own beside the line's letters ("Chryso-" over "gonus", a saint's name on the saints' webs
+    // at 320). Its eleven pixels of letter were under the twelve a line is read by, so that box was read by
+    // every pixel in it, and its corner, clear of the hyphen and its halo, read St. Plato and Romanus's
+    // "Chrysogonus" at 4.07:1 where the hyphen's own pixels stand on 7:1 (the gate's confirm run,
+    // 2026-11-12). So the pieces of one line that touch are photographed as one, and a piece's letters are
+    // read with its line's. A piece still counts unless it is under a hundredth of its line's letters.
+    const joined = [];
+    for (const r of lines.sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const line = joined.find((m) => Math.min(m.y + m.h, r.y + r.h) - Math.max(m.y, r.y) >= Math.min(m.h, r.h) / 2 && r.x <= m.x + m.w + 2 && m.x <= r.x + r.w + 2);
+      if (!line) {
+        joined.push({ ...r });
+        continue;
+      }
+      const x = Math.min(line.x, r.x);
+      const y = Math.min(line.y, r.y);
+      line.w = Math.max(line.x + line.w, r.x + r.w) - x;
+      line.h = Math.max(line.y + line.h, r.y + r.h) - y;
+      line.x = x;
+      line.y = y;
+    }
+    // A line under a bar held over the scroll (a sticky or fixed box that is not the words' own) is not on the
+    // screen there. Its letters change no pixel when hidden, so it was read on every pixel of its box, the bar's
+    // own: the Purify Plus sheet's plans, sticky at its foot, over three of the first readers' quote's four lines,
+    // read the plans' button, 1.00:1 on seven palettes, while the line above them read 5.92:1 and more (Gate 6b,
+    // 2026-11-16). The pixels drawn were counted for the whole word, so the one line in sight let the three
+    // under the bar be read. So a line is told covered by what stands over it, never by how faint it is: faint
+    // letters in sight are still read on every pixel of their box, and fail there. A word with every line
+    // covered has nothing to read, as ever. The words take pointer events for the test, and give them back.
+    const styled = [node, ...node.querySelectorAll("*")].map((e) => [e, e.getAttribute("style")]);
+    for (const [e] of styled) e.style.setProperty("pointer-events", "auto", "important");
+    const barOver = (x, y) => {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+      const top = document.elementFromPoint(x, y);
+      if (!top || top === node || node.contains(top)) return false;
+      for (let n = top; n && n !== document.documentElement; n = n.parentElement) {
+        const p = getComputedStyle(n).position;
+        if (p === "sticky" || p === "fixed") return !n.contains(node);
+      }
+      return false;
+    };
+    for (const line of joined) line.covered = [0.1, 0.3, 0.5, 0.7, 0.9].every((f) => barOver(line.x + line.w * f, line.y + line.h / 2));
+    for (const [e, style] of styled) {
+      if (style === null) e.removeAttribute("style");
+      else e.setAttribute("style", style);
+    }
+    const size = parseFloat(cs.fontSize);
+    const weight = Number(cs.fontWeight) || 400;
+    // The words' contrast allowance as it stands now, beside the photographs: a page can change
+    // between the checker's reading of colours and this pass (the Plus preview's window, veiled once
+    // its sound's minute is up and allowed by name from then; Updates 34, 2026-11-14).
+    let allow = null;
+    for (let n = node; n && n !== document.documentElement; n = n.parentElement) {
+      const list = n.getAttribute("data-mock-allow");
+      if (list && list.split(/[\s,]+/).includes("contrast")) {
+        allow = n.getAttribute("data-mock-why") || "(no reason given)";
+        break;
+      }
+    }
+    return {
+      allow,
+      text: said.join(" ").replace(/\s+/g, " ").trim().slice(0, 48),
+      mark: node.getAttribute("data-said-word") ?? "",
+      fg: [d[0], d[1], d[2]],
+      alpha: (d[3] / 255) * opacity,
+      large: size >= 24 || (size >= 18.66 && weight >= 700),
+      lines: joined,
+    };
+  }, [own, only]);
+  let worst = null;
+  // Whether the ground held still while it was read. A picture that arrives between the two photographs
+  // makes every pixel look like a letter and its lightest speck like the ground.
+  let still = true;
+  // How many of the words' pixels changed when their fill was hidden. None: the letters are not on the
+  // screen at all (something is drawn over them, or they are clipped away), and there is nothing to read.
+  let drawn = 0;
+  const raw = async (clip) => {
+    const { data, info: meta } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { data, n: meta.width * meta.height };
+  };
+  try {
+    // What moves forever never holds still for two photographs: a profile's falling specks and its
+    // banner's breathing light read "@purify" at 2.55:1 to 4.47:1 by the pixels a speck crossed between
+    // them, where every held frame of the same sheet reads 6.96:1 or more (the gate's confirm run,
+    // 2026-11-12). So what loops forever is held where it stands while a line is photographed, and goes
+    // on after: a held frame is a real one, so a light that is too bright at its height is still caught.
+    // An entrance (an animation with an end) is left to end, as ever.
+    await page.evaluate(() => {
+      window.__wordsHeld = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
+      for (const a of window.__wordsHeld) a.pause();
+    });
+    const clips = info.lines.filter((line) => !line.covered).map((line) => ({ x: line.x, y: line.y, width: Math.max(1, line.w), height: Math.max(1, line.h) }));
+    // The same photograph twice, a moment apart, must be the same before it is trusted: up to two seconds for
+    // a picture to finish arriving.
+    let withWords = [];
+    for (let tries = 0; tries < 5; tries++) {
+      withWords = [];
+      for (const clip of clips) withWords.push(await raw(clip));
+      await page.waitForTimeout(120);
+      let moved = 0;
+      let n = 0;
+      for (let k = 0; k < clips.length; k++) {
+        const again = await raw(clips[k]);
+        n += again.n;
+        for (let p = 0; p < again.n; p++) {
+          if (Math.abs(withWords[k].data[p * 3] - again.data[p * 3]) + Math.abs(withWords[k].data[p * 3 + 1] - again.data[p * 3 + 1]) + Math.abs(withWords[k].data[p * 3 + 2] - again.data[p * 3 + 2]) > 30) moved += 1;
+        }
+      }
+      still = moved <= Math.max(2, n * 0.002);
+      if (still) break;
+      await page.waitForTimeout(400);
+    }
+    // Hide the words' fill, keep their shadow, and remember how to put them back.
+    await el.evaluate((node) => {
+      const touched = [node, ...node.querySelectorAll("*")].map((e) => [e, e.getAttribute("style")]);
+      for (const [e] of touched) {
+        e.style.setProperty("color", "transparent", "important");
+        e.style.setProperty("-webkit-text-fill-color", "transparent", "important");
+      }
+      window.__wordsBack = touched;
+    });
+    await page.waitForTimeout(60);
+    for (let k = 0; k < clips.length; k++) {
+      const a = withWords[k];
+      const b = await raw(clips[k]);
+      // The letters: where the photograph with the words differs.
+      const under = [];
+      const all = [];
+      for (let p = 0; p < b.n; p++) {
+        const c = [b.data[p * 3], b.data[p * 3 + 1], b.data[p * 3 + 2]];
+        all.push(c);
+        const diff = Math.abs(a.data[p * 3] - c[0]) + Math.abs(a.data[p * 3 + 1] - c[1]) + Math.abs(a.data[p * 3 + 2] - c[2]);
+        if (diff > 30) under.push(c);
+        if (diff > 6) drawn += 1;
+      }
+      const px = under.length >= 12 ? under : all;
+      if (!px.length) continue;
+      const byLum = px.map((c) => [lum(c), c]).sort((x, y) => x[0] - y[0]);
+      const median = byLum[Math.floor(byLum.length / 2)][0];
+      const light = lum(info.fg) > median;
+      // The least kind hundredth, the outermost one percent left out.
+      const at = light ? Math.min(byLum.length - 1, Math.floor(byLum.length * 0.99)) : Math.floor(byLum.length * 0.01);
+      const ground = byLum[at][1];
+      const r = contrast(info.fg, info.alpha, ground);
+      if (!worst || r < worst.ratio) worst = { ratio: r, ground };
+    }
+  } finally {
+    await page.evaluate(() => {
+      for (const [e, style] of window.__wordsBack ?? []) {
+        if (style === null) e.removeAttribute("style");
+        else e.setAttribute("style", style);
+      }
+      window.__wordsBack = null;
+      for (const a of window.__wordsHeld ?? []) a.play();
+      window.__wordsHeld = null;
+    });
+  }
+  return { info, worst, still, drawn };
+}
+
+/**
  * Each element answering `selector`, each palette: the worst line of its
  * words, measured on the pixels behind it.
  */
@@ -132,222 +371,26 @@ export async function wordsOnPicture(page, selector, { palettes = PALETTES, own 
         })
         .catch(() => {});
       await page.waitForTimeout(250);
-      const info = await el.evaluate((node, own) => {
-        const cs = getComputedStyle(node);
-        // Any colour syntax (color-mix computes to oklab), read back as sRGB
-        // through a canvas, as the mock checker reads it; and the opacity of
-        // every box it is in.
-        const cv = document.createElement("canvas");
-        cv.width = cv.height = 1;
-        const cx = cv.getContext("2d", { willReadFrequently: true });
-        cx.fillStyle = "rgba(0, 0, 0, 0)";
-        cx.fillStyle = cs.color;
-        cx.fillRect(0, 0, 1, 1);
-        const d = cx.getImageData(0, 0, 1, 1).data;
-        let opacity = 1;
-        for (let n = node; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
-        const range = document.createRange();
-        // The element's words, or with `own` only the words that are its own: the checker tells a word by its
-        // own text, and an element's children may wear other colours and are told apart.
-        // Lines from the words' text alone: a range over the element's contents also gives the box of every
-        // element inside it, and a mark with no words (a lit point, an icon) was read as a line with no
-        // letters, its own colour the ground (Updates' find, 2026-11-11: Prayers' lit Hours tile, "Now" at
-        // 1.00:1 on Light beside its ink dot, 8.35 with the dot hidden).
-        const textsOf = (el) => {
-          const out = [];
-          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.textContent.trim()) out.push(t);
-          return out;
-        };
-        const rects = [];
-        const parts = own ? [...node.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()) : textsOf(node);
-        for (const part of parts) {
-          range.selectNodeContents(part);
-          rects.push(...range.getClientRects());
-        }
-        const said = own ? parts.map((part) => part.textContent) : [node.textContent];
-        // Each line, cut to the element's own box and to every box around it that clips: a clamped paragraph
-        // still reports the lines it hides, and those lie over whatever is below it. The clamp may be the
-        // element's own or a box it stands in.
-        const box = node.getBoundingClientRect();
-        const seen = { left: Math.max(box.left, 0), top: Math.max(box.top, 0), right: Math.min(box.right, innerWidth), bottom: Math.min(box.bottom, innerHeight) };
-        for (let n = node.parentElement; n && n !== document.documentElement; n = n.parentElement) {
-          const ps = getComputedStyle(n);
-          const b = n.getBoundingClientRect();
-          if (ps.overflowX !== "visible") {
-            seen.left = Math.max(seen.left, b.left);
-            seen.right = Math.min(seen.right, b.right);
-          }
-          if (ps.overflowY !== "visible") {
-            seen.top = Math.max(seen.top, b.top);
-            seen.bottom = Math.min(seen.bottom, b.bottom);
-          }
-        }
-        const lines = rects
-          .map((r) => {
-            const left = Math.max(r.left, seen.left);
-            const top = Math.max(r.top, seen.top);
-            const right = Math.min(r.right, seen.right);
-            const bottom = Math.min(r.bottom, seen.bottom);
-            return { x: Math.floor(left), y: Math.floor(top), w: Math.ceil(right - left), h: Math.ceil(bottom - top) };
-          })
-          .filter((r) => r.w > 2 && r.h > 6);
-        // One line, one pair of photographs. Chrome gives the hyphen it draws where a word breaks at a soft hyphen
-        // a box of its own beside the line's letters ("Chryso-" over "gonus", a saint's name on the saints' webs
-        // at 320). Its eleven pixels of letter were under the twelve a line is read by, so that box was read by
-        // every pixel in it, and its corner, clear of the hyphen and its halo, read St. Plato and Romanus's
-        // "Chrysogonus" at 4.07:1 where the hyphen's own pixels stand on 7:1 (the gate's confirm run,
-        // 2026-11-12). So the pieces of one line that touch are photographed as one, and a piece's letters are
-        // read with its line's. A piece still counts unless it is under a hundredth of its line's letters.
-        const joined = [];
-        for (const r of lines.sort((a, b) => a.y - b.y || a.x - b.x)) {
-          const line = joined.find((m) => Math.min(m.y + m.h, r.y + r.h) - Math.max(m.y, r.y) >= Math.min(m.h, r.h) / 2 && r.x <= m.x + m.w + 2 && m.x <= r.x + r.w + 2);
-          if (!line) {
-            joined.push({ ...r });
-            continue;
-          }
-          const x = Math.min(line.x, r.x);
-          const y = Math.min(line.y, r.y);
-          line.w = Math.max(line.x + line.w, r.x + r.w) - x;
-          line.h = Math.max(line.y + line.h, r.y + r.h) - y;
-          line.x = x;
-          line.y = y;
-        }
-        // A line under a bar held over the scroll (a sticky or fixed box that is not the words' own) is not on the
-        // screen there. Its letters change no pixel when hidden, so it was read on every pixel of its box, the bar's
-        // own: the Purify Plus sheet's plans, sticky at its foot, over three of the first readers' quote's four lines,
-        // read the plans' button, 1.00:1 on seven palettes, while the line above them read 5.92:1 and more (Gate 6b,
-        // 2026-11-16). The pixels drawn were counted for the whole word, so the one line in sight let the three
-        // under the bar be read. So a line is told covered by what stands over it, never by how faint it is: faint
-        // letters in sight are still read on every pixel of their box, and fail there. A word with every line
-        // covered has nothing to read, as ever. The words take pointer events for the test, and give them back.
-        const styled = [node, ...node.querySelectorAll("*")].map((e) => [e, e.getAttribute("style")]);
-        for (const [e] of styled) e.style.setProperty("pointer-events", "auto", "important");
-        const barOver = (x, y) => {
-          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
-          const top = document.elementFromPoint(x, y);
-          if (!top || top === node || node.contains(top)) return false;
-          for (let n = top; n && n !== document.documentElement; n = n.parentElement) {
-            const p = getComputedStyle(n).position;
-            if (p === "sticky" || p === "fixed") return !n.contains(node);
-          }
-          return false;
-        };
-        for (const line of joined) line.covered = [0.1, 0.3, 0.5, 0.7, 0.9].every((f) => barOver(line.x + line.w * f, line.y + line.h / 2));
-        for (const [e, style] of styled) {
-          if (style === null) e.removeAttribute("style");
-          else e.setAttribute("style", style);
-        }
-        const size = parseFloat(cs.fontSize);
-        const weight = Number(cs.fontWeight) || 400;
-        // The words' contrast allowance as it stands now, beside the photographs: a page can change
-        // between the checker's reading of colours and this pass (the Plus preview's window, veiled once
-        // its sound's minute is up and allowed by name from then; Updates 34, 2026-11-14).
-        let allow = null;
-        for (let n = node; n && n !== document.documentElement; n = n.parentElement) {
-          const list = n.getAttribute("data-mock-allow");
-          if (list && list.split(/[\s,]+/).includes("contrast")) {
-            allow = n.getAttribute("data-mock-why") || "(no reason given)";
-            break;
-          }
-        }
-        return {
-          allow,
-          text: said.join(" ").replace(/\s+/g, " ").trim().slice(0, 48),
-          mark: node.getAttribute("data-said-word") ?? "",
-          fg: [d[0], d[1], d[2]],
-          alpha: (d[3] / 255) * opacity,
-          large: size >= 24 || (size >= 18.66 && weight >= 700),
-          lines: joined,
-        };
-      }, own);
+      // One taller than half the screen stands with its first and last lines at the edges even there. Small Compline's
+      // psalm is one paragraph of 1,026px: in the middle of the prayer's own screen its second line had gone up under the
+      // bar, faded out whole, and was held to the prayer's name there, 1.96:1, and four lines at the foot were never read.
+      // A reader brings a line up to read it, so the words are brought up half a screen at a time, and each line is judged
+      // at the stand that brings it to the middle: every line once, and one the page can bring no further where it rests.
+      const { half, parts } = await el.evaluate(bringUp, null).catch(() => ({ half: 0, parts: 1 }));
+      let info = null;
       let worst = null;
-      // Whether the ground held still while it was read. A picture that arrives between the two photographs
-      // makes every pixel look like a letter and its lightest speck like the ground.
       let still = true;
-      // How many of the words' pixels changed when their fill was hidden. None: the letters are not on the
-      // screen at all (something is drawn over them, or they are clipped away), and there is nothing to read.
       let drawn = 0;
-      const raw = async (clip) => {
-        const { data, info: meta } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-        return { data, n: meta.width * meta.height };
-      };
-      try {
-        // What moves forever never holds still for two photographs: a profile's falling specks and its
-        // banner's breathing light read "@purify" at 2.55:1 to 4.47:1 by the pixels a speck crossed between
-        // them, where every held frame of the same sheet reads 6.96:1 or more (the gate's confirm run,
-        // 2026-11-12). So what loops forever is held where it stands while a line is photographed, and goes
-        // on after: a held frame is a real one, so a light that is too bright at its height is still caught.
-        // An entrance (an animation with an end) is left to end, as ever.
-        await page.evaluate(() => {
-          window.__wordsHeld = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
-          for (const a of window.__wordsHeld) a.pause();
-        });
-        const clips = info.lines.filter((line) => !line.covered).map((line) => ({ x: line.x, y: line.y, width: Math.max(1, line.w), height: Math.max(1, line.h) }));
-        // The same photograph twice, a moment apart, must be the same before it is trusted: up to two seconds for
-        // a picture to finish arriving.
-        let withWords = [];
-        for (let tries = 0; tries < 5; tries++) {
-          withWords = [];
-          for (const clip of clips) withWords.push(await raw(clip));
-          await page.waitForTimeout(120);
-          let moved = 0;
-          let n = 0;
-          for (let k = 0; k < clips.length; k++) {
-            const again = await raw(clips[k]);
-            n += again.n;
-            for (let p = 0; p < again.n; p++) {
-              if (Math.abs(withWords[k].data[p * 3] - again.data[p * 3]) + Math.abs(withWords[k].data[p * 3 + 1] - again.data[p * 3 + 1]) + Math.abs(withWords[k].data[p * 3 + 2] - again.data[p * 3 + 2]) > 30) moved += 1;
-            }
-          }
-          still = moved <= Math.max(2, n * 0.002);
-          if (still) break;
-          await page.waitForTimeout(400);
+      for (let part = 0; part < parts; part++) {
+        if (parts > 1) {
+          await el.evaluate(bringUp, part);
+          await page.waitForTimeout(250);
         }
-        // Hide the words' fill, keep their shadow, and remember how to put them back.
-        await el.evaluate((node) => {
-          const touched = [node, ...node.querySelectorAll("*")].map((e) => [e, e.getAttribute("style")]);
-          for (const [e] of touched) {
-            e.style.setProperty("color", "transparent", "important");
-            e.style.setProperty("-webkit-text-fill-color", "transparent", "important");
-          }
-          window.__wordsBack = touched;
-        });
-        await page.waitForTimeout(60);
-        for (let k = 0; k < clips.length; k++) {
-          const a = withWords[k];
-          const b = await raw(clips[k]);
-          // The letters: where the photograph with the words differs.
-          const under = [];
-          const all = [];
-          for (let p = 0; p < b.n; p++) {
-            const c = [b.data[p * 3], b.data[p * 3 + 1], b.data[p * 3 + 2]];
-            all.push(c);
-            const diff = Math.abs(a.data[p * 3] - c[0]) + Math.abs(a.data[p * 3 + 1] - c[1]) + Math.abs(a.data[p * 3 + 2] - c[2]);
-            if (diff > 30) under.push(c);
-            if (diff > 6) drawn += 1;
-          }
-          const px = under.length >= 12 ? under : all;
-          if (!px.length) continue;
-          const byLum = px.map((c) => [lum(c), c]).sort((x, y) => x[0] - y[0]);
-          const median = byLum[Math.floor(byLum.length / 2)][0];
-          const light = lum(info.fg) > median;
-          // The least kind hundredth, the outermost one percent left out.
-          const at = light ? Math.min(byLum.length - 1, Math.floor(byLum.length * 0.99)) : Math.floor(byLum.length * 0.01);
-          const ground = byLum[at][1];
-          const r = contrast(info.fg, info.alpha, ground);
-          if (!worst || r < worst.ratio) worst = { ratio: r, ground };
-        }
-      } finally {
-        await page.evaluate(() => {
-          for (const [e, style] of window.__wordsBack ?? []) {
-            if (style === null) e.removeAttribute("style");
-            else e.setAttribute("style", style);
-          }
-          window.__wordsBack = null;
-          for (const a of window.__wordsHeld ?? []) a.play();
-          window.__wordsHeld = null;
-        });
+        const here = await readLines(page, el, own, parts > 1 ? { half, parts, part } : null);
+        info ??= here.info;
+        if (here.worst && (!worst || here.worst.ratio < worst.ratio)) worst = here.worst;
+        still &&= here.still;
+        drawn += here.drawn;
       }
       // `at`: the element's place among the selector's matches, so a caller can tell whose line it is
       // when an element gave none (scripts/mock-check.mjs, the pixels pass). `mark`: what it was chosen by

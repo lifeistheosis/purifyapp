@@ -1,0 +1,14 @@
+loaded-2|MEMBER=1|bash /home/user/122/ingate.sh motion-walk.mjs @T loaded-2 --loaded track --cpu 4
+loaded-3|MEMBER=1|bash /home/user/122/ingate.sh motion-walk.mjs @T loaded-3 --loaded track --cpu 4
+bible-search-1||bash /home/user/122/ingate.sh motion-walk.mjs @T bible-search-1 --only /bible/ --workers 1 --cpu 4 --max 1000 --controls Search
+bible-search-2||bash /home/user/122/ingate.sh motion-walk.mjs @T bible-search-2 --only /bible/ --workers 1 --cpu 4 --max 1000 --controls Search
+bible-search-3||bash /home/user/122/ingate.sh motion-walk.mjs @T bible-search-3 --only /bible/ --workers 1 --cpu 4 --max 1000 --controls Search
+motion-off-evening||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-evening --only /prayers/evening/ --workers 1 --max 1000 --reduced
+motion-off-today||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-today --only /prayers/today/ --workers 1 --max 1000 --reduced
+motion-off-hours||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-off-hours --only /prayers/hours/ --workers 1 --max 1000 --reduced
+motion-on-evening||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-on-evening --only /prayers/evening/ --workers 1 --max 1000
+motion-on-hours||bash /home/user/122/ingate.sh motion-walk.mjs @T motion-on-hours --only /prayers/hours/ --workers 1 --max 1000
+psrest|@E|node psrest.mjs 6
+bows-less-1||bash /home/user/122/ingate.sh motion-walk.mjs @T bows-less-1 --only /prayers/bows/ --workers 1 --max 1000 --reduced
+bows-less-2||bash /home/user/122/ingate.sh motion-walk.mjs @T bows-less-2 --only /prayers/bows/ --workers 1 --max 1000 --reduced
+bows-less-3||bash /home/user/122/ingate.sh motion-walk.mjs @T bows-less-3 --only /prayers/bows/ --workers 1 --max 1000 --reduced

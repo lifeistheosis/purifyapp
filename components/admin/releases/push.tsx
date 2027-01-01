@@ -23,23 +23,25 @@
 import { useEffect, useState } from "react";
 
 import { adminJson } from "@/lib/admin/fetchJson";
+import type { Audience } from "@/lib/push/audience";
 import { MAX_BODY, MAX_TITLE, checkNotificationCopy } from "@/lib/push/doctrine";
 
 import { DataTable, Email, Pill, ToolbarButton } from "../primitives";
 import { DeliveryStatus } from "../push/DeliveryStatus";
 import { MyDevicesTest } from "../push/MyDevicesTest";
 
-type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
 const AUDIENCES: [Audience, string][] = [
-  ["all", "Everyone"],
+  // The two that were asked for stand first (2.1, his answer of 2026-12-18: "You press Send in admin"). A version's
+  // news goes to Update alerts, and nothing goes to everyone (note N55; lib/push/audience.ts).
+  ["updates", "Update alerts: readers who asked"],
+  ["shop", "Shop alerts: readers who asked"],
   ["plus", "Plus subscribers"],
   ["pro", "Pro members"],
   ["web", "Web push"],
   ["native", "App (iOS and Android)"],
-  // 2.1: only the readers who turned that alert on (his answer of 2026-12-18: "You press Send in admin").
-  ["shop", "Shop alerts: readers who asked"],
-  ["updates", "Update alerts: readers who asked"],
 ];
+/** The two whose readers turned on just this. */
+const ASKED: readonly Audience[] = ["updates", "shop"];
 
 type Preview = {
   web: number;
@@ -106,7 +108,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [url, setUrl] = useState("/");
-  const [audience, setAudience] = useState<Audience>("all");
+  const [audience, setAudience] = useState<Audience>("updates");
   const { preview, failed: countFailed, retry: countAgain } = usePushPreview(audience);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -209,6 +211,11 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string; 
               ))}
             </select>
           </label>
+          {ASKED.includes(audience) ? null : (
+            <p className="font-sans text-[12px] leading-[1.55]" style={ink3}>
+              Not all of these readers asked for news. A version&rsquo;s news goes to Update alerts.
+            </p>
+          )}
           {preview ? (
             <p className="font-sans text-[13px]" style={ink2}>
               <span className="font-semibold" style={ink}>

@@ -55,20 +55,19 @@ export function TodayMobileV3() {
       <div data-arrives-whole="" className="flex flex-col bg-night">
         <MobileHeader titleKey="nav.today" />
 
-        {/* A new reader's step for today, first on the screen while one is
-            up (2026-11-22): whole, and its Begin clear of the tab bar. Under
-            the greeting it stood at the fold with its button under the bar. */}
-        <div className="tf-week cascade cascade-tight cascade-rise">
-          <FirstStepsNudge />
-        </div>
-
         {/* The first screen, "The hour" (his pick of 2026-12-27), the website's own: the picture, the day and its fast,
-            the greeting or the feast, one Begin, and the day's saint and readings. */}
+            the greeting or the feast, one Begin, and the day's saint and readings. It stands first and whole every day:
+            no card goes over it or above it (his word of 2026-12-29). */}
         <FirstScreen app />
 
         {/* `cascade` is what a later part of the screen comes in by (the welcome's question, RoadCards), and what the
             rest of the page no longer plays. */}
         <div className="cascade cascade-tight cascade-rise px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
+
+          {/* A new reader's step for today, right under the readings while one is up. */}
+          <div className="mt-4">
+            <FirstStepsNudge />
+          </div>
 
           {/* The streak stands at the top right of the bar (2.0, his word of
               2026-12-05), so its rope leaves Today (each thing once) and keeps

@@ -295,7 +295,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
     }
   });
 
-  it("gives a speaker with no face the app may show the lit cross where he would stand, never a stand-in", () => {
+  it("gives a speaker with no face the app may show the cross where he would stand, never a stand-in", () => {
     // Abba Isaac's saying as it would stand were there no picture for the Fathers.
     const isaac = sayingForDay(OCT_31)!;
     expect(isaac.attribution).toBe("Abba Isaac");
@@ -313,7 +313,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
     );
     expect(band).toMatch(/^<article data-today-saying="" data-face="none"/);
     expect(band).not.toContain("<img");
-    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="today-band-cross inline-flex text-paper"><svg/);
+    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="inline-flex text-paper"><svg/);
     // The share mark goes up to the corner the face would have held.
     expect(band).toMatch(/<button[^>]*data-saying-share=""[^>]*class="[^"]*end-2\.5 top-2\.5/);
     expect(band).not.toContain("min-height");

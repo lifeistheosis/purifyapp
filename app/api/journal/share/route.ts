@@ -3,8 +3,7 @@ import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { deriveEntitlements, plusEnforcedFor, type EntitlementRow } from "@/lib/entitlements/entitlements";
-import { MAX_BODY } from "@/lib/journal/entries";
-import { parsePage } from "@/lib/journal/page";
+import { MAX_BODY, parsePage } from "@/lib/journal/page";
 import { monthStart, publicBody, SHARE_DAILY_CAP, SHARE_LIMIT_FREE, shareTitle, sharesLeft } from "@/lib/journal/share";
 import { isNativeRequest } from "@/lib/platform/nativeRequest";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";

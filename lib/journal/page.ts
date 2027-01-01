@@ -59,6 +59,9 @@
 
 import { isHighlightColor } from "@/lib/bible/highlightPalette";
 
+/** The longest entry, for the reader's page and for the server's check. Here and not in ./entries.ts, which is the browser's alone: a route that takes a number from a "use client" file gets no number, and refuses everything. */
+export const MAX_BODY = 20_000;
+
 export type PageBlock =
   /** The writer's words: one or more paragraphs, in one colour or none. */
   | { type: "text"; text: string; color?: string }

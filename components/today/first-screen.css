@@ -2,10 +2,9 @@
  * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
  * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
  *
- * Two things change its shape. In Light the bar is light and its words dark, so the picture begins under the bar and
- * keeps its own night, as the front page's does. And a new reader's card for the week stands first on the page: the
- * picture then begins under the card, a little lower. Both are asked of <html> and of the page, never of a script, so the
- * first paint has the right one (the card's place is held by lib/onboarding/weekHold.ts).
+ * One thing changes its shape. In Light the bar is light and its words dark, so the picture begins under the bar and
+ * keeps its own night, as the front page's does. It is asked of <html>, never of a script, so the first paint has the
+ * right one. No card changes it: a new reader's stands under it (his word of 2026-12-29).
  */
 .tf {
  --edge: 1.25rem;
@@ -403,66 +402,6 @@
  }
 }
 
-/* ── With the week's card over it ──
-   The website keeps a slot for it, empty for most readers; the apps draw the card itself or nothing. */
-.tf-week {
- padding-inline: 1.25rem;
-}
-/* As much as the card has under itself, so its place, held before it comes, ends where the card does. */
-.tf-week > * {
- margin-bottom: 1rem;
-}
-:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
- padding-top: 1.25rem;
-}
-:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf {
- --under: 0px;
- --halo: 20cqh;
-}
-:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
- height: max(34svh, 15rem);
-}
-@media (max-width: 1023.98px) {
- :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf[data-app] .tf-pic {
-  height: calc(max(34svh, 15rem) - var(--tab-bar-took));
- }
-}
-/* Lower, the picture is cut before its own fade: it is given one here, at its head and at its foot. */
-:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic img {
- height: 100%;
- -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
- mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
-}
-@media (min-width: 768px) {
- .tf-week:has(+ .tf[data-app]) {
-  padding-inline: max(1.25rem, 50% - 360px);
- }
-}
-@media (min-width: 1024px) {
- .tf-week:has(+ .tf[data-app]) {
-  max-width: none;
-  margin-inline: 0;
-  padding-inline: calc(50% - 420px);
- }
- .tf-week {
-  max-width: 1240px;
-  margin-inline: auto;
-  padding-inline: 2rem;
- }
- .tf-week > * {
-  margin-bottom: 0;
- }
- :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
-  padding-top: 1.5rem;
- }
- :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-stage {
-  height: min(560px, 49.8vw);
- }
- :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
-  height: 100%;
- }
-}
-
 /* ── Light ── */
 html[data-reading-mode="parchment"] .tf {
  --under: 0px;
@@ -475,16 +414,16 @@ html[data-reading-mode="parchment"] .tf {
 }
 
 /* ── The bars over it ──
-   A phone's own bar on the website (`overlay`, app/globals.css) is clear over the picture. Where no picture lies under
-   it, in Light and with the week's card first, it is the plain bar of every other page. */
+   A phone's own bar on the website (`overlay`, app/globals.css) is clear over the picture. In Light, where no picture
+   lies under it, it is the plain bar of every other page. */
 @media (max-width: 767.98px) {
- html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) {
+ html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) {
   background-color: revert-layer;
   border-bottom-color: revert-layer;
   -webkit-backdrop-filter: revert-layer;
   backdrop-filter: revert-layer;
  }
- html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {
+ html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {
   background-color: revert-layer;
   border-color: transparent;
   color: revert-layer;

@@ -19,7 +19,7 @@ import { useDeferredValue, useSyncExternalStore } from "react";
 import type { Asked } from "@/components/prayers/screen/over";
 import { PRAYER_SCREEN } from "@/lib/prayers/screen";
 import { doorAt, stepAt, type PrayerDoor } from "@/lib/prayers/screenDoors";
-import { openHere } from "@/lib/prayers/screenHistory";
+import { openHere, type Place } from "@/lib/prayers/screenHistory";
 
 /** A prayer for the page the reader is on: laid out there unseen, or open over it. */
 type Placed = { door: PrayerDoor; on: string };
@@ -110,10 +110,10 @@ export function readyPrayer(address: string, link: Element): () => void {
 }
 
 /** Opens the prayer at an address over the page the reader is on. False when it cannot: the link is then followed. */
-export function openPrayer(address: string, still = false, step = stepAt(address)): boolean {
+export function openPrayer(address: string, still = false, at: Place = { step: stepAt(address) }): boolean {
   const door = PRAYER_SCREEN ? doorAt(address) : null;
   if (!door || !page?.hasWords(door)) return false;
-  over = { door, on: bare(window.location.pathname), step, still, n: ++count };
+  over = { door, on: bare(window.location.pathname), at, still, n: ++count };
   // Closed, it waits where it stood.
   waiting = over;
   tell();
@@ -128,8 +128,8 @@ export function prayerGone(n: number): void {
 }
 
 /**
- * The reader came back to a page a prayer stood over, from the guide it led them to (lib/prayers/screenHistory.ts): it
- * stands there again. `arriving`: the page itself is only now coming, so the prayer comes with it.
+ * The reader came back to a page a prayer stood over (lib/prayers/screenHistory.ts): it stands there again, where they
+ * were. `arriving`: the page itself is only now coming, so the prayer comes with it.
  */
 export function prayerStillOpen(arriving: boolean): void {
   const open = PRAYER_SCREEN ? openHere() : null;
@@ -138,13 +138,13 @@ export function prayerStillOpen(arriving: boolean): void {
   if (!open || over) return;
   // On its own page the prayer opens itself.
   if (open.href === bare(window.location.pathname)) return;
-  if (openPrayer(open.href, arriving, open.step)) return;
+  if (openPrayer(open.href, arriving, open)) return;
   const door = doorAt(open.href);
   const here = window.location.pathname;
   if (door)
     void bringIn(door).then(
       () => {
-        if (window.location.pathname === here && openHere()) openPrayer(open.href, false, open.step);
+        if (window.location.pathname === here && openHere()) openPrayer(open.href, false, open);
       },
       () => {},
     );

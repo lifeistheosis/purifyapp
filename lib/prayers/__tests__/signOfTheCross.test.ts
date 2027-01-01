@@ -34,6 +34,20 @@ const lessonDe = (lessonsDe as Lesson[]).find((l) => l.id === CROSS_FIGURE_LESSO
 const positions = (sentence: string, words: string[]) => words.map((w) => sentence.toLowerCase().indexOf(w.toLowerCase()));
 const ascending = (xs: number[]) => xs.every((x, i) => x >= 0 && (i === 0 || x > xs[i - 1]));
 
+describe("what the lesson says of Tertullian", () => {
+  // The Chaplet 3, in Thelwall's English: "at every going in and out, when we put on our clothes and shoes, when we
+  // bathe, when we sit at table, when we light the lamps, on couch, on seat, in all the ordinary actions of daily life,
+  // we trace upon the forehead the sign." He has no "when we rise".
+  it("is what he says, in English and in German", () => {
+    const en = /Tertullian, writing[^.]*\./.exec(lesson.intro)?.[0] ?? "";
+    const de = /Tertullian, um das Jahr[^.]*\./.exec(lessonDe.intro)?.[0] ?? "";
+    for (const word of ["forehead", "come in and go out", "dress", "bathe", "sit at table", "light the lamps", "lie down or sit"]) expect(en).toContain(word);
+    for (const word of ["Stirn", "ein- und ausgehen", "anziehen", "baden", "zu Tisch", "Lampen", "niederlegen oder setzen"]) expect(de).toContain(word);
+    expect(en).not.toContain("rise");
+    expect(de).not.toContain("aufstehen");
+  });
+});
+
 describe("the drawing follows the lesson", () => {
   it("belongs to a lesson that exists in both languages", () => {
     expect(lesson).toBeDefined();

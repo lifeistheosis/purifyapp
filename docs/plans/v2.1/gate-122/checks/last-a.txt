@@ -1,0 +1,33 @@
+same-121||python3 -I pagesame.py /home/user/exports/old-android/out /home/user/exports/@T-android/out
+same-m6||python3 -I pagesame.py /home/user/exports/m6-android/out /home/user/exports/@T-android/out
+same-i121||python3 -I pagesame.py /home/user/exports/old-ios/out /home/user/exports/@T-ios/out
+compat|NODE_USE_ENV_PROXY=1|bash intree.sh node scripts/apps-compat.mjs
+pull|@E|node pull.mjs bell chapters translation commentary settings plus patron filters ambience language
+burst|@E|node burst2.mjs bell,commentary,chapters 8 0,80,120
+ends-cyprian|@E|node ends.mjs /saints/cyprian-of-carthage/on-the-mortality/
+ends-capitula|@E|node ends.mjs /councils/second-constantinople/the-capitula/
+ends-trullo-ar|@E|node ends.mjs /councils/third-constantinople/the-canons-of-trullo/ ar
+ends-titus|@E|node ends.mjs /bible/titus/1/
+pulls-cyprian||node /home/user/app-new/docs/plans/v2.1/pull-onward/pulls.mjs /home/user/exports/@T-android/out
+back-on|WAYS=pull,words,arrow @E|node back-on.mjs /councils/ancyra-314/the-twenty-five-canons/ /saints/cyprian-of-carthage/on-the-mortality/
+away|@E|node away.mjs /bible/john/1/ /prayers/bows/ /councils/ancyra-314/the-twenty-five-canons/
+roll-bars|@E|node roll-bars.mjs /bible/john/1/ /prayers/bows/
+month|@E|node month.mjs
+swipe-saved|@E|node swipe.mjs saved
+swipe-bell|@E|node swipe.mjs bell
+order-doors|@E|node order.mjs doors
+order-rule|@E|node order.mjs rule
+webcard|@E|node webcard.mjs
+atlas|@E|node atlas.mjs
+beads|@E|node beads.mjs
+eras|@E|node eras.mjs
+holds|@E|node holds.mjs
+between|@E|node between.mjs
+carry|@E|node carry.mjs
+bar-android|@E|node bar.mjs android 1
+bar-iphone|TAG=@Ti APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/@T-ios65/out|node bar.mjs iphone 1
+barsizes-android|@E|node barsizes.mjs android
+barsizes-iphone|TAG=@Ti APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/@T-ios65/out|node barsizes.mjs iphone
+barover|@E|node barover.mjs
+first-android|@E|node firstscreen.mjs android 121
+first-iphone|TAG=@Ti APP_TREE=/home/user/app-new APP_OUT=/home/user/exports/@T-ios65/out|node firstscreen.mjs iphone 121

@@ -6,6 +6,8 @@ His word, 2026-11-24: "can we setup a system so you can look at that whenever", 
 
 `GET https://purifyapp.net/api/owner/digest` answers Purify's totals as JSON: accounts (total, new this week and the week before, new in 30 days), readers (signed-in readers this week and the week before, sessions, page views), Plus (paying, trials, comped, gifted, grandfathered, his own, test, by store, set to end, billing issues, estimated MRR at list price), and the shop's paid orders and revenue for 30 days without his test orders. It answers rates beside them: paying Plus over accounts, the share of paying Plus set to end, the week's change.
 
+**Each reading plan, begun and finished** (`lib/owner/planCounts.ts`), for the Nativity Fast and Great Lent (`docs/plans/update-notes/lent/great-lent.md`). Counted since 1.9, once for a plan on a device and never again, so a reader who keeps the same plan the next year is not in it twice. The forty days of the Nativity Fast on Today (`lib/reading/paths.ts`) are another thing, and are counted nowhere.
+
 It carries no email, no name, no id and no row (`lib/owner/digest.ts`, `digestHasNoPersonalData`, tested). It counts Plus with the admin's own `subscriptionStats`, so it agrees with the Revenue tab.
 
 ## Why a token

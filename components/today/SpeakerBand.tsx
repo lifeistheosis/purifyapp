@@ -30,7 +30,7 @@ type Props = {
   who?: string | null;
   /** The line every quotation wears, opening the words where they stand. */
   cite: ShownCite | null;
-  /** His face, or null for the lit cross. */
+  /** His face, or null for the cross. */
   face: QuoteFace | null;
   /** Share as a picture. */
   onShare: () => void;
@@ -46,7 +46,7 @@ type Props = {
  * beside them on the side he looks from (lib/today/saintFaces.ts, standsOn),
  * the source line that opens the words where they stand, and the share mark
  * that makes the picture. A speaker with no face the app may show keeps the
- * band, with the lit cross where he would stand and the words across it,
+ * band, with the cross where he would stand and the words across it,
  * never a stand-in face.
  *
  * The quote is a card worth sharing, as the owner asks of every quote: Share
@@ -56,8 +56,9 @@ type Props = {
  * band (.today-band-link in app/globals.css); a saying asks nothing more, as
  * its card never did.
  *
- * Drawn in the palette's own tokens, so every palette re-inks it; the soft
- * light round him is left out on Parchment, where white cannot glow.
+ * Drawn in the palette's own tokens, so every palette re-inks it, on one flat
+ * ground: the soft light behind the words and round the cross came off in 2.1
+ * ("No spotlight, no glow", .claude/rules/design.md).
  */
 export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, shareMark, ...attributes }: Props) {
   const { t, locale } = useTranslate();
@@ -92,20 +93,13 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           onGone={() => setFaceless(true)}
         />
       ) : null}
-      <span
-        aria-hidden
-        className={cn(
-          "today-band-glow pointer-events-none absolute -z-10 size-[280px] rounded-full",
-          side === "right" ? "left-[120px] -top-[90px]" : side === "left" ? "-left-[30px] -top-[90px]" : "-start-[100px] -top-[130px]",
-        )}
-      />
 
       <div className={cn(side === "right" ? "mr-auto w-[58%] pb-4 pl-4 pr-3 pt-3.5" : side === "left" ? "ml-auto w-[55%] pb-4 pl-1 pr-4 pt-3.5" : "px-4 pb-[17px] pt-4")}>
         {side ? (
           <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
         ) : (
           <span className="flex items-center gap-[9px] pe-10">
-            <span aria-hidden data-band-cross="" className="today-band-cross inline-flex text-paper">
+            <span aria-hidden data-band-cross="" className="inline-flex text-paper">
               <Cross size={20} />
             </span>
             <span className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>

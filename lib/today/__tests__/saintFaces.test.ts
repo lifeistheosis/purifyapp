@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import rows from "@/data/calendar/profiled-saints.json";
@@ -17,12 +18,15 @@ import {
   COVER_FACES,
   DESERT_FATHERS,
   ICON_FOCUS,
+  PORTRAIT_FADE,
   SAINT_FACES,
   SAYING_FACES,
   SHAREABLE_ICONS,
   coverFile,
   faceShift,
+  iconPoint,
   placePortrait,
+  portraitFade,
   quoteFace,
   saintPicture,
   sayingFace,
@@ -223,6 +227,83 @@ describe("the speaker on a band", () => {
   });
 });
 
+// The picture's own inner edge stood inside the fade on a band wide for its height, so he began in one upright line
+// beside the words: St John Chrysostom's two days on a 434 px phone, and all 213 days with a face on a tablet
+// (2026-12-28). The bands' widths are the app's own, measured: phones of 360, 390 and 434, then the website's band in
+// its row at 1024 and at 1280 and wider, its column at 834, and the app's on a tablet of 834. The heights are what the
+// year's words make them, 216 to 617.
+describe("the fade across a portrait", () => {
+  const WIDTHS = [317.5, 347.5, 391.5, 302.3, 379.3, 612, 717.5];
+  const HEIGHTS = [216, 224, 241, 259, 300, 380, 451, 555, 617];
+  const steps = (mask: string) => [...mask.matchAll(/rgb\(0 0 0(?: \/ ([\d.]+))?\) ([\d.]+)%/g)].map((m) => [Number(m[2]), m[1] === undefined ? 1 : Number(m[1])] as const);
+  /** How much of him shows at `at` percent of the band's width from the side the words are on. */
+  const shows = (fade: readonly (readonly [number, number])[], at: number) => {
+    if (at <= fade[0][0]) return fade[0][1];
+    for (let i = 1; i < fade.length; i++) {
+      const [[a, x], [b, y]] = [fade[i - 1], fade[i]];
+      if (at <= b) return x + ((at - a) / (b - a)) * (y - x);
+    }
+    return fade[fade.length - 1][1];
+  };
+  const faces = async () => [
+    ...Object.entries(COVER_FACES).map(([slug, [x, y, looks]]) => ({ who: slug, point: [x, y] as const, sides: [standsOn(looks), standsOn(looks, true)], aspect: 0.8 })),
+    ...(await Promise.all(
+      [...RECORDED].map(async (file) => {
+        const { width, height } = await sharp(path.join(process.cwd(), "public/saints/icons", file)).metadata();
+        return { who: file, point: iconPoint(file) ?? ([0.5, ICON_FOCUS / 100 + 0.04] as const), sides: [standsOn("ahead"), standsOn("ahead", true)], aspect: width! / height! };
+      }),
+    )),
+  ];
+
+  it("is the style sheet's own, step for step, where the picture reaches past it", () => {
+    const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+    for (const side of ["right", "left"]) {
+      const mask = new RegExp(`\\n\\.today-face-${side} \\{\\s*-webkit-mask-image: ([^;]+);`).exec(css)?.[1] ?? "";
+      expect(steps(mask), side).toEqual(PORTRAIT_FADE.map((s) => [...s]));
+    }
+  });
+
+  it("begins from nothing at the picture's own edge: no face shows a line, on any band, on either side", async () => {
+    let mended = 0;
+    let kept = 0;
+    for (const { who, point, sides, aspect } of await faces()) {
+      for (const width of WIDTHS) {
+        for (const height of HEIGHTS) {
+          for (const side of sides) {
+            const place = placePortrait({ width, height }, point, side, aspect);
+            const why = `${who} ${side} ${width}x${height}`;
+            const own = portraitFade({ width }, place, side);
+            const fade = own ? steps(own) : PORTRAIT_FADE;
+            const across = (x: number) => ((side === "right" ? x : width - x) / width) * 100;
+            const edge = across(side === "right" ? place.left : place.left + place.width);
+            // Nothing of him at his edge, and still next to nothing a pixel in.
+            expect(shows(fade, edge), why).toBeLessThan(0.001);
+            expect(shows(fade, edge + 100 / width), why).toBeLessThan(0.05);
+            // All of him at the middle of his face, which keeps its place.
+            expect(shows(fade, across(place.left + point[0] * place.width)), why).toBe(1);
+            if (own) {
+              mended += 1;
+              expect(own, why).toMatch(new RegExp(`^linear-gradient\\(to ${side}, rgb\\(0 0 0 / 0\\) `));
+              expect(edge, why).toBeGreaterThan(55);
+            } else {
+              kept += 1;
+              expect(edge, why).toBeLessThanOrEqual(55);
+            }
+          }
+        }
+      }
+    }
+    expect(mended).toBeGreaterThan(100);
+    expect(kept).toBeGreaterThan(100);
+  });
+
+  it("is worn by the band's portrait, on both engines", () => {
+    const portrait = fs.readFileSync(path.join(process.cwd(), "components/today/FacePortrait.tsx"), "utf8");
+    expect(portrait).toContain("const fade = size && place ? portraitFade(size, place, side) : null;");
+    expect(portrait).toContain("style={fade ? { WebkitMaskImage: fade, maskImage: fade } : undefined}");
+  });
+});
+
 // Who stands beside a saying of the Desert Fathers (r3-21 A): one small map,
 // so a picture checked later is one entry. The owner's picks of sheet r3-22:
 // card 2 for Abba Moses, card 6 for Abba Isaac and any Father with no picture
@@ -281,7 +362,7 @@ describe("the Fathers beside their sayings", () => {
     expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons/moses-the-black.jpg"))).toBe(false);
   });
 
-  it("takes a Father's picture as one entry, has the lit cross where none stands, and refuses an icon whose rights are not recorded", () => {
+  it("takes a Father's picture as one entry, has the cross where none stands, and refuses an icon whose rights are not recorded", () => {
     const moses = allSayings().find((s) => s.attribution === "Abba Moses")!;
     const isaac = allSayings().find((s) => s.attribution === "Abba Isaac")!;
     const recorded = "pimen-the-great.jpg";
@@ -289,7 +370,7 @@ describe("the Fathers beside their sayings", () => {
     // One entry: a recorded icon with no face placed by eye stands by the head of a standing figure.
     const withIsaac = { ...SAYING_FACES, "Abba Isaac": { icon: recorded } };
     expect(sayingFace(isaac, false, withIsaac)).toEqual({ src: `/saints/icons/${recorded}`, point: [0.5, ICON_FOCUS / 100 + 0.04], looks: "ahead", fallback: null });
-    // With no entry and no picture for all the Fathers, the lit cross.
+    // With no entry and no picture for all the Fathers, the cross.
     const { [DESERT_FATHERS]: _all, ...own } = SAYING_FACES;
     void _all;
     expect(sayingFace(isaac, false, own)).toBeNull();
@@ -337,7 +418,7 @@ describe("the faces for the saints' words", () => {
     expect(face?.fallback).toEqual({ src: "/saints/icons/john-chrysostom.v2.jpg", point: [0.53, 0.39], looks: "ahead" });
   });
 
-  it("shows St Alexander of Alexandria's engraving, cleared on 2026-11-11, where his words kept the lit cross (build 93 note 1)", () => {
+  it("shows St Alexander of Alexandria's engraving, cleared on 2026-11-11, where his words kept the cross (build 93 note 1)", () => {
     expect(quoteFace(brief("alexander-of-alexandria"), false)).toEqual({ src: "/saints/icons/alexander-of-alexandria.jpg", point: [0.48, 0.36], looks: "ahead", fallback: null });
     // Carried, so the same with no signal.
     expect(quoteFace(brief("alexander-of-alexandria"), true)?.src).toBe("/saints/icons/alexander-of-alexandria.jpg");

@@ -12,8 +12,9 @@
 // here:
 //   - the way in, the Chant half of that control, always there;
 //   - the question, a small card at the foot of the screen, once a day at
-//     most, only while nothing plays, and not once the reader has opened the
-//     picker (lib/player/chantAsk.ts); it follows the finger down to go away;
+//     most, only while nothing plays, not once the reader has opened the
+//     picker (lib/player/chantAsk.ts), and not where it would lie over the
+//     page's own buttons (2.1); it follows the finger down to go away;
 //   - the picker, a sheet: each chant with a preview of the part it is known
 //     by, and "Play while I pray", which plays it on a loop with the mini
 //     player above the tabs. Since 2026-10-16 its chants are the Chants
@@ -42,10 +43,12 @@ import { playChant } from "@/lib/chants/play";
 import type { ChantIndexRow } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOverlayOpen } from "@/lib/ui/overlay";
-import { chantAskLater, setAskBeforePrayers, useAskBeforePrayers } from "@/lib/player/chantAsk";
+import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
+import { chantAskLater, liesOver, markAsked, setAskBeforePrayers, useAskBeforePrayers } from "@/lib/player/chantAsk";
 import { choiceId, loadChantIndex, prayerChoices, prayerVersion } from "@/lib/player/chants";
 import { usePreview } from "@/lib/player/preview";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+import { PRAYER_SCREEN } from "@/lib/prayers/screen";
 
 /** How long the page is read before the question comes, and how long it waits. */
 const ASK_AFTER_MS = 1600;
@@ -313,7 +316,24 @@ export function ChantPicker({
   );
 }
 
-/** The question at the foot of the screen. It follows the finger down. */
+/**
+ * Whether the question's card lies over one of the page's own buttons, or all but touches it, where it comes to stand. A
+ * prayer's page is one still screen (2.1, lib/prayers/screen.ts), so nobody can scroll them out from under it, and on most
+ * phones the card would cover the very control it asks about. Asked of the card itself, laid out and not yet seen, so any width, any letters and
+ * whatever stands under it are counted.
+ */
+function onAButton(card: HTMLElement): boolean {
+  const from = card.offsetParent?.getBoundingClientRect();
+  if (!from) return false;
+  const left = from.left + card.offsetLeft;
+  const top = from.top + card.offsetTop;
+  const place = { left, top, right: left + card.offsetWidth, bottom: top + card.offsetHeight };
+  return [...document.querySelectorAll<HTMLElement>("main :is(a[href], button, input, select, summary, [role=button])")].some(
+    (b) => !card.contains(b) && getComputedStyle(b).visibility !== "hidden" && liesOver(place, b.getBoundingClientRect()),
+  );
+}
+
+/** The question at the foot of the screen, where there is room for it. It follows the finger down. */
 export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismiss: () => void }) {
   const { t } = useTranslate();
   // A sheet or a hold's pill over the page: the question steps aside, as the
@@ -323,6 +343,12 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
   const [shown, setShown] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; dy: number } | null>(null);
+
+  // Before it is painted: with no room it does not come, and the day's one question waits for a prayer that has some.
+  useIsoLayoutEffect(() => {
+    if (PRAYER_SCREEN && card.current && onAButton(card.current)) onDismiss();
+    else markAsked();
+  }, [onDismiss]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setShown(true));

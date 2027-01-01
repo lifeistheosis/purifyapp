@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { saintPictureCredit } from "@/lib/credits/saintPictures";
 import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
 import { iconRightsFor } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
@@ -152,7 +153,14 @@ describe("a saint's picture", () => {
   });
 
   it("is every other saint's own, as it was", () => {
-    for (const s of SAINTS) if (s.slug !== "saint-george") expect(saintCardOf(s.slug).picture, s.slug).toBe(s.iconUrl && !HERITAGE_STEMS.includes(stem(s.iconUrl)) ? `${SITE_URL.replace(/\/$/, "")}${s.iconUrl}` : null);
+    for (const s of SAINTS) if (s.slug !== "saint-george" && !saintPictureCredit(s.iconUrl)) expect(saintCardOf(s.slug).picture, s.slug).toBe(s.iconUrl && !HERITAGE_STEMS.includes(stem(s.iconUrl)) ? `${SITE_URL.replace(/\/$/, "")}${s.iconUrl}` : null);
+  });
+
+  // A letter has no line for the name (lib/credits/saintPictures.ts), so such a picture stays on the saint's own page.
+  it("is left out when its licence asks that its maker be named, and the card stands on its words", () => {
+    const credited = SAINTS.filter((s) => saintPictureCredit(s.iconUrl));
+    expect(credited.map((s) => s.slug)).toContain("mark-of-ephesus");
+    for (const s of credited) expect(saintCardOf(s.slug), s.slug).toEqual({ epithet: s.epithet || null, picture: null });
   });
 });
 
