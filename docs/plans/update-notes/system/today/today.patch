@@ -1,5 +1,56 @@
+diff --git a/app/system-pieces.css b/app/system-pieces.css
+index b33872479..93cc74fb1 100644
+--- a/app/system-pieces.css
++++ b/app/system-pieces.css
+@@ -294,6 +294,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
+   border-bottom-color: transparent;
+  }
+ }
++/* A page wider than a phone's. A look takes the drawing's wide cut, as Dark does (FirstScreen.tsx, --sheet-wide): its dark side
++   is the page's own color there. In a light look that side would stand as a block. So an upright tablet keeps the phone's
++   cut, from edge to edge; and from 1024, where the words stand beside it, the wide one comes out of the page on every side. */
++@media (min-width: 768px) {
++ html:not([data-reading-mode="parchment"]) .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++}
++@media (min-width: 768px) and (max-width: 1023.98px) {
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic {
++  --sky: 34%;
++ }
++ html[data-reading-mode="parchment"] .tf[data-app][data-part="evening"] .tf-pic .print::before {
++  -webkit-mask-position: 50% 48%;
++  mask-position: 50% 48%;
++ }
++}
++@media (min-width: 1024px) {
++ html[data-reading-mode="parchment"] .tf-pic .print::before {
++  --sheet: var(--sheet-wide);
++ }
++ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 73%;
++  --round: radial-gradient(59% 78% at var(--middle) 48%, #000 66%, rgb(0 0 0 / 0.78) 76%, rgb(0 0 0 / 0.38) 87%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
++  --level: linear-gradient(to bottom, transparent 8%, rgb(0 0 0 / 0.26) 16%, rgb(0 0 0 / 0.7) 25%, #000 36%, #000 62%, rgb(0 0 0 / 0.72) 74%, rgb(0 0 0 / 0.28) 86%, transparent 97%);
++  -webkit-mask-image: var(--round), var(--level);
++  mask-image: var(--round), var(--level);
++  -webkit-mask-composite: source-in;
++  mask-composite: intersect;
++ }
++ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 82%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
++  --middle: 27%;
++ }
++ [dir="rtl"][data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
++  --middle: 33%;
++ }
++}
+ 
+ /* 8. A look, as a reader picks it: a piece of its own page, its sign whole, and its name on its own card. The one that is
+    worn has its name on its own accent, with a check: chosen is said the same way everywhere. */
 diff --git a/components/citations/SourceLine.tsx b/components/citations/SourceLine.tsx
-index c9d29bb38..ec8b85bbb 100644
+index c9d29bb38..b5cc6c9eb 100644
 --- a/components/citations/SourceLine.tsx
 +++ b/components/citations/SourceLine.tsx
 @@ -91,12 +91,11 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
@@ -15,7 +66,7 @@ index c9d29bb38..ec8b85bbb 100644
 -      <ChevronRight size={14} className="mt-[3px] shrink-0 rtl:-scale-x-100" />
 +      <Words cite={cite} t={t} />
 +      {/* The arrow follows the last word, on whichever line that is, and never stands alone on one. */}
-+      <span aria-hidden className="text-[1.5em] leading-[0]">{"\u00a0\u203a"}</span>
++      <span aria-hidden className="relative top-[0.05em] text-[1.5em] leading-[0]">{"\u00a0\u203a"}</span>
      </Link>
    );
  }
@@ -32,6 +83,83 @@ index 4af5a183a..6a6fdc4ed 100644
          {`${OPEN}${text}${CLOSE}`}
        </blockquote>
        <SourceLine cite={shown} className="mt-2.5" />
+diff --git a/components/onboarding/WeekCard.tsx b/components/onboarding/WeekCard.tsx
+index 4d88d7bf9..26ed02173 100644
+--- a/components/onboarding/WeekCard.tsx
++++ b/components/onboarding/WeekCard.tsx
+@@ -33,6 +33,7 @@ export function WeekCard({
+   title,
+   line,
+   marks,
++  run,
+   action,
+   href,
+   onOpen,
+@@ -51,6 +52,8 @@ export function WeekCard({
+   line?: string | null;
+   /** How many of the seven are lit, up to today. None on a card that stands outside a week. */
+   marks?: number;
++  /** A count too long for marks, a fast's forty days: how much of its one line is filled, 0 to 1. */
++  run?: number;
+   action?: string;
+   href?: string;
+   onOpen?: () => void;
+@@ -88,6 +91,7 @@ export function WeekCard({
+             ))}
+           </span>
+         ) : null}
++        {run !== undefined ? <span aria-hidden className="week-card-marks week-card-run" style={{ "--run": `${Math.round(run * 100)}%` } as CSSProperties} /> : null}
+       </span>
+     </>
+   );
+@@ -111,7 +115,7 @@ export function WeekCard({
+           aria-label={t("onboard.nudge.dismiss")}
+           className="week-card-x tap-press"
+         >
+-          <Close size={14} />
++          <Close size={14} data-mock-allow="palette" data-mock-why="it stands on a dark round of its own over the picture, in every look" />
+         </button>
+       ) : null}
+     </div>
+diff --git a/components/streak/StreakFlame.tsx b/components/streak/StreakFlame.tsx
+index 2c56d8137..68b156b25 100644
+--- a/components/streak/StreakFlame.tsx
++++ b/components/streak/StreakFlame.tsx
+@@ -3,7 +3,7 @@
+ import { useId } from "react";
+ 
+ import { cn } from "@/lib/cn";
+-import { EMBER, FLAMES, PENDING_STOPS, fromFoot, type Stops } from "@/lib/streak/flames";
++import { EMBER, FLAMES, PENDING, fromFoot, type Stops } from "@/lib/streak/flames";
+ import type { TierLevel } from "@/lib/streak/tiers";
+ 
+ /**
+@@ -87,7 +87,7 @@ function Gradient({ id, stops }: { id: string; stops: Stops }) {
+   return (
+     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+       {stops.map(([offset, color]) => (
+-        <stop key={offset} offset={offset} stopColor={color} />
++        <stop key={offset} offset={offset} style={{ stopColor: color }} />
+       ))}
+     </linearGradient>
+   );
+@@ -144,14 +144,11 @@ export function StreakFlame({
+         focusable="false"
+         className={cn("shrink-0 overflow-visible", className)}
+       >
+-        <defs>
+-          <Gradient id={outer} stops={PENDING_STOPS} />
+-        </defs>
++        {/* Its own red, laid thin over what it stands on: dark red on a dark look, pale on a light one, where it read as a black drop. */}
+         <path
+           d={paint.outer}
+-          fill={`url(#${outer})`}
++          style={{ fill: PENDING }}
+           stroke="var(--color-streak)"
+-          strokeOpacity={0.75}
+           strokeWidth={stroke}
+           strokeLinejoin="round"
+         />
 diff --git a/components/streak/StreakSheet.tsx b/components/streak/StreakSheet.tsx
 index 7bcc48a4d..14f433bc0 100644
 --- a/components/streak/StreakSheet.tsx
@@ -364,15 +492,39 @@ index 7bcc48a4d..14f433bc0 100644
 +    </div>
 +  );
 +}
+diff --git a/components/streak/WeekStrip.tsx b/components/streak/WeekStrip.tsx
+index 6a62cf41e..f7f70859c 100644
+--- a/components/streak/WeekStrip.tsx
++++ b/components/streak/WeekStrip.tsx
+@@ -51,8 +51,8 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
+           <li
+             key={d.date}
+             className={cn(
+-              "flex flex-col items-center gap-1.5 rounded-xl py-2",
+-              last && "bg-paper/[0.05] ring-1 ring-inset ring-paper/10",
++              "flex flex-col items-center gap-1.5 rounded-[14px] py-2",
++              last && "bg-[var(--fill)]",
+             )}
+             aria-label={d.state === "missed" ? longDay(d.date) : t(LABEL[d.state], { day: longDay(d.date) })}
+           >
 diff --git a/components/streak/streak-sheet.css b/components/streak/streak-sheet.css
 new file mode 100644
-index 000000000..2093208f7
+index 000000000..d540c9f5b
 --- /dev/null
 +++ b/components/streak/streak-sheet.css
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,68 @@
 +/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. */
 +.streak-sheet {
-+ padding: calc(var(--spacing) * 3) var(--spacing) 0;
++ padding-top: calc(var(--spacing) * 3);
++}
++/* The rows stand on the sheet itself, from edge to edge: no card on a card (system.md, "Sheet"). */
++.streak-flames {
++ margin-inline: calc(var(--spacing) * -5);
++ border-radius: 0;
++ background: none;
++}
++.streak-flames > .ui-row {
++ padding-inline: calc(var(--spacing) * 5);
 +}
 +.streak-lights {
 + display: flex;
@@ -429,8 +581,50 @@ index 000000000..2093208f7
 +.streak-flames > li > span:last-child:not(.ui-words) {
 + color: var(--red);
 +}
+diff --git a/components/today/FastPathCard.tsx b/components/today/FastPathCard.tsx
+new file mode 100644
+index 000000000..0122d1f2f
+--- /dev/null
++++ b/components/today/FastPathCard.tsx
+@@ -0,0 +1,36 @@
++"use client";
++
++// A fast's own days on Today (N34, N76): the day a reader on its path is on, or, in the week before the fast and through
++// it, the way to begin. It wears the first week's card, so the one card that asks is always the same card. The Nativity
++// Fast's path is the one the app has; Great Lent's forty days take this place from February 21 (docs/plans/update-notes/
++// lent/great-lent.md): its own label, "Day 12 of 40", the day's chapters, the same line.
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { WeekCard } from "@/components/onboarding/WeekCard";
++import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { useSpace } from "@/lib/onboarding/useSpace";
++import { WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
++import { NATIVITY_PATH } from "@/lib/reading/nativity";
++import { useNativityRow } from "@/lib/reading/useNativityRow";
++
++export function FastPathCard() {
++  const day = useChurchDay();
++  const { fastApplies } = useSpace();
++  const [style] = useCalendarStyleDefault();
++  const { t } = useTranslate();
++  const row = useNativityRow(day?.today ?? null, style);
++  if (!row || !fastApplies) return null;
++  const on = row.kind === "day" ? row : null;
++  return (
++    <WeekCard
++      state="waits"
++      picture={WEEK_PICTURES.fathersPath}
++      eyebrow={t("today.nativity.label")}
++      title={on ? t("today.nativity.day", { n: on.n, total: on.of }) : t("today.nativity.invite")}
++      action={t(on ? "reading.featured.read" : "today.prayNow.begin")}
++      run={on ? (on.n - 1) / on.of : undefined}
++      href={`/reading/paths/${NATIVITY_PATH}${on ? `#day-${on.n}` : ""}`}
++    />
++  );
++}
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
-index 47a855dc8..7ac2ec544 100644
+index 47a855dc8..d488fdfc7 100644
 --- a/components/today/FirstScreen.tsx
 +++ b/components/today/FirstScreen.tsx
 @@ -11,16 +11,18 @@
@@ -487,21 +681,35 @@ index 47a855dc8..7ac2ec544 100644
    const screen = useRef<HTMLElement>(null);
    const picture = useRef<HTMLDivElement>(null);
    const line = useRef<HTMLParagraphElement>(null);
-@@ -167,6 +175,13 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
+@@ -167,6 +175,15 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
                      <Dot />
                      {t("shop.prayedToday")}
                    </span>
 +                  {/* From 6 pm with the day not kept: Begin is what keeps the flame, so it is said here, once (N21). */}
 +                  {app && atRisk ? (
 +                    <span data-flame="">
-+                      <Dot />
++                      <span data-dot="">
++                        <Dot />
++                      </span>
 +                      {NEW_WORDS.keepsFlame}
 +                    </span>
 +                  ) : null}
                  </span>
                </p>
              </div>
-@@ -234,7 +249,7 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
+@@ -198,8 +215,10 @@ function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: bo
+   useIsoLayoutEffect(() => {
+     const el = img.current;
+     if (!picture || !el) return;
+-    print.current?.style.setProperty("--sheet", `url("${picture.src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`);
+     const across = (rtl ? picture.wideRtl : picture.wide) ?? picture.wide ?? null;
++    const sheet = (src: string) => `url("${src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`;
++    print.current?.style.setProperty("--sheet", sheet(picture.src));
++    print.current?.style.setProperty("--sheet-wide", sheet(across ?? picture.src));
+     if ((wide.current?.getAttribute("srcset") ?? null) !== across) {
+       if (across) wide.current?.setAttribute("srcset", across);
+       else wide.current?.removeAttribute("srcset");
+@@ -234,7 +253,7 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
    return (
      <div data-f="day" data-held={waiting ? "" : undefined} className="tf-day" suppressHydrationWarning>
        {saints.map(({ key, row }, i) => (
@@ -510,7 +718,7 @@ index 47a855dc8..7ac2ec544 100644
        ))}
        {readings.map((r, i) => (
          <Readings key={r.key} list={r.row} day={r.day} at={i} hidden={waiting} />
-@@ -245,39 +260,104 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
+@@ -245,39 +264,104 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
  
  const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
  
@@ -641,23 +849,35 @@ index 47a855dc8..7ac2ec544 100644
    );
  }
  
-@@ -288,6 +368,8 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+@@ -288,6 +372,10 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
    const books = localBookNames(t);
    // A tap on one begins the day's readings as one walk, at that one, as "Read all" does from the first.
    const walk = dayWalk(day);
 +  // The same passages read aloud, only the verses read today (lib/readings/listen.ts).
 +  const parts = listenParts(walk, (item) => ({ title: referenceIn(item.label, item.places[0].book, books), artist: t(KIND[item.kind]) }));
++  // With no connection and the book not saved nothing can play: a line under the readings says so.
++  const [unheard, setUnheard] = useState(false);
    return (
      <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
        {list.map((r, i) => (
-@@ -310,6 +392,11 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+@@ -310,6 +398,21 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
            </span>
          </Link>
        ))}
 +      {parts.length ? (
-+        <button type="button" aria-label={t("readAloud.listen")} onClick={() => void startListening(parts)} className="tf-listen tap-press">
++        <button
++          type="button"
++          aria-label={t("readAloud.listen")}
++          onClick={() => void startListening(parts).then((came) => came !== "replaced" && setUnheard(came === "unheard"))}
++          className="tf-listen tap-press"
++        >
 +          <Play size={16} className="translate-x-px" data-mock-allow="mirror" data-mock-why="a play mark points right in every language, as media controls do" />
 +        </button>
++      ) : null}
++      {unheard ? (
++        <p role="status" className="tf-unheard">
++          {t("chants.needsConnection")}
++        </p>
 +      ) : null}
      </div>
    );
@@ -691,7 +911,7 @@ index 7661cc658..89532e308 100644
            {kept ? ` ${t("study.commemoratedToday")}` : null}
          </span>
 diff --git a/components/today/RememberCard.tsx b/components/today/RememberCard.tsx
-index b84cd7e36..3c57db376 100644
+index b84cd7e36..3f43be1f8 100644
 --- a/components/today/RememberCard.tsx
 +++ b/components/today/RememberCard.tsx
 @@ -58,25 +58,15 @@ import {
@@ -1058,7 +1278,7 @@ index b84cd7e36..3c57db376 100644
 -              <span aria-hidden={shown ? undefined : true}>{w.word}</span>
 -              {shown ? null : <span className="sr-only">{blank}</span>}
 -            </span>
-+            <button type="button" aria-label={firsts ? `${w.first}, ${blank}` : blank} onClick={() => onWord(i)} className="learn-word">
++            <button type="button" aria-label={firsts ? `${w.first}, ${blank}` : blank} onClick={() => onWord(i)} className="learn-word hit-44">
 +              <span aria-hidden>
 +                {firsts ? <span className="learn-first">{w.first}</span> : null}
 +                {firsts ? w.word.slice(w.first.length) : w.word}
@@ -1276,7 +1496,7 @@ index 000000000..8486878e4
 +  );
 +}
 diff --git a/components/today/SpeakerBand.tsx b/components/today/SpeakerBand.tsx
-index ed9e64454..e7314638e 100644
+index ed9e64454..c0aafd008 100644
 --- a/components/today/SpeakerBand.tsx
 +++ b/components/today/SpeakerBand.tsx
 @@ -17,7 +17,7 @@ import { FacePortrait } from "./FacePortrait";
@@ -1368,7 +1588,7 @@ index ed9e64454..e7314638e 100644
 +            {whoHref ? (
 +              <Link href={whoHref} className="tap-press hit-44 relative z-[1] inline-block">
 +                {who}
-+                <span aria-hidden className="text-[1.5em] font-normal leading-[0] text-paper/60">{"\u00a0\u203a"}</span>
++                <span aria-hidden className="relative top-[0.05em] text-[1.5em] font-normal leading-[0] text-paper/60">{"\u00a0\u203a"}</span>
 +              </Link>
 +            ) : (
 +              who
@@ -1381,10 +1601,10 @@ index ed9e64454..e7314638e 100644
  
        <button
 diff --git a/components/today/TodayMobileV3.tsx b/components/today/TodayMobileV3.tsx
-index 565dbe567..85d57cf80 100644
+index 565dbe567..1de3e0539 100644
 --- a/components/today/TodayMobileV3.tsx
 +++ b/components/today/TodayMobileV3.tsx
-@@ -1,20 +1,16 @@
+@@ -1,20 +1,17 @@
  import { MobileHeader } from "@/components/mobile/MobileHeader";
  import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
  import { VerseOfDayCard } from "./VerseOfDayCard";
@@ -1393,6 +1613,7 @@ index 565dbe567..85d57cf80 100644
  import { RememberCard } from "./RememberCard";
 -import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
 +import { WordCard } from "./WordCard";
++import { FastPathCard } from "./FastPathCard";
  import { FirstScreen } from "./FirstScreen";
  import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
  import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
@@ -1406,17 +1627,18 @@ index 565dbe567..85d57cf80 100644
  
  /**
   * Mobile-only Today shell (v6.10 rework; Beta 2.3 i18n pass; 1.7 layout).
-@@ -64,24 +60,18 @@ export function TodayMobileV3() {
+@@ -64,24 +61,19 @@ export function TodayMobileV3() {
              rest of the page no longer plays. */}
          <div className="cascade cascade-tight cascade-rise px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
  
 -          {/* A new reader's step for today, right under the readings while one is up. */}
 -          <div className="mt-4">
-+          {/* One card that asks, never two: a new reader's step for today; else the account and the reminders after a first
-+              step; else one question for a reader who skipped them; else what Plus is. The first that stands is the only
-+              one shown. Each decides for itself and renders nothing otherwise, so the page holds no gap. */}
++          {/* One card that asks, never two: a new reader's step for today; else the day of a fast's path; else the account and
++              the reminders after a first step; else one question for a reader who skipped them; else what Plus is. The
++              first that stands is the only one shown. Each decides for itself and renders nothing otherwise, so the page holds no gap. */}
 +          <div className="one-ask">
              <FirstStepsNudge />
++            <FastPathCard />
 +            <KeepCard />
 +            <SecondChanceCard />
 +            <PlusIntroCard />
@@ -1440,7 +1662,7 @@ index 565dbe567..85d57cf80 100644
  
            {/* Your name day (1.8): the patron's icon, name and words, on that
                day only, above the day's word because it is the reader's. */}
-@@ -99,7 +89,7 @@ export function TodayMobileV3() {
+@@ -99,7 +91,7 @@ export function TodayMobileV3() {
                block and displaces it. That sheet portals to <body> now, so this
                is defence in depth: kept because the card is the obvious place
                for the next inline overlay, and the failure is silent. */}
@@ -1449,7 +1671,7 @@ index 565dbe567..85d57cf80 100644
              <VerseOfDayCard />
            </div>
  
-@@ -115,31 +105,11 @@ export function TodayMobileV3() {
+@@ -115,31 +107,11 @@ export function TodayMobileV3() {
            <FirstLiturgyReminder className="mt-4" />
            <CatechismCard className="mt-4" />
  
@@ -1921,10 +2143,27 @@ index 000000000..75e0b4dfc
 +  );
 +}
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
-index 27de87b57..ff46443b6 100644
+index 27de87b57..d2535386f 100644
 --- a/components/today/first-screen.css
 +++ b/components/today/first-screen.css
-@@ -220,30 +220,72 @@
+@@ -101,6 +101,16 @@
+   mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+  }
+ }
++/* A phone on its side: the bar is solid there and the picture low, so the monk is held lower, whole under the bar. */
++@media (min-width: 768px) and (max-width: 1023.98px) and (max-height: 480px) {
++ .tf[data-app][data-part="morning"] .tf-pic img {
++  object-position: 50% 16%;
++ }
++ .tf[data-app][data-part="morning"] .tf-pic .print::before {
++  -webkit-mask-position: 50% 16%;
++  mask-position: 50% 16%;
++ }
++}
+ @supports not (-webkit-touch-callout: none) {
+  @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) {
+   .tf[data-app]:not([data-part="feast"]) .tf-pic {
+@@ -220,30 +230,75 @@
  }
  .tf-day {
   display: grid;
@@ -2002,7 +2241,10 @@ index 27de87b57..ff46443b6 100644
 +}
 +.tf-hook[data-said] {
 + font-family: var(--font-serif);
-+ font-size: 18px;
++}
++/* His name and his story are English in every language: where the page reads from the right they still stand beside him. */
++[dir="rtl"] .tf-tale > [dir="ltr"] {
++ text-align: right;
 +}
 +.tf-saint:not([data-story]) .tf-hook {
 + font-size: 15px;
@@ -2010,7 +2252,7 @@ index 27de87b57..ff46443b6 100644
  }
  .tf-part {
   display: grid;
-@@ -257,10 +299,20 @@
+@@ -257,13 +312,41 @@
   align-items: flex-start;
   gap: 1rem;
  }
@@ -2020,6 +2262,14 @@ index 27de87b57..ff46443b6 100644
 + flex: 1 1 0;
   min-width: min-content;
  }
++/* Under the readings, when Listen had nothing it could play. */
++.tf .tf-unheard {
++ flex: 1 0 100%;
++ margin-top: calc(var(--spacing) * -2);
++ color: var(--quiet);
++ font-size: 15px;
++ line-height: 1.35;
++}
 +.tf-listen {
 + display: grid;
 + flex: none;
@@ -2033,7 +2283,20 @@ index 27de87b57..ff46443b6 100644
  
  /* ── A computer ── */
  @media (min-width: 1024px) {
-@@ -429,3 +481,12 @@ html[data-reading-mode="parchment"] .tf {
++ /* The words stand beside the picture here: what Begin keeps has a line of its own, so it never runs over it. */
++ .tf [data-flame] {
++  display: block;
++ }
++ .tf [data-flame]::first-letter {
++  text-transform: uppercase;
++ }
++ .tf [data-flame] > [data-dot] {
++  display: none;
++ }
+  .tf[data-app] {
+   --edge: calc(50% - 420px);
+  }
+@@ -429,3 +512,22 @@ html[data-reading-mode="parchment"] .tf {
    color: revert-layer;
   }
  }
@@ -2042,16 +2305,26 @@ index 27de87b57..ff46443b6 100644
 +.one-ask {
 + margin-top: calc(var(--spacing) * 5);
 +}
++/* A count too long for marks: one line, filled as far as the reader has come. */
++.week-card-run {
++ width: 100%;
++ height: 3px;
++ border-radius: 9px;
++ background: linear-gradient(to right, var(--accent) var(--run), var(--line) var(--run));
++}
++[dir="rtl"] .week-card-run {
++ background: linear-gradient(to left, var(--accent) var(--run), var(--line) var(--run));
++}
 +.one-ask:empty,
 +.one-ask > :not(:first-child) {
 + display: none;
 +}
 diff --git a/components/today/learn-card.css b/components/today/learn-card.css
 new file mode 100644
-index 000000000..18d3c0bfe
+index 000000000..2ccf3728e
 --- /dev/null
 +++ b/components/today/learn-card.css
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,70 @@
 +/* A verse to learn by heart: components/today/RememberCard.tsx. */
 +.learn-head {
 + display: flex;
@@ -2076,6 +2349,10 @@ index 000000000..18d3c0bfe
 + line-height: 1.75;
 + text-wrap: pretty;
 +}
++/* A line with blanks is a finger high, so a tap never takes the word over it or under it. */
++.learn-verse:has(.learn-word) {
++ line-height: 2.2;
++}
 +/* A blank is a plate as wide as its word. Shown, the word stands on its plate, so nothing moves. */
 +.learn-word {
 + display: inline-block;
@@ -2099,6 +2376,12 @@ index 000000000..18d3c0bfe
 + gap: calc(var(--spacing) * 2);
 + margin-top: calc(var(--spacing) * 4);
 +}
++/* On a page wider than a phone's a button is as wide as on a phone. */
++@media (min-width: 640px) {
++ .learn-acts {
++  max-width: 24rem;
++ }
++}
 +.learn-acts > * {
 + flex: 1;
 +}
@@ -2114,10 +2397,10 @@ index 000000000..18d3c0bfe
 +}
 diff --git a/components/today/story.css b/components/today/story.css
 new file mode 100644
-index 000000000..0fd0ff6a6
+index 000000000..6da82535f
 --- /dev/null
 +++ b/components/today/story.css
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,243 @@
 +/*
 + * A saint's story, over the whole screen: components/today/SaintStory.tsx. His icon stands large in one place on every
 + * card, as wide as the words under it, and only the words change, so the eye never has to look for them; where the words
@@ -2172,12 +2455,13 @@ index 000000000..0fd0ff6a6
 + overscroll-behavior: contain;
 + cursor: pointer;
 +}
-+/* Whole, four by five. On a low phone its foot gives way, never his face or his hands. */
++/* Whole, four by five. On a low phone its foot gives way, never his face or his hands; where the phone's own letters are
++   set larger it gives way further, as far as the end of his beard. */
 +.story-icon {
 + flex: 0 1 auto;
 + width: var(--wide);
 + height: min(var(--wide) * 1.25, var(--room));
-+ min-height: calc(var(--wide) * 0.72);
++ min-height: max(var(--wide) * 0.53, var(--wide) * 0.72 / var(--letters, 1));
 + overflow: hidden;
 + border-radius: 22px;
 + will-change: transform;
@@ -2423,7 +2707,7 @@ index 000000000..5a215ca30
 + }
 +}
 diff --git a/components/ui/Sheet.tsx b/components/ui/Sheet.tsx
-index aeaedb8ba..9f829c479 100644
+index aeaedb8ba..0411bdc63 100644
 --- a/components/ui/Sheet.tsx
 +++ b/components/ui/Sheet.tsx
 @@ -188,15 +188,15 @@ export function Sheet({
@@ -2445,6 +2729,117 @@ index aeaedb8ba..9f829c479 100644
        />
        {/* fill and keyboard: the panel stands in a box the size of what the
            keyboard has left, which lets the pointer through to the scrim. */}
+@@ -208,7 +208,7 @@ export function Sheet({
+           ref={panelRef}
+           data-sheet-panel={card ? undefined : ""}
+           className={cn(
+-            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform",
++            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-[28px] bg-[var(--card)] will-change-transform",
+             fill
+               ? "pointer-events-auto h-[calc(100%-env(safe-area-inset-top,0px)-0.75rem)] max-h-full"
+               : keyboard
+@@ -216,7 +216,7 @@ export function Sheet({
+                 : "max-h-[85dvh]",
+             // Desktop: a capped, centred panel lifted off the edge, so it reads
+             // as a floating menu rather than a bar across the whole screen.
+-            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border",
++            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:shadow-[0_8px_32px_rgb(0_0_0/0.3)]",
+             card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
+             panelClassName,
+           )}
+@@ -227,11 +227,11 @@ export function Sheet({
+               browser claiming the gesture before the pointer handlers see it. */}
+           <div className="cursor-grab touch-none select-none active:cursor-grabbing" {...grab}>
+             <div className="flex justify-center pb-1.5 pt-2.5">
+-              <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
++              <span aria-hidden className="block h-1 w-9 rounded-full bg-[var(--line)]" />
+             </div>
+             {header ?? (
+-              <div className="flex items-center justify-between gap-3 px-4 pb-2">
+-                <p className="min-w-0 truncate font-sans text-ui font-semibold text-paper">{title}</p>
++              <div className="flex items-center justify-between gap-3 pb-2 pe-3 ps-5">
++                <p className="min-w-0 font-sans text-[17px] font-semibold leading-[1.3] text-paper">{title}</p>
+                 {titleExtra ? <span className="me-auto shrink-0">{titleExtra}</span> : null}
+                 <button
+                   type="button"
+@@ -244,10 +244,10 @@ export function Sheet({
+               </div>
+             )}
+           </div>
+-          {lead ? <div className="shrink-0 px-4">{lead}</div> : null}
++          {lead ? <div className="shrink-0 px-5">{lead}</div> : null}
+           <div
+             ref={bodyRef}
+-            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-4 pb-5 " + (bodyClassName ?? "")}
++            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-5 pb-5 " + (bodyClassName ?? "")}
+           >
+             {children}
+           </div>
+diff --git a/lib/streak/__tests__/tiers.test.ts b/lib/streak/__tests__/tiers.test.ts
+index ec93a2e72..90cca101f 100644
+--- a/lib/streak/__tests__/tiers.test.ts
++++ b/lib/streak/__tests__/tiers.test.ts
+@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
+ import { getMessages } from "@/lib/i18n";
+ import { LOCALES } from "@/lib/i18n/locales";
+ import { MILESTONES } from "../compute";
+-import { EMBER, FLAMES, PENDING_STOPS } from "../flames";
++import { EMBER, FLAMES, PENDING } from "../flames";
+ import { TIER_NAME, TIERS, nextTier, tierFor, tierLadder, tierLevel, type TierLevel } from "../tiers";
+ 
+ describe("the flames", () => {
+@@ -134,10 +134,12 @@ function colours(): string[] {
+     const f = FLAMES[level];
+     for (const stops of [f.outerStops, f.mid?.stops ?? [], f.core.stops]) for (const [, c] of stops) out.push(c);
+   }
+-  for (const stops of [PENDING_STOPS, EMBER.outerStops, EMBER.coreStops]) for (const [, c] of stops) out.push(c);
+   return out;
+ }
+ 
++/** What a flame that is not burning is drawn in: the look's own red over the card, and nothing else. */
++const resting = [PENDING, ...[...EMBER.outerStops, ...EMBER.coreStops].map(([, c]) => c)];
++
+ describe("the flames' colours", () => {
+   it("are all red: no gold, no yellow, no orange, at any flame", () => {
+     // The owner keeps the streak red, and has banned yellow and gold from
+@@ -156,6 +158,13 @@ describe("the flames' colours", () => {
+     for (const c of colours()) expect(gold, c).not.toContain(c.toLowerCase());
+   });
+ 
++  it("take an unlit or a held flame's red from the look, over the card it stands on, and from nowhere else", () => {
++    for (const c of resting) {
++      expect(c).toContain("var(--red)");
++      expect(c.replace(/var\(--(red|card)\)|color-mix|in srgb|[\d%(), ]/g, ""), c).toBe("");
++    }
++  });
++
+   it("give every flame its own outline", () => {
+     const outlines = ([1, 2, 3, 4, 5] as TierLevel[]).map((l) => FLAMES[l].outer);
+     expect(new Set(outlines).size).toBe(5);
+diff --git a/lib/streak/flames.ts b/lib/streak/flames.ts
+index b42ef4e5d..9a617e207 100644
+--- a/lib/streak/flames.ts
++++ b/lib/streak/flames.ts
+@@ -85,13 +85,16 @@ export const FLAMES: Record<TierLevel, FlamePaint> = {
+   },
+ };
+ 
++/** The look's own red, laid over what the flame stands on: a flame not burning is as dark, or as pale, as its look. */
++const over = (share: number) => `color-mix(in srgb, var(--red) ${share}%, var(--card))`;
++
+ /** An unlit flame: today not kept yet. Its outline in the streak's red. */
+-export const PENDING_STOPS: Stops = [[0, "#5e2622"], [1, "#2e1110"]];
++export const PENDING = over(24);
+ 
+ /** A day a save held: the first flame, banked low. */
+ export const EMBER = {
+-  outerStops: [[0, "#8a3a33"], [0.55, "#6b2420"], [1, "#3f1614"]] as Stops,
+-  coreStops: [[0, "#c1272d"], [1, "#7a2a26"]] as Stops,
++  outerStops: [[0, over(66)], [1, over(42)]] as Stops,
++  coreStops: [[0, "var(--red)"], [1, over(74)]] as Stops,
+ };
+ 
+ /** The SVG transform that scales a layer by `scale` from the flame's foot. */
 diff --git a/lib/streak/steps.ts b/lib/streak/steps.ts
 new file mode 100644
 index 000000000..5a35fce16
@@ -2482,6 +2877,19 @@ index 000000000..5a35fce16
 +  const from = before === 1 ? 0 : before;
 +  return { from, to, left: to - days, flame: FLAME_STEPS.find((f) => f.at === to) ?? null };
 +}
+diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
+index e2bd7ce7b..29868e53f 100644
+--- a/lib/today/firstPaint.ts
++++ b/lib/today/firstPaint.ts
+@@ -180,7 +180,7 @@ const SCRIPT = [
+   "var rtl=document.documentElement.dir==='rtl',img=q('picture'),come=function(){img.removeAttribute('data-coming')};",
+   "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
+   // Its print in a colored look: the same file, as the mask (components/ui/Print.tsx).
+-  "var S=q('print');if(S)S.setAttribute('style','--sheet:url('+P[0]+') '+(P[3]||'50% 30%')+' / cover no-repeat');",
++  "var S=q('print'),at=') '+(P[3]||'50% 30%')+' / cover no-repeat';if(S)S.setAttribute('style','--sheet:url('+P[0]+at+';--sheet-wide:url('+(P[rtl?2:1]||P[0])+at);",
+   "if(!img.complete){img.setAttribute('data-coming','');img.onload=come}",
+   "R.setAttribute('data-part',part);",
+   // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.
 diff --git a/lib/today/newWords.ts b/lib/today/newWords.ts
 new file mode 100644
 index 000000000..9dd6c88c8
