@@ -1,0 +1,38 @@
+// A made-up reader writes a page, keeps it, shares it, a stranger opens the link, and she takes it back. By finger on Ven's phone's size and by mouse at 1440.
+process.env.TREE ??= "/home/user/checker/tonight";
+const { launch, open, settle } = await import("/home/user/checker/house/walk/lib.mjs");
+import { execFileSync } from "node:child_process";
+const sql = (q) => execFileSync("psql", ["-h", "/var/lib/postgresql/house", "-p", "54332", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-Atc", q], { encoding: "utf8" }).trim();
+const OUT = "/home/user/checker/shots"; const b = await launch(); let bad = 0; const say = (ok, w, m = "") => { if (!ok) bad++; console.log(`${ok ? "ok  " : "NO  "} ${w}${m ? "  ·  " + m : ""}`); };
+sql("delete from public.shared_pages");
+const KINDS = { ven: { kind: "p430", over: { viewport: { width: 434, height: 964 }, deviceScaleFactor: 2.8125, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" } }, d1440: { kind: "d1440", over: {} } };
+await Promise.all(Object.entries(KINDS).map(async ([name, k]) => {
+  const reader = name === "ven" ? "catherine" : "arabic";
+  const o = await open(b, { site: "round", ...k, reader, path: "/journal", route: async (ctx) => { await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {}); if (name === "ven") await ctx.addInitScript(() => { window.__shared = []; navigator.share = async (x) => { window.__shared.push(x); }; navigator.canShare = () => true; }); } });
+  const { page, said } = o; const tap = async (l) => { await l.scrollIntoViewIfNeeded(); if (name === "ven") { const x = await l.boundingBox(); await page.touchscreen.tap(x.x + x.width / 2, x.y + x.height / 2); } else await l.click(); };
+  await settle(page); await page.screenshot({ path: `${OUT}/share-${name}-1-journal.png` });
+  await page.goto(o.base + "/journal/write", { waitUntil: "load" }); await page.waitForTimeout(1200);
+  const title = page.locator("[data-journal-title]"); await tap(title); await page.keyboard.type("A quiet morning");
+  const text = page.locator("[data-page-text] textarea").first(); await tap(text); await page.keyboard.type("I sat with one psalm this morning and left the rest for tomorrow.");
+  await page.waitForTimeout(300); await tap(page.locator("[data-journal-done]")); await page.waitForTimeout(1500);
+  say(/\/journal$/.test(new URL(page.url()).pathname), `${name}: Done keeps it and returns to the journal`, page.url());
+  const entry = page.locator("[data-journal-entry]", { hasText: "A quiet morning" }).first(); await tap(entry); await page.waitForTimeout(2000);
+  await page.screenshot({ path: `${OUT}/share-${name}-2-page.png` });
+  await tap(page.locator("[data-journal-add]")); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/share-${name}-3-sheet.png` });
+  const row = page.getByRole("button", { name: /share/i }).filter({ visible: true }); console.log(`     ${name}: what the sheet offers: ${(await row.allInnerTexts()).map((x) => x.replace(/\n/g, " / ")).join(" | ")}`);
+  const [resp] = await Promise.all([page.waitForResponse((r) => r.url().includes("/api/journal/share") && r.request().method() === "POST", { timeout: 10000 }), tap(row.first())]);
+  const j = await resp.json(); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/share-${name}-4-shared.png` });
+  const handed = name === "ven" ? await page.evaluate(() => window.__shared) : await page.evaluate(() => navigator.clipboard.readText().catch((e) => String(e)));
+  say(resp.status() === 200 && JSON.stringify(handed).includes(j.url), `${name}: shared, and the link is handed on`, `${resp.status()} ${JSON.stringify(handed)}`);
+  await page.keyboard.press("Escape"); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/share-${name}-5-line.png` });
+  const line = page.locator("[data-journal-shared]"); say(await line.isVisible().catch(() => false), `${name}: her page says that it is shared`, (await line.innerText().catch(() => "")).replace(/\n/g, " / "));
+  const s = await open(b, { site: "round", ...k, reader: null, path: `/p/${j.id}` }); await settle(s.page); const words = await s.page.locator("main, section").first().innerText(); await s.page.screenshot({ path: `${OUT}/share-${name}-6-stranger.png` });
+  say(s.status === 200 && words.includes("A quiet morning") && words.includes("I sat with one psalm"), `${name}: somebody signed out opens it`, `${s.status}; said ${s.said.length}`);
+  await tap(page.locator("[data-journal-stop-sharing]")); await page.waitForTimeout(600); await page.screenshot({ path: `${OUT}/share-${name}-7-ask.png` });
+  const yes = page.getByRole("dialog").getByRole("button", { name: /stop sharing/i }).or(page.getByRole("alertdialog").getByRole("button", { name: /stop sharing/i })).first(); await tap(yes); await page.waitForTimeout(1500);
+  const r = await s.page.goto(o.base + `/p/${j.id}`, { waitUntil: "load" }); await s.page.waitForTimeout(500); await s.page.screenshot({ path: `${OUT}/share-${name}-8-gone.png` });
+  say(r.status() === 404 && !(await line.isVisible().catch(() => false)), `${name}: taken back; the link answers ${r.status()} and the line is gone`); await page.screenshot({ path: `${OUT}/share-${name}-9-after.png` });
+  const again = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((x) => x.startsWith("purify:journal")))); console.log(`     ${name}: kept on the device: ${again}; console: ${said.filter((x) => !/404|interest-cohort/.test(x)).slice(0, 4).join(" | ") || "quiet"}`);
+  await s.ctx.close(); await o.ctx.close();
+}));
+await b.close(); console.log(bad ? `${bad} NO` : "all yes"); process.exit(bad ? 1 : 0);

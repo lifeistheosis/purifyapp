@@ -2,7 +2,7 @@
 
 **May the tree `ac6e6d5a58b6b711cd3db11add12e9d6c5a8fb0b` go live: yes.** (17:37 UTC, January 1, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
 
-Checker: a fresh chat that built none of it and mends nothing. The tree was laid out from `round-tonight.json` and its name read back from its files. It was built and served here beside the tree of December 29 (`286bb6519`) and the live website's own (`dc16f3d95`). What a signed-in reader does was tried in the made-up house (`../made-up-house/README.md`). The browser could reach this machine alone, and nothing was sent.
+Checker: a fresh chat that built none of it and mends nothing. The tree was laid out from `round-tonight.json` and its name read back from its files. It was built and served here beside the tree of December 29 (`286bb6519`) and the live website's own (`dc16f3d95`). What a signed-in reader does was tried in the made-up house (`../made-up-house/README.md`). The browser could reach this machine alone, and nothing was sent. The tools are kept: `walks/README.md`.
 
 | | Asked | Seen | |
 |---|---|---|---|
@@ -26,9 +26,9 @@ Each was sent with its file, its screen and what should have been, and walked ag
 
 ## The one no, and why it does not hold the push
 
-On a page narrower than about 325 px, the see-through round of the close lies over one of King David's eyes, on the day kept before "The Psalter": 0.7 px under at 320, 1.7 at 313, 4.8 at 289, which is a 434 phone with its page at 150%. At 334 it is free. "Day 6 of 7, kept" takes two lines there, the card grows, and his face with it. At 260 (a 390 phone at 150%) St. Mary of Egypt's eye is under too, 1.7 px, on the day kept before her. The numbers went to the card's maker (`lib/onboarding/weekPicture.ts`).
+On a page narrower than about 325 px, the see-through round of the close lies over one of King David's eyes, on the day kept before "The Psalter": 0.7 px under at 320, 1.7 at 313, 4.8 at 289, which is a 434 phone with its page at 150%. At 334 it is free. "Day 6 of 7, kept" takes two lines there, the card grows, and his face with it. At 260 (a 390 phone at 150%) St. Mary of Egypt's eye is under too, 1.7 px, on the day kept before her. The picture: `walks/david-under-325.jpg`. The numbers went to the card's maker (`lib/onboarding/weekPicture.ts`).
 
-It is one day of some readers' first week, on few screens, through a round that one sees through. The live website refuses every journal page that is shared today, and St. Seraphim is tomorrow. So the tree may go, and the eye belongs in the next push.
+It is one day of some readers' first week, on few screens, through a round that one sees through. The live website refuses every journal page that is shared today, and St. Seraphim is tomorrow. So the tree may go, and **the eye stays open**, for the next push.
 
 ## Small, and can wait
 
