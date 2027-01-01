@@ -2,7 +2,7 @@
 
 **The last one:** January 1, 2027, 19:03 UTC, `74e1dd3ae`, the January update (`before-january/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up. One push a day at most, so January 2 at the earliest.
 
-**The tree is not laid yet.** Its round file is made on `74e1dd3ae`, in a folder of its own, once the first two rows are in.
+**The tree:** `after-january-1/round.json`, on `74e1dd3ae`. Nine rows lie in it since January 1, 20:13 UTC, each clean. The icons' mend, the policy's reports and the About page go in as they come up.
 
 ## What it carries
 

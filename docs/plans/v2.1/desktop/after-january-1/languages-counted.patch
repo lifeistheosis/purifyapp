@@ -1,0 +1,2664 @@
+e6ad661c56aa4b23285bead3ab1c118f41ff9e87
+diff --git a/data/release/languages.json b/data/release/languages.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..07d65177c1caf3098cbd9fe88eeed03f93772281
+--- /dev/null
++++ b/data/release/languages.json
+@@ -0,0 +1,1787 @@
++{
++ "note": "Written by node scripts/languages.mjs (the count is scripts/language-completion.mjs), never by hand. Percents are of the English words a reader of the language gets in it.",
++ "version": "2.1",
++ "counted": "2027-01-01",
++ "languages": {
++  "en": {
++   "name": "English",
++   "all": 100,
++   "parts": {
++    "menus": {
++     "percent": 100,
++     "words": 36267,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 5964,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 100,
++     "words": 936501,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 78,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 100,
++     "words": 18200,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 27,
++     "of": 27
++    },
++    "saints": {
++     "percent": 100,
++     "words": 95064,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 361,
++     "of": 361
++    },
++    "works": {
++     "percent": 100,
++     "words": 6350409,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 270,
++     "of": 270
++    },
++    "audio": {
++     "percent": 100,
++     "words": 180382,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 260,
++     "of": 260
++    }
++   },
++   "chants": 3
++  },
++  "es": {
++   "name": "Spanish",
++   "all": 36.8,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 84.6,
++     "words": 793133,
++     "missing": 143368,
++     "ours": 0,
++     "read": 0,
++     "units": 66,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "ro": {
++   "name": "Romanian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "el": {
++   "name": "Greek",
++   "all": 39.5,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 97.8,
++     "words": 916069,
++     "missing": 20432,
++     "ours": 0,
++     "read": 0,
++     "units": 77,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 2
++  },
++  "ru": {
++   "name": "Russian",
++   "all": 39.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 100,
++     "words": 936501,
++     "missing": 0,
++     "ours": 0,
++     "read": 0,
++     "units": 78,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "fr": {
++   "name": "French",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 1
++  },
++  "de": {
++   "name": "German",
++   "all": 26.5,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 21.9,
++     "words": 3997,
++     "missing": 14203,
++     "ours": 3997,
++     "read": 0,
++     "units": 9,
++     "of": 27
++    },
++    "saints": {
++     "percent": 22.6,
++     "words": 21498,
++     "missing": 73566,
++     "ours": 21498,
++     "read": 0,
++     "units": 65,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "sr": {
++   "name": "Serbian",
++   "all": 36.8,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 84.6,
++     "words": 793133,
++     "missing": 143368,
++     "ours": 0,
++     "read": 0,
++     "units": 66,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 2
++  },
++  "uk": {
++   "name": "Ukrainian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "it": {
++   "name": "Italian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "pt": {
++   "name": "Portuguese",
++   "all": 36.8,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 84.6,
++     "words": 793133,
++     "missing": 143368,
++     "ours": 0,
++     "read": 0,
++     "units": 66,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "bg": {
++   "name": "Bulgarian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "ar": {
++   "name": "Arabic",
++   "all": 36.8,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 84.6,
++     "words": 793133,
++     "missing": 143368,
++     "ours": 0,
++     "read": 0,
++     "units": 66,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 3
++  },
++  "fil": {
++   "name": "Filipino",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "tr": {
++   "name": "Turkish",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "ka": {
++   "name": "Georgian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "hu": {
++   "name": "Hungarian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "id": {
++   "name": "Indonesian",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "ne": {
++   "name": "Nepali",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "pl": {
++   "name": "Polish",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  },
++  "ur": {
++   "name": "Urdu",
++   "all": 19.9,
++   "parts": {
++    "menus": {
++     "percent": 99.4,
++     "words": 36075,
++     "missing": 192,
++     "ours": 36075,
++     "read": 0,
++     "units": 5921,
++     "of": 5964
++    },
++    "bible": {
++     "percent": 0,
++     "words": 0,
++     "missing": 936501,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 78
++    },
++    "prayers": {
++     "percent": 0,
++     "words": 0,
++     "missing": 18200,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 27
++    },
++    "saints": {
++     "percent": 0.8,
++     "words": 855,
++     "missing": 94209,
++     "ours": 855,
++     "read": 0,
++     "units": 10,
++     "of": 361
++    },
++    "works": {
++     "percent": 0,
++     "words": 0,
++     "missing": 6350409,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 270
++    },
++    "audio": {
++     "percent": 0,
++     "words": 0,
++     "missing": 180382,
++     "ours": 0,
++     "read": 0,
++     "units": 0,
++     "of": 260
++    }
++   },
++   "chants": 0
++  }
++ },
++ "chants": 6,
++ "linesInTheCode": [
++  {
++   "file": "components/eikonBox/AddressForm.tsx",
++   "lines": 8
++  },
++  {
++   "file": "components/eikonBox/DropProgress.tsx",
++   "lines": 2
++  },
++  {
++   "file": "components/eikonBox/EikonBoxBridge.tsx",
++   "lines": 4
++  },
++  {
++   "file": "components/eikonBox/EikonBoxClient.tsx",
++   "lines": 6
++  },
++  {
++   "file": "components/email/FirstWeekClient.tsx",
++   "lines": 6
++  },
++  {
++   "file": "components/email/UnsubscribeClient.tsx",
++   "lines": 4
++  },
++  {
++   "file": "components/offline/OfflineStates.tsx",
++   "lines": 3
++  },
++  {
++   "file": "components/support/ContactForm.tsx",
++   "lines": 7
++  },
++  {
++   "file": "components/whats-new/BeforeAfter.tsx",
++   "lines": 1
++  },
++  {
++   "file": "components/whats-new/ChangelogControls.tsx",
++   "lines": 2
++  }
++ ],
++ "beyond": [
++  {
++   "name": "The Fathers' commentary on the Bible",
++   "words": 6663973,
++   "files": {}
++  },
++  {
++   "name": "The Councils",
++   "words": 147321,
++   "files": {
++    "de": 1
++   }
++  },
++  {
++   "name": "Orthodox History",
++   "words": 69597,
++   "files": {}
++  },
++  {
++   "name": "Theology",
++   "words": 56816,
++   "files": {}
++  },
++  {
++   "name": "The reading plans",
++   "words": 32928,
++   "files": {}
++  },
++  {
++   "name": "Apologetics",
++   "words": 12422,
++   "files": {}
++  },
++  {
++   "name": "The heresies",
++   "words": 7928,
++   "files": {}
++  },
++  {
++   "name": "Each day's saints and feasts",
++   "words": 5242,
++   "files": {}
++  },
++  {
++   "name": "The dictionary",
++   "words": 4881,
++   "files": {}
++  },
++  {
++   "name": "The topics",
++   "words": 3204,
++   "files": {}
++  }
++ ],
++ "asked": {
++  "verseOfTheDay": [
++   "tr"
++  ],
++  "privacy": [
++   "de"
++  ],
++  "terms": []
++ },
++ "releases": [
++  {
++   "version": "2.0",
++   "counted": "2027-01-01",
++   "from": "the commit the stores' 2.0 was cut from (data/release/live-apps.json), counted after the day",
++   "languages": {
++    "en": {
++     "all": 100,
++     "menus": 100,
++     "bible": 100,
++     "prayers": 100,
++     "saints": 100,
++     "works": 100,
++     "audio": 100
++    },
++    "es": {
++     "all": 36.4,
++     "menus": 97.5,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ro": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "el": {
++     "all": 39,
++     "menus": 97.5,
++     "bible": 97.8,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ru": {
++     "all": 39.5,
++     "menus": 97.5,
++     "bible": 100,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "fr": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "de": {
++     "all": 26.8,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 25.1,
++     "saints": 23,
++     "works": 0,
++     "audio": 0
++    },
++    "sr": {
++     "all": 36.4,
++     "menus": 97.5,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "uk": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "it": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "pt": {
++     "all": 36.4,
++     "menus": 97.5,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "bg": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ar": {
++     "all": 36.4,
++     "menus": 97.4,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "fil": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "tr": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ka": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "hu": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "id": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ne": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "pl": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    },
++    "ur": {
++     "all": 19.5,
++     "menus": 97.5,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0,
++     "works": 0,
++     "audio": 0
++    }
++   }
++  },
++  {
++   "version": "2.1",
++   "counted": "2027-01-01",
++   "languages": {
++    "en": {
++     "all": 100,
++     "menus": 100,
++     "bible": 100,
++     "prayers": 100,
++     "saints": 100,
++     "works": 100,
++     "audio": 100
++    },
++    "es": {
++     "all": 36.8,
++     "menus": 99.4,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ro": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "el": {
++     "all": 39.5,
++     "menus": 99.4,
++     "bible": 97.8,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ru": {
++     "all": 39.9,
++     "menus": 99.4,
++     "bible": 100,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "fr": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "de": {
++     "all": 26.5,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 21.9,
++     "saints": 22.6,
++     "works": 0,
++     "audio": 0
++    },
++    "sr": {
++     "all": 36.8,
++     "menus": 99.4,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "uk": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "it": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "pt": {
++     "all": 36.8,
++     "menus": 99.4,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "bg": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ar": {
++     "all": 36.8,
++     "menus": 99.4,
++     "bible": 84.6,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "fil": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "tr": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ka": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "hu": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "id": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ne": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "pl": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    },
++    "ur": {
++     "all": 19.9,
++     "menus": 99.4,
++     "bible": 0,
++     "prayers": 0,
++     "saints": 0.8,
++     "works": 0,
++     "audio": 0
++    }
++   }
++  }
++ ]
++}
+diff --git a/data/release/native-readers.json b/data/release/native-readers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..19894ed54eabc59c7341c29dea4ad888fc1f37b6
+--- /dev/null
++++ b/data/release/native-readers.json
+@@ -0,0 +1,4 @@
++{
++  "note": "What a native speaker or a priest has read of our own translations, and called right. One row for each reading: the language's code, the part (menus, prayers, saints, works), the units read (a rule's id, a saint's slug; leave it out for the whole part), by \"native speaker\" or \"priest\", and the day. Never a name: who it was is told to Ven alone. A text changed after its reading is read again. node scripts/languages.mjs counts it (docs/languages.md).",
++  "readings": []
++}
+diff --git a/docs/RELEASE.md b/docs/RELEASE.md
+index 7643e5c46df1fccb3cdc1e31c4fd7d75277ce68f..a94f557e2f624a527c9aa387e84da29b86a440b7 100644
+--- a/docs/RELEASE.md
++++ b/docs/RELEASE.md
+@@ -11,6 +11,7 @@ node scripts/release.mjs new 1.6      # start docs/plans/v1.6/ with the checklis
+ # write the note in docs/plans/v1.6/
+ node scripts/release.mjs note 1.6     # the note goes into entries.json, patches.json and the checklist
+ node scripts/release.mjs bump 1.6     # the six version identifiers move together
++node scripts/languages.mjs            # how complete each language is now, and what moved since the last release
+ node scripts/release-pictures.mjs 1.6 # the screenshots listed in docs/plans/v1.6/pictures.json
+ node scripts/release.mjs email        # the release email, written as pages to open and read
+ node scripts/drop.mjs new 1.6         # the drop: every word that tells people, in one checked file
+@@ -317,6 +318,9 @@ the card again in Play Console once the first shrunk build is uploaded.
+   time and makes sure each rule catches its own.
+ - `lib/whatsNew/__tests__/board.test.ts`: a board message more than 30 days
+   older than the current release's note, which every store build would carry.
++- `lib/i18n/__tests__/languageCompletion.test.ts`: a version whose languages
++  were not counted (`node scripts/languages.mjs`, which writes `docs/languages.md`), or
++  a translation in the app that the count does not know.
+ - `lib/release/__tests__/`: the release tool's own rules for `board`, `back`
+   and `live`, each fault planted one at a time.
+ - `node scripts/release.mjs check`: the versions, the note, the checklist and
+diff --git a/docs/i18n.md b/docs/i18n.md
+index 0ea7a74673d898d6096e661395836e85e63ac465..26c3c12c5338d9ec05fe4f67f16a4b306f80835a 100644
+--- a/docs/i18n.md
++++ b/docs/i18n.md
+@@ -1,5 +1,7 @@
+ # Internationalization (i18n)
+ 
++**How complete each language is today: `docs/languages.md`**, counted from the app by `node scripts/languages.mjs`. What follows is the first plan, of v6.4, and is history.
++
+ Per `docs/prd/v6.4-community-feedback.md` §2. Two tracks:
+ 
+ - **Track A, UI chrome localization.** Navigation, button labels, eyebrows, error strings, FAQ, About, prayer-rule scaffolding. Texts themselves (Scripture, Fathers) stay in their published languages. Roughly ~1,200 strings once fully extracted.
+diff --git a/docs/languages.md b/docs/languages.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c18de918d4b8e85f410b11023edd7a3c7d4dcfb
+--- /dev/null
++++ b/docs/languages.md
+@@ -0,0 +1,106 @@
++# How complete each language is
++
++Counted on 2027-01-01, for version 2.1, from the app's own files. `node scripts/languages.mjs` writes this page and `data/release/languages.json`; nobody edits them by hand.
++
++**100 means: a reader of this language gets everything an English reader gets.** What shows in English counts as missing. It is weighed in words, so a long text counts for more than a button. "In all" is the five parts together, each counting the same: menus, Bible, prayers, saints with their works, and audio.
++
++**The most complete after English:** Russian (40), Greek (40), Arabic (37), Portuguese (37), Serbian (37) and Spanish (37). **The largest gap:** the saints' works, in no other language.
++
++## The figures, in percent
++
++| Language | In all | Menus | Bible | Prayers | Saints' pages | Their works | Read aloud | Read by a native |
++|---|---:|---:|---:|---:|---:|---:|---:|---:|
++| English | 100 | 100 | 100 | 100 | 100 | 100 | 100 |  |
++| Russian | 40 | 99 | 100 | 0 | <1 | 0 | 0 | 0 |
++| Greek | 40 | 99 | 98 | 0 | <1 | 0 | 0 | 0 |
++| Arabic | 37 | 99 | 85 | 0 | <1 | 0 | 0 | 0 |
++| Portuguese | 37 | 99 | 85 | 0 | <1 | 0 | 0 | 0 |
++| Serbian | 37 | 99 | 85 | 0 | <1 | 0 | 0 | 0 |
++| Spanish | 37 | 99 | 85 | 0 | <1 | 0 | 0 | 0 |
++| German | 27 | 99 | 0 | 22 | 23 | 0 | 0 | 0 |
++| Bulgarian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Filipino | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| French | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Georgian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Hungarian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Indonesian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Italian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Nepali | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Polish | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Romanian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Turkish | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Ukrainian | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++| Urdu | 20 | 99 | 0 | 0 | <1 | 0 | 0 | 0 |
++
++**"Read by a native"** is the share of our own translations that a native speaker or a priest has read. There is no record of one yet, in any language: every figure above but the Bible's is our own translation, unread. Once somebody has read, it is written into `data/release/native-readers.json` and this column moves. The Bibles are printed editions, copied as they are, so they are not in it.
++
++## The same, counted
++
++| Language | Bible books | Prayer texts | Saints' pages begun | Works | Chapters read aloud | Chants sung in it |
++|---|---:|---:|---:|---:|---:|---:|
++| English | 78 of 78 | 27 of 27 | 361 of 361 | 270 of 270 | 260 of 260 | 3 of 6 |
++| Russian | 78 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Greek | 77 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 2 of 6 |
++| Arabic | 66 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 3 of 6 |
++| Portuguese | 66 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Serbian | 66 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 2 of 6 |
++| Spanish | 66 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| German | 0 of 78 | 9 of 27 | 65 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Bulgarian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Filipino | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| French | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 1 of 6 |
++| Georgian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Hungarian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Indonesian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Italian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Nepali | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Polish | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Romanian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Turkish | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Ukrainian | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++| Urdu | 0 of 78 | 0 of 27 | 10 of 361 | 0 of 270 | 0 of 260 | 0 of 6 |
++
++A chant is sung in its own tongue for every reader, so none is missing: the last column only says which a reader can hear in theirs.
++
++## The gaps, the largest first
++
++By the words still in English, over all the languages.
++
++1. **The saints' works**, about 6,350,400 words: in no other language.
++2. **The Bible**, about 936,500 words: none in 14 languages; in part in Greek, Arabic, Portuguese, Serbian and Spanish; whole in Russian.
++3. **Reading aloud**, about 180,400 words: in no other language.
++4. **The saints' pages**, about 95,100 words: in part in 20 languages.
++5. **The prayers**, about 18,200 words: none in 19 languages; in part in German.
++6. **The menus**, about 36,300 words: in part in 20 languages.
++
++**Menus:** besides the catalogs, 43 lines stand in the code itself, in English for everyone: `components/eikonBox/AddressForm.tsx` 8, `components/eikonBox/DropProgress.tsx` 2, `components/eikonBox/EikonBoxBridge.tsx` 4, `components/eikonBox/EikonBoxClient.tsx` 6, `components/email/FirstWeekClient.tsx` 6, `components/email/UnsubscribeClient.tsx` 4, `components/offline/OfflineStates.tsx` 3, `components/support/ContactForm.tsx` 7, `components/whats-new/BeforeAfter.tsx` 1, `components/whats-new/ChangelogControls.tsx` 2.
++
++**Bible:** counted by chapters. The Bibles of the Hebrew canon (66 books) also lack the Greek parts inside Esther and Daniel 3, which the figures do not show. The Verse of the Day stands beside all this: it is in English for every reader but those of Turkish, translated by machine and labelled so.
++
++## Beyond the five parts
++
++English for every reader, and in none of the figures above:
++
++| What | English words | In another language |
++|---|---:|---:|
++| The Fathers' commentary on the Bible | 6,664,000 | none |
++| The Councils | 147,300 | German: 1 text |
++| Orthodox History | 69,600 | none |
++| Theology | 56,800 | none |
++| The reading plans | 32,900 | none |
++| Apologetics | 12,400 | none |
++| The heresies | 7,900 | none |
++| Each day's saints and feasts | 5,200 | none |
++| The dictionary | 4,900 | none |
++| The topics | 3,200 | none |
++
++The Privacy page is in English and German, the Terms in English alone.
++
++## Since 2.0
++
++- Spanish, Serbian and Portuguese: in all 36.4 to 36.8, the menus 97.5 to 99.4, the saints' pages 0 to 0.8.
++- Romanian, French, Ukrainian, Italian, Bulgarian, Filipino, Turkish, Georgian, Hungarian, Indonesian, Nepali, Polish and Urdu: in all 19.5 to 19.9, the menus 97.5 to 99.4, the saints' pages 0 to 0.8.
++- Greek: in all 39 to 39.5, the menus 97.5 to 99.4, the saints' pages 0 to 0.8.
++- Russian: in all 39.5 to 39.9, the menus 97.5 to 99.4, the saints' pages 0 to 0.8.
++- German: in all 26.8 to 26.5, the menus 97.5 to 99.4, the prayers 25.1 to 21.9, the saints' pages 23 to 22.6.
++- Arabic: in all 36.4 to 36.8, the menus 97.4 to 99.4, the saints' pages 0 to 0.8.
+diff --git a/docs/release/TEMPLATE.md b/docs/release/TEMPLATE.md
+index b64ebc5e5716f8e595164d6fbecbb5a867a1b7ed..94ba37619f1e07b82aa5d6db480c84922fbbb426 100644
+--- a/docs/release/TEMPLATE.md
++++ b/docs/release/TEMPLATE.md
+@@ -47,6 +47,10 @@ How each step works is in `docs/RELEASE.md`.
+       2 history stories, 2 prayers new since the last store build): the bump's test refuses it otherwise, and the
+       day moves. The counter is on the admin's Strategy, Next update.
+ - [ ] `node scripts/release.mjs bump <version>`
++- [ ] `node scripts/languages.mjs`, straight after the bump and once all the words are
++      in: how complete each of the 21 languages is (`docs/languages.md`), and
++      what moved since the last release. Commit both files it writes. A
++      language that fell is named to the owner, with what it lacks.
+ - [ ] `androidVersionCode` and `iosBuildNumber` in `lib/appUpdate/release.ts`
+       left as they were.
+ 
+diff --git a/lib/i18n/__tests__/languageCompletion.test.ts b/lib/i18n/__tests__/languageCompletion.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0981398cda2233a7748fd68b0476fe2d0c466178
+--- /dev/null
++++ b/lib/i18n/__tests__/languageCompletion.test.ts
+@@ -0,0 +1,137 @@
++import fs from "node:fs";
++
++import { beforeAll, describe, expect, it } from "vitest";
++
++import data from "@/data/release/languages.json";
++import readers from "@/data/release/native-readers.json";
++import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
++import { LOCALES } from "@/lib/i18n/locales";
++import { CURRENT_VERSION } from "@/lib/whatsNew/version";
++
++// The same module the command runs, so the count has one set of rules.
++import { count, gaps, gather, languageOf, moved, page, PARTS, uncounted, whole, words } from "../../../scripts/language-completion.mjs";
++
++/**
++ * How complete each language is (N80; scripts/language-completion.mjs, docs/languages.md).
++ * The first half holds the rules with made-up texts, the second the app itself.
++ */
++
++type How = "ours" | "published";
++const piece = (part: keyof typeof PARTS, unit: string, n: number, where: Record<string, How> = {}) => ({ part, unit, words: n, in: where });
++const LANGUAGES = [
++  { code: "en", name: "English" },
++  { code: "xx", name: "Exish" },
++  { code: "yy", name: "Whyish" },
++];
++type Part = { percent: number; words: number; missing: number; ours: number; read: number; units: number; of: number };
++type Counted = { code: string; name: string; all: number; parts: Record<keyof typeof PARTS, Part> };
++const counting = (pieces: ReturnType<typeof piece>[], readings: unknown[] = []) => {
++  const all = count({ languages: LANGUAGES, pieces, readings }) as Counted[];
++  return (code: string) => all.find((l) => l.code === code)!;
++};
++
++describe("the rules of the count", () => {
++  it("counts what shows in English as missing, by its words", () => {
++    const of = counting([piece("menus", "a", 30, { xx: "ours" }), piece("menus", "b", 10)]);
++    expect(of("xx").parts.menus).toMatchObject({ percent: 75, words: 30, missing: 10, units: 1, of: 2 });
++    expect(of("yy").parts.menus).toMatchObject({ percent: 0, words: 0, missing: 40, units: 0 });
++    expect(of("en").parts.menus.percent).toBe(100);
++  });
++
++  it("says 100 only when nothing is missing, and 0 only when nothing is there", () => {
++    const of = counting([piece("bible", "a", 99_999, { xx: "published" }), piece("bible", "b", 1, { yy: "published" })]);
++    expect(of("xx").parts.bible.percent).toBe(99.9);
++    expect(of("yy").parts.bible.percent).toBe(0.1);
++  });
++
++  it("makes the whole figure of five parts, the saints' pages and their works being one", () => {
++    const at = (percent: number) => ({ percent });
++    expect(whole({ menus: at(100), bible: at(0), prayers: at(0), saints: at(100), works: at(0), audio: at(0) })).toBe(30);
++    expect(whole({ menus: at(100), bible: at(100), prayers: at(100), saints: at(100), works: at(100), audio: at(100) })).toBe(100);
++  });
++
++  it("tells our own translation from a printed edition, and what a native speaker or a priest has read", () => {
++    const pieces = [piece("prayers", "morning", 60, { xx: "ours" }), piece("prayers", "evening", 40, { xx: "ours" }), piece("bible", "john", 50, { xx: "published" })];
++    const unread = counting(pieces)("xx").parts;
++    expect(unread.prayers).toMatchObject({ percent: 100, ours: 100, read: 0 });
++    expect(unread.bible).toMatchObject({ percent: 100, ours: 0, read: 0 });
++    const some = counting(pieces, [{ language: "xx", part: "prayers", units: ["morning"], by: "priest", on: "2027-02-01" }]);
++    expect(some("xx").parts.prayers.read).toBe(60);
++    expect(counting(pieces, [{ language: "xx", part: "prayers", by: "native speaker", on: "2027-02-01" }])("xx").parts.prayers.read).toBe(100);
++    expect(counting(pieces, [{ language: "yy", part: "prayers", by: "priest", on: "2027-02-01" }])("xx").parts.prayers.read).toBe(0);
++  });
++
++  it("puts the gaps in order, the most English words first, over all the languages", () => {
++    const all = count({ languages: LANGUAGES, pieces: [piece("menus", "a", 10), piece("works", "b", 15, { xx: "ours", yy: "ours" }), piece("audio", "c", 15, { xx: "ours" })] });
++    const found = gaps(all) as { part: string; missing: number; none: string[]; whole: string[] }[];
++    expect(found.slice(0, 2).map((g) => [g.part, g.missing])).toEqual([
++      ["menus", 20],
++      ["audio", 15],
++    ]);
++    expect(found[1]).toMatchObject({ none: ["Whyish"], whole: ["Exish"] });
++  });
++
++  it("says what moved since the last release, once for languages that moved alike", () => {
++    const row = (all: number, prayers: number) => ({ all, menus: 99, bible: 0, prayers, saints: 0, works: 0, audio: 0 });
++    const releases = [
++      { version: "1.0", counted: "2026-01-01", languages: { xx: row(20, 0), yy: row(20, 0) } },
++      { version: "1.1", counted: "2026-02-01", languages: { xx: row(40, 100), yy: row(40, 100), zz: row(20, 0) } },
++    ];
++    const languages = { xx: { name: "Exish" }, yy: { name: "Whyish" }, zz: { name: "Zedish" } };
++    expect(moved({ version: "1.1", releases, languages })).toEqual({ since: "1.0", lines: ["Exish and Whyish: in all 20 to 40, the prayers 0 to 100.", "Zedish: new, at 20."] });
++    expect(moved({ version: "1.0", releases: releases.slice(0, 1), languages })).toEqual({ since: null, lines: [] });
++  });
++
++  it("knows a file in another language by where it stands", () => {
++    const langs = ["de", "es"];
++    expect(languageOf("data/saints/apostle-paul/i18n/de.json", langs)).toBe("de");
++    expect(languageOf("data/saints/apostle-paul/i18n/es/a-homily.json", langs)).toBe("es");
++    expect(languageOf("data/prayers/rules/morning.de.json", langs)).toBe("de");
++    expect(languageOf("data/today/machine-verse/es.json", langs)).toBe("es");
++    expect(languageOf("data/prayers/rules/morning.json", langs)).toBeNull();
++    expect(languageOf("data/bible/job.json", langs)).toBeNull();
++    expect(words("Lord's Day, 26 times")).toBe(4);
++  });
++});
++
++describe("the app", () => {
++  let counted: Counted[];
++  beforeAll(async () => {
++    counted = count(await gather()) as Counted[];
++  }, 60_000);
++
++  it("counts every language it offers, each part against a whole English", () => {
++    expect(counted.map((l) => l.code)).toEqual(LOCALES.map((l) => l.code));
++    const english = counted.find((l) => l.code === "en")!;
++    for (const part of Object.keys(PARTS) as (keyof typeof PARTS)[]) expect(english.parts[part], part).toMatchObject({ percent: 100, missing: 0 });
++    expect(english.parts.bible.of).toBe(78);
++  });
++
++  it("gives a language a Bible only when a reader can open one in it", () => {
++    const offered = new Set<string>(DOWNLOADABLE_BIBLES.map((b) => b.language));
++    for (const l of counted) if (l.code !== "en") expect(l.parts.bible.words > 0, l.name).toBe(offered.has(l.code));
++  });
++
++  it("knows every translated file the app holds", () => {
++    const langs = LOCALES.map((l) => l.code).filter((c) => c !== "en");
++    expect(uncounted(langs), "teach scripts/language-completion.mjs about these, or their language looks emptier than it is").toEqual([]);
++  });
++
++  it("was counted for this version", () => {
++    expect(data.version, "run node scripts/languages.mjs and commit data/release/languages.json and docs/languages.md").toBe(CURRENT_VERSION);
++    expect(data.releases.at(-1)?.version).toBe(CURRENT_VERSION);
++  });
++
++  it("has its page as the figures write it", () => {
++    const written = fs.readFileSync("docs/languages.md", "utf8").replace(/\r\n/g, "\n");
++    expect(written, "nobody edits docs/languages.md by hand: run node scripts/languages.mjs").toBe(page(data));
++    expect(written).not.toMatch(/[–—]/);
++  });
++
++  it("names no reader in the record of who has read", () => {
++    for (const r of readers.readings as Record<string, unknown>[]) {
++      expect(Object.keys(r).every((k) => ["language", "part", "units", "by", "on"].includes(k))).toBe(true);
++      expect(["native speaker", "priest"]).toContain(r.by);
++    }
++  });
++});
+diff --git a/scripts/language-completion.mjs b/scripts/language-completion.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..23a607c566c24f57dfb431f35508ce6beca2e533
+--- /dev/null
++++ b/scripts/language-completion.mjs
+@@ -0,0 +1,527 @@
++// How complete each language is (N80). Ven, December 31, 2026: "i actually want
++// my Claude to track the language completion".
++//
++//   node scripts/languages.mjs            count, say what moved, write the two files
++//   node scripts/languages.mjs --dry      count and say, and write nothing
++//
++// It writes data/release/languages.json (the figures, with one row for each
++// version, so progress can be seen) and docs/languages.md (the same, to read).
++// It runs with each release: lib/i18n/__tests__/languageCompletion.test.ts
++// refuses a version that was not counted.
++//
++// THE RULE. What an English reader gets is the whole. A language has a piece
++// only when its reader gets that piece in the language; what shows in English
++// counts as missing. Everything is weighed in English words, so a line and a
++// homily are measured alike.
++//
++// WHERE IT LOOKS. At what the app itself asks when it draws a page: the
++// catalogs, the Bibles' list, the prayer book, the loaders of the saints'
++// pages. So a file that is there and that no page opens is not counted, and a
++// file in another language that no part of this count knows is named at the end
++// and fails the test.
++//
++// WHO HAS READ IT. Our own translations are counted, and told apart until a
++// native speaker or a priest has read them: data/release/native-readers.json,
++// one row for each reading, and never a reader's name.
++
++import fs from "node:fs";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++import { LIFE_LOADERS } from "@/components/saints/lifeLoaders";
++import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
++import { liveChants } from "@/lib/chants/registry.server";
++import { baseLanguage } from "@/lib/chants/shelves";
++import { LOCALES } from "@/lib/i18n/locales";
++import { textLang } from "@/lib/legal/docs";
++import { getAkathist, listAkathists } from "@/lib/prayers/akathists";
++import { lessonsFor } from "@/lib/prayers/learning";
++import { libraryRules } from "@/lib/prayers/library";
++import { SAINTS } from "@/lib/saints/saints";
++import { machineVerseLanguage } from "@/lib/today/machineVerse";
++import { CURRENT_VERSION } from "@/lib/whatsNew/version";
++
++import { isPluralVariant } from "./i18n-audit.mjs";
++import { CONVERTED_DIRS, scanDirs } from "./i18n/scan.mjs";
++
++const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
++export const DATA_FILE = "data/release/languages.json";
++export const PAGE_FILE = "docs/languages.md";
++export const READERS_FILE = "data/release/native-readers.json";
++
++const at = (...p) => path.join(ROOT, ...p);
++const json = (...p) => JSON.parse(fs.readFileSync(at(...p), "utf8"));
++const there = (...p) => fs.existsSync(at(...p));
++
++/** The words of a text, or of every text in a list. */
++export function words(v) {
++  if (Array.isArray(v)) return v.reduce((n, x) => n + words(x), 0);
++  return typeof v === "string" ? (v.match(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu) ?? []).length : 0;
++}
++
++/**
++ * The parts, in the order they are told: the name over a column, and the name
++ * in a sentence. The saints' pages and the saints' works are one part of five
++ * in a language's whole figure, and two columns: the works are so long that
++ * one figure for both would say nothing of the lives.
++ */
++export const PARTS = {
++  menus: { name: "Menus", said: "the menus" },
++  bible: { name: "Bible", said: "the Bible" },
++  prayers: { name: "Prayers", said: "the prayers" },
++  saints: { name: "Saints' pages", said: "the saints' pages" },
++  works: { name: "Their works", said: "the saints' works" },
++  audio: { name: "Read aloud", said: "reading aloud" },
++};
++/** The five that make a language's whole figure, each counting the same. */
++const FIVE = [["menus"], ["bible"], ["prayers"], ["saints", "works"], ["audio"]];
++
++// ---------------------------------------------------------------- the pieces
++//
++// A piece is one text an English reader gets: its part, the unit it belongs to
++// (a book, a saint), its English words, and the languages that have it. "ours"
++// is a translation of our own; "published" a printed edition, copied as it is.
++
++const piece = (part, unit, n, where = {}) => ({ part, unit, words: n, in: where });
++
++/**
++ * Lines that are the same words in both languages on purpose, looked at one by
++ * one on January 1, 2027. Any other line of three words or more that still
++ * equals the English was never translated, and counts as missing.
++ */
++const SAME_ON_PURPOSE = new Set([
++  "reading.work.hoursMinutes",
++  "bible.startHere.firstCorinthians13",
++  "reading.collection.kjv",
++  "shop.subtotalItems.one",
++  "study.history.filterWithCount",
++  "plus.life.founder",
++]);
++
++/** Folders and files whose words no reader meets, or that are told under "beyond": the legal texts. */
++const NOT_A_READERS = /^(app\/(admin|api)|components\/(admin|owner|dev|legal)\/|components\/billing\/LifePreview|components\/whats-new\/OwnerEdit)/;
++
++function menuPieces(langs) {
++  const en = json("lib/i18n/messages/en.json");
++  const catalogs = Object.fromEntries(langs.map((l) => [l, json("lib/i18n/messages", `${l}.json`)]));
++  const forms = Object.fromEntries(langs.map((l) => [l, new Intl.PluralRules(l).resolvedOptions().pluralCategories]));
++  const pieces = [];
++  for (const [key, text] of Object.entries(en)) {
++    // Words only our testers meet, in English on purpose.
++    if (key.startsWith("testers.")) continue;
++    const where = {};
++    for (const l of langs) {
++      const own = catalogs[l][key];
++      // English has a "one" that Indonesian never uses: nothing is missing there.
++      const unused = own === undefined && isPluralVariant(key, en) && !forms[l].includes(key.slice(key.lastIndexOf(".") + 1));
++      // German front-page lines stand in the English catalog in German (scripts/i18n-audit.mjs).
++      const untranslated = own === text && text.trim().split(/\s+/).length > 2 && !SAME_ON_PURPOSE.has(key) && !(l === "de" && key.startsWith("ui."));
++      if (unused || (own !== undefined && !untranslated)) where[l] = "ours";
++    }
++    pieces.push(piece("menus", key, words(text), where));
++  }
++  return [...pieces, ...linesInTheCode().flatMap(({ file, lines }) => lines.map((text, i) => piece("menus", `${file} ${i + 1}`, words(text))))];
++}
++
++/** The lines a reader meets that stand in a screen's own code, in no catalog: English for everyone. */
++export function linesInTheCode() {
++  const converted = (f) => CONVERTED_DIRS.some((d) => f.startsWith(`${d}/`));
++  return scanDirs(ROOT, ["app", "components"])
++    .filter(({ file }) => !converted(file) && !NOT_A_READERS.test(file))
++    // A stretch that opens with an operator is code the scan took for words.
++    .map(({ file, hits }) => ({ file, lines: hits.map((h) => h.text).filter((t) => !/^[:&?|]/.test(t)) }))
++    .filter(({ lines }) => lines.length > 0);
++}
++
++/** The English words of each chapter the app has, by book. */
++function bibleChapters() {
++  return json("data/bible/books.json").flatMap((b) =>
++    Array.from({ length: b.chapters }, (_, i) => ({
++      book: b.slug,
++      chapter: i + 1,
++      words: words(json("data/bible", b.slug, `${i + 1}.json`).verses.map((v) => v.text)),
++    })),
++  );
++}
++
++/**
++ * The Bible, chapter by chapter. A chapter is there when the language's Bible
++ * has it, in its own place or in another (`elsewhere`, lib/bible/downloads/page.ts).
++ */
++function biblePieces(chapters) {
++  const others = DOWNLOADABLE_BIBLES.filter((b) => b.language !== "en");
++  const books = new Map();
++  const bookOf = (bible, book) => {
++    const key = `${bible.id}/${book}`;
++    if (!books.has(key)) books.set(key, bible.books.includes(book) ? json("public/bibles", bible.id, `${book}.json`) : null);
++    return books.get(key);
++  };
++  return chapters.map(({ book, chapter, words: n }) => {
++    const where = {};
++    for (const bible of others) {
++      const file = bookOf(bible, book);
++      if (file?.chapters[chapter - 1]?.length || file?.elsewhere?.[String(chapter)]) where[bible.language] = "published";
++    }
++    return piece("bible", book, n, where);
++  });
++}
++
++/** What is prayed or read of a prayer. The Creed carries the other language's wording beside its own: that one is left out. */
++const prayerText = (p) => [p.title, p.instruction, p.refrain, p.text, ...(p.variants ?? []).filter((v) => !/\((Deutsch|English)\)/.test(v.jurisdiction)).map((v) => v.text)].filter(Boolean);
++const lessonText = (l) => [l.title, l.summary, l.intro, l.prayer, l.tryThis].filter(Boolean);
++
++function prayerPieces(langs) {
++  const pieces = [];
++  const inLang = Object.fromEntries(langs.map((l) => [l, new Map(libraryRules(l).filter((r) => r.lang === l).map((r) => [r.id, r.rule]))]));
++  for (const { id, rule } of libraryRules("en")) {
++    const having = langs.filter((l) => inLang[l].has(id));
++    pieces.push(piece("prayers", id, words([rule.title, rule.subtitle, rule.intro]), Object.fromEntries(having.map((l) => [l, "ours"]))));
++    for (const p of rule.prayers) {
++      const where = {};
++      for (const l of having) if (inLang[l].get(id).prayers.some((q) => q.id === p.id)) where[l] = "ours";
++      pieces.push(piece("prayers", id, words(prayerText(p)), where));
++    }
++  }
++  for (const { slug } of listAkathists()) {
++    const hymn = getAkathist(slug);
++    pieces.push(piece("prayers", `akathist ${slug}`, words([hymn.title, hymn.subtitle, hymn.intro, ...hymn.prayers.flatMap(prayerText)].filter(Boolean))));
++  }
++  const english = lessonsFor("en");
++  for (const lesson of english) {
++    const where = {};
++    for (const l of langs) if (lessonsFor(l) !== english && lessonsFor(l).some((x) => x.id === lesson.id)) where[l] = "ours";
++    pieces.push(piece("prayers", `lesson ${lesson.id}`, words(lessonText(lesson)), where));
++  }
++  return pieces;
++}
++
++/** A saint's own page: what is written on it, less the dates. A work's text is counted with the works. */
++async function saintPieces(langs) {
++  const pieces = [];
++  for (const s of SAINTS) {
++    const loaders = LIFE_LOADERS[s.slug] ?? {};
++    const own = {};
++    for (const l of langs) if (loaders[l]) own[l] = await loaders[l]();
++    const given = (field) => Object.fromEntries(langs.filter((l) => own[l]?.[field]?.length).map((l) => [l, "ours"]));
++    for (const field of ["byname", "epithet", "shortBio", "life", "titles"]) if (s[field]?.length) pieces.push(piece("saints", s.slug, words(s[field]), given(field)));
++    // English in every language, as the page is drawn today: the name (on purpose), his words quoted, where the facts are from, his feasts' names, his disciples, the list of his works, and his miracles.
++    const rest = [s.name, s.entrySource, ...(s.quotes ?? []).map((q) => q.text), ...(s.greatFeasts ?? []).map((f) => f.name), ...(s.disciples ?? []).flatMap((d) => [d.relation, d.blurb]), ...s.works.flatMap((w) => [w.title, w.subtitle, w.blurb])];
++    const miracles = s.hasMiracles ? sectionWords(json("data/saints", s.slug, "miracles.json")) : 0;
++    pieces.push(piece("saints", s.slug, words(rest.filter(Boolean)) + miracles));
++  }
++  return pieces;
++}
++
++const sectionWords = (file) => file.sections.reduce((n, x) => n + words([x.title, x.framing, ...x.paragraphs, ...(x.notes ?? [])].filter(Boolean)), 0);
++
++function workPieces(langs) {
++  return SAINTS.flatMap((s) =>
++    s.works.map((w) => {
++      const where = {};
++      for (const l of langs) if (there("data/saints", s.slug, "i18n", l, `${w.slug}.json`)) where[l] = "ours";
++      return piece("works", `${s.slug}/${w.slug}`, sectionWords(json("data/saints", s.slug, `${w.slug}.json`)), where);
++    }),
++  );
++}
++
++/** The Bible read aloud, the one thing with a voice; each recording is English. */
++function audioPieces(chapters) {
++  if (json("data/listen/index.json").length) throw new Error("data/listen/index.json has recordings now: teach audioPieces to count them (scripts/language-completion.mjs)");
++  const by = new Map(chapters.map((c) => [`${c.book}/${c.chapter}`, c.words]));
++  return json("data/readAloud/index.json").map((id) => piece("audio", id, by.get(id)));
++}
++
++/** How many of the chants can be heard sung in each language. A chant keeps its own tongue, so none is missing. */
++function chantsSung() {
++  const chants = liveChants();
++  const sung = {};
++  for (const c of chants) for (const l of new Set(c.variants.map((v) => baseLanguage(v.language)))) sung[l] = (sung[l] ?? 0) + 1;
++  return { chants: chants.length, sung };
++}
++
++// ---------------------------------------------------------------- beyond the five
++
++/** What a reader meets outside the five parts: a name, and where its words are. */
++const BEYOND = [
++  ["The Fathers' commentary on the Bible", "data/bible/commentary"],
++  ["The Councils", "data/councils"],
++  ["Orthodox History", "data/history"],
++  ["Theology", "data/theology"],
++  ["The reading plans", "data/plans"],
++  ["Apologetics", "data/apologetics"],
++  ["The heresies", "data/heresies"],
++  ["Each day's saints and feasts", "data/calendar/daily-saints.json"],
++  ["The dictionary", "data/dictionary"],
++  ["The topics", "data/topics"],
++];
++
++function* jsonUnder(dir) {
++  if (dir.endsWith(".json")) yield dir;
++  else for (const e of fs.readdirSync(at(dir), { withFileTypes: true })) if (e.isDirectory() || e.name.endsWith(".json")) yield* jsonUnder(`${dir}/${e.name}`);
++}
++
++/** The language of a file that is a translation (`name.de.json`, `i18n/de.json`, `i18n/de/name.json`, `de.json`), or null. */
++export function languageOf(file, langs) {
++  const m = /\/i18n\/([a-z]{2,3})(?:\.json$|\/)/.exec(file) ?? /[./]([a-z]{2,3})\.json$/.exec(file);
++  return m && langs.includes(m[1]) ? m[1] : null;
++}
++
++/** Every stretch of prose in a file, told from an id or an address by its spaces. */
++const prose = (v) => (typeof v === "string" ? (/\s/.test(v.trim()) ? words(v) : 0) : v && typeof v === "object" ? Object.values(v).reduce((n, x) => n + prose(x), 0) : 0);
++
++function beyondTheFive(langs) {
++  return BEYOND.map(([name, where]) => {
++    let n = 0;
++    const has = {};
++    for (const file of jsonUnder(where)) {
++      const l = languageOf(file, langs);
++      if (l) has[l] = (has[l] ?? 0) + 1;
++      else n += prose(json(file));
++    }
++    return { name, words: n, files: has };
++  });
++}
++
++/** Small texts a reader meets that are in few languages: what the app itself answers for each. */
++const asked = (langs) => ({
++  verseOfTheDay: langs.filter((l) => machineVerseLanguage(l) === l),
++  privacy: langs.filter((l) => textLang("privacy", l) === l),
++  terms: langs.filter((l) => textLang("terms", l) === l),
++});
++
++/** Where a translation may stand and be counted, here or under BEYOND. */
++const KNOWN_HOMES = [
++  /^data\/saints\/[^/]+\/i18n\//,
++  /^data\/pages\/saints\.[a-z]+\.json$/,
++  /^data\/prayers\/(rules|learning)\/[^/]+\.[a-z]+\.json$/,
++  /^data\/councils\/[^/]+\/i18n\//,
++  /^data\/today\/machine-verse\/[a-z]+\.json$/,
++  // The older notes of What's New, in German: a page about the app, told in no part.
++  /^data\/pages\/whats-new\.de\.json$/,
++];
++
++/** Files in another language that this count does not know. Each is work a reader may have and the page would not show. */
++export function uncounted(langs) {
++  const skip = new Set(["data/bible", "data/bibles"]);
++  const dirs = fs.readdirSync(at("data"), { withFileTypes: true }).filter((e) => e.isDirectory() && !skip.has(`data/${e.name}`));
++  return dirs.flatMap((d) => [...jsonUnder(`data/${d.name}`)]).filter((f) => languageOf(f, langs) && !/^data\/chants\/timing\//.test(f) && !KNOWN_HOMES.some((h) => h.test(f)));
++}
++
++// ---------------------------------------------------------------- the count
++
++/** Everything there is to count, read from the app. */
++export async function gather() {
++  const langs = LOCALES.map((l) => l.code).filter((c) => c !== "en");
++  const chapters = bibleChapters();
++  return {
++    languages: LOCALES.map((l) => ({ code: l.code, name: l.englishLabel })),
++    pieces: [...menuPieces(langs), ...biblePieces(chapters), ...prayerPieces(langs), ...(await saintPieces(langs)), ...workPieces(langs), ...audioPieces(chapters)],
++    chants: chantsSung(),
++    beyond: beyondTheFive(langs),
++    asked: asked(langs),
++    readings: json(READERS_FILE).readings,
++  };
++}
++
++/** A figure that says 100 only when nothing is missing, and 0 only when nothing is there. */
++const percent = (has, all) => (all === 0 || has === all ? 100 : has === 0 ? 0 : Math.min(99.9, Math.max(0.1, Math.floor((1000 * has) / all) / 10)));
++
++/**
++ * The figures, from the pieces. For each language and part: `percent` of the
++ * English words its reader gets in the language, `ours` the words of them that
++ * are our own translation and `read` the words of those a native speaker or a
++ * priest has read, and how many units it has, whole or in part.
++ *
++ * @param {{ languages: { code: string, name: string }[], pieces: any[], readings?: any[] }} gathered
++ */
++export function count({ languages, pieces, readings = [] }) {
++  const wasRead = (lang, p) => readings.some((r) => r.language === lang && r.part === p.part && (!r.units || r.units.includes(p.unit)));
++  return languages.map(({ code, name }) => {
++    const parts = {};
++    for (const part of Object.keys(PARTS)) {
++      const row = { percent: 0, words: 0, missing: 0, ours: 0, read: 0, units: 0, of: 0 };
++      const units = new Map();
++      for (const p of pieces) {
++        if (p.part !== part) continue;
++        const how = code === "en" ? "english" : p.in[code];
++        units.set(p.unit, units.get(p.unit) || Boolean(how));
++        if (how) row.words += p.words;
++        else row.missing += p.words;
++        if (how === "ours") row.ours += p.words;
++        if (how === "ours" && wasRead(code, p)) row.read += p.words;
++      }
++      row.units = [...units.values()].filter(Boolean).length;
++      row.of = units.size;
++      row.percent = percent(row.words, row.words + row.missing);
++      parts[part] = row;
++    }
++    return { code, name, all: whole(parts), parts };
++  });
++}
++
++/** A language's whole figure: the five parts, each counting the same. */
++export function whole(parts) {
++  const mean = (ns) => ns.reduce((a, b) => a + b, 0) / ns.length;
++  return Math.floor(10 * mean(FIVE.map((group) => mean(group.map((part) => parts[part].percent))))) / 10;
++}
++
++/** What is still English, part by part, the most words first: the words in one language, and in all of them together. */
++export function gaps(counted) {
++  const others = counted.filter((l) => l.code !== "en");
++  return Object.keys(PARTS)
++    .map((part) => ({
++      part,
++      words: counted[0].parts[part].words + counted[0].parts[part].missing,
++      missing: others.reduce((n, l) => n + l.parts[part].missing, 0),
++      none: others.filter((l) => l.parts[part].words === 0).map((l) => l.name),
++      some: others.filter((l) => l.parts[part].words > 0 && l.parts[part].missing > 0).map((l) => l.name),
++      whole: others.filter((l) => l.parts[part].missing === 0).map((l) => l.name),
++    }))
++    .sort((a, b) => b.missing - a.missing);
++}
++
++// ---------------------------------------------------------------- the two files
++
++/** The languages, the most complete first; English, the measure, before them. */
++const inOrder = (counted) => [...counted].sort((a, b) => (b.code === "en") - (a.code === "en") || b.all - a.all || b.parts.prayers.percent - a.parts.prayers.percent || a.name.localeCompare(b.name));
++
++/** A figure on the page: a whole number, and 100 only for what is whole. */
++const figure = (n) => (n > 0 && n < 1 ? "<1" : String(n === 100 ? 100 : Math.min(99, Math.round(n))));
++const thousands = (n) => n.toLocaleString("en-US");
++const about = (n) => thousands(Math.round(n / 100) * 100);
++const capital = (s) => s[0].toUpperCase() + s.slice(1);
++const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
++const table = (head, rows) => [`| ${head.join(" | ")} |`, `|---|${head.slice(1).map(() => "---:|").join("")}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
++
++/** A release's row: each language's whole figure and its parts, so the next can say what moved. */
++const releaseRow = (version, day, counted) => ({ version, counted: day, languages: Object.fromEntries(counted.map((l) => [l.code, { all: l.all, ...Object.fromEntries(Object.entries(l.parts).map(([k, v]) => [k, v.percent])) }])) });
++
++/** The data file: this count whole, and every release's row, this version's written over its last one. */
++export function dataFile({ counted, gathered, version, day, before, inCode }) {
++  const releases = [...(before?.releases ?? []).filter((r) => r.version !== version), releaseRow(version, day, counted)];
++  return {
++    note: "Written by node scripts/languages.mjs (the count is scripts/language-completion.mjs), never by hand. Percents are of the English words a reader of the language gets in it.",
++    version,
++    counted: day,
++    languages: Object.fromEntries(counted.map(({ code, name, all, parts }) => [code, { name, all, parts, chants: gathered.chants.sung[code] ?? 0 }])),
++    chants: gathered.chants.chants,
++    linesInTheCode: inCode,
++    beyond: gathered.beyond,
++    asked: gathered.asked,
++    releases,
++  };
++}
++
++/** What moved since the release before this one. Languages that moved alike share a line. */
++export function moved(data) {
++  const now = data.releases.find((r) => r.version === data.version);
++  const last = data.releases.filter((r) => r.version !== data.version).at(-1);
++  if (!last) return { since: null, lines: [] };
++  const alike = new Map();
++  for (const [code, row] of Object.entries(now.languages)) {
++    const was = last.languages[code];
++    const change = was
++      ? ["all", ...Object.keys(PARTS)].filter((k) => row[k] !== was[k]).map((k) => `${k === "all" ? "in all" : PARTS[k].said} ${was[k]} to ${row[k]}`).join(", ")
++      : `new, at ${row.all}`;
++    if (change) alike.set(change, [...(alike.get(change) ?? []), data.languages[code].name]);
++  }
++  return { since: last.version, lines: [...alike].map(([change, names]) => `${list(names)}: ${change}.`) };
++}
++
++/** The page: the figures, the gaps, and what no figure shows. */
++export function page(data) {
++  const rows = inOrder(Object.entries(data.languages).map(([code, l]) => ({ code, ...l })));
++  const others = rows.filter((l) => l.code !== "en");
++  const parts = Object.keys(PARTS);
++  const ours = (l) => parts.reduce((n, p) => n + l.parts[p].ours, 0);
++  const read = (l) => parts.reduce((n, p) => n + l.parts[p].read, 0);
++  const anyRead = others.some((l) => read(l) > 0);
++  // Three, and whoever stands level with the third.
++  const top = others.filter((l) => l.all >= others[2].all);
++  const open = gaps(rows);
++  const change = moved(data);
++  const byLanguages = (g) => [g.none.length === others.length ? "in no other language" : g.none.length ? `none in ${g.none.length > 6 ? `${g.none.length} languages` : list(g.none)}` : "", g.some.length && g.none.length !== others.length ? `in part in ${g.some.length > 6 ? `${g.some.length} languages` : list(g.some)}` : "", g.whole.length ? `whole in ${list(g.whole)}` : ""].filter(Boolean).join("; ");
++
++  return `# How complete each language is
++
++Counted on ${data.counted}, for version ${data.version}, from the app's own files. \`node scripts/languages.mjs\` writes this page and \`${DATA_FILE}\`; nobody edits them by hand.
++
++**100 means: a reader of this language gets everything an English reader gets.** What shows in English counts as missing. It is weighed in words, so a long text counts for more than a button. "In all" is the five parts together, each counting the same: menus, Bible, prayers, saints with their works, and audio.
++
++**The most complete after English:** ${list(top.map((l) => `${l.name} (${figure(l.all)})`))}. **The largest gap:** ${PARTS[open[0].part].said}, ${byLanguages(open[0])}.
++
++## The figures, in percent
++
++${table(
++  ["Language", "In all", ...parts.map((p) => PARTS[p].name), "Read by a native"],
++  rows.map((l) => [l.name, figure(l.all), ...parts.map((p) => figure(l.parts[p].percent)), l.code === "en" ? "" : figure(percent(read(l), ours(l)))]),
++)}
++
++**"Read by a native"** is the share of our own translations that a native speaker or a priest has read. ${anyRead ? `The readings: \`${READERS_FILE}\`.` : `There is no record of one yet, in any language: every figure above but the Bible's is our own translation, unread. Once somebody has read, it is written into \`${READERS_FILE}\` and this column moves.`} The Bibles are printed editions, copied as they are, so they are not in it.
++
++## The same, counted
++
++${table(
++  ["Language", "Bible books", "Prayer texts", "Saints' pages begun", "Works", "Chapters read aloud", "Chants sung in it"],
++  rows.map((l) => [l.name, ...["bible", "prayers", "saints", "works", "audio"].map((p) => `${l.parts[p].units} of ${thousands(l.parts[p].of)}`), `${l.chants} of ${data.chants}`]),
++)}
++
++A chant is sung in its own tongue for every reader, so none is missing: the last column only says which a reader can hear in theirs.
++
++## The gaps, the largest first
++
++By the words still in English, over all the languages.
++
++${open.map((g, i) => `${i + 1}. **${capital(PARTS[g.part].said)}**, about ${about(g.words)} words: ${byLanguages(g)}.`).join("\n")}
++
++**Menus:** besides the catalogs, ${data.linesInTheCode.reduce((n, f) => n + f.lines, 0)} lines stand in the code itself, in English for everyone: ${data.linesInTheCode.map((f) => `\`${f.file}\` ${f.lines}`).join(", ")}.
++
++**Bible:** counted by chapters. The Bibles of the Hebrew canon (66 books) also lack the Greek parts inside Esther and Daniel 3, which the figures do not show. The Verse of the Day stands beside all this: it is in English for every reader${data.asked.verseOfTheDay.length ? ` but those of ${list(data.asked.verseOfTheDay.map((l) => data.languages[l].name))}, translated by machine and labelled so` : ""}.
++
++## Beyond the five parts
++
++English for every reader, and in none of the figures above:
++
++${table(
++  ["What", "English words", "In another language"],
++  data.beyond.map((b) => [b.name, about(b.words), Object.keys(b.files).length ? Object.entries(b.files).map(([l, n]) => `${data.languages[l].name}: ${n} ${n === 1 ? "text" : "texts"}`).join(", ") : "none"]),
++)}
++
++The Privacy page is in English${data.asked.privacy.length ? ` and ${list(data.asked.privacy.map((l) => data.languages[l].name))}` : " alone"}, the Terms in English${data.asked.terms.length ? ` and ${list(data.asked.terms.map((l) => data.languages[l].name))}` : " alone"}.
++
++## ${change.since ? `Since ${change.since}` : "Since the last release"}
++
++${change.since ? (change.lines.length ? change.lines.map((l) => `- ${l}`).join("\n") : "Nothing moved.") : "This is the first count. The next release says here what moved."}
++`;
++}
++
++/** What the count says in a terminal. */
++function say(data) {
++  const rows = inOrder(Object.entries(data.languages).map(([code, l]) => ({ code, ...l })));
++  const parts = Object.keys(PARTS);
++  console.log(["language".padEnd(12), "in all".padStart(7), ...parts.map((p) => PARTS[p].name.padStart(14))].join(""));
++  for (const l of rows) console.log([l.name.padEnd(12), String(l.all).padStart(7), ...parts.map((p) => String(l.parts[p].percent).padStart(14))].join(""));
++  const change = moved(data);
++  console.log(change.since ? `\nSince ${change.since}: ${change.lines.length ? "" : "nothing moved."}` : "\nThe first count: nothing to compare with.");
++  for (const line of change.lines) console.log(`  ${line}`);
++}
++
++async function main() {
++  const dry = process.argv.includes("--dry");
++  const gathered = await gather();
++  const lost = uncounted(gathered.languages.map((l) => l.code).filter((c) => c !== "en"));
++  const before = there(DATA_FILE) ? json(DATA_FILE) : null;
++  const inCode = linesInTheCode().map(({ file, lines }) => ({ file, lines: lines.length }));
++  const data = dataFile({ counted: count(gathered), gathered, version: CURRENT_VERSION, day: new Date().toISOString().slice(0, 10), before, inCode });
++  say(data);
++  if (lost.length) {
++    console.error(`\nIn another language, and in no part of this count:\n  ${lost.join("\n  ")}\nTeach scripts/language-completion.mjs about them.`);
++    process.exitCode = 1;
++  }
++  if (dry) return;
++  fs.writeFileSync(at(DATA_FILE), `${JSON.stringify(data, null, 1)}\n`);
++  fs.writeFileSync(at(PAGE_FILE), page(data));
++  console.log(`\nWritten: ${DATA_FILE} and ${PAGE_FILE}. Commit both with the release.`);
++}
++
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+diff --git a/scripts/languages.mjs b/scripts/languages.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ade77ffd82086e860be3799ae0a59090bab7d429
+--- /dev/null
++++ b/scripts/languages.mjs
+@@ -0,0 +1,17 @@
++#!/usr/bin/env node
++// Starts the count of how complete each language is (scripts/language-completion.mjs, where it is explained).
++//
++//   node scripts/languages.mjs            count, say what moved, write the two files
++//   node scripts/languages.mjs --dry      count and say, and write nothing
++//
++// The count asks the app's own TypeScript, which node reads only with the flags given here. They stand here and not in
++// package.json, since a push that changes that file makes the guard run every unit test there is.
++
++import { spawnSync } from "node:child_process";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
++const flags = ["--no-warnings", "--experimental-strip-types", "--import", "./scripts/lib/register-alias.mjs"];
++const run = spawnSync(process.execPath, [...flags, "scripts/language-completion.mjs", ...process.argv.slice(2)], { cwd: root, stdio: "inherit" });
++process.exit(run.status ?? 1);
