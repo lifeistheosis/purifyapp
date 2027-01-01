@@ -270,8 +270,9 @@ function WordAnchored({
  </button>
 
  {/* The word itself. Its line follows the page, so its room from the Close is
-     on the end side in Arabic too; the Greek in it reads left to right. */}
- <p className="text-title-sm text-paper font-semibold leading-tight pe-7">
+     on the end side in Arabic too; the Greek in it reads left to right.
+     Never bold: the face's bold has most capitals and eight small letters, and a word came out in two weights. */}
+ <p className="text-title-sm text-paper leading-tight pe-7">
  <span {...scriptOf(script)} style={GREEK}>
  {token.w}
  </span>
@@ -441,7 +442,7 @@ function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script 
         <div className="flex items-start justify-between gap-3 px-5 pb-1">
           <div className="min-w-0 pt-1">
             {english ? <p className="font-sans text-caption text-paper/55">{english}</p> : null}
-            <p {...scriptOf(script)} style={GREEK} className="text-title-sm font-semibold leading-tight text-paper">
+            <p {...scriptOf(script)} style={GREEK} className="text-title-sm leading-tight text-paper">
               {token.w}
             </p>
           </div>
