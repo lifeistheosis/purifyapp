@@ -105,6 +105,18 @@ export const CARRIED = "carried";
  */
 export const CARRIED_COVER = "carried-cover";
 
+/**
+ * The name a reader's face wears as it travels (2.1, N6). Its frame, a wreath
+ * or a lampada, stands a fifth past the picture on every side, and a
+ * travelling picture is cut to its own box: the wreath was cut to a square
+ * for the length of the change, and was whole again only as it landed. A face
+ * is not cut (app/globals.css, "A face is not cut").
+ */
+export const CARRIED_FACE = "carried-face";
+
+/** The kinds that wear a name of their own. */
+const NAMED: Partial<Record<string, string>> = { cover: CARRIED_COVER, face: CARRIED_FACE };
+
 /** How a picture went into a page, kept so that it can come back out the same way. */
 type Way = { href: string; key: string; nth: number };
 
@@ -529,7 +541,7 @@ function pageKey(path: string): string {
 
 /**
  * What kind of picture a key names, where it says: "cover:Confessions" is a
- * cover, "way:creed" one of Theology's ways. A picture known by its own
+ * cover, "face:reader" the reader's own face, "way:creed" one of Theology's ways. A picture known by its own
  * address ("/icons/basil.jpg", "https://...") is of no kind.
  */
 export function kindOf(key: string): string | null {
@@ -578,10 +590,11 @@ export const OVER = ["carried-over-1", "carried-over-2", "carried-over-3"] as co
  */
 function wear(el: HTMLElement, key: string, landing = false): void {
   const kind = kindOf(key);
-  // A cover by its own name; any other kind by the name all pictures share,
-  // with its kind beside it for a rule that wants to tell it.
-  el.style.setProperty("view-transition-name", kind === "cover" ? CARRIED_COVER : CARRIED);
-  if (kind && kind !== "cover") el.style.setProperty("view-transition-class", `carried-${kind}`);
+  // A cover and a face by their own names; any other kind by the name all
+  // pictures share, with its kind beside it for a rule that wants to tell it.
+  const named = kind ? NAMED[kind] : undefined;
+  el.style.setProperty("view-transition-name", named ?? CARRIED);
+  if (kind && !named) el.style.setProperty("view-transition-class", `carried-${kind}`);
   if (landing) el.dataset.carriedIn = "";
   el.dataset.carrying = "";
   wearing.push(el);

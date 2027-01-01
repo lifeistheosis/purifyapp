@@ -11533,6 +11533,28 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
  opacity: 1;
 }
 
+/* A face is not cut (2.1, N6): the reader's picture from You into Profile and
+   back. Its frame stands a fifth past the picture on every side
+   (components/community/AvatarFrame.tsx), and cut to the picture's box, as
+   every travelling picture is, the wreath showed as four corners of a square
+   until it landed. A face is round and whole in its own picture at both ends,
+   so nothing has to cut it. By a name of its own, as a cover is, for the
+   iPhones that have no class. */
+::view-transition-group(carried-face) {
+ animation-duration: 320ms;
+ animation-timing-function: var(--ease-house);
+}
+::view-transition-old(carried-face),
+::view-transition-new(carried-face) {
+ animation-duration: 320ms;
+}
+::view-transition-old(carried-face):only-child {
+ animation: route-leave var(--duration-route-exit) var(--ease-house) both;
+}
+::view-transition-new(carried-face):only-child {
+ animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
+}
+
 /* What React is asked to picture on a route change: one transparent pixel
    (components/nav/RouteTransition.tsx). Its own picture takes no time, so
    that a change in which the page itself is not pictured (a page whose

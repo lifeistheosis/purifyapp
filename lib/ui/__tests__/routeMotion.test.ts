@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CARRIED,
   CARRIED_COVER,
+  CARRIED_FACE,
   OVER,
   OVER_ATTR,
   ENTRANCE_MS,
@@ -524,7 +525,7 @@ function stage(nodes: Fake[], options: { motion?: string } = {}) {
 }
 
 /** Wears a travelling picture's name: the one every picture wears, or a cover's own. */
-const wears = (el: Fake) => [CARRIED, CARRIED_COVER].includes(el.names.get("view-transition-name") ?? "");
+const wears = (el: Fake) => [CARRIED, CARRIED_COVER, CARRIED_FACE].includes(el.names.get("view-transition-name") ?? "");
 
 describe("a picture that leads to its own page", () => {
   beforeEach(() => {
@@ -952,6 +953,32 @@ describe("a picture that leads to its own page", () => {
     expect(plate.names.get("view-transition-class")).toBe("carried-way");
   });
 
+  // N6 (2.1), his Profile with the gold wreath: "the border of the image turns into a box and then remove the box when it
+  // reaches its objective". A frame stands a fifth past the picture on every side, and a travelling picture is cut to its
+  // own box, so the wreath was four corners of a square until it landed.
+  it("a reader's face wears a name of its own, and nothing cuts its frame as it travels", () => {
+    const READER_PICTURE = /export const READER_PICTURE = "([^"]+)";/.exec(read("components/profile/ReaderIdentity.tsx"))![1];
+    expect(kindOf(READER_PICTURE)).toBe("face");
+    const you = fake("span", { "data-carry": READER_PICTURE });
+    stage([fake("a", { href: "/account/profile/" }, [you])]);
+    liftFrom(you as unknown as EventTarget);
+    expect(you.names.get("view-transition-name")).toBe(CARRIED_FACE);
+    expect(you.names.has("view-transition-class")).toBe(false);
+    const profile = fake("span", { "data-carry-into": READER_PICTURE });
+    stage([profile]);
+    carryIn("/account/profile/");
+    expect(profile.names.get("view-transition-name")).toBe(CARRIED_FACE);
+
+    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rules = [...css.matchAll(/([^{}]*view-transition-[^{}]*\(carried-face\)[^{}]*)\{([^}]*)\}/g)];
+    expect(rules.length).toBe(4);
+    for (const [, where, what] of rules) expect(what, where.trim()).not.toMatch(/overflow|clip|border-radius|object-fit/);
+    // It travels as long as every picture does, on the same curve, and alone it leaves or arrives with its page.
+    expect(css).toMatch(/::view-transition-group\(carried-face\) \{\s*animation-duration: 320ms;\s*animation-timing-function: var\(--ease-house\);\s*\}/);
+    expect(css).toMatch(/::view-transition-old\(carried-face\):only-child \{\s*animation: route-leave /);
+    expect(css).toMatch(/::view-transition-new\(carried-face\):only-child \{\s*animation: route-arrive /);
+  });
+
   it("the pictures say so themselves: the attributes are on the shared components", () => {
     const has = (file: string, mark: string) => expect(read(file), `${file}: ${mark}`).toContain(mark);
     // Out of a card.
@@ -1015,7 +1042,7 @@ describe("a picture that leads to its own page", () => {
     expect(css).toMatch(/::view-transition-old\(carried-cover\),\s*::view-transition-new\(carried-cover\) \{\s*block-size: 100%;\s*object-fit: cover;\s*overflow: clip;\s*border-radius: 6px;\s*mix-blend-mode: normal;\s*\}/);
     // P7 (1.9): told by its name alone. No rule tells a cover by a class, which iOS 18.0 and 18.1 do not have.
     expect(css).not.toMatch(/carried\.carried-cover/);
-    expect(read("lib/ui/routeMotion.ts")).toContain('el.style.setProperty("view-transition-name", kind === "cover" ? CARRIED_COVER : CARRIED);');
+    expect(read("lib/ui/routeMotion.ts")).toContain("{ cover: CARRIED_COVER, face: CARRIED_FACE }");
     // Alone, it leaves or arrives with its page, said after so it holds.
     const both = css.indexOf("::view-transition-new(carried-cover) {");
     const leaves = css.indexOf("::view-transition-old(carried-cover):only-child {");
