@@ -1,0 +1,274 @@
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index 35655e136..e6a331d0e 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -100,6 +100,7 @@ import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
+ import { announcePicture, ownName } from "@/lib/profile/myPicture";
+ import type { MyProfile, ProfileSeed } from "@/lib/profile/publicProfile";
+ import { afterMoves, isMovingInPage, movePage, partsAfter, partsBefore } from "@/lib/ui/inPageMove";
++import { useRowsNow } from "@/lib/ui/useRowsNow";
+ import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
+ import { haptic, scrollBehavior } from "@/lib/ui/motion";
+ import { Close } from "@/components/ui/icons/Close";
+@@ -1176,7 +1177,7 @@ function CommunityScreen({
+                     <PostList key={filter} posts={otherPosts} empty={filter === "following" ? t("community.followingEmpty") : t("community.questionsEmpty")} card={card} />
+                   )}
+                   <PutAside aside={ownList}>
+-                    <PostList posts={allPosts} kind={kind} empty={t("community.filterEmpty")} card={card} />
++                    <PostList posts={allPosts} kind={kind} sought={focus?.postId} empty={t("community.filterEmpty")} card={card} />
+                   </PutAside>
+                 </>
+               )}
+@@ -1247,29 +1248,44 @@ function shownTo(posts: readonly CommunityPost[], deletedIds: ReadonlySet<string
+  * Purify's own card (lib/community/feedRows.ts). With a `kind` chosen, the
+  * posts of the other kinds are put out of sight where they stand, so choosing
+  * one, and All again, builds no card.
++ *
++ * The posts of its first screens come with it, and the rest a moment after,
++ * in the background (lib/ui/useRowsNow.ts): fifty built at once held the page
++ * for a quarter of a second, for the two or three a phone shows. All of them
++ * at once for a reader who asks for one further down in that moment: by
++ * choosing a kind, or by a link or a notification (`sought`).
+  */
+ function PostList({
+   posts,
+   kind = null,
++  sought = null,
+   empty,
+   card,
+ }: {
+   posts: readonly CommunityPost[];
+   kind?: CommunityPost["kind"] | null;
++  /** The post a link or a notification brings the reader to. */
++  sought?: string | null;
+   /** Said when there is nothing to see in it. */
+   empty: string;
+   card: (post: CommunityPost, place: number) => ReactNode;
+ }) {
+   const rows = feedRows(posts, kind);
++  const [all, setAll] = useState(false);
++  if (!all && (kind !== null || rows.slice(FIRST_SCREEN_POSTS).some((r) => r.post.id === sought))) setAll(true);
++  const opened = useRowsNow(rows.length, FIRST_SCREEN_POSTS);
++  const now = all ? rows.length : opened;
+   return (
+     <>
+       {rows.every((r) => r.away) ? <p className="py-10 text-center font-sans text-ui text-paper/55">{empty}</p> : null}
+-      {rows.map(({ post, away, rule, place }) => (
++      {rows.slice(0, now).map(({ post, away, rule, place }) => (
+         <div key={post.id} hidden={away}>
+           {rule ? <hr className="border-paper/[0.08]" /> : null}
+           {card(post, place)}
+         </div>
+       ))}
++      {/* The room of the rest, held: a post waits at the 320px PostCard gives it, in its own padding (py-4), with a hairline over it. */}
++      {now < rows.length ? <div aria-hidden data-posts-rest="" style={{ "--rest": rows.length - now } as CSSProperties} className="h-[calc(var(--rest)*(321px_+_2rem))]" /> : null}
+     </>
+   );
+ }
+diff --git a/lib/community/__tests__/feedStands.test.ts b/lib/community/__tests__/feedStands.test.ts
+index 46df0fb74..9a12a967f 100644
+--- a/lib/community/__tests__/feedStands.test.ts
++++ b/lib/community/__tests__/feedStands.test.ts
+@@ -6,6 +6,8 @@
+ import { createElement, useEffect, type ReactNode } from "react";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ 
++import { pageOpened, resetRouteMotionForTests } from "@/lib/ui/routeMotion";
++
+ import { ASK_HASH } from "../halves";
+ import type { CommunityPost, CommunityReply } from "../types";
+ 
+@@ -116,6 +118,7 @@ class El extends EventTarget {
+   get isConnected() {
+     return true;
+   }
++  scrollIntoView() {}
+   setAttribute(k: string, v: string) {
+     this.attributes.set(k, String(v));
+   }
+@@ -243,6 +246,7 @@ beforeEach(() => {
+ afterEach(async () => {
+   leave();
+   await settle();
++  resetRouteMotionForTests();
+   vi.unstubAllGlobals();
+ });
+ 
+@@ -381,3 +385,66 @@ describe("All's list is put aside, not thrown away", () => {
+     expect(seen()).toHaveLength(12);
+   });
+ });
++
++describe("the posts of the first screens come first", () => {
++  /** The page has come by a switch, and its idle moments are the test's to give. */
++  const busy = () => {
++    const idle: (() => void)[] = [];
++    pageOpened();
++    Object.assign(window, { requestIdleCallback: (run: () => void) => idle.push(run), cancelIdleCallback() {} });
++    return idle;
++  };
++  const room = () => page.all().filter((e) => e.hasAttribute("data-posts-rest"));
++
++  it("with the room of the rest held, and the rest in an idle moment, with none of the first drawn again", async () => {
++    const idle = busy();
++    await open();
++    expect(seen()).toEqual(many(8).map((p) => p.id));
++    expect(room()).toHaveLength(1);
++    const first = cards();
++    fromNow();
++    expect(idle).toHaveLength(1);
++    idle[0]();
++    await settle();
++    expect(seen()).toHaveLength(12);
++    expect(room()).toEqual([]);
++    expect(first.every((c, i) => c === cards()[i])).toBe(true);
++    expect(at.drawn).toEqual(["p9", "p10", "p11", "p12"]);
++  });
++
++  it("but all of them at once for a link to one further down", async () => {
++    const idle = busy();
++    const linked = "00000000-0000-4000-8000-000000000011";
++    at.feed = many(12, (i) => (i === 11 ? { id: linked } : {}));
++    Object.assign(window.location, { hash: `#post-${linked}` });
++    await open();
++    expect(seen()).toHaveLength(12);
++    expect(room()).toEqual([]);
++    expect(idle.length).toBeLessThan(2);
++  });
++
++  it("and for a kind, in which the first may be further down; All after it throws none of them away", async () => {
++    busy();
++    at.feed = many(12, (i) => ({ kind: i > 8 ? "scripture" : "discussion" }));
++    await open();
++    at.choose("scripture");
++    await settle();
++    expect(seen()).toEqual(["p9", "p10", "p11", "p12"]);
++    fromNow();
++    at.choose("all");
++    await settle();
++    expect(seen()).toHaveLength(12);
++    expect(at.built).toEqual([]);
++  });
++
++  it("nobody waits to be told that a list is empty, and a short one holds no room", async () => {
++    busy();
++    at.feed = many(8);
++    await open();
++    expect(seen()).toHaveLength(8);
++    expect(room()).toEqual([]);
++    at.choose("father");
++    await settle();
++    expect(page.textContent).toContain("community.filterEmpty");
++  });
++});
+diff --git a/lib/ui/__tests__/useRowsNow.test.ts b/lib/ui/__tests__/useRowsNow.test.ts
+index 538c69f8c..34f19b515 100644
+--- a/lib/ui/__tests__/useRowsNow.test.ts
++++ b/lib/ui/__tests__/useRowsNow.test.ts
+@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
+ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+ 
+ /** The hook's first draw, on a page that comes the way the module says. */
+-async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean; over?: boolean }, total: number, first: number) {
++async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean; over?: boolean; putBack?: boolean; moves?: Promise<void> }, total: number, first: number) {
+   vi.resetModules();
++  vi.doMock("@/lib/ui/returnPlace", () => ({ isReturning: () => way.putBack ?? false }));
++  vi.doMock("@/lib/ui/inPageMove", () => ({ isMovingInPage: () => way.moves !== undefined, afterMoves: () => way.moves ?? Promise.resolve() }));
+   vi.doMock("@/lib/ui/routeMotion", () => ({ bySwitch: () => way.bySwitch, isReturning: () => way.isReturning ?? false, inBrowserStep: () => way.inBrowserStep ?? false, untilSettled: () => 340 }));
+   let effect: (() => unknown) | null = null;
+   const sets: unknown[] = [];
+@@ -21,7 +23,7 @@ async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrow
+ describe("the rows drawn as a page opens", () => {
+   afterEach(() => {
+     vi.doUnmock("react");
+-    vi.doUnmock("@/lib/ui/routeMotion");
++    for (const way of ["routeMotion", "returnPlace", "inPageMove"]) vi.doUnmock(`@/lib/ui/${way}`);
+     vi.unstubAllGlobals();
+     vi.useRealTimers();
+   });
+@@ -35,6 +37,8 @@ describe("the rows drawn as a page opens", () => {
+   it("all of them on a step back, the app's own and the browser's: the place left may be far down", async () => {
+     expect((await firstDraw({ bySwitch: true, isReturning: true }, 700, 18)).rows).toBe(700);
+     expect((await firstDraw({ bySwitch: true, inBrowserStep: true }, 700, 18)).rows).toBe(700);
++    // And a list that comes over the network after its page has: the page is still being put back to the place.
++    expect((await firstDraw({ bySwitch: true, putBack: true }, 50, 8)).rows).toBe(50);
+   });
+ 
+   it("the first ones on a page a reader has just asked for, and the rest once its picture is over and the browser is idle", async () => {
+@@ -54,6 +58,24 @@ describe("the rows drawn as a page opens", () => {
+     expect(d.sets).toEqual([true]);
+   });
+ 
++  it("the rest wait for a change inside the page that brought the list in, and never come to a part that is gone", async () => {
++    vi.useFakeTimers();
++    const idle: (() => void)[] = [];
++    vi.stubGlobal("window", { setTimeout, clearTimeout, requestIdleCallback: (f: () => void) => idle.push(f), cancelIdleCallback: () => {} });
++    let moved = () => {};
++    const moves = new Promise<void>((resolve) => (moved = resolve));
++    const stays = await firstDraw({ bySwitch: true, moves }, 50, 8);
++    stays.run();
++    const goes = await firstDraw({ bySwitch: true, moves }, 50, 8);
++    const leave = goes.run() as () => void;
++    await vi.advanceTimersByTimeAsync(5000);
++    expect(idle).toHaveLength(0);
++    leave();
++    moved();
++    await vi.advanceTimersByTimeAsync(1);
++    expect(idle).toHaveLength(1);
++  });
++
+   it("a saint's shut doors are drawn once his page has opened, and a door that is open with it", () => {
+     const doors = read("components/saints/SaintDoors.tsx");
+     expect(doors).toContain("const opened = useAfterOpening();");
+diff --git a/lib/ui/useRowsNow.ts b/lib/ui/useRowsNow.ts
+index 872805d73..0d694f56c 100644
+--- a/lib/ui/useRowsNow.ts
++++ b/lib/ui/useRowsNow.ts
+@@ -2,6 +2,8 @@
+ 
+ import { startTransition, useEffect, useState } from "react";
+ 
++import { afterMoves, isMovingInPage } from "@/lib/ui/inPageMove";
++import { isReturning as isPutBack } from "@/lib/ui/returnPlace";
+ import { bySwitch, inBrowserStep, isReturning, untilSettled } from "@/lib/ui/routeMotion";
+ import { useTakingOver } from "@/lib/ui/useTakingOver";
+ 
+@@ -14,7 +16,8 @@ import { useTakingOver } from "@/lib/ui/useTakingOver";
+  *
+  * Whole from the first draw wherever a part would be missed: on the server and as a visit starts, so the website's
+  * page carries every row for a search engine and a reader without scripts; and on a step back, which returns to the
+- * place the reader left, however far down it was.
++ * place the reader left, however far down it was. A list that comes over the network comes after its page (Community's
++ * posts): it is whole from its own first draw while the page is still being put back to that place.
+  */
+ export function useRowsNow(total: number, first: number): number {
+   const whole = useAfterOpening();
+@@ -28,17 +31,25 @@ export function useRowsNow(total: number, first: number): number {
+  */
+ export function useAfterOpening(): boolean {
+   const over = useTakingOver();
+-  const [whole, setWhole] = useState(() => over || !bySwitch() || isReturning() || inBrowserStep());
++  const [whole, setWhole] = useState(() => over || !bySwitch() || isReturning() || inBrowserStep() || isPutBack());
+   useEffect(() => {
+     if (whole) return;
+     let idle = 0;
++    let gone = false;
+     const rest = () => startTransition(() => setWhole(true));
+-    // Once the page's own picture is over, and then in the browser's first idle moment.
+-    const opened = window.setTimeout(() => {
++    const whenIdle = () => {
++      if (gone) return;
+       if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(rest, { timeout: 600 });
+       else rest();
++    };
++    // Once the page's own picture is over, and that of the change inside it that brought the part in, and then in the
++    // browser's first idle moment.
++    const opened = window.setTimeout(() => {
++      if (isMovingInPage()) void afterMoves().then(whenIdle);
++      else whenIdle();
+     }, untilSettled());
+     return () => {
++      gone = true;
+       window.clearTimeout(opened);
+       if (idle) window.cancelIdleCallback?.(idle);
+     };

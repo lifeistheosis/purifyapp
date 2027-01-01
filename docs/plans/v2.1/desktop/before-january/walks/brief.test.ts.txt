@@ -1,0 +1,41 @@
+// Point 5: his daily email, built by the tree's own code from made-up rows in the made-up house. Nothing is sent: composeBrief only writes it out.
+import fs from "node:fs";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { composeBrief } from "@/lib/admin/ownerBriefSend";
+import { MOMENT_LABEL, type Moment } from "@/lib/drop/kit";
+import { DROPS, DROP_RELEASE } from "@/lib/drop/current";
+const OUT = `/home/user/checker/letters/brief-${process.env.NAME ?? "tree"}`; fs.mkdirSync(OUT, { recursive: true });
+if (!/^http:\/\/127\.0\.0\.1:3199$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) throw new Error("only against the made-up house");
+const admin = createAdminClient();
+const step = (v: string, m: Moment, due_on: string, status = "open") => ({ rule_key: `drop:${v}:m:${m}`, title: `${v} drop: ${MOMENT_LABEL[m].name.toLowerCase()}`, category: "update", due_on, status });
+const done = (v: string, id: string, due_on: string, status = "done") => ({ rule_key: `drop:${v}:p:${id}`, title: `${v} drop: ${id}`, category: "update", due_on, status, done_at: `${due_on}T12:00:00Z` });
+const own = (title: string, due_on: string) => ({ rule_key: null, title, category: "task", due_on, status: "open" });
+// 1.9 and 2.0 are out and nobody closed their steps; 2.1 is told of, and its stores wait.
+const OLD = [step("1.9", "submit", "2026-11-24"), step("1.9", "web", "2026-11-25"), step("1.9", "stores", "2026-11-26"), step("1.9", "after", "2026-11-30"), step("1.9", "numbers", "2026-12-03"), step("2.0", "ready", "2026-12-05"), step("2.0", "submit", "2026-12-06"), step("2.0", "web", "2026-12-08"), step("2.0", "stores", "2026-12-08"), step("2.0", "after", "2026-12-12"), step("2.0", "numbers", "2026-12-15")];
+const NEW = [step("2.1", "ready", "2026-12-28"), step("2.1", "submit", "2026-12-29"), step("2.1", "web", "2027-01-01"), step("2.1", "stores", "2027-01-02"), step("2.1", "after", "2027-01-05"), step("2.1", "numbers", "2027-01-08")];
+const HIS = [own("A made-up task of his own, late", "2026-12-30"), own("A made-up task of his own, for today", "2027-01-02")];
+const READY = ["note-2.1", "step-pull-notes", "notes-all"].map((id) => done("2.1", id, "2026-12-31"));
+const rel = (v: string, due_on: string) => ({ rule_key: `release:${v}`, title: `Purify ${v}`, category: "update", due_on, status: "open" });
+const SUBMIT = ["appstore-whats-new", "appstore-promo", "step-submit", "play-whats-new"].map((id) => done("2.1", id, "2027-01-20"));
+const CASES: [string, string, Record<string, unknown>[]][] = [
+  ["a-sat-note-open", "2027-01-02T12:30:00Z", [...OLD, ...NEW, rel("2.1", "2027-01-01"), ...HIS]],
+  ["b-sat-note-done", "2027-01-02T12:30:00Z", [...OLD, ...NEW, rel("2.1", "2027-01-01"), ...READY, ...HIS]],
+  ["c-sun", "2027-01-03T12:30:00Z", [...OLD, ...NEW, ...READY]],
+  ["d-mon-week", "2027-01-04T12:30:00Z", [...OLD, ...NEW, ...READY, rel("2.2", "2027-02-01")]],
+  ["e-fri-numbers-planned", "2027-01-08T12:30:00Z", [...OLD, ...NEW, ...READY]],
+  ["f-later-submitted", "2027-01-21T12:30:00Z", [...OLD, ...NEW, ...READY, ...SUBMIT]],
+  ["g-jan1", "2027-01-01T12:30:00Z", [...OLD, ...NEW, rel("2.1", "2027-01-01"), ...READY]],
+];
+let kept: unknown[] = [];
+beforeAll(async () => { kept = (await admin.from("admin_tasks").select("*")).data ?? []; console.log(`the house had ${kept.length} rows on its board; the release being made is ${DROP_RELEASE}; drops ${Object.keys(DROPS).join(" ")}`); });
+afterAll(async () => { vi.useRealTimers(); await admin.from("admin_tasks").delete().neq("status", "nothing"); if (kept.length) await admin.from("admin_tasks").insert(kept as never); });
+it.each(CASES)("%s", async (name, at, rows) => {
+  vi.useRealTimers(); const gone = await admin.from("admin_tasks").delete().neq("status", "nothing"); expect(gone.error).toBeNull();
+  for (const r of rows) { const a = await admin.from("admin_tasks").insert(r as never); expect(a.error, JSON.stringify(r)).toBeNull(); }
+  vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(at));
+  const b = await composeBrief(admin, new Date(at), "send"); vi.useRealTimers();
+  fs.writeFileSync(`${OUT}/${name}.html`, b.html); const text = b.html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ").replace(/\n\s*\n+/g, "\n");
+  fs.writeFileSync(`${OUT}/${name}.txt`, text);
+  console.log(`\n== ${name} ${at} ${b.weekly ? "WEEKLY" : "daily"}\n   subject: ${b.subject}\n   needs him: ${b.today.needs.map((n) => `${n.text} (${n.when})`).join(" | ") || "nothing"}\n   tomorrow: ${(b.today.tomorrow ?? []).join(" | ") || "nothing"}\n   pieces: ${b.today.pieces.map((p) => `${p.name}: ${p.state}`).join(" | ") || "none"}\n   what happened: ${b.figures.context.map((c) => c.line).join(" | ") || "nothing"}\n   em dashes ${(b.html.match(/—/g) ?? []).length}`);
+});

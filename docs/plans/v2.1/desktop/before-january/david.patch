@@ -1,0 +1,123 @@
+14b614571d814e5b7cfece5ec09263c8fe717ac6
+diff --git a/app/globals.css b/app/globals.css
+index 0fba73d378a22a0aebadc593b9ecef9976d0287e..46b1e7b8efcb2d78c87fa0a39417b889ae09ca7d 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -7678,6 +7678,7 @@ html[data-reading-mode="parchment"] .ob-on-mark {
+  height: calc(100% * var(--tall, 1));
+  aspect-ratio: calc(var(--shape) / var(--tall, 1));
+  object-fit: cover;
++ object-position: var(--at);
+  -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+  mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+ }
+@@ -7687,7 +7688,10 @@ html[data-reading-mode="parchment"] .ob-on-mark {
+  -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+  mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+ }
+-.week-card[data-state="kept"] > img { --shape: 1.32; max-width: 41%; opacity: 0.6; }
++.week-card[data-state="kept"] > img { --shape: 1.32; --tall: var(--kept-tall, 1); max-width: 41%; opacity: 0.6; }
++@container (max-width: 280px) {
++ .week-card[data-state="kept"] > img { --tall: var(--small-tall, var(--kept-tall, 1)); object-position: var(--small-at, var(--at)); }
++}
+ /* A card wider than a phone's has room to spare: an icon says for itself how wide it may stand there (--whole). */
+ @container (min-width: 440px) {
+  .week-card:not([data-wide]) > img { --shape: var(--whole); }
+diff --git a/components/onboarding/WeekCard.tsx b/components/onboarding/WeekCard.tsx
+index b18667532671d643fcc697ab6068491149ae88b5..f715ad4f5af89f81e8a6451761da87653125548c 100644
+--- a/components/onboarding/WeekCard.tsx
++++ b/components/onboarding/WeekCard.tsx
+@@ -66,7 +66,7 @@ export function WeekCard({
+   const face = (
+     <>
+       {/* eslint-disable-next-line @next/next/no-img-element -- the app carries it, at the size it is drawn */}
+-      <img src={picture.src} alt="" decoding="async" style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined } as CSSProperties} />
++      <img src={picture.src} alt="" decoding="async" style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at } as CSSProperties} />
+       <span className="week-card-words">
+         {eyebrow ? <span className="week-card-line">{eyebrow}</span> : null}
+         <span className="week-card-title" style={{ "--longest": longestWord(title) } as CSSProperties}>{title}</span>
+diff --git a/lib/onboarding/__tests__/weekPicture.test.ts b/lib/onboarding/__tests__/weekPicture.test.ts
+index aed3a9d3a578539f21f1dbabdad525598bfad886..5859165854858b5344cad736387f44f5bab6a075 100644
+--- a/lib/onboarding/__tests__/weekPicture.test.ts
++++ b/lib/onboarding/__tests__/weekPicture.test.ts
+@@ -63,10 +63,10 @@ describe("what the card shows of its picture", () => {
+     // The church, from the top of its cross to its step.
+     "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, eye: null },
+   } as const;
+-  // A phone's card is taller where its words take a line more.
++  // A phone's card is taller where its words take a line more, and under 290 a kept day's always do.
+   const cards = (state: "waits" | "kept") =>
+-    [300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
+-      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124;
++    [200, 203, 232, 243, 256, 263, 277, 280, 281, 290, 300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
++      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : w < 291 ? 159 : 124;
+       return (w < 440 ? [low, low + 9, low + 29] : [low]).map((h) => [w, h] as const);
+     });
+ 
+@@ -75,18 +75,22 @@ describe("what the card shows of its picture", () => {
+     expect(css).toMatch(/@container \(min-width: 440px\) \{\s*\.week-card:not\(\[data-wide\]\) > img \{\s*--shape: var\(--whole\);/);
+     // And nothing gives it a width of its own on a computer.
+     expect(css).not.toMatch(/\[data-week-slot\] \.week-card[^{]*> img \{/);
+-    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined }');
++    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at }');
++    expect(rule(".week-card > img")).toMatch(/object-position: var\(--at\);/);
++    expect(rule('.week-card[data-state="kept"] > img')).toMatch(/--tall: var\(--kept-tall, 1\);/);
++    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.week-card\[data-state="kept"\] > img \{ --tall: var\(--small-tall, var\(--kept-tall, 1\)\); object-position: var\(--small-at, var\(--at\)\); \}/);
+   });
+ 
+   it("is a face from the hair to the beard, and a church with its cross, on every card there is", () => {
+     for (const [src, face] of Object.entries(FACES)) {
+       const picture = all.map(([, p]) => p).find((p) => p.src === src)!;
+-      const [X, Y] = picture.at.split(" ").map((x) => Number.parseInt(x, 10) / 100);
+       for (const state of ["waits", "kept"] as const)
+         for (const [w, h] of cards(state)) {
++          const small = state === "kept" && w <= 280 ? picture.small : undefined;
++          const [X, Y] = (small?.at ?? picture.at).split(" ").map((x) => Number.parseInt(x, 10) / 100);
+           const own = state === "kept" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
+           const box = Math.min(h * (w < 440 || picture.wide ? shape(own) : picture.whole), w * share(own));
+-          const drawn = h * (state === "kept" ? (picture.tall ?? 1) : 1);
++          const drawn = h * (state === "kept" ? (small?.tall ?? picture.tall ?? 1) : 1);
+           const scale = Math.max(box / face.size[0], drawn / face.size[1]);
+           const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
+           const top = ((ph - drawn) * Y) / ph;
+diff --git a/lib/onboarding/weekPicture.ts b/lib/onboarding/weekPicture.ts
+index a61a8955ba75b9b636969c2ba5cf182fefa8352f..2557085939bc87cc24e7f0711aad99c6abd02a53 100644
+--- a/lib/onboarding/weekPicture.ts
++++ b/lib/onboarding/weekPicture.ts
+@@ -18,6 +18,9 @@ export type WeekPicture = {
+   whole: number;
+   /** On the low card of a day that is kept, it is drawn as many times the card's height, past its foot. */
+   tall?: number;
++  /** The same on the narrowest cards, a page of 337 and less: there the words of a kept day take a line more, and the card
++   *  is taller than the picture is wide. */
++  small?: { at: string; tall: number };
+ };
+ 
+ const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true, whole: 1.54 });
+@@ -27,7 +30,7 @@ const START = wide("/art/start.v2.webp");
+ const RULE = wide("/art/rule.v2.webp", "50% 42%");
+ // His head stands at the picture's right, where the card has its close. Held by that side, and nearer on a low card, his
+ // eyes are beside it and below it.
+-const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75 };
++const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75, small: { at: "80% 0%", tall: 1.35 } };
+ // Two of its windows: as wide as the others it showed four, and none of them whole.
+ const YEAR = narrow("/art/calendar.v2.webp", "66% 50%");
+ const READING = wide("/art/reading.v2.webp", "60% 50%");
+@@ -45,7 +48,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
+   morningRule: RULE,
+   morningPrayers: RULE,
+   readings: wide("/art/bible.v2.webp", "60% 50%"),
+-  psalter: narrow("/covers/david.v1.jpg", "50% 14%", 1.18),
++  psalter: { ...narrow("/covers/david.v1.jpg", "60% 14%", 1.18), small: { at: "50% 14%", tall: 1.3 } },
+   gospelJohn: JOHN,
+   gospelsPlan: JOHN,
+   churchYear: YEAR,
+@@ -70,7 +73,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
+   job: wide("/art/walkthroughs.v2.webp"),
+   pentecost: PENTECOST,
+   ignatius: PENTECOST,
+-  maryOfEgypt: narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1),
++  maryOfEgypt: { ...narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1), small: { at: "50% 14%", tall: 1.3 } },
+   jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 26%", 0.96),
+   signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%", 1),
+   firstLiturgy: PARISH,

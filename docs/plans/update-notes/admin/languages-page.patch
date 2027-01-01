@@ -122,10 +122,10 @@ index 0000000000000000000000000000000000000000..710775861415696354bf9949c1555032
 +}
 diff --git a/lib/admin/__tests__/languagesPage.test.ts b/lib/admin/__tests__/languagesPage.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..a81243cf9e016f5a23798949b6c515591f4858d9
+index 0000000000000000000000000000000000000000..df7e63617962b18ec66621e31dd75e8a48635d9d
 --- /dev/null
 +++ b/lib/admin/__tests__/languagesPage.test.ts
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,126 @@
 +// The languages in his panel (N80): what the page says of the count, in plain words.
 +
 +import { createElement as h } from "react";
@@ -180,11 +180,18 @@ index 0000000000000000000000000000000000000000..a81243cf9e016f5a23798949b6c51559
 +  });
 +
 +  it("says what is there, in one line", () => {
-+    expect(row("bb").has).toBe("The menus, the whole Bible and 9 of 27 prayers");
++    expect(row("bb").has).toBe("The menus and the whole Bible, with 9 of 27 prayers begun");
 +    expect(row("aa").has).toBe("The menus");
 +    expect(row("cc").has).toBe("The menus, 77 of 78 Bible books, every prayer, every saint's page, every work and everything read aloud");
 +    expect(row("dd").has).toBe("Nothing yet");
 +    expect(rows.filter((r) => r.fuller).map((r) => r.code)).toEqual(["cc", "bb"]);
++  });
++
++  it("calls nothing whole that is only begun", () => {
++    // Every prayer has some words in it, and every book too.
++    const [r] = languageRows({ ...MADE, languages: { ee: { name: "Graustarkian", all: 30, parts: { ...none, menus: count(99.5, 5970, 6000), bible: count(97, 78, 78), prayers: count(40, 27, 27) } } } });
++    expect(r.has).toBe("The menus and 78 of 78 Bible books, with 27 of 27 prayers begun");
++    expect(r.parts.slice(1, 3).map((p) => p.under)).toEqual(["78 of 78 books, not all whole", "27 of 27 texts begun"]);
 +  });
 +
 +  it("says what is missing, part by part", () => {
@@ -262,10 +269,10 @@ index 419b5b876b79ba290ee3764abbad51cb6c22c8a4..644712cd9b61a4d7126466a9389a0f3d
      // Email is a page of its own again (his word, 2026-12-08: "the drop kit should be separate than
 diff --git a/lib/admin/languagesRead.ts b/lib/admin/languagesRead.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ce2680fbb930535d69766a5adce5b33e30066eef
+index 0000000000000000000000000000000000000000..b097c82dd04656e20bedd46cb800dbaacac940a1
 --- /dev/null
 +++ b/lib/admin/languagesRead.ts
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,130 @@
 +/**
 + * The languages page (N80; Ven's Yes of January 1, 2027): how much of Purify each language has, in plain words.
 + *
@@ -315,31 +322,45 @@ index 0000000000000000000000000000000000000000..ce2680fbb930535d69766a5adce5b33e
 +/** "a, b and c" */
 +const list = (words: readonly string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 +
++/** The count takes a text, a page or a work as there from its first translated word, so only its share says that it is whole. */
++const whole = (c: Count) => c.percent === 100;
++
 +function partWords(part: Part, c: Count): PartWords {
 +  const unit = UNITS[part];
-+  const under =
-+    c.units === 0
-+      ? `None of ${num(c.of)} ${unit}`
-+      : c.units === c.of
-+        ? `All ${num(c.of)} ${unit}`
-+        : part === "menus"
-+          ? `All but ${num(c.of - c.units)} of ${num(c.of)} lines`
-+          : // A page or a prayer can be begun and not whole; a book of the Bible is there or it is not.
-+            `${num(c.units)} of ${num(c.of)} ${unit}${part === "bible" ? "" : " begun"}`;
++  const some = `${num(c.units)} of ${num(c.of)} ${unit}`;
++  const under = !c.units
++    ? `None of ${num(c.of)} ${unit}`
++    : whole(c)
++      ? `All ${num(c.of)} ${unit}`
++      : part === "menus"
++        ? `All but ${num(c.of - c.units)} of ${num(c.of)} lines`
++        : part === "bible"
++          ? c.units < c.of
++            ? some
++            : `${some}, not all whole`
++          : `${some} begun`;
 +  return { name: NAMES[part], value: share(c.percent), share: c.percent, under };
 +}
 +
 +/** What a language has, by its parts of 1 in 100 and more. */
 +function has(parts: Record<Part, Count>): string {
 +  const said: string[] = [];
-+  const { menus, bible, prayers, saints, works, audio } = parts;
++  const begun: string[] = [];
++  const { menus, bible } = parts;
 +  if (menus.percent >= 1) said.push(menus.percent >= 99 ? "the menus" : `${share(menus.percent)} of the menus`);
-+  if (bible.percent >= 1) said.push(bible.units === bible.of ? "the whole Bible" : `${bible.units} of ${bible.of} Bible books`);
-+  if (prayers.percent >= 1) said.push(prayers.units === prayers.of ? "every prayer" : `${prayers.units} of ${prayers.of} prayers`);
-+  if (saints.percent >= 1) said.push(saints.units === saints.of ? "every saint's page" : `${saints.units} of ${saints.of} saints' pages`);
-+  if (works.percent >= 1) said.push(works.units === works.of ? "every work" : `${works.units} of ${works.of} works`);
-+  if (audio.percent >= 1) said.push(audio.units === audio.of ? "everything read aloud" : `${audio.units} of ${audio.of} chapters read aloud`);
-+  const line = list(said);
++  if (bible.percent >= 1) said.push(whole(bible) ? "the whole Bible" : `${bible.units} of ${bible.of} Bible books`);
++  for (const [part, all, some] of [
++    ["prayers", "every prayer", "prayers"],
++    ["saints", "every saint's page", "saints' pages"],
++    ["works", "every work", "works"],
++    ["audio", "everything read aloud", "chapters read aloud"],
++  ] as const) {
++    const c = parts[part];
++    if (c.percent < 1) continue;
++    if (whole(c)) said.push(all);
++    else begun.push(`${c.units} of ${c.of} ${some}`);
++  }
++  const line = [list(said), begun.length ? `${said.length ? "with " : ""}${list(begun)} begun` : ""].filter(Boolean).join(", ");
 +  return line ? line[0].toUpperCase() + line.slice(1) : "Nothing yet";
 +}
 +

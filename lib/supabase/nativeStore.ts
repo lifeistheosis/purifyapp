@@ -62,3 +62,12 @@ export function writeNativeStore(cookies: StoredCookie[]): void {
     /* nothing useful to do */
   }
 }
+
+/** Forget the sign-in on this phone, asking no one. The sign-ins kept for the switcher are another key's. */
+export function forgetNativeSession(): void {
+  try {
+    localStorage.removeItem(NATIVE_SESSION_KEY);
+  } catch {
+    /* no storage: nothing was kept */
+  }
+}

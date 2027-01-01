@@ -4,9 +4,9 @@
 
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ENTRY_KEY, ENTRY_RETRY_MS, FRONT_DOOR_MARK, entryAction } from "../entry";
+import { ASK_WAIT_MS, ENTRY_KEY, ENTRY_RETRY_MS, FRONT_DOOR_MARK, bundleHas, entryAction } from "../entry";
 
 const at = (over: Partial<Parameters<typeof entryAction>[0]> = {}) =>
   entryAction({ shell: true, pathname: "/bible/john/1/", search: "", remembered: null, now: 100000, ...over });
@@ -69,7 +69,41 @@ describe("an address the bundle has no screen for", () => {
   });
 });
 
+describe("an address with a #", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it("is asked about before it is tried: the hard load that would say no never comes", () => {
+    const r = at({ pathname: "/history/no-such-day/", hash: "#place" });
+    expect(r.action).toBe("ask");
+    expect(JSON.parse(r.remember!).address).toBe("/history/no-such-day");
+    // A bare # is no place in a page.
+    expect(at({ hash: "#" }).action).toBe("refresh");
+    expect(at({ pathname: "/", hash: "#place" }).action).toBe("none");
+  });
+
+  it("is there when the bundle has its payload, and not on a 404 or a request that fails", async () => {
+    const asked: string[] = [];
+    const answer = (ok: boolean) => async (url: string) => (asked.push(url), { ok });
+    expect(await bundleHas("/bible/john/1/", answer(true))).toBe(true);
+    expect(await bundleHas("/history/no-such-day", answer(false))).toBe(false);
+    expect(await bundleHas("/history/no-such-day/", () => Promise.reject(new TypeError("Load failed")))).toBe(false);
+    expect(asked).toEqual(["/bible/john/1/index.txt", "/history/no-such-day/index.txt"]);
+  });
+
+  it("is tried as any other when the bundle does not say", async () => {
+    vi.useFakeTimers();
+    const has = bundleHas("/bible/john/1/", () => new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(ASK_WAIT_MS);
+    expect(await has).toBe(true);
+  });
+});
+
 describe("the bridge that acts on it", () => {
+  it("asks for an address with a #, and goes to the front door when there is no such screen", () => {
+    expect(bridge).toMatch(/hash: window\.location\.hash,/);
+    expect(bridge).toMatch(/void bundleHas\(asked\)\.then\(\(has\) => \{\s*if \(window\.location\.pathname !== asked\) return;\s*if \(has\) return open\(\);[\s\S]{0,160}?router\.replace\("\/"\);/);
+  });
+
   const bridge = readFileSync("components/native/NativeBridge.tsx", "utf8");
 
   it("refreshes, and never pushes or replaces to the same address, which does nothing", () => {

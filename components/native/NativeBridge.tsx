@@ -35,7 +35,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
-import { ENTRY_KEY, FRONT_DOOR_MARK, entryAction } from "@/lib/nav/entry";
+import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
 import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from "@/lib/push/native";
@@ -73,6 +73,7 @@ export function NativeBridge() {
       shell: frontDoor,
       pathname: window.location.pathname,
       search: window.location.search,
+      hash: window.location.hash,
       remembered,
       now: Date.now(),
     });
@@ -86,25 +87,44 @@ export function NativeBridge() {
       router.replace("/");
       return;
     }
-    if (action !== "refresh") return;
-    router.refresh();
-    // A try that failed comes back as a hard load within a moment, and finds
-    // the note. One that worked is still here: take the note away, so a
-    // reader who reloads the same screen again soon is not taken for a
-    // failure.
-    const forget = window.setTimeout(() => {
-      try {
-        window.sessionStorage.removeItem(ENTRY_KEY);
-      } catch {
-        /* nothing to forget */
-      }
-      // And the third way it can end: no hard load, and no screen either. If
-      // the front door is still what is drawn under the other address, the
-      // refresh brought nothing; the front door under its own address is
-      // better than Today mislabelled.
-      const inner = (window.location.pathname.replace(/\/+$/, "") || "/") !== "/";
-      if (inner && document.querySelector(FRONT_DOOR_MARK) !== null) router.replace("/");
-    }, 6000);
+    if (action === "none") return;
+    let forget = 0;
+    const open = () => {
+      router.refresh();
+      // A try that failed comes back as a hard load within a moment, and finds
+      // the note. One that worked is still here: take the note away, so a
+      // reader who reloads the same screen again soon is not taken for a
+      // failure.
+      forget = window.setTimeout(() => {
+        try {
+          window.sessionStorage.removeItem(ENTRY_KEY);
+        } catch {
+          /* nothing to forget */
+        }
+        // And the third way it can end: no hard load, and no screen either. If
+        // the front door is still what is drawn under the other address, the
+        // refresh brought nothing; the front door under its own address is
+        // better than Today mislabelled.
+        const inner = (window.location.pathname.replace(/\/+$/, "") || "/") !== "/";
+        if (inner && document.querySelector(FRONT_DOOR_MARK) !== null) router.replace("/");
+      }, 6000);
+    };
+    if (action === "refresh") open();
+    else {
+      // An address with a # the bundle has no screen for would never come back
+      // as that hard load: asked about before it is tried (lib/nav/entry.ts).
+      const asked = window.location.pathname;
+      void bundleHas(asked).then((has) => {
+        if (window.location.pathname !== asked) return;
+        if (has) return open();
+        try {
+          window.sessionStorage.removeItem(ENTRY_KEY);
+        } catch {
+          /* nothing to forget */
+        }
+        router.replace("/");
+      });
+    }
     return () => window.clearTimeout(forget);
   }, [router]);
 

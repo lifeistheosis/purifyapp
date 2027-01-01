@@ -33,6 +33,7 @@ import path from "node:path";
 
 import { appBuildProblems } from "../lib/testWeb/rules.ts";
 import { exportStash, killGroup } from "./lib/export-stash.mjs";
+import { asksOnceIn } from "./lib/asks-once.mjs";
 import { blankPrepaintIn } from "./lib/prepaint-words.mjs";
 
 const PLATFORMS = ["android", "ios"];
@@ -904,6 +905,14 @@ pruneEmailPictures(path.join(ROOT, "out"));
     `• kept the pre-paint scripts' words in the front door alone: ${done.inline + done.texts} script(s) in ${done.pages} page payload(s), reclaimed ${(done.bytes / 1048576).toFixed(1)} MB`,
   );
   for (const miss of done.missed.slice(0, 5)) console.warn(`⚠ a pre-paint script's words were not found as written, so left: ${miss}`);
+}
+
+// Android's web view is made shorter for the keyboard, and each @media rule on the window's height then had the whole
+// page styled again. There those rules ask a mark the first script sets, which a keyboard does not change (2.1). The
+// why, the numbers and the rules: scripts/lib/asks-once.mjs.
+if (PLATFORM === "android") {
+  const { asks, sheets } = asksOnceIn(path.join(ROOT, "out"));
+  console.log(`• the window's height is asked as the app opens, not as the reader types: ${asks.length} question(s) in ${sheets} sheet(s)`);
 }
 
 // Last: nothing after this may write into out/.

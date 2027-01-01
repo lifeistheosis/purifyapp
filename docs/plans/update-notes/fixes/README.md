@@ -15,8 +15,11 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | N38 | What floats came with a short rise and left in one frame: what React takes off the page is off it at once. And nothing stood between the player's bar and the tabs, so the page's words showed there. | It leaves a still copy of itself, which sinks a little and fades in 160 ms, as a toast does; the thing itself is closed from the first moment. The tabs' own ground goes up behind the card. | `lib/ui/__tests__/goesSoftly.test.ts` | How it feels on his phone. |
 | N19 | Two boxes behind round corners: a pressed card laid 3% of white under itself, square, and Android lays a grey rectangle over whatever is tapped that does not say otherwise. | What is pressed goes darker in its own shape, and the phone's rectangle is drawn on nothing in the apps. What had only that rectangle dims instead. | `lib/ui/__tests__/pressShape.test.ts` | Android's own rectangle: a browser on a computer never draws it, so its going is read from the stylesheet. |
 | N47 | The room a member's sheet keeps for its fullest tab was measured while the sheet was still on its way up, so it came out too small and the sheet sank back: 592, 887 and 592px at each member's first opening. | The room is measured against the height the sheet may have. It goes up once and stays, whichever tab is chosen. | `lib/profile/__tests__/doorRoom.test.ts` | How it feels on his phone. |
+| The keyboard, Android | The app's window is made shorter for the keyboard, and each rule of the stylesheet that asks the window's height is asked again at every step of it: when one answer changed, the whole page was styled anew, 187 ms in one piece on Community with the processor six times slower, and 151 as it went. | In Android's export those rules ask a mark that is set as the app opens, and again when the window changes for anything but a keyboard. The iPhone and the website are as they were. | `lib/build/__tests__/asksOnce.test.ts` | The keyboard's own coming up on his Android: here the window is made shorter in one step, as if it had. |
+| An address with a `#` | The app's start tries an inner address, and a page the bundle does not hold is known by the second load that follows; with a `#` that second load is only a move inside the page, so it never came and the screen stayed empty. | Such an address is asked about first: the bundle has a payload beside every page it has. If it is not there, Today at once. | `lib/nav/__tests__/entry.test.ts` | An iPhone, where a missing payload is a request that fails and not a 404: held by the test alone. |
+| Sign out without a signal | The sign-in library asks its server first, and when no answer comes it keeps the sign-in and says so; the page did not listen, and brought the reader to Today. | In the apps the phone forgets the sign-in by itself. The website is as it was: its server clears the cookies. | `lib/accounts/__tests__/signOutHere.test.ts`, on the library itself | Airplane mode on a real phone. |
 
-`frames/` has the pictures, `walks/` the scripts that took them.
+`frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
 
 ## The first week's card, in its new look
 
@@ -28,6 +31,7 @@ His Yes of January 1, drawn in `docs/plans/v2.1/start-card/`. One commit of its 
 - **Christ's icon** (the sign of the Cross) is held at the top of its picture, so His face is whole.
 - **Two things the drawing did not say:** the X on a kept day puts that card away for the day, and tomorrow's comes as it would (`purify:week.away`). The week's end keeps its line "Tomorrow: ..." where a step follows it.
 - **St. John and the X.** His head stands at the right of a square picture, where the card has its close: on a phone's kept day the round lay over his eyes, as it had in the old card. He is held by that side now, and on the low card of a kept day drawn larger, past the card's foot (`tall`, `lib/onboarding/weekPicture.ts`): his face is whole from the hair to the beard, and the round meets only the edge of his brow. On a day that waits it lies over the top of his forehead, his eyes free. `card/john.webp`: 360, 390 and 434. In Arabic it is on the other side of his head.
+- **The narrowest pages, 337 and less** (a small old iPhone, or a phone with its page drawn larger). There a kept day's words take a line more and the card is taller than its picture is wide: the round lay over one of King David's eyes and, at 260, St. Mary's (the push's checker found them), and St. John was cut through the face. Each says for itself how it is held there (`small`, `lib/onboarding/weekPicture.ts`). Looked at on 260, 289, 300, 320 and 334 (`card/narrow.webp`: 260, 320, 334, and David's day waiting at 260). From 347 up nothing moved but King David, two or three pixels further from the round.
 - **St. Gregory's hair** is whole on a phone's card too. The pictures above were taken before these two.
 - On the website the card's place is held before the page wakes, and is as tall as the card to the pixel, at 390, 430 and 1280 (`walks/held.mjs`).
 - The day's frame walked whole in the app (`scripts/gate/day-frame.mjs`): a day opened, kept, put back on Today, with no cut and no flash in its frames.
@@ -69,3 +73,28 @@ A page that stands its words in the middle has to have a middle. Where campaigns
 ## N47, a member's sheet
 
 Community's patch (`../community/lag/README.md`), as it was drawn there. The sheet's height at every frame of a first opening, the member's words 0.7 seconds late: before 592, 887, 592; now 592, 887 at 434 by 964, 592, 718 at 360 by 780, 592, 776 at 390 by 844, and the same on each of its three tabs (`walks/sheet.mjs`). A member who wrote little has an empty lower half, as at every second opening before: how tall a sheet should be is for the page's drawing.
+
+## The keyboard on Android
+
+The longest stop of the page's own thread, a field in use, the window made 340px shorter and then tall again, the processor six times slower, the middle of five (`walks/kb.mjs`):
+
+| | Comes, before | now | Goes, before | now |
+|---|---|---|---|---|
+| Community | 187 ms | 55 | 151 | 55 |
+| Saints | 173 | none over 50 | 159 | none |
+| Prayers | 110 | none | 115 | none |
+| Journal | 70 | none | 62 | none |
+
+What is left on Community is the list's own layout. The step is `scripts/lib/asks-once.mjs`, run over the finished export by `scripts/native-build.mjs`, so the source sheet stays as it is written and a new rule on the window's height needs nothing said of it.
+
+- **The mark is asked again** when the window turns, is made narrower or shares the screen, and when it stays short a second after the field is let go of. It is not asked while a keyboard comes, changes or goes (`walks/asks.mjs`).
+- **Nothing looks otherwise.** Every element's computed style, and its `::before` and `::after`, before against after: the first steps, step by step, at eleven sizes from 320 by 568 to 1280 by 700, and nine pages at nine sizes (`walks/samesteps.mjs`, `walks/same.mjs`, `walks/samecmp.mjs`). What differed differs between two runs of the same build too: the twinkling stars of the step that chooses a background, a post's "36m" a minute later, and the name each picture's gradient is given at every load.
+- **Not covered:** a question asked by a script (`matchMedia`) on the window's height. There is none today.
+
+## An address with a `#` the app has no page for
+
+Find 14 of 2.1's checker. Opened on `/history/no-such-day/#place` and on a saint's that is not there: before, no word and no bar after nine seconds; now Today, with its own address, under half a second. The same from a tap inside the app (`walks/hash.mjs`, `walks/hashtap.mjs`). A verse (`/bible/john/3/#v16`), a part of Settings, a product by its query, an address without a `#` and the front door end where they did, as soon as they did.
+
+## Sign out without a signal
+
+Touched in the app with a signal, with none, with a server that never answers, and with one that answers 500 (`walks/out.mjs`). Before, the account stayed open in the last three, and after the app was opened again with the signal back. Now it is gone from the phone in all four, and stays gone. Home comes as soon as before: two seconds, and six where nothing answers. The accounts kept for the switcher are not touched.

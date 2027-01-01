@@ -24,6 +24,13 @@
  * that was already tried a moment ago is given up on: the reader is taken to
  * the front door properly, address and all.
  *
+ * With a # in it that second load never comes: a hard load of the address the
+ * page is on, # and all, is only a move inside the page. The router waited for
+ * it under an empty dark screen, with no bar and no way out but closing the app
+ * (the checker's find 14, 2026-12-28). So such an address is asked about first:
+ * the bundle has a payload beside every page it has, and where there is none
+ * the reader is taken to the front door at once.
+ *
  * Decided here as plain functions over what the caller hands in, so it is
  * tested without a browser. The effect that acts on it is in
  * components/native/NativeBridge.tsx.
@@ -41,7 +48,10 @@ export const ENTRY_KEY = "purify:entry.recovering";
 /** A second boot on the same address within this long is the first try failing. */
 export const ENTRY_RETRY_MS = 15000;
 
-export type EntryAction = "none" | "refresh" | "front-door";
+/** No longer than this is the bundle waited for: then the address is tried as any other is. */
+export const ASK_WAIT_MS = 3000;
+
+export type EntryAction = "none" | "refresh" | "ask" | "front-door";
 
 type Remembered = { address: string; at: number };
 
@@ -71,6 +81,7 @@ export function entryAction(input: {
   shell: boolean;
   pathname: string;
   search: string;
+  hash?: string;
   remembered: string | null;
   now: number;
 }): { action: EntryAction; remember: string | null } {
@@ -81,5 +92,21 @@ export function entryAction(input: {
     // The refresh came back as a hard load of the same address: no such screen.
     return { action: "front-door", remember: null };
   }
-  return { action: "refresh", remember: JSON.stringify({ address, at: input.now } satisfies Remembered) };
+  const remember = JSON.stringify({ address, at: input.now } satisfies Remembered);
+  return { action: (input.hash ?? "").length > 1 ? "ask" : "refresh", remember };
+}
+
+/**
+ * Whether the app's own bundle has a screen for this address: it has the payload the router would read. A payload that
+ * is not there is a 404 on Android and a failed request on an iPhone.
+ */
+export async function bundleHas(pathname: string, ask: (url: string) => Promise<{ ok: boolean }> = fetch): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(true), ASK_WAIT_MS);
+  });
+  const answer = ask(`${trim(pathname)}/index.txt`).then((r) => r.ok, () => false);
+  const has = await Promise.race([answer, late]);
+  clearTimeout(timer);
+  return has;
 }
