@@ -1,0 +1,554 @@
+diff --git a/lib/i18n/__tests__/serbianScript.test.ts b/lib/i18n/__tests__/serbianScript.test.ts
+index 1ab8d6502..d2775092a 100644
+--- a/lib/i18n/__tests__/serbianScript.test.ts
++++ b/lib/i18n/__tests__/serbianScript.test.ts
+@@ -41,6 +41,7 @@ const MASKS = [
+ /** Names of more than one word, read whole so that their words are not allowed alone. */
+ const PHRASES: Array<[string, string]> = [
+   ["Service Book of the Holy Orthodox-Catholic Apostolic Church", "a book's title, cited as it was published"],
++  ["Purify Orthodox LLC", "the company's name, as the Terms give it: no language writes it in other letters"],
+   ["Supabase Dashboard, Authentication, Settings", "another service's screens, named as it shows them"],
+   ["Manual Linking", "a setting of another service, named as it shows it"],
+   ["New King James", "a translation's name"],
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 538de0a63..e9515dd88 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -1490,7 +1490,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": "، وهو قابل للرجوع في الاتجاهين.",
+   "ui.privacyPage": "صفحة الخصوصية",
+-  "ui.thisWorkIsKeptBy": "يرعى هذا العمل وكيلٌ مستقل، لا شركة، وهو مشروع بقيادة أرثوذكسية شرقية من أعلاه إلى أسفله: فالأيدي التي تبنيه والحكم الذي يوجّهه هما لمؤمني الكنيسة الأرثوذكسية. لا مستثمر يُرضى، ولا فريق نمو يُطعَم، ولا حافز يبقيك على الصفحة أطول مما جئت لأجله. وما يُنشَر وما لا يُنشَر يُقرَّر لأجل الإيمان الذي اعترف به الآباء، ولأجل القرّاء الذين يصلّون معنا.",
++  "ui.thisWorkIsKeptBy": "تقوم على هذا العمل شركة Purify Orthodox LLC، وهو مشروع بقيادة أرثوذكسية شرقية من أعلاه إلى أسفله: فالأيدي التي تبنيه والحكم الذي يوجّهه هما لمؤمني الكنيسة الأرثوذكسية. لا مستثمر يُرضى، ولا فريق نمو يُطعَم، ولا حافز يبقيك على الصفحة أطول مما جئت لأجله. وما يُنشَر وما لا يُنشَر يُقرَّر لأجل الإيمان الذي اعترف به الآباء، ولأجل القرّاء الذين يصلّون معنا.",
+   "ui.the": "إنّ",
+   "ui.discordServer": "خادم ديسكورد",
+   "ui.andTheInstagramAccount": "وحساب إنستغرام",
+@@ -1539,7 +1539,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "افتراضيًا يبقى كل ذلك على جهازك، في التخزين المحلي للمتصفح الذي تقرأ فيه الآن. لا سطر على خادم، ولا ملف تعريف، ولا نسخة في مكان آخر. ولا يستطيع Purify قراءته لأن Purify لا يستلمه أصلًا.",
+   "ui.wieEsBewahrtWird": "كيف يُصان هذا العمل",
+   "ui.sendungsorientiertUnabhNgigGebaut": "مدفوع برسالة، ومبنيّ باستقلال.",
+-  "ui.diesesWerkWirdVonEiner": "هذا العمل تحمله إدارة مستقلة، لا شركة. لا مستثمر يجب إرضاؤه، ولا فريق نموّ يجب إطعامه، ولا حافز لإبقائك على الموقع أطول مما جئت لأجله. وما يُقدَّم وما لا يُقدَّم يُقرَّر إكرامًا للإيمان الذي سلّمه الآباء، ولأجل القرّاء الذين يصلّون معنا.",
++  "ui.diesesWerkWirdVonEiner": "تقوم على هذا العمل شركة Purify Orthodox LLC، وهو مشروع بقيادة أرثوذكسية شرقية من أعلاه إلى أسفله. لا مستثمر يجب إرضاؤه، ولا فريق نموّ يجب إطعامه، ولا حافز لإبقائك على الموقع أطول مما جئت لأجله. وما يُقدَّم وما لا يُقدَّم يُقرَّر إكرامًا للإيمان الذي سلّمه الآباء، ولأجل القرّاء الذين يصلّون معنا.",
+   "ui.der": "إنّ",
+   "ui.discordServerX": "خادم Discord",
+   "ui.undDasInstagramKonto": "وحساب Instagram",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 57318b2ab..0a23ece8a 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", и е обратим и в двете посоки.",
+   "ui.privacyPage": "страницата за поверителност",
+-  "ui.thisWorkIsKeptBy": "Това дело се държи от независим попечител, не от компания, и е източноправославно ръководен проект от край до край: ръцете, които го градят, и разсъждението, което го управлява, принадлежат на верните на Православната Църква. Няма инвеститор, когото да удовлетворяваме, няма екип по растежа, който да храним, и няма изгода да ви задържаме на страницата по-дълго, отколкото сте дошли да останете. Какво излиза и какво не, се решава заради Вярата, изповядана от Отците, и заради читателите, които се молят с нас.",
++  "ui.thisWorkIsKeptBy": "Това дело се поддържа от компанията Purify Orthodox LLC и е източноправославно ръководен проект от край до край: ръцете, които го градят, и разсъждението, което го управлява, принадлежат на верните на Православната Църква. Няма инвеститор, когото да удовлетворяваме, няма екип по растежа, който да храним, и няма изгода да ви задържаме на страницата по-дълго, отколкото сте дошли да останете. Какво излиза и какво не, се решава заради Вярата, изповядана от Отците, и заради читателите, които се молят с нас.",
+   "ui.the": "Нашият",
+   "ui.discordServer": "Discord сървър",
+   "ui.andTheInstagramAccount": "и профилът в Instagram",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "По подразбиране всичко това живее на твоето устройство, в локалното хранилище на браузъра, в който четеш в момента. Няма ред на сървър, няма профил, няма копие другаде. Purify не може да го прочете, защото Purify никога не го получава.",
+   "ui.wieEsBewahrtWird": "Как се пази",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Водено от мисия, изградено независимо.",
+-  "ui.diesesWerkWirdVonEiner": "Това дело се води от независимо управление, а не от фирма. Няма инвеститор, когото да задоволяваме, няма екип по растежа, който да храним, и няма подтик да те задържаме в сайта по-дълго, отколкото си дошъл да останеш. Какво се доставя и какво не, се решава заради вярата, изповядана от отците, и заради читателите, които се молят с нас.",
++  "ui.diesesWerkWirdVonEiner": "Това дело се поддържа от компанията Purify Orthodox LLC и е източноправославно ръководен проект от край до край. Няма инвеститор, когото да задоволяваме, няма екип по растежа, който да храним, и няма подтик да те задържаме в сайта по-дълго, отколкото си дошъл да останеш. Какво се доставя и какво не, се решава заради вярата, изповядана от отците, и заради читателите, които се молят с нас.",
+   "ui.der": "Нашият",
+   "ui.discordServerX": "Discord сървър",
+   "ui.undDasInstagramKonto": "и профилът в Instagram",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 944bbf6a2..5fe7f146f 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": " klar benannt, und sie lässt sich in beide Richtungen umkehren.",
+   "ui.privacyPage": "Datenschutzseite",
+-  "ui.thisWorkIsKeptBy": "Dieses Werk wird von einem unabhängigen Verwalter getragen, nicht von einer Firma, und es ist von oben bis unten ein ostkirchlich-orthodox geführtes Projekt: die Hände, die es bauen, und das Urteil, das es lenkt, gehören den Gläubigen der orthodoxen Kirche. Es gibt keinen Investor zufriedenzustellen, kein Wachstumsteam zu nähren und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist. Was erscheint und was nicht, wird um des Glaubens willen entschieden, den die Väter bekannt haben, und um der Leser willen, die mit uns beten.",
++  "ui.thisWorkIsKeptBy": "Dieses Werk wird von einer Firma getragen, der Purify Orthodox LLC, und es ist von oben bis unten ein ostkirchlich-orthodox geführtes Projekt: die Hände, die es bauen, und das Urteil, das es lenkt, gehören den Gläubigen der orthodoxen Kirche. Es gibt keinen Investor zufriedenzustellen, kein Wachstumsteam zu nähren und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist. Was erscheint und was nicht, wird um des Glaubens willen entschieden, den die Väter bekannt haben, und um der Leser willen, die mit uns beten.",
+   "ui.the": "Der",
+   "ui.discordServer": "Discord-Server",
+   "ui.andTheInstagramAccount": "und das Instagram-Konto",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Voreingestellt lebt all das auf deinem Gerät, im lokalen Speicher des Browsers, in dem du gerade liest. Es gibt keine Zeile auf einem Server, kein Profil, keine Kopie anderswo. Purify kann es nicht lesen, weil Purify es niemals erhält.",
+   "ui.wieEsBewahrtWird": "Wie es bewahrt wird",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Der Sendung verpflichtet, unabhängig gebaut.",
+-  "ui.diesesWerkWirdVonEiner": "Dieses Werk wird von einer unabhängigen Verwaltung getragen, nicht von einer Firma. Es gibt keinen Investor zu befriedigen, kein Wachstumsteam zu speisen und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist, um es zu sein. Was geliefert wird und was nicht, wird um des Glaubens willen entschieden, der von den Vätern bekannt ist, und um der Leser willen, die mit uns beten.",
++  "ui.diesesWerkWirdVonEiner": "Dieses Werk wird von einer Firma getragen, der Purify Orthodox LLC, und es ist von oben bis unten ein ostkirchlich-orthodox geführtes Projekt. Es gibt keinen Investor zu befriedigen, kein Wachstumsteam zu speisen und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist, um es zu sein. Was geliefert wird und was nicht, wird um des Glaubens willen entschieden, der von den Vätern bekannt ist, und um der Leser willen, die mit uns beten.",
+   "ui.der": "Der",
+   "ui.discordServerX": "Discord-Server",
+   "ui.undDasInstagramKonto": "und das Instagram-Konto",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 2494d6ff6..cc8561899 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", και είναι αναστρέψιμη και προς τις δύο κατευθύνσεις.",
+   "ui.privacyPage": "σελίδα απορρήτου",
+-  "ui.thisWorkIsKeptBy": "Το έργο αυτό το κρατά ένας ανεξάρτητος επιστάτης, όχι μια εταιρεία, και είναι έργο με ορθόδοξη ανατολική καθοδήγηση από την κορυφή ως τη βάση: τα χέρια που το χτίζουν και η κρίση που το κυβερνά ανήκουν στους πιστούς της Ορθοδόξου Εκκλησίας. Δεν υπάρχει επενδυτής να ικανοποιηθεί, ούτε ομάδα ανάπτυξης να τραφεί, ούτε κίνητρο να σας κρατήσει στη σελίδα περισσότερο από όσο ήρθατε. Τι κυκλοφορεί και τι όχι, αποφασίζεται για χάρη της Πίστεως που ομολόγησαν οι Πατέρες και για χάρη των αναγνωστών που προσεύχονται μαζί μας.",
++  "ui.thisWorkIsKeptBy": "Το έργο αυτό το διατηρεί μια εταιρεία, η Purify Orthodox LLC, και είναι έργο με ορθόδοξη ανατολική καθοδήγηση από την κορυφή ως τη βάση: τα χέρια που το χτίζουν και η κρίση που το κυβερνά ανήκουν στους πιστούς της Ορθοδόξου Εκκλησίας. Δεν υπάρχει επενδυτής να ικανοποιηθεί, ούτε ομάδα ανάπτυξης να τραφεί, ούτε κίνητρο να σας κρατήσει στη σελίδα περισσότερο από όσο ήρθατε. Τι κυκλοφορεί και τι όχι, αποφασίζεται για χάρη της Πίστεως που ομολόγησαν οι Πατέρες και για χάρη των αναγνωστών που προσεύχονται μαζί μας.",
+   "ui.the": "Ο",
+   "ui.discordServer": "διακομιστής Discord",
+   "ui.andTheInstagramAccount": "και ο λογαριασμός Instagram",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Από προεπιλογή, όλα αυτά ζουν στη συσκευή σου, στον τοπικό αποθηκευτικό χώρο του προγράμματος περιήγησης με το οποίο διαβάζεις τώρα. Δεν υπάρχει καμία εγγραφή σε διακομιστή, κανένα προφίλ, κανένα αντίγραφο αλλού. Το Purify δεν μπορεί να τα διαβάσει, γιατί το Purify δεν τα λαμβάνει ποτέ.",
+   "ui.wieEsBewahrtWird": "Πώς διαφυλάσσεται",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Με ιεραποστολικό προσανατολισμό, φτιαγμένο ανεξάρτητα.",
+-  "ui.diesesWerkWirdVonEiner": "Το έργο αυτό το κρατά μια ανεξάρτητη διαχείριση, όχι μια εταιρεία. Δεν υπάρχει επενδυτής να ικανοποιηθεί, ούτε ομάδα ανάπτυξης να τραφεί, ούτε κίνητρο να σε κρατήσει στη σελίδα περισσότερο απ' όσο ήρθες να μείνεις. Το τι παραδίδεται και το τι όχι κρίνεται για χάρη της πίστεως που ομολογήθηκε από τους Πατέρες, και για χάρη των αναγνωστών που προσεύχονται μαζί μας.",
++  "ui.diesesWerkWirdVonEiner": "Το έργο αυτό το διατηρεί μια εταιρεία, η Purify Orthodox LLC, και είναι έργο με ορθόδοξη ανατολική καθοδήγηση από την κορυφή ως τη βάση. Δεν υπάρχει επενδυτής να ικανοποιηθεί, ούτε ομάδα ανάπτυξης να τραφεί, ούτε κίνητρο να σε κρατήσει στη σελίδα περισσότερο απ' όσο ήρθες να μείνεις. Το τι παραδίδεται και το τι όχι κρίνεται για χάρη της πίστεως που ομολογήθηκε από τους Πατέρες, και για χάρη των αναγνωστών που προσεύχονται μαζί μας.",
+   "ui.der": "Ο",
+   "ui.discordServerX": "διακομιστής Discord",
+   "ui.undDasInstagramKonto": "και ο λογαριασμός Instagram",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 06f119321..bb0732ff9 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", and is reversible in either direction.",
+   "ui.privacyPage": "privacy page",
+-  "ui.thisWorkIsKeptBy": "This work is kept by an independent steward, not a company, and it is an Eastern Orthodox led project from top to bottom: the hands that build it and the judgment that governs it belong to the Orthodox Church’s faithful. There is no investor to satisfy, no growth team to feed, and no incentive to keep you on the page longer than you came to be. What ships, and what does not, is decided for the sake of the Faith confessed by the Fathers and for the sake of the readers who pray with us.",
++  "ui.thisWorkIsKeptBy": "This work is kept by a company, Purify Orthodox LLC, and it is an Eastern Orthodox led project from top to bottom: the hands that build it and the judgment that governs it belong to the Orthodox Church’s faithful. There is no investor to satisfy, no growth team to feed, and no incentive to keep you on the page longer than you came to be. What ships, and what does not, is decided for the sake of the Faith confessed by the Fathers and for the sake of the readers who pray with us.",
+   "ui.the": "The",
+   "ui.discordServer": "Discord server",
+   "ui.andTheInstagramAccount": "and the Instagram account",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Voreingestellt lebt all das auf deinem Gerät, im Lokalspeicher des Browsers, in dem du gerade liest. Es gibt keine Zeile auf einem Server, kein Profil, keine Kopie anderswo. Purify kann es nicht lesen, weil Purify es niemals empfängt.",
+   "ui.wieEsBewahrtWird": "Wie es bewahrt wird",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Sendungsorientiert, unabhängig gebaut.",
+-  "ui.diesesWerkWirdVonEiner": "Dieses Werk wird von einer unabhängigen Verwaltung gehalten, nicht von einer Firma. Es gibt keinen Investor zu befriedigen, kein Wachstumsteam zu speisen und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist, um es zu sein. Was geliefert wird und was nicht, wird um des Glaubens willen entschieden, der von den Vätern bekannt ist, und um der Leser willen, die mit uns beten.",
++  "ui.diesesWerkWirdVonEiner": "Dieses Werk wird von einer Firma gehalten, der Purify Orthodox LLC, und es ist von oben bis unten ein ostkirchlich-orthodox geführtes Projekt. Es gibt keinen Investor zu befriedigen, kein Wachstumsteam zu speisen und keinen Anreiz, dich länger auf der Seite zu halten, als du gekommen bist, um es zu sein. Was geliefert wird und was nicht, wird um des Glaubens willen entschieden, der von den Vätern bekannt ist, und um der Leser willen, die mit uns beten.",
+   "ui.der": "Der",
+   "ui.discordServerX": "Discord-Server",
+   "ui.undDasInstagramKonto": "und das Instagram-Konto",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 0937e848c..4a30c690e 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -1441,7 +1441,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", y es reversible en ambos sentidos.",
+   "ui.privacyPage": "página de privacidad",
+-  "ui.thisWorkIsKeptBy": "Esta obra la sostiene un administrador independiente, no una empresa, y es un proyecto dirigido por cristianos ortodoxos orientales de principio a fin: las manos que lo construyen y el criterio que lo gobierna pertenecen a los fieles de la Iglesia Ortodoxa. No hay ningún inversor al que satisfacer, ningún equipo de crecimiento al que alimentar, ni incentivo alguno para retenerte en la página más tiempo del que viniste a estar. Lo que se publica, y lo que no, se decide por el bien de la Fe que confesaron los Padres y por el bien de los lectores que rezan con nosotros.",
++  "ui.thisWorkIsKeptBy": "Esta obra la sostiene una empresa, Purify Orthodox LLC, y es un proyecto dirigido por cristianos ortodoxos orientales de principio a fin: las manos que lo construyen y el criterio que lo gobierna pertenecen a los fieles de la Iglesia Ortodoxa. No hay ningún inversor al que satisfacer, ningún equipo de crecimiento al que alimentar, ni incentivo alguno para retenerte en la página más tiempo del que viniste a estar. Lo que se publica, y lo que no, se decide por el bien de la Fe que confesaron los Padres y por el bien de los lectores que rezan con nosotros.",
+   "ui.the": "El",
+   "ui.discordServer": "servidor de Discord",
+   "ui.andTheInstagramAccount": "y la cuenta de Instagram",
+@@ -1490,7 +1490,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "De forma predeterminada, todo eso vive en tu dispositivo, en el almacenamiento local del navegador en el que estás leyendo. No hay ninguna fila en un servidor, ni perfil, ni copia en otro sitio. Purify no puede leerlo, porque Purify nunca lo recibe.",
+   "ui.wieEsBewahrtWird": "Cómo se sostiene",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Orientado a la misión, construido de forma independiente.",
+-  "ui.diesesWerkWirdVonEiner": "Esta obra la sostiene una administración independiente, no una empresa. No hay inversores a los que satisfacer, ni equipo de crecimiento al que alimentar, ni incentivo alguno para retenerte en el sitio más tiempo del que viniste a estar. Lo que se publica y lo que no se decide por el bien de la fe confesada por los Padres y por el bien de los lectores que oran con nosotros.",
++  "ui.diesesWerkWirdVonEiner": "Esta obra la sostiene una empresa, Purify Orthodox LLC, y es un proyecto dirigido por cristianos ortodoxos orientales de principio a fin. No hay inversores a los que satisfacer, ni equipo de crecimiento al que alimentar, ni incentivo alguno para retenerte en el sitio más tiempo del que viniste a estar. Lo que se publica y lo que no se decide por el bien de la fe confesada por los Padres y por el bien de los lectores que oran con nosotros.",
+   "ui.der": "El",
+   "ui.discordServerX": "servidor de Discord",
+   "ui.undDasInstagramKonto": "y la cuenta de Instagram",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 2d927c847..cf999becd 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", at maibabalik sa alinmang direksiyon.",
+   "ui.privacyPage": "pahina ng pagkapribado",
+-  "ui.thisWorkIsKeptBy": "Ang gawaing ito ay iningatan ng isang malayang katiwala, hindi ng isang kompanya, at ito ay isang proyektong pinamumunuan ng mga Silangang Ortodokso mula itaas hanggang ibaba: ang mga kamay na bumubuo nito at ang pagpapasyang namamahala rito ay pag-aari ng mga tapat na anak ng Simbahang Ortodokso. Walang mamumuhunang dapat pasayahin, walang growth team na dapat pakainin, at walang dahilan upang panatilihin kang mas matagal sa pahina kaysa sa iyong pinuntahan. Ang ipinapadala, at ang hindi, ay ipinapasya alang-alang sa Pananampalatayang ipinahayag ng mga Ama at alang-alang sa mga mambabasang nananalangin kasama namin.",
++  "ui.thisWorkIsKeptBy": "Ang gawaing ito ay pinangangalagaan ng isang kompanya, ang Purify Orthodox LLC, at ito ay isang proyektong pinamumunuan ng mga Silangang Ortodokso mula itaas hanggang ibaba: ang mga kamay na bumubuo nito at ang pagpapasyang namamahala rito ay pag-aari ng mga tapat na anak ng Simbahang Ortodokso. Walang mamumuhunang dapat pasayahin, walang growth team na dapat pakainin, at walang dahilan upang panatilihin kang mas matagal sa pahina kaysa sa iyong pinuntahan. Ang ipinapadala, at ang hindi, ay ipinapasya alang-alang sa Pananampalatayang ipinahayag ng mga Ama at alang-alang sa mga mambabasang nananalangin kasama namin.",
+   "ui.the": "Ang",
+   "ui.discordServer": "Discord server",
+   "ui.andTheInstagramAccount": "at ang Instagram account",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Bilang paunang takda, nananatili ang lahat ng iyon sa iyong aparato, sa lokal na imbakan ng browser na ginagamit mo ngayon sa pagbabasa. Walang talaan sa isang server, walang profile, walang kopya saanman. Hindi ito mababasa ng Purify, sapagkat hindi ito kailanman natatanggap ng Purify.",
+   "ui.wieEsBewahrtWird": "Paano Ito Iniingatan",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Nakatuon sa misyon, malayang itinayo.",
+-  "ui.diesesWerkWirdVonEiner": "Ang gawaing ito ay hawak ng isang malayang pangangasiwa, hindi ng isang kumpanya. Walang mamumuhunang dapat pasayahin, walang pangkat ng paglago na dapat pakainin, at walang insentibo upang panatilihin kang mas matagal sa pahina kaysa sa layunin ng iyong pagpunta. Kung ano ang inihahatid at kung ano ang hindi, ay ipinapasya alang-alang sa pananampalatayang ipinahayag ng mga Ama, at alang-alang sa mga mambabasang nananalangin kasama namin.",
++  "ui.diesesWerkWirdVonEiner": "Ang gawaing ito ay pinangangalagaan ng isang kompanya, ang Purify Orthodox LLC, at ito ay isang proyektong pinamumunuan ng mga Silangang Ortodokso mula itaas hanggang ibaba. Walang mamumuhunang dapat pasayahin, walang pangkat ng paglago na dapat pakainin, at walang insentibo upang panatilihin kang mas matagal sa pahina kaysa sa layunin ng iyong pagpunta. Kung ano ang inihahatid at kung ano ang hindi, ay ipinapasya alang-alang sa pananampalatayang ipinahayag ng mga Ama, at alang-alang sa mga mambabasang nananalangin kasama namin.",
+   "ui.der": "Ang",
+   "ui.discordServerX": "Discord server",
+   "ui.undDasInstagramKonto": "at ang Instagram account",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 64a21b730..821c016d2 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -1441,7 +1441,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", et il est réversible dans les deux sens.",
+   "ui.privacyPage": "page de confidentialité",
+-  "ui.thisWorkIsKeptBy": "Cette œuvre est tenue par un intendant indépendant, non par une entreprise, et c’est un projet dirigé par des orthodoxes de bout en bout : les mains qui le bâtissent et le jugement qui le gouverne appartiennent aux fidèles de l’Église orthodoxe. Il n’y a aucun investisseur à satisfaire, aucune équipe de croissance à nourrir, aucun intérêt à vous retenir sur la page plus longtemps que vous n’étiez venu. Ce qui est publié, et ce qui ne l’est pas, se décide pour la Foi confessée par les Pères et pour les lecteurs qui prient avec nous.",
++  "ui.thisWorkIsKeptBy": "Cette œuvre est portée par une entreprise, Purify Orthodox LLC, et c’est un projet dirigé par des orthodoxes de bout en bout : les mains qui le bâtissent et le jugement qui le gouverne appartiennent aux fidèles de l’Église orthodoxe. Il n’y a aucun investisseur à satisfaire, aucune équipe de croissance à nourrir, aucun intérêt à vous retenir sur la page plus longtemps que vous n’étiez venu. Ce qui est publié, et ce qui ne l’est pas, se décide pour la Foi confessée par les Pères et pour les lecteurs qui prient avec nous.",
+   "ui.the": "Le",
+   "ui.discordServer": "serveur Discord",
+   "ui.andTheInstagramAccount": "et le compte Instagram",
+@@ -1490,7 +1490,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Par défaut, tout cela vit sur votre appareil, dans le stockage local du navigateur où vous lisez en ce moment. Il n'y a aucune ligne sur un serveur, aucun profil, aucune copie ailleurs. Purify ne peut pas le lire, parce que Purify ne le reçoit jamais.",
+   "ui.wieEsBewahrtWird": "Comment cela est préservé",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Porté par une mission, bâti en toute indépendance.",
+-  "ui.diesesWerkWirdVonEiner": "Cette œuvre est tenue par une intendance indépendante, non par une entreprise. Il n'y a aucun investisseur à satisfaire, aucune équipe de croissance à nourrir, aucune incitation à vous garder sur le site plus longtemps que vous n'étiez venu y rester. Ce qui est livré et ce qui ne l'est pas se décide pour la foi confessée par les Pères, et pour les lecteurs qui prient avec nous.",
++  "ui.diesesWerkWirdVonEiner": "Cette œuvre est portée par une entreprise, Purify Orthodox LLC, et c’est un projet dirigé par des orthodoxes de bout en bout. Il n'y a aucun investisseur à satisfaire, aucune équipe de croissance à nourrir, aucune incitation à vous garder sur le site plus longtemps que vous n'étiez venu y rester. Ce qui est livré et ce qui ne l'est pas se décide pour la foi confessée par les Pères, et pour les lecteurs qui prient avec nous.",
+   "ui.der": "Le",
+   "ui.discordServerX": "serveur Discord",
+   "ui.undDasInstagramKonto": "et le compte Instagram",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 11b028998..93b70b168 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", és a választás bármelyik irányban visszafordítható.",
+   "ui.privacyPage": "adatvédelmi oldal",
+-  "ui.thisWorkIsKeptBy": "Ezt a munkát független gondnok tartja fenn, nem cég, és tetőtől talpig ortodox keresztények által vezetett projekt: a kezek, amelyek építik, és az ítélet, amely kormányozza, az Ortodox Egyház híveié. Nincs befektető, akinek meg kell felelni, nincs növekedési csapat, akit etetni kell, és nincs ösztönző arra, hogy tovább tartsunk az oldalon, mint amiért jöttél. Ami megjelenik, és ami nem, az az atyák által megvallott hitért és a velünk együtt imádkozó olvasókért dől el.",
++  "ui.thisWorkIsKeptBy": "Ezt a munkát egy cég tartja fenn, a Purify Orthodox LLC, és ez tetőtől talpig ortodox keresztények által vezetett projekt: a kezek, amelyek építik, és az ítélet, amely kormányozza, az Ortodox Egyház híveié. Nincs befektető, akinek meg kell felelni, nincs növekedési csapat, akit etetni kell, és nincs ösztönző arra, hogy tovább tartsunk az oldalon, mint amiért jöttél. Ami megjelenik, és ami nem, az az atyák által megvallott hitért és a velünk együtt imádkozó olvasókért dől el.",
+   "ui.the": "A",
+   "ui.discordServer": "Discord szerver",
+   "ui.andTheInstagramAccount": "és az Instagram-fiók",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Alapértelmezés szerint mindez a saját eszközödön él, annak a böngészőnek a helyi tárolójában, amelyben éppen olvasol. Nincs róla egyetlen sor sem egyetlen kiszolgálón, nincs profil, nincs másolat máshol. A Purify nem tudja elolvasni, mert soha meg sem kapja.",
+   "ui.wieEsBewahrtWird": "Hogyan őrizzük meg",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Küldetésközpontú, függetlenül építve.",
+-  "ui.diesesWerkWirdVonEiner": "Ezt a művet független kezelés tartja fenn, nem cég. Nincs befektető, akit ki kellene elégíteni, nincs növekedési csapat, amelyet táplálni kellene, és nincs semmi, ami arra ösztönözne, hogy tovább tartsunk az oldalon, mint ameddig maradni jöttél. Hogy mi jelenik meg és mi nem, azt az atyáktól vallott hit kedvéért döntjük el, és azokért az olvasókért, akik velünk együtt imádkoznak.",
++  "ui.diesesWerkWirdVonEiner": "Ezt a munkát egy cég tartja fenn, a Purify Orthodox LLC, és ez tetőtől talpig ortodox keresztények által vezetett projekt. Nincs befektető, akit ki kellene elégíteni, nincs növekedési csapat, amelyet táplálni kellene, és nincs semmi, ami arra ösztönözne, hogy tovább tartsunk az oldalon, mint ameddig maradni jöttél. Hogy mi jelenik meg és mi nem, azt az atyáktól vallott hit kedvéért döntjük el, és azokért az olvasókért, akik velünk együtt imádkoznak.",
+   "ui.der": "A",
+   "ui.discordServerX": "Discord-szerver",
+   "ui.undDasInstagramKonto": "és az Instagram-fiók",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 30ba3907a..adc38a02b 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -1437,7 +1437,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", dan dapat dibalik ke arah mana pun.",
+   "ui.privacyPage": "halaman privasi",
+-  "ui.thisWorkIsKeptBy": "Karya ini dipelihara oleh seorang pengurus independen, bukan sebuah perusahaan, dan ini adalah proyek yang dipimpin umat Ortodoks Timur dari atas sampai bawah: tangan yang membangunnya dan pertimbangan yang mengaturnya adalah milik umat beriman Gereja Ortodoks. Tidak ada investor yang harus dipuaskan, tidak ada tim pertumbuhan yang harus diberi makan, dan tidak ada kepentingan untuk menahan Anda di halaman ini lebih lama daripada maksud kedatangan Anda. Apa yang dirilis, dan apa yang tidak, diputuskan demi Iman yang diakui para Bapa dan demi para pembaca yang berdoa bersama kami.",
++  "ui.thisWorkIsKeptBy": "Karya ini dikelola oleh sebuah perusahaan, Purify Orthodox LLC, dan ini adalah proyek yang dipimpin umat Ortodoks Timur dari atas sampai bawah: tangan yang membangunnya dan pertimbangan yang mengaturnya adalah milik umat beriman Gereja Ortodoks. Tidak ada investor yang harus dipuaskan, tidak ada tim pertumbuhan yang harus diberi makan, dan tidak ada kepentingan untuk menahan Anda di halaman ini lebih lama daripada maksud kedatangan Anda. Apa yang dirilis, dan apa yang tidak, diputuskan demi Iman yang diakui para Bapa dan demi para pembaca yang berdoa bersama kami.",
+   "ui.the": "Adapun",
+   "ui.discordServer": "Server Discord",
+   "ui.andTheInstagramAccount": "dan akun Instagram",
+@@ -1486,7 +1486,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Secara bawaan semua itu tinggal di perangkat Anda, di penyimpanan lokal peramban yang sedang Anda pakai membaca. Tidak ada satu baris pun di server, tidak ada profil, tidak ada salinan di tempat lain. Purify tidak dapat membacanya, karena Purify tidak pernah menerimanya.",
+   "ui.wieEsBewahrtWird": "Bagaimana ia dijaga",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Berorientasi misi, dibangun mandiri.",
+-  "ui.diesesWerkWirdVonEiner": "Karya ini dipegang oleh sebuah pengelolaan yang mandiri, bukan oleh sebuah perusahaan. Tidak ada investor yang harus dipuaskan, tidak ada tim pertumbuhan yang harus diberi makan, dan tidak ada dorongan untuk menahan Anda di halaman ini lebih lama daripada niat Anda saat datang. Apa yang kami sajikan dan apa yang tidak, diputuskan demi iman yang diakui oleh para Bapa Gereja, dan demi para pembaca yang berdoa bersama kami.",
++  "ui.diesesWerkWirdVonEiner": "Karya ini dikelola oleh sebuah perusahaan, Purify Orthodox LLC, dan ini adalah proyek yang dipimpin umat Ortodoks Timur dari atas sampai bawah. Tidak ada investor yang harus dipuaskan, tidak ada tim pertumbuhan yang harus diberi makan, dan tidak ada dorongan untuk menahan Anda di halaman ini lebih lama daripada niat Anda saat datang. Apa yang kami sajikan dan apa yang tidak, diputuskan demi iman yang diakui oleh para Bapa Gereja, dan demi para pembaca yang berdoa bersama kami.",
+   "ui.der": "Server",
+   "ui.discordServerX": "Discord",
+   "ui.undDasInstagramKonto": "dan akun Instagram",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 9f8272420..1fc220d66 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -1441,7 +1441,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", ed è reversibile in entrambe le direzioni.",
+   "ui.privacyPage": "pagina sulla privacy",
+-  "ui.thisWorkIsKeptBy": "Quest'opera è custodita da un amministratore indipendente, non da un'azienda, ed è un progetto guidato da ortodossi dal primo all'ultimo passo: le mani che lo costruiscono e il giudizio che lo governa appartengono ai fedeli della Chiesa ortodossa. Non c'è nessun investitore da soddisfare, nessun reparto crescita da alimentare e nessun interesse a trattenerti sulla pagina più a lungo di quanto tu sia venuto a restare. Ciò che viene pubblicato, e ciò che non lo è, si decide per amore della Fede confessata dai Padri e per amore dei lettori che pregano con noi.",
++  "ui.thisWorkIsKeptBy": "Quest'opera è portata avanti da un'azienda, la Purify Orthodox LLC, ed è un progetto guidato da ortodossi dal primo all'ultimo passo: le mani che lo costruiscono e il giudizio che lo governa appartengono ai fedeli della Chiesa ortodossa. Non c'è nessun investitore da soddisfare, nessun reparto crescita da alimentare e nessun interesse a trattenerti sulla pagina più a lungo di quanto tu sia venuto a restare. Ciò che viene pubblicato, e ciò che non lo è, si decide per amore della Fede confessata dai Padri e per amore dei lettori che pregano con noi.",
+   "ui.the": "Il",
+   "ui.discordServer": "server Discord",
+   "ui.andTheInstagramAccount": "e l'account Instagram",
+@@ -1490,7 +1490,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Per impostazione predefinita tutto questo vive sul tuo dispositivo, nella memoria locale del browser con cui stai leggendo. Non c'è alcuna riga su un server, nessun profilo, nessuna copia altrove. Purify non può leggerlo, perché Purify non lo riceve mai.",
+   "ui.wieEsBewahrtWird": "Come viene custodito",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Guidato dalla missione, costruito in modo indipendente.",
+-  "ui.diesesWerkWirdVonEiner": "Quest'opera è retta da un'amministrazione indipendente, non da un'azienda. Non c'è nessun investitore da soddisfare, nessun reparto crescita da nutrire e nessun incentivo a trattenerti sul sito più a lungo di quanto tu sia venuto a restare. Ciò che viene pubblicato e ciò che non viene pubblicato si decide per amore della fede confessata dai Padri e per amore dei lettori che pregano con noi.",
++  "ui.diesesWerkWirdVonEiner": "Quest'opera è portata avanti da un'azienda, la Purify Orthodox LLC, ed è un progetto guidato da ortodossi dal primo all'ultimo passo. Non c'è nessun investitore da soddisfare, nessun reparto crescita da nutrire e nessun incentivo a trattenerti sul sito più a lungo di quanto tu sia venuto a restare. Ciò che viene pubblicato e ciò che non viene pubblicato si decide per amore della fede confessata dai Padri e per amore dei lettori che pregano con noi.",
+   "ui.der": "Il",
+   "ui.discordServerX": "server Discord",
+   "ui.undDasInstagramKonto": "e l'account Instagram",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 3a8a9d58a..f3c8009d7 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", და ორივე მიმართულებით შექცევადია.",
+   "ui.privacyPage": "კონფიდენციალურობის გვერდზე",
+-  "ui.thisWorkIsKeptBy": "ამ საქმეს დამოუკიდებელი მოურავი ინახავს და არა კომპანია, და ეს არის თავიდან ბოლომდე მართლმადიდებლების მიერ წარმართული პროექტი: ხელები, რომლებიც მას აშენებენ, და მსჯელობა, რომელიც მას განაგებს, მართლმადიდებელი ეკლესიის მორწმუნეებს ეკუთვნის. არაა ინვესტორი დასაკმაყოფილებელი, არაა ზრდის გუნდი გამოსაკვებად და არაა მოტივაცია, რომ გვერდზე იმაზე დიდხანს დაგაკავოთ, ვიდრე თავად მოხვედით. რა გამოვა და რა არა, წყდება მამათა მიერ აღსარებული სარწმუნოებისა და იმ მკითხველების გულისთვის, რომლებიც ჩვენთან ერთად ლოცულობენ.",
++  "ui.thisWorkIsKeptBy": "ამ საქმეს კომპანია Purify Orthodox LLC უძღვება და ეს არის თავიდან ბოლომდე მართლმადიდებლების მიერ წარმართული პროექტი: ხელები, რომლებიც მას აშენებენ, და მსჯელობა, რომელიც მას განაგებს, მართლმადიდებელი ეკლესიის მორწმუნეებს ეკუთვნის. არაა ინვესტორი დასაკმაყოფილებელი, არაა ზრდის გუნდი გამოსაკვებად და არაა მოტივაცია, რომ გვერდზე იმაზე დიდხანს დაგაკავოთ, ვიდრე თავად მოხვედით. რა გამოვა და რა არა, წყდება მამათა მიერ აღსარებული სარწმუნოებისა და იმ მკითხველების გულისთვის, რომლებიც ჩვენთან ერთად ლოცულობენ.",
+   "ui.the": "ჩვენი",
+   "ui.discordServer": "Discord სერვერი",
+   "ui.andTheInstagramAccount": "და Instagram ანგარიში",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "ნაგულისხმევად ეს ყველაფერი შენს მოწყობილობაზე ცხოვრობს, იმ ბრაუზერის ლოკალურ საცავში, რომელშიც ახლა კითხულობ. სერვერზე არც ერთი ჩანაწერია, არც პროფილი, არც ასლი სხვაგან. Purify-ს მისი წაკითხვა არ შეუძლია, რადგან Purify მას არასოდეს იღებს.",
+   "ui.wieEsBewahrtWird": "როგორ ინახება",
+   "ui.sendungsorientiertUnabhNgigGebaut": "მისიაზე ორიენტირებული, დამოუკიდებლად აგებული.",
+-  "ui.diesesWerkWirdVonEiner": "ეს საქმე დამოუკიდებელ მმართველობას უჭირავს, და არა კომპანიას. არ არსებობს ინვესტორი, რომელსაც უნდა ასიამოვნო, არც ზრდის გუნდი, რომელიც უნდა გამოკვებო, არც სტიმული, რომ საიტზე შენს განზრახულზე დიდხანს დაგაკავოს. რა მიეწოდება მკითხველს და რა არა, წყდება იმ სარწმუნოების გულისთვის, რომელიც მამებმა აღიარეს, და იმ მკითხველთა გულისთვის, რომლებიც ჩვენთან ერთად ლოცულობენ.",
++  "ui.diesesWerkWirdVonEiner": "ამ საქმეს კომპანია Purify Orthodox LLC უძღვება და ეს არის თავიდან ბოლომდე მართლმადიდებლების მიერ წარმართული პროექტი. არ არსებობს ინვესტორი, რომელსაც უნდა ასიამოვნო, არც ზრდის გუნდი, რომელიც უნდა გამოკვებო, არც სტიმული, რომ საიტზე შენს განზრახულზე დიდხანს დაგაკავოს. რა მიეწოდება მკითხველს და რა არა, წყდება იმ სარწმუნოების გულისთვის, რომელიც მამებმა აღიარეს, და იმ მკითხველთა გულისთვის, რომლებიც ჩვენთან ერთად ლოცულობენ.",
+   "ui.der": "ჩვენი",
+   "ui.discordServerX": "Discord სერვერი",
+   "ui.undDasInstagramKonto": "და Instagram ანგარიში",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index f5b723c6a..a89493d1d 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", र दुवै दिशामा उल्ट्याउन सकिन्छ।",
+   "ui.privacyPage": "गोपनीयता पृष्ठ",
+-  "ui.thisWorkIsKeptBy": "यो काम कुनै कम्पनीले होइन, एक स्वतन्त्र संरक्षकले चलाउँछ, र यो माथिदेखि तलसम्म पूर्वी अर्थोडक्सहरूले नेतृत्व गरेको परियोजना हो: यसलाई बनाउने हात र यसलाई चलाउने विवेक अर्थोडक्स मण्डलीका विश्वासीहरूकै हो। सन्तुष्ट पार्नुपर्ने कुनै लगानीकर्ता छैन, पाल्नुपर्ने कुनै ग्रोथ टोली छैन, र तपाईं जुन कामका लागि आउनुभयो त्योभन्दा बढी बेर पृष्ठमा अड्याइराख्ने कुनै प्रोत्साहन छैन। के पठाइन्छ र के पठाइँदैन, त्यो पिताहरूले स्वीकार गरेको विश्वासको खातिर र हामीसँग प्रार्थना गर्ने पाठकहरूको खातिर निर्णय गरिन्छ।",
++  "ui.thisWorkIsKeptBy": "यो काम Purify Orthodox LLC नामको एउटा कम्पनीले चलाउँछ, र यो माथिदेखि तलसम्म पूर्वी अर्थोडक्सहरूले नेतृत्व गरेको परियोजना हो: यसलाई बनाउने हात र यसलाई चलाउने विवेक अर्थोडक्स मण्डलीका विश्वासीहरूकै हो। सन्तुष्ट पार्नुपर्ने कुनै लगानीकर्ता छैन, पाल्नुपर्ने कुनै ग्रोथ टोली छैन, र तपाईं जुन कामका लागि आउनुभयो त्योभन्दा बढी बेर पृष्ठमा अड्याइराख्ने कुनै प्रोत्साहन छैन। के पठाइन्छ र के पठाइँदैन, त्यो पिताहरूले स्वीकार गरेको विश्वासको खातिर र हामीसँग प्रार्थना गर्ने पाठकहरूको खातिर निर्णय गरिन्छ।",
+   "ui.the": "यो",
+   "ui.discordServer": "Discord सर्भर",
+   "ui.andTheInstagramAccount": "र Instagram खाता",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "पूर्वनिर्धारित रूपमा ती सबै तपाईंकै यन्त्रमा रहन्छन्, तपाईं अहिले पढिरहनुभएको ब्राउजरको स्थानीय भण्डारणमा। सर्भरमा कुनै पङ्क्ति छैन, कुनै प्रोफाइल छैन, अन्यत्र कुनै प्रतिलिपि छैन। Purify ले ती पढ्न सक्दैन, किनभने Purify ले ती कहिल्यै प्राप्त गर्दैन।",
+   "ui.wieEsBewahrtWird": "यो कसरी सुरक्षित राखिन्छ",
+   "ui.sendungsorientiertUnabhNgigGebaut": "उद्देश्यमा केन्द्रित, स्वतन्त्र रूपमा निर्मित।",
+-  "ui.diesesWerkWirdVonEiner": "यो काम कुनै कम्पनीले होइन, स्वतन्त्र संरक्षकत्वले धानेको छ। सन्तुष्ट पार्नुपर्ने कुनै लगानीकर्ता छैन, पाल्नुपर्ने कुनै ग्रोथ टोली छैन, र तपाईं जति समयका लागि आउनुभएको हो त्योभन्दा बढी बेर पृष्ठमा अल्झाइराख्ने कुनै प्रलोभन छैन। के पठाइन्छ र के पठाइँदैन भन्ने कुरा पिताहरूले स्वीकार गरेको विश्वासको खातिर, र हामीसँगै प्रार्थना गर्ने पाठकहरूको खातिर निर्णय गरिन्छ।",
++  "ui.diesesWerkWirdVonEiner": "यो काम Purify Orthodox LLC नामको एउटा कम्पनीले चलाउँछ, र यो माथिदेखि तलसम्म पूर्वी अर्थोडक्सहरूले नेतृत्व गरेको परियोजना हो। सन्तुष्ट पार्नुपर्ने कुनै लगानीकर्ता छैन, पाल्नुपर्ने कुनै ग्रोथ टोली छैन, र तपाईं जति समयका लागि आउनुभएको हो त्योभन्दा बढी बेर पृष्ठमा अल्झाइराख्ने कुनै प्रलोभन छैन। के पठाइन्छ र के पठाइँदैन भन्ने कुरा पिताहरूले स्वीकार गरेको विश्वासको खातिर, र हामीसँगै प्रार्थना गर्ने पाठकहरूको खातिर निर्णय गरिन्छ।",
+   "ui.der": "यो",
+   "ui.discordServerX": "Discord सर्भर",
+   "ui.undDasInstagramKonto": "र Instagram खाता",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index fba672797..f289df368 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -1473,7 +1473,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", i jest odwracalny w obie strony.",
+   "ui.privacyPage": "strona prywatności",
+-  "ui.thisWorkIsKeptBy": "Tę pracę prowadzi niezależny opiekun, nie firma, a projekt jest od góry do dołu prowadzony przez prawosławnych: ręce, które go budują, i osąd, który nim kieruje, należą do wiernych Cerkwi prawosławnej. Nie ma inwestora, którego trzeba zadowolić, ani zespołu od wzrostu, którego trzeba karmić, ani powodu, by trzymać cię na stronie dłużej, niż przyszedłeś zostać. O tym, co trafia do wydania, a co nie, decyduje wzgląd na wiarę wyznawaną przez Ojców i na czytelników, którzy modlą się razem z nami.",
++  "ui.thisWorkIsKeptBy": "Za tą pracą stoi firma Purify Orthodox LLC, a projekt jest od góry do dołu prowadzony przez prawosławnych: ręce, które go budują, i osąd, który nim kieruje, należą do wiernych Cerkwi prawosławnej. Nie ma inwestora, którego trzeba zadowolić, ani zespołu od wzrostu, którego trzeba karmić, ani powodu, by trzymać cię na stronie dłużej, niż przyszedłeś zostać. O tym, co trafia do wydania, a co nie, decyduje wzgląd na wiarę wyznawaną przez Ojców i na czytelników, którzy modlą się razem z nami.",
+   "ui.the": "Nasz",
+   "ui.discordServer": "serwer Discord",
+   "ui.andTheInstagramAccount": "oraz konto na Instagramie",
+@@ -1522,7 +1522,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Domyślnie wszystko to żyje na twoim urządzeniu, w pamięci lokalnej przeglądarki, w której właśnie czytasz. Nie ma żadnego wiersza na serwerze, żadnego profilu, żadnej kopii gdzie indziej. Purify nie może tego odczytać, ponieważ Purify nigdy tego nie otrzymuje.",
+   "ui.wieEsBewahrtWird": "Jak jest strzeżone",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Tworzone z misją, budowane niezależnie.",
+-  "ui.diesesWerkWirdVonEiner": "To dzieło prowadzi niezależny zarząd, nie firma. Nie ma inwestora, którego trzeba zadowolić, ani zespołu wzrostu, który trzeba karmić, ani zachęty, by zatrzymywać cię na stronie dłużej, niż sam zamierzałeś. O tym, co zostaje wydane, a co nie, decyduje wzgląd na wiarę wyznawaną przez Ojców i na czytelników, którzy modlą się razem z nami.",
++  "ui.diesesWerkWirdVonEiner": "Za tą pracą stoi firma Purify Orthodox LLC, a projekt jest od góry do dołu prowadzony przez prawosławnych. Nie ma inwestora, którego trzeba zadowolić, ani zespołu wzrostu, który trzeba karmić, ani zachęty, by zatrzymywać cię na stronie dłużej, niż sam zamierzałeś. O tym, co zostaje wydane, a co nie, decyduje wzgląd na wiarę wyznawaną przez Ojców i na czytelników, którzy modlą się razem z nami.",
+   "ui.der": "Nasz",
+   "ui.discordServerX": "serwer Discord",
+   "ui.undDasInstagramKonto": "i konto na Instagramie",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index bab4aa332..918f3d86f 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -1441,7 +1441,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", e é reversível nos dois sentidos.",
+   "ui.privacyPage": "página de privacidade",
+-  "ui.thisWorkIsKeptBy": "Esta obra é mantida por um guardião independente, não por uma empresa, e é um projeto conduzido por ortodoxos de ponta a ponta: as mãos que a constroem e o discernimento que a governa pertencem aos fiéis da Igreja Ortodoxa. Não há investidor a satisfazer, nem equipe de crescimento a alimentar, nem incentivo para manter você na página mais tempo do que veio para ficar. O que é publicado, e o que não é, decide-se em favor da Fé confessada pelos Padres e em favor dos leitores que oram conosco.",
++  "ui.thisWorkIsKeptBy": "Esta obra é mantida por uma empresa, a Purify Orthodox LLC, e é um projeto conduzido por ortodoxos de ponta a ponta: as mãos que a constroem e o discernimento que a governa pertencem aos fiéis da Igreja Ortodoxa. Não há investidor a satisfazer, nem equipe de crescimento a alimentar, nem incentivo para manter você na página mais tempo do que veio para ficar. O que é publicado, e o que não é, decide-se em favor da Fé confessada pelos Padres e em favor dos leitores que oram conosco.",
+   "ui.the": "O",
+   "ui.discordServer": "servidor do Discord",
+   "ui.andTheInstagramAccount": "e a conta do Instagram",
+@@ -1490,7 +1490,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Por padrão, tudo isso vive no seu dispositivo, no armazenamento local do navegador em que você está lendo. Não há nenhum registro em um servidor, nem perfil, nem cópia em outro lugar. O Purify não consegue lê-lo, porque o Purify nunca o recebe.",
+   "ui.wieEsBewahrtWird": "Como se sustenta",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Movido pela missão, construído de forma independente.",
+-  "ui.diesesWerkWirdVonEiner": "Esta obra é mantida por uma administração independente, não por uma empresa. Não há investidores a satisfazer, nem equipe de crescimento a alimentar, nem incentivo para prender você no site por mais tempo do que aquele para o qual veio. O que é publicado e o que não é se decide em razão da fé confessada pelos Padres e em razão dos leitores que oram conosco.",
++  "ui.diesesWerkWirdVonEiner": "Esta obra é mantida por uma empresa, a Purify Orthodox LLC, e é um projeto conduzido por ortodoxos de ponta a ponta. Não há investidores a satisfazer, nem equipe de crescimento a alimentar, nem incentivo para prender você no site por mais tempo do que aquele para o qual veio. O que é publicado e o que não é se decide em razão da fé confessada pelos Padres e em razão dos leitores que oram conosco.",
+   "ui.der": "O",
+   "ui.discordServerX": "servidor de Discord",
+   "ui.undDasInstagramKonto": "e a conta de Instagram",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 5a363b498..32b927e03 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -1463,7 +1463,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", și se poate întoarce în amândouă direcțiile.",
+   "ui.privacyPage": "pagina de confidențialitate",
+-  "ui.thisWorkIsKeptBy": "Această lucrare este ținută de un administrator de sine stătător, nu de o companie, și este un proiect condus de ortodocși de răsărit din temelie: mâinile care o zidesc și judecata care o cârmuiește sunt ale credincioșilor Bisericii Ortodoxe. Nu există niciun investitor de mulțumit, nicio echipă de creștere de hrănit și niciun stimulent de a te ține pe pagină mai mult decât ai venit să stai. Ce se livrează, și ce nu, se hotărăște pentru credința mărturisită de Părinți și pentru cititorii care se roagă împreună cu noi.",
++  "ui.thisWorkIsKeptBy": "Această lucrare este administrată de o companie, Purify Orthodox LLC, și este un proiect condus de ortodocși de răsărit din temelie: mâinile care o zidesc și judecata care o cârmuiește sunt ale credincioșilor Bisericii Ortodoxe. Nu există niciun investitor de mulțumit, nicio echipă de creștere de hrănit și niciun stimulent de a te ține pe pagină mai mult decât ai venit să stai. Ce se livrează, și ce nu, se hotărăște pentru credința mărturisită de Părinți și pentru cititorii care se roagă împreună cu noi.",
+   "ui.the": "Serverul",
+   "ui.discordServer": "Discord",
+   "ui.andTheInstagramAccount": "și contul de Instagram",
+@@ -1512,7 +1512,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "În mod implicit, toate acestea trăiesc pe dispozitivul tău, în memoria locală a browserului în care citești acum. Nu există niciun rând pe vreun server, niciun profil, nicio copie în altă parte. Purify nu le poate citi, fiindcă Purify nu le primește niciodată.",
+   "ui.wieEsBewahrtWird": "Cum este păzit",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Cu gândul la misiune, zidit de sine stătător.",
+-  "ui.diesesWerkWirdVonEiner": "Această lucrare este ținută de o administrare de sine stătătoare, nu de o firmă. Nu există niciun investitor de mulțumit, nicio echipă de creștere de hrănit și niciun stimulent de a te ține pe pagină mai mult decât ai venit să stai. Ce se livrează și ce nu se hotărăște pentru credința mărturisită de Părinți și pentru cititorii care se roagă împreună cu noi.",
++  "ui.diesesWerkWirdVonEiner": "Această lucrare este administrată de o companie, Purify Orthodox LLC, și este un proiect condus de ortodocși de răsărit din temelie. Nu există niciun investitor de mulțumit, nicio echipă de creștere de hrănit și niciun stimulent de a te ține pe pagină mai mult decât ai venit să stai. Ce se livrează și ce nu se hotărăște pentru credința mărturisită de Părinți și pentru cititorii care se roagă împreună cu noi.",
+   "ui.der": "Serverul",
+   "ui.discordServerX": "Discord",
+   "ui.undDasInstagramKonto": "și contul de Instagram",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index a65b7ef5a..2b2b90349 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -1471,7 +1471,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", и он обратим в обе стороны.",
+   "ui.privacyPage": "странице конфиденциальности",
+-  "ui.thisWorkIsKeptBy": "Этот труд ведёт независимый попечитель, а не компания, и это проект, которым от начала до конца руководят православные: руки, которые его строят, и суждение, которое им управляет, принадлежат верным чадам Православной Церкви. Здесь нет инвестора, которому надо угождать, нет отдела роста, который надо кормить, и нет причины удерживать вас на странице дольше, чем вы пришли пробыть. Что выходит, а что нет, решается ради веры, исповеданной отцами, и ради читателей, которые молятся вместе с нами.",
++  "ui.thisWorkIsKeptBy": "Эту работу ведёт компания Purify Orthodox LLC, и это проект, которым от начала до конца руководят православные: руки, которые его строят, и суждение, которое им управляет, принадлежат верным чадам Православной Церкви. Здесь нет инвестора, которому надо угождать, нет отдела роста, который надо кормить, и нет причины удерживать вас на странице дольше, чем вы пришли пробыть. Что выходит, а что нет, решается ради веры, исповеданной отцами, и ради читателей, которые молятся вместе с нами.",
+   "ui.the": "Наш",
+   "ui.discordServer": "сервер Discord",
+   "ui.andTheInstagramAccount": "и аккаунт в Instagram",
+@@ -1520,7 +1520,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "По умолчанию всё это живёт на вашем устройстве, в локальном хранилище браузера, в котором вы сейчас читаете. Нет ни строки на сервере, ни профиля, ни копии где-либо ещё. Purify не может это прочитать, потому что Purify этого никогда не получает.",
+   "ui.wieEsBewahrtWird": "Как это сохраняется",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Ведомо служением, построено независимо.",
+-  "ui.diesesWerkWirdVonEiner": "Этот труд держит независимое управление, а не компания. Здесь нет инвестора, которого надо ублажать, нет команды роста, которую надо кормить, и нет причины удерживать вас на сайте дольше, чем вы сами собирались здесь пробыть. Что выходит, а что нет, решается ради веры, исповеданной отцами, и ради читателей, которые молятся вместе с нами.",
++  "ui.diesesWerkWirdVonEiner": "Эту работу ведёт компания Purify Orthodox LLC, и это проект, которым от начала до конца руководят православные. Здесь нет инвестора, которого надо ублажать, нет команды роста, которую надо кормить, и нет причины удерживать вас на сайте дольше, чем вы сами собирались здесь пробыть. Что выходит, а что нет, решается ради веры, исповеданной отцами, и ради читателей, которые молятся вместе с нами.",
+   "ui.der": "Наш",
+   "ui.discordServerX": "Discord-сервер",
+   "ui.undDasInstagramKonto": "и аккаунт в Instagram",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 805f05f63..151532f97 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -1457,7 +1457,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", и може се поништити у оба смера.",
+   "ui.privacyPage": "страници о приватности",
+-  "ui.thisWorkIsKeptBy": "Ово дело чува независни старатељ, а не компанија, и то је од врха до дна подухват који воде источни православци: руке које га граде и расуђивање које њиме управља припадају верној чади Православне Цркве. Нема инвеститора кога треба задовољити, нема тима за раст кога треба хранити, нити подстицаја да вас задржи на страници дуже него што сте дошли да останете. Шта се објављује, а шта не, одлучује се ради Вере коју су исповедили Оци и ради читалаца који се моле са нама.",
++  "ui.thisWorkIsKeptBy": "Ово дело одржава компанија Purify Orthodox LLC, и то је од врха до дна подухват који воде источни православци: руке које га граде и расуђивање које њиме управља припадају верној чади Православне Цркве. Нема инвеститора кога треба задовољити, нема тима за раст кога треба хранити, нити подстицаја да вас задржи на страници дуже него што сте дошли да останете. Шта се објављује, а шта не, одлучује се ради Вере коју су исповедили Оци и ради читалаца који се моле са нама.",
+   "ui.the": "Наш",
+   "ui.discordServer": "Discord сервер",
+   "ui.andTheInstagramAccount": "и Instagram налог",
+@@ -1506,7 +1506,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Подразумевано све то живи на твом уређају, у локалној меморији прегледача у коме сада читаш. Нема реда на серверу, нема профила, нема копије негде другде. Purify то не може да прочита јер Purify то никада ни не прима.",
+   "ui.wieEsBewahrtWird": "Како се чува",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Са мисијом, независно грађено.",
+-  "ui.diesesWerkWirdVonEiner": "Ово дело држи независна управа, а не предузеће. Нема инвеститора кога треба задовољити, нема тима за раст који треба хранити и нема подстицаја да те на сајту задржимо дуже него што си дошао да останеш. Шта се објављује, а шта не, одлучује се ради вере коју су Оци исповедили и ради читалаца који се моле са нама.",
++  "ui.diesesWerkWirdVonEiner": "Ово дело одржава компанија Purify Orthodox LLC, и то је од врха до дна подухват који воде источни православци. Нема инвеститора кога треба задовољити, нема тима за раст који треба хранити и нема подстицаја да те на сајту задржимо дуже него што си дошао да останеш. Шта се објављује, а шта не, одлучује се ради вере коју су Оци исповедили и ради читалаца који се моле са нама.",
+   "ui.der": "Наш",
+   "ui.discordServerX": "Discord сервер",
+   "ui.undDasInstagramKonto": "и Instagram налог",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 9b86cc3c7..889260e96 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", ve her iki yönde de geri alınabilir.",
+   "ui.privacyPage": "gizlilik sayfası",
+-  "ui.thisWorkIsKeptBy": "Bu çalışma bir şirket tarafından değil, bağımsız bir emanetçi tarafından yürütülür ve baştan sona Doğu Ortodoks önderliğinde bir projedir: onu kuran eller de yöneten muhakeme de Ortodoks Kilisesi’nin sadık evlatlarına aittir. Memnun edilecek bir yatırımcı, beslenecek bir büyüme ekibi ve sizi sayfada geldiğinizden daha uzun tutacak bir teşvik yoktur. Neyin yayımlanacağına ve neyin yayımlanmayacağına, Babaların ikrar ettiği İman uğruna ve bizimle dua eden okurlar uğruna karar verilir.",
++  "ui.thisWorkIsKeptBy": "Bu çalışma Purify Orthodox LLC adlı bir şirket tarafından yürütülüyor ve baştan sona Doğu Ortodoks önderliğinde bir projedir: onu kuran eller de yöneten muhakeme de Ortodoks Kilisesi’nin sadık evlatlarına aittir. Memnun edilecek bir yatırımcı, beslenecek bir büyüme ekibi ve sizi sayfada geldiğinizden daha uzun tutacak bir teşvik yoktur. Neyin yayımlanacağına ve neyin yayımlanmayacağına, Babaların ikrar ettiği İman uğruna ve bizimle dua eden okurlar uğruna karar verilir.",
+   "ui.the": "Bizim",
+   "ui.discordServer": "Discord sunucumuz",
+   "ui.andTheInstagramAccount": "ve Instagram hesabımız",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "Varsayılan olarak bunların hepsi kendi cihazında, şu anda okuduğun tarayıcının yerel belleğinde durur. Bir sunucuda satır yok, profil yok, başka bir yerde kopya yok. Purify bunu okuyamaz, çünkü Purify bunu hiçbir zaman almaz.",
+   "ui.wieEsBewahrtWird": "Nasıl korunduğu",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Misyon odaklı, bağımsız olarak yapıldı.",
+-  "ui.diesesWerkWirdVonEiner": "Bu çalışma bir şirket tarafından değil, bağımsız bir yönetim tarafından yürütülüyor. Memnun edilecek bir yatırımcı, beslenecek bir büyüme ekibi ve sizi geldiğiniz amaçtan daha uzun süre sayfada tutmak için bir teşvik yok. Neyin yayımlanacağına ve neyin yayımlanmayacağına, Babalardan gelen imanın hatırına ve bizimle birlikte dua eden okuyucuların hatırına karar veriliyor.",
++  "ui.diesesWerkWirdVonEiner": "Bu çalışma Purify Orthodox LLC adlı bir şirket tarafından yürütülüyor ve baştan sona Doğu Ortodoks önderliğinde bir projedir. Memnun edilecek bir yatırımcı, beslenecek bir büyüme ekibi ve sizi geldiğiniz amaçtan daha uzun süre sayfada tutmak için bir teşvik yok. Neyin yayımlanacağına ve neyin yayımlanmayacağına, Babalardan gelen imanın hatırına ve bizimle birlikte dua eden okuyucuların hatırına karar veriliyor.",
+   "ui.der": "Bu",
+   "ui.discordServerX": "Discord sunucusu",
+   "ui.undDasInstagramKonto": "ve Instagram hesabı",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 68b55183f..e8ca6ff1d 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -1470,7 +1470,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": ", і його можна змінити у будь-якому напрямку.",
+   "ui.privacyPage": "сторінці приватності",
+-  "ui.thisWorkIsKeptBy": "Цю працю тримає незалежний піклувальник, а не компанія, і це справа, ведена православними від початку до кінця: руки, що її будують, і судження, що нею керує, належать вірним Православної Церкви. Немає інвестора, якого треба вдовольнити, немає команди зростання, яку треба годувати, і немає жодного стимулу тримати вас на сторінці довше, ніж ви прийшли побути. Що виходить, а що ні, вирішується заради Віри, сповіданої Отцями, і заради читачів, які моляться разом з нами.",
++  "ui.thisWorkIsKeptBy": "Цю працю провадить компанія Purify Orthodox LLC, і це справа, ведена православними від початку до кінця: руки, що її будують, і судження, що нею керує, належать вірним Православної Церкви. Немає інвестора, якого треба вдовольнити, немає команди зростання, яку треба годувати, і немає жодного стимулу тримати вас на сторінці довше, ніж ви прийшли побути. Що виходить, а що ні, вирішується заради Віри, сповіданої Отцями, і заради читачів, які моляться разом з нами.",
+   "ui.the": "Наш",
+   "ui.discordServer": "сервер Discord",
+   "ui.andTheInstagramAccount": "та акаунт Instagram",
+@@ -1519,7 +1519,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "За замовчуванням усе це живе на твоєму пристрої, у локальному сховищі того браузера, в якому ти зараз читаєш. Немає жодного рядка на сервері, немає профілю, немає копії деінде. Purify не може цього прочитати, бо Purify цього ніколи не отримує.",
+   "ui.wieEsBewahrtWird": "Як це зберігається",
+   "ui.sendungsorientiertUnabhNgigGebaut": "Місійно спрямований, збудований незалежно.",
+-  "ui.diesesWerkWirdVonEiner": "Ця праця тримається незалежним управлінням, а не компанією. Немає інвестора, якого треба вдовольняти, немає команди зростання, яку треба годувати, і немає жодного стимулу тримати тебе на сайті довше, ніж ти прийшов тут бути. Що виходить, а що ні, вирішується заради віри, сповіданої отцями, і заради читачів, які моляться разом із нами.",
++  "ui.diesesWerkWirdVonEiner": "Цю працю провадить компанія Purify Orthodox LLC, і це справа, ведена православними від початку до кінця. Немає інвестора, якого треба вдовольняти, немає команди зростання, яку треба годувати, і немає жодного стимулу тримати тебе на сайті довше, ніж ти прийшов тут бути. Що виходить, а що ні, вирішується заради віри, сповіданої отцями, і заради читачів, які моляться разом із нами.",
+   "ui.der": "Наш",
+   "ui.discordServerX": "Discord-сервер",
+   "ui.undDasInstagramKonto": "і акаунт в Instagram",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 5cbf6d26c..b46520a69 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -1439,7 +1439,7 @@
+   "ui.account": "/account",
+   "ui.andIsReversibleInEither": "، اور یہ دونوں سمتوں میں پلٹایا جا سکتا ہے۔",
+   "ui.privacyPage": "رازداری کا صفحہ",
+-  "ui.thisWorkIsKeptBy": "یہ کام ایک آزاد نگہبان کے سپرد ہے، کسی کمپنی کے نہیں، اور یہ اوپر سے نیچے تک مشرقی آرتھوڈوکس قیادت میں چلنے والا منصوبہ ہے: جو ہاتھ اِسے بناتے ہیں اور جو فیصلہ اِس پر حکم چلاتا ہے، دونوں آرتھوڈوکس کلیسیا کے مومنوں کے ہیں۔ نہ کوئی سرمایہ کار ہے جسے خوش کرنا ہو، نہ کوئی گروتھ ٹیم جسے پالنا ہو، اور نہ کوئی ترغیب کہ آپ کو صفحے پر اُس سے زیادہ روکا جائے جتنے کے لیے آپ آئے تھے۔ کیا شائع ہو گا اور کیا نہیں، اِس کا فیصلہ اُس ایمان کی خاطر ہوتا ہے جس کا اقرار آبائے کلیسیا نے کیا، اور اُن قارئین کی خاطر جو ہمارے ساتھ دعا کرتے ہیں۔",
++  "ui.thisWorkIsKeptBy": "یہ کام Purify Orthodox LLC نامی ایک کمپنی کے سپرد ہے، اور یہ اوپر سے نیچے تک مشرقی آرتھوڈوکس قیادت میں چلنے والا منصوبہ ہے: جو ہاتھ اِسے بناتے ہیں اور جو فیصلہ اِس پر حکم چلاتا ہے، دونوں آرتھوڈوکس کلیسیا کے مومنوں کے ہیں۔ نہ کوئی سرمایہ کار ہے جسے خوش کرنا ہو، نہ کوئی گروتھ ٹیم جسے پالنا ہو، اور نہ کوئی ترغیب کہ آپ کو صفحے پر اُس سے زیادہ روکا جائے جتنے کے لیے آپ آئے تھے۔ کیا شائع ہو گا اور کیا نہیں، اِس کا فیصلہ اُس ایمان کی خاطر ہوتا ہے جس کا اقرار آبائے کلیسیا نے کیا، اور اُن قارئین کی خاطر جو ہمارے ساتھ دعا کرتے ہیں۔",
+   "ui.the": "ہمارا",
+   "ui.discordServer": "ڈسکارڈ سرور",
+   "ui.andTheInstagramAccount": "اور انسٹاگرام اکاؤنٹ",
+@@ -1488,7 +1488,7 @@
+   "ui.voreingestelltLebtAllDasAuf": "پہلے سے طے شدہ طور پر یہ سب آپ کے آلے پر رہتا ہے، اُسی براؤزر کے مقامی اسٹوریج میں جس میں آپ اِس وقت پڑھ رہے ہیں۔ کسی سرور پر کوئی سطر نہیں، کوئی پروفائل نہیں، کہیں اور کوئی نقل نہیں۔ Purify اِسے پڑھ نہیں سکتا، کیونکہ Purify اِسے کبھی وصول ہی نہیں کرتا۔",
+   "ui.wieEsBewahrtWird": "اِسے کیسے محفوظ رکھا جاتا ہے",
+   "ui.sendungsorientiertUnabhNgigGebaut": "مشن پر مرکوز، آزادانہ طور پر بنایا گیا۔",
+-  "ui.diesesWerkWirdVonEiner": "یہ کام ایک آزاد انتظامیہ کے پاس ہے، کسی کمپنی کے پاس نہیں۔ نہ کوئی سرمایہ کار ہے جسے خوش کرنا ہو، نہ کوئی گروتھ ٹیم جسے پالنا ہو، اور نہ ہی آپ کو صفحے پر اُس سے زیادہ دیر روکے رکھنے کا کوئی لالچ جتنی دیر آپ رہنا چاہتے تھے۔ کیا پیش کیا جائے اور کیا نہیں، اس کا فیصلہ اُس ایمان کی خاطر ہوتا ہے جس کا اقرار آباءِ کلیسیا نے کیا، اور اُن قارئین کی خاطر جو ہمارے ساتھ دعا کرتے ہیں۔",
++  "ui.diesesWerkWirdVonEiner": "یہ کام Purify Orthodox LLC نامی ایک کمپنی کے سپرد ہے، اور یہ اوپر سے نیچے تک مشرقی آرتھوڈوکس قیادت میں چلنے والا منصوبہ ہے۔ نہ کوئی سرمایہ کار ہے جسے خوش کرنا ہو، نہ کوئی گروتھ ٹیم جسے پالنا ہو، اور نہ ہی آپ کو صفحے پر اُس سے زیادہ دیر روکے رکھنے کا کوئی لالچ جتنی دیر آپ رہنا چاہتے تھے۔ کیا پیش کیا جائے اور کیا نہیں، اس کا فیصلہ اُس ایمان کی خاطر ہوتا ہے جس کا اقرار آباءِ کلیسیا نے کیا، اور اُن قارئین کی خاطر جو ہمارے ساتھ دعا کرتے ہیں۔",
+   "ui.der": "ہمارا",
+   "ui.discordServerX": "ڈسکورڈ سرور",
+   "ui.undDasInstagramKonto": "اور انسٹاگرام اکاؤنٹ",
+diff --git a/lib/legal/__tests__/aboutNamesTheCompany.test.ts b/lib/legal/__tests__/aboutNamesTheCompany.test.ts
+new file mode 100644
+index 000000000..0cb49a13c
+--- /dev/null
++++ b/lib/legal/__tests__/aboutNamesTheCompany.test.ts
+@@ -0,0 +1,74 @@
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { LOCALES, type LocaleCode } from "@/lib/i18n/locales";
++
++import { LEGAL_NAME } from "../entity";
++
++/**
++ * About says who keeps Purify: a company, by the name the Terms give it, in every language (his Yes of 2027-01-01).
++ *
++ * What would go wrong if this broke: until then About said "an independent steward, not a company", while the Terms, the
++ * privacy page and the foot of the same website named the company. Two answers to one question, on the page a priest opens
++ * to see who we are.
++ */
++
++const read = (file: string): string => fs.readFileSync(path.join(process.cwd(), file), "utf8");
++const catalog = (code: LocaleCode): Record<string, string> => JSON.parse(read(`lib/i18n/messages/${code}.json`));
++
++/** The line on About, and the same line on the page that German has of its own. Both stand in every catalog. */
++const LINES = [
++  { key: "ui.thisWorkIsKeptBy", page: "app/(app)/about/page.tsx" },
++  { key: "ui.diesesWerkWirdVonEiner", page: "components/about/AboutDe.tsx" },
++] as const;
++
++/** A word for "not" and then a word for "company", close together in one breath. Some languages say it the other way round. */
++const near = (first: string, then: string, gap = 24): RegExp =>
++  new RegExp(`(?<!\\p{L})(?:${first})(?!\\p{L})[^.,;:!?،؛۔।]{0,${gap}}?(?<!\\p{L})(?:${then})`, "iu");
++
++/** "Not a company", as each language says it. */
++const DENIES: Record<LocaleCode, RegExp> = {
++  en: near("not|no|isn['’]t|never", "compan(?:y|ies)|corporation"),
++  es: near("no|ninguna", "empresa|compañía"),
++  ro: near("nu|nicio", "companie|firmă"),
++  el: near("όχι|δεν|καμία", "εταιρ"),
++  ru: near("не|никакая", "компани|фирм"),
++  sr: near("не|није|никаква", "компаниј|предузећ|фирм"),
++  ar: near("لا|ليس|ليست", "شركة", 1),
++  ka: near("არა|არ", "კომპანი|ფირმ"),
++  uk: near("не|жодна", "компані|фірм"),
++  bg: near("не|никаква", "компани|фирм"),
++  de: near("nicht|keine?|keiner", "Firma|Unternehmen"),
++  fr: near("non|pas|aucune", "entreprise|société"),
++  it: near("non|nessuna?", "(?:un['’])?(?:azienda|impresa|ditta)"),
++  pt: near("não|nem|nenhuma", "empresa|companhia"),
++  pl: near("nie|żadna", "firm|spółk|przedsiębiorst"),
++  hu: near("nem|semmilyen", "cég|vállalat"),
++  tr: near("şirket\\p{L}*", "değil"),
++  ne: near("कम्पनी[\\p{L}\\p{M}]*", "होइन|छैन"),
++  ur: near("کمپنی", "نہیں"),
++  id: near("bukan|tidak", "perusahaan"),
++  fil: near("hindi|walang", "k[ou]mpanya"),
++};
++
++describe("About says who keeps Purify", () => {
++  it("draws both lines", () => {
++    for (const { key, page } of LINES) expect(read(page)).toContain(`<T k="${key}" />`);
++  });
++
++  it("names the company in English in the words he said Yes to", () => {
++    const words = `This work is kept by a company, ${LEGAL_NAME}, and it is an Eastern Orthodox led project from top to bottom`;
++    expect(catalog("en")["ui.thisWorkIsKeptBy"].startsWith(words)).toBe(true);
++  });
++
++  it.each(LOCALES.map((l) => l.code))("names the company, and nowhere says that Purify is none: %s", (code) => {
++    const words = catalog(code);
++    const unnamed = LINES.filter(({ key }) => words[key].split(LEGAL_NAME).length !== 2).map(({ key }) => key);
++    // The German page's words stand in the English catalog in German, so German is looked for there too.
++    const deny = code === "en" ? [DENIES.en, DENIES.de] : [DENIES[code]];
++    const denied = Object.keys(words).filter((key) => deny.some((no) => no.test(words[key])));
++    expect({ unnamed, denied }).toEqual({ unnamed: [], denied: [] });
++  });
++});

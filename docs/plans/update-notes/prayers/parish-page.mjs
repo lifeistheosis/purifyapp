@@ -5,6 +5,9 @@
 //
 // ASK adds three questions at the foot, for his own priest, who reads it before any other. They come off with DRAFT when he
 // has answered. Every fact is held to where it stands today: a change there stops this page until its words are right again.
+//
+// Of our short explanations the page says "our own words" and nothing more: Ven's answer of January 1, 2027 (README.md,
+// "What needs Ven", 2).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,8 +17,6 @@ import { fileURLToPath } from "node:url";
 
 const DRAFT = true;
 const ASK = true;
-/** One sentence that waits for Ven's own word: whether the page also says that a computer helps to write our explanations. */
-const HELPED = false;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../../..");
@@ -54,7 +55,7 @@ const LINE = "What Purify is, and what it is not, before you give The Gospels in
 const ROWS = [
   ["Who makes it", `Purify is a website and an app for prayer, Scripture and the lives of the saints. A company makes it, ${COMPANY}, in the United States. It is not a Church, nor part of one. The people who keep it are Orthodox Christians.`],
   ["Whose blessing", "We claim no bishop's blessing, belong to no jurisdiction, and take no side between the canonical Churches. Whether your people use it is for you to say."],
-  ["Whose words", "The sheet prints no verse, so any Bible will do. On Purify the Gospels are the King James Version, and the Old Testament is Brenton's English of the Septuagint. The prayers are those of the common prayer books. The Fathers stand in older English translations, word for word, each with its book named. The short explanations are our own words." + (HELPED ? " A computer helps us to write them." : "")],
+  ["Whose words", "The sheet prints no verse, so any Bible will do. On Purify the Gospels are the King James Version, and the Old Testament is Brenton's English of the Septuagint. The prayers are those of the common prayer books. The Fathers stand in older English translations, word for word, each with its book named. The short explanations are our own words."],
   ["Whose voice", "The voice that reads the Gospels aloud is a computer's, and no person's."],
   ["Free and paid", "Free, with no account and no adverts: the Bible, the prayers, the saints, the calendar, and each day on the sheet, read or heard. Paid: tools for study, by subscription, and a small shop. The sheet needs neither, and takes no names."],
   ["For whom", "The sheet is for anyone. Purify is for people of thirteen and over, and under eighteen with a parent. Readers can write to one another there. We look at every report, and take down what breaks the rules."],
