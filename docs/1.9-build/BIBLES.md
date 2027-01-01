@@ -197,8 +197,20 @@ built by `scripts/bibles/build.mjs --pt`.
 **As printed, and what the transcription has:**
 
 - Every verse is the module's, in the 1911 spelling ("No principio creou Deus
-  os céus e a terra."); markup is taken out and spaces evened, and nothing
-  else. The module holds no escaped markup, so nothing was mended.
+  os céus e a terra."); markup is taken out and spaces evened. The module
+  holds no escaped markup.
+- **Mended by the printed page on January 1, 2027.** The transcription had
+  been read by machine and not read through: words cut short or run together,
+  82 stray asterisks, lines left out ("e sombra da morte", Matthew 4:16), and
+  1,035 verses without the mark that closes them. Each place was read, by eye,
+  on the scan of an Almeida printed in 1904 (American Bible Society, New York;
+  https://archive.org/details/bibliasagradacon00alme_1), and only what cannot
+  be right in its sentence was changed: 331 places in the words, 1,035 marks.
+  Every one stands in `scripts/bibles/mends/pt-almeida-1911.json` with its
+  page, and `lib/bible/downloads/__tests__/mends.test.ts` takes them off and
+  finds the module's text again. Its spelling was left alone, and so was every
+  place where both printings read well: whoever has the page of 1911 may
+  settle those.
 - It numbers as the King James Bible does: Joel in three chapters, Malachi in
   four, the Psalms as the Hebrew numbers them (Psalm 51 is "Tem misericordia
   de mim, ó Deus"). The blessing at the end of 2 Corinthians is its 13:13, as

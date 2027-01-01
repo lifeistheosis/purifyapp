@@ -4,7 +4,7 @@
 //     still listed the older page, so search results sent readers there.
 // 19. The website's Today had a back arrow to Prayers, though Today is a place of the top bar.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -30,6 +30,14 @@ describe("the addresses readers type", () => {
     const sitemap = code("app/sitemap.ts");
     expect(sitemap).not.toContain('"/premium"');
     expect(sitemap).toContain('"/pricing"');
+  });
+
+  // Note N81: the page for language editors still said that Purify is in English and German.
+  it("sends /language-editor to the contact page, with no page left behind it and no link to it", () => {
+    expect(forwards.get("/language-editor")).toBe("/support/contact");
+    expect(existsSync(join(process.cwd(), "app/(app)/language-editor"))).toBe(false);
+    expect(code("components/i18n/LocaleMenu.tsx")).not.toContain("language-editor");
+    expect(code("components/i18n/LocaleMenu.tsx")).toContain('href="/support/contact"');
   });
 
   it("forwards only to pages that exist", () => {

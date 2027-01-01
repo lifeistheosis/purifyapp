@@ -7,7 +7,7 @@ Every bishop of each Church, from the one who serves today back to the first. Ga
 | File | What it is |
 |---|---|
 | `<church>.json` | One Church's line |
-| `for-a-priest.md` | Ten questions on one sheet of paper, each with our recommendation and a box to tick. **They are answered before the page goes live.** `for-a-priest.pdf` is the same sheet, to print: make it anew when a word changes |
+| `for-a-priest.md` | Ten questions on one sheet of paper, each with our recommendation and a box to tick. **They are answered before the page goes live.** `for-a-priest.pdf` is the same sheet, to print (`node docs/plans/theology/lines/for-a-priest.mjs`): make it anew when a word changes |
 | `for-later.md` | The smaller questions, by Church. The careful answer to each stands in the line already, so nothing waits for them |
 | `check.mjs` | Checks every line, and writes the tables below: `node docs/plans/theology/lines/check.mjs --write` |
 

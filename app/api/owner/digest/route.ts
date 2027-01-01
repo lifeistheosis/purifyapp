@@ -7,6 +7,7 @@ import { monthlyCosts } from "@/lib/admin/goals.server";
 import { estimatedMrrCents } from "@/lib/premium/mrr";
 import { notOwnTestOrdersFilter } from "@/lib/admin/testOrders";
 import { buildDigest, digestTokenMatches, type DigestInputs } from "@/lib/owner/digest";
+import { planCounts } from "@/lib/owner/planCounts";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAll } from "@/lib/supabase/pageAll";
@@ -66,7 +67,7 @@ export async function GET(req: NextRequest) {
       total, new7, newPrev7, new30,
       sessions7, sessionsPrev7,
       views7Rows,
-      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters,
+      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters, plans,
     ] = await Promise.all([
       count(admin.from("profiles").select("id", head)),
       count(admin.from("profiles").select("id", head).gte("joined_at", d7)),
@@ -90,6 +91,7 @@ export async function GET(req: NextRequest) {
       // Traffic share (lib/admin/dayCounts.server.ts): 28 rows of numbers.
       readDayRows(dayKey(new Date(now - 28 * day)), 28).catch(() => null),
       Promise.all([letter("free_week_on"), letter("keep_plus")]).then(([on, ending]) => ({ free_week_on: on, keep_plus: ending })).catch(() => null),
+      planCounts(admin).catch(() => null),
     ]);
 
     const inputs: DigestInputs = {
@@ -125,6 +127,7 @@ export async function GET(req: NextRequest) {
       keep: cancelled30 === null || uncancelled30 === null ? null : { cancelled30, uncancelled30 },
       daily: buckets,
       letters,
+      plans,
       sources: {
         revenuecat: !!process.env.REVENUECAT_V2_API_KEY && !!process.env.REVENUECAT_PROJECT_ID,
         mercury: !!process.env.MERCURY_API_TOKEN,

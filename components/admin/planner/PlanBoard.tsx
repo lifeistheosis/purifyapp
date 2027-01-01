@@ -381,7 +381,7 @@ function Chip({
   onOpen: () => void;
   onToggle: () => void;
 }) {
-  const late = task.status === "open" && today !== null && task.dueOn < today;
+  const late = task.status === "open" && !task.waits && today !== null && task.dueOn < today;
   const done = task.status === "done";
   const skipped = task.status === "skipped";
   return (

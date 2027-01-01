@@ -61,6 +61,13 @@ export const CREDITED_SAINT_PICTURES: Readonly<Record<string, SaintPictureCredit
     deed: "https://creativecommons.org/licenses/by/4.0/",
     source: "https://www.blagofund.org/Archives/Ljubostinja/Pictures/Interior/Narthex/Portraits_of_rulers/LJUBOSTINJA_1_080A1394.html",
   },
+  "/saints/icons/xenia-of-rome.v2.jpg": {
+    name: "BLAGO Fund",
+    kind: "photograph",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+    source: "https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/NorthWall/2ndzone/IMG_2338.html",
+  },
   "/saints/icons/mark-of-ephesus.jpg": {
     name: "Eleon icon-painting workshop (Иконописная мастерская Елеон)",
     kind: "icon",

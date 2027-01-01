@@ -35,13 +35,44 @@ import { readNativeStore } from "./nativeStore";
  * every data read stays RLS-enforced server-side.
  */
 export function readLocalSessionUser(): User | null {
+  return readStored()?.user ?? null;
+}
+
+/**
+ * The sign-in this device holds, by a name of its own: whose it is, which session, and how that account last stood.
+ * Another account, the same account signed in again, and a change to the account each give another name; a token
+ * renewed does not. Null when nobody is signed in here.
+ *
+ * For who may share an answer about the reader (lib/supabase/askWho.ts).
+ */
+export function readLocalSignIn(): { user: string; name: string } | null {
+  const stored = readStored();
+  if (!stored) return null;
+  const { user, token } = stored;
+  return { user: user.id, name: [user.id, sessionIdOf(token) ?? token, user.updated_at ?? ""].join("|") };
+}
+
+function readStored(): { user: User; token: string } | null {
   if (typeof document === "undefined") return null;
   const raw = readRawSessionValue();
   if (!raw) return null;
   const session = parseSession(raw);
   const user = session?.user as { id?: unknown } | undefined;
   // A shape check: a real session carries a user with an id.
-  return user && typeof user.id === "string" ? (user as unknown as User) : null;
+  if (!user || typeof user.id !== "string") return null;
+  return { user: user as unknown as User, token: typeof session?.access_token === "string" ? session.access_token : "" };
+}
+
+/** The session a token belongs to, as the account server wrote it there. It stays when the token is renewed. */
+function sessionIdOf(token: string): string | null {
+  const body = base64UrlDecode(token.split(".")[1] ?? "");
+  if (!body) return null;
+  try {
+    const id = (JSON.parse(body) as { session_id?: unknown }).session_id;
+    return typeof id === "string" ? id : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Collect the (possibly chunked) auth-token value from cookies or localStorage. */
@@ -100,7 +131,7 @@ function readRawSessionValue(): string | null {
   return null;
 }
 
-type StoredSession = { user?: unknown } | null;
+type StoredSession = { user?: unknown; access_token?: unknown } | null;
 
 function parseSession(raw: string): StoredSession {
   let json = raw;

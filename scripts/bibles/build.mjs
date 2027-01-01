@@ -23,7 +23,8 @@
 // the label as the edition prints it (a number, or "2a" for the Septuagint's
 // added verses, or "" for text before a chapter's first verse), the text as
 // the edition holds it. No word is changed: markup is taken out and spaces
-// are evened, and nothing else.
+// are evened, and nothing else. Only the Portuguese is mended, by its printed
+// page, and every change to it is listed (mends/, and mends.mjs lays them).
 //
 // Each Bible keeps its own numbering, chapters as well as verses: a reader of
 // the Greek finds Joel in four chapters, as Greek Bibles print it, and the
@@ -91,6 +92,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import { layMends } from "./mends.mjs";
+
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const OUT = path.join(ROOT, "public/bibles");
 const CATALOG = path.join(ROOT, "data/bibles/catalog.json");
@@ -157,10 +160,22 @@ function russian(file) {
  * has no Psalm 151, Susanna or Bel. The module numbers as the King James Bible
  * does, and every verse is the edition's, its spelling as printed ("No
  * principio creou Deus os céus e a terra").
+ *
+ * The transcription's misprints are mended by the printed page (an Almeida of
+ * 1904, read from its scan): mends/pt-almeida-1911.json lists every change, and
+ * lib/bible/downloads/__tests__/mends.test.ts takes them off again and finds the
+ * module's text. Given the folder public/bibles/pt-almeida-1911 as it stood
+ * before that list, it lays the same list on it, with no module to fetch.
  */
-function portuguese(file) {
+function portuguese(from) {
   const bible = "pt-almeida-1911";
-  const src = JSON.parse(fs.readFileSync(file, "utf8"));
+  const list = JSON.parse(fs.readFileSync(new URL(`./mends/${bible}.json`, import.meta.url), "utf8"));
+  if (fs.statSync(from).isDirectory()) {
+    const { version, books: listed } = JSON.parse(fs.readFileSync(path.join(from, "index.json"), "utf8"));
+    if (version !== list.source.files) throw new Error(`${bible}: ${from} is version ${version}, not the transcription's own ${list.source.files}: it is mended already, or is another text`);
+    return layMends(new Map(listed.map((b) => [b.book, JSON.parse(fs.readFileSync(path.join(from, `${b.book}.json`), "utf8")).chapters])), list);
+  }
+  const src = JSON.parse(fs.readFileSync(from, "utf8"));
   if (src.module !== "PorAlmeida1911" || src.version !== "0.2.1") throw new Error(`not PorAlmeida1911 0.2.1: ${src.module} ${src.version}`);
   if (src.empty !== EMPTY_NUMBERS[bible]) throw new Error(`${bible}: ${src.empty} verse numbers with no words, not ${EMPTY_NUMBERS[bible]}`);
   if (src.mended.length) throw new Error(`${bible}: markup mended in ${src.mended.join(", ")}, where none was expected`);
@@ -171,7 +186,7 @@ function portuguese(file) {
     books.set(slug, b.chapters.map((ch) => ch.map(([n, t]) => [n, even(t)])));
   }
   if (books.size !== 66) throw new Error(`${bible}: ${books.size} books, not the 66 of the Hebrew canon and the New Testament`);
-  return books;
+  return layMends(books, list);
 }
 
 // ---- The Greek --------------------------------------------------------------

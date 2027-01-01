@@ -62,10 +62,11 @@ export const RELEASE_EMAIL: ReleaseEmail = {
   version: "2.1",
   // The release's own picture heads the letter: the mist church of lib/whatsNew/banner.ts (his yes of 2026-12-18), at
   // the banner's 16:9 and drawn at 480. The points are the drop's points marked email, word for word and in order
-  // (docs/plans/v2.1/drop.json, DROP.md D2.4). Under each stands a part of one real screen of the 2.1 app, and for the
-  // invitation the very file it makes for a friend (docs/plans/v2.1/email-pictures/README.md): taken and cut by
-  // shots.mjs there, which is run again on the export the store builds are cut from. No icon in them is held in Greece
-  // or Italy (lib/marketing/heritagePictures.ts). 2.0's own letter went on 2026-12-08, so nothing earlier is carried.
+  // (docs/plans/v2.1/drop.json, DROP.md D2.4). Under each stands a part of one real screen of the 2.1 app
+  // (docs/plans/v2.1/email-pictures/README.md), taken and cut by shots.mjs there from the commit the store builds are cut
+  // from. The last point is the small one, without a picture: the note's two lines of 2026-12-29, and the invitation,
+  // which is one of the note's small lines since his yes of 2026-12-26. No icon in the pictures is held in Greece or
+  // Italy (lib/marketing/heritagePictures.ts). 2.0's own letter went on 2026-12-08, so nothing earlier is carried.
   picture: { src: "/whats-new/2.1/email-banner.jpg", alt: "An Orthodox church with onion domes and crosses rising out of a sea of mist, hills behind it under a pale sky.", width: 960, height: 540 },
   intro: "Purify 2.1 knows your Church. Here is what is new.",
   points: [
@@ -74,12 +75,6 @@ export const RELEASE_EMAIL: ReleaseEmail = {
       name: "Your Church",
       text: "Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.",
       picture: { src: "/whats-new/2.1/email-church.jpg", alt: "Your Church, in the settings of Purify: the Orthodox Churches by name, each with the calendar it keeps, and none chosen yet.", width: 720, height: 835 },
-    },
-    {
-      emoji: "✉️",
-      name: "Come with me on Sunday",
-      text: "Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.",
-      picture: { src: "/whats-new/2.1/email-invitation.jpg", alt: "The invitation a friend receives: a small church under a full moon, the words Come with me on Sunday, and the date, Sunday, January 3.", width: 720, height: 900 },
     },
     {
       emoji: "📿",
@@ -97,13 +92,18 @@ export const RELEASE_EMAIL: ReleaseEmail = {
       emoji: "☦️",
       name: "Thirty new saints",
       text: "The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.",
-      picture: { src: "/whats-new/2.1/email-saints.jpg", alt: "The new saints in Purify: the Prophets Moses, Isaiah, Jeremiah and Ezekiel, each with an icon and a feast day.", width: 720, height: 650 },
+      picture: { src: "/whats-new/2.1/email-saints.jpg", alt: "The new saints in Purify: the Prophets Moses, Isaiah, Jeremiah and Ezekiel, each with an icon and a feast day.", width: 720, height: 601 },
     },
     {
       emoji: "📅",
       name: "The Calendar, redrawn",
       text: "The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.",
-      picture: { src: "/whats-new/2.1/email-calendar.jpg", alt: "The Calendar in Purify: January 2027, with marks for the major feasts, the days of wine and oil and the days without a fast.", width: 720, height: 874 },
+      picture: { src: "/whats-new/2.1/email-calendar.jpg", alt: "The Calendar in Purify: February 2027, with marks for the major feasts, the days of wine and oil and the fast-free week.", width: 720, height: 779 },
+    },
+    {
+      emoji: "📖",
+      name: "Also new",
+      text: "Today, Discover and the Bible are redrawn. Begin opens your prayer on a screen of its own. Find a parish has an invitation to send a friend.",
     },
   ],
   earlier: null,

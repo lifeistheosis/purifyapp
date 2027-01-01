@@ -126,15 +126,15 @@ The notification of July 1 is Admin's, at his word that day. The recap itself ne
 | The day's reading, John 3:1-15, walked to its end | No |
 | The First Council of Nicaea, to its foot | Yes, and the earned palettes still count it |
 
-Two new tests (14 cases) stand in the patch, and two of them fail on the code of today. Types, lint and the neighbouring tests pass. Not run: the whole suite, an app export, an iPhone. The chat that lays it does.
+The walk is `chapter-read.mjs`. Two new tests (14 cases) stand in the patch, and two of them fail on the code of today. Types, lint and the neighbouring tests pass. Not run: the whole suite, an app export, an iPhone. The chat that lays it does.
 
-**The privacy page's line, legal text: it waits for Ven's typed yes.** Word for word in `privacy-line.patch`, at the end of the paragraph that says what stays on the device:
+**The privacy page's line, legal text: it waits for Ven's typed yes.** Word for word in `privacy-line.patch`, as a paragraph of its own right after the one that says what stays on the device, and held by `privacyLines.test.ts`:
 
 > On this device alone, signed in or not, Purify also remembers what you have read to its end (a chapter of the Bible, a work of the Fathers, a council) and the day. We never receive it.
 
 > Nur auf diesem Gerät, angemeldet oder nicht, merkt sich Purify auch, was du bis zum Ende gelesen hast (ein Kapitel der Bibel, ein Werk der Väter, ein Konzil), und den Tag. Wir erhalten es nie.
 
-The two patches go in together or not at all: the page says a thing before the app does it. 2.1's letter says "The privacy page names two more things we keep.", and with this line they are three (`docs/release/OWED.md`).
+The two patches go in together or not at all: the page says a thing before the app does it. This one lies with the other patches that touch the page in any order, and without them (`../lag/step-7-privacy.patch`, and two in `../../admin/`). 2.1's letter says "The privacy page names two more things we keep.", and with this line they are three (`docs/release/OWED.md`). With the one on Community's last posts they are four.
 
 ## 6. The users' Vault, from the same list
 

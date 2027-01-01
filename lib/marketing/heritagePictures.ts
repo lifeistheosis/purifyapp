@@ -109,7 +109,6 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   { named: "St Metrophanes of Constantinople", place: DIONYSIOU, files: ["saints/icons/metrophanes-of-constantinople.jpg"] },
   { named: "St Andrew of Crete", place: STAVRONIKITA, files: ["saints/icons/andrew-of-crete.jpg"] },
   { named: "St Sophronius of Jerusalem", place: "A fresco of Mount Athos", files: ["saints/icons/sophronius-of-jerusalem.v2.jpg"] },
-  { named: "St Anthony the Great (his page's icon)", place: "A fresco of Mount Athos, filed under Dionysiou", files: ["saints/icons/anthony-the-great.jpg"] },
   { named: "the sea's picture among the ambience sounds", place: "Simonos Petra Monastery, Mount Athos: the monastery itself", files: ["audio/ambience/sea.jpg", "audio/ambience/stage/sea.jpg"] },
   // Read again. Greece: museums, and one place not recorded.
   {

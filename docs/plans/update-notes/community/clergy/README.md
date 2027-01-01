@@ -102,6 +102,8 @@ What is chosen is kept on the phone until it is sent. The bell says "Verify your
 
 Nothing is worth mending in today's form by itself: the new one takes its place in the same version. Only the keyboard's stutter is worth it now, because it is felt on every page.
 
+The walks behind this paper are in `walk/`, with how to run them again. The new form is walked in the same ways.
+
 ## 7. Not tried
 
 - A real phone's keyboard. Its height here is an estimate (340 points on his phone, 336 on the iPhone), and a phone's own suggestions and dictation were not there.

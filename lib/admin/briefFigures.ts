@@ -18,6 +18,8 @@ import { getSaint } from "@/lib/saints/saints";
 import { groupMisses, type MissRow } from "@/lib/search/missGroups";
 import { paidTotals, refundsByOrder } from "@/lib/shop/partialRefunds";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
+import { OPENS_AT } from "@/lib/whatsNew/opens";
+import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
 
 import type { MoneyOrder } from "./money";
 import {
@@ -362,7 +364,15 @@ async function readContext(admin: SupabaseClient, span: BriefSpan): Promise<Cont
     admin.from("admin_activity_log").select("detail, created_at").eq("action", "shop.settings").gte("created_at", from).lt("created_at", to).order("created_at").limit(50),
   ]);
   const out: ContextEvent[] = [];
+  // This build's own release is said on the day readers are told of it. He may accept its note days before, and the
+  // site keeps both quiet until then (lib/whatsNew/opens.ts), so the day he accepted it is not its day.
+  const own = featureRelease(CURRENT_VERSION);
+  if (OPENS_AT >= Date.parse(from) && OPENS_AT < Date.parse(to)) {
+    const opened = new Date(OPENS_AT).toISOString();
+    out.push({ kind: "release", day: utcDay(opened), line: `Purify ${own} opened on the website on ${weekdayOf(opened)}.` });
+  }
   for (const r of (notes.data ?? []) as { version: string; title: string | null; published_at: string }[]) {
+    if (r.version === own || (featureRelease(r.version) === own && Date.parse(r.published_at) < OPENS_AT)) continue;
     out.push({ kind: "release", day: utcDay(r.published_at), line: `Purify ${r.version} was published on ${weekdayOf(r.published_at)}${r.title ? `: ${r.title}` : ""}.` });
   }
   for (const r of (drops.data ?? []) as { title: string; status: string; claims_open_at: string }[]) {

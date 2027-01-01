@@ -85,10 +85,13 @@ describe("the screens", () => {
     expect(unnamed, "a page with no screen: add a rule in lib/analytics/screens.ts").toEqual([]);
   });
 
-  it("has no word that no page reaches", () => {
+  it("has no word that no page reaches, but for the pages retired by name", () => {
+    // A word is never taken out (lib/analytics/screens.ts): a visit counted before the page went keeps its name.
+    const RETIRED: ScreenKey[] = ["language-editor"];
     const reached = new Set<ScreenKey>(ROUTES.map((r) => screenOf(r)));
     const dead = SCREENS.filter((s) => s !== "other" && !reached.has(s));
-    expect(dead).toEqual([]);
+    expect(dead).toEqual(RETIRED);
+    expect(screenOf("/language-editor")).toBe("language-editor");
   });
 
   it("keeps its words short, plain and once each", () => {

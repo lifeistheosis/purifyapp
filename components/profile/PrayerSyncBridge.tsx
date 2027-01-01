@@ -7,7 +7,7 @@
 
 import { useEffect } from "react";
 import { installPrayerSyncBridge, syncPrayersFromServer } from "@/lib/prayers/sync";
-import { createClient } from "@/lib/supabase/client";
+import { askWho } from "@/lib/supabase/askWho";
 
 export function PrayerSyncBridge() {
   useEffect(() => {
@@ -15,10 +15,9 @@ export function PrayerSyncBridge() {
     // Initial two-way pull on mount when signed in. Idempotent.
     (async () => {
       try {
-        const supa = createClient();
         const {
           data: { user },
-        } = await supa.auth.getUser();
+        } = await askWho();
         if (user) await syncPrayersFromServer();
       } catch {
         /* ignore */

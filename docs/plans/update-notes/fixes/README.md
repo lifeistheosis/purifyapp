@@ -19,6 +19,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | An address with a `#` | The app's start tries an inner address, and a page the bundle does not hold is known by the second load that follows; with a `#` that second load is only a move inside the page, so it never came and the screen stayed empty. | Such an address is asked about first: the bundle has a payload beside every page it has. If it is not there, Today at once. | `lib/nav/__tests__/entry.test.ts` | An iPhone, where a missing payload is a request that fails and not a 404: held by the test alone. |
 | Sign out without a signal | The sign-in library asks its server first, and when no answer comes it keeps the sign-in and says so; the page did not listen, and brought the reader to Today. | In the apps the phone forgets the sign-in by itself. The website is as it was: its server clears the cookies. | `lib/accounts/__tests__/signOutHere.test.ts`, on the library itself | Airplane mode on a real phone. |
 | A phone's leaving | It is said until it is heard. | The leave is one small mark on the phone until the website answers. While nobody is signed in it is said again: as the app opens, when the signal comes back, when the app comes to the front. Whoever signs in drops the mark first, and a registration waits for a leave already on its way, five seconds at most. The website's half waits as a patch for its next push: `patches/phone-leaves.patch`. | `lib/push/__tests__/phoneLeaves.test.ts`; the website's in the patch | A real phone with a real token: no browser has one. |
+| "Who is this reader?" | Each part of the app asked the account server for itself, and the sign-in library puts the questions in a line, so what a reader has was known only once the line was through. | One answer, shared for half a minute, and only for the sign-in it was asked for (`lib/supabase/askWho.ts`). | `lib/supabase/__tests__/askWho.test.ts`, on the library itself | A real phone on a real network. |
 
 `frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
 
@@ -107,6 +108,26 @@ Find 14 of 2.1's checker. Opened on `/history/no-such-day/#place` and on a saint
 ## Sign out without a signal
 
 Touched in the app with a signal, with none, with a server that never answers, and with one that answers 500 (`walks/out.mjs`). Before, the account stayed open in the last three, and after the app was opened again with the signal back. Now it is gone from the phone in all four, and stays gone. Home comes as soon as before: two seconds, and six where nothing answers. The accounts kept for the switcher are not touched.
+
+## "Who is this reader?", asked once
+
+Community's find (`../community/lag/README.md`, part 6). The built app opened by a reader with Plus, each answer 150 ms away, before and after in turn (`walks/who-asks.mjs`, `walks/who-sync.mjs`):
+
+| | Before | Now |
+|---|---|---|
+| Today opens: "who is this reader?" | 27 | 1 |
+| and all questions to the accounts and the library | 49 | 23 |
+| and what the reader has is known after | 4.0 s | 1.0 s |
+| Then Discover, with the library's sync: "who is this reader?" | 24 | 0 |
+| and the sync is through after | 4.9 s | 1.9 s |
+
+- **What is given out is the server's own answer,** not what the phone believes. A session whose token could not be renewed reads as "nobody is signed in" to every other question, and a reader with Plus would be told that they have none. So one question is asked, and shared.
+- **Never another reader's.** The answer belongs to one sign-in: whose it is, which session, how the account last stood. That is looked up when the answer comes as well as before. Held on the library itself: a sign-in, a sign-out, another account and the first one back, each also in the middle of the question. Walked in the built app in 28 seconds: a reader in, out, and another in by the form; no question carried the wrong name (`walks/who-changes.mjs`).
+- **No signal is not an answer.** The next part asks for itself, as before.
+- **No write trusts it.** Each row goes with the token of that moment, and the server checks it. No route and nothing on the server uses it: of the places Community named, `social.ts`, `groupAccess.ts` and `blocks.ts` are the website's server, where each caller is asked every time, and they are as they were.
+- **The marks of what is new** write back to the account upon what it answers, so they share a question on its way and never an answer already given (`now`).
+- **Who still asks for itself** is a list with a reason for each, in the test: a purchase, the linked sign-ins, the shop's forms. None runs as the app opens.
+- "Has this reader Plus?" is asked as often as before, 13 times. To share that one is to risk telling a reader who has just bought Plus that they have none, so it is left.
 
 ## N56, an older phone: one script for every section
 

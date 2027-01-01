@@ -49,6 +49,8 @@ export const RECUT: Readonly<Record<string, string>> = {
   "apostle-james-zebedee.v2.jpg": "apostle-james-zebedee.v3.jpg",
   "florian-of-lorch.v2.jpg": "florian-of-lorch.v3.jpg",
   "arsenius-the-great.jpg": "arsenius-the-great.v2.jpg",
+  // His icon of 1497 in place of a print (January 2027): a page that chose the old one opens with this.
+  "prophet-malachi.jpg": "prophet-malachi.v2.jpg",
   "apostle-john.v2.jpg": "apostle-john.v3.jpg",
   "jerome-of-stridon.v2.jpg": "jerome-of-stridon.v3.jpg",
   "apostle-jude.v2.jpg": "apostle-jude.v3.jpg",
@@ -60,6 +62,8 @@ export const RECUT: Readonly<Record<string, string>> = {
   "apostle-matthew.v2.jpg": "apostle-matthew.v3.jpg",
   "spyridon-of-trimythous.v2.jpg": "spyridon-of-trimythous.v3.jpg",
   "theotokos.jpg": "theotokos.v2.jpg",
+  // Another icon of him, whole and larger (January 2027): a page that chose the old one opens with this.
+  "anthony-the-great.jpg": "anthony-the-great.v2.jpg",
 };
 
 /** A cover by the name a page keeps, or null for one this build does not offer. */

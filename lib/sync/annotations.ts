@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import { canSyncPlaces } from "@/lib/sync/gate";
@@ -269,7 +270,7 @@ async function signedIn(): Promise<{ supabase: SupabaseClient; userId: string } 
   const supabase = createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await askWho();
   return user ? { supabase, userId: user.id } : null;
 }
 

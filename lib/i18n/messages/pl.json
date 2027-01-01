@@ -134,6 +134,7 @@
   "credits.none": "Żaden obraz w Purify nie powstał jeszcze ze zdjęcia, które wymaga podania autora.",
   "credits.gpl.title": "Powszechna Licencja Publiczna GNU",
   "credits.gpl.intro": "Portugalski przekład Almeidy z 1911 roku ze względu na wiek należy do domeny publicznej. Transkrypcję, z której czyta go Purify, rozpowszechnia CrossWire Bible Society na Powszechnej Licencji Publicznej GNU. Licencja nie podaje wersji, można więc stosować dowolną: Purify stosuje wersję 3, podaną poniżej w całości, w oryginalnym brzmieniu.",
+  "credits.gpl.changes": "W styczniu 2027 roku Purify poprawił błędy druku w transkrypcji według wydania Almeidy z 1904 roku. Każda poprawka jest wymieniona w kopii poniżej.",
   "credits.gpl.copy": "Przetworzoną przez Purify kopię tekstu i skrypty, które ją wykonały, można bezpłatnie pobrać ze strony Purify:",
   "credits.gpl.link": "Pełny tekst licencji",
   "about.northStar": "Gwiazda przewodnia",

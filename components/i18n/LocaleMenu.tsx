@@ -255,8 +255,8 @@ export function LocaleMenu({
         return (
           <li key={l.code} role="option" aria-selected={false}>
             {isNative ? (
-              // The language-editor route is web-only (stashed from the
-              // Android export): render a plain, non-navigating row.
+              // The contact page is the website's alone (set aside from the
+              // apps' export): a plain row that leads nowhere.
               <span
                 dir={l.dir}
                 className="flex h-11 w-full items-center gap-3 px-3 text-left font-sans text-caption"
@@ -264,10 +264,10 @@ export function LocaleMenu({
                 {inner}
               </span>
             ) : (
-              // Not-yet-translated languages route to the "become a
-              // language editor" page (personalized by ?lang=).
+              // A language not open yet leads to the contact page, where
+              // somebody who reads it well can write to us.
               <Link
-                href={`/language-editor?lang=${l.code}`}
+                href="/support/contact"
                 onClick={onNavigate}
                 dir={l.dir}
                 className="flex h-11 w-full items-center gap-3 px-3 text-left font-sans text-caption transition-colors hover:bg-paper/[0.06]"

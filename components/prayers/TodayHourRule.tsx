@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { createClient } from "@/lib/supabase/client";
+import { askWho } from "@/lib/supabase/askWho";
 import { getRuleMeta } from "@/lib/prayers/rules";
 import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { todayRuleCard } from "@/lib/prayers/myRule";
@@ -109,8 +109,7 @@ export function TodayHourRule() {
   // changes no layout.
   useEffect(() => {
     let live = true;
-    createClient()
-      .auth.getUser()
+    void askWho()
       .then(({ data }) => {
         const display = data.user?.user_metadata?.display_name;
         if (!live || typeof display !== "string" || !display.trim()) return;

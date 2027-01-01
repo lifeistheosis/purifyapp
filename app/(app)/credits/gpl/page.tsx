@@ -35,6 +35,9 @@ export default function GplPage() {
             <T k="credits.gpl.intro" />
           </p>
           <p className="mt-4 font-serif text-body leading-[1.7] text-paper/75">
+            <T k="credits.gpl.changes" />
+          </p>
+          <p className="mt-4 font-serif text-body leading-[1.7] text-paper/75">
             <T k="credits.gpl.copy" />
           </p>
           <ul className="mt-2 space-y-1 font-sans text-detail text-paper/75" lang="en" dir="ltr">

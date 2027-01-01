@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { resolveAudience, type Audience } from "@/lib/push/audience";
+import { AUDIENCES, resolveAudience } from "@/lib/push/audience";
 import { broadcast, broadcastStatus, webPushConfigured, webPushProblem } from "@/lib/push/send";
 import { apnsConfigured, apnsProblem } from "@/lib/push/providers/apns";
 import { fcmConfigured, fcmProblem } from "@/lib/push/providers/fcm";
@@ -48,7 +48,7 @@ const sendSchema = z.object({
     .startsWith("/", "Deep link must be a site path")
     .optional()
     .default("/"),
-  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
+  audience: z.enum(AUDIENCES),
   confirm: z.literal(true),
 });
 
@@ -105,7 +105,7 @@ export async function POST(req: Request) {
   }
 
   const admin = createAdminClient();
-  const resolved = await resolveAudience(admin, audience as Audience);
+  const resolved = await resolveAudience(admin, audience);
 
   // Fail loudly on a precondition failure instead of "sending" to nobody.
   // When the push migrations are missing, the audience query errors, every
@@ -132,7 +132,9 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "No registered devices for this audience, so nothing was sent. Web push needs the VAPID keys set; Android needs google-services.json in the build and FCM_SERVICE_ACCOUNT_JSON on the server.",
+          audience === "updates" || audience === "shop"
+            ? "No device belongs to a reader who turned this alert on, so nothing was sent."
+            : "No registered devices for this audience, so nothing was sent. Web push needs the VAPID keys set; Android needs google-services.json in the build and FCM_SERVICE_ACCOUNT_JSON on the server.",
         recipients: 0,
         audience,
       },

@@ -11,6 +11,7 @@ import {
   writeRecords,
   type JournalRecord,
 } from "@/lib/journal/entries";
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 
@@ -138,7 +139,7 @@ async function session(): Promise<{ supabase: SupabaseClient; userId: string } |
   const supabase = createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await askWho();
   if (!user) return null;
   if (!(await journalTable(supabase))) return null;
   return { supabase, userId: user.id };

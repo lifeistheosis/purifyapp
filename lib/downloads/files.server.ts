@@ -17,6 +17,7 @@ import { tar } from "./tar";
  *   windows                   the Windows app's installer
  *   pt-almeida-1911           the Portuguese Bible as Purify converted it, with
  *                             the licence that asks us to share it (lib/credits/gpl.ts)
+ *                             and the list of what Purify changed in it
  *   pt-almeida-1911-scripts   the scripts that made it
  *
  * The two archives are made from the folders themselves when they are asked
@@ -31,7 +32,7 @@ const ROOT = process.cwd();
 
 /** Each folder that is handed over, and what goes in beside its files. */
 const FOLDERS = new Map<string, { from: string; also: { name: string; from: string }[] }>([
-  ["pt-almeida-1911", { from: "public/bibles/pt-almeida-1911", also: [{ name: "COPYING", from: "data/licenses/gpl-3.0.txt" }] }],
+  ["pt-almeida-1911", { from: "public/bibles/pt-almeida-1911", also: [{ name: "COPYING", from: "data/licenses/gpl-3.0.txt" }, { name: "CHANGES.json", from: "scripts/bibles/mends/pt-almeida-1911.json" }] }],
   ["pt-almeida-1911-scripts", { from: "scripts/bibles", also: [] }],
 ]);
 

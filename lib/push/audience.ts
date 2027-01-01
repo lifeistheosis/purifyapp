@@ -4,16 +4,21 @@ import "server-only";
 // subscriptions + native tokens). Recipient count = number of
 // destinations, i.e. how many notifications actually go out.
 //
-//   all    → every push_subscriptions row + every device_push_tokens row
-//   plus   → users with active Plus (entitlements.plus_until > now)
-//   pro    → users with active Pro (entitlements.pro_until > now)
-//   web    → all web push subscriptions
-//   native → all native device tokens
-
+//   updates → readers who turned Update alerts on (profiles.push_updates)
+//   shop    → readers who turned Shop alerts on (profiles.push_shop)
+//   plus    → users with active Plus (entitlements.plus_until > now)
+//   pro     → users with active Pro (entitlements.pro_until > now)
+//   web     → all web push subscriptions
+//   native  → all native device tokens
+//
+// NO "EVERYONE" (note N55). Most devices are here for the prayer reminders
+// alone, and Apple asks that news goes only to those who asked for it
+// (guideline 4.5.4). A version's news goes to "updates". The send log's old
+// rows still say "all", and its table still takes the word.
 //
 // EVERY LIST IS READ IN PAGES. These three reads named no limit, and a request
 // with none stops at 1,000 rows all the same, without an error. So a
-// broadcast to "all" reached at most a thousand browsers and a thousand
+// broadcast to everyone reached at most a thousand browsers and a thousand
 // phones and logged that as everyone; and for plus/pro the list of entitled
 // readers was cut too, which dropped members who had every right to hear.
 
@@ -26,7 +31,8 @@ import type { WebSub, NativeToken } from "./send";
  * (profiles.push_shop, push_updates; off until turned on, his answer of 2026-12-18). Before their columns exist the
  * audience cannot be read, and the send is refused rather than sent to everyone.
  */
-export type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
+export const AUDIENCES = ["updates", "shop", "plus", "pro", "web", "native"] as const;
+export type Audience = (typeof AUDIENCES)[number];
 
 export type ResolvedAudience = {
   webSubs: WebSub[];

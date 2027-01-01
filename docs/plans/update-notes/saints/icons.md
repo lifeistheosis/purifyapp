@@ -125,6 +125,12 @@ All but St. John Kochurov were bishops of Constantinople, and few churches ever 
 
 **Today a black and white print, 40:** Holy Apostle Timothy; St. Amphilochius of Iconium; St. Anastasius the Persian; St. Chrysogonus; St. Clement of Ancyra; St. Eugenia; St. Euthymius the Great; St. Gordius; St. Juliana of Nicomedia; St. Marcellus of the Unsleeping Ones; St. Marina the Great-Martyr; St. Martin the Confessor; St. Matrona of Constantinople; St. Niketas the Goth; St. Niphon of Cyprus; St. Olympias the Deaconess; St. Paramonus and the 370 Martyrs; St. Polyeuctus of Melitene; St. Proclus of Constantinople; St. Quadratus of Athens; St. Sava of Serbia; St. Sebastian and his Companions; St. Simeon the Myrrh-streaming; St. Stephen of Surozh; St. Sylvester of Rome; St. Tatiana of Rome; St. Theodosius the Cenobiarch; St. Xenia of Rome; Sts. Acepsimas, Joseph and Aithalas; Sts. Acindynus and Companions; Sts. Erastus, Olympas and Companions; Sts. Galaction and Episteme; Sts. Hermylas and Stratonicus; Sts. Patrobas, Hermas and Companions; Sts. Philemon and Apphia; Sts. Philemon, Apollonius and Arrianus (ask); Sts. Plato and Romanus; Sts. Sosthenes, Apollos, Cephas and Tychicus; Sts. Thyrsus, Leucius and Callinicus; The Prophet Malachi.
 
+**His two answers, January 1, 2027, 19:32 UTC, on seventeen of the next 27:**
+
+- **Nine stay as they are:** St. Peter of Moscow, St. Stephen, the Prophets Micah and Samuel, St. Alexander of Svir, Sts. Symeon, Daniel and Alypius the Stylites, St. Euplus.
+- **Eight wait for a painted icon:** St. Lawrence, St. Basil the Blessed, Sts. Isaac, Dalmatus and Faustus, St. Dometius, St. Aemilian, St. Myron of Cyzicus, St. Andrew Stratelates, Sts. Adrian and Natalia. They keep today's pictures until then.
+- **The fresco of ten others** is the same question as the nine, so none is made before he is asked (`patches.md`).
+
 **Today a picture given by him, with no painter named, 27:** St. Aemilian, Bishop of Cyzicus; St. Agathonicus of Nicomedia; St. Alexander of Svir; St. Alypius the Stylite; St. Basil the Blessed; St. Daniel the Stylite; St. Diomedes the Physician; St. Dometius the Persian; St. Euplus of Catania; St. Eusignius of Antioch; St. George the Trophy-bearer; St. Lawrence the Archdeacon; St. Myron of Cyzicus; St. Peter, Metropolitan of Moscow; St. Pimen the Great; St. Stephen the Protomartyr; St. Symeon Stylites the Younger; St. Symeon the Stylite; St. Thaddeus of Edessa; St. Titus, Bishop of Crete; Sts. Adrian and Natalia; Sts. Alexander, John and Paul the New; Sts. Floros and Lauros; Sts. Isaac, Dalmatus and Faustus; Sts. Photius and Anicetus; The Prophet Micah; The Prophet Samuel.
 
 ## Keep what they have for now: 64
@@ -149,6 +155,8 @@ Found on January 1, 2027, and not used yet:
 | Old books on archive.org | Wilpert on the catacombs (1903), the papal tombs (1909) and the mosaics of Rome (1916), for Sts. Lawrence, Stephen, Cyprian and Sixtus; the mosaics of Ravenna; Likhachev's Russian icons (1906); Kondakov, *The Russian Icon* (1928) | Free by age |
 
 **For a saint who has no page yet: St. Raphael of Brooklyn,** February 27. [A photograph in the Library of Congress](https://www.loc.gov/pictures/item/2014696705/), found by Posts and opened on January 1. He sits at the left, beside Archbishop Platon and Bishop Alexander of Alaska, and the negative has each one's name written under him: "Bishop Raphael of Syrian Orthodox Church". That is he: [the Orthodox Church in America's page](https://www.oca.org/saints/all-lives/2027/02/27) has him as head of the Syro-Arab Orthodox Mission, a bishop from 1904 until he died in 1915. Bain News Service, no date on record, "No known restrictions on publication", 24.5 MB in the largest file. The app's calendar does not name him, so this would be a new page, and needs a yes of its own.
+
+**To write down if it is ever met:** a painted icon of St. Euplus as a deacon, in color and with clear rights. It gets a card of its own.
 
 **These refused our machines and are not asked again:** Wikimedia Commons, goarch.org, hathitrust.org, patriarchia.ru, basilica.ro, the Heidelberg library, the Finnish museums' search, Helsinki's icon museum, KU Leuven, Harvard's library search.
 
@@ -180,6 +188,6 @@ The frescoes are free, and the BLAGO Fund has to be named wherever one is shown.
 5. A line in `RECUT` (`lib/journal/covers.ts`) when the new one is free. Not when its maker must be named: then the old file stays, since a journal page may wear it.
 6. `scripts/emit-saint-briefs.mjs`, `scripts/page-dates.mjs`, the tests.
 
-**Their weight.** 95 pictures at 50 KB are 4.7 MB, and the apps have almost no room. What is ready adds 822 KB, and `lighter-icons.patch` gives 601 KB back. The rest wait until the pictures are fetched when a page asks for them, or until room is made elsewhere.
+**Their weight.** 95 pictures at 50 KB are 4.7 MB, and the apps have almost no room. The thirteen that are ready add 561 KB, and `lighter-icons.patch` gives 601 KB back. The rest wait until the pictures are fetched when a page asks for them, or until room is made elsewhere.
 
 **How they could be fetched (a proposal, app code, not begun):** the addresses stay as they are. A short list names the files an app does not carry; `isStreamedMedia` (`lib/media/streamed.ts`) answers for that list, and `scripts/native-build.mjs` sets them aside. Every place that draws an icon by itself then asks through `streamedUrl()`: the saint's page, the hero, the name day card, the round faces, the covers, the calendar, search. The saints of the coming days are kept on the phone, so that Today never waits. Measured on 43 icons: as WebP they weigh 86 percent of what they do now, as AVIF 76.

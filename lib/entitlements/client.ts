@@ -10,6 +10,7 @@
 // Where a surface is open this never queries: the caller gets
 // OPEN_ENTITLEMENTS.
 
+import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { isDeveloperEmail, DEV_PLUS_ENTITLEMENTS } from "@/lib/dev/developer";
@@ -77,10 +78,9 @@ export async function askClientEntitlements(): Promise<{ entitlements: Entitleme
   // pre-check); we still verify the signed-in account is an allowlisted
   // developer, so a forged cookie grants a normal user nothing.
   if (devPlusCookiePresent()) {
-    const dev = createClient();
     const {
       data: { user },
-    } = await dev.auth.getUser();
+    } = await askWho();
     if (isDeveloperEmail(user?.email)) return { entitlements: DEV_PLUS_ENTITLEMENTS, heard: true };
   }
 
@@ -91,7 +91,7 @@ export async function askClientEntitlements(): Promise<{ entitlements: Entitleme
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await askWho();
   // No user is "signed out" unless the account server could not be reached:
   // it is then not known who the reader is (couldNotAsk).
   if (!user) return { entitlements: FREE_ENTITLEMENTS, heard: !couldNotAsk(authError) };
@@ -142,7 +142,7 @@ export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await askWho();
     // Could not ask is not a no (askClientEntitlements above): no signal, or a row that could not be read.
     if (!user) return couldNotAsk(authError) ? "unknown" : "free";
     const { data, error } = await supabase
@@ -194,7 +194,7 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return couldNotAsk(authError) ? "unknown" : FREE;
     const { data, error } = await supabase
       .from("entitlements")
@@ -243,7 +243,7 @@ export async function hasActiveProClient(): Promise<boolean> {
     const supabase = createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await askWho();
     if (!user) return false;
     const { data } = await supabase
       .from("entitlements")

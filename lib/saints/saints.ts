@@ -220,7 +220,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "anthony-the-great",
  byname: "Father of Monasticism",
- iconUrl: "/saints/icons/anthony-the-great.jpg",
+ iconUrl: "/saints/icons/anthony-the-great.v2.jpg",
  hasMiracles: true,
  name: "St. Anthony the Great",
  epithet: "Father of Monks · The Great",
@@ -1188,16 +1188,16 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/seraphim-of-sarov.v3.jpg",
  name: "St. Seraphim of Sarov",
  epithet: "Wonderworker · Acquirer of the Holy Spirit",
- born: "July 19, 1759 (Kursk)",
+ born: "July 19, 1754 (Kursk)",
  reposed: "January 2, 1833",
  feastDays: ["January 2", "July 19"],
  shortBio:
  "The Russian wonderworker who lived a thousand nights on a stone in the Sarov forest and taught that the whole aim of the Christian life is the acquisition of the Holy Spirit.",
  life: [
- "Prokhor Moshnin was born in Kursk to a pious merchant family. A childhood fall from a bell tower left him miraculously unharmed; an apparition of the Theotokos in his youth confirmed his calling to monasticism. At nineteen he entered the Sarov hermitage and was tonsured Seraphim, 'fiery one.'",
- "For sixteen years he lived as a hermit in a hut six miles from the monastery, growing his own food, reading the Scriptures from cover to cover each week, and standing on a granite rock in prayer for a thousand consecutive nights. Wild bears came to his hand for bread; a band of robbers beat him nearly to death and left him crooked-backed for the rest of his life.",
- "After fifteen years of total enclosure and silence he was commanded by the Theotokos to open his door to the world. Tens of thousands came, peasants, generals, governors, the dying, the demon-troubled, and he greeted each one with the Paschal salutation: 'Christ is risen, my joy!'",
- "His Conversation with the layman Nicholas Motovilov, recorded in the winter of 1831, is the most famous Russian Orthodox spiritual text of the nineteenth century. He foretold his own repose, and on January 2, 1833 he was found dead on his knees before his beloved icon, the candle still burning beside him.",
+ "Prokhor Moshnin was born in Kursk to a pious merchant family. At seven he fell from the scaffolding of a bell tower and was found unharmed. When he lay gravely ill as a boy, the Theotokos came to him in a dream and promised to heal him. He came to the Sarov monastery on November 20, 1778, served there eight years as a novice, and was then tonsured with the name Seraphim, 'fiery one.'",
+ "For fifteen years he lived as a hermit in the forest, three and a half miles from the monastery, growing his own food and reading the whole New Testament each week. For a thousand days and nights he prayed on a great rock in the forest and a small one in his cell: 'God, be merciful to me, a sinner.' Wild bears came to his hand for bread. Three robbers beat him nearly to death. He asked that they not be punished, and walked bent over for the rest of his life.",
+ "In 1810 he came back to the monastery and shut himself in his cell. After five years he let the monks come in, and still kept silence. On November 25, 1825 the Theotokos told him to end his seclusion and give himself to others. Tens of thousands came, peasants, generals, governors, the dying, the demon-troubled, and he greeted each one with the Paschal salutation: 'Christ is risen, my joy!'",
+ "At the end of November 1831 he spoke with the layman Nicholas Motovilov about the aim of the Christian life. Motovilov wrote their conversation down, and it was found and printed in 1903. St. Seraphim foretold his own repose, and on January 2, 1833 he was found on his knees before an icon of the Mother of God, his arms crossed on his chest.",
  ],
  works: [
  {
@@ -8332,7 +8332,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "prophet-malachi",
-    iconUrl: "/saints/icons/prophet-malachi.jpg",
+    iconUrl: "/saints/icons/prophet-malachi.v2.jpg",
     name: "The Prophet Malachi",
     byname: "Malachias",
     epithet: "The last of the Twelve Minor Prophets",
@@ -8764,16 +8764,17 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "xenia-of-rome",
-    iconUrl: "/saints/icons/xenia-of-rome.jpg",
+    iconUrl: "/saints/icons/xenia-of-rome.v2.jpg",
     name: "St. Xenia of Rome",
-    epithet: "Of the fifth century",
-    reposed: "5th century",
+    epithet: "Founder of a monastery at Mylasa",
+    born: "Rome",
+    reposed: "5th century (Mylasa in Caria)",
     feastDays: ["January 24"],
     pronoun: "her",
     shortBio:
-      "St. Xenia of Rome, of the fifth century, as the Church's calendar records. On her day Baring-Gould and the Dictionary of Christian Biography keep St. Eusebia, a Roman virgin of the fifth century who, by her Life, died at Mylasa in Caria on the feast of St. Ephraim, a former bishop of that city; neither calls her Xenia. No fuller account in public-domain English has been found.",
+      "Born Eusebia, the daughter of a noble house of Rome. Her parents had her marriage ready, but she left in secret by sea with two of her servant women, to give her life to God, and took the name Xenia, “stranger”. At Mylasa in Caria she built a church of St. Stephen and a monastery for women, and there she died in peace in the fifth century.",
     entrySource:
-      "A Dictionary of Christian Biography II (1880), under Ephraim (5) and Eusebia (4); Baring-Gould, The Lives of the Saints I (1897), January 24; the Church's calendar, January 24",
+      "The Orthodox Church in America, Lives of the Saints, January 24, whose facts are theirs and the words ours; the Church of Greece (Apostoliki Diakonia), calendar of feasts, January 24; for the century, A Dictionary of Christian Biography II (1880), under Eusebia (4)",
     life: [],
     works: [],
   },

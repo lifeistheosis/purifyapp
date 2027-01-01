@@ -5,7 +5,8 @@ January 1, 2027. Found out and measured, and mended wherever no look changes. No
 | | Where it stands |
 |---|---|
 | Step 1, a member's sheet at one height | On the branch since January 1 (`0c4401206`) |
-| Steps 8, 6, 7 and 4, and the editor's tiles | Ready as patches, each with its tests, for the chat of the fixes: part 5 |
+| Steps 8, 6 and 4, and the editor's tiles | Ready as patches, each with its tests, for the chat of the fixes: part 5 |
+| Step 7, the last posts kept on the phone | Ready as well. It waits for its words on the privacy page, and so for Ven's typed yes: part 5 |
 | Steps 2, 3, 5 and 9 | With the drawings, on the design system. Ven sees 3 and 9 there |
 
 His words: "full community section revamp. a cleaner, less laggy, minimal design" (N44). "less laggy profile system and more optimized" (N47). "the user cannot compare the two options that are given because they have to scroll all the way back up to see the change" (N42).
@@ -18,7 +19,7 @@ Measured on the app's own export at his phone's size, touched by a finger, with 
 |---|---|---|---|
 | A member's sheet jumps as it opens | It opens before the member's words are there, grows to its full height, and falls back | It stands still 1.9 seconds after the tap | 0.6 seconds, at one height. **On the branch** |
 | And it changes its clothes | It opens grey, and learns the member's colors with their words | Its own ground after 1.0 second | From its first frame, at 0.3. **Ready, step 4** |
-| Community comes late | All fifty posts are built at once, and all of them again a moment later, when the reader's own likes arrive. The posts of last time are thrown away | Opened again: the first post after 0.96 seconds. Back to the tab All: the screen stands still for 0.59 | 0.58 seconds, in the page's first picture. Back to All: 0.25. **Ready, steps 8, 6 and 7** |
+| Community comes late | All fifty posts are built at once, and all of them again a moment later, when the reader's own likes arrive. The posts of last time are thrown away | Opened again: the first post after 0.96 seconds. Back to the tab All: the screen stands still for 0.59 | 0.58 seconds, in the page's first picture. Back to All: 0.25. **Ready, steps 8, 6 and 7,** the last of them once the privacy page says it |
 | The editor is slow to the touch | 58 small looks move in its tiles at once, most of them out of sight | While nobody touches it, the app works 450 to 560 of every 1,000 ms. A choice: 610 to 850 | 8 to 55 at three of its five places. A choice: 220 to 620. **Ready, the tiles.** With the drawing 3 to 11, and 95 to 380 |
 | An open sheet is heavy, and so is pulling it down | The banner never stops drifting, above a page that is blurred. So the whole screen is drawn again sixty times a second, for as long as the sheet is open | Of every 1,000 ms, 575 go into drawing. Pulled: 643 | 0. Pulled: 159. **With the drawing** |
 | Two looks cannot be compared | The choices stand two to five screens under the card they change | At no choice is one pixel of the card in sight | Its top stays in sight the whole time. **With the drawing** |
@@ -153,36 +154,71 @@ What changes the look goes in with the pages that are drawn on the design system
 | 4 | **The sheet opens in the member's colors.** The feed brings them along | Its own ground from the first frame | None seen. An app already out does not read the new field | **Ready** |
 | 5 | **A tab is built when it is chosen** | The stop when the member's words come: from 131 ms to 66, with the rest | The sheet's height has to come from the drawing, and not from its tabs | With the drawings |
 | 6 | **The first eight posts at once, the others behind them** in an idle moment | Stops of 0.16 seconds where they were 0.42, and the first post sooner | A thumb thrown down in the first second meets the room held for them | **Ready** |
-| 7 | **The last posts kept on the phone,** shown at once; the new ones take their place as they come | The posts in the page's first picture. Something to read with no network | A post taken down since can be seen until the answer comes. So they are kept for a day at most, and let go as said in part 5 | **Ready** |
+| 7 | **The last posts kept on the phone,** shown at once; the new ones take their place as they come | The posts in the page's first picture. Something to read with no network | A post taken down since can be seen until the answer comes. So they are kept for a day, and let go as said in part 5 | **Ready.** It waits for the privacy page |
 | 8 | **A post is handed only what is its own, and the tab All is put aside,** not thrown away | Nothing is built twice | None seen | **Ready** |
 | 9 | **The editor: the card's top stays in sight while a look is chosen, the tiles stand still, and the chosen look plays on the card** (N42) | Two looks compared with two taps. The app at rest when nobody touches it | **For Ven, with the drawing.** A look is no longer seen moving before it is chosen. On the smallest phones the card's top takes four tenths of the room, so there it has to be lower | With the drawings. Until then `tiles.patch` |
 
 ## 5. The patches, for the chat of the fixes
 
-They go on in this order: `step-8`, `step-6`, `step-7`, `step-4`. Each needs those before it. `tiles` stands by itself. All five lie on `aa51f402f` as they are, and `../account/read-days.patch` beside them.
+Four go on now, in this order: `step-8`, `step-6`, `step-4`, `tiles`. Later `step-7`, and `step-7-privacy` with it or before it: a test of step 7 fails until the page says it. All six lie on `a3d19f7b4` as they are, in this order and with the page's words first, and so do `../account/read-days.patch` and every other patch that touches the page.
 
 | Patch | What it changes | Its tests |
 |---|---|---|
 | `step-8` | `CommunityClient.tsx`, `lib/community/feedRows.ts` (new), `reconcile.ts`, `client.ts` | `feedRows`, `feedStands`, `reconcile`, `feastPlate` |
 | `step-6` | `CommunityClient.tsx`, `lib/ui/useRowsNow.ts` | `feedStands`, `useRowsNow` |
-| `step-7` | `lib/community/keptFeed.ts` and `lib/ui/whenStill.ts` (new), `CommunityClient.tsx`, `useClergyActive.ts`, `AccountsGuard.tsx`, `lib/accounts/ownership.ts`, the sign-out page, `NativeBridge.tsx` | `keptFeed`, `clergyKept`, `whenStill`, `ownership`, `feedStands`, `addressOpening` |
+| `step-7` | `lib/community/keptFeed.ts` and `lib/ui/whenStill.ts` (new), `CommunityClient.tsx`, `useClergyActive.ts`, `AccountsGuard.tsx`, `ProfileData.tsx`, `lib/accounts/ownership.ts`, the sign-out page, `NativeBridge.tsx` | `keptFeed`, `clergyKept`, `whenStill`, `ownership`, `feedStands`, `addressOpening` |
+| `step-7-privacy` | `PrivacyText.tsx`, in English and in German. Legal text: at Ven's typed yes alone | `privacyLines` |
 | `step-4` | The feed's and the replies' routes, `authorStatus.ts`, `cosmetics.ts`, `ProfileViewer.tsx`, `ProfileHoverCard.tsx` | `profileCardGrows`, `gateFinalRunOne` |
 | `tiles` | `PieceTile.tsx`, `lib/ui/stillWhileAway.ts` | `searchSelectLag` |
 
 **Two faults met on the way, mended in step 8.** When the reader's own likes could not be read again, those on the screen went out, and their own posts lost their menu, until the next time. Now what is there stays. And a post that carries a campaign's card was drawn again at every refresh.
 
-**What is kept, and when it is let go (step 7).** Everyone's posts alone, for the reader they were read for: never a group's words, nor Following, nor Ask a Priest. For a day at most, from when they were read. They are let go when the reader signs out, when another account signs in, when they block or mute somebody, when they delete a post of theirs (which is then never kept again), and when Community is closed. Walked in the built app: a mute, a sign-out and another account. After the sign-out no post's words stand anywhere on the phone. 40 KB for fifty posts.
+**What is kept, and when it is let go (step 7).** Everyone's posts alone, with the reader's own reactions, for the reader they were read for: never a group's words, nor Following, nor Ask a Priest. They are shown for a day from when they were read. They are let go when the reader signs out, when another account signs in, when they block or mute somebody, when they delete a post of theirs (which is then never kept again), and when Community is closed. 40 KB for fifty posts.
 
-**The privacy page,** by my reading, needs no new word for it: these are posts that anyone can read, for a day, on the reader's own phone. Its sentence "Signing out never deletes what is saved on the device" speaks of the reader's own days, names and notes, and stays true of them. It is Ven's page, so the Overseer is told.
+Two things were not right in it until this evening, and both are mended in `step-7`:
+
+- **A copy older than a day was not shown any more, but it lay on the phone** until Community was opened again. Now it goes as soon as Purify is opened, on whatever page, or comes back from behind another app. The look at it takes 3 ms at the most, on the slowed processor.
+- **Export, on the page Data, took it along:** it copies every entry of Purify's into a file, so other people's posts would have been in it for good. Now they are left out, and a file brings none in.
+
+Walked in the built app: a mute, a sign-out, another account, a day gone by, and the file. And on the built website a day gone by, at five addresses. After the sign-out no post's words stand anywhere on the phone. The same walk on step 7 as it was before fails in exactly the rows of these two.
+
+**The privacy page's words, legal text: they wait for Ven's typed yes.** I had written here that the page needs no new word. That was wrong, and the Overseer saw it: it tells what stays on the device, and two of its sentences would no longer be quite true. Word for word in `step-7-privacy.patch`:
+
+1. New, at the end of "On this device (no account)":
+
+> Whether you are signed in or not, Purify also keeps on this device a copy of the Community posts you last saw, with your own reactions, so that Community opens at once. The copy is deleted when you sign out, or when you open Purify more than a day later.
+
+> Ob du angemeldet bist oder nicht, Purify behält auf diesem Gerät auch eine Kopie der Beiträge, die du zuletzt in der Gemeinschaft gesehen hast, mit deinen eigenen Reaktionen, damit sich die Gemeinschaft sofort öffnet. Die Kopie wird gelöscht, wenn du dich abmeldest oder wenn du Purify mehr als einen Tag später öffnest.
+
+2. "Signing out never deletes what is saved on the device." Seven words come before it:
+
+> Apart from the copy of Community posts, signing out never deletes what is saved on the device.
+
+> Abgesehen von der Kopie der Beiträge aus der Gemeinschaft löscht die Abmeldung niemals, was auf dem Gerät gespeichert ist.
+
+3. Under "Offline cache (the service worker)", of the answers to a signed-in reader, the words "by the service worker":
+
+> Authenticated API calls (Supabase, our analytics endpoint, the licensed translation API) are never intercepted and never cached by the service worker, so your session stays on the network where it belongs.
+
+> Authentifizierte API-Aufrufe (Supabase, unser Analytik-Endpunkt, die lizenzierte Übersetzungs-API) werden vom Service-Worker nie abgefangen und nie zwischengespeichert, damit deine Sitzung im Netz bleibt, wo sie hingehört.
+
+- **Why not "for a day at most":** while Purify is closed it can delete nothing, so that would be a promise nobody keeps. "When you open Purify more than a day later" is what it does.
+- **Why "a copy":** so that nobody reads that their posts go when they sign out. And "apart from" leaves the old promise whole but for this one thing.
+- **Held:** `privacyLines.test.ts` has the three places in both languages. And a test of step 7 fails until the words are in, so the app cannot keep the copy before the page says it. The words need nothing of step 7, so they can go to the website first.
+- **Looked at, and left as they are:** "They are kept until you delete them", and the app's "It is removed for everyone". A post deleted meanwhile can stand in another reader's copy for the moment until the answer comes, and without a connection for up to a day. The new words tell of the copies. And on the page Data: "Export downloads a JSON file with every Purify entry on this device". It begins with "Take what you've made with you", and other people's posts are not that.
+- **2.1's letter** says "The privacy page names two more things we keep." With `../account/privacy-line.patch` and this one they are four, and more with every other line that goes in that day (`docs/release/OWED.md`).
 
 **The apps already out (step 4).** The feed and the replies have one new field, `author_colors`, which they do not read. Over fifty posts there is no other difference in the answer. It is 2 KB longer. No new question to the database, and none for a private profile. A member whose color needs Plus and who shows no mark of it is given no color, and their sheet opens grey as it does today.
 
-**Checked** on `25b9d9824` with all five in: types (0 errors), lint on the 35 files, the whole unit suite (20,229 pass, 10 skipped, none failed), the app's export, the website's build. The export and the website were then walked as written in part 2, and step 4 against the built server: one member with colors, two without. In the app's own walk (`scripts/export-walk.mjs`) every check of Community and its profiles passes (sections 47, 49 and 50), and so do 9, 13, 85 and 88. In section 81 four checks fail, with the patches and without them: they count how the tab bar fades, and since N22 it goes down whole. Not run: the walk's other sections, and the iPhone's export, which shares every line of it.
+**Checked** on `3495c9a47`, which has the same app code, with all six in: types (0 errors), lint on the 38 files, the whole unit suite (20,259 pass, 10 skipped, none failed). The app's export and the website's build are from one commit of the fixes before it, and were walked: the kept posts let go (`letgo.mjs`), Community opened in the eight ways of `kept.mjs`, and the privacy page looked at in both languages at a phone's width.
+
+On `25b9d9824`, with step 7 before its two mends: the export and the website walked as written in part 2, and step 4 against the built server, one member with colors, two without. In the app's own walk (`scripts/export-walk.mjs`) every check of Community and its profiles passes (sections 47, 49 and 50), and so do 9, 13, 85 and 88. In section 81 four checks fail, with the patches and without them: they count how the tab bar fades, and since N22 it goes down whole. Not run: the walk's other sections, and the iPhone's export, which shares every line of it.
 
 ## 6. For the chat of the fixes, the whole app
 
 Found on the way. None of it is Community's alone, so none of it is mended here.
 
+- **In the apps, Export on the page Data saves no file, and says that it did** ("Exported 12 entries."). `components/profile/ProfileData.tsx` makes a download, and neither shell takes one. `components/account/ExportLibrary.tsx` has the way: in the apps it hands its file to the phone's share sheet (`shareFile`). Read in the code of both shells, not tried on a phone. On the website it works.
 - **"Who is this reader?" is asked 25 to 27 times as the app opens,** and "has this reader Plus?" 14 to 16 times. Each part of the app asks for itself, and each waits in line for the one before (`supabase.auth.getUser()`). Where one answer takes 150 ms, the line is over four seconds long: what the reader has is known after 1.55 to 4.25 seconds. With one answer shared for thirty seconds (a trial in the built app): 0.84 to 1.13 seconds, and 40 to 42 questions in all where there were 66.
   *Where:* `lib/entitlements/client.ts` (4), `lib/sync/` (7), `lib/profile/preferences.ts` (2), `lib/community/social.ts`, `groupAccess.ts`, `blocks.ts`, `PrayerSyncBridge`, `ProfilePrefsBridge`. `lib/supabase/resolveUser.ts` already reads the session without asking, and is the way. *Risk:* small. The server checks every write for itself.
 - **Ten rules in `app/globals.css` end in a bare tag after a `:has()`,** such as `html:has(.you-hero) ... [data-tab-actions] > button`, and the same with `h1`, `footer` and `:is(a, button)`; one more asks `:has(.giftbox:not([data-leaving]))`. So one plain box added anywhere makes the browser style 153 parts of the page again. With the buttons and titles named by a mark of their own: 4. It is worth about 13 of the 127 ms a tap on a name takes, and little more: it comes last of the three. `lib/ui/__tests__/cheapHas.test.ts` and `scripts/lib/dear-selectors.mjs` do not know this form yet.

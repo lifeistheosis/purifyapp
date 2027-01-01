@@ -826,16 +826,18 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:Pope_Agatho_(Menologion_of_Basil_II)_-_cropped.jpg",
   },
-  "anthony-the-great.jpg": {
+  // 2.1 (docs/plans/update-notes/saints/patches.md): his page shows the icon his books and his sayings already wear, cut
+  // from our own larger copy, in place of a wall painting 152 wide that could not leave the app.
+  "anthony-the-great.v2.jpg": {
     status: "verified",
-    inspectedOn: "2026-11-09",
-    alt: "A full-length wall painting of an old monk with a long grey beard under a dark hood, in a dark red mantle over an olive tunic, his right hand raised and his left holding an unrolled scroll of Greek writing, his name in Greek beside a gold halo on a dark ground.",
-    work: "Athonite icon of St Anthony the Great, the whole figure with his scroll",
-    artist: "Unknown Athonite painter",
-    workDate: "14th to 15th century",
-    source: "Wikimedia Commons (from johnsanidopoulos.com)",
+    inspectedOn: "2027-01-01",
+    alt: "An old monk with a white beard in a blue cowl marked with a cross over a dark mantle, a thin cross in one hand and an unrolled scroll in the other, on a yellow ground with his name in red.",
+    work: "Icon of St Antony the Great, from the Levant (Icônes arabes, Institut du monde arabe, 2003)",
+    artist: "Unknown",
+    workDate: "18th century",
+    source: "Wikimedia Commons",
     license: "Public domain",
-    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Saint_Anthony_the_Great_Athonite_Icon_2.jpg",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Anthony_the_Great_icon_(lebanon).jpg",
   },
   // November's saints (1.9, docs/1.9-build/notes/november-saints.md): staged
   // with scripts/fetch-saint-icons.mjs, each opened and looked at, the saint
@@ -3002,16 +3004,18 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05031_%D0%93%D0%BE%D1%80%D0%B4%D0%B8%D0%B9.png",
   },
-  "prophet-malachi.jpg": {
+  // 2.1 (docs/plans/update-notes/saints/patches.md): the icon his book already wears, cut from our own square of it, in
+  // place of a black-and-white print.
+  "prophet-malachi.v2.jpg": {
     status: "verified",
-    inspectedOn: "2026-11-11",
-    alt: "A black-and-white print of an icon of a young man with short curly hair inside the outline of a halo, in a robe and a wide mantle, his right hand raised in blessing and an open scroll of writing in his left.",
-    work: "The icon printed for the day in the Russian Lives of the Saints after St Dimitry of Rostov (Moscow, Synodal Press, the January volume), no. 05032: a detail, the Prophet Malachi, his figure",
-    artist: "Not named",
-    workDate: "Before 1911",
-    source: "Wikimedia Commons (from the volume's scan)",
+    inspectedOn: "2027-01-01",
+    alt: "The Prophet Malachi, with long dark hair and beard, in a dark red mantle over green, holding an unrolled scroll of writing, his name in red on a worn pale ground.",
+    work: "Prophets row of the Kirillo-Belozersky iconostasis, the Prophet Malachi (his read-aloud cover, lib/readAloud/covers.ts)",
+    artist: "Anonymous Russian icon painters",
+    workDate: "1497",
+    source: "Wikimedia Commons",
     license: "Public domain",
-    evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05032_%D0%9C%D0%B0%D0%BB%D0%B0%D1%85%D0%B8%D1%8F.png",
+    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_08._Malachi,_Naum.jpg",
   },
   "polyeuctus-of-melitene.jpg": {
     status: "verified",
@@ -3111,6 +3115,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05241_%D0%9A%D1%81%D0%B5%D0%BD%D0%B8%D1%8F.png",
+  },
+  // Her page's picture from January 2027 (docs/plans/update-notes/saints/patches.md). The print above stays in the app: a
+  // reader's journal page may wear it, and a banner has no room for a photographer's name.
+  "xenia-of-rome.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-01",
+    alt: "A wall painting of a young woman with an orange-gold halo, in a grey-green veil and a red mantle, one open hand raised and a thin white cross in the other, on a dark ground with her name in Slavonic above her.",
+    work: "St Xenia, from the calendar painted in the narthex of the Patriarchate of Peć, between St Clement (January 23) and St Xenophon (January 26) (a detail), photographed for the BLAGO Fund",
+    artist: "Unknown painters of the narthex of Peć (the wall painting); the BLAGO Fund (the photograph, its photographer not named)",
+    workDate: "1565",
+    source: "BLAGO Fund, the archive of Peć",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/NorthWall/2ndzone/IMG_2338.html",
+    credit: "BLAGO Fund",
   },
   // The second picture (the arbiter's word of 2026-11-11, 13:39 UTC, on a
   // still of the two at 390, notes/january-saints/04-sinai-fathers-two-ways.png):

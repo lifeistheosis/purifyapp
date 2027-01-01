@@ -48,7 +48,7 @@ describe("purifyapp.net/api/download", () => {
   });
 
   it.each([
-    ["pt-almeida-1911", "public/bibles/pt-almeida-1911", { COPYING: "data/licenses/gpl-3.0.txt" }],
+    ["pt-almeida-1911", "public/bibles/pt-almeida-1911", { COPYING: "data/licenses/gpl-3.0.txt", "CHANGES.json": "scripts/bibles/mends/pt-almeida-1911.json" }],
     ["pt-almeida-1911-scripts", "scripts/bibles", {}],
   ])("hands over %s whole, every file as it stands", async (name, folder, also) => {
     const res = await get(name);
