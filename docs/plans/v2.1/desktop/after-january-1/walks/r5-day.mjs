@@ -1,0 +1,25 @@
+// r5-day.mjs : by day. Each thing by its own name; a follower and a like in the bell alone; who never asked hears nothing.
+import { sql, ID, WHO, house, clock, call, heard, limits, device, noDevices, say, end, brief, night } from "./r5-lib.mjs";
+house(); limits(); noDevices(); sql("delete from community_notifications; delete from community_follows; delete from community_post_replies");
+sql(`update profiles set push_community = true where id in ('${WHO.catherine}','${WHO.newday}','${WHO.plus}','${WHO.priest}','${WHO.noname}','${WHO.arabic}'); update profiles set push_community = false where id = '${WHO.ended}'; update profiles set preferred_language='ar' where id='${WHO.arabic}'`);
+const A = "b5393c28-7c8f-4973-b5be-787b28b73211", ANA = "110b286c-d6e5-4a14-ba1d-65b0d36ab766";
+sql(`delete from community_posts where id in ('${ID("a1")}','${ID("a2")}','${ID("a3")}')`);
+for (const [id, who, t] of [["a1", "catherine", "A second thing"], ["a2", "ended", "One of Theodora"], ["a3", "arabic", "One in Arabic"]]) sql(`insert into community_posts (id, user_id, kind, title, body, author_name, status) values ('${ID(id)}','${WHO[who]}','discussion','${t}','Some made-up words for a walk.','Made Up','visible')`);
+device("cat-ny-web", "catherine", "web", "America/New_York"); device("cat-ny-and", "catherine", "android", "America/New_York"); device("cat-ath-ios", "catherine", "ios", "Europe/Athens");
+device("ana-ny-web", "plus", "web", "America/New_York"); device("phi-none-web", "newday", "web", null); device("end-ny-web", "ended", "web", "America/New_York"); device("ara-ny-web", "arabic", "web", "America/New_York"); device("pri-ath-and", "priest", "android", "Europe/Athens");
+clock("2026-12-10T17:00:00Z"); // noon in New York, seven in the evening in Athens
+const h = Object.fromEntries(sql("select id||' '||coalesce(handle,'') from profiles").split("\n").map((l) => l.split(" ")));
+const reply = async (who, post, body) => { const r = await call(who, "POST", `/api/community/posts/${post}/replies`, { body }); if (r.status >= 300) console.log("   reply refused", who, r.status, JSON.stringify(r.j).slice(0, 200)); return r; };
+let l;
+await reply("plus", A, "Thank you for this, it helps."); l = await heard(); console.log("   ", brief(l)); say(l.length === 3 && new Set(l.map((x) => x.device)).size === 3, "a reply: each of the writer's three devices is told, once"); const first = l.find((x) => x.device === "cat-ny-web"); say(first?.kind === `community:reply:${A}`, "its name is its kind and the post", first?.kind);
+await reply("priest", A, "Begin with the psalms, and keep to one."); l = await heard(); const second = l.find((x) => x.device === "cat-ny-web"); say(l.length === 3 && second?.kind === first.kind, "a second reply to the same post carries the same name", second?.kind);
+await reply("plus", ID("a1"), "And this one too."); l = await heard(); const third = l.find((x) => x.device === "cat-ny-web"); say(l.length === 3 && third?.kind !== first.kind, "a reply to another post carries another name", third?.kind);
+await reply("newday", ANA, `The one to the Mother of God, as @${h[WHO.catherine]} said.`); l = await heard(); console.log("   ", brief(l)); const men = l.find((x) => x.device === "cat-ny-web"), ana = l.find((x) => x.device === "ana-ny-web"); say(men?.kind === `community:mention:${ANA}` && ana?.kind === `community:reply:${ANA}`, "a mention and a reply, in one breath, to two readers", `${men?.kind} / ${ana?.kind}`);
+say(l.every((x) => !/Philip|Catherine|Anastasia|@/.test(`${x.title} ${x.body}`)), "nobody's name on a lock screen");
+await reply("newday", ID("a2"), "Good words."); l = await heard(); say(l.length === 0, "a reader who never asked for it hears nothing", brief(l)); say(+sql(`select count(*) from community_notifications where user_id='${WHO.ended}'`) === 1, "and has it in the bell");
+await reply("newday", ID("a3"), "Good words."); l = await heard(); say(l.length === 1 && /[\u0600-\u06ff]/.test(l[0].title), "in the reader's own language", l[0]?.title);
+let r = await call("newday", "POST", "/api/community/follow", { handle: h[WHO.catherine], follow: true }); l = await heard(); say(r.status === 200 && l.length === 0, "a new follower: no device sounds", `${r.status} ${brief(l)}`); say(+sql(`select count(*) from community_notifications where user_id='${WHO.catherine}' and kind='follow'`) === 1, "and stands in the bell");
+r = await call("newday", "POST", "/api/community/reactions", { postId: A, value: 1 }); l = await heard(); say(r.status === 200 && l.length === 0, "a like: no device sounds", `${r.status} ${brief(l)}`); say(+sql(`select count(*) from community_notifications where user_id='${WHO.catherine}' and kind='like'`) === 1, "and stands in the bell");
+await reply("catherine", A, "Thank you both."); l = await heard(); say(l.length === 0, "one's own reply to one's own post tells nobody", brief(l));
+await reply("plus", "f1876e5f-1ef0-420a-8a3c-43b2788ea868", "I keep it at my desk."); l = await heard(); say(l.length === 1 && l[0].device === "phi-none-web", "a browser with no time zone is told by day", brief(l));
+end();

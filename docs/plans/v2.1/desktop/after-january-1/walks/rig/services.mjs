@@ -1,0 +1,21 @@
+// services.mjs : Google's, Apple's and the browsers' push services, as one stand-in on this machine. Keeps what each was handed.
+//   GET http://127.0.0.1:3198/log[?clear=1]     what came, in order, the browsers' opened with the made-up browser's own key
+//   POST http://127.0.0.1:3198/say {service, status, body}   how a service answers from now on
+import http2 from "node:http2"; import http from "node:http"; import fs from "node:fs"; import crypto from "node:crypto"; import { createRequire } from "node:module";
+const R = "/home/user/checker/rig"; const require = createRequire("/home/user/next-h/package.json"); const ece = createRequire(require.resolve("web-push"))("http_ece");
+const log = []; let says = {};
+const browsers = () => { try { return JSON.parse(fs.readFileSync(`${R}/browsers.json`, "utf8")); } catch { return {}; } };
+const open = (device, raw) => { const b = browsers()[device]; if (!b) return { unknown: device }; const e = crypto.createECDH("prime256v1"); e.setPrivateKey(Buffer.from(b.priv, "base64url")); return JSON.parse(ece.decrypt(raw, { version: "aes128gcm", privateKey: e, authSecret: b.auth }).toString("utf8")); };
+const server = http2.createSecureServer({ key: fs.readFileSync(`${R}/leaf.key`), cert: fs.readFileSync(`${R}/leaf.pem`), allowHTTP1: true }, async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c); const raw = Buffer.concat(chunks); const host = req.headers[":authority"] ?? req.headers.host ?? ""; const path = req.url; const at = new Date().toISOString();
+  const answer = (code, body, h = {}) => { res.writeHead(code, { "content-type": "application/json", ...h }); res.end(body === undefined ? "" : JSON.stringify(body)); };
+  try {
+    if (host.startsWith("api.stripe.")) { log.push({ at, service: "stripe", path, method: req.method, whole: Object.fromEntries(new URLSearchParams(raw.toString())) }); const id = "cs_test_" + crypto.randomUUID().replaceAll("-", ""); return answer(200, { id, object: "checkout.session", status: "open", payment_status: "unpaid", url: `https://checkout.stripe.com/c/pay/${id}` }); }
+    if (host.startsWith("oauth2.") || host.startsWith("accounts.")) return answer(200, { access_token: "made-up", expires_in: 3600, token_type: "Bearer" });
+    if (host.startsWith("fcm.")) { const m = JSON.parse(raw.toString()).message; log.push({ at, service: "android", device: m.token, title: m.notification?.title, body: m.notification?.body, url: m.data?.url, ttl: m.android?.ttl ?? null, tag: m.android?.notification?.tag ?? null, channel: m.android?.notification?.channel_id ?? m.android?.notification?.channelId, whole: m }); const s = says.android; return s ? answer(s.status, s.body) : answer(200, { name: `projects/made-up/messages/${log.length}` }); }
+    if (host.startsWith("api.")) { const b = JSON.parse(raw.toString()); log.push({ at, service: "iphone", device: path.split("/").pop(), title: b.aps?.alert?.title, body: b.aps?.alert?.body, url: b.url, ttl: req.headers["apns-expiration"] ?? null, tag: req.headers["apns-collapse-id"] ?? null, whole: b }); const s = says.iphone; return s ? answer(s.status, s.body) : answer(200, undefined, { "apns-id": crypto.randomUUID() }); }
+    const device = path.split("/").pop(); const p = open(device, raw); log.push({ at, service: "browser", device, title: p.title, body: p.body, url: p.url, kind: p.kind, ttl: req.headers.ttl, urgency: req.headers.urgency ?? null, topic: req.headers.topic ?? null, whole: p }); const s = says.browser; return s ? answer(s.status, s.body) : answer(201);
+  } catch (e) { log.push({ at, error: String(e), host, path }); return answer(500, { error: String(e) }); }
+});
+server.listen(443, "127.0.0.1", () => console.log("the push services stand on 443"));
+http.createServer(async (req, res) => { const u = new URL(req.url, "http://x"); if (u.pathname === "/say") { const c = []; for await (const x of req) c.push(x); const s = JSON.parse(Buffer.concat(c).toString() || "{}"); if (s.service) says[s.service] = s.status ? s : undefined; else says = {}; return res.end("ok"); } res.setHeader("content-type", "application/json"); res.end(JSON.stringify(log)); if (u.searchParams.get("clear")) log.length = 0; }).listen(3198, "127.0.0.1");
