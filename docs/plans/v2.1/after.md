@@ -71,5 +71,6 @@ Small things seen while 2.1 was made, and in no section's hand-over. Each sectio
 | Updates | The App Store lists Purify in English alone, though the app speaks 21 languages: the iPhone's file names no other (`CFBundleLocalizations`). With them named, the store shows them, and an iPhone offers a language for Purify in its own Settings, so that way in is tried too | `ios/App/App/Info.plist`; Posts, December 29, as the store's words were written |
 | Theology | The Support page says "Every text names its source", and a saint's life of ours names none (St. Basil's, seen). Either the lives name theirs, or the line says less | Posts, December 29 |
 | Suggestions | On Prayers the line "Pray without ceasing." lies across Christ's eyes, on phones and tablets. It could stand lower, clear of His face. A picture first, then his yes | Seen in the App Store's fifth picture, December 29 |
+| Updates | A picture of the shop that is not there is kept a day, by the shop's own rule. It mends itself when the day is over | The fixes, January 1: `next.config.ts`, the rules for pictures |
 
 **To say to him, his to decide:** `/api/community/clergy` is a new public address, made for 2.1's "Ask a Priest". It gives two counts and nothing else: how many verified clergy there are, and how many answered this month.
