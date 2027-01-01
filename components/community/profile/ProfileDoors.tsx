@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON } from "@/components/ui/doors";
 import { cn } from "@/lib/cn";
+import { doorRoom } from "@/lib/profile/doorRoom";
 import type { ProfileDoor } from "@/lib/profile/doors";
 import { tabForKey } from "@/lib/ui/sectionTabs";
 
@@ -27,9 +28,10 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
  * bug"). A reader with many posts made About as tall as their posts, and the
  * card, already at its full height, scrolled on into nothing. The closed
  * panels are now held to the space left between the doors and the foot of
- * what the card can show (`room`, measured against the box that scrolls): a
- * card at its full height keeps it, so nothing moves, and the short door
- * scrolls no further than its own words.
+ * what the card can show (`room`, measured against the box that scrolls, as
+ * tall as the card may make it: lib/profile/doorRoom.ts): a card at its full
+ * height keeps it, so nothing moves, and the short door scrolls no further
+ * than its own words.
  *
  * With motion on, a door hands its panel over as the house's pieces do (the
  * mini player's card and pill, app/globals.css): the old panel fades, the new
@@ -84,16 +86,19 @@ export function ProfileDoors({
     if (!many || !grid || typeof ResizeObserver === "undefined") return;
     const box = scrollingBox(grid);
     const page = box === document.scrollingElement || box === document.documentElement;
+    const card = page ? null : box.closest<HTMLElement>("[data-profile-card]");
     let frame = 0;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const seen = page ? window.innerHeight : box.clientHeight;
+        const view = page ? window.innerHeight : box.clientHeight;
+        // The most the card may stand (its max-height, in px once computed), not what it stands at while it eases up.
+        const most = card ? parseFloat(getComputedStyle(card).maxHeight) : NaN;
         // Where the panels begin in the box's own content, whatever it is scrolled to,
         // and what stands under them there (the card's padding, the page's foot).
         const top = grid.getBoundingClientRect().top - (page ? 0 : box.getBoundingClientRect().top) + box.scrollTop;
         const below = box.scrollHeight - top - grid.offsetHeight;
-        const next = Math.max(0, Math.round(seen - top - below));
+        const next = doorRoom({ view, card: card?.offsetHeight ?? null, limit: Number.isFinite(most) ? most : null, top, below });
         // A pixel either way is the measure's own rounding, never a reason to lay out again.
         setRoom((was) => (was !== null && Math.abs(was - next) <= 1 ? was : next));
       });
