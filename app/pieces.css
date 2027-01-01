@@ -684,6 +684,17 @@ html[data-reading-mode="parchment"] .tf-pic .print {
  -webkit-mask: var(--end-melt);
  mask: var(--end-melt);
 }
+/* A small tile has no words in it, and its sign all the same: a dozen looks are pale, and their names stand under them. */
+.set-mode-swatch::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ background: var(--sign), var(--end-paper);
+ background-blend-mode: var(--end-blend);
+ -webkit-mask: var(--end-melt);
+ mask: var(--end-melt);
+}
 /* Night sky's stars are behind its page, and so behind its tile. */
 .look-tile[data-tile="nightsky"] {
  background: url("/themes/nightsky-stars.svg") 0 0 / 67px 150px, var(--page);

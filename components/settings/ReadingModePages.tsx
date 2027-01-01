@@ -304,7 +304,7 @@ export function GoalTile({
   );
 }
 
-/** A look's ground alone. It is a picture of a color, so it is hidden from a screen reader, which has the name under it. */
+/** A look's ground and its sign. It is a picture of a look, so it is hidden from a screen reader, which has the name under it. */
 function Swatch({ id }: { id: ReadingTheme }) {
   return (
     <span
@@ -312,7 +312,7 @@ function Swatch({ id }: { id: ReadingTheme }) {
       className="set-mode-swatch"
       data-tile={id}
       data-mock-allow="contrast palette"
-      data-mock-why="a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it"
+      data-mock-why="a small picture of one palette, whatever palette is on; the palette's name is the words under it"
     />
   );
 }

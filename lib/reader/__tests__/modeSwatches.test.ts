@@ -45,6 +45,8 @@ describe("the reader's Reading mode section", () => {
     // The swatch and the tile, and nothing else that draws a look.
     expect(pages.match(/data-tile=\{id\}/g)).toHaveLength(2);
     expect(/\.set-mode-swatch \{([^}]*)\}/.exec(CSS)?.[1]).toContain("background: var(--page);");
+    // The small tile has its look's sign too: half of the looks are pale, and for a day the roses were gone from it.
+    expect(/\.set-mode-swatch::before \{([^}]*)\}/.exec(CSS)?.[1]).toContain("background: var(--sign), var(--end-paper);");
     const tile = /\.look-tile \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
     expect(tile).toContain("background: var(--page);");
     expect(tile).toContain("color: var(--ink);");

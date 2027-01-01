@@ -58,6 +58,7 @@ Ven said Yes to all of it on his page, January 1, 2027, 15:55 UTC: the system, t
 - **Goes:** groups F, G and H, `.pill-fade`, the blur behind a sheet (`lib/ui/useDraggableSheet.ts`), and nine pictures, which go to the Vault by way of Posts, with their rows in `docs/licensing/THEME_PICTURES.md` and their part of `scripts/theme-pictures.mjs`.
 - **Found while building, and done here** (each is the smallest change that keeps what he was shown):
   - **A swatch, not a tile, where four looks stand side by side:** the computer's reader popover (320 wide) and the row on the page that sells Plus. Four tiles left a name 60 px, and half of them were cut. They take Settings' own swatch over its name.
+  - **A swatch has its look's sign on it**, small, on its ground. As drawn it was the ground alone, and a dozen looks are pale: the roses, the lavender and the garland were gone from Settings' first row (found on January 1, after step 3 was pushed, and mended by itself).
   - A swatch has no light on it. On paper it has no shadow either, as the small page it replaces had none.
   - **The running line over the reader's pill** ("v 7 of 38, 3 min left") stood on the fade that is gone. It stands on the pill's own card, with the pill's edge, or a verse would show on either side of its words.
   - What lies behind a page is Night sky's stars and the light of a fast on Candlelight, and the rules that let it through a page name those two alone. F and H keep two rules each: a swatch's edge on paper (it goes with the choice, step 5), and that light.

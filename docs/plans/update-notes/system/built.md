@@ -103,6 +103,8 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 | The iPhone's engine, as Ubuntu builds it (`checks/wk.mjs`): Today, Discover and the Bible's front in Dark, Light, Roses and 2026 Christmas | The print and the melting are whole in all twelve |
 | Strong contrast (`checks/odd.mjs`): the same three in Roses and Dark | Whole. The Bible's front keeps its second words quiet there, where Today's turn full: it was so before, and goes with step 5 |
 
+**Mended the same evening, in a commit of its own:** the small tiles in Settings' first row, the computer's reader and the page that sells Plus had lost their look's sign. They have it again.
+
 **Known, and not of this step**
 
 - A shadow drawn for a dark page still lies on paper under Today's "The Fast" card, the sheet's head and the reader's pill. It was so before. It is the first thing of step 5, in `build.md`.
