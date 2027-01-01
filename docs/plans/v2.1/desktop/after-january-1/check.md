@@ -23,7 +23,7 @@ Checker: a fresh chat that built none of it and mends nothing. The tree was laid
 
 New with this tree:
 
-- **a. A button over one small face.** Today's last card on the days of Abba Isaac's saying, 17 in 2027 and January 4 the first, from 768 wide on. Christ's head is whole, and the round share button lies over the face of one small Father, the last in the icon's fourth row (about 8 px there). On the live website the button lies on his robe, and it is Christ's head that is cut. `lib/today/saintFaces.ts`, `components/today/SpeakerBand.tsx`.
+- **a. A button over one small face.** Today's last card on the days of Abba Isaac's saying, 17 in 2027 and January 4 the first, from 768 wide on. Christ's head is whole, and the round share button lies over the face of one small Father, the last in the icon's fourth row (about 8 px there). On the live website the button lies on his robe, and it is Christ's head that is cut: `walks/button-over-a-face.jpg`. `lib/today/saintFaces.ts`, `components/today/SpeakerBand.tsx`.
 - **b. Five minutes of one night in the Chatham Islands.** On the one night a year when their clocks go back (next: April 3 to 4, 2027), what comes between 22:00 and 22:05 is not told at seven. The bell has it. `lib/push/schedule.ts`, `NIGHT_MAX_HOURS`.
 - **c. One verse in Compare.** At Numbers 12:5 the Portuguese row says that the verse has no place in this edition's numbering yet; the live website shows it there. The reader has it as before. `data/bibles/maps/pt-almeida-1911.json`. Its maker knows.
 - In 61 verses of that Bible, where words were joined or divided, a reader's older highlight may sit one word off, as its maker wrote.
