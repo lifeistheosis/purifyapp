@@ -1,0 +1,1230 @@
+diff --git a/app/globals.css b/app/globals.css
+index 3bbf418c2..3fd0fec9a 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -13631,56 +13631,6 @@ html[data-reading-mode="parchment"] .name-color-jordan:not(.dark-island *) { bac
+  animation: none;
+ }
+ 
+-/* ── The streak's flame (components/streak, 2026-10-02) ───────────────────
+-   Red, by the owner's word. The tongue flickers on the large flames only,
+-   the flame pulses while an unkept day runs into the evening, and a held
+-   day's ember relights in the "We got you this time" sheet. Transform and
+-   opacity only, so each runs on the compositor; the pulse never animates a
+-   filter. Under the motion switch like everything else. */
+-@keyframes streak-flicker {
+- 0%, 100% { transform: scale(1, 1) translateY(0); }
+- 30% { transform: scale(0.96, 1.05) translateY(-0.5px); }
+- 55% { transform: scale(1.04, 0.96) translateY(0.4px); }
+- 80% { transform: scale(0.98, 1.03) translateY(-0.2px); }
+-}
+-.streak-flicker {
+- transform-box: fill-box;
+- transform-origin: 50% 90%;
+- animation: streak-flicker 1.7s ease-in-out infinite;
+-}
+-@keyframes streak-pulse {
+- 0%, 100% { transform: scale(1); }
+- 50% { transform: scale(1.1); }
+-}
+-.streak-pulse {
+- transform-origin: 50% 75%;
+- animation: streak-pulse 1.4s ease-in-out infinite;
+-}
+-@keyframes streak-relight {
+- 0% { opacity: 0.35; transform: scale(0.7); }
+- 45% { opacity: 1; transform: scale(1.14); }
+- 70% { transform: scale(0.96); }
+- 100% { opacity: 1; transform: scale(1); }
+-}
+-.streak-relight {
+- transform-origin: 50% 85%;
+- animation: streak-relight 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+-}
+-@keyframes streak-glow-in {
+- from { opacity: 0; transform: scale(0.6); }
+- to { opacity: 1; transform: scale(1); }
+-}
+-.streak-glow-in {
+- animation: streak-glow-in 1.1s ease-out 0.45s both;
+-}
+-
+-:where([data-motion="reduce"]) .streak-flicker,
+-:where([data-motion="reduce"]) .streak-pulse,
+-:where([data-motion="reduce"]) .streak-relight,
+-:where([data-motion="reduce"]) .streak-glow-in {
+- animation: none;
+-}
+-
+ /* ── The prayer rope (components/streak/PrayerRope.tsx, 1.8) ─────────────
+    The streak on Today as the owner's pick B of round 5: a knot a day, the
+    days kept filled, today's knot told by its size once it is kept, with no
+diff --git a/app/system-pieces.css b/app/system-pieces.css
+index 4d30a6c31..126fc59a3 100644
+--- a/app/system-pieces.css
++++ b/app/system-pieces.css
+@@ -43,6 +43,17 @@ html .theme-island.theme-island {
+  }
+ }
+ 
++/* A sheet: the card's color. In the three grey looks the page's own, with a fine line along its top (his word, January 1: "I kinda
++   liked the darker contrast"). */
++:root {
++ --panel: var(--card);
++ --panel-edge: transparent;
++}
++html:not([data-look]):is(:not([data-reading-mode]), [data-reading-mode="black"], [data-reading-mode="candlelight"]) {
++ --panel: var(--page);
++ --panel-edge: var(--line);
++}
++
+ /* The flame keeps its own red in the three grey looks, where Today stays as it is. */
+ html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) {
+  --color-streak: var(--red);
+diff --git a/components/streak/LivingFlame.tsx b/components/streak/LivingFlame.tsx
+new file mode 100644
+index 000000000..cec866092
+--- /dev/null
++++ b/components/streak/LivingFlame.tsx
+@@ -0,0 +1,149 @@
++"use client";
++
++import { useId, type CSSProperties, type ReactNode } from "react";
++
++import { cn } from "@/lib/cn";
++import { FLAMES, PENDING_STOPS, fromFoot } from "@/lib/streak/flames";
++import type { TierLevel } from "@/lib/streak/tiers";
++import { Gradient } from "./StreakFlame";
++
++import "./flame.css";
++
++/**
++ * How a flame burns (flame.css):
++ *
++ *   rest  kept: it burns quietly
++ *   day   not kept yet: a small fire waits in the shape it had, and burns quietly
++ *   low   the evening, not kept yet: that fire is going out, and reaches up for its shape
++ *   kept  the moment the day is kept: it leaps into its shape, once, and is at rest
++ *   gone  the same moment, for a flame that has just grown: the old one sinks, and the new one leaps in its place
++ */
++export type Fire = "rest" | "day" | "low" | "kept" | "gone";
++
++/** Under this height a flame is one picture that moves as a whole; from here up it bends. */
++const BENDS_FROM = 40;
++
++/** Where each part is cut, on the box's own 40 points: never at the tip of a side tongue, where a joint would show. */
++const CUTS = { out: [30, 22.5, 15.5, 8.5], mid: [29, 21], heart: [28, 21] } as const;
++
++type Part = { name: keyof typeof CUTS; d: string; paint: string; transform?: string };
++
++const css = (o: Record<string, string | number>) => o as CSSProperties;
++
++/**
++ * One part of the flame, cut in bands from its foot to its tip. Each band is the same picture seen through a window, and
++ * hangs on the band under it, so that each leans a little and the whole bends. They are elements of their own because the
++ * graphics chip moves an element, and not a path inside a picture: on an iPhone such a path is painted again for every frame.
++ * Every window stands on whole points, or the browser rounds each its own way and the edge steps at the joints; and it
++ * reaches one point down over the band under it, so that no line shows between them.
++ */
++function Bands({ part, h, defs }: { part: Part; h: number; defs: ReactNode }) {
++  const u = h / 40;
++  const w = Math.round(h * 0.8);
++  const room = Math.ceil(h * 0.16);
++  const at = [h + room, ...CUTS[part.name].map((c) => Math.round(c * u)), -room];
++  const last = at.length - 2;
++  let out: ReactNode = null;
++  for (let i = last; i >= 0; i--) {
++    const top = at[i + 1];
++    const tall = at[i] - top + (i ? 1 : 0);
++    out = (
++      <i className={i ? "fl-bend" : undefined} style={i ? css({ "--i": i, transformOrigin: `50% ${at[i]}px` }) : undefined}>
++        <svg
++          aria-hidden
++          focusable="false"
++          className={i === last ? "fl-tip" : undefined}
++          width={w + 2 * room}
++          height={tall}
++          viewBox={[16 - (w / 2 + room) / u, top / u, (w + 2 * room) / u, tall / u].map((n) => +n.toFixed(3)).join(" ")}
++          style={{ left: -room, top }}
++        >
++          {i ? null : defs}
++          <path d={part.d} fill={`url(#${part.paint})`} transform={part.transform} />
++        </svg>
++        {out}
++      </i>
++    );
++  }
++  return <i className={`fl-${part.name}`}>{out}</i>;
++}
++
++/** The streak's flame, moving. The one that stands still is StreakFlame. */
++export function LivingFlame({
++  size,
++  fire,
++  tier = 1,
++  nth = 0,
++  breaths,
++  from,
++  className,
++}: {
++  /** Height in px; the width follows the flame's 4:5 shape. */
++  size: number;
++  fire: Fire;
++  tier?: TierLevel;
++  /** Its place in a row of candles: each moves a moment after the one before. */
++  nth?: number;
++  /** How often a fire that is going out asks, before it stands low and still (0: still at once). Not given: for as long as it is seen. */
++  breaths?: number;
++  /** A flame that has just grown comes from here, in px beside its own place, as the old one is `gone`. */
++  from?: number;
++  className?: string;
++}) {
++  const id = useId().replace(/:/g, "");
++  const flame = FLAMES[tier] ?? FLAMES[1];
++  const { mid, core } = flame;
++  const bends = size >= BENDS_FROM;
++  const parts: (Part & { stops: typeof flame.outerStops })[] = [
++    { name: "out", d: flame.outer, paint: `fo${id}`, stops: flame.outerStops },
++    ...(mid ? [{ name: "mid" as const, d: flame.outer, paint: `fm${id}`, stops: mid.stops, transform: fromFoot(mid.scale) }] : []),
++    { name: "heart", d: core.d, paint: `fh${id}`, stops: core.stops, transform: core.scale ? fromFoot(core.scale, core.footY) : undefined },
++  ];
++  const width = Math.round(size * 0.8);
++  return (
++    <span
++      aria-hidden
++      data-fire={fire}
++      data-new={from === undefined ? undefined : ""}
++      className={cn("fl", className)}
++      style={css({
++        width,
++        height: size,
++        "--k": nth,
++        ...(breaths === undefined ? null : { "--breaths": breaths }),
++        ...(from === undefined ? null : { "--from": `${from}px` }),
++      })}
++    >
++      {/* The shape it has when it is kept, unlit. */}
++      <svg focusable="false" className="fl-shape" width={width} height={size} viewBox="0 0 32 40">
++        <defs>
++          <Gradient id={`fs${id}`} stops={PENDING_STOPS} />
++        </defs>
++        <path
++          d={flame.outer}
++          style={{ fill: `var(--flame-unlit, url(#fs${id}))` }}
++          stroke="var(--color-streak)"
++          strokeOpacity={0.75}
++          strokeWidth={bends ? 1.3 : Math.max(1.6, (1.6 * 22) / size)}
++          strokeLinejoin="round"
++        />
++      </svg>
++      <span className="fl-fire">
++        {bends ? (
++          parts.map((p) => <Bands key={p.name} part={p} h={size} defs={<defs><Gradient id={p.paint} stops={p.stops} /></defs>} />)
++        ) : (
++          <svg focusable="false" width={width} height={size} viewBox="0 0 32 40">
++            <defs>
++              {parts.map((p) => (
++                <Gradient key={p.name} id={p.paint} stops={p.stops} />
++              ))}
++            </defs>
++            {parts.map((p) => (
++              <path key={p.name} d={p.d} fill={`url(#${p.paint})`} transform={p.transform} />
++            ))}
++          </svg>
++        )}
++      </span>
++    </span>
++  );
++}
+diff --git a/components/streak/StreakCard.tsx b/components/streak/StreakCard.tsx
+index dc3a560f2..e628b8f2e 100644
+--- a/components/streak/StreakCard.tsx
++++ b/components/streak/StreakCard.tsx
+@@ -6,6 +6,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { cn } from "@/lib/cn";
+ import { tierLevel } from "@/lib/streak/tiers";
+ import { useStreak } from "@/lib/streak/useStreak";
++import { LivingFlame } from "./LivingFlame";
+ import { StreakFlame } from "./StreakFlame";
+ import { StreakSheet } from "./StreakSheet";
+ import { WeekStrip } from "./WeekStrip";
+@@ -50,8 +51,12 @@ export function StreakCard({ className, layout = "stack" }: { className?: string
+           layout === "row" && "lg:w-auto lg:shrink-0",
+         )}
+       >
+-        <span className={cn("inline-flex shrink-0", view.atRisk && "streak-pulse", state === "out" && "text-paper")}>
+-          <StreakFlame size={46} state={state} tier={tierLevel(view.current)} />
++        <span className={cn("inline-flex shrink-0", state === "out" && "text-paper")}>
++          {view.atRisk ? (
++            <LivingFlame size={46} tier={tierLevel(view.current)} fire="low" breaths={3} />
++          ) : (
++            <StreakFlame size={46} state={state} tier={tierLevel(view.current)} />
++          )}
+         </span>
+         <span className="min-w-0">
+           <span
+diff --git a/components/streak/StreakFlame.tsx b/components/streak/StreakFlame.tsx
+index fda4b6fbd..55ec180e9 100644
+--- a/components/streak/StreakFlame.tsx
++++ b/components/streak/StreakFlame.tsx
+@@ -12,7 +12,7 @@ import type { TierLevel } from "@/lib/streak/tiers";
+  *
+  *   lit      a day kept, and the streak itself
+  *   ember    a day a save covered: the fire held, banked low
+- *   pending  today, not kept yet: the flame unlit, dark red, waiting
++ *   pending  today, not kept yet: its shape unlit, and a small fire waiting in it
+  *   out      nothing to keep yet, or a day missed: a grey flame
+  *
+  * From 1.7.1 a streak grows through five flames (lib/streak/tiers.ts), each
+@@ -21,69 +21,17 @@ import type { TierLevel } from "@/lib/streak/tiers";
+  * a place that names no tier looks as it did. An unlit or grey flame keeps
+  * its tier's outline, so the reader sees the shape of the flame they carry.
+  *
++ * This one stands still: in a list, in the week. The one that moves is
++ * LivingFlame.tsx.
++ *
+  * Each instance mints its own gradient ids. A shared id breaks when the
+  * first copy sits in a hidden subtree (the phone pill's star did exactly
+  * that, 2026-10-02).
+  */
+ export type FlameState = "lit" | "ember" | "pending" | "out";
+ 
+-/**
+- * A large flame with its glow, in a box as big as the glow.
+- *
+- * The glow used to hang outside the flame's own box (`absolute inset-[-40%]`),
+- * which is fine on a page and wrong in a sheet: a sheet's body scrolls, a
+- * scrolling box clips what hangs outside it, and the flame sits at the very
+- * top of that body. So a kept streak opened with a hard line across the top
+- * of its glow, and the evening pulse, which grows the flame by a tenth,
+- * pushed the tip itself under that line (the owner, 2026-10-05: "the flame
+- * ... it's kind of cut off at the top"). A grey flame has no glow and stands
+- * still, which is why the sheet looked right with no streak.
+- *
+- * Here the glow is inside the box and fades to nothing at its edge
+- * (`closest-side`), so there is nothing left over to clip, and the room
+- * around the flame also holds its movement: the pulse (a tenth) and the
+- * relight (a seventh). The room under the flame is handed back with a
+- * negative margin, so what follows sits as close as it always did.
+- */
+-export function FlameStage({
+-  size,
+-  glow,
+-  strength = 0.32,
+-  glowClassName,
+-  children,
+-}: {
+-  /** The flame's height in px, the same number StreakFlame is given. */
+-  size: number;
+-  /** Whether the glow shows: a kept streak has one, an unlit flame does not. */
+-  glow: boolean;
+-  /** The glow's opacity at its centre. */
+-  strength?: number;
+-  /** An entrance for the glow (`streak-glow-in`). */
+-  glowClassName?: string;
+-  children: React.ReactNode;
+-}) {
+-  const room = Math.round(size * 0.24);
+-  const side = size + room * 2;
+-  return (
+-    <div
+-      className="relative grid shrink-0 place-items-center"
+-      style={{ width: side, height: side, marginBottom: -room }}
+-    >
+-      {glow ? (
+-        <span
+-          aria-hidden
+-          className={cn("pointer-events-none absolute inset-0 rounded-full", glowClassName)}
+-          style={{
+-            background: `radial-gradient(circle closest-side, rgb(255 90 79 / ${strength}), transparent)`,
+-          }}
+-        />
+-      ) : null}
+-      {children}
+-    </div>
+-  );
+-}
+-
+-function Gradient({ id, stops }: { id: string; stops: Stops }) {
++/** A flame's colors, top to bottom. */
++export function Gradient({ id, stops }: { id: string; stops: Stops }) {
+   return (
+     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+       {stops.map(([offset, color]) => (
+@@ -97,7 +45,6 @@ export function StreakFlame({
+   size = 24,
+   state = "lit",
+   tier = 1,
+-  flicker = false,
+   className,
+ }: {
+   /** Height in px; the width follows the flame's 4:5 shape. */
+@@ -105,8 +52,6 @@ export function StreakFlame({
+   state?: FlameState;
+   /** Which of the five flames (lib/streak/tiers.ts). The first when not given. */
+   tier?: TierLevel;
+-  /** The tongue moves, under the motion switch. For the large flames only. */
+-  flicker?: boolean;
+   className?: string;
+ }) {
+   const id = useId().replace(/:/g, "");
+@@ -145,18 +90,31 @@ export function StreakFlame({
+         className={cn("shrink-0 overflow-visible", className)}
+       >
+         <defs>
+-          <Gradient id={outer} stops={PENDING_STOPS} />
++          <Gradient id={`sp${id}`} stops={PENDING_STOPS} />
++          <Gradient id={outer} stops={paint.outerStops} />
++          {paint.mid ? <Gradient id={mid} stops={paint.mid.stops} /> : null}
++          <Gradient id={inner} stops={paint.core.stops} />
+         </defs>
+         {/* A light look lays it pale (--flame-*, app/system-pieces.css): in this dark red it read there as a black drop. */}
+         <path
+           d={paint.outer}
+-          fill={`url(#${outer})`}
+-          style={{ fill: `var(--flame-unlit, url(#${outer}))` }}
++          fill={`url(#sp${id})`}
++          style={{ fill: `var(--flame-unlit, url(#sp${id}))` }}
+           stroke="var(--color-streak)"
+           strokeOpacity={0.75}
+           strokeWidth={stroke}
+           strokeLinejoin="round"
+         />
++        {/* The small fire that waits in it, as LivingFlame's at rest by day (flame.css). */}
++        <g transform="translate(16 38.8) scale(0.6 0.56) translate(-16 -38.8)">
++          <path d={paint.outer} fill={`url(#${outer})`} />
++          {paint.mid ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(paint.mid.scale)} /> : null}
++          <path
++            d={paint.core.d}
++            fill={`url(#${inner})`}
++            transform={paint.core.scale ? fromFoot(paint.core.scale, paint.core.footY) : undefined}
++          />
++        </g>
+       </svg>
+     );
+   }
+@@ -180,17 +138,14 @@ export function StreakFlame({
+         <Gradient id={inner} stops={ember ? EMBER.coreStops : core.stops} />
+       </defs>
+       <path d={paint.outer} fill={`url(#${outer})`} style={ember ? { fill: `var(--flame-held, url(#${outer}))` } : undefined} />
+-      {/* The fire inside moves together: the brighter flame and the heart. */}
+-      <g className={flicker && !ember ? "streak-flicker" : undefined}>
+-        {layer ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(layer.scale)} /> : null}
+-        <path
+-          d={core.d}
+-          fill={`url(#${inner})`}
+-          style={ember ? { fill: `var(--flame-held-heart, url(#${inner}))` } : undefined}
+-          opacity={ember ? 0.7 : 1}
+-          transform={core.scale ? fromFoot(core.scale, core.footY) : undefined}
+-        />
+-      </g>
++      {layer ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(layer.scale)} /> : null}
++      <path
++        d={core.d}
++        fill={`url(#${inner})`}
++        style={ember ? { fill: `var(--flame-held-heart, url(#${inner}))` } : undefined}
++        opacity={ember ? 0.7 : 1}
++        transform={core.scale ? fromFoot(core.scale, core.footY) : undefined}
++      />
+     </svg>
+   );
+ }
+diff --git a/components/streak/StreakSavedHost.tsx b/components/streak/StreakSavedHost.tsx
+index 7db6f6365..0a746e7c4 100644
+--- a/components/streak/StreakSavedHost.tsx
++++ b/components/streak/StreakSavedHost.tsx
+@@ -14,7 +14,7 @@ import { launchCoverUp } from "@/lib/whatsNew/tourDom";
+ import { getTourState } from "@/lib/whatsNew/tourStore";
+ import { tierLevel } from "@/lib/streak/tiers";
+ import { acknowledgeSave, useStreak } from "@/lib/streak/useStreak";
+-import { FlameStage, StreakFlame } from "./StreakFlame";
++import { LivingFlame } from "./LivingFlame";
+ 
+ /**
+  * "It's okay. We got you this time." The one moment a hidden save shows
+@@ -82,13 +82,10 @@ export function StreakSavedHost() {
+   return (
+     <Sheet open={open} onClose={close} title={t("streak.title")} desktop openFull>
+       <div className="flex flex-col items-center pb-1 pt-2 text-center">
+-        {/* The relight grows the flame by a seventh on its way up: the stage
+-            holds that and the glow inside its own box (FlameStage). */}
+-        <FlameStage size={96} glow strength={0.38} glowClassName="streak-glow-in">
+-          <span className="streak-relight relative inline-flex">
+-            <StreakFlame size={96} state="lit" tier={tierLevel(view.current)} flicker />
+-          </span>
+-        </FlameStage>
++        {/* It leaps back to life, once, after the sheet has risen. The room over it is for the leap. */}
++        <span className="inline-flex pt-7 [--wait:0.45s]">
++          <LivingFlame size={96} tier={tierLevel(view.current)} fire="kept" />
++        </span>
+         <p className="relative mt-5 font-serif text-title-sm leading-tight text-paper">{t("streak.savedTitle")}</p>
+         <p className="relative mt-2 font-sans text-ui text-paper/75">{tn("streak.savedBody", view.current)}</p>
+         <button
+diff --git a/components/streak/StreakSheet.tsx b/components/streak/StreakSheet.tsx
+index 65c2e7336..9a22a867d 100644
+--- a/components/streak/StreakSheet.tsx
++++ b/components/streak/StreakSheet.tsx
+@@ -2,6 +2,7 @@
+ 
+ import Link from "next/link";
+ import { useRouter } from "next/navigation";
++import { useEffect, useState, type ReactNode } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { useKeptToday } from "@/components/today/PrayNowCard";
+@@ -9,16 +10,18 @@ import { Check } from "@/components/ui/icons/Check";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { readLastRead } from "@/lib/bible/lastRead";
+ import { useChurchDay } from "@/lib/calendar/useChurchDay";
+-import { cn } from "@/lib/cn";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { READINGS_RULE, dayWalk, hrefOf, leadsOn, goToReading, startReadingsFlow } from "@/lib/readings/flow";
+-import { FLAME_STEPS, flameOf, nextStep } from "@/lib/streak/steps";
++import { momentDue, momentSeen } from "@/lib/streak/moment";
++import { FLAME_STEPS, flameOf, nextStep, type Flame } from "@/lib/streak/steps";
+ import { useStreak, type StreakView } from "@/lib/streak/useStreak";
+ import { firstReadings, ymdOf } from "@/lib/today/firstScreen";
+ import { NEW_WORDS } from "@/lib/today/newWords";
+ import { OPEN_STORY, storyOf, useStoryRead } from "@/lib/today/stories";
+-import { StreakFlame, type FlameState } from "./StreakFlame";
++import { useReducedMotion } from "@/lib/ui/motion";
++import { LivingFlame, type Fire } from "./LivingFlame";
++import { StreakFlame } from "./StreakFlame";
+ import { WeekStrip } from "./WeekStrip";
+ 
+ import "./streak-sheet.css";
+@@ -38,23 +41,88 @@ export function keepDayLinks(): { pray: string; read: string } {
+   };
+ }
+ 
+-/** The flame, or as many candles as the streak carries, and the count. */
+-export function StreakHero({ view, size = 84 }: { view: StreakView; size?: number }) {
++/** How much smaller two candles stand than one flame, and the middle one of three. */
++const SIDE = 0.7;
++const MIDDLE = 0.86;
++/** From how far beside its place each of a row parts, of the flame's height: two from the one before them, three from the two. */
++const PARTS: Record<Flame["lights"], readonly number[]> = { 1: [0], 2: [0.29, -0.29], 3: [0.36, 0, -0.36] };
++
++/** The flame, or as many candles as the streak carries. */
++function Lights({ flame, size, fire, grew = false }: { flame: Flame; size: number; fire: Fire; grew?: boolean }) {
++  const { lights } = flame;
++  return (
++    <span className="streak-lights">
++      {Array.from({ length: lights }, (_, i) => (
++        <LivingFlame
++          key={`${flame.id}${i}`}
++          nth={i}
++          size={lights === 1 ? size : Math.round(size * (lights === 3 && i === 1 ? MIDDLE : SIDE))}
++          tier={flame.flame}
++          fire={fire}
++          from={grew ? Math.round(size * PARTS[lights][i]) : undefined}
++        />
++      ))}
++    </span>
++  );
++}
++
++/** Words that the moment changes: the old ones leave, and the new ones come in their place. */
++function Swap({ was, children }: { was?: ReactNode; children: ReactNode }) {
++  if (was === undefined) return <>{children}</>;
++  return (
++    <span className="streak-swap">
++      <span aria-hidden>{was}</span>
++      <span>{children}</span>
++    </span>
++  );
++}
++
++/** The count. In the moment only the digit that changes turns; a number that grows longer turns whole. */
++function Count({ days, was }: { days: number; was?: number }) {
++  const now = String(days);
++  const old = was ? String(was) : now;
++  if (old === now) return <p className="streak-count">{now}</p>;
++  const turn = (a: string, b: string, key?: number) => (
++    <span key={key} className="streak-turn">
++      <span>{a}</span>
++      <span>{b}</span>
++    </span>
++  );
++  return (
++    <p className="streak-count">
++      <span className="sr-only">{now}</span>
++      <span aria-hidden>{old.length === now.length ? [...now].map((d, i) => (d === old[i] ? d : turn(old[i], d, i))) : turn(old, now)}</span>
++    </p>
++  );
++}
++
++/**
++ * The flame and the count. `was` is the count before the day was kept: it is given while that moment plays, and `over` keeps
++ * the flame as the moment left it, so that nothing starts anew.
++ */
++export function StreakHero({ view, size = 84, was, over = false }: { view: StreakView; size?: number; was?: number; over?: boolean }) {
+   const { tn } = useTranslate();
+-  const state: FlameState = view.current === 0 ? "out" : view.keptToday ? "lit" : "pending";
+-  const { flame, lights } = flameOf(view.current);
++  const flame = flameOf(view.current);
++  const old = was ? flameOf(was) : flame;
++  const grew = old.id !== flame.id;
++  const fire: Fire = was !== undefined ? "kept" : view.keptToday ? "rest" : view.atRisk ? "low" : "day";
+   return (
+     <div className="flex flex-col items-center text-center">
+-      <span className={cn("streak-lights", view.atRisk && "streak-pulse", state === "out" && "text-paper")} data-lights={lights}>
+-        {Array.from({ length: lights }, (_, i) => (
+-          <StreakFlame key={i} size={lights === 1 ? size : i === 1 && lights === 3 ? Math.round(size * 0.86) : Math.round(size * 0.7)} state={state} tier={flame} flicker={state === "lit"} />
+-        ))}
++      <span className="streak-fire" style={{ height: size }}>
++        {view.current === 0 ? (
++          <StreakFlame size={size} state="out" className="text-paper" />
++        ) : (
++          <>
++            {grew && !over ? <Lights key="old" flame={old} size={size} fire="gone" /> : null}
++            <Lights key={flame.id} flame={flame} size={size} fire={fire} grew={grew} />
++          </>
++        )}
+       </span>
+       {/* A streak that has lapsed shows no zero: the grey flame, and the line under it says how to begin again (2.1, the
+           fifty, 14, his yes of 2026-12-14). */}
+       {view.current > 0 ? (
+         <>
+-          <p className="streak-count">{view.current}</p>
++          <Count days={view.current} was={over ? undefined : was} />
+           <p className="ui-text streak-days">{tn("streak.daysInARow", view.current)}</p>
+         </>
+       ) : null}
+@@ -63,21 +131,41 @@ export function StreakHero({ view, size = 84 }: { view: StreakView; size?: numbe
+ }
+ 
+ /** How near the next step is: a mark for each day where there are few of them, one line where there are many. */
+-function Nearer({ days }: { days: number }) {
++function Track({ from, to, days, fills = false }: { from: number; to: number; days: number; fills?: boolean }) {
++  const all = to - from;
++  const on = days - from;
++  return (
++    <div aria-hidden className="ui-track">
++      {all <= 20 ? (
++        Array.from({ length: all }, (_, i) => <i key={i} data-on={i < on || undefined} data-fills={(fills && i === on - 1) || undefined} />)
++      ) : (
++        <i className="streak-run" data-fills={fills || undefined}>
++          <b style={{ "--run": `${(on / all) * 100}%`, "--was": `${((on - 1) / all) * 100}%` } as React.CSSProperties} />
++        </i>
++      )}
++    </div>
++  );
++}
++
++function Nearer({ days, was }: { days: number; was?: number }) {
+   const next = nextStep(days);
++  const old = was ? nextStep(was) : null;
+   if (!next || days === 0) return null;
+-  const all = next.to - next.from;
+-  const on = days - next.from;
++  const words = (s: NonNullable<typeof next>) => NEW_WORDS.toStep(s.left, s.flame ? s.flame.the : String(s.to));
+   return (
+     <div className="streak-next">
+-      <div aria-hidden className="ui-track">
+-        {all <= 20 ? (
+-          Array.from({ length: all }, (_, i) => <i key={i} data-on={i < on || undefined} />)
+-        ) : (
+-          <i className="streak-run" style={{ "--run": `${Math.round((on / all) * 100)}%` } as React.CSSProperties} />
+-        )}
+-      </div>
+-      <p className="ui-text">{NEW_WORDS.toStep(next.left, next.flame ? next.flame.the : String(next.to))}</p>
++      {/* A step is reached: its last mark fills, and then the next step's own track comes. */}
++      {old && old.to !== next.to ? (
++        <span className="streak-swap" data-late="">
++          <Track from={old.from} to={old.to} days={days} fills />
++          <Track from={next.from} to={next.to} days={days} />
++        </span>
++      ) : (
++        <Track from={next.from} to={next.to} days={days} fills={old !== null} />
++      )}
++      <p className="ui-text">
++        <Swap was={old ? words(old) : undefined}>{words(next)}</Swap>
++      </p>
+     </div>
+   );
+ }
+@@ -178,25 +266,60 @@ export function StreakSheet({ open, onClose }: { open: boolean; onClose: () => v
+   );
+ }
+ 
++/** The sheet has risen before the moment begins; and how long it lasts (streak-sheet.css). */
++const RISES_MS = 420;
++const MOMENT_MS = 2200;
++
++/** The first time the sheet is opened after the day was kept it stands as it was, and then the day is added before the reader's eyes. */
++function useMoment(view: StreakView): "before" | "now" | "over" | null {
++  const still = useReducedMotion();
++  const [phase, setPhase] = useState<"before" | "now" | "over" | null>(() => (!still && view.keptToday && momentDue("sheet") ? "before" : null));
++  const plays = phase !== null;
++  useEffect(() => {
++    if (!plays) return;
++    momentSeen("sheet");
++    const now = window.setTimeout(() => setPhase("now"), RISES_MS);
++    const over = window.setTimeout(() => setPhase("over"), RISES_MS + MOMENT_MS);
++    return () => {
++      window.clearTimeout(now);
++      window.clearTimeout(over);
++    };
++  }, [plays]);
++  return phase;
++}
++
+ function StreakBody({ onClose }: { onClose: () => void }) {
+   const { t, locale } = useTranslate();
+   const view = useStreak();
+   const next = useNext(onClose);
++  const moment = useMoment(view);
++  // The very first day has no day before it: its flame alone catches.
++  const before = Math.max(view.current - 1, 1);
++  const seen: StreakView =
++    moment === "before"
++      ? { ...view, current: before, keptToday: false, strip: view.strip.map((d, i, all) => (i === all.length - 1 ? { ...d, state: "today" } : d)) }
++      : view;
++  const turns = moment === "now";
++  const was = turns && before !== view.current ? before : undefined;
++  const line = (kept: boolean) => t(kept ? (next ? "streak.keptShort" : "streak.keptToday") : seen.current > 0 ? "streak.notYet" : "streak.start");
++  const prayer = ruleIdForHour(new Date().getHours()) === "evening" ? NEW_WORDS.beginEvening : NEW_WORDS.beginMorning;
+   // A day a save held is named, so the reader knows why the flame still burns; how many saves there are is never said.
+   const held = view.strip.find((d) => d.state === "saved");
+   const weekday = (date: string) => new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+   return (
+-    <div className="streak-sheet">
+-      <StreakHero view={view} />
+-      <Nearer days={view.current} />
+-      <WeekStrip strip={view.strip} className="mt-6" />
++    <div className="streak-sheet" data-moment={moment ?? undefined}>
++      <StreakHero view={seen} was={turns || moment === "over" ? before : undefined} over={moment === "over"} />
++      <Nearer days={seen.current} was={was} />
++      <WeekStrip strip={seen.strip} catches={turns || moment === "over"} className="mt-6" />
+       {held ? <p className="ui-line mt-2 text-center">{t("streak.daySaved", { day: weekday(held.date) })}</p> : null}
+       {next ? (
+         <Link href={next.href} onClick={next.onClick} className="ui-full tap-press mt-5 flex w-full">
+-          {next.label}
++          {moment === "before" ? prayer : <Swap was={turns ? prayer : undefined}>{next.label}</Swap>}
+         </Link>
+       ) : null}
+-      <p className="ui-line mt-3 text-center">{t(view.keptToday ? (next ? "streak.keptShort" : "streak.keptToday") : view.current > 0 ? "streak.notYet" : "streak.start")}</p>
++      <p className="ui-line mt-3 text-center">
++        <Swap was={turns ? line(false) : undefined}>{line(seen.keptToday)}</Swap>
++      </p>
+       <Flames current={view.current} best={view.best} />
+       {view.signedIn ? null : (
+         <p className="ui-line mt-5 text-center">
+diff --git a/components/streak/TopBarStreak.tsx b/components/streak/TopBarStreak.tsx
+index d34f4f23a..b580b95bc 100644
+--- a/components/streak/TopBarStreak.tsx
++++ b/components/streak/TopBarStreak.tsx
+@@ -1,12 +1,18 @@
+ "use client";
+ 
+-import { useState } from "react";
++import { usePathname } from "next/navigation";
++import { useEffect, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { StreakFlame, type FlameState } from "@/components/streak/StreakFlame";
++import { LivingFlame } from "@/components/streak/LivingFlame";
++import { StreakFlame } from "@/components/streak/StreakFlame";
+ import { StreakSheet } from "@/components/streak/StreakSheet";
++import { todayKey } from "@/lib/rhythm/dayKey";
++import { momentDue, momentSeen } from "@/lib/streak/moment";
+ import { tierLevel } from "@/lib/streak/tiers";
+-import { useStreak } from "@/lib/streak/useStreak";
++import { useStreak, type StreakView } from "@/lib/streak/useStreak";
++import { useReducedMotion } from "@/lib/ui/motion";
++import { useOverlayOpen } from "@/lib/ui/overlay";
+ 
+ /**
+  * The streak at the top right of the one bar, beside the Premium pill (2.0;
+@@ -23,14 +29,23 @@ import { useStreak } from "@/lib/streak/useStreak";
+  * sheet it opens says how to begin again). Until the streak is read it holds its
+  * room where the device keeps a kept day (data-kept, set before the first
+  * paint by lib/streak/streakPrepaint.ts), so the title beside it never moves.
++ *
++ * It moves at two moments, and else it stands still. The day is kept: it leaps
++ * once, when the reader is back from the prayer and can see it. The evening,
++ * and the day is not kept: on Today it asks three times, and then stands low.
+  */
+ export function TopBarStreak() {
+   const { t, tn } = useTranslate();
+   const view = useStreak();
++  const moment = useBarMoment(view);
++  const today = usePathname() === "/";
+   const [open, setOpen] = useState(false);
+   if (!view.ready) return <span aria-hidden data-bar-streak-hold="" className="hidden h-11 w-[52px] [html[data-kept]_&]:inline-block" />;
+   if (view.best === 0 && !view.keptToday) return null;
+-  const state: FlameState = view.keptToday ? "lit" : view.current > 0 ? "pending" : "out";
++  const waits = moment === "before";
++  const state = view.keptToday && !waits ? "lit" : view.current > 0 ? "pending" : "out";
++  const days = waits ? view.current - 1 : view.current;
++  const tier = tierLevel(Math.max(days, 1));
+   return (
+     <>
+       <button
+@@ -41,10 +56,44 @@ export function TopBarStreak() {
+         data-bar-streak={state}
+         className="tap-press inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-1.5 font-sans text-ui font-semibold tabular-nums"
+       >
+-        <StreakFlame size={20} state={state} tier={tierLevel(view.current)} />
+-        {view.current > 0 ? <span className={view.keptToday ? "text-paper" : "text-paper/75"}>{view.current}</span> : null}
++        {state === "out" ? (
++          <StreakFlame size={20} state="out" />
++        ) : moment === null && !view.atRisk ? (
++          <StreakFlame size={20} state={state} tier={tier} />
++        ) : (
++          <LivingFlame size={20} tier={tier} fire={waits ? "day" : moment ? "kept" : "low"} breaths={today ? 3 : 0} />
++        )}
++        {days > 0 ? <span className={state === "lit" ? "text-paper" : "text-paper/75"}>{days}</span> : null}
+       </button>
+       <StreakSheet open={open} onClose={() => setOpen(false)} />
+     </>
+   );
+ }
++
++/** The reader is back, and the page has come to rest, before the flame leaps; and how long that takes (flame.css). */
++const BACK_MS = 350;
++const LEAP_MS = 1500;
++
++/** The moment the day is kept, in the bar: as it was while something lies over it, then the leap, once. */
++function useBarMoment(view: StreakView): "before" | "now" | null {
++  const still = useReducedMotion();
++  const covered = useOverlayOpen();
++  const [leapt, setLeapt] = useState<{ day: string; over: boolean } | null>(null);
++  const now = leapt?.day === todayKey() ? leapt : null;
++  const due = view.ready && view.keptToday && !still && now === null && momentDue("bar");
++  const leaps = now !== null && !now.over;
++  useEffect(() => {
++    if (!due || covered) return;
++    const timer = window.setTimeout(() => {
++      momentSeen("bar");
++      setLeapt({ day: todayKey(), over: false });
++    }, BACK_MS);
++    return () => window.clearTimeout(timer);
++  }, [due, covered]);
++  useEffect(() => {
++    if (!leaps) return;
++    const timer = window.setTimeout(() => setLeapt((l) => (l ? { ...l, over: true } : l)), LEAP_MS);
++    return () => window.clearTimeout(timer);
++  }, [leaps]);
++  return due ? "before" : leaps ? "now" : null;
++}
+diff --git a/components/streak/WeekStrip.tsx b/components/streak/WeekStrip.tsx
+index f7f70859c..dbf7ed9ee 100644
+--- a/components/streak/WeekStrip.tsx
++++ b/components/streak/WeekStrip.tsx
+@@ -3,6 +3,7 @@
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { cn } from "@/lib/cn";
+ import type { StripDay } from "@/lib/streak/compute";
++import { LivingFlame } from "./LivingFlame";
+ import { StreakFlame, type FlameState } from "./StreakFlame";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ 
+@@ -24,9 +25,10 @@ const LABEL: Record<Exclude<StripDay["state"], "missed">, string> = {
+ /**
+  * The last seven days under the flame: a lit flame for a day kept, an ember
+  * for a day a save held, an empty outline for a day not kept, and today's
+- * dashed outline until it is kept.
++ * own shape with a small fire in it until it is kept. `catches`: today's flame
++ * leaps into it, in the moment the day is kept (StreakSheet.tsx).
+  */
+-export function WeekStrip({ strip, className }: { strip: StripDay[]; className?: string }) {
++export function WeekStrip({ strip, catches = false, className }: { strip: StripDay[]; catches?: boolean; className?: string }) {
+   const { t, locale } = useTranslate();
+   if (strip.length === 0) return null;
+   const weekday = (date: string) => {
+@@ -60,7 +62,7 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
+               {weekday(d.date)}
+             </span>
+             <span aria-hidden className={cn("flex h-7 items-end", d.state === "missed" && "text-paper")}>
+-              <StreakFlame size={d.state === "kept" ? 24 : 22} state={FLAME[d.state]} />
++              {last && catches ? <LivingFlame size={24} fire="kept" /> : <StreakFlame size={d.state === "kept" ? 24 : 22} state={FLAME[d.state]} />}
+             </span>
+           </li>
+         );
+diff --git a/components/streak/flame.css b/components/streak/flame.css
+new file mode 100644
+index 000000000..1ccfa39e8
+--- /dev/null
++++ b/components/streak/flame.css
+@@ -0,0 +1,174 @@
++/* The streak's flame, moving: components/streak/LivingFlame.tsx. Only place, size, lean and opacity change, each on an element of
++   its own, so the graphics chip does all of it. It stands still under the motion switch, and there is nothing behind it. */
++.fl {
++ position: relative;
++ display: inline-block;
++ flex: none;
++}
++.fl-fire,
++.fl-fire i {
++ position: absolute;
++ inset: 0;
++ display: block;
++}
++.fl svg {
++ position: absolute;
++ display: block;
++ max-width: none;
++ overflow: hidden;
++}
++.fl > .fl-shape,
++.fl-fire > svg {
++ inset: 0;
++ overflow: visible;
++}
++.fl-shape {
++ opacity: 0;
++ transform-origin: 50% 70%;
++}
++.fl-fire,
++.fl-fire > i {
++ transform-origin: 50% 97%;
++}
++
++/* At rest. Each band leans a moment after the one under it, so the movement runs up from the foot to the tip, and no two leans are
++   alike. Now and then the heart swells and the tip reaches up after it. One round is long on purpose: each time one ends, the page
++   is woken. */
++@keyframes fl-bend {
++ 0%, 100% { transform: skewX(calc(var(--lean) * -1deg)); }
++ 17% { transform: skewX(calc(var(--lean) * 0.8deg)); }
++ 33% { transform: skewX(calc(var(--lean) * -0.6deg)); }
++ 50% { transform: skewX(calc(var(--lean) * 1deg)); }
++ 66% { transform: skewX(calc(var(--lean) * -0.85deg)); }
++ 84% { transform: skewX(calc(var(--lean) * 0.65deg)); }
++}
++@keyframes fl-swell {
++ 0%, 100% { transform: scale(calc(1 + var(--swell) * 0.4), calc(1 - var(--swell))); }
++ 19% { transform: scale(calc(1 - var(--swell) * 0.4), calc(1 + var(--swell))); }
++ 36% { transform: scale(calc(1 + var(--swell) * 0.2), calc(1 - var(--swell) * 0.5)); }
++ 52% { transform: scale(calc(1 - var(--swell) * 0.3), calc(1 + var(--swell) * 0.7)); }
++ 70% { transform: scale(calc(1 + var(--swell) * 0.4), calc(1 - var(--swell))); }
++ 86% { transform: scale(calc(1 - var(--swell) * 0.2), calc(1 + var(--swell) * 0.5)); }
++}
++@keyframes fl-reach {
++ 0%, 64%, 100% { transform: none; }
++ 73% { transform: scaleY(1.3); }
++ 82% { transform: scaleY(0.93); }
++ 91% { transform: scaleY(1.04); }
++}
++.fl-out {
++ --lean: 2; --swell: 0.022; --beat: 1.2s; --lag: 0.26s; --first: 0s;
++}
++.fl-mid {
++ --lean: 2.4; --swell: 0.035; --beat: 1.05s; --lag: 0.22s; --first: -0.1s;
++}
++.fl-heart {
++ --lean: 2.7; --swell: 0.05; --beat: 0.9s; --lag: 0.2s; --first: -0.2s;
++}
++.fl-bend {
++ animation: fl-bend calc(var(--beat) * 6) ease-in-out calc(var(--k) * -1.13s - 9s + var(--i) * var(--lag)) infinite;
++}
++.fl-fire > i {
++ animation: fl-swell calc(var(--beat) * 8) ease-in-out calc(var(--k) * -0.71s) infinite;
++}
++.fl-tip {
++ transform-origin: 50% calc(100% - 1px);
++ animation: fl-reach 4.7s ease-in-out calc(var(--k) * -1.9s + var(--first)) infinite;
++}
++
++/* Not kept yet: a small fire waits in the shape it had, and burns as quietly as the whole one. */
++.fl:is([data-fire="day"], [data-fire="low"]) > .fl-shape {
++ opacity: 1;
++}
++.fl[data-fire="day"] > .fl-fire {
++ transform: scale(0.6, 0.56);
++}
++
++/* Going out. It sinks, sinks again, and reaches up for its shape. */
++@keyframes fl-low {
++ 0%, 100% { transform: scale(0.5, 0.46) skewX(0deg); opacity: 1; }
++ 8% { transform: scale(0.47, 0.5) skewX(-2deg); }
++ 16% { transform: scale(0.49, 0.41) skewX(2.4deg); opacity: 0.95; }
++ 24% { transform: scale(0.47, 0.45) skewX(-1.6deg); opacity: 1; }
++ 36% { transform: scale(0.44, 0.35) skewX(3deg); opacity: 0.88; }
++ 43% { transform: scale(0.44, 0.38) skewX(-2deg); opacity: 0.92; }
++ 54% { transform: scale(0.4, 0.28) skewX(2deg); opacity: 0.8; }
++ 61% { transform: scale(0.4, 0.27) skewX(-1deg); opacity: 0.8; }
++ 73% { transform: scale(0.43, 0.7) skewX(-1.5deg); opacity: 1; }
++ 81% { transform: scale(0.52, 0.47) skewX(2.2deg); }
++ 90% { transform: scale(0.47, 0.53) skewX(-1.4deg); }
++}
++.fl[data-fire="low"] > .fl-fire {
++ transform: scale(0.5, 0.46);
++ animation: fl-low 4.6s ease-in-out calc(var(--k) * -1.3s) var(--breaths, infinite) both;
++}
++
++/* Kept. It gathers, leaps over its own shape, which opens and is gone, and settles. Once. The heart follows a moment later.
++   --wait holds it back where something else comes first. */
++@keyframes fl-leap {
++ 0% { transform: scale(0.6, 0.56); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
++ 16% { transform: scale(0.68, 0.3); animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1); }
++ 42% { transform: scale(0.92, 1.28); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
++ 58% { transform: scale(1.08, 0.91); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
++ 73% { transform: scale(0.97, 1.07); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
++ 87% { transform: scale(1.015, 0.98); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
++ 100% { transform: none; }
++}
++@keyframes fl-heart-leap {
++ 0%, 22%, 100% { transform: none; }
++ 48% { transform: scale(1.2, 1.3); }
++ 66% { transform: scale(0.94, 0.9); }
++ 82% { transform: scale(1.03, 1.05); }
++}
++@keyframes fl-open {
++ from { opacity: 1; transform: none; }
++ to { opacity: 0; transform: scale(1.24); }
++}
++.fl {
++ --at: calc(var(--wait, 0s) + var(--k) * 0.16s);
++}
++.fl[data-fire="gone"] {
++ --at: var(--wait, 0s);
++}
++.fl:is([data-fire="kept"], [data-fire="gone"]) > .fl-shape {
++ animation: fl-open 0.38s cubic-bezier(0.2, 0.7, 0.4, 1) calc(var(--at) + 0.26s) both;
++}
++.fl[data-fire="kept"] > .fl-fire {
++ animation: fl-leap 1.3s linear var(--at) both;
++}
++.fl[data-fire="kept"] .fl-heart > i {
++ transform-origin: 50% 97%;
++ animation: fl-heart-leap 1.3s ease-in-out var(--at);
++}
++
++/* A flame that has just grown: the old one sinks, and where it sank the new one leaps. Candles part from the middle. */
++@keyframes fl-sink {
++ from { transform: scale(0.6, 0.56); opacity: 1; }
++ 80% { opacity: 1; }
++ to { transform: scale(0.68, 0.3); opacity: 0; }
++}
++@keyframes fl-come {
++ from { opacity: 0; }
++}
++@keyframes fl-part {
++ from { transform: translateX(var(--from)); }
++}
++.fl[data-fire="gone"] > .fl-fire {
++ animation: fl-sink 0.24s cubic-bezier(0.4, 0, 0.6, 1) var(--wait, 0s) both;
++}
++.fl[data-new] {
++ animation: fl-part 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--wait, 0s) + 0.18s) both;
++}
++.fl[data-new] > .fl-shape {
++ display: none;
++}
++.fl[data-new] > .fl-fire {
++ animation:
++  fl-leap 1.3s linear var(--at) both,
++  fl-come 0.06s linear calc(var(--at) + 0.17s) both;
++}
++
++/* Less motion: each stands at its end. */
++:where([data-motion="reduce"]) :is(.fl, .fl-shape, .fl-fire, .fl-fire i, .fl-tip) {
++ animation: none !important;
++}
+diff --git a/components/streak/streak-sheet.css b/components/streak/streak-sheet.css
+index d540c9f5b..14595f3ff 100644
+--- a/components/streak/streak-sheet.css
++++ b/components/streak/streak-sheet.css
+@@ -1,6 +1,7 @@
+-/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. */
++/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. The room
++   over it is for its leap: the part that scrolls cuts what reaches over its edge. */
+ .streak-sheet {
+- padding-top: calc(var(--spacing) * 3);
++ padding-top: calc(var(--spacing) * 7);
+ }
+ /* The rows stand on the sheet itself, from edge to edge: no card on a card (system.md, "Sheet"). */
+ .streak-flames {
+@@ -11,14 +12,23 @@
+ .streak-flames > .ui-row {
+  padding-inline: calc(var(--spacing) * 5);
+ }
++/* One height for one flame and for three, so the count never moves. */
++.streak-fire {
++ display: grid;
++ place-items: end center;
++}
++.streak-fire > * {
++ grid-area: 1 / 1;
++}
+ .streak-lights {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
++ direction: ltr;
+ }
+ .streak-count {
+  margin-top: 12px;
+- color: var(--red);
++ color: var(--color-streak);
+  font-family: var(--font-sans);
+  font-size: 34px;
+  font-weight: 700;
+@@ -36,17 +46,98 @@
+  max-width: 300px;
+  text-align: center;
+ }
++.streak-next {
++ --side: -1;
++}
++.streak-next:dir(rtl) {
++ --side: 1;
++}
+ .streak-next .ui-track > i {
+  height: 6px;
++ overflow: hidden;
++}
++.streak-next .ui-track > i[data-on]:not([data-fills]) {
++ background: var(--color-streak);
++}
++.streak-next .ui-track > i[data-fills] {
++ background: var(--line);
++}
++.streak-next .ui-track > i[data-fills]:not(.streak-run)::after,
++.streak-run > b {
++ content: "";
++ display: block;
++ height: 100%;
++ border-radius: 999px;
++ background: var(--color-streak);
++}
++.streak-run > b {
++ transform: translateX(calc(var(--side) * (100% - var(--run))));
++}
++
++/* The moment a day is kept, seen once. The flame leaps; the count turns as it stands highest; the next mark fills; the day's own
++   flame catches; and last the words. From the top down, in two seconds. */
++.streak-sheet {
++ --count: 0.5s; --mark: 0.62s; --words: 0.68s; --day: 0.72s; --last: 1s;
++}
++@keyframes streak-leaves {
++ to { transform: translateY(-100%); opacity: 0; }
++}
++@keyframes streak-comes {
++ from { transform: translateY(100%); opacity: 0; }
++}
++@keyframes streak-fades {
++ to { opacity: 0; }
++}
++@keyframes streak-shows {
++ from { opacity: 0; }
++}
++@keyframes streak-fills {
++ from { transform: translateX(calc(var(--side) * 100%)); }
++}
++@keyframes streak-runs {
++ from { transform: translateX(calc(var(--side) * (100% - var(--was)))); }
++}
++.streak-turn {
++ display: inline-grid;
++ overflow: hidden;
++ justify-items: center;
++ vertical-align: top;
++}
++.streak-turn > *,
++.streak-swap > * {
++ grid-area: 1 / 1;
++}
++.streak-turn > :first-child {
++ animation: streak-leaves 0.44s var(--ease-house) var(--count) both;
++}
++.streak-turn > :last-child {
++ animation: streak-comes 0.44s var(--ease-house) var(--count) both;
++}
++.streak-swap {
++ display: grid;
++ justify-items: center;
++}
++.streak-swap[data-late] {
++ --then: 1.3s;
++ justify-items: stretch;
++}
++.streak-sheet > :is(.ui-full, .ui-line) {
++ --then: var(--last);
++}
++.streak-swap > :first-child {
++ animation: streak-fades 0.16s linear var(--then, var(--words)) both;
++}
++.streak-swap > :last-child {
++ animation: streak-shows 0.24s linear calc(var(--then, var(--words)) + 0.14s) both;
+ }
+-.streak-next .ui-track > i[data-on] {
+- background: var(--red);
++.streak-next .ui-track > i[data-fills]:not(.streak-run)::after {
++ animation: streak-fills 0.36s var(--ease-house) var(--mark) both;
+ }
+-.streak-next .streak-run {
+- background: linear-gradient(to right, var(--red) var(--run), var(--line) var(--run));
++.streak-run[data-fills] > b {
++ animation: streak-runs 0.5s var(--ease-house) var(--mark) both;
+ }
+-:dir(rtl).streak-next .streak-run {
+- background: linear-gradient(to left, var(--red) var(--run), var(--line) var(--run));
++.streak-sheet ol .fl {
++ --wait: var(--day);
+ }
+ .streak-small {
+  display: flex;
+@@ -64,5 +155,5 @@
+  color: var(--quiet);
+ }
+ .streak-flames > li > span:last-child:not(.ui-words) {
+- color: var(--red);
++ color: var(--color-streak);
+ }
+diff --git a/components/ui/Sheet.tsx b/components/ui/Sheet.tsx
+index 0411bdc63..caba18c02 100644
+--- a/components/ui/Sheet.tsx
++++ b/components/ui/Sheet.tsx
+@@ -208,7 +208,7 @@ export function Sheet({
+           ref={panelRef}
+           data-sheet-panel={card ? undefined : ""}
+           className={cn(
+-            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-[28px] bg-[var(--card)] will-change-transform",
++            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-[28px] border-t border-[var(--panel-edge)] bg-[var(--panel)] will-change-transform",
+             fill
+               ? "pointer-events-auto h-[calc(100%-env(safe-area-inset-top,0px)-0.75rem)] max-h-full"
+               : keyboard
+@@ -216,7 +216,7 @@ export function Sheet({
+                 : "max-h-[85dvh]",
+             // Desktop: a capped, centred panel lifted off the edge, so it reads
+             // as a floating menu rather than a bar across the whole screen.
+-            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:shadow-[0_8px_32px_rgb(0_0_0/0.3)]",
++            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:border md:shadow-[0_8px_32px_rgb(0_0_0/0.3)]",
+             card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
+             panelClassName,
+           )}
+diff --git a/lib/streak/moment.ts b/lib/streak/moment.ts
+new file mode 100644
+index 000000000..d8a271e1a
+--- /dev/null
++++ b/lib/streak/moment.ts
+@@ -0,0 +1,25 @@
++// The moment a day is kept is seen once in each place: in the top bar, as the reader comes back from the prayer, and in the
++// streak's sheet, the first time it is opened after it. Remembered on the device, by the day.
++
++import { todayKey } from "@/lib/rhythm/dayKey";
++
++export type MomentPlace = "bar" | "sheet";
++
++const key = (place: MomentPlace) => `purify.streak.moment.${place}`;
++
++/** Whether today's moment has still to be seen here. With storage shut it never plays: a moment missed, not one that comes back. */
++export function momentDue(place: MomentPlace): boolean {
++  try {
++    return window.localStorage.getItem(key(place)) !== todayKey();
++  } catch {
++    return false;
++  }
++}
++
++export function momentSeen(place: MomentPlace): void {
++  try {
++    window.localStorage.setItem(key(place), todayKey());
++  } catch {
++    // A private window: see above.
++  }
++}
