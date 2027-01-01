@@ -53,54 +53,91 @@ describe("what the card shows of its picture", () => {
   const num = (selector: string, re: RegExp) => Number(re.exec(rule(selector))?.[1] ?? Number.NaN);
   const shape = (selector: string) => num(selector, /--shape: ([\d.]+);/);
   const share = (selector: string) => num(selector, /max-width: (\d+)%;/) / 100;
-  // Where each stands in its picture, in shares of its height: the hair, the foot of the beard, and the eye nearest the close. Seen by eye.
+  // Where each stands in its picture, in shares of its width and its height: the hair, the foot of the beard, the face
+  // from side to side (between the ears), and the eyes. Seen by eye.
   const FACES = {
-    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, beard: 0.41, eye: [0.5, 0.25] },
-    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, beard: 0.58, eye: [0.56, 0.29] },
-    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, beard: 0.41, eye: [0.56, 0.24] },
-    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, beard: 0.53, eye: [0.8, 0.25] },
-    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, beard: 0.42, eye: [0.6, 0.24] },
+    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, beard: 0.41, sides: [0.34, 0.62], eyes: [[0.42, 0.25], [0.52, 0.25]] },
+    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, beard: 0.58, sides: [0.41, 0.6], eyes: [[0.46, 0.29], [0.56, 0.29]] },
+    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, beard: 0.41, sides: [0.45, 0.63], eyes: [[0.56, 0.24]] },
+    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, beard: 0.53, sides: [0.65, 0.84], eyes: [[0.735, 0.248], [0.805, 0.286]] },
+    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, beard: 0.42, sides: [0.48, 0.63], eyes: [[0.52, 0.24], [0.6, 0.24]] },
     // The church, from the top of its cross to its step.
-    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, eye: null },
+    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, sides: null, eyes: [] },
   } as const;
-  // A phone's card is taller where its words take a line more, and under 290 a kept day's always do.
-  const cards = (state: "waits" | "kept") =>
-    [200, 203, 232, 243, 256, 263, 277, 280, 281, 290, 300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
-      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : w < 291 ? 159 : 124;
-      return (w < 440 ? [low, low + 9, low + 29] : [low]).map((h) => [w, h] as const);
+  // How low and how tall a card is from this width up, over the 21 languages: the words of some take a line more, or two
+  // (docs/plans/update-notes/fixes/walks/weekall.mjs). 203 is the card on a page of 260. A day's own page ends with the
+  // kept card and its way back, a line taller and with no close.
+  const HEIGHTS = {
+    waits: [[203, 172, 273], [221, 172, 247], [248, 172, 222], [341, 172, 202], [386, 172, 176], [901, 200, 200]],
+    kept: [[203, 138, 225], [242, 138, 204], [263, 124, 204], [275, 124, 179], [317, 124, 159], [480, 124, 133], [612, 124, 124], [901, 148, 148]],
+    end: [[203, 202, 293], [206, 177, 293], [242, 177, 268], [263, 152, 268], [275, 152, 242], [308, 152, 222], [353, 152, 197], [480, 152, 172], [612, 152, 152]],
+  } as const;
+  // Arabic and Urdu say the same in fewer lines.
+  const HEIGHTS_RTL = {
+    waits: [[203, 172, 202], [257, 172, 176], [398, 172, 172], [901, 200, 200]],
+    kept: [[203, 138, 159], [263, 124, 159], [335, 124, 138], [371, 124, 124], [901, 148, 148]],
+    end: [[203, 202, 222], [206, 177, 222], [257, 177, 197], [263, 152, 197], [335, 152, 177], [371, 152, 152]],
+  } as const;
+  const WIDTHS = [203, 210, 221, 232, 243, 256, 263, 277, 280, 281, 290, 300, 303, 318, 330, 333, 348, 374, 377, 391, 400, 439, 440, 500, 552, 612, 640, 760, 900, 941, 1172, 1900];
+  const cards = (place: keyof typeof HEIGHTS, rtl: boolean) =>
+    WIDTHS.flatMap((w) => {
+      const [, low, tall] = [...(rtl ? HEIGHTS_RTL : HEIGHTS)[place]].reverse().find(([from]) => w >= from)!;
+      return [...new Set([low, Math.round((low + tall) / 2), tall])].map((h) => [w, h] as const);
     });
+  // How much of the picture is seen so far in from the side that fades: half of it at 24%, all of it at 46%.
+  const light = (x: number, fade: number) => {
+    const at = x / fade;
+    return at <= 0 ? 0 : at < 0.24 ? (at / 0.24) * 0.55 : at < 0.46 ? 0.55 + ((at - 0.24) / 0.22) * 0.45 : 1;
+  };
 
   it("has a box that follows from the card's height", () => {
-    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: calc\(100% \* var\(--tall, 1\)\);[^}]*aspect-ratio: calc\(var\(--shape\) \/ var\(--tall, 1\)\);/);
+    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: max\(100%, min\(100% \* var\(--tall, 1\), var\(--most\) \* var\(--room\)\)\);[^}]*aspect-ratio: calc\(var\(--shape\) \/ var\(--tall, 1\)\);/);
     expect(css).toMatch(/@container \(min-width: 440px\) \{\s*\.week-card:not\(\[data-wide\]\) > img \{\s*--shape: var\(--whole\);/);
     // And nothing gives it a width of its own on a computer.
     expect(css).not.toMatch(/\[data-week-slot\] \.week-card[^{]*> img \{/);
-    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at }');
-    expect(rule(".week-card > img")).toMatch(/object-position: var\(--at\);/);
+    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at, "--rtl-at": picture.rtl?.at, "--rtl-fade": picture.rtl?.fade }');
+    expect(rule(".week-card > img")).toMatch(/--held: var\(--at\);\s*object-position: var\(--held\);/);
+    expect(rule(".week-card > img")).toMatch(/[^-]mask-image: linear-gradient\(var\(--melt\), transparent, rgb\(0 0 0 \/ 0\.55\) calc\(24% \* var\(--fade, 1\)\), #000 calc\(46% \* var\(--fade, 1\)\)\);/);
+    expect(css).toMatch(/\[dir="rtl"\] \.week-card > img \{ --fade: var\(--rtl-fade, 1\); object-position: var\(--rtl-at, var\(--held\)\); \}/);
     expect(rule('.week-card[data-state="kept"] > img')).toMatch(/--tall: var\(--kept-tall, 1\);/);
-    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.week-card\[data-state="kept"\] > img \{ --tall: var\(--small-tall, var\(--kept-tall, 1\)\); object-position: var\(--small-at, var\(--at\)\); \}/);
+    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.week-card > img,\s*\.week-card\[data-state="kept"\] > img \{ --tall: var\(--small-tall, 1\); --most: [\d.]+; --held: var\(--small-at, var\(--at\)\); \}/);
   });
 
-  it("is a face from the hair to the beard, and a church with its cross, on every card there is", () => {
+  it("is a face whole and in the light, its eyes clear of the close, and a church with its cross, on every card there is", () => {
+    const most = { wide: num(".week-card > img", /--most: ([\d.]+);/), small: Number(/@container \(max-width: 280px\)[^}]*--most: ([\d.]+);/.exec(css)?.[1]) };
+    const wrong: string[] = [];
     for (const [src, face] of Object.entries(FACES)) {
       const picture = all.map(([, p]) => p).find((p) => p.src === src)!;
-      for (const state of ["waits", "kept"] as const)
-        for (const [w, h] of cards(state)) {
-          const small = state === "kept" && w <= 280 ? picture.small : undefined;
-          const [X, Y] = (small?.at ?? picture.at).split(" ").map((x) => Number.parseInt(x, 10) / 100);
-          const own = state === "kept" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
-          const box = Math.min(h * (w < 440 || picture.wide ? shape(own) : picture.whole), w * share(own));
-          const drawn = h * (state === "kept" ? (small?.tall ?? picture.tall ?? 1) : 1);
-          const scale = Math.max(box / face.size[0], drawn / face.size[1]);
-          const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
-          const top = ((ph - drawn) * Y) / ph;
-          const where = `${src}, ${state}, a card of ${w} by ${h}`;
-          expect(top, `${where}: the top`).toBeLessThan(face.hair);
-          expect(top + h / ph, `${where}: the foot`).toBeGreaterThan(face.beard);
-          // The card's close, a round of 34 in its corner, is over no eye.
-          if (face.eye) expect(Math.hypot(face.eye[0] * pw - (pw - box) * X - (box - 27), face.eye[1] * ph - (ph - drawn) * Y - 27), `${where}: the close`).toBeGreaterThan(17);
-        }
+      for (const place of ["waits", "kept", "end"] as const)
+        for (const rtl of [false, true])
+          for (const [w, h] of cards(place, rtl)) {
+            const small = w <= 280;
+            const own = place !== "waits" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
+            const room = w * num(own, /--room: (\d+)cqw;/) * 0.01 || w * 0.5;
+            const tall = small ? (picture.small?.tall ?? 1) : place === "waits" ? 1 : (picture.tall ?? 1);
+            const at = (rtl && picture.rtl?.at) || (small && picture.small?.at) || picture.at;
+            const [X, Y] = at.split(" ").map((x) => Number.parseInt(x, 10) / 100);
+            const drawn = Math.max(h, Math.min(h * tall, (small ? most.small : most.wide) * room));
+            const box = Math.min((drawn * (w < 440 || picture.wide ? shape(own) : picture.whole)) / tall, w * share(own));
+            const scale = Math.max(box / face.size[0], drawn / face.size[1]);
+            const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
+            const left = (pw - box) * X;
+            const top = (ph - drawn) * Y;
+            const say = (what: string) => wrong.push(`${src}, ${place}${rtl ? ", from the right" : ""}, a card of ${w} by ${h}: ${what}`);
+            if (top > face.hair * ph) say("the hair is cut");
+            if (top + h < face.beard * ph) say("the beard is cut");
+            if (!face.sides) continue;
+            // How far in from the side that fades a point of the picture stands, as a share of the box.
+            const seen = (x: number) => (rtl ? left + box - x * pw : x * pw - left) / box;
+            const fade = (rtl && picture.rtl?.fade) || 1;
+            for (const x of face.sides) if (seen(x) > 1 || light(seen(x), fade) < 0.5) say("the face is cut, or in the dark");
+            for (const [x] of face.eyes) if (light(seen(x), fade) < 0.7) say("an eye is in the dark");
+            // The card's close, a round of 34 in its corner, is over no eye.
+            if (place !== "end")
+              for (const [x, y] of face.eyes) if (Math.hypot(x * pw - left - (rtl ? 27 : box - 27), y * ph - top - 27) < 17) say("the close is over an eye");
+          }
     }
+    expect(wrong).toEqual([]);
   });
 });
 

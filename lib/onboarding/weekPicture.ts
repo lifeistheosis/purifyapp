@@ -16,11 +16,15 @@ export type WeekPicture = {
   /** How wide a narrow one may be for its height on a card wider than a phone's: a square shows a tall icon from the
    *  hair to the beard. */
   whole: number;
-  /** On the low card of a day that is kept, it is drawn as many times the card's height, past its foot. */
+  /** On the low card of a day that is kept, it is drawn as many times the card's height, past its foot, as far as its own
+   *  width allows (--most in app/globals.css). */
   tall?: number;
-  /** The same on the narrowest cards, a page of 337 and less: there the words of a kept day take a line more, and the card
-   *  is taller than the picture is wide. */
+  /** On the narrowest cards, a page of 337 and less, whether the day waits or is kept: there the words take a line more,
+   *  and the card is taller than the picture is wide. */
   small?: { at: string; tall: number };
+  /** In Arabic and Urdu the card is the other way round, and the picture is not: where it is held there, and how far in its
+   *  fade comes, as a share of what it is elsewhere. */
+  rtl?: { at: string; fade?: number };
 };
 
 const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true, whole: 1.54 });
@@ -29,8 +33,8 @@ const narrow = (src: string, at = "50% 50%", whole = 1.18): WeekPicture => ({ sr
 const START = wide("/art/start.v2.webp");
 const RULE = wide("/art/rule.v2.webp", "50% 42%");
 // His head stands at the picture's right, where the card has its close. Held by that side, and nearer on a low card, his
-// eyes are beside it and below it.
-const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75, small: { at: "80% 0%", tall: 1.35 } };
+// eyes are beside it and below it. Read from the right, that side is the one that fades, so the fade stops before him.
+const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75, small: { at: "80% 0%", tall: 1.4 }, rtl: { at: "100% 0%", fade: 0.4 } };
 // Two of its windows: as wide as the others it showed four, and none of them whole.
 const YEAR = narrow("/art/calendar.v2.webp", "66% 50%");
 const READING = wide("/art/reading.v2.webp", "60% 50%");
@@ -48,7 +52,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
   morningRule: RULE,
   morningPrayers: RULE,
   readings: wide("/art/bible.v2.webp", "60% 50%"),
-  psalter: { ...narrow("/covers/david.v1.jpg", "60% 14%", 1.18), small: { at: "50% 14%", tall: 1.3 } },
+  psalter: { ...narrow("/covers/david.v1.jpg", "60% 14%", 1.18), small: { at: "50% 14%", tall: 1.5 }, rtl: { at: "68% 14%" } },
   gospelJohn: JOHN,
   gospelsPlan: JOHN,
   churchYear: YEAR,
@@ -74,8 +78,8 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
   pentecost: PENTECOST,
   ignatius: PENTECOST,
   maryOfEgypt: { ...narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1), small: { at: "50% 14%", tall: 1.3 } },
-  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 26%", 0.96),
-  signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%", 1),
+  jesusPrayer: { ...narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 26%", 0.96), small: { at: "50% 20%", tall: 1.3 } },
+  signOfCross: { ...narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 8%", 1), small: { at: "38% 4%", tall: 1.3 } },
   firstLiturgy: PARISH,
   parish: PARISH,
 };

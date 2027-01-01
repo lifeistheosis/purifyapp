@@ -7345,12 +7345,17 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  inset-inline-end: 0;
  width: auto;
  max-width: 50%;
- height: calc(100% * var(--tall, 1));
+ /* Never taller than so many times its own width: on a card whose words take a line more, a face drawn by the height
+    alone grew past the picture's side, or into the part that fades. */
+ --room: 50cqw;
+ --most: 2.1;
+ height: max(100%, min(100% * var(--tall, 1), var(--most) * var(--room)));
  aspect-ratio: calc(var(--shape) / var(--tall, 1));
  object-fit: cover;
- object-position: var(--at);
- -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
- mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+ --held: var(--at);
+ object-position: var(--held);
+ -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1)));
+ mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1)));
 }
 .week-card[data-wide] > img {
  --shape: 1.54;
@@ -7358,10 +7363,13 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
  mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
 }
-.week-card[data-state="kept"] > img { --shape: 1.32; --tall: var(--kept-tall, 1); max-width: 41%; opacity: 0.6; }
+.week-card[data-state="kept"] > img { --shape: 1.32; --tall: var(--kept-tall, 1); --room: 41cqw; max-width: 41%; opacity: 0.6; }
 @container (max-width: 280px) {
- .week-card[data-state="kept"] > img { --tall: var(--small-tall, var(--kept-tall, 1)); object-position: var(--small-at, var(--at)); }
+ .week-card > img,
+ .week-card[data-state="kept"] > img { --tall: var(--small-tall, 1); --most: 2.6; --held: var(--small-at, var(--at)); }
 }
+/* Read from the right, the picture fades toward its other side: a face that stands there is held, and lit, for itself. */
+[dir="rtl"] .week-card > img { --fade: var(--rtl-fade, 1); object-position: var(--rtl-at, var(--held)); }
 /* A card wider than a phone's has room to spare: an icon says for itself how wide it may stand there (--whole). */
 @container (min-width: 440px) {
  .week-card:not([data-wide]) > img { --shape: var(--whole); }

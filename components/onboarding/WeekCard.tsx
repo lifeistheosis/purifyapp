@@ -66,7 +66,7 @@ export function WeekCard({
   const face = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- the app carries it, at the size it is drawn */}
-      <img src={picture.src} alt="" decoding="async" style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at } as CSSProperties} />
+      <img src={picture.src} alt="" decoding="async" style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at, "--rtl-at": picture.rtl?.at, "--rtl-fade": picture.rtl?.fade } as CSSProperties} />
       <span className="week-card-words">
         {eyebrow ? <span className="week-card-line">{eyebrow}</span> : null}
         <span className="week-card-title" style={{ "--longest": longestWord(title) } as CSSProperties}>{title}</span>

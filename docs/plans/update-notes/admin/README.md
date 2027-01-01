@@ -330,3 +330,11 @@ Ven's Yes: January 1, 16:02 UTC. Releases has a second view, Languages.
 **How it goes:** with the website's push after today's, and **after N80's own files** (`e6ad661c5`: the count, its test and the figures), which are on the branch and not yet on `main`. On the branch, or on a tree that has them, the patch lies clean.
 
 **Proved,** with part 7, on tonight's push. **Used in the panel's preview** at 360, 390, 434, 800, 1032 and 1280 wide, in its dark and its light look: a tap and the keyboard open a language, the 13 others come with one tap, nothing scrolls sideways. In the picture the strip of checks is left out, since the preview has no server to ask.
+
+## 9. Parts 6, 7 and 8 together
+
+Laid on tonight's push in this order: N80's own files, `report-translation`, `languages-page`, then the six of part 6 as they stand there. They lie clean with the six first too.
+
+**Proved as one tree, January 1, 18:23 UTC:** types 0 errors, lint clean, 20,270 tests pass and 10 are skipped, the website builds, and it still serves every store build. The one test that fails waits for the table's SQL (part 7). On that build both walks pass in a browser, every line of them.
+
+**The walks are kept in `walks/`,** with how to run them. Whoever lays one of these patches on a newer tree runs its walk again: it takes minutes, and nothing in it is real or sent.
