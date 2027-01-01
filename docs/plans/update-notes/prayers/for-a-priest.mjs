@@ -1,4 +1,4 @@
-// The paper for a priest: eight questions, then every word of ours that touches doctrine in the four papers of this folder.
+// The paper for a priest: nine questions, then every word of ours that touches doctrine in the four papers of this folder.
 //
 //   node docs/plans/update-notes/prayers/for-a-priest.mjs [<out.pdf>]
 //
@@ -43,6 +43,11 @@ const said = {
 const all = JSON.stringify(words);
 for (const [k, s] of Object.entries(said)) if (!all.includes(s)) throw new Error(`no longer said: ${k}`);
 
+/** Commentaries' rule for a touched word that is God's own name (`../reader/README.md`), asked here so that he is asked once. */
+const NAMES = { word: "Christ, the Word of God", spirit: "The Holy Spirit", where: "John 1:1 and 1:14, 1 John 1:1 and 5:7, Revelation 19:13" };
+const reader = read(HERE, "../reader/README.md");
+for (const s of Object.values(NAMES)) if (!reader.includes(s)) throw new Error(`no longer in the reader's paper: ${s}`);
+
 const QUESTIONS = [
   ["Who may receive.", `We tell a visitor: “${said.cup}” Is this the right reason, and is it said with love?`, answer("Yes", "No")],
   ["The holy gifts.", `Of the priest we say: “${said.gifts}” We name no moment at which it happens. Is that right?`, answer("Yes", "No")],
@@ -68,6 +73,14 @@ const QUESTIONS = [
       <li>On Constantinople’s line, where Russia’s begins: “The line of Russia goes back through here.”</li>
       <li>On the page of Nestorius, with Christ’s icon: “Condemned by the Third Ecumenical Council, at Ephesus, in 431.”, and “He refused to call Mary the Mother of God”.</li>
     </ul>${answer("Yes", "No")}`,
+  ],
+  [
+    "God’s own name.",
+    "In our Bible a reader touches a word, and a card says what it means. Where the word is God’s own name, may it first say who he is?",
+    `<ul class="four">
+      <li>“Word”, in ${NAMES.where.replace(", Revelation", " and Revelation")}: “${NAMES.word}”. <i>Or “The Son and Word of God”, since St John of Damascus says he is called Christ from when he became flesh.</i></li>
+      <li>“Spirit” with a capital: “${NAMES.spirit}”. <i>Not in “God is a Spirit” (John 4:24), nor for the “seven Spirits” of Revelation.</i></li>
+    </ul>${answer("Yes", "“The Son and Word of God”", "No")}`,
   ],
   [
     "If you have time.",
@@ -138,7 +151,7 @@ const CSS = `
 @font-face { font-family: "DM Sans"; font-weight: 100 1000; unicode-range: U+0100-02FF, U+1E00-1EFF; src: url(${face("dmsans-v17-rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6z9mXgjU0.woff2")}) format("woff2"); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: "DM Sans", sans-serif; font-size: 9.2pt; line-height: 1.32; color: #000; }
-header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4mm; align-items: center; padding-block-end: 3mm; border-block-end: 0.5mm solid #000; }
+header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4mm; align-items: center; padding-block-end: 2.4mm; border-block-end: 0.5mm solid #000; }
 .mark { grid-row: 1 / span 2; width: 6mm; height: 10.7mm; background: url("${CROSS}") center / contain no-repeat; print-color-adjust: exact; }
 h1 { font-size: 19pt; line-height: 1.1; font-weight: 700; }
 header p { font-size: 10.5pt; line-height: 1.35; }
@@ -148,19 +161,19 @@ h4 { font-size: 9.6pt; line-height: 1.3; font-weight: 700; break-after: avoid; }
 b { font-weight: 650; }
 i { font-style: normal; color: #444; }
 ol { list-style: none; }
-.q { padding-block: 2.1mm 0; break-inside: avoid; font-size: 10.2pt; line-height: 1.34; }
+.q { padding-block: 1.6mm 0; break-inside: avoid; font-size: 10pt; line-height: 1.32; }
 .q > p > b { font-weight: 700; }
-.answer { display: flex; gap: 0 5mm; align-items: end; margin-block-start: 0.8mm; font-size: 10.2pt; line-height: 4.4mm; }
+.answer { display: flex; gap: 0 5mm; align-items: end; margin-block-start: 0.5mm; font-size: 10pt; line-height: 4.4mm; }
 .box { display: inline-flex; align-items: center; gap: 1.6mm; white-space: nowrap; }
 .box::before { content: ""; width: 3.9mm; height: 3.9mm; border: 0.3mm solid #000; }
-.rule { flex: 1; display: block; height: 6mm; border-block-end: 0.25mm solid #666; }
+.rule { flex: 1; display: block; height: 5.6mm; border-block-end: 0.25mm solid #666; }
 .two { display: grid; grid-template-columns: 1fr 1.35fr; gap: 7mm; }
 .four { list-style: none; margin-block: 0.6mm 0; font-size: 9.3pt; line-height: 1.33; }
 .four li { padding-inline-start: 4mm; position: relative; }
 .four li::before { content: "·"; position: absolute; inset-inline-start: 1mm; font-weight: 700; }
 .asked { display: grid; margin-block-start: 0.4mm; font-size: 9.8pt; line-height: 4.2mm; }
 .ask { display: flex; gap: 3mm; align-items: end; }
-.asked .rule { height: 6.2mm; }
+.asked .rule { height: 5.9mm; }
 section { break-before: page; }
 section ~ section { break-before: auto; margin-block-start: 6mm; }
 h2 { break-after: avoid; }
@@ -176,7 +189,7 @@ h2 { break-after: avoid; }
 const html = `<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><title>Plain words for people new to the Church</title><style>${CSS}</style></head><body>
 <header><span class="mark"></span><h1>Plain words for people new to the Church</h1>
-<p>For the app Purify. No one sees them before a priest’s word. This side asks eight questions; the four after it hold the words, to mark wherever you would change one.</p></header>
+<p>For the app Purify. No one sees them before a priest’s word. This side asks nine questions; the four after it hold the words, to mark wherever you would change one.</p></header>
 <ol>${QUESTIONS.map(([name, q, a], i) => `<li class="q"><p><b>${i + 1}. ${esc(name)}</b> ${esc(q)}</p>${a}</li>`).join("")}</ol>
 <section><h2>1. New here, and your first Liturgy</h2><div class="cols">
 ${marked.map((p, i) => `<h3${i ? "" : ' style="margin-block-start:0"'}>${esc(p.title)}</h3>${p.items.map(passage).join("")}`).join("")}
