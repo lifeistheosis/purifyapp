@@ -54,8 +54,10 @@ Your dates are right, and the same on both calendars. Only fixed feasts differ: 
 
 ## For your priest, before March 15
 
-1. Eleven fasting days where the app and the Orthodox Church in America's own page differ, Holy Thursday and Great Saturday among them (`README.md`).
-2. May we give the Church's reading in Holy Week as our reason? She stops before the Passion; we read each Gospel whole, beside her lessons of the day and never in their place.
+Both stand on one sheet for him, which Theology made: `../prayers/lent-fasts.pdf`.
+
+1. The fasting days where the app and good books differ, Holy Thursday and Great Saturday among them.
+2. May we give the Church's reading in Holy Week as our reason? The Russian Typikon has Matthew, Mark and Luke read whole, and John as far as the Passion; the Orthodox Church in America stops before the Passion in all four. We read each Gospel whole, beside her lessons of the day and never in their place.
 
 **Not chosen:** the Church's lessons of Lent (on Today already, not recorded, harder for a newcomer); forty days with the Fathers (no English free to use for the Ladder or the whole Great Canon); a prayer campaign (not open yet).
 

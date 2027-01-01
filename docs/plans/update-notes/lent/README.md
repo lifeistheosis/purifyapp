@@ -42,7 +42,7 @@ Pascha 2027 was reckoned two ways (Meeus, and the Church's own Alexandrian table
 
 **The Church of Finland** keeps the Western Pascha: its Lent runs from February 8, its Pascha is March 28, and its forty days have begun before ours open.
 
-**Not checked:** whether the Greek use moves St. George to Bright Monday this year.
+**St. George in the Greek use:** the Greek Archdiocese of America's calendar for 2027 names him on April 23, a strict fast, and on Bright Monday, May 3 (Theology, `../prayers/README.md`).
 
 ## The sound
 
@@ -51,6 +51,7 @@ All 89 Gospel chapters answer at Purify's own address for the recordings (asked 
 ## That the Church reads all four Gospels in Holy Week
 
 - The Orthodox Church in America, [Holy Week](https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/holy-week): they are appointed for the Hours of its first three days, up to the Passion in each; where a parish cannot, one whole Gospel is sometimes read before Holy Thursday, at home or together.
+- The Russian Typikon, [chapter 49](https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/49): on those three days Matthew, Mark and Luke are read whole, and John as far as the Passion (found by Theology). So "up to the Passion in each" is one Church's way, and not the only one.
 - A Russian parish's page by a protopresbyter, [Reading the Four Gospels in Holy Week or the end of Great Lent](https://orthodox.net/greatlent/gospels-reading-lectionay-holy-week-great-lent.html): Russian parishes begin in the fifth or sixth week of Lent; his own list has 24 readings over three weeks, in the order Matthew, Mark, Luke, John, and he suggests that lay people follow them too. So a priest's own list of the Gospels exists already.
 
 ## What a parish uses already
@@ -71,6 +72,8 @@ Both are one page, `sheet.html`. **Typed:** he writes his parish and its service
 
 **Proved on January 1,** by `sheet.mjs`, which refuses the sheet otherwise: nine ways of filling it in, each on one page of Letter and of A4, nothing cut, every letter at least a centimetre from the edge. Among them a made-up parish of 98 letters with four services, the two fields filled to their limit, and names in Greek, Cyrillic and Romanian. It was laid out once as an older Safari would, and both buttons were pressed. The design kit's check passes on the page at 360, 390, 412 and 1032 wide, on its five palettes. Every chapter of the four Gospels stands on the sheet once, in order, each day on its own date.
 
+**A mistake goes to support@purifyapp.net,** which the script takes from the app's own file. The first sheet said purifyapp.net/support, and that page offers Purify Plus and the shop: I had checked that it answers, and not what it shows. Theology found it. A sheet with the old line is thrown away.
+
 **Not checked:** a real Safari or Firefox, a real printer, his own phone.
 
 **Why each choice, on the sheet:**
@@ -90,6 +93,8 @@ Both are one page, `sheet.html`. **Typed:** he writes his parish and its service
 **When it goes live (Updates):** first `purifyapp.net/lent` answers and his priest has read it. Then `DRAFT` in `sheet.mjs` is turned off and the script is run again. `sheet.html` is whole and needs nothing else, so it can be served as `app/invest/route.ts` serves its page, which also carries its own rule: `proxy.ts` passes that address by, and `scripts/native-build.mjs` keeps it out of the apps. What the sheet must keep: its rule, and its print rules.
 
 ## Eleven fasting days for Theology and his priest
+
+**Done by Theology:** one sheet for his priest, `../prayers/lent-fasts.pdf`, each day held against its books, with two days more, St. Innocent and St. Tikhon. What follows is only what was found first.
 
 The app beside the Orthodox Church in America's own page, [Fasting and Fast-Free Seasons](https://www.oca.org/liturgics/outlines/fasting-fast-free-seasons-of-the-church), read on January 1. That page says itself that customs differ. Great Saturday is row A1 of `docs/editorial/fasting-rule-matrix.md`; the other ten are in no paper of ours.
 

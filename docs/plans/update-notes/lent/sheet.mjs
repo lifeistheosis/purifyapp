@@ -39,6 +39,10 @@ const PAPER = { letter: { width: 816, height: 1056 }, a4: { width: 794, height: 
 
 /* ── The sheet ─────────────────────────────────────────────────────── */
 
+/** Where a mistake is told: the app's own address. Never purifyapp.net/support, which opens Purify Plus and the shop. */
+const WRITE = readFileSync(root("lib/legal/entity.ts"), "utf8").match(/SUPPORT_EMAIL = "([^"]+@purifyapp\.net)"/)?.[1];
+if (!WRITE) throw new Error("lib/legal/entity.ts has no SUPPORT_EMAIL");
+
 /** The days of the forty that carry a name, by their number. None is a fixed feast, so the sheet serves both calendars. */
 const NAMED = {
   1: "Clean Monday",
@@ -74,7 +78,7 @@ const sheet = `<div class="sheet">
 ${Array.from({ length: 49 }, (_, i) => day(i)).join("\n")}
 </div>
 <div class="notes"><div><b>Missed a day?</b>Read today\u2019s with everyone.</div><div><b>The fast</b>Ask your priest.</div><div><b>Holy Week</b>Come to church.</div></div>
-<div class="foot"><span><img src="${data("public/purify-cross-mark.png", "image/png")}" alt="">Made by Purify. Hear each day\u2019s reading, free: purifyapp.net/lent</span><span>A mistake? purifyapp.net/support</span></div>
+<div class="foot"><span><img src="${data("public/purify-cross-mark.png", "image/png")}" alt="">Made by Purify. Hear each day\u2019s reading, free: purifyapp.net/lent</span><span>A mistake? ${WRITE}</span></div>
 </div>`;
 
 /** The sheet is 700 wide on either paper, so what fits on the screen fits on the page. */
