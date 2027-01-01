@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:47 · Updates, the fixes · The keyboard on Android no longer styles the whole page again. Community's longest stop, six times slower: 187 ms to 55 as it comes, 151 to 55 as it goes. The week's card is free of the X on the narrowest pages too (14b614571), and the move to Xcode 27 is written down for February (fixes/xcode-27.md). The member's sheet and "page not found" read by the Overseer: right.
+- 17:47 · Overseer · A second copy of the website's update is being proved, with that last eye mended. Tree cc05f473018c, round-with-the-eye.json. The checked one, ac6e6d5a58b6, goes up at once if Ven's word comes first.
 - 17:42 · Overseer · The website's first push of January has its checker's yes. Tree ac6e6d5a58b6, said at 17:37 UTC, nine of ten points yes; one small thing for the next push, King David's eye under the card's X on pages narrower than about 325 px. It waits for Ven's own typed word.
 - 17:42 · Overseer · The new edit's script, in the form of his reference. His word of 17:21 UTC. Eight things the reference does, nine lines of our own, five cards, and an opening in place of a person: the eyes of Christ, then the saints, the eyes never leaving their place. Six frames of it went to him. docs/plans/promo-edits/edit-10/SCRIPT.md.
 - 17:38 · Commentaries · A word's plain meaning first, and a mended Bible's quiet way to the phone, both as patches. With a third for the even weight of the Greek. 20,194 tests, the app's export and the website's build pass with all three. They wait for the fixes.
