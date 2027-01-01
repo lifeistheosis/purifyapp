@@ -8,6 +8,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
 | 4 | N81, "Report a translation" on the website | A plan on one page, `report-a-translation.md`. It waits for Ven's yes: to the plan, its one new table and its line on the privacy page |
+| 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
 
 ## 1. How complete each language is (N80)
 
@@ -162,4 +163,26 @@ Ven said yes to: "Notifications: smart, few and easy to control, so they bring p
 
 The plan, on one page: `report-a-translation.md`. One quiet link beside the language button at the foot of the website, never in the apps. A reader sends the words that are wrong and what they should say. We keep no name, and no correction goes in on one reader's word.
 
-**Broken on the live website, seen on the way:** https://purifyapp.net/language-editor still says that Purify is in English and German. Nothing on the website leads there. It goes out with this, or before it with the next push: a line in the redirects, and its texts to the Vault.
+**Broken on the live website, seen on the way:** https://purifyapp.net/language-editor still says that Purify is in English and German. Nothing on the website leads there. Its mend is in part 5.
+
+## 5. Three mends for the website's next push
+
+The Overseer's word, January 1, 15:00 UTC. They stand by themselves, in any order, and no reader's data is touched.
+
+| Patch | What changes | Who sees it |
+|---|---|---|
+| `language-editor.patch` | https://purifyapp.net/language-editor opens the contact page. The page is gone, and its texts in 13 languages are in `kept/`, ready for the Vault | Whoever has the old link |
+| `digest-plans.patch` | `node scripts/owner-report.mjs` says, for each reading plan, how many devices began it and how many finished it | Ven, and a chat he asks. On May 10 it reads Lent's there |
+| `no-everyone.patch` | "Everyone" leaves the notification panel. It opens on "Update alerts", the readers who asked for news, and both routes refuse "Everyone" | Ven |
+
+**Worth knowing:**
+
+- **The redirect is not for good** (307), so the address is free again if Ven wants a page there for those who check a translation (N82).
+- **A plan is counted once on a device, and never again.** Who begins the Nativity Fast again next year is not counted a second time. So Lent's figure in May is its first and its truest.
+- **The Nativity Fast's forty days on Today are counted nowhere**, only its plan of 25 readings. Lent's forty days are counted by themselves once they are a plan (`READING_PLANS`).
+- **"Web push" and "App" stay in the panel, and together they are still everyone.** A quiet line under them says so. They are for what every reader must hear, never for a version's news.
+- **Few can have "Update alerts" on yet.** The 2.0 apps have no such switch: until 2.1 is in the stores it can be turned on only on the website.
+
+**Proved, January 1**, on tonight's push as the Overseer laid it at 15:15 UTC, with the three in it: types 0 errors, lint clean, 20,130 tests pass and 10 are skipped, the website builds, and it still serves every store build. Five cases of their tests fail on the live website's code, as they should. Walked on that build at 390 and 1280 wide: the old address answers 307 and the contact page opens with its form. The panel was walked on the preview's made-up marks: it opens on "Update alerts", "Everyone" is not in the list, and the line stands under Plus, Pro, Web push and App.
+
+**Not run:** the digest against the live website, which has the new lines only after the push. Nothing was sent.
