@@ -14,7 +14,9 @@ Opened on purifyapp.net on January 1, 434 wide.
 
 ## What the section takes for granted
 
-It holds 18,500 words. Read as a stranger, it leans on 247 things: 75 words of the Church's life, 38 words about God and Christ, 16 errors by name, 11 events, 87 people and 20 places. Each has its note in `councils-notes.md`, one or two sentences. The worst are the words a stranger thinks he knows: *person*, *nature*, *substance*, *creature*, *confess*, *received*, *perfect*, *economy*, *primate*, *Catholic*.
+It holds 18,500 words. Read as a stranger, it leans on 255 things: 76 words of the Church's life, 39 words about God and Christ, 16 errors by name, 11 events, 87 people and 26 places. Each has its note in `councils-notes.md`, one or two sentences. The worst are the words a stranger thinks they know: *person*, *nature*, *substance*, *creature*, *confess*, *received*, *perfect*, *economy*, *primate*, *Catholic*.
+
+Two checked every word of this paper and of the notes: one read as somebody who knows nothing of the Church, the other held each line against the councils' own texts. What they found is in the words below.
 
 Under all of them lie four silent questions, which the plain words below answer: What is a council? Why did it meet? Who won, and is that what the Church believes now? Why should I care?
 
@@ -25,13 +27,13 @@ Under all of them lie four silent questions, which the plain words below answer:
 **How it is set:** the row starts open for everyone, and closed for a reader who said that he is Orthodox. That is the rule he gave Discover (notes 46 and 66: the text goes "for orthodox christians since they already know it"). From then on the reader's own tap decides. So both of the ways he asked about, the first questions and a switch, and only one thing on the page.
 
 - **Why not a beginner's version of each page:** two texts of doctrine to read, to translate and to keep true, and a newcomer would be sent away from the real one.
-- **Why not every hard word marked:** it would be 50 to 75 on one page. By the rule the app's commentary already keeps (only words that mislead, or that the Church alone uses), it is about one in 30 words, as in any encyclopedia. The count for each page is at the foot of `councils-notes.md`.
-- **A saint's name** stays the link to his page that it is today. Under his face, the card says his plain line while the row is open.
+- **Why not every hard word marked:** it would be up to 75 on one page. By the rule the app's commentary already keeps (only words that mislead, or that the Church alone uses), it is about one in 30 words, as in any encyclopedia. The count for each page is at the foot of `councils-notes.md`.
+- **A saint's name** stays the link to the saint's page that it is today. Under the face, the card says the plain line while the row is open.
 - **The risk:** these are words of doctrine, so his priest reads them before any reader does.
 
 ## The list, in new words (for everyone, no level)
 
-**The line under the title:** Seven times the bishops of the whole Church met, each time over one question. Each time the answer was yes.
+**The line under the title:** A council is a meeting of bishops, the Church's leaders, to settle a question. The Orthodox Church holds to the answers of these seven.
 
 **The line on each picture** is its question, and none is cut off:
 
@@ -39,43 +41,43 @@ Under all of them lie four silent questions, which the plain words below answer:
 |---|---|---|
 | I | Nicaea, 325 | Is Jesus Christ truly God? |
 | II | Constantinople, 381 | Is the Holy Spirit truly God? |
-| III | Ephesus, 431 | Is the Virgin Mary the Mother of God? |
-| IV | Chalcedon, 451 | Is Christ truly man as well as God? |
-| V | Constantinople, 553 | Did God himself suffer on the Cross? |
-| VI | Constantinople, 680 to 681 | Does Christ have a human will? |
-| VII | Nicaea, 787 | May we make icons of Christ, and honour them? |
+| III | Ephesus, 431 | Is it right to call the Virgin Mary the Mother of God? |
+| IV | Chalcedon, 451 | Is Christ truly human as well as God? |
+| V | Constantinople, 553 | Was it God the Son who died on the Cross? |
+| VI | Constantinople, 680 to 681 | Does Christ have a human will as well as God's? |
+| VII | Nicaea, 787 | May we make pictures of Christ, and honour them? |
 
-For V his priest may prefer "Is Christ one Person, or two?". It is as true, and says less to a stranger.
+VII says "pictures" here, since the page alone explains what an icon is.
 
-**Local councils,** one line over the twelve: A local council is a meeting of the bishops of one region. It does not bind the whole Church as the seven do, but the Church later received many of their rules.
+**Local councils,** one line over the twelve: Meetings of some of the bishops, most often of one region. They did not decide for the whole Church as the seven did, though it later accepted many of their rules.
 
 Each row's small line says what it was about, where today it gives only a place:
 
 | | Says |
 |---|---|
-| 256 Carthage | Does a baptism outside the Church count? |
-| 268 Antioch | Was Jesus only a man? |
-| 314 Ancyra | How those who fell in persecution come back |
+| 256 Carthage | Who needs to be baptised again |
+| 268 Antioch | Is Jesus more than a man? |
+| 314 Ancyra | Taking back those who denied Christ under threat |
 | c. 315 Neocaesarea | Rules for the clergy and for repentance |
-| c. 340 Gangra | In defence of marriage |
-| 341 Antioch | The order among bishops |
-| 343 Sardica | A bishop's right to be heard again |
-| c. 363 Laodicea | Worship, Great Lent and the books of the Bible |
+| c. 340 Gangra | That marriage is good |
+| 341 Antioch | Which bishop leads which |
+| 343 Sardica | A bishop's right to appeal |
+| c. 363 Laodicea | Worship, Lent and the books of the Bible |
 | 394 Constantinople | Who may remove a bishop |
-| 419 Carthage | The rules of the Church in Africa |
-| 529 Orange | God's grace and our will |
-| 1672 Jerusalem | An answer to Calvinism |
+| 419 Carthage | The rules of the Church in North Africa |
+| 529 Orange | God's grace and our will, in a council of the West |
+| 1672 Jerusalem | The Orthodox faith set out, in answer to Calvinism |
 
 The two paragraphs at the foot ("The seven councils of the whole Church…" and "Posture…") go: the first is said at the top now, the second moves into the "i".
 
 **The "i":**
 
-1. **What is a council?** A council is a meeting of bishops, the chief shepherds of the Church, to settle a question together. The apostles met in this way in Jerusalem (Acts 15).
-   Seven councils are called Ecumenical, from the Greek for "the whole inhabited world". They met between 325 and 787, and most of their questions were about who Jesus Christ is.
-   The bishops did not come to make a new faith. They came to say clearly what the Church had received from the apostles. The Orthodox Church holds their answers as her own faith, and the Creed of the first two is said at every Liturgy.
-2. **Do all Christians accept the seven?** Not all. Some Churches did not accept the Third Council or the Fourth, and have lived apart since. Orthodox History tells how it happened. These pages give the faith of the Orthodox Church, and argue with no one.
+1. **What is a council?** A council is a meeting of bishops, the leaders of the Church, to settle a question together. The apostles, whom Jesus sent out, met like this in Jerusalem (Acts 15).
+   Seven councils are called Ecumenical, from the Greek for “the whole inhabited world”. They met between 325 and 787, and most of their questions were about who Jesus Christ is.
+   The bishops did not come to make a new faith. They came to say clearly what the Church had received from the apostles. That is the Orthodox faith still, and its short form, the Creed, is said in church every Sunday.
+2. **Do all Christians accept the seven?** Not all. Some Churches did not accept the Third Council, and others did not accept the Fourth. Orthodox History tells which, and how it happened. These pages give the faith of the Orthodox Church, and argue with no one.
 3. **Where do the councils' words come from?** As today.
-4. **Who wrote the note before each document?** The editorials did. The document itself is its edition's, word for word.
+4. **Who wrote the plain words, and the note before each document?** The editorials did. The document itself is its edition's, word for word.
 
 ## Each of the seven, in plain words
 
@@ -85,69 +87,73 @@ Under the name, the place says where it is now, from what the app already holds:
 
 ### I. Nicaea, 325
 
-- **The question.** Arius, a priest of Alexandria in Egypt, taught that God the Father made the Son: greater than everything else he made, but not God. So is Jesus Christ truly God?
-- **The answer.** Yes. The Son is God as the Father is God, and nobody made him. The bishops wrote this into a creed, a short statement of the faith. The next council completed it, and it is the Creed the Church says today.
-- **Why it matters.** Only God can join us to God. If Jesus were one more thing that God had made, he could not save us.
+- **The question.** Arius, a priest of Alexandria in Egypt, taught that Jesus, the Son of God, was the first and greatest being that God had made, but not God. Is Jesus Christ truly God?
+- **The answer.** Yes. The Son is born of the Father before all ages, and nobody made him. He is God as the Father is God: one God, and not two. The bishops wrote this into a creed, a short statement of the faith. The next council completed it, and the Church says it still.
+- **Why it matters.** Christians believe that Jesus frees us from sin and death, and brings us to God. Only God can do that. If he were one more thing that God had made, he could not.
 
 ### II. Constantinople, 381
 
-- **The question.** Fifty-six years later, some agreed that the Son is God, but said that the Holy Spirit is like an angel, a being God had made. Is the Holy Spirit truly God?
-- **The answer.** Yes. The Spirit is "the Lord and Giver-of-Life", worshipped together with the Father and the Son. One God in three Persons: this is what Christians mean by the Holy Trinity. With these words the council completed the Creed.
-- **Why it matters.** Christians are baptised in the name of the Father, and of the Son, and of the Holy Spirit. The Spirit who gives us new life there must himself be God.
+- **The question.** Jesus promised his followers the Holy Spirit, to live in them. In the years after the first council, some said that the Spirit was like an angel, a being God had made. Is the Holy Spirit truly God?
+- **The answer.** Yes. The Spirit is “the Lord and Giver-of-Life”, worshipped together with the Father and the Son: with these words the council completed the Creed, the Church's statement of faith. One God in three Persons is what Christians mean by the Holy Trinity.
+- **Why it matters.** Christians are baptised in the name of the Father, and of the Son, and of the Holy Spirit. In baptism the Spirit gives new life, and only God gives life.
 
 ### III. Ephesus, 431
 
-- **The question.** Nestorius, the bishop of Constantinople, would have the Virgin Mary called the Mother of Christ, and not the Mother of God. It sounded as if her child were a man joined to God, and not God himself. Is she the Mother of God?
-- **The answer.** Yes. Her child is God the Son, who became man. So the Church calls her Theotokos, Greek for "she who gave birth to God". It does not mean that God began with her.
+- **The question.** Nestorius, the bishop of Constantinople, wanted the Virgin Mary to be called the Mother of Christ, and not the Mother of God. It sounded as if her child were a man close to God, and not God himself. Is it right to call her the Mother of God?
+- **The answer.** Yes. Her child is God the Son, who became a human being. So the Church calls her Theotokos, Greek for “she who gave birth to God”. It does not mean that God began with her.
 - **Why it matters.** The title is about her Son. He is not a good man whom God came to live in. He is God, who came to us as one of us.
 
 ### IV. Chalcedon, 451
 
-- **The question.** Eutyches, an old and respected monk, said that in Christ the human was swallowed up in the divine. If Jesus is God, is he truly man as well?
-- **The answer.** Yes. Jesus Christ is one Person, truly God and truly man. The two are not mixed together, and they are never apart.
-- **Why it matters.** As man he shares everything that is ours, except sin: he was hungry, he wept, he died. As God he saves us.
-- **One more line, with its link.** Not every Church accepted this council, and that separation has lasted to this day. Orthodox History tells how it came about.
+- **The question.** Eutyches, an old and respected monk, said that once God had become man there were no longer two natures in Christ, God's and ours, but one. It sounded as if all that is human in him had been swallowed up. If Jesus is God, is he truly human as well?
+- **The answer.** Yes. Jesus Christ is one Person, truly God and truly human. He is not half of each, or a mixture, or two persons side by side.
+- **Why it matters.** He shares all that is ours except sin: he was hungry, he wept, he died. And he saves us as both: as man he could die for us, and as God he could destroy death.
+- **One more line, with its link.** Not every Church accepted this council. Orthodox History tells which did not, and how it happened.
 
 ### V. Constantinople, 553
 
-- **The question.** A hundred years later, many still feared that Chalcedon had made two of Christ: one who worked miracles, and another who suffered. Did God himself suffer on the Cross?
-- **The answer.** Yes. The one who worked the miracles and the one who died on the Cross is one and the same, God the Son. As God he cannot suffer: he suffered in the human body he had taken. The council turned away three sets of older writings that had made two of him, called the Three Chapters.
-- **Why it matters.** On the Cross it is God himself who gives his life for us, in the body he took from the Virgin Mary.
+- **The question.** A hundred years later, many still feared that the Council of Chalcedon had split Christ in two: one who worked the miracles, and another who suffered. Was it God the Son who died on the Cross?
+- **The answer.** Yes. God the Son had become one of us, and so he could suffer and die. As God he cannot suffer; as man he did, in body and soul. The one who worked the miracles and the one who died are one and the same. The council condemned older writings that had made two of him, called the Three Chapters.
+- **Why it matters.** It was not an angel, or only a good man, who gave his life for us on the Cross. It was God the Son himself.
 
 ### VI. Constantinople, 680 to 681
 
-- **The question.** To bring divided Christians back together, some leaders proposed to say that Christ had only one will, God's. Does Christ have a human will too?
-- **The answer.** Yes. He has the will of God and a human will, and his human will freely follows. On the night before he died he prayed: "not my will, but thine, be done" (Luke 22:42).
-- **Why it matters.** It is our will that turned away from God. Christ took a human will and said yes to God with it, and so he heals ours. St Maximus the Confessor lost his tongue and his right hand for teaching this.
+- **The question.** To bring divided Christians back together, some leaders said that Christ had only one will, God's, and no human will of his own. Does he have a human will as well?
+- **The answer.** Yes. He has God's will and a human will, and his human will freely follows. The night before he died he prayed to his Father: “not my will, but thine, be done” (Luke 22:42).
+- **Why it matters.** People turned away from God by their own will. In Christ a human will says yes to God, and so ours can be healed. For teaching this St Maximus the Confessor had his tongue and his right hand cut off.
 
 ### VII. Nicaea, 787
 
-- **The question.** For more than fifty years, emperors had icons, the holy pictures of Christ and the saints, taken down and destroyed. They said that honouring them was worshipping idols. May we make icons of Christ, and honour them?
-- **The answer.** Yes. God the Son became a man whom people saw and touched, so he can be painted. An icon is honoured, not worshipped. The honour goes to the one it shows, and worship belongs to God alone.
+- **The question.** Icons are holy pictures of Christ and the saints. For more than fifty years emperors took them down and destroyed them, and said that honouring them was worshipping idols. May we make icons of Christ, and honour them?
+- **The answer.** Yes. God the Son became a man whom people saw and touched, so he can be painted. An icon is honoured, not worshipped: a bow or a kiss given to it honours the one it shows. Worship belongs to God alone.
 - **Why it matters.** Every icon of Christ says that God became one of us.
 
 ### What each rests on
 
-Nothing above is new teaching. Each line says what a text in the app says already:
+Nothing above is new teaching. Each line says what a text already says, and all but the one marked * stand in the app:
 
 | | |
 |---|---|
 | A council is the apostles' way | Acts 15:28; Orthodox History, The Council of Jerusalem |
 | I | The Creed and its anathema; St Athanasius, Against the Arians II.67 to 70 |
-| II | The Creed; Matthew 28:19; St Gregory the Theologian, Oration 31.28 |
+| II | The Creed; the Synodical Letter of 382, "Our confession of the Faith"; Matthew 28:19; St Gregory the Theologian, Oration 31.28 |
 | III | St Cyril's Second Letter to Nestorius |
-| IV | The Definition of Chalcedon; St Leo's Tome |
-| V | The Capitula, III and X |
-| VI | The Definition of the Sixth Council; Luke 22:42; St Gregory the Theologian, Letter 101 |
-| VII | The Decree of the Seventh Council |
+| IV | The Definition of Chalcedon; St Leo's Tome, 3 and 4; Eutyches's own words, in Orthodox History |
+| V | The Capitula, III and X; St Cyril's Second Letter to Nestorius; St Leo's Tome, 4; St John of Damascus, Exact Exposition III.26 |
+| VI | The Definition of the Sixth Council; Luke 22:42; St John of Damascus, Exact Exposition III.14; St Gregory the Theologian, Letter 101* |
+| VII | The Decree of the Seventh Council; 1 John 1:1; St John of Damascus, On Holy Images I |
+| Who did not accept which council | Orthodox History, The Third and The Fourth Ecumenical Council |
+| Lent's rule at Laodicea, Jerusalem's answer, and the other rows | Each council's own account |
+
+\* Letter 101 is quoted in the app, in "Penal substitution", and is not there whole.
 
 ## Three names on the page that a stranger reads wrongly
 
 | Today | Say | Why |
 |---|---|---|
-| Presiding emperor | Called by | The emperor called the council; the bishops answered |
-| The Holy Fathers principally associated | Its Fathers | Short, and the note says who a Father is |
-| The principal opposing parties | Who taught otherwise | The same thing, without the court room |
+| Presiding emperor; Convened by | Called by | One name on all nineteen. The emperor called a council; the bishops answered |
+| The Holy Fathers principally associated | Who stood for the faith | The list holds rulers too, and saints who had died by then |
+| The principal opposing parties | Who stood against it | The same thing, without the court room |
 
 ## Elsewhere
 
@@ -166,23 +172,30 @@ Nothing above is new teaching. Each line says what a text in the app says alread
 - **The part exists:** `components/bible/GlossedText.tsx` with `lib/bible/glossary.ts`, and its rule about what is marked. Two changes: one mark for a word at its first place on a page, and it must live beside the source numbers and the saints' links of the account (`marked`, `named`).
 - **Who is Orthodox:** `readerTypeOf` and `saidOrthodox` in `lib/onboarding/readerType.ts`, as Discover uses them. Somebody who has said nothing gets the plain words.
 - **One list of notes for the whole app.** `councils-notes.json` is its first part. The dictionary's hundred terms are longer: it gains these as its short line, so that a word is never explained in two ways.
-- **Languages:** the list, the "i" and the seven openings are about 1,300 words, in all 21 once the English has its yes. So a reader without English gets each council in his own language for the first time: today the accounts are in English for everyone. The notes stay English, as the words they explain.
-- **Room in the app:** about 40 KB for the notes, fetched with a council's page and not packed into each one.
-- **Tests:** `node docs/plans/update-notes/prayers/check.mjs` holds every note to the pages. It goes into the app's own tests with the notes.
+- **Languages:** the list, the "i" and the seven openings are about 1,160 words, in all 21 once the English has its yes. So a reader without English gets each council in their own language for the first time: today the accounts are in English for everyone. The notes stay English, as the words they explain.
+- **Room in the app:** about 50 KB for the notes, before packing, fetched with a council's page and not packed into each one.
+- **A word that means something else** in one place carries no mark there: the note's own `not` list names those places ("the word homoousios" is not God the Word).
+- **Tests:** `node docs/plans/update-notes/prayers/check.mjs` holds every note to the pages, and the words of this paper to the rules. It goes into the app's own tests with the notes.
 
 ## For the clergy check
 
-The seven openings, the list's two lines, the "i" 1 and 2, and the 64 notes marked **P**. Gathered with the rest in the README's list for his priest.
+The seven openings, the list's two lines, the "i" 1 and 2, the three names, and the 77 notes marked **P**. Gathered with the rest in the README's list for his priest.
 
 ## Found while reading, and not touched
 
-1. **A reader is told that our words wait for a priest's review,** and that they are Purify's: the "i" of the Councils, of Theology and of Chants (`sectionFaq.councils.notes.a`, `sectionFaq.theology.source.a`, `sectionFaq.chants.about.a`), in every language. It is against his rule of November 6, and a test asks for it (`lib/faq/__tests__/sectionFaq.test.ts`). `docs/plans/v2.0/section-faq.md` put those words before him on November 30; whether he said yes is not written. The words above mend the first.
-2. **The Second Council's account** says that Rome received it "under Hormisdas at the Sixth Ecumenical Council in 681". Hormisdas was pope from 514 to 523 (Catholic Encyclopedia, "Pope St. Hormisdas"). To say: in the early sixth century, under Hormisdas; and it was counted as the second at the council of 681.
-3. **The introduction to its Synodical Letter** (section 5) says that a rule was "about to be enacted as Canon II of Nicaea II later in the century". Nicaea II is of 787. The rule is Canon II of 381 itself.
-4. **Chalcedon's account** opens "twenty years after the Formula of Reunion". The Formula is of 433, and the dispute opened in 448: fifteen.
+Twelve, each in English text of our own; 1 is in 21 languages too. **9 to 12 touch doctrine,** and 9 says something the Church does not.
+
+1. **A reader is told that our words wait for a priest's review:** the "i" of the Councils, of Theology and of Chants (`sectionFaq.councils.notes.a`, `sectionFaq.theology.source.a`, `sectionFaq.chants.about.a`), in every language. It is against his rule of November 6, and a test asks for it (`lib/faq/__tests__/sectionFaq.test.ts`). `docs/plans/v2.0/section-faq.md` put those words before him on November 30; whether he said yes is not written. Three call our words Purify's own, where his rule says the editorials: the Councils' answer, `sectionFaq.history.source.a` and `sectionFaq.saints.lives.a`. The words above mend the first.
+2. **The Second Council's account** says that Rome received it "under Hormisdas at the Sixth Ecumenical Council in 681". Hormisdas was pope from 514 to 523. To say: Rome came to accept it in the sixth century, and the Church has counted it the second council since Chalcedon (Catholic Encyclopedia, "First Council of Constantinople": the Greeks since Chalcedon; Popes Vigilius, Pelagius II and Gregory the Great).
+3. **The introduction to its Synodical Letter,** under "The new patriarchs of the East", says that a rule was "about to be enacted as Canon II of Nicaea II later in the century". Nicaea II is of 787. The rule is Canon II of 381 itself.
+4. **Chalcedon's account** opens "Twenty years after the Council of Ephesus" and "twenty years after the Formula of Reunion". The dispute opened in 448: seventeen and fifteen. Ephesus's own account closes with the same slip, "twenty years later" for 433 to 451.
 5. **"/about" stands as bare text** on the list, and in the accounts of Chalcedon and Carthage 256. It promises a doctrinal stance that About does not hold.
 6. **Nicaea's page and Orthodox History disagree:** on the page St Nicholas "was there", in History his name is not in the old lists and later tradition places him there. The same for how St Flavian died (Chalcedon), which History leaves uncertain. History is the careful one.
 7. **Nicaea's page gives the whole later rule for Pascha** as the council's own. Its letter says only that all keep the feast together with Rome and the others.
-8. **To look up:** Ephesus calls Theodore of Mopsuestia "the teacher of John Chrysostom's old fellow-disciple", which says nothing clear; and the facts name Valentinian III and Constantine VI as saints, with no source.
+8. **Ephesus calls Theodore of Mopsuestia** "the teacher of John Chrysostom's old fellow-disciple", which says nothing clear. To say: once a fellow-student of St John Chrysostom (Socrates, Church History VI.3).
+9. **Nicaea's account, St Spyridon's brick:** "three natures held in one substance". The Church confesses three Persons of one nature. To say: three things in one brick, a sign of the three Persons who are one God.
+10. **Ephesus, "What the Council defined":** "one Person in two natures". That is Chalcedon's wording, twenty years on. To say: that in the one Christ God and man are truly joined, from the first moment in the womb and without confusion.
+11. **Constantinople, under Apollinaris:** "The Council answered: what was not assumed was not healed". Those are the words of St Gregory the Theologian. To say: the Church answered with St Gregory the Theologian.
+12. **Chalcedon's page** says twice, as Eutyches's own teaching, that the divine nature "has absorbed the human". His own words say one nature after the union; "absorbed" is what the others heard in it. To say: as if the human had been absorbed.
 
-Small and safe, all eight; each is English text of our own, and 1 is in 21 languages.
+And one to look up: the facts name Valentinian III and Constantine VI as saints, with no source.
