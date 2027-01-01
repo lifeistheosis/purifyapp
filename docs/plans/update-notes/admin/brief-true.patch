@@ -1,0 +1,627 @@
+diff --git a/components/admin/planner/PlanBoard.tsx b/components/admin/planner/PlanBoard.tsx
+index 843a9a56..93815d1e 100644
+--- a/components/admin/planner/PlanBoard.tsx
++++ b/components/admin/planner/PlanBoard.tsx
+@@ -381,7 +381,7 @@ function Chip({
+   onOpen: () => void;
+   onToggle: () => void;
+ }) {
+-  const late = task.status === "open" && today !== null && task.dueOn < today;
++  const late = task.status === "open" && !task.waits && today !== null && task.dueOn < today;
+   const done = task.status === "done";
+   const skipped = task.status === "skipped";
+   return (
+diff --git a/lib/admin/__tests__/briefFigures.test.ts b/lib/admin/__tests__/briefFigures.test.ts
+index e3156aff..1477f7ca 100644
+--- a/lib/admin/__tests__/briefFigures.test.ts
++++ b/lib/admin/__tests__/briefFigures.test.ts
+@@ -16,6 +16,9 @@ vi.mock("@/lib/admin/dayCounts.server", () => ({
+     })),
+ }));
+ 
++import { OPENS_AT } from "@/lib/whatsNew/opens";
++import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
++
+ import { openedTitle, readBriefFigures, saleLines, topOpened } from "../briefFigures";
+ import { spanFor } from "../ownerBrief";
+ import { plannerEvidence } from "../plannerEvidence";
+@@ -160,6 +163,34 @@ describe("the reads", () => {
+   });
+ });
+ 
++describe("a release in the brief", () => {
++  // The site may carry a version in silence for days, its note accepted, before readers are told of it
++  // (lib/whatsNew/opens.ts). The brief said that it "was published" on the day he accepted the note.
++  const own = featureRelease(CURRENT_VERSION);
++  const DAY = 86_400_000;
++  const noted = (version: string, at: number) =>
++    fakeDb({ patch_notes: () => ({ data: [{ version, title: "A title", published_at: new Date(at).toISOString(), status: "published" }] }) });
++  const saidOnTheMorningAfter = async (db: unknown, at: number) =>
++    (await readBriefFigures(db as never, spanFor(new Date(Date.parse(`${new Date(at).toISOString().slice(0, 10)}T12:30:00Z`) + DAY), false))).context.map((c) => c.line);
++
++  it("is said on the day readers are told of it, and not on the day its note was accepted", async () => {
++    const accepted = OPENS_AT - 3 * DAY;
++    expect(await saidOnTheMorningAfter(noted(own, accepted), accepted)).toEqual([]);
++    const weekday = new Date(OPENS_AT).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
++    expect(await saidOnTheMorningAfter(noted(own, accepted), OPENS_AT)).toEqual([`Purify ${own} opened on the website on ${weekday}.`]);
++  });
++
++  it("is said once, though its note was accepted on that day or after it", async () => {
++    expect(await saidOnTheMorningAfter(noted(own, OPENS_AT + 3_600_000), OPENS_AT)).toHaveLength(1);
++    expect(await saidOnTheMorningAfter(noted(own, OPENS_AT + 2 * DAY), OPENS_AT + 2 * DAY)).toEqual([]);
++  });
++
++  it("still says a refinement of it, on the day its own note came", async () => {
++    const at = OPENS_AT + 5 * DAY;
++    expect((await saidOnTheMorningAfter(noted(`${own}.1`, at), at))[0]).toContain(`Purify ${own}.1 was published on `);
++  });
++});
++
+ describe("the monthly note on the board", () => {
+   it("ticks the month it was sent in, though it carries the month it is about", async () => {
+     // Sent on 1 December, about November: it is December's task that is done.
+diff --git a/lib/admin/__tests__/briefToday.test.ts b/lib/admin/__tests__/briefToday.test.ts
+index ad6ebe71..8d15617a 100644
+--- a/lib/admin/__tests__/briefToday.test.ts
++++ b/lib/admin/__tests__/briefToday.test.ts
+@@ -128,6 +128,25 @@ describe("the brief's today", () => {
+   });
+ });
+ 
++describe("tomorrow's heads-up", () => {
++  // A release's steps are asked one at a time (lib/admin/releaseRows.ts), and the day before each is still said:
++  // the step before it may well be finished today.
++  const step = (moment: string, over: Partial<BoardTask> = {}) => task(`drop:2.1:m:${moment}`, { category: "update", auto: false, dueOn: "2026-11-23", ...over });
++
++  it("says a release's step the day before it, though the one before it is still open", async () => {
++    state.tasks = [step("submit", { dueOn: "2026-11-22" }), step("web", { waits: "step" })];
++    const t = await readToday({} as never, SUNDAY_0730, desk(), "brief");
++    expect(t.needs.map((n) => n.text)).toEqual(["drop:2.1:m:submit"]);
++    expect(t.tomorrow).toEqual(["drop:2.1:m:web"]);
++  });
++
++  it("does not say one whose own file says that it waits", async () => {
++    state.tasks = [step("submit", { waits: "file" })];
++    const t = await readToday({} as never, SUNDAY_0730, desk(), "brief");
++    expect(t.tomorrow ?? []).toEqual([]);
++  });
++});
++
+ describe("the panel's today", () => {
+   it("says a piece the brief named goes at the time the brief gave it", async () => {
+     const d = desk({ announcement: { day: "2026-11-22", at: "2026-11-22T12:31:00Z", pieces: [{ ruleKey: "email-weekly:2026-W47", kind: "weekly", periodKey: "2026-W47" }] } });
+diff --git a/lib/admin/__tests__/releaseRows.test.ts b/lib/admin/__tests__/releaseRows.test.ts
+new file mode 100644
+index 00000000..ac786c75
+--- /dev/null
++++ b/lib/admin/__tests__/releaseRows.test.ts
+@@ -0,0 +1,250 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++import { DROPS, DROP_RELEASE } from "@/lib/drop/current";
++import type { Drop, Moment, Piece } from "@/lib/drop/kit";
++import type { DropRow } from "@/lib/drop/live";
++
++import { dueSummary, mergeBoard, morningMail, waitsOnHim, type StoredTask } from "../planner";
++import { settleReleaseRows, type ReleasesNow } from "../releaseRows";
++
++/**
++ * A release never leaves its tasks behind (his note of 2026-12-31 on the
++ * owner's brief, docs/plans/update-notes/notes.md, N53: "it says DROP V1.9
++ * BUT WE ARE ALREADY IN V2.1").
++ *
++ * The brief of that morning still asked for the steps of 1.9, planned for
++ * November 19, and of 2.0, planned for December 6: nothing ever closed a step,
++ * and the Releases page had moved on. What these hold is each rule at the head
++ * of releaseRows.ts, first on made-up releases, then through the reads that
++ * the brief, the strip and the Calendar share. Each fails on the code before.
++ */
++
++const piece = (id: string, moment: Moment, over: Partial<Piece> = {}): Piece => ({ id, moment, channel: "discord", title: id, text: "Words.", ...over }) as Piece;
++const drop = (release: string, pieces: Piece[], over: Partial<Drop> = {}): Drop =>
++  ({
++    release,
++    covers: [release],
++    notes: [{ version: release, state: "written" }],
++    builds: { android: { build: 1, served: null }, ios: { build: 1, served: null } },
++    never: [],
++    pieces,
++    ...over,
++  }) as unknown as Drop;
++
++const row = (rule_key: string | null, due_on: string, over: Partial<StoredTask> = {}): StoredTask => ({
++  id: rule_key ?? `own-${due_on}`,
++  title: rule_key ?? "A task of his own",
++  notes: null,
++  category: "update",
++  due_on,
++  status: "open",
++  rule_key,
++  auto: false,
++  ...over,
++});
++
++/** 9.1 is out and 9.2 is being made. */
++const NOW: ReleasesNow = {
++  drops: {
++    "9.1": drop("9.1", [piece("texts", "submit"), piece("post", "web"), piece("push", "after")]),
++    "9.2": drop("9.2", [piece("note-9.2", "ready", { channel: "note" }), piece("texts", "submit"), piece("submit", "submit", { channel: "step" }), piece("post", "web"), piece("email", "stores")]),
++  },
++  making: "9.2",
++  told: "9.1",
++  marks: [],
++  accepted: [],
++};
++const TODAY = "2030-03-10";
++const settle = (rows: StoredTask[], over: Partial<ReleasesNow> = {}) => settleReleaseRows(rows, { ...NOW, ...over });
++const board = (rows: StoredTask[], over: Partial<ReleasesNow> = {}) => mergeBoard({ planned: [], stored: settle(rows, over), evidence: new Set() });
++/** What the brief would ask him for, by title. */
++const asked = (rows: StoredTask[], over: Partial<ReleasesNow> = {}) => morningMail(board(rows, over), TODAY)?.lines.map((l) => l.text) ?? [];
++const mark = (release: string, id: string, status: DropRow["status"] = "done"): DropRow => ({ rule_key: `drop:${release}:p:${id}`, due_on: "2030-01-01", status });
++
++describe("a release that is over", () => {
++  it("is asked for nothing more, though nobody closed its steps", () => {
++    const rows = [row("drop:9.1:m:submit", "2030-03-01"), row("drop:9.1:m:web", "2030-03-02"), row("drop:9.1:m:after", "2030-03-09")];
++    expect(asked(rows)).toEqual([]);
++    expect(settle(rows).map((r) => r.status)).toEqual(["skipped", "skipped", "skipped"]);
++  });
++
++  it("keeps a step as done where its pieces went out, by the file or by his mark", () => {
++    const sent = drop("9.1", [piece("texts", "submit", { sent: { on: "2030-03-01", by: "owner" } }), piece("post", "web")]);
++    const rows = [row("drop:9.1:m:submit", "2030-03-01"), row("drop:9.1:m:web", "2030-03-02"), row("drop:9.1:p:post", "2030-03-02", { status: "done" })];
++    const after = settle(rows, { drops: { ...NOW.drops, "9.1": sent } });
++    expect(after.slice(0, 2).map((r) => [r.status, r.byItself])).toEqual([["done", true], ["done", true]]);
++  });
++
++  it("is over even when the site no longer carries its file", () => {
++    expect(settle([row("drop:8.4:m:web", "2030-03-02")])[0].status).toBe("skipped");
++  });
++
++  it("is told by its number and not as text: 9.10 comes after 9.9", () => {
++    const drops = { "9.9": drop("9.9", [piece("post", "web")]), "9.10": drop("9.10", [piece("post", "web")]) };
++    const after = settle([row("drop:9.9:m:web", "2030-03-02"), row("drop:9.10:m:web", "2030-03-02")], { drops, making: "9.10" });
++    expect(after.map((r) => r.status)).toEqual(["skipped", "open"]);
++  });
++});
++
++describe("the release being made", () => {
++  const all = [row("drop:9.2:m:ready", "2030-03-01"), row("drop:9.2:m:submit", "2030-03-02"), row("drop:9.2:m:web", "2030-03-05"), row("drop:9.2:m:stores", "2030-03-20")];
++
++  it("asks for one step, the first that is not finished, and never for all of them", () => {
++    expect(asked(all)).toEqual(["drop:9.2:m:ready"]);
++    expect(asked(all, { accepted: ["9.2"] })).toEqual(["drop:9.2:m:submit"]);
++    expect(asked(all, { accepted: ["9.2"], marks: [mark("9.2", "texts"), mark("9.2", "submit", "skipped")] })).toEqual(["drop:9.2:m:web"]);
++  });
++
++  it("closes a step once each of its pieces is sent, done, showing or set aside, and no sooner", () => {
++    const one = settle(all, { accepted: ["9.2"], marks: [mark("9.2", "texts")] });
++    expect(one.map((r) => r.status)).toEqual(["done", "open", "open", "open"]);
++    const both = settle(all, { accepted: ["9.2"], marks: [mark("9.2", "texts"), mark("9.2", "submit")] });
++    expect(both.map((r) => r.status)).toEqual(["done", "done", "open", "open"]);
++  });
++
++  it("asks again for a step whose tick he took back", () => {
++    const ticked = { accepted: ["9.2"], marks: [mark("9.2", "texts"), mark("9.2", "submit")] };
++    expect(asked(all, ticked)).toEqual(["drop:9.2:m:web"]);
++    expect(asked(all, { ...ticked, marks: [mark("9.2", "texts")] })).toEqual(["drop:9.2:m:submit"]);
++  });
++
++  it("does not ask for a step while all that is left in it waits, nor for the ones after it", () => {
++    const waiting = drop("9.2", [piece("texts", "submit", { waits: "every note of his" }), piece("submit", "submit", { waits: "every note of his" }), piece("post", "web")]);
++    const rows = [row("drop:9.2:m:submit", "2030-03-02"), row("drop:9.2:m:web", "2030-03-05")];
++    expect(asked(rows, { drops: { "9.2": waiting } })).toEqual([]);
++    expect(settle(rows, { drops: { "9.2": waiting } }).map((r) => r.waits)).toEqual(["file", "step"]);
++    // One piece of it is his to send: the step is asked.
++    const half = drop("9.2", [piece("texts", "submit"), piece("submit", "submit", { waits: "every note of his" }), piece("post", "web")]);
++    expect(asked(rows, { drops: { "9.2": half } })).toEqual(["drop:9.2:m:submit"]);
++  });
++
++  it("is never silent when something of it is due: a step planned before the ones ahead of it is asked", () => {
++    const rows = [row("drop:9.2:m:submit", "2030-03-12"), row("drop:9.2:m:web", "2030-03-05")];
++    expect(asked(rows)).toEqual(["drop:9.2:m:web"]);
++  });
++
++  it("is late once on the Calendar and counted once in the strip", () => {
++    const due = dueSummary(board(all), TODAY);
++    expect(due.overdue.map((t) => t.ruleKey)).toEqual(["drop:9.2:m:ready"]);
++    expect(board(all).filter(waitsOnHim).map((t) => t.ruleKey)).toEqual(["drop:9.2:m:ready"]);
++    expect(board(all)).toHaveLength(all.length);
++  });
++});
++
++describe("an update still to come", () => {
++  it("is done once readers have been told of it, and asked until then", () => {
++    const rows = [row("release:9.1", "2030-03-01"), row("release:9.2", "2030-03-09"), row("release:9.10", "2030-03-09")];
++    expect(settle(rows).map((r) => r.status)).toEqual(["done", "open", "open"]);
++    expect(settle(rows, { told: "9.2" }).map((r) => r.status)).toEqual(["done", "done", "open"]);
++  });
++});
++
++describe("every other row", () => {
++  it("comes through as it was: his own tasks, the rhythm's, and what he marked himself", () => {
++    const rows = [
++      row(null, "2030-03-01"),
++      row("eikon-open:2030-03", "2030-03-01"),
++      row("drop:9.1:m:web", "2030-03-02", { status: "done" }),
++      row("drop:9.1:p:post", "2030-03-02", { status: "done" }),
++      row("drop:9.2:s:android", "2030-03-02", { status: "done" }),
++    ];
++    expect(settle(rows)).toEqual(rows);
++  });
++});
++
++// ── Through the reads the brief, the strip and the Calendar share ─────────
++
++const state = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[], notes: [] as Record<string, unknown>[], asked: [] as string[], failing: "" }));
++vi.mock("@/lib/shop/catalog", () => ({ listProducts: async () => [] }));
++vi.mock("@/lib/admin/plannerEvidence", () => ({ plannerEvidence: async () => new Set<string>() }));
++vi.mock("@/lib/admin/access", () => ({ getAdminUser: async () => ({ email: "owner@example.com" }), adminEmails: () => ["owner@example.com"] }));
++vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => fakeAdmin() }));
++
++/** A stand-in for the admin client that honours each filter, so a row outside the read is not seen. */
++function fakeAdmin() {
++  return {
++    from(table: string) {
++      const filters: ((r: Record<string, unknown>) => boolean)[] = [];
++      let like = "";
++      const q: Record<string, unknown> = {};
++      q.select = () => q;
++      q.gte = (c: string, v: string) => (filters.push((r) => String(r[c]) >= v), q);
++      q.lte = (c: string, v: string) => (filters.push((r) => String(r[c]) <= v), q);
++      q.eq = (c: string, v: unknown) => (filters.push((r) => r[c] === v), q);
++      q.in = (c: string, vs: string[]) => (filters.push((r) => vs.includes(String(r[c]))), q);
++      q.like = (c: string, v: string) => ((like = v), filters.push((r) => String(r[c]).startsWith(v.replace(/%$/, ""))), q);
++      q.limit = () => q;
++      q.then = <T,>(resolve: (a: { data: unknown[] | null; error: { message: string } | null }) => T) => {
++        state.asked.push(like ? `${table} ${like}` : table);
++        if (state.failing && like.startsWith(state.failing)) return Promise.resolve({ data: null, error: { message: "timeout" } }).then(resolve);
++        const from = table === "admin_tasks" ? state.rows : table === "patch_notes" ? state.notes : [];
++        return Promise.resolve({ data: from.filter((r) => filters.every((f) => f(r))), error: null }).then(resolve);
++      };
++      return q;
++    },
++  };
++}
++
++import { readBoard } from "../boardRead";
++import { GET as dueGET } from "@/app/api/admin/planner/due/route";
++import { GET as boardGET } from "@/app/api/admin/planner/route";
++
++const before = Object.keys(DROPS).sort((a, b) => a.localeCompare(b, "en", { numeric: true })).filter((r) => r !== DROP_RELEASE);
++const open = (key: string, due_on: string) => row(key, due_on) as unknown as Record<string, unknown>;
++const needsHim = async (day: string) => (await readBoard(fakeAdmin() as never, day)).tasks.filter((t) => t.status === "open" && t.dueOn <= day && waitsOnHim(t) && /^(drop|release):/.test(t.ruleKey ?? "")).map((t) => t.ruleKey);
++
++describe("the owner's brief, on the releases this site carries", () => {
++  // The morning of his note: 1.9's step was planned for November 19, 2.0's for December 6.
++  const MORNING = "2026-12-31";
++
++  beforeEach(() => {
++    vi.useFakeTimers({ toFake: ["Date"] });
++    vi.setSystemTime(new Date(`${MORNING}T12:30:00Z`));
++    state.rows = [];
++    state.notes = [];
++    state.asked = [];
++    state.failing = "";
++    return () => vi.useRealTimers();
++  });
++
++  it("no longer asks for any release but the one being made", async () => {
++    expect(before.length).toBeGreaterThanOrEqual(2);
++    state.rows = before.flatMap((r, i) => (["submit", "web", "stores", "after"] as Moment[]).map((m) => open(`drop:${r}:m:${m}`, i % 2 ? "2026-11-19" : "2026-12-06")));
++    expect(await needsHim(MORNING)).toEqual([]);
++    const strip = (await (await dueGET()).json()) as { overdue: number; today: number };
++    const only = state.rows;
++    state.rows = [];
++    const none = (await (await dueGET()).json()) as { overdue: number; today: number };
++    expect(strip).toEqual(none);
++    state.rows = only;
++    const month = (await (await boardGET(new Request("http://x/api?from=2026-11-01&to=2026-12-31"))).json()) as { tasks: { ruleKey: string; status: string }[] };
++    const steps = month.tasks.filter((t) => t.ruleKey?.startsWith("drop:"));
++    expect(steps).toHaveLength(before.length * 4);
++    expect(steps.filter((t) => t.status === "open")).toEqual([]);
++  });
++
++  it("asks for one step of the release being made, and closes it when its pieces are ticked on any day", async () => {
++    const mine = DROPS[DROP_RELEASE];
++    const steps = (["submit", "web"] as Moment[]).filter((m) => mine.pieces.some((p) => p.moment === m));
++    state.rows = steps.map((m, i) => open(`drop:${DROP_RELEASE}:m:${m}`, `2026-12-${20 + i}`));
++    const first = mine.pieces.filter((p) => p.moment === steps[0]);
++    if (first.some((p) => !p.waits && !p.sent)) expect(await needsHim(MORNING)).toEqual([`drop:${DROP_RELEASE}:m:${steps[0]}`]);
++    // Ticked long ago, or on a day past the read: the marks are read whole, whatever their day.
++    state.rows.push(...first.map((p, i) => ({ ...open(`drop:${DROP_RELEASE}:p:${p.id}`, i % 2 ? "2026-06-01" : "2027-06-01"), status: "done" })));
++    expect(await needsHim(MORNING)).not.toContain(`drop:${DROP_RELEASE}:m:${steps[0]}`);
++  });
++
++  it("reads the marks only while a step of that release is open, and still asks when they cannot be read", async () => {
++    state.rows = [open(`drop:${before.at(-1)}:m:web`, "2026-12-20")];
++    await readBoard(fakeAdmin() as never, MORNING);
++    expect(state.asked.some((a) => a.startsWith("admin_tasks drop:") || a === "patch_notes")).toBe(false);
++
++    const step = DROPS[DROP_RELEASE].pieces.find((p) => !p.waits && !p.sent)?.moment;
++    if (!step) return;
++    state.rows = [open(`drop:${DROP_RELEASE}:m:${step}`, "2026-12-20")];
++    state.failing = "drop:";
++    const read = await readBoard(fakeAdmin() as never, MORNING);
++    expect(read.error).toBeNull();
++    expect(read.tasks.find((t) => t.ruleKey === `drop:${DROP_RELEASE}:m:${step}`)?.status).toBe("open");
++  });
++});
+diff --git a/lib/admin/briefFigures.ts b/lib/admin/briefFigures.ts
+index 511041fb..04cdda02 100644
+--- a/lib/admin/briefFigures.ts
++++ b/lib/admin/briefFigures.ts
+@@ -18,6 +18,8 @@ import { getSaint } from "@/lib/saints/saints";
+ import { groupMisses, type MissRow } from "@/lib/search/missGroups";
+ import { paidTotals, refundsByOrder } from "@/lib/shop/partialRefunds";
+ import { pageAllSettled } from "@/lib/supabase/pageAll";
++import { OPENS_AT } from "@/lib/whatsNew/opens";
++import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
+ 
+ import type { MoneyOrder } from "./money";
+ import {
+@@ -362,7 +364,15 @@ async function readContext(admin: SupabaseClient, span: BriefSpan): Promise<Cont
+     admin.from("admin_activity_log").select("detail, created_at").eq("action", "shop.settings").gte("created_at", from).lt("created_at", to).order("created_at").limit(50),
+   ]);
+   const out: ContextEvent[] = [];
++  // This build's own release is said on the day readers are told of it. He may accept its note days before, and the
++  // site keeps both quiet until then (lib/whatsNew/opens.ts), so the day he accepted it is not its day.
++  const own = featureRelease(CURRENT_VERSION);
++  if (OPENS_AT >= Date.parse(from) && OPENS_AT < Date.parse(to)) {
++    const opened = new Date(OPENS_AT).toISOString();
++    out.push({ kind: "release", day: utcDay(opened), line: `Purify ${own} opened on the website on ${weekdayOf(opened)}.` });
++  }
+   for (const r of (notes.data ?? []) as { version: string; title: string | null; published_at: string }[]) {
++    if (r.version === own || (featureRelease(r.version) === own && Date.parse(r.published_at) < OPENS_AT)) continue;
+     out.push({ kind: "release", day: utcDay(r.published_at), line: `Purify ${r.version} was published on ${weekdayOf(r.published_at)}${r.title ? `: ${r.title}` : ""}.` });
+   }
+   for (const r of (drops.data ?? []) as { title: string; status: string; claims_open_at: string }[]) {
+diff --git a/lib/admin/briefToday.ts b/lib/admin/briefToday.ts
+index 75ba79f4..0565ac16 100644
+--- a/lib/admin/briefToday.ts
++++ b/lib/admin/briefToday.ts
+@@ -200,7 +200,9 @@ export async function readToday(
+   const draft = boardTask ? await boardDraft(admin, now).catch(() => null) : null;
+ 
+   const next = addDays(clock.day, 1);
+-  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t)).map((t) => t.title);
++  // A release's step is said the day before even while the one before it is open: today may finish that. One whose
++  // own file says it waits is not.
++  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t) && t.waits !== "file").map((t) => t.title);
+ 
+   return {
+     day: clock.day,
+diff --git a/lib/admin/planner.ts b/lib/admin/planner.ts
+index 735d9861..647a9723 100644
+--- a/lib/admin/planner.ts
++++ b/lib/admin/planner.ts
+@@ -234,6 +234,11 @@ export type BoardTask = {
+   byItself: boolean;
+   /** True when the rhythm generated it, rather than a person. */
+   auto: boolean;
++  /**
++   * Set on an open step of a release whose turn has not come (releaseRows.ts): "step" while one before it is not
++   * finished, "file" while all that is left in it waits by the drop's own file. On the Calendar, asked nowhere.
++   */
++  waits?: "step" | "file";
+ };
+ 
+ export type StoredTask = {
+@@ -245,6 +250,9 @@ export type StoredTask = {
+   status: TaskStatus;
+   rule_key: string | null;
+   auto: boolean;
++  /** Set by releaseRows.ts as the row is read, never stored: closed because its work is done, or not his turn yet. */
++  byItself?: boolean;
++  waits?: BoardTask["waits"];
+ };
+ 
+ /**
+@@ -298,8 +306,9 @@ export function mergeBoard(opts: {
+       category: isTaskCategory(s.category) ? s.category : "task",
+       dueOn: s.due_on,
+       status: s.status,
+-      byItself: false,
++      byItself: s.byItself ?? false,
+       auto: s.auto,
++      ...(s.waits ? { waits: s.waits } : {}),
+     });
+   }
+ 
+@@ -332,10 +341,10 @@ export const RETIRED_RULES: ReadonlySet<string> = new Set(["notes", "update"]);
+  */
+ export const TEAM_RULES: ReadonlySet<string> = new Set(["board", "email-weekly", "email-monthly", "shop-feast"]);
+ 
+-/** Whether a task needs his hand or his word. */
+-export function waitsOnHim(t: Pick<BoardTask, "ruleKey">): boolean {
++/** Whether a task needs his hand or his word. A release's step that waits for another does not, until its turn. */
++export function waitsOnHim(t: Pick<BoardTask, "ruleKey" | "waits">): boolean {
+   const family = ruleFamily(t.ruleKey);
+-  return family === null || !TEAM_RULES.has(family);
++  return !t.waits && (family === null || !TEAM_RULES.has(family));
+ }
+ 
+ /** How a run of one rhythm is said when more than one of it was missed. */
+@@ -474,7 +483,7 @@ export function morningMail(
+ export function dueSummary(tasks: readonly BoardTask[], today: string) {
+   const open = tasks.filter((t) => t.status === "open");
+   return {
+-    overdue: open.filter((t) => t.dueOn < today),
++    overdue: open.filter((t) => t.dueOn < today && !t.waits),
+     today: open.filter((t) => t.dueOn === today),
+     later: open.filter((t) => t.dueOn > today),
+     done: tasks.filter((t) => t.status === "done"),
+diff --git a/lib/admin/plannerRead.ts b/lib/admin/plannerRead.ts
+index c3af43bf..58d19720 100644
+--- a/lib/admin/plannerRead.ts
++++ b/lib/admin/plannerRead.ts
+@@ -2,7 +2,12 @@ import "server-only";
+ 
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
++import { DROPS, DROP_RELEASE } from "@/lib/drop/current";
++import type { DropRow } from "@/lib/drop/live";
++import { toldVersion } from "@/lib/whatsNew/opens";
++
+ import type { StoredTask } from "./planner";
++import { asksOfRelease, settleReleaseRows, type ReleasesNow } from "./releaseRows";
+ 
+ /** The columns of admin_tasks the board reads. */
+ export const TASK_COLUMNS = "id, title, notes, category, due_on, status, rule_key, auto";
+@@ -17,6 +22,10 @@ export const TASK_COLUMNS = "id, title, notes, category, due_on, status, rule_ke
+  * so anything moved further was nagged about again (found 2026-11-12, on his
+  * word about the "late" emails, docs/plans/owner-desk.md section 1).
+  *
++ * A release's own rows come settled (releaseRows.ts): a step is not asked once
++ * its work is done or its release is over, nor before its turn. Here, and not
++ * in each reader, so the brief, the strip and the Calendar say the same.
++ *
+  * `error` is the first read that failed, so a caller can say the board is not
+  * ready rather than show a board with its marks missing.
+  */
+@@ -34,5 +43,27 @@ export async function readStoredTasks(
+   ]);
+   const rows = new Map<string, StoredTask>();
+   for (const r of reads) for (const s of (r.data ?? []) as StoredTask[]) rows.set(s.id, s);
+-  return { rows: [...rows.values()], error: reads.find((r) => r.error)?.error?.message ?? null };
++  const stored = [...rows.values()];
++  return { rows: settleReleaseRows(stored, await releasesNow(admin, stored)), error: reads.find((r) => r.error)?.error?.message ?? null };
++}
++
++/**
++ * What is true of the releases now. The marks of the one being made are read
++ * whole, since a piece ticked on another day than its step's falls outside the
++ * span, and only while one of its steps is open: most reads ask for nothing
++ * more. A mark that cannot be read leaves its step asked, as it was.
++ */
++async function releasesNow(admin: SupabaseClient, stored: readonly StoredTask[]): Promise<ReleasesNow> {
++  const now: ReleasesNow = { drops: DROPS, making: DROP_RELEASE, told: toldVersion(), marks: [], accepted: null };
++  const drop = DROPS[DROP_RELEASE];
++  if (!drop || !asksOfRelease(stored, DROP_RELEASE)) return now;
++  const [marks, notes] = await Promise.all([
++    admin.from("admin_tasks").select("rule_key, title, notes, due_on, status, done_at").like("rule_key", `drop:${DROP_RELEASE}:%`).limit(400),
++    admin.from("patch_notes").select("version").eq("status", "published").in("version", [...drop.covers]).limit(50),
++  ]);
++  return {
++    ...now,
++    marks: (marks.data ?? []) as DropRow[],
++    accepted: notes.error ? null : ((notes.data ?? []) as { version: string }[]).map((n) => n.version),
++  };
+ }
+diff --git a/lib/admin/releaseRows.ts b/lib/admin/releaseRows.ts
+new file mode 100644
+index 00000000..3135af00
+--- /dev/null
++++ b/lib/admin/releaseRows.ts
+@@ -0,0 +1,112 @@
++/**
++ * A release's own rows on the board, settled as they are read: what a step
++ * says once its release has moved on.
++ *
++ * His note of 2026-12-31 on the owner's brief: "it says DROP V1.9 BUT WE ARE
++ * ALREADY IN V2.1" (docs/plans/update-notes/notes.md, N53). A day he plans on
++ * the Releases page is an open task in admin_tasks (lib/drop/live.ts), and
++ * nothing ever closed it: not ticking every piece of the step, and not the
++ * next release, which takes that page over, so that the steps of the one
++ * before can be neither ticked nor cleared there. The brief, the strip and the
++ * Calendar say each open row of the last six weeks, so each of those steps was
++ * asked again every morning for six weeks.
++ *
++ * lib/admin/plannerRead.ts settles the rows for every reader of the board at
++ * once. Nothing is written, so a mark he takes back is asked again:
++ *
++ *   - a step of a release older than the one being made is over: done when all
++ *     its pieces are, and skipped otherwise, since nobody will do it now. What
++ *     the Releases page can no longer close, the board no longer asks. No
++ *     release has to be tidied for this, so none can leave its tasks behind;
++ *   - a step of the release being made is done when each of its pieces is sent,
++ *     done, showing or set aside. That is the page's own word (releasePath.ts,
++ *     standing), so the page and the brief cannot disagree;
++ *   - one of its steps is his turn, never all six. "Nothing later goes before
++ *     something earlier is done" (lib/drop/kit.ts), so a step waits while an
++ *     earlier one, planned for the same day or before, is not finished. And it
++ *     waits while all that is left in it waits, by the drop's own file;
++ *   - an update still to come is done once readers have been told of it.
++ *
++ * Pure: rows in, rows out.
++ */
++
++import { MOMENTS, type Drop, type Moment } from "@/lib/drop/kit";
++import { readPlan, type DropRow } from "@/lib/drop/live";
++import { compareVersions } from "@/lib/whatsNew/version";
++
++import type { StoredTask } from "./planner";
++import { standing } from "./releasePath";
++
++/** What the board is told of the releases, read beside the rows (plannerRead.ts). */
++export type ReleasesNow = {
++  /** Every release's drop that the site carries (lib/drop/current.ts, DROPS). */
++  drops: Readonly<Record<string, Drop>>;
++  /** The release being made, the only one the Releases page can change (DROP_RELEASE). */
++  making: string;
++  /** The version readers are told of now (lib/whatsNew/opens.ts, toldVersion). */
++  told: string;
++  /** That release's own rows, whatever their day: what he marked on the page. */
++  marks: readonly DropRow[];
++  /** The versions whose note he has accepted, or null when that could not be read. */
++  accepted: readonly string[] | null;
++};
++
++const STEP = /^drop:(\d+(?:\.\d+)+):m:([a-z]+)$/;
++const UPDATE = /^release:(\d+(?:\.\d+)+)$/;
++
++type Step = { row: StoredTask; release: string; moment: string };
++
++/** The step a row plans, when it is one that is still open. */
++function openStep(row: StoredTask): Step | null {
++  const m = row.status === "open" ? STEP.exec(row.rule_key ?? "") : null;
++  return m ? { row, release: m[1], moment: m[2] } : null;
++}
++
++const order = (moment: string) => (MOMENTS as readonly string[]).indexOf(moment);
++const older = (a: string, b: string) => (compareVersions(a, b) ?? 0) < 0;
++
++/** Whether the rows hold an open step of this release, so that its marks are worth a read. */
++export const asksOfRelease = (rows: readonly StoredTask[], release: string): boolean => rows.some((r) => openStep(r)?.release === release);
++
++/** The pieces of a step, and those of them that are not finished. */
++function piecesOf(drop: Drop | undefined, moment: string, now: ReleasesNow, rows: readonly DropRow[]) {
++  const pieces = (drop?.pieces ?? []).filter((p) => p.moment === (moment as Moment));
++  if (!drop) return { pieces, left: pieces };
++  const live = {
++    plan: readPlan(drop, rows),
++    notes: drop.covers.map((version) => ({ version, published: now.accepted ? now.accepted.includes(version) : null })),
++  };
++  return { pieces, left: pieces.filter((p) => standing(drop, p, live).tone !== "emerald") };
++}
++
++/** The stored rows with each release's own settled, every other row as it came. */
++export function settleReleaseRows(rows: readonly StoredTask[], now: ReleasesNow): StoredTask[] {
++  const marks: DropRow[] = [...rows, ...now.marks];
++  const settled = new Map<string, StoredTask>();
++  const done = (row: StoredTask) => settled.set(row.id, { ...row, status: "done", byItself: true });
++  const skipped = (row: StoredTask) => settled.set(row.id, { ...row, status: "skipped" });
++
++  const inHand: (Step & { waitsByFile: boolean })[] = [];
++  for (const row of rows) {
++    const update = row.status === "open" ? UPDATE.exec(row.rule_key ?? "") : null;
++    if (update) {
++      const at = compareVersions(update[1], now.told);
++      if (at !== null && at <= 0) done(row);
++      continue;
++    }
++    const step = openStep(row);
++    if (!step || older(now.making, step.release)) continue;
++    const { pieces, left } = piecesOf(now.drops[step.release], step.moment, now, marks);
++    if (pieces.length > 0 && left.length === 0) done(row);
++    // Older than the release being made, or a step that release no longer has: the page cannot close it.
++    else if (pieces.length === 0 || older(step.release, now.making)) skipped(row);
++    else inHand.push({ ...step, waitsByFile: left.every((p) => Boolean(p.waits)) });
++  }
++
++  for (const s of inHand) {
++    const behind = inHand.some((e) => order(e.moment) < order(s.moment) && e.row.due_on <= s.row.due_on);
++    if (s.waitsByFile) settled.set(s.row.id, { ...s.row, waits: "file" });
++    else if (behind) settled.set(s.row.id, { ...s.row, waits: "step" });
++  }
++  return rows.map((r) => settled.get(r.id) ?? r);
++}

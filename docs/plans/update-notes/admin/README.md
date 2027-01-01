@@ -5,7 +5,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | | Note | Stands at |
 |---|---|---|
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
-| 2 | N53, the owner's brief tells what is true | Next |
+| 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
 | 3 | N55, what notifications the app sends | Not begun |
 | 4 | N81, "Report a translation" on the website | Not begun |
 
@@ -63,3 +63,46 @@ The largest gap is not the best first step: the works are 6.35 million words.
 | 43 lines stand in the code and not in the catalogs, English for everyone (`docs/languages.md` names the files). The count cannot see a few more in plain `.ts` files: "Something went wrong." (`lib/community/client.ts`, `lib/trapeza/client.ts`, `lib/shop/useAsyncData.ts`) and "5m ago" (`lib/community/types.ts`) | Updates |
 | The table `locale_status` is read and written by nothing. The file in the repository is the one truth | Nobody's. Leave it |
 | `docs/i18n.md` was the plan of v6.4. It now says so, and points here | Done |
+
+## 2. The owner's brief tells what is true (N53)
+
+"it says DROP V1.9 BUT WE ARE ALREADY IN V2.1".
+
+**Why 1.9 still stood there.** A day planned on the Releases page is kept as an open task, and nothing ever closed one: not ticking every piece of the step, and not the next version. Once the next version has its file, that page shows the new one alone, so the old days can be neither ticked nor cleared. His email, the strip and the Calendar say every open task of the last six weeks. So 1.9 was asked until December 31, 2.0 would be until about January 17, and 2.1's six steps would come next.
+
+![The email of December 31, before and after](brief-before-after.jpg)
+
+**The mend, `brief-true.patch`.** One rule, `lib/admin/releaseRows.ts`, for all four places that read the board:
+
+1. A version older than the one being made asks for nothing. Its step counts as done where its pieces went out, and as skipped otherwise.
+2. Of the version being made, one step is asked: the first that is not finished. It closes by itself once each of its pieces is sent, done or set aside on the Releases page, and a tick taken back asks again.
+3. A step whose pieces all wait, by the drop's own file, is not asked.
+4. A version is told on the day readers were told of it. The email said "was published" on the day he accepted its note, which can be days before.
+
+**Why it holds for good:** it asks which version is being made now, and not whether somebody tidied up the one before. Nothing is written to the database.
+
+**Proved:** 15 new cases in `releaseRows.test.ts`, and six in two tests beside it. On the code as it is today, the four that read through the whole email fail. The 169 related tests, the types and the lint pass. The patch lies clean on the branch and on the live website's code (`dc16f3d9`). **Not run:** the website's build and the whole unit suite, which its push runs. The real tasks were not seen: the cause is read in the code.
+
+**The risk:** once the next version's file is on the website, the last steps of the one before (a notification, the first week's numbers) are asked no more, done or not. Close a version before the next one's file goes live.
+
+**For Updates:** his word is that 2.1 goes to no store before all of his notes are in, and the drop's file does not say so. Until it does, the email will ask him to submit it. Four lines mend that, for the website's same push: `node scripts/drop.mjs waits <piece> "all of his notes are in"` for `appstore-whats-new`, `appstore-promo`, `step-submit` and `play-whats-new`.
+
+### Every email that goes to him
+
+| Email | When | Out of date |
+|---|---|---|
+| The owner's brief | Every morning at 7:30 New York, and the week's form on his day. A line on his phone comes with it | 1.9's and 2.0's steps, all of 2.1's steps at once, and the day a version "was published". All three are in the patch |
+| New ticket | Each message to support, by the website's form or by email | Its button opens the older page, `/admin/support`, and not Messages. It says "support console", and "Purify Shop support" for all of Purify |
+| A store is asking to open | When a seller asks | "The marketplace console" is now Shop, Marketplace, and its button leads to the store's page, not to where he opens it |
+| A goal reached | Once for each goal, when it has held for four weeks. His switch for it is on Goals | Nothing |
+| The first email in a new look | Once for each new look of the readers' emails, to him before any reader | Nothing |
+| A test | Only when he presses for one: a campaign, a gift's letter, the samples | They are the readers' emails, which are not part of this note |
+| The planner's reminder, and "Your week" on Mondays | Not since November 13: the brief took their place | The code is still there |
+
+The readers' three new letters (first week, pick up, fasting companion) can go to him alone first. All three are off. What Stripe, the stores, Render and Supabase send him is theirs.
+
+**For the new look,** once the design system is there:
+
+1. Say what a step is, and lead to it: "Purify 2.1: store texts, then submit both builds", opening Releases. Today it says "2.1 drop: with the store submissions", and "Open the board" opens the Calendar.
+2. "Yesterday" stands over today's date.
+3. Each of the others in the same look, with its button on the page where the thing is done.
