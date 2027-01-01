@@ -1,0 +1,12 @@
+listener 1 | today | rest/s screen 929 thread 9 drawn 56 | drag/s screen 873 thread 583 gap 33 | card 887
+listener 1 | all of these | rest/s screen 0 thread 5 drawn 0 | drag/s screen 157 thread 436 gap 55 | card 887
+listener 0 | today | rest/s screen 793 thread 7 drawn 61 | drag/s screen 867 thread 548 gap 31 | card 887
+listener 0 | all of these | rest/s screen 0 thread 8 drawn 0 | drag/s screen 168 thread 481 gap 73 | card 887
+listener 0 | today | rest/s screen 834 thread 15 drawn 60 | drag/s screen 859 thread 564 gap 32 | card 887
+listener 0 | all of these | rest/s screen 0 thread 9 drawn 0 | drag/s screen 154 thread 411 gap 52 | card 887
+listener 1 | today | rest/s screen 805 thread 9 drawn 61 | drag/s screen 888 thread 570 gap 39 | card 887
+listener 1 | all of these | rest/s screen 0 thread 8 drawn 0 | drag/s screen 151 thread 417 gap 55 | card 887
+listener 1 | today | rest/s screen 864 thread 11 drawn 57 | drag/s screen 883 thread 596 gap 35 | card 887
+listener 1 | all of these | rest/s screen 0 thread 7 drawn 0 | drag/s screen 155 thread 517 gap 65 | card 887
+listener 0 | today | rest/s screen 839 thread 26 drawn 60 | drag/s screen 911 thread 594 gap 34 | card 887
+listener 0 | all of these | rest/s screen 0 thread 7 drawn 0 | drag/s screen 169 thread 489 gap 73 | card 887

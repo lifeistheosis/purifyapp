@@ -1,0 +1,6 @@
+no one wears it, in sight: page 3 ms of each 1,000, drawing 0, pictures 0 a second, flames in sight 0, parts 0
+one post's writer wears it, in sight: page 43 ms of each 1,000, drawing 26, pictures 60 a second, flames in sight 1, parts 1
+one post's writer wears it, out of sight: page 76 ms of each 1,000, drawing 6, pictures 0 a second, flames in sight 0, parts 1
+every writer wears it, in sight: page 55 ms of each 1,000, drawing 32, pictures 60 a second, flames in sight 4, parts 50
+one wears it, and it stands still, in sight: page 4 ms of each 1,000, drawing 0, pictures 0 a second, flames in sight 1, parts 1
+done

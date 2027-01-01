@@ -1,0 +1,23 @@
+pro at 434x964: page 5683px = 5.9 screens, parts 1721; the card 275 to 632 (357px tall)
+bars [["NAV","Primary",860,964,"fixed"]]
+  section You: 657 to 1382
+  section What you keep close: 1403 to 1695
+  section Links: 1716 to 1909
+  section What you share: 1930 to 2403
+  section Banner and theme: 2424 to 2902
+  section Purify Plus: 2923 to 5208
+  section Verified clergy: 5230 to 5435
+  Banner color (12): from 2519 to 2677, 1887px under the card's foot; from its middle 1941px up = 2.0 screens; of the card in sight then: 0px
+  Profile theme (11): from 2720 to 2880, 2088px under the card's foot; from its middle 2143px up = 2.2 screens; of the card in sight then: 0px
+  Your own two colors (0): from 2831 to 2880, 2199px under the card's foot; from its middle 2199px up = 2.3 screens; of the card in sight then: 0px
+  Avatar frame (7): from 3210 to 3647, 2578px under the card's foot; from its middle 2772px up = 2.9 screens; of the card in sight then: 0px
+  Seasonal (6): from 3741 to 4066, 3109px under the card's foot; from its middle 3247px up = 3.4 screens; of the card in sight then: 0px
+  Profile effect (5): from 4114 to 4400, 3482px under the card's foot; from its middle 3600px up = 3.7 screens; of the card in sight then: 0px
+  Name color (12): from 4448 to 4818, 3816px under the card's foot; from its middle 3976px up = 4.1 screens; of the card in sight then: 0px
+  Animated banner (6): from 4866 to 5045, 4234px under the card's foot; from its middle 4299px up = 4.5 screens; of the card in sight then: 0px
+  at rest at (the card): thread 5 ms a second, screen 143, pictures 60 a second
+  at rest at Banner color: thread 365 ms a second, screen 3, pictures 0 a second; a choice: thread 604 ms, stops [124]
+  at rest at Avatar frame: thread 354 ms a second, screen 16, pictures 60 a second; a choice: thread 573 ms, stops [165]
+  at rest at Seasonal: thread 379 ms a second, screen 223, pictures 60 a second; a choice: thread 565 ms, stops [117]
+  at rest at Profile effect: thread 313 ms a second, screen 133, pictures 60 a second; a choice: thread 461 ms, stops [67]
+  at rest at Animated banner: thread 286 ms a second, screen 36, pictures 60 a second; a choice: thread 529 ms, stops [121]

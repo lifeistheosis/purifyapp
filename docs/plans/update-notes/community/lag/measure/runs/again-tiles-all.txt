@@ -1,0 +1,21 @@
+== all
+today
+   Banner color: 9 (drawing 0, moving 0); a choice 427, longest 169
+   Avatar frame: 64 (drawing 38, moving 1); a choice 321, longest 159
+   Seasonal: 468 (drawing 369, moving 51); a choice 597, longest 167
+   Profile effect: 345 (drawing 237, moving 50); a choice 466, longest 102
+   Animated banner: 8 (drawing 74, moving 7); a choice 217, longest 136
+== all
+today
+   Banner color: 9 (drawing 0, moving 0); a choice 442, longest 183
+   Avatar frame: 55 (drawing 36, moving 1); a choice 338, longest 172
+   Seasonal: 537 (drawing 388, moving 51); a choice 664, longest 202
+   Profile effect: 349 (drawing 239, moving 50); a choice 457, longest 98
+   Animated banner: 6 (drawing 70, moving 7); a choice 256, longest 139
+== all
+today
+   Banner color: 8 (drawing 0, moving 0); a choice 418, longest 173
+   Avatar frame: 54 (drawing 34, moving 1); a choice 350, longest 174
+   Seasonal: 493 (drawing 369, moving 51); a choice 615, longest 149
+   Profile effect: 340 (drawing 232, moving 50); a choice 415, longest 91
+   Animated banner: 61 (drawing 69, moving 7); a choice 214, longest 130

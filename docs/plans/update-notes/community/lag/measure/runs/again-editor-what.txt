@@ -1,0 +1,29 @@
+pro at 434x964: page 5683px = 5.9 screens, parts 1721; the card 275 to 632 (357px tall)
+bars [["NAV","Primary",860,964,"fixed"]]
+  section You: 657 to 1382
+  section What you keep close: 1403 to 1695
+  section Links: 1716 to 1909
+  section What you share: 1930 to 2403
+  section Banner and theme: 2424 to 2902
+  section Purify Plus: 2923 to 5208
+  section Verified clergy: 5230 to 5435
+  Banner color (12): from 2519 to 2677, 1887px under the card's foot; from its middle 1941px up = 2.0 screens; of the card in sight then: 0px
+  Profile theme (11): from 2720 to 2880, 2088px under the card's foot; from its middle 2143px up = 2.2 screens; of the card in sight then: 0px
+  Your own two colors (0): from 2831 to 2880, 2199px under the card's foot; from its middle 2199px up = 2.3 screens; of the card in sight then: 0px
+  Avatar frame (7): from 3210 to 3647, 2578px under the card's foot; from its middle 2772px up = 2.9 screens; of the card in sight then: 0px
+  Seasonal (6): from 3741 to 4066, 3109px under the card's foot; from its middle 3247px up = 3.4 screens; of the card in sight then: 0px
+  Profile effect (5): from 4114 to 4400, 3482px under the card's foot; from its middle 3600px up = 3.7 screens; of the card in sight then: 0px
+  Name color (12): from 4448 to 4818, 3816px under the card's foot; from its middle 3976px up = 4.1 screens; of the card in sight then: 0px
+  Animated banner (6): from 4866 to 5045, 4234px under the card's foot; from its middle 4299px up = 4.5 screens; of the card in sight then: 0px
+  at rest at (the card): thread 3 ms a second, screen 140, pictures 60 a second
+       ThreadControllerImpl::RunTask 162, Graphics.Pipeline 161, DisplayScheduler::OnBeginFrameDeadline 132, DisplayScheduler::DrawAndSwap 132, Display::DrawAndSwap 131, DirectRenderer::DrawFrame 127, DirectRenderer::DrawRenderPass 126, SoftwareRenderer::DoDrawQuad 117, SimpleWatcher::OnHandleReady 9, Receive mojo message 8, EpollEvent 7, DelayBasedBeginFrameSource::OnTimerTick 3 | moving: {"pfx-fall seen":10,"bm-drift seen":1,"bm-aurora-a seen":1}
+  at rest at Banner color: thread 393 ms a second, screen 3, pictures 0 a second; a choice: thread 706 ms, stops [133]
+       ThreadControllerImpl::RunTask 410, UpdateLayoutTree 116, Paint 79, Layerize 49, PrePaint 41, Graphics.Pipeline 19, EpollEvent 12, Receive mojo message 11, SimpleWatcher::OnHandleReady 10, ExternalBeginFrameSource::OnBeginFrame 8, EventDispatch 7, FunctionCall 5 | moving: {"af-flame away":1,"pfx-ember away":11,"pfx-fall away":31,"pfx-rise away":6,"pfx-breathe away":2,"bm-aurora-a away":2,"bm-aurora-b away":1,"bm-shimmer away":1,"bm-dome away":1,"bm-glow away":1,"bm-drift away":1}
+  at rest at Avatar frame: thread 405 ms a second, screen 20, pictures 61 a second; a choice: thread 699 ms, stops [141]
+       ThreadControllerImpl::RunTask 448, UpdateLayoutTree 108, Paint 95, Layerize 50, Graphics.Pipeline 49, PrePaint 41, Receive mojo message 18, SimpleWatcher::OnHandleReady 17, EpollEvent 17, Layout 13, ExternalBeginFrameSource::OnBeginFrame 10, DisplayScheduler::OnBeginFrameDeadline 9 | moving: {"af-flame seen":1,"pfx-ember away":11,"pfx-fall away":31,"pfx-rise away":6,"pfx-breathe away":2,"bm-aurora-a away":2,"bm-aurora-b away":1,"bm-shimmer away":1,"bm-dome away":1,"bm-glow away":1,"bm-drift away":1}
+  at rest at Seasonal: thread 397 ms a second, screen 248, pictures 60 a second; a choice: thread 578 ms, stops [113]
+       ThreadControllerImpl::RunTask 686, Graphics.Pipeline 300, DisplayScheduler::OnBeginFrameDeadline 230, DisplayScheduler::DrawAndSwap 230, Display::DrawAndSwap 230, DirectRenderer::DrawFrame 223, DirectRenderer::DrawRenderPass 222, SoftwareRenderer::DoDrawQuad 213, UpdateLayoutTree 96, Paint 81, PrePaint 40, Layerize 39 | moving: {"af-flame seen":1,"pfx-ember seen":11,"pfx-fall seen":24,"pfx-rise seen":6,"pfx-breathe seen":2,"pfx-fall away":7,"bm-aurora-a away":2,"bm-aurora-b away":1,"bm-shimmer away":1,"bm-dome away":1,"bm-glow away":1,"bm-drift away":1}
+  at rest at Profile effect: thread 347 ms a second, screen 147, pictures 60 a second; a choice: thread 637 ms, stops [75]
+       ThreadControllerImpl::RunTask 528, Graphics.Pipeline 187, DisplayScheduler::OnBeginFrameDeadline 127, DisplayScheduler::DrawAndSwap 127, Display::DrawAndSwap 127, DirectRenderer::DrawFrame 120, DirectRenderer::DrawRenderPass 118, SoftwareRenderer::DoDrawQuad 107, UpdateLayoutTree 94, Paint 81, PrePaint 38, Layerize 37 | moving: {"af-flame away":1,"pfx-ember seen":11,"pfx-fall seen":31,"pfx-rise seen":6,"pfx-breathe seen":2,"bm-aurora-a away":2,"bm-aurora-b away":1,"bm-shimmer away":1,"bm-dome away":1,"bm-glow away":1,"bm-drift away":1}
+  at rest at Animated banner: thread 315 ms a second, screen 42, pictures 60 a second; a choice: thread 385 ms, stops [88]
+       ThreadControllerImpl::RunTask 379, UpdateLayoutTree 86, Graphics.Pipeline 72, Paint 67, Layerize 35, PrePaint 34, DisplayScheduler::OnBeginFrameDeadline 33, DisplayScheduler::DrawAndSwap 33, Display::DrawAndSwap 33, DirectRenderer::DrawFrame 28, DirectRenderer::DrawRenderPass 27, SoftwareRenderer::DoDrawQuad 26 | moving: {"af-flame away":1,"pfx-ember away":11,"pfx-fall away":31,"pfx-rise away":6,"pfx-breathe away":2,"bm-aurora-a seen":2,"bm-aurora-b seen":1,"bm-shimmer seen":1,"bm-dome seen":1,"bm-glow seen":1,"bm-drift seen":1}

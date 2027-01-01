@@ -28,6 +28,7 @@ Nothing else may run beside them: a second job on the machine stands in the numb
 | `open.mjs` | The export opened as his phone's shell opens it (434 by 964 at 2.8125, with its bars), without the touch listener of the tool. `EARS=1` leaves that one in, for a figure taken before 20:00 UTC on January 1 |
 | `lib.mjs` | What a moment costs, from Chrome's own trace |
 | `trials/` | The scripts by which each cause was found, and the two that lay one build over another (`same.mjs`, `rest.mjs`, with `over.py`). Kept as they were run, not tidied: some paths in them are those of the machine they ran on. The first line of each says what it does |
+| `runs/` | The raw rows behind the tables of January 1, one line for each run, as the scripts gave them: times and counts alone. `thumb-*.txt` are those of the quick thumb |
 | `variants.mjs`, `fix.mjs` | The trials: what each one takes away. The names in `fix.mjs` are those of one build. In another, a script says at its end what it did not find |
 
 **Five things that mislead:**
