@@ -21,22 +21,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { UP_CLOSE_FRAMES, UP_CLOSE_FRAMINGS, upCloseFrame, upCloseFraming, type UpCloseFraming } from "@/lib/prayers/rope";
 import { glide, handOver, pace, upCloseStrips } from "@/lib/prayers/ropeGlide";
+import { letGo, ropePicture, type RopePicture } from "@/lib/prayers/ropePicture";
 
 import { RopeEndLamp } from "./RopeEndLamp";
-
-type Picture = ImageBitmap | HTMLImageElement;
-
-async function load(src: string): Promise<Picture> {
-  if (typeof createImageBitmap === "function") {
-    const res = await fetch(src);
-    if (!res.ok) throw new Error(`${src}: ${res.status}`);
-    return createImageBitmap(await res.blob());
-  }
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  return img;
-}
 
 /**
  * `travel` counts the knots the rope has moved on (one a tap); `ended` is the rope's end, where the rope fades with its
@@ -50,7 +37,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
   const [ready, setReady] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const pictures = useRef<Picture[] | null>(null);
+  const pictures = useRef<RopePicture[] | null>(null);
   const at = useRef(travel);
   const speed = useRef(0);
   const keeps = useRef(pace());
@@ -86,7 +73,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     }
     // Between two: each slid along the rope to where the rope is, the first handing over to the second on the way.
     const over = handOver(share, keeps.current.behind());
-    const lay = (picture: Picture, by: number) => {
+    const lay = (picture: RopePicture, by: number) => {
       for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(framing, by)) g.drawImage(picture, sx, sy, sw, sh, dx, dy, dw, dh);
     };
     if (over < 1) lay(all[i], share / UP_CLOSE_FRAMES);
@@ -100,11 +87,14 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
   // The loop's pictures, decoded once for this skin and framing, and let go when the view leaves.
   useEffect(() => {
     let live = true;
-    let held: Picture[] = [];
-    Promise.all(Array.from({ length: UP_CLOSE_FRAMES }, (_, i) => load(upCloseFrame(skin, framing, i))))
+    let held: RopePicture[] = [];
+    Promise.all(Array.from({ length: UP_CLOSE_FRAMES }, (_, i) => ropePicture(upCloseFrame(skin, framing, i))))
       .then((all) => {
         held = all;
-        if (!live) return;
+        if (!live) {
+          held.forEach(letGo);
+          return;
+        }
         pictures.current = all;
         setReady(true);
         draw();
@@ -116,7 +106,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
       live = false;
       pictures.current = null;
       setReady(false);
-      for (const p of held) if ("close" in p) p.close();
+      held.forEach(letGo);
     };
   }, [skin, framing, draw]);
 

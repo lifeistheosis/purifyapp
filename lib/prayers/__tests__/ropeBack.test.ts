@@ -341,7 +341,7 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     expect(draw).toContain("const over = handOver(share, keeps.current.behind());");
     expect(draw).toContain("if (over < 1) lay(all[i], share / UP_CLOSE_FRAMES);");
     expect(draw).toContain("lay(all[(i + 1) % UP_CLOSE_FRAMES], (share - 1) / UP_CLOSE_FRAMES);");
-    expect(upClose).toContain('for (const p of held) if ("close" in p) p.close();');
+    expect(upClose).toContain("held.forEach(letGo);");
     // A tap moves it on; a new look never moves the hand on the rope.
     expect(screen).toContain("setTravel((x) => x + 1);");
     const pickLook = screen.slice(screen.indexOf("const pickLook = "), screen.indexOf("return (", screen.indexOf("const pickLook = ")));
@@ -495,6 +495,6 @@ describe("the rope on a computer", () => {
         expect(Object.keys(map[pass].sprites).sort()).toEqual(["0", "1", "2", "3", "bead", "cord"]);
       }
     }
-    expect(screen).toContain('load(ropeArcArt(skin, "dark", computer))');
+    expect(screen).toContain('ropePicture(ropeArcArt(skin, "dark", computer))');
   });
 });

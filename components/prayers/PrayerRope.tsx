@@ -69,6 +69,7 @@ import {
   type RopeLook,
 } from "@/lib/prayers/rope";
 import { glide, handOver, pace } from "@/lib/prayers/ropeGlide";
+import { letGo, ropePicture, type RopePicture } from "@/lib/prayers/ropePicture";
 import { haptic, useReducedMotion } from "@/lib/ui/motion";
 
 import { RopeEndLamp } from "./RopeEndLamp";
@@ -396,7 +397,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
   const box = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLCanvasElement>(null);
   const lit = useRef<HTMLCanvasElement>(null);
-  const art = useRef<{ dark: HTMLImageElement; lit: HTMLImageElement } | null>(null);
+  const art = useRef<{ dark: RopePicture; lit: RopePicture } | null>(null);
   const at = useRef(place ?? 0);
   const speed = useRef(0);
   const keeps = useRef(pace());
@@ -435,6 +436,9 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
       }
       const g = canvas.getContext("2d");
       if (!g) continue;
+      // On a plain screen the pictures are drawn at a half or a third of their size, and a bitmap is not softened for
+      // that by itself, as an <img> is: the wool would glitter as it moves.
+      g.imageSmoothingQuality = dpr < 1.5 ? "medium" : "low";
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, w, h);
       g.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);
@@ -450,18 +454,18 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     }
   }, [skin, computer]);
 
-  // The skin's two pictures, decoded before the first drawing, so the rope arrives whole.
+  // The skin's two pictures, read before the first drawing, so the rope arrives whole, and let go when the view leaves.
   useEffect(() => {
     let live = true;
-    const load = (src: string) => {
-      const picture = new Image();
-      picture.src = src;
-      return picture.decode().then(() => picture);
-    };
+    let held: RopePicture[] = [];
     // A computer takes its own, larger pictures, so the rope drawn half as large again stays sharp.
-    void Promise.all([load(ropeArcArt(skin, "dark", computer)), load(ropeArcArt(skin, "lit", computer))]).then(
+    void Promise.all([ropePicture(ropeArcArt(skin, "dark", computer)), ropePicture(ropeArcArt(skin, "lit", computer))]).then(
       ([d, l]) => {
-        if (!live) return;
+        held = [d, l];
+        if (!live) {
+          held.forEach(letGo);
+          return;
+        }
         art.current = { dark: d, lit: l };
         draw();
       },
@@ -469,6 +473,8 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     );
     return () => {
       live = false;
+      art.current = null;
+      held.forEach(letGo);
     };
   }, [skin, computer, draw]);
 
@@ -551,7 +557,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
  */
 type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number; width: number; behind: boolean };
 
-function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
+function drawArcPiece(g: CanvasRenderingContext2D, picture: RopePicture, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
   const list = pass.sprites[piece];
   if (!list || k < pass.from - 1 || k > pass.to + 1) return;
   const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);
