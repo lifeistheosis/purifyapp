@@ -106,3 +106,13 @@ Find 14 of 2.1's checker. Opened on `/history/no-such-day/#place` and on a saint
 ## Sign out without a signal
 
 Touched in the app with a signal, with none, with a server that never answers, and with one that answers 500 (`walks/out.mjs`). Before, the account stayed open in the last three, and after the app was opened again with the signal back. Now it is gone from the phone in all four, and stays gone. Home comes as soon as before: two seconds, and six where nothing answers. The accounts kept for the switcher are not touched.
+
+## N56, an older phone: one script for every section
+
+`node scripts/slow-phone.mjs <page> [--tap "<button>"]`: his phone's size, the processor six times slower, the page tapped open from a link to it or the sheet from its button, then scrolled by a finger: three flicks down and two up. It prints what was lost; `--against <export>` measures a second build turn about, and a drawing's own file can be given in place of a page. All it takes is at the top of the file.
+
+- **Two counts, since a phone draws on two threads.** On the glass: something should have moved and nothing came, by the browser's own record. In the page: what the page's thread missed, so what comes late or follows a finger by script.
+- **What a computer without a graphics chip cannot count is named:** a blur over half of the screen or more, and what moves by being drawn anew (a height, a shadow).
+- **Proved on three drawings with known faults:** a clean sheet lost 0 to 2, one that blurs the page and grows by its height was named for both, one whose page is busy for 300 ms read 314.
+- **Our older walks read a scroll too heavy.** Playwright puts a touch listener of its own on a page after `waitForFunction`, one the browser has to wait for, and every scroll is then driven by the page's thread. On Saints 183 frames read as lost; with it kept out, 23 on the glass. Before and after measured by the same walk still compare; a number by itself does not. The way to keep it out is `withoutTheToolsOwn` in the script.
+- **The numbers are this computer's.** Two tries differ by up to a dozen frames in an opening, so the middle of three is printed, every try beside it, and a difference smaller than theirs is none. The order of two builds turns at each round: with one always first, the same pair read 255 against 176 ms of work one way, and 269 against 299 the other.
