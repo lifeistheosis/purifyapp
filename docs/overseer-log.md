@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 14:26 · Overseer, the fixes · N6 and N7 are in the app's code, each with a test that fails on the old (`9c55657f9`, `5dd09780a`): the wreath stays round as the picture travels, and a page that fits no longer scrolls. N19's press looked at in Dark and Light: the grey box is gone, it goes in. Asked with it: darker and not paler under the finger in Light, nothing left without an answer to a touch, no flash as a scroll begins.
 - 14:16 · Updates, Community · Broken on the live website: no journal page can be shared, each is answered "Invalid page." The mend is a patch of four files with a test (`docs/plans/update-notes/community/share-page.patch`). The Overseer read both: it is true. It goes up with the website's next push, at Ven's word.
 - 14:12 · Overseer · The plan follows his No (`docs/plans/update-notes/README.md`, "The order"). The week's card is with the chat of the fixes, `main` is being merged into the branch, and seven questions made for the old look are set aside until 2.1 is whole. The repository can go private at any hour: what it changes stands in `docs/plans/his-notes.md`, 45.
 - 14:01 · Ven, in the chat · "why can't we make the repo private?"
