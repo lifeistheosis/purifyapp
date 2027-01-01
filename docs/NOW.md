@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 17:21 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 17:42 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -25,7 +25,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-tonight.json` is whole and proved; its checker walks it. In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-tonight.json` is proved and has its checker's yes (17:37 UTC). In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 

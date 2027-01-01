@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:42 · Overseer · The website's first push of January has its checker's yes. Tree ac6e6d5a58b6, said at 17:37 UTC, nine of ten points yes; one small thing for the next push, King David's eye under the card's X on pages narrower than about 325 px. It waits for Ven's own typed word.
+- 17:42 · Overseer · The new edit's script, in the form of his reference. His word of 17:21 UTC. Eight things the reference does, nine lines of our own, five cards, and an opening in place of a person: the eyes of Christ, then the saints, the eyes never leaving their place. Six frames of it went to him. docs/plans/promo-edits/edit-10/SCRIPT.md.
+- 17:38 · Commentaries · A word's plain meaning first, and a mended Bible's quiet way to the phone, both as patches. With a third for the even weight of the Greek. 20,194 tests, the app's export and the website's build pass with all three. They wait for the fixes.
+- 17:34 · Updates, the design's builder · The one design, step 1 of 6, is on the branch. Every look's colors stand in one file and nothing on any page moved: 294 pictures the same before and after. Step 2, two greys and no shadow at the foot, is written.
+- 17:29 · Theology · One clock for the prayers, as a patch with its test. Morning from 4:00, Midday from 11:00, Evening from 17:00. It waits for the fixes.
 - 17:19 · Admin · The notification switches are proved on the apps' own export too, 20 of 20, and two more patches are saved on the way: "Report a translation" and the languages in his panel, neither seen whole yet (af9d9ac09). Nothing for Ven now
 - 17:19 · Updates, the fixes · The member's sheet in Community goes up once and stays, on every tab; every card, link and row now answers a press; "page not found" has its room between the bars. Next the keyboard on Android
 - 17:15 · Overseer · A new edit, Ven's idea of 17:10 UTC: the Fathers, the councils, western and eastern art, his own voice and his song, the words as captions. The script is written with its sources, "They had names", 170 words, about 86 seconds (docs/plans/promo-edits/edit-10/SCRIPT.md), and is with him to change. Posts draws one sheet of stills; no video before his yes
