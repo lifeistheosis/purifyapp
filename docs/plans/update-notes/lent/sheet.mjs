@@ -6,7 +6,7 @@
 // never say two things. It writes sheet.png beside this file, and refuses a sheet that runs past the paper, cuts a
 // word, wraps a line that must not wrap, carries a dash, or prints on more than one page of either paper.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,10 +25,10 @@ const PAPER = { Letter: { width: 816, height: 1056 }, A4: { width: 794, height: 
 const NAMED = {
   1: "Clean Monday",
   7: "Sunday of Orthodoxy",
-  14: "St Gregory Palamas",
+  14: "St. Gregory Palamas",
   21: "The Holy Cross",
-  28: "St John of the Ladder",
-  35: "St Mary of Egypt",
+  28: "St. John of the Ladder",
+  35: "St. Mary of Egypt",
 };
 const AFTER = ["Lazarus Saturday", "Palm Sunday", "Holy Monday", "Holy Tuesday", "Holy Wednesday", "Holy Thursday", "Holy Friday", "Holy Saturday", "Pascha"];
 
@@ -86,7 +86,9 @@ ${Array.from({ length: 49 }, (_, i) => cell(i)).join("\n")}
 </main></body></html>`;
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const browser = await chromium.launch();
+// The browser of this machine by its path: where the repository has its own Playwright installed, that one looks for another.
+const own = "/opt/pw-browsers/chromium";
+const browser = await chromium.launch(existsSync(own) ? { executablePath: own } : {});
 const faults = [];
 const out = mkdtempSync(join(tmpdir(), "sheet-"));
 try {

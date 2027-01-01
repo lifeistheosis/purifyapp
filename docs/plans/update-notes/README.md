@@ -47,7 +47,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 38 | What floats comes and goes smoothly | Updates, the fixes | Now |
 | 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Now |
 | 3 | A chapter opens without moving | Updates, the fixes | Now |
-| 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | Now |
+| 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | In the app's code, January 1 |
 | 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | Now |
 | 20 | No floating link on a long press | Updates, the fixes | Now |
 | 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved before April |
@@ -90,8 +90,18 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 79 | Kurdish | After 80 | Ask |
 | 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
 | 83 | Store pages in each language | Posts, after 80 | Later |
-| 76 | Great Lent | Posts, with Theology | Now: a plan |
-| 74 | A kit for a parish | Posts | Now: a plan |
+| 76 | Great Lent | Posts, with Theology | The plan is on his page (`lent-plan`) |
+| 74 | A kit for a parish | Posts | The sheet is on his page (`parish-sheet`) |
+
+**Found by one section for another,** to be given with its next step:
+
+| For | What | By |
+|---|---|---|
+| Theology | Lent's fasts on one page for his priest: eleven days where the app and the Orthodox Church in America's page differ, Holy Thursday and Great Saturday among them (`lent/README.md`). The page for the priest in the parish kit. Lent's five Sundays named by their saints | January 31 |
+| Commentaries | The chosen verses of the day end on January 31: February's, then those to May 2. In Lent, from each day's chapters, with a line and a question for each of the forty days | January 31; February 14 |
+| Commentaries, with N35 | No page says that Heart is a computer's voice. It belongs beside Listen, whichever voice he picks | With N35 |
+| Updates | The five small new things of Lent's plan (`lent/great-lent.md`, `lent/README.md`), for the website and for 2.1 | January 31 |
+| Everyone | To meet Great Lent, 2.1 goes to the stores by March 5 | March 5 |
 
 "The users' Vault" is a place in the app. "The Vault" alone is where unused work is kept.
 
