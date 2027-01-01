@@ -1,7 +1,7 @@
-// slow.mjs <label> <export> <address> <look,...> : the page opened and swept by a finger with the processor slowed six times, as on an older Android phone.
+// slow.mjs <label> <address> <look,...> (APP_OUT: the export to open) : the page opened and swept by a finger with the processor slowed six times, as on an older Android phone.
 // Says, for each look: how long until the picture stands, how long the browser was busy, and the frames of the sweep (half of them, the slowest in twenty, the worst).
 // This machine has no graphics chip, so every pixel is painted by the slowed processor: the numbers are heavier than a phone's, and only compare one build with another.
-import { launch, openApp, sleep } from "./lib.mjs"; const [label, , to = "/", looks = "default"] = process.argv.slice(2);
+import { launch, openApp, sleep } from "./lib.mjs"; const [label, to = "/", looks = "default"] = process.argv.slice(2);
 const b = await launch(); const q = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
 for (const look of looks.split(",")) { const rows = [];
   for (let run = 0; run < 3; run++) {

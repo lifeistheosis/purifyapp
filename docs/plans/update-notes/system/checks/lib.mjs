@@ -16,7 +16,8 @@ export const { go, ORIGIN, NATIVE_UA, serveLikeTheShell } = await import(`${TREE
 export const { mainWeb } = await import(`${TREE}/scripts/lib/main-web.mjs`);
 export const HIS = { w: 434, h: 964, top: 46, foot: 24, scale: 2.8125 };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const launch = () => chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox", "--hide-scrollbars"] });
+// A large picture is painted in the frame that shows it, never a frame later, or a screenshot can be taken without it.
+export const launch = () => chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox", "--hide-scrollbars", "--disable-checker-imaging"] });
 
 const UID = "00000000-0000-4000-8000-000000000031";
 const NAME = "Catherine";

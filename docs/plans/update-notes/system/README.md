@@ -5,18 +5,15 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 | Part | What | Where | State |
 |---|---|---|---|
 | 1 | What is there: 22 looks on 13 screens, measured, and the pieces counted | `now.md`, pictures in `now/`, tools in `checks/` | Done, January 1 |
-| 2 | The system: one page and its tables, with the real values | `system.md`, `roles.json` | Done, January 1. It waits for his yes |
-| 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | Done, January 1. It waits for his yes |
+| 2 | The system: one page and its tables, with the real values | `system.md`, `roles.json` | **His Yes, January 1, 15:55 UTC** |
+| 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | **His Yes, the same minute:** the system, the flowers at each page's end, Discover's light |
+| 4 | The order for the builder: the files, six steps, what goes and what it was for, what must not change, what proves it | `build.md` | Done, January 1 |
+| 5 | How every other chat draws its page on the system, with the pieces by name | `draw.md`, `screens/kit.webp` | Done, January 1 |
+| 6 | Today whole: what stands under the picture and the readings (N33, N34, N5, N21, N32) | `today/` | Next |
 
-**On his page since January 1, as three cards:** `system` (the colors and the pieces), `system-flowers` (where the flowers and the garland stand), `discover-light` (N26). If he says No to the flowers alone, the colors go on and the flowers keep today's place, without the shadow.
+**After it, each at its own yes:** the first steps (N70), then Discover with Search, the parishes and the page for a friend (N28, N29), then Settings and You, then Plus and the widgets.
 
-**After his yes, in this order.** Nothing before it.
-
-1. The order for Updates, who build it once: the 22 blocks, the pictures and the signs, the pieces. One page a builder can follow, with the checks it must pass.
-2. Today's rest and the first steps, drawn on it (N34, N33's story, N70).
-3. Discover with Search and the parishes. Then Settings and You, then Plus and the widgets.
-
-**To mend when the flowers are opened again:** two specks of the old print stand beside the roses, right of the pink one's lowest bud and left of the red one's stem (`screens/flowers.mjs`).
+**Mended since he saw it:** the specks beside the roses are gone (`screens/flowers.mjs`); in Dark, True black and Candlelight the top bar, the tab bar and Today's first screen are today's own to the pixel; the first week's card, which got his Yes the same day, wears the system; a drawing's print takes the sharper of its two files.
 
 ## What part 1 says to the chats at work now
 
@@ -25,18 +22,21 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 
 ## What was checked
 
-On the drawing itself: the app's own export with `screens/system.patch` on `dbd43f471`, at his phone's size, in all 22 looks.
+On the drawing itself: the app's own export with `screens/system.patch` on its base, at his phone's size, in all 22 looks.
 
 | The check | What it says |
 |---|---|
 | `checks/prove.mjs`: every pair of colors the system allows | Holds in all 22 |
-| `checks/mock.mjs`: `checkMock` with pixels, on the three screens | No fault in any of the 22, nothing left unmeasured. Allowed by name: one play mark, which points right in every language |
-| `checks/seen.mjs`: the words as they are seen, with what lies over them | 3,058 words on the three screens in all 22: none under the rule. Today's app has 1,241 of 17,088 under it on part 1's 13 screens |
+| `checks/mock.mjs`: `checkMock` with pixels, on the three screens, and on the first week's card in five of its states | No fault in any of the 22, nothing left unmeasured. Allowed by name: one play mark, which points right in every language, and a look's tile, which wears its own colors |
+| `checks/seen.mjs`: the words as they are seen, with what lies over them | 5,456 words on the three screens and their ends, in all 22: none under the rule. Today's app has 1,241 of 17,088 under it on part 1's 13 screens |
+| `checks/same.mjs`: pixel by pixel beside today's app | Today's first screen, the top bar and the tab bar in Dark, True black and Candlelight: 0 differences. In Dark and True black also in the evening, on January 6, in Arabic and with letters a third larger |
 | `checks/slow.mjs`: a finger's sweep with the processor slowed six times, beside today's app | Half the frames come in 16 ms and 19 in 20 within 19 ms, before and after, on Today (Dark, Light, Roses) and Discover (Dark, Light) |
-| `checks/paint.mjs`: the processor's time spent on painting, beside today's app | Today: Dark 128 ms against 122, Light 130 against 129, Roses 122 against 144. Discover: Dark 102 against 94, Light 88 against 93. Three runs of one build differ by as much. Discover's pictures take longer to open in Light: 193 ms against 143, for all of them together |
+| `checks/paint.mjs`: the processor's time spent on painting, beside today's app | As today, within what runs of one build differ by: Today in Dark 128 ms against 122, Discover in Dark 76 against 70, in Light 80 against 93. Discover's pictures open in 140 ms against 132, for all of them together: a print and its picture are one file now |
+| `checks/wk.mjs`: the iPhone's engine, as Ubuntu builds it | A drawing is printed there as here: Today and Discover in Dark, Light, Roses and 2026 Christmas (`screens/iphone-engine.webp`) |
+| `checks/kit.mjs`: the pieces by name, on one page | No fault in any of the 22 |
 | By eye | The three screens in Dark, Light and Roses; 2026 Christmas and Linen; the evening; a feast day, its icon in its own colors; Arabic; letters a third larger; strong contrast; less motion, where nothing moves; a WebView that cannot print a drawing |
-| The drawing's code | `tsc` and lint pass. `screens/system.patch` applies on its base and on the branch as it was at 15:24 UTC, and gives the same files |
+| The drawing's code | `tsc` and lint pass. 15 of the app's tests fail on it, each for a thing his yes changes (`build.md`) |
 
-**Not checked, since it is a drawing and not a build:** the iPhone, a tablet and a computer; the unit tests; every screen but the three (they change color with it, and part 1's walk is taken again when it is built).
+**Not checked, since it is a drawing and not a build:** Ven's own iPhone, a tablet and a computer; every screen but the three. `build.md` says who looks, and when.
 
-**To look for yourself:** `checks/over.mjs` (a screen in any looks, scrolled, at any day and hour), `checks/ways.mjs` (another language, larger letters), `checks/odd.mjs` (an old WebView, strong contrast), `checks/calm.mjs` (less motion), `checks/at.mjs` (what stands at a point). Each says at its top how it is called.
+**To look for yourself:** `checks/over.mjs` (a screen in any looks, scrolled, at any day and hour), `checks/ways.mjs` (another language, larger letters), `checks/odd.mjs` (an old WebView, strong contrast), `checks/calm.mjs` (less motion), `checks/at.mjs` (what stands at a point). Each takes any address of the app, and says at its top how it is called.

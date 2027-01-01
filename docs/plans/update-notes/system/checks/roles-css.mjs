@@ -2,7 +2,8 @@
 import fs from "node:fs";
 const R = JSON.parse(fs.readFileSync(new URL("../roles.json", import.meta.url)));
 const mode = (id) => ["black", "candlelight", "monastery", "councils", "cappadocian", "parchment"].includes(id);
-const at = (id) => (id === "default" ? ':root,\n.dark-island,\n[data-tile="default"]' : mode(id) ? `html[data-reading-mode="${id}"],\n[data-tile="${id}"]` : `html[data-look="${id}"],\n[data-tile="${id}"]`);
+// A piece that stays dark on a light page (.dark-island) wears Dark's block there, and keeps the look's own night in a dark look, as today; a member's card in their own two colors (.theme-island) wears it everywhere.
+const at = (id) => (id === "default" ? ':root,\nhtml[data-reading-mode="parchment"] .dark-island,\n.theme-island,\n[data-tile="default"]' : mode(id) ? `html[data-reading-mode="${id}"],\n[data-tile="${id}"]` : `html[data-look="${id}"],\n[data-tile="${id}"]`);
 const row = (r) => ["page", "card", "fill", "line", "ink", "quiet", "accent", "on", "red", "green"].map((k) => `--${k}: ${r[k]};`).join(" ");
 // Light stands before the looks: a light look wears data-reading-mode="parchment" too, and its own block answers after it.
 const ids = Object.keys(R); const order = ["default", "parchment", ...ids.filter((i) => i !== "default" && i !== "parchment")];

@@ -1,13 +1,13 @@
 # The system
 
-What every screen of Purify is made of, in all 22 looks. One page and its tables, for the chat that builds it. It waits for his yes (`screens/`).
+What every screen of Purify is made of, in all 22 looks. One page and its tables. **His Yes: January 1, 2027, 15:55 UTC,** to all of it, as shown in `screens/`. How it is built: `build.md`. How a page is drawn on it: `draw.md`.
 
 - The colors: `roles.json`, made by `checks/roles-make.mjs`, proved by `checks/prove.mjs`.
 - The drawing that wears them, as code: `screens/system.patch`. Where a value here and a value there differ, this page is right.
 
 **The one rule.** A screen names a role, never a color. The look answers for the role. So a piece built once is right in every look, and nothing can be missing or unaccounted for.
 
-**Where a look is written.** Today: 487 lines of the stylesheet, and each new piece has to remember all 22. After: one block of eleven values, and one line for its sign. Every other line that names a look goes.
+**Where a look is written.** Today: 467 rules of the stylesheet (`checks/named.mjs`), and each new piece has to remember all 22. After: one block of eleven values, and one line for its sign. Every other line that names a look goes.
 
 ## 1. Color
 
@@ -27,10 +27,12 @@ What every screen of Purify is made of, in all 22 looks. One page and its tables
 
 - **No share of a color is ever written** (`/70`, `/20`). That is what broke: one share is a different color on every ground. Two voices are enough, ink and quiet.
 - **Pressed** is one step on: page and card become `fill`, fill becomes `line`.
+- **Not ready yet** is `fill` with `quiet`. Never a share of the whole button.
 - **Chosen** is the accent with `on` and a check, everywhere. In the tab bar it is ink beside quiet, with the icon filled, as now; in 2026 Christmas it is that look's red, as he has it.
 - **The accent is the ink, or the look's own one hue** where it has one: Christmas red, the rose, the thread in the Linen. 2026 Christmas keeps his three: snow for the page, fir for what is pressed, red for what is chosen.
 - **Color never says a thing alone.** A word or a mark stands with red, green and the accent.
-- **Outside the looks:** the red count on the bell (white on `#c1272d`), another company's own mark, and a screen that is black by design, which wears Dark's block: the prayer's own screen, the picture viewer, the rope, the page that sells Plus.
+- **Outside the looks:** the red count on the bell (white on `#c1272d`), another company's own mark, and a screen that is dark by design, which wears Dark's block: the picture viewer, the rope, the page that sells Plus. The prayer's own screen is pure black in Dark and True black; in every other look it has that look's own page, and no picture (his pick, `docs/plans/v2.1/prayer-screen/README.md`).
+- **In Dark, True black and Candlelight** Today's first screen and the two bars keep the greys they have, and the flame its own red: nothing of them changes, to the pixel.
 
 **The 22 looks.** The first thirteen are dark. `shade`, the dark half of a tile, is in `roles.json`.
 
@@ -80,7 +82,7 @@ A drawing is **printed in the look's own two colors**. Its dark half is one colo
 
 - The `<img>` stays in the page, unseen: it loads the file and says when it has come. A WebView without `mask-mode` (before Chrome 120, Safari 15.4) shows the file on a black ground, as today.
 - A feast's icon on Today is an icon: never printed.
-- **Discover's drawings too dark (N26), only if he says yes:** in Dark, True black and Candlelight a tile's drawing is laid on itself once more at 0.75 (`checks/lifted.mjs`, `screens/discover-lighter.webp`). No new file. Black stays black.
+- **Discover's drawings had too little light (N26, his Yes):** in Dark, True black and Candlelight a tile's drawing is laid on itself once more at 0.75 (`screens/discover-lighter.webp`). No new file. Black stays black.
 - In a light look Today's picture begins under the bar and is shorter by the bar, so the day stands at the same height in every look. The sky melts over the first 31% of the morning, 46% of the evening.
 
 ## 3. A look's sign
@@ -126,12 +128,13 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 
 | Piece | What it is | Replaces |
 |---|---|---|
-| Top bar, tab bar | As they are, in the same places. Ground: page. Their hairline: `line`. Clear over a picture, and they fade. No blur | |
+| Top bar, tab bar | As they are, in the same places, with the hairline they have. Ground: page. Clear over a picture, and they fade. No blur | |
 | Heading | 22, and at most one quiet line of 15, 4 under it | 35 kinds |
 | Card | `card`, corner 22, step 5 inside | 55 kinds |
 | Group | A card of rows, parted by `line`, which begins where the names begin. None after the last | `.theology-tray`, `.set-plate` and the rest |
 | Row | 52 high at least, 64 with a second line. A picture or icon, the name 17, the second line 15 quiet, a chevron | 55 kinds |
 | Tile | Wide: 11 to 5, corner 22, the name 22 and a line of 15 inside, on its picture's foot. Small: corner 14, its name on a strip of `card` | `DoorTiles`, `.set-mode`, the prayers' tiles |
+| The first week's card (his Yes, January 1) | On `card`, its second line `quiet`, its seven marks `line` and `accent`. Its drawing melts into the card in the look's colors | |
 | Full button | `accent`, `on`, 52 high, 17 / 600, corner 14. One on a screen | 39 kinds of button |
 | Quiet button | `fill`, `ink`, 44 high, 15 / 600, corner 14 | |
 | Icon button | 44 to the finger, the icon 22 to 24, no plate. Over a picture, a plate of black at 0.5 | 13 kinds |
@@ -176,20 +179,12 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 ## 8. What leaves the app
 
 - **About 650 KB of pictures,** kept in the Vault: the five pages' pictures (`public/themes/*-room.webp`) and the three heads (`rose-head`, `lavender-head`, `olive-head`), since the same flowers are in the app already, whole, as the quote pictures' plates (`public/share/flowers/`); and `forest.webp`, for a lighter one.
-- The picture over the foot (`app/globals.css:15731`), the empty room it needed under each page, the fade behind the reader's bar (`:1897`), the 118 glows, the blur behind a sheet (`lib/ui/useDraggableSheet.ts:332`), Lora in the app's titles (`:4495`).
-- The 487 lines of the stylesheet that name a look: each is read before it goes, so that nothing he asked for in one look is lost.
+- The picture over the foot, the empty room it needed under each page, the fade behind the reader's bar (`.pill-fade`), the 118 glows, the blur behind a sheet (`lib/ui/useDraggableSheet.ts`), Lora in the app's titles.
+- The rules of the stylesheet that name a look, in groups by what each was for (`build.md`). Each is read before it goes, so that nothing he asked for in one look is lost.
 
 ## 9. In what order it is built
 
-1. The 22 blocks, with the old names standing on the roles (`screens/system.patch`, `system-looks.css` and the first part of `system-pieces.css`). The whole app changes color that day, and no page is touched. Three things come with it:
-   - **Three names are taken** by an old light kit: `--color-ink`, `--color-line`, `--color-accent` (`app/globals.css:76` to `84`). `Card`, `Button`, `Divider`, `Badge` and `ProgressBar` in `components/ui/`, `DesktopInstallCTA`, `DownloadedVerse`, `VerseRow` and the loading page of `prayers/today` use it. They move to the roles first.
-   - **Two looks' own lines** change in all 21 catalogs: Roses ("Cream paper and Redouté's roses": its paper is a pale rose now, since cream is out) and Blush ("a bloom of rose low on the page").
-   - **`.dark-island`** (a piece that stays dark on a light page) keeps Dark's block until its piece is built, then goes.
-2. The pictures and the signs. The page's picture, its foot and its glows go.
-3. The pieces, in `components/ui/`, each one put in everywhere before the next is begun.
-4. Then the pages, each at its own yes.
-
-**What holds it:** `prove.mjs` as a unit test on the app's own stylesheet; a test that no file writes a share of a color or a color by hand; `checkMock` with pixels; `checks/seen.mjs` on each page that is built, which sees what lies over a word.
+`build.md`: six steps, each one commit that leaves the app whole, with what proves it.
 
 ## 10. What he keeps
 
@@ -203,4 +198,4 @@ Today's first screen whole in Dark, and its cards under the readings. Discover's
 | A reader who chose a look for its flowers meets them at the page's end and a chapter's head, and no more over every screen | He sees it before he says yes |
 | A new piece is written by hand again | The test that refuses a color or a share of one in a file |
 | A phone with an old WebView cannot print a drawing | It shows the file on black, as today. Tried, `system-pieces.css`, part 11 |
-| A printed drawing is more work for an older phone | Measured beside today's app. The processor slowed six times: Today and Discover scroll as evenly as now. Painting takes the same work, and less in Roses. One small cost: in a light look Discover's pictures take about a third longer to open, off the page's own thread (`README.md`) |
+| A printed drawing is more work for an older phone | Measured beside today's app. The processor slowed six times: Today and Discover scroll as evenly as now. Painting and opening the pictures take the same work as today (`README.md`) |

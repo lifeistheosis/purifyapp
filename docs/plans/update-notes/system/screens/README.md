@@ -1,6 +1,6 @@
 # The system, for Ven
 
-One set of rules for all 22 looks, shown on three screens. A yes here is a yes to the system. Each page still gets its own yes later.
+One set of rules for all 22 looks, shown on three screens. **Your Yes: January 1, 2027, 15:55 UTC.** Each page still gets its own yes later.
 
 | What changes | Why |
 |---|---|
@@ -28,8 +28,12 @@ Each at your phone's size, from the app itself, in Dark, Light and Roses.
 
 For the slider on your page each has its before and its after apart: `slider/`.
 
-**Apart from the system: are Discover's pictures too dark?** (N26) `discover-lighter.webp`. The recommendation: keep the drawings and lift their light. The same files, so no weight, and the black stays black.
+**Discover's pictures were too dark** (N26, your Yes the same minute): `discover-lighter.webp`. The same drawings, with more of their own light. No weight, and the black stays black.
 
 ## For the chats
 
-`system.patch` is the drawing as code, on `dbd43f471`. To open it: `git worktree add ../sys dbd43f471`, `npm ci` and `git apply` there, then `node scripts/gate/export.mjs --platform android --allow-dirty`; the same without the patch is the "before" (`APP_TREE` and `APP_OUT` tell the tools where each one stands, `../checks/lib.mjs`). `flowers.mjs` and `fir.mjs` cut the plates again. The pictures: `../checks/pairs.mjs` and `../checks/pairs-sheet.mjs`; N26's: `../checks/lifted.mjs`. What was checked: `../README.md`.
+- **`system.patch`** is the drawing as code, on `d1b814fc9`. How to open it, and how to draw a page on it: `../draw.md`. How it is built: `../build.md`. It is moved to a newer commit when it no longer applies; the chat of the system does it.
+- `kit.webp`: the pieces by name, in Dark, Light and Roses (`../checks/kit.mjs`).
+- `iphone-engine.webp`: the drawing in the iPhone's engine (`../checks/wk.mjs`).
+- `flowers.mjs` and `fir.mjs` cut the plates again. The pictures above: `../checks/pairs.mjs` and `../checks/pairs-sheet.mjs`; N26's: `../checks/lifted.mjs`. They are as he saw them: the specks beside the roses went after.
+- What was checked: `../README.md`.

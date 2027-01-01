@@ -1,9 +1,9 @@
-// seen.mjs <out.json> <screens,...|all> : every word of a screen in all 22 looks, read from the screen's own pixels at his phone's sharpness.
+// seen.mjs <out.json> <screens or addresses,...|all> : every word of a screen in all 22 looks, read from the screen's own pixels at his phone's sharpness.
 // The ground is the colour most of the word's box has; the ink is the strongest pixel of its letters. So a fade over the words, a share of opacity, a picture under
 // them or a piece laid over them all count, which no sum of styles sees. Small words need 4.5, large ones (24 px, or 18.66 in bold) 3.
 // It also keeps each piece's own ground in every look, so a piece that never changes with the look is found by name.
 // A screen is opened once and its look is changed on the settled page, with every transition off.
-import fs from "node:fs"; import { createRequire } from "node:module"; import { launch, openApp, TREE } from "./lib.mjs"; import { SCREENS } from "./screens.mjs";
+import fs from "node:fs"; import { createRequire } from "node:module"; import { launch, openApp, TREE } from "./lib.mjs"; import { pick } from "./screens.mjs";
 const sharp = createRequire(`${TREE}/package.json`)("sharp");
 const { EVERY } = await import(`${TREE}/scripts/mock-check.mjs`);
 const [file, which = "all"] = process.argv.slice(2);
@@ -30,7 +30,7 @@ const read = () => {
   for (const e of document.body.querySelectorAll("*")) { if (e.closest(".set-mode-canvas")) continue; const q = e.getBoundingClientRect(); if (q.width < 20 || q.height < 20 || q.bottom < 0 || q.top > H || q.right < 0 || q.left > W) continue; const s = getComputedStyle(e); if (s.visibility !== "visible") continue; const im = s.backgroundImage; const c = alpha(s.backgroundColor); const paints = (im && im !== "none" && !/url\(/.test(im)) || c[3] > 120; if (!paints) continue; e.__k ??= `g${(window.__g = (window.__g ?? 0) + 1)}`; grounds.push({ k: e.__k, at: where(e) || (typeof e.className === "string" ? e.className.split(/\s+/).slice(0, 4).join(" ") : e.tagName), says: (e.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 40), y: Math.round(q.top), w: Math.round(q.width), h: Math.round(q.height), im: im === "none" ? "" : im.replace(/\s+/g, " ").slice(0, 220), c: `${c[0]},${c[1]},${c[2]},${(c[3] / 255).toFixed(2)}`, dark: !!e.closest(".dark-island") }); }
   return { words, grounds };
 };
-const b = await launch(); const q = SCREENS.filter((s) => which === "all" || which.split(",").includes(s.id)); const rows = []; const t0 = Date.now();
+const b = await launch(); const q = [...pick(which)]; const rows = []; const t0 = Date.now();
 await Promise.all([0, 1, 2].map(async () => { while (q.length) { const s = q.shift(); try {
   const a = await openApp(b, s.to, { look: "default", ...(s.o ?? {}) }); if (s.act) await s.act(a.page);
   await a.page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation-duration:0s!important}" });
