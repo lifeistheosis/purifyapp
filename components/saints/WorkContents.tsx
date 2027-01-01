@@ -186,7 +186,7 @@ export function WorkContents({
           })}
         </ul>
         {lit && caption ? (
-          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-[15px] italic leading-[1.4] text-paper/72">
+          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-ui italic leading-[1.4] text-paper/72">
             <span className="me-1.5 font-sans text-caption font-semibold not-italic text-paper/50">{lit.label}</span>
             {caption}
           </p>
@@ -217,7 +217,7 @@ export function WorkContents({
                         reading && "bg-paper/[0.05]",
                       )}
                     >
-                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-[16px] leading-tight", reading ? "font-semibold text-paper" : "text-paper/85")}>
+                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-body leading-tight", reading ? "font-semibold text-paper" : "text-paper/85")}>
                         {e.title}
                       </span>
                     </button>
@@ -238,7 +238,7 @@ export function WorkContents({
                 return (
                   <li key={e.key} className={line} data-omitted="">
                     <div className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="min-w-0 font-heading text-[16px] font-semibold leading-tight text-paper/45">{say(e.name)}</span>
+                      <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper/45">{say(e.name)}</span>
                       <span className="shrink-0 font-sans text-caption text-paper/45">{t("reading.part.notInEdition")}</span>
                     </div>
                   </li>
@@ -260,7 +260,7 @@ export function WorkContents({
                       isOpen && "bg-paper/[0.05]",
                     )}
                   >
-                    <span className="min-w-0 font-heading text-[16px] font-semibold leading-tight text-paper">{say(e.name)}</span>
+                    <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper">{say(e.name)}</span>
                     <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-sans text-detail tabular-nums", isOpen ? "text-paper/70" : "text-paper/45")}>
                       {e.sections.length} {t("bible.chAbbrev")}
                       {isOpen ? <ChevronDown size={15} className="rotate-180" /> : null}

@@ -35,7 +35,7 @@ export function BoardMessageView({ message }: { message: BoardMessage }) {
       {message.body.map((para, i) => (
         <p
           key={i}
-          className="mt-5 font-serif text-lede text-paper/85 leading-[1.7]"
+          className="mt-5 font-serif text-read text-paper/85 leading-[1.7]"
         >
           {para}
         </p>

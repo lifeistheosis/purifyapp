@@ -125,7 +125,7 @@ export function PageBlocks({
         <figure data-page-cover="" className="mb-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server */}
           <img src={cover.src} alt={cover.alt} className="block h-44 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-[13px] text-paper/70">{cover.credit}</figcaption>
+          <figcaption className="mt-1.5 px-1 font-sans text-detail text-paper/70">{cover.credit}</figcaption>
         </figure>
       ) : null}
       <label className="block">
@@ -143,7 +143,7 @@ export function PageBlocks({
             document.querySelector<HTMLTextAreaElement>('[data-journal-composer] [data-page-text] textarea')?.focus();
           }}
           placeholder={t("journal.page.title")}
-          className={cn("block h-12 w-full bg-transparent text-[24px] font-semibold leading-[1.25] text-paper placeholder:text-paper/55 focus:outline-none", font, align)}
+          className={cn("block h-12 w-full bg-transparent text-title font-semibold leading-[1.25] text-paper placeholder:text-paper/55 focus:outline-none", font, align)}
         />
       </label>
 
@@ -334,7 +334,7 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       )}
     >
       <figcaption className="pe-9">
-        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-[17px] font-semibold leading-tight text-paper">
+        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
           <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
           <span className="min-w-0">{label}</span>
         </Link>
@@ -456,7 +456,7 @@ function QuoteCard({
           maxLength={BY_MAX}
           onChange={(e) => onBy(e.target.value)}
           placeholder={t("journal.page.quoteBy")}
-          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-[16px] text-paper/85 placeholder:text-paper/55 focus:outline-none"
+          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-body text-paper/85 placeholder:text-paper/55 focus:outline-none"
         />
       </label>
       <RemoveButton high onClick={onRemove} label={t("common.remove")} />
@@ -480,7 +480,7 @@ function HeadingBlock({ index, text, look, onText, onRemove }: { index: number; 
           data-page-heading=""
           onChange={(e) => onText(e.target.value)}
           placeholder={t("journal.page.headingPlaceholder")}
-          className={cn("block min-h-11 w-full bg-transparent text-[20px] font-semibold leading-[1.3] text-paper placeholder:text-paper/55 focus:outline-none", look)}
+          className={cn("block min-h-11 w-full bg-transparent text-title-sm font-semibold leading-[1.3] text-paper placeholder:text-paper/55 focus:outline-none", look)}
         />
       </label>
       <RemoveButton onClick={onRemove} label={t("common.remove")} />
@@ -866,7 +866,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
           maxLength={NOTEBOOK_MAX}
           onChange={(e) => editor.setNotebook(cleanNotebook(e.target.value) ? e.target.value : "")}
           placeholder={t("journal.page.notebookPlaceholder")}
-          className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-[16px] text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+          className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
         />
       </label>
       {offered.length > 0 || current ? (
@@ -922,7 +922,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
             }}
             onBlur={() => (tag.trim() ? addTag() : undefined)}
             placeholder={t("journal.page.addTag")}
-            className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-[16px] text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+            className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
           />
         </label>
       ) : null}
@@ -1044,7 +1044,7 @@ function Tool({ icon, label, pressed, onClick }: { icon: ReactNode; label: strin
       // The keyboard stays up: a tool takes no focus from the words.
       onPointerDown={(e) => e.preventDefault()}
       className={cn(
-        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-[13px] font-semibold leading-none motion-safe:transition-colors",
+        "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-detail font-semibold leading-none motion-safe:transition-colors",
         pressed ? "bg-paper text-night" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
       )}
     >

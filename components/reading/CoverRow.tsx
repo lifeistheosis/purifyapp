@@ -146,7 +146,7 @@ export function CoverRow({
     <RowNear.Provider value={near}>
       <section ref={section} aria-labelledby={`row-${id}`} data-reading-row={id} data-near={near ? "" : undefined} className={cn("mt-9 md:mt-11", className)}>
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id={`row-${id}`} className="min-w-0 text-[19px] leading-tight text-paper md:text-title-sm">
+          <h2 id={`row-${id}`} className="min-w-0 text-title-sm leading-tight text-paper">
             {title}
           </h2>
           {seeAll ? (

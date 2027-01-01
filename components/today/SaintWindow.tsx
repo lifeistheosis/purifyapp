@@ -197,7 +197,7 @@ export function SaintWindowBody({
       <blockquote
         lang="en" dir="ltr"
         data-saint-words=""
-        className={`mt-4 font-serif italic leading-[1.42] text-paper ${long ? "text-lede" : "text-title-sm"}`}
+        className={`mt-4 font-serif italic leading-[1.42] text-paper ${long ? "text-read" : "text-title-sm"}`}
       >
         {quoted(words.text)}
       </blockquote>
@@ -208,7 +208,7 @@ export function SaintWindowBody({
           type="button"
           onClick={onShare}
           data-saint-share=""
-          className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night"
+          className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
         >
           <ShareMark size={18} />
           {t("today.verse.shareAsPicture")}
@@ -218,7 +218,7 @@ export function SaintWindowBody({
             href={where}
             onClick={onLeave}
             data-saint-source=""
-            className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-[15px] font-semibold text-paper"
+            className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-ui font-semibold text-paper"
           >
             <Book size={18} />
             {t("today.saintWords.readSource")}

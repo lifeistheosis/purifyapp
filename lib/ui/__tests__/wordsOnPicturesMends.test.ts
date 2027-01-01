@@ -127,7 +127,7 @@ describe("words over pictures, mended", () => {
 
   it("A chant's head: a halo of the page's own colour under its words on paper, and its kind in the quiet", () => {
     const page = read("components/chants/ChantPage.tsx");
-    expect(page).toContain(`className="doctrine-shadow mt-1 truncate font-sans text-[13px] leading-[18px] text-paper/60"`);
+    expect(page).toContain(`className="doctrine-shadow mt-1 truncate font-sans text-detail leading-[18px] text-paper/60"`);
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).toContain(
       'html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {\n text-shadow: 0 0 2px var(--color-night), 0 0 8px var(--color-night), 0 0 18px var(--color-night);\n}',

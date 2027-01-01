@@ -84,10 +84,10 @@ export default async function TopicsIndexPage() {
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
-                    <h2 lang="en" dir="ltr" className="text-[17px] leading-tight text-paper rtl:text-right">
+                    <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>
-                    <p lang="en" dir="ltr" className="mt-[5px] font-serif text-[14px] italic leading-[1.48] text-paper/80 rtl:text-right">
+                    <p lang="en" dir="ltr" className="mt-[5px] font-serif text-ui italic leading-[1.48] text-paper/80 rtl:text-right">
                       {card.short}
                     </p>
                     <p className="mt-2 flex items-center justify-between gap-3 font-sans text-caption text-paper/55">

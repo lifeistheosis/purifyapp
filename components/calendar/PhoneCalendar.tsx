@@ -622,7 +622,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         className="mx-5 mt-6 border-t border-paper/10 pt-6 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:mt-8 lg:border-t-0 lg:pt-1.5"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="cal-day" className="min-w-0 text-lede leading-snug text-paper lg:text-title-sm">
+          <h2 id="cal-day" className="min-w-0 text-title-sm leading-snug text-paper">
             {formatLongDateDual(selectedDay, style, locale)}
           </h2>
           {/* Words, not a second Today button: the one above is the control. */}

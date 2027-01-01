@@ -88,7 +88,7 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
 
   return (
     <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="dark-island page-open-after relative mt-7 overflow-hidden rounded-[22px] border border-paper/12 bg-night-deep px-5 pb-3 pt-5">
-      <p id="journal-today" role="heading" aria-level={2} className="font-heading text-[34px] font-semibold leading-[1.1] text-paper">
+      <p id="journal-today" role="heading" aria-level={2} className="font-heading text-heading font-semibold leading-[1.1] text-paper">
         {weekday}
       </p>
       <p className="mt-1.5 text-pretty font-sans text-caption leading-[1.45] text-paper/70">{line}</p>
@@ -150,8 +150,8 @@ function DayRow({ first, icon, label, quote, onClick }: { first: boolean; icon: 
     >
       <span className="grid size-[38px] shrink-0 place-items-center rounded-xl bg-paper/[0.08] text-paper/95">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-[15px] font-semibold text-paper/95">{label}</span>
-        {quote ? <span className="mt-0.5 line-clamp-2 block font-serif text-[14px] italic leading-[1.5] text-paper/75">{quote}</span> : null}
+        <span className="block font-sans text-ui font-semibold text-paper/95">{label}</span>
+        {quote ? <span className="mt-0.5 line-clamp-2 block font-serif text-ui italic leading-[1.5] text-paper/75">{quote}</span> : null}
       </span>
       <span className="shrink-0 text-paper/70">
         <Pen size={18} />

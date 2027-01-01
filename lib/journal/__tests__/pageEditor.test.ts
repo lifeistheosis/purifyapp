@@ -79,7 +79,7 @@ describe("the page's parts, from the house's own", () => {
   });
 
   it("the title keeps its size on a phone, and the page's fields draw no square frame", () => {
-    expect(css).toContain('[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 24px;');
+    expect(css).toContain('[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 28px;');
     expect(css).toContain("[data-journal-composer] :is(textarea, input):focus-visible,\n[data-page-props-panel] input:focus-visible {\n outline: none;");
   });
 });
@@ -105,7 +105,7 @@ describe("Plus's blocks in the editor (step 2)", () => {
   });
 
   it("a heading keeps its size on a phone", () => {
-    expect(css).toContain('[data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 20px;');
+    expect(css).toContain('[data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 22px;');
   });
 });
 

@@ -181,23 +181,29 @@
  /* A title's face, and a row's name: the sans, one voice (app/pieces.css, "One voice for titles"). */
  --font-heading: var(--font-sans);
 
- /* Type scale — size only (line-height stays per-element via leading-*).
-    Nothing a reader reads is smaller than 13px (2.1, the fifty, 4, his yes of
-    2026-12-14: "Nothing smaller than 13px"): the eyebrow and the caption keep
-    their names and their place, and are quieter by tone and weight, not size.
-    lib/ui/__tests__/textFloor.test.ts holds the floor and its few exceptions. */
- --text-eyebrow: 13px;       /* labels, kickers, micro-UI            */
- --text-caption: 13px;       /* captions, meta, dense UI             */
- --text-detail: 13px;        /* secondary body, list detail          */
- --text-ui: 14px;            /* default UI text, buttons, nav        */
- --text-body: 17px;          /* reading body                         */
- --text-lede: 19px;          /* intro/lede paragraphs                */
- --text-title-sm: 22px;      /* card titles, small headings          */
- --text-title: 28px;         /* section titles                       */
- --text-heading: 32px;       /* page headings                        */
- --text-display-sm: 40px;    /* sub-hero display                     */
- --text-display: 48px;       /* hero display                         */
- --text-display-lg: 56px;    /* largest hero                         */
+ /* Letters (docs/plans/update-notes/system/system.md, part 4): five sizes for everything Purify says, all in the sans.
+    22 a section's name, a card's title, a tile's name; 17 text, a row's name, a full button; 15 a second line, a label, a
+    quiet button; 13 a caption; and 28 the name of what a page is about, which is 34 on a wider page (app/pieces.css).
+    Size only: the line's height stays with what wears it. Nothing a reader reads is smaller than 13px (2.1, the fifty, 4,
+    his yes of 2026-12-14: "Nothing smaller than 13px"); lib/ui/__tests__/textFloor.test.ts holds the floor and its few
+    exceptions. The older names stand on the same five sizes. */
+ --text-eyebrow: 13px;
+ --text-caption: 13px;
+ --text-detail: 13px;
+ --text-ui: 15px;
+ --text-body: 17px;
+ --text-lede: 17px;
+ --text-title-sm: 22px;
+ --text-title: 28px;
+ --text-heading: 28px;
+ --text-display-sm: 28px;
+ --text-display: 28px;
+ --text-display-lg: 28px;
+ /* What is read, and no name of a thing: a life, a hymn, a quotation, a letter. The smallest and the largest are two of
+    the sizes a reader may choose (components/reader/ReaderPrefs.tsx, components/prayers/service/PrayerStep.tsx). */
+ --text-read-sm: 14px;
+ --text-read: 19px;
+ --text-read-xl: 32px;
 
  --radius-sm: 8px;
  --radius-md: 12px;
@@ -2879,7 +2885,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  min-height: 44px;
  padding-inline: 10px;
  border-radius: 11px;
- font-size: 14px;
+ font-size: 15px;
  font-weight: 600;
  color: color-mix(in srgb, var(--color-paper) 62%, transparent);
  transition: color 240ms var(--ease-house);
@@ -3438,13 +3444,13 @@ html.is-native body {
  scroll-snap-type: none;
  }
 
- /* Short-viewport safety: shrink display headings so content always fits. */
+ /* Short-viewport safety: the front page's own large headings shrink so that its content always fits. */
  @media (min-width: 768px) and (max-height: 720px) {
- main > section h1 {
+ [data-front-page] main > section h1 {
  font-size: 40px !important;
  line-height: 1.05 !important;
  }
- main > section h2 {
+ [data-front-page] main > section h2 {
  font-size: 36px !important;
  line-height: 1.05 !important;
  }
@@ -3458,13 +3464,13 @@ html.is-native body {
  }
  }
  @media (min-width: 768px) and (max-height: 600px) {
- main > section h1 {
+ [data-front-page] main > section h1 {
  font-size: 32px !important;
  }
- main > section h2 {
+ [data-front-page] main > section h2 {
  font-size: 28px !important;
  }
- main > section p {
+ [data-front-page] main > section p {
  font-size: 15px !important;
  }
  }
@@ -4492,10 +4498,10 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]::placeholder {
    size on a phone, where the rule above pins every field to 16px so a
    phone does not zoom; 24px is over that, so nothing zooms. */
 [data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {
- font-size: 24px;
+ font-size: 28px;
 }
 [data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {
- font-size: 20px;
+ font-size: 22px;
 }
 /* A page's own words stay at the reading size on a phone too (build 95 note
    4). The rule above pinned them to 16px, and the wash behind a highlighted
@@ -4994,7 +5000,7 @@ html.is-native ::-webkit-scrollbar {
 }
 .lic-notes > summary {
  font-family: var(--font-sans);
- font-size: 12px;
+ font-size: 13px;
  font-weight: 600;
  color: rgba(255, 255, 255, 0.5);
  cursor: pointer;
@@ -5384,7 +5390,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  max-width: 300px;
 }
 .tour-highlight {
- font-size: 14px;
+ font-size: 15px;
  line-height: 20px;
  color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
@@ -5611,7 +5617,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  margin-block: -8px;
  padding: 0 16px;
  font-family: var(--font-sans);
- font-size: 14px;
+ font-size: 15px;
 }
 /* Next and Done stand in one place, so the button keeps one width. */
 .tour-next > span[aria-hidden="true"] {
@@ -7275,14 +7281,14 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
    up (SettingsClient), and each has its escape under data-motion="reduce". */
 .set-h {
  padding-inline: 6px;
- font-size: 20px;
+ font-size: 22px;
  line-height: 1.25;
  color: var(--color-paper);
 }
 .set-hint {
  margin-top: 5px;
  padding-inline: 6px;
- font-size: 12.5px;
+ font-size: 13px;
  line-height: 1.45;
  color: var(--quiet);
 }
@@ -7339,7 +7345,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 .set-desc {
  display: block;
  margin-top: 2px;
- font-size: 11.5px;
+ font-size: 13px;
  line-height: 1.4;
  color: var(--quiet);
 }
@@ -7732,7 +7738,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 .earn-sheet-line {
  margin: 0;
  font-family: var(--font-serif), Georgia, serif;
- font-size: 16px;
+ font-size: 17px;
  line-height: 1.5;
  color: color-mix(in srgb, var(--color-paper) 82%, transparent);
 }
@@ -7912,7 +7918,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 }
 .earned-title {
  margin: 6px 0 0;
- font-size: 30px;
+ font-size: 28px;
  line-height: 1.15;
  color: var(--color-paper);
  text-wrap: balance;
@@ -7938,7 +7944,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  background-color: var(--color-paper);
  color: var(--color-night);
  font-family: var(--font-sans), system-ui, sans-serif;
- font-size: 16px;
+ font-size: 17px;
  font-weight: 600;
 }
 .earned-wearing {
@@ -7948,7 +7954,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  min-height: 48px;
  margin: 20px 0 0;
  font-family: var(--font-sans), system-ui, sans-serif;
- font-size: 16px;
+ font-size: 17px;
  font-weight: 600;
  color: var(--color-paper);
 }
@@ -11246,7 +11252,7 @@ html.is-native .event-thread {
  background: linear-gradient(180deg, #26262b, #1a1a1e);
 }
 .atlas-door-years {
- font-size: 21px;
+ font-size: 22px;
  font-weight: 600;
  color: #fff;
  white-space: nowrap;
@@ -11270,7 +11276,7 @@ html.is-native .event-thread {
  border-radius: 999px;
  background: #fff;
  color: #101013;
- font-size: 13.5px;
+ font-size: 13px;
  font-weight: 600;
  white-space: nowrap;
 }
@@ -11365,7 +11371,7 @@ html.is-native .event-thread {
  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .atlas-title {
- font-size: 15.5px;
+ font-size: 15px;
  font-weight: 600;
  line-height: 1.2;
 }
@@ -11585,7 +11591,7 @@ html.is-native .event-thread {
  display: none;
  margin-top: 2px;
  overflow: hidden;
- font-size: 12px;
+ font-size: 13px;
  color: rgb(255 255 255 / 0.55);
  white-space: nowrap;
  text-overflow: ellipsis;
@@ -14211,7 +14217,7 @@ html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-under] sp
  max-width: 46%;
  padding: 0 8px;
  font-family: var(--font-sans);
- font-size: 13.5px;
+ font-size: 13px;
  font-weight: 600;
  line-height: 1.15;
  color: color-mix(in srgb, var(--color-paper) 55%, transparent);

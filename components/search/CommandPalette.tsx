@@ -602,8 +602,8 @@ export function CommandPalette() {
             <button type="button" onClick={() => go(fixFound[0])} className="search-row -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-3.5 rounded-[14px] px-1.5 py-1 text-start">
               {fixFound[0].group === "Saints" ? <Face src={fixFound[0].picture} name={fixFound[0].label} size={64} /> : null}
               <span className="min-w-0">
-                <span className="block font-heading text-[18px] font-semibold leading-[1.2] text-paper">{fixFound[0].label}</span>
-                {fixFound[0].sublabel ? <span className="mt-1 block truncate font-sans text-[13px] text-paper/55">{fixFound[0].sublabel}</span> : null}
+                <span className="block font-heading text-body font-semibold leading-[1.2] text-paper">{fixFound[0].label}</span>
+                {fixFound[0].sublabel ? <span className="mt-1 block truncate font-sans text-detail text-paper/55">{fixFound[0].sublabel}</span> : null}
               </span>
             </button>
             <div className="mt-2.5 border-t border-paper/[0.06] pt-1">
@@ -649,7 +649,7 @@ export function CommandPalette() {
       ) : null;
     body = (
       <>
-        <h2 className="px-5 text-[30px] leading-tight text-paper">{t("search.open")}</h2>
+        <h2 className="px-5 text-title leading-tight text-paper">{t("search.open")}</h2>
         <Eyebrow label={t("search.lookIn")} className="mx-5 mb-3 mt-[18px]" />
         <Doors doors={restDoors} current={turn.door} off={offDoors} onPick={pickDoor} />
         {strip ? <div className="mt-3">{strip}</div> : stripComing ? <div aria-hidden className="mt-3 h-[44px]" /> : null}
@@ -672,7 +672,7 @@ export function CommandPalette() {
                         clearWords();
                         setRecent([]);
                       }}
-                      className="hit-44 font-sans text-[13px] font-semibold text-paper/62 hover:text-paper"
+                      className="hit-44 font-sans text-detail font-semibold text-paper/62 hover:text-paper"
                     >
                       {t("study.clear")}
                     </button>
@@ -746,7 +746,7 @@ export function CommandPalette() {
                           <button
                             type="button"
                             onClick={() => setExpanded((cur) => new Set(cur).add(s.key))}
-                            className="hit-44 font-sans text-[13px] font-semibold text-paper/62 hover:text-paper"
+                            className="hit-44 font-sans text-detail font-semibold text-paper/62 hover:text-paper"
                           >
                             {t("common.all")} <span className="tabular-nums">{s.rows.length}</span>
                           </button>

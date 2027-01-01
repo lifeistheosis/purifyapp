@@ -114,7 +114,7 @@ describe("a study's reader: the part's heading on the subject's light", () => {
   const reader = read("components/theology/StudyReader.tsx");
 
   it("is the heading the rule names, written in the faint ink as before", () => {
-    expect(reader).toMatch(/className="reader-part-heading text-\[13\.5px\] leading-snug text-paper\/58"/);
+    expect(reader).toMatch(/className="reader-part-heading text-detail leading-snug text-paper\/58"/);
   });
 
   it("is drawn a step stronger on the four palettes whose ink is dimmest", () => {

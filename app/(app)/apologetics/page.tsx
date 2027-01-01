@@ -61,7 +61,7 @@ export default async function ApologeticsIndexPage() {
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/apologetics/${answer.slug}`} />
                     <div className="flex items-center gap-3">
-                      <h3 lang="en" dir="ltr" className="min-w-0 flex-1 text-[17px] leading-[1.3] text-paper rtl:text-right">
+                      <h3 lang="en" dir="ltr" className="min-w-0 flex-1 text-body leading-[1.3] text-paper rtl:text-right">
                         {answer.title}
                       </h3>
                       <NewUntilOpened href={`/apologetics/${answer.slug}`} className={WAY_FACT}>
@@ -70,7 +70,7 @@ export default async function ApologeticsIndexPage() {
                       <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
                     </div>
                     {answer.subtitle ? (
-                      <p lang="en" dir="ltr" className="mt-3 font-serif text-[14.5px] italic leading-[1.45] text-paper/80">
+                      <p lang="en" dir="ltr" className="mt-3 font-serif text-ui italic leading-[1.45] text-paper/80">
                         {answer.subtitle}
                       </p>
                     ) : null}

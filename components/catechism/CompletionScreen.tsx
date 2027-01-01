@@ -61,7 +61,7 @@ export function CompletionScreen({
               <span
                 aria-hidden
                 className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-full font-sans text-[14px] font-semibold",
+                  "flex h-9 w-9 items-center justify-center rounded-full font-sans text-ui font-semibold",
                   right ? "bg-gold text-night" : "border border-paper/25 text-paper/55",
                 )}
               >

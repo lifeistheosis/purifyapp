@@ -99,7 +99,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
             this one has none, and the name in the bar over it is for the eye alone (aria-hidden,
             components/nav/MobileTopBar.tsx). Unseen, so the page looks as it did. */}
         <h1 className="sr-only">{t("study.florilegium.title")}</h1>
-        <p className="font-serif text-lede italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
+        <p className="font-serif text-read italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
         <Link
           href="/florilegium"
           className="tap-press mt-6 inline-flex h-12 items-center rounded-pill border border-paper/20 bg-paper/[0.05] px-6 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
@@ -178,11 +178,11 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
             <div className={FLOR_TRAY}>
               {native ? (
                 <button type="button" onClick={() => void shareText(f.title, florilegiumAsText(f))} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
                 </button>
               ) : (
                 <button type="button" onClick={printPart} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
                 </button>
               )}
             </div>

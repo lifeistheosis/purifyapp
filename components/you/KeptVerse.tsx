@@ -139,13 +139,13 @@ export function KeptVerse({
         <Cross size={24} />
       </span>
       {wide ? null : (
-        <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
+        <span id="you-verse-title" className="mt-2 block font-sans text-detail font-semibold leading-snug text-paper/60">
           {t(chosen ? "learn.learning" : "you.verse.title")}
         </span>
       )}
       {words ? (
         <span
-          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-[21px] leading-[1.5]" : "mt-[11px] text-[18px] leading-[1.47]")}
+          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-title-sm leading-[1.5]" : "mt-[11px] text-body leading-[1.47]")}
           {...(english ?? { dir: "auto" })}
         >
           {words.text}

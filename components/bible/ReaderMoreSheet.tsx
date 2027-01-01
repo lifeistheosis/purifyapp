@@ -149,7 +149,7 @@ export function ReaderMoreSheet({
  */
 function AaMark() {
   return (
-    <span aria-hidden className="inline-flex shrink-0 items-baseline font-serif text-[14px] font-semibold leading-none">
+    <span aria-hidden className="inline-flex shrink-0 items-baseline font-serif text-ui font-semibold leading-none">
       <span>A</span>
       <span>a</span>
     </span>

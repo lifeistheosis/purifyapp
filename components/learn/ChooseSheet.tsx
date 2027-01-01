@@ -176,7 +176,7 @@ function Row({
           <span className="block font-sans text-detail font-semibold text-paper/85" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
             {name}
           </span>
-          <span className="mt-1 line-clamp-3 font-serif text-[15.5px] leading-[1.5] text-paper/75" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
+          <span className="mt-1 line-clamp-3 font-serif text-ui leading-[1.5] text-paper/75" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
             {text}
           </span>
           {under}

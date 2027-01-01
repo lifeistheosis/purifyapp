@@ -40,7 +40,7 @@ export function SignOutEverywhereCard() {
 
   return (
     <section className="rounded-lg border border-crimson/35 bg-crimson/[0.04] p-6">
-      <h2 className="text-body text-paper mb-1">
+      <h2 className="text-title-sm text-paper mb-1">
         {t("account.signOutEverywhere")}
       </h2>
       <p className="font-sans text-detail text-paper/65 mb-5 leading-[1.55]">

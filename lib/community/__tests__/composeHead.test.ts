@@ -43,7 +43,7 @@ describe("the page for a new post", () => {
   });
 
   it("sets its house rules at an ink every palette reads at 4.5:1", () => {
-    const strength = Number(page.match(/text-\[13px\] leading-\[1\.5\] text-paper\/(\d+)">\{t\("community\.houseRules"\)\}/)?.[1]);
+    const strength = Number(page.match(/text-detail leading-\[1\.5\] text-paper\/(\d+)">\{t\("community\.houseRules"\)\}/)?.[1]);
     expect(strength).toBeGreaterThan(0);
     for (const look of Object.keys(roles)) {
       const [hi, lo] = [luminance(word(look, strength)), luminance(rgb(roles[look as keyof typeof roles].page))].sort((a, b) => b - a);

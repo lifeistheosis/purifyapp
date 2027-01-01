@@ -39,7 +39,7 @@ export function AccountChoice() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* LOCAL */}
         <section className="rounded-lg border border-paper/15 bg-paper/[0.03] p-6 md:p-7 flex flex-col">
-          <h2 className="text-lede text-paper leading-tight">
+          <h2 className="text-title-sm text-paper leading-tight">
             {t("account.localProfile")}
           </h2>
           <p className="mt-1 font-sans text-caption text-paper/55">
@@ -100,7 +100,7 @@ export function AccountChoice() {
 
         {/* PUBLIC */}
         <section className="rounded-lg border border-gold/35 bg-gold/[0.05] p-6 md:p-7 flex flex-col">
-          <h2 className="text-lede text-paper leading-tight">
+          <h2 className="text-title-sm text-paper leading-tight">
             {t("common.signIn")}
           </h2>
           <p className="mt-4 font-serif text-ui text-paper/85 leading-[1.65]">

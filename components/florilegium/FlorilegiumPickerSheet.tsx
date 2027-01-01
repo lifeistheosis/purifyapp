@@ -124,7 +124,7 @@ export function FlorilegiumPickerSheet({
     <Sheet open={open} onClose={onClose} title={t("study.florilegium.gatherInto")} desktop keyboard bodyClassName="px-5 pb-6 pt-1">
       {item ? (
         <figure className="mb-4" data-gather-line="">
-          <blockquote dir="auto" className="line-clamp-3 font-serif text-[15px] leading-[1.6] text-paper/90">
+          <blockquote dir="auto" className="line-clamp-3 font-serif text-ui leading-[1.6] text-paper/90">
             {item.text}
           </blockquote>
           <figcaption className="mt-1.5 flex items-center gap-2 font-sans text-caption font-semibold text-paper/65">
@@ -181,7 +181,7 @@ export function FlorilegiumPickerSheet({
             </form>
           ) : (
             <button type="button" onClick={() => setNaming(true)} data-florilegium-begin="" className={FLOR_ROW}>
-              <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
+              <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
             </button>
           )}
         </li>

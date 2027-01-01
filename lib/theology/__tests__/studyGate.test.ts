@@ -33,7 +33,7 @@ describe("a study's page", () => {
   it("and the head stands where it stood: the room the link gained is taken from the space around it", () => {
     // 44 where it was 26: nine pixels over it and nine under.
     expect(page).toContain('className={`saint-head-in ${subject ? "mt-[19px]" : "mt-7"}`}');
-    expect(page).toContain('className={`${subject ? "mt-[3px]" : "mt-3"} text-[27px]');
+    expect(page).toContain('className={`${subject ? "mt-[3px]" : "mt-3"} text-title');
   });
 
   it("no label over a part is fainter than the house lifts to 4.5:1", () => {

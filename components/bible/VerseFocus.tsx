@@ -410,7 +410,7 @@ function StudySheet({
                 <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-paper/[0.09] text-paper/95">{studyIcon(s.key)}</span>
                 {s.locked ? <PlusMark /> : null}
               </span>
-              <span className="font-sans text-[15px] font-semibold leading-snug text-paper/95">{s.label}</span>
+              <span className="font-sans text-ui font-semibold leading-snug text-paper/95">{s.label}</span>
             </button>
           </li>
         ))}

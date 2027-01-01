@@ -47,7 +47,7 @@ describe("the gallery band", () => {
     const band = code(BAND);
     expect(band).toContain('<span aria-hidden className="absolute inset-0 bg-night" />');
     expect(code(PICTURE)).toContain('tall ? "band-picture-tall" : "band-picture"');
-    expect(band).toMatch(/text-lede leading-\[1\.15\] text-paper/);
+    expect(band).toMatch(/text-title-sm leading-\[1\.15\] text-paper/);
     expect(band).not.toMatch(/rgba?\(\s*0\s*,\s*0\s*,\s*0|#0[0-9a-f]{5}\b|bg-black\b/i);
 
     // The shade's figures, as how much of the picture shows: 93% of the

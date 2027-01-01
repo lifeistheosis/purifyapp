@@ -61,7 +61,7 @@ describe("the one field", () => {
     expect(field).toContain('type="search"');
     expect(field).toContain('enterKeyHint="search"');
     // An iPhone zooms the page into a field set under 16px.
-    expect(field).toContain("text-[16px]");
+    expect(field).toContain("text-body");
     expect(field).not.toMatch(/\btext-ui\b/);
     expect(field).toMatch(/aria-label=\{t\("study\.clear"\)\}/);
     // Sized in px: the page's base is 17px, so h-12 would be 51.

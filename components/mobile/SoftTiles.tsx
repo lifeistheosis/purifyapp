@@ -246,7 +246,7 @@ export function PictureTile({
       {/* A long one-word name breaks at a hyphen rather than running out of
           the tile ("Walkthroughs" did on a 375 px phone, 1.8), as the
           calendar's cells do. */}
-      <Heading data-carry-over="" className="tile-name relative text-[21px] leading-[1.12] text-paper [overflow-wrap:anywhere] hyphens-auto">
+      <Heading data-carry-over="" className="tile-name relative text-title-sm leading-[1.12] text-paper [overflow-wrap:anywhere] hyphens-auto">
         {label}
       </Heading>
       {sub ? (

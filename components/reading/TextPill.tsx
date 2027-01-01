@@ -141,7 +141,7 @@ export function TextPill({
               lang={nameLang}
               dir={textDir(nameLang)}
               className={cn(
-                "flex h-11 min-w-0 items-center font-sans text-[15px] font-semibold leading-tight text-paper",
+                "flex h-11 min-w-0 items-center font-sans text-ui font-semibold leading-tight text-paper",
                 turns ? "px-2" : "ps-3 pe-1",
               )}
             >

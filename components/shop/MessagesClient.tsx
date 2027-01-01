@@ -67,13 +67,13 @@ export function MessagesClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-16 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-[30px] leading-[1.12] text-paper">{t("shop.messages")}</h1>
+        <h1 className="text-title leading-[1.12] text-paper">{t("shop.messages")}</h1>
       </header>
 
       <Link href="/shop/support" className="shop-raise press-card mt-4 flex items-center gap-3 rounded-[18px] px-3.5 py-3">
         <EikonSeal size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-[15px] font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
+          <span className="block font-sans text-ui font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
           <span className="mt-0.5 line-clamp-2 block font-sans text-caption leading-snug text-paper/60">
             {t("shop.questionsAboutAnOrderAn")}
           </span>
@@ -140,9 +140,9 @@ export function InboxList({
               <StoreAvatar name={row.name} seal={row.seal} size={compact ? 34 : 40} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
-                  <span className={cn("min-w-0 truncate font-sans text-[15px] text-paper", row.unread ? "font-bold" : "font-semibold")}>
+                  <span className={cn("min-w-0 truncate font-sans text-ui text-paper", row.unread ? "font-bold" : "font-semibold")}>
                     {row.name}
-                    {row.support ? <span className="text-[13px] font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
+                    {row.support ? <span className="text-detail font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
                   </span>
                   <span
                     className={cn(
@@ -161,7 +161,7 @@ export function InboxList({
                   <span
                     className={cn(
                       "mt-0.5 block font-sans leading-[1.4]",
-                      compact ? "truncate text-[13px]" : "line-clamp-2 text-[13.5px]",
+                      compact ? "truncate text-detail" : "line-clamp-2 text-detail",
                       row.unread ? "text-paper/80" : "text-paper/50",
                     )}
                   >

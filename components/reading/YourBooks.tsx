@@ -43,7 +43,7 @@ function loadShelf(): Promise<Shelf | null> {
 }
 
 /** The section heads, as the reading room's rows have them (components/reading/CoverRow.tsx). */
-const HEAD = "min-w-0 text-[19px] font-semibold leading-tight text-paper md:text-title-sm";
+const HEAD = "min-w-0 text-title-sm font-semibold leading-tight text-paper";
 /** The quiet way on, as a row's See all is drawn (components/reading/CoverRow.tsx). */
 const WAY_ON = "tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-detail font-medium text-paper/60 hover:text-paper";
 

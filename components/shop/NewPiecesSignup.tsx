@@ -62,7 +62,7 @@ export function NewPiecesRow({ beside }: { beside: boolean }) {
     <li className={cn("shop-way", !kept && "invisible max-lg:hidden")} data-new-pieces={kept ? "" : undefined} aria-hidden={kept ? undefined : true}>
       <div className="flex h-full flex-col gap-6 py-4 md:py-6 lg:flex-row lg:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-[16px]">{t("shop.exitTitle")}</p>
+          <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-body">{t("shop.exitTitle")}</p>
           {/* What it says after the tap stands in the place of what it said before, so nothing under it moves. */}
           <div className="grid max-w-[56ch] font-sans text-detail leading-[1.4] text-paper/70" aria-live="polite">
             <p className={cn("shop-ink col-start-1 row-start-1 text-pretty", state !== "ask" && state !== "saving" && "invisible")}>{t("shop.exitBody")}</p>

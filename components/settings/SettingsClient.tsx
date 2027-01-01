@@ -708,7 +708,7 @@ function PartRows() {
               <span className="flex min-w-0 items-center gap-2.5 font-heading text-ui font-semibold leading-tight text-paper">
                 {t(PART_TITLE[p])}
               </span>
-              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-[13px]" />
+              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-detail" />
               <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
             </Link>
           </li>

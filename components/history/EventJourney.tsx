@@ -1078,7 +1078,7 @@ function StagePlate({
           />
         ) : null}
       </span>
-      <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-[13px] leading-snug text-paper/65">
+      <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-detail leading-snug text-paper/65">
         {creditByline(picture.credit)}
       </figcaption>
     </figure>

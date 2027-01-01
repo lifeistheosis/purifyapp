@@ -287,7 +287,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
                 )}
               >
                 <Medal id={b.id} size={58} lit={on && !notYet(b.id)} className={notYet(b.id) ? "opacity-40" : undefined} />
-                <span className={cn("mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-[13px] font-semibold leading-tight", notYet(b.id) ? "text-paper/60" : "text-paper/90")}>
+                <span className={cn("mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-detail font-semibold leading-tight", notYet(b.id) ? "text-paper/60" : "text-paper/90")}>
                   {t(`profile.badge.${b.id}`)}
                 </span>
                 {b.since ? (
@@ -322,7 +322,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
                     : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
                 )}
               >
-                <span className="block font-heading text-[16px] font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
+                <span className="block font-heading text-body font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
                 <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/72">{t(`profile.badgeAbout.${b.id}`)}</span>
                 {notYet(b.id) ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{t("profile.badgeToEarn")}</span> : null}
                 {b.since ? (

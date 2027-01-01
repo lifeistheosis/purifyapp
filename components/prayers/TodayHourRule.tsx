@@ -175,7 +175,7 @@ export function TodayHourRule() {
         </h2>
 
         {ready ? (
-          <p className="mt-2 font-serif text-lede leading-snug text-paper/75">
+          <p className="mt-2 font-serif text-read leading-snug text-paper/75">
             {greetingLine}
           </p>
         ) : (

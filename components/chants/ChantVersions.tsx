@@ -124,7 +124,7 @@ function VersionRow({
         <span
           dir={textDir(variant.language)}
           lang={variant.language}
-          className={cn("truncate font-sans text-[15.5px] font-semibold leading-snug", current ? "text-paper" : "text-paper/85")}
+          className={cn("truncate font-sans text-ui font-semibold leading-snug", current ? "text-paper" : "text-paper/85")}
         >
           {variant.label}
         </span>
@@ -133,7 +133,7 @@ function VersionRow({
       {/* Who sings it, in full: the choir by name, never cut short. */}
       <span
         className={cn(
-          "mt-[3px] block text-[13px] leading-[1.4]",
+          "mt-[3px] block text-detail leading-[1.4]",
           variant.performer ? "font-sans text-paper/80" : "font-serif italic text-paper/50",
         )}
       >

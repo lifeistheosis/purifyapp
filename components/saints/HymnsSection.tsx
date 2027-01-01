@@ -71,7 +71,7 @@ export async function HymnsSection({ slug }: { slug: string }) {
           ) : null}
           <div lang="en" dir="ltr" className="mt-5 space-y-4">
             {section.paragraphs.map((p, i) => (
-              <p key={i} className="font-serif text-lede leading-[1.7] text-paper/85">
+              <p key={i} className="font-serif text-read leading-[1.7] text-paper/85">
                 {p}
               </p>
             ))}

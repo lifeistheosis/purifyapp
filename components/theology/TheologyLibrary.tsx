@@ -53,7 +53,7 @@ export function WaysRows({ counts }: { counts: WayCounts }) {
             <span className="min-w-0 flex-1">
               {/* The way's own number of new things, beside its name (build 105 note 2). */}
               <span className="flex items-center">
-                <span className="block text-balance font-heading text-[17px] font-semibold leading-[1.3] text-paper">
+                <span className="block text-balance font-heading text-body font-semibold leading-[1.3] text-paper">
                   <T k={w.label} />
                 </span>
                 <NewCount section="theology" under={WAY_NEW[w.key]} />
@@ -84,12 +84,12 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
             </span>
             <span className="min-w-0">
               <span className="flex items-center">
-                <span className="block truncate font-heading text-[15.5px] font-semibold leading-tight text-paper">
+                <span className="block truncate font-heading text-ui font-semibold leading-tight text-paper">
                   <T k={w.label} />
                 </span>
                 <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
-              <span className="block truncate font-sans text-[13px] text-paper/50">
+              <span className="block truncate font-sans text-detail text-paper/50">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>
               </span>
             </span>
@@ -113,7 +113,7 @@ export function CreedRow({ added = false }: { added?: boolean }) {
       <li>
         <Link href="/theology/creed" className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
           <span className="min-w-0 flex-1">
-            <span className="block text-balance font-heading text-[17px] font-semibold leading-[1.3] text-paper">
+            <span className="block text-balance font-heading text-body font-semibold leading-[1.3] text-paper">
               <T k="creed.title" />
             </span>
             <span className="mt-0.5 block truncate font-sans text-detail text-paper/65">
@@ -152,10 +152,10 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
       {/* The heading's line is 22px of words: 44 to the touch (.hit-44), the filmstrip
           below it beginning past the reach of the square. */}
       <Link href="/councils" className="hit-44 tap-press flex items-baseline justify-between gap-3">
-        <h3 id="theology-councils" className="text-[17px] leading-tight text-paper">
+        <h3 id="theology-councils" className="text-body leading-tight text-paper">
           <T k="study.theology.ecumenicalCouncils" />
         </h3>
-        <span className="flex shrink-0 items-center gap-1 font-sans text-[13px] tabular-nums text-paper/50">
+        <span className="flex shrink-0 items-center gap-1 font-sans text-detail tabular-nums text-paper/50">
           {councils.length}
           <ChevronRight size={13} className="rtl:-scale-x-100" />
         </span>
@@ -181,10 +181,10 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
               {/* The house's halo under both lines (Gate 2.1-1, finding 3): over the brightest of the seven
                   pictures the ordinal and year read 3.65 to 4.29:1 on the warm palettes with the fade alone. */}
               <span data-carry-over="" className="absolute inset-x-[9px] bottom-2 z-[1]">
-                <span className="words-halo block font-heading text-[14.5px] font-semibold leading-tight text-paper">
+                <span className="words-halo block font-heading text-ui font-semibold leading-tight text-paper">
                   {NUMERALS[c.ordinal] ?? ""} · <span className="tabular-nums">{c.year}</span>
                 </span>
-                <span lang="en" dir="ltr" className="words-halo mt-0.5 block font-sans text-[13px] leading-[1.3] text-paper/72">
+                <span lang="en" dir="ltr" className="words-halo mt-0.5 block font-sans text-detail leading-[1.3] text-paper/72">
                   {c.byname}
                 </span>
               </span>

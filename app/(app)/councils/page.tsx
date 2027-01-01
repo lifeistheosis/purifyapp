@@ -41,7 +41,7 @@ export default function CouncilsPage() {
  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
  <ArtHead place="councils" />
  {/* The page's name is its title, said once (2.1, round 12 items 14 and 15, his yes). */}
- <h1 id="councils-title" className="max-w-[560px] text-[27px] leading-[1.13] text-balance text-paper md:text-display-sm">
+ <h1 id="councils-title" className="max-w-[560px] text-title leading-[1.13] text-balance text-paper md:text-display-sm">
  <T k="councils.eyebrow" />
  </h1>
 
@@ -82,7 +82,7 @@ export default function CouncilsPage() {
  {local.length > 0 && (
  <section aria-labelledby="local-councils" className="mt-12">
  <div className="flex items-baseline justify-between gap-4">
- <h2 id="local-councils" className="text-[19px] leading-tight text-paper md:text-title-sm">
+ <h2 id="local-councils" className="text-title-sm leading-tight text-paper">
  <T k="study.councils.localRegional" />
  </h2>
  <span className="font-sans text-detail text-paper/55 tabular-nums">{local.length}</span>
@@ -95,7 +95,7 @@ export default function CouncilsPage() {
  {isCirca(c) ? <T k="councils.circa" replacements={{ year: c.year }} /> : c.year}
  </span>
  <span className="min-w-0 flex-1">
- <span lang="en" dir="ltr" className="block truncate font-sans text-[15px] font-semibold text-paper rtl:text-right">{shortName(c.byname)}</span>
+ <span lang="en" dir="ltr" className="block truncate font-sans text-ui font-semibold text-paper rtl:text-right">{shortName(c.byname)}</span>
  <span lang="en" dir="ltr" className="mt-px block truncate font-sans text-caption text-paper/50 rtl:text-right">{placeOf(c.location)}</span>
  </span>
  <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />

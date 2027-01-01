@@ -64,8 +64,8 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
       <FatherFace face={f} shape="portrait" />
       {/* A Father's name, byname and part in the council are English (build 90 note 4). */}
       <span lang="en" dir="ltr" className="block min-w-0 flex-1">
-        <span className="block font-heading text-[16px] font-semibold leading-[1.2] text-paper">{f.name}</span>
-        {f.byname ? <span className="mt-0.5 block font-sans text-[13px] leading-snug text-paper/50">{f.byname}</span> : null}
+        <span className="block font-heading text-body font-semibold leading-[1.2] text-paper">{f.name}</span>
+        {f.byname ? <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/50">{f.byname}</span> : null}
         <span className="mt-2 block font-sans text-caption leading-[1.45] text-paper/80">{f.role}</span>
       </span>
     </span>
@@ -75,7 +75,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
 
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">
-      <h2 id="council-fathers" className="text-[18px] leading-tight text-paper">
+      <h2 id="council-fathers" className="text-title-sm leading-tight text-paper">
         {t("study.councils.fathersAssociated")}
       </h2>
       <div ref={cardPlace} className="mt-3" aria-live="polite">

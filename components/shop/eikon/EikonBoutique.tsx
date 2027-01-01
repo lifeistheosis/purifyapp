@@ -112,7 +112,7 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
                   {/* Stacked on a phone, where half a screen is too narrow
                       to hold a title and a price side by side. */}
                   <div className="mt-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4">
-                    <h2 className="text-pretty text-lede leading-snug text-paper">{p.title}</h2>
+                    <h2 className="text-pretty text-title-sm leading-snug text-paper">{p.title}</h2>
                     <p className="shrink-0 font-sans text-detail tabular-nums tracking-[0.08em] text-paper/80">
                       {formatPrice(p.price_cents)}
                     </p>

@@ -136,7 +136,7 @@ export function StarterPage({ id }: { id: string }) {
             // Kept, in words, with the way to open it (build 89 note 6).
             <div className={FLOR_TRAY} data-starter-kept="">
               <Link href={gatheringHref(kept.id)} className={FLOR_ROW}>
-                <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.inYours")}</span>
+                <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.florilegium.inYours")}</span>
                 <span className="shrink-0 font-sans text-detail font-semibold text-paper/75">{t("journal.composer.open")}</span>
                 <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/55 rtl:-scale-x-100" />
               </Link>

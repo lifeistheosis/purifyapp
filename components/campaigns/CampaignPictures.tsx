@@ -132,7 +132,7 @@ export function CampaignPictures({
 
   return (
     <section data-campaign-pictures="" aria-labelledby="campaign-pictures-title" className="mt-8">
-      <h2 id="campaign-pictures-title" className="text-lede leading-tight text-paper">
+      <h2 id="campaign-pictures-title" className="text-title-sm leading-tight text-paper">
         {t("campaigns.pictures")}
       </h2>
       {/* A grid, four to a row, and never a row to scroll sideways: five
@@ -367,7 +367,7 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
           onChange={(e) => setAlt(e.target.value)}
           maxLength={PICTURE_ALT_MAX}
           aria-describedby="campaign-picture-alt-hint"
-          className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-[16px] leading-[24px] text-paper focus:outline-none"
+          className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none"
         />
         <p id="campaign-picture-alt-hint" className="mt-2 font-sans text-caption leading-relaxed text-paper/70">
           {t("campaigns.pictureShowsHint")}

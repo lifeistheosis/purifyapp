@@ -83,7 +83,7 @@ export function BlockedReadersCard() {
 
   return (
     <section className="rounded-lg border border-paper/12 bg-paper/[0.02] p-6">
-      <h2 className="text-body text-paper mb-1">
+      <h2 className="text-title-sm text-paper mb-1">
         {t("community.blockedTitle")}
       </h2>
       <p className="font-sans text-detail text-paper/60 mb-5 leading-[1.55]">

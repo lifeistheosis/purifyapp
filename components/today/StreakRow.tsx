@@ -125,7 +125,7 @@ function Rope({ view, className, children, onPicture = false }: { view: StreakVi
             aria-hidden
             hidden={view.current === 0}
             className={cn(
-              "shrink-0 font-sans text-[20px] font-bold leading-none tabular-nums",
+              "shrink-0 font-sans text-title-sm font-bold leading-none tabular-nums",
               view.keptToday ? "text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
             )}
           >

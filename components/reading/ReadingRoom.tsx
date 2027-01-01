@@ -422,7 +422,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               ))}
 
               <section aria-labelledby="row-library" className="mt-11">
-                <h2 id="row-library" className="text-[19px] leading-tight text-paper md:text-title-sm">
+                <h2 id="row-library" className="text-title-sm leading-tight text-paper">
                   {t("reading.row.alsoInLibrary")}
                 </h2>
                 <ul className="mt-2 divide-y divide-paper/8 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">

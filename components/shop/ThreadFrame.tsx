@@ -67,7 +67,7 @@ export function ThreadNotFound() {
   const { t } = useTranslate();
   return (
     <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-      <h1 className="text-[28px] text-paper">{t("shop.conversationNotFound")}</h1>
+      <h1 className="text-title text-paper">{t("shop.conversationNotFound")}</h1>
       <Link
         href="/shop/messages"
         className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"

@@ -92,7 +92,7 @@ export function VerseOfDayView({
         </span>
         <Label
           id={headingId}
-          className="mt-2 font-sans text-[13px] font-semibold leading-snug text-paper/55"
+          className="mt-2 font-sans text-detail font-semibold leading-snug text-paper/55"
         >
           <T k="today.verseOfDay" />
           {kind ? ` · ${kind}` : null}

@@ -114,7 +114,7 @@ const END = "tap-press hit-44 inline-flex shrink-0 items-center gap-1.5 font-san
 export function Head({ id, children, end }: { id?: string; children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-1">
-      <h2 id={id} className="text-[19px] leading-tight text-paper">
+      <h2 id={id} className="text-title-sm leading-tight text-paper">
         {children}
       </h2>
       {end}

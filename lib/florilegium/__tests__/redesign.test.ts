@@ -136,7 +136,7 @@ describe("the first page", () => {
       expect(src, file).not.toContain("text-eyebrow");
       expect(src, file).not.toContain("<Eyebrow");
     }
-    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H2 = "text-[17px] ');
+    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H2 = "text-title-sm ');
   });
 
   it("draws the starters as picture tiles that open a page each, a kept one saying so in words", () => {
@@ -271,7 +271,7 @@ describe("a gathering's page", () => {
     expect(src).toContain("if (!mounted) return null;");
     // One that is not here has no name to head its page, and the bar's is for the eye alone:
     // the page still has a heading for a screen reader, unseen, so it looks as it did.
-    expect(src).toMatch(/<div className="pt-6 text-center" data-gathering-gone="">\s*<h1 className="sr-only">\{t\("study\.florilegium\.title"\)\}<\/h1>\s*<p className="font-serif text-lede italic/);
+    expect(src).toMatch(/<div className="pt-6 text-center" data-gathering-gone="">\s*<h1 className="sr-only">\{t\("study\.florilegium\.title"\)\}<\/h1>\s*<p className="font-serif text-read italic/);
   });
 
   it("is a page with its own bar at both of its addresses, which takes the gathering's own name", () => {
@@ -335,7 +335,7 @@ describe("the sheet that picks a gathering", () => {
   it("shows the line as it will stand in its gathering: its words, and where they are from", () => {
     const out = render(createElement(FlorilegiumPickerSheet, { open: true, item: line, onClose: () => {} }));
     expect(out).toContain("<h2>Gather into</h2>");
-    expect(out).toContain('<blockquote dir="auto" class="line-clamp-3 font-serif text-[15px] leading-[1.6] text-paper/90">');
+    expect(out).toContain('<blockquote dir="auto" class="line-clamp-3 font-serif text-ui leading-[1.6] text-paper/90">');
     expect(out).toContain(html(line.text));
     expect(out).toContain(">John 1:5</span>");
     // A reader with no gathering yet is told so, and can begin one.

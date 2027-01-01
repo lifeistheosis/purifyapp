@@ -142,8 +142,8 @@ function TicketMessages({ thread, name }: { thread: TicketThreadData; name: stri
                   mine ? "shop-bubble-me rounded-br-md text-paper" : "shop-raise rounded-bl-md text-paper/95",
                 )}
               >
-                <p className="whitespace-pre-wrap font-sans text-[15px] leading-[1.45]">{m.body}</p>
-                <p className="mt-1 text-end font-sans text-[13px] text-paper/50">
+                <p className="whitespace-pre-wrap font-sans text-ui leading-[1.45]">{m.body}</p>
+                <p className="mt-1 text-end font-sans text-detail text-paper/50">
                   {mine ? timeOf(m.created_at) : `${name} · ${timeOf(m.created_at)}`}
                 </p>
               </div>

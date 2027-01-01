@@ -160,7 +160,7 @@ export default async function CouncilProfilePage({
  <T k={ordinalKey(c)} />
  </p>
  {/* The council's name, facts and accounts are English; its labels the reader's (build 90 note 4). */}
- <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 text-[26px] leading-[1.1] text-balance text-paper md:text-display-sm">
+ <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 text-title leading-[1.1] text-balance text-paper md:text-display-sm">
  {c.byname}
  </h1>
  <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-paper/70">
@@ -186,10 +186,10 @@ export default async function CouncilProfilePage({
  {facts.map((f) => (
  <div key={f.key} className="min-w-0 px-3.5 py-2.5">
  {/* One long word stays in its own half: Russian's ran over the fact beside it. */}
- <dt className="break-words hyphens-auto text-[13px] font-semibold text-paper/50">
+ <dt className="break-words hyphens-auto text-detail font-semibold text-paper/50">
  <T k={f.key} />
  </dt>
- <dd lang="en" dir="ltr" className="mt-0.5 text-[13.5px] font-semibold leading-snug text-paper">{f.value}</dd>
+ <dd lang="en" dir="ltr" className="mt-0.5 text-detail font-semibold leading-snug text-paper">{f.value}</dd>
  </div>
  ))}
  </dl>
@@ -295,7 +295,7 @@ export default async function CouncilProfilePage({
  <T k="study.heresies.oursAwaitingReview" />
  </p>
  )}
- <div lang="en" dir="ltr" className="space-y-5 font-serif text-lede md:text-lede text-paper/85 leading-[1.7]">
+ <div lang="en" dir="ltr" className="space-y-5 font-serif text-read md:text-read text-paper/85 leading-[1.7]">
  {c.life.map((para, i) => (
  <p key={i}>{named(marked(para, sources, ACCOUNT_SOURCE))}</p>
  ))}
@@ -368,7 +368,7 @@ export default async function CouncilProfilePage({
 
  {/* The head's picture, credited where every picture of History is. */}
  {picture ? (
- <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-[13px] leading-snug text-paper/45">
+ <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-detail leading-snug text-paper/45">
  {picture.credit}
  </p>
  ) : null}

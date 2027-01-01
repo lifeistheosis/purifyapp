@@ -432,7 +432,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
-    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
+    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
     expect(src).not.toContain("book-leader");
     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
     expect(src).toContain('t("notFound.todaysPrayer")');

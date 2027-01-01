@@ -231,7 +231,7 @@ export function PatronChooser({
                 <span
                   lang="en"
                   dir="ltr"
-                  className="mt-1 block font-sans text-[17px] font-semibold leading-snug text-paper rtl:text-right"
+                  className="mt-1 block font-sans text-body font-semibold leading-snug text-paper rtl:text-right"
                 >
                   {chosen.name}
                 </span>

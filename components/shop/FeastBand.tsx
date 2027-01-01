@@ -103,10 +103,10 @@ export function FeastBand({
                       ) : null}
                     </div>
                     <div className="flex min-w-0 flex-col gap-3 px-3 pb-3">
-                      <p className="shop-ink text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-[16px]">
+                      <p className="shop-ink text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-body">
                         <bdi>{p.title}</bdi>
                       </p>
-                      <p className="shop-ink font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
+                      <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
                         {formatPrice(p.price_cents, p.currency)}
                       </p>
                     </div>

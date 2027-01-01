@@ -437,7 +437,7 @@ export function ComposePage({
             >
               <Close size={18} />
             </button>
-            <p aria-hidden className="compose-fold pointer-events-none absolute inset-x-16 truncate text-center font-heading text-[17px] font-semibold text-paper">
+            <p aria-hidden className="compose-fold pointer-events-none absolute inset-x-16 truncate text-center font-heading text-body font-semibold text-paper">
               {headTitle}
             </p>
           </div>
@@ -458,7 +458,7 @@ export function ComposePage({
                   <Picture src={cover.picture} fallback={cover.fallback} position="50% 22%" />
                 </span>
                 <span className="absolute inset-0 bg-gradient-to-r from-night from-38% via-night/55 via-54% to-transparent to-78% rtl:bg-gradient-to-l" />
-                <span className="absolute inset-y-0 start-4 end-14 flex items-center truncate font-heading text-[18px] font-semibold text-paper">{aboutLabel}</span>
+                <span className="absolute inset-y-0 start-4 end-14 flex items-center truncate font-heading text-body font-semibold text-paper">{aboutLabel}</span>
                 <button
                   type="button"
                   tabIndex={-1}
@@ -505,7 +505,7 @@ export function ComposePage({
               <span className="community-head-shade absolute inset-0" />
             </div>
             <div className="relative mx-auto w-full max-w-[640px] px-5" style={{ paddingTop: `calc(${INSET_TOP} + 4.375rem)` }}>
-              <h2 id="compose-title" data-compose-title="" className="community-head-title text-[30px] leading-[36px] text-paper">
+              <h2 id="compose-title" data-compose-title="" className="community-head-title text-title leading-[36px] text-paper">
                 {headTitle}
               </h2>
               {aboutLabel ? (
@@ -523,7 +523,7 @@ export function ComposePage({
               ) : null}
               <div className="mt-3.5 flex items-center gap-3">
                 <CommunityAvatar name={me.name} url={me.avatar} size={38} decoration={decoration} />
-                <p className="flex min-w-0 items-center gap-1.5 font-sans text-[15px] font-semibold leading-tight text-paper">
+                <p className="flex min-w-0 items-center gap-1.5 font-sans text-ui font-semibold leading-tight text-paper">
                   <span className="truncate">{me.name}</span>
                   <SupporterMark tier={tier ?? undefined} size={14} />
                 </p>
@@ -564,7 +564,7 @@ export function ComposePage({
                 <span aria-hidden className="mt-px shrink-0">
                   <ClergySeal mark="clergy" size={17} />
                 </span>
-                <p className="font-sans text-[13px] leading-[1.48] text-paper/82">{t("community.askNote")}</p>
+                <p className="font-sans text-detail leading-[1.48] text-paper/82">{t("community.askNote")}</p>
               </div>
             ) : null}
 
@@ -580,7 +580,7 @@ export function ComposePage({
                     rows={1}
                     maxLength={4000}
                     placeholder={t("community.reflectionPlaceholder")}
-                    className="block w-full resize-none border-b border-paper/[0.08] bg-transparent pb-3 font-sans text-[15px] leading-[22px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/25 focus:outline-none"
+                    className="block w-full resize-none border-b border-paper/[0.08] bg-transparent pb-3 font-sans text-ui leading-[22px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/25 focus:outline-none"
                   />
                 </div>
                 {gathered.length === 0 ? (
@@ -610,7 +610,7 @@ export function ComposePage({
                             >
                               <span className="min-w-0 flex-1">
                                 <FoldedLine text={item.text} on={on} />
-                                <span className="mt-1 block truncate font-sans text-[13px] text-paper/50">{shareSource(item)}</span>
+                                <span className="mt-1 block truncate font-sans text-detail text-paper/50">{shareSource(item)}</span>
                               </span>
                               <span
                                 aria-hidden
@@ -661,7 +661,7 @@ export function ComposePage({
                     rows={4}
                     maxLength={4000}
                     placeholder={kind === "question" ? t("community.questionPlaceholder") : t("community.bodyPlaceholder")}
-                    className="block min-h-[12rem] w-full resize-none bg-transparent font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:outline-none"
+                    className="block min-h-[12rem] w-full resize-none bg-transparent font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:outline-none"
                   />
                 </div>
               </div>
@@ -672,7 +672,7 @@ export function ComposePage({
                 post"). In the feed only, and only where campaigns are open to them. */}
             {campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}
 
-            <p className="mt-8 font-sans text-[13px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
+            <p className="mt-8 font-sans text-detail leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
           </div>
           </div>
         </div>
@@ -688,7 +688,7 @@ export function ComposePage({
             </p>
           ) : null}
           <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[13px] text-paper/66">
+            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-detail text-paper/66">
               {audience.mark === "church" ? <Church size={15} className="shrink-0 text-paper/70" /> : <Globe />}
               <span className="truncate">{t(audience.key)}</span>
             </p>
@@ -698,7 +698,7 @@ export function ComposePage({
               onClick={() => void submit()}
               disabled={!canPost}
               className={cn(
-                "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-[14.5px] font-semibold motion-safe:transition-colors",
+                "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-ui font-semibold motion-safe:transition-colors",
                 canPost ? "compose-lit border-paper bg-paper text-night" : "border-paper/[0.14] bg-paper/[0.035] text-paper/40",
               )}
             >
@@ -787,7 +787,7 @@ function FoldedLine({ text, on }: { text: string; on: boolean }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <span ref={ref} className={cn("compose-line block font-serif text-[14.5px] leading-[21px]", on ? "text-paper" : "text-paper/85")}>
+    <span ref={ref} className={cn("compose-line block font-serif text-ui leading-[21px]", on ? "text-paper" : "text-paper/85")}>
       {text}
     </span>
   );

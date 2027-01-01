@@ -40,7 +40,7 @@ export function ChantAbout({ chant }: { chant: Chant }) {
       {someEnglish ? <EnglishForNow className="-mb-4" /> : null}
       {parts.map((p) => (
         <section key={p.id} aria-labelledby={`chant-about-${p.id}`}>
-          <h2 id={`chant-about-${p.id}`} className="text-lede leading-snug text-paper">
+          <h2 id={`chant-about-${p.id}`} className="text-title-sm leading-snug text-paper">
             {p.heading}
           </h2>
           <p lang={p.english ? "en" : undefined} dir={textDir(p.english ? "en" : undefined)} className="mt-2 font-serif text-body leading-[1.7] text-paper/85">
@@ -71,7 +71,7 @@ export function ChantAbout({ chant }: { chant: Chant }) {
 
       {chant.sources.length > 0 ? (
         <section aria-labelledby="chant-about-sources">
-          <h2 id="chant-about-sources" className="text-lede leading-snug text-paper">
+          <h2 id="chant-about-sources" className="text-title-sm leading-snug text-paper">
             {t("chants.about.sources")}
           </h2>
           <ul lang="en" dir="ltr" className="mt-3 space-y-3 font-sans text-detail leading-[1.55] text-paper/70">

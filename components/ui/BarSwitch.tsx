@@ -69,7 +69,7 @@ export function BarSwitch<T extends string>({
             onClick={() => onSelect(item.id)}
             onKeyDown={onKeyDown}
             className={cn(
-              "tap-press hit-44 flex h-full min-w-0 items-center gap-1.5 rounded-pill px-3 font-sans text-[13.5px] font-semibold motion-safe:transition-[color,background-color,box-shadow] motion-safe:duration-200",
+              "tap-press hit-44 flex h-full min-w-0 items-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold motion-safe:transition-[color,background-color,box-shadow] motion-safe:duration-200",
               on ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
             )}
           >

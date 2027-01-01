@@ -58,7 +58,7 @@ export function CouncilContents({ parts }: { parts: CouncilPart[] }) {
               <span aria-hidden data-state="ahead" className="path-node font-sans text-[11px] font-bold text-paper/70">
                 {i + 1}
               </span>
-              <span className="min-w-0 flex-1 font-heading text-[14.5px] font-semibold leading-[1.28] text-paper/86 rtl:text-right">
+              <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] text-paper/86 rtl:text-right">
                 <T k={part.k} />
               </span>
             </a>

@@ -908,7 +908,7 @@ export function ProfileEditor() {
           <section ref={holdStillAway} className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-5" aria-labelledby="pe-plus">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p id="pe-plus" role="heading" aria-level={2} className="font-sans text-lede font-semibold text-paper">
+                <p id="pe-plus" role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
                   {subscribed ? t("profile.plusTitleActive") : t("profile.plusTitle")}
                 </p>
                 <p className="mt-1 font-sans text-detail leading-relaxed text-paper/65">
@@ -1171,7 +1171,7 @@ const FIELD =
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">
-      <p role="heading" aria-level={2} className="font-sans text-lede font-semibold text-paper">
+      <p role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
         {title}
       </p>
       {children}

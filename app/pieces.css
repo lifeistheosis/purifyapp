@@ -101,6 +101,30 @@ html[data-look="nightsky"],
  background-color: var(--page);
 }
 
+/* Letters (the five sizes are app/globals.css's, "Letters"). On a page wider than a phone's, the name of what the page is
+   about is 34. Five places keep the sizes they were drawn in: the admin panel, the website's front page, the first opening,
+   the page that sells Plus, and the two top bars, whose name is 19 on a tab's page and 14 on the pages under it. */
+@media (min-width: 768px) {
+ :root {
+  --text-heading: 34px;
+  --text-display-sm: 34px;
+  --text-display: 34px;
+  --text-display-lg: 34px;
+ }
+}
+:is(.adm, [data-front-page], [data-fs-wide], .dark-island[data-no-room]) {
+ --text-ui: 14px;
+ --text-lede: 19px;
+ --text-heading: 32px;
+ --text-display-sm: 40px;
+ --text-display: 48px;
+ --text-display-lg: 56px;
+}
+:is([data-tab-topbar], [data-mobile-topbar]) {
+ --text-ui: 14px;
+ --text-lede: 19px;
+}
+
 /* One voice for titles: a page's name, a section's, a card's and a row's are the sans at 600, its letters a hair closer.
    The serif is for what is read: Scripture, a prayer, a life, a book. In the base layer, so a class beside a title still
    has the last word. Never closer in Arabic or Urdu, whose letters join; and the two top bars keep theirs, as drawn.
@@ -173,7 +197,7 @@ html[data-look="nightsky"],
   font-size: 22px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
  }
  .ui-line {
   color: var(--quiet);

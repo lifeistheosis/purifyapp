@@ -64,7 +64,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
               id="step-title"
               lang="en"
               dir="ltr"
-              className="doctrine-shadow saint-head-in mt-[7px] text-[30px] leading-[1.1] text-balance text-paper md:text-display-sm"
+              className="doctrine-shadow saint-head-in mt-[7px] text-title leading-[1.1] text-balance text-paper md:text-display-sm"
               style={{ "--i": 1 } as CSSProperties}
             >
               {step.title}
@@ -72,7 +72,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
             <p
               lang="en"
               dir="ltr"
-              className="doctrine-shadow saint-head-in mt-[7px] max-w-[52ch] font-sans text-[14.5px] leading-[1.45] text-paper/78"
+              className="doctrine-shadow saint-head-in mt-[7px] max-w-[52ch] font-sans text-ui leading-[1.45] text-paper/78"
               style={{ "--i": 2 } as CSSProperties}
             >
               {step.line}

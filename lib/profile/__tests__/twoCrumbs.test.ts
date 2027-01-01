@@ -29,7 +29,7 @@ describe("the two crumbs", () => {
 
   it("keeps the name's line height beside its size", () => {
     // The class merge drops a leading that stands before a size, and every tile's name then stood 3px higher.
-    const [, first, last] = shelf.match(/cn\("([^"]+)", LONG_WORD\.test\(name\) \? "text-\[14px\]" : "text-\[16px\]", "([^"]+)"\)/)!;
-    for (const size of ["text-[14px]", "text-[16px]"]) expect(cn(first, size, last).split(" ")).toEqual(expect.arrayContaining([size, "leading-[1.15]"]));
+    const [, first, last] = shelf.match(/cn\("([^"]+)", LONG_WORD\.test\(name\) \? "text-ui" : "text-body", "([^"]+)"\)/)!;
+    for (const size of ["text-ui", "text-body"]) expect(cn(first, size, last).split(" ")).toEqual(expect.arrayContaining([size, "leading-[1.15]"]));
   });
 });

@@ -78,7 +78,7 @@ export function PrayTalkSwitch({
             }}
             onKeyDown={onKeyDown}
             className={cn(
-              "community-half tap-press relative z-[1] flex min-w-0 items-center justify-center gap-2 rounded-[16px] px-2 font-sans text-[15px] font-semibold leading-tight",
+              "community-half tap-press relative z-[1] flex min-w-0 items-center justify-center gap-2 rounded-[16px] px-2 font-sans text-ui font-semibold leading-tight",
               on ? "text-paper" : "text-paper/50 hover:text-paper/80",
             )}
           >

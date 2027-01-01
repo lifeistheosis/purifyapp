@@ -107,7 +107,7 @@ export function GalleryBand({
   const Heading = heading;
 
   const head = (
-    <Heading className="text-lede leading-[1.15] text-paper">
+    <Heading className="text-title-sm leading-[1.15] text-paper">
       {badge ? (
         // Room on the right, where the dot is drawn in either direction.
         <span className="relative inline-block pr-3">

@@ -57,7 +57,7 @@ export function ShopWays({ stores, signed = false, className }: { stores: readon
               className="tap-press group -mx-4 flex h-full items-center justify-between gap-4 px-4 py-4 tab:-mx-3 tab:px-3 md:-mx-5 md:px-5 md:py-6"
             >
               <span className="flex min-w-0 flex-col gap-3 self-start">
-                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-[16px]">{row.title}</span>
+                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-body">{row.title}</span>
                 {row.line ? (
                   <span className="shop-ink block max-w-[56ch] text-pretty font-sans text-detail leading-[1.4] text-paper/70 group-hover:text-paper/85">{row.line}</span>
                 ) : null}

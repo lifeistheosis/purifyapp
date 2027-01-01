@@ -100,7 +100,7 @@ export function RequestsClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8 lg:max-w-[1200px]">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-[28px] leading-[1.12] text-paper">
+        <h1 className="text-title leading-[1.12] text-paper">
           {t("shop.yourIconRequests")}
         </h1>
       </header>
@@ -111,7 +111,7 @@ export function RequestsClient() {
               <Plus size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-sans text-[15px] font-semibold text-paper">{t("shop.newRequest")}</span>
+              <span className="block font-sans text-ui font-semibold text-paper">{t("shop.newRequest")}</span>
               <span className="block font-sans text-caption leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</span>
             </span>
             <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
@@ -128,8 +128,8 @@ export function RequestsClient() {
         </div>
         {wide ? (
           <aside className="shop-raise hidden rounded-[22px] p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
-            <h2 className="text-[18px] leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
-            <p className="mt-1 font-sans text-[13px] leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
+            <h2 className="text-title-sm leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
+            <p className="mt-1 font-sans text-detail leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
             <div className="mt-3.5">
               <RequestIconForm signedIn onSent={reload} />
             </div>
@@ -160,28 +160,28 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
       <div className="flex items-start gap-3.5 p-3.5">
         <RequestIcon src={saint?.icon ?? null} width={62} height={82} className="rounded-[10px]" />
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-[17px] font-semibold leading-[1.28] text-paper">{r.subject}</p>
+          <p className="font-heading text-body font-semibold leading-[1.28] text-paper">{r.subject}</p>
           {details ? <p className="mt-[3px] font-sans text-caption leading-snug text-paper/60">{details}</p> : null}
           <p className="mt-2.5 flex items-center gap-2.5">
             <LifeMarks life={life} />
-            <span className="font-sans text-[13.5px] font-semibold text-paper">
+            <span className="font-sans text-detail font-semibold text-paper">
               {t(REQUEST_WORD_KEY[life.word])}
             </span>
           </p>
-          <p className="mt-[3px] font-sans text-[13px] text-paper/60">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
+          <p className="mt-[3px] font-sans text-detail text-paper/60">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
         </div>
       </div>
       {life.door === "icons" && saint ? (
         <Link
           href={saintShopHref(saint.slug)}
-          className="flex min-h-11 items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-[13.5px] font-semibold text-paper"
+          className="flex min-h-11 items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-detail font-semibold text-paper"
         >
           {t("shop.requestSeeIcons", { saint: saintShortName(saint.name) })}
           <ChevronRight size={15} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
         </Link>
       ) : null}
       {life.door === "email" && email ? (
-        <p className="flex items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-[13px] text-paper/70">
+        <p className="flex items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-detail text-paper/70">
           <MailGlyph size={16} className="shrink-0" />
           <span className="min-w-0 break-words">{t("shop.requestAnswerInEmail", { address: email })}</span>
         </p>

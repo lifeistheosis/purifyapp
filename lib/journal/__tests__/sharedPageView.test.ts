@@ -90,7 +90,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
     expect(verse).toContain("theology-tray");
     expect(verse).not.toMatch(/\bborder\b/);
     expect(out.indexOf("John 4:14")).toBeLessThan(out.indexOf("But whosoever drinketh"));
-    expect(out).toMatch(/font-heading text-\[17px\] font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
+    expect(out).toMatch(/font-heading text-body font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
   });
 
   it("a quote, the reader's own or the library's (a plain quote here), is never raised and never boxed", () => {

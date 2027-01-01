@@ -65,7 +65,7 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
           const year = row.year ?? "";
           return (
             <li key={i} className="grid grid-cols-[58px_22px_minmax(0,1fr)] pe-1">
-              <span className="pe-2 pt-px text-end font-sans text-[13px] font-semibold whitespace-nowrap text-paper/50">{year}</span>
+              <span className="pe-2 pt-px text-end font-sans text-detail font-semibold whitespace-nowrap text-paper/50">{year}</span>
               <span aria-hidden className="relative">
                 <span
                   className={cn(
@@ -122,7 +122,7 @@ function Dot({ row }: { row: TimelineRow }) {
 
 function RowWords({ row }: { row: TimelineRow }) {
   const { t } = useTranslate();
-  const words = "font-sans text-[14.5px] leading-[1.42] text-paper/85";
+  const words = "font-sans text-ui leading-[1.42] text-paper/85";
   if (row.kind === "born" || row.kind === "reposed") {
     return (
       <p className={words}>
@@ -153,7 +153,7 @@ function Chip({ node }: { node: WebNode }) {
       href={href}
       prefetch={false}
       // Its name whole (the gate's confirm run, 2026-11-12): a long one takes a second line in the chip.
-      className="tap-press hit-44 inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-[16px] border border-paper/10 bg-paper/[0.07] py-1 pe-3 ps-1 font-sans text-[13px] font-medium text-paper/90 hover:border-paper/25"
+      className="tap-press hit-44 inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-[16px] border border-paper/10 bg-paper/[0.07] py-1 pe-3 ps-1 font-sans text-detail font-medium text-paper/90 hover:border-paper/25"
     >
       <WebAvatar node={node} size={24} />
       <span className="min-w-0 leading-[1.2]">{name}</span>

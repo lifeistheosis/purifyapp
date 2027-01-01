@@ -92,7 +92,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
   return (
     <section aria-labelledby="campaigns-heading" data-campaigns="">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="campaigns-heading" className="min-w-0 text-lede leading-tight text-paper">
+        <h2 id="campaigns-heading" className="min-w-0 text-title-sm leading-tight text-paper">
           {t("community.prayerCampaigns")}
         </h2>
         <Link

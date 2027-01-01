@@ -82,7 +82,7 @@ export default async function HeresiesIndexPage() {
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/heresies/${h.slug}`} />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-heading text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper rtl:text-right">
                         {h.name}
                       </span>
                       <span className="mt-0.5 block font-sans text-detail leading-[1.45] text-paper/65">

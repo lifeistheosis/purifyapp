@@ -199,7 +199,7 @@ export function ReactionButtons({
   const compact = size === "reply";
   const base = cn(
     "tap-press hit-44 inline-flex min-w-11 items-center justify-center rounded-pill font-sans font-semibold transition-colors disabled:opacity-50",
-    compact ? "h-7 gap-1 px-1 text-eyebrow" : "h-9 gap-1.5 px-1.5 text-[13px]",
+    compact ? "h-7 gap-1 px-1 text-eyebrow" : "h-9 gap-1.5 px-1.5 text-detail",
   );
   const held = "community-lit text-paper";
   const rest = "text-paper/60 hover:text-paper";

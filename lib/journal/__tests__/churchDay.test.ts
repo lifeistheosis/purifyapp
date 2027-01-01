@@ -89,7 +89,7 @@ describe("the journal is headed by the Church's day", () => {
   it("today's page: the weekday in Lora, the day's line, the readings and today's highlights", () => {
     expect(today).toContain("useChurchDayAtOnce()");
     // The weekday in the house's heading face, as a chapter's name is (build 95, the approved look).
-    expect(today).toMatch(/font-heading text-\[34px\][^"]*text-paper"/);
+    expect(today).toMatch(/font-heading text-heading[^"]*text-paper"/);
     // Write is the journal's one button, always in reach: not drawn here twice.
     expect(today).not.toContain('t("journal.write")');
     expect(today).toContain("day.readings.map");

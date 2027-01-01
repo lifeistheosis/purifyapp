@@ -37,7 +37,7 @@ function RowInside({ it }: { it: YouRow }) {
   return (
     <>
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-[14.5px] font-semibold leading-tight text-paper">{it.label}</p>
+        <p className="font-sans text-ui font-semibold leading-tight text-paper">{it.label}</p>
         {it.hint ? <p className="mt-0.5 font-sans text-caption leading-snug text-paper/55">{it.hint}</p> : null}
       </div>
       {it.mark ?? null}

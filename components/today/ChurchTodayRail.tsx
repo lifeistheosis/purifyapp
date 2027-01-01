@@ -237,7 +237,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         <li key={i}>
           {/* The kind is said, not drawn: the band shows the references alone. */}
           <span className="sr-only">{kindOf(r)}</span>
-          <Link href={chapterOf(r)} className="tap-press inline-block font-heading text-[16px] font-semibold leading-snug text-paper">
+          <Link href={chapterOf(r)} className="tap-press inline-block font-heading text-body font-semibold leading-snug text-paper">
             {reference(r)}
           </Link>
         </li>
@@ -325,7 +325,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
                   <li key={i} className="border-b border-paper/[0.06]">
                     <Link href={chapterOf(r)} className="flex min-h-11 items-center gap-2.5 py-1.5">
                       <span className="w-[54px] shrink-0 font-sans text-caption leading-[1.3] text-paper/50">{kindOf(r)}</span>
-                      <span className="min-w-0 flex-1 font-heading text-[15px] font-semibold leading-[1.35] text-paper">{reference(r)}</span>
+                      <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.35] text-paper">{reference(r)}</span>
                       <ChevronRight size={15} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
                     </Link>
                   </li>
@@ -417,7 +417,7 @@ export function SaintsFold({ open, onToggle, count, children }: { open: boolean;
           data-saints-fold=""
           className="flex min-h-11 w-full items-center justify-between gap-3 text-start"
         >
-          <span className="min-w-0 font-sans text-[13.5px] leading-[1.3]">
+          <span className="min-w-0 font-sans text-detail leading-[1.3]">
             <span className="font-semibold text-paper/85">{t("bible.readForCommemoration")}</span>
             <span className="text-paper/80"> · {tn("today.readings.more", count)}</span>
           </span>

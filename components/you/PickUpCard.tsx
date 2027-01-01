@@ -205,7 +205,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             </span>
             {/* A place's name is read whole, on as many lines as it needs: cut to one line, "Morning prayers"
                 read "Morning Pray..." and a work "Homilies on the Gospel..." (checkMock's cut, round 3). */}
-            <span className="mt-[5px] block font-heading text-[23px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+            <span className="mt-[5px] block font-heading text-title-sm font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
             {first.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{first.detail}</span> : null}
             <span className="mt-[5px] block truncate font-sans text-detail text-paper/60">{first.note}</span>
             {first.far !== null ? (
@@ -259,7 +259,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
       >
         <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-[26px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+          <span className="block font-heading text-title font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
           {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
           <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
           {first.far !== null ? (

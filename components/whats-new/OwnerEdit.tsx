@@ -107,7 +107,7 @@ export function OwnerEditDoor({ version }: { version: string }) {
 type FormLine = Partial<LineHead> & { text: string; category: UpdateCategoryId | ""; before: LinePicture | null; after: LinePicture | null };
 
 const FIELD =
-  "mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2 font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none";
+  "mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none";
 const LABEL = "block font-sans text-caption font-semibold text-paper/70";
 const QUIET_BUTTON =
   "inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/70 transition-colors hover:text-paper disabled:opacity-50";

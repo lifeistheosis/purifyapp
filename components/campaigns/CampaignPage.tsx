@@ -372,7 +372,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 
       {/* The prayer, whole, with the name in it: the prayer book's words, in
           the English the reader picked, and where they are printed. */}
-      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-lede leading-tight text-paper focus:outline-none">
+      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-title-sm leading-tight text-paper focus:outline-none">
         {t("campaigns.thePrayer")}
       </h2>
       {campaign.for_whom === "departed" ? (
@@ -461,7 +461,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                 <div className="saint-head-in mt-4 flex items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
                   <CommunityAvatar name={creator} url={null} size={38} />
                   <p className="min-w-0 font-sans text-detail leading-snug text-paper/70">
-                    <span className="block truncate text-[15px] font-semibold text-paper">{creator}</span>
+                    <span className="block truncate text-ui font-semibold text-paper">{creator}</span>
                     {started ? <span className="block truncate">{t("campaigns.startedOn", { date: started })}</span> : null}
                     {/* Where it is, if its creator said: a town and a country as typed and chosen, never read from a device. */}
                     {place ? (

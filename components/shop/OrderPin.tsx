@@ -75,13 +75,13 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
   const day = (d: Date) => shortDay(d.toISOString());
   return (
     <section aria-label={t("shop.yourOrder")}>
-      <p className="mb-2 font-sans text-[13px] font-semibold text-paper/60">{t("shop.yourOrder")}</p>
+      <p className="mb-2 font-sans text-detail font-semibold text-paper/60">{t("shop.yourOrder")}</p>
       <div className="shop-raise rounded-[20px] p-4">
         <div className="flex items-start gap-3">
           <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="56px" className="rounded-[11px]" style={{ width: 56, height: 70 }} />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">{orderConfirmationNumber(order.id)}</p>
-            <p className="mt-0.5 font-heading text-[16.5px] font-semibold leading-snug text-paper">
+            <p className="font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-paper/50">{orderConfirmationNumber(order.id)}</p>
+            <p className="mt-0.5 font-heading text-body font-semibold leading-snug text-paper">
               {first}
               {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
             </p>
@@ -90,14 +90,14 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
             </p>
           </div>
         </div>
-        <p className="mt-3.5 font-sans text-[14.5px] font-semibold text-paper">
+        <p className="mt-3.5 font-sans text-ui font-semibold text-paper">
           {t(STATUS_KEY[word])}
         </p>
         <div className="mt-2.5">
           <MarksRow order={order} />
         </div>
         {estimate && !estimate.late ? (
-          <p className="mt-2.5 font-sans text-[13px] text-paper/80">
+          <p className="mt-2.5 font-sans text-detail text-paper/80">
             {t("shop.shipEstimate", { from: day(estimate.from), to: day(estimate.to) })}
           </p>
         ) : null}

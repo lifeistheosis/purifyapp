@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-const PILL = 'className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"';
+const PILL = 'className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"';
 
 describe("Theology's Next pill", () => {
   it("is 44px in the study's reader, for the next part and for what comes after the last", () => {

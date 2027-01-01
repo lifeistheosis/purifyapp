@@ -115,7 +115,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           data-band-words=""
           className={cn(
             "font-serif italic font-medium text-paper/90",
-            long ? "text-[15px] leading-[1.42]" : "text-[16px] leading-[1.44]",
+            long ? "text-ui leading-[1.42]" : "text-body leading-[1.44]",
             side ? "mt-2" : "mt-2.5 pe-5",
           )}
         >
@@ -128,7 +128,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
             {who}
           </p>
         ) : null}
-        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[13px]", side === "left" && "pr-8")} /> : null}
+        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-detail", side === "left" && "pr-8")} /> : null}
       </div>
 
       <button

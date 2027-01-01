@@ -24,7 +24,7 @@ export function LifeSection({ paragraphs, sources = [], saint, name, lang = "en"
       <div lang={lang} dir={textDir(lang)} className="space-y-5">
         {paragraphs.map((p, i) => {
           const words = (
-            <p key={i} data-mk-text={saint && name ? "" : undefined} className={`font-serif text-lede leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
+            <p key={i} data-mk-text={saint && name ? "" : undefined} className={`font-serif text-read leading-[1.7] text-paper/85 ${DESKTOP_READING.text19} xl:leading-[1.8]`}>
               {named(marked(p, sources, LIFE_SOURCE), saint)}
             </p>
           );

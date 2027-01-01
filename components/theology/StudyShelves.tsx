@@ -84,7 +84,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className={`block font-heading text-[17px] font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
+                      <span lang="en" dir="ltr" className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
                         {study.title}
                       </span>
                     </span>

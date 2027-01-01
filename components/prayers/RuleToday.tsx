@@ -185,7 +185,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
                 {row.done ? <Check size={15} strokeWidth={2.6} /> : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cn("block truncate font-sans text-[15px] font-semibold leading-snug", row.done ? "text-paper/50" : "text-paper")}>
+                <span className={cn("block truncate font-sans text-ui font-semibold leading-snug", row.done ? "text-paper/50" : "text-paper")}>
                   {titleOf(row)}
                 </span>
                 {subOf(row, says[i]) ? <span className="mt-0.5 block truncate font-sans text-detail text-paper/55">{subOf(row, says[i])}</span> : null}
@@ -259,7 +259,7 @@ function RuleRing({ done, total }: { done: number; total: number }) {
           />
         ) : null}
       </svg>
-      <span dir="ltr" className="relative font-sans text-[15px] font-bold tabular-nums">
+      <span dir="ltr" className="relative font-sans text-ui font-bold tabular-nums">
         {done}/{total}
       </span>
     </span>

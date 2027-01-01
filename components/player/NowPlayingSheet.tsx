@@ -550,7 +550,7 @@ export function NowPlayingSheet() {
               </div>
               <div className="mx-auto mt-6 flex w-full max-w-[340px] items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-[26px] leading-tight text-paper">{audio.title ? <Reference>{audio.title}</Reference> : null}</h2>
+                  <h2 className="text-title leading-tight text-paper">{audio.title ? <Reference>{audio.title}</Reference> : null}</h2>
                   {audio.artist ? <p className="mt-1 truncate font-sans text-ui text-paper/55">{audio.artist}</p> : null}
                 </div>
                 <SaveOffline src={audio.src} className="-me-2.5" />
@@ -580,7 +580,7 @@ export function NowPlayingSheet() {
                     <CrossPlate size="thumb" className="h-12 w-12 shrink-0 rounded-[10px]" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-sans text-[15.5px] font-semibold leading-tight text-paper">{audio.title}</p>
+                    <p className="truncate font-sans text-ui font-semibold leading-tight text-paper">{audio.title}</p>
                     {verse ? (
                       <p className="mt-0.5 truncate font-sans text-detail text-paper/55">
                         {t("player.verseOf", { verse: verse.verse, total: verse.total })}
@@ -641,7 +641,7 @@ export function NowPlayingSheet() {
               className={optionClass(audio.loopMode !== "off")}
             >
               {typeof audio.loopMode === "number" ? (
-                <span aria-hidden className="grid place-items-center text-[15px] font-bold leading-none" style={{ height: 21 }}>
+                <span aria-hidden className="grid place-items-center text-ui font-bold leading-none" style={{ height: 21 }}>
                   {audio.loopMode}×
                 </span>
               ) : (
@@ -667,7 +667,7 @@ export function NowPlayingSheet() {
                 aria-label={`${t("player.speed")}: ${speed}`}
                 className={optionClass(audio.rate !== 1)}
               >
-                <span aria-hidden className="grid place-items-center text-[15px] font-bold leading-none text-paper" style={{ height: 21 }}>
+                <span aria-hidden className="grid place-items-center text-ui font-bold leading-none text-paper" style={{ height: 21 }}>
                   {speed}
                 </span>
                 <OptionWord>{t("player.option.speed")}</OptionWord>

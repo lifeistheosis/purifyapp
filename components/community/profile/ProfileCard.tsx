@@ -254,7 +254,7 @@ export function ProfileFace({
         // with it in the class merge (lib/cn.ts). Its capitals stand 24px under
         // the picture (18 on a small card), and 8 or more under the lowest frame.
         className={cn(
-          compact ? "mt-[14px] text-[21px]" : "mt-[19px] text-[27px]",
+          compact ? "mt-[14px] text-title-sm" : "mt-[19px] text-title",
           "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 break-words font-sans leading-[1.1] tracking-[-0.2px] text-paper",
         )}
         // DM Sans at 600: the sitewide heading rule is 700.
@@ -284,7 +284,7 @@ export function ProfileFace({
         <p
           className={cn(
             at && "mt-[7px]",
-            "w-full items-center gap-x-2 font-sans text-[13.5px]",
+            "w-full items-center gap-x-2 font-sans text-detail",
             beside ? "grid grid-cols-[1fr_auto_1fr]" : "flex flex-wrap justify-center gap-y-1",
             profileSurface(profile.cosmetics).themed ? "text-paper/80" : "text-paper/60",
             halo,
@@ -304,9 +304,9 @@ export function ProfileFace({
         <p
           data-profile-status={statusArrives || statusHeld ? undefined : ""}
           className={cn(
-            compact ? "text-detail" : "text-[15.5px]",
+            compact ? "text-detail" : "text-ui",
             statusArrives || statusHeld ? null : "mt-[9px]",
-            "max-w-[30rem] break-words px-3.5 font-sans leading-[1.35] text-paper/80",
+            "max-w-[30rem] break-words px-3.5 font-sans leading-[1.4] text-paper/80",
             halo,
           )}
         >
@@ -463,9 +463,9 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
       <PictureCreditNote src={facts?.icon} />
       <span className="min-w-0 flex-1">
         <span className={cn(EYEBROW, "block")}>{t("profile.patronSaint")}</span>
-        <span className="mt-1 block font-sans text-[17px] font-semibold leading-snug text-paper">{patron.name}</span>
+        <span className="mt-1 block font-sans text-body font-semibold leading-snug text-paper">{patron.name}</span>
         {/* Its line is kept while the name day is read, so nothing moves when it comes. */}
-        <span className="mt-[3px] block min-h-[1.25em] font-sans text-[13px] leading-tight text-paper/55">
+        <span className="mt-[3px] block min-h-[1.25em] font-sans text-detail leading-tight text-paper/55">
           {facts?.nameDay ? t("profile.patronNameDay", { date: facts.nameDay }) : null}
         </span>
       </span>
@@ -578,7 +578,7 @@ export function VerseCard({
       ) : null}
       {/* The two round buttons 44px apart, centre to centre, so their reach never overlaps. */}
       <div className="relative mt-2.5 flex items-center gap-3">
-        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-[13px] text-paper/55">
+        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-detail text-paper/55">
           <span className="font-semibold text-paper/90">{reference}</span>
           <span>{edition}</span>
         </p>
@@ -676,7 +676,7 @@ export function ProfileAboutDoor({
             {t("profile.aboutMe")}
           </p>
           {/* Theirs, and said so for the check (../readersWords.ts): a long dash a reader typed is not the app's. */}
-          <p dir="auto" {...READERS_WORDS} className="mt-1 whitespace-pre-wrap break-words font-sans text-[15px] leading-[1.45] text-paper/86">
+          <p dir="auto" {...READERS_WORDS} className="mt-1 whitespace-pre-wrap break-words font-sans text-ui leading-[1.45] text-paper/86">
             <SymbolText text={profile.bio} />
           </p>
         </div>
@@ -727,7 +727,7 @@ export function ProfileAboutDoor({
                 // A reader's own link: never vouched for, never handed the
                 // page it came from.
                 rel="noopener noreferrer nofollow ugc"
-                className="flex min-h-[46px] items-center gap-3 px-3.5 py-2 font-sans text-[14.5px] text-paper/86 hover:text-paper"
+                className="flex min-h-[46px] items-center gap-3 px-3.5 py-2 font-sans text-ui text-paper/86 hover:text-paper"
               >
                 <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper/[0.07] text-paper" aria-hidden="true">
                   <SocialLinkIcon kind={l.kind} size={16} />
@@ -737,7 +737,7 @@ export function ProfileAboutDoor({
                     name, and an address cut short hides where a tap goes. It wraps instead,
                     at any character, as an address has no spaces (Gate 2.0-1, 2026-12-04). */}
                 <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">{l.label}</span>
-                <span className="shrink-0 text-[13px] text-paper/50">{l.kind === "website" ? t("profile.linkWebsite") : networkName(l.kind)}</span>
+                <span className="shrink-0 text-detail text-paper/50">{l.kind === "website" ? t("profile.linkWebsite") : networkName(l.kind)}</span>
                 <ChevronRight size={15} className="ms-auto shrink-0 text-paper/35 rtl:-scale-x-100" />
               </a>
             </li>

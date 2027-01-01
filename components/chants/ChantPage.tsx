@@ -214,7 +214,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
             <NewOnPage className="doctrine-shadow mb-1.5" />
             <h1
               id="chant-name"
-              className="doctrine-shadow text-[28px] leading-[1.12] text-balance text-paper"
+              className="doctrine-shadow text-title leading-[1.12] text-balance text-paper"
             >
               {title}
             </h1>
@@ -223,8 +223,8 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
                 {chant.originalTitle}
               </p>
             ) : null}
-            <p className="doctrine-shadow mt-[7px] line-clamp-2 font-sans text-[14px] font-semibold leading-[19px] text-paper/90">{sings}</p>
-            <p className="doctrine-shadow mt-1 truncate font-sans text-[13px] leading-[18px] text-paper/60">
+            <p className="doctrine-shadow mt-[7px] line-clamp-2 font-sans text-ui font-semibold leading-[19px] text-paper/90">{sings}</p>
+            <p className="doctrine-shadow mt-1 truncate font-sans text-detail leading-[18px] text-paper/60">
               <bdi lang={variant.language} dir={textDir(variant.language)}>{variant.label}</bdi>
               {what.map((w) => (
                 <span key={w}> · {w}</span>

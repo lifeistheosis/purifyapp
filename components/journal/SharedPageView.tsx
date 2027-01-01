@@ -90,7 +90,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         return (
           <figure key={i} data-shared-verse="" className="theology-tray rounded-[18px] px-4 pb-4 pt-1.5">
             <figcaption>
-              <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-[17px] font-semibold leading-tight text-paper">
+              <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
                 <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
                 <span className="min-w-0">{label(b)}</span>
               </Link>
@@ -120,14 +120,14 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
             {b.by ? (
               <figcaption className="-mt-1 flex min-h-11 items-center gap-2">
                 <ChatBubble size={15} aria-hidden className="shrink-0 text-paper/55" />
-                <span dir="auto" className="min-w-0 font-sans text-[16px] text-paper/85">{b.by}</span>
+                <span dir="auto" className="min-w-0 font-sans text-body text-paper/85">{b.by}</span>
               </figcaption>
             ) : null}
           </figure>
         );
       case "heading":
         return (
-          <h2 key={i} dir="auto" className={cn("text-[20px] leading-[1.3] text-paper", font, align)}>
+          <h2 key={i} dir="auto" className={cn("text-title-sm leading-[1.3] text-paper", font, align)}>
             {b.text}
           </h2>
         );
@@ -174,11 +174,11 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         <figure data-shared-cover="">
           {/* eslint-disable-next-line @next/next/no-img-element -- a file of the site's own */}
           <img src={cover.src} alt={cover.alt} className="block h-48 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-[13px] text-paper/70">{cover.credit}</figcaption>
+          <figcaption className="mt-1.5 px-1 font-sans text-detail text-paper/70">{cover.credit}</figcaption>
         </figure>
       ) : null}
       <p className="mt-6 font-sans text-caption text-paper/70">{[when, church.headline].filter(Boolean).join(" · ")}</p>
-      {page.title ? <h1 dir="auto" className={cn("mt-2 text-[32px] leading-[1.15] text-paper", font, align)}>{page.title}</h1> : null}
+      {page.title ? <h1 dir="auto" className={cn("mt-2 text-title leading-[1.15] text-paper", font, align)}>{page.title}</h1> : null}
       <div className="mt-6 space-y-4">{page.blocks.map(block)}</div>
       <footer className="mt-10 flex flex-wrap items-center gap-3 border-t border-paper/10 pt-4">
         <p className="min-w-0 flex-1 font-sans text-caption text-paper/70">{t("journal.share.made")}</p>

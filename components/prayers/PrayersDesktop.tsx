@@ -51,7 +51,7 @@ import { cn } from "@/lib/cn";
  * which his pick kept.
  */
 
-const H2 = "text-lede leading-tight text-paper";
+const H2 = "text-title-sm leading-tight text-paper";
 const AKATHISTS = serviceArt("akathist-theotokos");
 const LEARNING = serviceArt("learning");
 /** Three across a computer's width the phone's tile is a strip; taller, the icon is framed as on a phone and the words stand on its shaded foot. */

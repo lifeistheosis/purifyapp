@@ -468,7 +468,7 @@ describe("the Creed line by line", () => {
       '<ol className="mt-10 md:mt-12 space-y-7" data-creed="">',
       "{CREED_ARTICLES.map((a) => (",
       'p.from === "first-constantinople" ? (',
-      '<p lang="en" dir="ltr" className="min-w-0 font-serif text-lede leading-[1.7] text-paper/80">',
+      '<p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-paper/80">',
     ]) {
       expect(page, part).toContain(part);
     }

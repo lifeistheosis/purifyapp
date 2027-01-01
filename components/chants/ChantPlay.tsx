@@ -249,8 +249,8 @@ export function ChantDock({
         <div aria-hidden className="dock-now flex min-w-0 items-center gap-3">
           <ChantCover cover={now.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
           <span className="min-w-0">
-            <span className="block truncate font-sans text-[14px] font-semibold leading-[19px] text-paper">{now.title}</span>
-            <span className="block truncate font-sans text-[13px] leading-[17px] text-paper/60">{now.by}</span>
+            <span className="block truncate font-sans text-ui font-semibold leading-[19px] text-paper">{now.title}</span>
+            <span className="block truncate font-sans text-detail leading-[17px] text-paper/60">{now.by}</span>
           </span>
         </div>
       ) : null}

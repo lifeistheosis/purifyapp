@@ -2274,15 +2274,15 @@ function PostCardInner({
                 written: its writer is not named (lib/community/withdrawn.ts). */}
             {removed ? (
               <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 font-sans leading-tight">
-                <span className="text-[14.5px] text-paper/70">{t("community.removedByAuthor")}</span>
-                <span className="text-[13px] text-paper/50">· {timeAgo(post.created_at)}</span>
+                <span className="text-ui text-paper/70">{t("community.removedByAuthor")}</span>
+                <span className="text-detail text-paper/50">· {timeAgo(post.created_at)}</span>
               </p>
             ) : (
             <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 leading-tight">
               <AuthorButton
                 seed={seed}
                 smallBecause="a 44px reach here would cover the post's first line and the menu beside the name; the picture beside it and the menu's View profile are the 44px ways to the profile"
-                className="inline-flex min-w-0 max-w-full items-center gap-1 font-sans text-[14.5px] font-semibold text-paper"
+                className="inline-flex min-w-0 max-w-full items-center gap-1 font-sans text-ui font-semibold text-paper"
               >
                 <span
                   {...READERS_WORDS}
@@ -2301,7 +2301,7 @@ function PostCardInner({
                   Outside the name's button (1.9): a tap on the cross says what
                   it means, and a tap on the name still opens the profile. */}
               <SupporterMarkButton tier={post.author_mark} />
-              <span className="font-sans text-[13px] text-paper/50">
+              <span className="font-sans text-detail text-paper/50">
                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
                 {/* Changed since it was written: said once, as quietly as when. */}
                 {view.edited_at ? ` · ${t("community.edited")}` : null}
@@ -2390,7 +2390,7 @@ function PostCardInner({
               which has none, and not this card's own copy in the moment
               between deleting here and the feed's next read. */}
           {view.title && !editing && !removed && !feast ? (
-            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 text-paper", announcement ? "text-[21px] leading-[1.22]" : "text-[19px] leading-[1.28]")}>
+            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 text-paper", announcement ? "text-title-sm leading-[1.22]" : "text-body leading-[1.28]")}>
               <SymbolText text={view.title} />
             </h3>
           ) : null}
@@ -2468,7 +2468,7 @@ function PostCardInner({
               dir="auto"
               {...READERS_WORDS}
               className={cn(
-                "mt-2 whitespace-pre-wrap break-words font-sans text-[15px] leading-[22px] text-paper/85",
+                "mt-2 whitespace-pre-wrap break-words font-sans text-ui leading-[22px] text-paper/85",
                 longBody && folded && "post-fold",
               )}
               style={longBody && folded ? foldLines(pinned ? 4 : 6, BODY_LEAD) : undefined}
@@ -2485,7 +2485,7 @@ function PostCardInner({
               onClick={() => movePage(() => setUnfolded((v) => !v), { grows: [cardRef.current] })}
               aria-expanded={unfolded}
               aria-controls={`${partsId}-quote ${partsId}-words`}
-              className="hit-44 mt-1.5 inline-flex items-center gap-1 font-sans text-[13.5px] font-semibold text-paper/90 hover:text-paper"
+              className="hit-44 mt-1.5 inline-flex items-center gap-1 font-sans text-detail font-semibold text-paper/90 hover:text-paper"
             >
               {unfolded ? t("community.showLess") : t("community.readMore")}
               <ChevronDown size={15} className={cn("motion-safe:transition-transform", unfolded && "rotate-180")} />
@@ -2523,7 +2523,7 @@ function PostCardInner({
               // line up two things of different heights when one of them is a bare
               // text button: the optical baseline lands wherever the shorter one's
               // box happens to put it.
-              className="hit-44 ms-auto inline-flex h-9 items-center gap-1 ps-1 font-sans text-[13px] font-semibold text-paper/60 hover:text-paper"
+              className="hit-44 ms-auto inline-flex h-9 items-center gap-1 ps-1 font-sans text-detail font-semibold text-paper/60 hover:text-paper"
             >
               {tn("community.replyCount", shownCount)}
               <ChevronDown size={14} className={cn("motion-safe:transition-transform", open && "rotate-180")} />
@@ -2669,7 +2669,7 @@ function PostCardInner({
                               onCancel={() => setEditingReply(null)}
                             />
                           ) : (
-                          <p dir="auto" {...READERS_WORDS} className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] text-paper/85">
+                          <p dir="auto" {...READERS_WORDS} className="mt-0.5 whitespace-pre-wrap break-words font-sans text-detail leading-[1.48] text-paper/85">
                             <MentionText text={r.body} links={Boolean(r.author_staff)} />
                           </p>
                           )}
@@ -2743,7 +2743,7 @@ function PostCardInner({
                       // In the posted reply's own type and spacing, so nothing
                       // moves when it lands.
                       className={
-                        "mt-0.5 whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.48] " +
+                        "mt-0.5 whitespace-pre-wrap break-words font-sans text-detail leading-[1.48] " +
                         (p.status === "failed" ? "text-paper/50" : "text-paper/60")
                       }
                     >

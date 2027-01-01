@@ -217,7 +217,7 @@ describe("the journal's page in the approved look", () => {
 
   it("opens as a chapter opens: the mark, its name, one line in italics, the short rule", () => {
     expect(client).toMatch(/<header className="text-center">\s*<PurifyMark aria-hidden size=\{22\}/);
-    expect(client).toMatch(/<h1 id="journal-title" className="page-open-title [^"]*text-\[34px\]/);
+    expect(client).toMatch(/<h1 id="journal-title" className="page-open-title [^"]*text-heading/);
     expect(client).toMatch(/className="page-open-sub [^"]*italic[^"]*">\{t\("journal\.lede"\)\}/);
     expect(client).toContain('className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25"');
   });

@@ -337,7 +337,7 @@ function KindCard({ label, count, picture, active, onClick }: { label: string; c
         {picture ? <ArrivingImage src={picture} loading="lazy" decoding="async" alt="" className="absolute inset-0 h-full w-full object-cover object-top" /> : null}
       </span>
       <span className="flex flex-1 flex-col justify-between px-3 pb-2.5 pt-2">
-        <span className="font-sans text-[14px] font-semibold leading-[1.2] text-paper [overflow-wrap:anywhere] hyphens-auto">{label}</span>
+        <span className="font-sans text-ui font-semibold leading-[1.2] text-paper [overflow-wrap:anywhere] hyphens-auto">{label}</span>
         <span className="font-sans text-caption leading-[1.35] text-paper/75">{count}</span>
       </span>
     </button>

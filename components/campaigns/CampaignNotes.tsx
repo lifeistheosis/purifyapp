@@ -128,7 +128,7 @@ function NoteField({ campaignId, kind, onSent }: { campaignId: string; kind: Not
           rows={1}
           maxLength={NOTE_MAX}
           placeholder={label}
-          className="block min-h-11 w-full flex-1 resize-none border-b border-paper/10 bg-transparent pb-2.5 pt-2 font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+          className="block min-h-11 w-full flex-1 resize-none border-b border-paper/10 bg-transparent pb-2.5 pt-2 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
         />
         <button
           type="button"
@@ -407,7 +407,7 @@ export function CampaignComments({ campaignId, result, reload, campaignMine, run
                       {timeAgo(note.created_at)}
                     </span>
                   </p>
-                  <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words font-sans text-[14.5px] leading-[1.5] text-paper/90">{note.body}</p>
+                  <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words font-sans text-ui leading-[1.5] text-paper/90">{note.body}</p>
                 </div>
                 {items.length > 0 ? <ActionMenu className="-me-1.5 -mt-1 shrink-0" label={t("profile.moreActions")} items={items} /> : null}
               </li>

@@ -48,7 +48,7 @@ export function DocumentsDoor({ href, books, minutes, fan }: { href: string; boo
       )}
     >
       <span className="block min-w-0 flex-1">
-        <span className="block font-heading text-[16px] font-semibold leading-tight text-paper">{t("study.councils.readDocuments")}</span>
+        <span className="block font-heading text-body font-semibold leading-tight text-paper">{t("study.councils.readDocuments")}</span>
         <span className="mt-1 block font-sans text-caption text-paper/60">
           {tn("councils.booksInRoom", books)} · {readingTime(minutes, t)}
         </span>

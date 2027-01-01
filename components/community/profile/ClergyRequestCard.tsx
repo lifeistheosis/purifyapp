@@ -83,7 +83,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
           <ClergySeal mark={clergy.status === "verified" ? (clergy.rank ?? "clergy") : "priest"} size={22} />
         </span>
         <div className="min-w-0">
-          <p id="pe-clergy" role="heading" aria-level={2} className="font-sans text-lede font-semibold text-paper">
+          <p id="pe-clergy" role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
             {t("clergy.title")}
           </p>
           <p className="mt-1 font-sans text-detail leading-relaxed text-paper/65">
