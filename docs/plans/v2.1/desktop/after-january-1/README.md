@@ -2,7 +2,9 @@
 
 What it carries, and what each row waits for: `../next-push.md`. This folder holds the tree.
 
-**The tree:** `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, fourteen rows on the live `main` of January 1 (`74e1dd3ae`). The proof: `proof.txt`. The checker's list: `check-list.md`. Its id goes into `round.json` at the checker's yes.
+**The tree:** `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, fourteen rows on the live `main` of January 1 (`74e1dd3ae`). The proof: `proof.txt`. The checker's list: `check-list.md`. **The checker's word on it: yes** (23:49 UTC, January 1, `check.md`).
+
+**One row joins it before it goes:** the round share button on Today's last card lay over one small Father's face on the days of Abba Isaac, January 4 the first, from 768 wide on. The tree is then laid and proved again with the dates of January 2, and the same checker looks at that card and says its word for the new id, which goes into `round.json` then. The push itself after 12:00 UTC on January 2, at Ven's typed word.
 
 | File | What it is |
 |---|---|

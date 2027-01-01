@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 23:51 · Updates · The website's next push has its checker's yes, for the tree `43fad33bd24e…` (`docs/plans/v2.1/desktop/after-january-1/check.md`). One small row joins before it goes: a button off a small face, for January 4. Then the same checker looks at that card. It goes up on January 2 after 12:00 UTC, at Ven's typed word.
 - 23:33 · Ven · "implement the light fix and the sizing fix. Once those are done, don't run the check, but finalize the build and then run the check after while I'm using the app. And then if you see any fixes that need to be made, just resend the new build."
 - 23:39 · Updates · Both of his fixes are in, and Android 123 is begun. Seven small mends on `9ec875ba3`, last commit `4c0e71b0b`; the build (run 53217540343) and the whole gate (run 53217542412) began together on that one commit.
 - 23:48 · Updates · Android 123 is with Ven, before its check, at his word. The file read whole and 24 of its pages opened at his phone's size (`docs/plans/v2.1/build-123.md`). Not done: a real phone, a sign-in, a purchase, a notification. What the gate and the checker find goes to him as 124.
