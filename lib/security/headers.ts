@@ -39,8 +39,9 @@ export function buildCsp(nonce: string, opts: { wasm?: boolean } = {}): string {
     "font-src 'self' data:",
     // Self-hosted prayer audio (e.g. the prayer-rope anthem), and the Bible
     // read aloud, whose recordings are in Purify's own bucket (1.8,
-    // lib/readAloud/chapters.ts READ_ALOUD_RECORDINGS).
-    "media-src 'self' https://audio.purifyapp.net",
+    // lib/readAloud/chapters.ts READ_ALOUD_RECORDINGS). A shop piece's film
+    // lies where its pictures do (lib/shop/shopVideo.ts).
+    "media-src 'self' https://audio.purifyapp.net https://*.supabase.co",
     // ipc: and http://ipc.localhost are the desktop app's native bridge
     // (Tauri; ipc: on macOS and Linux, the http form on Windows). A browser
     // never reaches either. Without them the bridge still works, over a
