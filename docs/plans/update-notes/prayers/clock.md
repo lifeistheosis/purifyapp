@@ -39,7 +39,7 @@ Measured: each screen drawn at all 24 hours, in today's code and with the change
 
 ## A rule of one's own
 
-Until now Today and Prayers alone knew it. Now the streak's Pray opens it too, and both widgets name it: its words, its minutes, "Prayed today" and the tap. A reminder opens it in the apps and in the bell's list. **One exception:** the browser's own notification opens the prayer it names, since it cannot read the rule.
+Until now Today and Prayers alone knew it, and both stay as they are: on Today it stands behind Begin, on Prayers at the head of the page, and "Pray now" under it names the hour's prayer. Now the streak's Pray opens it too, and both widgets name it: its words, its minutes, "Prayed today" and the tap. A reminder opens it in the apps and in the bell's list. **One exception:** the browser's own notification opens the prayer it names, since it cannot read the rule.
 
 ## An app already in a reader's hands
 
