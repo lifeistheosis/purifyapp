@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 18:41 · Overseer · The edit's stills, drawn again from the reference. "i don't like the stills. remember use the reference" (17:56). Eighteen horizontal frames, each beside the reference's own, and nine portrait: with Ven. Pictures, look, letters and tools: `docs/plans/promo-edits/edit-10/STILLS.md`.
+- 18:38 · Overseer · The website's newest tree is proved whole. `73c6ff54b547`: the week's card whole in all 21 languages; 20,156 tests, types, lint, the build, the apps in readers' hands. Its checker walks it. `cc05f473018c` has its yes since 18:17.
+- 18:33 · The one design · Step 2 of 6 is on the branch. Every page, card, line and word takes its color from one place in all 22 looks; the shadow at the foot is gone (N14).
+- 18:24 · Admin · Its eight patches proved as one tree. Types, lint, 20,270 tests, the website's build; the one test that fails waits for the table's SQL. It rests.
+- 18:12 · Community · The lag's mends are on the branch as patches, each with its tests (`8a2a02849`).
 - 17:53 · Ven · The edit in two shapes, portrait and horizontal. His words: "im fine with a horizontal and a portrait version", "of the edit". Written into promo-edits/edit-10/SCRIPT.md, passed on to Posts, and the opening drawn wide and sent to him.
 - 17:53 · The checker · St. John's face is cut from the side on pages 320 wide, too. An ordinary iPhone with its display set larger is that narrow, so the mend goes in before the website's push: tree cc05f473018c is being proved, and the checker builds it and walks the card on it.
 - 17:47 · Updates, the fixes · The keyboard on Android no longer styles the whole page again. Community's longest stop, six times slower: 187 ms to 55 as it comes, 151 to 55 as it goes. The week's card is free of the X on the narrowest pages too (14b614571), and the move to Xcode 27 is written down for February (fixes/xcode-27.md). The member's sheet and "page not found" read by the Overseer: right.

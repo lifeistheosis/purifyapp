@@ -1,0 +1,21 @@
+// The frames of the edit, in the order of the script. "card" is a title, "say" is what the voice says there.
+export const FRAMES = [
+  { id: "gate", say: "Come with me, two thousand years back.", tallSay: ["Come with me,", "two thousand years back."] },
+  { id: "bible", say: "We’re going to meet the people who carried the Bible to you," },
+  { id: "epistles", say: "and died for the Christ inside it." },
+  { id: "shelf", card: { top: ["Introducing"], main: ["Purify"], foot: ["The library of the ancient Church"], tallFoot: ["The library of", "the ancient Church"], big: 1.36, wide: .30, tallBig: 1.10, tallWide: .20 } },
+  { id: "council", say: "If you don’t know the councils that defended your faith," },
+  { id: "candles", say: "then you’ve only read the last page of your own story." },
+  { id: "book", say: "The Scriptures, the saints, the Fathers." },
+  { id: "nadein", card: { top: ["Learn the"], main: ["Art of prayer"], tall: ["Art of", "Prayer"], big: 1.02, wide: .13, tallBig: 1.55 } },
+  { id: "monk", say: "The Fathers don’t just tell you about God." },
+  { id: "paul", say: "Words written to be prayed, and not just read." },
+  { id: "elijah", tallId: "solv", card: { top: ["Discover your"], main: ["Inheritance"], big: 1.04, wide: .15, tallBig: .93, tallWide: .09 } },
+  { id: "martyrs", say: "Rome gave the first Christians fire, crosses and wild beasts." },
+  { id: "nicaea", say: "Then one day the emperor called their bishops to Nicaea," },
+  { id: "ambrose", say: "What happened to Rome?" },
+  { id: "dark", card: { top: [], main: [], creed: ["Light of Light,", "true God of true God"] } },
+  { id: "women", say: "The Creed that began there is still confessed today," },
+  { id: "manger", say: "and you’ll find your way home." },
+  { id: "tomb", card: { top: ["purifyapp.net"], main: ["Come and see"], tall: ["Come", "and see"], big: 1.02, wide: .13, tallBig: 1.45 } },
+];
