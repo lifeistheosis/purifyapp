@@ -2,13 +2,18 @@
 
 import { useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { downloadFile } from "@/lib/ui/downloadFile";
+import { takeAway } from "@/lib/share/takeAway";
+
+/** What a reader takes along: every entry of Purify's but this phone's own notifications, which are no other phone's. */
+export const takenAlong = (key: string) => key.startsWith("purify:") && !key.startsWith("purify:push.");
 
 /**
  * Export, import, and force-sync of the user's local-and-server data.
  *
- * Export: every `purify:*` localStorage entry gets bundled into a JSON
- * download. No server round-trip; this is the local source of truth.
+ * Export: every `purify:*` localStorage entry of the reader's own gets
+ * bundled into a JSON file and handed over (lib/share/takeAway.ts). It says
+ * so only once the file was taken. No server round-trip; this is the local
+ * source of truth.
  *
  * Import: read a previously exported file and merge entries into
  * localStorage, dispatching the change events the rest of the app
@@ -42,14 +47,14 @@ export function ProfileData({
     for (let i = 0; i < window.localStorage.length; i++) {
       const k = window.localStorage.key(i);
       if (!k) continue;
-      if (!k.startsWith("purify:")) continue;
+      if (!takenAlong(k)) continue;
       const v = window.localStorage.getItem(k);
       if (v !== null) out[k] = v;
     }
     return out;
   }
 
-  function doExport() {
+  async function doExport() {
     setBusy("export");
     setMsg("");
     try {
@@ -59,12 +64,10 @@ export function ProfileData({
         exportedAt: new Date().toISOString(),
         entries: snapshot(),
       };
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json",
-      });
       const date = new Date().toISOString().slice(0, 10);
-      downloadFile(blob, `purify-export-${date}.json`);
-      setMsg(tn("ui.exportedEntries", Object.keys(data.entries).length));
+      const went = await takeAway(`purify-export-${date}.json`, JSON.stringify(data, null, 2), "application/json");
+      if (went === "taken") setMsg(tn("ui.exportedEntries", Object.keys(data.entries).length));
+      else if (went === "failed") setMsg(t("ui.exportFailed"));
     } catch (err) {
       setMsg(err instanceof Error ? err.message : t("ui.exportFailed"));
     }
@@ -86,7 +89,7 @@ export function ProfileData({
         }
         let n = 0;
         for (const [k, v] of Object.entries<string>(data.entries)) {
-          if (!k.startsWith("purify:")) continue;
+          if (!takenAlong(k)) continue;
           window.localStorage.setItem(k, v);
           n++;
         }

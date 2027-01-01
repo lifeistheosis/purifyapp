@@ -67,8 +67,7 @@ describe("a downloaded file", () => {
 describe("every download on the website", () => {
   it("goes through the one helper, and none lets its link go at once", () => {
     for (const file of [
-      "components/account/ExportLibrary.tsx",
-      "components/profile/ProfileData.tsx",
+      "lib/share/takeAway.ts",
       "lib/admin/csv.ts",
       "lib/share/shareImage.ts",
     ]) {
