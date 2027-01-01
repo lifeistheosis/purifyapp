@@ -70,15 +70,23 @@ A reader of the Portuguese Bible meets these today:
 
 ### The patch, `patches/almeida.patch`, for the chat of the fixes
 
-It holds the list of mends (`scripts/bibles/mends/pt-almeida-1911.json`, each with its page), the small program that lays them, the test, the licence page's new line in 21 languages, and the correction to `docs/1.9-build/BIBLES.md`. The books themselves are not in it, being one long line each. Two commands write them:
+It holds the list of mends (`scripts/bibles/mends/pt-almeida-1911.json`, each with its page), the small program that lays them, the test, the licence page's new line in 21 languages, and the correction to `docs/1.9-build/BIBLES.md`. The books themselves are not in it, being one long line each: two commands write them.
+
+### At Ven's Yes: three steps, in this order
 
 ```
+git apply docs/plans/update-notes/reader/patches/guard-bibles.patch
 git apply docs/plans/update-notes/reader/patches/almeida.patch
-node scripts/bibles/build.mjs --pt public/bibles/pt-almeida-1911
-node scripts/bibles/compare-map.mjs --only pt-almeida-1911
+node scripts/bibles/build.mjs --pt public/bibles/pt-almeida-1911 && node scripts/bibles/compare-map.mjs --only pt-almeida-1911
 ```
 
-The version must come out as `6e582e007093`. `build.mjs` run a second time refuses and changes nothing.
+| Then look at | It must say |
+|---|---|
+| `head -c 90 public/bibles/pt-almeida-1911/index.json` | `"version":"6e582e007093"` |
+| `node --no-warnings scripts/apps-compat.mjs`, once all of it is committed | Under 1.9 and again under 2.0: `a Bible mended: pt-almeida-1911, 1344 verses in 60 books; the chapters and verse numbers as they were, and each book as its list names it`, with `missing 0, changed 0` in the next line |
+| Its last line | `apps-compat: the website at HEAD still serves every store build named in data/release/live-apps.json.` |
+
+Anything else: stop, and nothing is pushed. `build.mjs` run a second time refuses and changes nothing. With the patch laid and its two commands forgotten, `lib/bible/downloads/__tests__/mends.test.ts` fails. All three steps were rehearsed on the branch of January 1, 17:30 UTC, and said exactly this. One Yes of his lays them; the push that carries them wants his typed word besides.
 
 | Checked | Result |
 |---|---|
@@ -86,7 +94,7 @@ The version must come out as `6e582e007093`. `build.mjs` run a second time refus
 | The patch and the two commands on a clean copy of the branch | The same files again |
 | The list taken off (the test does it each time) | The module's own text, letter for letter: nothing was changed that is not listed |
 | Stray signs, brackets, verse ends | None stray, every bracket closes, and 21 verses end without a stop because the printed page ends them so |
-| The whole unit suite, with the patch and both mends of part 1; lint on the files; the types | 20,096 passed, 11 skipped; clean; clean |
+| The whole unit suite, with the patch and both mends of part 1; lint on the files; the types | 20,096 passed, 10 skipped; clean; clean |
 | The website's build, with the patch | Built, no error |
 | The app's export, and the app used in it at his phone's size | Built. The mended Bible downloads, opens, and shows the two verses of the picture. The licence page has its new line in English, Portuguese and Arabic, nothing runs over, no error |
 
@@ -97,7 +105,7 @@ The version must come out as `6e582e007093`. `build.mjs` run a second time refus
 | Downloads it after the push | Gets the mended text whole. The app asks for the list fresh, holds each book against it, and asks again for a book it kept from before |
 | Stopped halfway before the push | Begins again from the first book, so no phone holds half of each |
 | Is downloading in the very minutes of the push | May stop and say the Bible is not available. Tapping once more works |
-| Has it already | Keeps the old text until it is downloaded again |
+| Has it already | Keeps the old text until it is downloaded again. On 2.1 it gets the mended words by itself (below) |
 
 No address, no file's shape and no verse's number changes: 67 files before and after, the same books, chapters and verse numbers in each.
 
@@ -107,9 +115,34 @@ No address, no file's shape and no verse's number changes: 67 files before and a
 2. **The mended text at a new address.** No rule changes. But the readers of today keep the misprints, the website holds the Bible twice, and 2.1 needs more code.
 
 **What a reader may notice.**
-- A phone that already holds the Portuguese Bible keeps the old text until it is downloaded again. A few lines of code could renew it quietly; I can make them.
+- A phone that already holds the Portuguese Bible keeps the old text on 1.9 and 2.0. On 2.1 it is renewed quietly: the next section.
 - In 61 verses a word was joined or divided, so a word highlighted after it may sit one word off.
 - Numbers 12:5 no longer shows the Portuguese in Compare. That program pairs verses by their length and leaves out what it is not sure of.
+
+### A phone that already holds it, from 2.1: `patches/renew-bible.patch`
+
+For the chat of the fixes, and for every Bible that is ever mended. It stands alone, and can be laid before the mend or after it.
+
+| | |
+|---|---|
+| **When** | The reader opens a chapter in a Bible on the phone and stays two and a half seconds. The website's list is asked once while the app is open (4.5 KB). Nothing is asked without a signal, or on a phone set to save data |
+| **What comes** | Only the books whose words changed, one after another. For this mend 60 books, 1.3 MB over the air, once |
+| **What the reader sees** | Nothing: no bar, no line, no notice. The page being read keeps its words; the next chapter opened has the new, at once |
+| **If it stops** | Each book is held against the list, written beside the old one, and only then named on the phone; the old file goes last. A lost signal, a closed app or a full phone leaves every book whole, and the next opening goes on with the rest |
+| **If the Bible is removed meanwhile** | It stops first, and leaves no file behind |
+
+On mobile data it comes too, since many readers have nothing else. To keep it to Wi-Fi, as the week's readings are kept, would be one line more.
+
+| Checked in the app's own export, at his phone's size: `proof/renew.mjs` | Result |
+|---|---|
+| The Bible downloaded as it is today, the website mended, the app closed and opened at John 8 | 60 books asked for and the list once; the phone holds 66 files, 60 of them new, none twice |
+| The page meanwhile | The same words, and not one change on it. The bell's list of downloads is untouched |
+| On to chapter 9 and back to 8, frame by frame | "e de num testifica", chapter 9, "e de mim testifica". Never an empty page |
+| Opened a third time | The mended words at once, the list asked once, no book |
+| The signal lost after ten books | Ten new, 56 old, each of them opens with no signal. Once it is back, the other 50 come and no more |
+| Ten faults planted in the code, one at a time | The nine new tests caught all ten |
+
+**Not run:** a real phone. The app's files are stood in for by the plugin's own way of keeping them in a browser.
 
 **Left for whoever holds the page of 1911:** twenty-one places where the two printings read differently and both read well (Joshua 5:2 and 15:18, Judges 12:5 and 13:12, 1 Samuel 14:27, 2 Samuel 16:12, Job 22:19 and 31:7, Psalms 49:14 and 79:3, Proverbs 16:3, Isaiah 17:12, Jeremiah 52:10, Obadiah 1:20, Matthew 28:3, Luke 3:1, Acts 7:21 and 16:20, Romans 8:36, 2 Corinthians 6:4, Galatians 4:27).
 
