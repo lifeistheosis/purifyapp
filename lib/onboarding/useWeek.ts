@@ -18,6 +18,7 @@ import { leanOf, roadOf, type Road } from "./road";
 import {
   ONBOARDING_EVENT,
   isNudgeEligible,
+  keptCardAway,
   readBackground,
   readIntent,
   readIntents,
@@ -156,3 +157,7 @@ export function useWeekDay(): WeekDay | null {
   }, [snap, background, level, intent, returning, intents, churchDay, style, order]);
 }
 
+/** Whether the reader has put away the card of the day they kept today. False on the server and the hydration render. */
+export function useKeptCardAway(): boolean {
+  return useSyncExternalStore(subscribe, () => keptCardAway(localDay(new Date())), () => false);
+}

@@ -39,20 +39,20 @@
 //            reader opens a finder. It draws nothing.
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD_BG } from "@/components/ui/Graphite";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { frameFits, ownEnd } from "@/lib/onboarding/dayFrame";
 import { keepDay } from "@/lib/onboarding/keepDay";
 import { todayHref } from "@/lib/onboarding/today";
 import { useWeekDay, type WeekDay } from "@/lib/onboarding/useWeek";
 import { useWeekHold } from "@/lib/onboarding/useWeekHold";
 import type { WeekStep, WeekStepKey } from "@/lib/onboarding/week";
+import { WEEK_END_PICTURE, WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
 import { movePage, partsAfter, piecesBefore, stuckOver } from "@/lib/ui/inPageMove";
 import { goToReadingPlace, shiftToReadingPlace, visibleBand } from "@/lib/ui/readingPlace";
+
+import { WeekCard } from "./WeekCard";
 
 const bare = (path: string) => path.replace(/\/+$/, "") || "/";
 
@@ -138,26 +138,19 @@ export function DayEnd({ className, plain = false }: { className?: string; plain
       {/* A fine line over it, as the page parts its own sections; room under it, so it never ends against the bars. */}
       <div ref={block} className={plain ? undefined : "border-t border-paper/10 pb-4 pt-6"}>
         {here.kept ? (
-          // The week's own card, as Today draws it (FirstStepsNudge.tsx), so the card that opened the day closes it.
-          <div
+          // The week's own card, as Today draws it (./WeekCard.tsx), so the card that opened the day closes it: its whole
+          // width is the way back to Today, in the words the app already has for it (the Catechism's card on Today).
+          <WeekCard
             ref={card}
             data-day-kept=""
-            className="lm-card relative overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
-            style={CARD_BG}
-          >
-            <p className="font-sans text-caption font-semibold text-premium-ink">{t("onboard.week.kept", { n: here.index + 1 })}</p>
-            {here.tomorrow ? (
-              <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{t("onboard.week.tomorrow", { title: t(here.tomorrow.titleKey) })}</p>
-            ) : null}
-            <Link
-              href={todayHref()}
-              className="tap-press mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-5 font-sans text-ui font-semibold text-paper"
-            >
-              {/* The way back in the words the app already has for it, in every language (the Catechism's card on Today). */}
-              {t("catechism.backToToday")}
-              <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-            </Link>
-          </div>
+            state="kept"
+            picture={here.tomorrow ? WEEK_PICTURES[here.tomorrow.key] : WEEK_END_PICTURE}
+            title={t("onboard.week.kept", { n: here.index + 1 })}
+            line={here.tomorrow ? t("onboard.week.tomorrow", { title: t(here.tomorrow.titleKey) }) : null}
+            marks={here.index + 1}
+            action={t("catechism.backToToday")}
+            href={todayHref()}
+          />
         ) : (
           <>
             <p data-day-mark="" className="font-sans text-caption font-semibold text-paper/65">
