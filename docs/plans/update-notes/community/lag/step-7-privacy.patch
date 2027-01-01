@@ -1,0 +1,76 @@
+diff --git a/components/legal/PrivacyText.tsx b/components/legal/PrivacyText.tsx
+index 9aadd86c2..f3d1ed107 100644
+--- a/components/legal/PrivacyText.tsx
++++ b/components/legal/PrivacyText.tsx
+@@ -99,2 +99,6 @@ function PrivacyEn() {
+  goes away if you clear browser data.
++ Whether you are signed in or not, Purify also keeps on this
++ device a copy of the Community posts you last saw, with your own
++ reactions, so that Community opens at once. The copy is deleted
++ when you sign out, or when you open Purify more than a day later.
+  </p>
+@@ -169,4 +173,4 @@ function PrivacyEn() {
+  nothing on the device is removed. Your calendar style stays on
+- this device. Signing out never deletes what is saved on the
+- device.
++ this device. Apart from the copy of Community posts, signing out
++ never deletes what is saved on the device.
+  </p>
+@@ -889,4 +893,5 @@ function PrivacyEn() {
+  API calls (Supabase, our analytics endpoint, the licensed
+- translation API) are never intercepted and never cached, so your
+- session stays on the network where it belongs.
++ translation API) are never intercepted and never cached by the
++ service worker, so your session stays on the network where it
++ belongs.
+  </p>
+@@ -988,2 +993,7 @@ function PrivacyDe() {
+  du die Browserdaten löschst.
++ Ob du angemeldet bist oder nicht, Purify behält auf diesem Gerät
++ auch eine Kopie der Beiträge, die du zuletzt in der Gemeinschaft
++ gesehen hast, mit deinen eigenen Reaktionen, damit sich die
++ Gemeinschaft sofort öffnet. Die Kopie wird gelöscht, wenn du dich
++ abmeldest oder wenn du Purify mehr als einen Tag später öffnest.
+  </p>
+@@ -1061,4 +1071,5 @@ function PrivacyDe() {
+  Markierungen, Notizen und Lesezeichen; auf dem Gerät wird nichts
+- entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Die Abmeldung
+- löscht niemals, was auf dem Gerät gespeichert ist.
++ entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Abgesehen von
++ der Kopie der Beiträge aus der Gemeinschaft löscht die Abmeldung
++ niemals, was auf dem Gerät gespeichert ist.
+  </p>
+@@ -1826,5 +1837,5 @@ function PrivacyDe() {
+  Authentifizierte API-Aufrufe (Supabase, unser Analytik-Endpunkt,
+- die lizenzierte Übersetzungs-API) werden nie abgefangen und nie
+- zwischengespeichert, damit deine Sitzung im Netz bleibt, wo sie
+- hingehört.
++ die lizenzierte Übersetzungs-API) werden vom Service-Worker nie
++ abgefangen und nie zwischengespeichert, damit deine Sitzung im
++ Netz bleibt, wo sie hingehört.
+  </p>
+diff --git a/lib/admin/__tests__/privacyLines.test.ts b/lib/admin/__tests__/privacyLines.test.ts
+index 180ac5e32..805e24ce3 100644
+--- a/lib/admin/__tests__/privacyLines.test.ts
++++ b/lib/admin/__tests__/privacyLines.test.ts
+@@ -42,4 +42,9 @@ const LINES = {
+     "What you keep with your account goes to our Supabase Postgres database, so it reaches every device you sign in on. We store: your email (used to sign you in and to send confirmations on password/email changes), an Argon2 hash of your password (never the password itself), a display name, and a <code className=\"font-mono text-ui text-paper/70\"> profiles </code> row with your account creation date, when the row last changed, a flag for whether you&rsquo;ve set a password, the language you chose (so your other devices and our emails use it), and your answer to what you came for, so another device does not ask again. What you fill in on your Community profile is kept there too, and anyone can see it unless you make your profile private: your bio and status, your parish, your patron saint, your favourite verse and your links, and, when you turn it on, what you are reading now. The colour you give your name shows wherever your name does. Prayer-rule check-offs and the names you pray for travel as their own rows, and with Purify Plus so do highlights, notes and bookmarks.",
++  // N44: Community opens on the posts it showed last. So a sign-out takes one thing from the device, and an answer can be kept by more than the service worker.
++  "Community's last posts, on the device (lib/community/keptFeed.ts)":
++    "Whether you are signed in or not, Purify also keeps on this device a copy of the Community posts you last saw, with your own reactions, so that Community opens at once. The copy is deleted when you sign out, or when you open Purify more than a day later.",
++  "What the service worker never keeps (public/sw.js)":
++    "Authenticated API calls (Supabase, our analytics endpoint, the licensed translation API) are never intercepted and never cached by the service worker, so your session stays on the network where it belongs.",
+   "Starting on this device, then signing in (call 32, P4)":
+-    "If you start on this device and later sign in, the days you have prayed and the names you pray for are kept with your account, and with Purify Plus your highlights, notes and bookmarks too; nothing on the device is removed. Your calendar style stays on this device. Signing out never deletes what is saved on the device.",
++    "If you start on this device and later sign in, the days you have prayed and the names you pray for are kept with your account, and with Purify Plus your highlights, notes and bookmarks too; nothing on the device is removed. Your calendar style stays on this device. Apart from the copy of Community posts, signing out never deletes what is saved on the device.",
+   "What Supabase stores when you sign in (call 32, P5)":
+@@ -72,4 +77,8 @@ const LINES_DE = {
+     "Was du mit deinem Konto behältst, geht in unsere Supabase-Postgres-Datenbank, damit es jedes Gerät erreicht, auf dem du dich anmeldest. Wir speichern: deine E-Mail (um dich anzumelden und um Bestätigungen bei Passwort- oder E-Mail-Änderungen zu senden), einen Argon2-Hash deines Passworts (nie das Passwort selbst), einen Anzeigenamen und eine{\" \"} <code className=\"font-mono text-ui text-paper/70\">profiles</code> -Zeile mit dem Erstellungsdatum deines Kontos, dem Zeitpunkt, an dem die Zeile zuletzt geändert wurde, einem Kennzeichen, ob du ein Passwort gesetzt hast, der Sprache, die du gewählt hast (damit deine anderen Geräte und unsere E-Mails sie verwenden), und deiner Antwort darauf, wozu du gekommen bist, damit ein anderes Gerät nicht noch einmal fragt. Was du in deinem Profil in der Gemeinschaft ausfüllst, wird ebenfalls dort gespeichert, und jeder kann es sehen, außer du machst dein Profil privat: &bdquo;Über mich&ldquo; und dein Status, deine Gemeinde, dein Namenspatron, dein Lieblingsvers und deine Links und, wenn du es einschaltest, was du gerade liest. Die Namensfarbe, die du wählst, zeigt sich überall, wo dein Name steht. Abhakungen der Gebetsregel und die Namen, für die du betest, wandern als eigene Zeilen, und mit Purify Plus auch Markierungen, Notizen und Lesezeichen.",
++  "Community's last posts, on the device, in German":
++    "Ob du angemeldet bist oder nicht, Purify behält auf diesem Gerät auch eine Kopie der Beiträge, die du zuletzt in der Gemeinschaft gesehen hast, mit deinen eigenen Reaktionen, damit sich die Gemeinschaft sofort öffnet. Die Kopie wird gelöscht, wenn du dich abmeldest oder wenn du Purify mehr als einen Tag später öffnest.",
++  "What the service worker never keeps, in German":
++    "Authentifizierte API-Aufrufe (Supabase, unser Analytik-Endpunkt, die lizenzierte Übersetzungs-API) werden vom Service-Worker nie abgefangen und nie zwischengespeichert, damit deine Sitzung im Netz bleibt, wo sie hingehört.",
+   "Starting on this device, then signing in, in German":
+-    "Wenn du auf diesem Gerät beginnst und dich später anmeldest, werden die Tage, an denen du gebetet hast, und die Namen, für die du betest, mit deinem Konto bewahrt, und mit Purify Plus auch deine Markierungen, Notizen und Lesezeichen; auf dem Gerät wird nichts entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Die Abmeldung löscht niemals, was auf dem Gerät gespeichert ist.",
++    "Wenn du auf diesem Gerät beginnst und dich später anmeldest, werden die Tage, an denen du gebetet hast, und die Namen, für die du betest, mit deinem Konto bewahrt, und mit Purify Plus auch deine Markierungen, Notizen und Lesezeichen; auf dem Gerät wird nichts entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Abgesehen von der Kopie der Beiträge aus der Gemeinschaft löscht die Abmeldung niemals, was auf dem Gerät gespeichert ist.",
+   "What Supabase stores when you sign in, in German":

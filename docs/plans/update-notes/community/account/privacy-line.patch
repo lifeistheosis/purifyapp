@@ -1,27 +1,39 @@
 diff --git a/components/legal/PrivacyText.tsx b/components/legal/PrivacyText.tsx
-index 9aadd86c2..ef2f00f62 100644
+index 9aadd86c2..5fe08be2b 100644
 --- a/components/legal/PrivacyText.tsx
 +++ b/components/legal/PrivacyText.tsx
-@@ -168,7 +168,9 @@ function PrivacyEn() {
-  with Purify Plus your highlights, notes and bookmarks too;
-  nothing on the device is removed. Your calendar style stays on
-  this device. Signing out never deletes what is saved on the
-- device.
-+ device. On this device alone, signed in or not, Purify also remembers
+@@ -173,4 +173,9 @@ function PrivacyEn() {
+  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
++ On this device alone, signed in or not, Purify also remembers
 + what you have read to its end (a chapter of the Bible, a work of the
 + Fathers, a council) and the day. We never receive it.
-  </p>
-  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
++ </p>
++ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
   Nothing in either path is sold, shared, or used to train models.
-@@ -1060,7 +1062,10 @@ function PrivacyDe() {
-  betest, mit deinem Konto bewahrt, und mit Purify Plus auch deine
-  Markierungen, Notizen und Lesezeichen; auf dem Gerät wird nichts
-  entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Die Abmeldung
-- löscht niemals, was auf dem Gerät gespeichert ist.
-+ löscht niemals, was auf dem Gerät gespeichert ist. Nur auf diesem
-+ Gerät, angemeldet oder nicht, merkt sich Purify auch, was du bis zum
-+ Ende gelesen hast (ein Kapitel der Bibel, ein Werk der Väter, ein
-+ Konzil), und den Tag. Wir erhalten es nie.
-  </p>
+  The analytics described below are separate from both: they record
+  page views in aggregate, without your account identity, whether you
+@@ -1065,4 +1070,9 @@ function PrivacyDe() {
   <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
++ Nur auf diesem Gerät, angemeldet oder nicht, merkt sich Purify
++ auch, was du bis zum Ende gelesen hast (ein Kapitel der Bibel, ein
++ Werk der Väter, ein Konzil), und den Tag. Wir erhalten es nie.
++ </p>
++ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
   Nichts auf beiden Wegen wird verkauft, geteilt oder zum Training
+  von Modellen gebraucht. Die unten beschriebene Analytik ist von
+  beiden getrennt: sie zeichnet Seitenaufrufe in Summe auf, ohne
+diff --git a/lib/admin/__tests__/privacyLines.test.ts b/lib/admin/__tests__/privacyLines.test.ts
+index 180ac5e32..24464e20d 100644
+--- a/lib/admin/__tests__/privacyLines.test.ts
++++ b/lib/admin/__tests__/privacyLines.test.ts
+@@ -40,2 +40,5 @@ const LINES = {
+     "Purify works privately on this device with no account; signing in carries the days you have prayed and the names you pray for to every device, and with Purify Plus your highlights, notes and bookmarks too.",
++  // N85: the recap tells what was read to its end, and only the phone can know it.
++  "What is read to its end, on the device alone (lib/reading/readDays.ts)":
++    "On this device alone, signed in or not, Purify also remembers what you have read to its end (a chapter of the Bible, a work of the Fathers, a council) and the day. We never receive it.",
+   "Every field an account keeps (call 32, P3 and the field list)":
+@@ -70,2 +73,4 @@ const LINES_DE = {
+     "Purify funktioniert privat auf diesem Gerät, ohne Konto; die Anmeldung bringt die Tage, an denen du gebetet hast, und die Namen, für die du betest, auf jedes Gerät, und mit Purify Plus auch deine Markierungen, Notizen und Lesezeichen.",
++  "What is read to its end, on the device alone, in German":
++    "Nur auf diesem Gerät, angemeldet oder nicht, merkt sich Purify auch, was du bis zum Ende gelesen hast (ein Kapitel der Bibel, ein Werk der Väter, ein Konzil), und den Tag. Wir erhalten es nie.",
+   "Every field an account keeps, in German":
