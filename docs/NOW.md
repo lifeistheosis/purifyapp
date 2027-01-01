@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 22:59 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 23:15 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,7 +14,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 123 for his phone, with all the fixes of his notes: cut from `9ec875ba3`, which the gate and a checker walk (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`), and a few small mends on top of it, never from the branch's head | Updates |
+| Now | Android 123 for his phone, with all the fixes of his notes: cut from `9ec875ba3`, which a checker walks (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`), with a few small mends on top, never from the branch's head. Then the whole gate again on its last commit | Updates |
 | Now | One design system, his Yes of January 1: four of its six steps are in, the fifth is being built (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
