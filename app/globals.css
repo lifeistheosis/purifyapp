@@ -7664,7 +7664,8 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 .week-card[data-state="kept"] { min-height: 124px; --name-to: 58cqw; }
 /* The picture takes a share of the card, and never more than its height allows: --shape is how wide it may be for its
    height, a little over what the widest phone gives it. A box with no such end grew wide and low on a tablet and on a
-   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. */
+   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. One that would have
+   its face under the card's close on a low card is drawn larger there, past the card's foot (--tall). */
 .week-card > img {
  --shape: 1.18;
  position: absolute;
@@ -7672,8 +7673,8 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  inset-inline-end: 0;
  width: auto;
  max-width: 50%;
- height: 100%;
- aspect-ratio: var(--shape);
+ height: calc(100% * var(--tall, 1));
+ aspect-ratio: calc(var(--shape) / var(--tall, 1));
  object-fit: cover;
  -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
  mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
