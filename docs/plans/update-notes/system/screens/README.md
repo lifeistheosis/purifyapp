@@ -32,4 +32,4 @@ For the slider on your page each has its before and its after apart: `slider/`.
 
 ## For the chats
 
-`system.patch` is the drawing as code, on `dbd43f471`. `flowers.mjs` and `fir.mjs` cut the plates again. The pictures: `../checks/pairs.mjs` and `../checks/pairs-sheet.mjs`; N26's: `../checks/lifted.mjs`. What was checked: `../README.md`.
+`system.patch` is the drawing as code, on `dbd43f471`. To open it: `git worktree add ../sys dbd43f471`, `npm ci` and `git apply` there, then `node scripts/gate/export.mjs --platform android --allow-dirty`; the same without the patch is the "before" (`APP_TREE` and `APP_OUT` tell the tools where each one stands, `../checks/lib.mjs`). `flowers.mjs` and `fir.mjs` cut the plates again. The pictures: `../checks/pairs.mjs` and `../checks/pairs-sheet.mjs`; N26's: `../checks/lifted.mjs`. What was checked: `../README.md`.
