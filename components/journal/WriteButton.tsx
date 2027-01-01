@@ -53,18 +53,9 @@ export function WriteButton({
       style={
         {
           transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))",
-          // How far this stands off the foot of the screen, for the fade under it (globals.css, .pill-fade).
-          "--pill-lift": "calc(var(--tab-bar-h, 0px) + var(--now-playing-h, 0px) + env(safe-area-inset-bottom, 0px))",
         } as CSSProperties
       }
     >
-      {/* The fade the chapter's pill floats on (components/bible/
-          MobileChapterPill.tsx): the list's words go quiet as they near the
-          button, and none runs raw under it. Until build 95 the button lay
-          straight on the words: on arrival, over the first entry's own line.
-          Always there: with it off for an empty journal, the button lay on
-          the line under the journal's first question (seen on the export). */}
-      <span aria-hidden className="pill-fade pointer-events-none absolute inset-x-0 -z-10" />
       {button}
     </div>
   );

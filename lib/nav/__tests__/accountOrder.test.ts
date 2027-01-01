@@ -48,10 +48,11 @@ describe("the Reader's panel on a computer", () => {
 });
 
 describe("a sheet's backdrop", () => {
-  it("blurs only behind a sheet across the screen's width: a centred card on a computer dims the page, unblurred", () => {
-    const sheet = code("lib/ui/useDraggableSheet.ts");
-    expect(sheet).toContain("if (fullBleed.current && !scrim.style.backdropFilter) {");
-    expect(sheet).toMatch(/\} else if \(!fullBleed\.current && scrim\.style\.backdropFilter\) \{\s*scrim\.style\.backdropFilter = "";/);
+  it("dims the page and never blurs it, for a sheet and for a centred card alike", () => {
+    // A blur behind a sheet was redrawn on every frame of its way up. The scrim alone says the page is behind (the one
+    // design, January 1, 2027).
+    expect(code("lib/ui/useDraggableSheet.ts")).not.toMatch(/backdrop|blur/i);
+    expect(code("components/ui/Sheet.tsx")).not.toMatch(/backdrop-blur|backdropFilter/);
   });
 });
 

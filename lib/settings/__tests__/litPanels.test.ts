@@ -14,7 +14,7 @@ import { ModePages } from "@/components/settings/ReadingModePages";
 import { getMessages } from "@/lib/i18n";
 import { ANSWER_PICTURES } from "@/lib/onboarding/pictures";
 import { INTENTS } from "@/lib/onboarding/space";
-import { READING_THEMES, isFreeTheme, themeAttributes, type ReadingTheme } from "@/lib/reader/readingModes";
+import { READING_THEMES, isFreeTheme, type ReadingTheme } from "@/lib/reader/readingModes";
 
 import { JOHN_1_OPENING } from "../preview";
 
@@ -26,7 +26,7 @@ import { asWorn } from "@/lib/looks/__tests__/asWorn";
  * 2026-10-30), after his note 9 of build 80: "it feels vibe coded, like
  * clicking buttons on a screen". Each group a raised panel, each choice a
  * carved track, on and off a switch; the size on a verse of John with a
- * slider, the reading modes as small pages in their own colours, First focus
+ * slider, the reading modes as swatches in their own colors, First focus
  * as onboarding's picture cards. Which rows there are, and where they lead,
  * is lib/nav/__tests__/oneSettings.test.ts; the slider's rules
  * sizeSlider.test.ts.
@@ -87,34 +87,27 @@ describe("the reading modes", () => {
       ([, pressed, title, inner]) => ({
         pressed: pressed === "true",
         title,
-        palette: /data-palette="([^"]+)"/.exec(inner)?.[1] ?? null,
-        checked: inner.includes("set-mode-check"),
+        palette: /data-tile="([^"]+)"/.exec(inner)?.[1] ?? null,
         name: /class="set-mode-name">([^<]*)</.exec(inner)?.[1] ?? null,
         plus: inner.includes("set-mode-plus"),
         inner,
       }),
     );
 
-  it("draws each as a small page of the Bible in its own palette, in the order the app lists them", () => {
+  it("draws each as a swatch of its own ground over its name, in the order the app lists them", () => {
     const drawn = draw(createElement(ModePages, { theme: "default", font: "serif", allows: EVERY, locked: false, onPick: () => {} }));
     const got = pages(drawn);
     expect(got.map((p) => p.palette)).toEqual(["default", "parchment", "black", "candlelight", "monastery"]);
     expect(got.map((p) => p.name)).toEqual(["Dark", "Light", "True black", "Candlelight", "Monastery"]);
-    for (const p of got) {
-      // John 1 as the Bible opens it: its name, its chapter, its first verses.
-      expect(p.inner).toContain(">John<");
-      expect(p.inner).toContain(">Chapter 1<");
-      expect(p.inner).toContain(html(JOHN_1_OPENING[0].text));
-      expect(p.inner).toContain('lang="en" dir="ltr"');
-    }
+    // John 1 is drawn once on the screen, in the text size's preview: no swatch has a page in it.
+    for (const p of got) expect(p.inner).toMatch(/^<span aria-hidden="true" class="set-mode-swatch" data-tile="[a-z]+"[^>]*><\/span><span class="set-mode-name">/);
     expect(JOHN_1_OPENING[0].text).toBe("In the beginning was the Word, and the Word was with God, and the Word was God.");
     expect(JOHN_1_OPENING.map((v) => v.n)).toEqual([1, 2, 3, 4]);
   });
 
-  it("lights and checks the one applied, and only it", () => {
+  it("rings the one applied, and only it", () => {
     const got = pages(draw(createElement(ModePages, { theme: "parchment", font: "serif", allows: EVERY, locked: false, onPick: () => {} })));
     expect(got.filter((p) => p.pressed).map((p) => p.palette)).toEqual(["parchment"]);
-    expect(got.filter((p) => p.checked).map((p) => p.palette)).toEqual(["parchment"]);
   });
 
   it("says Purify Plus under a paid page only once the gate has said no, and keeps each palette's line as its title", () => {
@@ -135,13 +128,11 @@ describe("the reading modes", () => {
     // stands on what the app is wearing (build 93 note 3).
     const asking = pages(draw(createElement(ModePages, { theme: "monastery", font: "serif", allows: FREE_ONLY, locked: false, onPick: () => {} })));
     expect(asking.filter((p) => p.pressed).map((p) => p.palette)).toEqual(["default"]);
-    expect(asking.filter((p) => p.checked).map((p) => p.palette)).toEqual(["default"]);
     expect(asking.some((p) => p.plus)).toBe(false);
     // Where the page itself says what it is in (after sunset, Candlelight at
     // Vespers over the reader's own Light), the check stands there.
     const night = pages(draw(createElement(ModePages, { theme: "parchment", worn: "candlelight", font: "serif", allows: EVERY, locked: false, onPick: () => {} })));
     expect(night.filter((p) => p.pressed).map((p) => p.palette)).toEqual(["candlelight"]);
-    expect(night.filter((p) => p.checked).map((p) => p.palette)).toEqual(["candlelight"]);
   });
 
   it("stands the two earned palettes on the same row, after the five, as goals with how far the reader is until earned (1.9, rec 79; build 95 note 18)", () => {
@@ -150,7 +141,7 @@ describe("the reading modes", () => {
     expect(pages(drawn).map((p) => p.palette)).toEqual(["default", "parchment", "black", "candlelight", "monastery"]);
     expect(drawn.match(/role="group"/g)).toHaveLength(1);
     expect(drawn).toMatch(/class="set-mode-row" data-count="7"/);
-    expect([...drawn.matchAll(/class="set-mode-page" data-palette="([^"]+)"/g)].map((m) => m[1])).toEqual(["default", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"]);
+    expect([...drawn.matchAll(/class="set-mode-swatch" data-tile="([^"]+)"/g)].map((m) => m[1])).toEqual(["default", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"]);
     expect(drawn).not.toContain("set-modes-earned");
     // Nothing is earned in the first draw (the device's reading is read after it): both are goals.
     expect(drawn.match(/data-palette-goal="(councils|cappadocian)"/g)).toHaveLength(2);
@@ -177,103 +168,29 @@ describe("the reading modes", () => {
     expect(got.filter((p) => p.pressed).map((p) => p.palette)).toEqual(["athos"]);
     expect(got[5].name).toBe("Holy Mountain");
     expect(worn).toContain('class="set-mode-row" data-count="8"');
-    // And its small page has rules of its own, with its picture behind its words.
-    expect(decls('.set-mode-page[data-palette="athos"]')["--mp-back"]).toContain("var(--scene-athos)");
-    expect(decls(".set-mode-page").background).toBe("var(--mp-back, var(--mp-ground))");
   });
 
-  it("sets the verses in the reader's own face", () => {
-    const drawn = draw(createElement(ModePages, { theme: "default", font: "sans", allows: EVERY, locked: false, onPick: () => {} }));
-    expect(drawn).toMatch(/class="set-mode-verses font-sans"/);
-  });
-
-  it("holds every name under its small page to 4.5:1 on every palette (1.9)", () => {
-    // 1.8 drew the names at 60 percent of the palette's ink. Measured on the
-    // export against their pixels (2026-11-10), a name was then under 4.5:1
-    // for a reader on Light and on ten more palettes: 3.67:1 at the lowest,
-    // on Jordan, and 4.46:1 on Candlelight's lit panel. 68 is the least share
-    // that holds by the pixels (4.57:1), and 70 leaves room (4.88:1).
-    //
-    // This is the arithmetic on the page's own ground, which is where the
-    // names stand on the light palettes, the ones that decide it. The pixels
-    // read up to 0.17 under it (the panel's grain, the letters' edges), so
-    // the floor here is 4.7, not 4.5: a share or a token nudged under that
-    // fails here before a reader on Light meets it.
-    const share = Number(/var\(--color-paper\) (\d+)%, transparent\)/.exec(decls(".set-mode-name").color ?? "")?.[1]) / 100;
-    expect(share, decls(".set-mode-name").color).toBeGreaterThan(0);
-    const hex = (raw: string) => [1, 3, 5].map((i) => parseInt(raw.slice(i, i + 2), 16));
-    const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
-    const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    const short = READING_THEMES.map((theme) => {
-      const own = theme.id === "default" ? THEME : decls(theme.look ? `html[data-look="${theme.id}"]` : `html[data-reading-mode="${theme.id}"]`);
-      const ground = hex(own["--color-night"] ?? "");
-      const ink = hex(own["--color-paper"] ?? "");
-      const name = ink.map((v, i) => v * share + ground[i] * (1 - share));
-      return { id: theme.id, r: (Math.max(lum(name), lum(ground)) + 0.05) / (Math.min(lum(name), lum(ground)) + 0.05) };
-    })
-      .filter(({ r }) => !(r >= 4.7))
-      .map(({ id, r }) => `${id}: ${r.toFixed(2)}:1 at ${Math.round(share * 100)} percent of the ink`);
-    expect(READING_THEMES.length).toBeGreaterThanOrEqual(21);
-    expect(short, short.join("\n")).toEqual([]);
-    // The one applied is the ink whole, and a shelf or a preview that sets its own share sets no less.
+  it("writes every name in one of the look's two voices: the quiet, and ink on the one applied", () => {
+    // 1.8 drew the names at 60 percent of the ink, 1.9 at 70 and 75, each a share found by measuring. The quiet
+    // holds 4.5:1 on a look's page, card and fill (lib/looks/__tests__/looks.test.ts), and nothing overrides it.
+    expect(decls(".set-mode-name").color).toBe("var(--quiet)");
     expect(decls('.set-mode[aria-pressed="true"] .set-mode-name').color).toBe("var(--color-paper)");
-    for (const other of [".set-shelf .set-mode-name", ".set-modes.plus-try-modes .set-mode-name"]) {
-      const own = Number(/var\(--color-paper\) (\d+)%/.exec(decls(other).color ?? "")?.[1]) / 100;
-      expect(own, other).toBeGreaterThanOrEqual(share);
-    }
+    for (const [sel, body] of RULES) if (/\.set-mode-name\b/.test(sel) && !/aria-pressed/.test(sel)) expect(/(?:^|[;\s])color: ([^;]*)/.exec(body)?.[1] ?? "var(--quiet)", sel).toBe("var(--quiet)");
   });
 
-  it("holds every name to 4.5:1 where the row carries it under the panel's edge, on every light ground (Gate 2.1-2)", () => {
-    // Gate 2.1-2's light pass (2026-12-18): on a phone 390 wide the fourth
-    // name of Settings' row, "Candlelight", runs under the panel's edge, and
-    // the pixels under its letters there are the panel's ring (its ink at 8
-    // percent) under the tail of the small page's shadow. At 70 percent of the
-    // ink it read 4.32:1 on 2026 Christmas (4.38 in Arabic), and 4.58 to 4.69
-    // on the families' looks, which passed by less than the pixels can stray.
-    //
-    // The ground here is that ring over the panel's darkest stop, the look's
-    // own night, under an eighth of the shadow's strength, where the export
-    // read the name's first row of pixels: on Christmas (220, 224, 222), the
-    // export's (221, 223, 219). The panel is lighter than its night where the
-    // row stands on most looks, so this is the worst a name can meet there.
-    const hex = (raw: string) => [1, 3, 5].map((i) => parseInt(raw.slice(i, i + 2), 16));
-    const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
-    const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    const over = (top: number[], under: number[], share: number) => top.map((v, i) => v * share + under[i] * (1 - share));
-    const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-    const light = READING_THEMES.filter((theme) => themeAttributes(theme.id).mode === "parchment");
-    // Light, the seven light looks of the families and the season's.
-    expect(light.length).toBeGreaterThanOrEqual(9);
-    // The small page's shadow on a light ground, and the ring of a look's panel and of Light's.
-    const shadow = /rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)\s*$/.exec(decls('html[data-reading-mode="parchment"] .set-mode-page')["box-shadow"] ?? "");
-    expect(shadow, "the small page's shadow on a light ground").not.toBeNull();
-    const shade = [1, 2, 3].map((i) => Number(shadow![i]));
-    const tail = Number(shadow![4]) / 8;
-    const lookRing = Number(/inset 0 0 0 1px color-mix\(in srgb, var\(--color-paper\) (\d+)%/.exec(decls('html[data-look][data-reading-mode="parchment"] .set-panel')["box-shadow"] ?? "")?.[1]) / 100;
-    const lightRing = Number(/inset 0 0 0 1px rgb\(\d+ \d+ \d+ \/ ([\d.]+)\)/.exec(decls('html[data-reading-mode="parchment"] .set-panel')["box-shadow"] ?? "")?.[1]);
-    expect([lookRing, lightRing]).toEqual([0.08, 0.08]);
-    const named = decls('html[data-reading-mode="parchment"] .set-mode-name').color ?? decls(".set-mode-name").color ?? "";
-    const share = Number(/var\(--color-paper\) (\d+)%, transparent\)/.exec(named)?.[1]) / 100;
-    expect(share, named).toBeGreaterThan(0);
-    const short = light
-      .map((theme) => {
-        const own = decls(theme.look ? `html[data-look="${theme.id}"]` : `html[data-reading-mode="${theme.id}"]`);
-        const night = hex(own["--color-night"] ?? "");
-        const ink = hex(own["--color-paper"] ?? "");
-        const ground = over(shade, over(ink, night, theme.look ? lookRing : lightRing), tail);
-        return { id: theme.id, r: ratio(over(ink, ground, share), ground) };
-      })
-      .filter(({ r }) => !(r >= 4.5))
-      .map(({ id, r }) => `${id}: ${r.toFixed(2)}:1 at ${Math.round(share * 100)} percent of the ink`);
-    expect(short, short.join("\n")).toEqual([]);
+  it("casts no shadow on paper, where the row carries a name under the panel's edge (Gate 2.1-2)", () => {
+    // On a phone 390 wide the fourth name runs under the panel's edge. The tail of the small page's shadow lay under it there,
+    // and "Candlelight" read 4.32:1 on 2026 Christmas (2026-12-18). A swatch on paper has an edge and a ring, and no shadow.
+    for (const sel of ['html[data-reading-mode="parchment"] .set-mode-swatch', 'html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-swatch'])
+      expect(decls(sel)["box-shadow"], sel).toMatch(/^0 0 0 [12]px [^,]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?$/);
   });
 
-  it("wears each look's own page, ink and accent, by wearing the look", () => {
-    const page = decls(".set-mode-page");
-    expect([page["--mp-ground"], page["--mp-ink"], page["--mp-accent"]]).toEqual(["var(--page)", "var(--ink)", "var(--accent)"]);
-    expect(CSS).not.toMatch(/\.set-mode-page\[data-palette[^{]*\{[^}]*--mp-(?:ground|ink|accent):/);
-    const src = fs.readFileSync(path.join(process.cwd(), "components/settings/ReadingModePages.tsx"), "utf8");
-    expect(src.match(/className="set-mode-page[^>]*data-tile=\{palette\}/g) ?? src.match(/data-tile=\{palette\}/g)).toHaveLength(2);
+  it("wears each look's own ground, by wearing the look, with its ring in the page's own ink", () => {
+    expect(decls(".set-mode-swatch").background).toBe("var(--page)");
+    // The swatch wears the look it shows, so the ring's color is taken over it, where the page's own ink still stands.
+    expect(decls(".set-mode")["--ring"]).toBe("var(--ink)");
+    for (const [sel, body] of RULES) if (/\.set-mode-swatch$/.test(sel) && body.includes("0 0 0 2px")) expect(body, sel).toContain("0 0 0 2px var(--ring)");
+    expect(code("components/settings/ReadingModePages.tsx").match(/className="set-mode-swatch"\s*data-tile=\{id\}/g)).toHaveLength(1);
   });
 });
 
@@ -465,7 +382,7 @@ describe("the material", () => {
     expect(decls(".set-track > :is(button, a)::before")).toMatchObject({ opacity: "0" });
     expect(decls('.set-switch[aria-checked="true"] .set-switch-knob').translate).toBe("20px 0");
     expect(decls('[dir="rtl"] .set-switch[aria-checked="true"] .set-switch-knob').translate).toBe("-20px 0");
-    expect(decls('.set-mode[aria-pressed="true"] .set-mode-page').translate).toBe("0 -3px");
+    expect(decls('.set-mode[aria-pressed="true"] .set-mode-swatch').translate).toBe("0 -3px");
   });
 
   it("is built on the page's tokens, so every palette carries it", () => {
@@ -477,7 +394,7 @@ describe("the material", () => {
   });
 
   it("lights nothing on Parchment, where white cannot glow, and gives True black a hairline in place of a shadow", () => {
-    for (const sel of [".set-check", ".set-slider-thumb", ".set-slider-fill", ".set-track > :is(button, a)::before", ".set-mode-page"]) {
+    for (const sel of [".set-check", ".set-slider-thumb", ".set-slider-fill", ".set-track > :is(button, a)::before", ".set-mode-swatch"]) {
       const shadow = decls(`html[data-reading-mode="parchment"] ${sel}`)["box-shadow"];
       expect(shadow, sel).toBeDefined();
       expect(shadow, sel).not.toMatch(/rgb\(255 255 255/);

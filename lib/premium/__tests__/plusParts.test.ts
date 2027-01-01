@@ -149,7 +149,7 @@ describe("what each specimen shows is the app's own", () => {
     }
     // Dark is every reader's: it is not shown as a part of Plus.
     expect(PART_MODES as readonly string[]).not.toContain("default");
-    expect(code(PARTS)).toContain("<ModePage palette={id}");
+    expect(code(PARTS)).toContain("<LookTile id={id}");
   });
 
   it("cross-references: a verse the Try preview offers, in the page's opening, its places read from the chapter's file", () => {

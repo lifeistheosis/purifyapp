@@ -13,7 +13,7 @@
 //
 //   Word study          John 1:1 in the Greek beside the English, from the
 //                       chapter's own file, the studied word marked
-//   the reading modes   Settings' small page (ModePage) worn in three of the
+//   the reading modes   a look's own tile (LookTile), three of the
 //                       palettes Plus adds, side by side
 //   Cross-references    a verse of John 1 and the places it echoes, from the
 //                       chapter's own file
@@ -50,7 +50,7 @@ import { SupporterMark } from "@/components/community/SupporterMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { AmbiencePhoto } from "@/components/player/AmbiencePhoto";
 import { BIBLE_START_SIZE, FONT_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
-import { ModePage } from "@/components/settings/ReadingModePages";
+import { LookTile } from "@/components/settings/ReadingModePages";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -272,21 +272,18 @@ function WordSpecimen() {
   );
 }
 
-/** The reading modes: Settings' own small page of John 1, worn in three palettes Plus adds, each with its name. */
+/** The reading modes: three looks Plus adds, each as the tile a reader picks it by. */
 function ModesSpecimen() {
   const { t } = useTranslate();
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
-  const book = t("bible.books.john");
-  const chapter = t("bible.chapterN", { n: PREVIEW_CHAPTER });
   return (
-    // The pages' scale (app/globals.css, .set-mode-page): three fit a 360px phone.
-    <span className="flex gap-3" style={{ "--mp-k": 0.58 } as CSSProperties}>
+    // Three across the narrowest phone.
+    <span className="flex gap-2.5" style={{ "--look-w": "min(112px, calc((100% - 20px) / 3))", "--look-h": "176px", "--look-type": "15px" } as CSSProperties}>
       {PART_MODES.map((id) => {
         const mode = READING_THEMES.find((m) => m.id === id);
         return (
-          <span key={id} className="flex flex-col items-start gap-2">
-            <ModePage palette={id} font={font} book={book} chapter={chapter} />
-            <span className="font-sans text-caption text-paper/65">{mode?.labelKey ? t(mode.labelKey) : mode?.label}</span>
+          <span key={id} className="look">
+            <LookTile id={id} name={(mode?.labelKey ? t(mode.labelKey) : mode?.label) ?? ""} font={font} />
           </span>
         );
       })}

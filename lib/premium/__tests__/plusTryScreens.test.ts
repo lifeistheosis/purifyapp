@@ -211,17 +211,17 @@ describe("each feature's own screen", () => {
     expect(strip.match(/data-try-ambience-name=""/g)).toHaveLength(AMBIENCE_TRACKS.length);
   });
 
-  it("the reading modes: John 1 in Candlelight, with Dark, Monastery and one look beside it as Settings' small pages", () => {
+  it("the reading modes: John 1 in Candlelight, with Dark, Monastery and one look beside it as Settings' swatches", () => {
     const out = preview(TryReadingModes, "reading-modes");
     expect(out).toContain('data-tile="candlelight"');
-    // Four small pages, each with its name whole under it, and the one shown lit.
+    // Four swatches, each with its name whole under it, and the one shown ringed.
     const tiles = out.match(/<button type="button" aria-pressed="(?:true|false)"[^>]*class="set-mode">[\s\S]*?<\/button>/g) ?? [];
     expect(tiles).toHaveLength(4);
     expect(tiles.map((b) => /<span class="set-mode-name">([^<]*)<\/span>/.exec(b)?.[1])).toEqual(["Dark", "Candlelight", "Monastery", "Night sky"]);
-    expect(tiles.map((b) => /data-palette="([^"]*)"/.exec(b)?.[1])).toEqual(["default", "candlelight", "monastery", "nightsky"]);
+    expect(tiles.map((b) => /data-tile="([^"]*)"/.exec(b)?.[1])).toEqual(["default", "candlelight", "monastery", "nightsky"]);
     expect(tiles.filter((b) => b.includes('aria-pressed="true"'))).toHaveLength(1);
     expect(tiles[1]).toContain('aria-pressed="true"');
-    // A preview locks nothing: no page says Purify Plus under its name.
+    // A preview locks nothing: no swatch says Purify Plus under its name.
     expect(out).not.toContain("set-mode-plus");
     // It opens in Candlelight, which is not the look, so the window wears no look yet.
     expect(out).not.toContain("data-try-look");

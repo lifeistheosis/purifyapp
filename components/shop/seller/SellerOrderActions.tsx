@@ -97,8 +97,6 @@ export function SellerOrderActions({
       ) : null}
 
       <div
-        // Over a look's picture at the foot (app/globals.css).
-        data-over-foot=""
         className={cn(
           "mt-4 flex items-center gap-4",
           // Sticky bottom bar on mobile, inline on desktop.

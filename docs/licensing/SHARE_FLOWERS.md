@@ -39,6 +39,14 @@ and the olive at their own 258 and 471), as WebP at quality 80: 36, 53, 28
 and 33 KB. Laid over the Blush ground and looked at, each is the flower it
 names, whole, with no label, number or watermark left on it.
 
+On January 1, 2027 the four were cut again, each at its own size and place, so
+that a flower stands whole by itself: a look lays one at the end of a page and
+at a chapter's head, where no edge hides its foot. A leaf that ended in a
+straight line, where a caption or a plate's number had been painted out, ends
+in its own tip, and the loose specks of the old print are gone
+(`docs/plans/update-notes/system/screens/flowers.mjs`). Nothing was added to a
+flower.
+
 Looked at and not used: Redouté's Rosa gallica purpuro-violacea magna (a deep
 red pair, left out for size), Köhler's Vitis vinifera (mostly cut-away
 flowers and seeds) and Redouté's Lilium candidum (its yellowed paper would

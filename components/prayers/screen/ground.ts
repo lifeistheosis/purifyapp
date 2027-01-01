@@ -29,7 +29,7 @@ export const UNDER_BAR_REM = 2.5;
 /**
  * The part of the screen the words are read through: the lit line stands over its middle and a prayer is counted at two
  * fifths of it (lib/ui/readingPlace.ts), as on the page. `barFoot` is where the bar ends, `rem` the app's own letter, and
- * `footRoom` what a look's picture takes of the screen's foot: the words are gone before it.
+ * `footRoom` what the phone's own edge takes of the screen's foot.
  */
 export function bandOf(height: number, { barFoot, rem, footRoom = 0 }: { barFoot: number; rem: number; footRoom?: number }, ground: Ground = GROUND): Span {
   return { top: Math.max(height * ground.whole, barFoot + UNDER_BAR_REM * rem), bottom: Math.min(height * ground.until, height - footRoom) };
@@ -43,7 +43,6 @@ export function groundStyle(ground: Ground = GROUND): CSSProperties {
     "--words-come": `max(${share(ground.come)}, var(--prayer-bar-foot))`,
     "--words-whole": `max(${share(ground.whole)}, calc(var(--prayer-bar-foot) + ${UNDER_BAR_REM}rem))`,
     "--words-until": share(ground.until),
-    "--words-off": share(ground.gone),
     // The same place as a share of the strip at the foot, which begins where the words begin to go.
     "--words-gone": share((ground.gone - ground.until) / (1 - ground.until)),
   } as CSSProperties;

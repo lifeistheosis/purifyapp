@@ -117,6 +117,7 @@ export default async function DiscoverPage() {
               </p>
             </article>
           </section>
+          <span aria-hidden className="page-end" />
         </div>
       </NotInApps>
     </>

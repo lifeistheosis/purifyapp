@@ -11,24 +11,22 @@
 // this section and refine the design also." By his standing rules for it:
 // photos over words, no dashed placeholder boxes, no orphan on a row.
 //
-// So each mode is shown as itself: the small page Settings draws
-// (components/settings/ReadingModePages.tsx, ModeTile), the Bible's page in
-// that palette, on ONE shelf (app/globals.css, "The reader's own shelf"). On
-// a phone the shelf is swept sideways and runs to the sheet's edges, the next
-// page cut off so a reader sees there is more; in the computer's popover,
-// where nothing sweeps, it wraps four to a row (seven or eight pages, so
-// never one alone). The way to every mode
-// (components/settings/ReadingModeGallery.tsx) is the head's own link, not a
-// row under the shelf.
+// So each mode is shown as itself, on ONE shelf (app/globals.css, "The
+// reader's own shelf"). In the phone's sheet it is the look's own tile
+// (components/settings/ReadingModePages.tsx), swept sideways to the sheet's
+// edges, the next one cut off so a reader sees there is more; in the
+// computer's popover, where nothing sweeps and a tile has no room, it is
+// Settings' swatch over its name, four to a row (seven or eight, so never one
+// alone). The way to every mode (components/settings/ReadingModeGallery.tsx)
+// is the head's own link, not a row under the shelf.
 //
 // What stands on it: the five a reader knows; a look (1.9) only while it is
 // the reader's own, so it can be seen and put down; and the two earned by
 // reading (lib/reader/earned.ts), which stand unlit with how far the reader
 // is until they are earned, and say how under the shelf once tapped.
 //
-// No colour is copied here by hand any more: a small page takes its ground
-// and ink from its palette's own tokens in the stylesheet
-// (lib/settings/__tests__/litPanels.test.ts holds the two together).
+// No color is copied here by hand: a tile and a swatch wear the look's own
+// block (app/looks.css, [data-tile]).
 //
 // The file keeps its name, and its export: the reader's settings import it.
 
@@ -44,7 +42,6 @@ import { GoalTile, ModeTile } from "@/components/settings/ReadingModePages";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import type { EarnedPalettes } from "@/lib/reader/earned";
 import { READING_THEMES, isCollectionTheme } from "@/lib/reader/readingModes";
-import { PREVIEW_CHAPTER } from "@/lib/settings/preview";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
 
 export function ReadingModeChips({
@@ -96,7 +93,7 @@ export function ReadingModeChips({
     /** False until the shelf is laid out (the sheet may still be opening). */
     const align = (): boolean => {
       if (!row.clientWidth) return false;
-      const pages = [...row.querySelectorAll<HTMLElement>(".set-mode")];
+      const pages = [...row.querySelectorAll<HTMLElement>(".look")];
       const at = pages.findIndex((page) => page.getAttribute("aria-pressed") === "true");
       if (at < 0) return true;
       const edge = row.getBoundingClientRect();
@@ -125,8 +122,6 @@ export function ReadingModeChips({
     return () => watch.disconnect();
   }, [worn, touch]);
 
-  const book = t("bible.books.john");
-  const chapter = t("bible.chapterN", { n: PREVIEW_CHAPTER });
   const name = t("ui.readingMode");
 
   return (
@@ -153,7 +148,7 @@ export function ReadingModeChips({
           // Earned, or already the reader's own (so it can be put down again): a palette like the rest.
           if (progress && !progress.earned && theme !== mode.id) {
             const id = mode.id as keyof EarnedPalettes;
-            return <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} book={book} chapter={chapter} onToggle={() => setGoal(goal === id ? null : id)} />;
+            return <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} swatch={!touch} onToggle={() => setGoal(goal === id ? null : id)} />;
           }
           return (
             <ModeTile
@@ -164,8 +159,7 @@ export function ReadingModeChips({
               font={font}
               allows={allows}
               locked={locked}
-              book={book}
-              chapter={chapter}
+              swatch={!touch}
               // Worn at once, or the Purify Plus sheet for a reader the gate
               // has said no to (lib/reader/pickPalette.ts). The sheet, not a
               // navigation: leaving the reader to sell a palette cost the

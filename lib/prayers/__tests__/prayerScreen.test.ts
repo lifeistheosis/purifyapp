@@ -156,8 +156,8 @@ describe("the ground: only the words", () => {
     expect(screen).toMatch(/if \(!arrives\.current\) return;\s+arrives\.current = false;\s+const click = handTicks\(\);/);
   });
 
-  it("lights the line at the middle of what is seen, on his phone, a small one and a tall one, clear of the bar and of a look's picture", () => {
-    for (const [height, barFoot, rem, footRoom] of [[964, 97, 17, 0], [964, 97, 17, 242], [640, 71, 16, 0], [640, 71, 16, 195], [932, 106, 16, 34]]) {
+  it("lights the line at the middle of what is seen, on his phone, a small one and a tall one, clear of the bar and of the phone's own edge", () => {
+    for (const [height, barFoot, rem, footRoom] of [[964, 97, 17, 0], [640, 71, 16, 0], [932, 106, 16, 34]]) {
       const band = bandOf(height, { barFoot, rem, footRoom });
       expect(band.top).toBeGreaterThan(barFoot + 2 * rem);
       expect(band.bottom).toBeLessThanOrEqual(height - footRoom);

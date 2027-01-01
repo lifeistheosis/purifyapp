@@ -219,10 +219,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     }
   });
 
-  it("stand the card and its handle over a look's foot, its line read over the brightest icon", () => {
+  it("stand the card and its handle over the page, its line read over the brightest icon", () => {
     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
-    // The foot is body::after at 35 (globals.css); the card and the handle were at 20, under it.
-    expect(CSS).toMatch(/body::after \{[^}]*z-index: 35;/);
     expect(card).toContain("saint-web-sheet saint-web-card fixed inset-x-3 z-40");
     expect(card).toContain("saint-web-handle saint-web-pull fixed left-1/2 z-40");
     expect(card).toContain("text-[13px] font-medium leading-4 text-paper/80");

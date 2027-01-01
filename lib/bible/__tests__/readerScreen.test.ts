@@ -384,21 +384,15 @@ describe("the floating pill, with Listen", () => {
     expect(read).toMatch(/<ReaderPill onClick=\{start\}/);
   });
 
-  it("floats on a fade of the page, behind it, as drawn, down to the foot of the screen", () => {
-    expect(pill).toContain('<span aria-hidden className="pill-fade pointer-events-none absolute inset-x-0 -z-10" />');
-    // From 164px over the pill's foot to the foot of the screen, behind the
-    // tab bar too: on a tablet the bar is a pill of its own and the last
-    // lines showed on either side of it (1.9). The ramp keeps its 127px.
-    // Laid out at the open running line's height and shifted down by the
-    // difference while the line is closed: its top 164px over the pill's foot
-    // (149px + 15px since the 13px floor of 2.1), the rest past the foot of the screen (Gate 2.0, 2026-11-13).
-    expect(rules()).toMatch(/\.pill-fade \{\s*bottom: calc\(-1 \* var\(--pill-lift, 12px\)\);\s*height: calc\(149px \+ 4\.125rem \+ var\(--pill-lift, 12px\)\);\s*transform: translateY\(calc\(4\.125rem - 15px\)\);\s*background: linear-gradient\(to bottom, transparent, var\(--color-night\) 127px\);/);
-    for (const file of ["components/bible/MobileChapterPill.tsx", "components/bible/ReaderDock.tsx", "components/saints/MobileWorkPill.tsx"]) {
+  it("floats over the page with no fade under it: the last lines are read to the bar, and the page's end clears the pill", () => {
+    // His N14 (December 29, 2026): "certain themes create a shadow at the bottom that should be removed". The fade the
+    // pill stood on took the last 164px of every page's words. What is read is not covered but by the pill itself.
+    for (const file of ["components/bible/MobileChapterPill.tsx", "components/bible/ReaderDock.tsx", "components/saints/MobileWorkPill.tsx", "components/reading/TextPill.tsx"]) {
       const src = code(file);
-      expect(src, file).toMatch(/\["--pill-lift" as string\]:\s*"calc\(var\(--tab-bar-h\)/);
-      expect(src, file).toContain('bottom: "var(--pill-lift)",');
-      expect(src, file).toMatch(/pill-fade pointer-events-none absolute inset-x-0 -z-10" \/>/);
+      expect(src, file).not.toMatch(/-fade\b|--pill-lift/);
+      expect(src, file).toMatch(/bottom: "calc\(var\(--tab-bar-h\)/);
     }
+    expect(rules()).not.toMatch(/pill-fade|dock-fade|--pill-lift/);
     // No blur behind the pill: it would be redrawn on every frame of a scroll.
     expect(pill).not.toMatch(/backdrop-blur/);
   });
@@ -433,7 +427,7 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
     expect(css).toMatch(/:root \{\s*--reader-away-duration: 560ms;\s*--reader-back-duration: 320ms;\s*--reader-turn: 340ms;\s*--reader-away-ease: cubic-bezier\(0\.37, 0, 0\.63, 1\);\s*\}/);
   });
 
-  it("takes everything else that rides the attribute at the same pace: the dock, its faces and its fade, its fall to the foot, the chapter's title and the mini player's lift", () => {
+  it("takes everything else that rides the attribute at the same pace: the dock and its faces, its fall to the foot, the chapter's title and the mini player's lift", () => {
     const css = rules();
     const away = (selector: string) => {
       const at = css.indexOf(`${selector} {`);
@@ -447,7 +441,7 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
       expect(away(selector), selector).toContain("var(--reader-away-duration) var(--reader-away-ease)");
     }
     // What changes its shape or fades does it by itself, past half way, at one pace both ways.
-    for (const selector of ["body[data-reader-away] .reader-dock-ground", "body[data-reader-away] .reader-dock-fade", "body[data-reader-away] [data-dock-title]"]) {
+    for (const selector of ["body[data-reader-away] .reader-dock-ground", "body[data-reader-away] [data-dock-title]"]) {
       expect(away(selector), selector).toContain("var(--reader-turn) var(--reader-away-ease)");
     }
     // The card's face goes over the first part of the shrinking, the pill's comes as the two meet, ending with it.
@@ -456,7 +450,6 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
     // And each with its escape for reduced motion, at its weight.
     for (const selector of [
       "body[data-reader-away] .reader-dock,",
-      "body[data-reader-away] .reader-dock-fade,",
       "body[data-reader-going] [data-reader-dock],",
       "body[data-reader-away] .reader-dock-card,",
       "body[data-reader-away] .reader-dock-pill,",

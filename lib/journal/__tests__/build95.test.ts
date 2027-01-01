@@ -233,15 +233,13 @@ describe("the journal's page in the approved look", () => {
     expect(empty).toContain("<Pen size={18} />");
   });
 
-  it("Write stands on the fade the chapter's pill floats on, and stands down for the keyboard", () => {
-    expect(write).toContain('<span aria-hidden className="pill-fade pointer-events-none absolute inset-x-0 -z-10" />');
-    expect(write).toContain('"--pill-lift":');
+  it("Write floats over the page with no fade under it, and stands down for the keyboard", () => {
+    expect(write).not.toMatch(/-fade|--pill-lift|gradient/);
+    expect(write).toContain("now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[50]");
     expect(write).toMatch(/if \(keyboard\) return null;/);
     // Still the journal's one way to write, and still not Plus's.
     expect(write.match(/data-journal-write=""/g)).toHaveLength(1);
     expect(write).not.toMatch(/PlusMark/);
-    // The fade is always under it: no state of the journal leaves the button lying on words.
-    expect(write).not.toMatch(/\bfade\b\s*\?/);
   });
 });
 

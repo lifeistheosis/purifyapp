@@ -30,47 +30,56 @@ const file = (f) => `url("/${f.includes("/") ? f : `themes/${f}`}")`;
 const flower = (name) => file(`share/flowers/${name}.webp`);
 // A plate stands free, in the middle; a foot grows from the edge under it, at the page's full width.
 const plate = (f, tile = 88, end = "100%") => ({ tile: `${file(f)} center / auto ${tile}% no-repeat`, end: `${file(f)} center / auto ${end} no-repeat`, h: 132, gap: 32 });
-const foot = (f, tile, h, end = "center bottom / 100% auto no-repeat") => ({ tile: `${file(f)} ${tile} no-repeat`, end: `${file(f)} ${end}`, h, gap: 0 });
+/** A band: as wide as a phone's screen, and from 480 on it runs on, at the height it has there. `h` is its height in hundredths of that width. */
+const foot = (f, tile, h) => ({ tile: `${file(f)} ${tile} no-repeat`, end: `${file(f)} center bottom / min(100%, 480px) auto repeat-x`, h: `min(${h}vw, ${Math.round(h * 4.8)}px)`, gap: 0 });
 const DAWN = "linear-gradient(to top, #fbe6d8 0%, #efcfc6 14%, #b79bb4 34%, #655a8c 56%, rgb(37 35 82 / 0.6) 76%, transparent 100%)";
 
 /**
  * A look's sign. tile: how it stands in the look's own tile in Settings. end: how it stands at the end of a page, `h` high
  * with `gap` under it. melt: where its own ground goes into the page. paper: the flowers are the quote pictures' own plates
  * (public/share/flowers), whole, on white paper: multiplied into the page, the paper is gone and no second file is carried.
+ * mark: what stands under a chapter's name, [picture, width, height, room over it]; `true` is the sign at the end. A look
+ * without one has the house's short line.
  */
 const SIGN = {
   rose: {
     tile: `${flower("rose-centifolia")} calc(50% - 25px) center / auto 92% no-repeat, ${flower("rose-regalis")} calc(50% + 25px) center / auto 92% no-repeat`,
     end: `${flower("rose-centifolia")} calc(50% - 56px) center / auto 100% no-repeat, ${flower("rose-regalis")} calc(50% + 56px) center / auto 100% no-repeat`,
-    h: 140, gap: 32, paper: true,
+    h: 140, gap: 32, paper: true, mark: true,
   },
-  lavender: { tile: `${flower("lavender")} center / auto 96% no-repeat`, end: `${flower("lavender")} center / auto 100% no-repeat`, h: 168, gap: 32, paper: true },
-  olive: { tile: `${flower("olive")} center / auto 92% no-repeat`, end: `${flower("olive")} center / auto 100% no-repeat`, h: 140, gap: 32, paper: true },
-  linen: { ...plate("linen-head.svg", 62, "52px"), h: 52 },
+  lavender: { tile: `${flower("lavender")} center / auto 96% no-repeat`, end: `${flower("lavender")} center / auto 100% no-repeat`, h: 168, gap: 32, paper: true, mark: true },
+  olive: { tile: `${flower("olive")} center / auto 92% no-repeat`, end: `${flower("olive")} center / auto 100% no-repeat`, h: 140, gap: 32, paper: true, mark: true },
+  linen: { ...plate("linen-head.svg", 62, "52px"), h: 52, mark: [`${file("linen-head.svg")} center / 168px 52px no-repeat`, "168px", "52px", "14px"] },
   forest: { ...plate("forest-cone.webp", 94), h: 150 },
-  christmas2026: foot("christmas-2026.webp", "center bottom / 104% auto", "50vw"),
-  mosaic: foot("mosaic.svg", "center bottom / 150px auto", "39vw"),
-  damask: foot("damask.svg", "center bottom / 200px auto", "64vw"),
-  stone: foot("stone.svg", "center bottom / 190px auto", "52vw"),
+  christmas2026: foot("christmas-2026.webp", "center bottom / 104% auto", 50),
+  mosaic: { ...foot("mosaic.svg", "center bottom / 150px auto", 39), mark: [`${file("mosaic-rule.svg")} center / 112px 10px no-repeat`, "112px", "10px", "20px"] },
+  damask: foot("damask.svg", "center bottom / 200px auto", 64),
+  stone: foot("stone.svg", "center bottom / 190px auto", 52),
   dawn: { tile: DAWN, end: DAWN, h: 220, gap: 0 },
   incense: { tile: `${file("incense.svg")} calc(50% - 28px) bottom / auto 150% no-repeat`, end: `${file("incense.svg")} calc(50% - 54px) bottom / auto 200px no-repeat`, h: 200, gap: 0 },
   athos: {
-    tile: `${file("athos.webp")} 50% 64% / auto 175% no-repeat`, end: `${file("athos.webp")} 50% 66% / 100% auto no-repeat`, h: 220, gap: 0,
-    melt: "radial-gradient(ellipse 58% 52% at 50% 50%, #000 34%, rgb(0 0 0 / 0.55) 62%, transparent 100%)",
+    tile: `${file("athos.webp")} 50% 64% / auto 175% no-repeat`, end: `${file("athos.webp")} 50% 66% / min(100%, 560px) auto no-repeat`, h: 220, gap: 0,
+    melt: "radial-gradient(ellipse 50% 52% at 50% 50%, #000 34%, rgb(0 0 0 / 0.55) 62%, transparent 100%) center / min(116%, 560px) 100% no-repeat",
   },
-  nightsky: { tile: `${file("nightsky-horizon.svg")} center / 150% auto no-repeat`, end: "none", h: 0, gap: 0 },
+  nightsky: { tile: `${file("nightsky-horizon.svg")} center / 150% auto no-repeat`, end: "none", h: 0, gap: 0, mark: [`${file("nightsky-horizon.svg")} center / 100% 100% no-repeat`, "min(300px, 88%)", "64px", "2px"] },
 };
+/** The house's short line, where a look has no mark. */
+const LINE = ["none", "28px", "1px", "20px"];
 
 function block(id, r) {
   const grey = GREY.includes(id);
   // Every look writes every name, also where it has nothing: a tile stands inside another look's page and would take that one's.
   const g = SIGN[id] ?? { tile: "none", end: "none", h: 0, gap: 0 };
+  const [mark, w, h, over] = g.mark === true ? [g.end, "min(348px, 100%)", "132px", "6px"] : (g.mark ?? LINE);
+  const ground = g.mark === true ? "var(--page)" : g.mark ? "transparent" : "color-mix(in srgb, var(--ink) 25%, transparent)";
   const lines = [
     NAMES.map((k) => `--${k}: ${r[k]};`).join(" "),
     `--shade: ${r.shade}; --scrim: rgb(0 0 0 / ${r.family === "light" ? 0.4 : 0.6}); --print: ${grey ? "none" : "block"}; --file: ${grey ? "visible" : "hidden"};`,
     `--sign: ${g.tile};`,
     `--end: ${g.end};`,
     `--end-h: ${typeof g.h === "number" ? `${g.h}px` : g.h}; --end-gap: ${g.gap}px; --end-melt: ${g.melt ?? "none"}; --end-paper: ${g.paper ? "var(--page)" : "transparent"}; --end-blend: ${g.paper ? "multiply" : "normal"};`,
+    `--mark: ${mark};`,
+    `--mark-w: ${w}; --mark-h: ${h}; --mark-gap: ${over}; --mark-paper: ${ground};`,
   ];
   return `/* ${r.name} */\n${where(id)} {\n${lines.map((l) => ` ${l}`).join("\n")}\n}`;
 }

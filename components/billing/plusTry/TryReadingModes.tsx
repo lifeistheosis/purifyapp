@@ -1,7 +1,7 @@
 "use client";
 
 // Try the reading modes (r3-07 A, "every row its own"): John 1 in Candlelight,
-// and under it the small pages a reader picks from in Settings. Dark stands
+// and under it the swatches a reader picks from in Settings. Dark stands
 // beside three that Plus adds: Candlelight, Monastery and one of the fourteen
 // looks, Night sky (1.9). A tap repaints the page in the window, and only the
 // page: the reader's own palette is never changed by a preview
@@ -9,8 +9,8 @@
 //
 // The three used to stand in one carved switch. Four names do not fit it:
 // measured in the 21 languages, a name was cut at 390px in 5 and at 360px in
-// 14. Settings' own small pages (ModeTile) carry a name of any length under
-// them, and they are what a reader picks from once they have Plus.
+// 14. Settings' own swatches (ModeTile) carry a name of any length under them,
+// and they are what a reader picks from once they have Plus.
 
 import { useState } from "react";
 
@@ -18,7 +18,7 @@ import type { TryProps } from "@/components/billing/PlusTry";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BIBLE_START_SIZE, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { ModeTile } from "@/components/settings/ReadingModePages";
-import { TRY_CHAPTER, TRY_LOOK, TRY_PALETTE_ORDER, type TryPalette } from "@/lib/premium/plusTry";
+import { TRY_LOOK, TRY_PALETTE_ORDER, type TryPalette } from "@/lib/premium/plusTry";
 import { READING_THEMES, type ReadingTheme } from "@/lib/reader/readingModes";
 
 import { JohnPage } from "./TryBible";
@@ -34,8 +34,6 @@ export default function TryReadingModes({ row }: TryProps) {
   const { t } = useTranslate();
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
   const [palette, setPalette] = useState<TryPalette>("candlelight");
-  const book = t("bible.books.john");
-  const chapter = t("bible.chapterN", { n: TRY_CHAPTER.chapter });
   const pick = (id: ReadingTheme) => {
     const tried = TRY_PALETTE_ORDER.find((p) => p.id === id);
     if (tried) setPalette(tried.id);
@@ -54,9 +52,9 @@ export default function TryReadingModes({ row }: TryProps) {
           <JohnPage />
         </TryWindow>
       </div>
-      <div role="group" aria-label={t(row.name)} className="set-modes plus-try-modes" data-plus-try-modes="">
+      <div role="group" aria-label={t(row.name)} className="plus-try-modes" data-plus-try-modes="">
         {MODES.map((mode) => (
-          <ModeTile key={mode.id} mode={mode} theme={palette} font={font} allows={shown} locked={false} book={book} chapter={chapter} onPick={pick} />
+          <ModeTile key={mode.id} mode={mode} theme={palette} font={font} allows={shown} locked={false} onPick={pick} swatch />
         ))}
       </div>
     </>

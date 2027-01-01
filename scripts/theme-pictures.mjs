@@ -5,9 +5,7 @@
 // here, so it can be made again:
 //
 //   node scripts/theme-pictures.mjs            the drawings, as SVG
-//   node scripts/theme-pictures.mjs --painted  those, and the eight painted by
-//                                              the app's own quote-picture code
-//   node scripts/theme-pictures.mjs --engraved the two made from a plate of a
+//   node scripts/theme-pictures.mjs --engraved those, and the two made from a plate of a
 //                                              book (the Holy Mountain, Forest)
 //   node scripts/theme-pictures.mjs --kept     the pictures of the looks the
 //                                              app no longer has (Galilee's
@@ -21,18 +19,17 @@
 // width of a phone, laid at the foot of the screen at the page's width. No
 // photograph, no grain, nothing that moves.
 //
-// The painted ones (Dawn, Blush and the three plants) need the native
-// export in out/ (npm run build:android), because they are painted by
-// lib/share/drawVerseCard.ts and lib/share/verseCard.ts themselves, turned
-// to plain JavaScript and run in a page of the export on a canvas the shape
-// of a phone. The plates are the public-domain ones of public/share/flowers
-// (docs/licensing/SHARE_FLOWERS.md); what is made from them is recorded in
-// docs/licensing/THEME_PICTURES.md. What this file adds is only where on a
-// phone each picture stands.
+// Until the one design (January 1, 2027) the app's own quote-picture code
+// painted eight more here, a room behind the page for Dawn, Blush and the
+// three plants and a flower for each plant's chapters. A look has no room
+// now, and the plants stand whole as the quote pictures' own plates
+// (public/share/flowers). The eight, and Forest's first corner picture, are
+// kept in docs/plans/update-notes/system/kept/, with where to find the code
+// that made them.
 //
-// The Holy Mountain's and Forest's pictures are neither drawn nor painted:
+// The Holy Mountain's and Forest's pictures are not drawn by code:
 // each is made from a plate of an old book (docs/licensing/plates/, recorded
-// in THEME_PICTURES.md) by engraved() and plated() below, which need only
+// in THEME_PICTURES.md) by engraved() and firCone() below, which need only
 // sharp. The first pictures of the four land looks that stayed (a peak over
 // still water, a line of firs, three dunes, rings on the water) came out on
 // 2026-11-13 at the owner's word ("all the colors are nice it's just the
@@ -275,9 +272,9 @@ function stone() {
   return { svg: svg(390, H, out), height: H };
 }
 
-/** Damask: a woven ground of rings and small flowers, the cloth's own colour a step lighter. */
+/** Damask: a woven ground of rings and small flowers, the cloth's own colour a step lighter. Eight rings wide, so that it runs on without a seam. */
 function damask() {
-  const H = 300;
+  const W = 8 * 46, H = 300;
   const defs =
     `<pattern id="p" width="46" height="46" patternUnits="userSpaceOnUse">` +
     `<g fill="none" stroke="#6a2740" stroke-width="1.1">` +
@@ -288,7 +285,7 @@ function damask() {
     vgrad("fade", [[0, "#ffffff", 0], [0.42, "#ffffff", 0.3], [1, "#ffffff", 1]]) +
     `<mask id="m"><rect width="390" height="${H}" fill="url(#fade)"/></mask>`;
   const body = `<rect width="390" height="${H}" fill="url(#p)" mask="url(#m)" transform="translate(-3 -1)"/>`;
-  return { svg: svg(390, H, body, defs), height: H };
+  return { svg: svg(W, H, body, defs), height: H };
 }
 
 /** Incense: the smoke of the censer at the foot of the page, slow curves seen only as their softness. */
@@ -317,13 +314,6 @@ function incense() {
 }
 
 const X = (x, y, s, color, w) => `<path d="M${n1(x)},${n1(y)} l${s},${s} M${n1(x + s)},${n1(y)} l${-s},${s}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-
-/** Linen's rule under a page's bar: one row of cross stitches, a pattern that repeats along the line. */
-function stitchLine(color = "#b21f2d") {
-  const cell = 8;
-  const body = X(2.3, 1.8, 3.4, color, 1.15);
-  return { svg: svg(cell, 7, body), width: cell, height: 7 };
-}
 
 /** Linen's ornament at a chapter's head: a stitched diamond with a star in it, and a short row of stitches each side. */
 function stitchHead(color = "#b21f2d", dark = "#2a2320") {
@@ -405,7 +395,6 @@ export const DRAWINGS = {
   "stone.svg": stone,
   "damask.svg": damask,
   "incense.svg": incense,
-  "linen-rule.svg": stitchLine,
   "linen-head.svg": stitchHead,
   "nightsky-stars.svg": stars,
   "nightsky-horizon.svg": horizon,
@@ -518,64 +507,49 @@ async function engraved() {
 }
 
 const FIR_PLATE = path.join(ROOT, "docs", "licensing", "plates", "kohler-medizinal-pflanzen-54-abies-alba.jpg");
-/** The two pieces of the plate, each by its outline on the plate at 900 wide: the bough (A) and the cone on its twig (B). */
+/** The bough (A on the plate), by its outline at 900 wide: it lies under the holly of 2026 Christmas. */
 const FIR_CUTS = {
   bough: [[330,300],[335,255],[400,235],[420,150],[460,75],[525,70],[540,130],[505,250],[560,330],[625,415],[700,500],[755,555],[775,600],[852,640],[852,835],[772,835],[748,690],[690,640],[600,600],[480,570],[390,530],[340,480]],
-  cone: [[140,525],[205,500],[218,468],[330,468],[348,700],[332,792],[418,794],[552,850],[552,1000],[430,1042],[335,1000],[205,1052],[62,1135],[18,1092],[100,960],[130,700]],
 };
 /** The plate's paper, and the look's two greens the pieces are redrawn in (no brown, and no yellow of the pollen). */
 const FIR_PAPER = [250, 232, 200];
+/** The cone on its own twig (B), by its outline at 730 wide. It follows the cone and the twig, so nothing beside them is cut by a straight line. */
+const FIR_CONE = [[176, 394], [194, 377], [216, 377], [238, 392], [252, 420], [264, 462], [276, 478], [278, 560], [280, 628], [300, 632], [336, 648], [346, 688], [392, 664], [440, 664], [454, 690], [442, 724], [404, 752], [400, 802], [372, 846], [328, 852], [298, 824], [272, 826], [262, 828], [244, 836], [205, 856], [172, 872], [124, 896], [74, 912], [42, 930], [18, 914], [14, 876], [40, 862], [58, 832], [72, 796], [100, 770], [108, 744], [92, 704], [84, 690], [104, 640], [102, 600], [108, 540], [112, 500], [122, 466], [146, 426], [162, 402]];
+/** What the paper is round the cone. */
+const FIR_CONE_PAPER = [252, 226, 190];
 const FIR_GREENS = [[38, 66, 50], [176, 214, 190]];
 
 /**
- * Forest: a bough of silver fir at one corner of the foot and its cone at
- * the other, from plate 54 (Abies alba Miller) of Köhler's Medizinal-Pflanzen,
- * volume 1 (Gera-Untermhaus, 1883 to 1887).
- *
- * The way the Garden's flowers stand: small, real, at the two corners over
- * the tab bar, so nothing lies behind a line being read. Each piece is cut
- * by its outline (the plate's numbered details are left on the plate), its
- * paper is taken out pixel by pixel (the share of a pixel that is not paper
- * is how much of it is kept), and it is redrawn in the look's own greens.
+ * Forest's sign: the silver fir's cone on its own twig, whole, from plate 54
+ * (Abies alba Miller) of Köhler's Medizinal-Pflanzen, volume 1
+ * (Gera-Untermhaus, 1883 to 1887). It is cut by its outline (the plate's
+ * numbered details are left on the plate), its paper is taken out pixel by
+ * pixel, and it is redrawn in the look's own greens.
  */
-async function plated() {
+async function firCone() {
   const sharp = (await import("sharp")).default;
   const meta = await sharp(FIR_PLATE).metadata();
-  const k = meta.width / 900;
-  const piece = async (name, height) => {
-    const pts = FIR_CUTS[name].map(([x, y]) => [x * k, y * k]);
-    const xs = pts.map((p) => p[0]);
-    const ys = pts.map((p) => p[1]);
-    const box = { left: Math.floor(Math.min(...xs)), top: Math.floor(Math.min(...ys)) };
-    box.width = Math.ceil(Math.max(...xs)) - box.left;
-    box.height = Math.ceil(Math.max(...ys)) - box.top;
-    const outline = `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}" height="${box.height}"><polygon points="${pts.map(([x, y]) => `${n1(x - box.left)},${n1(y - box.top)}`).join(" ")}" fill="#fff"/></svg>`;
-    const mask = await sharp(Buffer.from(outline)).blur(2).greyscale().raw().toBuffer();
-    const data = await sharp(FIR_PLATE).extract(box).removeAlpha().raw().toBuffer();
-    const out = Buffer.alloc(box.width * box.height * 4);
-    const [dark, light] = FIR_GREENS;
-    for (let i = 0; i < box.width * box.height; i++) {
-      const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
-      const kept = Math.max(0, 1 - r / FIR_PAPER[0], 1 - g / FIR_PAPER[1], 1 - b / FIR_PAPER[2]);
-      const a = Math.min(1, Math.max(0, (kept - 0.1) / 0.3)) * (mask[i] / 255);
-      const t = Math.min(1, Math.max(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 - 0.12) / 0.62)) ** 0.9;
-      for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(dark[c] + t * (light[c] - dark[c]));
-      out[i * 4 + 3] = Math.round(255 * a * 0.92);
-    }
-    // Turned over, so each grows from its own corner toward the middle.
-    return sharp(out, { raw: { width: box.width, height: box.height, channels: 4 } }).flop().resize({ height }).png().toBuffer({ resolveWithObject: true });
-  };
-  const W = 900; // 390 wide on a phone
-  const H = 400; // 173px there: both end under the place words are still read whole (scripts/scene-check.mjs)
-  const bough = await piece("bough", 350);
-  const cone = await piece("cone", 385);
-  return sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([
-      { input: bough.data, left: -30, top: H - bough.info.height },
-      { input: cone.data, left: W - cone.info.width + 20, top: H - cone.info.height + 10 },
-    ])
-    .webp({ quality: 80, alphaQuality: 88, effort: 6 })
-    .toBuffer();
+  const pts = FIR_CONE.map(([x, y]) => [(x * meta.width) / 730, (y * meta.width) / 730]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const box = { left: Math.floor(Math.min(...xs)), top: Math.floor(Math.min(...ys)) };
+  box.width = Math.ceil(Math.max(...xs)) - box.left;
+  box.height = Math.ceil(Math.max(...ys)) - box.top;
+  const outline = `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}" height="${box.height}"><polygon points="${pts.map(([x, y]) => `${x - box.left},${y - box.top}`).join(" ")}" fill="#fff"/></svg>`;
+  const mask = await sharp(Buffer.from(outline)).blur(1.6).greyscale().raw().toBuffer();
+  const data = await sharp(FIR_PLATE).extract(box).removeAlpha().raw().toBuffer();
+  const out = Buffer.alloc(box.width * box.height * 4);
+  const [dark, light] = FIR_GREENS;
+  for (let i = 0; i < box.width * box.height; i++) {
+    const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
+    const kept = Math.max(0, 1 - r / FIR_CONE_PAPER[0], 1 - g / FIR_CONE_PAPER[1], 1 - b / FIR_CONE_PAPER[2]);
+    const a = Math.min(1, Math.max(0, (kept - 0.2) / 0.22)) * (mask[i] / 255);
+    const t = Math.min(1, Math.max(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 - 0.1) / 0.58)) ** 0.85;
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(dark[c] + t * (light[c] - dark[c]));
+    out[i * 4 + 3] = Math.round(255 * a);
+  }
+  // 480 high: three times what it stands at, sharp on any phone.
+  return sharp(out, { raw: { width: box.width, height: box.height, channels: 4 } }).resize({ height: 480 }).webp({ quality: 78, alphaQuality: 86, effort: 6 }).toBuffer();
 }
 
 const HOLLY_PLATE = path.join(ROOT, "docs", "licensing", "plates", "redoute-ilex-aquifolium.jpg");
@@ -608,11 +582,10 @@ const CHRISTMAS_LAYOUT = [
  * arbres et arbustes (the Nouveau Duhamel, Paris, 1800 to 1819), the whole bough twice, in the plate's
  * own green and red; the fir is Forest's bough from Köhler's Medizinal-Pflanzen (plate 54, 1883 to
  * 1887), redrawn in two greens taken from the holly's leaves so the two plates sit together. Each piece
- * is cut by its outline and its paper taken out pixel by pixel, as Forest's are (plated(), above).
+ * is cut by its outline and its paper taken out pixel by pixel, as Forest's is (firCone(), above).
  *
- * 448 high, 194px on a phone: under the look's --foot-clear of 270px at 72 percent, where the faintest
- * words are still read whole (scripts/scene-check.mjs). The tab bar stands over its lowest 84px, so the
- * berries lie above that.
+ * 448 high, 194px on a phone. It was drawn for the foot of the screen, with the berries above a bar that
+ * stood over its lowest 84px; since the one design it stands whole at the end of a page.
  */
 async function christmasGarland() {
   const sharp = (await import("sharp")).default;
@@ -673,7 +646,7 @@ async function christmasGarland() {
 }
 
 async function writeEngraved() {
-  for (const [name, make] of [["athos.webp", engraved], ["forest.webp", plated]]) {
+  for (const [name, make] of [["athos.webp", engraved], ["forest-cone.webp", firCone]]) {
     const file = path.join(OUT, name);
     fs.writeFileSync(file, await make());
     console.log(`  ${name} ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
@@ -709,10 +682,10 @@ function writeKeptDrawings() {
   }
 }
 
-// ── The painted ones ────────────────────────────────────────────────────
+// ── The painted one, kept and not shipped ───────────────────────────────
 
-/** The painted pictures of the looks the app has; with `kept`, only those of a look it no longer has. */
-async function writePainted({ kept = false } = {}) {
+/** Fire's room, painted by the app's own quote-picture code into the folder the look is kept in. It needs the native export in out/. */
+async function writeFire() {
   const ts = (await import("typescript")).default;
   const { openPhone } = await import("./mock-check.mjs");
   const { go } = await import("./lib/shell-server.mjs");
@@ -732,7 +705,7 @@ async function writePainted({ kept = false } = {}) {
   await go(page, "/");
   await page.waitForTimeout(2500);
 
-  const made = await page.evaluate(async (keptOnly) => {
+  const made = await page.evaluate(async () => {
   const draw = await import("/__paint/drawVerseCard.js");
   const verse = await import("/__paint/verseCard.js");
   const W = 1080;
@@ -743,13 +716,6 @@ async function writePainted({ kept = false } = {}) {
     canvas.height = h;
     return { canvas, ctx: canvas.getContext("2d", { willReadFrequently: true }) };
   };
-  const load = (src) =>
-    new Promise((done, fail) => {
-      const img = new Image();
-      img.onload = () => done(img);
-      img.onerror = () => fail(new Error(`could not load ${src}`));
-      img.src = src;
-    });
   // The picture's grain, as drawVerseCard.ts lays it: noise 240 square, by a soft light.
   let noise = null;
   const grain = (c, w, h, amount) => {
@@ -774,179 +740,41 @@ async function writePainted({ kept = false } = {}) {
     c.fillRect(0, 0, w, h);
     c.restore();
   };
-  const plates = {};
-  for (const [name, p] of Object.entries(verse.FLOWER_PLATES)) plates[name] = await load(p.src);
   const hex = (d) => "#" + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, "0")).join("");
   const at = (c, x, y) => hex(c.getImageData(Math.round(x), Math.round(y), 1, 1).data);
-  // The tab bar's own height on this screen, in the picture's pixels: a look's flowers are planted on it, not under it.
-  const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
-  const lift = Math.round((((bar ? innerHeight - bar.top : 83) + 0) * W) / innerWidth);
-
-  const out = {};
-  const keep = (id, name, canvas, quality = 0.86) => ((out[id] ??= {})[name] = canvas.toDataURL("image/webp", quality));
-
-  // Fire (kept, not shipped): the look's own ground, standing in the lower seven tenths of the screen, the dark of its own top above it.
-  if (keptOnly) {
-    const look = verse.quoteLookOf("fire");
-    const Hf = Math.round(H * 0.7);
-    const f = mk(W, Hf);
-    draw.paintQuoteGround(f.ctx, look, W, Hf, "portrait", 1);
-    const room = mk(W, H);
-    room.ctx.fillStyle = at(f.ctx, W / 2, 2);
-    room.ctx.fillRect(0, 0, W, H);
-    // The embers go quiet as they rise: the fire's own picture comes in from nothing over its upper half.
-    f.ctx.globalCompositeOperation = "destination-in";
-    const fm = f.ctx.createLinearGradient(0, 0, 0, Hf);
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      fm.addColorStop(0.12 + t * 0.5, `rgba(0, 0, 0, ${(t * t * (3 - 2 * t)).toFixed(3)})`);
-    }
-    fm.addColorStop(0, "rgba(0, 0, 0, 0)");
-    fm.addColorStop(1, "rgba(0, 0, 0, 1)");
-    f.ctx.fillStyle = fm;
-    f.ctx.fillRect(0, 0, W, Hf);
-    f.ctx.globalCompositeOperation = "source-over";
-    room.ctx.drawImage(f.canvas, 0, H - Hf);
-    grain(room.ctx, W, H, look.grain);
-    keep("fire", "room", room.canvas);
-    return { W, H, lift, out };
+  // The look's own ground, standing in the lower seven tenths of the screen, the dark of its own top above it.
+  const look = verse.quoteLookOf("fire");
+  const Hf = Math.round(H * 0.7);
+  const f = mk(W, Hf);
+  draw.paintQuoteGround(f.ctx, look, W, Hf, "portrait", 1);
+  const room = mk(W, H);
+  room.ctx.fillStyle = at(f.ctx, W / 2, 2);
+  room.ctx.fillRect(0, 0, W, H);
+  // The embers go quiet as they rise: the fire's own picture comes in from nothing over its upper half.
+  f.ctx.globalCompositeOperation = "destination-in";
+  const fm = f.ctx.createLinearGradient(0, 0, 0, Hf);
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    fm.addColorStop(0.12 + t * 0.5, `rgba(0, 0, 0, ${(t * t * (3 - 2 * t)).toFixed(3)})`);
   }
-
-  // Dawn: the night above, and the look's own sky before sunrise coming up under it.
-  {
-    const look = verse.quoteLookOf("dawn");
-    const room = mk(W, H);
-    const g = room.ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#070919");
-    g.addColorStop(0.5, "#0b0e26");
-    g.addColorStop(1, "#11143a");
-    room.ctx.fillStyle = g;
-    room.ctx.fillRect(0, 0, W, H);
-    // The sunrise keeps to the foot of the screen, a little over a quarter of
-    // it: at 0.32 its light reached the lines still being read, and the look's
-    // faintest text was 3:1 on it a finger above the foot (scripts/scene-check.mjs).
-    const Hd = Math.round(H * 0.27);
-    const d = mk(W, Hd);
-    draw.paintQuoteGround(d.ctx, look, W, Hd, "portrait", 1);
-    d.ctx.globalCompositeOperation = "destination-in";
-    const m = d.ctx.createLinearGradient(0, 0, 0, Hd);
-    // The sunrise comes in by an eased share, so the night gives way with no line.
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      m.addColorStop(t * 0.7, `rgba(0, 0, 0, ${(t * t * (3 - 2 * t)).toFixed(3)})`);
-    }
-    m.addColorStop(1, "rgba(0, 0, 0, 1)");
-    d.ctx.fillStyle = m;
-    d.ctx.fillRect(0, 0, W, Hd);
-    room.ctx.drawImage(d.canvas, 0, H - Hd);
-    grain(room.ctx, W, H, look.grain);
-    keep("dawn", "room", room.canvas);
-  }
-
-  // The papers: Blush alone, and Roses, Lavender and Olive with their flowers growing from the tab bar's corners.
-  for (const id of ["blush", "rose", "lavender", "olive"]) {
-    const look = verse.quoteLookOf(id);
-    const room = mk(W, H);
-    draw.paintQuoteGround(room.ctx, look, W, H, "portrait", 1);
-    const floor = H - lift;
-    const k = 0.62;
-    for (const f of verse.flowerBeds(look, W, floor, "both").flowers) {
-      const cx = f.cx < W / 2 ? f.cx * k : W - (W - f.cx) * k;
-      const cy = floor - (floor - f.cy) * k;
-      room.ctx.save();
-      room.ctx.globalCompositeOperation = "multiply";
-      room.ctx.translate(cx, cy);
-      room.ctx.rotate(f.rotate);
-      room.ctx.drawImage(plates[f.plate], (-f.width * k) / 2, (-f.height * k) / 2, f.width * k, f.height * k);
-      room.ctx.restore();
-    }
-    grain(room.ctx, W, H, look.grain);
-    keep(id, "room", room.canvas);
-  }
-
-  // A plate with its white paper taken out, so it stands on any light page with no blend.
-  const cut = (img) => {
-    const c = mk(img.naturalWidth, img.naturalHeight);
-    c.ctx.drawImage(img, 0, 0);
-    const d = c.ctx.getImageData(0, 0, c.canvas.width, c.canvas.height);
-    for (let i = 0; i < d.data.length; i += 4) {
-      const [r, g, b] = [d.data[i], d.data[i + 1], d.data[i + 2]];
-      const a = 255 - Math.min(r, g, b);
-      if (a === 0) {
-        d.data[i + 3] = 0;
-        continue;
-      }
-      d.data[i] = Math.max(0, Math.round(((r - (255 - a)) * 255) / a));
-      d.data[i + 1] = Math.max(0, Math.round(((g - (255 - a)) * 255) / a));
-      d.data[i + 2] = Math.max(0, Math.round(((b - (255 - a)) * 255) / a));
-      d.data[i + 3] = a;
-    }
-    c.ctx.putImageData(d, 0, 0);
-    return c.canvas;
-  };
-  const clear = {};
-  for (const [name, img] of Object.entries(plates)) clear[name] = cut(img);
-
-  // The flowers at the head of a chapter, in the place of the short rule: 348 by 132, three times over.
-  const head = (id, place) => {
-    const S = 3, w = 348, h = 132;
-    const c = mk(w * S, h * S);
-    c.ctx.scale(S, S);
-    for (const p of place) {
-      const img = clear[p.plate];
-      const part = p.keep ?? 1;
-      const ph = p.height;
-      const pw = (ph * img.width) / (img.height * part);
-      c.ctx.save();
-      c.ctx.translate(p.x, p.y);
-      c.ctx.rotate(p.rotate ?? 0);
-      if (p.flip) c.ctx.scale(-1, 1);
-      c.ctx.drawImage(img, 0, 0, img.width, img.height * part, -pw / 2, -ph / 2, pw, ph);
-      c.ctx.restore();
-    }
-    // A plate cut at its foot goes soft there, so the cut is never a line.
-    if (place.some((p) => p.keep)) {
-      c.ctx.globalCompositeOperation = "destination-in";
-      const g = c.ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "rgba(0, 0, 0, 1)");
-      g.addColorStop(0.78, "rgba(0, 0, 0, 1)");
-      g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      c.ctx.fillStyle = g;
-      c.ctx.fillRect(0, 0, w, h);
-      c.ctx.globalCompositeOperation = "source-over";
-    }
-    keep(id, "head", c.canvas, 0.84);
-  };
-  head("rose", [
-    { plate: "rose-centifolia", x: 128, y: 70, height: 128, rotate: -0.16 },
-    { plate: "rose-regalis", x: 222, y: 68, height: 132, rotate: 0.14 },
-  ]);
-  head("lavender", [{ plate: "lavender", x: 174, y: 66, height: 128, keep: 0.8 }]);
-  head("olive", [{ plate: "olive", x: 174, y: 66, height: 190, rotate: -1.12 }]);
-
-  return { W, H, lift, out };
-}, kept);
-
-
-  for (const [id, set] of Object.entries(made.out)) {
-    // A kept look's picture goes to its own folder; nothing of it is written where the apps would carry it.
-    if (kept !== Boolean(KEPT[id])) throw new Error(`${id}: ${kept ? "not a kept look" : "a kept look, painted without --kept"}`);
-    for (const [name, value] of Object.entries(set)) {
-      const file = path.join(KEPT[id] ?? OUT, `${id}-${name}.webp`);
-      fs.writeFileSync(file, Buffer.from(value.split(",")[1], "base64"));
-      console.log(`  ${path.basename(file)} ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
-    }
-  }
+  fm.addColorStop(0, "rgba(0, 0, 0, 0)");
+  fm.addColorStop(1, "rgba(0, 0, 0, 1)");
+  f.ctx.fillStyle = fm;
+  f.ctx.fillRect(0, 0, W, Hf);
+  f.ctx.globalCompositeOperation = "source-over";
+  room.ctx.drawImage(f.canvas, 0, H - Hf);
+  grain(room.ctx, W, H, look.grain);
+  return room.canvas.toDataURL("image/webp", 0.86);
+  });
+  const file = path.join(KEPT.fire, "fire-room.webp");
+  fs.writeFileSync(file, Buffer.from(made.split(",")[1], "base64"));
+  console.log(`  ${path.relative(ROOT, file)} ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
   await browser.close();
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log("the drawings:");
   writeDrawings();
-  if (process.argv.includes("--painted")) {
-    console.log("the painted ones:");
-    await writePainted();
-  }
   if (process.argv.includes("--engraved")) {
     console.log("the two made from a plate:");
     await writeEngraved();
@@ -960,8 +788,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (process.argv.includes("--kept")) {
     console.log("kept, not shipped:");
     writeEarlierDrawings();
-    // The drawings need nothing but Node; Fire's room is painted on the export, as the painted ones are.
+    // The drawings need nothing but Node; Fire's room is painted on the export.
     writeKeptDrawings();
-    await writePainted({ kept: true });
+    await writeFire();
   }
 }

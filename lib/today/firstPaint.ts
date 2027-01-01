@@ -179,6 +179,8 @@ const SCRIPT = [
   // The one picture, asked for here and nowhere else.
   "var rtl=document.documentElement.dir==='rtl',img=q('picture'),come=function(){img.removeAttribute('data-coming')};",
   "if(P[1])q('wide').setAttribute('srcset',P[rtl?2:1]);if(P[3])img.style.objectPosition=P[3];img.setAttribute('src',P[0]);",
+  // Its print in a colored look: the same file under the look's two inks (components/ui/Print.tsx).
+  "var S=q('print'),at=') '+(P[3]||'50% 30%')+' / cover no-repeat';if(S)S.setAttribute('style','--sheet:url('+P[0]+at+';--sheet-wide:url('+(P[rtl?2:1]||P[0])+at);",
   "if(!img.complete){img.setAttribute('data-coming','');img.onload=come}",
   "R.setAttribute('data-part',part);",
   // The saint and the readings: the rows are in the page, unseen, and the day's own are shown.

@@ -91,7 +91,7 @@ describe("Discover's doors", () => {
     const css = read("app", "globals.css");
     expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]"');
     const past = Number(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - (\d+)px\) \* 100\), calc\(100% \+ 24px\)\);/.exec(css)![1]);
-    const name = Number(/text-\[(\d+)px\] font-bold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
+    const name = Number(/text-\[(\d+)px\] font-semibold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
     const [, size, leading] = /mt-1\.5 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
     const [foot, gap, line] = [18, 6, size * leading]; // pb-[18px], mt-1.5
     expect(foot + name + gap + line).toBeLessThan(past - 4);
@@ -116,8 +116,10 @@ describe("Discover's doors", () => {
     }
   });
 
-  it("are dark on every palette, their words in the palette's own tokens", () => {
-    expect(TILES).toContain("dark-island");
+  it("melt into the look's own card, their words in the look's own ink", () => {
+    // Until January 1, 2027 a door was Dark's own in every look (dark-island), a black box on pink paper.
+    expect(TILES).not.toContain("dark-island");
+    expect(TILES).toContain('className="tile relative block aspect-[11/5]');
     expect(TILES).not.toMatch(/#[0-9a-fA-F]{3,8}\b|text-white|text-black/);
   });
 

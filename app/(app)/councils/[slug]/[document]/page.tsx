@@ -158,10 +158,8 @@ export default async function CouncilDocumentPage({
      page ends here, and the end keeps the reader's room for the work's pill (safe-pb-
      reader), as a Bible chapter's end does: without it the way to the council's page
      stood under the pill at the very end (31px in the export at 390, 2026-11-29), out of
-     a finger's reach. On a look with a foot, only what the frame's own room leaves
-     wanting (data-in-frame, app/globals.css): the next section's name is still on the
-     screen here, where a pull opens it (2026-12-28). */}
- <p data-in-frame="" className="mt-6 pb-12 md:pb-16 safe-pb-reader">
+     a finger's reach. */}
+ <p className="mt-6 pb-12 md:pb-16 safe-pb-reader">
  <Link
   href={`/councils/${c.slug}`}
   className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-paper/15 bg-paper/[0.04] ps-5 pe-4 font-sans text-ui font-semibold text-paper hover:border-paper/30 hover:bg-paper/[0.07] motion-safe:transition-colors"

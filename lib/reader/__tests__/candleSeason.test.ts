@@ -145,9 +145,10 @@ describe("the lights", () => {
   });
 
   it("lie behind the words by the rules a look's room uses", () => {
-    expect(BARE).toContain("html:is([data-look], [data-candle-season]) body {");
-    expect(BARE).toMatch(/html:is\(\[data-look\], \[data-candle-season\]\) body::before \{[^}]*z-index: -1;[^}]*background: var\(--room, none\);/);
-    expect(BARE).toMatch(/html:is\(\[data-look\], \[data-candle-season\]\) :is\(main, body > \.safe-pt\) \.bg-night:not\([^)]*\),\s*html:is\(\[data-look\], \[data-candle-season\]\) body > \.bg-night\.min-h-screen \{\s*background-color: transparent;/);
+    // Night sky is the one look with a room of its own, and a fast's light on Candlelight the one other.
+    expect(BARE).toContain('html:is([data-look="nightsky"], [data-candle-season]) body {');
+    expect(BARE).toMatch(/html:is\(\[data-look="nightsky"\], \[data-candle-season\]\) body::before \{[^}]*z-index: -1;[^}]*background: var\(--room, none\);/);
+    expect(BARE).toMatch(/html:is\(\[data-look="nightsky"\], \[data-candle-season\]\) :is\(main, body > \.safe-pt\) \.bg-night:not\([^)]*\),\s*html:is\(\[data-look="nightsky"\], \[data-candle-season\]\) body > \.bg-night\.min-h-screen \{\s*background-color: transparent;/);
   });
 
   it("carry every word on the page at 4.5:1 or more where the light is fullest", () => {

@@ -39,6 +39,7 @@ export default function PrayersPage() {
           <section className="relative bg-night min-h-[calc(100dvh-72px)] md:py-8">
             <PrayersDesktop chantCovers={chantCovers} />
           </section>
+          <span aria-hidden className="page-end" />
         </div>
       </NotInApps>
     </>

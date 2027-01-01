@@ -195,15 +195,10 @@ export function MobileWorkPill({
         "md:hidden native-md-flex fixed inset-x-0 z-40 flex flex-col items-center gap-1.5 px-4 pointer-events-none motion-safe:transition-opacity motion-safe:duration-200",
         covered && "opacity-0",
       )}
-      // --pill-lift: the fade under the pill reaches down from it to the foot
-      // of the screen (globals.css, .pill-fade).
       style={{
-        ["--pill-lift" as string]: "calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
-        bottom: "var(--pill-lift)",
+        bottom: "calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
       }}
     >
-      {/* The fade the pill floats on, down to the foot of the screen, behind it and the tab bar. */}
-      <span aria-hidden className="pill-fade pointer-events-none absolute inset-x-0 -z-10" />
       <RunningLine head={head} words={words} />
       <div
         className={cn(
@@ -363,14 +358,13 @@ function RunningLine({ head, words }: { head: SectionHead; words: readonly numbe
     <span
       aria-hidden
       data-running-line=""
-      // Open: the fade under the pill is solid up to it (fresh eyes L2, app/globals.css).
       data-open={show && text ? "" : undefined}
       className={cn(
         "grid max-w-full motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300 motion-safe:ease-house",
         show && text ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
-      <span className="max-w-full justify-self-center truncate rounded-pill bg-night px-2.5 py-0.5 font-sans text-eyebrow font-medium leading-[1.35] tabular-nums text-paper/60">
+      <span className="max-w-full justify-self-center truncate rounded-pill border border-paper/10 bg-night-soft px-2.5 py-0.5 font-sans text-eyebrow font-medium leading-[1.35] tabular-nums text-paper/60">
         {show && text ? text : shown}
       </span>
     </span>

@@ -70,16 +70,15 @@ html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-
  --color-emerald-300: oklch(84.5% 0.143 164.978);
 }
 
-/* The page: one color, nothing under it and nothing over it. Night sky keeps its stars. */
-html[data-look]:not([data-look="nightsky"]) body::before,
-html[data-look] body::after {
- display: none !important;
-}
-html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
- padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)) !important;
-}
-html[data-look="linen"] .tab-topbar::after {
- display: none;
+/* The page: one color, nothing under it and nothing over it. Night sky alone has its stars behind it (app/globals.css,
+   "The room behind a page"). */
+html[data-look="nightsky"],
+[data-try-look="nightsky"] {
+ --room:
+  linear-gradient(180deg, transparent 76%, #05070d 89%),
+  url("/themes/nightsky-stars.svg") center top / cover no-repeat,
+  radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%),
+  linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
 }
 /* The bars stand on the page's own color, with the hairline they have, and nothing is blurred behind them. */
 .topbar-safe.topbar-safe:not([data-front-page] *) {
@@ -433,3 +432,350 @@ html[data-look="linen"] .tab-topbar::after {
   --line: color-mix(in srgb, var(--ink) 60%, var(--page));
  }
 }
+
+/* Pictures. A drawing is printed in the look's own two colors: its dark half in --shade, its light half in --lit, laid over
+   the drawing itself as inks (multiply, then screen), which any phone can do and a slow one does quickly. Each sheet laid
+   again lifts its light once more. The drawings carry no hue of their own (lib/ui/__tests__/print.test.ts). An icon, a
+   painting and a photograph are never printed: they stand as they are. */
+.print {
+ --sheet: var(--plain);
+ --drawn: var(--sheet);
+ --shades: linear-gradient(var(--shade), var(--shade));
+ --lights: linear-gradient(var(--lit), var(--lit));
+ display: var(--print);
+ position: absolute;
+ inset: 0;
+ background: var(--shades), var(--lights), var(--drawn);
+ background-blend-mode: screen, multiply, normal;
+}
+/* A phone that picks a file by its kind takes the AVIF, where a drawing has one. An older one keeps the WebP. */
+@supports (background-image: image-set(url("a.avif") type("image/avif"))) {
+ .print {
+  --sheet: var(--best);
+ }
+}
+html[data-reading-mode="parchment"] .print {
+ background: var(--shades), var(--lights), var(--drawn), var(--drawn);
+ background-blend-mode: screen, multiply, screen, normal;
+}
+html[data-reading-mode="parchment"] .tf[data-part="evening"] .print {
+ background: var(--shades), var(--lights), var(--drawn), var(--drawn), var(--drawn);
+ background-blend-mode: screen, multiply, screen, screen, normal;
+}
+.printed {
+ visibility: var(--file);
+}
+/* A tile: its picture, melting into the ground its name stands on. */
+.tile {
+ --ground: var(--shade);
+ --lit: var(--ink);
+ background: var(--ground);
+}
+html[data-reading-mode="parchment"] .tile {
+ --ground: var(--card);
+ --lit: var(--card);
+}
+html[data-reading-mode="parchment"] .tile .tile-picture {
+ -webkit-mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.05) 22%, rgb(0 0 0 / 0.16) 34%, rgb(0 0 0 / 0.36) 46%, rgb(0 0 0 / 0.72) 60%, #000 76%);
+ mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.05) 22%, rgb(0 0 0 / 0.16) 34%, rgb(0 0 0 / 0.36) 46%, rgb(0 0 0 / 0.72) 60%, #000 76%);
+}
+.tile .tile-foot::before {
+ background: linear-gradient(to top, color-mix(in srgb, var(--ground) 60%, transparent) calc(100% - 24px), transparent);
+}
+
+/* Discover's drawings had too little light (N26, his Yes of January 1, 2027): in the three looks without a hue of their
+   own a tile's drawing is printed too, in Dark's own black and white, and three quarters of it laid on it once more. Black
+   stays black, and the moon keeps its face. */
+html:not([data-look], [data-reading-mode]) .tile .print,
+html:is([data-reading-mode="black"], [data-reading-mode="candlelight"]) .tile .print {
+ display: block;
+ background: var(--shades), var(--lights), var(--drawn), linear-gradient(rgb(191 191 191), rgb(191 191 191)), var(--drawn);
+ background-blend-mode: screen, multiply, screen, multiply, normal;
+}
+html:not([data-look], [data-reading-mode]) .tile .printed,
+html:is([data-reading-mode="black"], [data-reading-mode="candlelight"]) .tile .printed {
+ visibility: hidden;
+}
+/* The first week's card (his Yes of January 1, 2027): on the card's own color, its second line quiet, its marks filled in
+   the accent on the hairline's color. Its drawing melts into the card in every look; an icon stands as it is. */
+.week-card.week-card {
+ --lit: var(--ink);
+ border-radius: 22px;
+ background: var(--card);
+ color: var(--ink);
+}
+html[data-reading-mode="parchment"] .week-card {
+ --lit: var(--card);
+}
+.week-card-line.week-card-line {
+ color: var(--quiet);
+}
+.week-card-marks.week-card-marks > i {
+ background: var(--line);
+}
+.week-card-marks.week-card-marks > i[data-on]::before {
+ background: var(--accent);
+}
+/* The print stands in the picture's own frame ("The first week's card", app/globals.css). Only a drawing is printed, and
+   none of ours asks to be drawn taller than the card, as some icons do (lib/onboarding/__tests__/weekPicture.test.ts). */
+.week-card > .print {
+ --shape: 1.18;
+ inset-inline-start: auto;
+ width: auto;
+ max-width: 50%;
+ height: 100%;
+ aspect-ratio: var(--shape);
+ -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+ mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+}
+.week-card[data-wide] > .print {
+ --shape: 1.54;
+ max-width: 66%;
+ -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+ mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+}
+.week-card[data-state="kept"] > .print {
+ --shape: 1.32;
+ max-width: 41%;
+ opacity: 0.6;
+}
+@container (min-width: 440px) {
+ .week-card:not([data-wide]) > .print {
+  --shape: var(--whole);
+ }
+}
+
+/* Today's first screen: the same ground from the picture's foot to the page's end, in every look. In the three grey looks
+   it is today's own, to the pixel. */
+html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is(.tf, .tf-stage) {
+ --soft: var(--quiet);
+}
+.tf-stage .tf-begin {
+ background: var(--accent);
+ color: var(--on);
+}
+.tf-pic .print {
+ --shade: var(--page);
+ --lit: var(--ink);
+}
+html[data-reading-mode="parchment"] .tf-pic .print {
+ --shade: var(--ink);
+ --lit: var(--page);
+}
+.tf[data-part="feast"] .print {
+ display: none;
+}
+.tf[data-part="feast"] .printed {
+ visibility: visible;
+}
+@media (max-width: 1023.98px) {
+ html[data-reading-mode="parchment"] .tf .tf-stage {
+  padding-bottom: 0;
+ }
+ /* In a light look the drawing begins under the bar and its sky comes out of the page, as its foot goes into it: in the
+    apps and on the website alike. */
+ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
+  --sky: 31%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.05) calc(var(--sky) * 0.1), rgb(0 0 0 / 0.18) calc(var(--sky) * 0.26), rgb(0 0 0 / 0.42) calc(var(--sky) * 0.46), rgb(0 0 0 / 0.72) calc(var(--sky) * 0.68), #000 var(--sky), #000 54%, rgb(0 0 0 / 0.78) 64%, rgb(0 0 0 / 0.42) 75%, rgb(0 0 0 / 0.14) 84%, transparent 91%);
+  mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.05) calc(var(--sky) * 0.1), rgb(0 0 0 / 0.18) calc(var(--sky) * 0.26), rgb(0 0 0 / 0.42) calc(var(--sky) * 0.46), rgb(0 0 0 / 0.72) calc(var(--sky) * 0.68), #000 var(--sky), #000 54%, rgb(0 0 0 / 0.78) 64%, rgb(0 0 0 / 0.42) 75%, rgb(0 0 0 / 0.14) 84%, transparent 91%);
+ }
+ /* In the apps it is shorter by the bar, so the day stands where it stands in Dark. */
+ html[data-reading-mode="parchment"] .tf[data-app]:not([data-part="feast"]) .tf-pic {
+  height: calc(max(52svh, 20rem) - var(--tab-bar-took) - 4rem - var(--inset-top, 0px));
+ }
+ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
+  --sky: 46%;
+ }
+ html[data-reading-mode="parchment"] .tf[data-app]:not([data-part="feast"]) .tf-pic .print {
+  inset: -30px 0 auto;
+  height: max(52svh, 20rem);
+ }
+ html[data-reading-mode="parchment"]:has(.tf[data-app]:not([data-part="feast"])):not([data-bar-solid]) [data-tab-topbar] {
+  border-bottom-color: transparent;
+ }
+}
+/* A page wider than a phone's. A look takes the drawing's wide cut, as Dark does (FirstScreen.tsx, --sheet-wide): its dark side
+   is the page's own color there. In a light look that side would stand as a block. So an upright tablet keeps the phone's
+   cut, from edge to edge; and from 1024, where the words stand beside it, the wide one comes out of the page on every side. */
+@media (min-width: 768px) {
+ html:not([data-reading-mode="parchment"]) .tf-pic .print {
+  --drawn: var(--sheet-wide);
+ }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
+  --sky: 34%;
+ }
+ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic .print {
+  background-position: 50% 48%;
+ }
+}
+/* A phone on its side shows a low strip of it: the strip that has his head whole under the bar, or the church to its cross. */
+@media (max-width: 1023.98px) and (min-aspect-ratio: 1/1) {
+ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic .print {
+  background-position: 50% 21%;
+ }
+ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic .print {
+  background-position: 50% 48%;
+ }
+}
+@media (min-width: 1024px) {
+ html[data-reading-mode="parchment"] .tf-pic .print {
+  --drawn: var(--sheet-wide);
+ }
+ html[data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
+  --middle: 73%;
+  --round: radial-gradient(59% 78% at var(--middle) 48%, #000 66%, rgb(0 0 0 / 0.78) 76%, rgb(0 0 0 / 0.38) 87%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
+  --level: linear-gradient(to bottom, transparent 8%, rgb(0 0 0 / 0.26) 16%, rgb(0 0 0 / 0.7) 25%, #000 36%, #000 62%, rgb(0 0 0 / 0.72) 74%, rgb(0 0 0 / 0.28) 86%, transparent 97%);
+  -webkit-mask-image: var(--round), var(--level);
+  mask-image: var(--round), var(--level);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+ }
+ html[data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
+  --middle: 82%;
+ }
+ [dir="rtl"][data-reading-mode="parchment"] .tf:not([data-part="feast"]) .tf-pic {
+  --middle: 27%;
+ }
+ [dir="rtl"][data-reading-mode="parchment"] .tf[data-part="evening"] .tf-pic {
+  --middle: 33%;
+ }
+}
+
+/* A look, as a reader picks it: a piece of its own page, its sign whole, and its name on its own card. The one that is
+   worn has its name on its own accent, with a check: chosen is said the same way everywhere. */
+.look {
+ position: relative;
+ display: block;
+ flex: none;
+ width: var(--look-w);
+ text-align: start;
+ scroll-snap-align: start;
+}
+.look-tile {
+ position: relative;
+ display: grid;
+ grid-template-rows: auto 1fr auto;
+ min-height: var(--look-h, 208px);
+ overflow: hidden;
+ border-radius: 14px;
+ background: var(--page);
+ color: var(--ink);
+}
+.look-tile::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ box-shadow: inset 0 0 0 1px var(--line);
+ pointer-events: none;
+}
+/* The words are a picture of a page, so they keep their size when the phone's letters are large; the name grows. */
+.look-words {
+ padding: 11px 11px 0;
+ font-size: calc(var(--look-type, 16px) / var(--letters, 1));
+ line-height: 1.34;
+}
+.look-sign {
+ min-height: 0;
+ background: var(--sign), var(--end-paper);
+ background-blend-mode: var(--end-blend);
+ -webkit-mask: var(--end-melt);
+ mask: var(--end-melt);
+}
+/* Night sky's stars are behind its page, and so behind its tile. */
+.look-tile[data-tile="nightsky"] {
+ background: url("/themes/nightsky-stars.svg") 0 0 / 67px 150px, var(--page);
+}
+.look-name {
+ display: flex;
+ min-height: 46px;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ padding: 4px 11px;
+ background: var(--card);
+ font-family: var(--font-sans);
+ font-size: 13px;
+ font-weight: 600;
+ line-height: 1.25;
+}
+/* It lies over the tile's hairline, which would show as a second edge round the accent. */
+.look[aria-pressed="true"] .look-name {
+ position: relative;
+ z-index: 1;
+ background: var(--accent);
+ color: var(--on);
+}
+.look-check {
+ flex: none;
+}
+[data-reading-modes] .set-shelf {
+ --look-w: calc((100vw - 20px - 3 * 12px) / 3.36);
+ align-items: flex-start;
+ gap: 12px;
+ margin-top: 0;
+ margin-inline: -16px;
+ padding: 4px 0 4px 20px;
+ scroll-padding-inline: 20px;
+}
+@media (max-width: 419.98px) {
+ [data-reading-modes] .set-shelf {
+  --look-w: calc((100vw - 20px - 2 * 12px) / 2.6);
+ }
+}
+@media (min-width: 600px) {
+ [data-reading-modes] .set-shelf {
+  --look-w: 128px;
+ }
+}
+[dir="rtl"] [data-reading-modes] .set-shelf {
+ padding: 4px 20px 4px 0;
+}
+[data-reading-modes] .set-fam {
+ margin-top: 28px;
+}
+[data-reading-modes] .set-fam:first-child {
+ margin-top: -8px;
+}
+[data-reading-modes] .set-h.set-h {
+ margin: 0;
+ padding: 0 4px;
+ font-size: 22px;
+ line-height: 1.2;
+ letter-spacing: -0.015em;
+}
+[data-reading-modes] .set-h + .set-shelf {
+ margin-top: 8px;
+}
+[data-reading-modes] .set-hint {
+ margin: 4px 0 8px;
+ padding: 0 4px;
+ color: var(--quiet) !important;
+ font-size: 15px;
+ line-height: 1.4;
+ text-wrap: balance;
+}
+
+/* The mark under a chapter's name: the look's own, and a short line in a look that has none. It leaves with the heading as
+   the page scrolls, so no word lies over it. */
+:is(.page-open-rule, .try-page-rule) {
+ width: var(--mark-w);
+ height: var(--mark-h);
+ margin-top: var(--mark-gap);
+ background: var(--mark), var(--mark-paper);
+ background-blend-mode: var(--end-blend);
+}
+
+/* A look's sign, at the end of a tab's page: in the flow, after the last card. Nothing lies under it or over it. */
+.page-end {
+ display: block;
+ height: var(--end-h);
+ margin: 0 0 var(--end-gap);
+ background: var(--end), var(--end-paper);
+ background-blend-mode: var(--end-blend);
+ -webkit-mask: var(--end-melt);
+ mask: var(--end-melt);
+}
+

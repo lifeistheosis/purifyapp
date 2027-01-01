@@ -1718,18 +1718,6 @@ body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reade
 .reader-dock[data-covered] :is(.reader-dock-card, .reader-dock-pill) {
  pointer-events: none;
 }
-/* The fade the card floats on goes with the card: the pill floats on the
-   page alone, as the mini player's does. */
-.reader-dock-fade {
- transition: opacity var(--reader-turn) var(--reader-away-ease);
-}
-body[data-reader-away] .reader-dock-fade,
-html.reader-focus .reader-dock-fade {
- opacity: 0;
-}
-body[data-reader-away] .reader-dock-fade {
- transition: opacity var(--reader-turn) var(--reader-away-ease);
-}
 [data-reader-dock] {
  transition: translate var(--reader-back-duration) var(--ease-house);
 }
@@ -1829,11 +1817,9 @@ html.is-native.has-text-pill .safe-pb {
 :where([data-motion="reduce"]) .reader-dock-ground,
 :where([data-motion="reduce"]) .reader-dock-card,
 :where([data-motion="reduce"]) .reader-dock-pill,
-:where([data-motion="reduce"]) .reader-dock-fade,
 :where([data-motion="reduce"]) [data-reader-dock],
 :where([data-motion="reduce"]) [data-dock-title],
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock,
-:where([data-motion="reduce"]) body[data-reader-away] .reader-dock-fade,
 :where([data-motion="reduce"]) body[data-reader-going] [data-reader-dock],
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-ground,
 :where([data-motion="reduce"]) body[data-reader-away] .reader-dock-card,
@@ -2014,52 +2000,6 @@ html.foot-handover::view-transition-old(foot-player) {
  from {
   visibility: hidden;
  }
-}
-
-/* The fade the pill floats on, as drawn: the words go quiet under it, down
-   to the tab bar. The page's own ground, so every palette has it. */
-/* The fade a reader's pill floats on (the Bible's chapter pill, the dock
-   while it plays, a work's pill): from 164px over the pill's foot down to
-   the foot of the screen, behind the tab bar too. It stopped at the tab
-   bar's top, and the tab bar is a pill of its own (max-w-md, centred), so
-   on a tablet the Bible's last lines showed under the dock and on either
-   side of the bar, on every palette (1.9, Themes' walk at 820:
-   docs/1.9-build/notes/decisions/themes-3-wide.png); on a phone, in the
-   bar's gutters. --pill-lift is the pill's height off the foot of the
-   screen, which its container sets. The ramp is measured from the top, so
-   the words go quiet over the same 127px as before. */
-.pill-fade {
- bottom: calc(-1 * var(--pill-lift, 12px));
- /* Laid out at the open line's height (the rule below) at all times, and
-    drawn 164px over the pill's foot while the line is closed by a shift
-    down, the rest of it past the foot of the screen. The line opening moves
-    it on a transform, which a busy page cannot land in one frame, and lays
-    nothing out again: its height eased on the page's own thread and came
-    48 to 52px at once as a chapter arrived with its line open (Gate 2.0,
-    2026-11-13, the span under the pill). The same look at rest, open or
-    closed. */
- height: calc(149px + 4.125rem + var(--pill-lift, 12px));
- transform: translateY(calc(4.125rem - 15px));
- background: linear-gradient(to bottom, transparent, var(--color-night) 127px);
-}
-/* The running line over the pill ("v 7 of 38 · 3 min left", "Hymn I of 19 ·
-   13 min left") stands on the page's own colour, never across the words under
-   it (fresh eyes L2, 2026-11-11). The fade was 62% to 77% where the line
-   stands, and a verse showed on either side of its words. While the line is
-   open the fade is solid up to its top with 4px to spare, and the words above
-   it go quiet over the same 127px as before. The open line and the pill under
-   it: 13px at 1.35 (the 13px floor of 2.1, the fifty, 4) and 0.25rem of
-   padding, the 0.375rem gap, the pill's 3.5rem. A look with a picture at its foot lifts the foot instead
-   (--foot-raise, below). lib/bible/__tests__/runningLineGround.test.ts holds
-   the sum; scripts measure it on the export. */
-[data-screen-edge="bottom"]:has(> [data-running-line][data-open]) > .pill-fade {
- transform: none;
-}
-.pill-fade {
- transition: transform 300ms var(--ease-house);
-}
-:where([data-motion="reduce"]) .pill-fade {
- transition: none;
 }
 
 /* What is lit on the page glows white, softly (the owner, 2026-10-28: "just
@@ -7867,23 +7807,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  box-shadow: 0 0 12px rgb(255 255 255 / 0.65), 0 2px 4px rgb(0 0 0 / 0.5);
 }
 
-/* The reading modes: five small pages, each the Bible's page in its own
-   palette. A page is drawn at three times its size and scaled by --mp-k, so
-   its small type is set as type. Its colours are its palette's own: the
-   ground is --color-night, the ink --color-paper and the verse numbers
-   --color-gold of that palette's block above ("Premium Reading Modes", and
-   :root for Dark). lib/settings/__tests__/litPanels.test.ts holds the two
-   together. */
-/* The row the Plus preview draws its small pages on (.set-modes.plus-try-modes
-   sets their scale). Settings' own row was this until build 95 note 18: two
-   rows, the five and the two earned under them; it is now one row swept
-   sideways, .set-mode-row below. */
-.set-modes {
- --mp-k: 0.3333;
- display: flex;
- justify-content: space-between;
- margin-top: 14px;
-}
 /* The reading modes in Settings, one row (build 95 note 18, the owner: "a
    clean scroller with haptic feedback rather than stacks"). The five, a look
    while it is the one applied, and the two earned by reading
@@ -7892,24 +7815,22 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
    never between two: each page's start is where the row rests, its own
    padding in from the edge, and the gap between two pages is that padding,
    so the page before the one at rest ends exactly at the edge and no sliver
-   of it stands there. The pages are larger than the five that once shared
-   the panel's width, 81px on a phone and 89px from 400px wide, sizes chosen
-   so that at every common phone width (360 to 430) the next page is cut off
-   at the edge, between a quarter and three quarters shown, and a reader sees
-   there is more (lib/settings/__tests__/modeRow.test.ts does the sums). The
-   room above and below is for the lift and the light of the page that is on.
-   On a computer, where nothing is swept, all eight fit at a smaller scale.
+   of it stands there. A swatch is 81px on a phone and 89px from 400px wide,
+   sizes chosen so that at every common phone width (360 to 430) the next one
+   is cut off at the edge, between a quarter and three quarters shown, and a
+   reader sees there is more (lib/settings/__tests__/modeRow.test.ts does the
+   sums). On a computer, where nothing is swept, all eight fit, smaller.
    A row swept sideways cuts whatever reaches past its top, and the light of
-   the page that is on reaches 22px past its edge, which stands 3px higher
+   the one that is on reaches 22px past its edge, which stands 3px higher
    for its lift: with 16px above, the light stopped in a straight line (build
    102 note 2, the owner: "the white glow is actually getting cut off"). So
-   the row is given 28px above and drawn 12px higher, the pages stand where
+   the row is given 28px above and drawn 12px higher, the swatches stand where
    they stood, and the head above stays over the row so the whole of it is
    still a finger's (a.set-lab.set-link). Its margin is -18px because the
    head's own -6px and this one meet as one margin, the deeper of the two.
    lib/settings/__tests__/modeLight.test.ts holds the room to the light. */
 .set-mode-row {
- --mp-k: 0.4821;
+ --set-w: 81px;
  display: flex;
  gap: 16px;
  margin-top: -18px;
@@ -7936,24 +7857,22 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  scroll-snap-align: start;
 }
 /* A name may run a little past its page, into the gap, before it turns to a
-   second line; a word stays whole. A little larger than the five's, as the
-   pages are, and so are Purify Plus and how far the reader is. */
+   second line; a word stays whole. */
 .set-mode-row .set-mode-name {
- max-width: calc(168px * var(--mp-k) + 8px);
+ max-width: calc(var(--set-w) + 8px);
  font-size: 11.5px;
 }
-.set-mode-row .set-mode-plus,
-.set-mode-row .set-mode-progress {
+.set-mode-row .set-mode-plus {
  font-size: 10px;
 }
 @media (min-width: 400px) {
  .set-mode-row {
-  --mp-k: 0.5298;
+  --set-w: 89px;
  }
 }
 @media (min-width: 768px) {
  .set-mode-row {
-  --mp-k: 0.41;
+  --set-w: 69px;
  }
 }
 .set-mode {
@@ -7961,102 +7880,30 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  display: flex;
  flex-direction: column;
  align-items: center;
- width: calc(168px * var(--mp-k));
+ width: var(--set-w);
+ /* Taken here, in the page's color: the swatch under it wears the look it shows. */
+ --ring: var(--ink);
  -webkit-tap-highlight-color: transparent;
 }
-.set-mode-page {
- --mp-ground: var(--page);
- --mp-ink: var(--ink);
- --mp-accent: var(--accent);
- --mp-sheen: 0.075;
+/* A look as a swatch of its ground, a finger high, with its ring when it is on. It wears the look's own block
+   ([data-tile], app/looks.css). */
+.set-mode-swatch {
  position: relative;
  display: block;
- overflow: hidden;
- width: calc(168px * var(--mp-k));
- height: calc(228px * var(--mp-k));
+ width: 100%;
+ height: 46px;
  border-radius: 8px;
- background: var(--mp-ground);
- color: var(--mp-ink);
+ background: var(--page);
  box-shadow:
-  0 0 0 1px color-mix(in srgb, var(--color-paper) 13%, transparent),
+  0 0 0 1px color-mix(in srgb, var(--ring) 13%, transparent),
   0 10px 16px -6px rgb(0 0 0 / 0.85);
 }
-.set-mode-page[data-palette="parchment"] {
- --mp-sheen: 0.5;
-}
-/* The light from above that every page catches. */
-.set-mode-page::after {
- content: "";
- position: absolute;
- inset: 0;
- background: linear-gradient(160deg, rgb(255 255 255 / var(--mp-sheen)), transparent 46%);
-}
-.set-mode[aria-pressed="true"] .set-mode-page {
+.set-mode[aria-pressed="true"] .set-mode-swatch {
  translate: 0 -3px;
  box-shadow:
-  0 0 0 2px var(--color-paper),
+  0 0 0 2px var(--ring),
   0 0 22px rgb(255 255 255 / 0.45),
   0 12px 18px -6px rgb(0 0 0 / 0.85);
-}
-.set-mode-canvas {
- position: absolute;
- top: 0;
- left: 0;
- width: 168px;
- height: 228px;
- padding: 23.5px 16.8px 0;
- text-align: start;
- transform: scale(var(--mp-k));
- transform-origin: 0 0;
-}
-.set-mode-book {
- display: block;
- font-family: var(--font-heading);
- font-size: 30px;
- font-weight: 700;
- line-height: 1;
- text-align: center;
-}
-.set-mode-chapter {
- display: block;
- margin-top: 6px;
- font-size: 11px;
- line-height: 1.2;
- text-align: center;
- opacity: 0.55;
-}
-.set-mode-rule {
- display: block;
- width: 25px;
- height: 1.7px;
- margin: 10px auto;
- background: currentColor;
- opacity: 0.3;
-}
-.set-mode-verses {
- display: block;
- font-size: 12.4px;
- line-height: 1.55;
- opacity: 0.9;
-}
-.set-mode-verses .set-vn {
- margin-inline-end: 0.18em;
- font-family: var(--font-sans);
- font-size: 0.55em;
- vertical-align: 0.5em;
- color: var(--mp-accent);
- opacity: 0.6;
-}
-/* A look as a swatch of its ground (2.1, round 12, 7: Settings draws John 1 once, in the text size's
-   preview): the page's width, a finger's height, the light from above on it, and its ring when it is on. */
-.set-mode-swatch {
- height: 46px;
-}
-.set-mode-check {
- top: calc(228px * var(--mp-k) - 14px);
- inset-inline-end: -6px;
- width: 18px;
- height: 18px;
 }
 .set-mode-name {
  max-width: 66px;
@@ -8065,11 +7912,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  font-weight: 500;
  line-height: 1.2;
  text-align: center;
- /* 70, not 1.8's 60 (1.9): at 60 a name was under 4.5:1 for a reader on
-    Light and on ten more palettes, 3.67:1 at the lowest, measured against
-    its pixels on the export. 68 is the least that holds (4.57:1); 70 leaves
-    room (4.88:1). lib/settings/__tests__/litPanels.test.ts holds it. */
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ color: var(--quiet);
 }
 .set-mode[aria-pressed="true"] .set-mode-name {
  font-weight: 600;
@@ -8083,16 +7926,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  white-space: nowrap;
  color: var(--color-premium-soft);
 }
-/* A palette still to be earned (1.9, rec 79): its page drawn whole but
-   unlit, dimmed and without the light from above, with how far the reader is
-   under its name, and how it is earned under the row once tapped. It lights
-   when it is earned. Until build 93 note 4 it stood inside a dashed edge; the
-   owner's rule is no dashed placeholder boxes, and a page that is there but
-   not yet lit says "not yet" without one. */
-.set-mode-goal .set-mode-page {
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 9%, transparent);
-}
-
 /* Earned by reading (build 95 note 27, his "make the read to unlock themes
    cooler"). The card shows the look itself, lit as it will be, and how far
    the reader is as what it is: nineteen marks that fill for the councils,
@@ -8276,7 +8109,9 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  align-items: center;
  justify-content: center;
  height: 232px;
- --mp-k: 0.56;
+ /* Inside the mandorla, its corners too. */
+ --look-h: 150px;
+ --look-type: 14px;
 }
 .earned-pool,
 .earned-mandorla,
@@ -8318,6 +8153,8 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
 .earned-page {
  position: relative;
  display: block;
+ width: 104px;
+ text-align: start;
  animation: earned-page 900ms var(--ease-house) 120ms both;
 }
 .earned-eyebrow,
@@ -8433,21 +8270,6 @@ html[data-reading-mode="parchment"] .earned-mandorla {
 }
 html[data-reading-mode="parchment"] .earned-ember {
  display: none;
-}
-.set-mode-progress {
- margin-top: 1px;
- font-size: 9px;
- font-weight: 600;
- letter-spacing: 0.05em;
- white-space: nowrap;
- font-variant-numeric: tabular-nums;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-.set-mode-goal-line {
- margin-top: 12px;
- font-size: 12px;
- line-height: 1.45;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 
 /* Reader size: the verse in a well of the page's own ground, at the size
@@ -8726,7 +8548,7 @@ html[data-reading-mode="parchment"] .set-focus-wash {
 .set-root[data-live] .set-switch-knob {
  transition: translate 280ms var(--ease-house);
 }
-.set-root[data-live] .set-mode-page {
+.set-root[data-live] .set-mode-swatch {
  transition: translate 320ms var(--ease-house), box-shadow 320ms var(--ease-house);
 }
 .set-root[data-live] .set-slider-fill {
@@ -8743,7 +8565,7 @@ html[data-reading-mode="parchment"] .set-focus-wash {
 :where([data-motion="reduce"]) .set-root[data-live] .set-track > :is(button, a)::before,
 :where([data-motion="reduce"]) .set-root[data-live] .set-switch,
 :where([data-motion="reduce"]) .set-root[data-live] .set-switch-knob,
-:where([data-motion="reduce"]) .set-root[data-live] .set-mode-page,
+:where([data-motion="reduce"]) .set-root[data-live] .set-mode-swatch,
 :where([data-motion="reduce"]) .set-root[data-live] .set-slider-fill,
 :where([data-motion="reduce"]) .set-root[data-live] .set-slider-thumb,
 :where([data-motion="reduce"]) .set-root[data-live] .set-slider-stop,
@@ -8805,21 +8627,12 @@ html[data-reading-mode="parchment"] .set-slider-thumb {
 html[data-reading-mode="parchment"] .set-slider-fill {
  box-shadow: none;
 }
-html[data-reading-mode="parchment"] .set-mode-page {
- box-shadow: 0 0 0 1px rgb(43 35 23 / 0.16), 0 8px 14px -8px rgb(70 52 20 / 0.5);
+/* On paper a swatch has its edge and no light: the one that is on has its ring. */
+html[data-reading-mode="parchment"] .set-mode-swatch {
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--ring) 16%, transparent);
 }
-html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-page {
- box-shadow: 0 0 0 2px var(--color-paper), 0 10px 16px -8px rgb(70 52 20 / 0.5);
-}
-/* The names under the small pages at 75 percent of the ink on a light
-   ground, as the shelves, the reader's shelf and the Plus sheet draw theirs.
-   At 70 a name Settings' row carries under its panel's edge (the fourth, on a
-   phone) stands on the panel's ring under the tail of its small page's shadow:
-   "Candlelight" read 4.32:1 there on 2026 Christmas, 4.38 in Arabic, and 4.58
-   to 4.69 on the families' looks, measured on the export (Gate 2.1-2,
-   2026-12-18). lib/settings/__tests__/litPanels.test.ts holds it. */
-html[data-reading-mode="parchment"] .set-mode-name {
- color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-swatch {
+ box-shadow: 0 0 0 2px var(--ring);
 }
 html[data-reading-mode="parchment"] .set-well,
 html[data-reading-mode="parchment"] .set-slider-track {
@@ -14131,11 +13944,8 @@ html.is-native .rope-page {
  --rope-bar: calc(3rem + var(--inset-top));
  --rope-foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
 }
-/* The page keeps that room itself, so the frame's own (.safe-pb) would only make it taller than the screen; and so would
-   the room a look gives its picture at the foot (256px and more, the rule after the looks'), which stands down here with
-   the picture. Named twice over so it outweighs that rule wherever it stands: with a theme on, the page still slid. */
-html.is-native .safe-pb:has(.rope-page),
-html.is-native[data-look]:has(.rope-page) .safe-pb:not([data-foot-bar]):has(.rope-page) {
+/* The page keeps that room itself: the frame's own (.safe-pb) would only make it taller than the screen. */
+html.is-native .safe-pb:has(.rope-page) {
  padding-bottom: 0;
 }
 /* The words, the count and the controls down one column, and the spaces between them: each as it was drawn (4rem, 2.5rem,
@@ -14347,7 +14157,6 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
    nothing here changes with it but transforms and opacities, which the screen writes itself. */
 .prayer-screen {
  --prayer-bar-foot: calc(env(safe-area-inset-top, 0px) + 4px + 2.75rem);
- --prayer-foot-room: 0px;
  position: fixed;
  inset: 0;
  z-index: 53;
@@ -14392,7 +14201,7 @@ html.is-native .prayer-screen {
  overflow-y: auto;
  overflow-x: clip;
  overscroll-behavior: contain;
- scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--prayer-foot-room));
+ scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
  scrollbar-width: none;
 }
 .prayer-screen-body::-webkit-scrollbar {
@@ -14431,14 +14240,14 @@ html.is-native .prayer-screen {
  flex-direction: column;
  align-items: center;
  min-height: 100dvh;
- padding: max(24dvh, min(48dvh, calc(100dvh - 18rem - var(--prayer-foot-room)))) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem + var(--prayer-foot-room));
+ padding: max(24dvh, min(48dvh, calc(100dvh - 18rem))) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
  text-align: center;
 }
 /* The icon stands at the end exactly where it stands at the head of the still page, so closing never shows it twice: the
    screen reads that one's height as it opens (PrayerScreen.tsx), and has this one where there is no page under it. */
 [data-prayer-still],
 .prayer-screen {
- --prayer-foot-h: max(var(--tab-bar-h), calc(var(--foot-up, 0px) + var(--foot-clear, 0px) - 1.5rem));
+ --prayer-foot-h: var(--tab-bar-h);
  --prayer-icon-h: min(calc(min(125vw, 62svh) + 2rem), max(34svh, calc(100svh - 12rem - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h))));
 }
 .prayer-screen-icon {
@@ -14450,73 +14259,15 @@ html.is-native .prayer-screen {
  opacity: 0;
  transition: opacity 640ms var(--ease-house);
 }
-/* A look's own picture is its ground, drawn where the page draws it, so it never moves as the screen opens; and what the
-   words go into, over and under them, is that picture again. Full-size boxes behind a mask: the pictures line up. A fast's
-   light in Candlelight's room is not taken along: it is a glow, and he asked for none. */
-html[data-look] .prayer-screen-ground::before {
- content: "";
- position: absolute;
- inset: 0;
- background: var(--room);
-}
-html[data-look] .prayer-screen-veil {
- display: none;
-}
-html[data-look] :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
- inset: 0;
- height: auto;
- background: var(--room);
- background-color: var(--color-night);
-}
-html[data-look] .prayer-screen-edge-top {
- -webkit-mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
- mask-image: linear-gradient(to bottom, #000 var(--words-come), transparent var(--words-whole));
-}
-html[data-look] .prayer-screen-edge-foot {
- --own: linear-gradient(to bottom, transparent var(--words-until), #000 var(--words-off));
- -webkit-mask-image: var(--own);
- mask-image: var(--own);
-}
-@media (max-width: 599.98px) {
- /* On a look with a foot the words are gone where its picture stands, as on the page (above). */
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen {
-  --prayer-foot-room: calc(var(--foot-up, 0px) + var(--foot-clear) - 1.5rem);
- }
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .prayer-screen-edge-foot {
-  --lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px));
-  --foot: linear-gradient(to top, #000 calc(var(--lift) + var(--foot-solid)), transparent calc(var(--lift) + var(--foot-clear) + 6vh));
-  -webkit-mask-image: var(--foot), var(--own);
-  mask-image: var(--foot), var(--own);
- }
-}
-@media (min-width: 600px) {
- html[data-look]:not([data-look="nightsky"]) .prayer-screen-ground::before {
-  display: none;
- }
- html[data-look]:not([data-look="nightsky"]) :is(.prayer-screen-edge-top, .prayer-screen-edge-foot) {
-  background: var(--color-night);
- }
-}
 /* The end stands: the icon comes back, the bar goes, and what waits at the foot is whole. */
 .prayer-screen[data-at-end] .prayer-screen-icon {
  opacity: 0.42;
 }
 /* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
-   no room for it. On Night sky the stars go as it comes: none shines through His face. */
+   no room for it. */
 @media (min-width: 768px), (max-height: 500px) {
  .prayer-screen-icon {
   display: none;
- }
-}
-@media (max-width: 767.98px) and (min-height: 500.02px) {
- html[data-look="nightsky"]:not([data-motion="reduce"]) .prayer-screen-ground::before {
-  transition: opacity 640ms var(--ease-house);
- }
- html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-ground::before {
-  opacity: 0;
- }
- html[data-look="nightsky"] .prayer-screen[data-at-end] .prayer-screen-edge-top {
-  background: var(--color-night);
  }
 }
 .prayer-screen[data-at-end] .prayer-screen-edge-foot {
@@ -15487,8 +15238,8 @@ html[data-reading-mode="parchment"] .chant-version-dot {
    docs/1.9-build/kept/desert-look/.
 
    A look is one calm page and one sign. The sign is a still picture at the
-   foot of the screen, or the rule at a page's head. No grain, no texture
-   laid over the page, nothing that moves, and no gold.
+   end of a page, in the flow, and the mark under a chapter's name (app/pieces.css).
+   No grain, no texture laid over the page, nothing that moves, and no gold.
 
    A look is worn as data-look on <html>, over Dark or over Light
    (components/theme/AppThemeController.tsx, themeAttributes). A light look
@@ -15498,44 +15249,16 @@ html[data-reading-mode="parchment"] .chant-version-dot {
    meets one of Light's at the same weight, the later one wins.
 
    The pictures are files in public/themes, made by
-   scripts/theme-pictures.mjs. A custom property that names one costs
-   nothing until a look that uses it is worn. */
-:root {
- --sky-stars: url("/themes/nightsky-stars.svg");
- --sky-horizon: url("/themes/nightsky-horizon.svg");
- --room-dawn: url("/themes/dawn-room.webp");
- --scene-incense: url("/themes/incense.svg");
- --scene-athos: url("/themes/athos.webp");
- --scene-forest: url("/themes/forest.webp");
- --scene-christmas: url("/themes/christmas-2026.webp");
- --room-blush: url("/themes/blush-room.webp");
- --room-rose: url("/themes/rose-room.webp");
- --head-rose: url("/themes/rose-head.webp");
- --room-lavender: url("/themes/lavender-room.webp");
- --head-lavender: url("/themes/lavender-head.webp");
- --room-olive: url("/themes/olive-room.webp");
- --head-olive: url("/themes/olive-head.webp");
- --scene-mosaic: url("/themes/mosaic.svg");
- --scene-stone: url("/themes/stone.svg");
- --scene-damask: url("/themes/damask.svg");
- --rule-mosaic: url("/themes/mosaic-rule.svg");
- --rule-linen: url("/themes/linen-rule.svg");
- --head-linen: url("/themes/linen-head.svg");
-}
+   scripts/theme-pictures.mjs, and named in app/looks.css. */
 
-/* A room: one still picture under the page, held to the foot of the screen.
-   (Candlelight in one of the Church's fasts has a room too, a soft light
-   where the eye rests: "Candlelight keeps the season", by the veil's rules.
-   These three rules answer its attribute as they answer a look's.)
-   The html element paints the page colour, so the body steps aside for it.
-   Nothing in it moves and nothing is blended, so it costs one paint. What a
-   picture puts behind the words has to carry the look's faintest text
-   anywhere above its foot: scripts/scene-check.mjs measures each picture on
-   its own, and Dawn's sunrise and Incense's plume were brought down by it. */
-html:is([data-look], [data-candle-season]) body {
+/* The room behind a page. Two things lie behind a page and stay still as it scrolls: Night sky's stars (--room,
+   app/pieces.css), and a soft light where the eye rests on Candlelight in one of the Church's fasts ("Candlelight keeps the
+   season"). Until 2.2 every look had a picture here, and it is now its sign, at the page's end. The html element paints the
+   page color, so the body steps aside for it. Nothing in it moves and nothing is blended, so it costs one paint. */
+html:is([data-look="nightsky"], [data-candle-season]) body {
  background-color: transparent;
 }
-html:is([data-look], [data-candle-season]) body::before {
+html:is([data-look="nightsky"], [data-candle-season]) body::before {
  content: "";
  position: fixed;
  inset: 0;
@@ -15545,190 +15268,27 @@ html:is([data-look], [data-candle-season]) body::before {
 }
 
 /* The page lets its room through. A page's own sections repeat the page
-   colour (the html element already paints it), and under a look that would
-   cover the room, so inside the page (the shell's main, and Today's own
-   shell beside it) they stand clear. What is its own
-   surface keeps its fill: a bar that stays in place, a scrim, a rounded
-   well or field, a label set over a line, a set piece that is dark by
-   design, a cell of a grid whose lines are its own ground showing between
-   the cells (a heresy's claim beside the Church's answer).
-   The tab bar is a bar that stays in place too, but pinned in the apps by
-   .tab-topbar, not by the sticky class, so it is named: until Updates 98p
-   the rule cleared it, and a tab scrolled on a look slid the page under its
-   name, the Plus pill, search and the bell (the pill's word read down to
-   1.38:1, Discover at 300px on Incense). lib/nav/__tests__/tabBarOnALook.test.ts
-   holds it.
-   scripts/room-walk.mjs walks every screen of the export to hold this to
-   what is really drawn. */
-html:is([data-look], [data-candle-season]) :is(main, body > .safe-pt) .bg-night:not(.sticky, .tab-topbar, .fixed, .absolute, .inline-block, .dark-island, [class*="rounded"], .gap-px > *),
-html:is([data-look], [data-candle-season]) body > .bg-night.min-h-screen {
+   color (the html element already paints it), which would cover the room, so
+   inside the page (the shell's main, and Today's own shell beside it) they
+   stand clear. What is its own surface keeps its fill: a bar that stays in
+   place, a scrim, a rounded well or field, a label set over a line, a set
+   piece that is dark by design, a cell of a grid whose lines are its own
+   ground showing between the cells (a heresy's claim beside the Church's
+   answer). The tab bar is a bar that stays in place too, but pinned in the
+   apps by .tab-topbar, not by the sticky class, so it is named.
+   lib/nav/__tests__/tabBarOnALook.test.ts holds it. */
+html:is([data-look="nightsky"], [data-candle-season]) :is(main, body > .safe-pt) .bg-night:not(.sticky, .tab-topbar, .fixed, .absolute, .inline-block, .dark-island, [class*="rounded"], .gap-px > *),
+html:is([data-look="nightsky"], [data-candle-season]) body > .bg-night.min-h-screen {
  background-color: transparent;
 }
 
-/* A foot: the same picture once more, over the page's last lines and under
-   the bars, so the words go quiet into the scene the way they go quiet under
-   the reader's dock. It is measured from the foot of the screen, so it keeps
-   its place under the bars on any phone, and it comes in by an eased share.
-   The dock's own fade steps aside for it. Night sky has stars and no foot;
-   Linen's sign is its rule. */
-html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
- --foot-lift: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-raise, 0px));
- --foot-rise: calc(var(--foot-clear) - var(--foot-solid));
- content: "";
- position: fixed;
- inset: 0;
- z-index: 35;
- pointer-events: none;
- background: var(--room);
- -webkit-mask-image: linear-gradient(to top, #000 calc(var(--foot-lift) + var(--foot-solid)), rgb(0 0 0 / 0.56) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.25), rgb(0 0 0 / 0.25) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.5), rgb(0 0 0 / 0.06) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.75), transparent calc(var(--foot-lift) + var(--foot-clear)));
- mask-image: linear-gradient(to top, #000 calc(var(--foot-lift) + var(--foot-solid)), rgb(0 0 0 / 0.56) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.25), rgb(0 0 0 / 0.25) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.5), rgb(0 0 0 / 0.06) calc(var(--foot-lift) + var(--foot-solid) + var(--foot-rise) * 0.75), transparent calc(var(--foot-lift) + var(--foot-clear)));
-}
-html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
- background-image: none;
-}
-
-/* Not a reader's room (2.0, his word of 2026-12-06 with a picture of the
-   admin's Traffic on his phone: "the Christmas theme is clashing with the
-   admin panel and also the front page on web. the front page on web should
-   have no artifacts on the bottom from the theme"). A look's picture is drawn
-   for the reader's pages; the admin and the website's front page carry
-   [data-no-room] (app/admin/layout.tsx, app/page.tsx), and so does the page
-   that sells Plus, dark from bar to foot on every palette (PaywallScreen;
-   2026-12-28: the holly lay over the terms and Restore, and ended the dark
-   page in a white strip), and there the picture
-   behind the page and the foot over it stand down. The look's colours stay
-   the reader's. Placed after the foot's own rules, which it matches in
-   weight. lib/ui/__tests__/noRoomOutsideReading.test.ts holds it. */
-html:is([data-look], [data-candle-season]):has([data-no-room]) body::before,
-html[data-look]:has([data-no-room]) body::after {
+/* Not a reader's room (2.0, his word of 2026-12-06: "the front page on web should have no artifacts on the bottom from the
+   theme"). What a look lays behind the page, Night sky's stars and a fast's light on Candlelight, is drawn for the reader's
+   pages: the admin and the website's front page carry [data-no-room] (app/admin/layout.tsx, app/page.tsx), and so does the
+   page that sells Plus, dark from bar to foot on every palette (PlusPaywall). lib/ui/__tests__/noRoomOutsideReading.test.ts
+   holds it. */
+html:is([data-look="nightsky"], [data-candle-season]):has([data-no-room]) body::before {
  display: none;
-}
-/* The rope's page is a dark island from bar to foot and holds still, so nothing on it can be brought up clear of a look's
-   foot: there the foot stands down too, and Your rope is never under it. */
-html[data-look]:has(.rope-page) body::after {
- display: none;
-}
-/* So the running line over the reader's pill stands clear of the words under
-   it on a look too (fresh eyes L2): while it is open the whole foot rises,
-   solid up to the line's top with 4px to spare and its own fade above, as
-   the pill's fade does on Night sky. 31px is the 12px over the bars, the
-   line's 11px at 1.35 and the 4px; 4.125rem the line's padding, the gap
-   under it and the pill. The raise glides where a browser can animate it,
-   and with no @property it is simply 0 until the line opens. */
-@property --foot-raise {
- syntax: "<length>";
- inherits: false;
- initial-value: 0px;
-}
-html[data-look]:not([data-look="nightsky"], [data-look="linen"]):has([data-running-line][data-open]) body::after {
- --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-up, 0px) - var(--foot-solid)));
-}
-html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
- transition: --foot-raise 300ms var(--ease-house);
-}
-html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-motion="reduce"]) body::after {
- transition: none;
-}
-
-/* The page ends above its foot (1.9, found by the prayer page's walk of
-   2026-11-10). The foot is drawn over the last 240px of the screen
-   (--foot-clear), and the app's frame leaves room under a page for the bars
-   alone, 86px then. So on a look a page's last words came to rest inside the
-   foot, half taken by the picture, with nowhere higher to go: walked on the
-   export, 88 of 123 screens (Settings' last row, "About"; the sign-in page's
-   "Continue with Google"). Now, on a look with a foot, the frame leaves the
-   foot's own height under the page, or the bars' where they stand taller (a
-   mini player over the tab bar), so a page's last words can always be
-   brought up clear of the picture. The sign-in pages stand outside the
-   frame: their shell is the whole height of the screen with a line at its
-   foot, and it ends above the foot the same way. On a wide screen the foot
-   stands down (below), and so does this.
-   A bar fixed at the screen's foot (data-foot-bar with .safe-pb: the shop's
-   buy bar and the cart's) is not a page. It took the foot's room too, so on
-   12 of the 14 looks it stood 380px tall at 390 wide, nearly half the
-   screen, its buttons over the middle of the page (Gate 2, 2026-11-14). Its
-   own ground covers the foot, so it stands over it (above the foot's 35,
-   under the cart's scrim at 40 and the tab bar) and keeps the frame's room
-   under its buttons, the bars alone.
-   scripts/last-words-walk.mjs walks every screen of the export to hold it;
-   lib/ui/__tests__/lookFootRoom.test.ts holds the rule to the foot's own
-   lengths. Up to a phone's width, where the foot is drawn (600px, below). */
-@media (max-width: 599.98px) {
- html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
- }
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb[data-foot-bar] {
-  z-index: 36;
- }
- /* So does everything else that stands low on a page on a layer of its own under the foot's (the checker of 122,
-    2026-12-28): a chant's player, the shop's message field, the web of saints' Put back, and what says so of itself
-    (data-over-foot: the seller's two bars, on the website). The picture lay over them on these looks: on 2026 Christmas
-    there was holly where Play is, though a tap still found it. */
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) :is(.chant-dock, .shop-composer, .saint-web-putback, [data-over-foot]) {
-  z-index: 36;
- }
- /* And a thread opens with its last message clear of the picture: 4rem is the least room the field keeps under it. */
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .shop-thread-end {
-  scroll-margin-bottom: max(calc(env(safe-area-inset-bottom, 0px) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 16px), calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear) - 4rem));
- }
- /* Where no picture is drawn at the foot, a page keeps the bars' room alone (the page that sells Plus; see data-no-room). */
- html.is-native[data-look]:has([data-no-room]) .safe-pb:not([data-foot-bar]):has([data-no-room]) {
-  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
- }
- html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
- }
- /* The last thing on a council's page (data-in-frame). The frame under it keeps the foot's own room already, and the
-    pill lays no fade here, so this keeps what the pill still wants over that: its 82px and 12 of air, at least 12. With
-    the foot's room twice, the next canon's name was off the screen by the page's end, where the pull that opens it is
-    made (2026-12-28). */
- html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb-reader[data-in-frame] {
-  --pill-room: calc(var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 94px);
-  padding-bottom: clamp(12px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--pill-room) - var(--foot-up, 0px) - var(--foot-clear)), var(--pill-room));
- }
- html.is-native.has-text-pill[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb {
-  padding-bottom: max(calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + 68px), calc(var(--inset-bottom) + var(--foot-up, 0px) + var(--foot-clear)));
- }
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body > .min-h-screen:not(:has(.safe-pb)) {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--foot-up, 0px) + var(--foot-clear));
- }
-}
-
-/* A picture that stood whole on the tab bar stands on it still (2026-12-28). The bar grew that night, and took the lowest
-   berries of 2026 Christmas and half of Roses' pink rose. In the apps their pictures stand higher by what it took: the
-   line and the row were 57px until then. Their foot and a page's room go up by the same. No other look had anything whole
-   that the bar now cuts: their cones, sprigs and stones ran under it before, and Athos stands clear of it.
-   The garland hangs free, so nothing shows where the bar steps away. The roses run off their picture's
-   foot, so their stems go soft into its own paper there, and the cut is never a line. The website has no bar and stays. */
-@media (max-width: 599.98px) {
- html.is-native:is([data-look="christmas2026"], [data-look="rose"]) {
-  --foot-up: max(0px, calc(var(--tab-bar-h) - 57px));
- }
- html.is-native[data-look="christmas2026"] {
-  --room: var(--scene-christmas) center bottom var(--foot-up) / 100% auto no-repeat, #f8fafc;
- }
- html.is-native[data-look="rose"] {
-  --room: linear-gradient(to top, #ddd5c8 var(--foot-up), rgb(221 213 200 / 0.74) calc(var(--foot-up) + 12px), rgb(221 213 200 / 0.26) calc(var(--foot-up) + 28px), rgb(221 213 200 / 0) calc(var(--foot-up) + 40px)), var(--room-rose) center bottom var(--foot-up) / cover no-repeat;
- }
-}
-
-/* On a screen wider than a phone (from 600px: a small tablet upright, a
-   tablet on its side, the website on a computer) a look keeps its colours and
-   the sign at a chapter's head, and its picture at the foot stands down: the
-   pictures are drawn for a phone's width, and stretched they would be another
-   picture. Night sky's stars fill any screen. Until 2.0 it stood down from
-   768px, and between a phone and that (an iPad mini upright, 744px) every
-   look's picture grew past its foot and stood behind the words; found on 2026
-   Christmas's garland (2026-12-06). The room the foot gives a page ends at the
-   same width (above). */
-@media (min-width: 600px) {
- html[data-look]:not([data-look="nightsky"]) body::before,
- html[data-look] body::after {
-  display: none;
- }
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
-  background-image: linear-gradient(to bottom, transparent, var(--color-night) 127px);
- }
 }
 
 /* The cards and bands the app draws with a literal (the lm-* classes, as
@@ -15783,15 +15343,8 @@ html[data-look][data-reading-mode="parchment"] .community-head-shade {
  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, color-mix(in srgb, var(--color-night) 74%, transparent) 40%, color-mix(in srgb, var(--color-night) 90%, transparent) 70%, var(--color-night) 96%);
 }
 
-/* Each look: its picture, its foot, and the liturgical surfaces in its own ink
-   (lib/ui/__tests__/litPalette.test.ts). Its colors are in app/looks.css. */
-html[data-look="nightsky"] {
- --room:
-  linear-gradient(180deg, transparent 76%, #05070d 89%),
-  var(--sky-stars) center top / cover no-repeat,
-  radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%),
-  linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
-}
+/* Each look: the liturgical surfaces in its own ink (lib/ui/__tests__/litPalette.test.ts). Its colors and its sign are in
+   app/looks.css. */
 
 html[data-look="nightsky"] .lit-surface {
  --color-paper: #edf0f6;
@@ -15801,9 +15354,6 @@ html[data-look="nightsky"] .lit-surface {
 
 html[data-look="dawn"] {
  --ink-rubric: 244 170 180;
- --room: var(--room-dawn) center bottom / cover no-repeat;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="dawn"] .lit-surface {
@@ -15814,9 +15364,6 @@ html[data-look="dawn"] .lit-surface {
 
 html[data-look="incense"] {
  --ink-rubric: 255 160 150;
- --room: var(--scene-incense) center bottom / 100% auto no-repeat, #17141d;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="incense"] .lit-surface {
@@ -15825,22 +15372,8 @@ html[data-look="incense"] .lit-surface {
  --lit-line: rgb(241 238 247 / 0.4);
 }
 
-/* The Holy Mountain, reworked (2026-11-13, build 95 note 16). Its first
-   picture was a peak drawn over still water; the sea looks came out and the
-   mountain was to be reworked or go. Its colours stay as they were (his word
-   the same day: "all the colors are nice it's just the designs at the bottom
-   that dont look good"). Now, at the foot: the monastery of St Paul under
-   the mountain, from a wood engraving of 1887
-   (docs/licensing/THEME_PICTURES.md; made by scripts/theme-pictures.mjs
-   --engraved, on this ground). Behind the words there is only the ridge and
-   one soft light low behind it. The monastery's walls are the one lit
-   thing, so the foot is solid up to their top (152px): no word is drawn
-   across them, and in a reader the dock stands there. */
 html[data-look="athos"] {
  --ink-rubric: 255 165 150;
- --room: var(--scene-athos) center bottom / 100% auto no-repeat, #0e1420;
- --foot-solid: 152px;
- --foot-clear: 256px;
 }
 
 html[data-look="athos"] .lit-surface {
@@ -15849,21 +15382,8 @@ html[data-look="athos"] .lit-surface {
  --lit-line: rgb(237 241 248 / 0.4);
 }
 
-/* Forest and Jordan (2026-11-13, build 95 note 16). Their colours are as
-   they were, and only the foot changed. Forest: a bough of silver fir and its
-   cone at the foot's two corners, from a plate of Köhler's
-   Medizinal-Pflanzen, the way the Garden's flowers stand
-   (docs/licensing/THEME_PICTURES.md; scripts/theme-pictures.mjs --engraved).
-   Jordan: no picture, the page's own colour to the foot; a page's last lines
-   go quiet into it as they do under the dock. Desert, which stood between
-   them, came out of the looks the same day (his "all recs"); what it was is
-   kept in docs/1.9-build/kept/desert-look/, and a device that stored it
-   wears Roses (RETIRED_THEMES). */
 html[data-look="forest"] {
  --ink-rubric: 255 165 150;
- --room: var(--scene-forest) center bottom / 100% auto no-repeat, #0b1711;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 /* The season's look (2.0, lib/reader/christmas.ts): 2026 Christmas, through
@@ -15880,21 +15400,10 @@ html[data-look="forest"] {
    garland whole and across the foot, the ink a green that reads as green,
    Today's lead an evergreen night, and the tab bar's lit tab in red (below).
    Worn over Light, as Linen is, so every rule written for Light answers it.
-   No gold (noGold.test.ts), no rays, no sparkle.
-
-   The foot is taller than most looks' (as the Holy Mountain's is), so the
-   garland's berries stand clear of the tab bar: the picture is 194px on a
-   phone, and in the apps it stands higher by what the bar has grown (--foot-up,
-   above; scripts/scene-check.mjs). */
+   No gold (noGold.test.ts), no rays, no sparkle. The garland stands at the
+   end of a page, whole (app/pieces.css, .page-end). */
 html[data-look="christmas2026"] {
  --ink-rubric: 176 29 43;
- --room: var(--scene-christmas) center bottom / 100% auto no-repeat, #f8fafc;
- /* The garland stands 194px tall at a phone's 390, its leaves to 181px and dense to 166px: solid over
-    them, and its fade gone a little above their tips, so the page's words come clear just over the
-    holly (build 108 note 2, his word of 2026-12-06: "the fade on the bottom of the theme is a little
-    too high"; it was solid to 130px, the holly's tips half faded, and gone at 270px). */
- --foot-solid: 170px;
- --foot-clear: 220px;
 }
 
 html[data-look="christmas2026"] .lm-card {
@@ -15934,9 +15443,6 @@ html[data-look="forest"] .lit-surface {
 
 html[data-look="jordan"] {
  --ink-rubric: 150 40 32;
- --room: #e4efed;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="jordan"] .lm-card {
@@ -15951,9 +15457,6 @@ html[data-look="jordan"] .lit-surface {
 
 html[data-look="blush"] {
  --ink-rubric: 150 40 32;
- --room: var(--room-blush) center bottom / cover no-repeat;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="blush"] .lm-card {
@@ -15968,9 +15471,6 @@ html[data-look="blush"] .lit-surface {
 
 html[data-look="rose"] {
  --ink-rubric: 150 40 32;
- --room: var(--room-rose) center bottom / cover no-repeat;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="rose"] .lm-card {
@@ -15985,9 +15485,6 @@ html[data-look="rose"] .lit-surface {
 
 html[data-look="lavender"] {
  --ink-rubric: 150 40 32;
- --room: var(--room-lavender) center bottom / cover no-repeat;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="lavender"] .lm-card {
@@ -16002,9 +15499,6 @@ html[data-look="lavender"] .lit-surface {
 
 html[data-look="olive"] {
  --ink-rubric: 150 40 32;
- --room: var(--room-olive) center bottom / cover no-repeat;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="olive"] .lm-card {
@@ -16019,9 +15513,6 @@ html[data-look="olive"] .lit-surface {
 
 html[data-look="mosaic"] {
  --ink-rubric: 255 175 160;
- --room: var(--scene-mosaic) center bottom / 100% auto no-repeat, #0d1c40;
- --foot-solid: 146px;
- --foot-clear: 246px;
 }
 
 html[data-look="mosaic"] .lit-surface {
@@ -16034,9 +15525,6 @@ html[data-look="mosaic"] .lit-surface {
 
 html[data-look="stone"] {
  --ink-rubric: 150 40 32;
- --room: var(--scene-stone) center bottom / 100% auto no-repeat, #e3e0d9;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="stone"] .lm-card {
@@ -16051,9 +15539,6 @@ html[data-look="stone"] .lit-surface {
 
 html[data-look="damask"] {
  --ink-rubric: 255 175 155;
- --room: var(--scene-damask) center bottom / 100% auto no-repeat, #240b14;
- --foot-solid: 104px;
- --foot-clear: 240px;
 }
 
 html[data-look="damask"] .lit-surface {
@@ -16074,82 +15559,6 @@ html[data-look="linen"] .lit-surface {
  --lit-on-fast: #1f1b1a;
  --lit-muted: rgb(31 27 26 / 0.7);
  --lit-line: rgb(31 27 26 / 0.55);
-}
-
-/* Each look's own rules: what stands in the place of the short rule at a
-   chapter's head, and Linen's rule under a page's bar. */
-/* The star over the horizon, in the place of the short rule at a chapter's
-   head: the Nativity card's own star, halo and lit edge. It leaves with the
-   heading as the chapter scrolls, so no word ever lies over it. */
-html[data-look="nightsky"] .page-open-rule {
- width: min(300px, 88%);
- height: 64px;
- margin-top: 2px;
- background: var(--sky-horizon) center / 100% 100% no-repeat;
-}
-html[data-look="nightsky"][dir="rtl"] .page-open-rule {
- transform: scaleX(-1);
-}
-
-/* The flower's plate at the head of a chapter, in the place of the short rule
-   (docs/licensing/SHARE_FLOWERS.md), its white paper taken out. It leaves
-   with the heading as the chapter scrolls, so no word lies over it. */
-html[data-look="rose"] .page-open-rule {
- width: 100%;
- max-width: 348px;
- height: 132px;
- margin-top: 6px;
- background: var(--head-rose) center / contain no-repeat;
-}
-
-/* The flower's plate at the head of a chapter, in the place of the short rule
-   (docs/licensing/SHARE_FLOWERS.md), its white paper taken out. It leaves
-   with the heading as the chapter scrolls, so no word lies over it. */
-html[data-look="lavender"] .page-open-rule {
- width: 100%;
- max-width: 348px;
- height: 132px;
- margin-top: 6px;
- background: var(--head-lavender) center / contain no-repeat;
-}
-
-/* The flower's plate at the head of a chapter, in the place of the short rule
-   (docs/licensing/SHARE_FLOWERS.md), its white paper taken out. It leaves
-   with the heading as the chapter scrolls, so no word lies over it. */
-html[data-look="olive"] .page-open-rule {
- width: 100%;
- max-width: 348px;
- height: 132px;
- margin-top: 6px;
- background: var(--head-olive) center / contain no-repeat;
-}
-
-/* The rule at a chapter's head is a row of the same tesserae. */
-html[data-look="mosaic"] .page-open-rule {
- width: 112px;
- height: 10px;
- background: var(--rule-mosaic) center / 112px 10px no-repeat;
-}
-
-/* Linen's sign is its rule. Under a page's bar the hairline is a row of cross
-   stitches, and at a chapter's head the short rule is a stitched diamond. */
-html[data-look="linen"] .tab-topbar {
- border-bottom-color: transparent;
-}
-html[data-look="linen"] .tab-topbar::after {
- content: "";
- position: absolute;
- inset-inline: 0;
- bottom: -4px;
- height: 7px;
- pointer-events: none;
- background: var(--rule-linen) center / 8px 7px repeat-x;
-}
-html[data-look="linen"] .page-open-rule {
- width: 168px;
- height: 52px;
- margin-top: 14px;
- background: var(--head-linen) center / 168px 52px no-repeat;
 }
 
 /* A themed profile card's faint lines (the arbiter, 2026-11-11). The card is
@@ -16174,9 +15583,8 @@ html[data-look="linen"] .page-open-rule {
    components/settings/ReadingModeGallery.tsx, which Settings' Reading mode
    row opens: every palette, a shelf for each family, the free three first.
    A shelf is Settings' own picture row (.set-focus): it runs to the screen's
-   edges and is swept sideways, its first page under the family's name, and
-   on a computer it wraps. Each page is the Bible's page in its palette, as
-   in Settings, taller here so a look's sign at the foot is in it. */
+   edges and is swept sideways, its first look under the family's name, and
+   on a computer it wraps. Each is the look's own tile (app/pieces.css, .look). */
 .set-fam-head {
  display: flex;
  align-items: baseline;
@@ -16188,20 +15596,11 @@ html[data-look="linen"] .page-open-rule {
  padding-inline-end: 6px;
  font-size: 10px;
 }
-/* 28px above for the light of the page that is on, as Settings' row, and
-   drawn 14px higher so the pages stand where they stood (build 102 note 2). */
 .set-shelf {
- --mp-k: 0.62;
  display: flex;
- gap: 12px;
- margin-top: -14px;
- margin-inline: -16px;
- padding-block: 28px 4px;
- padding-inline: 22px 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
  scroll-snap-type: x proximity;
- scroll-padding-inline: 22px;
  scrollbar-width: none;
 }
 .set-shelf::-webkit-scrollbar {
@@ -16212,52 +15611,11 @@ html[data-look="linen"] .page-open-rule {
  flex: none;
  width: 10px;
 }
-.set-shelf > .set-mode {
- flex: none;
- scroll-snap-align: start;
-}
 @media (min-width: 768px) {
  .set-shelf {
   flex-wrap: wrap;
-  margin-inline: 0;
-  padding-inline: 6px 0;
   overflow: visible;
  }
-}
-.set-shelf .set-mode-page {
- height: calc(300px * var(--mp-k));
- border-radius: 12px;
-}
-.set-shelf .set-mode-canvas {
- height: 300px;
-}
-/* The page's last lines go quiet into its foot, as the real page's do. */
-.set-shelf .set-mode-page::before {
- content: "";
- position: absolute;
- inset-inline: 0;
- bottom: 0;
- z-index: 1;
- height: 46%;
- background: inherit;
- -webkit-mask-image: linear-gradient(to top, #000 34%, transparent);
- mask-image: linear-gradient(to top, #000 34%, transparent);
-}
-.set-shelf .set-mode-name {
- max-width: none;
- margin-top: 10px;
- font-size: 12px;
- /* On the page's own ground, not a panel's: the share that holds 4.5:1 on Light. */
- color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-.set-shelf .set-mode[aria-pressed="true"] .set-mode-name {
- color: var(--color-paper);
-}
-.set-shelf .set-mode-check {
- top: calc(300px * var(--mp-k) - 14px);
-}
-.set-shelf .set-mode-progress {
- font-size: 10px;
 }
 
 /* The row's head in Settings is the way here (LitPanel's Row with href):
@@ -16276,17 +15634,15 @@ a.set-lab.set-link {
 
 /* ── The reader's own shelf (build 93 note 4) ────────────────────────
    components/reader/ReadingModeChips.tsx, the Reading mode section of the
-   reader's own settings. Each mode is its small page, the taller one this
-   page of shelves draws, so a look's sign at the foot is in it, on ONE
-   shelf.
+   reader's own settings, on ONE shelf.
 
-   In the computer's popover nothing sweeps, so the shelf is four columns:
-   seven or eight pages, never one alone on a row. In the phone's sheet
-   ([data-touch]) it is swept sideways and runs to the sheet's edges (the
-   sheet pads its body by 1rem), with the next page cut off at the edge so a
-   reader sees there is more. */
+   In the computer's popover nothing sweeps and a tile has no room, so it is
+   Settings' swatches in four columns: seven or eight, never one alone on a
+   row. In the phone's sheet ([data-touch]) it is the looks' own tiles, swept
+   sideways to the sheet's edges (the sheet pads its body by 1rem), the next
+   one cut off at the edge so a reader sees there is more. */
 .reader-shelf {
- --mp-k: 0.3;
+ --set-w: 60px;
  display: grid;
  grid-template-columns: repeat(4, minmax(0, 1fr));
  justify-items: center;
@@ -16295,17 +15651,16 @@ a.set-lab.set-link {
  /* A name is measured against the shelf, so it keeps to its own column. */
  container-type: inline-size;
 }
-/* 28px above for the light of the page that is on, as Settings' row, drawn
-   14px higher so the pages stand where they stood; the head above with its
-   See all stays over it (ReadingModeChips, build 102 note 2). */
 .reader-shelf[data-touch] {
- --mp-k: 0.4;
+ --look-w: 106px;
+ --look-h: 172px;
+ --look-type: 14px;
  display: flex;
+ align-items: flex-start;
  container-type: normal;
  gap: 10px;
- margin-top: -14px;
  margin-inline: -1rem;
- padding-block: 28px 4px;
+ padding-block: 6px 4px;
  padding-inline: 1rem 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
@@ -16316,201 +15671,35 @@ a.set-lab.set-link {
 .reader-shelf[data-touch]::-webkit-scrollbar {
  display: none;
 }
-/* The room after the last page, so it can be swept clear of the edge. */
+/* The room after the last one, so it can be swept clear of the edge. */
 .reader-shelf[data-touch]::after {
  content: "";
  flex: none;
  width: calc(1rem - 10px);
 }
-.reader-shelf > .set-mode {
- flex: none;
- scroll-snap-align: start;
-}
-.reader-shelf .set-mode-page {
- height: calc(300px * var(--mp-k));
- border-radius: 9px;
-}
-.reader-shelf .set-mode-canvas {
- height: 300px;
-}
-/* The page's last lines go quiet into its foot, as the real page's do. */
-.reader-shelf .set-mode-page::before {
- content: "";
- position: absolute;
- inset-inline: 0;
- bottom: 0;
- z-index: 1;
- height: 46%;
- background: inherit;
- -webkit-mask-image: linear-gradient(to top, #000 34%, transparent);
- mask-image: linear-gradient(to top, #000 34%, transparent);
-}
-.reader-shelf .set-mode-check {
- top: calc(300px * var(--mp-k) - 14px);
-}
-/* A name stands on the sheet's own ground, not a Settings panel's: the share
-   that holds 4.5:1 there on Light, as on the reading modes' own page. It may
-   run a little past its page, into the gap, before it turns to a second
-   line: to its column's width where the shelf is columns, to a few pixels
-   short of its neighbour where it is swept. In the columns a word wider than
-   its column (a palette's name in Russian) turns inside itself, so no name
-   runs into the next or past the popover's edge. On the swept shelf a word
-   stays whole: there is room beside each page, and a rem at both ends. */
+/* A name may run to its column's width, and a word wider than that (a look's name in Russian) turns inside itself, so none
+   runs into the next or past the popover's edge. */
 .reader-shelf .set-mode-name {
  max-width: 60px;
  max-width: calc(25cqw - 2px);
  overflow-wrap: break-word;
- color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-.reader-shelf[data-touch] .set-mode-name {
- max-width: calc(168px * var(--mp-k) + 6px);
- overflow-wrap: normal;
-}
-.reader-shelf .set-mode[aria-pressed="true"] .set-mode-name {
- color: var(--color-paper);
-}
-.reader-modes .set-mode-goal-line {
- margin-top: 8px;
 }
 
-/* A look's small page: its ground, ink and accent are its look's own (it wears data-tile, app/looks.css), and behind
-   its words stands its own picture, set down by the tab bar's height at the
-   page's scale, since a small page has no bar. */
-.set-mode-page {
- background: var(--mp-back, var(--mp-ground));
-}
-.set-mode-page[data-palette="nightsky"] {
- --mp-back: var(--sky-stars) center top / cover no-repeat, radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%), linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
-}
-.set-mode-page[data-palette="nightsky"] .set-mode-rule {
- width: 132px;
- height: 28px;
- margin-block: 5px 6px;
- background: var(--sky-horizon) center / 100% 100% no-repeat;
- opacity: 1;
-}
-
-/* The Plus preview's window wearing Night sky (1.9,
-   components/billing/plusTry/TryReadingModes.tsx): what its small page has, at
-   the window's size. The sky stands behind the page and the star over the
-   horizon in the place of the short rule at the chapter's head, as on a
-   reader's own screen. The window's glow from above is put out, since the
-   look's light is its own. lib/premium/__tests__/plusTry.test.ts holds the
-   sky to the small page's, layer for layer. */
+/* The Plus preview's window wearing a look (components/billing/plusTry/TryReadingModes.tsx): its colors and the mark under
+   the chapter's name are the look's own ([data-tile], app/looks.css), and Night sky has its stars behind the page, as on a
+   reader's own screen. */
 [data-try-look="nightsky"] > .plus-try-window {
- background: var(--sky-stars) center top / cover no-repeat, radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%), linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
+ background: var(--room);
 }
 [data-try-look="nightsky"] > .plus-try-window > .plus-try-glow {
  display: none;
 }
-[data-try-look="nightsky"] .try-page-rule {
- width: min(300px, 88%);
- height: 64px;
- margin-top: 2px;
- background: var(--sky-horizon) center / 100% 100% no-repeat;
-}
-[dir="rtl"] [data-try-look="nightsky"] .try-page-rule {
- transform: scaleX(-1);
-}
-/* The small pages under that window: Settings' own row, at the scale it
-   keeps for six, on a screen of any width (the row's wide-screen scale is
-   for Settings' own column). */
-.set-modes.plus-try-modes {
- --mp-k: 0.2857;
- justify-content: space-between;
- gap: 0;
-}
-/* Their names stand on the sheet's own ground, not a Settings panel's: the
-   share that holds 4.5:1 there on Light (60 was 3.73:1, measured on the
-   export), as on the reading modes' own page. */
-.set-modes.plus-try-modes .set-mode-name {
- color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-.set-modes.plus-try-modes .set-mode[aria-pressed="true"] .set-mode-name {
- color: var(--color-paper);
-}
-.set-mode-page[data-palette="dawn"] {
- --mp-back: var(--room-dawn) center bottom / cover no-repeat;
-}
-.set-mode-page[data-palette="incense"] {
- --mp-back: var(--scene-incense) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="athos"] {
- --mp-back: var(--scene-athos) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="forest"] {
- --mp-back: var(--scene-forest) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="christmas2026"] {
- --mp-sheen: 0.5;
- --mp-back: var(--scene-christmas) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="jordan"] {
- --mp-sheen: 0.5;
- --mp-back: var(--mp-ground);
-}
-.set-mode-page[data-palette="blush"] {
- --mp-sheen: 0.5;
- --mp-back: var(--room-blush) center bottom / cover no-repeat;
-}
-.set-mode-page[data-palette="rose"] {
- --mp-sheen: 0.5;
- --mp-back: var(--room-rose) center bottom / cover no-repeat;
-}
-.set-mode-page[data-palette="rose"] .set-mode-rule {
- width: 100%;
- height: 56px;
- margin-block: 4px 2px;
- background: var(--head-rose) center / contain no-repeat;
- opacity: 1;
-}
-.set-mode-page[data-palette="lavender"] {
- --mp-sheen: 0.5;
- --mp-back: var(--room-lavender) center bottom / cover no-repeat;
-}
-.set-mode-page[data-palette="lavender"] .set-mode-rule {
- width: 100%;
- height: 56px;
- margin-block: 4px 2px;
- background: var(--head-lavender) center / contain no-repeat;
- opacity: 1;
-}
-.set-mode-page[data-palette="olive"] {
- --mp-sheen: 0.5;
- --mp-back: var(--room-olive) center bottom / cover no-repeat;
-}
-.set-mode-page[data-palette="olive"] .set-mode-rule {
- width: 100%;
- height: 56px;
- margin-block: 4px 2px;
- background: var(--head-olive) center / contain no-repeat;
- opacity: 1;
-}
-.set-mode-page[data-palette="mosaic"] {
- --mp-back: var(--scene-mosaic) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="stone"] {
- --mp-sheen: 0.5;
- --mp-back: var(--scene-stone) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="damask"] {
- --mp-back: var(--scene-damask) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
-}
-.set-mode-page[data-palette="linen"] {
- --mp-sheen: 0.5;
-}
-.set-mode-page[data-palette="mosaic"] .set-mode-rule {
- width: 50px;
- height: 4.5px;
- background: var(--rule-mosaic) center / 100% 100% no-repeat;
- opacity: 1;
-}
-.set-mode-page[data-palette="linen"] .set-mode-rule {
- width: 76px;
- height: 23.5px;
- margin-block: 7px 6px;
- background: var(--head-linen) center / 100% 100% no-repeat;
- opacity: 1;
+/* The swatches under it: four across, whatever the phone's width. */
+.plus-try-modes {
+ --set-w: calc((100% - 36px) / 4);
+ display: flex;
+ gap: 12px;
+ margin-top: 14px;
 }
 
 /* ----------------------------------------------------------------------

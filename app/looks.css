@@ -26,6 +26,8 @@ html[data-reading-mode="parchment"] .dark-island,
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Light */
@@ -36,6 +38,8 @@ html[data-reading-mode="parchment"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* True black */
@@ -46,6 +50,8 @@ html[data-reading-mode="black"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Candlelight */
@@ -56,6 +62,8 @@ html[data-reading-mode="candlelight"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Monastery */
@@ -66,6 +74,8 @@ html[data-reading-mode="monastery"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Councils */
@@ -76,6 +86,8 @@ html[data-reading-mode="councils"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Cappadocian */
@@ -86,6 +98,8 @@ html[data-reading-mode="cappadocian"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Night sky */
@@ -96,6 +110,8 @@ html[data-look="nightsky"],
  --sign: url("/themes/nightsky-horizon.svg") center / 150% auto no-repeat;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: url("/themes/nightsky-horizon.svg") center / 100% 100% no-repeat;
+ --mark-w: min(300px, 88%); --mark-h: 64px; --mark-gap: 2px; --mark-paper: transparent;
 }
 
 /* Dawn */
@@ -106,6 +122,8 @@ html[data-look="dawn"],
  --sign: linear-gradient(to top, #fbe6d8 0%, #efcfc6 14%, #b79bb4 34%, #655a8c 56%, rgb(37 35 82 / 0.6) 76%, transparent 100%);
  --end: linear-gradient(to top, #fbe6d8 0%, #efcfc6 14%, #b79bb4 34%, #655a8c 56%, rgb(37 35 82 / 0.6) 76%, transparent 100%);
  --end-h: 220px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Incense */
@@ -116,6 +134,8 @@ html[data-look="incense"],
  --sign: url("/themes/incense.svg") calc(50% - 28px) bottom / auto 150% no-repeat;
  --end: url("/themes/incense.svg") calc(50% - 54px) bottom / auto 200px no-repeat;
  --end-h: 200px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Holy Mountain */
@@ -124,8 +144,10 @@ html[data-look="athos"],
  --page: #0e1420; --card: #1a2130; --fill: #272f3e; --line: #333b4b; --ink: #edf1f8; --quiet: #a5aebe; --accent: #edf1f8; --on: #0e1420; --red: #f36e63; --green: #5fc08c;
  --shade: #0a0e16; --scrim: rgb(0 0 0 / 0.6); --print: block; --file: hidden;
  --sign: url("/themes/athos.webp") 50% 64% / auto 175% no-repeat;
- --end: url("/themes/athos.webp") 50% 66% / 100% auto no-repeat;
- --end-h: 220px; --end-gap: 0px; --end-melt: radial-gradient(ellipse 58% 52% at 50% 50%, #000 34%, rgb(0 0 0 / 0.55) 62%, transparent 100%); --end-paper: transparent; --end-blend: normal;
+ --end: url("/themes/athos.webp") 50% 66% / min(100%, 560px) auto no-repeat;
+ --end-h: 220px; --end-gap: 0px; --end-melt: radial-gradient(ellipse 50% 52% at 50% 50%, #000 34%, rgb(0 0 0 / 0.55) 62%, transparent 100%) center / min(116%, 560px) 100% no-repeat; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Forest */
@@ -136,6 +158,8 @@ html[data-look="forest"],
  --sign: url("/themes/forest-cone.webp") center / auto 94% no-repeat;
  --end: url("/themes/forest-cone.webp") center / auto 100% no-repeat;
  --end-h: 150px; --end-gap: 32px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Mosaic */
@@ -144,8 +168,10 @@ html[data-look="mosaic"],
  --page: #0d1c40; --card: #182a54; --fill: #253965; --line: #314674; --ink: #eef3fd; --quiet: #b5bdce; --accent: #eef3fd; --on: #0d1c40; --red: #ff7f73; --green: #6fd09b;
  --shade: #09142d; --scrim: rgb(0 0 0 / 0.6); --print: block; --file: hidden;
  --sign: url("/themes/mosaic.svg") center bottom / 150px auto no-repeat;
- --end: url("/themes/mosaic.svg") center bottom / 100% auto no-repeat;
- --end-h: 39vw; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --end: url("/themes/mosaic.svg") center bottom / min(100%, 480px) auto repeat-x;
+ --end-h: min(39vw, 187px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: url("/themes/mosaic-rule.svg") center / 112px 10px no-repeat;
+ --mark-w: 112px; --mark-h: 10px; --mark-gap: 20px; --mark-paper: transparent;
 }
 
 /* Damask */
@@ -154,8 +180,10 @@ html[data-look="damask"],
  --page: #240b14; --card: #351721; --fill: #45242f; --line: #52313b; --ink: #f9eef1; --quiet: #bda7ad; --accent: #f9eef1; --on: #240b14; --red: #f26d62; --green: #5ebf8b;
  --shade: #19080e; --scrim: rgb(0 0 0 / 0.6); --print: block; --file: hidden;
  --sign: url("/themes/damask.svg") center bottom / 200px auto no-repeat;
- --end: url("/themes/damask.svg") center bottom / 100% auto no-repeat;
- --end-h: 64vw; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --end: url("/themes/damask.svg") center bottom / min(100%, 480px) auto repeat-x;
+ --end-h: min(64vw, 307px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* 2026 Christmas */
@@ -164,8 +192,10 @@ html[data-look="christmas2026"],
  --page: #f1f4f6; --card: #ffffff; --fill: #dae7de; --line: #cad7cf; --ink: #143a26; --quiet: #4e6457; --accent: #ad1b29; --on: #ffffff; --red: #b22c2e; --green: #216c42;
  --shade: #143a26; --scrim: rgb(0 0 0 / 0.4); --print: block; --file: hidden;
  --sign: url("/themes/christmas-2026.webp") center bottom / 104% auto no-repeat;
- --end: url("/themes/christmas-2026.webp") center bottom / 100% auto no-repeat;
- --end-h: 50vw; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --end: url("/themes/christmas-2026.webp") center bottom / min(100%, 480px) auto repeat-x;
+ --end-h: min(50vw, 240px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Jordan */
@@ -176,6 +206,8 @@ html[data-look="jordan"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Blush */
@@ -186,6 +218,8 @@ html[data-look="blush"],
  --sign: none;
  --end: none;
  --end-h: 0px; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Roses */
@@ -196,6 +230,8 @@ html[data-look="rose"],
  --sign: url("/share/flowers/rose-centifolia.webp") calc(50% - 25px) center / auto 92% no-repeat, url("/share/flowers/rose-regalis.webp") calc(50% + 25px) center / auto 92% no-repeat;
  --end: url("/share/flowers/rose-centifolia.webp") calc(50% - 56px) center / auto 100% no-repeat, url("/share/flowers/rose-regalis.webp") calc(50% + 56px) center / auto 100% no-repeat;
  --end-h: 140px; --end-gap: 32px; --end-melt: none; --end-paper: var(--page); --end-blend: multiply;
+ --mark: url("/share/flowers/rose-centifolia.webp") calc(50% - 56px) center / auto 100% no-repeat, url("/share/flowers/rose-regalis.webp") calc(50% + 56px) center / auto 100% no-repeat;
+ --mark-w: min(348px, 100%); --mark-h: 132px; --mark-gap: 6px; --mark-paper: var(--page);
 }
 
 /* Lavender */
@@ -206,6 +242,8 @@ html[data-look="lavender"],
  --sign: url("/share/flowers/lavender.webp") center / auto 96% no-repeat;
  --end: url("/share/flowers/lavender.webp") center / auto 100% no-repeat;
  --end-h: 168px; --end-gap: 32px; --end-melt: none; --end-paper: var(--page); --end-blend: multiply;
+ --mark: url("/share/flowers/lavender.webp") center / auto 100% no-repeat;
+ --mark-w: min(348px, 100%); --mark-h: 132px; --mark-gap: 6px; --mark-paper: var(--page);
 }
 
 /* Olive */
@@ -216,6 +254,8 @@ html[data-look="olive"],
  --sign: url("/share/flowers/olive.webp") center / auto 92% no-repeat;
  --end: url("/share/flowers/olive.webp") center / auto 100% no-repeat;
  --end-h: 140px; --end-gap: 32px; --end-melt: none; --end-paper: var(--page); --end-blend: multiply;
+ --mark: url("/share/flowers/olive.webp") center / auto 100% no-repeat;
+ --mark-w: min(348px, 100%); --mark-h: 132px; --mark-gap: 6px; --mark-paper: var(--page);
 }
 
 /* Stone */
@@ -224,8 +264,10 @@ html[data-look="stone"],
  --page: #e6e3dc; --card: #f3f1ee; --fill: #d8d4cb; --line: #c9c5bb; --ink: #25231f; --quiet: #5e5440; --accent: #25231f; --on: #f3f1ee; --red: #a51e24; --green: #136239;
  --shade: #25231f; --scrim: rgb(0 0 0 / 0.4); --print: block; --file: hidden;
  --sign: url("/themes/stone.svg") center bottom / 190px auto no-repeat;
- --end: url("/themes/stone.svg") center bottom / 100% auto no-repeat;
- --end-h: 52vw; --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --end: url("/themes/stone.svg") center bottom / min(100%, 480px) auto repeat-x;
+ --end-h: min(52vw, 250px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: none;
+ --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Linen */
@@ -236,4 +278,6 @@ html[data-look="linen"],
  --sign: url("/themes/linen-head.svg") center / auto 62% no-repeat;
  --end: url("/themes/linen-head.svg") center / auto 52px no-repeat;
  --end-h: 52px; --end-gap: 32px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: url("/themes/linen-head.svg") center / 168px 52px no-repeat;
+ --mark-w: 168px; --mark-h: 52px; --mark-gap: 14px; --mark-paper: transparent;
 }

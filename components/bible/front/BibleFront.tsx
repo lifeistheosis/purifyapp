@@ -8,6 +8,7 @@ import { SavedBookMark } from "@/components/bible/SavedBookMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SearchDoor } from "@/components/search/SearchField";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Print } from "@/components/ui/Print";
 import { ART } from "@/lib/art/art";
 import {
   NAMED_PASSAGES,
@@ -64,9 +65,10 @@ function Picture() {
   const art = ART.bible;
   return (
     <div aria-hidden className="bf-pic">
+      <Print src={art.webp} avif={art.avif} at="var(--at)" />
       <picture>
         <source type="image/avif" srcSet={art.avif} />
-        <img src={art.webp} alt="" width={art.width} height={art.height} fetchPriority="high" decoding="async" />
+        <img src={art.webp} alt="" width={art.width} height={art.height} fetchPriority="high" decoding="async" className="printed" />
       </picture>
     </div>
   );

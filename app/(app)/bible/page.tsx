@@ -17,6 +17,7 @@ export default function BiblePage() {
       <div className="pf bf bg-night" data-sans-headings="">
         <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
         <BibleFront />
+        <span aria-hidden className="page-end" />
       </div>
     </>
   );

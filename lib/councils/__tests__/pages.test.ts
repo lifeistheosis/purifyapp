@@ -216,7 +216,7 @@ describe("a council's books in the reading room", () => {
     // the page's last block keeps the reader's room (safe-pb-reader), as a Bible chapter's end does.
     const page = code(DOCUMENT);
     const foot = page.slice(page.indexOf('<footer id="source"'), page.indexOf("</footer>"));
-    expect(foot).toMatch(/<p data-in-frame="" className="mt-6 pb-12 md:pb-16 safe-pb-reader">\s*<Link\s+href=\{`\/councils\/\$\{c\.slug\}`\}/);
+    expect(foot).toMatch(/<p className="mt-6 pb-12 md:pb-16 safe-pb-reader">\s*<Link\s+href=\{`\/councils\/\$\{c\.slug\}`\}/);
     expect(foot).toMatch(/className="tap-press inline-flex min-h-11 items-center[^"]*rounded-pill[^"]*"/);
   });
 });

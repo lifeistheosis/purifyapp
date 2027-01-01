@@ -24,7 +24,7 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
  *
  * It moves like every pop-up card (lib/ui/useDraggableSheet): a bottom sheet
  * on a phone and a centred card above `md`, either way following the finger,
- * closing on a flick down, with the backdrop dimming and blurring in step.
+ * closing on a flick down, with the backdrop dimming in step.
  * While `pending` it cannot be dismissed: a drag springs back.
  *
  * Its two buttons are 44 to the touch (`min-h-11`). They stood at 39 until
@@ -50,8 +50,8 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
  * palette gets its own night.
  *
  * Solid: nothing of the page shows through. The surface under the gradient
- * was `bg-night-soft/95` until 2026-11-11. On a phone the backdrop's blur
- * stops at the card's top (lib/ui/useDraggableSheet.ts), so what stood under
+ * was `bg-night-soft/95` until 2026-11-11. Nothing is
+ * blurred behind a sheet (lib/ui/useDraggableSheet.ts), so what stood under
  * the card was the page itself, sharp, and its largest words showed through
  * the question at about 4 levels in 255, on every palette.
  */
@@ -143,7 +143,7 @@ export function ConfirmDialog({
       className="fixed inset-0 z-[80] flex items-end justify-center md:items-center md:px-4"
     >
       {/* Backdrop: parchment-night wash with the same vignette feel as
-          /calendar pages. Its opacity and blur follow the card. */}
+          /calendar pages. Its opacity follows the card. */}
       <button
         ref={scrimRef}
         type="button"

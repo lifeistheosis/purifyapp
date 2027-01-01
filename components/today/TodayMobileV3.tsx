@@ -147,6 +147,7 @@ export function TodayMobileV3() {
               word down. It renders nothing otherwise (lib/widget/tip.ts). */}
           <WidgetTipCard className="mt-6" />
         </div>
+        <span aria-hidden className="page-end" />
       </div>
     </UpgradeModalProvider>
   );

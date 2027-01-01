@@ -103,7 +103,7 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
 
   return (
     <section ref={screen} id={FIRST_ID} className="tf" data-app={app || undefined} data-part={(feast?.picture ? "feast" : ruleId) ?? undefined} data-sans-headings="" suppressHydrationWarning>
-      <div className="tf-stage dark-island">
+      <div className="tf-stage">
         <Picture picture={shown} rtl={getLocale(locale).dir === "rtl"} hold={picture} />
         <div className="tf-words">
           <div className="tf-in">
@@ -194,10 +194,14 @@ function Dot() {
 function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: boolean; hold: RefObject<HTMLDivElement | null> }) {
   const wide = useRef<HTMLSourceElement>(null);
   const img = useRef<HTMLImageElement>(null);
+  const print = useRef<HTMLSpanElement>(null);
   useIsoLayoutEffect(() => {
     const el = img.current;
     if (!picture || !el) return;
     const across = (rtl ? picture.wideRtl : picture.wide) ?? picture.wide ?? null;
+    const sheet = (src: string) => `url("${src}") ${picture.focus ?? "50% 30%"} / cover no-repeat`;
+    print.current?.style.setProperty("--sheet", sheet(picture.src));
+    print.current?.style.setProperty("--sheet-wide", sheet(across ?? picture.src));
     if ((wide.current?.getAttribute("srcset") ?? null) !== across) {
       if (across) wide.current?.setAttribute("srcset", across);
       else wide.current?.removeAttribute("srcset");
@@ -213,9 +217,10 @@ function Picture({ picture, rtl, hold }: { picture: FirstPicture | null; rtl: bo
   }, [picture, rtl]);
   return (
     <div ref={hold} className="tf-pic">
+      <span ref={print} aria-hidden data-f="print" className="print" suppressHydrationWarning />
       <picture>
         <source ref={wide} media="(min-width: 768px)" data-f="wide" suppressHydrationWarning />
-        <img ref={img} alt="" data-f="picture" decoding="async" fetchPriority="high" suppressHydrationWarning />
+        <img ref={img} alt="" className="printed" data-f="picture" decoding="async" fetchPriority="high" suppressHydrationWarning />
       </picture>
     </div>
   );

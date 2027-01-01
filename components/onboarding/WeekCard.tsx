@@ -14,6 +14,7 @@ import { useEffect, useState, type CSSProperties, type Ref } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
+import { Print } from "@/components/ui/Print";
 import { cn } from "@/lib/cn";
 import { longestWord } from "@/lib/onboarding/longestWord";
 import { WEEK_LENGTH } from "@/lib/onboarding/week";
@@ -63,10 +64,13 @@ export function WeekCard({
   useEffect(() => {
     if (done !== null) filled.add(done);
   }, [done]);
+  // Our own drawing is printed in the look's two colors; an icon stands as it is, in every look.
+  const drawn = /^\/(art|today\/(morning|evening))/.test(picture.src);
   const face = (
     <>
+      {drawn ? <Print src={picture.src} at={picture.at} /> : null}
       {/* eslint-disable-next-line @next/next/no-img-element -- the app carries it, at the size it is drawn */}
-      <img src={picture.src} alt="" decoding="async" style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at, "--rtl-at": picture.rtl?.at, "--rtl-fade": picture.rtl?.fade } as CSSProperties} />
+      <img src={picture.src} alt="" decoding="async" className={drawn ? "printed" : undefined} style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at, "--rtl-at": picture.rtl?.at, "--rtl-fade": picture.rtl?.fade } as CSSProperties} />
       <span className="week-card-words">
         {eyebrow ? <span className="week-card-line">{eyebrow}</span> : null}
         <span className="week-card-title" style={{ "--longest": longestWord(title) } as CSSProperties}>{title}</span>
@@ -87,7 +91,9 @@ export function WeekCard({
       </span>
     </>
   );
-  const dress = { "data-state": state, "data-wide": picture.wide ? "" : undefined, "data-moving": state === "close" && fills ? "" : undefined };
+  // What the print beside the picture needs of it: how wide it may stand on a wide card.
+  const frame = { "--whole": picture.whole } as CSSProperties;
+  const dress = { style: frame, "data-state": state, "data-wide": picture.wide ? "" : undefined, "data-moving": state === "close" && fills ? "" : undefined };
   return (
     <div ref={ref} className={cn("relative", className)} {...marksOn}>
       {href ? (

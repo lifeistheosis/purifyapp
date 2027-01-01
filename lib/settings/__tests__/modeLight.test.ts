@@ -14,12 +14,14 @@
 // what the light would be with nothing cutting it are the same to the pixel.
 //
 // What this holds:
-//   - each of the three gives the lift and the light their room above;
-//   - each is drawn higher by what it gained, so its pages stand where they
+//   - Settings' row gives the lift and the light their room above;
+//   - it is drawn higher by what it gained, so its swatches stand where they
 //     stood (the offsets build 102 had);
-//   - what stands above each is still a finger's: Settings' row head and the
-//     reader's See all are drawn over the row that now reaches under them, and
-//     above the Reading mode page's shelves there is nothing to tap.
+//   - what stands above it is still a finger's: the row's head is drawn over the
+//     row that now reaches under it;
+//   - the other two rows, the Reading mode page's shelves and the reader's shelf,
+//     draw a look as its tile (app/pieces.css, .look), which says it is on by its
+//     name's own ground: no light and no lift, so nothing is there to be cut.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -50,7 +52,7 @@ const px = (v: string | undefined) => {
 const top = (d: Record<string, string>) => px((d["padding-block"] ?? "").split(/\s+/)[0]);
 
 // The light of the page that is on, read from its own rule.
-const ON = decls('.set-mode[aria-pressed="true"] .set-mode-page');
+const ON = decls('.set-mode[aria-pressed="true"] .set-mode-swatch');
 const LIFT = -px(ON.translate.split(/\s+/)[1]);
 const LIGHT = (() => {
   const white = ON["box-shadow"].split(/,(?![^(]*\))/).find((s) => /rgb\(255 255 255/.test(s));
@@ -68,22 +70,24 @@ describe("the light of the reading mode that is on is never cut by its row (buil
     expect(LIGHT).toBe(22);
   });
 
-  it("each row swept sideways gives the lift and the light their room above", () => {
-    for (const selector of [".set-mode-row", ".set-shelf", ".reader-shelf[data-touch]"]) {
-      const row = decls(selector);
-      expect(row["overflow-x"], `${selector} is swept, so it cuts what reaches past it`).toBe("auto");
-      expect(top(row), `${selector}: room above for a ${LIFT}px lift and a ${LIGHT}px light`).toBeGreaterThanOrEqual(ROOM);
-    }
+  it("the row that is swept with a light in it gives the lift and the light their room above", () => {
+    const row = decls(".set-mode-row");
+    expect(row["overflow-x"], "it is swept, so it cuts what reaches past it").toBe("auto");
+    expect(top(row), `room above for a ${LIFT}px lift and a ${LIGHT}px light`).toBeGreaterThanOrEqual(ROOM);
   });
 
-  it("each is drawn higher by what it gained, so the pages stand where they stood", () => {
-    // The Reading mode page's shelves and the reader's: 14px above the pages in build 102.
-    for (const selector of [".set-shelf", ".reader-shelf[data-touch]"]) {
-      const row = decls(selector);
-      expect(px(row["margin-top"]) + top(row), selector).toBe(14);
+  it("a look's tile has no light and no lift, on the two rows that are swept without that room", () => {
+    const pieces = read("app/pieces.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, head, body] of pieces.matchAll(/^([^{}]*\.look\b[^{}]*)\{([^}]*)\}/gm)) {
+      expect(body, head).not.toMatch(/translate:/);
+      for (const [, shadow] of body.matchAll(/box-shadow: ([^;]*);/g)) expect(shadow, head).toMatch(/^inset /);
     }
-    // Settings' row: 16px above, under a head whose own margin is -6px. The two meet as one margin,
-    // the deeper of the two, so the pages stood 10px below the head's box and stand there still.
+    for (const selector of [".set-shelf", ".reader-shelf[data-touch]"]) expect(decls(selector)["overflow-x"], selector).toBe("auto");
+  });
+
+  it("is drawn higher by what it gained, so the swatches stand where they stood", () => {
+    // 16px above, under a head whose own margin is -6px. The two meet as one margin, the deeper of the
+    // two, so the row stood 10px below the head's box and stands there still.
     const head = decls("a.set-lab.set-link");
     const below = px(head.margin.split(/\s+/)[2] ?? head.margin.split(/\s+/)[0]);
     expect(below).toBe(-6);

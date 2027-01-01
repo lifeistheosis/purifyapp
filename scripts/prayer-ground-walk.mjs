@@ -21,11 +21,7 @@
 //            back. A word crosses the light as the page scrolls, so the
 //            light is held at its fullest behind every word: the pool and
 //            the breath, or a fast's colour, as they are at their centre,
-//            over the whole screen. A look's foot is its own matter: a line
-//            passing through it is on its way out, one that rests in its
-//            first quarter at the page's end is held, and the walk says how
-//            far in the last line rests (scripts/lib/pixel-audit.mjs;
-//            scripts/scene-check.mjs holds the picture alone).
+//            over the whole screen.
 //   GROUND   mid-prayer, with the words taken out: on a plain palette the
 //            screen's edges are the palette's own colour (black on True
 //            black), paper has no shade on it, and on a look the page is
@@ -62,7 +58,6 @@ import fs from "node:fs";
 import sharp from "sharp";
 
 import { READING_THEMES, themeAttributes } from "../lib/reader/readingModes.ts";
-import { lookFoot } from "./lib/look-foot.mjs";
 import { audit } from "./lib/pixel-audit.mjs";
 import { go } from "./lib/shell-server.mjs";
 import { openPhone } from "./mock-check.mjs";
@@ -105,18 +100,6 @@ const THEMES = READING_THEMES.map((theme) => {
   const kind = look ? "look" : mode === "parchment" ? "paper" : "pool";
   return { id: theme.id, label: theme.label, mode: mode ?? null, look: look ?? null, kind };
 }).filter((theme) => !ONLY || ONLY.includes(theme.label));
-
-const SHEET = fs.readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-/**
- * A look's foot, as two shares of the screen (scripts/lib/pixel-audit.mjs says why two): where it
- * begins (--foot-clear from the screen's foot) and where it is a quarter drawn (half way up its
- * fade, the line scripts/scene-check.mjs holds the picture to; scripts/lib/look-foot.mjs). Null for a look with no foot.
- */
-function footOf(look) {
-  if (!look) return null;
-  const foot = lookFoot(SHEET, look);
-  return foot ? { begins: (H - foot.begins) / H, quarter: (H - foot.quarter) / H } : null;
-}
 
 let failed = 0;
 const say = (ok, what, detail = "") => {
@@ -198,8 +181,8 @@ async function fullest(page) {
   return held;
 }
 
-/** The places down the page the walk measures, and the band of each the audit reads (from under the top bar to the bars or a look's foot). */
-async function places(page, look) {
+/** The places down the page the walk measures, and the band of each the audit reads (from under the top bar to the bars). */
+async function places(page) {
   const f = await page.evaluate(() => {
     const top = [...document.querySelectorAll("[class*='sticky']")].map((el) => el.getBoundingClientRect()).filter((r) => r.top <= 0 && r.width > 300 && r.height < 120);
     const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
@@ -213,14 +196,10 @@ async function places(page, look) {
       lines: lines.length,
     };
   });
-  const foot = footOf(look);
-  // While the page can still rise, a line is held above where the foot begins; at its end, down to the foot's quarter.
-  const bandFoot = Math.min(f.barTop, foot ? H * foot.begins : Infinity);
-  const restFoot = Math.min(f.barTop, foot ? H * foot.quarter : Infinity);
   const stops = [];
   for (let y = 0; y < f.max; y += STEP) stops.push(y);
   stops.push(Math.max(0, f.max));
-  return { ...f, stops, bandTop: f.bandTop, bandFoot, restFoot, foot };
+  return { ...f, stops };
 }
 
 /** One page on one palette, head to end: every word against its pixels, and whether the places measured cover the page. */
@@ -228,7 +207,7 @@ async function walkWords(page, theme) {
   await page.evaluate(() => scrollTo(0, 0));
   await wear(page, theme);
   const held = await fullest(page);
-  const plan = await places(page, theme.look);
+  const plan = await places(page);
   let words = 0;
   // The lowest of the small type (held to 4.5:1) and of the large (a prayer's name; held to 3:1).
   const lowest = { ratio: Infinity, text: "" };
@@ -241,7 +220,7 @@ async function walkWords(page, theme) {
     await page.evaluate((to) => scrollTo(0, to), y);
     await page.waitForTimeout(520);
     const at = await page.evaluate(() => scrollY);
-    const px = await audit(page, { footShare: plan.foot?.quarter ?? null, fadeShare: plan.foot?.begins ?? null });
+    const px = await audit(page);
     words += px.words;
     if (px.small.ratio < lowest.ratio) Object.assign(lowest, { ratio: px.small.ratio, text: String(px.small.text).slice(0, 28) });
     if (px.large.ratio < names.ratio) Object.assign(names, { ratio: px.large.ratio, text: String(px.large.text).slice(0, 28) });
@@ -251,13 +230,11 @@ async function walkWords(page, theme) {
     }
     if (plan.first !== null) {
       if (at + plan.bandTop > covered + 1 && gap === null) gap = [Math.round(covered), Math.round(at + plan.bandTop)];
-      covered = Math.max(covered, at + (at >= plan.max - 1 ? plan.restFoot : plan.bandFoot));
+      covered = Math.max(covered, at + plan.barTop);
     }
   }
   const whole = plan.first !== null && gap === null && covered >= plan.last - 1;
-  // How the page's last line rests on a look: clear of the foot, or how far into its first quarter.
-  const rests = plan.foot && plan.last !== null ? Math.round(plan.last - plan.max - H * plan.foot.begins) : null;
-  return { words, lowest, names, short: [...short.entries()].sort((a, b) => a[1] - b[1]), held, whole, gap, plan, covered, rests };
+  return { words, lowest, names, short: [...short.entries()].sort((a, b) => a[1] - b[1]), held, whole, gap, plan, covered };
 }
 
 /** The screen with its words, lines and pictures taken out: only the ground. */
@@ -326,8 +303,7 @@ const light = (held) => (held.length === 2 ? "the pool and the breath" : (held[0
 const told = (r) =>
   `${String(r.words).padStart(5)} words at ${r.plan.stops.length} places, lowest ${r.lowest.ratio.toFixed(2)}:1 ("${r.lowest.text}")` +
   (Number.isFinite(r.names.ratio) ? `, a prayer's name ${r.names.ratio.toFixed(2)}:1` : "") +
-  (r.held.length ? `, held to ${light(r.held)} at the fullest` : "") +
-  (r.rests !== null && r.rests > 0 ? `; the last line rests ${r.rests}px into the foot` : "");
+  (r.held.length ? `, held to ${light(r.held)} at the fullest` : "");
 
 // WORDS: every page, every palette, head to end.
 if (PARTS.includes("words")) {
@@ -340,7 +316,7 @@ if (PARTS.includes("words")) {
       const where = r.whole ? "" : r.gap ? `; NOT WALKED WHOLE: nothing measured between ${r.gap[0]} and ${r.gap[1]} of the page` : `; NOT WALKED WHOLE: measured to ${Math.round(r.covered)}, the last line ends at ${Math.round(r.plan.last ?? 0)}`;
       const under = r.short.slice(0, 4).map(([t, ratio]) => `"${t}" ${ratio.toFixed(2)}`).join("; ");
       say(r.short.length === 0 && r.whole && r.words > 0, `${theme.label.padEnd(14)} ${told(r)}`, `${under}${where}`.replace(/^; /, ""));
-      tally.push({ page: name, label: theme.label, lowest: r.lowest.ratio, names: r.names.ratio, short: r.short.length, words: r.words, rests: r.rests });
+      tally.push({ page: name, label: theme.label, lowest: r.lowest.ratio, names: r.names.ratio, short: r.short.length, words: r.words });
     }
   }
   say(errors.length === 0, "no error was thrown on any of the pages", errors.slice(0, 3).join(" | "));
@@ -560,7 +536,7 @@ if (PARTS.includes("arabic")) {
   for (const theme of THEMES) {
     const r = await walkWords(page, theme);
     say(r.short.length === 0 && r.whole && r.words > 0, `${theme.label.padEnd(14)} ${told(r)}`, r.short.slice(0, 4).map(([t, ratio]) => `"${t}" ${ratio.toFixed(2)}`).join("; ") + (r.whole ? "" : " NOT WALKED WHOLE"));
-    tally.push({ page: "The First Hour in Arabic", label: theme.label, lowest: r.lowest.ratio, names: r.names.ratio, short: r.short.length, words: r.words, rests: r.rests });
+    tally.push({ page: "The First Hour in Arabic", label: theme.label, lowest: r.lowest.ratio, names: r.names.ratio, short: r.short.length, words: r.words });
   }
   say(errors.length === 0, "no error was thrown", errors.slice(0, 3).join(" | "));
   await browser.close();

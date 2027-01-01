@@ -1,25 +1,20 @@
 "use client";
 
-// The reading modes in Settings (1.8, the owner's pick A of round 3, "Lit
-// panels"): five small pages side by side, each the Bible's page in its own
-// palette, so each mode is shown as it really looks. His note 9 of build 80
-// asked for exactly that: they were chips with a dot of colour.
+// The reading modes in Settings: each look as a swatch of its own ground over
+// its name, so each is shown as it really is (his note 9 of build 80). John 1
+// is drawn once on the screen, in the text size's preview (2.1, round 12, 7).
 //
 // The same palettes and the same Plus gate as the chips the Bible's own
-// settings keep (components/reader/ReadingModeChips.tsx, unchanged): Dark,
-// Light and True black for every reader; Candlelight and Monastery with Plus,
-// marked so only where the gate has said no; a collection palette only while
-// it is the one applied. Each page's colours are its palette's own tokens,
-// held beside them in app/globals.css ("Settings: lit panels") and checked
-// against them by lib/settings/__tests__/litPanels.test.ts.
+// settings keep (components/reader/ReadingModeChips.tsx): Dark, Light and True
+// black for every reader; Candlelight and Monastery with Plus, marked so only
+// where the gate has said no. The other looks are chosen on a page of their
+// own, which this row's head opens (./ReadingModeGallery.tsx); a look that is
+// applied stands here too, so it can be seen and put down from Settings.
 //
-// From 1.9 there are fourteen looks beside these (lib/reader/readingModes.ts).
-// They are chosen on a page of their own, which this row's head opens
-// (./ReadingModeGallery.tsx), so the row stays the five a reader knows. A
-// look that is applied stands here as a sixth page, as an applied collection
-// palette does, so it can be seen and put down from Settings too. The page
-// and the tile are exported for that gallery, which draws every palette with
-// them.
+// A look is drawn in two ways and no more, both exported from here: a tile, a
+// piece of its own page with its sign and its name (LookTile), and this row's
+// swatch, for a place too narrow for a tile. Both take every color from the
+// look's own block (app/looks.css, [data-tile]).
 //
 // One row, swept sideways (build 95 note 18, the owner: "reading mode chooser
 // here should be a clean scroller with haptic feedback rather than stacks").
@@ -36,7 +31,7 @@
 // alone moves, never the screen. On a computer all of them fit on the row.
 // Back finds the row where the reader left it (lib/ui/sweepKept.ts).
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -50,17 +45,17 @@ import { cn } from "@/lib/cn";
 import type { EarnedPalettes } from "@/lib/reader/earned";
 import { READING_THEMES, isCollectionTheme, themeWorn, type ReadingTheme } from "@/lib/reader/readingModes";
 import { inSightBy } from "@/lib/settings/modeRow";
-import { JOHN_1_OPENING, PREVIEW_CHAPTER } from "@/lib/settings/preview";
+import { JOHN_1_OPENING } from "@/lib/settings/preview";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
 import { forgetSweep, keepSweep, sweepKept } from "@/lib/ui/sweepKept";
 
 /** Wired to the reader's palette and the Plus gate. */
-export function ReadingModePages({ swatches = false }: { swatches?: boolean } = {}) {
+export function ReadingModePages() {
   const { theme, font } = useReaderPrefs();
   // The tap every picker shares, the palette the app is in (the check stands
   // there) and the app's one Plus answer (components/reader/usePalettePick.ts).
   const { pick, worn, allows, locked } = usePalettePick();
-  return <ModePages theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={pick} swatches={swatches} />;
+  return <ModePages theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={pick} />;
 }
 
 export function ModePages({
@@ -70,7 +65,6 @@ export function ModePages({
   allows,
   locked,
   onPick,
-  swatches = false,
 }: {
   theme: ReadingTheme;
   /** The palette the app is in, where the caller knows it (ModeTile says what it is for). */
@@ -80,11 +74,6 @@ export function ModePages({
   /** The gate has answered no: the paid pages say Purify Plus. */
   locked: boolean;
   onPick: (theme: ReadingTheme) => void;
-  /**
-   * Each look as a swatch of its ground under its name, not a page with John 1 in it (2.1, round 12, 7, his yes
-   * of 2026-12-20): on Settings, where the text size's preview is the one page of John 1 the screen shows.
-   */
-  swatches?: boolean;
 }) {
   const { t } = useTranslate();
   // The two earned by reading (1.9, rec 79, lib/reader/earned.ts): until
@@ -98,8 +87,6 @@ export function ModePages({
   const row = useRef<HTMLDivElement>(null);
   useScrollTicks(row);
   useOnInSight(row, worn ?? themeWorn(theme, allows), `${usePathname()} modes`);
-  const book = t("bible.books.john");
-  const chapter = t("bible.chapterN", { n: PREVIEW_CHAPTER });
   return (
     <>
       <div
@@ -108,7 +95,6 @@ export function ModePages({
         aria-label={t("ui.readingMode")}
         className="set-mode-row"
         data-count={modes.length}
-        data-swatches={swatches || undefined}
         // What the release's tour lights for Settings (lib/whatsNew/tour.ts).
         data-tour="settings-panels"
       >
@@ -119,10 +105,10 @@ export function ModePages({
           if (progress && !progress.earned && theme !== mode.id) {
             const id = mode.id as keyof EarnedPalettes;
             return (
-              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} book={book} chapter={chapter} swatch={swatches} onToggle={() => setGoal(goal === id ? null : id)} />
+              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} swatch onToggle={() => setGoal(goal === id ? null : id)} />
             );
           }
-          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} book={book} chapter={chapter} onPick={onPick} swatch={swatches} />;
+          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={onPick} swatch />;
         })}
       </div>
       {/* What is left to read, each a door to it (build 95 note 27). */}
@@ -223,10 +209,9 @@ const HAND = ["touchstart", "wheel", "keydown", "pointerdown"] as const;
 export type ReadingMode = (typeof READING_THEMES)[number];
 
 /**
- * A palette as a reader picks it: its small page, the check on the one
- * applied, its name, and Purify Plus under a paid one where the gate has said
- * no. `mark` false leaves that last line out, for a shelf whose family says
- * it once (./ReadingModeGallery.tsx); the title keeps it either way.
+ * A look as a reader picks it: its tile, with the check on the one that is worn. `swatch` is its ground alone with its name
+ * under it, for a row too narrow for a tile, and there a paid look says Purify Plus under its name where the gate has said
+ * no; the gallery says it once for a family, and the title keeps it either way.
  */
 export function ModeTile({
   mode,
@@ -235,8 +220,6 @@ export function ModeTile({
   font,
   allows,
   locked,
-  book,
-  chapter,
   onPick,
   mark = true,
   swatch = false,
@@ -254,11 +237,8 @@ export function ModeTile({
   font: ReaderFont;
   allows: (theme: ReadingTheme) => boolean;
   locked: boolean;
-  book: string;
-  chapter: string;
   onPick: (theme: ReadingTheme) => void;
   mark?: boolean;
-  /** A swatch of the look's ground, its ring saying it is on (ModePages, `swatches`). */
   swatch?: boolean;
 }) {
   const { t } = useTranslate();
@@ -271,14 +251,15 @@ export function ModeTile({
   const name = mode.labelKey ? t(mode.labelKey) : mode.label;
   const blurb = mode.blurbKey ? t(mode.blurbKey) : mode.blurb;
   return (
-    <button type="button" aria-pressed={on} title={paid ? `${blurb}. Purify Plus.` : blurb} onClick={() => onPick(mode.id)} className="set-mode">
-      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} swatch={swatch} />
-      {on && !swatch ? (
-        <span aria-hidden className="set-check set-mode-check">
-          <Check size={10} strokeWidth={2.8} />
-        </span>
-      ) : null}
-      <span className="set-mode-name">{name}</span>
+    <button type="button" aria-pressed={on} title={paid ? `${blurb}. Purify Plus.` : blurb} onClick={() => onPick(mode.id)} className={swatch ? "set-mode" : "look tap-press"}>
+      {swatch ? (
+        <>
+          <Swatch id={mode.id} />
+          <span className="set-mode-name">{name}</span>
+        </>
+      ) : (
+        <LookTile id={mode.id} name={name} font={font} on={on} />
+      )}
       {paid && mark ? <span className="set-mode-plus">Purify Plus</span> : null}
     </button>
   );
@@ -296,8 +277,6 @@ export function GoalTile({
   progress,
   open,
   font,
-  book,
-  chapter,
   onToggle,
   swatch = false,
 }: {
@@ -305,79 +284,54 @@ export function GoalTile({
   progress: { read: number; of: number };
   open: boolean;
   font: ReaderFont;
-  book: string;
-  chapter: string;
   onToggle: () => void;
   swatch?: boolean;
 }) {
   const { t } = useTranslate();
+  const name = mode.labelKey ? t(mode.labelKey) : mode.label;
   return (
-    <button type="button" data-palette-goal={mode.id} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} className="set-mode set-mode-goal">
-      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} swatch={swatch} />
-      <span className="set-mode-name">{mode.labelKey ? t(mode.labelKey) : mode.label}</span>
+    <button type="button" data-palette-goal={mode.id} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} className={swatch ? "set-mode" : "look tap-press"}>
+      {swatch ? (
+        <>
+          <Swatch id={mode.id} />
+          <span className="set-mode-name">{name}</span>
+        </>
+      ) : (
+        <LookTile id={mode.id} name={name} font={font} />
+      )}
       <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} />
     </button>
   );
 }
 
-/**
- * One page: the book, its chapter, a rule and the opening verses, in the
- * palette's ground and ink. Drawn at three times its size and scaled down,
- * so its small type is set as type (a browser's least font size would
- * otherwise swell it).
- *
- * It is a picture of a page, hidden from a screen reader, and the words a
- * reader goes by are the palette's name under it. So it says to the mock
- * checker (scripts/mock-check.mjs) what it is: its colours are one palette's
- * own whatever palette is on, and its small type is not held as body text.
- */
-export function ModePage({
-  palette,
-  font,
-  book,
-  chapter,
-  swatch = false,
-}: {
-  palette: ReadingTheme;
-  font: ReaderFont;
-  book: string;
-  chapter: string;
-  /** The ground alone, with no page drawn on it (ModePages, `swatches`). */
-  swatch?: boolean;
-}) {
-  if (swatch) {
-    return (
-      <span
-        aria-hidden
-        className="set-mode-page set-mode-swatch"
-        data-palette={palette}
-        data-tile={palette}
-        data-mock-allow="contrast palette"
-        data-mock-why="a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it"
-      />
-    );
-  }
+/** A look's ground alone. It is a picture of a color, so it is hidden from a screen reader, which has the name under it. */
+function Swatch({ id }: { id: ReadingTheme }) {
   return (
     <span
       aria-hidden
-      className="set-mode-page"
-      data-palette={palette}
-      data-tile={palette}
+      className="set-mode-swatch"
+      data-tile={id}
       data-mock-allow="contrast palette"
-      data-mock-why="a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it"
-    >
-      <span className="set-mode-canvas">
-        <span className="set-mode-book">{book}</span>
-        <span className="set-mode-chapter">{chapter}</span>
-        <span className="set-mode-rule" />
-        <span lang="en" dir="ltr" className={cn("set-mode-verses", FONT_CLASSES[font])}>
-          {JOHN_1_OPENING.map((v) => (
-            <Fragment key={v.n}>
-              <span className="set-vn">{v.n}</span>
-              {v.text}{" "}
-            </Fragment>
-          ))}
-        </span>
+      data-mock-why="a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it"
+    />
+  );
+}
+
+/**
+ * A look, as the system shows it. Every color is the look's own block (app/looks.css answers for [data-tile] and for <html>
+ * alike), so the tile cannot drift from the look. The words are John 1:1's first, whole. Its width, its height and the size
+ * of its words are the row's (--look-w, --look-h, --look-type; app/pieces.css).
+ */
+export function LookTile({ id, name, font, on = false }: { id: ReadingTheme; name: string; font: ReaderFont; on?: boolean }) {
+  return (
+    <span className="look-tile" data-tile={id} data-mock-allow="palette" data-mock-why="a piece of one look's own page, in that look's own colors whatever look is worn">
+      <span aria-hidden lang="en" dir="ltr" className={cn("look-words", FONT_CLASSES[font])}>
+        {JOHN_1_OPENING[0].text.split(",")[0]}
+      </span>
+      <span aria-hidden className="look-sign" />
+      <span className="look-name">
+        <span>{name}</span>
+        {on ? <Check aria-hidden size={15} strokeWidth={2.4} className="look-check" /> : null}
       </span>
     </span>
   );

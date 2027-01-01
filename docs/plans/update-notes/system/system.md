@@ -75,12 +75,11 @@ A drawing is **printed in the look's own two colors**. Its dark half is one colo
 | An icon, a painting, a photograph, a cover | As it is, in every look: never toned, never washed, never written on | | |
 
 ```css
-.print { background: var(--shade) }                    /* the dark half */
-.print::before { background: var(--lit);               /* the light half */
-  mask: var(--sheet); mask-mode: luminance; mask-composite: add }  /* the drawing: once, or twice in a light look */
+.print { background: shade, lit, var(--sheet);         /* the two colors, each an even layer, over the drawing */
+  background-blend-mode: screen, multiply, normal }    /* as inks. In a light look the drawing lies there twice */
 ```
 
-- The `<img>` stays in the page, unseen: it loads the file and says when it has come. A WebView without `mask-mode` (before Chrome 120, Safari 15.4) shows the file on a black ground, as today.
+- The `<img>` stays in the page, unseen: it loads the file and says when it has come. Inks, and not the drawing as a mask as it was first built: each mask was drawn apart, and Discover opened later on a slow phone. The picture is the same to the eye, and an old WebView can do it too.
 - A feast's icon on Today is an icon: never printed.
 - **Discover's drawings had too little light (N26, his Yes):** in Dark, True black and Candlelight a tile's drawing is laid on itself once more at 0.75 (`screens/discover-lighter.webp`). No new file. Black stays black.
 - In a light look Today's picture begins under the bar and is shorter by the bar, so the day stands at the same height in every look. The sky melts over the first 31% of the morning, 46% of the evening.
@@ -197,5 +196,4 @@ Today's first screen whole in Dark, and its cards under the readings. Discover's
 | The whole app changes color in one day | One commit, so it can be put back whole. Part 1's walk is taken again on every screen before a build goes to him |
 | A reader who chose a look for its flowers meets them at the page's end and a chapter's head, and no more over every screen | He sees it before he says yes |
 | A new piece is written by hand again | The test that refuses a color or a share of one in a file |
-| A phone with an old WebView cannot print a drawing | It shows the file on black, as today. Tried, `system-pieces.css`, part 11 |
 | A printed drawing is more work for an older phone | Measured beside today's app. The processor slowed six times: Today and Discover scroll as evenly as now. Painting and opening the pictures take the same work as today (`README.md`) |

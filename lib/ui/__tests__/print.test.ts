@@ -1,0 +1,80 @@
+import { readdirSync, readFileSync } from "node:fs";
+
+import sharp from "sharp";
+import { describe, expect, it } from "vitest";
+
+import { ART } from "@/lib/art/art";
+import { WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
+
+/**
+ * A drawing printed in the look's own two colors (components/ui/Print.tsx).
+ *
+ * Only our own drawings are printed. An icon, a painting, a photograph and a book's cover stand as they are in every
+ * look: what a reader would notice if this broke is a saint's face turned the color of a rose page.
+ */
+const OURS = /^\/(art|today)\//;
+const read = (file: string) => readFileSync(file, "utf8");
+const screens = ["app", "components"]
+  .flatMap((root) => readdirSync(root, { recursive: true, encoding: "utf8" }).map((f) => `${root}/${f}`))
+  .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"));
+
+describe("a print", () => {
+  it("is given our own drawings and nothing else, in the four places that draw one", () => {
+    const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/discover/DoorTiles.tsx", "components/onboarding/WeekCard.tsx", "components/today/FirstScreen.tsx"]);
+    // Discover's doors: the art's own file, in both its kinds.
+    expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
+    for (const [name, art] of Object.entries(ART)) for (const src of [art.webp, art.avif]) expect(src, name).toMatch(OURS);
+    // The Bible's front: its three drawings, and never a cover.
+    const front = [...read("components/bible/front/BibleFront.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0]);
+    expect(front.length).toBeGreaterThan(0);
+    for (const one of front) expect(one).not.toMatch(/cover|icon|saint/i);
+  });
+
+  it("on the first week's card stands for a drawing, and an icon or a cover stays as it is", () => {
+    const rule = new RegExp(/const drawn = \/(.+)\/\.test\(picture\.src\);/.exec(read("components/onboarding/WeekCard.tsx"))![1]);
+    for (const [step, picture] of Object.entries(WEEK_PICTURES)) {
+      // Pentecost is an icon, though it stands among Today's files.
+      expect(rule.test(picture.src), `${step}: ${picture.src}`).toBe(OURS.test(picture.src) && !picture.src.includes("pentecost"));
+      // The print has the picture's own frame in pieces.css, for a picture as tall as its card.
+      if (rule.test(picture.src)) expect([picture.tall, picture.small, picture.rtl], step).toEqual([undefined, undefined, undefined]);
+    }
+  });
+
+  it("on Today takes the file the picture shows, the wide one on a wide page, before the first paint and after", () => {
+    for (const file of ["components/today/FirstScreen.tsx", "lib/today/firstPaint.ts"]) {
+      expect(read(file), file).toContain("--sheet-wide");
+    }
+    const pieces = read("app/pieces.css");
+    expect(pieces).toMatch(/@media \(min-width: 768px\) \{\s*html:not\(\[data-reading-mode="parchment"\]\) \.tf-pic \.print \{\s*--drawn: var\(--sheet-wide\);/);
+    expect(pieces).toMatch(/@media \(min-width: 1024px\) \{\s*html\[data-reading-mode="parchment"\] \.tf-pic \.print \{\s*--drawn: var\(--sheet-wide\);/);
+    // Its sky comes out of the page and its foot goes into it, in the apps and on the website alike: with the apps
+    // named, a phone on the website had a block of the ink with the day written across its edge (January 1, 2027).
+    const melt = /html\[data-reading-mode="parchment"\] (\.tf[^{]*) \.tf-pic \{\s*--sky: 31%;\s*-webkit-mask-image: [^;]+;\s*mask-image: [^;]+;/.exec(pieces);
+    expect(melt?.[1]).toBe('.tf:not([data-part="feast"])');
+    // A feast's picture is an icon: it is never printed.
+    expect(pieces).toMatch(/\.tf\[data-part="feast"\] \.print \{\s*display: none;/);
+  });
+
+  it("lays the look's two colors over the drawing as inks, so no phone is too old and no drawing is a mask of its own", () => {
+    const pieces = read("app/pieces.css");
+    expect(pieces).toMatch(/\.printed \{\s*visibility: var\(--file\);/);
+    expect(pieces).toMatch(/\.print \{[^}]*background: var\(--shades\), var\(--lights\), var\(--drawn\);\s*background-blend-mode: screen, multiply, normal;/);
+    // As a mask it was drawn apart for each tile, and Discover opened later on a slow phone (January 1, 2027).
+    for (const file of ["app/pieces.css", "components/bible/front/front.css"]) expect(read(file), file).not.toMatch(/mask-mode|\.print::before/);
+  });
+
+  it("is given drawings without a hue, which the two inks would mix with their own", async () => {
+    const sources = [
+      ...Object.values(ART).flatMap((art) => [art.webp, art.avif]),
+      ...readdirSync("public/today").filter((f) => /^(morning|evening)/.test(f)).map((f) => `/today/${f}`),
+      ...Object.values(WEEK_PICTURES).map((picture) => picture.src).filter((src) => OURS.test(src) && !src.includes("pentecost")),
+    ];
+    for (const src of new Set(sources)) {
+      const { data } = await sharp(`public${src}`).resize(160).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
+      let hue = 0;
+      for (let i = 0; i < data.length; i += 3) hue = Math.max(hue, Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]));
+      expect(hue, src).toBeLessThan(4);
+    }
+  });
+});

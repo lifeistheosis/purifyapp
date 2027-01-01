@@ -3486,23 +3486,19 @@ await section(31, async () => {
       const scale = fill ? Number((getComputedStyle(fill).transform.match(/matrix\(([^,]+)/) || [])[1]) : NaN;
       const want = window.scrollY / (document.documentElement.scrollHeight - innerHeight);
       const isName = (el) => el instanceof Element && el.matches("[data-running-line]");
-      // The fade under the pill rises with the line as it opens, on a transform (globals.css,
-      // .pill-fade; Gate 2.0, 2026-11-13): the same opening, not a movement of its own.
-      const isFade = (el) => el instanceof Element && el.matches(".pill-fade") && Boolean(el.parentElement?.querySelector(":scope > [data-running-line]"));
       const named = (r) => `${r.el.tagName?.toLowerCase() ?? "?"}.${String(r.el.className ?? "").split(" ")[0]} ${r.prop}`;
       return {
         found: Boolean(reading),
         inBar: runs.filter((r) => reading?.contains(r.el)).length,
         name: runs.filter((r) => isName(r.el)).length,
-        fade: runs.filter((r) => isFade(r.el)).length,
-        others: runs.filter((r) => !reading?.contains(r.el) && !isName(r.el) && !isFade(r.el)).map(named),
+        others: runs.filter((r) => !reading?.contains(r.el) && !isName(r.el)).map(named),
         scale,
         want,
       };
     });
     must(bar.found && bar.inBar === 0, `the reading bar starts no transition as the work scrolls (${bar.found ? bar.inBar : "no reading bar"})`);
     must(Math.abs(bar.scale - bar.want) < 0.01, `and its fill is where the reader is (${bar.scale.toFixed(3)} for ${bar.want.toFixed(3)})`);
-    must(bar.others.length === 0 && bar.name <= 2 && bar.fade <= 1, `nothing else on the page starts one but the running line over the pill, opening once as the chapter's head goes, its fade rising with it (${bar.name} for the line, ${bar.fade} for the fade${bar.others.length ? "; also " + [...new Set(bar.others)].slice(0, 3).join(", ") + `, ${bar.others.length} in all` : ""})`);
+    must(bar.others.length === 0 && bar.name <= 2, `nothing else on the page starts one but the running line over the pill, opening once as the chapter's head goes (${bar.name} for the line${bar.others.length ? "; also " + [...new Set(bar.others)].slice(0, 3).join(", ") + `, ${bar.others.length} in all` : ""})`);
     await ctx.close();
   }
   const HOMILIES = "/saints/john-chrysostom/homilies-on-1-corinthians/";

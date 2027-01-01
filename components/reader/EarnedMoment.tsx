@@ -19,10 +19,9 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { useEarnedPalettes } from "@/components/reader/useEarnedPalettes";
 import { usePalettePick } from "@/components/reader/usePalettePick";
-import { ModePage } from "@/components/settings/ReadingModePages";
+import { LookTile } from "@/components/settings/ReadingModePages";
 import { Check } from "@/components/ui/icons/Check";
 import type { EarnedPalettes } from "@/lib/reader/earned";
-import { PREVIEW_CHAPTER } from "@/lib/settings/preview";
 import { softTick } from "@/lib/ui/softTick";
 
 const KEY = "purify.earned.shown";
@@ -74,7 +73,7 @@ export function EarnedMoment({ palette }: { palette: keyof EarnedPalettes }) {
           <span key={x} className="earned-ember" style={{ ["--ember-x" as string]: `${x}px`, animationDelay: `${420 + i * 90}ms` }} />
         ))}
         <span className="earned-page">
-          <ModePage palette={palette} font={font} book={t("bible.books.john")} chapter={t("bible.chapterN", { n: PREVIEW_CHAPTER })} />
+          <LookTile id={palette} name={name} font={font} />
         </span>
       </div>
       <p className="earned-eyebrow">{t("settings.paletteEarnedRow")}</p>

@@ -126,12 +126,9 @@ export function TextPill({
           // As the Bible's pill: clear of the tab bar, the now-playing bar when
           // one is up, today's readings' bar and the home indicator, 12px over them.
           style={{
-            ["--pill-lift" as string]: "calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
-            bottom: "var(--pill-lift)",
+            bottom: "calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
           }}
         >
-          {/* The fade the pill floats on, down to the foot of the screen, behind it and the tab bar. */}
-          <span aria-hidden className="pill-fade pointer-events-none absolute inset-x-0 -z-10" />
           <div
             className={cn(
               "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.55)]",

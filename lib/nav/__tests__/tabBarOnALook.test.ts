@@ -34,7 +34,7 @@ const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 const BAR = read("components/mobile/MobileHeader.tsx");
 
 /** The rule that lets a look's room through: its selector for the page's own sections. */
-const ROOM = "html:is([data-look], [data-candle-season]) :is(main, body > .safe-pt) .bg-night:not(";
+const ROOM = "html:is([data-look=\"nightsky\"], [data-candle-season]) :is(main, body > .safe-pt) .bg-night:not(";
 
 /** What the room rule leaves its ground to: the entries of its :not(), read with their brackets. */
 function keepsItsGround(): string[] {

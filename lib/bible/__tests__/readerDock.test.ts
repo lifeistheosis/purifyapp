@@ -74,9 +74,9 @@ describe("the dock", () => {
 
   it("stands at the foot of the screen for the reading place, over the tab bar, never counting the mini player's room", () => {
     expect(DOCK).toContain('data-screen-edge="bottom"');
-    // Its height off the foot, which the fade under it also reaches down from (1.9).
-    expect(DOCK).toContain('["--pill-lift" as string]: "calc(var(--tab-bar-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)"');
-    expect(DOCK).toContain('bottom: "var(--pill-lift)",');
+    expect(DOCK).toContain('bottom: "calc(var(--tab-bar-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",');
+    // It floats over the page with nothing laid under it (January 1, 2027).
+    expect(DOCK).not.toMatch(/dock-fade|--pill-lift/);
   });
 
   it("offers Speed for a chapter read aloud alone, as Now Playing does, and saves it", () => {
@@ -131,7 +131,7 @@ describe("the dock's drawing (app/globals.css)", () => {
     // moves a width, a height or a corner.
     expect(CSS).toContain("transform: scale(var(--reader-dock-sx, 0.36), var(--reader-dock-sy, 0.4643));");
     expect((52 / 112).toFixed(4)).toBe("0.4643");
-    const block = CSS.slice(CSS.indexOf(".reader-dock {"), CSS.indexOf("/* The fade the card floats on goes with the card"));
+    const block = CSS.slice(CSS.indexOf(".reader-dock {"), CSS.indexOf(".reader-dock[data-covered]"));
     for (const t of block.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|border-radius)\b/);
   });
 

@@ -1,0 +1,10 @@
+// shadows.mjs <screens or addresses,...|all|pages> [look] : a shadow drawn for a dark page that lies on a light look. Lists each thing whose shadow is darker than a third of black and wider than 6 px, by its classes, with the pages it is on. AT_ONCE=2.
+import { launch, openApp } from "./lib.mjs"; import { pick, PAGES } from "./screens.mjs";
+const [which = "all", look = "parchment"] = process.argv.slice(2); const q = which === "pages" ? pick(PAGES.join(",")) : pick(which); const n = q.length; const seen = new Map(); const b = await launch(); const t0 = Date.now();
+await Promise.all(Array.from({ length: +(process.env.AT_ONCE ?? 2) }, async () => { while (q.length) { const s = q.shift(); const a = await openApp(b, s.to, { look, scale: 1, wait: 1400 }); try { if (s.act) await s.act(a.page);
+  const all = await a.page.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length && !e.closest(".dark-island, .theme-island, [data-tile]")).flatMap((e) => { const v = getComputedStyle(e).boxShadow; if (v === "none") return [];
+    const dark = v.split(/,(?![^(]*\))/).filter((x) => { if (/inset/.test(x)) return false; const c = /rgba?\(([^)]*)\)/.exec(x); if (!c) return false; const [r, g, bl, al = 1] = c[1].split(/[,/ ]+/).filter(Boolean).map(Number); const px = [...x.replace(c[0], "").matchAll(/(-?[\d.]+)px/g)].map((m) => +m[1]); return (r + g + bl) / 3 < 40 && al > 0.33 && px[2] > 6; });
+    return dark.length ? [`${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(/\s+/).slice(0, 4).join(".")}  ${dark[0].trim()}`] : []; }));
+  for (const x of new Set(all)) seen.set(x, [...(seen.get(x) ?? []), s.id]); } catch (e) { console.log(`${s.id}: ${e.message.slice(0, 120)}`); } await a.ctx.close(); } }));
+await b.close(); for (const [x, on] of [...seen].sort((p, r) => r[1].length - p[1].length)) console.log(`${String(on.length).padStart(3)}  ${x}   ${on.slice(0, 4).join(", ")}`);
+console.log(`${seen.size} kinds of shadow on ${n} screens in ${look}, ${Math.round((Date.now() - t0) / 1000)} s`);

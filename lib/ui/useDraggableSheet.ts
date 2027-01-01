@@ -6,7 +6,7 @@
 // "these cards are clunky and not movable (make it movable). also the
 // background doesn't gradually blur it just pops up". The old sheet could be
 // dragged only by a 16px strip around its handle, only downwards, and its
-// backdrop blur arrived all at once.
+// backdrop arrived all at once.
 //
 // What this gives a sheet:
 //   - Two resting heights when its content is long: it opens to `half` of the
@@ -21,12 +21,9 @@
 //     build 97 note 8).
 //   - Release settles by position and speed: a flick down closes it, a flick
 //     up opens it fully.
-//   - The scrim dims and blurs in step with the sheet: gradually on open and
-//     close, and continuously while the finger moves. The blur itself is set
-//     once at full strength and faded in with the scrim's opacity: animating
-//     a blur RADIUS makes the browser recompute the blurred page on every
-//     frame, which was most of what stuttered when a card opened on a phone.
-//     A fixed blur behind a fading layer reads the same and costs one blur.
+//   - The scrim dims in step with the sheet: gradually on open and close, and
+//     continuously while the finger moves. Nothing is blurred behind it: the
+//     page stays what it is, only darker, and a phone draws it at once.
 //
 // Everything per frame is written straight to the DOM through refs, not
 // through React state, so a drag re-renders nothing.
@@ -59,9 +56,6 @@ const SNAP_MS = 380;
 const DISSOLVE_MS = 160;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"; // --ease-house
 const EASE_OUT = "cubic-bezier(0.4, 0, 1, 1)";
-
-/** The scrim at rest: how dark, and how blurred. */
-const SCRIM_BLUR_PX = 10;
 
 /** How far the scrim reaches under a bottom sheet's top edge, past its
  *  rounded corners (rounded-t-3xl is 24px), so they still show it. */
@@ -285,17 +279,10 @@ export function useDraggableSheet({
    *  nothing when the sheet is gone.
    *
    *  Behind a bottom sheet the scrim covers only what the sheet leaves in view:
-   *  its height ends just under the sheet's top. The blur is computed for
-   *  everything the scrim covers, on every frame anything on screen moves, and
-   *  a profile card with gold dust falling moves forever. Full-screen, under a
-   *  sheet that hides nine tenths of it, that blur held the card to about 20
-   *  frames a second on a phone-sized screen (2026-10-02, measured with the
-   *  blur off at 60). Sized to the strip that shows, it costs about nothing.
-   *  Height, not a transform: Chrome drops a backdrop-filter from a translated
-   *  element, so a scrim moved with translate3d dimmed the strip but never
-   *  blurred it. Growing never waits on a transition, because the scrim grows
-   *  as the sheet uncovers the page; shrinking happens under the sheet, where
-   *  a frame late is a frame nobody sees. A centred card (a desktop dialog)
+   *  its height ends just under the sheet's top, so what the sheet hides is not
+   *  laid under it a second time. Growing never waits on a transition, because
+   *  the scrim grows as the sheet uncovers the page; shrinking happens under
+   *  the sheet, where a frame late is a frame nobody sees. A centred card (a desktop dialog)
    *  keeps the whole screen: the page shows all around it. */
   const paint = useCallback((y: number) => {
     offset.current = y;
@@ -321,21 +308,6 @@ export function useDraggableSheet({
         scrim.style.bottom = "";
         scrim.style.height = "";
         scrimH.current = Number.POSITIVE_INFINITY;
-      }
-      // Full strength, once; the opacity above fades it in and out. Only behind
-      // a sheet across the screen's width, where the scrim is the strip that
-      // shows: a centred card on a computer has the whole screen behind it,
-      // and a blur of all of it stuttered as the card opened (his word,
-      // 2026-11-29: "everytime something like this window pops up its laggy";
-      // measured on the campaign's menu at 1556 by 934: ten frames in 0.9s
-      // past 25ms and the worst 67, with the blur). The page dims there, unblurred.
-      if (fullBleed.current && !scrim.style.backdropFilter) {
-        const blur = `blur(${SCRIM_BLUR_PX}px)`;
-        scrim.style.backdropFilter = blur;
-        scrim.style.setProperty("-webkit-backdrop-filter", blur);
-      } else if (!fullBleed.current && scrim.style.backdropFilter) {
-        scrim.style.backdropFilter = "";
-        scrim.style.removeProperty("-webkit-backdrop-filter");
       }
     }
   }, [restAt]);

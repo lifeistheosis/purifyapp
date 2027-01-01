@@ -26,11 +26,9 @@
 //    held to the rim and read 4.48:1 where it stands at 5.25:1.)
 //  - a line a scroller has scrolled out of its window's sight, or of which
 //    less than half is left in sight;
-//  - a line in the fade at the foot of the screen (the tab bar's, the
-//    reader's dock's), in the foot a look says is its own, or in the fade at
-//    the foot of a Plus preview's window: on its way out on every palette;
-//  - a small page of Settings (a picture of a page, named by the word under
-//    it), and anything marked data-audit-skip;
+//  - a line under the bars at the foot of the screen, or in the fade at the
+//    foot of a Plus preview's window: on its way out on every palette;
+//  - anything marked data-audit-skip;
 //  - a word still coming in or going out: inside something whose strength or
 //    colour is changing at this moment, once and not for ever (the prayer
 //    page's chip as it appears, the chant's question as it is put away). It
@@ -43,21 +41,6 @@
 //    1.24:1 against the dark page where the button had been. Each word's
 //    place is asked again after the second picture.
 //
-// A look's foot, said exactly. The foot is the look's picture again, drawn
-// OVER the page's last lines by an eased share: nothing at --foot-clear from
-// the screen's foot, a quarter half way up its fade, whole at --foot-solid
-// (app/globals.css, "A foot"). A line inside it is veiled, and this measure
-// cannot see a veil over the ink (it holds the word's own colour to the
-// pixels behind it), so it would overstate such a line. Two shares say where
-// a line is held:
-//  - fadeShare, where the foot begins: a line under it that the page can
-//    still bring up clear of the foot is on its way out, and is left out;
-//  - footShare, where the foot is a quarter drawn: a line under it is left
-//    out wherever the page stands.
-// So a line that RESTS in the foot's first quarter, at a page's end, is
-// still held, and a line passing through it is not. With no fadeShare the
-// quarter line is the only one, as it was.
-//
 // Used by scripts/prayer-ground-walk.mjs. It needs a built export and a
 // browser, so it is a walk's tool, not a unit test's.
 
@@ -69,7 +52,7 @@ const lin = (c) => {
 };
 const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 
-function words([footShare, within, fadeShare]) {
+function words([within]) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 1;
   const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -90,17 +73,9 @@ function words([footShare, within, fadeShare]) {
   // Each word's element and where it stood, kept on the page so its place can be asked again
   // once the screen has been pictured (stillThere, below).
   window.__auditSeen = [];
-  // The foot of the screen, where the app itself fades a page out under its
-  // bars (the reader's dock and its fade, the tab bar): words there are on
-  // their way off the screen on every palette.
-  const fade = document.querySelector(".pill-fade")?.getBoundingClientRect();
+  // The bar at the foot of the screen: words that reach it are on their way off the screen on every palette.
   const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
-  // A palette whose own foot takes the page's last lines (its flames, its
-  // sunrise, its flowers) says from where: words below that are giving way.
-  const footFrom = Math.min(fade ? fade.top + Math.min(fade.height, 176) * 0.35 : Infinity, bar ? bar.top - 6 : Infinity, footShare ? innerHeight * footShare : Infinity);
-  // Where a look's foot begins, and how much further the page can still rise.
-  const fadeFrom = fadeShare ? innerHeight * fadeShare : Infinity;
-  const rise = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY);
+  const footFrom = bar ? bar.top - 6 : Infinity;
   // The bar pinned to the head of the screen: what has gone under it is not on the screen.
   const heads = [];
   for (const hit of document.elementsFromPoint(innerWidth / 2, 2)) {
@@ -121,19 +96,11 @@ function words([footShare, within, fadeShare]) {
       return a.effect.getKeyframes().some((k) => "opacity" in k || "color" in k || "visibility" in k);
     })
     .map((a) => a.effect.target);
-  /** Does it keep its place while the page scrolls (a bar, a chip over the page)? */
-  const pinned = (el) => {
-    for (let p = el; p && p !== document.body; p = p.parentElement) {
-      const position = getComputedStyle(p).position;
-      if (position === "fixed" || position === "sticky") return true;
-    }
-    return false;
-  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t = walker.nextNode(); t; t = walker.nextNode()) {
     const text = t.textContent.replace(/\s+/g, " ").trim();
     const el = t.parentElement;
-    if (!text || !el || el.closest(".sr-only, svg, [hidden], style, script, .set-mode-page, [data-audit-skip]")) continue;
+    if (!text || !el || el.closest(".sr-only, svg, [hidden], style, script, [data-audit-skip]")) continue;
     if (within && !el.closest(within)) continue;
     if (turning.some((moving) => moving.contains(el))) continue;
     const cs = getComputedStyle(el);
@@ -155,7 +122,6 @@ function words([footShare, within, fadeShare]) {
       if (o.overflowX !== "visible" || o.overflowY !== "visible") frames.push(p.getBoundingClientRect());
     }
     const underHead = headFoot > 0 && !heads.some((p) => p.contains(el));
-    const moves = fadeFrom < Infinity && !pinned(el);
     for (const r of range.getClientRects()) {
       let x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(innerWidth, r.right), y1 = Math.min(innerHeight, r.bottom);
       for (const f of frames) {
@@ -205,8 +171,6 @@ function words([footShare, within, fadeShare]) {
       const top = document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2);
       if (top && top !== el && !el.contains(top) && !top.contains(el)) continue;
       if (y1 > footFrom && !el.closest("[data-tab-bar], .reader-dock, [data-reader-dock]")) continue;
-      // In a look's foot, above its quarter: on its way out if the page can still bring it up clear.
-      if (moves && y1 > fadeFrom && y1 - rise <= fadeFrom) continue;
       const box = el.getBoundingClientRect();
       window.__auditSeen.push([el, box.left, box.top]);
       out.push({ text: text.slice(0, 40), fg: fg.slice(0, 3), alpha, large, disabled, x0, y0, x1, y1 });
@@ -230,21 +194,17 @@ function stillThere() {
  * Every word on the screen against the pixels behind it.
  *
  * @param page       a Playwright page, as scripts/mock-check.mjs's openPhone gives it
- * @param footShare  where a look's own foot begins to take the page's last lines, as a share of the
- *                   screen's height (scripts/scene-check.mjs); words below it are giving way
- * @param fadeShare  where that foot begins, as a share of the screen's height: a line between the two
- *                   that the page can still bring up clear of the foot is left out (see the head note)
  * @param every      also return each word measured, as { text, ratio, large }
  * @param within     a selector: only words inside it are measured
  * @returns { words, lowest, lowestText, small, large, short, all }: how many were measured, the lowest
  *          ratio and its words, the lowest of the small type (floor 4.5:1) and of the large (floor 3:1)
  *          each as { ratio, text }, and those under their floor with where and on what
  */
-export async function audit(page, { footShare = null, fadeShare = null, every = false, within = null } = {}) {
+export async function audit(page, { every = false, within = null } = {}) {
   const all = [];
   const small = { ratio: Infinity, text: "" };
   const largest = { ratio: Infinity, text: "" };
-  const list = await page.evaluate(words, [footShare, within, fadeShare]);
+  const list = await page.evaluate(words, [within]);
   const seen = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const hide = await page.addStyleTag({
     content: "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }",

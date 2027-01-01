@@ -91,7 +91,8 @@ describe("the reader's pill, a book's name", () => {
     expect(PILL).toContain('<span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-paper/15 group-data-[fit=2]:hidden" />');
     expect(PILL).toContain('root.style.setProperty("--reader-pill-extra"');
     expect(PILL).toContain("const oneRow = 3.5 * (parseFloat(getComputedStyle(root).fontSize) || 16);");
+    // Once, in the frame's own rule: no look asks for more room under a page.
     const room = CSS.match(/--reader-pill-extra, 0px\) \+ 68px/g) ?? [];
-    expect(room).toHaveLength(2);
+    expect(room).toHaveLength(1);
   });
 });

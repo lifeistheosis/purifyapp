@@ -55,18 +55,21 @@ describe("words over pictures, mended", () => {
     expect(src.match(/className="plan-tile-picture /g)).toHaveLength(1);
   });
 
-  it("Today's hour: its words stand on the lead's own night, which no palette or look can lighten", () => {
+  it("Today's hour: its words stand on the page itself, where the picture has gone out, in the look's own two voices", () => {
     // The hour card's morning line ("Begin the day with God...") ran furthest under the card's picture:
     // 4.28 to 4.50:1 on seven light looks at 80% (the gate's final run of 2026-11-12), so it was inked
     // at 80% on paper and 90% on the light looks. Since the fifteen screens' round 1 (1.9) the card and
-    // its line are gone, and the hour stood in the day's lead: a night of its own on every palette
-    // (dark-island, its own night and paper), so a light look cannot lift the ground under its words.
+    // its line are gone, and the hour stood in the day's lead: a night of its own on every palette, a black box on pink
+    // paper. Since January 1, 2027 the lead wears the look: its picture is printed in the look's two colors and goes into
+    // the page before the words begin, so they are read on the page, where ink and quiet both hold 4.5:1.
     const pray = read("components/today/PrayNowCard.tsx");
     expect(pray).not.toContain("hour.lineKey");
     expect(pray).not.toMatch(/<img\b|ArrivingImage|plan-tile-picture/);
-    // Since 2.1 the hour stands in Today's first screen, on a night of its own too.
-    expect(read("components/today/FirstScreen.tsx")).toContain('<div className="tf-stage dark-island">');
-    expect(read("components/today/first-screen.css")).toMatch(/--soft: color-mix\(in srgb, var\(--color-paper\) 74%, transparent\);/);
+    expect(read("components/today/FirstScreen.tsx")).toContain('<div className="tf-stage">');
+    const pieces = read("app/pieces.css");
+    expect(pieces).toMatch(/:is\(\.tf, \.tf-stage\) \{\s*--soft: var\(--quiet\);/);
+    // On a phone the drawing is gone at 91 percent of its box, and the words begin under it.
+    expect(pieces).toMatch(/\.tf:not\(\[data-part="feast"\]\) \.tf-pic \{[^}]*mask-image: linear-gradient\(to bottom, transparent 0,[^;]*transparent 91%\);/);
   });
 
   it("An event's Thread map: its home city in the corner at 80% on every palette", () => {

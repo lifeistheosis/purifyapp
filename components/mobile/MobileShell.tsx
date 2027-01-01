@@ -48,6 +48,7 @@ export function MobileShell({
         )}
         {children}
       </div>
+      <span aria-hidden className="page-end" />
     </div>
   );
 }

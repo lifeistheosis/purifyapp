@@ -218,26 +218,19 @@ describe("the look", () => {
     expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link={active ? "lit" : ""}');
   });
 
-  // Build 108 note 2 (his word of 2026-12-06: "the fade on the bottom of the theme is a little too high"):
-  // solid to 130px, the holly's tips half faded, and the page's veil on to 270px, over Today's Begin.
-  it("holds its foot to the garland: solid over the holly, and its fade gone just above the leaves' tips", async () => {
-    const block = /html\[data-look="christmas2026"\] \{([^}]*)\}/.exec(CSS)![1];
-    const px = (name: string) => Number(new RegExp(`${name}:\\s*(\\d+)px`).exec(block)![1]);
-    const { data, info } = await sharp(path.join(process.cwd(), "public/themes/christmas-2026.webp")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const row = (y: number) => {
-      let n = 0;
-      for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 40) n++;
-      return n;
-    };
-    let tip = 0;
-    while (tip < info.height && row(tip) === 0) tip++;
-    let dense = tip;
-    while (dense < info.height && row(dense) <= info.width * 0.08) dense++;
-    // At a phone's width, 390, from the screen's foot.
-    const at = (y: number) => ((info.height - y) * 390) / info.width;
-    expect(px("--foot-solid")).toBeGreaterThanOrEqual(at(dense));
-    expect(px("--foot-clear")).toBeGreaterThan(at(tip));
-    expect(px("--foot-clear")).toBeLessThanOrEqual(at(tip) + 45);
+  // Build 108 note 2 (his word of 2026-12-06: "the fade on the bottom of the theme is a little too high"), and on
+  // January 1, 2027 the fade went from every look: the garland lies at the end of a page, whole, over nothing.
+  it("hangs its garland at the end of a page, as wide as a phone and as tall as the garland is there", async () => {
+    const { width, height } = await sharp(path.join(process.cwd(), "public/themes/christmas-2026.webp")).metadata();
+    const looks = fs.readFileSync(path.join(process.cwd(), "app/looks.css"), "utf8");
+    const block = /html\[data-look="christmas2026"\][^{]*\{([^}]*)\}/.exec(looks)![1];
+    expect(block).toContain('--end: url("/themes/christmas-2026.webp") center bottom / min(100%, 480px) auto repeat-x;');
+    const [, tall, most] = /--end-h: min\((\d+)vw, (\d+)px\);/.exec(block)!.map(Number);
+    // Half the page's width: what the garland is for its width (448 to 900), at any phone's. Past 480 it runs on at the height it has there.
+    expect(tall / 100).toBeGreaterThanOrEqual(height! / width!);
+    expect(tall / 100).toBeLessThan(height! / width! + 0.01);
+    expect(most).toBe((480 * tall) / 100);
+    expect(CSS).not.toMatch(/body::after/);
   });
 
   it("lays its garland whole: nothing of a leaf reaches the picture's top edge, where it would be cut straight across", async () => {
@@ -246,6 +239,5 @@ describe("the look", () => {
     let top = 0;
     for (let y = 0; y < 4; y++) for (let x = 0; x < info.width; x++) top = Math.max(top, data[(y * info.width + x) * 4 + 3]);
     expect(top).toBe(0);
-    expect(CSS).toContain('--scene-christmas: url("/themes/christmas-2026.webp");');
   });
 });

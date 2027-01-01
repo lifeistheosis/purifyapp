@@ -30,7 +30,6 @@ import { useEarnedPalettes } from "@/components/reader/useEarnedPalettes";
 import { usePalettePick } from "@/components/reader/usePalettePick";
 import type { EarnedPalettes } from "@/lib/reader/earned";
 import { FREE_THEMES, READING_THEMES, THEME_FAMILIES, isCollectionTheme, themesOfFamily, type ReadingTheme } from "@/lib/reader/readingModes";
-import { PREVIEW_CHAPTER } from "@/lib/settings/preview";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
 import { useKeptSweep } from "@/lib/ui/keptSweep";
 
@@ -86,10 +85,8 @@ export function GalleryShelves({
   const { t } = useTranslate();
   const earned = useEarnedPalettes();
   const [goal, setGoal] = useState<keyof EarnedPalettes | null>(null);
-  const book = t("bible.books.john");
-  const chapter = t("bible.chapterN", { n: PREVIEW_CHAPTER });
   const tile = (mode: (typeof READING_THEMES)[number]) => (
-    <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} book={book} chapter={chapter} onPick={onPick} mark={false} />
+    <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={onPick} mark={false} />
   );
   // The season's look stands on its own shelf, under the page's own first row (which has no heading:
   // the page's title is its heading): through December 2026 for every reader, with the season's words,
@@ -136,7 +133,7 @@ export function GalleryShelves({
             const progress = earned[id];
             // Earned, or already applied (so it can be put down again): a palette like the rest.
             if (!progress || progress.earned || theme === mode.id) return tile(mode);
-            return <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} book={book} chapter={chapter} onToggle={() => setGoal(goal === id ? null : id)} />;
+            return <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} onToggle={() => setGoal(goal === id ? null : id)} />;
           })}
         </Shelf>
         {/* What is left to read, each a door to it (build 95 note 27). */}

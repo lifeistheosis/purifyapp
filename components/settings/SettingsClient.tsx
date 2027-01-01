@@ -756,7 +756,7 @@ function Body({ part }: { part?: SettingsPart }) {
         {/* Its head is the way to every palette, the fourteen looks among
             them (1.9, ./ReadingModeGallery.tsx), and says which one is on. */}
         <Row icon={<Book size={18} />} label={t("ui.readingMode")} description={modeName} href="/settings/reading-mode/">
-          <ReadingModePages swatches />
+          <ReadingModePages />
         </Row>
         <VespersRow />
         <CandleSeasonRow />

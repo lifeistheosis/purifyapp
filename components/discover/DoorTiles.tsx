@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
+import { Print } from "@/components/ui/Print";
 import type { Art } from "@/lib/art/art";
 import { dropPrepaint, readOrder, subscribeOrder } from "@/lib/discover/doorOrder";
 import { saidOrthodox } from "@/lib/onboarding/readerType";
@@ -66,14 +67,15 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
         return (
           <li key={href} data-door={href}>
             <Link href={href} data-door-tile="" className="press-card block">
-              <span className="dark-island relative block aspect-[11/5] overflow-hidden rounded-[22px] bg-night-deep md:aspect-[16/9]">
+              <span className="tile relative block aspect-[11/5] overflow-hidden rounded-[22px] md:aspect-[16/9]">
                 {/* The picture as one layer, faded toward the name by a mask, as a band's is
                     (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
                     over it let a hair of the picture show round the bottom corners. */}
-                <span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">
+                <span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0">
                   {door.preview ? (
-                    <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
+                    <span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
                   ) : null}
+                  <Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />
                   <picture>
                     <source type="image/avif" srcSet={door.art.avif} />
                     <img
@@ -85,7 +87,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                       // the apps they are ready before the tap (lib/nav/readyAhead.ts).
                       loading={i < 10 ? "eager" : "lazy"}
                       decoding={i < 10 ? "sync" : "async"}
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="printed absolute inset-0 h-full w-full object-cover"
                       style={{ objectPosition: door.art.focus ?? "50% 50%" }}
                     />
                   </picture>
@@ -93,14 +95,14 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                 <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]">
                   <span className="flex items-end">
                     {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
-                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-heading text-[22px] font-bold leading-[1.15] text-paper">
+                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-sans text-[22px] font-semibold leading-[1.15] tracking-[-0.015em] text-paper">
                       {door.title}
                       {door.badge}
                     </span>
                     {door.count ?? null}
                   </span>
                   {lines ? (
-                    <span data-door-line="" className="relative mt-1.5 block font-sans text-[15px] leading-[1.35] text-paper/80">
+                    <span data-door-line="" className="relative mt-1.5 block font-sans text-[15px] leading-[1.35] text-paper/70">
                       {door.line}
                     </span>
                   ) : null}

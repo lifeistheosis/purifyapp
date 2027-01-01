@@ -13,6 +13,7 @@ html.is-native .bf-name {
 /* The drawing melts into the page: where it is dark, the page's own dark is seen. Nothing is written on it. */
 .bf-pic {
  --foot: 82%;
+ --at: 84% 50%;
  position: relative;
  height: clamp(180px, 34svh, 288px);
  margin: -1.5rem calc(-1 * var(--side)) 0;
@@ -27,8 +28,15 @@ html.is-native .bf-name {
  height: calc(100% / 0.82);
  max-width: none;
  object-fit: cover;
- object-position: 84% 50%;
+ object-position: var(--at);
  mix-blend-mode: lighten;
+}
+/* In a look with a hue the same drawing is printed in the look's two colors (components/ui/Print.tsx). */
+.bf-pic .print {
+ --shade: var(--page);
+ --lit: var(--ink);
+ bottom: auto;
+ height: calc(100% / 0.82);
 }
 /*
  * It goes out at its head under the bar and at its foot, and on a computer at its sides, so that the blackest palettes show no edge.
@@ -271,11 +279,9 @@ html:not(.is-native) .bf-today h2 {
 /* A tablet, and wider: the Old Testament in two columns beside the New. */
 @media (min-width: 640px) {
  .bf-pic {
+  --at: 60% 50%;
   height: 340px;
   margin-top: -2.5rem;
- }
- .bf-pic img {
-  object-position: 60% 50%;
  }
  .bf-books {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -374,21 +380,20 @@ html.is-native .bf-lead {
  display: none;
 }
 
-/* On Light the drawing keeps its own night, so it stands in a frame, as Job's icon does. */
+/* On a light look its darks are the ink and its light is the page, so its sky comes out of the page and its foot goes into it. */
 html[data-reading-mode="parchment"] .bf-pic {
- margin: 0 0 1.25rem;
- border-radius: 16px;
+ --out: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.18) 9%, rgb(0 0 0 / 0.6) 22%, #000 36%, #000 62%, rgb(0 0 0 / 0.6) 78%, rgb(0 0 0 / 0.18) 91%, transparent);
+ --sides: linear-gradient(to right, transparent, rgb(0 0 0 / 0.18) 3%, rgb(0 0 0 / 0.6) 8%, #000 14%, #000 86%, rgb(0 0 0 / 0.6) 92%, rgb(0 0 0 / 0.18) 97%, transparent);
  background: none;
+ -webkit-mask-image: var(--out), var(--sides);
+ mask-image: var(--out), var(--sides);
+ -webkit-mask-composite: source-in;
+ mask-composite: intersect;
 }
-html[data-reading-mode="parchment"] .bf-pic img {
- mix-blend-mode: normal;
+html[data-reading-mode="parchment"] .bf-pic .print {
+ --shade: var(--ink);
+ --lit: var(--page);
 }
-@media (max-width: 639.98px) {
- html[data-reading-mode="parchment"] .bf-pic img {
-  object-position: 76% 50%;
- }
-}
-
 /* Arabic and Urdu stand taller, and their letters join: no tightening. */
 [dir="rtl"] .bf :is(h1, h2, .bf-ref) {
  line-height: 1.35;

@@ -1,15 +1,19 @@
 # The looks' pictures
 
-The pictures of the fourteen looks (1.9): the scene at the foot of a page, the
-room behind it, and what stands in the place of the short rule at a chapter's
-head. Policy, matching `SHARE_FLOWERS.md`, `SECTION_MEDIA.md` and
+The pictures of the looks (1.9): the sign a look leaves at the end of a page,
+and what stands in the place of the short rule at a chapter's head. Since the
+one design (January 1, 2027) no look has a picture behind its words, but for
+Night sky's small stars. Policy, matching `SHARE_FLOWERS.md`, `SECTION_MEDIA.md` and
 `icon-provenance.md`: **an image ships only if its source and licence are
 recorded here.**
 
 They live in `public/themes/` and are carried in the apps' bundle, so a look
-is whole with no signal: 19 files, about 770 KB together. The stylesheet
-names each one as a custom property (`app/globals.css`, "The looks (1.9)"),
-and a property costs nothing until a look that uses it is worn.
+is whole with no signal: 11 files, about 200 KB together. The stylesheets name
+them (`app/looks.css`, written from `lib/looks/roles.json` by
+`scripts/looks-css.mjs`, and `app/pieces.css`), each in the rule of its look,
+so a picture is fetched only where that look is worn or shown. Roses, Lavender
+and Olive have no file here: their flowers are the quote pictures' plates
+(`SHARE_FLOWERS.md`).
 `lib/reader/__tests__/themePictures.test.ts` holds every file to a row here,
 every row to a file, every address in the stylesheet to a file, and every
 drawing to the code that makes it.
@@ -17,8 +21,7 @@ drawing to the code that makes it.
 Every picture is made by one script, so it can be made again:
 
 ```
-node scripts/theme-pictures.mjs            # the nine drawings
-node scripts/theme-pictures.mjs --painted  # those, and the eight painted ones (needs out/, from npm run build:android)
+node scripts/theme-pictures.mjs            # the eight drawings
 node scripts/theme-pictures.mjs --engraved # the Holy Mountain's and Forest's, each from its plate
 node scripts/theme-pictures.mjs --kept     # Galilee's and Patmos's drawings, the land looks' first drawings and Fire's room, kept and not shipped (see the end of this page)
 ```
@@ -41,38 +44,14 @@ same file comes out every time.
 | `mosaic-rule.svg` | Mosaic | A short row of tesserae, at a chapter's head | Drawn by code | Purify's own |
 | `stone.svg` | Stone | The foot of a wall of cut blocks | Drawn by code | Purify's own |
 | `damask.svg` | Damask | The cloth's own weave, a step lighter than the cloth | Drawn by code | Purify's own |
-| `linen-rule.svg` | Linen | A line of red stitches, under a page's bar | Drawn by code | Purify's own |
 | `linen-head.svg` | Linen | A stitched ornament, at a chapter's head | Drawn by code | Purify's own |
-
-## Shipped: the painted ones
-
-Painted by the app's own quote-picture code, `lib/share/drawVerseCard.ts`
-and `lib/share/verseCard.ts`, on a canvas the shape of a phone (1080 wide),
-then kept as WebP. The script turns those two modules to plain JavaScript and
-runs them in a page of the native export; what it adds is only where on a
-phone each picture stands. The grounds (Dawn's sky, the papers) are
-gradients and shapes that code draws, with the quote
-pictures' own fine grain, which keeps a dark gradient from banding. The
-three plants are the public-domain plates already recorded in
-`SHARE_FLOWERS.md`, used here exactly as the quote pictures use them.
-
-| File | Look | What it is | Source | Licence |
-| --- | --- | --- | --- | --- |
-| `dawn-room.webp` | Dawn | The night above, the sky before sunrise coming up under it | Painted by the app's code, no outside image | Purify's own |
-| `blush-room.webp` | Blush | Pink paper with a bloom of rose low on the page | Painted by the app's code, no outside image | Purify's own |
-| `rose-room.webp` | Roses | Cream paper, with the two roses growing from the foot's corners | `rose-centifolia.webp` and `rose-regalis.webp` (Redouté, Les Roses, 1824), see `SHARE_FLOWERS.md` | Public domain |
-| `rose-head.webp` | Roses | The two roses, at a chapter's head | The same two plates, their white paper taken out | Public domain |
-| `lavender-room.webp` | Lavender | Lilac paper, with sprigs of lavender at the foot's corners | `lavender.webp` (Köhler's Medizinal-Pflanzen, plate 87, 1897), see `SHARE_FLOWERS.md` | Public domain |
-| `lavender-head.webp` | Lavender | A sprig of lavender, at a chapter's head | The same plate, its white paper taken out, cut above its roots with a soft foot | Public domain |
-| `olive-room.webp` | Olive | Pale green paper, with a branch of olive at the foot's corners | `olive.webp` (Köhler's Medizinal-Pflanzen, plate 229, 1897), see `SHARE_FLOWERS.md` | Public domain |
-| `olive-head.webp` | Olive | A branch of olive lying across, at a chapter's head | The same plate, its white paper taken out | Public domain |
 
 ## Shipped: the two made from a plate of a book
 
 From 2026-11-13 (build 95 note 16: the sea looks came out, and the owner's
 word on the land looks was "all the colors are nice it's just the designs at
 the bottom that dont look good"). Each is made from one plate of an old
-book, by `engraved()` and `plated()` in `scripts/theme-pictures.mjs`, and
+book, by `engraved()` and `firCone()` in `scripts/theme-pictures.mjs`, and
 each plate is kept in `docs/licensing/plates/`, which the apps do not carry.
 Jordan has no picture from that day: its page's own colour runs to the
 foot. Desert, the fourth land look, came out of the app the same day (see
@@ -81,7 +60,7 @@ foot. Desert, the fourth land look, came out of the app the same day (see
 | File | Look | What it is | Source | Licence |
 | --- | --- | --- | --- | --- |
 | `athos.webp` | Holy Mountain | The monastery of St Paul under the mountain, as a night scene: the ridge, one soft light behind it, the walls lit | The plate "Monastery of St. Paul" in Athelstan Riley, Athos, or the Mountain of the Monks (London: Longmans, Green, and Co., 1887) | Public domain |
-| `forest.webp` | Forest | A bough of silver fir at one corner of the foot and its cone at the other, in the look's own greens | Plate 54, Abies alba Miller, in Köhler's Medizinal-Pflanzen, volume 1 (Gera-Untermhaus: Fr. Eugen Köhler, 1883 to 1887) | Public domain |
+| `forest-cone.webp` | Forest | The silver fir's cone on its own twig, whole, in the look's own greens | Plate 54, Abies alba Miller, in Köhler's Medizinal-Pflanzen, volume 1 (Gera-Untermhaus: Fr. Eugen Köhler, 1883 to 1887) | Public domain |
 | `christmas-2026.webp` | 2026 Christmas | A garland across the foot: the whole bough of holly with its berries, twice, in the plate's own green and red, over two boughs of silver fir redrawn in two greens taken from the holly's leaves | Pierre-Joseph Redouté, Ilex aquifolium (Houx commun), plate for the Traité des arbres et arbustes que l'on cultive en France (the Nouveau Duhamel, Paris, 1800 to 1819); the copy on Wikimedia Commons, "01 Ilex aquifolium par Pierre-Joseph Redouté.jpeg", kept as docs/licensing/plates/redoute-ilex-aquifolium.jpg. The fir: Forest's, plate 54, Abies alba Miller, in Köhler's Medizinal-Pflanzen, volume 1 (Gera-Untermhaus: Fr. Eugen Köhler, 1883 to 1887) | Public domain |
 
 ### The Holy Mountain's plate
@@ -133,26 +112,21 @@ old print adds no new right.
 **What is kept of it.** `docs/licensing/plates/kohler-medizinal-pflanzen-54-abies-alba.jpg`:
 the whole plate, 1500 wide. The apps do not carry it.
 
-**What is made from it.** Two pieces, each cut by its outline: the bough
-(the plate's A) and the cone on its twig (B). The plate's numbered details,
-its lettering and its number are left on the plate. Each piece's paper is
-taken out pixel by pixel, and the piece is redrawn in the look's own greens,
-so no brown of the cone and no yellow of the pollen is in it. They stand at
-the foot's two corners, turned to grow toward the middle, as the Garden's
-flowers do: 900 by 400, WebP with its own transparency, about 69 KB. No
-label, number or caption is in it.
+**What is made from it.** The cone on its twig (the plate's B), cut by its
+outline, so no straight edge is in it. The plate's numbered details, its
+lettering and its number are left on the plate. Its paper is taken out pixel
+by pixel, and it is redrawn in the look's own greens, so no brown of the cone
+is in it: 480 high, WebP with its own transparency, about 42 KB. Until January
+1, 2027 a bough (the plate's A) and the cone stood at the foot's two corners;
+that picture is kept (below). The bough still lies under the holly of 2026
+Christmas.
 
 ## How they were made
 
-Made on 2026-11-10 by the build of the looks
+The drawings were made on 2026-11-10 by the build of the looks
 (`docs/1.9-build/notes/themes-fable.md`, "The third set" and what follows
-it). The rooms are 1080 by 2337, WebP at quality 86; the heads are 1044 by
-396 (348 by 132, three times over, so they are sharp on any phone), WebP at
-quality 84 with their own transparency. In a room the flowers are the quote
-pictures' own beds brought to 62 percent and planted on the tab bar's top
-edge, so no flower lies under a word. For a head, a plate's white paper is
-taken out pixel by pixel (the white share of each pixel becomes its
-transparency), so the plate stands on any light page with no blend.
+it), and Forest's cone on January 1, 2027 with the one design
+(`docs/plans/update-notes/system/`).
 
 Each was opened and looked at on a phone's screen in its look before it was
 kept: no label, number, caption or watermark is on any of them, and no ray
@@ -161,17 +135,21 @@ those on the screens that wear them). No gold or yellow is in any of them:
 the one warm yellow there was stood in Fire's flames, and Fire is no longer
 among them (below).
 
-Two were brought down after they were first kept. `scripts/scene-check.mjs`
-measures each picture on its own against its look's faintest text, and found
-Dawn's sunrise reaching the lines still being read and Incense's plume at
-seven tenths of its strength behind them (2.7:1 and 2.8:1). The sunrise now
-keeps to a little over a quarter of the screen, and the plume is a wisp where
-words are read and comes into its strength only at the foot.
-
 Drawn and not used: Athos with a near headland (it read as a block),
 Mosaic as scattered tiles (they read as pixels), Stone as an arcade (it read
 as gravestones), Galilee's light as short strokes (they read as a menu
 icon). The note above has each.
+
+## Kept, not shipped: the rooms, the heads and the stitch
+
+Until January 1, 2027 a look drew a picture behind the page and again at its
+foot, and the three plants had a flower of their own at a chapter's head. The
+one design gave every look one sign at the end of a page in their place. Ten
+files are kept where the apps do not carry them, in
+`docs/plans/update-notes/system/kept/`, with what each was, its source and its
+size: the rooms of Dawn, Blush, Roses, Lavender and Olive, the three heads,
+Forest's bough and cone at two corners, and the line of stitches under the
+Linen's top bar.
 
 ## Kept, not shipped: the Holy Mountain's first drawing
 

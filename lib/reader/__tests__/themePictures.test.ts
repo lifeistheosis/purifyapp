@@ -9,11 +9,11 @@ import { DRAWINGS, EARLIER_DRAWINGS } from "@/scripts/theme-pictures.mjs";
 /**
  * The looks' pictures (1.9): public/themes/.
  *
- * A look is a palette and one picture: a scene at the foot of the page, a
- * room behind it, sometimes a sign at a chapter's head. The stylesheet names
- * each picture by its address, and nothing in a build checks an address in a
- * stylesheet: a file renamed, or left out of a commit, is a look with a hole
- * where its picture was, on a reader's phone and nowhere else.
+ * A look is a palette and one sign, at the end of a page and at a chapter's
+ * head. The stylesheets name each picture by its address, and nothing in a
+ * build checks an address in a stylesheet: a file renamed, or left out of a
+ * commit, is a look with a hole where its picture was, on a reader's phone
+ * and nowhere else.
  *
  * What this holds: every address the stylesheet names is a file; every file
  * is named by the stylesheet (nothing ships unused); every file has a row in
@@ -29,7 +29,9 @@ import { DRAWINGS, EARLIER_DRAWINGS } from "@/scripts/theme-pictures.mjs";
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "public", "themes");
 const FILES = fs.readdirSync(DIR).sort();
-const CSS = fs.readFileSync(path.join(ROOT, "app", "globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+/** What the browser is given: the looks' own file, written from lib/looks/roles.json, and the two others. */
+const SHEETS = ["looks.css", "pieces.css", "globals.css"].map((name) => ({ name, css: fs.readFileSync(path.join(ROOT, "app", name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "") }));
+const CSS = SHEETS.map((s) => s.css).join("\n");
 const NAMED = [...CSS.matchAll(/url\("\/themes\/([^"]+)"\)/g)].map((m) => m[1]);
 const RECORD = fs.readFileSync(path.join(ROOT, "docs", "licensing", "THEME_PICTURES.md"), "utf8");
 const ROWS = [...RECORD.matchAll(/^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)].map((m) => ({
@@ -45,10 +47,12 @@ describe("the looks' pictures", () => {
     expect(NAMED.length).toBeGreaterThan(0);
     for (const name of NAMED) expect(FILES, `url("/themes/${name}") has no file`).toContain(name);
     for (const file of FILES) expect(NAMED, `${file} ships and nothing draws it`).toContain(file);
-    // Named once each, as a custom property, so a look that is not worn fetches nothing.
-    expect(new Set(NAMED).size).toBe(NAMED.length);
-    const root = /The looks \(1\.9\)[\s\S]*?\n:root \{([^}]*)\}/.exec(fs.readFileSync(path.join(ROOT, "app", "globals.css"), "utf8"))?.[1] ?? "";
-    for (const name of NAMED) expect(root, name).toMatch(new RegExp(`--[a-z-]+: url\\("/themes/${name.replace(".", "\\.")}"\\);`));
+    // Night sky's stars are the one picture behind a page. Every other stands in its look's own block, which costs
+    // nothing until the look is worn or its tile is shown.
+    expect([...SHEETS[1].css.matchAll(/url\("\/themes\/([^"]+)"\)/g)].every((m) => m[1] === "nightsky-stars.svg")).toBe(true);
+    expect(SHEETS[2].css).not.toContain("/themes/");
+    // The three plants have no file here: they are the quote pictures' own plates.
+    for (const plate of ["rose-centifolia", "rose-regalis", "lavender", "olive"]) expect(SHEETS[0].css).toContain(`/share/flowers/${plate}.webp`);
   });
 
   it("no look reaches for a picture by an address typed anywhere else", () => {
@@ -59,8 +63,7 @@ describe("the looks' pictures", () => {
         return /\.(tsx?|css)$/.test(e.name) ? [rel] : [];
       });
     const elsewhere = [...sources("app"), ...sources("components"), ...sources("lib")]
-      // A look's sign is a picture of its own and stands in its block (app/looks.css, written from lib/looks/roles.json).
-      .filter((f) => f !== path.join("app", "globals.css") && f !== path.join("app", "looks.css"))
+      .filter((f) => f !== path.join("app", "looks.css") && f !== path.join("app", "pieces.css"))
       .filter((f) => fs.readFileSync(path.join(ROOT, f), "utf8").includes("/themes/"));
     expect(elsewhere).toEqual([]);
   });
@@ -70,19 +73,26 @@ describe("the looks' pictures", () => {
     for (const row of ROWS) {
       expect(row.what.length, row.file).toBeGreaterThan(10);
       expect(row.licence, row.file).toMatch(/^(Purify's own|Public domain)$/);
-      // What is made from a plate says which, and where its own licence is recorded.
-      if (row.licence === "Public domain" && /room/.test(row.file)) expect(row.source, row.file).toContain("SHARE_FLOWERS.md");
       // What is made from a plate of a book names the book and its year, and the plate is kept beside this record.
-      const plate = { "athos.webp": [/Riley.*1887/, "riley-1887-monastery-of-st-paul.jpg"], "forest.webp": [/Plate 54.*Köhler/, "kohler-medizinal-pflanzen-54-abies-alba.jpg"] }[row.file] as [RegExp, string] | undefined;
+      const plate = { "athos.webp": [/Riley.*1887/, "riley-1887-monastery-of-st-paul.jpg"], "forest-cone.webp": [/Plate 54.*Köhler/, "kohler-medizinal-pflanzen-54-abies-alba.jpg"] }[row.file] as [RegExp, string] | undefined;
       if (plate) {
         expect(row.licence, row.file).toBe("Public domain");
         expect(row.source, row.file).toMatch(plate[0]);
         expect(fs.existsSync(path.join(ROOT, "docs", "licensing", "plates", plate[1])), row.file).toBe(true);
       }
     }
-    // The plates a look is made from are the ones the quote pictures ship.
-    const plates = fs.readdirSync(path.join(ROOT, "public", "share", "flowers"));
-    for (const named of RECORD.matchAll(/`((?:rose-centifolia|rose-regalis|lavender|olive)\.webp)`/g)) expect(plates).toContain(named[1]);
+  });
+
+  it("the ten that left the apps are kept, each with its size and its source, for the Vault", () => {
+    const dir = path.join(ROOT, "docs", "plans", "update-notes", "system", "kept");
+    const note = fs.readFileSync(path.join(dir, "README.md"), "utf8");
+    const kept = fs.readdirSync(dir).filter((f) => f !== "README.md").sort();
+    expect(kept).toEqual(["blush-room.webp", "dawn-room.webp", "forest.webp", "lavender-head.webp", "lavender-room.webp", "linen-rule.svg", "olive-head.webp", "olive-room.webp", "rose-head.webp", "rose-room.webp"]);
+    for (const f of kept) {
+      expect(FILES, f).not.toContain(f);
+      const size = fs.statSync(path.join(dir, f)).size.toLocaleString("en-US");
+      expect(note.split("\n").find((line) => line.startsWith(`| \`${f}\` |`)), f).toContain(`| ${size} |`);
+    }
   });
 
   it("each row names a look the app has", () => {
@@ -100,13 +110,10 @@ describe("the looks' pictures", () => {
     }
   });
 
-  it("Jordan has no picture: the page's own colour runs to the foot (Desert, the other, came out of the app)", () => {
-    for (const id of ["jordan"]) {
-      const block = new RegExp(`html\\[data-look="${id}"\\] \\{([^}]*)\\}`).exec(CSS)?.[1] ?? "";
-      expect(block, id).toMatch(/--room: #[0-9a-f]{6};/);
-      expect(block, id).not.toContain("url(");
-      expect(CSS, id).not.toContain(`--scene-${id}`);
-    }
+  it("Jordan has no picture: its color is the look (Desert, the other, came out of the app)", () => {
+    const block = /\[data-look="jordan"\][^{]*\{([^}]*)\}/.exec(SHEETS[0].css)?.[1] ?? "";
+    expect(block).toMatch(/--page: #[0-9a-f]{6};/);
+    expect(block).not.toContain("url(");
   });
 
   it("every drawing on disk is what the script draws, to the letter", () => {
@@ -124,14 +131,11 @@ describe("the looks' pictures", () => {
     }
   });
 
-  it("the eight painted ones and the ones made from plates are WebP, and the folder stays under a megabyte", () => {
+  it("the three made from plates are WebP, and the folder stays under a quarter of a megabyte", () => {
     const painted = FILES.filter((f) => f.endsWith(".webp"));
-    // Nine painted until Fire came out of the looks: its room is kept in docs/1.9-build/kept/fire-look/, not here.
-    // The others are made from a plate of a book each (2026-11-13): the Holy Mountain's and Forest's; and 2026
-    // Christmas's garland (2.0) from two, Redouté's holly and Forest's fir.
-    const fromPlates = ["athos.webp", "forest.webp", "christmas-2026.webp"];
-    expect(painted.filter((f) => !fromPlates.includes(f))).toHaveLength(8);
-    for (const f of fromPlates) expect(painted).toContain(f);
+    // Each is made from a plate of a book (2026-11-13): the Holy Mountain's and Forest's; and 2026 Christmas's garland
+    // (2.0) from two, Redouté's holly and Forest's fir.
+    expect(painted).toEqual(["athos.webp", "christmas-2026.webp", "forest-cone.webp"]);
     for (const file of painted) {
       const head = fs.readFileSync(path.join(DIR, file)).subarray(0, 12);
       expect(head.subarray(0, 4).toString("latin1"), file).toBe("RIFF");
@@ -139,8 +143,8 @@ describe("the looks' pictures", () => {
     }
     expect(FILES.filter((f) => !/\.(svg|webp)$/.test(f))).toEqual([]);
     const bytes = FILES.reduce((sum, f) => sum + fs.statSync(path.join(DIR, f)).size, 0);
-    expect(bytes).toBeLessThan(1024 * 1024);
+    expect(bytes).toBeLessThan(256 * 1024);
     // No one picture is heavy enough to be felt when its look is first worn.
-    for (const f of FILES) expect(fs.statSync(path.join(DIR, f)).size, f).toBeLessThan(200 * 1024);
+    for (const f of FILES) expect(fs.statSync(path.join(DIR, f)).size, f).toBeLessThan(100 * 1024);
   });
 });

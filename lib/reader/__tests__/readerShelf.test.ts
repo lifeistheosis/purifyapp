@@ -25,7 +25,7 @@ const ROOT = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 const SHELF = read("components/reader/ReadingModeChips.tsx");
 const CODE = SHELF.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = (read("app/globals.css") + read("app/pieces.css")).replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The declarations of the one rule with exactly this selector. */
 function decls(selector: string): Record<string, string> {
@@ -42,7 +42,7 @@ function decls(selector: string): Record<string, string> {
 }
 
 describe("the reader's Reading mode section", () => {
-  it("shows each mode as itself: the small page Settings draws, not a dot and a name", () => {
+  it("shows each mode as itself: the look's own tile, not a dot and a name", () => {
     expect(CODE).toContain("<ModeTile");
     expect(CODE).toContain("<GoalTile");
     // The chips are gone: no radio dot, no box per name.
@@ -52,13 +52,9 @@ describe("the reader's Reading mode section", () => {
   it("draws no dashed box, here or on the earned palettes' tile anywhere", () => {
     expect(CODE).not.toMatch(/dashed/);
     expect(read("components/settings/ReadingModePages.tsx").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")).not.toMatch(/dashed/);
-    // The tile's own rules: no outline of any kind. From build 95 note 27 the
-    // look is shown lit as it will be, and what is unfilled is the progress itself.
-    const goal = decls(".set-mode-goal .set-mode-page");
-    expect(goal.outline).toBeUndefined();
-    expect(goal.opacity).toBeUndefined();
-    expect(JSON.stringify(goal)).not.toContain("dashed");
-    for (const block of [...CSS.matchAll(/\.set-mode-goal[^{]*\{([^}]*)\}/g)]) expect(block[1]).not.toContain("dashed");
+    // A goal is the look's own tile, lit as it will be (build 95 note 27): what is unfilled is the progress itself.
+    expect(read("components/settings/ReadingModePages.tsx")).toMatch(/export function GoalTile[\s\S]*?<LookTile id=\{mode\.id\} name=\{name\} font=\{font\} \/>[\s\S]*?<EarnMarks /);
+    for (const rule of [".look", ".look-tile", ".set-mode", ".set-mode-swatch"]) expect(JSON.stringify(decls(rule)), rule).not.toMatch(/dashed|outline|"opacity"/);
     // The marks that fill and the faces that light: the move is the house's and stops for a reader who asked for stillness.
     expect(decls(".earn-marks > i[data-on]")["background-color"]).toBe("var(--color-paper)");
     expect(decls(".earn-faces > img[data-on]").filter).toBe("none");
@@ -93,13 +89,13 @@ describe("the reader's Reading mode section", () => {
     expect(CODE).toContain("READING_THEMES.filter((mode) => !mode.look || mode.id === theme)");
   });
 
-  it("every page is more than a finger wide and tall, and the way to all the modes is a finger tall at the shelf's head", () => {
-    for (const selector of [".reader-shelf", ".reader-shelf[data-touch]"]) {
-      const k = Number(decls(selector)["--mp-k"]);
-      expect(168 * k, selector).toBeGreaterThanOrEqual(44);
-      expect(300 * k, selector).toBeGreaterThanOrEqual(44);
-    }
-    expect(decls(".reader-shelf .set-mode-page").height).toBe("calc(300px * var(--mp-k))");
+  it("every look is more than a finger wide and tall, and the way to all the modes is a finger tall at the shelf's head", () => {
+    const px = (v: string) => Number(/^(\d+)px$/.exec(v)?.[1]);
+    const swept = decls(".reader-shelf[data-touch]");
+    for (const size of [swept["--look-w"], swept["--look-h"], decls(".reader-shelf")["--set-w"], decls(".set-mode-swatch").height]) expect(px(size), size).toBeGreaterThanOrEqual(44);
+    expect(decls(".look").width).toBe("var(--look-w)");
+    expect(decls(".look-tile")["min-height"]).toBe("var(--look-h, 208px)");
+    expect(decls(".set-mode").width).toBe("var(--set-w)");
     // The link stands in the head's row, before the shelf, and nothing follows the shelf but the earned palettes' line.
     const head = CODE.indexOf("data-all-modes");
     const shelf = CODE.indexOf('className="reader-shelf"');
@@ -111,7 +107,7 @@ describe("the reader's Reading mode section", () => {
 
   it("moves in the house's motion, and only once the section is up", () => {
     expect(CODE).toContain('<div className="set-root reader-modes" data-live={live ? "" : undefined}>');
-    expect(decls(".set-root[data-live] .set-mode-page").transition).toBe("translate 320ms var(--ease-house), box-shadow 320ms var(--ease-house)");
+    expect(decls(".set-root[data-live] .set-mode-swatch").transition).toBe("translate 320ms var(--ease-house), box-shadow 320ms var(--ease-house)");
   });
 
   it("keeps the page the app is in in sight: there when the sheet opens, brought whole into view on a tap, and only sideways", () => {
@@ -122,7 +118,8 @@ describe("the reader's Reading mode section", () => {
     // Moved to a place the shelf rests at: the start of the page two before it, from the reading side.
     expect(CODE).toContain("const lead = pages[Math.max(0, at - 2)].getBoundingClientRect();");
     expect(CODE).toContain('const by = getComputedStyle(row).direction === "rtl" ? lead.right - (edge.right - room) : lead.left - (edge.left + room);');
-    expect(decls(".reader-shelf > .set-mode")["scroll-snap-align"]).toBe("start");
+    expect(decls(".look")["scroll-snap-align"]).toBe("start");
+    expect(CODE).toContain('row.querySelectorAll<HTMLElement>(".look")');
     expect(decls(".reader-shelf[data-touch]")["scroll-padding-inline"]).toBe("1rem");
     // Only the shelf is moved, never the sheet: scrollBy on the row, and no scrollIntoView anywhere.
     expect(CODE).toMatch(/row\.scrollBy\(\{ left: by, behavior: still \? "auto" : "smooth" \}\);/);

@@ -156,13 +156,12 @@ describe("the reading modes in Settings, one row", () => {
     }
   });
 
-  /** The page's width at a scale (.set-mode: calc(168px * var(--mp-k))). */
-  const width = (k: number) => 168 * k;
-  const scaleAt = (w: number) => {
+  /** The swatch's width on a screen this wide (.set-mode: var(--set-w)). */
+  const width = (w: number) => {
     const at = (media: string) => {
-      const k = Number(decls(".set-mode-row", media)["--mp-k"]);
-      expect(Number.isFinite(k) && k > 0, `--mp-k ${media || "outside a media query"}`).toBe(true);
-      return k;
+      const size = px(decls(".set-mode-row", media)["--set-w"]);
+      expect(size > 0, `--set-w ${media || "outside a media query"}`).toBe(true);
+      return size;
     };
     if (w >= 768) return at("@media (min-width: 768px)");
     if (w >= 400) return at("@media (min-width: 400px)");
@@ -171,12 +170,9 @@ describe("the reading modes in Settings, one row", () => {
   const GAP = () => px(decls(".set-mode-row").gap);
 
   it("takes a finger on every page at every width (44px and more)", () => {
-    expect(decls(".set-mode").width).toBe("calc(168px * var(--mp-k))");
-    for (const w of [320, 360, 390, 412, 430, 600, 768, 1032]) {
-      expect(width(scaleAt(w)), `${w}px wide`).toBeGreaterThanOrEqual(44);
-      // The page is 228px tall at the same scale.
-      expect(228 * scaleAt(w), `${w}px wide`).toBeGreaterThanOrEqual(44);
-    }
+    expect(decls(".set-mode").width).toBe("var(--set-w)");
+    for (const w of [320, 360, 390, 412, 430, 600, 768, 1032]) expect(width(w), `${w}px wide`).toBeGreaterThanOrEqual(44);
+    expect(px(decls(".set-mode-swatch").height)).toBeGreaterThanOrEqual(44);
   });
 
   it("cuts the next page off at the edge at every common phone width, so a reader sees there is more", () => {
@@ -184,11 +180,10 @@ describe("the reading modes in Settings, one row", () => {
     // panel's edges: the row is the screen less 32px, and its first page
     // rests 16px in from its start.
     const shown = (w: number) => {
-      const k = scaleAt(w);
-      const step = width(k) + GAP();
+      const step = width(w) + GAP();
       const room = w - 32 - 16;
       const part = room % step;
-      return part >= width(k) ? 0 : part / width(k);
+      return part >= width(w) ? 0 : part / width(w);
     };
     const short = [360, 375, 390, 393, 412, 414, 430]
       .map((w) => ({ w, part: shown(w) }))
@@ -201,7 +196,7 @@ describe("the reading modes in Settings, one row", () => {
     // From 768px wide the screen pads Settings 32px at each side, up to 720px.
     for (const w of [768, 1032, 1440]) {
       const row = Math.min(720, w - 64);
-      const eight = 16 + 8 * width(scaleAt(w)) + 7 * GAP();
+      const eight = 16 + 8 * width(w) + 7 * GAP();
       expect(eight, `${w}px wide`).toBeLessThanOrEqual(row);
     }
   });

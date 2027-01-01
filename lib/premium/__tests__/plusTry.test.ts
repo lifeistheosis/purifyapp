@@ -272,35 +272,34 @@ describe("the palettes the reading modes preview shows", () => {
     expect(TRY_PALETTE_ORDER.filter((p) => isFreeTheme(p.id)).map((p) => p.id)).toEqual(["default"]);
   });
 
-  it("stand under the window as Settings' own small pages, since four names do not fit a switch", () => {
+  it("stand under the window as Settings' own swatches, since four names do not fit a switch", () => {
     // Measured on the export in the 21 languages: in one carved switch a name
     // was cut at 390px in 5 of them and at 360px in 14.
     const src = bare(`${TRY_DIR}/TryReadingModes.tsx`);
     expect(src).toContain('import { ModeTile } from "@/components/settings/ReadingModePages";');
     expect(src).not.toContain("TrySwitch");
-    expect(src).toContain('className="set-modes plus-try-modes"');
+    expect(src).toContain('className="plus-try-modes"');
     // Nothing in a preview is locked or applied: a tap repaints the window alone.
     expect(src).toContain("locked={false}");
     expect(src).not.toMatch(/setTheme|READING_THEME_KEY|localStorage/);
-    // The row keeps one scale on every screen: Settings' wide-screen scale is for its own column.
-    expect(block(".set-modes.plus-try-modes")).toMatch(/--mp-k:\s*0\.2857;[\s\S]*justify-content:\s*space-between;/);
+    // Four across on every screen, each a swatch over its name.
+    expect(src).toMatch(/<ModeTile [^>]*swatch \/>/);
+    expect(block(".plus-try-modes")).toMatch(/--set-w:\s*calc\(\(100% - 36px\) \/ 4\);/);
   });
 
-  it("the look's window wears its sky and its sign, the small page's own", () => {
+  it("the look's window wears its sky and its mark, the reader's own", () => {
     const src = bare(`${TRY_DIR}/TryReadingModes.tsx`);
     expect(src).toContain("data-try-look={palette === TRY_LOOK ? palette : undefined}");
-    // The sky behind the page is the small page's, layer for layer.
-    const small = /--mp-back:\s*([^;]+);/.exec(block('.set-mode-page[data-palette="nightsky"]'))?.[1]?.trim();
-    const win = /background:\s*([^;]+);/.exec(block('[data-try-look="nightsky"] > .plus-try-window'))?.[1]?.trim();
-    expect(small).toMatch(/^var\(--sky-stars\)/);
-    expect(win).toBe(small);
-    // The star over the horizon stands where the page's short rule was, and mirrors as the reader's does.
+    // The sky behind the page is the very one a reader has (--room), said once for both.
+    const pieces = code("app/pieces.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const sky = /html\[data-look="nightsky"\],\s*\[data-try-look="nightsky"\] \{\s*--room:([^;]+);/.exec(pieces)?.[1] ?? "";
+    expect(sky).toContain("/themes/nightsky-stars.svg");
+    expect(block('[data-try-look="nightsky"] > .plus-try-window')).toMatch(/background:\s*var\(--room\);/);
+    // The mark under the chapter's name is the look's own (app/looks.css), by the same rule as on a reader's page.
     expect(bare(`${TRY_DIR}/TryBible.tsx`)).toContain('className="try-page-rule mx-auto mt-3 block h-px w-6 bg-paper/25"');
-    expect(block('[data-try-look="nightsky"] .try-page-rule')).toContain("background: var(--sky-horizon) center / 100% 100% no-repeat;");
-    expect(block('html[data-look="nightsky"] .page-open-rule')).toContain("background: var(--sky-horizon) center / 100% 100% no-repeat;");
-    expect(block('[dir="rtl"] [data-try-look="nightsky"] .try-page-rule')).toContain("transform: scaleX(-1);");
+    expect(pieces).toMatch(/:is\(\.page-open-rule, \.try-page-rule\) \{[^}]*background: var\(--mark\), var\(--mark-paper\);/);
     // No ray of light, and nothing that moves.
-    expect(win).not.toMatch(/conic-gradient|repeating-/);
+    expect(sky).not.toMatch(/conic-gradient|repeating-/);
   });
 });
 

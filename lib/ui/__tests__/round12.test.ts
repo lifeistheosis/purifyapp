@@ -252,7 +252,7 @@ describe("7. Settings: Reading on the page, the rest as rows", () => {
   const client = read("components/settings/SettingsClient.tsx");
 
   it("draws Reading on Settings itself, its looks as swatches, and then one row for each part", () => {
-    expect(client).toContain("<ReadingModePages swatches />");
+    expect(client).toContain("<ReadingModePages />");
     expect(client).toMatch(/return \(\s*<>\s*\{testers\}\s*\{reading\}\s*\{motion\}\s*\{discord\}\s*<PartRows \/>/);
     expect(client).toContain('<Link href={settingsPartHref(p)} data-settings-part={p}');
     // On this device's row is the apps' alone, as its part is.
@@ -278,9 +278,12 @@ describe("7. Settings: Reading on the page, the rest as rows", () => {
 
   it("each look a swatch of its ground under its name, its ring when on, and no page of John 1 in it", () => {
     const pages = read("components/settings/ReadingModePages.tsx");
-    expect(pages).toContain('className="set-mode-page set-mode-swatch"');
-    expect(pages).toContain("{on && !swatch ? (");
-    expect(read("app/globals.css")).toMatch(/\.set-mode-swatch \{\s*height: 46px;\s*\}/);
+    expect(pages).toContain('className="set-mode-swatch"');
+    // The row in Settings draws swatches and nothing else.
+    const row = pages.slice(pages.indexOf('className="set-mode-row"'), pages.indexOf("<EarnSheet"));
+    expect(row.match(/<(?:ModeTile|GoalTile)\b/g)).toHaveLength(2);
+    expect(row.match(/ swatch(?: |\/)/g)).toHaveLength(2);
+    expect(read("app/globals.css")).toMatch(/\.set-mode-swatch \{[^}]*height: 46px;/);
   });
 });
 
@@ -325,16 +328,16 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
   });
 
-  it("each tile is its picture, wide, and its words on the picture's dark foot", () => {
-    expect(tiles).toContain('className="dark-island relative block aspect-[11/5] overflow-hidden rounded-[22px] bg-night-deep md:aspect-[16/9]"');
+  it("each tile is its picture, wide, melting into the ground its words stand on", () => {
+    expect(tiles).toContain('className="tile relative block aspect-[11/5] overflow-hidden rounded-[22px] md:aspect-[16/9]"');
     // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
-    expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
+    expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0">');
     expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
     expect(tiles).not.toContain("bg-gradient-to-t");
     // A word longer than the tile is wide wraps inside it.
     expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
-    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
     expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]");

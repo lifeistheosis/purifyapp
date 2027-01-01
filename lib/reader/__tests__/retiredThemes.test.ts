@@ -191,8 +191,9 @@ describe("nothing made is deleted: what Fire was is kept, out of the app's reach
   it("the script paints its picture only when asked, and only into the kept folder", () => {
     const script = read("scripts/theme-pictures.mjs");
     expect(script).toContain('fire: path.join(ROOT, "docs", "1.9-build", "kept", "fire-look"),');
-    expect(script).toContain("if (keptOnly) {");
-    expect(script).toContain("const file = path.join(KEPT[id] ?? OUT, `${id}-${name}.webp`);");
+    expect(script).toContain('const file = path.join(KEPT.fire, "fire-room.webp");');
+    expect(script.slice(script.indexOf('if (process.argv.includes("--kept")) {'))).toContain("await writeFire();");
+    expect(script.match(/writeFire\(\)/g)).toHaveLength(2);
     expect(script).toContain('if (process.argv.includes("--kept")) {');
   });
 });

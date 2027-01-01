@@ -37,7 +37,7 @@ function draw(node: ReactElement, locale = "en"): string {
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = (read("app/globals.css") + read("app/pieces.css")).replace(/\/\*[\s\S]*?\*\//g, "");
 /** The declarations of the first rule whose selector is exactly this. */
 function decls(selector: string): Record<string, string> {
   for (const m of CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -69,13 +69,13 @@ function sections(drawn: string) {
       hint: /<p class="set-hint">([^<]*)</.exec(part)?.[1] ?? null,
       plus: /<div class="set-fam-head">[\s\S]*?<span class="set-mode-plus">Purify Plus<\/span>[\s\S]*?<\/div>/.test(part),
       shelf: /<div role="group" aria-label="([^"]*)" data-sweep="[^"]*" class="set-shelf">/.exec(part)?.[1] ?? null,
-      tiles: [...part.matchAll(/<button type="button"([^>]*)class="set-mode( set-mode-goal)?">([\s\S]*?)<\/button>/g)].map(([, attrs, goal, inner]) => ({
-        palette: /data-palette="([^"]+)"/.exec(inner)?.[1] ?? null,
+      tiles: [...part.matchAll(/<button type="button"([^>]*)class="look tap-press">([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
+        palette: /data-tile="([^"]+)"/.exec(inner)?.[1] ?? null,
         pressed: /aria-pressed="true"/.test(attrs),
         title: /title="([^"]*)"/.exec(attrs)?.[1] ?? null,
-        goal: Boolean(goal),
-        checked: inner.includes("set-mode-check"),
-        name: /class="set-mode-name">([^<]*)</.exec(inner)?.[1] ?? null,
+        goal: /data-palette-goal=/.test(attrs),
+        checked: inner.includes("look-check"),
+        name: /class="look-name"><span>([^<]*)</.exec(inner)?.[1] ?? null,
         plus: inner.includes("set-mode-plus"),
       })),
     }));
@@ -115,7 +115,7 @@ describe("the reading modes' own page", () => {
     // lib/reader/__tests__/retiredThemes.test.ts holds where a reader who had chosen one is sent.
     const drawn = shelves({});
     expect(sections(drawn).filter((s) => !s.season)[2].tiles.map((t) => t.palette)).toEqual(["athos", "forest", "jordan"]);
-    expect(drawn).not.toMatch(/data-palette="(galilee|patmos|desert)"/);
+    expect(drawn).not.toMatch(/data-(?:tile|palette)="(galilee|patmos|desert)"/);
     expect(drawn).not.toMatch(/Galilee|Patmos|Desert/);
   });
 
@@ -218,11 +218,10 @@ describe("the page and its way in", () => {
     expect(shelf.display).toBe("flex");
     expect(shelf["overflow-x"]).toBe("auto");
     expect(shelf["scroll-snap-type"]).toBe("x proximity");
-    // A tile is its page, taller than a finger needs, and no outline is drawn round it.
-    const tall = /calc\((\d+)px \* var\(--mp-k\)\)/.exec(decls(".set-shelf .set-mode-page").height ?? "");
-    const k = Number(shelf["--mp-k"]);
-    expect(Number(tall?.[1]) * k).toBeGreaterThanOrEqual(44);
-    expect(decls(".set-shelf .set-mode-page")["border-radius"]).toBe("12px");
+    // A look is a piece of its own page, taller than a finger needs, cut off at the screen's edge.
+    expect(decls(".look-tile")["min-height"]).toBe("var(--look-h, 208px)");
+    expect(decls(".look-tile")["border-radius"]).toBe("14px");
+    expect(decls(".look")["scroll-snap-align"]).toBe("start");
     // The row's head is a target of its own: 44px or more.
     expect(Number.parseInt(decls("a.set-lab.set-link")["min-height"], 10)).toBeGreaterThanOrEqual(44);
   });

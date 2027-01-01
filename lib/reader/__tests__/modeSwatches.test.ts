@@ -6,13 +6,11 @@
 // from #0a0a0a to #050505 and its chip kept the old page until this test was
 // written, holding every swatch to its palette's own --color-night.
 //
-// The chips are now a shelf of small pages
-// (components/reader/ReadingModeChips.tsx), the ones Settings draws, and a
-// small page takes its ground and ink from the stylesheet itself: the
-// .set-mode-page[data-palette] rules, which
-// lib/settings/__tests__/litPanels.test.ts holds to each palette's tokens. So
-// what is held here is that no colour is written into the section again, and
-// that each palette on the shelf has its page in the stylesheet.
+// The chips are now one shelf (components/reader/ReadingModeChips.tsx): the
+// look's own tile in the phone's sheet, Settings' swatch in the computer's
+// popover. Both wear the look's own block (app/looks.css, [data-tile]), so what
+// is held here is that no color is written into the section again, and none
+// into the stylesheet beside the look's.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +21,7 @@ import { describe, expect, it } from "vitest";
 const read = (rel: string) => fs.readFileSync(path.resolve(__dirname, "../../..", rel), "utf8");
 
 // Comments out first: a hex in the prose is not a rule.
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = (read("app/globals.css") + read("app/pieces.css")).replace(/\/\*[\s\S]*?\*\//g, "");
 const SHELF = read("components/reader/ReadingModeChips.tsx");
 const CODE = SHELF.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
 
@@ -35,17 +33,21 @@ describe("the reader's Reading mode section", () => {
     expect(CODE).not.toContain("THEME_SWATCHES");
   });
 
-  it("draws each palette as the small page Settings draws", () => {
+  it("draws each look as its own tile, or as Settings' swatch where a tile has no room", () => {
     expect(CODE).toContain('import { GoalTile, ModeTile } from "@/components/settings/ReadingModePages";');
     expect(CODE).toContain("<ModeTile");
     expect(CODE).toContain("<GoalTile");
+    expect(CODE.match(/swatch=\{!touch\}/g)).toHaveLength(2);
   });
 
   it("every look stands on the shelf in its own colors, and the stylesheet writes none of them again", () => {
     const pages = read("components/settings/ReadingModePages.tsx");
-    expect(pages.match(/data-palette=\{palette\}\n\s*data-tile=\{palette\}/g)).toHaveLength(2);
-    const base = /\.set-mode-page \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
-    for (const [name, role] of [["ground", "page"], ["ink", "ink"], ["accent", "accent"]]) expect(base).toContain(`--mp-${name}: var(--${role});`);
-    expect(CSS).not.toMatch(/--mp-(ground|ink|accent):\s*#/);
+    // The swatch and the tile, and nothing else that draws a look.
+    expect(pages.match(/data-tile=\{id\}/g)).toHaveLength(2);
+    expect(/\.set-mode-swatch \{([^}]*)\}/.exec(CSS)?.[1]).toContain("background: var(--page);");
+    const tile = /\.look-tile \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    expect(tile).toContain("background: var(--page);");
+    expect(tile).toContain("color: var(--ink);");
+    expect(CSS).not.toMatch(/--mp-|set-mode-page|set-mode-canvas/);
   });
 });

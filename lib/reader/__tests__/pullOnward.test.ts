@@ -182,7 +182,7 @@ describe("the pull onward", () => {
     const reader = read("components/councils/CouncilReader.tsx");
     expect(reader).toContain('<article data-council-reader="" data-work-reader="" className={`pb-10 ${');
     expect(reader).not.toMatch(/className=[^\n]*safe-pb-reader/);
-    expect(read("app/(app)/councils/[slug]/[document]/page.tsx")).toContain('<p data-in-frame="" className="mt-6 pb-12 md:pb-16 safe-pb-reader">');
+    expect(read("app/(app)/councils/[slug]/[document]/page.tsx")).toContain('<p className="mt-6 pb-12 md:pb-16 safe-pb-reader">');
   });
 
   it("is not the only way on: a work's next chapter can be tapped", () => {

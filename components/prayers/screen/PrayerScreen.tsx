@@ -143,7 +143,7 @@ export function PrayerScreen({
   const band = useCallback((height: number) => {
     const el = bar.current;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    // The room a look's picture takes, as the stylesheet has it (--prayer-foot-room).
+    // The phone's own room at the foot, as the stylesheet has it.
     const footRoom = body.current ? parseFloat(getComputedStyle(body.current).scrollPaddingBottom) || 0 : 0;
     return bandOf(height, { barFoot: el ? el.offsetTop + el.offsetHeight : 0, rem, footRoom });
   }, []);

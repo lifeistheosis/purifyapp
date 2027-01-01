@@ -31,7 +31,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  *
  * It follows the finger, like the commentary sheet (lib/ui/useDraggableSheet):
  * the whole header drags both ways, the body pulls down from its top, a flick
- * closes it, and the backdrop dims and blurs in step with the sheet rather
+ * closes it, and the backdrop dims in step with the sheet rather
  * than arriving at once. Long content opens to 60% of the screen and pulls up
  * to full, unless the sheet ends in its own action (`openFull`). The owner
  * asked for this on every pop-up card on 2026-10-01, after it shipped on the
@@ -188,7 +188,7 @@ export function Sheet({
       aria-modal="true"
       aria-label={title}
     >
-      {/* Backdrop. Its opacity and blur are driven by the sheet's position. */}
+      {/* Backdrop. Its opacity is driven by the sheet's position. */}
       <button
         ref={scrimRef}
         type="button"
