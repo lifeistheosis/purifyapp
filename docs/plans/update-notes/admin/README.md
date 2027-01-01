@@ -7,7 +7,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
-| 4 | N81, "Report a translation" on the website | Not begun |
+| 4 | N81, "Report a translation" on the website | A plan on one page, `report-a-translation.md`. It waits for Ven's yes: to the plan, its one new table and its line on the privacy page |
 
 ## 1. How complete each language is (N80)
 
@@ -157,3 +157,9 @@ Ven said yes to: "Notifications: smart, few and easy to control, so they bring p
 **For the notification of 2.1 itself** (the drop's last step): choose "Update alerts" in the panel, not "Everyone", which stands there first.
 
 **Not checked:** no notification was sent, and none was watched arriving. Whoever had an account before November 1 has Community on without having asked, kept so on purpose that day (`20261101043955_push_community_asked_for.sql`).
+
+## 4. "Report a translation" (N81)
+
+The plan, on one page: `report-a-translation.md`. One quiet link beside the language button at the foot of the website, never in the apps. A reader sends the words that are wrong and what they should say. We keep no name, and no correction goes in on one reader's word.
+
+**Broken on the live website, seen on the way:** https://purifyapp.net/language-editor still says that Purify is in English and German. Nothing on the website leads there. It goes out with this, or before it with the next push: a line in the redirects, and its texts to the Vault.
