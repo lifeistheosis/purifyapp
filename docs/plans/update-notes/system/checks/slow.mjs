@@ -1,3 +1,4 @@
+// Older than scripts/slow-phone.mjs, which every chat uses now (with checks/reader.mjs for the made-up reader): this one reads each scroll too heavy.
 // slow.mjs <label> <address> <look,...> (APP_OUT: the export to open) : the page opened and swept by a finger with the processor slowed six times, as on an older Android phone.
 // Says, for each look: how long until the picture stands, how long the browser was busy, and the frames of the sweep (half of them, the slowest in twenty, the worst).
 // This machine has no graphics chip, so every pixel is painted by the slowed processor: the numbers are heavier than a phone's, and only compare one build with another.

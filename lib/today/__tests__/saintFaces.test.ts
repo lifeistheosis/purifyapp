@@ -15,6 +15,7 @@ import { allSayings } from "@/lib/today/saying";
 import {
   APP_ONLY_ICONS,
   BAND_PORTRAIT,
+  bandPoint,
   COVER_FACES,
   DESERT_FATHERS,
   ICON_FOCUS,
@@ -216,6 +217,18 @@ describe("the speaker on a band", () => {
         }
       }
     }
+  });
+
+  it("stands an icon of many from its own top, so Christ at its head is whole on every width", () => {
+    const face = sayingFace({ attribution: "Abba Isaac" }, true)!;
+    expect(face.src).toBe("/saints/icons/fathers-of-sinai.jpg");
+    // The card as it stood on phones of 360 and 434, a tablet of 834 and the website: Christ's head is the icon's first 8%.
+    for (const band of [{ width: 318, height: 412 }, { width: 392, height: 341 }, { width: 718, height: 230 }, { width: 838, height: 230 }]) {
+      const p = placePortrait(band, bandPoint(face.src, face.point), standsOn(face.looks), 618 / 800);
+      expect(p.top, `${band.width}x${band.height}`).toBe(0);
+    }
+    // One man's portrait is placed by his face, as before.
+    expect(bandPoint("/covers/authors/anthony-the-great.v1.jpg", [0.5, 0.3])).toEqual([0.5, 0.3]);
   });
 
   it("stops growing once it is as wide as the band, so a long saying does not make a giant of him", () => {

@@ -15,6 +15,7 @@ import { readBudget } from "@/lib/email/budget";
 import { FREE_WEEK_ON_EMAIL, runFreeWeekOn } from "@/lib/email/freeWeekOn.server";
 import { runEmailJobs } from "@/lib/email/jobs";
 import { sendDueGiftCards } from "@/lib/gifts/cardSend";
+import { forgetPolicyReports } from "@/lib/security/policyReportsEnd";
 import { sweepAbandonedCheckouts, type SweepReport } from "@/lib/shop/abandonedSweep";
 import { sendCartReminders } from "@/lib/shop/cartReminderSweep";
 
@@ -195,6 +196,9 @@ export async function runMaintenance(admin: SupabaseClient, now: number = Date.n
   const prune = await every("pruneReports", 20 * 3_600_000, now, () => pruneReports(admin, new Date(now)));
   if (prune.ran) lastPrune = { at: new Date(now).toISOString(), ok: prune.ok, detail: prune.detail, error: prune.error };
   report.pruneReports = prune.ran ? prune : { ran: false, last: lastPrune };
+  // What browsers told of the site's policy goes after thirty days
+  // (lib/security/policyReportsEnd.ts).
+  report.policyReports = await every("policyReports", 20 * 3_600_000, now, () => forgetPolicyReports(admin, new Date(now)));
   // Prayer campaigns (lib/campaigns/upkeep.ts): a campaign past its last day
   // is written down as ended, and what the privacy lines say is deleted is
   // deleted (thirty days after it ended, or after it was removed). Hourly,

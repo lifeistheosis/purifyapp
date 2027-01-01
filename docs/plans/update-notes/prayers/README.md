@@ -2,7 +2,7 @@
 
 Theology's record, for the Overseer and the next chat. Begun January 1, 2027. His notes N39, N31, N27, N25, N16 and N17, in his own words: `../notes.md`.
 
-Words and order, in English. No page is drawn, and nothing in the app is changed. Three small mends and the one clock lie ready as patches.
+**Resting until the Overseer writes.** Words and order, in English. No page is drawn. Three small mends are live since January 1. The one clock, the About page's sentence and two small lines beside it lie ready as patches.
 
 | Part | Note | Paper | In one line | Stands at |
 |---|---|---|---|---|
@@ -12,30 +12,31 @@ Words and order, in English. No page is drawn, and nothing in the app is changed
 | 3 | N25, Prayers | `prayers.md` | Six blocks become three: the day's prayers, ways to pray, the prayer book | Done, January 1 |
 | 3b | N25, one clock for the prayers | `clock.md`, `one-clock.patch` | Every screen and both widgets name the same prayer at every hour | Ready, January 1. Not on the branch's code |
 | 4 | N16 and N17, Orthodox History | `history.md` | What was built on December 27 answers both, but for two things | Done, January 1. Nothing changed in it |
-| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | Made, January 1. Not sent |
+| | About Purify: it is a company | `about-company.patch`, `small-lines.patch` | "Kept by a company, Purify Orthodox LLC", where the page said "not a company". In all 21 languages | Ready, January 1. For the website's next push |
+| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | With Ven since January 1, 20:02 UTC. He gives it himself |
 
 **One thing serves four of these:** a row that opens in its place, with the question, a plain answer and one page to go to. It is drawn once, on the design system, and the councils, Start here, the guide and History's line of bishops all use it.
 
 ## What needs Ven, one at a time
 
-1. **The envelope for his priest,** by his own hand. First, since it takes the longest. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
-2. **One sentence on the page for the priest:** "A computer helps us to write them", of our short explanations. I recommend it. The page says that the voice is a computer's, so a priest will take the rest for people's work, and would learn it later from somebody else. It is ready and switched off (`HELPED` in `parish-page.mjs`).
-3. **The About page says that Purify is kept "by an independent steward, not a company".** It is a company, and the page for the priest says so. About has to agree before that page goes out. I recommend: "This work is kept by a company, Purify Orthodox LLC". His own words, so his to change.
+1. **The envelope for his priest,** by his own hand. It is with Ven since January 1, 20:02 UTC: January's nine fasts on one page, then these five papers in one file of twelve. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
+2. **Answered: No** (January 1, 19:31 UTC). One sentence on the page for the priest, "A computer helps us to write them", of our short explanations. It stays off, and the page is right as it stands. The switch is out of `parish-page.mjs`, so the sentence cannot come back by accident.
+3. **Answered: Yes** (January 1, 19:31 UTC). The About page said that Purify is kept "by an independent steward, not a company". It says: "This work is kept by a company, Purify Orthodox LLC, and it is an Eastern Orthodox led project from top to bottom." Made: `about-company.patch`, below.
 4. **Each page as it is drawn:** the row that opens, Start here, the guide, a council, Prayers.
 
-Answered: **one clock for the prayers,** his Yes of January 1 (`../asks.md`). It is made: `clock.md`.
+Answered before them: **one clock for the prayers,** his Yes of January 1 (`../asks.md`). It is made: `clock.md`.
 
 ## For his priest: one envelope
 
 | | The paper | Sides | What it asks | What waits for it |
 |---|---|---:|---|---|
 | 1 | `for-a-priest.pdf` | 5 | Nine questions on the first side. Behind it every new line of ours that touches the faith, to mark where he would change one | Start here, Your first Liturgy, the councils' plain words, the four lines on the councils' pages, God's own name in the Bible's word card |
-| 2 | `docs/plans/theology/lines/for-a-priest.pdf` | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint. Sent to Ven on December 27 | Orthodox History |
+| 2 | `docs/plans/theology/lines/for-a-priest.pdf`, which its own script prints (`for-a-priest.mjs`) | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint | Orthodox History |
 | 3 | `lent-fasts.pdf` | 1 | Eleven ticks: what our calendar says on ten days of Lent where good books differ, and whether our reason for the four Gospels is true | The fasting rule in the calendar, before March 15 |
-| 4 | `../saints/icons-for-a-priest.pdf`, Saint Additions' own | 4 | Yes, No and a line under each of 22 old icons: is it the right saint, and may it stand on that saint's page | Those pictures |
+| 4 | `../saints/icons-for-a-priest.pdf`, Saint Additions' own | 3 | Yes, No and a line under each of thirteen old icons: is it the right saint, and may it stand on that saint's page | The first pictures of thirteen saints |
 | 5 | `parish-page.pdf`, with Posts' sheet (`../lent/sheet-letter.pdf`) | 2 | Three questions: would he give the sheet to his people, does he need his bishop's blessing, are the Sundays' names right | The parish kit |
 
-January's nine fasts (`docs/plans/v2.1/theophany-fast/`) are with Ven already and go first, by their dates. Great Saturday stands on both sheets: one answer will do.
+January's nine fasts (`docs/plans/v2.1/theophany-fast/`) go first, by their dates. Great Saturday stands on both sheets: one answer will do.
 
 **Others have lines for him too, and they are not in this envelope:** Admin's seventeen for the reminders of feasts and fasts (`../admin/feasts-and-fasts.md`), and the personal words of the recap (`../community/account/README.md`).
 
@@ -70,31 +71,54 @@ January's nine fasts (`docs/plans/v2.1/theophany-fast/`) are with Ven already an
 
 | Where | What | The mend |
 |---|---|---|
-| Start here, step 4 and step 5 | One opens a plan whose Begin asks for Plus, the other an empty page: "Nothing to answer yet." | **Ready:** `start-doors.patch` |
-| The German prayers, the German Creed of Nicaea, the German FAQ | They claim the tradition of two dioceses, and nothing proves it | **Ready:** `german-source.patch` |
-| The lesson on the Sign of the Cross | "when they rise" is not in Tertullian, and he has the sign traced on the forehead | **Ready:** `two-lines.patch` |
-| The study of the Divine Liturgy | The Creed "is sung by everyone" | The same patch |
 | Nicaea's page | "three natures held in one substance": the Church confesses three Persons of one nature | Question 6 of the paper, with three more lines |
 | The guide and our own lesson | One signs the cross to the chest, the other to the stomach | Question 4 |
-| The About page | "not a company" | His own words, above |
+| The About page | "not a company" | **Ready:** `about-company.patch`, below |
 | The calendar | Great Saturday says wine and oil; no book read for Lent's sheet allows oil | Row 9 of Lent's sheet |
 | Today, Prayers and the widgets | At 12:30, at 22:30 and at 5:30 they offer different prayers | **Ready:** `one-clock.patch` (`clock.md`) |
 
 The smaller ones stand at the foot of each paper.
 
-### The three patches
+### The three patches, live since January 1, 19:14 UTC
 
-Made on the website's own tree (`docs/plans/v2.1/desktop/before-january/round-tonight.json`, tree `4e2f0544f`). Each goes on alone, and the three together in any order. They hold no doctrine of ours, so they wait for no priest.
+Made on the website's own tree, and in the January update (`74e1dd3ae`). They hold no doctrine of ours, so they waited for no priest.
 
-| | What a reader sees | Where |
-|---|---|---|
-| `start-doors.patch` | Step 4, "Read a Gospel", opens John, chapter 1. Step 5, "Learn the faith a little each day", opens the Creed. The small line under each says so, in words the app already has in all 21 languages. Nothing else there changes | `/start` |
-| `german-source.patch` | "Deutsche Übersetzung in eigener Verantwortung." (our own translation) stands where the dioceses were named | In German: `/prayers/morning`, `/prayers/evening`, `/prayers/creed`, `/councils/first-nicaea/the-symbol-of-the-faith`, `/faq` |
-| `two-lines.patch` | Tertullian: "trace it on the forehead at every turn of daily life: when they come in and go out, dress, bathe, sit at table, light the lamps, lie down or sit", in German too. The Creed: "sung or read, in many parishes by everyone together" | `/prayers/learning/sign-of-the-cross`, `/theology/the-divine-liturgy/read` |
+| | What was wrong | What a reader sees now | Where |
+|---|---|---|---|
+| `start-doors.patch` | Step 4 opened a plan whose Begin asks for Plus, and step 5 an empty page | Step 4, "Read a Gospel", opens John, chapter 1. Step 5, "Learn the faith a little each day", opens the Creed. The small line under each says so, in words the app already had in all 21 languages | `/start` |
+| `german-source.patch` | Our German texts claimed the tradition of two dioceses, and nothing proves it | "Deutsche Übersetzung in eigener Verantwortung." (our own translation) | In German: `/prayers/morning`, `/prayers/evening`, `/prayers/creed`, `/councils/first-nicaea/the-symbol-of-the-faith`, `/faq` |
+| `two-lines.patch` | "When they rise" is not in Tertullian, and he has the sign traced on the forehead. And the Creed "is sung by everyone" | "Trace it on the forehead at every turn of daily life: when they come in and go out, dress, bathe, sit at table, light the lamps, lie down or sit", in German too. The Creed: "sung or read, in many parishes by everyone together" | `/prayers/learning/sign-of-the-cross`, `/theology/the-divine-liturgy/read` |
 
-**Proved** with all three on: each test fails on today's code and passes after; types and lint are clean; the 2,554 tests around them pass. Then the site was opened on a phone's width: both steps tapped, and the eight pages opened. The new line was read on all but the evening prayers, where only the absence of the old one was seen. **Not run:** the website's build and the whole suite, which belong to the push's own check.
+**Read on the live site** on January 1, soon after 20:00 UTC: both doors of Start here, the two lines, and our own name under the German Creed. None of the five German pages names the dioceses any more.
+
+**Proved** before the push with all three on: each test failed on the code of that day and passed after. The whole suite and the website's build were the push's own check (`docs/plans/v2.1/desktop/before-january/live.md`).
 
 **Left as it is:** the note of May 29, 2026 in `data/changelog/entries.json` names the dioceses too. It is the record of its day, and the live page does not show it.
+
+### The About page's patch: `about-company.patch`
+
+His Yes of January 1, 19:31 UTC. It changes the opening of one paragraph on `/about`. From "the hands that build it" on, every letter stays, and so does the rest of the page.
+
+- **The English is his, word for word.** The company's name stays as it is in every language.
+- **German readers have a page of their own,** with its own line (`ui.diesesWerkWirdVonEiner`), and it said "not a company" too. Both lines are changed in all 21 catalogs, so the patch has 42.
+- **In most languages the verb changed with the keeper.** What fits a steward does not fit a company: in Arabic the old verb would have said "sponsors". Where the heading over the line, "How it is kept", has a good verb, the line takes the same one.
+- **The test,** `lib/legal/__tests__/aboutNamesTheCompany.test.ts`: both lines hold the name as `lib/legal/entity.ts` has it, and no line of a catalog says that Purify is not a company. On the old words 22 of its 23 checks fail, one for each language and one for the English. `serbianScript.test.ts` now lists the company's name among the few that stay in Latin letters.
+
+**For whoever lays it on:** `git apply docs/plans/update-notes/prayers/about-company.patch`. It lies clean on the live website (`74e1dd3ae`) and on the branch (`2f18bb21a`), before and after each waiting patch that touches the same files.
+
+**Proved** on the live website's own tree: 20,179 tests, types, lint, the catalogs' audit and the website's build. On the branch, with the one clock beside it: 20,356 tests, types, lint and the audit. Then the page was opened at 390 and 1440 wide, in English, German and Arabic: the sentence reads right, the name sits right inside the Arabic line, and there is no error. **Not checked:** no native reader has read the other 20 languages; each was held by a second reader of ours.
+
+**Searched for the same old claim,** in all 21 catalogs, the code, the emails, the foot, the help and the stores' texts: nobody else says it. What stood near it went to the Overseer, who asked for the next patch.
+
+### Two small lines beside it: `small-lines.patch`
+
+The Overseer's order of January 1, for the same push. It lies clean on the live website and on the branch, with `about-company.patch` under it or without, and over the next push's own rows.
+
+- **The heading "How it is kept"** (`about.howItIsKept`) read "How it is stored" in Russian and in Georgian. Now it is "Кто заботится о Purify" and "ვინ უვლის Purify-ს", who takes care of Purify: the same verb that the team's badge has in each (`profile.badgeAbout.team`).
+- **`/llms.txt`,** which AI tools read before they answer somebody who asks about Purify: "Purify is run by a company, Purify Orthodox LLC", and the apps for Android and for iPhone, each with its store's address. It said "the Purify Team" and knew no iPhone app. The name comes from `lib/legal/entity.ts` and the addresses from `lib/appUpdate/release.ts`.
+- **The test,** `lib/seo/__tests__/llmsTxt.test.ts`: the name and both addresses stand in the answer. It fails on the old words.
+
+**Proved** on the live website's tree with the About page's patch under it: types, lint, the catalogs' audit and the 654 tests near it. The file was read, and About opened at 390 and 1440 in Russian and Georgian, on a copy run here. **Not run:** the whole suite and the website's build, which are the push's own check.
 
 ## How it was checked
 
@@ -111,9 +135,9 @@ Made on the website's own tree (`docs/plans/v2.1/desktop/before-january/round-to
 
 ## Next
 
-Nothing is begun. In this order, when the Overseer writes:
+Resting. Nothing is begun. In this order, when the Overseer writes:
 
-1. Ven's two answers on his page. The sentence about a computer: switch `HELPED`, draw `parish-page.pdf` again. The About page: one small patch, that one sentence in all 21 catalogs.
-2. Prayers drawn on the one design, once it is built.
+1. Prayers drawn on the one design, once it is built (N25).
+2. **The prayers in Spanish, Portuguese and Italian, for 2.1:** his word of January 1, in the Overseer's message. After the one design. None goes live before one native reader has read it, and Ven looks for one reader for each language.
 3. Lent's Sundays named by their saints, by January 31.
 4. N15, the chants, and N49, the music player, after Prayers.

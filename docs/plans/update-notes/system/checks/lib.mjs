@@ -92,13 +92,11 @@ export function supabaseRef(dir = `${OUT}/_next/static/chunks`) {
 }
 let REF;
 
-/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. */
-export async function openApp(b, to, o = {}) {
-  const { look = null, day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, reader = "1", lang = "en", store = {}, plus = true, reduce = false, answers = {}, wait = 2600, letters = null } = o; // 2600 ms: before that the opening picture can still lie over the page, as a grey veil
-  const now = Date.parse(`${day}T${time}:00-05:00`);
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: lang === "en" ? "en-US" : lang, timezoneId: "America/New_York", serviceWorkers: "block" });
-  const asked = [], said = [];
-  await serveLikeTheShell(ctx, OUT, {});
+/** The made-up reader in a browser context that already has the app in it: the answers, what the device keeps, the look.
+ *  openApp below uses it, and scripts/slow-phone.mjs does by `--with checks/reader.mjs`. Answers what the app asked for. */
+export async function asReader(ctx, now, o = {}) {
+  const { look = null, reader = "1", lang = "en", store = {}, plus = true, reduce = false, answers = {} } = o;
+  const asked = [];
   const cors = (q) => ({ "access-control-allow-origin": ORIGIN, "access-control-allow-credentials": "true", "access-control-allow-headers": q.headers()["access-control-request-headers"] ?? "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS", "access-control-expose-headers": "*" });
   const json = (route, body, status = 200) => route.fulfill({ status, headers: cors(route.request()), contentType: "application/json", body: JSON.stringify(body) });
   const strip = [6, 5, 4, 3, 2, 1, 0].map((d) => ({ date: new Date(now - d * 86_400_000).toISOString().slice(0, 10), state: d === 5 ? "missed" : d === 0 ? "today" : "kept" }));
@@ -145,6 +143,17 @@ export async function openApp(b, to, o = {}) {
     window.androidBridge = { postMessage() {} };
     window.Capacitor = { ...(window.Capacitor ?? {}), getPlatform: () => "android", isNativePlatform: () => true };
   }, { kept, lang });
+  return asked;
+}
+
+/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. */
+export async function openApp(b, to, o = {}) {
+  const { day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, lang = "en", wait = 2600, letters = null } = o; // 2600 ms: before that the opening picture can still lie over the page, as a grey veil
+  const now = Date.parse(`${day}T${time}:00-05:00`);
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: lang === "en" ? "en-US" : lang, timezoneId: "America/New_York", serviceWorkers: "block" });
+  const said = [];
+  await serveLikeTheShell(ctx, OUT, {});
+  const asked = await asReader(ctx, now, o);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => said.push(`THROWN ${String(e.stack ?? e).slice(0, 300)}`));
   page.on("console", (m) => { if (m.type() === "error") said.push(m.text().slice(0, 200)); });

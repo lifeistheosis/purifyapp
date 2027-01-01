@@ -36,9 +36,10 @@ Every tool below reads `APP_TREE` (that tree), `APP_OUT` (the "before", when you
 | `node checks/mock.mjs a.json /bible/` | No fault in any of the 22 looks |
 | `node checks/seen.mjs b.json /bible/` | No word under the rule, with all that lies over it |
 | `node checks/ways.mjs ar ar 1 default,rose /bible/` and `... big en 1.35 ...` | In Arabic, and with letters a third larger, nothing is cut and nothing lies on another |
+| `node checks/cut.mjs /bible/`; a card or a sheet with what opens it | On the narrowest phone, with the phone's largest letters, no word runs off the screen |
 | `node checks/odd.mjs /bible/`, `node checks/calm.mjs /bible/` | Strong contrast, an old phone and less motion each give a whole page |
-| `node checks/slow.mjs after /bible/ default`, and the same on your "before" | It moves as evenly as today, the processor slowed six times |
-| By eye | Dark, Light, Roses, 2026 Christmas |
+| From a tree with its `node_modules`, alone: `node scripts/slow-phone.mjs /bible/ --out <after> --against <before> --times 4 --with docs/plans/update-notes/system/checks/reader.mjs`; a sheet or a card by `--tap` | It moves as evenly as today, the processor slowed six times |
+| By eye | Dark, Light, Roses, 2026 Christmas; 768 and 834 wide and a phone on its side; each state a card can have (waiting, kept, put away) |
 
 **4. Show it** in Dark and one light look: `node checks/shoot.mjs before /bible/ default,parchment 2.8125` on the "before", the same with `after`, then `node checks/beside.mjs <your folder> bible /bible/`. That is one sheet, and the halves for the slider on his page. A few words with it: what changes, why, what he gives up.
 

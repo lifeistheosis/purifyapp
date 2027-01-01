@@ -540,6 +540,17 @@ export function standsOn(looks: Gaze, rtl = false): BandSide {
 export const BAND_PORTRAIT = { minHeight: 216, zoom: 1.45, eye: 0.33, across: { right: 0.78, left: 0.2 } } as const;
 
 /**
+ * Icons of many, with Christ at their head. On a band each stands from its own top, so He is whole: placed by a face in
+ * its first row, the icon of the Fathers of Sinai lost His head beside every saying of Abba Isaac's.
+ */
+const FROM_ITS_TOP: ReadonlySet<string> = new Set(["fathers-of-sinai.jpg"]);
+
+/** The point a band places a picture by: the speaker's face, or the top of an icon of many. */
+export function bandPoint(src: string, point: readonly [number, number]): readonly [number, number] {
+  return FROM_ITS_TOP.has(src.split(/[?#]/)[0].split("/").pop() ?? "") ? [point[0], 0] : point;
+}
+
+/**
  * Where a portrait stands in a band `box` (px) so his face (`point`, 0 to 1
  * across and down the picture) lands where the sheet set it. `aspect` is the
  * picture's width over its height: the covers are 4 wide by 5 tall. It covers

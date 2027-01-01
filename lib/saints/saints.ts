@@ -220,7 +220,7 @@ export const SAINTS: Saint[] = [
  {
  slug: "anthony-the-great",
  byname: "Father of Monasticism",
- iconUrl: "/saints/icons/anthony-the-great.v2.jpg",
+ iconUrl: "/saints/icons/anthony-the-great.v3.jpg",
  hasMiracles: true,
  name: "St. Anthony the Great",
  epithet: "Father of Monks · The Great",
@@ -8332,7 +8332,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "prophet-malachi",
-    iconUrl: "/saints/icons/prophet-malachi.v2.jpg",
+    iconUrl: "/saints/icons/prophet-malachi.v3.jpg",
     name: "The Prophet Malachi",
     byname: "Malachias",
     epithet: "The last of the Twelve Minor Prophets",
@@ -8764,7 +8764,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "xenia-of-rome",
-    iconUrl: "/saints/icons/xenia-of-rome.v2.jpg",
+    iconUrl: "/saints/icons/xenia-of-rome.v3.jpg",
     name: "St. Xenia of Rome",
     epithet: "Founder of a monastery at Mylasa",
     born: "Rome",

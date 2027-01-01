@@ -1,0 +1,355 @@
+diff --git a/app/api/csp-report/route.ts b/app/api/csp-report/route.ts
+index d4f4be250..33fb697d8 100644
+--- a/app/api/csp-report/route.ts
++++ b/app/api/csp-report/route.ts
+@@ -1,15 +1,18 @@
+ import { NextResponse, type NextRequest } from "next/server";
+ import { createAdminClient } from "@/lib/supabase/admin";
++import { policyRow } from "@/lib/security/policyReport";
+ import { cspReportSchema } from "@/lib/security/schemas";
+ import { rateLimited, ipKey } from "@/lib/security/ratelimit";
++import { SITE_URL } from "@/lib/site";
+ 
+ export const runtime = "nodejs";
+ export const dynamic = "force-dynamic";
+ 
+ // Browsers POST CSP violations here (Content-Type:
+-// application/csp-report or application/reports+json). We persist a
+-// trimmed copy to public.csp_reports so we can review what would break
+-// before flipping the policy from Report-Only to enforcing.
++// application/csp-report or application/reports+json). What is kept in
++// public.csp_reports (lib/security/policyReport.ts) says what would break
++// before the policy goes from Report-Only to enforcing. It names the kind of
++// page and no more, and goes after thirty days (policyReportsEnd.ts beside it).
+ export async function POST(req: NextRequest) {
+   const ip = ipKey(req.headers);
+ 
+@@ -25,33 +28,8 @@ export async function POST(req: NextRequest) {
+     if (!parsed.success) {
+       return new NextResponse(null, { status: 204 });
+     }
+-    const r = parsed.data["csp-report"];
+-
+-    // The address is scrambled already (ipKey), and once more with the day
+-    // here: a pseudonym that is stable for a day, so a burst can be seen as
+-    // one, and no raw IP is kept.
+-    const day = new Date().toISOString().slice(0, 10);
+-    const enc = new TextEncoder().encode(`${ip}|${day}|csp`);
+-    const digest = await crypto.subtle.digest("SHA-256", enc);
+-    const ipHash = [...new Uint8Array(digest)]
+-      .map((b) => b.toString(16).padStart(2, "0"))
+-      .join("")
+-      .slice(0, 32);
+-
+-    const supa = createAdminClient();
+-    await supa.from("csp_reports").insert({
+-      document_uri: r["document-uri"] ?? null,
+-      referrer: r.referrer ?? null,
+-      blocked_uri: r["blocked-uri"] ?? null,
+-      violated_directive: r["violated-directive"] ?? null,
+-      effective_directive: r["effective-directive"] ?? null,
+-      source_file: r["source-file"] ?? null,
+-      line_number: r["line-number"] ?? null,
+-      column_number: r["column-number"] ?? null,
+-      disposition: r.disposition ?? null,
+-      user_agent: (req.headers.get("user-agent") ?? "").slice(0, 300),
+-      ip_hash: ipHash,
+-    });
++    const row = policyRow(parsed.data["csp-report"], req.headers.get("user-agent"), [req.headers.get("host"), new URL(SITE_URL).host]);
++    if (row) await createAdminClient().from("csp_reports").insert(row);
+   } catch {
+     // Never error on a report write — that would itself become observable.
+   }
+diff --git a/instrumentation-client.ts b/instrumentation-client.ts
+new file mode 100644
+index 000000000..7cf9a59f5
+--- /dev/null
++++ b/instrumentation-client.ts
+@@ -0,0 +1,12 @@
++/**
++ * Runs in the browser before the first of Purify's own code (Next's client instrumentation file).
++ *
++ * "jitless" is zod's own setting for a site with a policy like ours (lib/security/headers.ts): it writes no function of
++ * its own for a schema, and reads each one the plain way. It is read when the first schema is made, so it is set here
++ * and by its own name, without bringing zod onto a page that has none. The installed library is held to it in
++ * lib/security/__tests__/policyReports.test.ts.
++ */
++const zod = globalThis as { __zod_globalConfig?: { jitless?: boolean } };
++zod.__zod_globalConfig = { ...zod.__zod_globalConfig, jitless: true };
++
++export {};
+diff --git a/lib/ops/maintenance.ts b/lib/ops/maintenance.ts
+index 5e60b6257..3fae26daa 100644
+--- a/lib/ops/maintenance.ts
++++ b/lib/ops/maintenance.ts
+@@ -15,6 +15,7 @@ import { readBudget } from "@/lib/email/budget";
+ import { FREE_WEEK_ON_EMAIL, runFreeWeekOn } from "@/lib/email/freeWeekOn.server";
+ import { runEmailJobs } from "@/lib/email/jobs";
+ import { sendDueGiftCards } from "@/lib/gifts/cardSend";
++import { forgetPolicyReports } from "@/lib/security/policyReportsEnd";
+ import { sweepAbandonedCheckouts, type SweepReport } from "@/lib/shop/abandonedSweep";
+ import { sendCartReminders } from "@/lib/shop/cartReminderSweep";
+ 
+@@ -195,6 +196,9 @@ export async function runMaintenance(admin: SupabaseClient, now: number = Date.n
+   const prune = await every("pruneReports", 20 * 3_600_000, now, () => pruneReports(admin, new Date(now)));
+   if (prune.ran) lastPrune = { at: new Date(now).toISOString(), ok: prune.ok, detail: prune.detail, error: prune.error };
+   report.pruneReports = prune.ran ? prune : { ran: false, last: lastPrune };
++  // What browsers told of the site's policy goes after thirty days
++  // (lib/security/policyReportsEnd.ts).
++  report.policyReports = await every("policyReports", 20 * 3_600_000, now, () => forgetPolicyReports(admin, new Date(now)));
+   // Prayer campaigns (lib/campaigns/upkeep.ts): a campaign past its last day
+   // is written down as ended, and what the privacy lines say is deleted is
+   // deleted (thirty days after it ended, or after it was removed). Hourly,
+diff --git a/lib/security/__tests__/policyReports.test.ts b/lib/security/__tests__/policyReports.test.ts
+new file mode 100644
+index 000000000..2bad14558
+--- /dev/null
++++ b/lib/security/__tests__/policyReports.test.ts
+@@ -0,0 +1,150 @@
++// The policy's reports (app/api/csp-report) name the kind of page and no more, and zod keeps to the policy
++// (instrumentation-client.ts). Held on the installed zod: its setting has a name of its own there, and a new version
++// that names it otherwise fails here.
++import { execFileSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++
++import ts from "typescript";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const kept = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[], tables: [] as string[] }));
++vi.mock("@/lib/supabase/admin", () => ({
++  createAdminClient: () => ({
++    from: (table: string) => ({
++      insert: async (row: Record<string, unknown>) => {
++        kept.tables.push(table);
++        kept.rows.push(row);
++        return { error: null };
++      },
++    }),
++  }),
++}));
++vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false, ipKey: () => "scrambled-address" }));
++
++import { POST } from "@/app/api/csp-report/route";
++import { forgetPolicyReports } from "@/lib/security/policyReportsEnd";
++
++const CHROME = "Mozilla/5.0 (Linux; Android 16; A Phone Of Somebody) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.7390.55 Mobile Safari/537.36";
++
++async function tell(report: Record<string, unknown>, host = "purifyapp.net") {
++  const res = await POST(
++    new Request("https://purifyapp.net/api/csp-report", {
++      method: "POST",
++      headers: { "content-type": "application/csp-report", host, "user-agent": CHROME, "x-forwarded-for": "203.0.113.9" },
++      body: JSON.stringify({ "csp-report": report }),
++    }) as never,
++  );
++  expect(res.status).toBe(204);
++  return kept.rows.splice(0);
++}
++
++const PAGE = "https://purifyapp.net/bible/john/3?word=anger#v16";
++
++beforeEach(() => {
++  kept.rows = [];
++  kept.tables = [];
++});
++
++describe("what is kept of a report", () => {
++  it("the kind of page, what was not allowed, and the browser's family", async () => {
++    const rows = await tell({
++      "document-uri": PAGE,
++      referrer: "https://purifyapp.net/search?q=anger",
++      "violated-directive": "script-src 'self' 'nonce-abc'",
++      "effective-directive": "script-src",
++      "blocked-uri": "eval",
++      "source-file": "https://purifyapp.net/_next/static/chunks/a1.js?dpl=9",
++      "line-number": 1,
++      "column-number": 2048,
++      disposition: "report",
++      "original-policy": "default-src 'self'",
++      "script-sample": "new Function",
++    });
++    expect(kept.tables).toEqual(["csp_reports"]);
++    expect(rows).toEqual([
++      {
++        document_uri: "bible-chapter",
++        blocked_uri: "eval",
++        violated_directive: "script-src",
++        effective_directive: "script-src",
++        source_file: "/_next/static/chunks/a1.js",
++        line_number: 1,
++        column_number: 2048,
++        disposition: "report",
++        user_agent: "Chrome",
++      },
++    ]);
++  });
++
++  it("never the address of a page, its question or its key, whichever field says it", async () => {
++    const addresses = [
++      "https://purifyapp.net/journal/shared/KEY-OF-A-PAGE?from=SOMEBODY#PLACE",
++      "https://purifyapp.net/profile/SOMEBODY",
++      "https://purifyapp.net/reset?token=KEY-OF-A-PAGE",
++      "https://purifyapp.net/nowhere/SOMEBODY",
++    ];
++    for (const address of addresses) {
++      const [row] = await tell({ "document-uri": address, referrer: address, "blocked-uri": address, "source-file": address, "violated-directive": address });
++      expect(row, address).toBeTruthy();
++      expect(JSON.stringify(row), address).not.toMatch(/SOMEBODY|KEY-OF|PLACE|token|scrambled|203\.0|Phone/);
++    }
++  });
++
++  it("another site by its name alone, and what is no address by its scheme", async () => {
++    const [row] = await tell({ "document-uri": PAGE, "blocked-uri": "https://pictures.example.com/a/SOMEBODY=s96?x=1", "source-file": "chrome-extension://abcdefgh/content.js" });
++    expect(row).toMatchObject({ blocked_uri: "https://pictures.example.com", source_file: "chrome-extension:" });
++    const [data] = await tell({ "document-uri": PAGE, "blocked-uri": "data:text/html,SOMEBODY", "source-file": "words that are no address" });
++    expect(data).toMatchObject({ blocked_uri: "data:", source_file: null });
++  });
++
++  it("nothing of a page that is not ours", async () => {
++    for (const page of ["https://elsewhere.example/a", "https://purifyapp.net.elsewhere.example/a", "about:blank", "data:text/html,x", "chrome-extension://abc/x", "", undefined]) {
++      expect(await tell({ "document-uri": page, "blocked-uri": "eval" }), String(page)).toEqual([]);
++    }
++  });
++
++  it("and the site by the name it answers to, its test web's included", async () => {
++    expect(await tell({ "document-uri": "https://test.example/prayers/", "blocked-uri": "eval" }, "test.example")).toMatchObject([{ document_uri: "prayers" }]);
++  });
++});
++
++describe("how long it is kept", () => {
++  const asked: unknown[] = [];
++  const db = (answer: object) =>
++    ({ from: (table: string) => ({ delete: (how: object) => ({ lt: async (column: string, bound: string) => (asked.push([table, how, column, bound]), answer) }) }) }) as never;
++
++  it("thirty days, by the day's own job", async () => {
++    expect(await forgetPolicyReports(db({ error: null, count: 4 }), new Date("2027-01-31T12:00:00Z"))).toBe(4);
++    expect(asked).toEqual([["csp_reports", { count: "exact" }, "received_at", "2027-01-01T12:00:00.000Z"]]);
++    expect(readFileSync("lib/ops/maintenance.ts", "utf8")).toMatch(/every\("policyReports", 20 \* 3_600_000, now, \(\) => forgetPolicyReports\(admin, new Date\(now\)\)\)/);
++  });
++
++  it("and a delete that failed is said, not counted as none", async () => {
++    await expect(forgetPolicyReports(db({ error: { message: "no answer" }, count: null }))).rejects.toThrow("no answer");
++  });
++});
++
++describe("zod under the policy", () => {
++  // In a program of its own each time, as a page is: zod reads its setting once, as it loads.
++  const READS = `
++    const real = globalThis.Function;
++    let tried = 0;
++    globalThis.Function = new Proxy(real, { construct(target, args) { tried += 1; return Reflect.construct(target, args); } });
++    const { z } = await import("zod");
++    const schema = z.object({ name: z.string().max(3), parts: z.array(z.object({ n: z.number() })).optional() }).strict();
++    const read = [{ name: "abc", parts: [{ n: 1 }] }, { name: "abcd" }, { name: "a", more: 1 }].map((x) => schema.safeParse(x).success);
++    console.log(JSON.stringify({ tried, read }));
++  `;
++  const run = (first: string) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", first + READS], { encoding: "utf8" })) as { tried: number; read: boolean[] };
++
++  it("tries nothing once the browser's first file has run, and reads the same", () => {
++    const file = ts.transpileModule(readFileSync("instrumentation-client.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
++    expect(run(file.outputText.replace(/export \{\};?/, ""))).toEqual({ tried: 0, read: [true, false, false] });
++  });
++
++  it("where without that file it does (the check's own check)", () => {
++    const { tried, read } = run("");
++    expect(read).toEqual([true, false, false]);
++    expect(tried).toBeGreaterThan(0);
++  });
++});
+diff --git a/lib/security/policyReport.ts b/lib/security/policyReport.ts
+new file mode 100644
+index 000000000..a45fda038
+--- /dev/null
++++ b/lib/security/policyReport.ts
+@@ -0,0 +1,71 @@
++import { browserOf } from "@/lib/admin/rollups";
++import { screenOf } from "@/lib/analytics/screens";
++
++/**
++ * What is kept of a browser's report about the site's policy (app/api/csp-report/route.ts): the kind of page, as the
++ * site's own counting names it (lib/analytics/screens.ts), what the policy did not allow, and the browser's family.
++ * No address of a page, no page before it, and nothing that stands for a reader.
++ */
++
++export type PolicyReport = {
++  "document-uri"?: string;
++  "violated-directive"?: string;
++  "effective-directive"?: string;
++  "blocked-uri"?: string;
++  "source-file"?: string;
++  "line-number"?: number;
++  "column-number"?: number;
++  disposition?: string;
++};
++
++export type PolicyRow = {
++  document_uri: string;
++  blocked_uri: string | null;
++  violated_directive: string | null;
++  effective_directive: string | null;
++  source_file: string | null;
++  line_number: number | null;
++  column_number: number | null;
++  disposition: string | null;
++  user_agent: string;
++};
++
++function parsed(address: string | undefined): URL | null {
++  try {
++    return address ? new URL(address) : null;
++  } catch {
++    return null;
++  }
++}
++
++/** What was not allowed, or the file that asked for it: a word as it stands ("inline", "eval"), one of the site's own
++ *  files by its path, one of its pages by its kind, another site by its name, and anything else by its scheme. */
++function named(address: string | undefined, own: (url: URL) => boolean): string | null {
++  if (!address) return null;
++  const url = parsed(address);
++  if (!url) return /^[a-z-]{1,30}$/.test(address) ? address : null;
++  if (url.protocol !== "https:" && url.protocol !== "http:") return url.protocol;
++  if (!own(url)) return url.origin;
++  return url.pathname.startsWith("/_next/static/") ? url.pathname : screenOf(url.pathname);
++}
++
++/** A directive's name, without what it allows. */
++const directive = (said: string | undefined) => /^[a-z-]{1,40}/.exec(said ?? "")?.[0] ?? null;
++
++/** The row to keep, or null for a report about a page that is not ours. */
++export function policyRow(report: PolicyReport, userAgent: string | null, hosts: readonly (string | null)[]): PolicyRow | null {
++  const own = (url: URL) => /^https?:$/.test(url.protocol) && hosts.includes(url.host);
++  const page = parsed(report["document-uri"]);
++  if (!page || !own(page)) return null;
++  return {
++    document_uri: screenOf(page.pathname),
++    blocked_uri: named(report["blocked-uri"], own),
++    violated_directive: directive(report["violated-directive"]),
++    effective_directive: directive(report["effective-directive"]),
++    source_file: named(report["source-file"], own),
++    line_number: report["line-number"] ?? null,
++    column_number: report["column-number"] ?? null,
++    disposition: /^(enforce|report)$/.exec(report.disposition ?? "")?.[0] ?? null,
++    user_agent: browserOf(userAgent),
++  };
++}
+diff --git a/lib/security/policyReportsEnd.ts b/lib/security/policyReportsEnd.ts
+new file mode 100644
+index 000000000..ed360f8ad
+--- /dev/null
++++ b/lib/security/policyReportsEnd.ts
+@@ -0,0 +1,14 @@
++import "server-only";
++
++import type { SupabaseClient } from "@supabase/supabase-js";
++
++/** How long a report about the site's policy is kept (./policyReport.ts). */
++export const POLICY_REPORT_DAYS = 30;
++
++/** Deletes the older ones: once a day, from the heartbeat (lib/ops/maintenance.ts). */
++export async function forgetPolicyReports(admin: SupabaseClient, now: Date = new Date()): Promise<number> {
++  const before = new Date(now.getTime() - POLICY_REPORT_DAYS * 86_400_000).toISOString();
++  const { error, count } = await admin.from("csp_reports").delete({ count: "exact" }).lt("received_at", before);
++  if (error) throw new Error(error.message);
++  return count ?? 0;
++}

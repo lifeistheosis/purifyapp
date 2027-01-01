@@ -1,0 +1,76 @@
+diff --git a/app/llms.txt/route.ts b/app/llms.txt/route.ts
+index 76480fc00..5075f022a 100644
+--- a/app/llms.txt/route.ts
++++ b/app/llms.txt/route.ts
+@@ -1,6 +1,8 @@
+ import { SAINTS } from "@/lib/saints/saints";
+ import { COUNCILS } from "@/lib/councils/councils";
+ import { publishedEvents } from "@/lib/history/events";
++import { CURRENT_RELEASE } from "@/lib/appUpdate/release";
++import { LEGAL_NAME } from "@/lib/legal/entity";
+ import { SITE_URL as SITE } from "@/lib/site";
+ 
+ /**
+@@ -54,8 +56,12 @@ export async function GET() {
+ > of the Ecumenical Councils, and a dated history of the Church. Everything in
+ > the core library is free to read.
+ 
+-Purify is run by the Purify Team. The website is ${SITE}; there is also an
+-Android app that bundles the same library for offline reading.
++Purify is run by a company, ${LEGAL_NAME}. The website is
++${SITE}; there are also apps for Android and for iPhone that carry
++the same library for offline reading.
++
++- Android: ${CURRENT_RELEASE.androidStoreUrl}
++- iPhone: ${CURRENT_RELEASE.iosStoreUrl}
+ 
+ ## What an AI may use, and how
+ 
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index f3c8009d7..5cd897d17 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -137,7 +137,7 @@
+   "about.everyTextNamed": "ყოველი ტექსტი დასახელებულია. ყოველი წყარო ღიაა.",
+   "about.yourReadingLifeIsYours": "თქვენი საკითხავი ცხოვრება თქვენია",
+   "about.covenantOnPrivacy": "აღთქმა კონფიდენციალურობაზე.",
+-  "about.howItIsKept": "როგორ ინახება",
++  "about.howItIsKept": "ვინ უვლის Purify-ს",
+   "about.missionFirst": "მისია უპირველესია, აგებულია დამოუკიდებლად.",
+   "pricing.supportLink": "შეგიძლიათ მხარი დაუჭიროთ",
+   "support.title": "სად მიდის ის, რასაც Purify გამოიმუშავებს.",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 2b2b90349..19171312b 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -141,7 +141,7 @@
+   "about.everyTextNamed": "Каждый текст назван. Каждый источник открыт.",
+   "about.yourReadingLifeIsYours": "Ваша читательская жизнь, ваша",
+   "about.covenantOnPrivacy": "Завет о конфиденциальности.",
+-  "about.howItIsKept": "Как это хранится",
++  "about.howItIsKept": "Кто заботится о Purify",
+   "about.missionFirst": "Сначала миссия, независимая разработка.",
+   "pricing.supportLink": "вы можете поддержать",
+   "support.title": "Куда идёт то, что зарабатывает Purify.",
+diff --git a/lib/seo/__tests__/llmsTxt.test.ts b/lib/seo/__tests__/llmsTxt.test.ts
+new file mode 100644
+index 000000000..feb494062
+--- /dev/null
++++ b/lib/seo/__tests__/llmsTxt.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from "vitest";
++
++import { GET } from "@/app/llms.txt/route";
++import { CURRENT_RELEASE } from "@/lib/appUpdate/release";
++import { LEGAL_NAME } from "@/lib/legal/entity";
++
++// /llms.txt is what an AI client reads of Purify before it answers somebody who asks. Until 2027-01-01 it said "run by the
++// Purify Team" and knew of no iPhone app, while the Terms named the company and both stores served the app.
++describe("/llms.txt says who runs Purify and where its apps are", () => {
++  it("names the company and both stores", async () => {
++    const lines = (await (await GET()).text()).split("\n");
++    expect(lines.filter((line) => line.startsWith(`Purify is run by a company, ${LEGAL_NAME}. `))).toHaveLength(1);
++    expect(lines).toContain(`- Android: ${CURRENT_RELEASE.androidStoreUrl}`);
++    expect(lines).toContain(`- iPhone: ${CURRENT_RELEASE.iosStoreUrl}`);
++  });
++});

@@ -1,0 +1,7 @@
+// What a page that loads whole tells of the policy: every violation the browser says, on a list of pages, and what the report's route was sent.
+import { createRequire } from "node:module"; const { chromium } = createRequire("/home/user/purifyapp/package.json")("playwright");
+const at = process.argv[2] ?? "http://127.0.0.1:3101"; const pages = (process.argv[3] ?? "/,/bible/john/3,/prayers/morning,/saints/theotokos,/pricing,/community,/shop,/search,/journal,/account/settings").split(",");
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] }); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+await ctx.addInitScript(() => { window.__said = []; document.addEventListener("securitypolicyviolation", (e) => window.__said.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile?.replace(/^.*\//, "") ?? ""}:${e.lineNumber}:${e.columnNumber}`)); });
+let all = 0; for (const p of pages) { const page = await ctx.newPage(); let sent = 0; page.on("request", (r) => { if (r.url().includes("/api/csp-report")) sent++; }); const res = await page.goto(at + p, { waitUntil: "load" }); await page.waitForTimeout(3500); const said = await page.evaluate(() => window.__said); const zod = await page.evaluate(() => JSON.stringify(window.__zod_globalConfig ?? null)); all += said.length; console.log(res.status(), p, "said", said.length, "sent", sent, "zod", zod, [...new Set(said)].slice(0, 5).join(" | ")); await page.close(); }
+console.log("all", all); await b.close();

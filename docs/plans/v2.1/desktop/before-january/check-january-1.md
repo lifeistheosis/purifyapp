@@ -27,7 +27,7 @@ The live website has handed out the new build since 19:14:40 UTC. Opened there f
 - **St. Seraphim's page**: right at both.
 - **A made-up shared address** is refused ("This page is not in our index."), and so is a share call by somebody not signed in. Both apps' own origins may still ask.
 - `/language-editor` leads to the contact page. The sitemap carries January 1 for St. Seraphim.
-- **Not right:** three new pictures are not handed out at one place until the cache in front of the website is cleared. The website itself hands them out, and so does the other place that answered me. Every other new file of this push is handed out at both. The cause is older than this push, and the Overseer has it by message.
+- **Not right at first, and cleared at 20:27 UTC:** three new pictures were not handed out at one place until the cache in front of the website was cleared. Asked there again from 20:27 to 20:28, twelve times each: they come every time, and each is the very file on `main`. Their pages were seen once more at 434 and 1440, whole. The website itself and the other place that answered me had handed them out from the start, and every other new file of this push too. The cause is older than this push; its lasting mend is with the Overseer, by message.
 
 ## Sent back on the way, and mended
 

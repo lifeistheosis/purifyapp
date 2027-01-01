@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { publishedEvents } from "@/lib/history/events";
+import { eventBySlug, publishedEvents } from "@/lib/history/events";
 import { TODAY_FOR_HIS_WORD, historyEventsOnDay, todaysHistoryEvent } from "@/lib/history/onThisDay";
 
 /** The reader's day in the UTC-noon frame useToday hands over. */
@@ -49,6 +49,19 @@ describe("this day in Church history (U9)", () => {
     // Every other dated event with its picture still shows on its day.
     for (const e of publishedEvents().filter((x) => x.calendar && x.media && !TODAY_FOR_HIS_WORD.has(x.slug))) {
       expect(todaysHistoryEvent(day(2027, e.calendar!.month, e.calendar!.day), "new")?.slug).toBe(e.slug);
+    }
+  });
+
+  it("keeps Christ's head and the Mother of God's whole on its card, which is wide and low on a tablet", () => {
+    // Where the halo begins on each mosaic, as a share of its height.
+    for (const [slug, halo] of [["great-schism-1054", 0.06], ["foundation-of-constantinople", 0.04]] as const) {
+      const { width, height, focus } = eventBySlug(slug)!.media!;
+      const down = Number(/ ([\d.]+)%$/.exec(focus ?? "50% 35%")![1]) / 100;
+      // The picture is 54% of the card and 124 px tall (components/today/HistoryDayBand.tsx): a tablet, then the website.
+      for (const card of [718, 838]) {
+        const tall = (card * 0.54 * height) / width;
+        expect(down * (tall - 124), `${slug} on a card ${card} px wide`).toBeLessThanOrEqual(halo * tall);
+      }
     }
   });
 });

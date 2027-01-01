@@ -58,7 +58,8 @@ Small things: the Midday prayers now count in the fourteen dots of Today's praye
 
 ## For whoever puts it on the branch
 
-- `git apply docs/plans/update-notes/prayers/one-clock.patch`. Made on `d1b814fc9`. On the branch of 17:21 UTC (`0af37102d`) it goes on clean, the 4,685 tests around it pass, and so do the types.
+- `git apply docs/plans/update-notes/prayers/one-clock.patch`. It lies clean on the branch of January 1, 20:06 UTC (`2f18bb21a`), and the whole suite, the types and lint pass there.
+- **Made anew that hour.** Two import lines had moved under it, in `components/native/NativeBridge.tsx` and `components/prayers/TodayHourRule.tsx`. What it changes is the same, line for line. The live website's tree (`74e1dd3ae`) has the older lines still, and there its first making lies clean: `git show b5c7468fd:docs/plans/update-notes/prayers/one-clock.patch`.
 - **It was tried with the 29 waiting patches that fit the branch today,** before and after each: no conflict. The one design changes `components/today/FirstScreen.tsx` and `lib/today/firstPaint.ts` too, and the reminders' `held.patch` changes `lib/notifications/sources.ts`. Whichever comes second goes on with `git apply -3`.
 - **Three words in each of the 21 catalogs,** in the same patch.
 - **The widgets are the phone's own code,** so they need a new pair of app builds. The website can take the patch before that.

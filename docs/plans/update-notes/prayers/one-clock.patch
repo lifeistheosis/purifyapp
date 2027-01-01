@@ -319,18 +319,18 @@ index 9e0ccd7d2..40c6c64db 100644
    const hourArt = hourNow ? serviceArt(hourNow) : null;
  
 diff --git a/components/native/NativeBridge.tsx b/components/native/NativeBridge.tsx
-index 10736c31d..a9901f28a 100644
+index e4730f275..74c389f02 100644
 --- a/components/native/NativeBridge.tsx
 +++ b/components/native/NativeBridge.tsx
 @@ -38,6 +38,7 @@ import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
- import { ENTRY_KEY, FRONT_DOOR_MARK, entryAction } from "@/lib/nav/entry";
+ import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
  import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
  import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 +import { reminderDoor } from "@/lib/prayers/prayerDoor";
- import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from "@/lib/push/native";
+ import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative, sayLeaving } from "@/lib/push/native";
  import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
  import { createClient } from "@/lib/supabase/client";
-@@ -113,7 +114,9 @@ export function NativeBridge() {
+@@ -133,7 +134,9 @@ export function NativeBridge() {
    useEffect(() => {
      if (!isNativeClient()) return;
      let frame = 0;
@@ -451,12 +451,12 @@ index a2a1377c5..a3c9ae3fc 100644
    const hourArt = hourNow ? serviceArt(hourNow) : null;
  
 diff --git a/components/prayers/TodayHourRule.tsx b/components/prayers/TodayHourRule.tsx
-index eda8bea73..2465a8cf8 100644
+index 33d0560cd..5488a6c8d 100644
 --- a/components/prayers/TodayHourRule.tsx
 +++ b/components/prayers/TodayHourRule.tsx
 @@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
  
- import { createClient } from "@/lib/supabase/client";
+ import { askWho } from "@/lib/supabase/askWho";
  import { getRuleMeta } from "@/lib/prayers/rules";
 -import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 +import { greetingPartAt, ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
@@ -871,7 +871,7 @@ index 7336a3caf..6e46da54e 100644
          return Timeline(entries: entries, policy: policy)
      }
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 538de0a63..fcd8de930 100644
+index 91b9567f1..ece0c8602 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
 @@ -978,6 +978,7 @@
@@ -893,7 +893,7 @@ index 538de0a63..fcd8de930 100644
    "widget.coming": "قادم",
    "widget.days": "أيام",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 57318b2ab..caad244cb 100644
+index c7331bcf4..b6e0cfc0b 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
 @@ -941,6 +941,7 @@
@@ -915,7 +915,7 @@ index 57318b2ab..caad244cb 100644
    "widget.coming": "Предстои",
    "widget.days": "дни",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index 26a6840b8..dea005d34 100644
+index 0889e392e..0ff44af39 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
 @@ -941,6 +941,7 @@
@@ -937,7 +937,7 @@ index 26a6840b8..dea005d34 100644
    "widget.coming": "Bevorstehend",
    "widget.days": "Tage",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 2494d6ff6..9132a46bf 100644
+index ddf00c46f..b8218fe3d 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
 @@ -941,6 +941,7 @@
@@ -959,7 +959,7 @@ index 2494d6ff6..9132a46bf 100644
    "widget.coming": "Έρχεται",
    "widget.days": "ημέρες",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index d4e668aff..9f6596b84 100644
+index 01e20a98f..9d4e9dc5c 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -941,6 +941,7 @@
@@ -981,7 +981,7 @@ index d4e668aff..9f6596b84 100644
    "widget.coming": "Coming",
    "widget.days": "days",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index 0937e848c..382dd380e 100644
+index 1fbdd0341..97cbfba24 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
 @@ -943,6 +943,7 @@
@@ -1003,7 +1003,7 @@ index 0937e848c..382dd380e 100644
    "widget.coming": "Se acerca",
    "widget.days": "días",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index 2d927c847..71515b654 100644
+index 873c932b6..90041abec 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
 @@ -941,6 +941,7 @@
@@ -1025,7 +1025,7 @@ index 2d927c847..71515b654 100644
    "widget.coming": "Darating",
    "widget.days": "araw",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index 64a21b730..78e41cbd1 100644
+index 7193ce9e7..69320d5c8 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -943,6 +943,7 @@
@@ -1047,7 +1047,7 @@ index 64a21b730..78e41cbd1 100644
    "widget.coming": "À venir",
    "widget.days": "jours",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 11b028998..bb1cdc7fd 100644
+index 9cad81ca7..d7ab9eeb9 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
 @@ -941,6 +941,7 @@
@@ -1069,7 +1069,7 @@ index 11b028998..bb1cdc7fd 100644
    "widget.coming": "Közeleg",
    "widget.days": "nap",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index 30ba3907a..02c385245 100644
+index 365f60d42..62e38da3a 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
 @@ -939,6 +939,7 @@
@@ -1091,7 +1091,7 @@ index 30ba3907a..02c385245 100644
    "widget.coming": "Mendatang",
    "widget.days": "hari",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 9f8272420..1e1fdbd20 100644
+index 57d2b190c..4794bbdd0 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
 @@ -943,6 +943,7 @@
@@ -1113,7 +1113,7 @@ index 9f8272420..1e1fdbd20 100644
    "widget.coming": "In arrivo",
    "widget.days": "giorni",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index 3a8a9d58a..6e9d9c677 100644
+index 3b7703445..a69a1a29a 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
 @@ -941,6 +941,7 @@
@@ -1135,7 +1135,7 @@ index 3a8a9d58a..6e9d9c677 100644
    "widget.coming": "მოახლოებული",
    "widget.days": "დღე",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index f5b723c6a..ea223c4b9 100644
+index e0a1ae98e..d1442de27 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
 @@ -941,6 +941,7 @@
@@ -1157,7 +1157,7 @@ index f5b723c6a..ea223c4b9 100644
    "widget.coming": "आउँदै",
    "widget.days": "दिन",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index fba672797..e0331f3a3 100644
+index 2fd9af099..03c818c8f 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
 @@ -967,6 +967,7 @@
@@ -1179,7 +1179,7 @@ index fba672797..e0331f3a3 100644
    "widget.coming": "Nadchodzi",
    "widget.days": "dni",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index bab4aa332..909640098 100644
+index 5b10fe18a..698ed8979 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
 @@ -943,6 +943,7 @@
@@ -1201,7 +1201,7 @@ index bab4aa332..909640098 100644
    "widget.coming": "A seguir",
    "widget.days": "dias",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 5a363b498..129610162 100644
+index 000f3ec7a..b3b2a1997 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -959,6 +959,7 @@
@@ -1223,7 +1223,7 @@ index 5a363b498..129610162 100644
    "widget.coming": "Urmează",
    "widget.days": "zile",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index a65b7ef5a..44ab48b3f 100644
+index aa04a0a81..492c83447 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
 @@ -965,6 +965,7 @@
@@ -1245,7 +1245,7 @@ index a65b7ef5a..44ab48b3f 100644
    "widget.coming": "Впереди",
    "widget.days": "дней",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 805f05f63..2c8db4abe 100644
+index e7b158921..eb31b88b8 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
 @@ -954,6 +954,7 @@
@@ -1267,7 +1267,7 @@ index 805f05f63..2c8db4abe 100644
    "widget.coming": "Предстоји",
    "widget.days": "дана",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index 9b86cc3c7..9907ba447 100644
+index 6d7c14118..536a31fea 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
 @@ -941,6 +941,7 @@
@@ -1289,7 +1289,7 @@ index 9b86cc3c7..9907ba447 100644
    "widget.coming": "Yaklaşan",
    "widget.days": "gün",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 68b55183f..956a57dee 100644
+index 28867fe56..e132d7af4 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
 @@ -965,6 +965,7 @@
@@ -1311,7 +1311,7 @@ index 68b55183f..956a57dee 100644
    "widget.coming": "Попереду",
    "widget.days": "днів",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index 5cbf6d26c..3e1a232bc 100644
+index 6cc19f086..06f636018 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
 @@ -941,6 +941,7 @@

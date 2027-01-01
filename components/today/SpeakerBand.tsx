@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { getLocale } from "@/lib/i18n/locales";
 import { avifFor } from "@/lib/media/streamed";
 import type { QuoteFace } from "@/lib/share/verseCard";
-import { BAND_PORTRAIT, standsOn } from "@/lib/today/saintFaces";
+import { BAND_PORTRAIT, bandPoint, standsOn } from "@/lib/today/saintFaces";
 
 import { FacePortrait } from "./FacePortrait";
 import { ShareMark } from "./SaintWindow";
@@ -86,7 +86,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           face={{
             src: shown.src,
             avif: avifFor(shown.src),
-            point: shown.point,
+            point: bandPoint(shown.src, shown.point),
             fallback: shown.fallback ? { src: shown.fallback.src, point: shown.fallback.point } : null,
           }}
           side={side}

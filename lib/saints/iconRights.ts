@@ -828,7 +828,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // 2.1 (docs/plans/update-notes/saints/patches.md): his page shows the icon his books and his sayings already wear, cut
   // from our own larger copy, in place of a wall painting 152 wide that could not leave the app.
-  "anthony-the-great.v2.jpg": {
+  "anthony-the-great.v3.jpg": {
     status: "verified",
     inspectedOn: "2027-01-01",
     alt: "An old monk with a white beard in a blue cowl marked with a cross over a dark mantle, a thin cross in one hand and an unrolled scroll in the other, on a yellow ground with his name in red.",
@@ -3006,7 +3006,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // 2.1 (docs/plans/update-notes/saints/patches.md): the icon his book already wears, cut from our own square of it, in
   // place of a black-and-white print.
-  "prophet-malachi.v2.jpg": {
+  "prophet-malachi.v3.jpg": {
     status: "verified",
     inspectedOn: "2027-01-01",
     alt: "The Prophet Malachi, with long dark hair and beard, in a dark red mantle over green, holding an unrolled scroll of writing, his name in red on a worn pale ground.",
@@ -3118,7 +3118,7 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
   },
   // Her page's picture from January 2027 (docs/plans/update-notes/saints/patches.md). The print above stays in the app: a
   // reader's journal page may wear it, and a banner has no room for a photographer's name.
-  "xenia-of-rome.v2.jpg": {
+  "xenia-of-rome.v3.jpg": {
     status: "verified",
     inspectedOn: "2027-01-01",
     alt: "A wall painting of a young woman with an orange-gold halo, in a grey-green veil and a red mantle, one open hand raised and a thin white cross in the other, on a dark ground with her name in Slavonic above her.",

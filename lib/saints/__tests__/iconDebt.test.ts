@@ -25,7 +25,7 @@ describe("iconList, on the real registries", () => {
   });
 
   it("names the saints that show an icon", () => {
-    const anthony = list.rows.find((r) => r.file === "anthony-the-great.v2.jpg");
+    const anthony = list.rows.find((r) => r.file === "anthony-the-great.v3.jpg");
     expect(anthony?.saints.length).toBeGreaterThan(0);
   });
 });

@@ -1,3 +1,6 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
 
 // Static security headers applied to every response. The dynamic
@@ -60,10 +63,26 @@ const pictureHeaders = [
 // The folders the apps stream (covers, history, the shop's photos) keep their
 // own day below, whatever their names: the rule after wins, and a day is what
 // lets a picture taken off the website leave the apps (see streamedMediaHeaders).
+//
+// A saint's icon is named here by its own file, read from the folder as the
+// site is built. A name that is not there is the route's to answer
+// (app/(app)/saints/icons/[file]/route.ts).
 const pictureKeptADay = [{ key: "Cache-Control", value: "public, max-age=86400" }];
 const pictureKeptAYear = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
-const PICTURE_FILE = "/:picture(.*\\.(?:png|jpg|jpeg|webp|gif|avif|svg|ico))";
-const VERSIONED_PICTURE_FILE = "/:picture(.*\\.v\\d+\\.(?:png|jpg|jpeg|webp|gif|avif))";
+const PICTURE_FILE = "/:picture((?!saints/)[^%]*\\.(?:png|jpg|jpeg|webp|gif|avif|svg|ico))";
+const VERSIONED_PICTURE_FILE = "/:picture((?!saints/)[^%]*\\.v\\d+\\.(?:png|jpg|jpeg|webp|gif|avif))";
+
+function iconsKept() {
+  const there = readdirSync(join(process.cwd(), "public/saints/icons")).filter((file) => /^[a-z0-9.-]+\.(?:png|jpg|jpeg|webp)$/.test(file));
+  // Eighty names to a rule: Next takes none longer than 4,096 letters.
+  const rules = (files: string[], headers: typeof pictureKeptADay) =>
+    Array.from({ length: Math.ceil(files.length / 80) }, (_, i) => ({
+      source: `/saints/icons/:file(${files.slice(i * 80, (i + 1) * 80).map((file) => file.replaceAll(".", "\\.")).join("|")})`,
+      headers,
+    }));
+  const versioned = there.filter((file) => /\.v\d+\.[a-z]+$/.test(file));
+  return [...rules(there.filter((file) => !versioned.includes(file)), pictureKeptADay), ...rules(versioned, pictureKeptAYear)];
+}
 
 const PICTURE_SOURCES = [
   "/:picture(.*\\.(?:png|jpg|jpeg|webp|gif|avif|svg|ico))",
@@ -261,6 +280,7 @@ const nextConfig: NextConfig = isNative
           ...PICTURE_SOURCES.map((source) => ({ source, headers: pictureHeaders })),
           { source: PICTURE_FILE, headers: pictureKeptADay },
           { source: VERSIONED_PICTURE_FILE, headers: pictureKeptAYear },
+          ...iconsKept(),
           { source: CHANT_MEDIA_SOURCE, headers: streamedMediaHeaders },
           { source: CHANT_LIVE_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
           { source: READ_COVERS_SOURCE, headers: streamedMediaHeaders },

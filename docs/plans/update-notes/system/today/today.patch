@@ -1,8 +1,23 @@
 diff --git a/app/system-pieces.css b/app/system-pieces.css
-index b33872479..172bb27e7 100644
+index b33872479..a9bd07621 100644
 --- a/app/system-pieces.css
 +++ b/app/system-pieces.css
-@@ -226,6 +226,16 @@ html[data-reading-mode="parchment"] .week-card {
+@@ -33,6 +33,14 @@ html .theme-island.theme-island {
+  --surface-band: var(--card);
+ }
+ 
++/* A flame that is not burning is dark red in a dark look, as it always was. A light look lays it pale: there it read as
++   a black drop (components/streak/StreakFlame.tsx). */
++html[data-reading-mode="parchment"] {
++ --flame-unlit: color-mix(in srgb, var(--red) 24%, var(--card));
++ --flame-held: color-mix(in srgb, var(--red) 54%, var(--card));
++ --flame-held-heart: var(--red);
++}
++
+ /* The flame keeps its own red in the three grey looks, where Today stays as it is. */
+ html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) {
+  --color-streak: var(--red);
+@@ -226,6 +234,16 @@ html[data-reading-mode="parchment"] .week-card {
   background: var(--accent);
  }
  /* The print stands in the picture's own frame ("The first week's card", app/globals.css). */
@@ -19,7 +34,7 @@ index b33872479..172bb27e7 100644
  .week-card > .print {
   --shape: 1.18;
   inset-inline-start: auto;
-@@ -248,6 +258,19 @@ html[data-reading-mode="parchment"] .week-card {
+@@ -248,6 +266,19 @@ html[data-reading-mode="parchment"] .week-card {
   opacity: 0.6;
  }
  
@@ -39,7 +54,7 @@ index b33872479..172bb27e7 100644
  /* 7. Today's first screen: the same ground from the picture's foot to the page's end, in every look. In the three grey looks
     it is today's own, to the pixel. */
  html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is(.tf, .tf-stage) {
-@@ -294,6 +317,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
+@@ -294,6 +325,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
    border-bottom-color: transparent;
   }
  }
@@ -121,43 +136,36 @@ index 4af5a183a..6a6fdc4ed 100644
        </blockquote>
        <SourceLine cite={shown} className="mt-2.5" />
 diff --git a/components/streak/StreakFlame.tsx b/components/streak/StreakFlame.tsx
-index 2c56d8137..68b156b25 100644
+index 2c56d8137..fda4b6fbd 100644
 --- a/components/streak/StreakFlame.tsx
 +++ b/components/streak/StreakFlame.tsx
-@@ -3,7 +3,7 @@
- import { useId } from "react";
- 
- import { cn } from "@/lib/cn";
--import { EMBER, FLAMES, PENDING_STOPS, fromFoot, type Stops } from "@/lib/streak/flames";
-+import { EMBER, FLAMES, PENDING, fromFoot, type Stops } from "@/lib/streak/flames";
- import type { TierLevel } from "@/lib/streak/tiers";
- 
- /**
-@@ -87,7 +87,7 @@ function Gradient({ id, stops }: { id: string; stops: Stops }) {
-   return (
-     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-       {stops.map(([offset, color]) => (
--        <stop key={offset} offset={offset} stopColor={color} />
-+        <stop key={offset} offset={offset} style={{ stopColor: color }} />
-       ))}
-     </linearGradient>
-   );
-@@ -144,14 +144,11 @@ export function StreakFlame({
-         focusable="false"
-         className={cn("shrink-0 overflow-visible", className)}
-       >
--        <defs>
--          <Gradient id={outer} stops={PENDING_STOPS} />
--        </defs>
-+        {/* Its own red, laid thin over what it stands on: dark red on a dark look, pale on a light one, where it read as a black drop. */}
+@@ -147,9 +147,11 @@ export function StreakFlame({
+         <defs>
+           <Gradient id={outer} stops={PENDING_STOPS} />
+         </defs>
++        {/* A light look lays it pale (--flame-*, app/system-pieces.css): in this dark red it read there as a black drop. */}
          <path
            d={paint.outer}
--          fill={`url(#${outer})`}
-+          style={{ fill: PENDING }}
+           fill={`url(#${outer})`}
++          style={{ fill: `var(--flame-unlit, url(#${outer}))` }}
            stroke="var(--color-streak)"
--          strokeOpacity={0.75}
+           strokeOpacity={0.75}
            strokeWidth={stroke}
-           strokeLinejoin="round"
+@@ -177,13 +179,14 @@ export function StreakFlame({
+         {layer ? <Gradient id={mid} stops={layer.stops} /> : null}
+         <Gradient id={inner} stops={ember ? EMBER.coreStops : core.stops} />
+       </defs>
+-      <path d={paint.outer} fill={`url(#${outer})`} />
++      <path d={paint.outer} fill={`url(#${outer})`} style={ember ? { fill: `var(--flame-held, url(#${outer}))` } : undefined} />
+       {/* The fire inside moves together: the brighter flame and the heart. */}
+       <g className={flicker && !ember ? "streak-flicker" : undefined}>
+         {layer ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(layer.scale)} /> : null}
+         <path
+           d={core.d}
+           fill={`url(#${inner})`}
++          style={ember ? { fill: `var(--flame-held-heart, url(#${inner}))` } : undefined}
+           opacity={ember ? 0.7 : 1}
+           transform={core.scale ? fromFoot(core.scale, core.footY) : undefined}
          />
 diff --git a/components/streak/StreakSheet.tsx b/components/streak/StreakSheet.tsx
 index 7bcc48a4d..65c2e7336 100644
@@ -885,27 +893,37 @@ index 47a855dc8..204562882 100644
    );
  }
 diff --git a/components/today/HistoryDayBand.tsx b/components/today/HistoryDayBand.tsx
-index 7661cc658..89532e308 100644
+index 7661cc658..d42683157 100644
 --- a/components/today/HistoryDayBand.tsx
 +++ b/components/today/HistoryDayBand.tsx
-@@ -29,7 +29,7 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+@@ -29,11 +29,12 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
      <Link
        href={`/history/${event.slug}`}
        data-today-band="history"
 -      className="press-card relative block min-h-[124px] w-full overflow-hidden rounded-[18px] bg-night-deep text-start"
-+      className="press-card relative block min-h-[168px] w-full overflow-hidden rounded-[22px] bg-night-deep text-start"
++      className="press-card relative block w-full overflow-hidden rounded-[22px] bg-night-deep text-start sm:min-h-[168px]"
      >
        {picture ? (
          <>
-@@ -49,10 +49,10 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
-           <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
+-          <span aria-hidden className="pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden">
++          {/* On a phone the picture stands over its words, wide: beside them a long word ran onto it ("Excommunications", up to Christ's hand). */}
++          <span aria-hidden className="pointer-events-none relative block aspect-[3/2] overflow-hidden sm:absolute sm:inset-y-0 sm:end-0 sm:aspect-auto sm:w-[54%]">
+             {picture.preview ? (
+               <span className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${picture.preview})` }} />
+             ) : null}
+@@ -46,13 +47,13 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+               style={{ objectPosition: picture.focus ?? "50% 35%" }}
+             />
+           </span>
+-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
++          <span aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] sm:block rtl:bg-gradient-to-l" />
          </>
        ) : null}
 -      <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
 -        <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
 -        <span className="mt-0.5 block font-heading text-lede font-bold leading-tight text-paper">{event.title}</span>
 -        <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">
-+      <span className={picture ? "relative block max-w-[60%] p-5" : "relative block p-5"}>
++      <span className={picture ? "relative block break-words p-5 sm:max-w-[58%]" : "relative block break-words p-5"}>
 +        <span className="ui-line block">{t("study.history.onThisDay")}</span>
 +        <span className="ui-heading mt-1 block">{event.title}</span>
 +        <span className="ui-line mt-1 block">
@@ -1296,10 +1314,10 @@ index b84cd7e36..2c5bd58e6 100644
          </span>
 diff --git a/components/today/SaintStory.tsx b/components/today/SaintStory.tsx
 new file mode 100644
-index 000000000..17f03b5cd
+index 000000000..c5135fd39
 --- /dev/null
 +++ b/components/today/SaintStory.tsx
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,205 @@
 +"use client";
 +
 +// A saint's story, over the whole screen (N33; the system's "story", docs/plans/update-notes/system/system.md, 5): one
@@ -1414,7 +1432,8 @@ index 000000000..17f03b5cd
 +    was.current = now;
 +    if (!el || !now || !before || still || (Math.abs(before.width - now.width) < 1 && Math.abs(before.top - now.top) < 1)) return;
 +    el.animate(
-+      [{ transformOrigin: "0 0", transform: `translate(${before.left - now.left}px, ${before.top - now.top}px) scale(${before.width / now.width})` }, { transformOrigin: "0 0", transform: "none" }],
++      // Its corner is its origin by the style sheet: an origin named here would take the movement off the phone's chip.
++      [{ transform: `translate(${before.left - now.left}px, ${before.top - now.top}px) scale(${before.width / now.width})` }, { transform: "none" }],
 +      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
 +    );
 +  }, [at, still]);
@@ -1505,10 +1524,17 @@ index 000000000..17f03b5cd
 +  );
 +}
 diff --git a/components/today/SpeakerBand.tsx b/components/today/SpeakerBand.tsx
-index ed9e64454..c0aafd008 100644
+index ed9e64454..5a75d84f2 100644
 --- a/components/today/SpeakerBand.tsx
 +++ b/components/today/SpeakerBand.tsx
-@@ -17,7 +17,7 @@ import { FacePortrait } from "./FacePortrait";
+@@ -11,13 +11,13 @@ import { cn } from "@/lib/cn";
+ import { getLocale } from "@/lib/i18n/locales";
+ import { avifFor } from "@/lib/media/streamed";
+ import type { QuoteFace } from "@/lib/share/verseCard";
+-import { BAND_PORTRAIT, standsOn } from "@/lib/today/saintFaces";
++import { BAND_PORTRAIT, bandPoint, standsOn } from "@/lib/today/saintFaces";
+ 
+ import { FacePortrait } from "./FacePortrait";
  import { ShareMark } from "./SaintWindow";
  
  /** Words this long are set a step smaller, as his window set them, so a long saying does not make a tower of the band. */
@@ -1552,12 +1578,22 @@ index ed9e64454..c0aafd008 100644
        style={side ? { minHeight: BAND_PORTRAIT.minHeight } : undefined}
      >
        {shown && side ? (
-@@ -94,19 +98,19 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+@@ -86,7 +90,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+           face={{
+             src: shown.src,
+             avif: avifFor(shown.src),
+-            point: shown.point,
++            point: bandPoint(shown.src, shown.point),
+             fallback: shown.fallback ? { src: shown.fallback.src, point: shown.fallback.point } : null,
+           }}
+           side={side}
+@@ -94,19 +98,20 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
          />
        ) : null}
  
 -      <div className={cn(side === "right" ? "mr-auto w-[58%] pb-4 pl-4 pr-3 pt-3.5" : side === "left" ? "ml-auto w-[55%] pb-4 pl-1 pr-4 pt-3.5" : "px-4 pb-[17px] pt-4")}>
-+      <div className={cn(side === "right" ? "mr-auto w-[60%] py-5 pl-5 pr-3" : side === "left" ? "ml-auto w-[57%] py-5 pl-1 pr-5" : "p-5")}>
++      {/* A word wider than its column, in large letters, breaks: it never runs onto his face or off the card. */}
++      <div className={cn("break-words", side === "right" ? "mr-auto w-[60%] py-5 pl-5 pr-3" : side === "left" ? "ml-auto w-[57%] py-5 pl-1 pr-5" : "p-5")}>
          {side ? (
 -          <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
 +          <span className="ui-line block">{eyebrow}</span>
@@ -1576,7 +1612,7 @@ index ed9e64454..c0aafd008 100644
              {name.text}
            </Link>
          ) : null}
-@@ -114,8 +118,8 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+@@ -114,8 +119,8 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
            lang="en" dir="ltr"
            data-band-words=""
            className={cn(
@@ -1587,7 +1623,7 @@ index ed9e64454..c0aafd008 100644
              side ? "mt-2" : "mt-2.5 pe-5",
            )}
          >
-@@ -124,11 +128,18 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+@@ -124,11 +129,18 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
          {who ? (
            // The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it
            // ran from right to left and a screen reader read it as Arabic (the app walk, on a day of St Antony's).
@@ -2153,7 +2189,7 @@ index 000000000..ff7211de1
 +  );
 +}
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
-index 27de87b57..e3557cd79 100644
+index 27de87b57..c877e3186 100644
 --- a/components/today/first-screen.css
 +++ b/components/today/first-screen.css
 @@ -101,6 +101,16 @@
@@ -2173,7 +2209,7 @@ index 27de87b57..e3557cd79 100644
  @supports not (-webkit-touch-callout: none) {
   @media (max-width: 1023.98px) and (min-aspect-ratio: 47/100) {
    .tf[data-app]:not([data-part="feast"]) .tf-pic {
-@@ -220,30 +230,78 @@
+@@ -220,30 +230,81 @@
  }
  .tf-day {
   display: grid;
@@ -2187,25 +2223,26 @@ index 27de87b57..e3557cd79 100644
 - min-height: calc(56px + 1.25rem + 44px + 1.75rem);
 + min-height: calc(150px + 1.5rem + 44px + 2rem);
  }
-+/* His icon in a plate, four wide by five tall, and beside it his name and the first line of his story. */
++/* His icon in a plate, four wide by five tall, and beside it his name and the first line of his story. Where the phone's
++   letters are so large that a long name has no room beside the icon, it stands under it. */
  .tf-saint {
-- display: flex;
-+ display: grid;
-+ grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
++ flex-wrap: wrap;
   align-items: center;
 - gap: 0.875rem;
 + gap: calc(var(--spacing) * 5);
   min-width: 0;
  }
 -.tf-face {
+- position: relative;
 +.tf-plate {
+  flex: none;
+- width: 56px;
+- height: 56px;
 + width: 120px;
 +}
 +.tf-icon {
-  position: relative;
-- flex: none;
-- width: 56px;
-- height: 56px;
++ position: relative;
 + display: grid;
 + aspect-ratio: 4 / 5;
 + place-items: center;
@@ -2235,6 +2272,7 @@ index 27de87b57..e3557cd79 100644
 +}
 +.tf-tale {
 + display: grid;
++ flex: 1 1 calc(125px * var(--letters, 1));
 + gap: 3px;
 + min-width: 0;
 +}
@@ -2265,7 +2303,7 @@ index 27de87b57..e3557cd79 100644
  }
  .tf-part {
   display: grid;
-@@ -257,13 +315,41 @@
+@@ -257,13 +318,41 @@
   align-items: flex-start;
   gap: 1rem;
  }
@@ -2309,7 +2347,7 @@ index 27de87b57..e3557cd79 100644
   .tf[data-app] {
    --edge: calc(50% - 420px);
   }
-@@ -429,3 +515,12 @@ html[data-reading-mode="parchment"] .tf {
+@@ -429,3 +518,12 @@ html[data-reading-mode="parchment"] .tf {
    color: revert-layer;
   }
  }
@@ -2400,10 +2438,10 @@ index 000000000..179991d9d
 +}
 diff --git a/components/today/story.css b/components/today/story.css
 new file mode 100644
-index 000000000..6da82535f
+index 000000000..6bcb36f80
 --- /dev/null
 +++ b/components/today/story.css
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,244 @@
 +/*
 + * A saint's story, over the whole screen: components/today/SaintStory.tsx. His icon stands large in one place on every
 + * card, as wide as the words under it, and only the words change, so the eye never has to look for them; where the words
@@ -2467,6 +2505,7 @@ index 000000000..6da82535f
 + min-height: max(var(--wide) * 0.53, var(--wide) * 0.72 / var(--letters, 1));
 + overflow: hidden;
 + border-radius: 22px;
++ transform-origin: 0 0;
 + will-change: transform;
 +}
 +.story-icon img {
@@ -2778,6 +2817,36 @@ index aeaedb8ba..0411bdc63 100644
            >
              {children}
            </div>
+diff --git a/lib/history/events.ts b/lib/history/events.ts
+index 733827391..175892a71 100644
+--- a/lib/history/events.ts
++++ b/lib/history/events.ts
+@@ -149,7 +149,8 @@ export type HistoryEventMeta = {
+     /** The file's own pixels, so the plate holds its place before it loads. */
+     width: number;
+     height: number;
+-    /** CSS object-position for a wide plate, when the subject is off centre. */
++    /** CSS object-position for a wide plate, when the subject is off centre; and for Today's card, which is wide and low on
++     *  a tablet, where a holy face stands near the picture's top. */
+     focus?: string;
+     alt: string;
+     /** The work depicted. */
+@@ -882,6 +883,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+       shape: "whole",
+       width: 1200,
+       height: 748,
++      focus: "50% 4%",
+       alt: "Mosaic of the Theotokos enthroned with Christ, St Constantine on her left offering a model of the walled city and St Justinian on her right offering a model of Hagia Sophia, their names in Greek beside them.",
+       work: "The southwestern entrance mosaic, Hagia Sophia, Constantinople",
+       artist: "Byzantine mosaicists; photograph by Myrabella",
+@@ -1565,6 +1567,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+       shape: "whole",
+       width: 1200,
+       height: 1000,
++      focus: "50% 4%",
+       alt: "Mosaic of Christ enthroned with a Gospel book, the emperor Constantine IX Monomachos offering a purse at his right and the Empress Zoe holding a scroll at his left, their names in Greek on the gold.",
+       work: "Christ between Constantine IX Monomachos and the Empress Zoe, Hagia Sophia, Constantinople",
+       artist: "Byzantine mosaicists (photograph by Myrabella, CC0)",
 diff --git a/lib/saints/engravings.ts b/lib/saints/engravings.ts
 new file mode 100644
 index 000000000..42d2817b1
@@ -2808,71 +2877,6 @@ index 000000000..42d2817b1
 +  const file = /\/saints\/icons\/([a-z0-9-]+)(?:\.v\d+)?\.jpg/.exec(src);
 +  return file !== null && ENGRAVED.has(file[1]);
 +}
-diff --git a/lib/streak/__tests__/tiers.test.ts b/lib/streak/__tests__/tiers.test.ts
-index ec93a2e72..90cca101f 100644
---- a/lib/streak/__tests__/tiers.test.ts
-+++ b/lib/streak/__tests__/tiers.test.ts
-@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
- import { getMessages } from "@/lib/i18n";
- import { LOCALES } from "@/lib/i18n/locales";
- import { MILESTONES } from "../compute";
--import { EMBER, FLAMES, PENDING_STOPS } from "../flames";
-+import { EMBER, FLAMES, PENDING } from "../flames";
- import { TIER_NAME, TIERS, nextTier, tierFor, tierLadder, tierLevel, type TierLevel } from "../tiers";
- 
- describe("the flames", () => {
-@@ -134,10 +134,12 @@ function colours(): string[] {
-     const f = FLAMES[level];
-     for (const stops of [f.outerStops, f.mid?.stops ?? [], f.core.stops]) for (const [, c] of stops) out.push(c);
-   }
--  for (const stops of [PENDING_STOPS, EMBER.outerStops, EMBER.coreStops]) for (const [, c] of stops) out.push(c);
-   return out;
- }
- 
-+/** What a flame that is not burning is drawn in: the look's own red over the card, and nothing else. */
-+const resting = [PENDING, ...[...EMBER.outerStops, ...EMBER.coreStops].map(([, c]) => c)];
-+
- describe("the flames' colours", () => {
-   it("are all red: no gold, no yellow, no orange, at any flame", () => {
-     // The owner keeps the streak red, and has banned yellow and gold from
-@@ -156,6 +158,13 @@ describe("the flames' colours", () => {
-     for (const c of colours()) expect(gold, c).not.toContain(c.toLowerCase());
-   });
- 
-+  it("take an unlit or a held flame's red from the look, over the card it stands on, and from nowhere else", () => {
-+    for (const c of resting) {
-+      expect(c).toContain("var(--red)");
-+      expect(c.replace(/var\(--(red|card)\)|color-mix|in srgb|[\d%(), ]/g, ""), c).toBe("");
-+    }
-+  });
-+
-   it("give every flame its own outline", () => {
-     const outlines = ([1, 2, 3, 4, 5] as TierLevel[]).map((l) => FLAMES[l].outer);
-     expect(new Set(outlines).size).toBe(5);
-diff --git a/lib/streak/flames.ts b/lib/streak/flames.ts
-index b42ef4e5d..9a617e207 100644
---- a/lib/streak/flames.ts
-+++ b/lib/streak/flames.ts
-@@ -85,13 +85,16 @@ export const FLAMES: Record<TierLevel, FlamePaint> = {
-   },
- };
- 
-+/** The look's own red, laid over what the flame stands on: a flame not burning is as dark, or as pale, as its look. */
-+const over = (share: number) => `color-mix(in srgb, var(--red) ${share}%, var(--card))`;
-+
- /** An unlit flame: today not kept yet. Its outline in the streak's red. */
--export const PENDING_STOPS: Stops = [[0, "#5e2622"], [1, "#2e1110"]];
-+export const PENDING = over(24);
- 
- /** A day a save held: the first flame, banked low. */
- export const EMBER = {
--  outerStops: [[0, "#8a3a33"], [0.55, "#6b2420"], [1, "#3f1614"]] as Stops,
--  coreStops: [[0, "#c1272d"], [1, "#7a2a26"]] as Stops,
-+  outerStops: [[0, over(66)], [1, over(42)]] as Stops,
-+  coreStops: [[0, "var(--red)"], [1, over(74)]] as Stops,
- };
- 
- /** The SVG transform that scales a layer by `scale` from the flame's foot. */
 diff --git a/lib/streak/steps.ts b/lib/streak/steps.ts
 new file mode 100644
 index 000000000..5a35fce16
@@ -2945,6 +2949,28 @@ index 000000000..c26bd29ef
 +  /** How near the next step of the streak is. */
 +  toStep: (left: number, to: string) => `${left === 1 ? "1 day" : `${left} days`} to ${to}`,
 +} as const;
+diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
+index ef3e28e14..257cb55f9 100644
+--- a/lib/today/saintFaces.ts
++++ b/lib/today/saintFaces.ts
+@@ -539,6 +539,17 @@ export function standsOn(looks: Gaze, rtl = false): BandSide {
+  */
+ export const BAND_PORTRAIT = { minHeight: 216, zoom: 1.45, eye: 0.33, across: { right: 0.78, left: 0.2 } } as const;
+ 
++/**
++ * Icons of many, with Christ at their head. On a band each stands from its own top, so He is whole: placed by a face in
++ * its first row, the icon of the Fathers of Sinai lost His head beside every saying of Abba Isaac's.
++ */
++const FROM_ITS_TOP: ReadonlySet<string> = new Set(["fathers-of-sinai.jpg"]);
++
++/** The point a band places a picture by: the speaker's face, or the top of an icon of many. */
++export function bandPoint(src: string, point: readonly [number, number]): readonly [number, number] {
++  return FROM_ITS_TOP.has(src.split(/[?#]/)[0].split("/").pop() ?? "") ? [point[0], 0] : point;
++}
++
+ /**
+  * Where a portrait stands in a band `box` (px) so his face (`point`, 0 to 1
+  * across and down the picture) lands where the sheet set it. `aspect` is the
 diff --git a/lib/today/saying.ts b/lib/today/saying.ts
 index 91026c779..81a78c223 100644
 --- a/lib/today/saying.ts
