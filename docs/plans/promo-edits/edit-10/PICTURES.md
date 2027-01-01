@@ -8,9 +8,9 @@ January 1, 2027, by Posts, for the Overseer's three wishes: old photographs of O
 - **Captions.** A painting: the year, the name, what happens. A photograph: the place and the year, and no Church named.
 - **For this unpaid post.** A paid advert needs each right read again.
 
-## In the film, once he says yes to the stills
+## In the film
 
-The Overseer's choice, January 1. "Wild beasts" is Gérôme's lion, which is in `STILLS.md` (frame 9).
+He said yes to the stills on January 1 (`STILLS.md`), so these join them, all three for line 6. The Overseer's choice. "Wild beasts" is Gérôme's lion, which is in `STILLS.md` (frame 9).
 
 | | At the words | Picture | Cut and care |
 |---|---|---|---|

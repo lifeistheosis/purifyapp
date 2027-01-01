@@ -38,7 +38,7 @@ import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
 import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
-import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from "@/lib/push/native";
+import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative, sayLeaving } from "@/lib/push/native";
 import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
 import { createClient } from "@/lib/supabase/client";
 import { followKeyboard, settlePage } from "@/lib/ui/keyboardFlag";
@@ -172,6 +172,22 @@ export function NativeBridge() {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  // A phone's leaving is said until it is heard (lib/push/native.ts, sayLeaving): when the signal comes back, and when
+  // the app comes back to the front, since a phone asleep is not told of a signal. As the app opens it is said below,
+  // with the reminders' own refresh.
+  useEffect(() => {
+    if (!isNativeClient()) return;
+    const again = () => {
+      if (document.visibilityState === "visible") void sayLeaving();
+    };
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", again);
+    };
   }, []);
 
   // One of the page's fields has the on-screen keyboard: the bars at the foot
@@ -324,7 +340,10 @@ export function NativeBridge() {
     })();
 
     // After the first screen is up, so it never competes with it.
-    const pushRefresh = setTimeout(() => void refreshNative(), 3000);
+    const pushRefresh = setTimeout(() => {
+      void sayLeaving();
+      void refreshNative();
+    }, 3000);
 
     return () => {
       cancelled = true;
