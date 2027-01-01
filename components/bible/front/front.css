@@ -390,6 +390,15 @@ html[data-reading-mode="parchment"] .bf-pic {
  -webkit-mask-composite: source-in;
  mask-composite: intersect;
 }
+/* On a phone it runs to both edges, as Today's does: gone at its sides, the dark of its wall stood in the page as a spot. The
+   cut is moved with it, so that the book is whole and little of the wall is left. */
+@media (max-width: 599.98px) {
+ html[data-reading-mode="parchment"] .bf-pic {
+  --at: 78% 50%;
+  -webkit-mask-image: var(--out);
+  mask-image: var(--out);
+ }
+}
 html[data-reading-mode="parchment"] .bf-pic .print {
  --shade: var(--ink);
  --lit: var(--page);
