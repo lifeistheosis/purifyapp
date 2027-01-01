@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 20:53 · Overseer · **Ven has the new design in two pictures:** Today and Discover, before and now, in Light, Roses and 2026 Christmas. They come to his phone with the next test build, Android 123. The Bible's front page follows once a dark spot in its picture is gone.
 - 20:41 · Overseer · The website's next update is proved whole: fourteen rows, every check yes. A fresh checker reads it next, by `docs/plans/v2.1/desktop/after-january-1/check-list.md`
 - 20:31 · Overseer · Two cards on his page: the streak with one next step, and a verse to learn as a small lesson
 - 20:31 · Updates, the design · Step 3 of 6 is on the branch: our own drawings wear each look's two colors, and the flowers stand whole at the end of the page
