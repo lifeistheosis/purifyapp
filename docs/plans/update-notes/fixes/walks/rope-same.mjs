@@ -1,0 +1,5 @@
+// The rope's page as it opens, after three knots, with another look, and close up: a picture of each, to be laid over the other build's.
+import { launch, his, TAG, FX, sleep } from "./lib.mjs"; const b = await launch();
+for (const [w, h] of [[434, 964], [820, 1180]]) { const a = await his(b, "/prayers/prayer-rope/", { w, h, wait: 4000, scale: +(process.env.DEV ?? 1) }); const { page, t } = a; const shot = (n) => page.screenshot({ path: `${FX}/${TAG}-rope-${w}-${n}.png`, scale: process.env.DEV ? "device" : "css" }); await shot("0"); for (let i = 0; i < 3; i++) { await t.down(w * 0.4, h * 0.5); await sleep(60); await t.up(0); await sleep(1100); } await sleep(900); await shot("3");
+  const names = await page.evaluate(() => [...document.querySelectorAll("button,[role=radio]")].filter((e) => e.getClientRects().length).map((e) => (e.getAttribute("aria-label") || e.innerText).trim()).slice(0, 30)); console.log(w, JSON.stringify(names)); console.log(JSON.stringify(a.said?.filter((x) => /THROWN/.test(x)))); await a.page.context().close(); }
+await b.close();
