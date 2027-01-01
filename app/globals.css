@@ -13756,6 +13756,14 @@ html.is-native body {
  user-select: none;
  -webkit-touch-callout: none;
 }
+/* And nothing is lifted out of the page (2.1, N20: "holding on a
+   section/button creates a floating link"). A link and a picture are things a
+   browser lets a finger pick up and carry to another app: held, the phone
+   drew the link's own words and address floating under the thumb. It is no
+   selection and no callout, so the two lines above did not reach it. */
+html.is-native :is(a, img) {
+ -webkit-user-drag: none;
+}
 html.is-native :is(input, textarea, select, [contenteditable]:not([contenteditable="false"])) {
  -webkit-user-select: text;
  user-select: text;
