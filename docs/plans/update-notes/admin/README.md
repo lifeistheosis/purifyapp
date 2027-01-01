@@ -6,7 +6,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 |---|---|---|
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
-| 3 | N55, what notifications the app sends | Not begun |
+| 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
 | 4 | N81, "Report a translation" on the website | Not begun |
 
 ## 1. How complete each language is (N80)
@@ -81,7 +81,7 @@ The largest gap is not the best first step: the works are 6.35 million words.
 
 **Why it holds for good:** it asks which version is being made now, and not whether somebody tidied up the one before. Nothing is written to the database.
 
-**Proved:** 15 new cases in `releaseRows.test.ts`, and six in two tests beside it. On the code as it is today, the four that read through the whole email fail. The 169 related tests, the types and the lint pass. The patch lies clean on the branch and on the live website's code (`dc16f3d9`). **Not run:** the website's build and the whole unit suite, which its push runs. The real tasks were not seen: the cause is read in the code.
+**Proved:** 15 new cases in `releaseRows.test.ts`, and five in two tests beside it. On the code as it is today, five of the 39 in those three files fail; with the mend, none. The 169 related tests, the types and the lint pass. The patch lies clean on the branch and on the live website's code (`dc16f3d9`). **Not run:** the website's build and the whole unit suite, which its push runs. The real tasks were not seen: the cause is read in the code.
 
 **The risk:** once the next version's file is on the website, the last steps of the one before (a notification, the first week's numbers) are asked no more, done or not. Close a version before the next one's file goes live.
 
@@ -106,3 +106,54 @@ The readers' three new letters (first week, pick up, fasting companion) can go t
 1. Say what a step is, and lead to it: "Purify 2.1: store texts, then submit both builds", opening Releases. Today it says "2.1 drop: with the store submissions", and "Open the board" opens the Calendar.
 2. "Yesterday" stands over today's date.
 3. Each of the others in the same look, with its button on the page where the thing is done.
+
+## 3. What notifications the app sends (N55)
+
+Ven said yes to: "Notifications: smart, few and easy to control, so they bring people back."
+
+**The answer.** They are few already: two prayer reminders a day, what others say to a reader in Community, and what Ven sends by hand. The words are calm, and none of them pushes. What is wrong is the control: three of the four switches do nothing unless the prayer reminders are on, and no screen says so.
+
+| Notification | When, and how often | Who gets it | Where it is turned off | I would |
+|---|---|---|---|---|
+| Morning prayer, Evening prayer | Every day at the reader's own two times (7:00 and 21:00 unless changed), on the ten minutes. Six hours late, it is dropped | Who turned them on, signed in, on that device, in their language | Settings, Notifications: one switch for both | **Keep**, each with its own switch |
+| A reply, a mention, an answer from clergy, a gift of Plus | As it happens, at any hour | Who turned Community on | The Community switch, in Settings and in Edit profile | **Keep** |
+| Your post was approved; Purify has taken your post into account | Once for a post | The same | The same | **Keep.** Each answers something the reader did |
+| A question for clergy | As it is asked | Verified clergy with Community on | The same | **Keep** |
+| Someone wished you many years | Each greeting, on the name day | Community on | The same | **Join** into one for the day |
+| Someone followed you | Each time | Community on | The same | **Drop** from the phone. The bell keeps it |
+| Someone prayed for you | Never: its button ended with 1.9 | Nobody | Settings still promises "prayers" | **Drop** the word, in 21 languages |
+| Shop: a new piece | Only when Ven presses Send | Who turned Shop on | The Shop switch, in Settings | **Keep** |
+| Updates: a new version or video | Only when Ven presses Send. No video can come yet: the channel's link is not in | Who turned Updates on | The Updates switch | **Keep** |
+| Ven's own word to Everyone, Plus, Pro, the website or the apps | Only when Ven presses Send | Every device with reminders on, or its part | Nowhere, but by turning everything off | **Join** with Updates |
+| This month's EIKON Box | By hand, once a month | Pro members | Nowhere. An email says the same | **Keep.** They paid for it |
+| A fast begins tomorrow; a feast is kept today | Never by itself. The words are written | Nobody | | **Add**, as one switch, off until asked for: 17 a year |
+| July's prayer campaign | Never: retired on November 10 | Nobody | | **Drop** for good. Its code goes to the Vault |
+| A download: how far it is, and done | While it runs on Android, at its end on an iPhone. The phone's own, nothing is sent | Who started it and said yes | The phone's settings | **Keep** |
+| What is playing | While it plays, on the lock screen | Who is listening | Stop | **Keep** |
+| To Ven: a sale, stock, a goal, a failed renewal, "Purify today" | As each happens | His own account | Nowhere | **Keep.** No reader gets them |
+
+- **At most:** 14 prayer reminders a week. Community, 12 an hour for one reader.
+- **Likes and shares never reach the phone.** The bell inside the app shows everything, whatever the switches say.
+- **17 a year** is the app's own calendar: 4 fasts and 13 great feasts, Pascha among them, in 2027 and in 2028.
+- **The saint of the day cannot be one.** Our own bar keeps every saint's name off a lock screen (`CONTRIBUTING.md`, "Reminders and streaks", 5).
+
+### What is wrong, in the order I would mend it
+
+| | What a reader meets | How I know | The mend | Size and risk |
+|---|---|---|---|---|
+| 1 | No record says that a notification was ever seen on an Android phone. Ven, November 10: "the notifications just still don't work on Android" | `lib/onboarding/reminderPromise.ts` keeps Android at "not seen" | The panel's test to his own phone, with the next test build: `docs/1.9-build/OWNER-STEPS.md`, "Android. Do notifications reach your phone?" | Five minutes of his. Nothing else here matters before it |
+| 2 | Community, Shop and Updates reach only a device where the prayer reminders are on. Turn the reminders off, and the others stop while their switches still say on | Only `enableReminders` registers a device; `disableNative` and `removeSubscription` take it away | Each switch brings the device by itself, without prayer times. Both routes already take a device without them | The app's code, no change in the database. The phone asks its one question wherever the first switch is turned on |
+| 3 | Morning alone, or evening alone, cannot be chosen | `lib/push/times.ts`: an emptied time is not saved | Two switches | With 2 |
+| 4 | Community sounds in the middle of the night | `lib/community/push.ts` never looks at the reader's clock, which the server has | Quiet from ten at night to seven. The bell keeps it all, and one line in the morning says that something came | The website's code alone |
+| 5 | A reader who is not signed in can have no reminder | Every reminder comes from our server, for an account | The phone reminds by itself: no account, no signal, no server. Proposed on July 27 and again for 1.9, never built | A native part and a store build. The server must stop at the same moment, or the reader is reminded twice |
+| 6 | Ven's word to "Everyone" reaches readers who asked for prayers alone | `lib/push/audience.ts` | "Everyone" leaves the panel, and a version's news goes to "Update alerts" | Small. Apple asks for it: "Push Notifications should not be used for promotions or direct marketing purposes unless customers have explicitly opted in" (guideline 4.5.4) |
+| 7 | In a browser a second notice takes the first one's place, without a sound | `public/sw.js`: all but the prayers' share one name | A name for each kind, and one for each post's replies | The website's code, small |
+| 8 | Nobody can say whether reminders bring readers back | It has been counted since 1.9 (`came_back`, with `reminders`), and no page of the panel shows it | One line on the panel | Admin's, small |
+
+**What Settings would then show:** six rows, each true by itself. Morning prayer with its time, Evening prayer with its time, Feasts and fasts, Community, Shop, Updates. Drawn once the design system has Ven's yes. The fasts' words go to the priest first.
+
+**What I would do first, in 2.1:** 2, 3 and 6, with the word "prayers" gone. They make what is there honest, and change no data. 5 would reach the most readers, and is the largest.
+
+**For the notification of 2.1 itself** (the drop's last step): choose "Update alerts" in the panel, not "Everyone", which stands there first.
+
+**Not checked:** no notification was sent, and none was watched arriving. Whoever had an account before November 1 has Community on without having asked, kept so on purpose that day (`20261101043955_push_community_asked_for.sql`).
