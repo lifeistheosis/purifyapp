@@ -1,7 +1,7 @@
 // Trials on the app as it was built, as it is served: one thing changed at a time. The app's own file is never changed.
 // A built file's names change with every build. These match the export of dbd43f47. Where a trial finds nothing to change, `missed` names it: its numbers are then today's numbers again, and its text has to be looked up anew.
 const found = {};
-export const swap = (name, t, from, to) => { found[name] ??= 0; if (t.includes(from)) found[name] += 1; return t.replace(from, to); };
+export const swap = (name, t, from, to) => { found[name] ??= 0; if (from instanceof RegExp ? from.test(t) : t.includes(from)) found[name] += 1; return t.replace(from, to); };
 export const missed = () => Object.entries(found).filter(([, n]) => n === 0).map(([k]) => k);
 export const FIX = { "": (t) => t,
   giftbox: (t) => t.replaceAll(":has(.giftbox:not([data-leaving]))", ":has(.giftbox)"),
@@ -26,3 +26,5 @@ export const ONEASK = (t, f) => (f.endsWith(".js") ? swap("one answer", t, "asyn
 export const FULLROOM = (t, f) => (f.endsWith(".js") ? swap("the patch", t, "let a=n?window.innerHeight:t.clientHeight,l=e.getBoundingClientRect().top-", 'let z=n?null:t.closest("[data-profile-card]"),y=z?parseFloat(getComputedStyle(z).maxHeight):NaN,a=n?window.innerHeight:y>0?Math.round(y-(z.offsetHeight-t.clientHeight)):t.clientHeight,l=e.getBoundingClientRect().top-') : t);
 /** A trial: a door that is shut is not built at all; its panel is made when it is chosen. */
 export const SHUTDOORS = (t, f) => (f.endsWith(".js") ? swap("shut tabs not built", t, 'style:e!==x&&null!==m?{maxHeight:m}:void 0,children:n[e]},e))', 'style:e!==x&&null!==m?{maxHeight:m}:void 0,children:e===x?n[e]:null},e))') : t);
+/** A trial on the mended app: this many posts in the page's first picture, in place of eight (components/community/CommunityClient.tsx, PostList). */
+export const ATFIRST = (n) => (t, f) => (f.endsWith(".js") ? swap(`${n} at first`, t, /(let u=\(0,\w+\.\w+\)\(s\.length,)\w+\)/, `$1${n})`) : t);

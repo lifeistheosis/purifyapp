@@ -1,0 +1,1272 @@
+diff --git a/app/(auth)/signout/page.tsx b/app/(auth)/signout/page.tsx
+index d0fa60758..1103be19f 100644
+--- a/app/(auth)/signout/page.tsx
++++ b/app/(auth)/signout/page.tsx
+@@ -36,6 +36,7 @@ import { useEffect } from "react";
+ import { forgetAccount } from "@/lib/accounts/saved";
+ import { signOutHere } from "@/lib/accounts/signOutHere";
+ import { signOutWay } from "@/lib/accounts/switch";
++import { letGoOfKeptFeed } from "@/lib/community/keptFeed";
+ import { isNativeClient } from "@/lib/platform/native";
+ import { unlinkNative } from "@/lib/push/native";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+@@ -53,6 +54,8 @@ export default function SignOutPage() {
+       window.location.assign(landing);
+     };
+     const fallback = window.setTimeout(goHome, 4000);
++    // What Community last showed goes at once: a sign-out that is not answered in time goes home without saying so.
++    letGoOfKeptFeed();
+     if (!switching) {
+       const leaving = readLocalSessionUser()?.id;
+       if (leaving) forgetAccount(leaving);
+diff --git a/components/accounts/AccountsGuard.tsx b/components/accounts/AccountsGuard.tsx
+index 68daafa0a..4aadb4ecb 100644
+--- a/components/accounts/AccountsGuard.tsx
++++ b/components/accounts/AccountsGuard.tsx
+@@ -13,13 +13,15 @@
+ //
+ // Its listener is the first one made (RootFrame mounts this before every bridge), so it runs first
+ // when Supabase says SIGNED_IN. It also keeps the device's list of accounts current
+-// (lib/accounts/saved.ts): each account that signs in here, with its name and email as they are now.
++// (lib/accounts/saved.ts): each account that signs in here, with its name and email as they are now. And when a reader
++// signs out, what Community last showed them is let go (lib/community/keptFeed.ts): every way of signing out is said here.
+ 
+ import { useEffect } from "react";
+ 
+ import { RESTART_KEY, SWITCHED_KEY, deviceOwner, reconcileOwner } from "@/lib/accounts/ownership";
+ import { accountLabel, rememberAccount } from "@/lib/accounts/saved";
+ import { nextPath } from "@/lib/auth/nextPath";
++import { letGoOfKeptFeed } from "@/lib/community/keptFeed";
+ import { isNativeClient } from "@/lib/platform/native";
+ import { createClient } from "@/lib/supabase/client";
+ 
+@@ -49,6 +51,7 @@ export function guardStep(owner: string | null, account: string, restartedFor: s
+ export function AccountsGuard() {
+   useEffect(() => {
+     const { data } = createClient().auth.onAuthStateChange((event, session) => {
++      if (event === "SIGNED_OUT") letGoOfKeptFeed();
+       const user = session?.user;
+       if (!user || (event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
+       rememberAccount(accountLabel(user));
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index e6a331d0e..fa644b143 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
++import { usePathname } from "next/navigation";
+ import { createContext, memo, use, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+ import { flushSync } from "react-dom";
+ 
+@@ -21,6 +22,7 @@ import { PrayTogether } from "@/components/community/PrayTogether";
+ import type { CommunityNotification } from "@/lib/community/inbox";
+ import { feastShownTo } from "@/lib/community/feastText";
+ import { feedRows } from "@/lib/community/feedRows";
++import { keepingFeed, keptFeed, letGoOfKeptFeed } from "@/lib/community/keptFeed";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+ import { notificationTarget } from "@/lib/community/notificationTarget";
+ import { ProfileHoverCard, type HoverTarget } from "@/components/community/profile/ProfileHoverCard";
+@@ -58,6 +60,7 @@ import {
+   reportCommunityItem,
+   fetchCommunityPost,
+   fetchCommunityPosts,
++  type MyCommunityState,
+   type PostsResult,
+   fetchReplies,
+   uploadAvatar,
+@@ -74,7 +77,7 @@ import { cn } from "@/lib/cn";
+ import { enterSends, tidyReply, typingByTouch } from "@/lib/community/replyWords";
+ import { sortPinnedFirst } from "@/lib/community/pinning";
+ import { readableCount } from "@/lib/community/withdrawn";
+-import { reconcilePosts, sameEntries, sameLists, sameMembers } from "@/lib/community/reconcile";
++import { reconcilePosts, sameEntries, sameLists, sameMembers, sameOrder } from "@/lib/community/reconcile";
+ import { ReactionButtons } from "@/components/community/ReactionButtons";
+ import { ResponseButtons } from "@/components/community/ResponseButtons";
+ import { ClergySeal } from "@/components/community/ClergySeal";
+@@ -99,8 +102,12 @@ import { prefetchProfile } from "@/lib/profile/cache";
+ import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
+ import { announcePicture, ownName } from "@/lib/profile/myPicture";
+ import type { MyProfile, ProfileSeed } from "@/lib/profile/publicProfile";
++import { hashFor } from "@/lib/nav/addressOpening";
++import { glide } from "@/lib/ui/glide";
+ import { afterMoves, isMovingInPage, movePage, partsAfter, partsBefore } from "@/lib/ui/inPageMove";
++import { useHeldPlace } from "@/lib/ui/useHeldPlace";
+ import { useRowsNow } from "@/lib/ui/useRowsNow";
++import { useWhenStill } from "@/lib/ui/whenStill";
+ import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
+ import { haptic, scrollBehavior } from "@/lib/ui/motion";
+ import { Close } from "@/components/ui/icons/Close";
+@@ -183,6 +190,11 @@ const POLL_MS = 20_000;
+ /** The hash that selects the Conversations panel. */
+ const CONVERSATIONS_HASH = "#conversations";
+ 
++/** Whether an address opens on everyone's posts: it asks for nothing, or for somebody's profile over them. */
++function opensOnFeed(hash: string): boolean {
++  return hash === "" || hash === CONVERSATIONS_HASH || hash.startsWith("#@");
++}
++
+ /** Anchor id for a post row, so a notification can link straight to it. */
+ function postAnchorId(postId: string): string {
+   return `post-${postId}`;
+@@ -496,6 +508,32 @@ function CommunityScreen({
+     return () => window.clearTimeout(id);
+   }, []);
+ 
++  // What is the reader's own in the feed, as their own read says it. Only when something changed: a new Set or map on
++  // every refresh would re-render every post card for nothing.
++  const takeMine = useCallback((ids: MyCommunityState) => {
++    setMyPostIds((prev) => sameMembers(prev, ids.postIds));
++    setMyReplyIds((prev) => sameMembers(prev, ids.replyIds));
++    setMyReactions((prev) => sameEntries(prev, ids.reactions.posts));
++    setMyReplyReactions((prev) => sameEntries(prev, ids.reactions.replies));
++    setMyResponses((prev) => sameLists(prev, ids.responses.posts));
++    setMyReplyResponses((prev) => sameLists(prev, ids.responses.replies));
++    setModerator(ids.moderator);
++    setOwner(ids.owner);
++    setTaggedIds((prev) => sameMembers(prev, ids.tagged));
++  }, []);
++
++  // What was shown here last stands from the page's first frame, until the answers asked for below have come
++  // (lib/community/keptFeed.ts). Only where the address asks for the feed: one post, a group's thread, Ask a Priest and
++  // Pray together are waited for, as they were.
++  const address = hashFor(usePathname() ?? "");
++  const [opened, setOpened] = useState(false);
++  if (onDevice && !opened) {
++    setOpened(true);
++    const kept = opensOnFeed(address) ? keptFeed(me?.id ?? null) : null;
++    if (kept) setFetched({ scope: null, value: { state: "ok", posts: kept.posts } });
++    if (kept?.mine) takeMine(kept.mine);
++  }
++
+   useEffect(() => {
+     let alive = true;
+     void (async () => {
+@@ -509,59 +547,65 @@ function CommunityScreen({
+     };
+   }, []);
+ 
++  // The feed as it is drawn, for its next read to be weighed against.
++  const drawn = useRef<{ posts: readonly CommunityPost[]; laid: (posts: CommunityPost[]) => readonly CommunityPost[] }>({ posts: [], laid: (posts) => posts });
++  const whenStill = useWhenStill();
++  const letIn = useLetIn();
+   useEffect(() => {
+     let alive = true;
++    const keep = groupId ? null : keepingFeed(readLocalSessionUser()?.id ?? null);
+     void (async () => {
+       const next = await fetchCommunityPosts(groupId);
++      if (next.state === "ok") keep?.({ posts: next.posts });
++      if (next.state === "dark" && keep) letGoOfKeptFeed();
+       // A failed poll must not blank a feed the reader is already reading.
+       // Only the first load is allowed to surface "error"; after that a
+       // dropped request leaves the last good feed on screen and the next
+       // tick tries again. Scoped per feed, so a failure on the group thread
+       // cannot resurrect the public feed's last good posts.
+       if (!alive) return;
+-      setFetched((prev) => {
+-        const same = prev?.scope === groupId && prev.value.state === "ok" ? prev.value : null;
+-        if (next.state === "error" && same) return prev;
+-        // Keep every post that did not change, and the whole previous feed
+-        // when nothing did, so a quiet refresh re-renders nothing
+-        // (lib/community/reconcile.ts).
+-        if (next.state === "ok" && same && same.state === "ok") {
+-          const posts = reconcilePosts(same.posts, next.posts);
+-          return posts === same.posts ? prev : { scope: groupId, value: { state: "ok", posts } };
+-        }
+-        return { scope: groupId, value: next };
+-      });
++      const take = () =>
++        setFetched((prev) => {
++          const same = prev?.scope === groupId && prev.value.state === "ok" ? prev.value : null;
++          if (next.state === "error" && same) return prev;
++          // Keep every post that did not change, and the whole previous feed
++          // when nothing did, so a quiet refresh re-renders nothing
++          // (lib/community/reconcile.ts).
++          if (next.state === "ok" && same && same.state === "ok") {
++            const posts = reconcilePosts(same.posts, next.posts);
++            return posts === same.posts ? prev : { scope: groupId, value: { state: "ok", posts } };
++          }
++          return { scope: groupId, value: next };
++        });
++      // Posts that came, went or changed places move the ones a reader is
++      // looking at, so they wait for the page to be still.
++      const { posts, laid } = drawn.current;
++      if (next.state !== "ok" || posts.length === 0 || sameOrder(posts, laid(next.posts))) return take();
++      await whenStill();
++      if (alive) letIn(take);
+     })();
+     return () => {
+       alive = false;
+     };
+-  }, [version, groupId]);
++  }, [version, groupId, whenStill, letIn]);
+ 
+   // Which rows are the reader's own. A separate authenticated call because
+   // the feed is cached and public, so it deliberately carries no author id.
+   useEffect(() => {
+     let alive = true;
++    const keep = keepingFeed(readLocalSessionUser()?.id ?? null);
+     void (async () => {
+       const ids = await fetchMyCommunityIds();
+       // A read that failed says nothing of what is theirs: what was known
+       // stands, as the last good feed does.
+-      if (!alive || !ids) return;
+-      // Only when something changed: a new Set or map on every refresh would
+-      // re-render every post card for nothing.
+-      setMyPostIds((prev) => sameMembers(prev, ids.postIds));
+-      setMyReplyIds((prev) => sameMembers(prev, ids.replyIds));
+-      setMyReactions((prev) => sameEntries(prev, ids.reactions.posts));
+-      setMyReplyReactions((prev) => sameEntries(prev, ids.reactions.replies));
+-      setMyResponses((prev) => sameLists(prev, ids.responses.posts));
+-      setMyReplyResponses((prev) => sameLists(prev, ids.responses.replies));
+-      setModerator(ids.moderator);
+-      setOwner(ids.owner);
+-      setTaggedIds((prev) => sameMembers(prev, ids.tagged));
++      if (!ids) return;
++      keep({ mine: ids });
++      if (alive) takeMine(ids);
+     })();
+     return () => {
+       alive = false;
+     };
+-  }, [version, authSettled]);
++  }, [version, authSettled, takeMine]);
+ 
+   const reload = useCallback(() => setVersion((v) => v + 1), []);
+   // The feed's Try again, counted: offline, the line under it comes again at each tap.
+@@ -882,15 +926,19 @@ function CommunityScreen({
+   // with the other kinds left out.
+   const ownList = filter === "following" || filter === "questions";
+   const kind = filter === "all" || ownList ? null : filter;
+-  const allPosts = useMemo(
++  const laid = useCallback(
+     // Sorted here as well as in the query. The server already returns
+     // announcements first, so this is a guard rather than the mechanism:
+     // it costs one pass over fifty rows and means a cached response from
+     // before pinning existed, or any future path that assembles this list
+     // locally, still cannot put an ordinary post above an announcement.
+-    () => shownTo(feedPosts ? sortPinnedFirst(feedPosts) : [], deletedIds, calendarStyle, moderator),
+-    [feedPosts, deletedIds, calendarStyle, moderator],
++    (posts: CommunityPost[]) => shownTo(sortPinnedFirst(posts), deletedIds, calendarStyle, moderator),
++    [deletedIds, calendarStyle, moderator],
+   );
++  const allPosts = useMemo(() => laid(feedPosts ?? []), [feedPosts, laid]);
++  useEffect(() => {
++    drawn.current = { posts: allPosts, laid };
++  }, [allPosts, laid]);
+   const tabPosts = filter === "following" ? followingPosts : filter === "questions" ? questionPosts : null;
+   const otherPosts = useMemo(() => shownTo(tabPosts ?? [], deletedIds, calendarStyle, moderator), [tabPosts, deletedIds, calendarStyle, moderator]);
+ 
+@@ -1279,7 +1327,7 @@ function PostList({
+     <>
+       {rows.every((r) => r.away) ? <p className="py-10 text-center font-sans text-ui text-paper/55">{empty}</p> : null}
+       {rows.slice(0, now).map(({ post, away, rule, place }) => (
+-        <div key={post.id} hidden={away}>
++        <div key={post.id} data-post-row="" hidden={away}>
+           {rule ? <hr className="border-paper/[0.08]" /> : null}
+           {card(post, place)}
+         </div>
+@@ -1290,6 +1338,36 @@ function PostList({
+   );
+ }
+ 
++/**
++ * Posts that came are let down into their places, and those under them make room (lib/ui/glide.ts). What the reader is
++ * at stays where it is instead, and the page goes up by what came over it: the post they are using, or, once the head
++ * of the list is off the screen, the first one they see.
++ */
++function useLetIn(): (change: () => void) => void {
++  const hold = useHeldPlace();
++  return useCallback(
++    (change) => {
++      // Those of a kind that is not chosen, and a list that is put aside, have no height.
++      const rows = () => [...document.querySelectorAll<HTMLElement>("[data-post-row]")].filter((row) => row.offsetHeight > 0);
++      const near = (row: HTMLElement) => {
++        const { top, bottom } = row.getBoundingClientRect();
++        return bottom > 0 && top < window.innerHeight * 2;
++      };
++      const were = rows();
++      const seen = were.filter(near);
++      const used = seen.find((row) => row.contains(document.activeElement));
++      const readOn = seen.length > 0 && (seen[0] !== were[0] || seen[0].getBoundingClientRect().top < 0);
++      if (used || readOn) {
++        hold(used ?? seen[0]);
++        change();
++      } else {
++        glide(change, { moves: seen, opens: () => rows().filter((row) => !were.includes(row) && near(row)) });
++      }
++    },
++    [hold],
++  );
++}
++
+ /**
+  * What another tab stands over, kept as it was: out of sight and still in the
+  * page, so the way back to it is at once, with its threads as they were left.
+diff --git a/components/community/useClergyActive.ts b/components/community/useClergyActive.ts
+index c3a6d7c04..43ec28296 100644
+--- a/components/community/useClergyActive.ts
++++ b/components/community/useClergyActive.ts
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { useEffect, useMemo, useState } from "react";
++import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+ 
+ import { apiFetch } from "@/lib/api/client";
+ import { askStands, clergyHereOf, type ClergyHere } from "@/lib/community/clergyActive";
+@@ -8,6 +8,23 @@ import { useInbox } from "@/lib/community/inbox";
+ 
+ const UNKNOWN: ClergyHere = { active: null, verified: null };
+ 
++/**
++ * What the website last said of them, kept on the device: the tabs stand by it from their first frame, until it is
++ * asked again, and with no connection. Two counts that anyone may read, and no name.
++ */
++const KEPT_KEY = "purify:community.clergy";
++
++function keptCounts(): ClergyHere | null {
++  try {
++    const kept = window.localStorage.getItem(KEPT_KEY);
++    return kept ? clergyHereOf(JSON.parse(kept)) : null;
++  } catch {
++    return null;
++  }
++}
++
++const noSubscribe = () => () => {};
++
+ /** Asked once a visit: the counts change in days, not minutes. */
+ let asked: Promise<ClergyHere> | null = null;
+ 
+@@ -19,22 +36,33 @@ function ask(): Promise<ClergyHere> {
+       .catch(() => UNKNOWN),
+     // A slow answer does not hold the tabs: unknown keeps Ask a Priest, as before.
+     new Promise<ClergyHere>((resolve) => window.setTimeout(() => resolve(UNKNOWN), 4000)),
+-  ]);
++  ]).then((here) => {
++    if (here.active === null && here.verified === null) return keptCounts() ?? here;
++    try {
++      window.localStorage.setItem(KEPT_KEY, JSON.stringify(here));
++    } catch {
++      // No room for it: asked again at the next start.
++    }
++    return here;
++  });
+   return asked;
+ }
+ 
+ /**
+  * Whether Ask a Priest stands, and how many verified clergy answered in the last thirty days
+- * (lib/community/clergyActive.ts): undefined while it is asked. For a reader who is verified clergy it always stands:
++ * (lib/community/clergyActive.ts): undefined while it is asked for the first time. For a reader who is verified clergy it always stands:
+  * the counts are kept for ten minutes, and theirs may be the name that is new.
+  */
+ export function useClergyActive(): { active: number | null; stands: boolean } | undefined {
+-  const [here, setHere] = useState<ClergyHere | undefined>(undefined);
++  const [answer, setAnswer] = useState<ClergyHere | undefined>(undefined);
++  const onDevice = useSyncExternalStore(noSubscribe, () => true, () => false);
++  const before = useMemo(() => (onDevice ? keptCounts() : null), [onDevice]);
++  const here = answer ?? before;
+   const mine = useInbox().clergy !== null;
+   useEffect(() => {
+     let live = true;
+     void ask().then((h) => {
+-      if (live) setHere(h);
++      if (live) setAnswer(h);
+     });
+     return () => {
+       live = false;
+diff --git a/components/native/NativeBridge.tsx b/components/native/NativeBridge.tsx
+index b7b7983ec..60a80eec7 100644
+--- a/components/native/NativeBridge.tsx
++++ b/components/native/NativeBridge.tsx
+@@ -35,6 +35,7 @@ import { useEffect, useRef } from "react";
+ import { useRouter } from "next/navigation";
+ 
+ import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
++import { noteOpening } from "@/lib/nav/addressOpening";
+ import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
+ import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
+ import { isNativeClient, nativePlatform } from "@/lib/platform/native";
+@@ -136,6 +137,8 @@ export function NativeBridge() {
+     setPushOpener((url) => {
+       const to = new URL(url, window.location.origin);
+       const sameScreen = onlyTheHashChanges(window.location, to);
++      // A page asks where it is being opened as it first draws, before the address is written.
++      noteOpening(url);
+       router.push(url);
+       if (!sameScreen) return;
+       // The router changes a # on the screen the reader is already on with
+diff --git a/lib/accounts/__tests__/ownership.test.ts b/lib/accounts/__tests__/ownership.test.ts
+index 6ccd6844a..f60d9f040 100644
+--- a/lib/accounts/__tests__/ownership.test.ts
++++ b/lib/accounts/__tests__/ownership.test.ts
+@@ -32,6 +32,7 @@ import {
+   sessionUserId,
+ } from "@/lib/accounts/ownership";
+ import { SESSIONS_KEY } from "@/lib/accounts/saved";
++import { KEPT_FEED_KEY } from "@/lib/community/keptFeed";
+ import { NATIVE_SESSION_KEY } from "@/lib/supabase/nativeStore";
+ 
+ import { MemoryStorage, cookieFor, nativeStoreFor } from "./memoryStorage";
+@@ -151,6 +152,15 @@ describe("the device's things move with the account signed in", () => {
+     expect(s.getItem(`${KEPT_PREFIX}${A}:purify:bookmarks`)).toBe(mine["purify:bookmarks"]);
+   });
+ 
++  it("what Community last showed is let go: it is put away for nobody, and comes back to nobody", () => {
++    const s = deviceOf(A, { [KEPT_FEED_KEY]: "what was read before" });
++    reconcileOwner(s.asStorage, B, null);
++    expect(Object.values(s.dump())).not.toContain("what was read before");
++    reconcileOwner(s.asStorage, A, null);
++    expect(Object.values(s.dump())).not.toContain("what was read before");
++    expect(s.getItem("purify:journal")).toBe(`journal of ${A}`);
++  });
++
+   it("a move cut short before the owner changed is finished by the next one", () => {
+     // The app closed with the journal put away and removed, the bookmarks put away but not yet removed.
+     const s = deviceOf(A);
+diff --git a/lib/accounts/ownership.ts b/lib/accounts/ownership.ts
+index 4a71f89a3..76bc29d68 100644
+--- a/lib/accounts/ownership.ts
++++ b/lib/accounts/ownership.ts
+@@ -198,7 +198,8 @@ export function reconcileOwner(storage: Storage, account: string, session: Stora
+   try {
+     for (let i = 0; i < theirs.length; i++) {
+       const v = storage.getItem(theirs[i]);
+-      if (v !== null) storage.setItem(KEPT + owner + ":" + theirs[i], v);
++      // What Community last showed is let go, and not put away: a day is its whole life (lib/community/keptFeed.ts).
++      if (v !== null && theirs[i] !== "purify:community.last") storage.setItem(KEPT + owner + ":" + theirs[i], v);
+       storage.removeItem(theirs[i]);
+     }
+   } catch (e) {
+diff --git a/lib/community/__tests__/clergyKept.test.ts b/lib/community/__tests__/clergyKept.test.ts
+new file mode 100644
+index 000000000..bd810c425
+--- /dev/null
++++ b/lib/community/__tests__/clergyKept.test.ts
+@@ -0,0 +1,56 @@
++// Community's tabs stand from the page's first frame (components/community/useClergyActive.ts): whether there is anyone
++// to ask is asked of the website at each start, and until it has said, and with no connection, what it said last holds.
++
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++import { MemoryStorage } from "@/lib/accounts/__tests__/memoryStorage";
++
++const at = vi.hoisted(() => ({ answer: null as object | null, told: [] as unknown[] }));
++vi.mock("@/lib/api/client", () => ({
++  apiFetch: async () => {
++    if (!at.answer) throw new Error("no connection");
++    return new Response(JSON.stringify(at.answer));
++  },
++}));
++vi.mock("@/lib/community/inbox", () => ({ useInbox: () => ({ clergy: null }) }));
++vi.mock("react", async (real) => ({
++  ...(await real<object>()),
++  useState: (first: unknown) => [first, (told: unknown) => at.told.push(told)],
++  useEffect: (run: () => void) => void run(),
++  useMemo: (make: () => unknown) => make(),
++  useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
++}));
++
++/** Community opened after a start of the app: what its first frame has, and what it is told after. */
++async function opened(answer: object | null) {
++  vi.resetModules();
++  Object.assign(at, { answer, told: [] });
++  const { useClergyActive: clergy } = await import("@/components/community/useClergyActive");
++  const first = clergy();
++  await vi.waitFor(() => expect(at.told).toHaveLength(1));
++  return { first, then: at.told[0] };
++}
++
++beforeEach(() => {
++  vi.stubGlobal("window", { localStorage: new MemoryStorage().asStorage, setTimeout: () => 0 });
++});
++
++describe("whether there is anyone to ask", () => {
++  it("is waited for once, and is known from the first frame after that, until the website says otherwise", async () => {
++    expect((await opened({ active: 0, verified: 0 })).first).toBeUndefined();
++    const second = await opened({ active: 0, verified: 1 });
++    expect(second.first).toEqual({ active: 0, stands: false });
++    expect(second.then).toEqual({ active: 0, verified: 1 });
++    expect((await opened({ active: 0, verified: 1 })).first).toEqual({ active: 0, stands: true });
++  });
++
++  it("stands as it was when it cannot be asked", async () => {
++    // Nothing known yet, and nobody to say: the tab stays, as it always has.
++    expect((await opened(null)).then).toEqual({ active: null, verified: null });
++    await opened({ active: 0, verified: 0 });
++    const offline = await opened(null);
++    expect(offline.first).toEqual({ active: 0, stands: false });
++    expect(offline.then).toEqual({ active: 0, verified: 0 });
++    expect((await opened({ nothing: "of use" })).then).toEqual({ active: 0, verified: 0 });
++  });
++});
+diff --git a/lib/community/__tests__/feedStands.test.ts b/lib/community/__tests__/feedStands.test.ts
+index 9a12a967f..acf13505c 100644
+--- a/lib/community/__tests__/feedStands.test.ts
++++ b/lib/community/__tests__/feedStands.test.ts
+@@ -1,14 +1,17 @@
+ // The feed, used: the real Community page and the real react-dom, on a page just wide enough to hold them, with the
+ // parts a post is made of stood in for by ones that say when they are drawn. What a reader feels if one of these breaks
+ // is a page that stops under the finger: the fifty cards drawn again when one thing came back, or built anew when a
+-// tab is left and come back to. What each costs on a slow phone: docs/plans/update-notes/community/lag/README.md.
++// tab is left and come back to; or one that opens empty, and moves from under the finger as the posts come. What each
++// costs on a slow phone: docs/plans/update-notes/community/lag/README.md.
+ 
+ import { createElement, useEffect, type ReactNode } from "react";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ 
++import { MemoryStorage } from "@/lib/accounts/__tests__/memoryStorage";
+ import { pageOpened, resetRouteMotionForTests } from "@/lib/ui/routeMotion";
+ 
+ import { ASK_HASH } from "../halves";
++import { keptFeed, letGoOfKeptFeed } from "../keptFeed";
+ import type { CommunityPost, CommunityReply } from "../types";
+ 
+ type Mine = { postIds: string[]; replyIds: string[]; reactions: { posts: Record<string, 1 | -1>; replies: Record<string, 1 | -1> }; responses: { posts: Record<string, string[]>; replies: Record<string, string[]> }; moderator: boolean; owner: boolean; tagged: string[] };
+@@ -18,11 +21,17 @@ const at = vi.hoisted(() => ({
+   feed: [] as unknown[],
+   questions: [] as unknown[],
+   following: [] as unknown[],
++  /** What the members of a prayer group say to each other. */
++  group: [] as unknown[],
+   replies: [] as unknown[],
+   /** The answers of the reader's own read, in turn; the last one stands. */
+   mine: [] as (object | null)[],
+   /** Until they are let go, the feed and the reader's own read are on their way. */
+   feedHeld: null as null | Promise<void>,
++  /** Nothing can be reached. */
++  down: false,
++  /** Community is closed. */
++  closed: false,
+   mineHeld: null as null | Promise<void>,
+   /** Each card drawn, by its post, and each one built. */
+   drawn: [] as string[],
+@@ -39,13 +48,16 @@ vi.mock("@/lib/calendar/useCalendarStyleDefault", () => ({ useCalendarStyleDefau
+ vi.mock("@/lib/campaigns/useCampaignsOpen", () => ({ useCampaignsAnswerForSwitch: () => false }));
+ vi.mock("@/components/community/useClergyActive", () => ({ useClergyActive: () => ({ stands: true, active: 0 }) }));
+ vi.mock("@/lib/community/client", () => ({
+-  fetchCommunityPosts: async (_: unknown, asked: { category?: string; following?: boolean } = {}) => {
++  fetchCommunityPosts: async (group: string | null, asked: { category?: string; following?: boolean } = {}) => {
+     await at.feedHeld;
++    if (at.down) return { state: "error", unreached: true };
++    if (at.closed) return { state: "dark" };
+     // New objects with every read, as the server's answer is.
+-    return { state: "ok", posts: structuredClone(asked.category ? at.questions : asked.following ? at.following : at.feed) };
++    return { state: "ok", posts: structuredClone(group ? at.group : asked.category ? at.questions : asked.following ? at.following : at.feed) };
+   },
+   fetchMyCommunityIds: async () => {
+     await at.mineHeld;
++    if (at.down) return null;
+     return structuredClone(at.mine.length > 1 ? at.mine.shift()! : (at.mine[0] ?? null));
+   },
+   fetchReplies: async () => ({ state: "ok", replies: structuredClone(at.replies) }),
+@@ -119,6 +131,17 @@ class El extends EventTarget {
+     return true;
+   }
+   scrollIntoView() {}
++  contains(e: unknown) {
++    return e === this || this.all().includes(e as El);
++  }
++  /** A row of the list, in a page whose every post is as tall as the next; nothing else is measured. */
++  get offsetHeight() {
++    return hidden(this) ? 0 : TALL;
++  }
++  getBoundingClientRect() {
++    const top = HEAD + rows().filter((row) => !hidden(row)).indexOf(this) * TALL - window.scrollY;
++    return { top, bottom: top + TALL };
++  }
+   setAttribute(k: string, v: string) {
+     this.attributes.set(k, String(v));
+   }
+@@ -167,6 +190,10 @@ class Words {
+   }
+ }
+ 
++/** How tall a post stands, and how far down the page the first one does. */
++const TALL = 300;
++const HEAD = 250;
++
+ /** Turns of the loop and not a time: on a busy machine one wait is over before React has drawn. */
+ const settle = async () => {
+   for (let turn = 0; turn < 12; turn++) await new Promise((resolve) => setTimeout(resolve, 2));
+@@ -188,6 +215,20 @@ async function open() {
+   await settle();
+ }
+ 
++/** The same page after a start of the app, with every answer on its way until it is let go. */
++async function openAgain() {
++  leave();
++  await settle();
++  let letGo = () => {};
++  at.feedHeld = at.mineHeld = new Promise((resolve) => (letGo = resolve));
++  await open();
++  return async () => {
++    fromNow();
++    letGo();
++    await settle();
++  };
++}
++
+ const NOTHING: Mine = { postIds: [], replyIds: [], reactions: { posts: {}, replies: {} }, responses: { posts: {}, replies: {} }, moderator: false, owner: false, tagged: [] };
+ const mine = (over: Partial<Mine>): Mine => ({ ...NOTHING, ...over });
+ 
+@@ -198,6 +239,7 @@ const reply = (id: string): CommunityReply => ({ id, post_id: "p1", body: `words
+ const many = (n: number, over: (i: number) => Partial<CommunityPost> = () => ({})) => Array.from({ length: n }, (_, i) => post(`p${i + 1}`, over(i + 1)));
+ 
+ /** The cards in the page, in the order they stand, and those a reader sees. */
++const rows = () => page.all().filter((e) => e.hasAttribute("data-post-row"));
+ const cards = () => page.all().filter((e) => e.getAttribute("id")?.startsWith("post-"));
+ const hidden = (e: El): boolean => e.hasAttribute("hidden") || (e.parentNode !== null && hidden(e.parentNode));
+ const seen = () => cards().filter((c) => !hidden(c)).map((c) => c.getAttribute("id")!.slice("post-".length));
+@@ -212,7 +254,7 @@ const fromNow = () => {
+ };
+ 
+ beforeEach(() => {
+-  Object.assign(at, { user: { id: "u1", user_metadata: {} }, feed: many(12), questions: [], following: [], replies: [], mine: [NOTHING], feedHeld: null, mineHeld: null, drawn: [], built: [] });
++  Object.assign(at, { user: { id: "u1", user_metadata: {} }, feed: many(12), questions: [], following: [], group: [], replies: [], mine: [NOTHING], feedHeld: null, mineHeld: null, down: false, closed: false, drawn: [], built: [] });
+   const doc = Object.assign(new EventTarget(), {
+     nodeType: 9,
+     activeElement: null,
+@@ -220,13 +262,13 @@ beforeEach(() => {
+     cookie: "",
+     getElementById: () => null,
+     querySelector: () => null,
+-    querySelectorAll: () => [],
++    querySelectorAll: (what: string) => (what === "[data-post-row]" ? rows() : []),
+     createElement: (tag: string) => new El(tag.toUpperCase(), doc),
+     createElementNS: (_: string, tag: string) => new El(tag, doc),
+     createTextNode: (text: string) => new Words(text, doc),
+     createComment: () => new Words("", doc),
+   });
+-  Object.assign(doc, { documentElement: Object.assign(new El("HTML", doc), { dataset: {} }), body: new El("BODY", doc), head: new El("HEAD", doc), defaultView: null });
++  Object.assign(doc, { documentElement: Object.assign(new El("HTML", doc), { dataset: {}, scrollHeight: 9999 }), body: new El("BODY", doc), head: new El("HEAD", doc), defaultView: null });
+   const win = Object.assign(new EventTarget(), {
+     document: doc,
+     navigator: { userAgent: "Chrome/143.0.0.0", language: "en", languages: ["en"] },
+@@ -236,12 +278,16 @@ beforeEach(() => {
+     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+     setTimeout: (run: () => void, ms?: number) => setTimeout(run, ms),
+     clearTimeout,
+-    scrollTo() {},
++    localStorage: new MemoryStorage().asStorage,
++    scrollY: 0,
++    scrollTo: ({ top }: { top: number }) => void Object.assign(win, { scrollY: top }),
+     innerHeight: 844,
+     innerWidth: 390,
+     event: undefined,
+   });
+-  for (const [name, is] of Object.entries({ window: win, document: doc, navigator: win.navigator, HTMLElement: El, getComputedStyle: () => ({ getPropertyValue: () => "" }) })) vi.stubGlobal(name, is);
++  const frames = { requestAnimationFrame: (run: () => void) => setTimeout(run, 1), cancelAnimationFrame: clearTimeout };
++  for (const [name, is] of Object.entries({ window: win, document: doc, navigator: win.navigator, HTMLElement: El, getComputedStyle: () => ({ getPropertyValue: () => "" }), ...frames })) vi.stubGlobal(name, is);
++  letGoOfKeptFeed();
+ });
+ afterEach(async () => {
+   leave();
+@@ -448,3 +494,110 @@ describe("the posts of the first screens come first", () => {
+     expect(page.textContent).toContain("community.filterEmpty");
+   });
+ });
++
++describe("it opens on what it last showed", () => {
++  const LATER = "2026-10-02T00:00:00Z";
++
++  it("with what of it is the reader's, and draws nothing again when the answers say the same", async () => {
++    at.mine = [mine({ postIds: ["p3"], reactions: { posts: { p5: 1 }, replies: {} } })];
++    await open();
++    const answer = await openAgain();
++    expect(seen()).toHaveLength(12);
++    expect(says1("p3", "menu", "items")).toBe("common.edit,community.delete");
++    expect(says1("p5", "like", "mine")).toBe("1");
++    expect(page.all().filter((e) => e.hasAttribute("aria-busy"))).toEqual([]);
++    await answer();
++    expect(at.drawn).toEqual([]);
++  });
++
++  it("and takes in what has come since, building that alone", async () => {
++    await open();
++    const answer = await openAgain();
++    at.feed = [post("new", { created_at: LATER }), ...many(11)];
++    await answer();
++    expect(seen()).toEqual(["new", ...many(11).map((p) => p.id)]);
++    expect(at.built).toEqual(["new"]);
++    // At the head of the list the page stays, and the posts make room.
++    expect(window.scrollY).toBe(0);
++  });
++
++  it("keeps the post a reader has come to where it is, and the one they are writing under", async () => {
++    await open();
++    const answer = await openAgain();
++    window.scrollTo({ top: 1500 });
++    at.feed = [post("new", { created_at: LATER }), ...many(12)];
++    await answer();
++    expect(seen()[0]).toBe("new");
++    expect(window.scrollY).toBe(1500 + TALL);
++
++    const next = await openAgain();
++    window.scrollTo({ top: 0 });
++    Object.assign(document, { activeElement: inside("p1", "button")[0] });
++    at.feed = [post("newer", { created_at: "2026-10-03T00:00:00Z" }), ...(at.feed as CommunityPost[])];
++    await next();
++    expect(window.scrollY).toBe(TALL);
++  });
++
++  it("but not while the page is moving under a finger", async () => {
++    await open();
++    const answer = await openAgain();
++    at.feed = [post("new", { created_at: LATER }), ...many(12)];
++    window.dispatchEvent(new Event("scroll"));
++    await answer();
++    for (let turn = 0; turn < 20; turn++) {
++      window.dispatchEvent(new Event("scroll"));
++      await new Promise((resolve) => setTimeout(resolve, 2));
++    }
++    expect(seen()[0]).toBe("p1");
++    await vi.waitFor(() => expect(seen()[0]).toBe("new"), 3000);
++  });
++
++  it("and stands on it while nothing can be reached", async () => {
++    await open();
++    at.down = true;
++    const answer = await openAgain();
++    await answer();
++    expect(seen()).toHaveLength(12);
++    expect(page.textContent).not.toContain("community.loadFailed");
++  });
++
++  it("and keeps nothing of it once Community is closed", async () => {
++    await open();
++    expect(keptFeed("u1")?.posts).toHaveLength(12);
++    at.closed = true;
++    await (await openAgain())();
++    expect(seen()).toEqual([]);
++    expect(keptFeed("u1")).toBeNull();
++  });
++
++  it("nor ever what the members of a group say to each other", async () => {
++    at.group = [post("said in the group")];
++    Object.assign(window.location, { hash: "#group-00000000-0000-4000-8000-000000000001" });
++    await open();
++    expect(seen()).toEqual(["said in the group"]);
++    expect(JSON.stringify(keptFeed("u1"))).not.toContain("said in the group");
++  });
++
++  it("nobody else's: another reader of this phone waits for their own", async () => {
++    await open();
++    at.user = null;
++    const answer = await openAgain();
++    expect(seen()).toEqual([]);
++    await answer();
++    expect(seen()).toHaveLength(12);
++  });
++
++  it("nor where the address asks for one post, a group's thread, Ask a Priest or Pray together", async () => {
++    await open();
++    for (const hash of ["#post-00000000-0000-4000-8000-000000000001", "#group-00000000-0000-4000-8000-000000000001", ASK_HASH, "#pray"]) {
++      Object.assign(window.location, { hash });
++      await openAgain();
++      expect(seen(), hash).toEqual([]);
++    }
++    for (const hash of ["", "#conversations", "#@somebody"]) {
++      Object.assign(window.location, { hash });
++      await openAgain();
++      expect(seen(), hash).toHaveLength(12);
++    }
++  });
++});
+diff --git a/lib/community/__tests__/keptFeed.test.ts b/lib/community/__tests__/keptFeed.test.ts
+new file mode 100644
+index 000000000..30a6b427e
+--- /dev/null
++++ b/lib/community/__tests__/keptFeed.test.ts
+@@ -0,0 +1,166 @@
++// What Community last showed, kept on the device: whose it is, for how long, and when it is let go. What breaks if this
++// does is trust: another reader of the same phone shown what was read before them, somebody who was blocked still there,
++// or words that were taken down days ago.
++
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { MemoryStorage } from "@/lib/accounts/__tests__/memoryStorage";
++
++import type { MyCommunityState } from "../client";
++import type { CommunityPost } from "../types";
++
++const at = vi.hoisted(() => ({ status: 200, heard: (() => {}) as (event: string, session: unknown) => void }));
++vi.mock("@/lib/api/client", () => ({ apiFetch: async () => new Response("{}", { status: at.status }) }));
++// The guard is called as the function it is: what it does as it is mounted is all there is to it.
++vi.mock("react", async (real) => ({ ...(await real<object>()), useEffect: (run: () => unknown) => run() }));
++vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { onAuthStateChange: (heard: typeof at.heard) => ((at.heard = heard), { data: { subscription: { unsubscribe() {} } } }) } }) }));
++
++const DAY = 24 * 60 * 60_000;
++const NOON = Date.UTC(2027, 0, 1, 12);
++const MINE = { postIds: ["p2"], replyIds: [], reactions: { posts: { p1: 1 }, replies: {} }, responses: { posts: {}, replies: {} }, moderator: false, owner: false, tagged: [] } as MyCommunityState;
++const posts = (...ids: string[]) => ids.map((id) => ({ id, body: `words of ${id}` }) as CommunityPost);
++
++let box: MemoryStorage;
++/** As a page that has just started: nothing is known of what an earlier one did. */
++const start = async () => {
++  vi.resetModules();
++  return import("../keptFeed");
++};
++
++beforeEach(() => {
++  at.status = 200;
++  vi.useFakeTimers({ toFake: ["Date"], now: NOON });
++  box = new MemoryStorage();
++  vi.stubGlobal("window", { localStorage: box.asStorage });
++});
++afterEach(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++});
++
++describe("what Community last showed", () => {
++  it("stands for the reader it was read for and nobody else, with what of it is theirs, for a day", async () => {
++    const { keepingFeed, keptFeed } = await start();
++    const keep = keepingFeed("u1");
++    keep({ mine: MINE });
++    expect(keptFeed("u1")).toBeNull();
++    keep({ posts: posts("p1", "p2") });
++    const again = await start();
++    expect(again.keptFeed("u1")).toEqual({ posts: posts("p1", "p2"), mine: MINE });
++    expect(again.keptFeed("u2")).toBeNull();
++    expect(again.keptFeed(null)).toBeNull();
++    vi.setSystemTime(NOON + DAY - 1);
++    expect(again.keptFeed("u1")).not.toBeNull();
++    vi.setSystemTime(NOON + DAY);
++    expect(again.keptFeed("u1")).toBeNull();
++    // The clock was set back: nobody can say how old it is.
++    vi.setSystemTime(NOON - 1);
++    expect(again.keptFeed("u1")).toBeNull();
++  });
++
++  it("and for a reader who is signed out, until somebody signs in", async () => {
++    const { keepingFeed, keptFeed } = await start();
++    keepingFeed(null)({ posts: posts("p1") });
++    expect(keptFeed(null)).toEqual({ posts: posts("p1"), mine: null });
++    expect(keptFeed("u1")).toBeNull();
++  });
++
++  it("is a day old from when its posts were read: the reader's own part makes it no younger", async () => {
++    const { keepingFeed, keptFeed } = await start();
++    keepingFeed("u1")({ posts: posts("p1") });
++    vi.setSystemTime(NOON + DAY - 1);
++    keepingFeed("u1")({ mine: MINE });
++    expect(keptFeed("u1")?.mine).toEqual(MINE);
++    vi.setSystemTime(NOON + DAY);
++    expect(keptFeed("u1")).toBeNull();
++  });
++
++  it("is written when it changes, and every ten minutes while it does not", async () => {
++    const { keepingFeed } = await start();
++    const written = vi.spyOn(box, "setItem");
++    for (const [after, ids, times] of [[0, ["p1"], 1], [20_000, ["p1"], 1], [40_000, ["p2", "p1"], 2], [60_000, ["p2", "p1"], 2], [640_000, ["p2", "p1"], 3]] as const) {
++      vi.setSystemTime(NOON + after);
++      keepingFeed("u1")({ posts: posts(...ids) });
++      expect(written, `after ${after} ms`).toHaveBeenCalledTimes(times);
++    }
++  });
++
++  it("is let go with what was asked for before that, and what is asked for after it is kept", async () => {
++    const { keepingFeed, keptFeed, letGoOfKeptFeed } = await start();
++    keepingFeed("u1")({ posts: posts("p1", "blocked") });
++    const onItsWay = keepingFeed("u1");
++    letGoOfKeptFeed();
++    expect(box.length).toBe(0);
++    onItsWay({ posts: posts("p1", "blocked") });
++    expect(box.length).toBe(0);
++    keepingFeed("u1")({ posts: posts("p1") });
++    expect(keptFeed("u1")?.posts).toEqual(posts("p1"));
++  });
++
++  it("never holds a post the reader deleted, though the next answer still has it", async () => {
++    const { keepingFeed, keptFeed, letGoOfKeptFeed } = await start();
++    letGoOfKeptFeed("p2");
++    keepingFeed("u1")({ posts: posts("p1", "p2") });
++    expect(keptFeed("u1")?.posts).toEqual(posts("p1"));
++  });
++
++  it("leaves nothing older behind when there is no room for it", async () => {
++    const { keepingFeed, keptFeed } = await start();
++    keepingFeed("u1")({ posts: posts("p1") });
++    const full = new MemoryStorage(box.dump(), 300);
++    vi.stubGlobal("window", { localStorage: full.asStorage });
++    expect(keptFeed("u1")).not.toBeNull();
++    keepingFeed("u1")({ posts: posts(...Array.from({ length: 50 }, (_, i) => `p${i}`)) });
++    expect(full.length).toBe(0);
++  });
++
++  it("is nothing when what stands there cannot be read", async () => {
++    const { keptFeed, KEPT_FEED_KEY } = await start();
++    for (const broken of ["{", "null", "[]", '{"shape":1,"who":"u1"}', `{"shape":1,"who":"u1","at":${NOON}}`, `{"shape":0,"who":"u1","at":${NOON},"posts":[{"id":"p1"}]}`]) {
++      box.setItem(KEPT_FEED_KEY, broken);
++      expect(keptFeed("u1"), broken).toBeNull();
++    }
++  });
++});
++
++describe("it is let go", () => {
++  const kept = async () => {
++    const { keepingFeed, KEPT_FEED_KEY } = await start();
++    keepingFeed("u1")({ posts: posts("p1", "p2") });
++    return () => box.getItem(KEPT_FEED_KEY) !== null;
++  };
++
++  it("when the reader blocks or mutes somebody, or deletes a post of theirs: once that is done, and not when it was refused", async () => {
++    for (const act of ["block", "mute", "delete"] as const) {
++      const stands = await kept();
++      const { blockCommunityAuthor, muteCommunityAuthor, deleteCommunityPost } = await import("../client");
++      const done = () => (act === "block" ? blockCommunityAuthor({ postId: "p1" }) : act === "mute" ? muteCommunityAuthor({ profileHandle: "somebody" }) : deleteCommunityPost("p1"));
++      at.status = 500;
++      expect((await done()).ok, act).toBe(false);
++      expect(stands(), act).toBe(true);
++      at.status = 200;
++      expect((await done()).ok, act).toBe(true);
++      expect(stands(), act).toBe(false);
++    }
++  });
++
++  it("when they sign out, by whatever way", async () => {
++    const stands = await kept();
++    const { AccountsGuard } = await import("@/components/accounts/AccountsGuard");
++    AccountsGuard();
++    at.heard("TOKEN_REFRESHED", null);
++    expect(stands()).toBe(true);
++    at.heard("SIGNED_OUT", null);
++    expect(stands()).toBe(false);
++  });
++
++  it("and as they ask to, though the sign-out is never answered", () => {
++    const page = readFileSync(join(process.cwd(), "app/(auth)/signout/page.tsx"), "utf8");
++    const steps = /useEffect\(\(\) => \{([\s\S]*?)\n {2}\}, \[\]\);/.exec(page)![1];
++    expect(steps.indexOf("letGoOfKeptFeed();")).toBeGreaterThan(-1);
++    expect(steps.indexOf("letGoOfKeptFeed();")).toBeLessThan(steps.indexOf("await"));
++  });
++});
+diff --git a/lib/community/client.ts b/lib/community/client.ts
+index d4e5c4f14..564157937 100644
+--- a/lib/community/client.ts
++++ b/lib/community/client.ts
+@@ -9,6 +9,7 @@ import type { CampaignQueue } from "@/lib/campaigns/model";
+ import { partInThisBuild, queueInThisBuild } from "@/lib/campaigns/partsHere";
+ import { parseReactionMap, type ReactionState } from "@/lib/community/reactions";
+ import { parseResponseMap, type ResponseCounts, type ResponseKind } from "@/lib/community/responses";
++import { letGoOfKeptFeed } from "./keptFeed";
+ import type { RemovalReason } from "./removal";
+ import { isPostId } from "./tags";
+ import type { CommunityPost, CommunityReply } from "./types";
+@@ -279,7 +280,9 @@ export async function createCommunityPost(
+ export async function deleteCommunityPost(id: string): Promise<CommunityResult> {
+   try {
+     const res = await apiFetch(`/api/community/posts/${id}`, { method: "DELETE" });
+-    return readResult(res);
++    const done = await readResult(res);
++    if (done.ok) letGoOfKeptFeed(id);
++    return done;
+   } catch {
+     return { ok: false, error: NETWORK_ERROR };
+   }
+@@ -436,7 +439,9 @@ export async function blockCommunityAuthor(input: {
+       headers: { "content-type": "application/json" },
+       body: JSON.stringify(input),
+     });
+-    return readResult(res);
++    const done = await readResult(res);
++    if (done.ok) letGoOfKeptFeed();
++    return done;
+   } catch {
+     return { ok: false, error: NETWORK_ERROR };
+   }
+@@ -555,7 +560,9 @@ export async function muteCommunityAuthor(input: {
+       headers: { "content-type": "application/json" },
+       body: JSON.stringify(input),
+     });
+-    return readResult(res);
++    const done = await readResult(res);
++    if (done.ok) letGoOfKeptFeed();
++    return done;
+   } catch {
+     return { ok: false, error: NETWORK_ERROR };
+   }
+diff --git a/lib/community/keptFeed.ts b/lib/community/keptFeed.ts
+new file mode 100644
+index 000000000..206ff79f4
+--- /dev/null
++++ b/lib/community/keptFeed.ts
+@@ -0,0 +1,87 @@
++// What Community last showed, kept on the device, so that it opens on it and not on an empty page (2.1, his note 44).
++// Every opening asked for the feed anew with nothing to show meanwhile, though most of it was what it had been an hour
++// before. Now the last answer stands until the next has come, and a post that did not change stays as it is
++// (./reconcile.ts). It is also something to read with no connection.
++//
++// These are other people's words, and one of them may have been taken down since. So they are kept
++//  - for a day at the most, from the moment they were read;
++//  - for the reader they were read for, since what that reader blocked and muted is left out of them;
++//  - until the reader signs out (components/accounts/AccountsGuard.tsx, app/(auth)/signout/page.tsx), another account signs in here
++//    (lib/accounts/ownership.ts), or they block or mute somebody (./client.ts). An answer that was asked for before
++//    that is not kept either;
++//  - and never with a post the reader has deleted.
++// Everyone's posts alone: no group's thread, and neither Following nor Ask a Priest.
++
++import type { MyCommunityState } from "./client";
++import type { CommunityPost } from "./types";
++
++/** lib/accounts/ownership.ts writes this name out for itself. */
++export const KEPT_FEED_KEY = "purify:community.last";
++export const KEPT_FEED_MS = 24 * 60 * 60_000;
++/** Another number when a post's card comes to need what an older answer would not have. */
++const SHAPE = 1;
++/** While it says what it said, how often its time is written anew. */
++const AGAIN_MS = 10 * 60_000;
++
++export type KeptFeed = {
++  posts: CommunityPost[];
++  /** What of it is the reader's: read by a call of its own, so it can be still to come. */
++  mine: MyCommunityState | null;
++};
++type Kept = KeptFeed & { shape: number; who: string; at: number };
++
++/** How often everything was let go in this run: what was asked for before the last time is not kept. */
++let lettings = 0;
++/** What the reader deleted in this run: the next answer can come from a moment before. */
++const deleted = new Set<string>();
++/** What stands on the device, as this run wrote it. */
++let wrote: Kept | null = null;
++
++/** What is kept for this reader (null: nobody is signed in), or null when there is nothing to show. */
++export function keptFeed(reader: string | null): KeptFeed | null {
++  try {
++    const kept = JSON.parse(window.localStorage.getItem(KEPT_FEED_KEY) ?? "null") as Kept | null;
++    if (kept?.shape !== SHAPE || kept.who !== (reader ?? "")) return null;
++    const age = Date.now() - kept.at;
++    // A day at the most; and a time still to come says that the clock was changed.
++    return age >= 0 && age < KEPT_FEED_MS && kept.posts.length > 0 ? { posts: kept.posts, mine: kept.mine } : null;
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * Called as everyone's posts, or the reader's own part of them, are asked for, with who is asking. What comes is
++ * handed to what this returns, and is kept unless everything was let go meanwhile.
++ */
++export function keepingFeed(reader: string | null): (came: Partial<KeptFeed>) => void {
++  const since = lettings;
++  const who = reader ?? "";
++  return (came) => {
++    if (since !== lettings) return;
++    const was = wrote?.who === who ? wrote : null;
++    const now: Kept = { shape: SHAPE, who, at: came.posts ? Date.now() : (was?.at ?? 0), posts: was?.posts ?? [], mine: was?.mine ?? null, ...came };
++    if (was && now.at - was.at < AGAIN_MS && JSON.stringify([was.posts, was.mine]) === JSON.stringify([now.posts, now.mine])) return;
++    wrote = now;
++    // The reader's own part came first: it is written with the posts.
++    if (now.posts.length === 0) return;
++    try {
++      window.localStorage.setItem(KEPT_FEED_KEY, JSON.stringify({ ...now, posts: now.posts.filter((p) => !deleted.has(p.id)) }));
++    } catch {
++      // No room for it: nothing older is left to stand in its place.
++      letGoOfKeptFeed();
++    }
++  };
++}
++
++/** Nothing is kept until the feed is asked for again: for the moments named above, and for a post the reader deletes. */
++export function letGoOfKeptFeed(post?: string): void {
++  lettings += 1;
++  wrote = null;
++  if (post) deleted.add(post);
++  try {
++    window.localStorage.removeItem(KEPT_FEED_KEY);
++  } catch {
++    // No storage: nothing was kept.
++  }
++}
+diff --git a/lib/community/reconcile.ts b/lib/community/reconcile.ts
+index 297071931..d9f6f8839 100644
+--- a/lib/community/reconcile.ts
++++ b/lib/community/reconcile.ts
+@@ -50,6 +50,11 @@ export function reconcilePosts(prev: CommunityPost[] | null | undefined, next: C
+   return changed ? out : prev;
+ }
+ 
++/** Whether two lists hold the same posts, in the same order: then none of them changes place. */
++export function sameOrder(a: readonly CommunityPost[], b: readonly CommunityPost[]): boolean {
++  return a.length === b.length && a.every((p, i) => p.id === b[i].id);
++}
++
+ /** The previous map when the next one holds the same entries. */
+ export function sameEntries<V>(prev: Record<string, V>, next: Record<string, V>): Record<string, V> {
+   const a = Object.keys(prev);
+diff --git a/lib/nav/__tests__/addressOpening.test.ts b/lib/nav/__tests__/addressOpening.test.ts
+index 373b38623..77a64d4f4 100644
+--- a/lib/nav/__tests__/addressOpening.test.ts
++++ b/lib/nav/__tests__/addressOpening.test.ts
+@@ -143,6 +143,12 @@ describe("the wiring", () => {
+     expect(layout![1]).toMatch(/openingWritten\(\)/);
+   });
+ 
++  it("so does a notification, whose page is opened by no tap in the app", () => {
++    const opener = /setPushOpener\(\(url\) => \{([\s\S]*?)\n {4}\}\);/.exec(code("components/native/NativeBridge.tsx"));
++    expect(opener, "the notification's opener").not.toBeNull();
++    expect(opener![1]).toMatch(/noteOpening\(url\);\s*router\.push\(url\);/);
++  });
++
+   it("both readers and the cover read the place with the page's own path", () => {
+     const place = code("components/saints/useWorkPlace.ts");
+     const target = /export function targetNow\(([\s\S]*?)\n\}/.exec(place);
+diff --git a/lib/ui/__tests__/whenStill.test.ts b/lib/ui/__tests__/whenStill.test.ts
+new file mode 100644
+index 000000000..5d3bc2b06
+--- /dev/null
++++ b/lib/ui/__tests__/whenStill.test.ts
+@@ -0,0 +1,97 @@
++// A change that a page makes by itself waits until the page is still (lib/ui/whenStill.ts): Community's posts, read again
++// while a reader looks at the last ones. What a reader would feel if this broke: the page moves under the finger that
++// scrolls it, or the post they were about to tap is another one.
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++/** When the page that is arriving has arrived, when what moves in it has come to its place, and whether a sheet stands over it. */
++const at = vi.hoisted(() => ({ arrives: 0, moved: null as Promise<void> | null, sheet: false }));
++vi.mock("../routeMotion", async (real) => ({ ...(await real<object>()), untilSettled: () => Math.max(0, at.arrives - performance.now()) }));
++vi.mock("../inPageMove", async (real) => ({ ...(await real<object>()), afterMoves: () => at.moved ?? Promise.resolve() }));
++vi.mock("react", async (real) => ({ ...(await real<object>()), useRef: <T,>(current: T) => ({ current }), useEffect: (run: () => void) => void run(), useCallback: <T,>(fn: T) => fn }));
++
++beforeEach(() => {
++  vi.useFakeTimers();
++  Object.assign(at, { arrives: 0, moved: null, sheet: false });
++  vi.stubGlobal("window", Object.assign(new EventTarget(), { setTimeout: (run: () => void, ms: number) => setTimeout(run, ms) }));
++  vi.stubGlobal("document", { querySelector: (what: string) => (at.sheet && what === '[aria-modal="true"]' ? {} : null) });
++});
++afterEach(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++});
++
++/** A page whose change waits: `over(ms)` says whether its moment has come by then. */
++async function page() {
++  // Under a plain name: React is stood in for here, so this is a function called, and no hook.
++  const { useWhenStill: mount } = await import("../whenStill");
++  const whenStill = mount();
++  let came = false;
++  return {
++    ask: () => void whenStill().then(() => (came = true)),
++    over: async (ms: number) => {
++      await vi.advanceTimersByTimeAsync(ms);
++      return came;
++    },
++  };
++}
++const does = (kind: string, fingers?: number) => window.dispatchEvent(Object.assign(new Event(kind), fingers === undefined ? {} : { touches: { length: fingers } }));
++
++describe("a page is still", () => {
++  it("at once when nobody has touched it", async () => {
++    const p = await page();
++    p.ask();
++    expect(await p.over(0)).toBe(true);
++  });
++
++  it("a moment after it last scrolled, however long it scrolls", async () => {
++    const p = await page();
++    does("scroll");
++    p.ask();
++    for (let i = 0; i < 30; i++) {
++      expect(await p.over(149)).toBe(false);
++      does("scroll");
++    }
++    expect(await p.over(149)).toBe(false);
++    expect(await p.over(1)).toBe(true);
++  });
++
++  it("a moment after the last finger is lifted", async () => {
++    const p = await page();
++    does("touchstart", 2);
++    p.ask();
++    expect(await p.over(1000)).toBe(false);
++    does("touchend", 1);
++    expect(await p.over(1000)).toBe(false);
++    does("touchend", 0);
++    expect(await p.over(149)).toBe(false);
++    expect(await p.over(1)).toBe(true);
++  });
++
++  it("though a finger's lifting was never told, when it has done nothing for two seconds", async () => {
++    const p = await page();
++    does("touchstart", 1);
++    p.ask();
++    expect(await p.over(1999)).toBe(false);
++    expect(await p.over(1)).toBe(true);
++  });
++
++  it("once what moves in it has come to its place", async () => {
++    const p = await page();
++    at.moved = new Promise((resolve) => setTimeout(resolve, 360));
++    p.ask();
++    expect(await p.over(359)).toBe(false);
++    expect(await p.over(1)).toBe(true);
++  });
++
++  it("once it has arrived, and once no sheet stands over it", async () => {
++    const p = await page();
++    at.arrives = performance.now() + 360;
++    p.ask();
++    expect(await p.over(359)).toBe(false);
++    at.sheet = true;
++    expect(await p.over(5000)).toBe(false);
++    at.sheet = false;
++    expect(await p.over(150)).toBe(true);
++  });
++});
+diff --git a/lib/ui/whenStill.ts b/lib/ui/whenStill.ts
+new file mode 100644
+index 000000000..e6c2debde
+--- /dev/null
++++ b/lib/ui/whenStill.ts
+@@ -0,0 +1,42 @@
++"use client";
++
++import { useCallback, useEffect, useRef } from "react";
++
++import { afterMoves, OVER_THE_PAGE } from "./inPageMove";
++import { untilSettled } from "./routeMotion";
++
++/** A page that has not been touched or scrolled for so long is still. */
++export const STILL_MS = 150;
++/** A finger that has done nothing for so long holds nothing up: what it was on can be gone, and its lifting is never told then. */
++export const HELD_MS = 2000;
++
++/**
++ * Waits for a moment when a page may change by itself, as a list does that was read again: no finger is on it, it has
++ * stood still a little, it has arrived, nothing in it is moving and no sheet stands over it. A change made under a
++ * finger that scrolls moves the page from under it, and one made under a finger that taps takes its tap.
++ */
++export function useWhenStill(): () => Promise<void> {
++  const fingers = useRef(0);
++  const stirred = useRef(Number.NEGATIVE_INFINITY);
++  useEffect(() => {
++    const stir = (e: Event) => {
++      if ("touches" in e) fingers.current = (e as TouchEvent).touches.length;
++      stirred.current = performance.now();
++    };
++    const kinds = ["touchstart", "touchend", "touchcancel", "wheel", "scroll"];
++    for (const kind of kinds) window.addEventListener(kind, stir, { capture: true, passive: true });
++    return () => {
++      for (const kind of kinds) window.removeEventListener(kind, stir, true);
++    };
++  }, []);
++  return useCallback(async () => {
++    for (;;) {
++      await afterMoves();
++      const stir = (fingers.current > 0 ? HELD_MS : STILL_MS) - (performance.now() - stirred.current);
++      const wait = Math.max(stir, untilSettled(), document.querySelector(OVER_THE_PAGE) ? STILL_MS : 0);
++      if (wait <= 0) return;
++      // Looked at again within a moment: a finger can be lifted, or a sheet put away, long before its time is up.
++      await new Promise((resolve) => window.setTimeout(resolve, Math.min(wait, STILL_MS)));
++    }
++  }, []);
++}

@@ -1,6 +1,6 @@
 # Why Community and a member's sheet lag (N44, N47, N42)
 
-January 1, 2027. First step: found out and measured. No page is drawn. One mend is ready as a patch: `sheet-stands.patch`.
+January 1, 2027. First step: found out and measured. No page is drawn. One mend is laid: `sheet-stands.patch`. Five more are ready as patches, for the chat of the fixes, in this order: `step-8`, `step-6`, `step-7`, `step-4`, and `tiles.patch` by itself (cut on `b9a55e000`). What each gives is being measured, and comes into this paper next.
 
 His words: "full community section revamp. a cleaner, less laggy, minimal design" (N44). "less laggy profile system and more optimized" (N47). "the user cannot compare the two options that are given because they have to scroll all the way back up to see the change" (N42).
 

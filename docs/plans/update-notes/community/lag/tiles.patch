@@ -1,0 +1,108 @@
+diff --git a/components/community/profile/PieceTile.tsx b/components/community/profile/PieceTile.tsx
+index 9594bf692..5ad9613f7 100644
+--- a/components/community/profile/PieceTile.tsx
++++ b/components/community/profile/PieceTile.tsx
+@@ -10,6 +10,7 @@
+ import type { CSSProperties, ReactNode } from "react";
+ 
+ import { cn } from "@/lib/cn";
++import { holdStillUnseen } from "@/lib/ui/stillWhileAway";
+ 
+ /** A set of tiles: three across on a phone and beside the card on a computer, six on a tablet. */
+ export const PIECES = "grid grid-cols-3 gap-x-3 gap-y-4 pt-1 sm:grid-cols-6 lg:grid-cols-3";
+@@ -50,6 +51,7 @@ export function PieceTile({
+ }) {
+   return (
+     <button
++      ref={holdStillUnseen}
+       type="button"
+       {...(as === "radio" ? { role: "radio", "aria-checked": on } : { "aria-pressed": on })}
+       onClick={onClick}
+diff --git a/lib/ui/__tests__/searchSelectLag.test.ts b/lib/ui/__tests__/searchSelectLag.test.ts
+index 25c7d4e43..b9bb98f70 100644
+--- a/lib/ui/__tests__/searchSelectLag.test.ts
++++ b/lib/ui/__tests__/searchSelectLag.test.ts
+@@ -73,18 +73,22 @@ describe("the page around it holds its moving previews still while they are off
+     return { attrs, setAttribute: (n: string) => attrs.add(n), removeAttribute: (n: string) => attrs.delete(n) };
+   };
+   let looks: ((entries: Seen[]) => void)[] = [];
++  /** How far from the screen each one begins to move. */
++  let margins: (string | undefined)[] = [];
+   let stopped = 0;
+   afterEach(() => {
+     vi.unstubAllGlobals();
+     looks = [];
++    margins = [];
+     stopped = 0;
+   });
+   const observer = () =>
+     vi.stubGlobal(
+       "IntersectionObserver",
+       class {
+-        constructor(cb: (entries: Seen[]) => void) {
++        constructor(cb: (entries: Seen[]) => void, { rootMargin }: { rootMargin?: string } = {}) {
+           looks.push(cb);
++          margins.push(rootMargin);
+         }
+         observe() {}
+         disconnect() {
+@@ -110,6 +114,22 @@ describe("the page around it holds its moving previews still while they are off
+     expect(still.holdStillAway!(null)).toBeUndefined();
+   });
+ 
++  // 2.1, his note 42: five screens of tiles were one part, and all of them moved while the first was near.
++  it("and each of the editor's tiles by itself, as soon as no part of it is seen", async () => {
++    observer();
++    const { holdStillUnseen } = (await import("../stillWhileAway")) as Partial<typeof import("../stillWhileAway")>;
++    expect(holdStillUnseen, "holdStillUnseen").toBeTypeOf("function");
++    const tile = part();
++    const stop = holdStillUnseen!(tile as unknown as Element);
++    expect(margins).toEqual(["0px"]);
++    looks[0]([{ isIntersecting: false, target: tile }]);
++    expect(tile.attrs.has("data-away")).toBe(true);
++    stop!();
++    expect(tile.attrs.has("data-away")).toBe(false);
++    expect(holdStillUnseen!(null)).toBeUndefined();
++    expect(read("components/community/profile/PieceTile.tsx")).toMatch(/<button\s+ref=\{holdStillUnseen\}/);
++  });
++
+   it("holds everything inside a part marked away still", () => {
+     expect(read("app/globals.css")).toMatch(
+       /\n\[data-away\] \*,\s*\[data-away\] \*::before,\s*\[data-away\] \*::after \{\s*animation-play-state: paused !important;\s*\}/,
+diff --git a/lib/ui/stillWhileAway.ts b/lib/ui/stillWhileAway.ts
+index 7a5a294fd..3225188a2 100644
+--- a/lib/ui/stillWhileAway.ts
++++ b/lib/ui/stillWhileAway.ts
+@@ -17,8 +17,8 @@
+ 
+ export const AWAY_ATTR = "data-away";
+ 
+-/** Hold `el`'s moving parts still while it is off screen. Returns the way to stop, which lets them move. */
+-export function stillWhileAway(el: Element): () => void {
++/** Hold `el`'s moving parts still while it is off screen, and until it is `margin` from it. Returns the way to stop, which lets them move. */
++export function stillWhileAway(el: Element, margin = "50% 0px"): () => void {
+   if (typeof IntersectionObserver === "undefined") return () => {};
+   const io = new IntersectionObserver(
+     (entries) => {
+@@ -27,7 +27,7 @@ export function stillWhileAway(el: Element): () => void {
+         else e.target.setAttribute(AWAY_ATTR, "");
+       }
+     },
+-    { rootMargin: "50% 0px" },
++    { rootMargin: margin },
+   );
+   io.observe(el);
+   return () => {
+@@ -43,3 +43,12 @@ export function stillWhileAway(el: Element): () => void {
+ export function holdStillAway(el: Element | null): (() => void) | undefined {
+   return el ? stillWhileAway(el) : undefined;
+ }
++
++/**
++ * For one of many small ones: still whenever no part of it is seen. The editor's Plus part is five screens of tiles, and
++ * as one part all of them moved while any was near (2.1, his note 42; the measures:
++ * docs/plans/update-notes/community/lag/README.md).
++ */
++export function holdStillUnseen(el: Element | null): (() => void) | undefined {
++  return el ? stillWhileAway(el, "0px") : undefined;
++}

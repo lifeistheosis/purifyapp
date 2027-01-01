@@ -1,0 +1,1205 @@
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index 79d5ba701..35655e136 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { createContext, Fragment, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
++import { createContext, memo, use, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+ import { flushSync } from "react-dom";
+ 
+ import type { User } from "@supabase/supabase-js";
+@@ -20,6 +20,7 @@ import { MyProfileCard, PlusProfileNudge } from "@/components/community/Communit
+ import { PrayTogether } from "@/components/community/PrayTogether";
+ import type { CommunityNotification } from "@/lib/community/inbox";
+ import { feastShownTo } from "@/lib/community/feastText";
++import { feedRows } from "@/lib/community/feedRows";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+ import { notificationTarget } from "@/lib/community/notificationTarget";
+ import { ProfileHoverCard, type HoverTarget } from "@/components/community/profile/ProfileHoverCard";
+@@ -73,7 +74,7 @@ import { cn } from "@/lib/cn";
+ import { enterSends, tidyReply, typingByTouch } from "@/lib/community/replyWords";
+ import { sortPinnedFirst } from "@/lib/community/pinning";
+ import { readableCount } from "@/lib/community/withdrawn";
+-import { reconcilePosts, sameEntries, sameMembers } from "@/lib/community/reconcile";
++import { reconcilePosts, sameEntries, sameLists, sameMembers } from "@/lib/community/reconcile";
+ import { ReactionButtons } from "@/components/community/ReactionButtons";
+ import { ResponseButtons } from "@/components/community/ResponseButtons";
+ import { ClergySeal } from "@/components/community/ClergySeal";
+@@ -139,20 +140,6 @@ const HALF_ID = "community-half";
+ /** A stable empty list, so a post nobody answered keeps one identity across renders. */
+ const NO_KINDS: ResponseKind[] = [];
+ 
+-/** The same map when nothing in it changed, so the memoised cards stay put. */
+-function sameResponseMap(
+-  prev: Record<string, ResponseKind[]>,
+-  next: Record<string, ResponseKind[]>,
+-): Record<string, ResponseKind[]> {
+-  const a = Object.keys(prev);
+-  const b = Object.keys(next);
+-  if (a.length !== b.length) return next;
+-  for (const k of b) {
+-    if ((prev[k] ?? []).join(",") !== next[k].join(",")) return next;
+-  }
+-  return prev;
+-}
+-
+ type Me = { id: string; name: string; avatar: string | null } | null;
+ 
+ /** The reader as the feed names them, from their account. */
+@@ -195,14 +182,6 @@ const POLL_MS = 20_000;
+ /** The hash that selects the Conversations panel. */
+ const CONVERSATIONS_HASH = "#conversations";
+ 
+-/**
+- * Purify's own card in the feed (2.0, his word of 2026-12-05): the saint of the day, or a pinned
+- * announcement. It stands on its own edge, so no rule is drawn beside it.
+- */
+-function purifyCard(post: { pinned_at?: string | null; category?: string | null; removed_by_author?: boolean | null }): boolean {
+-  return (Boolean(post.pinned_at) || post.category === "feast") && post.removed_by_author !== true;
+-}
+-
+ /** Anchor id for a post row, so a notification can link straight to it. */
+ function postAnchorId(postId: string): string {
+   return `post-${postId}`;
+@@ -318,6 +297,38 @@ type ProfileOpener = {
+ };
+ const ProfileOpenerContext = createContext<ProfileOpener | null>(null);
+ 
++/* ── What is the reader's ──────────────────────────────────────────────── */
++
++/**
++ * The reader's own among the replies, and their name and picture for a reply
++ * on its way. Asked for by an open thread alone. A post's card is handed only
++ * what is its own (PostCard): handed all of this, the fifty were drawn a
++ * second time as the reader's own read came back, a moment after the feed.
++ */
++type OwnReplies = {
++  me: Me;
++  myReplyIds: ReadonlySet<string>;
++  myReplyReactions: Record<string, ReactionState>;
++  myReplyResponses: Record<string, ResponseKind[]>;
++};
++const NO_OWN_REPLIES: OwnReplies = { me: null, myReplyIds: new Set(), myReplyReactions: {}, myReplyResponses: {} };
++const OwnRepliesContext = createContext<OwnReplies>(NO_OWN_REPLIES);
++
++/**
++ * Whether the reader is Purify's staff (a moderator or an admin), and whether
++ * they are the owner. It comes with the same read, and is asked for by what
++ * shows them something more: a post's menu (ForStaff), the saint of the day's
++ * card and a tagged post.
++ */
++type Standing = { staff: boolean; owner: boolean };
++const NO_STANDING: Standing = { staff: false, owner: false };
++const StandingContext = createContext<Standing>(NO_STANDING);
++
++/** A part of a card that is drawn again by itself when the reader's standing comes. */
++function ForStaff({ children }: { children: (who: Standing) => ReactNode }) {
++  return children(useContext(StandingContext));
++}
++
+ /* ── The screen: the head, then Pray together or Talk together ──────────── */
+ 
+ function CommunityScreen({
+@@ -531,15 +542,17 @@ function CommunityScreen({
+     let alive = true;
+     void (async () => {
+       const ids = await fetchMyCommunityIds();
+-      if (!alive) return;
++      // A read that failed says nothing of what is theirs: what was known
++      // stands, as the last good feed does.
++      if (!alive || !ids) return;
+       // Only when something changed: a new Set or map on every refresh would
+       // re-render every post card for nothing.
+       setMyPostIds((prev) => sameMembers(prev, ids.postIds));
+       setMyReplyIds((prev) => sameMembers(prev, ids.replyIds));
+       setMyReactions((prev) => sameEntries(prev, ids.reactions.posts));
+       setMyReplyReactions((prev) => sameEntries(prev, ids.reactions.replies));
+-      setMyResponses((prev) => sameResponseMap(prev, ids.responses.posts));
+-      setMyReplyResponses((prev) => sameResponseMap(prev, ids.responses.replies));
++      setMyResponses((prev) => sameLists(prev, ids.responses.posts));
++      setMyReplyResponses((prev) => sameLists(prev, ids.responses.replies));
+       setModerator(ids.moderator);
+       setOwner(ids.owner);
+       setTaggedIds((prev) => sameMembers(prev, ids.tagged));
+@@ -864,29 +877,50 @@ function CommunityScreen({
+   const feedPosts = result?.state === "ok" ? result.posts : null;
+   const followingPosts = followingFeed?.state === "ok" ? followingFeed.posts : null;
+   const questionPosts = questionsFeed?.state === "ok" ? questionsFeed.posts : null;
+-  const shownPosts = useMemo(
+-    () =>
+-      (filter === "following"
+-        ? (followingPosts ?? [])
+-        : filter === "questions"
+-          ? (questionPosts ?? [])
+-          : feedPosts
+-            ? // Sorted here as well as in the query. The server already returns
+-              // announcements first, so this is a guard rather than the mechanism:
+-              // it costs one pass over fifty rows and means a cached response from
+-              // before pinning existed, or any future path that assembles this list
+-              // locally, still cannot put an ordinary post above an announcement.
+-              sortPinnedFirst(feedPosts).filter((p) => filter === "all" || p.kind === filter)
+-            : []
+-      )
+-        .filter((p) => !deletedIds.has(p.id))
+-        // The saint of the day for the reader's own calendar, staff both (2.0, his word of 2026-12-05).
+-        .filter((p) => feastShownTo(p, calendarStyle, moderator)),
+-    [feedPosts, followingPosts, questionPosts, filter, deletedIds, calendarStyle, moderator],
++  // Following and Ask a Priest are lists of their own; a kind is All's list
++  // with the other kinds left out.
++  const ownList = filter === "following" || filter === "questions";
++  const kind = filter === "all" || ownList ? null : filter;
++  const allPosts = useMemo(
++    // Sorted here as well as in the query. The server already returns
++    // announcements first, so this is a guard rather than the mechanism:
++    // it costs one pass over fifty rows and means a cached response from
++    // before pinning existed, or any future path that assembles this list
++    // locally, still cannot put an ordinary post above an announcement.
++    () => shownTo(feedPosts ? sortPinnedFirst(feedPosts) : [], deletedIds, calendarStyle, moderator),
++    [feedPosts, deletedIds, calendarStyle, moderator],
++  );
++  const tabPosts = filter === "following" ? followingPosts : filter === "questions" ? questionPosts : null;
++  const otherPosts = useMemo(() => shownTo(tabPosts ?? [], deletedIds, calendarStyle, moderator), [tabPosts, deletedIds, calendarStyle, moderator]);
++
++  const ownReplies = useMemo<OwnReplies>(
++    () => ({ me, myReplyIds, myReplyReactions, myReplyResponses }),
++    [me, myReplyIds, myReplyReactions, myReplyResponses],
++  );
++  const standing = useMemo<Standing>(() => ({ staff: moderator, owner }), [moderator, owner]);
++
++  // A post's card in a list, handed what is its own and nothing else, so it
++  // is drawn again only when that has changed.
++  const card = (p: CommunityPost, i: number) => (
++    <PostCard
++      tagged={taggedIds.has(p.id)}
++      onTagged={onTagged}
++      post={p}
++      signedIn={me !== null}
++      mine={myPostIds.has(p.id)}
++      myReaction={myReactions[p.id] ?? null}
++      myResponses={myResponses[p.id] ?? NO_KINDS}
++      onChanged={reload}
++      onDeleted={markDeleted}
++      focus={focus && focus.postId === p.id ? focus : null}
++      whole={i < FIRST_SCREEN_POSTS || focus?.postId === p.id}
++    />
+   );
+ 
+   return (
+     <ProfileOpenerContext.Provider value={opener}>
++    <StandingContext.Provider value={standing}>
++    <OwnRepliesContext.Provider value={ownReplies}>
+     {/* The head: the page's name and the bell, the switch, and in Pray
+         together the Pentecost icon behind them. */}
+     <CommunityHead
+@@ -1034,18 +1068,13 @@ function CommunityScreen({
+             {linked && !feedPostIds.has(linked.id) && !deletedIds.has(linked.id) ? (
+               <div className="relative mt-3 border-b border-paper/[0.08]">
+                 <PostCard
+-                  staff={moderator}
+-                  owner={owner}
+                   tagged={taggedIds.has(linked.id)}
+                   onTagged={onTagged}
+                   post={linked}
+-                  me={me}
+-                  myPostIds={myPostIds}
+-                  myReplyIds={myReplyIds}
++                  signedIn={me !== null}
++                  mine={myPostIds.has(linked.id)}
+                   myReaction={myReactions[linked.id] ?? null}
+-                  myReplyReactions={myReplyReactions}
+                   myResponses={myResponses[linked.id] ?? NO_KINDS}
+-                  myReplyResponses={myReplyResponses}
+                   onChanged={reload}
+                   onDeleted={markDeleted}
+                   focus={focus && focus.postId === linked.id ? focus : null}
+@@ -1134,42 +1163,22 @@ function CommunityScreen({
+                     {t("community.quietHereBody")}
+                   </p>
+                 </div>
+-              ) : (filter === "following" && followingFeed === undefined) || (filter === "questions" && questionsFeed === undefined) ? (
+-                <div aria-busy aria-label={t("community.gathering")} className="pt-3">
+-                  <SkeletonList rows={3} />
+-                </div>
+-              ) : shownPosts.length === 0 ? (
+-                <p className="py-10 text-center font-sans text-ui text-paper/55">
+-                  {filter === "following"
+-                    ? t("community.followingEmpty")
+-                    : filter === "questions"
+-                      ? t("community.questionsEmpty")
+-                      : t("community.filterEmpty")}
+-                </p>
+               ) : (
+-                shownPosts.map((p, i) => (
+-                  <Fragment key={p.id}>
+-                    {i > 0 && !purifyCard(p) && !purifyCard(shownPosts[i - 1]) ? <hr className="border-paper/[0.08]" /> : null}
+-                    <PostCard
+-                      staff={moderator}
+-                      owner={owner}
+-                      tagged={taggedIds.has(p.id)}
+-                      onTagged={onTagged}
+-                      post={p}
+-                      me={me}
+-                      myPostIds={myPostIds}
+-                      myReplyIds={myReplyIds}
+-                      myReaction={myReactions[p.id] ?? null}
+-                      myReplyReactions={myReplyReactions}
+-                      myResponses={myResponses[p.id] ?? NO_KINDS}
+-                      myReplyResponses={myReplyResponses}
+-                      onChanged={reload}
+-                      onDeleted={markDeleted}
+-                      focus={focus && focus.postId === p.id ? focus : null}
+-                      whole={i < FIRST_SCREEN_POSTS || focus?.postId === p.id}
+-                    />
+-                  </Fragment>
+-                ))
++                <>
++                  {/* Following's list, or Ask a Priest's, while its tab is on. It
++                      stands before All's, so that a post which is in both is
++                      found where it is seen. */}
++                  {!ownList ? null : (filter === "following" ? followingFeed : questionsFeed) === undefined ? (
++                    <div aria-busy aria-label={t("community.gathering")} className="pt-3">
++                      <SkeletonList rows={3} />
++                    </div>
++                  ) : (
++                    <PostList key={filter} posts={otherPosts} empty={filter === "following" ? t("community.followingEmpty") : t("community.questionsEmpty")} card={card} />
++                  )}
++                  <PutAside aside={ownList}>
++                    <PostList posts={allPosts} kind={kind} empty={t("community.filterEmpty")} card={card} />
++                  </PutAside>
++                </>
+               )}
+             </div>
+ 
+@@ -1215,10 +1224,68 @@ function CommunityScreen({
+       />
+       <ProfileHoverCard target={hovered} onOpen={openProfile} onKeep={hoverKeep} onLeave={hoverEnd} />
+     </section>
++    </OwnRepliesContext.Provider>
++    </StandingContext.Provider>
+     </ProfileOpenerContext.Provider>
+   );
+ }
+ 
++/* ── A list of posts ───────────────────────────────────────────────────── */
++
++/** What a reader is shown of a list: nothing they have just deleted. */
++function shownTo(posts: readonly CommunityPost[], deletedIds: ReadonlySet<string>, calendarStyle: Parameters<typeof feastShownTo>[1], moderator: boolean): CommunityPost[] {
++  return (
++    posts
++      .filter((p) => !deletedIds.has(p.id))
++      // The saint of the day for the reader's own calendar, staff both (2.0, his word of 2026-12-05).
++      .filter((p) => feastShownTo(p, calendarStyle, moderator))
++  );
++}
++
++/**
++ * Posts set like a page: a hairline between one and the next, and none beside
++ * Purify's own card (lib/community/feedRows.ts). With a `kind` chosen, the
++ * posts of the other kinds are put out of sight where they stand, so choosing
++ * one, and All again, builds no card.
++ */
++function PostList({
++  posts,
++  kind = null,
++  empty,
++  card,
++}: {
++  posts: readonly CommunityPost[];
++  kind?: CommunityPost["kind"] | null;
++  /** Said when there is nothing to see in it. */
++  empty: string;
++  card: (post: CommunityPost, place: number) => ReactNode;
++}) {
++  const rows = feedRows(posts, kind);
++  return (
++    <>
++      {rows.every((r) => r.away) ? <p className="py-10 text-center font-sans text-ui text-paper/55">{empty}</p> : null}
++      {rows.map(({ post, away, rule, place }) => (
++        <div key={post.id} hidden={away}>
++          {rule ? <hr className="border-paper/[0.08]" /> : null}
++          {card(post, place)}
++        </div>
++      ))}
++    </>
++  );
++}
++
++/**
++ * What another tab stands over, kept as it was: out of sight and still in the
++ * page, so the way back to it is at once, with its threads as they were left.
++ * All's fifty posts were thrown away for Ask a Priest and built again on the
++ * way back, the longest stop in Community. Never drawn before it is first seen.
++ */
++function PutAside({ aside, children }: { aside: boolean; children: ReactNode }) {
++  const [seen, setSeen] = useState(!aside);
++  if (!aside && !seen) setSeen(true);
++  return seen || !aside ? <div hidden={aside}>{children}</div> : null;
++}
++
+ /* ── Composer ──────────────────────────────────────────────────────────── */
+ 
+ /**
+@@ -1419,35 +1486,25 @@ let pendingSeq = 0;
+ 
+ function PostCardInner({
+   post,
+-  me,
+-  myPostIds,
+-  myReplyIds,
++  signedIn,
++  mine,
+   myReaction,
+-  myReplyReactions,
+   myResponses,
+-  myReplyResponses,
+   onChanged,
+   onDeleted,
+   focus = null,
+   whole = false,
+-  staff = false,
+-  owner = false,
+   tagged = false,
+   onTagged,
+ }: {
+   post: CommunityPost;
+-  me: Me;
+-  /** From GET /api/community/mine. The feed itself carries no author id. */
+-  myPostIds: Set<string>;
+-  /** The reader's own replies, from the same call. */
+-  myReplyIds: Set<string>;
++  signedIn: boolean;
++  /** The reader's own post, from GET /api/community/mine. The feed itself carries no author id. */
++  mine: boolean;
+   /** From the same call, for the same reason: per-reader, so not in the feed. */
+   myReaction: ReactionState;
+-  /** Keyed by reply id, from the same call. Every thread reads from one map. */
+-  myReplyReactions: Record<string, ReactionState>;
+-  /** Amen, Praying, Glory to God this reader gave the post, and each reply. */
++  /** Amen, Praying, Glory to God this reader gave the post. */
+   myResponses: ResponseKind[];
+-  myReplyResponses: Record<string, ResponseKind[]>;
+   onChanged: () => void;
+   /**
+    * The reader deleted this post and nobody had replied, so it is gone: the
+@@ -1463,14 +1520,7 @@ function PostCardInner({
+    * rest may wait until they come near.
+    */
+   whole?: boolean;
+-  /**
+-   * Purify's staff (moderators and admins), who are shown both calendars' saint of the day: the
+-   * card says which calendar each keeps (2.0).
+-   */
+-  staff?: boolean;
+-  /** The owner, who may Tag a post for Claude to read and act on (lib/community/tags.ts). */
+-  owner?: boolean;
+-  /** He tagged this post. */
++  /** The owner tagged this post for Claude to read and act on (lib/community/tags.ts). */
+   tagged?: boolean;
+   onTagged?: (postId: string, on: boolean) => void;
+ }) {
+@@ -1515,7 +1565,8 @@ function PostCardInner({
+   const partsId = useId();
+   // A shared line being made into a picture (PictureSheet).
+   const [making, setMaking] = useState(false);
+-  const mine = myPostIds.has(post.id);
++  // The reader's own among the replies, asked for only while the thread is open.
++  const { me, myReplyIds, myReplyReactions, myReplyResponses } = open ? use(OwnRepliesContext) : NO_OWN_REPLIES;
+   // ── The reader's own words, changed or taken down (1.9, build 95 note 10) ──
+   // A reader asked: "We should have the ability to remove or edit our
+   // comments under replies and posts". Edit opens the words as fields where
+@@ -1991,6 +2042,9 @@ function PostCardInner({
+   const pinned = Boolean(pinNow !== undefined ? pinNow : post.pinned_at);
+   const feast = post.category === "feast";
+   const question = post.category === "question";
++  // The saint of the day's card says which calendar it keeps to staff, who are
++  // shown both (2.0), and a tagged post says so to the owner. No other card asks.
++  const standing = feast || tagged ? use(StandingContext) : NO_STANDING;
+   // Purify's own (2.0, his word of 2026-12-05): the saint of the day and an announcement stand on a
+   // card of their own, a soft surface with a fine edge all round, never a stripe down one side.
+   const announcement = pinned && !feast;
+@@ -2040,47 +2094,53 @@ function PostCardInner({
+         status: post.author_status,
+       }
+     : null;
+-  const menuItems: ActionMenuItem[] = [];
+-  if (authorHandle && seed && !removed) {
+-    menuItems.push({ label: t("community.viewProfile"), onSelect: () => opener?.open(authorHandle, seed) });
+-  }
+-  // Moderators and admins (staff) pin a post to the top as an announcement, and
+-  // unpin it. Nobody else is shown it, and the server refuses anyone else. The
+-  // day's feast thread pins itself, so it is not theirs to move.
+-  if (staff && !removed && !feast) {
+-    menuItems.push({ label: pinned ? t("community.unpin") : t("community.pin"), onSelect: () => void setPin(!pinned), disabled: pinBusy });
+-  }
+-  // The owner tags a post for Claude to read and act on; nobody else is shown it.
+-  if (owner && !removed) {
+-    menuItems.push({ label: tagged ? t("community.untag") : t("community.tag"), onSelect: () => void setTag(!tagged), disabled: tagBusy });
+-  }
+-  if (removed) {
+-    // Nothing of anyone's is left to act on: no menu at all.
+-  } else if (mine) {
+-    menuItems.push({ label: t("common.edit"), onSelect: () => startEdit(), disabled: busy || editing });
+-    menuItems.push({ label: t("community.delete"), onSelect: () => setConfirmingDelete(true), danger: true, disabled: busy });
+-  } else if (me) {
+-    // Both require an account: an anonymous report cannot be weighed or
+-    // rate-limited, and a block has to belong to somebody to be applied.
+-    // Reporting asks someone else to act; blocking takes effect for this
+-    // reader straight away. App Review guideline 1.2 asks for both.
+-    menuItems.push({
+-      label: reported ? t("community.reported") : t("community.report"),
+-      onSelect: () => void report(),
+-      disabled: reported,
+-    });
+-    menuItems.push({
+-      label: muted ? t("community.muted") : t("community.mute"),
+-      onSelect: () => void mute(),
+-      disabled: muted,
+-    });
+-    menuItems.push({
+-      label: blocked ? t("community.blocked") : t("community.block"),
+-      onSelect: () => setConfirmingBlock(true),
+-      danger: true,
+-      disabled: blocked,
+-    });
+-  }
++  // What this reader may do with the post. The menu asks it for itself
++  // (ForStaff), so Pin and Tag come to those who have them without a card
++  // being drawn again.
++  const menuFor = ({ staff, owner }: Standing): ActionMenuItem[] => {
++    const menuItems: ActionMenuItem[] = [];
++    if (authorHandle && seed && !removed) {
++      menuItems.push({ label: t("community.viewProfile"), onSelect: () => opener?.open(authorHandle, seed) });
++    }
++    // Moderators and admins (staff) pin a post to the top as an announcement, and
++    // unpin it. Nobody else is shown it, and the server refuses anyone else. The
++    // day's feast thread pins itself, so it is not theirs to move.
++    if (staff && !removed && !feast) {
++      menuItems.push({ label: pinned ? t("community.unpin") : t("community.pin"), onSelect: () => void setPin(!pinned), disabled: pinBusy });
++    }
++    // The owner tags a post for Claude to read and act on; nobody else is shown it.
++    if (owner && !removed) {
++      menuItems.push({ label: tagged ? t("community.untag") : t("community.tag"), onSelect: () => void setTag(!tagged), disabled: tagBusy });
++    }
++    if (removed) {
++      // Nothing of anyone's is left to act on: no menu at all.
++    } else if (mine) {
++      menuItems.push({ label: t("common.edit"), onSelect: () => startEdit(), disabled: busy || editing });
++      menuItems.push({ label: t("community.delete"), onSelect: () => setConfirmingDelete(true), danger: true, disabled: busy });
++    } else if (signedIn) {
++      // Both require an account: an anonymous report cannot be weighed or
++      // rate-limited, and a block has to belong to somebody to be applied.
++      // Reporting asks someone else to act; blocking takes effect for this
++      // reader straight away. App Review guideline 1.2 asks for both.
++      menuItems.push({
++        label: reported ? t("community.reported") : t("community.report"),
++        onSelect: () => void report(),
++        disabled: reported,
++      });
++      menuItems.push({
++        label: muted ? t("community.muted") : t("community.mute"),
++        onSelect: () => void mute(),
++        disabled: muted,
++      });
++      menuItems.push({
++        label: blocked ? t("community.blocked") : t("community.block"),
++        onSelect: () => setConfirmingBlock(true),
++        danger: true,
++        disabled: blocked,
++      });
++    }
++    return menuItems;
++  };
+ 
+   // A thread hangs from the writer's picture while the post has replies.
+   const threadHangs = !removed && (shownCount > 0 || open);
+@@ -2128,7 +2188,7 @@ function PostCardInner({
+       )}
+     >
+       {/* The saint of the day: the icon, the day's name for it, the saint, and the life. */}
+-      {feast && !removed ? <FeastPlate title={view.title} slug={post.feast_slug} calendar={post.feast_calendar} staff={staff} /> : null}
++      {feast && !removed ? <FeastPlate title={view.title} slug={post.feast_slug} calendar={post.feast_calendar} staff={standing.staff} /> : null}
+       {/* What the post is for, over it, in sentence case: no pills. */}
+       {(feast || question || pinned) && !(feast && !removed) ? (
+         <p className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption font-semibold leading-tight text-paper/65">
+@@ -2228,11 +2288,13 @@ function PostCardInner({
+                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
+                 {/* Changed since it was written: said once, as quietly as when. */}
+                 {view.edited_at ? ` · ${t("community.edited")}` : null}
+-                {owner && tagged ? ` · ${t("community.tagged")}` : null}
++                {standing.owner && tagged ? ` · ${t("community.tagged")}` : null}
+               </span>
+             </p>
+             )}
+-            <ActionMenu className="-me-1.5 -mt-1 shrink-0" label={t("community.postActions")} items={menuItems} />
++            <ForStaff>
++              {(who) => <ActionMenu className="-me-1.5 -mt-1 shrink-0" label={t("community.postActions")} items={menuFor(who)} />}
++            </ForStaff>
+             <ConfirmDialog
+               open={confirmingBlock}
+               title={t("community.blockConfirmTitle", { name: post.author_name })}
+@@ -2430,9 +2492,9 @@ function PostCardInner({
+                   likeCount={post.like_count}
+                   dislikeCount={post.dislike_count}
+                   mine={myReaction}
+-                  canReact={Boolean(me)}
++                  canReact={signedIn}
+                 />
+-                <ResponseButtons postId={post.id} counts={countsOf(post)} mine={myResponses} canRespond={Boolean(me)} />
++                <ResponseButtons postId={post.id} counts={countsOf(post)} mine={myResponses} canRespond={signedIn} />
+               </>
+             )}
+             <button
+@@ -2610,14 +2672,14 @@ function PostCardInner({
+                               likeCount={r.like_count ?? 0}
+                               dislikeCount={r.dislike_count ?? 0}
+                               mine={myReplyReactions[r.id] ?? null}
+-                              canReact={Boolean(me)}
++                              canReact={signedIn}
+                               size="reply"
+                             />
+                             <ResponseButtons
+                               replyId={r.id}
+                               counts={countsOf(r)}
+                               mine={myReplyResponses[r.id] ?? NO_KINDS}
+-                              canRespond={Boolean(me)}
++                              canRespond={signedIn}
+                               size="reply"
+                             />
+                           </div>
+@@ -2625,7 +2687,7 @@ function PostCardInner({
+                         </div>
+                         <ReplyMenu
+                           replyId={r.id}
+-                          signedIn={Boolean(me)}
++                          signedIn={signedIn}
+                           mine={myReplyIds.has(r.id) || sentReplyIds.has(r.id)}
+                           busy={busy || editingReply === r.id}
+                           onViewProfile={writer ? () => opener?.open(writer.handle, writer) : null}
+diff --git a/lib/community/__tests__/feastPlate.test.ts b/lib/community/__tests__/feastPlate.test.ts
+index e5d42f3d6..b7989fd08 100644
+--- a/lib/community/__tests__/feastPlate.test.ts
++++ b/lib/community/__tests__/feastPlate.test.ts
+@@ -9,6 +9,9 @@ import { createElement } from "react";
+ import { renderToStaticMarkup } from "react-dom/server";
+ import { describe, expect, it } from "vitest";
+ 
++import { feedRows } from "../feedRows";
++import type { CommunityPost } from "../types";
++
+ const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
+ const { FeastPlate } = await import("@/components/community/FeastPlate");
+ const { getMessages } = await import("@/lib/i18n");
+@@ -68,7 +71,12 @@ describe("the feed draws Purify's own card", () => {
+ 
+   it("stands the saint of the day and an announcement on a card with an edge all round, and draws no rule beside it", () => {
+     expect(src).toMatch(/\(feast \|\| announcement\) && !removed && "my-3 bg-paper\/\[0\.045\] px-4 ring-1 ring-inset ring-paper\/10"/);
+-    expect(src).toMatch(/i > 0 && !purifyCard\(p\) && !purifyCard\(shownPosts\[i - 1\]\) \?/);
++    expect(src).toContain('{rule ? <hr className="border-paper/[0.08]" /> : null}');
++    const post = (id: string, over: Partial<CommunityPost> = {}) => ({ id, kind: "discussion", ...over }) as CommunityPost;
++    const rules = (...posts: CommunityPost[]) => feedRows(posts, null).filter((r) => r.rule).map((r) => r.post.id);
++    expect(rules(post("saint", { category: "feast" }), post("news", { pinned_at: "2026-12-05T00:00:00Z" }), post("a"), post("b"))).toEqual(["b"]);
++    // Taken down by its writer, an announcement is a line among the others.
++    expect(rules(post("news", { pinned_at: "2026-12-05T00:00:00Z", removed_by_author: true }), post("a"))).toEqual(["a"]);
+   });
+ 
+   it("shows each reader the saint of their own calendar, staff both", () => {
+diff --git a/lib/community/__tests__/feedRows.test.ts b/lib/community/__tests__/feedRows.test.ts
+new file mode 100644
+index 000000000..a94dddf34
+--- /dev/null
++++ b/lib/community/__tests__/feedRows.test.ts
+@@ -0,0 +1,30 @@
++import { describe, expect, it } from "vitest";
++
++import { feedRows } from "../feedRows";
++import type { CommunityPost } from "../types";
++
++const post = (id: string, kind: CommunityPost["kind"], over: Partial<CommunityPost> = {}) => ({ id, kind, ...over }) as CommunityPost;
++const list = [post("news", "discussion", { pinned_at: "2026-12-05T00:00:00Z" }), post("a", "discussion"), post("b", "scripture"), post("c", "father"), post("d", "scripture")];
++
++describe("the rows of a list of posts", () => {
++  it("are all seen when no kind is chosen, in the list's order", () => {
++    expect(feedRows(list, null).map((r) => [r.post.id, r.away, r.rule, r.place])).toEqual([
++      ["news", false, false, 0],
++      ["a", false, false, 1],
++      ["b", false, true, 2],
++      ["c", false, true, 3],
++      ["d", false, true, 4],
++    ]);
++  });
++
++  it("stay in the list out of sight when they are of another kind, with a hairline only between those seen", () => {
++    // A row out of sight keeps its place in the whole list: its card is handed the same as before and is not drawn again.
++    expect(feedRows(list, "scripture").map((r) => [r.post.id, r.away, r.rule, r.place])).toEqual([
++      ["news", true, false, 0],
++      ["a", true, false, 1],
++      ["b", false, false, 0],
++      ["c", true, false, 3],
++      ["d", false, true, 1],
++    ]);
++  });
++});
+diff --git a/lib/community/__tests__/feedStands.test.ts b/lib/community/__tests__/feedStands.test.ts
+new file mode 100644
+index 000000000..46df0fb74
+--- /dev/null
++++ b/lib/community/__tests__/feedStands.test.ts
+@@ -0,0 +1,383 @@
++// The feed, used: the real Community page and the real react-dom, on a page just wide enough to hold them, with the
++// parts a post is made of stood in for by ones that say when they are drawn. What a reader feels if one of these breaks
++// is a page that stops under the finger: the fifty cards drawn again when one thing came back, or built anew when a
++// tab is left and come back to. What each costs on a slow phone: docs/plans/update-notes/community/lag/README.md.
++
++import { createElement, useEffect, type ReactNode } from "react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { ASK_HASH } from "../halves";
++import type { CommunityPost, CommunityReply } from "../types";
++
++type Mine = { postIds: string[]; replyIds: string[]; reactions: { posts: Record<string, 1 | -1>; replies: Record<string, 1 | -1> }; responses: { posts: Record<string, string[]>; replies: Record<string, string[]> }; moderator: boolean; owner: boolean; tagged: string[] };
++
++const at = vi.hoisted(() => ({
++  user: { id: "u1", user_metadata: {} } as object | null,
++  feed: [] as unknown[],
++  questions: [] as unknown[],
++  following: [] as unknown[],
++  replies: [] as unknown[],
++  /** The answers of the reader's own read, in turn; the last one stands. */
++  mine: [] as (object | null)[],
++  /** Until they are let go, the feed and the reader's own read are on their way. */
++  feedHeld: null as null | Promise<void>,
++  mineHeld: null as null | Promise<void>,
++  /** Each card drawn, by its post, and each one built. */
++  drawn: [] as string[],
++  built: [] as string[],
++  choose: (() => {}) as (filter: string) => void,
++  again: (() => {}) as () => void,
++}));
++
++vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children) }));
++vi.mock("@/lib/supabase/localSession", async (real) => ({ ...(await real<object>()), readLocalSessionUser: () => at.user }));
++vi.mock("@/lib/supabase/resolveUser", () => ({ resolveUser: async () => (at.user ? { state: "signed-in", user: at.user } : { state: "signed-out" }) }));
++vi.mock("@/lib/profile/client", () => ({ fetchMyProfile: async () => ({ ok: false }), syncCalendar: async () => null }));
++vi.mock("@/lib/calendar/useCalendarStyleDefault", () => ({ useCalendarStyleDefault: () => ["new", () => {}] }));
++vi.mock("@/lib/campaigns/useCampaignsOpen", () => ({ useCampaignsAnswerForSwitch: () => false }));
++vi.mock("@/components/community/useClergyActive", () => ({ useClergyActive: () => ({ stands: true, active: 0 }) }));
++vi.mock("@/lib/community/client", () => ({
++  fetchCommunityPosts: async (_: unknown, asked: { category?: string; following?: boolean } = {}) => {
++    await at.feedHeld;
++    // New objects with every read, as the server's answer is.
++    return { state: "ok", posts: structuredClone(asked.category ? at.questions : asked.following ? at.following : at.feed) };
++  },
++  fetchMyCommunityIds: async () => {
++    await at.mineHeld;
++    return structuredClone(at.mine.length > 1 ? at.mine.shift()! : (at.mine[0] ?? null));
++  },
++  fetchReplies: async () => ({ state: "ok", replies: structuredClone(at.replies) }),
++  fetchModWaiting: async () => 0,
++  fetchCommunityPost: async () => null,
++}));
++
++/** A part that draws nothing but what it was handed, for the test to read. */
++const says = (tag: string) =>
++  function Says(props: Record<string, unknown>) {
++    return createElement(tag, Object.fromEntries(Object.entries(props).flatMap(([k, v]) => (typeof v === "string" || typeof v === "boolean" || typeof v === "number" || v === null ? [[`data-${k.toLowerCase()}`, String(v)]] : []))));
++  };
++vi.mock("@/components/community/ReactionButtons", () => ({
++  ReactionButtons: function Like(props: { postId?: string; replyId?: string; mine: unknown }) {
++    const { postId } = props;
++    if (postId) at.drawn.push(postId);
++    useEffect(() => void (postId && at.built.push(postId)), [postId]);
++    return says("like")(props);
++  },
++}));
++vi.mock("@/components/community/ResponseButtons", () => ({ ResponseButtons: ({ postId, mine }: { postId?: string; mine: string[] }) => createElement("amen", { "data-postid": postId, "data-mine": mine.join() }) }));
++vi.mock("@/components/community/ActionMenu", () => ({ ActionMenu: ({ items }: { items: { label: string }[] }) => createElement("menu", { "data-items": items.map((i) => i.label).join() }) }));
++vi.mock("@/components/community/ReplyMenu", () => ({ ReplyMenu: says("replymenu") }));
++vi.mock("@/components/community/FeedTabs", () => ({
++  FeedTabs: ({ onFilter }: { onFilter: (filter: string) => void }) => {
++    at.choose = onFilter;
++    return null;
++  },
++}));
++vi.mock("@/components/community/profile/ProfileViewer", () => ({
++  ProfileViewer: ({ onBlocked }: { onBlocked: () => void }) => {
++    at.again = onBlocked;
++    return null;
++  },
++}));
++vi.mock("@/components/community/profile/ProfileHoverCard", () => ({ ProfileHoverCard: () => null }));
++vi.mock("@/components/community/CommunityHead", () => ({ CommunityHead: () => null }));
++vi.mock("@/components/community/CommunityBell", () => ({ CommunityBell: () => null }));
++vi.mock("@/components/community/CommunitySide", () => ({ MyProfileCard: () => null, PlusProfileNudge: () => null }));
++vi.mock("@/components/community/ComposePage", () => ({ ComposePage: () => null }));
++vi.mock("@/components/community/CommunityAvatar", () => ({ CommunityAvatar: () => null }));
++vi.mock("@/components/community/FeastPlate", () => ({ FeastPlate: says("plate") }));
++vi.mock("@/components/community/MentionField", () => ({ REPLY_SIZE: "", MentionField: () => null }));
++vi.mock("@/components/community/SupporterMarkButton", () => ({ SupporterMarkButton: () => null }));
++vi.mock("@/components/profile/ImageCropSheet", () => ({ ImageCropSheet: () => null }));
++vi.mock("@/components/ui/ConfirmDialog", () => ({ ConfirmDialog: () => null }));
++
++// --- A page wide enough ------------------------------------------------------
++
++/** As much of an element as react-dom and the feed touch. */
++class El extends EventTarget {
++  nodeType = 1;
++  parentNode: El | null = null;
++  childNodes: (El | Words)[] = [];
++  attributes = new Map<string, string>();
++  style = { setProperty() {} } as Record<string, unknown>;
++  namespaceURI = "http://www.w3.org/1999/xhtml";
++  constructor(
++    public tagName: string,
++    public ownerDocument: unknown,
++  ) {
++    super();
++  }
++  get nodeName() {
++    return this.tagName;
++  }
++  get firstChild() {
++    return this.childNodes[0] ?? null;
++  }
++  get isConnected() {
++    return true;
++  }
++  setAttribute(k: string, v: string) {
++    this.attributes.set(k, String(v));
++  }
++  getAttribute(k: string) {
++    return this.attributes.get(k) ?? null;
++  }
++  removeAttribute(k: string) {
++    this.attributes.delete(k);
++  }
++  hasAttribute(k: string) {
++    return this.attributes.has(k);
++  }
++  removeChild(c: El | Words) {
++    this.childNodes.splice(this.childNodes.indexOf(c), 1);
++    c.parentNode = null;
++    return c;
++  }
++  insertBefore(c: El | Words, before: El | Words | null) {
++    c.parentNode?.removeChild(c);
++    this.childNodes.splice(before ? this.childNodes.indexOf(before) : this.childNodes.length, 0, c);
++    c.parentNode = this;
++    return c;
++  }
++  appendChild(c: El | Words) {
++    return this.insertBefore(c, null);
++  }
++  get textContent(): string {
++    return this.childNodes.map((c) => c.textContent).join("");
++  }
++  set textContent(v: string) {
++    this.childNodes = v ? [new Words(v, this.ownerDocument)] : [];
++  }
++  all(): El[] {
++    return this.childNodes.flatMap((c) => (c instanceof El ? [c, ...c.all()] : []));
++  }
++}
++class Words {
++  nodeType = 3;
++  parentNode: El | null = null;
++  constructor(
++    public nodeValue: string,
++    public ownerDocument: unknown,
++  ) {}
++  get textContent() {
++    return this.nodeValue;
++  }
++}
++
++/** Turns of the loop and not a time: on a busy machine one wait is over before React has drawn. */
++const settle = async () => {
++  for (let turn = 0; turn < 12; turn++) await new Promise((resolve) => setTimeout(resolve, 2));
++};
++
++let page: El;
++let leave = () => {};
++
++async function open() {
++  const { createRoot } = await import("react-dom/client");
++  const { CommunityClient } = await import("@/components/community/CommunityClient");
++  page = new El("DIV", document);
++  const root = createRoot(page as unknown as Element);
++  root.render(createElement(CommunityClient));
++  leave = () => {
++    root.unmount();
++    leave = () => {};
++  };
++  await settle();
++}
++
++const NOTHING: Mine = { postIds: [], replyIds: [], reactions: { posts: {}, replies: {} }, responses: { posts: {}, replies: {} }, moderator: false, owner: false, tagged: [] };
++const mine = (over: Partial<Mine>): Mine => ({ ...NOTHING, ...over });
++
++function post(id: string, over: Partial<CommunityPost> = {}): CommunityPost {
++  return { id, kind: "discussion", title: null, body: `words of ${id}`, quote_text: null, quote_source: null, quote_href: null, author_name: "Reader", author_avatar: null, reply_count: 1, like_count: 0, dislike_count: 0, created_at: "2026-10-01T00:00:00Z", ...over };
++}
++const reply = (id: string): CommunityReply => ({ id, post_id: "p1", body: `words of ${id}`, author_name: "Reader", author_avatar: null, created_at: "2026-10-01T00:00:00Z" }) as CommunityReply;
++const many = (n: number, over: (i: number) => Partial<CommunityPost> = () => ({})) => Array.from({ length: n }, (_, i) => post(`p${i + 1}`, over(i + 1)));
++
++/** The cards in the page, in the order they stand, and those a reader sees. */
++const cards = () => page.all().filter((e) => e.getAttribute("id")?.startsWith("post-"));
++const hidden = (e: El): boolean => e.hasAttribute("hidden") || (e.parentNode !== null && hidden(e.parentNode));
++const seen = () => cards().filter((c) => !hidden(c)).map((c) => c.getAttribute("id")!.slice("post-".length));
++const card = (id: string) => cards().find((c) => c.getAttribute("id") === `post-${id}`)!;
++const inside = (id: string, tag: string) => card(id).all().filter((e) => e.tagName === tag.toUpperCase());
++const says1 = (id: string, tag: string, what: string) => inside(id, tag)[0]?.getAttribute(`data-${what}`);
++const wears = (e: El) => (e as unknown as Record<string, { onClick?: (e: object) => void }>)[Object.keys(e).find((k) => k.startsWith("__reactProps$"))!];
++/** From now on: what was drawn and built before this is let go. */
++const fromNow = () => {
++  at.drawn = [];
++  at.built = [];
++};
++
++beforeEach(() => {
++  Object.assign(at, { user: { id: "u1", user_metadata: {} }, feed: many(12), questions: [], following: [], replies: [], mine: [NOTHING], feedHeld: null, mineHeld: null, drawn: [], built: [] });
++  const doc = Object.assign(new EventTarget(), {
++    nodeType: 9,
++    activeElement: null,
++    visibilityState: "visible",
++    cookie: "",
++    getElementById: () => null,
++    querySelector: () => null,
++    querySelectorAll: () => [],
++    createElement: (tag: string) => new El(tag.toUpperCase(), doc),
++    createElementNS: (_: string, tag: string) => new El(tag, doc),
++    createTextNode: (text: string) => new Words(text, doc),
++    createComment: () => new Words("", doc),
++  });
++  Object.assign(doc, { documentElement: Object.assign(new El("HTML", doc), { dataset: {} }), body: new El("BODY", doc), head: new El("HEAD", doc), defaultView: null });
++  const win = Object.assign(new EventTarget(), {
++    document: doc,
++    navigator: { userAgent: "Chrome/143.0.0.0", language: "en", languages: ["en"] },
++    location: { pathname: "/community/", search: "", hash: "", href: "http://localhost/community/", origin: "http://localhost" },
++    history: { replaceState() {} },
++    HTMLIFrameElement: class {},
++    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
++    setTimeout: (run: () => void, ms?: number) => setTimeout(run, ms),
++    clearTimeout,
++    scrollTo() {},
++    innerHeight: 844,
++    innerWidth: 390,
++    event: undefined,
++  });
++  for (const [name, is] of Object.entries({ window: win, document: doc, navigator: win.navigator, HTMLElement: El, getComputedStyle: () => ({ getPropertyValue: () => "" }) })) vi.stubGlobal(name, is);
++});
++afterEach(async () => {
++  leave();
++  await settle();
++  vi.unstubAllGlobals();
++});
++
++describe("a post's card is handed only what is its own", () => {
++  it("and is not drawn again when the reader's own read comes back, unless something of it is theirs", async () => {
++    let letGo = () => {};
++    at.mineHeld = new Promise((resolve) => (letGo = resolve));
++    at.mine = [mine({ postIds: ["p3", "of another list"], replyIds: ["r1"], reactions: { posts: { p5: 1 }, replies: { r1: 1 } }, responses: { posts: { p7: ["amen"] }, replies: {} } })];
++    await open();
++    expect(seen()).toHaveLength(12);
++    fromNow();
++    letGo();
++    await settle();
++    expect([...at.drawn].sort()).toEqual(["p3", "p5", "p7"]);
++    expect(says1("p3", "menu", "items")).toBe("common.edit,community.delete");
++    expect(says1("p4", "menu", "items")).toBe("community.report,community.mute,community.block");
++    expect(says1("p5", "like", "mine")).toBe("1");
++    expect(says1("p7", "amen", "mine")).toBe("amen");
++  });
++
++  it("nor when the reader turns out to be staff: Pin and Tag come into its menu, which asks for itself", async () => {
++    at.feed = [post("saint", { category: "feast", feast_slug: "st-nicholas" }), ...many(12)];
++    let letGo = () => {};
++    at.mineHeld = new Promise((resolve) => (letGo = resolve));
++    at.mine = [mine({ moderator: true, owner: true, tagged: ["p2"] })];
++    await open();
++    fromNow();
++    letGo();
++    await settle();
++    // The saint of the day's card says which calendar it keeps, and the tagged post that it is.
++    expect([...at.drawn].sort()).toEqual(["p2", "saint"]);
++    expect(says1("saint", "plate", "staff")).toBe("true");
++    expect(card("p2").textContent).toContain("community.tagged");
++    expect(says1("p2", "menu", "items")).toBe("community.pin,community.untag,community.report,community.mute,community.block");
++    expect(says1("p4", "menu", "items")).toBe("community.pin,community.tag,community.report,community.mute,community.block");
++    expect(card("p4").textContent).not.toContain("community.tagged");
++  });
++
++  it("nor for an Amen on another post", async () => {
++    at.mine = [mine({ responses: { posts: { p7: ["amen"] }, replies: {} } }), mine({ responses: { posts: { p7: ["amen"], p2: ["glory"] }, replies: {} } })];
++    await open();
++    fromNow();
++    at.again();
++    await settle();
++    expect(at.drawn).toEqual(["p2"]);
++  });
++
++  it("an open thread has the reader's own among its replies, and what comes of them while it is open", async () => {
++    at.replies = [reply("r1"), reply("r2")];
++    at.mine = [mine({ replyIds: ["r1"], reactions: { posts: {}, replies: { r2: 1 } } }), mine({ replyIds: ["r1", "r2"], reactions: { posts: {}, replies: {} } })];
++    await open();
++    wears(inside("p1", "button").find((b) => b.getAttribute("aria-controls")?.endsWith("-replies"))!).onClick!({});
++    await settle();
++    const own = () => inside("p1", "replymenu").map((e) => `${e.getAttribute("data-replyid")} ${e.getAttribute("data-mine")}`);
++    const likes = () => inside("p1", "like").flatMap((e) => (e.getAttribute("data-replyid") ? [`${e.getAttribute("data-replyid")} ${e.getAttribute("data-mine")}`] : []));
++    expect(own()).toEqual(["r1 true", "r2 false"]);
++    expect(likes()).toEqual(["r1 null", "r2 1"]);
++    fromNow();
++    at.again();
++    await settle();
++    expect(own()).toEqual(["r1 true", "r2 true"]);
++    expect(likes()).toEqual(["r1 null", "r2 null"]);
++    expect(at.drawn).toEqual(["p1"]);
++  });
++
++  it("and keeps what is the reader's when it could not be read again", async () => {
++    at.mine = [mine({ postIds: ["p3"], reactions: { posts: { p5: 1 }, replies: {} } }), null];
++    await open();
++    expect(says1("p5", "like", "mine")).toBe("1");
++    fromNow();
++    at.again();
++    await settle();
++    expect(at.drawn).toEqual([]);
++    expect(says1("p5", "like", "mine")).toBe("1");
++    expect(says1("p3", "menu", "items")).toBe("common.edit,community.delete");
++  });
++});
++
++describe("All's list is put aside, not thrown away", () => {
++  it("for Ask a Priest: it stands out of sight as it was, and is there again with no card built or drawn", async () => {
++    at.questions = [post("q1", { category: "question" }), post("p2", { category: "question" })];
++    await open();
++    const all = cards();
++    expect(all).toHaveLength(12);
++    fromNow();
++    at.choose("questions");
++    await settle();
++    expect(seen()).toEqual(["q1", "p2"]);
++    expect(at.built).toEqual(["q1", "p2"]);
++    // A post that is in both is found where it is seen.
++    expect(hidden(card("p2"))).toBe(false);
++    fromNow();
++    at.choose("all");
++    await settle();
++    expect(cards().length === all.length && cards().every((c, i) => c === all[i])).toBe(true);
++    expect(seen()).toEqual(all.map((c) => c.getAttribute("id")!.slice(5)));
++    expect([at.drawn, at.built]).toEqual([[], []]);
++  });
++
++  it("for a kind: the others stand out of sight, and the hairlines are between those that are seen", async () => {
++    at.feed = many(12, (i) => ({ kind: i % 2 ? "discussion" : "scripture" }));
++    await open();
++    const all = cards();
++    fromNow();
++    at.choose("scripture");
++    await settle();
++    expect(seen()).toEqual(["p2", "p4", "p6", "p8", "p10", "p12"]);
++    expect(page.all().filter((e) => e.tagName === "HR" && !hidden(e))).toHaveLength(5);
++    expect(at.built).toEqual([]);
++    // Two come onto the first screen, where a post is drawn whole.
++    expect(at.drawn).toEqual(["p10", "p12"]);
++    at.choose("father");
++    await settle();
++    expect(seen()).toEqual([]);
++    expect(page.textContent).toContain("community.filterEmpty");
++    at.choose("all");
++    await settle();
++    expect(cards().length === all.length && cards().every((c, i) => c === all[i])).toBe(true);
++    expect(seen()).toHaveLength(12);
++    expect(page.textContent).not.toContain("community.filterEmpty");
++    expect(at.built).toEqual([]);
++  });
++
++  it("and is not drawn at all for a reader who has come for Ask a Priest, until they look", async () => {
++    at.questions = [post("q1", { category: "question" })];
++    Object.assign(window.location, { hash: ASK_HASH });
++    let letGo = () => {};
++    at.feedHeld = new Promise((resolve) => (letGo = resolve));
++    await open();
++    letGo();
++    await settle();
++    expect(seen()).toEqual(["q1"]);
++    expect(cards()).toHaveLength(1);
++    at.choose("all");
++    await settle();
++    expect(seen()).toHaveLength(12);
++  });
++});
+diff --git a/lib/community/__tests__/reconcile.test.ts b/lib/community/__tests__/reconcile.test.ts
+index 34150bd96..dc4119006 100644
+--- a/lib/community/__tests__/reconcile.test.ts
++++ b/lib/community/__tests__/reconcile.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ 
+-import { reconcilePosts, sameEntries, sameMembers } from "../reconcile";
++import { reconcilePosts, sameEntries, sameLists, sameMembers } from "../reconcile";
+ import type { CommunityPost } from "../types";
+ 
+ function post(id: string, likes = 0): CommunityPost {
+@@ -51,6 +51,28 @@ describe("reconcilePosts", () => {
+     const next = [{ ...post("a"), pinned_at: "2026-10-01T00:00:00Z" }];
+     expect(reconcilePosts(prev, next)[0]).toBe(next[0]);
+   });
++
++  it("keeps a post whose campaign's card says the same, and takes one whose card has changed", () => {
++    const campaign = (status: "active" | "answered") => ({ id: "c1", title: "For Anna", for_whom: "living" as const, banner: null, status });
++    const prev = [{ ...post("a"), campaign: campaign("active") }];
++    expect(reconcilePosts(prev, [{ ...post("a"), campaign: campaign("active") }])).toBe(prev);
++    const next = [{ ...post("a"), campaign: campaign("answered") }];
++    expect(reconcilePosts(prev, next)[0]).toBe(next[0]);
++    expect(reconcilePosts(prev, [post("a")])[0]).not.toBe(prev[0]);
++  });
++});
++
++describe("sameLists", () => {
++  it("keeps the map when every list says the same, and each list that does when another has changed", () => {
++    const prev: Record<string, string[]> = { a: ["amen"], b: ["amen", "glory"] };
++    expect(sameLists(prev, { a: ["amen"], b: ["amen", "glory"] })).toBe(prev);
++    const next = { a: ["amen"], b: ["amen"], c: ["glory"] };
++    const out = sameLists(prev, next);
++    expect(out).toEqual(next);
++    expect(out.a).toBe(prev.a);
++    expect(out.b).toBe(next.b);
++    expect(sameLists(prev, { a: ["amen"] })).toEqual({ a: ["amen"] });
++  });
+ });
+ 
+ describe("sameEntries and sameMembers", () => {
+diff --git a/lib/community/client.ts b/lib/community/client.ts
+index 7de0c779e..d4e5c4f14 100644
+--- a/lib/community/client.ts
++++ b/lib/community/client.ts
+@@ -201,20 +201,11 @@ export type MyCommunityState = {
+   tagged: string[];
+ };
+ 
+-const EMPTY_MINE: MyCommunityState = {
+-  postIds: [],
+-  replyIds: [],
+-  reactions: { posts: {}, replies: {} },
+-  responses: { posts: {}, replies: {} },
+-  moderator: false,
+-  owner: false,
+-  tagged: [],
+-};
+-
+-export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
++/** What is the reader's in Community, or null when it could not be read: that says nothing of what they have. */
++export async function fetchMyCommunityIds(): Promise<MyCommunityState | null> {
+   try {
+     const res = await apiFetch("/api/community/mine");
+-    if (!res.ok) return EMPTY_MINE;
++    if (!res.ok) return null;
+     const data = (await res.json()) as {
+       postIds?: string[];
+       replyIds?: string[];
+@@ -248,7 +239,7 @@ export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
+       tagged: Array.isArray(data.tagged) ? data.tagged.filter(isPostId) : [],
+     };
+   } catch {
+-    return EMPTY_MINE;
++    return null;
+   }
+ }
+ 
+diff --git a/lib/community/feedRows.ts b/lib/community/feedRows.ts
+new file mode 100644
+index 000000000..00937753b
+--- /dev/null
++++ b/lib/community/feedRows.ts
+@@ -0,0 +1,42 @@
++// The rows of a list of posts: which are seen, where each stands among them, and where a hairline is drawn.
++
++import type { CommunityPost } from "./types";
++
++/**
++ * Purify's own card in the feed (2.0, his word of 2026-12-05): the saint of the day, or a pinned
++ * announcement. It stands on its own edge, so no rule is drawn beside it.
++ */
++export function purifyCard(post: { pinned_at?: string | null; category?: string | null; removed_by_author?: boolean | null }): boolean {
++  return (Boolean(post.pinned_at) || post.category === "feast") && post.removed_by_author !== true;
++}
++
++export type FeedRow = {
++  post: CommunityPost;
++  /** Of another kind than the one chosen: its card stays in the page, out of sight. */
++  away: boolean;
++  /** A hairline over it, between it and the row seen before it. */
++  rule: boolean;
++  /** Its place among the rows seen; while it is away, its place in the whole list, so that its card is not drawn again. */
++  place: number;
++};
++
++/**
++ * The rows of a list, all of them, with the posts of other kinds marked away when a `kind` is chosen (Discussion,
++ * Scripture, the Fathers). They are put out of sight and not left out: fifty cards were thrown away at each choice and
++ * built again at the next.
++ */
++export function feedRows(posts: readonly CommunityPost[], kind: CommunityPost["kind"] | null): FeedRow[] {
++  const rows: FeedRow[] = [];
++  let before: CommunityPost | null = null;
++  let seen = 0;
++  for (const [i, post] of posts.entries()) {
++    if (kind !== null && post.kind !== kind) {
++      rows.push({ post, away: true, rule: false, place: i });
++      continue;
++    }
++    rows.push({ post, away: false, rule: before !== null && !purifyCard(post) && !purifyCard(before), place: seen });
++    before = post;
++    seen += 1;
++  }
++  return rows;
++}
+diff --git a/lib/community/reconcile.ts b/lib/community/reconcile.ts
+index 575077909..297071931 100644
+--- a/lib/community/reconcile.ts
++++ b/lib/community/reconcile.ts
+@@ -14,12 +14,17 @@
+ 
+ import type { CommunityPost } from "./types";
+ 
++/** The same value, or a new object that says the same: a campaign's card on a post comes as one with every read. */
++function says(a: unknown, b: unknown): boolean {
++  return a === b || (typeof a === "object" && typeof b === "object" && JSON.stringify(a) === JSON.stringify(b));
++}
++
+ /** Every field a post card draws, compared by value. */
+ function samePost(a: CommunityPost, b: CommunityPost): boolean {
+   if (a === b) return true;
+   const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof CommunityPost>;
+   for (const k of keys) {
+-    if (a[k] !== b[k]) return false;
++    if (!says(a[k], b[k])) return false;
+   }
+   return true;
+ }
+@@ -56,6 +61,22 @@ export function sameEntries<V>(prev: Record<string, V>, next: Record<string, V>)
+   return prev;
+ }
+ 
++/**
++ * The previous map when the next one holds the same lists, and otherwise the next one with each list that did not
++ * change kept as it was: a post is handed its own, and one Amen drew every post its reader had answered again.
++ */
++export function sameLists<V>(prev: Record<string, V[]>, next: Record<string, V[]>): Record<string, V[]> {
++  const out: Record<string, V[]> = {};
++  let same = Object.keys(prev).length === Object.keys(next).length;
++  for (const [k, list] of Object.entries(next)) {
++    const had = prev[k];
++    const kept = had !== undefined && had.join(",") === list.join(",");
++    out[k] = kept ? had : list;
++    if (!kept) same = false;
++  }
++  return same ? prev : out;
++}
++
+ /** The previous set when the next one holds the same members. */
+ export function sameMembers(prev: Set<string>, next: Iterable<string>): Set<string> {
+   const n = new Set(next);

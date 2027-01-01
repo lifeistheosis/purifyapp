@@ -1,0 +1,405 @@
+diff --git a/app/api/community/posts/[id]/replies/route.ts b/app/api/community/posts/[id]/replies/route.ts
+index 389fb61d5..77f95f4eb 100644
+--- a/app/api/community/posts/[id]/replies/route.ts
++++ b/app/api/community/posts/[id]/replies/route.ts
+@@ -3,7 +3,7 @@ import { z } from "zod";
+ 
+ import { corsPreflight, withCors } from "@/lib/api/cors";
+ import { AUTHOR_MARK_COLS, deriveAuthorMark } from "@/lib/community/authorMark";
+-import { NO_AUTHORS, authorsNow, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
++import { NO_AUTHORS, authorsNow, colorsOf, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
+ import { avatarSrc } from "@/lib/community/avatarSrc";
+ import { isDecoration, isNameColor } from "@/lib/profile/cosmetics";
+ import { isClergyMark } from "@/lib/profile/clergy";
+@@ -86,8 +86,9 @@ function publicReply(
+     author_clergy: isClergyMark(row.author_clergy) ? row.author_clergy : null,
+     // Written by staff: its links are drawn as links. False before the column exists.
+     author_staff: Boolean(row.author_staff),
+-    // The writer's status line, for the card a name opens (lib/community/authorStatus.ts).
++    // The writer's status line and colours, for the card a name opens (lib/community/authorStatus.ts).
+     author_status: statusOf(row, authors),
++    author_colors: colorsOf(row, authors, mark !== null),
+     like_count: typeof row.like_count === "number" ? row.like_count : 0,
+     dislike_count: typeof row.dislike_count === "number" ? row.dislike_count : 0,
+     amen_count: count(row.amen_count),
+diff --git a/app/api/community/posts/route.ts b/app/api/community/posts/route.ts
+index f2b59d680..9ed60c7f2 100644
+--- a/app/api/community/posts/route.ts
++++ b/app/api/community/posts/route.ts
+@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
+ 
+ import { corsPreflight, corsRoute, withCors } from "@/lib/api/cors";
+ import { AUTHOR_MARK_COLS, deriveAuthorMark } from "@/lib/community/authorMark";
+-import { NO_AUTHORS, authorsNow, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
++import { NO_AUTHORS, authorsNow, colorsOf, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
+ import { avatarSrc } from "@/lib/community/avatarSrc";
+ import { isDecoration, isNameColor } from "@/lib/profile/cosmetics";
+ import { isClergyMark } from "@/lib/profile/clergy";
+@@ -147,6 +147,8 @@ function publicPost(
+     // The writer's status line from their public profile, so the card it
+     // opens draws it from its first frame (lib/community/authorStatus.ts).
+     author_status: statusOf(row, authors),
++    // And the colours that card opens in.
++    author_colors: colorsOf(row, authors, mark !== null),
+     reply_count: row.reply_count,
+     like_count: row.like_count ?? 0,
+     dislike_count: row.dislike_count ?? 0,
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index fa644b143..d60ae5a79 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -2186,6 +2186,7 @@ function PostCardInner({
+         // Undefined when the server did not say (an older one sends no author_status):
+         // the card keeps the line's place then (lib/profile/openedFirst.ts, statusWay).
+         status: post.author_status,
++        colors: post.author_colors,
+       }
+     : null;
+   // What this reader may do with the post. The menu asks it for itself
+@@ -3012,6 +3013,7 @@ function replySeed(r: CommunityReply): ProfileSeed | null {
+         nameColor: r.author_name_color ?? null,
+         // Undefined when the server did not say, as for a post's writer (statusWay).
+         status: r.author_status,
++        colors: r.author_colors,
+       }
+     : null;
+ }
+diff --git a/components/community/profile/ProfileHoverCard.tsx b/components/community/profile/ProfileHoverCard.tsx
+index d5b613e5a..c438af7e8 100644
+--- a/components/community/profile/ProfileHoverCard.tsx
++++ b/components/community/profile/ProfileHoverCard.tsx
+@@ -74,6 +74,7 @@ export function ProfileHoverCard({
+       bannerUrl: null,
+       themePrimary: null,
+       themeAccent: null,
++      ...target.seed.colors,
+       decoration: target.seed.decoration ?? null,
+       effect: null,
+       nameColor: target.seed.nameColor ?? null,
+diff --git a/components/community/profile/ProfileViewer.tsx b/components/community/profile/ProfileViewer.tsx
+index 560e2ff82..944a68f2d 100644
+--- a/components/community/profile/ProfileViewer.tsx
++++ b/components/community/profile/ProfileViewer.tsx
+@@ -75,7 +75,7 @@ import { copyText as putOnClipboard } from "@/lib/ui/copyText";
+  *
+  * FAST TO OPEN. The request starts when a finger touches the name
+  * (lib/profile/cache.ts), the card opens at once with what the feed already
+- * knew (the seed: name, picture, frame), and the profile effect waits until
++ * knew (the seed: name, picture, frame, colours), and the profile effect waits until
+  * the card has finished sliding in, so the slide is never sharing its frames
+  * with a burst of new layers.
+  */
+@@ -111,7 +111,7 @@ function seedProfile(seed: ProfileSeed): PublicProfile {
+     status: seed.status ?? null,
+     patronSaint: null,
+     favoriteVerse: null,
+-    cosmetics: { ...NO_COSMETICS, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null },
++    cosmetics: { ...NO_COSMETICS, ...seed.colors, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null },
+     badges: [],
+     posts: [],
+     parish: null,
+diff --git a/lib/community/authorStatus.ts b/lib/community/authorStatus.ts
+index ab30e4cae..05fc6660a 100644
+--- a/lib/community/authorStatus.ts
++++ b/lib/community/authorStatus.ts
+@@ -1,15 +1,16 @@
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { censorName } from "@/lib/moderation/server";
++import { cardColors, type CardColors } from "@/lib/profile/cosmetics";
+ import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ 
+ /**
+  * The writers in a feed or a thread as their public profiles give them now,
+- * by @handle: each one's status line and the name they go by. None for a
+- * private profile, the rule of buildProfile (lib/profile/server.ts). The feed
+- * hands both to the profile card a name opens (ProfileSeed), so the card draws
+- * them from its first frame.
++ * by @handle: each one's status line, the name they go by and the colours of
++ * their card. None for a private profile, the rule of buildProfile
++ * (lib/profile/server.ts). The feed hands them to the profile card a name opens
++ * (ProfileSeed), so the card draws them from its first frame.
+  *
+  *   - The status line: arriving with the profile, it pushed everything under
+  *     it down at once (Updates 25's walk, the profile card's jumps).
+@@ -20,6 +21,9 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+  *     sideways (Updates 30's walk, 2026-11-13). The arbiter's call that day:
+  *     the feed shows the writer's current name wherever the profile is
+  *     readable, and a private profile keeps the post's own.
++ *   - The colours: the card opened grey, and the whole of it changed to the
++ *     member's own a moment later (2.1, his note 47; the measures:
++ *     docs/plans/update-notes/community/lag/README.md).
+  *
+  * The name is the profile's display_name, which a change of name writes with
+  * the account's (components/profile/ProfileHero.tsx), with a listed word
+@@ -35,24 +39,30 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ export type AuthorsNow = {
+   statuses: ReadonlyMap<string, string>;
+   names: ReadonlyMap<string, string>;
++  /** As they were saved; colorsOf says what of them is shown. */
++  colors: ReadonlyMap<string, CardColors>;
+ };
+ 
+ /** Nobody's profile read: every post keeps its own name and draws no status. */
+-export const NO_AUTHORS: AuthorsNow = { statuses: new Map(), names: new Map() };
++export const NO_AUTHORS: AuthorsNow = { statuses: new Map(), names: new Map(), colors: new Map() };
++
++/** What is read of each writer's profile. All of it came with the handle itself (20261001000000_profiles_badges.sql). */
++const AUTHOR_COLS = "handle, display_name, status_text, banner_color, theme_primary, theme_accent";
+ 
+ export async function authorsNow(admin: SupabaseClient, rows: readonly Record<string, unknown>[]): Promise<AuthorsNow> {
+   const handles = [...new Set(rows.map((r) => r.author_handle).filter((h): h is string => typeof h === "string" && h.length > 0))];
+   const statuses = new Map<string, string>();
+   const names = new Map<string, string>();
++  const colors = new Map<string, CardColors>();
+   if (handles.length === 0) {
+     await tidyNames(admin, rows, { name: "author_name" });
+-    return { statuses, names };
++    return { statuses, names, colors };
+   }
+   const read = (cols: string) => admin.from("profiles").select(cols).in("handle", handles);
+-  let { data, error } = await read("handle, display_name, status_text, profile_private");
++  let { data, error } = await read(`${AUTHOR_COLS}, profile_private`);
+   // Before profile_private, every profile is public (buildProfile reads it the same way).
+-  if (error && isColumnAbsent(error)) ({ data, error } = await read("handle, display_name, status_text"));
+-  const profiles = (error || !data ? [] : data) as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; profile_private?: unknown }[];
++  if (error && isColumnAbsent(error)) ({ data, error } = await read(AUTHOR_COLS));
++  const profiles = (error || !data ? [] : data) as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; banner_color?: string | null; theme_primary?: string | null; theme_accent?: string | null; profile_private?: unknown }[];
+   // The name kept on each row and the one in its writer's profile, asked about together.
+   const kept = [
+     ...rows.map((of) => ({ of, column: "author_name", name: of.author_name, handle: of.author_handle })),
+@@ -63,11 +73,12 @@ export async function authorsNow(admin: SupabaseClient, rows: readonly Record<st
+   for (const row of profiles) {
+     if (row.profile_private === true || typeof row.handle !== "string") continue;
+     if (typeof row.status_text === "string" && row.status_text) statuses.set(row.handle, row.status_text);
++    if (row.banner_color || row.theme_primary) colors.set(row.handle, { bannerColor: row.banner_color ?? null, themePrimary: row.theme_primary ?? null, themeAccent: row.theme_accent ?? null });
+     const name = typeof row.display_name === "string" ? row.display_name.trim() : "";
+     // The mask's list is read once and kept (lib/moderation/server.ts), so this is no read per writer.
+     if (name) names.set(row.handle, (await censorName(admin, name)).slice(0, 80));
+   }
+-  return { statuses, names };
++  return { statuses, names, colors };
+ }
+ 
+ /** A row's writer's status line, or null. */
+@@ -75,6 +86,12 @@ export function statusOf(row: Record<string, unknown>, authors: AuthorsNow): str
+   return typeof row.author_handle === "string" ? (authors.statuses.get(row.author_handle) ?? null) : null;
+ }
+ 
++/** The colours a row's writer's card opens in, or null. `subscribed`: their mark is live on this row (lib/profile/cosmetics.ts, cardColors). */
++export function colorsOf(row: Record<string, unknown>, authors: AuthorsNow, subscribed: boolean): CardColors | null {
++  const saved = typeof row.author_handle === "string" ? authors.colors.get(row.author_handle) : undefined;
++  return saved ? cardColors(saved, subscribed) : null;
++}
++
+ /** The name a row's writer goes by now, where their profile is readable; else the row's own. */
+ export function nameOf(row: Record<string, unknown>, authors: AuthorsNow): unknown {
+   return (typeof row.author_handle === "string" && authors.names.get(row.author_handle)) || row.author_name;
+diff --git a/lib/community/types.ts b/lib/community/types.ts
+index d25f1d67f..38314c68b 100644
+--- a/lib/community/types.ts
++++ b/lib/community/types.ts
+@@ -1,4 +1,5 @@
+ import type { ClergyMark } from "@/lib/profile/clergy";
++import type { CardColors } from "@/lib/profile/cosmetics";
+ 
+ import type { AuthorMark } from "./authorMark";
+ 
+@@ -47,6 +48,8 @@ export type CommunityOwnWordsFields = {
+    * (lib/community/authorStatus.ts). Optional: an older server sends none.
+    */
+   author_status?: string | null;
++  /** The colours that card opens in, by the same rule. Optional: an older server sends none. */
++  author_colors?: CardColors | null;
+ };
+ 
+ /** Public shape of a community_posts row, snake_case mirroring the columns. */
+diff --git a/lib/profile/__tests__/profileCardGrows.test.ts b/lib/profile/__tests__/profileCardGrows.test.ts
+index 55c599ca1..0e152f819 100644
+--- a/lib/profile/__tests__/profileCardGrows.test.ts
++++ b/lib/profile/__tests__/profileCardGrows.test.ts
+@@ -16,12 +16,17 @@ import { join } from "node:path";
+ 
+ import { describe, expect, it } from "vitest";
+ 
+-import { authorsNow, nameOf, statusOf } from "@/lib/community/authorStatus";
++import { authorsNow, colorsOf, nameOf, statusOf } from "@/lib/community/authorStatus";
+ import { BUILT_IN_TERMS } from "@/lib/moderation/terms";
++import { GREYS, cardColors, visibleCosmetics } from "@/lib/profile/cosmetics";
+ 
+ const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
+ const VIEWER = read("components/community/profile/ProfileViewer.tsx");
+ 
++/** What is asked of the writers' profiles, and what was asked before a profile could be private. */
++const COLS_BEFORE_PRIVATE = "handle, display_name, status_text, banner_color, theme_primary, theme_accent";
++const COLS = `${COLS_BEFORE_PRIVATE}, profile_private`;
++
+ type Answer = { data: unknown[] | null; error: { code?: string; message?: string } | null };
+ 
+ /** A stand-in for the admin client: answers each select by its column list, and records what was asked. */
+@@ -78,7 +83,7 @@ describe("the profile card grows on a transform", () => {
+ describe("authorsNow: the writers' status lines, as their public profiles give them", () => {
+   it("gives a public profile's line, none for a private one, in one read for the whole list", async () => {
+     const { client, asked } = admin({
+-      "handle, display_name, status_text, profile_private": {
++      [COLS]: {
+         data: [
+           { handle: "anna", status_text: "Lord, have mercy", profile_private: false },
+           { handle: "basil", status_text: "Hidden away", profile_private: true },
+@@ -91,7 +96,7 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
+     const rows = [{ author_handle: "anna" }, { author_handle: "basil" }, { author_handle: "anna" }, { author_handle: "chris" }, { author_handle: "dora" }, { author_handle: null }];
+     const got = await authorsNow(client, rows);
+     expect([...got.statuses]).toEqual([["anna", "Lord, have mercy"]]);
+-    expect(asked).toEqual([{ cols: "handle, display_name, status_text, profile_private", handles: ["anna", "basil", "chris", "dora"] }]);
++    expect(asked).toEqual([{ cols: COLS, handles: ["anna", "basil", "chris", "dora"] }]);
+     expect(statusOf({ author_handle: "anna" }, got)).toBe("Lord, have mercy");
+     expect(statusOf({ author_handle: "basil" }, got)).toBeNull();
+     expect(statusOf({ author_handle: null }, got)).toBeNull();
+@@ -99,17 +104,17 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
+ 
+   it("reads every profile as public before profile_private exists, as buildProfile does", async () => {
+     const { client, asked } = admin({
+-      "handle, display_name, status_text, profile_private": { data: null, error: { code: "42703", message: 'column profiles.profile_private does not exist' } },
+-      "handle, display_name, status_text": { data: [{ handle: "anna", display_name: "Anna", status_text: "Glory to God" }], error: null },
++      [COLS]: { data: null, error: { code: "42703", message: 'column profiles.profile_private does not exist' } },
++      [COLS_BEFORE_PRIVATE]: { data: [{ handle: "anna", display_name: "Anna", status_text: "Glory to God" }], error: null },
+     });
+     const got = await authorsNow(client, [{ author_handle: "anna" }]);
+     expect([...got.statuses]).toEqual([["anna", "Glory to God"]]);
+     expect([...got.names]).toEqual([["anna", "Anna"]]);
+-    expect(asked.map((a) => a.cols)).toEqual(["handle, display_name, status_text, profile_private", "handle, display_name, status_text"]);
++    expect(asked.map((a) => a.cols)).toEqual([COLS, COLS_BEFORE_PRIVATE]);
+   });
+ 
+   it("gives nobody a line on any other error, and asks nothing of a list with no handles", async () => {
+-    const failing = admin({ "handle, display_name, status_text, profile_private": { data: null, error: { code: "500", message: "down" } } });
++    const failing = admin({ [COLS]: { data: null, error: { code: "500", message: "down" } } });
+     const down = await authorsNow(failing.client, [{ author_handle: "anna", author_name: "Anna of old" }]);
+     expect(down.statuses.size + down.names.size).toBe(0);
+     // The post's own name stands.
+@@ -122,8 +127,6 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
+ });
+ 
+ describe("authorsNow: the name a writer goes by now, as the card shows it", () => {
+-  const COLS = "handle, display_name, status_text, profile_private";
+-
+   it("gives a public profile's name in place of the post's, and a private profile keeps the post's own", async () => {
+     const { client, asked } = admin({
+       [COLS]: {
+@@ -178,3 +181,53 @@ describe("authorsNow: the name a writer goes by now, as the card shows it", () =
+     }
+   });
+ });
++
++describe("the card opens in its writer's own colours (2.1)", () => {
++  // It opened grey, and the whole of it changed to the writer's colours when the profile came: one of the four changes
++  // in half a second that his note 47 is about. What a reader sees if this breaks is that change, or a card that opens
++  // in a colour its profile does not show.
++  const WINE = { bannerColor: "#7a1f2b", themePrimary: "#4a1320", themeAccent: "#14060a" };
++  const GREY = { bannerColor: GREYS[1].primary, themePrimary: GREYS[1].primary, themeAccent: GREYS[1].accent };
++  const saved = (c: Partial<typeof WINE>) => ({ bannerUrl: null, decoration: null, effect: null, bannerColor: null, themePrimary: null, themeAccent: null, ...c });
++  const shownOf = (c: Partial<typeof WINE>, subscribed: boolean) => {
++    const { bannerColor, themePrimary, themeAccent } = visibleCosmetics(saved(c), subscribed);
++    return { bannerColor, themePrimary, themeAccent };
++  };
++
++  it("as the profile shows them, and in none where the list cannot know it", () => {
++    for (const c of [WINE, GREY, { bannerColor: WINE.bannerColor }, { themePrimary: WINE.themePrimary, themeAccent: WINE.themeAccent }]) {
++      expect(cardColors(saved(c), true)).toEqual(shownOf(c, true));
++    }
++    // The four greys are everyone's.
++    expect(cardColors(saved(GREY), false)).toEqual(shownOf(GREY, false));
++    // No mark beside the name: Plus has ended, or runs and is not shown. The profile knows which.
++    expect(cardColors(saved(WINE), false)).toBeNull();
++    expect(cardColors(saved({ ...GREY, bannerColor: WINE.bannerColor }), false)).toBeNull();
++    expect(cardColors(saved({}), true)).toBeNull();
++    // Half of a theme is not drawn.
++    expect(cardColors(saved({ themePrimary: WINE.themePrimary }), true)).toBeNull();
++  });
++
++  it("read with the status line, and for no private profile", async () => {
++    const row = (handle: string, c: typeof WINE, profile_private = false) => ({ handle, display_name: null, status_text: null, banner_color: c.bannerColor, theme_primary: c.themePrimary, theme_accent: c.themeAccent, profile_private });
++    const { client, asked } = admin({ [COLS]: { data: [row("anna", WINE), row("basil", WINE, true), row("chris", GREY)], error: null } });
++    const got = await authorsNow(client, ["anna", "basil", "chris", "dora"].map((author_handle) => ({ author_handle })));
++    expect(asked).toHaveLength(1);
++    expect(colorsOf({ author_handle: "anna" }, got, true)).toEqual(shownOf(WINE, true));
++    expect(colorsOf({ author_handle: "anna" }, got, false)).toBeNull();
++    expect(colorsOf({ author_handle: "basil" }, got, true)).toBeNull();
++    expect(colorsOf({ author_handle: "chris" }, got, false)).toEqual(shownOf(GREY, false));
++    for (const author_handle of ["dora", null]) expect(colorsOf({ author_handle }, got, true)).toBeNull();
++  });
++
++  it("served with every post and reply, and drawn by both cards from their first frame", () => {
++    for (const route of ["app/api/community/posts/route.ts", "app/api/community/posts/[id]/replies/route.ts"]) {
++      expect(read(route)).toContain("author_colors: colorsOf(row, authors, mark !== null),");
++    }
++    const client = read("components/community/CommunityClient.tsx");
++    expect(client).toMatch(/colors: post\.author_colors,/);
++    expect(client).toMatch(/colors: r\.author_colors,/);
++    expect(VIEWER).toMatch(/cosmetics: \{ \.\.\.NO_COSMETICS, \.\.\.seed\.colors, /);
++    expect(read("components/community/profile/ProfileHoverCard.tsx")).toMatch(/themeAccent: null,\s*\.\.\.target\.seed\.colors,/);
++  });
++});
+diff --git a/lib/profile/cosmetics.ts b/lib/profile/cosmetics.ts
+index 3778fe7a7..2edabce64 100644
+--- a/lib/profile/cosmetics.ts
++++ b/lib/profile/cosmetics.ts
+@@ -355,6 +355,21 @@ export function visibleCosmetics(saved: Cosmetics, subscribed: boolean): Cosmeti
+   };
+ }
+ 
++/** The flat colours a profile's card is drawn in, under its picture and whatever moves. */
++export type CardColors = Pick<Cosmetics, "bannerColor" | "themePrimary" | "themeAccent">;
++
++/**
++ * Those colours as visibleCosmetics shows them, for a list that knows of its writers only what stands beside their
++ * names. A reader may hide their mark there, and then a list cannot tell whether Plus runs: a colour only Plus may show
++ * is given by nobody's guess, neither as it was chosen nor as the grey it would be without Plus. Null when there is
++ * nothing to give, or not all of it is known.
++ */
++export function cardColors(saved: CardColors, subscribed: boolean): CardColors | null {
++  if (!subscribed && (bannerNeedsPlus(saved.bannerColor) || themeNeedsPlus(saved.themePrimary, saved.themeAccent))) return null;
++  const { bannerColor, themePrimary, themeAccent } = visibleCosmetics({ ...saved, bannerUrl: null, decoration: null, effect: null }, subscribed);
++  return bannerColor || themePrimary ? { bannerColor, themePrimary, themeAccent } : null;
++}
++
+ /** The paid tier from live subscription dates; Pro covers Plus. */
+ export function subscriptionTier(
+   row: { plus_until?: string | null; pro_until?: string | null } | null | undefined,
+diff --git a/lib/profile/publicProfile.ts b/lib/profile/publicProfile.ts
+index 6a6246859..d07a0fab0 100644
+--- a/lib/profile/publicProfile.ts
++++ b/lib/profile/publicProfile.ts
+@@ -3,7 +3,7 @@
+ 
+ import type { EarnedBadge } from "./badges";
+ import type { ClergyMark, MyClergy, PublicClergy } from "./clergy";
+-import type { Cosmetics } from "./cosmetics";
++import type { CardColors, Cosmetics } from "./cosmetics";
+ import type { ShownLink, SocialLink } from "./socialLinks";
+ import type { CommunityPostKind } from "@/lib/community/types";
+ 
+@@ -140,6 +140,8 @@ export type ProfileSeed = {
+   nameColor?: string | null;
+   /** The status line, so the card draws it from its first frame (lib/community/authorStatus.ts). */
+   status?: string | null;
++  /** The card's own colours, for the same. */
++  colors?: CardColors | null;
+ };
+ 
+ /** "john/3" to its label and link, or null when malformed. */
+diff --git a/lib/ui/__tests__/gateFinalRunOne.test.ts b/lib/ui/__tests__/gateFinalRunOne.test.ts
+index 86334f462..9223858a0 100644
+--- a/lib/ui/__tests__/gateFinalRunOne.test.ts
++++ b/lib/ui/__tests__/gateFinalRunOne.test.ts
+@@ -138,7 +138,7 @@ describe("a profile card with a frame", () => {
+     // An id the catalog does not draw makes nothing dark; nor does a card with nothing on it.
+     expect(profileSurface({ ...NONE, decoration: "neon" }).island).toBe(false);
+     expect(profileSurface(NONE).island).toBe(false);
+-    // The seed from the feed carries the frame (and not the banner), so the card is dark from its first frame.
+-    expect(code("components/community/profile/ProfileViewer.tsx")).toContain("cosmetics: { ...NO_COSMETICS, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null }");
++    // The seed from the feed carries the frame and the flat colours (and not the banner's picture), so the card is dark from its first frame.
++    expect(code("components/community/profile/ProfileViewer.tsx")).toContain("cosmetics: { ...NO_COSMETICS, ...seed.colors, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null }");
+   });
+ });
