@@ -7,7 +7,7 @@ Your Church, and the readings for every day. Covers 2.1, carried by the 2.1 buil
 
 ## The day
 
-The drop day is **Fri 1 Jan 2027**. Written out on 2026-12-29: 3 days to go.
+The drop day is **Fri 1 Jan 2027**. Written out on 2027-01-01: the day itself.
 
 - By Mon 28 Dec 2026: 1. Before anything goes out
 - By Tue 29 Dec 2026: 2. With the store submissions
@@ -91,7 +91,9 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### App Store text
 
-`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 1804 of 4000 characters
+`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Waits · 1804 of 4000 characters
+
+Waits on: all of his notes are in 2.1
 
 ~~~text
 Purify 2.1 knows your Church.
@@ -132,7 +134,9 @@ The Scriptures, the saints, the prayers and the calendar stay free.
 
 ### App Store promo text
 
-`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 169 of 170 characters
+`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Waits · 169 of 170 characters
+
+Waits on: all of his notes are in 2.1
 
 > It can be changed at any time without a new review.
 
@@ -142,7 +146,9 @@ Choose your Church, and each day's Epistle and Gospel follow the order it reads.
 
 ### Submit for review
 
-`step-submit` · A step · Yours · To do
+`step-submit` · A step · Yours · Waits
+
+Waits on: all of his notes are in 2.1
 
 ~~~text
 The Android build in Play Console, and the iOS build in App Store Connect if the App Store gets 2.1, each after its walk on a real phone.
@@ -150,7 +156,9 @@ The Android build in Play Console, and the iOS build in App Store Connect if the
 
 ### Google Play text
 
-`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 21 languages, the longest 479 of 500 characters
+`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Waits · 21 languages, the longest 479 of 500 characters
+
+Waits on: all of his notes are in 2.1
 
 ~~~text
 <en-US>

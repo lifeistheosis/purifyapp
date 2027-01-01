@@ -12,9 +12,9 @@
 
 import fs from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { KEYBOARD_FLAG, followKeyboard, takesTyping, type KeyboardWindow } from "../keyboardFlag";
+import { KEYBOARD_FLAG, KEYBOARD_LEAVES_MS, followKeyboard, settlePage, takesTyping, type KeyboardWindow, type SettledWindow } from "../keyboardFlag";
 
 type Listener = () => void;
 
@@ -151,6 +151,69 @@ describe("the keyboard flag", () => {
   });
 });
 
+describe("the page once an iPhone's keyboard has gone (2.1, N1: no gap over the top bar)", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  /** A page so tall on a screen so tall, scrolled to `y`, which keeps each place it is sent to. */
+  const page = (tall: number, screen: number, y: number) => {
+    const went: number[] = [];
+    const win: SettledWindow = {
+      scrollX: 0,
+      scrollY: y,
+      innerHeight: screen,
+      document: { documentElement: { scrollHeight: tall } },
+      scrollTo: (o) => void went.push(o.top!),
+      requestAnimationFrame: (fn) => (fn(), 0),
+    };
+    return { win, went };
+  };
+
+  it("is scrolled by one pixel and back, so what is held at the top is laid to the top again", () => {
+    for (const y of [0, 1, 240, 748]) {
+      const { win, went } = page(1600, 852, y);
+      settlePage(win);
+      expect(went).toHaveLength(2);
+      expect(Math.abs(went[0] - y)).toBe(1);
+      expect(went[1]).toBe(y);
+    }
+  });
+
+  it("is brought back to its end or its top where the keyboard left it past one, and a page that fits is not touched", () => {
+    const over = page(1600, 852, 1030);
+    settlePage(over.win);
+    expect(over.went.at(-1)).toBe(748);
+    const above = page(1600, 852, -60);
+    settlePage(above.win);
+    expect(above.went.at(-1)).toBe(0);
+    const fits = page(852, 852, 0);
+    settlePage(fits.win);
+    expect(fits.went).toEqual([]);
+  });
+
+  it("waits until the keyboard has left, and for nothing if the next field takes it up again", () => {
+    vi.useFakeTimers();
+    const p = phone(393, 852);
+    const gone = vi.fn();
+    const stop = followKeyboard(p.win, gone);
+    p.focus(field);
+    p.cover(336);
+    p.cover(0);
+    vi.advanceTimersByTime(KEYBOARD_LEAVES_MS - 1);
+    expect(gone).not.toHaveBeenCalled();
+    p.cover(336);
+    vi.advanceTimersByTime(2000);
+    expect(gone).not.toHaveBeenCalled();
+    p.cover(0);
+    vi.advanceTimersByTime(KEYBOARD_LEAVES_MS);
+    expect(gone).toHaveBeenCalledTimes(1);
+    p.cover(336);
+    p.cover(0);
+    stop();
+    vi.advanceTimersByTime(2000);
+    expect(gone).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("what steps away", () => {
   const css = fs.readFileSync("app/globals.css", "utf8");
 
@@ -199,6 +262,6 @@ describe("what steps away", () => {
 
   it("is said by the native shell, the one place the keyboard shortens the web view", () => {
     const bridge = fs.readFileSync("components/native/NativeBridge.tsx", "utf8");
-    expect(bridge).toMatch(/useEffect\(\(\) => \{\s*if \(!isNativeClient\(\)\) return;\s*return followKeyboard\(\);\s*\}, \[\]\);/);
+    expect(bridge).toMatch(/useEffect\(\(\) => \{\s*if \(!isNativeClient\(\)\) return;\s*return followKeyboard\(undefined, nativePlatform\(\) === "ios" \? settlePage : undefined\);\s*\}, \[\]\);/);
   });
 });

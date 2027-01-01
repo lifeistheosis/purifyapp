@@ -105,6 +105,18 @@ export const CARRIED = "carried";
  */
 export const CARRIED_COVER = "carried-cover";
 
+/**
+ * The name a reader's face wears as it travels (2.1, N6). Its frame, a wreath
+ * or a lampada, stands a fifth past the picture on every side, and a
+ * travelling picture is cut to its own box: the wreath was cut to a square
+ * for the length of the change, and was whole again only as it landed. A face
+ * is not cut (app/globals.css, "A face is not cut").
+ */
+export const CARRIED_FACE = "carried-face";
+
+/** The kinds that wear a name of their own. */
+const NAMED: Partial<Record<string, string>> = { cover: CARRIED_COVER, face: CARRIED_FACE };
+
 /** How a picture went into a page, kept so that it can come back out the same way. */
 type Way = { href: string; key: string; nth: number };
 
@@ -213,6 +225,18 @@ export function takeNav(from: string, to: string): NavNote {
   noted = null;
   if (said) return said;
   return standBeside(from, to) ? "swap" : "forward";
+}
+
+/**
+ * How the page arriving at `to` is moved, of a change that is `note`. A chapter of the Bible comes in where it will
+ * stand (2.1, N3: "opening this screen has the text move for a couple frames weirdly"). Every other page settles up by
+ * 14px as it shows, which a picture or a list carries well; on a page that is all words, each line was seen to be in
+ * one place and then in another, and its round buttons with it. So it is brought in as the next chapter is, a plain
+ * fade. What the change IS does not change: the way out of a reader still counts it a step forward.
+ */
+export function moveOf(note: NavKind, to: string): NavKind {
+  const at = depth(to);
+  return note === "forward" && at.length === 3 && at[0] === "bible" && /^\d+$/.test(at[2]) ? "swap" : note;
 }
 
 /**
@@ -529,7 +553,7 @@ function pageKey(path: string): string {
 
 /**
  * What kind of picture a key names, where it says: "cover:Confessions" is a
- * cover, "way:creed" one of Theology's ways. A picture known by its own
+ * cover, "face:reader" the reader's own face, "way:creed" one of Theology's ways. A picture known by its own
  * address ("/icons/basil.jpg", "https://...") is of no kind.
  */
 export function kindOf(key: string): string | null {
@@ -578,10 +602,11 @@ export const OVER = ["carried-over-1", "carried-over-2", "carried-over-3"] as co
  */
 function wear(el: HTMLElement, key: string, landing = false): void {
   const kind = kindOf(key);
-  // A cover by its own name; any other kind by the name all pictures share,
-  // with its kind beside it for a rule that wants to tell it.
-  el.style.setProperty("view-transition-name", kind === "cover" ? CARRIED_COVER : CARRIED);
-  if (kind && kind !== "cover") el.style.setProperty("view-transition-class", `carried-${kind}`);
+  // A cover and a face by their own names; any other kind by the name all
+  // pictures share, with its kind beside it for a rule that wants to tell it.
+  const named = kind ? NAMED[kind] : undefined;
+  el.style.setProperty("view-transition-name", named ?? CARRIED);
+  if (kind && !named) el.style.setProperty("view-transition-class", `carried-${kind}`);
   if (landing) el.dataset.carriedIn = "";
   el.dataset.carrying = "";
   wearing.push(el);

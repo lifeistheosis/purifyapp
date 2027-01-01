@@ -1,0 +1,91 @@
+diff --git a/app/api/journal/share/route.ts b/app/api/journal/share/route.ts
+index 3cdeef05e..ec3e327b4 100644
+--- a/app/api/journal/share/route.ts
++++ b/app/api/journal/share/route.ts
+@@ -3,8 +3,7 @@ import { z } from "zod";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { deriveEntitlements, plusEnforcedFor, type EntitlementRow } from "@/lib/entitlements/entitlements";
+-import { MAX_BODY } from "@/lib/journal/entries";
+-import { parsePage } from "@/lib/journal/page";
++import { MAX_BODY, parsePage } from "@/lib/journal/page";
+ import { monthStart, publicBody, SHARE_DAILY_CAP, SHARE_LIMIT_FREE, shareTitle, sharesLeft } from "@/lib/journal/share";
+ import { isNativeRequest } from "@/lib/platform/nativeRequest";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+diff --git a/lib/build/__tests__/serverValues.test.ts b/lib/build/__tests__/serverValues.test.ts
+new file mode 100644
+index 000000000..1f88c1bcc
+--- /dev/null
++++ b/lib/build/__tests__/serverValues.test.ts
+@@ -0,0 +1,34 @@
++// A route that takes a value from a "use client" file gets a stand-in for it and not the value: a length of 20,000 was no
++// number on the server, so the check that read it refused every journal page a reader tried to share (January 1, 2027).
++// Types are safe: they are gone before the server runs.
++
++import { existsSync, readdirSync, readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++const root = process.cwd();
++const routes = readdirSync(join(root, "app/api"), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts"));
++
++/** The values (never the types) a file takes from this repository, by the file they come from. */
++function valuesFrom(source: string): { from: string; names: string[] }[] {
++  return [...source.matchAll(/^import\s+(?!type\b)\{([^}]+)\}\s+from\s+"@\/([^"]+)";/gm)]
++    .map(([, names, from]) => ({ from, names: names.split(",").map((n) => n.trim()).filter((n) => n && !n.startsWith("type ")) }))
++    .filter((i) => i.names.length > 0);
++}
++
++const isBrowserOnly = (from: string) =>
++  [`${from}.ts`, `${from}.tsx`, `${from}/index.ts`].some((f) => existsSync(join(root, f)) && /^\s*["']use client["']/.test(readFileSync(join(root, f), "utf8")));
++
++describe("a route takes its values from files the server can read", () => {
++  it("finds the routes", () => expect(routes.length).toBeGreaterThan(100));
++
++  it("takes no value from a file that is the browser's alone", () => {
++    const wrong = routes.flatMap((r) =>
++      valuesFrom(readFileSync(join(root, "app/api", r), "utf8"))
++        .filter((i) => isBrowserOnly(i.from))
++        .map((i) => `app/api/${r}: ${i.names.join(", ")} from ${i.from}`),
++    );
++    expect(wrong).toEqual([]);
++  });
++});
+diff --git a/lib/journal/entries.ts b/lib/journal/entries.ts
+index cf8498a65..5a30d1523 100644
+--- a/lib/journal/entries.ts
++++ b/lib/journal/entries.ts
+@@ -3,6 +3,8 @@
+ import { countJournalPageWritten } from "@/lib/analytics/featureCount";
+ import { useSyncExternalStore } from "react";
+ 
++import { MAX_BODY } from "./page";
++
+ /**
+  * The journal's own entries (1.7, the owner's note 23: "the journal feels
+  * thin and not made for phones").
+@@ -63,8 +65,7 @@ export type JournalDraft = {
+ export const JOURNAL_KEY = "purify:journal";
+ const DRAFT_KEY = "purify:journal.draft";
+ export const JOURNAL_EVENT = "purify:journal";
+-/** The longest entry, the same as the server's check. */
+-export const MAX_BODY = 20_000;
++export { MAX_BODY };
+ 
+ export function isJournalKind(v: unknown): v is JournalKind {
+   return v === "reflection" || v === "prayer" || v === "question";
+diff --git a/lib/journal/page.ts b/lib/journal/page.ts
+index b10b851d5..b6c59d407 100644
+--- a/lib/journal/page.ts
++++ b/lib/journal/page.ts
+@@ -59,6 +59,9 @@
+ 
+ import { isHighlightColor } from "@/lib/bible/highlightPalette";
+ 
++/** The longest entry, for the reader's page and for the server's check. Here and not in ./entries.ts, which is the browser's alone: a route that takes a number from a "use client" file gets no number, and refuses everything. */
++export const MAX_BODY = 20_000;
++
+ export type PageBlock =
+   /** The writer's words: one or more paragraphs, in one colour or none. */
+   | { type: "text"; text: string; color?: string }

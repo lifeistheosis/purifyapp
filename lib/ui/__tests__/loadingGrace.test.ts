@@ -111,7 +111,7 @@ describe("the wiring", () => {
     const bridge = read("components/nav/RouteTransition.tsx");
     const effect = bridge.slice(bridge.indexOf("useIsoLayoutEffect(() => {"), bridge.indexOf("}, [pathname]);"));
     expect(effect).not.toContain("data-route-loading");
-    expect(effect).toMatch(/if \(note === "traverse" \|\| !canMove\(\)\) return;\s*(\/\/[^\n]*\n\s*)*beginNav\(note\);/);
+    expect(effect).toMatch(/if \(note === "traverse" \|\| !canMove\(\)\) return;\s*(\/\/[^\n]*\n\s*)*beginNav\(moveOf\(note, pathname\)\);/);
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).toMatch(/::view-transition-group\(\.route-mark\),\s*::view-transition-old\(\.route-mark\),\s*::view-transition-new\(\.route-mark\) \{\s*animation-duration: 0s;\s*\}/);
   });

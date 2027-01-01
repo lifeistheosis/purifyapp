@@ -1,0 +1,5 @@
+// N3 in pictures: the page switch to Romans 1 stopped at each moment, side by side
+import { launch, reader, stills, TAG, FX, sleep } from "./lib.mjs"; import { withWeb } from "./web.mjs"; import { execFileSync } from "node:child_process"; const b = await launch(); const a = await reader(b, "/bible/", { wait: 2400, ...withWeb() }); const { page, t } = a;
+const go = await page.evaluate(() => { const e = document.querySelector('main a[href="/bible/romans/1/"]'); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await sleep(300);
+const f = await stills(a, async () => { await t.down(go.x, go.y); await sleep(60); await t.up(0); }, [0, 40, 80, 120, 160, 220, 300], `${TAG}-n3`); await sleep(900); await page.screenshot({ path: `${FX}/${TAG}-n3-end.png`, scale: "css" });
+execFileSync("montage", [...f.map((x) => x[1]), `${FX}/${TAG}-n3-end.png`, "-tile", "8x1", "-geometry", "260x+6+6", "-background", "#333", `${FX}/${TAG}-n3-strip.png`]); await b.close();

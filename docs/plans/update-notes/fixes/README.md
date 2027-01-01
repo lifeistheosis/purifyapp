@@ -1,0 +1,28 @@
+# The fixes: his notes mended for the pair Android 123 and iPhone 44
+
+Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that takes the fault away, and each has a test that fails on the code before it. Seen in the app's own export at his phone's size (434 by 964 at 2.8125, a status bar of 46, a gesture bar of 24), frame by frame, and in WebKit where the note is his iPhone's.
+
+| Note | The cause, in one sentence | The mend | The test | Not seen on a real phone |
+|---|---|---|---|---|
+| N6 | A picture that travels from page to page is cut to its own box, and a frame stands a fifth past the picture on every side, so the wreath was four corners of a square until it landed. | A face travels by a name of its own, `carried-face`, which nothing cuts. | `lib/ui/__tests__/routeMotion.test.ts` | The landing on his Android. |
+| N7 | A page's ground asked for the whole screen's height while it stands under a top bar and over the tab bar's room, so 42 pages that fitted scrolled over nothing: Profile by 129px, each part of Settings by 201. | In the apps a page's ground is as tall as what stands on it. | `lib/ui/__tests__/shortPagesHoldStill.test.ts` | The pull at the end of a short page (Android's own stretch). |
+| N20 | A browser lets a held link or picture be dragged, and the apps never told theirs not to: 78 of 139 things held on ten pages came off the page with the finger. | Nothing in the apps is dragged. A hold that does something on purpose (a verse, a prayer's words, Arrange) is the app's own, and is not touched. | `lib/ui/__tests__/nothingLifts.test.ts` | The same hold on his Android and on an iPhone. |
+| N3 | In a Bible that is downloaded each verse asked for the map of its number after it was drawn, so the numbers turned red, took their dots and pushed the lines a moment late; and the page rose 14px as it came. | The words and the map come as one, the book is read as the finger lands, and a chapter comes in where it will stand. | `lib/bible/__tests__/wordsAndMarksTogether.test.ts`, `lib/ui/__tests__/routeMotion.test.ts` | A cold start straight into a chapter, where the book is not read yet. |
+| N8 | The rope Up close is drawn from strips of a picture, and a strip that reaches a hair past the picture's own edge is drawn by the iPhone's engine as nothing at all (Android's trims it), so for about eight frames after a tap whole blocks of the rope were gone. | Each strip is cut to the picture before it is drawn. | `lib/prayers/__tests__/ropeGlide.test.ts` | His iPhone. Seen in the same engine on Linux: of the rope at rest, 58% was left at the worst frame before, 99% now (`walks/wkrope.mjs`, `frames/n8-before-after.webp`). |
+| N2 | While a chapter is read aloud its name comes up between the way back and the dots, and it stood in a row of 52px while they stand in one of 64 and 2px more. | The name stands in the same row: its middle is at 79.9 with theirs, where it was at 72. | `lib/ui/__tests__/topPlates.test.ts`, `lib/bible/__tests__/dockNamesWhole.test.ts` | His iPhone. Seen in English and Arabic (`walks/n2.mjs`, `frames/n2-before-after.webp`). |
+| N1 | An iPhone can leave the page moved after its keyboard goes, with a gap above what is pinned to the top: a fault of iOS 26 that Apple's developers report (forums 797097 and 800125). | When the keyboard has gone, the page is asked to stand where it is again: one pixel, and back. | `lib/ui/__tests__/keyboardFlag.test.ts` | **The gap itself.** It could not be brought about here: the bar stands at the top in every state tried, in both engines (`walks/n1.mjs`, `walks/wkbar.mjs`). The cause is read from the reports, not seen, so this one is only proved on his iPhone. |
+
+`frames/` has the pictures, `walks/` the scripts that took them.
+
+## Shown first, not in yet
+
+**N22, the bars.** Before, they waited for 84px of scroll and then left by themselves in 560 ms; going up they came back after 32px with a fifth of the way in one frame. Now they go with the finger: they set out after 12 to 15px down and 30 up, are there after about 75px more, take 410 to 430 ms under a slow thumb and 270 to 295 after a throw, the same both ways, and no frame moves them more than a tenth (`walks/bars.mjs`; the same with the processor slowed six times). A thumb that rolls back moves nothing, and a thumb that lets go half way is finished to the nearer end.
+
+- **One thing looks different:** the tab bar goes down off the screen whole. It used to fade where it stood, and under a finger held half way its five names lay see-through over the page's words.
+- The reader's pill (the chapter, Listen) still fades as it did. It was his pick, and it is the one thing that is see-through under a held finger.
+- `frames/n22-before-after-light.webp`: the same thumb, before over after, five stops down and four up. `frames/n22-john-arabic-rose.webp`: John 1, Arabic at 360 wide, the rose look.
+
+**N38, what floats.** The sheets come in 255 to 305 ms and go in 280 to 320, no frame more than a sixth: nothing to mend there. What cut was smaller: the player's bar, the Copy pill, a post's menu and its tray, the tools over chosen words, the readings' bar and a photo over the page each left in one frame. They go in 160 ms now, as a toast does, and the player's bar and a post's menu come with a short rise.
+
+- **The gap under the player's bar:** the tabs' own ground goes up behind the card to its middle, so no words show in it. Only behind the card: as the card draws in to its pill, it goes.
+- `frames/n38-gap-before-after.webp`, and `frames/n38-goes.webp`: the bar going, then a menu coming and going.

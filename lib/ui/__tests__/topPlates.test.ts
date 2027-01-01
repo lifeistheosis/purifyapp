@@ -178,4 +178,13 @@ describe("the round buttons at the top of a screen", () => {
     expect(pages.length).toBeGreaterThanOrEqual(4);
     for (const { f, cls } of pages) expect(cls.split(/\s+/), f).toContain("px-5");
   });
+
+  it("and the chapter's name between them stands on their line (2.1, N2: it stood 8px above the way back and the dots)", () => {
+    // The plates' row and the name's row are two fixed rows at the top of the screen, so they agree only while both say the same height and the same 2px.
+    const at = (file: string, rx: RegExp) => read(file).match(rx)![1].split(/\s+/).filter((c) => /^(h-|pt-|items-)/.test(c));
+    const plates = at("components/nav/MobileTopBar.tsx", /<div data-plates-row data-screen-edge="top" className="([^"]*)">/);
+    const name = at("components/bible/ReaderDock.tsx", /data-dock-title[\s\S]*?<div className="([^"]*)">/);
+    expect(plates).toEqual(["h-[var(--plates-row-h)]", "items-center", "pt-[2px]"]);
+    expect(name).toEqual(["h-[var(--plates-row-h)]", "items-center-safe", "pt-[2px]"]);
+  });
 });

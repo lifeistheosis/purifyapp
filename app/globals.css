@@ -439,6 +439,18 @@ html.is-native [data-journey] {
 html.is-native .safe-pb {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
 }
+/* A short page in the apps does not scroll (2.1, N7). A page's ground asks to be as tall as the screen, or as the screen
+   less the website's 72px bar, so that on the website it reaches the footer. In the apps it stands between the top bar
+   and the room .safe-pb leaves for the tab bar, so every page that fitted still scrolled by those two: 129px on Profile,
+   201 on each part of Settings and in the shop, over nothing. Here the frame's own ground is under every page, the same
+   colour, so a page's ground is as tall as what stands on it. One that is dark on every palette has to reach the tab
+   bar itself, and asks for just the room between the bars. */
+html.is-native main.safe-pb :is(.min-h-screen, .min-h-dvh, .min-h-\[calc\(100dvh-72px\)\]) {
+ min-height: 0;
+}
+html.is-native main.safe-pb .dark-island:is(.min-h-screen, .min-h-dvh, .min-h-\[calc\(100dvh-72px\)\]) {
+ min-height: calc(100dvh - var(--inset-top) - 3rem - var(--inset-bottom) - var(--tab-bar-h) - var(--now-playing-h) - var(--readings-flow-h));
+}
 html.is-native .safe-pb-reader {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px);
 }
@@ -11525,6 +11537,28 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
  opacity: 1;
 }
 
+/* A face is not cut (2.1, N6): the reader's picture from You into Profile and
+   back. Its frame stands a fifth past the picture on every side
+   (components/community/AvatarFrame.tsx), and cut to the picture's box, as
+   every travelling picture is, the wreath showed as four corners of a square
+   until it landed. A face is round and whole in its own picture at both ends,
+   so nothing has to cut it. By a name of its own, as a cover is, for the
+   iPhones that have no class. */
+::view-transition-group(carried-face) {
+ animation-duration: 320ms;
+ animation-timing-function: var(--ease-house);
+}
+::view-transition-old(carried-face),
+::view-transition-new(carried-face) {
+ animation-duration: 320ms;
+}
+::view-transition-old(carried-face):only-child {
+ animation: route-leave var(--duration-route-exit) var(--ease-house) both;
+}
+::view-transition-new(carried-face):only-child {
+ animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
+}
+
 /* What React is asked to picture on a route change: one transparent pixel
    (components/nav/RouteTransition.tsx). Its own picture takes no time, so
    that a change in which the page itself is not pictured (a page whose
@@ -13713,6 +13747,14 @@ html.is-native body {
  -webkit-user-select: none;
  user-select: none;
  -webkit-touch-callout: none;
+}
+/* And nothing is lifted out of the page (2.1, N20: "holding on a
+   section/button creates a floating link"). A link and a picture are things a
+   browser lets a finger pick up and carry to another app: held, the phone
+   drew the link's own words and address floating under the thumb. It is no
+   selection and no callout, so the two lines above did not reach it. */
+html.is-native :is(a, img) {
+ -webkit-user-drag: none;
 }
 html.is-native :is(input, textarea, select, [contenteditable]:not([contenteditable="false"])) {
  -webkit-user-select: text;

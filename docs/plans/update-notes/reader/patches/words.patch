@@ -1,0 +1,961 @@
+diff --git a/app/globals.css b/app/globals.css
+index 08ececb2c..c44af9285 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -4680,8 +4680,8 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
+    highlights"): a ghost of a highlight. The words wear a faint white wash,
+    line by line with a highlight's own rounded stroke, and a breath of light
+    at its edge; no box round the verse. A verse already highlighted keeps its
+-   colour and takes only the ghost's edge. Where a tapped word opens its
+-   Greek, the words wear a faint dotted line. Parchment's are its ink. */
++   colour and takes only the ghost's edge. In the verse's card a word that
++   opens its Greek wears a faint dotted line. Parchment's are its ink. */
+ .verse-ghost {
+  background-color: rgb(255 255 255 / 0.085);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 0 22px rgb(255 255 255 / 0.06);
+@@ -4689,7 +4689,7 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
+ .verse-ghost-edge {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 22px rgb(255 255 255 / 0.06);
+ }
+-.verse-ghost-words [data-word-idx] {
++.verse-ghost-words [data-word-opens] {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgb(255 255 255 / 0.24);
+@@ -4703,7 +4703,7 @@ html[data-reading-mode="parchment"] .verse-ghost:not(.dark-island *) {
+ html[data-reading-mode="parchment"] .verse-ghost-edge:not(.dark-island *) {
+  box-shadow: 0 0 0 1px rgb(43 35 23 / 0.3);
+ }
+-html[data-reading-mode="parchment"] .verse-ghost-words [data-word-idx]:not(.dark-island *) {
++html[data-reading-mode="parchment"] .verse-ghost-words [data-word-opens]:not(.dark-island *) {
+  text-decoration-color: rgb(43 35 23 / 0.3);
+ }
+ 
+diff --git a/components/bible/DownloadedChapter.tsx b/components/bible/DownloadedChapter.tsx
+index 94f4a0332..e963eef29 100644
+--- a/components/bible/DownloadedChapter.tsx
++++ b/components/bible/DownloadedChapter.tsx
+@@ -88,7 +88,8 @@ export function DownloadedChapter({
+   // The Greek beside the World English Bible (2.0, components/bible/WebVerse.tsx):
+   // the chapters on the page that have it, read once Interlinear is on.
+   const interlinear = useInterlinearDrawn();
+-  const withGreek = bible.id === "en-web" && interlinear ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
++  const haveGreek = bible.id === "en-web" ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
++  const withGreek = interlinear ? haveGreek : [];
+   const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
+   const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
+   // A double click's highlight, offered back for a moment, as the app's Bible offers it (components/bible/ChapterReader.tsx).
+@@ -189,6 +190,7 @@ export function DownloadedChapter({
+                     words={words}
+                     greek={!!greekHere}
+                     map={text.map}
++                    onWordStudy={haveGreek.includes(section.chapter) ? openStudy : undefined}
+                     fathers={fathers}
+                     onQuickHighlight={quick.offer}
+                   >
+@@ -216,7 +218,7 @@ export function DownloadedChapter({
+           </Fragment>
+         ))}
+       </div>
+-      {withGreek.length ? studySheet : null}
++      {haveGreek.length ? studySheet : null}
+       {fathersHere ? <CommentarySheetHost opener={sheet} book={book} bookName={bookName} chapter={chapter} commentary={notes} /> : null}
+       <UndoBar entry={quick.entry} onUndo={quick.undo} />
+     </article>
+diff --git a/components/bible/DownloadedVerse.tsx b/components/bible/DownloadedVerse.tsx
+index d74c046a0..4521b1541 100644
+--- a/components/bible/DownloadedVerse.tsx
++++ b/components/bible/DownloadedVerse.tsx
+@@ -11,7 +11,8 @@ import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
+ import { readWordMarks, toggleWordRange, useWordMarks, wordMarksKey } from "@/lib/bible/downloads/wordMarks";
+ import { colorById, HIGHLIGHT_COLORS, highlightLabelNow, lastHighlightColor, rememberHighlightColor } from "@/lib/bible/highlightColors";
+ import { highlightVars } from "@/lib/bible/highlightPalette";
+-import { isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
++import { answersPress, isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
++import { loadWebGreekVerse, webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
+ import { useBookmarks } from "@/lib/bookmarks";
+ import { cn } from "@/lib/cn";
+ import { textDir, type TextDirection } from "@/lib/i18n/textDir";
+@@ -24,12 +25,16 @@ import { softTick } from "@/lib/ui/softTick";
+ import type { UndoEntry } from "@/lib/ui/useUndo";
+ import { VerseContextMenu, type ContextMenuGroup } from "./VerseContextMenu";
+ import { VerseFocus, type StudyRow } from "./VerseFocus";
++import { WordPopover } from "./WordPopover";
+ 
+ /** As the app's verse waits (components/bible/VerseRow.tsx): a click opens the window after this long, unless a second click makes it a double click. */
+ const CLICK_OPEN_MS = 300;
+ /** As the app's verse: how far a press may move and still be a click; past it, it marks the words it crosses. */
+ const MOUSE_DRAG_PX = 4;
+ 
++/** The way from a verse's card to its Greek: which of its words open any, and to open one. */
++export type WordGreek = { opens: () => ReadonlySet<number>; open: (word: number) => boolean };
++
+ /** How the verse wears its marks: the whole verse's colour, and the words marked with theirs. */
+ export type VerseLook = { verseColor: string | null; words: ReadonlySet<number>; wordColor: string | null };
+ 
+@@ -88,6 +93,7 @@ export function DownloadedVerse({
+   children,
+   greek = false,
+   map,
++  onWordStudy,
+   fathers = null,
+   onQuickHighlight,
+ }: {
+@@ -101,11 +107,16 @@ export function DownloadedVerse({
+   verse: number | "";
+   words: string;
+   /** The verse as the page draws it, given how it wears its marks, the way its Greek is opened, and its Fathers' mark. */
+-  children: (look: VerseLook, greekOpenerRef: MutableRefObject<((word: number) => boolean) | null>, fathersMark: FathersMark | null) => ReactNode;
++  children: (look: VerseLook, greekOpenerRef: MutableRefObject<WordGreek | null>, fathersMark: FathersMark | null) => ReactNode;
+   /** The Greek stands beside it (the World English Bible): a word of the window's card opens its Greek. */
+   greek?: boolean;
+   /** The map of this Bible's verse numbers to the app's, which comes with the words (lib/bible/downloads/useShownBible.ts). */
+   map: CompareMap | null;
++  /**
++   * The chapter has its Greek, drawn beside it or not (the World English Bible): with Interlinear off the
++   * card reads its verse's as it rises (2.1, N60), and this opens every place a word stands.
++   */
++  onWordStudy?: (s: string, lemma?: string) => void;
+   /** The Fathers on the page's chapter, where this Bible carries them (the World English Bible). */
+   fathers?: FathersOnPage | null;
+   /** A double click's highlight, offered back for a moment (the chapter's Undo bar). */
+@@ -134,7 +145,26 @@ export function DownloadedVerse({
+   const [dragColor, setDragColor] = useState<string | null>(null);
+   const dragStartRef = useRef<number | null>(null);
+   const wordsRef = useRef<HTMLDivElement | null>(null);
+-  const greekOpenerRef = useRef<((word: number) => boolean) | null>(null);
++  const greekOpenerRef = useRef<WordGreek | null>(null);
++  // The words of the card that open their Greek: those wear the dotted line (2.1, N60).
++  const [opens, setOpens] = useState<ReadonlySet<number> | null>(null);
++  const [cardGreek, setCardGreek] = useState<Awaited<ReturnType<typeof loadWebGreekVerse>>>(null);
++  const [word, setWord] = useState<{ at: number; index: number; rect: DOMRect; english: string } | null>(null);
++  function openWindow() {
++    setOpen(true);
++    if (greek) return setOpens(greekOpenerRef.current?.opens() ?? null);
++    if (cardGreek || !onWordStudy || typeof verse !== "number") return;
++    void loadWebGreekVerse(book, chapter, verse).then((read) => {
++      setCardGreek(read);
++      setOpens(webWordsThatOpen(webWordsGreek(words, read?.greek)));
++    });
++  }
++  // A word of the card tapped with no Greek drawn beside the verse: its sheet rises over the card, as the app's own verse's does.
++  function openCardWord(idx: number, el: HTMLElement) {
++    const at = webWordsGreek(words, cardGreek?.greek)[idx];
++    if (at) setWord({ at: idx, index: at.greek, rect: el.getBoundingClientRect(), english: (el.textContent ?? "").replace(/[^\p{L}\p{N}'’-]/gu, "") });
++  }
++  const token = word ? cardGreek?.greek.tokens?.[word.index] : undefined;
+   const clickOpenRef = useRef<number | null>(null);
+   const pressTimerRef = useRef<number | null>(null);
+   const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
+@@ -271,7 +301,7 @@ export function DownloadedVerse({
+       if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
+       clickOpenRef.current = window.setTimeout(() => {
+         clickOpenRef.current = null;
+-        setOpen(true);
++        openWindow();
+       }, CLICK_OPEN_MS);
+     };
+     window.addEventListener("mousemove", onMove);
+@@ -313,7 +343,7 @@ export function DownloadedVerse({
+     pressTimerRef.current = window.setTimeout(() => {
+       pressTimerRef.current = null;
+       heldRef.current = true;
+-      setOpen(true);
++      openWindow();
+       try {
+         navigator.vibrate?.(15);
+       } catch {
+@@ -439,12 +469,14 @@ export function DownloadedVerse({
+ 
+   return (
+     <>
+-      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the verse's words: its window opens by keyboard from the chapter's own tools */}
++      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- the verse's words: its window opens by keyboard from the chapter's own tools */}
+       <div
+         ref={wordsRef}
+         data-downloaded-verse=""
+         data-own-press=""
+-        style={{ touchAction: "pan-y" }}
++        // As VerseRow's: with a click of its own, a finger on a word stays the word's (2.1).
++        onClick={answersPress}
++        style={{ touchAction: "pan-y", WebkitTapHighlightColor: "transparent" }}
+         className="cursor-pointer select-none"
+         onMouseDown={onMouseDown}
+         onDoubleClick={onDoubleClick}
+@@ -471,15 +503,38 @@ export function DownloadedVerse({
+           onWord={
+             greek
+               ? (idx) => {
++                  // A word with no Greek leaves the card as it is: it used to shut it and open nothing.
++                  if (!opens?.has(idx)) return;
+                   setOpen(false);
+-                  greekOpenerRef.current?.(idx);
++                  greekOpenerRef.current?.open(idx);
+                 }
+-              : undefined
++              : opens?.size
++                ? openCardWord
++                : undefined
+           }
++          opens={opens}
++          lit={word?.at ?? null}
+           study={study}
+           onClose={() => setOpen(false)}
+         />
+       ) : null}
++      {word && token ? (
++        <WordPopover
++          token={token}
++          entry={token.s ? (cardGreek?.strongs[token.s] ?? null) : null}
++          anchorRect={word.rect}
++          english={word.english}
++          onClose={() => setWord(null)}
++          onWordStudy={
++            token.s && onWordStudy
++              ? () => {
++                  setWord(null);
++                  onWordStudy(token.s!, cardGreek?.strongs[token.s!]?.l);
++                }
++              : undefined
++          }
++        />
++      ) : null}
+       {ctxAnchor ? <VerseContextMenu x={ctxAnchor.x} y={ctxAnchor.y} onClose={() => setCtxAnchor(null)} groups={menuGroups()} /> : null}
+     </>
+   );
+diff --git a/components/bible/VerseFocus.tsx b/components/bible/VerseFocus.tsx
+index e3fc15192..2946c3d6a 100644
+--- a/components/bible/VerseFocus.tsx
++++ b/components/bible/VerseFocus.tsx
+@@ -17,6 +17,7 @@ import { Share } from "@/components/ui/icons/Share";
+ import { Star } from "@/components/ui/icons/Star";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { highlightVars } from "@/lib/bible/highlightPalette";
++import { WORD_LIT } from "@/lib/bible/wordAlign";
+ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+ import { shareText } from "@/lib/share/shareImage";
+ import { textDir } from "@/lib/i18n/textDir";
+@@ -79,6 +80,8 @@ export function VerseFocus({
+   onCopy,
+   onNote,
+   onWord,
++  opens,
++  lit = null,
+   study,
+   onClose,
+ }: {
+@@ -100,6 +103,10 @@ export function VerseFocus({
+   onNote?: () => void;
+   /** A word of the card tapped, by its place in the verse: its Greek (where the chapter has it). */
+   onWord?: (idx: number, el: HTMLElement) => void;
++  /** The words that open their Greek (2.1): those wear the dotted line, and no others. Null until it is known. */
++  opens?: ReadonlySet<number> | null;
++  /** The word whose Greek is open: it stays lit while it is read, as on the page (build 102 note 8). */
++  lit?: number | null;
+   study: StudyRow[];
+   onClose: () => void;
+ }) {
+@@ -228,7 +235,7 @@ export function VerseFocus({
+               </p>
+               {/* A word tapped opens its Greek, as the page's words do (the owner's
+                   "tap the English word", 1.9); Study's Greek is the way there by
+-                  keyboard. The words wear the page's dotted line where they can. */}
++                  keyboard. A word that opens one wears the dotted line, and no other does. */}
+               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+               <p
+                 lang={textLang}
+@@ -255,7 +262,15 @@ export function VerseFocus({
+                     .map((w, i) => (
+                       <Fragment key={i}>
+                         {i ? " " : null}
+-                        <span data-word-idx={i}>{w}</span>
++                        <span
++                          data-word-idx={i}
++                          data-word-opens={onWord && opens?.has(i) ? "" : undefined}
++                          data-word-lit={i === lit ? "" : undefined}
++                          className={i === lit ? "-mx-[2px] rounded-[4px] px-[2px]" : undefined}
++                          style={i === lit ? WORD_LIT : undefined}
++                        >
++                          {w}
++                        </span>
+                       </Fragment>
+                     ))}
+                 </span>
+diff --git a/components/bible/VerseRow.tsx b/components/bible/VerseRow.tsx
+index d4913fd81..1b3929866 100644
+--- a/components/bible/VerseRow.tsx
++++ b/components/bible/VerseRow.tsx
+@@ -8,7 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
+ import type { Verse, Token } from "@/lib/bible/load";
+ import type { StrongsEntry } from "@/lib/bible/strongs";
+ import { loadInterlinear, loadStrongs, loadStrongsHebrew } from "@/lib/bible/chapterData";
+-import { englishOccurrences, greekFor, openWordHover, taggedIndex } from "@/lib/bible/wordAlign";
++import { englishOccurrences, greekOf, openWordHover, taggedIndex, wordsThatOpen } from "@/lib/bible/wordAlign";
+ import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
+ import type { UndoEntry } from "@/lib/ui/useUndo";
+ import {
+@@ -43,6 +43,7 @@ import { cn } from "@/lib/cn";
+ import { plusFeaturesNow, usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
+ import { keepText, verseKey } from "@/lib/remember/schedule";
+ import {
++ answersPress,
+  LONG_PRESS_MS,
+  SCROLL_SLOP_PX,
+  TOUCH_ECHO_MS,
+@@ -291,7 +292,7 @@ export function VerseRow({
+  strongs: Record<string, StrongsEntry>;
+  } | null>(null);
+  /** The English word the card was opened from, for its line over the Greek. */
+- const [askedWord, setAskedWord] = useState<string | null>(null);
++ const [askedWord, setAskedWord] = useState<{ at: number; says: string } | null>(null);
+  const greekTokens = originalTokens ?? lazyGreek?.tokens;
+  const strongsMap = strongs ?? lazyGreek?.strongs;
+  function openPopover(idx: number, el: HTMLElement) {
+@@ -328,9 +329,9 @@ export function VerseRow({
+  setLazyGreek({ tokens, strongs: all ?? {} });
+  }
+  const k = taggedIndex(words, tags, idx);
+- const g = k === null ? null : greekFor(tags, tokens, k);
++ const g = k === null ? null : greekOf(tags, tokens, k);
+  if (g === null) return;
+- setAskedWord(words[idx].replace(/[^\p{L}\p{N}'’-]/gu, ""));
++ setAskedWord({ at: idx, says: words[idx].replace(/[^\p{L}\p{N}'’-]/gu, "") });
+  openPopover(g, el);
+  }
+ 
+@@ -434,6 +435,19 @@ export function VerseRow({
+  // does). The v3.7 invariant survives for a single tap, which writes
+  // nothing; a double tap is the one tap that does (1.8, quickHighlight).
+  const [showTools, setShowTools] = useState(false);
++ // The words of the verse's card that open their Greek, read as the card rises:
++ // those wear the dotted line, and a word that opens nothing does not (2.1, N60).
++ const [opens, setOpens] = useState<ReadonlySet<number> | null>(null);
++ useEffect(() => {
++ if (!showTools || !greekAvailable) return;
++ let here = true;
++ void loadInterlinear(book, chapter).then((lines) => {
++ if (here) setOpens(wordsThatOpen(tokenize(verse.text), lines?.english[verse.n], lines?.tokens[verse.n]));
++ });
++ return () => {
++ here = false;
++ };
++ }, [showTools, greekAvailable, book, chapter, verse.n, verse.text]);
+  // Compare's sheet (1.9), mounted only while open: no verse loads anything until asked.
+  const [compareOpen, setCompareOpen] = useState(false);
+  const pressTimerRef = useRef<number | null>(null);
+@@ -784,7 +798,7 @@ export function VerseRow({
+   * keyboard-only-user gap.
+   */}
+  {/* The verse is the app's English, left to right under Arabic and Urdu (build 90 note 4); its commentary mark is named in the reader's words. */}
+- {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
++ {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
+  <p
+  lang="en"
+  dir="ltr"
+@@ -799,7 +813,12 @@ export function VerseRow({
+  ref={wordsRef}
+  // The app-wide hold-to-copy stands aside here: a verse has its own pill.
+  data-own-press=""
+- style={{ touchAction: "pan-y" }}
++ // A press Chrome knows the words answer (2.1): without it a finger on a word was
++ // handed to the nearest button within its reach, the next verse's number, and the
++ // wrong verse opened (one touch in ten). The tap itself is the handlers' below; the
++ // flash a phone gives a thing with a click stays off.
++ onClick={answersPress}
++ style={{ touchAction: "pan-y", WebkitTapHighlightColor: "transparent" }}
+  onMouseDown={onWordsMouseDown}
+  onTouchStart={onWordsTouchStart}
+  onTouchMove={onWordsTouchMove}
+@@ -881,15 +900,14 @@ export function VerseRow({
+  {/* Selected (1.9, the verse strip): a ghost of a highlight, the same
+    stroke line by line in a faint white, so the verse reads chosen, not
+    yet marked; a verse already highlighted keeps its colour with the
+-   ghost's edge. Where its words open their Greek, they wear a faint
+-   dotted line (.verse-ghost-words). */}
++   ghost's edge. The words that open their Greek wear their dotted line in
++   the card (VerseFocus). */}
+  <span
+  className={cn(
+  (ann.highlighted || showTools) &&
+  "box-decoration-clone rounded-[4px] px-[3px] -mx-[3px] py-[0.1em] motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200",
+  ann.highlighted && "bg-[var(--hl-verse)]",
+  showTools && (ann.highlighted ? "verse-ghost-edge" : "verse-ghost"),
+- showTools && greekAvailable && "verse-ghost-words",
+  )}
+  >
+  {hasEnglishTokens
+@@ -1137,7 +1155,7 @@ export function VerseRow({
+  })()
+  }
+  anchorRect={anchorRect}
+- english={askedWord ?? undefined}
++ english={askedWord?.says}
+  onClose={closePopover}
+  onWordStudy={
+  onWordStudy && greekTokens[popoverIdx].s
+@@ -1308,6 +1326,8 @@ export function VerseRow({
+  openNote();
+  }}
+  onWord={greekAvailable ? (idx, el) => void openEnglishWord(idx, el) : undefined}
++ opens={opens}
++ lit={askedWord?.at ?? null}
+  study={studyRows()}
+  onClose={() => setShowTools(false)}
+  />
+diff --git a/components/bible/WebVerse.tsx b/components/bible/WebVerse.tsx
+index 92a892a74..26436f6d6 100644
+--- a/components/bible/WebVerse.tsx
++++ b/components/bible/WebVerse.tsx
+@@ -20,9 +20,10 @@ import type { Token } from "@/lib/bible/load";
+ import type { StrongsEntry } from "@/lib/bible/strongs";
+ import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
+ import { highlightVars } from "@/lib/bible/highlightPalette";
+-import { englishOccurrences, greekFor, openWordHover, type WordHover } from "@/lib/bible/wordAlign";
++import { webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
++import { englishOccurrences, greekFor, openWordHover, WORD_LIT, type WordHover } from "@/lib/bible/wordAlign";
+ 
+-import { MarkedWords, VerseLabel, type FathersMark, type VerseLook } from "./DownloadedVerse";
++import { MarkedWords, VerseLabel, type FathersMark, type VerseLook, type WordGreek } from "./DownloadedVerse";
+ import { GreekLine } from "./GreekLine";
+ import { WordPopover } from "./WordPopover";
+ 
+@@ -130,8 +131,6 @@ function webGreekReady(slug: string, wantedChapters: readonly number[]): { page:
+   return { page: webGreekPage(file, wanted, new Map(appChapters.map((c, i) => [c, lines[i]] as const)), strongs) };
+ }
+ 
+-const MATCHED = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
+-
+ /** One WEB verse: its words, and the Greek beside them where it has any. */
+ export function WebVerse({
+   label,
+@@ -154,7 +153,7 @@ export function WebVerse({
+   /** A tap on a linked word opens its Greek. Off where the verse's tools take the tap (2.0): the window's card opens it instead. */
+   wordsOpenGreek?: boolean;
+   /** Filled with the way to open the Greek of the verse's nth word, for the window's card (2.0). */
+-  greekOpenerRef?: MutableRefObject<((word: number) => boolean) | null>;
++  greekOpenerRef?: MutableRefObject<WordGreek | null>;
+   /** The Fathers' mark on the verse's number, where they comment on the app's verse it stands for (2.0). */
+   mark?: FathersMark | null;
+ }) {
+@@ -172,20 +171,21 @@ export function WebVerse({
+   const linked = openWordHover(tokens, open?.index) ?? hover;
+   const matched = (k: number) => !!linked && !!tags?.[k]?.s && tags[k].s === linked.s && occurrences[k] === linked.occ;
+ 
+-  // The window's card opens a word's Greek here, at the word on the page (2.0): the
+-  // card's nth word is the verse's nth part that has a word (a quote before the
+-  // first word is a part of its own). Kept current on every draw.
++  // The window's card opens a word's Greek here, at the word on the page (2.0), by the
++  // card's own count of the words (lib/bible/webGreekWords.ts). Kept current on every draw.
+   const wordsRef = useRef<HTMLParagraphElement | null>(null);
+   useEffect(() => {
+     if (!greekOpenerRef) return;
+-    greekOpenerRef.current = (word: number) => {
+-      const k = parts.map((p, i) => (p.word ? i : -1)).filter((i) => i >= 0)[word];
+-      if (k === undefined || !tags || !tokens || !tags[k]?.s) return false;
+-      const el = wordsRef.current?.querySelector<HTMLElement>(`[data-web-word="${k}"]`);
+-      const g = el ? greekFor(tags, tokens, k) : null;
+-      if (!el || g === null) return false;
+-      setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+-      return true;
++    const list = () => webWordsGreek(words, hasGreek ? greek : undefined);
++    greekOpenerRef.current = {
++      opens: () => webWordsThatOpen(list()),
++      open: (word) => {
++        const w = list()[word];
++        const el = w ? wordsRef.current?.querySelector<HTMLElement>(`[data-web-word="${w.part}"]`) : null;
++        if (!w || !el) return false;
++        setOpen({ index: w.greek, rect: el.getBoundingClientRect(), english: parts[w.part].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
++        return true;
++      },
+     };
+     return () => {
+       greekOpenerRef.current = null;
+@@ -260,7 +260,7 @@ export function WebVerse({
+                       data-word-idx={wordAt[k]}
+                       {...markAttrs}
+                       className="cursor-pointer rounded-[3px] transition-colors duration-100"
+-                      style={lit ? MATCHED : mark ? tint : undefined}
++                      style={lit ? WORD_LIT : mark ? tint : undefined}
+                       onMouseEnter={() => setHover({ s: tags[k].s!, occ: occurrences[k] })}
+                       onMouseLeave={() => setHover(null)}
+                     >
+@@ -274,7 +274,7 @@ export function WebVerse({
+                   {p.after ? (
+                     <span
+                       {...(markBridge && look?.wordColor ? { "data-hl-color": look.wordColor } : {})}
+-                      style={bridge ? { backgroundColor: MATCHED.backgroundColor } : markBridge ? tint : undefined}
++                      style={bridge ? { backgroundColor: WORD_LIT.backgroundColor } : markBridge ? tint : undefined}
+                     >
+                       {p.after}
+                     </span>
+diff --git a/lib/bible/__tests__/downloadedVerseTools.test.ts b/lib/bible/__tests__/downloadedVerseTools.test.ts
+index de384ce6e..ede695d30 100644
+--- a/lib/bible/__tests__/downloadedVerseTools.test.ts
++++ b/lib/bible/__tests__/downloadedVerseTools.test.ts
+@@ -74,10 +74,10 @@ describe("the gestures, one for one with the app's verse", () => {
+   });
+ 
+   it("opens the window on a click, highlights on a double click or a double tap with Undo, opens it on a hold, and marks the words a press crosses", () => {
+-    expect(verse).toMatch(/clickOpenRef\.current = window\.setTimeout\(\(\) => \{\s*clickOpenRef\.current = null;\s*setOpen\(true\);\s*\}, CLICK_OPEN_MS\);/);
++    expect(verse).toMatch(/clickOpenRef\.current = window\.setTimeout\(\(\) => \{\s*clickOpenRef\.current = null;\s*openWindow\(\);\s*\}, CLICK_OPEN_MS\);/);
+     expect(verse).toMatch(/function onDoubleClick[\s\S]*?quickHighlight\(\);/);
+     expect(verse).toMatch(/if \(isSecondTap\(lastTapRef\.current, here\)\) \{\s*lastTapRef\.current = null;\s*e\?\.preventDefault\(\);\s*quickHighlight\(\);/);
+-    expect(verse).toMatch(/pressTimerRef\.current = window\.setTimeout\(\(\) => \{[\s\S]*?setOpen\(true\);[\s\S]*?\}, LONG_PRESS_MS\);/);
++    expect(verse).toMatch(/pressTimerRef\.current = window\.setTimeout\(\(\) => \{[\s\S]*?openWindow\(\);[\s\S]*?\}, LONG_PRESS_MS\);/);
+     expect(verse).toMatch(/if \(Math\.hypot\(m\.clientX - from\.x, m\.clientY - from\.y\) > MOUSE_DRAG_PX \|\| \(there !== null && there !== idx\)\) \{\s*dragged = true;\s*startDrag\(idx\);/);
+     expect(verse).toContain('label: t(removing ? "bible.highlightRemoved" : "bible.highlightAdded"),');
+     expect(read("components/bible/DownloadedChapter.tsx")).toContain("<UndoBar entry={quick.entry} onUndo={quick.undo} />");
+diff --git a/lib/bible/__tests__/webGreekWords.test.ts b/lib/bible/__tests__/webGreekWords.test.ts
+new file mode 100644
+index 000000000..cfd5a1e0b
+--- /dev/null
++++ b/lib/bible/__tests__/webGreekWords.test.ts
+@@ -0,0 +1,84 @@
++// A word of a World English verse's card opens its Greek with Interlinear off too, and its own Greek where
++// the verse has a dash between two words (2.1, his N60: "tap a word to see its meaning, plus the Greek").
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import type { Token } from "@/lib/bible/load";
++import type { WebGreekBook } from "@/lib/bible/webGreek";
++import { webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
++
++const ROOT = path.resolve(__dirname, "../../..");
++const json = <T>(p: string) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8")) as T;
++const code = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
++
++/** Every verse of a World English chapter as its card holds it: its words, and the Greek they can open. */
++function chapter(book: string, n: number) {
++  const places = json<WebGreekBook>(`data/bible/web-greek/${book}.json`).chapters[String(n)];
++  const greekOf = new Map<number, Map<number, Token[]>>();
++  const greek = (c: number, v: number) => {
++    if (!greekOf.has(c)) greekOf.set(c, new Map(json<{ verses: { n: number; tokens?: Token[] }[] }>(`data/bible/original/${book}/${c}.json`).verses.map((x) => [x.n, x.tokens ?? []])));
++    return greekOf.get(c)!.get(v);
++  };
++  return json<{ chapters: [number | string, string][][] }>(`public/bibles/en-web/${book}.json`).chapters[n - 1].map(([label, words]) => {
++    const run = places.at.find(([a, b]) => Number(label) >= a && Number(label) <= b)!;
++    return { label, words, greek: { tokens: greek(run[2], run[3] + (Number(label) - run[0])), links: places.links?.[String(label)] } };
++  });
++}
++/** A card's words, each with the Greek it opens. */
++const card = (v: ReturnType<typeof chapter>[number]) => {
++  const list = webWordsGreek(v.words, v.greek);
++  return v.words.trim().split(/\s+/).map((w, i) => [w, list[i] ? v.greek.tokens![list[i]!.greek].w.normalize("NFC") : null] as const);
++};
++
++describe("a word of the World English card", () => {
++  it("opens the Greek it is linked to, and a small word opens none", () => {
++    const words = card(chapter("john", 1).find((v) => v.label === 14)!);
++    expect(words.find(([w]) => w === "flesh")).toEqual(["flesh", "σάρξ".normalize("NFC")]);
++    expect(words.find(([w]) => w === "truth.")).toEqual(["truth.", "ἀληθείας".normalize("NFC")]);
++    expect(words[0]).toEqual(["The", null]);
++  });
++
++  it("is counted as the card counts it: one for each run between two spaces, a dash or no", () => {
++    let dashes = 0;
++    let all = 0;
++    let open = 0;
++    for (const book of ["matthew", "mark", "luke", "john", "romans"]) {
++      const chapters = json<WebGreekBook>(`data/bible/web-greek/${book}.json`).chapters;
++      for (const n of Object.keys(chapters))
++        for (const v of chapter(book, Number(n))) {
++          const list = webWordsGreek(v.words, v.greek);
++          expect(list.length, `${book} ${n}:${v.label}`).toBe(v.words.trim().split(/\s+/).length);
++          all += list.length;
++          open += webWordsThatOpen(list).size;
++          if (/[^\s]—[^\s]/.test(v.words)) dashes++;
++        }
++    }
++    expect(dashes).toBeGreaterThan(10);
++    expect(open / all).toBeGreaterThan(0.25);
++  });
++
++  it("opens its own Greek after a dash, and not its neighbour's", () => {
++    // "... authority on earth to forgive sins—” (then he said to the paralytic), “Get up ..." (Matthew 9:6)
++    const words = card(chapter("matthew", 9).find((v) => v.label === 6)!);
++    const opens = (w: string) => words.find(([x]) => x.replace(/[^\p{L}]/gu, "") === w)?.[1];
++    expect([opens("said"), opens("go"), opens("house")]).toEqual(["λέγει", "ὕπαγε", "οἶκον"].map((w) => w.normalize("NFC")));
++  });
++
++  it("finds it with Interlinear off: the chapter says it has its Greek, and the card reads its verse's as it rises", () => {
++    const page = code("components/bible/DownloadedChapter.tsx");
++    expect(page).toContain("onWordStudy={haveGreek.includes(section.chapter) ? openStudy : undefined}");
++    expect(page).toContain("{haveGreek.length ? studySheet : null}");
++    const verse = code("components/bible/DownloadedVerse.tsx");
++    expect(verse).toMatch(/function openWindow\(\)[\s\S]*?loadWebGreekVerse\(book, chapter, verse\)/);
++    expect(verse).toMatch(/: opens\?\.size\s*\? openCardWord\s*: undefined/);
++  });
++
++  it("stays lit in the card while its Greek is open, in both Bibles (build 102 note 8)", () => {
++    const card = code("components/bible/VerseFocus.tsx");
++    expect(card).toContain("style={i === lit ? WORD_LIT : undefined}");
++    expect(code("components/bible/VerseRow.tsx")).toContain("lit={askedWord?.at ?? null}");
++    expect(code("components/bible/DownloadedVerse.tsx")).toContain("lit={word?.at ?? null}");
++  });
++});
+diff --git a/lib/bible/__tests__/wordForms.test.ts b/lib/bible/__tests__/wordForms.test.ts
+new file mode 100644
+index 000000000..b45de265c
+--- /dev/null
++++ b/lib/bible/__tests__/wordForms.test.ts
+@@ -0,0 +1,110 @@
++// A tapped word opens its Greek, and only a word that opens one says so (2.1, his N60: "tap a word to
++// see its meaning, plus the Greek"). Before it, 15.7% of the New Testament's words opened nothing, and
++// every word of the card was underlined as if it did. And a finger on a word stays that verse's own.
++//
++// vitest runs in node with no DOM here, so the screens are read as source, as the house's other guards do.
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { unpackInterlinear } from "@/lib/bible/interlinearPack";
++import { greekOf, taggedIndex, wordsThatOpen, type GreekToken, type Tagged } from "@/lib/bible/wordAlign";
++import { formNumber } from "@/lib/bible/wordForms";
++
++const ROOT = path.resolve(__dirname, "../../..");
++const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
++const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
++type Verse = { n: number; text: string; tokens?: (Tagged & GreekToken)[] };
++const verses = (p: string): Verse[] => JSON.parse(read(p)).verses;
++
++/** A verse as the card holds it: its words, their numbers and the Greek. */
++function verse(book: string, chapter: number, n: number) {
++  const at = (dir: string) => verses(`data/bible/${dir}${book}/${chapter}.json`).find((v) => v.n === n)!;
++  const words = at("").text.trim().split(/\s+/);
++  return { words, tags: at("english-tagged/").tokens ?? [], greek: at("original/").tokens ?? [] };
++}
++/** The Greek a word opens, by the word itself and which of its like it is. */
++function opens(v: ReturnType<typeof verse>, word: string, nth = 0): string | null {
++  const i = v.words.flatMap((w, k) => (w.replace(/[^\p{L}]/gu, "").toLowerCase() === word ? [k] : []))[nth];
++  const k = taggedIndex(v.words, v.tags, i);
++  const g = k === null ? null : greekOf(v.tags, v.greek, k);
++  return g === null ? null : v.greek[g].w.normalize("NFC");
++}
++
++describe("a word by the number of its form", () => {
++  it("John 1:1: each was opens its own ἦν", () => {
++    const v = verse("john", 1, 1);
++    expect([opens(v, "was"), opens(v, "was", 2)]).toEqual(["ἦν", "ἦν"]);
++  });
++
++  it("Matthew 5:11: are, you and say open ἐστε, ὑμᾶς and εἴπωσιν", () => {
++    const v = verse("matthew", 5, 11);
++    expect(["are", "you", "say"].map((w) => opens(v, w))).toEqual(["ἐστε", "ὑμᾶς", "εἴπωσιν"].map((w) => w.normalize("NFC")));
++  });
++
++  it("John 6:26: I say opens λέγω, and not the εἶπεν before it", () => {
++    expect(opens(verse("john", 6, 26), "say")).toBe("λέγω".normalize("NFC"));
++  });
++
++  it("gives a form its own number, and a word with none the dictionary's", () => {
++    expect(formNumber({ w: "ἡμῶν", s: "1473", p: "P-1GP" })).toBe("2257");
++    expect(formNumber({ w: "ἐγώ", s: "1473", p: "P-1NS" })).toBe("1473");
++    expect(formNumber({ w: "ἦσαν", s: "1510", p: "V-IAI-3P" })).toBe("2258");
++    expect(formNumber({ w: "Λόγος", s: "3056", p: "N-NSM" })).toBe("3056");
++    expect(formNumber({ w: "οὐ", s: "3756", p: "PRT-N" }, { s: "3361" })).toBe("3364");
++    expect(formNumber({ w: "." })).toBeUndefined();
++  });
++
++  it("leaves the Old Testament as it was: its English is numbered from the Greek beside it", () => {
++    const tags = [{ w: "my", s: "1473" }];
++    const greek = [{ w: "μου", s: "1473" }, { w: "ἐγὼ", s: "1473" }];
++    expect(greekOf(tags, greek, 0)).toBe(0);
++  });
++
++  it("opens more than nine in ten of the New Testament's words", () => {
++    const nt = (JSON.parse(read("data/bible/books.json")) as { slug: string; testament: string; chapters: number }[]).filter((b) => b.testament === "NT");
++    let all = 0;
++    let open = 0;
++    for (const b of nt)
++      for (let c = 1; c <= b.chapters; c++) {
++        const english = new Map(verses(`data/bible/english-tagged/${b.slug}/${c}.json`).map((v) => [v.n, v.tokens]));
++        const greek = new Map(verses(`data/bible/original/${b.slug}/${c}.json`).map((v) => [v.n, v.tokens]));
++        for (const v of verses(`data/bible/${b.slug}/${c}.json`)) {
++          if (!english.get(v.n)?.length || !greek.get(v.n)?.length) continue;
++          const words = v.text.trim().split(/\s+/);
++          all += words.length;
++          open += wordsThatOpen(words, english.get(v.n), greek.get(v.n)).size;
++        }
++      }
++    expect(all).toBeGreaterThan(175_000);
++    expect(open / all).toBeGreaterThan(0.91);
++  });
++
++  it("keeps a verse with no Greek quiet", () => {
++    expect(wordsThatOpen(["In"], undefined, undefined).size).toBe(0);
++    expect(wordsThatOpen(["In"], unpackInterlinear({}).english[1], []).size).toBe(0);
++  });
++});
++
++describe("the verse's card", () => {
++  const FOCUS = code("components/bible/VerseFocus.tsx");
++  it("underlines only the words that open their Greek", () => {
++    expect(FOCUS).toContain('data-word-opens={onWord && opens?.has(i) ? "" : undefined}');
++    const css = read("app/globals.css");
++    expect(css).toContain(".verse-ghost-words [data-word-opens] {");
++    expect(css).not.toContain(".verse-ghost-words [data-word-idx]");
++    for (const f of ["components/bible/VerseRow.tsx", "components/bible/DownloadedVerse.tsx"]) expect(code(f), f).toContain("opens={opens}");
++  });
++
++  // Chrome hands a touch to the nearest thing with a click within the finger's reach: a verse with no
++  // click of its own lost one touch in ten to the next verse's number (docs/plans/update-notes/reader/proof).
++  it("rises from the verse under the finger: a verse's words have a click of their own, and no flash", () => {
++    for (const f of ["components/bible/VerseRow.tsx", "components/bible/DownloadedVerse.tsx"]) {
++      const row = code(f);
++      const words = row.slice(row.indexOf('data-own-press=""'), row.indexOf("onTouchStart={"));
++      expect(words, f).toContain("onClick={answersPress}");
++      expect(words, f).toContain('WebkitTapHighlightColor: "transparent"');
++    }
++  });
++});
+diff --git a/lib/bible/verseGesture.ts b/lib/bible/verseGesture.ts
+index 0e0e3be33..53d9c9173 100644
+--- a/lib/bible/verseGesture.ts
++++ b/lib/bible/verseGesture.ts
+@@ -74,3 +74,10 @@ export function isTouchContextMenu(pointerType: string | undefined, msSinceTouch
+   if (pointerType === "mouse") return false;
+   return msSinceTouch < TOUCH_ECHO_MS;
+ }
++
++/**
++ * A verse's words have a click of their own, and it does nothing (2.1). Chrome hands a finger on a thing with no
++ * click to the nearest button within its reach, which on a verse's words is a verse's number beside or under
++ * them: the wrong verse opened, one touch in ten (docs/plans/update-notes/reader/README.md).
++ */
++export const answersPress = () => {};
+diff --git a/lib/bible/webGreekWords.ts b/lib/bible/webGreekWords.ts
+new file mode 100644
+index 000000000..1880d797b
+--- /dev/null
++++ b/lib/bible/webGreekWords.ts
+@@ -0,0 +1,54 @@
++/**
++ * The Greek behind the words of a World English verse's card (2.1, his N60: "tap a word to see its
++ * meaning, plus the Greek"). With Interlinear on, the page draws the Greek beside the verse and the card
++ * asks it there (components/bible/WebVerse.tsx). With it off, the page has no Greek: the card reads its
++ * own verse's as it rises, as the app's own English does (components/bible/VerseRow.tsx).
++ */
++import type { WebGreekVerse } from "@/components/bible/WebVerse";
++
++import { loadInterlinear, loadStrongs, loadWebGreek } from "./chapterData";
++import type { StrongsEntry } from "./strongs";
++import { webWordParts } from "./webGreek";
++import { greekFor } from "./wordAlign";
++
++/** A word of the card that opens its Greek: the part of the verse it is, and its place in the Greek. */
++export type WebWordGreek = { part: number; greek: number };
++
++/**
++ * What each word of the card opens, or null. The card splits its words at the spaces alone, and the page
++ * at a dash between two words too ("sins”—he said"), so a word of the card can be two parts: it opens the
++ * Greek of the first of them that has any, and the words after it keep their own.
++ */
++export function webWordsGreek(words: string, greek: Pick<WebGreekVerse, "tokens" | "links"> | undefined): (WebWordGreek | null)[] {
++  const parts = webWordParts(words);
++  const { tokens, links } = greek ?? {};
++  const tags = tokens?.length && links?.length === parts.length ? parts.map((p, k) => ({ w: p.word, s: links[k] ? String(links[k]) : undefined })) : null;
++  const out: (WebWordGreek | null)[] = [];
++  let joined = false;
++  parts.forEach((p, k) => {
++    if (!p.word) return;
++    if (!joined) out.push(null);
++    const g = tags?.[k].s ? greekFor(tags, tokens!, k) : null;
++    if (g !== null) out[out.length - 1] ??= { part: k, greek: g };
++    joined = p.after === "";
++  });
++  return out;
++}
++
++/** The places in the card of the words that open their Greek: the ones it underlines. */
++export const webWordsThatOpen = (words: readonly (WebWordGreek | null)[]): ReadonlySet<number> => new Set(words.flatMap((w, i) => (w ? [i] : [])));
++
++/** One verse's Greek and the lexicon, or null where its chapter has none beside it. */
++export async function loadWebGreekVerse(
++  book: string,
++  chapter: number,
++  verse: number,
++): Promise<{ greek: Pick<WebGreekVerse, "tokens" | "links">; strongs: Record<string, StrongsEntry> } | null> {
++  const places = (await loadWebGreek(book))?.chapters[String(chapter)];
++  const run = places?.at.find(([first, last]) => verse >= first && verse <= last);
++  const links = places?.links?.[String(verse)];
++  if (!run || !links) return null;
++  const [first, , appChapter, appFirst] = run;
++  const [lines, strongs] = await Promise.all([loadInterlinear(book, appChapter), loadStrongs()]);
++  return { greek: { tokens: lines?.tokens[appFirst + (verse - first)], links }, strongs: strongs ?? {} };
++}
+diff --git a/lib/bible/wordAlign.ts b/lib/bible/wordAlign.ts
+index 81434bd36..b8577f4f8 100644
+--- a/lib/bible/wordAlign.ts
++++ b/lib/bible/wordAlign.ts
+@@ -15,8 +15,13 @@
+  * Nth occurrence in the English is the Nth Greek word with that number.
+  */
+ 
++import { formNumber } from "./wordForms";
++
+ export type Tagged = { w: string; s?: string | null };
+ 
++/** A word of the Greek, with its parse where the text has one. */
++export type GreekToken = Tagged & { p?: string };
++
+ const norm = (w: string) => w.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+ 
+ /** The tagged word the reader's word `idx` (of the verse's words) is, or null. */
+@@ -57,6 +62,33 @@ export function greekFor(tags: readonly Tagged[], greek: readonly Tagged[], k: n
+   return last;
+ }
+ 
++/**
++ * The Greek word a tapped English word opens, or null: by the number of its
++ * form first (lib/bible/wordForms.ts), so "was" opens ἦν and the "said" of
++ * "answered and said, saying" opens εἶπεν and not λέγων; then by the
++ * dictionary's number, as greekFor has always found it. The New Testament
++ * only, whose Greek is parsed: the Old Testament's English was numbered from
++ * the Greek beside it (scripts/tag-septuagint-english.mjs), so there "my" and
++ * μου both carry the dictionary's number already.
++ */
++export function greekOf(tags: readonly Tagged[], greek: readonly GreekToken[], k: number): number | null {
++  if (!tags[k]?.s) return null;
++  if (!greek.some((g) => g.p)) return greekFor(tags, greek, k);
++  const forms = greek.map((g, i) => ({ w: g.w, s: formNumber({ w: g.w, s: g.s ?? undefined, p: g.p }, { s: greek[i + 1]?.s ?? undefined }) }));
++  return greekFor(tags, forms, k) ?? greekFor(tags, greek, k);
++}
++
++/** Which of the verse's words open their Greek, by their place: the ones the verse's card underlines. */
++export function wordsThatOpen(words: readonly string[], tags: readonly Tagged[] | undefined, greek: readonly GreekToken[] | undefined): ReadonlySet<number> {
++  const open = new Set<number>();
++  if (!tags?.length || !greek?.length) return open;
++  words.forEach((_, i) => {
++    const k = taggedIndex(words, tags, i);
++    if (k !== null && greekOf(tags, greek, k) !== null) open.add(i);
++  });
++  return open;
++}
++
+ /** The word a reader is pointing at, by its number and which occurrence of it: the pair it lights. */
+ export type WordHover = { s: string; occ: number } | null;
+ 
+@@ -73,6 +105,9 @@ export function openWordHover(tokens: readonly Tagged[] | undefined, index: numb
+   return { s, occ: greekOccurrences(tokens)[index] ?? 0 };
+ }
+ 
++/** How a word wears it that its Greek is open, on the page and in the verse's card. */
++export const WORD_LIT = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
++
+ /** Which occurrence of its number each Greek word is in its verse; -1 for a word with no number. */
+ export function greekOccurrences(tokens: readonly Tagged[]): number[] {
+   const counts = new Map<string, number>();
+diff --git a/lib/bible/wordForms.ts b/lib/bible/wordForms.ts
+new file mode 100644
+index 000000000..e530b21c8
+--- /dev/null
++++ b/lib/bible/wordForms.ts
+@@ -0,0 +1,93 @@
++/**
++ * The number Strong's gave a Greek word's form (2.1, his N60: "tap a word to
++ * see its meaning, plus the Greek").
++ *
++ * The Greek beside a verse is numbered by the dictionary's word: ἦν, ἐστίν and
++ * ἔσται are all 1510, "I am". Strong's gave many such forms a number of their
++ * own (ἦν is 2258, "was"), and the English beside the Greek carries those. So
++ * "was", "said", "you", "my" and "this" found no Greek with their number, and
++ * 19,952 of the New Testament's words opened nothing when tapped.
++ *
++ * Read out of the app's own data, not from memory: a form's entry in Strong's
++ * is the form as written (2257 is ἡμῶν), and the Greek says which dictionary
++ * word is written so (1473). The verbs are told by their parse, since one
++ * number covers every person: ἦν, ἦσαν and ἦτε are all 2258.
++ */
++import type { Token } from "./load";
++
++/** A word's letters alone: no accents, breathings or marks, the two sigmas one. */
++const bare = (w: string) =>
++  w
++    .normalize("NFD")
++    .replace(/[^\p{L}]/gu, "")
++    .toLowerCase()
++    .replace(/ς/g, "σ");
++
++const table = (s: string) => new Map(s.split(", ").flatMap((row) => row.split(" ").map((w, i, all) => [w, all[all.length - 1]] as const).slice(0, -1)));
++
++/** By the form as written: each form, or the forms that share one, and its number. */
++const WRITTEN: Record<string, ReadonlyMap<string, string>> = {
++  // I, me, my, we, us, our
++  "1473": table("εμε 1691, εμοι 1698, εμου 1700, ημασ 2248, ημεισ 2249, ημιν 2254, ημων 2257, με 3165, μοι 3427, μου 3450"),
++  // thou, thee, thy, you, your
++  "4771": table("σε 4571, σοι 4671, σου 4675, υμασ 5209, υμεισ 5210, υμιν 5213, υμων 5216"),
++  // this, these
++  "3778": table(
++    "ταυτα 5023, ταυταισ ταυτασ 5025, ταυτη ταυτην ταυτησ 5026, τουτο τουτ 5124, τουτοισ 5125, τουτον 5126, τουτου 5127, τουτουσ 5128, τουτω 5129, τουτων 5130",
++  ),
++  // one, of a feminine thing
++  "1520": table("μια μιαν μιασ 3391"),
++  // a little while
++  "3398": table("μικρον 3397"),
++};
++
++/** By how the word starts: greater, more, most. */
++const STARTS: Record<string, readonly (readonly [string, string])[]> = {
++  "3173": [["μειζ", "3187"]],
++  "4183": [
++    ["πλειστ", "4118"],
++    ["πλε", "4119"],
++  ],
++};
++
++/** By the parse: the verb "to be" by its tense and person, "said", "saw", "was seen", "behold", "was spoken", "remembered". */
++const PARSED: Record<string, readonly (readonly [string, string])[]> = {
++  "1510": [
++    ["V-PAI-2S", "1488"],
++    ["V-PAI-3S", "2076"],
++    ["V-PAI-1P", "2070"],
++    ["V-PAI-2P", "2075"],
++    ["V-PAI-3P", "1526"],
++    ["V-IAI", "2258"],
++    ["V-IEI", "2252"],
++    ["V-F", "2071"],
++    ["V-PAP", "5607"],
++    ["V-PAN", "1511"],
++    ["V-PAS", "5600"],
++    ["V-PAO", "1498"],
++    ["V-PAM-2S", "2468"],
++    ["V-PAM-3", "2077"],
++  ],
++  "3004": [["V-2A", "2036"]],
++  "2046": [["V-AP", "4483"]],
++  "3708": [
++    ["V-2AMM", "2400"],
++    ["V-2A", "1492"],
++    ["V-FD", "3700"],
++    ["V-AP", "3700"],
++    ["V-FP", "3700"],
++  ],
++  "3403": [["V-AP", "3415"]],
++};
++
++/** The number Strong's gave this form, or the word's own number where the form has none. */
++export function formNumber(t: Pick<Token, "w" | "s" | "p">, next?: Pick<Token, "s">): string | undefined {
++  const { s, p = "" } = t;
++  if (!s) return undefined;
++  // οὐ μή, "not at all": Strong's numbers the two as one.
++  if (s === "3756" && next?.s === "3361") return "3364";
++  const parsed = PARSED[s]?.find(([start]) => p.startsWith(start));
++  if (parsed) return parsed[1];
++  const word = WRITTEN[s] || STARTS[s] ? bare(t.w) : "";
++  return WRITTEN[s]?.get(word) ?? STARTS[s]?.find(([start]) => word.startsWith(start))?.[1] ?? s;
++}
+diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
+index 34423296a..19b05ba44 100644
+--- a/lib/ui/__tests__/lookSurfaces.test.ts
++++ b/lib/ui/__tests__/lookSurfaces.test.ts
+@@ -120,7 +120,6 @@ const NAMED: Named = {
+   "components/profile/ProfileDanger.tsx: bg-[#a31f24]": "the Church's red a step darker under the pointer, on the button that wipes this device: one red on every palette",
+   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
+   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
+-  "components/bible/WebVerse.tsx: rgba(183,176,163,0.45)": "a matched word's pill in a World English Bible verse with the Greek beside it (2.0): VerseRow's warm grey, with the palette's own ink on it",
+   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
+   "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
+   "components/bible/ChapterDiscussions.tsx: bg-black/15": WELL,

@@ -1,0 +1,7 @@
+// over.mjs <screen> <looks> <tag> [scroll y] [day] [time] [scale] : the built drawing with the tree's present stylesheet laid over it, to try a value without a build
+import fs from "node:fs"; import { launch, openApp, shot, sheet, TREE, PICS } from "./lib.mjs"; import { SCREENS } from "./screens.mjs";
+const [id, looks, tag, y = "0", day = "2026-12-30", time = "09:20", scale = "1"] = process.argv.slice(2); const S = SCREENS.find((s) => s.id === id) ?? { to: id };
+const css = ["system-looks", "system-pieces"].map((f) => fs.readFileSync(`${TREE}/app/${f}.css`, "utf8")).join("\n"); const b = await launch(); const q = looks.split(","); const name = (l) => `${tag}-${id.replace(/\W+/g, "_")}-${l}`;
+const todo = [...q]; await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const l = todo.shift(); const a = await openApp(b, S.to, { look: l, scale: +scale, day, time, ...(S.o ?? {}) }); await a.page.addStyleTag({ content: css }); await a.page.waitForTimeout(300); if (S.act) await S.act(a.page);
+  if (+y) { await a.page.evaluate((y) => scrollTo({ top: y < 0 ? document.documentElement.scrollHeight : y, behavior: "instant" }), +y); await a.page.waitForTimeout(600); } await shot(a.page, name(l)); await a.ctx.close(); } }));
+await sheet(b, q.map((l) => [l, `${PICS}/${name(l)}.png`]), `${PICS}/${tag}-${id.replace(/\W+/g, "_")}.png`, { cols: Math.min(4, q.length) }); await b.close();

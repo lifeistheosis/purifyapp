@@ -1,0 +1,26 @@
+// The main screens of the walk. Each: a name, an address, what the walk does there first, and the part that is measured.
+import { sleep, still } from "./lib.mjs";
+const to = (y) => async (page) => { await page.evaluate((y) => scrollTo({ top: y < 0 ? document.documentElement.scrollHeight : y, behavior: "instant" }), y); await sleep(500); };
+/** A true tap on the first visible control whose name matches. */
+export const tapName = (re) => async (page) => {
+  const m = await page.evaluate((re) => { const R = new RegExp(re, "i"); const e = [...document.querySelectorAll("button, a, [role=button], [role=tab]")].filter((e) => e.getClientRects().length && (R.test(e.getAttribute("aria-label") ?? "\u0000") || R.test(e.textContent.trim()))).sort((x, y) => x.textContent.length - y.textContent.length)[0]; if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, re);
+  if (!m) throw new Error(`nothing says ${re}`);
+  await page.touchscreen.tap(m[0], m[1]); await sleep(1300);
+};
+export const SCREENS = [
+  { id: "today", name: "Today", to: "/", o: { wait: 5200 } },
+  { id: "today-2", name: "Today, its cards", to: "/", o: { wait: 5200 }, act: to(900) },
+  { id: "chapter", name: "A chapter (John 1)", to: "/bible/john/1/" },
+  { id: "discover", name: "Discover", to: "/discover/" },
+  { id: "discover-2", name: "Discover, its end", to: "/discover/", act: to(-1) },
+  { id: "prayers", name: "Prayers", to: "/prayers/" },
+  { id: "prayers-2", name: "Prayers, further", to: "/prayers/", act: to(800) },
+  { id: "you", name: "You", to: "/account/" },
+  { id: "you-2", name: "You, further", to: "/account/", act: to(760) },
+  { id: "settings", name: "Settings", to: "/settings/" },
+  { id: "mode", name: "Settings, Reading mode", to: "/settings/reading-mode/" },
+  { id: "community", name: "Community", to: "/community/" },
+  { id: "sheet", name: "An open sheet (the chapter's settings)", to: "/bible/john/1/", act: async (page) => { await tapName("^more actions$")(page).catch(() => tapName("reader settings")(page)); await still(page); } },
+];
+/** The app's pages, for the counts that read the whole of it. */
+export const PAGES = ["/", "/discover/", "/bible/", "/bible/john/1/", "/bible/psalms/50/", "/prayers/", "/prayers/morning/", "/prayers/personal/", "/prayers/prayer-rope/", "/prayers/akathists/", "/prayers/hours/", "/prayers/learning/", "/prayers/today/", "/account/", "/account/profile/", "/account/profile/edit/", "/settings/", "/settings/reading-mode/", "/settings/calendar/", "/settings/language/", "/settings/space/", "/settings/prayers/", "/settings/about/", "/settings/account/", "/settings/data/", "/settings/storage/", "/whats-new/", "/saints/", "/saints/apostle-jude/", "/saints/mary-of-egypt/", "/calendar/", "/fasting/", "/councils/", "/councils/chalcedon/", "/history/", "/theology/", "/theology/creed/", "/heresies/", "/heresies/arianism/", "/chants/", "/chants/agni-parthene/", "/premium/", "/plans/", "/plans/nativity/", "/reading/", "/reading/books/", "/saved/", "/florilegium/", "/journal/", "/community/", "/walkthroughs/job/", "/start/", "/signin/", "/dictionary/", "/catechism/", "/apologetics/", "/topics/", "/fathers-on/", "/who-said-it/", "/gift/", "/support/", "/faq/"];

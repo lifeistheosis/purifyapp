@@ -6,13 +6,16 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 ## The order
 
-1. **The fixes first.** They go into 2.1's app, with the first week's card in its new look once he says yes. Until that pair is cut (Android 123, iPhone 44), only the chat of the fixes puts app code on the branch.
-2. **Then `main` comes into the branch,** so the website and the apps are one line again before anything is redrawn.
+**2.1 waits until every note is in.** Asked on his page whether a finished 2.1 should go to the stores first and the new look follow as its own update, he tapped No (January 1, 14:00 UTC). So 2.1 is one version with all of them, and no store gets a build before it is whole.
+
+1. **The fixes first,** with the first week's card in its new look (his Yes, the same minute). Until the system is begun, only the chat of the fixes puts app code on the branch.
+2. **`main` comes into the branch now,** by a real merge of the Overseer's, so the website and the apps are one line again before anything is redrawn.
 3. **One design system, before any page** (N57). Drawn by Suggestions, shown to him, and at his yes built once, for the whole app, by Updates.
 4. **Then the pages,** each drawn on that system, each with its own yes, and built by the section that holds it, in its own files.
-5. Each group ends with a fresh checker, then a test build for him. The stores and the website wait for his word, as always.
+5. **Each group ends with a fresh checker, then a test build for his phone:** Android, and the iPhone when he asks for it.
+6. **When every note is in:** the whole gate, both builds, the note of 2.1 with its new lines at his yes, and the stores by his own hand. The website moves at his "put it live", as always.
 
-Asked on his page: does a finished 2.1 go to the stores with the fixes, and the new look follow as its own update? Steps 1 to 3 are the same whatever he answers.
+**These do not hold 2.1 back,** since they have a day or a place of their own: N9 (Xcode 27, before April), N53 (his emails), N74 and N76 (the parish kit, Great Lent), N83 (the stores' pages), N85 (the recap, July 1, his own date).
 
 ## For every section
 
@@ -35,27 +38,27 @@ Asked on his page: does a finished 2.1 go to the stores with the fixes, and the 
 
 | N | In a few words | Whose | Stands at |
 |---|---|---|---|
-| 57 | One design system before the pages | Suggestions | Now |
+| 57 | One design system before the pages | Suggestions | On paper, January 1: every one of the 22 looks is eleven colors, each with one job (`system/system.md`). Its three screens are being drawn for his yes |
 | 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | Now |
 | 59 | Large text, contrast, screen readers | Suggestions, then everyone | Now |
 | 56 | Speed as on an older phone | The fixes make the measure; everyone uses it | Now |
 | 19 | No grey box on a press | Updates, the fixes | Now |
-| 22 | The bars follow the finger, both ways | Updates, the fixes | Now |
-| 38 | What floats comes and goes smoothly | Updates, the fixes | Now |
-| 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Now |
-| 3 | A chapter opens without moving | Updates, the fixes | Now |
-| 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | Now |
-| 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | Now |
-| 20 | No floating link on a long press | Updates, the fixes | Now |
-| 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved after the pair |
+| 22 | The bars follow the finger, both ways | Updates, the fixes | Yes from the Overseer, January 1, with three changes: nothing stands half made under a thumb that stops (the player's card, the reader's pill, the top bar's words) |
+| 38 | What floats comes and goes smoothly | Updates, the fixes | Yes from the Overseer, January 1: going in |
+| 1, 2 | The top bar at the top, and in line (iPhone) | Updates, the fixes | Both in the app's code, January 1. N1 is mended where the keyboard leaves the page a little low; only an iPhone can prove it |
+| 3 | A chapter opens without moving | Updates, the fixes | In the app's code, January 1 |
+| 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | In the app's code, January 1 |
+| 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | In the app's code, January 1, seen in the iPhone's engine before and after |
+| 20 | No floating link on a long press | Updates, the fixes | In the app's code, January 1 |
+| 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved before April |
 | 73 | A store rating, asked at a good moment | Updates, the fixes | After the fixes |
-| 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System |
+| 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System. The first story's words are written: St. Anthony in nine cards, for January 17 (`saints/story/anthony-the-great.md`) |
 | 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
 | 70 | What the first steps give a reader | Suggestions | System |
 | 71 | Widgets | Suggestions | System |
-| 55 | Few, useful notifications | Admin finds out what is sent | Now |
-| 50 | The verse of the day, read alone | Commentaries | Now |
-| 60 to 69 | The ten reader tools, refined | Commentaries | Now: what each lacks |
+| 55 | Few, useful notifications | Admin | What is sent, and what is wrong: `admin/README.md`, 3. A switch for each kind and a quiet night: asked (`notify-switches`). "Everyone" leaves the panel with the website's next push (`admin/no-everyone.patch`) |
+| 50 | The verse of the day, read alone | Commentaries | It can be done for every verse we have, with nothing to record (`reader/verse-alone.md`). How the player looks: System |
+| 60 to 69 | The ten reader tools, refined | Commentaries | Walked on January 1: all ten are there, and most stop at the King James (`reader/README.md`). Two faults are mended as patches, for the fixes. A plain meaning for a word: his page, next |
 | 4, 23, 48 | The book and chapter picker, the reader's settings, the best reader | Commentaries | System |
 | 35 | A choice of voice | Commentaries | Now: what it takes |
 | 36, 37 | Ambience: looks, sounds, motion | Commentaries | System |
@@ -72,23 +75,43 @@ Asked on his page: does a finished 2.1 go to the stores with the fixes, and the 
 | 10, 11, 40 | Settings, fewer pages, Security | Suggestions | System |
 | 12, 13 | The Florilegium and the journal | Suggestions | System |
 | 72 | The page of Purify Plus. No price or term changes | Suggestions | System |
-| 58 | Report, block and someone who looks, before posting grows | Updates, Community | Now |
-| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Now, then ask |
+| 58 | Report, block and someone who looks, before posting grows | Updates, Community | Looked at on January 1 (`community/safety/README.md`). Its first round wants two small tables: his typed yes |
+| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Tried on January 1 (`community/clergy/README.md`): two proofs for each rank, asked (`clergy-proof`). Then the drawing, the SQL and a line of the privacy page, one at a time |
 | 44, 47 | Community and a member's sheet, fast | Updates, Community | Now: the speed; then system |
 | 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
 | 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
 | 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
-| 80 | How complete each language is, counted | Admin | Now |
-| 81 | Report a translation, on the website alone | Admin | Now: a drawing |
-| 53 | The owner's emails: what they say, then how they look | Admin | Now |
-| 52 | Every saint: life, works, icon | Saint Additions | Now: the count and the way |
+| 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
+| 81 | Report a translation, on the website alone | Admin | Planned on one page (`admin/report-a-translation.md`): asked (`report-translation`) |
+| 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); old drawings where no painted icon is free: asked (`saint-drawings`). Now old icons whose rights are clear for 26 saints, shown to him first; then the works, and the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | After 80 | Ask |
 | 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
 | 83 | Store pages in each language | Posts, after 80 | Later |
-| 76 | Great Lent | Posts, with Theology | Now: a plan |
-| 74 | A kit for a parish | Posts | Now: a plan |
+| 76 | Great Lent | Posts, with Theology, Commentaries and Updates | His Yes, January 1, 14:41 UTC, free for everyone. Each part by its day (`lent/great-lent.md`); the website opens it by February 21 |
+| 74 | A kit for a parish | Posts, the page for the priest Theology | His Yes, January 1, 14:41 UTC. The sheet is whole (`lent/sheet.html`, to type into or to write on). With Theology's page it goes to his priest by his own hand, by January 31 |
+
+**Found by one section for another,** to be given with its next step:
+
+| For | What | By |
+|---|---|---|
+| Theology | Lent's fasts on one page for his priest: eleven days where the app and the Orthodox Church in America's page differ, Holy Thursday and Great Saturday among them (`lent/README.md`). The page for the priest in the parish kit. Lent's five Sundays named by their saints | January 31 |
+| Commentaries | The chosen verses of the day end on January 31: February's, then those to May 2. In Lent, from each day's chapters, with a line and a question for each of the forty days | January 31; February 14 |
+| Commentaries, with N35 | No page says that Heart is a computer's voice. It belongs beside Listen, whichever voice he picks | With N35 |
+| Updates | The five small new things of Lent's plan (`lent/great-lent.md`, `lent/README.md`), for the website and for 2.1 | January 31 |
+| Commentaries | The verse of the day in the reader's own Bible. Six languages have a Bible in the app and still get the verse in English; there is nothing to translate (`admin/README.md`) | With N50 |
+| Theology | Our German prayers say they stand "in der Tradition der Diözese Berlin und Deutschland", and nothing records that anybody there has read them: prove it or take it out. The akathist in the app is its first kontakion alone | With Prayers |
+| Saint Additions | The lives of Mary of Egypt and Seraphim of Sarov in German are another text than the English ones, with a slip in one | With N52 |
+| Updates | 43 lines stand in the code and not in the catalogs, English for everyone (`docs/languages.md`) | Before the builds |
+| Posts, with the stores' texts | "Available in 21 languages" is true of the menus alone. Say which languages have the Bible, and promise no prayers or library in the others | With 2.1's words |
+| Updates, with build 123 | Five minutes of his: the panel's test notification to his own Android phone. No record says that one was ever seen on Android (`admin/README.md`, 3) | With the build |
+| Updates, on the day of 2.1 | Its notification goes to "Update alerts" in the panel, never to "Everyone", which stands there first and reaches readers who asked for prayers alone | The day of 2.1 |
+| Updates, the fixes | On Android the keyboard comes with two short stops on every page with a box to write in: the stylesheet asks the window's height (`community/clergy/README.md`, part 1, row 11). A member's sheet jumps the first time it opens: Community brings the patch | After N22, N38 and N19 |
+| Updates, the fixes | The reader's two patches: a tap on a word opens its own verse, and only a word that opens something wears the line; a verse's Fathers open at one height (`reader/patches/`) | After the week's card |
+| Updates, for Lent | Build the forty days as a plan (`lib/plans/plans.ts`), not as a path: only a plan is counted, and the one number of May 10 needs it | January 31 |
+| Everyone | To meet Great Lent, 2.1 goes to the stores by March 5 | March 5 |
 
 "The users' Vault" is a place in the app. "The Vault" alone is where unused work is kept.
 
@@ -96,7 +119,7 @@ Asked on his page: does a finished 2.1 go to the stores with the fixes, and the 
 
 | Folder | Chat | First step |
 |---|---|---|
-| `fixes/` | Updates: the fixes, then 2.1's pair | N1, 2, 3, 6, 7, 8, 19, 20, 22, 38 and the fade of N14, each with a test that fails on the old code |
+| `fixes/` | Updates: the fixes, then a test build for his phone | N1, 2, 3, 6, 7, 8, 19, 20, 22, 38 and the fade of N14, each with a test that fails on the old code. Then the first week's card |
 | `system/` | Suggestions: one design system | What is there, the system, and three screens in Dark, Light and one Garden look |
 | `community/` | Updates: Community | What keeps it safe, the clergy form's faults, and why it lags |
 | `admin/` | Admin: languages counted, the owner's emails | The count of 21 languages, and a brief that says what is true today |

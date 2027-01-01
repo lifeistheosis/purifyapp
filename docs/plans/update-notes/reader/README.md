@@ -1,0 +1,92 @@
+# Commentaries: the best reader, and the Library
+
+My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N51, N35 and N87, in his own words: `../notes.md`. Begun January 1, 2027.
+
+| Part | Note | Paper | Stands at |
+|---|---|---|---|
+| 1 | N60 to N69, the ten reader tools | This page | Done, January 1 |
+| 2 | N50, the verse of the day read alone | `verse-alone.md` | Done, January 1 |
+| 3 | N54 and N51, the Bibles | `bibles.md` | In hand |
+| 4 | N35, a choice of voice | `voices.md` | After part 3 |
+| 5 | N87, the Library | `library.md` | After part 4 |
+
+No app code is on the branch, and no page is drawn. What was broken is mended in `patches/`, for the chat of the fixes.
+
+## 1. The ten tools
+
+His goal: "I want the best reading system for the user". His word on the ten: "those are already added but it's may just need tefining".
+
+**He is right: all ten are there, and nothing needs building again.** Each was walked with a finger at his phone's size, in the app's own export.
+
+**The finding over all ten: most of them stop at the King James.** In the World English Bible, the one his own picture of N35 shows him reading, no word opens, and Compare, the linked verses and Listen are not there at all. Its English is today's English, so it is also the Bible a newcomer understands. Bringing it level helps a reader more than any single tool below.
+
+![The King James's Study, the World English Bible's, and a word of it with the patch](img/n60-n66-world-english.jpg)
+
+**The three that would help a reader most stand first.**
+
+| | The tool | What is there | What is rough | What would refine it | How big |
+|---|---|---|---|---|---|
+| **1** | **N60, what a word means, and its Greek** | Hold a verse, tap a word in its card: the Greek, its dictionary form, the meaning, and with Plus every place it stands | One touch in ten opened the next verse (`n60-wrong-verse`). Words wore a line and opened nothing (`n60-words-that-open`). The meaning is Strong's of 1890: for "repentance" it says "compunction (for guilt, including reformation)" (`n60-meaning`) | The first two are mended (patch 1). Then a plain meaning first: **"repentance, a change of mind"**, from Dodson's lexicon, with Strong's under it | Small. It needs his yes for how the card reads |
+| **2** | **N61, the Fathers on a verse** | A red number opens them: each Father with his icon, his work and its page | 27 on John 1:1 in one long list, with no way to choose a Father. Many of our own summaries wear the serif of a Father's own words, and say so only at their foot (`n61-fathers`) | A row of the Fathers' faces at the top: a tap goes to him. Every summary in one look, its label first. The sheet's two heights are mended (patch 2) | Middle: one drawing |
+| **3** | **N65, two translations** | Study, Compare (Plus): one verse in nine editions | On a new phone seven of the nine say "Not on this device", with no button, and the World English Bible stands last (`n65-compare`). Nothing stands side by side | First a Download button in each row, and the reader's own Bible on top. Then two Bibles on the page, verse by verse | The first small, the second large: a drawing, and a walk on an older phone |
+| 4 | N64, listening along | The verse being read stays bright, and a tap on a line goes there | The held verse has no "Listen from here". The King James's New Testament only (`n64-n68-listening`) | That one row. The rest is N35 | Small |
+| 5 | N62, highlights and notes | Two taps highlight, with Undo. Seven colours a reader names. Notes | They stand in two places. Your saved says "your highlights, notes and bookmarks" and has no notes: they are in the journal (`n62-two-places`). Neither can be reached from the chapter | Notes in Your saved too, and the way there from the verse's card | Small to middle |
+| 6 | N66, linked verses | Study, Cross-references (Plus): each with its words, and it lands on the right verse | Back returns with the list shut, so the second link starts over (`n66-links`). New Testament only | The list stands open again after Back. The Old Testament needs its numbering matched first | Small; the Old Testament middle |
+| 7 | N67, focus | The page alone, calm. It works well | Four steps away: •••, Reader settings, down to the foot, Focus reading. "Before you read", the red numbers and the hint stay on the page (`n67-focus`) | Its own row under •••, and the three out of the way | Small |
+| 8 | N68, sleep timer and speed | 5 to 60 minutes or the end of the track; five speeds | The voice stops dead when the timer ends; only the ambience fades. Speed goes up one step at a tap and round again. Both buttons are smaller than a finger (29 and 33 by 34) | The voice fades out over its last seconds; the speeds in a list, as the timer's are; buttons of 44 | Small |
+| 9 | N69, a verse as a picture | Six looks, three sizes, saved sharp (1080 wide) | The preview is small. The first look, Light, has a pool of light behind it and a cross that glows, which his rule "no spotlight, no glow" forbids (`n69-picture`) | A larger preview, another look first, and Light without its glow | Small. It needs his yes |
+| 10 | N63, where one left off | "John 1, Continue at v23 of 51" on the You tab, and it lands on the verse (`n63-place`) | Nothing found. From phone to phone it needs Plus | Nothing now | None |
+
+The pictures named in the table stand in `img/`. **Small:** one step of one chat, no new screen. **Middle:** a drawing, and his yes. **Large:** more than one screen.
+
+### How to bring the World English Bible level
+
+1. **Its words open their Greek without Interlinear.** Done, in patch 1.
+2. **Compare and the linked verses in its Study,** with Gather, Quote in journal and Copy link. The rows, their sheets and the map from its verses to the King James's all exist. Small. The Greek of its Old Testament is not linked word by word yet: that is a large work of its own.
+3. **Listen.** It needs a recording of its own: part 4.
+
+### The plain meanings
+
+Dodson's Greek-English Lexicon, "released by the copyright holder into the public domain", for any use, in the words of [its page at the CrossWire Bible Society](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Dodson). It was made from Abbott-Smith, Berry, Souter and Strong.
+
+| | The app says now | Dodson says |
+|---|---|---|
+| μετάνοια | (subjectively) compunction (for guilt, including reformation); by implication, reversal (of (another's) decision) | repentance, a change of mind |
+| λόγος | something said (including the thought); by implication, a topic (subject of discourse), also reasoning (the mental faculty) or motive ... | a word, speech, divine utterance, analogy |
+| χάρις | graciousness (as gratifying), of manner or act (abstract or concrete; literal, figurative or spiritual ...) | grace, favor, kindness |
+| κοινωνία | partnership, i.e. (literally) participation, or (social) intercourse, or (pecuniary) benefaction | participation, communion, fellowship |
+| εἰμί | I exist (used only when emphatic) | I am, exist |
+
+It has 99.9% of the New Testament's numbered words and all but 127 of the Old Testament's 464,899, and adds 62 KB to the app's packed size. **The risk:** it is a scholar's short list and no Church Father's, so a word that carries doctrine keeps the Fathers beside it. It is English only, as Strong's is.
+
+## What is mended
+
+| Patch | What was wrong | The mend | Proved |
+|---|---|---|---|
+| 1. `patches/words.patch` | **The wrong verse opened, one touch in ten.** Chrome hands a finger on plain words to the nearest button, and that is often the next verse's number | A verse's words answer the press themselves | 420 words of John 1 touched: another verse answered 40 times before, 2 after (`proof/touch-a-word.mjs`) |
+| | **Every word wore the line, and many opened nothing** | Only a word that opens its Greek wears it. In the New Testament 91.7% of the words open now, 84.3% before; 307 open a better Greek word than they did | Counted over every verse (`proof/words-open.mjs`), and 160 read by eye: three doubtful, all three the King James's own grouping |
+| | **In the World English Bible no word opened** unless Interlinear was on, and a word without Greek shut the card. After a dash in a verse, each word opened its neighbour's Greek | The card reads its own verse's Greek as it rises, and counts its words as it shows them | 11 of John 1:14's 28 words open, where none did. 401 words in 67 verses were off and are right |
+| | **The word tapped was not shown,** against his word of December 4: "the user actually wants to see the word being clicked" | It stays lit while its Greek is open | `proof/card.mjs`, in both Bibles, dark and light, and in Arabic |
+| 2. `patches/fathers-height.patch` | **The first tap on a verse's Fathers opened the sheet at nine tenths of the screen, the next at six.** It rose empty, before its notes were read | It rises with its notes | `proof/fathers-height.mjs` |
+
+**For the chat of the fixes.** `git apply docs/plans/update-notes/reader/patches/words.patch`, then the same for the other: each stands alone, and both lie clean on the branch of January 1, 15:00 UTC. Patch 1 changes two rules of `app/globals.css`, and takes `WebVerse.tsx` off one list in `lib/ui/__tests__/lookSurfaces.test.ts`, since its one colour moved.
+**Passed, with both laid on:** typecheck, the whole unit suite (19,091 tests in three parts), lint on the files they touch, the app's export, and the three proofs on that export. The new tests fail on the old code.
+**Not run:** lint on the whole tree, the website's build, `checkMock`, large letters, the processor slowed six times, and a real phone.
+
+## Seen on the way, and whose it is
+
+| What | Whose |
+|---|---|
+| Stray grey bars at the right edge under the reading modes' sixth look (N23) | Mine, with N23 |
+| With Interlinear on, a tapped Greek word lights no English where the King James numbers the form and not the word: ἦν lights no "was" | Mine, small, after patch 1 |
+| 99 chapters of the Old Testament have no Greek beside them (Joshua, the Maccabees, Job, Jeremiah, Daniel and ten other books) | Mine, large |
+| "Every place it appears" lights the Greek word and not the English one | Mine, small |
+
+## How it was looked at
+
+| File | What it is |
+|---|---|
+| `phone.mjs` | His phone for every walk: 434 by 964 at 2.8125, over the app's own export. Nothing is sent anywhere |
+| `pictures.mjs` | Takes the pictures of `img/`. A white ring is the finger |
+| `proof/` | The checks behind each claim |
+| `sound/` | Two verses of the day, cut to be heard alone |

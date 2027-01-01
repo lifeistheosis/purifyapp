@@ -8,12 +8,14 @@ January 1, 13:33 UTC, with his list: "now start working on this and implement al
 
 It is not a word for `main`, a store, SQL, a price, a legal text, doctrine or a letter: each waits for its own, typed in the chat.
 
+**2.1 waits until every note is in:** his tap, No, on January 1 at 14:00 UTC, to "2.1 first, then the new look". The advice was the other way, with both risks named; it is decided. No store gets a build before that, and the questions about the stores' pictures, words, letter and trailer left his page until then (`docs/plans/update-notes/asks.md`, "Set aside").
+
 **The Overseer's part, in order:**
 
 1. Each section has one first step, then it reports and stops. Read the report, look at the pictures yourself, put what needs him on his page (few cards at once, the recommendation first), then give the next step. The week's room is shared: look at `board/plan` each morning.
-2. **The fixes come back:** look at each as he saw it. Then a fresh checker. With his yes to `week-card` the same chat builds the card (`docs/plans/v2.1/start-card/`) and the camera's words (`docs/plans/v2.1/next-pair/camera-words.patch`), and the fasts if both words are there.
-3. **The pair:** the gate, `android-apk.yml` (it takes 123 by itself), `ios-release.yml` with `build_number` 44 said and his word typed for the upload, both files read whole, the APK to him, and his page of steps again: `node docs/plans/v2.1/store-forms/steps.mjs <folder> 123 44`, in the place of the old one. If he says that he sent 122 and 43, the same work becomes 2.1.1.
-4. **Then `main` into the branch,** a real merge, with types, tests and lint. From there the sections build.
+2. **`main` into the branch,** a real merge, with types, tests, lint and the apps' size: a helper of the Overseer's makes it since January 1, 14:10 UTC, in a folder of its own, and pushes nothing. Look at it, then push it.
+3. **The fixes come back:** look at each as he saw it. The same chat builds the week's card (`docs/plans/v2.1/start-card/`, his Yes) with the camera's words (`docs/plans/v2.1/next-pair/camera-words.patch`), and the fasts if both words are there. Then a fresh checker.
+4. **A test build for his phone:** the short gate, `android-apk.yml` (it takes 123 by itself), the file read whole, the APK to him. An iPhone build when he asks for one: `ios-release.yml` with `build_number` 44 said and his word typed for the upload. His page of steps is made again only for the builds that go to the stores.
 5. **The system** (Suggestions) goes before him with its three screens. At his yes one chat of Updates builds it, alone, in the shared files. Then the pages, each at its own yes.
 
 **The website,** at a new "put it live": `round.json` (`286bb6519`) has a checker's yes and can go at once; it shows the week's card where it was. `round-january.json` (`7568c404d`) has every check but a checker. January's fasts go by `round-with-fasts.json`, at his priest's word and his typed yes: one answer is for January 2 and 3, two are for January 5 and 6. The letter of 2.1: a full day after that push, when a store serves 2.1, at his typed yes.
@@ -31,14 +33,14 @@ It is not a word for `main`, a store, SQL, a price, a legal text, doctrine or a 
 | By | What | Next step |
 |---|---|---|
 | On | **The prayer's own screen** (notes 83, 84, his pick "C"): its switch is on since `712b4fc71`, December 28, 21:29 UTC, for the apps and the website alike (`docs/plans/v2.1/prayer-screen/README.md`) | In Android 122 and iPhone 43, and on the website with its next push. Its chat is closed. Off again: `NEXT_PUBLIC_PRAYER_SCREEN=0`, or the one line in `lib/prayers/screen.ts` |
-| Now | **The pair, Android 123 and iPhone 44:** the fixes of the update notes, and his find of December 29 (note 85): no card over Today's picture, and that card drawn anew. 122 and 43 (from `af89e2bbc`) are with him; he has not said whether he sent them | The move is in the code (`66d9f23ce`); the new look waits for his yes. What else rides with it: `docs/plans/v2.1/next-pair/README.md` |
-| His yes | The App Store's sixteen pictures are final (`docs/plans/v2.1/store/README.md`). Offered: a new order, and the saints' picture without its red marks on the card and in the letter | `docs/handoffs/posts.md`, "Open, in order". The two long texts for the stores want one tap. He puts all of it in himself |
-| Dec 29 | The two stores' privacy forms (`docs/plans/v2.1/store-forms.md`) | His answers. Then he submits, by Wednesday morning |
+| Now | **Android 123, a test build for his phone:** the fixes of the update notes, and the week's card under Today's picture and in its new look (note 85). 122 and 43 (from `af89e2bbc`) are with him, finished, and stay ready | The card has his Yes and is being built. What else rides with it: `docs/plans/v2.1/next-pair/README.md` |
+| With 2.1, whole | The App Store's sixteen pictures, their order, the saints' picture, both long texts, the letter, the trailer | Made for the old look: set aside (`docs/plans/update-notes/asks.md`) and asked again with the finished app |
+| His | The two stores' privacy forms (`docs/plans/v2.1/store-forms.md`): three old answers are to be brought to date, and that waits for no build | His answers, by his page of steps |
+| His press | **The repository goes private** (`docs/plans/his-notes.md`, 45) | He presses it. The same hour: a read and a push from here, one small Android build, and Render at the next website push |
 | Dec 29 | **January's fasts** (`docs/plans/v2.1/theophany-fast/`) | His priest's word and his own yes, both typed to the Overseer. On the website before January 2 and 3 |
 | Before Jan 1 | The website once more (`docs/plans/v2.1/desktop/next-push.md`) | At a new "put it live" |
 | Jan 1 | 2.1 opens by itself | Its email goes only at his typed yes that day. The pictures of 2.1 in his page's archive are taken again from the final build (`docs/plans/underseers/archive/README.md`): the Overseer's own since the Overseer editor is closed |
 | Jan 2 | The owner's report, after 05:10 UTC | Every account as it was before the free week |
-| Once 2.1 is with the stores | `main` goes into the branch by a real merge | Types, tests, lint. Then the builders' and checkers' chats are closed |
 | After the priest | **The front page's lines about the Church** (note 64; `docs/plans/v2.1/desktop/front-page/live.md`) | His words go in, then 20 languages and the small things, a push of their own. St. George's own days before April 23 |
 | After it | **Orthodox History, twelve lines** (notes 71 to 73, 76), built whole (`docs/plans/v2.1/desktop/history/`) | The priest's ten answers may change the lists (`docs/plans/theology/lines/README.md`). Then a fresh checker and a day of its own |
 | January | **The Reading Room** (note 18, now N24, N48 and N87) and **saved verses**: the server remembers removals, then highlights and notes | `docs/handoffs/commentaries.md`; `docs/plans/v2.1/saved-places/` |

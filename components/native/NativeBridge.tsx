@@ -41,7 +41,7 @@ import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from "@/lib/push/native";
 import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
 import { createClient } from "@/lib/supabase/client";
-import { followKeyboard } from "@/lib/ui/keyboardFlag";
+import { followKeyboard, settlePage } from "@/lib/ui/keyboardFlag";
 import { followPhoneTextSize } from "@/lib/ui/phoneTextSize";
 
 import { followStatusBar } from "./statusBar";
@@ -158,7 +158,7 @@ export function NativeBridge() {
   // step away until it has gone (lib/ui/keyboardFlag.ts).
   useEffect(() => {
     if (!isNativeClient()) return;
-    return followKeyboard();
+    return followKeyboard(undefined, nativePlatform() === "ios" ? settlePage : undefined);
   }, []);
 
   // A sign-in gives this phone to the account now signed in, without waiting

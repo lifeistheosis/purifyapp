@@ -15,7 +15,7 @@ A priest or deacon answers the welcome questions (rank, country, jurisdiction, a
 
 **The seal** is still the team's word, now with the two facts in front of them: the church address proven (and its domain), and the directory page found. Either is enough to verify with a good conscience; neither is a reason to look harder.
 
-## The seven waiting, and everyone after
+## Those who wait, and everyone after
 
 - In the bell, under From Purify (`lib/notifications/`, "One bell for everything"): "Finish your clergy check: confirm your church email", opening the profile's clergy card at the new step. Sent once to each request still open, and to every request from now on that has neither part.
 - In the welcome questions, after the parish: the church email step, skippable ("I have no church email address").

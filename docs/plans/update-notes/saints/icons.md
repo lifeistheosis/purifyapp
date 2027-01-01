@@ -1,0 +1,166 @@
+# The icons: what we have, what was found, what is still missing
+
+**The thirteen who had no picture and now have one waiting:** `the-65-found.jpg`. Every address is in `icons-found.json`. No picture was made, redrawn or changed by a model: each is an old painting or an old book's drawing, only cut and made smaller.
+
+## Where all 361 stand, January 1, 2027
+
+| | Saints |
+|---|---|
+| A true icon of the saint, rights on record, large enough | 151 |
+| A better picture is found, free, and only needs to go in | 92 |
+| One is found that may be of another saint of the same name: one who knows must say | 3 |
+| Wait for a letter to be sent | 18 |
+| No one to write to yet | 5 |
+| Looked for and not found | 28 |
+| Keep what they have for now: a print, an engraving, a photograph, or a picture given by him | 64 |
+
+## Where they come from
+
+| The source | What it is | Rights | First choice for |
+|---|---|---|---|
+| The app itself | Old icons its books already wear, never given to the saint's own page | Public domain or CC0, on record | 7 |
+| The frescoes of the Serbian churches, 13th to 17th century | The BLAGO Fund's archive, 33,473 photographs, every caption searched | CC BY 4.0: free for any use, and the Fund must be named | 52 |
+| The icon painters' own pattern book, about 1600 | The Stroganov, printed in Moscow in 1869, scanned by the Getty Research Institute. 706 drawings, the whole year by day | Public domain | 28 |
+| The calendar painted for Emperor Basil II, about 985 | The facsimile of Turin, 1907, scanned by the Getty. September to February, in one brown colour | Public domain, and without the Vatican Library's watermark | 8 |
+
+For St. Sava of Serbia the fresco of Mileševa, painted near his own lifetime and already found by Suggestions, comes first.
+
+## The 65 who have no picture
+
+### Found: 13
+
+| Saint | Day | Where |
+|---|---|---|
+| St. Antony Kauleas of Constantinople | February 12 | [The calendar of Emperor Basil](https://archive.org/details/gri_33125009877719/page/n418), about 985 |
+| St. Arsacius of Constantinople | October 11 | [Gračanica, Kosovo](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Columns/Northwest_column/Middle_zone/GRACANICA_1_090A0121.html), by 1321 |
+| St. Atticus of Constantinople | January 8 | [Gračanica, Kosovo](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Sanctuary_Space/East_side/GRACANICA_1_090A7384.html), by 1321 |
+| St. Flavian of Constantinople | February 16 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Prothesis/SNAGORICANE_1_080A6334.html), about 1317 |
+| St. Gennadius of Constantinople | November 17 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5500.html), about 1317 |
+| St. George the Chozebite | January 8 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n176), about 1600 |
+| St. Irenarchus and the Seven Women | November 28 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n104), about 1600 |
+| St. Lazarus of Mount Galesion | November 7 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n78), about 1600 |
+| St. Macrina the Younger | July 19 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n392), about 1600 |
+| St. Maximian of Constantinople | April 21 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5527.html), about 1317 |
+| St. Theodore I of Constantinople | December 27 | [The calendar of Emperor Basil](https://archive.org/details/gri_33125009877719/page/n301), about 985 |
+| Sts. Nicander and Hermas | November 4 | [The pattern book](https://archive.org/details/stroganovskiiiko00mosk/page/n72), about 1600 |
+| Sts. Onesiphorus and Porphyrius | November 9 | [St. George, Staro Nagoričane, North Macedonia](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5048.html), about 1317 |
+
+### Wait for a letter: 18
+
+The letters are written (`docs/1.9-build/PERMISSION-LETTERS.md`). He sends them from his own address. Nothing on record says that one was sent.
+
+| Letter | To | For |
+|---|---|---|
+| 1 | The Hesychasterion of St. John the Theologian, Souroti | St. Paisios the Athonite, St. Arsenius of Cappadocia |
+| 2 | The painter of his icon | St. Porphyrios of Kavsokalyvia |
+| 3 | The Monastery of St. John the Baptist, Essex | St. Silouan the Athonite, St. Sophrony of Essex |
+| 4 | The Eparchy of Valjevo | St. Justin Popović |
+| 5 | The Romanian Patriarchate | St. Cleopas of Sihăstria, St. Sofian of Antim, St. Dumitru Stăniloae |
+| 6 | The Diocese of Deva and Hunedoara | St. Arsenius of Prislop |
+| 7 | The painter of his icon | St. Iakovos of Evia |
+| 8 | The Metropolis of Morphou | St. Philoumenos of Jacob's Well |
+| 9 | The Orthodox Church in America | St. Marcian of Cyrrhus, St. Elias of Murom |
+| 10 | The Byzantine and Christian Museum, Athens | St. Theodota |
+| 18 | The Monastery of the Virgin Mary the Consolatory, Quebec | St. Symeon the New Theologian |
+| 19 | Holy Cross Monastery, West Virginia | St. Xenia of St. Petersburg |
+| 21 | The Metropolis of Chios | St. Hermione of Ephesus |
+
+Letter 11 is no longer needed: St. Onesiphorus and St. Porphyrius are found. Letter 9 now asks for two saints, not five.
+
+### No one to write to yet: 5
+
+| Saint | What was looked for |
+|---|---|
+| St. Nicholas Cabasilas | An icon whose painter is named. He was glorified in 1983, and no older picture of him was found |
+| St. Gabriel of Georgia | An icon whose painter is named, and the address of the Georgian Patriarchate on its own site |
+| Sts. Zacchaeus and Alphaeus | Any icon of the two. Today's three sources have none |
+| St. Ivan of Bohemia | The Church in the Czech Lands has one on its calendar; its painter is not named |
+| The Holy Elders of Optina | The monastery has an icon of them together; its painter is not named |
+
+### Looked for and not found: 29
+
+All but St. John Kochurov were bishops of Constantinople, and few churches ever painted them. Each was looked for on Wikimedia Commons in October and November 2026, and on January 1, 2027 by name in the frescoes, by day in the pattern book, and by day in Emperor Basil's calendar from September to February.
+
+| Saint | Day | What there is |
+|---|---|---|
+| St. Arsenius Autoreianos of Constantinople | October 28 | Nothing |
+| St. Athanasius I of Constantinople | October 28 | The October icon of the whole month shows him, too small to cut |
+| St. Callinicus I of Constantinople | August 23 | One very small picture that names no source |
+| St. Castinus of Byzantium | January 25 | Nothing |
+| St. Constantine I of Constantinople | August 9 | Nothing |
+| St. Constantine Leichoudes of Constantinople | July 29 | Nothing |
+| St. Cosmas I of Constantinople | January 2 | Nothing |
+| St. Cyriacus of Constantinople | October 27 | Nothing |
+| St. Cyrus of Constantinople | January 8 | Nothing |
+| St. Dionysius I of Constantinople | November 23 | Nothing |
+| St. Epiphanius of Constantinople | August 25 | Nothing |
+| St. Eustathius of Constantinople | May 31 | Nothing |
+| St. John II of Constantinople | August 25 | Nothing |
+| St. John Kochurov | October 31 | His photograph of 1916 at Tsarskoye Selo: who took it is not known |
+| St. John Scholasticus of Constantinople | February 21 | Nothing |
+| St. John Xiphilinos of Constantinople | August 30 | Only his lead seal |
+| St. Joseph I of Constantinople | October 30 | Only his lead seal |
+| St. Leo Styppes of Constantinople | November 12 | Nothing |
+| St. Macedonius II of Constantinople | April 25 | A bishop Macedonius at Peć, 1565, [here](https://www.blagofund.org/Archives/Pec/Narthex/Pictures/Pillars/MiddlePillar/282N2667.html). There is more than one: one who knows must say |
+| St. Nicholas Chrysoberges of Constantinople | December 16 | Nothing |
+| St. Paul III of Constantinople | September 2 | Nothing |
+| St. Philotheus Kokkinos of Constantinople | October 11 | Nothing |
+| St. Sergius II of Constantinople | April 12 | Nothing |
+| St. Sisinnius of Constantinople | October 11 | The wall at Gračanica names him with Arsacius, Nectarius and Atticus, but the man painted last wears a martyr's robe, not a bishop's |
+| St. Stephen II of Constantinople | July 18 | A picture in the Madrid Skylitzes, a chronicle of the 12th century, too small and worn in the copy found |
+| St. Thomas I of Constantinople | March 21 | Nothing |
+| St. Thomas II of Constantinople | November 15 | Nothing |
+| St. Tryphon of Constantinople | April 19 | A picture in the Madrid Skylitzes, a chronicle of the 12th century, too small and worn in the copy found |
+| Sts. John V and George I | August 18 | Nothing |
+
+**He can give one himself.** A picture of any of these, with who painted it and that we may use it, can be handed to this chat, and it goes in with the next round.
+
+## The others with a better picture found: 81
+
+**Today very small, 6:** St. Andrew Stratelates; St. Anthony the Great; St. Eleutherius of Illyricum; St. Lupus of Thessaloniki; St. Nicephorus of Constantinople; Sts. Menas, Hermogenes and Eugraphus.
+
+**Today no icon at all, 5:** Holy Apostle James, Son of Zebedee; Holy Apostle Jude; Holy Apostle Matthias; St. Ammon of Nitria; St. Irenaeus of Lyons (ask).
+
+**Today among others, 3:** St. Nectarius of Constantinople; St. Onesimus the Apostle; The Holy Archangel Gabriel.
+
+**Today a black and white print, 40:** Holy Apostle Timothy; St. Amphilochius of Iconium; St. Anastasius the Persian; St. Chrysogonus; St. Clement of Ancyra; St. Eugenia; St. Euthymius the Great; St. Gordius; St. Juliana of Nicomedia; St. Marcellus of the Unsleeping Ones; St. Marina the Great-Martyr; St. Martin the Confessor; St. Matrona of Constantinople; St. Niketas the Goth; St. Niphon of Cyprus; St. Olympias the Deaconess; St. Paramonus and the 370 Martyrs; St. Polyeuctus of Melitene; St. Proclus of Constantinople; St. Quadratus of Athens; St. Sava of Serbia; St. Sebastian and his Companions; St. Simeon the Myrrh-streaming; St. Stephen of Surozh; St. Sylvester of Rome; St. Tatiana of Rome; St. Theodosius the Cenobiarch; St. Xenia of Rome; Sts. Acepsimas, Joseph and Aithalas; Sts. Acindynus and Companions; Sts. Erastus, Olympas and Companions; Sts. Galaction and Episteme; Sts. Hermylas and Stratonicus; Sts. Patrobas, Hermas and Companions; Sts. Philemon and Apphia; Sts. Philemon, Apollonius and Arrianus (ask); Sts. Plato and Romanus; Sts. Sosthenes, Apollos, Cephas and Tychicus; Sts. Thyrsus, Leucius and Callinicus; The Prophet Malachi.
+
+**Today a picture given by him, with no painter named, 27:** St. Aemilian, Bishop of Cyzicus; St. Agathonicus of Nicomedia; St. Alexander of Svir; St. Alypius the Stylite; St. Basil the Blessed; St. Daniel the Stylite; St. Diomedes the Physician; St. Dometius the Persian; St. Euplus of Catania; St. Eusignius of Antioch; St. George the Trophy-bearer; St. Lawrence the Archdeacon; St. Myron of Cyzicus; St. Peter, Metropolitan of Moscow; St. Pimen the Great; St. Stephen the Protomartyr; St. Symeon Stylites the Younger; St. Symeon the Stylite; St. Thaddeus of Edessa; St. Titus, Bishop of Crete; Sts. Adrian and Natalia; Sts. Alexander, John and Paul the New; Sts. Floros and Lauros; Sts. Isaac, Dalmatus and Faustus; Sts. Photius and Anicetus; The Prophet Micah; The Prophet Samuel.
+
+## Keep what they have for now: 64
+
+Nothing better and free was found.
+
+- **A black and white print, 10:** St. Isidora of Tabenna; St. Pulcheria the Empress; St. Nino of Georgia; St. Sergius of Radonezh; The Thirty-three Martyrs of Melitene; St. Frumentius of Axum; St. Lucia of Syracuse; The Fathers Slain at Sinai and Raithu; St. Ludmila of Bohemia; St. Wenceslas of Bohemia.
+- **An engraving, a photograph or a Western painting, 28:** St. Anianus of Alexandria; St. Papias of Hierapolis; St. Nektarios of Aegina; St. Florian of Lorch; St. Alexander of Alexandria; St. Hosius of Cordova; St. Theodosius the Great; St. Celestine of Rome; St. Marcian the Emperor; St. Irene the Empress; St. Adrian of Rome; St. Paisius Velichkovsky; St. Jerome; St. Bede; St. Hilary of Poitiers; St. Victorinus of Pettau; St. Isidore of Seville; St. Peter Chrysologus; St. John of Shanghai and San Francisco; St. Nikodemos the Hagiorite; St. Theophan the Recluse; St. Joasaph of Belgorod; St. John of Kronstadt; The Prophet Micaiah; St. Ignatius Brianchaninov; St. Innocent of Kherson; St. Philaret of Moscow; St. Theophilus of Antioch.
+- **A true icon, but small, 9:** St. Theophylact of Ohrid; St. Memnon of Ephesus; St. Job of Pochaev; St. Philaret the Merciful; St. Savva of Storozhevsk; Sts. Eustratius, Auxentius, Eugene, Mardarius and Orestes; The Twenty Thousand Martyrs of Nicomedia; The Holy Innocents; St. Nicholas Mystikos of Constantinople.
+- **Among others, 6:** The Holy Archangel Raphael; The Holy Archangel Uriel; The Holy Archangel Selaphiel; The Holy Archangel Jegudiel; The Holy Archangel Barachiel; The Holy Archangel Jeremiel.
+- **Given by him, with no painter named. Each is best replaced by an old icon whose rights are clear, 11:** St. Nikolaj Velimirović; St. Cyprian of Carthage; St. Sixtus, Pope of Rome; St. Herman of Alaska; St. Tikhon of Zadonsk; St. Anthony the Roman; St. Or of the Thebaid; St. Myron, Bishop of Crete; Sts. Theodore and Vasily of the Kiev Caves; St. Abraham of Smolensk; St. Phanourios the Newly-Revealed.
+
+## For one who knows the icons
+
+One priest or iconographer looks once at the sheet of a batch before it goes live. Two things need an answer and not only a look:
+
+- **More than one saint fits:** St. Macedonius II of Constantinople; St. Irenaeus of Lyons; Sts. Philemon, Apollonius and Arrianus. They go in only with an answer.
+- **The wall says the bare name, and the dress fits:** St. Flavian of Constantinople; St. Amphilochius of Iconium; St. Chrysogonus; Sts. Galaction and Episteme; St. Gordius; Sts. Hermylas and Stratonicus; St. Niphon of Cyprus; Sts. Plato and Romanus; St. Polyeuctus of Melitene; St. Sebastian and his Companions; Sts. Thyrsus, Leucius and Callinicus; St. Eleutherius of Illyricum; St. Lupus of Thessaloniki; St. Agathonicus of Nicomedia; St. Diomedes the Physician; St. Eusignius of Antioch; St. Symeon the Stylite; St. Thaddeus of Edessa; St. Titus, Bishop of Crete. They can go in, and are pointed out on the sheet.
+
+The captions of the archive are sometimes wrong, so the name on the wall itself was read for every one.
+
+## What a picture costs that must name its maker
+
+The frescoes are free, and the BLAGO Fund has to be named wherever one is shown. The saint's page does it in a line under the picture, and every small face says it to a screen reader. So by the app's rules such a saint is missing in four places with no room for a name: **the home-screen widget, the picture on Discord, a journal's banner, and the Sunday letter** (the last by `xenia.patch`).
+
+- Where a free picture is as good, it goes first. That is why St. Anthony wears the old icon and not the fresco.
+- For a saint who is many people's patron, a second free picture can stand in those four places. The pattern book has one for many of them.
+- The licence allows the name to stand behind a link where that is reasonable (section 3(a)(2): "it may be reasonable to satisfy the conditions by providing a URI or hyperlink to a resource that includes the required information"). The widget opens the saint's page, where the name is. Whether we lean on that is his to say. I would rather write the Fund one kind letter: what we use, where, and a request for the four small places.
+
+## How one goes in
+
+1. The largest copy: on the archive that is the address with `/images/archive/item/`, 1067 by 1600.
+2. Cut by eye, three wide and four tall, the saint alone, his name on the wall kept where it can be. No one is shown being killed.
+3. 450 by 600, about 50 KB. It gets a new file name.
+4. Its row in `lib/saints/iconRights.ts`, and in `lib/credits/saintPictures.ts` when the maker must be named.
+5. A line in `RECUT` (`lib/journal/covers.ts`) when the new one is free. Not when its maker must be named: then the old file stays, since a journal page may wear it.
+6. `scripts/emit-saint-briefs.mjs`, `scripts/page-dates.mjs`, the tests.
+
+**Their weight.** 95 pictures at 50 KB are 4.7 MB, and the apps have almost no room. The four patches of January add 117 KB. The rest wait until the pictures are fetched when a page asks for them, or until room is made elsewhere (`the-way.md`).

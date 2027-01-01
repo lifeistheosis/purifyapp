@@ -1,0 +1,16 @@
+// grounds.mjs <out.json> : on each of the app's pages, each piece's own ground in all 22 looks, by style alone, the whole page long. A page is opened once and its look is changed.
+import fs from "node:fs"; import { launch, openApp, TREE } from "./lib.mjs"; import { PAGES } from "./screens.mjs";
+const { EVERY } = await import(`${TREE}/scripts/mock-check.mjs`);
+const wear = ({ mode, look }) => { const r = document.documentElement; mode ? r.setAttribute("data-reading-mode", mode) : r.removeAttribute("data-reading-mode"); look ? r.setAttribute("data-look", look) : r.removeAttribute("data-look"); window.dispatchEvent(new Event("resize")); };
+const pick = () => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 1; const cx = cv.getContext("2d", { willReadFrequently: true });
+  const list = (window.__list ??= [...document.body.querySelectorAll("*")].filter((e) => { const q = e.getBoundingClientRect(); return q.width >= 20 && q.height >= 20 && !e.closest(".set-mode-canvas, .sr-only"); }));
+  return list.map((e) => { const s = getComputedStyle(e); cx.clearRect(0, 0, 1, 1); cx.fillStyle = s.backgroundColor; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; const im = s.backgroundImage === "none" || /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage.replace(/\s+/g, " "); return d[3] > 120 || im ? `${im.slice(0, 260)}|${d[0]},${d[1]},${d[2]},${(d[3] / 255).toFixed(2)}` : ""; });
+};
+const names = () => window.__list.map((e) => { const c = []; for (let p = e; p && p !== document.body && c.length < 2; p = p.parentElement) { const k = (typeof p.className === "string" ? p.className : p.className?.baseVal ?? "").split(/\s+/).filter((x) => /^(tf|lm|set|tile|lit|plus|profile|road|chant|you|pick|week|bf|day|look|ui|theology|premium|community|rule|search|creed|plan|saint|akathist|rope|gift|book|map|who|walk|hub|info|florilegium|journal)-/.test(x))[0]; const d = [...p.attributes].find((a) => a.name.startsWith("data-") && !/state|motion|arrived|nextjs|slot|shown/.test(a.name)); if (k || d) c.push(k ? `.${k}` : `[${d.name}]`); } const q = e.getBoundingClientRect(); return { at: c.join(" < "), cls: (typeof e.className === "string" ? e.className : "").slice(0, 90), says: (e.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 34), w: Math.round(q.width), h: Math.round(q.height), island: !!e.closest(".dark-island, .theme-island"), y: Math.round(q.top + scrollY) }; });
+const b = await launch(); const q = [...PAGES]; const out = {}; const t0 = Date.now();
+await Promise.all([0, 1, 2].map(async () => { while (q.length) { const to = q.shift(); try {
+  const a = await openApp(b, to, { look: "default", scale: 1, wait: to === "/" ? 5200 : 1300 }); await a.page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation-duration:0s!important}" });
+  const per = {}; for (const [label, mode, look] of EVERY) { await a.page.evaluate(wear, { mode: mode ?? null, look: look ?? null }); per[label] = await a.page.evaluate(pick); } out[to] = { per, names: await a.page.evaluate(names) }; await a.ctx.close();
+} catch (e) { console.log("ERR", to, String(e).slice(0, 160)); } } }));
+await b.close(); fs.writeFileSync(process.argv[2], JSON.stringify(out)); console.log(Object.keys(out).length, "pages,", Math.round((Date.now() - t0) / 1000), "s");

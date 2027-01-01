@@ -44,7 +44,7 @@ export const LINE_ON_PAGE = "mt-1 flex items-center gap-1.5 font-sans text-detai
 const INK = { "--color-crimson": "var(--color-paper)" } as CSSProperties;
 
 /** The key the picture travels by, from You into Profile and back (lib/ui/routeMotion.ts). */
-export const READER_PICTURE = "reader";
+export const READER_PICTURE = "face:reader";
 
 export function ReaderIdentity({
   name,

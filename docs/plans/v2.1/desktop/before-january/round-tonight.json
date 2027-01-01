@@ -1,0 +1,18 @@
+{
+  "what": "The website's first push of January, whole but for the week's card in its new look, which joins when it is built. Over round-january.json: a journal page can be shared again; the owner's daily email tells what is true, with the drop's four lines that the stores wait; his digest counts who began and finished each reading plan; his notification panel opens on Update alerts and has no Everyone; /language-editor leads to the contact page; St. Seraphim's page as the Church tells his life, for January 2; the Prophet Malachi's icon of 1497, for January 3; St. Anthony's whole old icon for January 17, and St. Xenia of Rome's life and icon for January 24. Only the server, the admin, one old page and four saints' pages change. It waits for a word of its own, typed in the Overseer's chat.",
+  "over": "docs/plans/v2.1/desktop/before-january/round-january.json",
+  "of": [
+    "commit 4e064f64a",
+    "docs/plans/update-notes/admin/brief-true.patch",
+    "commit 1deefeff4",
+    "docs/plans/update-notes/saints/seraphim.patch",
+    "docs/plans/update-notes/saints/seraphim-more.patch",
+    "docs/plans/update-notes/saints/malachi.patch",
+    "docs/plans/update-notes/saints/anthony.patch",
+    "docs/plans/update-notes/saints/xenia.patch",
+    "docs/plans/update-notes/admin/digest-plans.patch",
+    "docs/plans/update-notes/admin/no-everyone.patch",
+    "docs/plans/update-notes/admin/language-editor.patch",
+    "docs/plans/v2.1/desktop/before-january/dates-saints.patch"
+  ]
+}

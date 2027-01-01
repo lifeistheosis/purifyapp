@@ -167,6 +167,23 @@ export function upCloseStrips(framing: keyof typeof ropeUpClose.framings, by: nu
     const whole = flat ? 1 : (lineAt(f.path, b.kFoot).y - b.top) / Math.max(1e-6, tall);
     const sh = (sFoot - sTop) / whole;
     const over = 0.75;
-    return [sx, sTop, sw, sh * (1 + over / tall), b.left, b.top, b.right - b.left, tall + over] as const;
-  });
+    return within(f, [sx, sTop, sw, sh * (1 + over / tall), b.left, b.top, b.right - b.left, tall + over]);
+  }).filter(([, , sw, sh]) => sw > 0 && sh > 0);
+}
+
+/**
+ * A piece cut back to what the picture holds, and what it is laid on cut back in the same measure. Half the pieces reach a
+ * little past the picture's edge as the rope moves. Android's engine lays the part that is there; the iPhone's lays none
+ * of it (WebKit's drawImage of an ImageBitmap), so straight-edged blocks of the rope went out at each tap and came back
+ * (2.1, N8). That engine counts in single precision: the near edge is rounded to it here, so a piece that ends at the
+ * picture's edge never ends a hair past it there.
+ */
+function within({ w, h }: { w: number; h: number }, [sx, sy, sw, sh, dx, dy, dw, dh]: Strip): Strip {
+  const left = Math.fround(Math.max(0, sx));
+  const top = Math.fround(Math.max(0, sy));
+  const wide = Math.max(0, Math.min(w, sx + sw) - left);
+  const tall = Math.max(0, Math.min(h, sy + sh) - top);
+  const across = dw / sw;
+  const down = dh / sh;
+  return [left, top, wide, tall, dx + (left - sx) * across, dy + (top - sy) * down, wide * across, tall * down];
 }

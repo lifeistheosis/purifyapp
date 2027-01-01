@@ -6,7 +6,7 @@ import { Fragment, useEffect, useRef, useState, type MutableRefObject, type Reac
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { fathersCanOpen, fathersVerseOf, openFathers, railAnchor } from "@/lib/bible/fathersOpen";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
-import { appVerseOf, loadCompareMap, type CompareMap } from "@/lib/bible/compare";
+import { appVerseOf, type CompareMap } from "@/lib/bible/compare";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { readWordMarks, toggleWordRange, useWordMarks, wordMarksKey } from "@/lib/bible/downloads/wordMarks";
 import { colorById, HIGHLIGHT_COLORS, highlightLabelNow, lastHighlightColor, rememberHighlightColor } from "@/lib/bible/highlightColors";
@@ -87,6 +87,7 @@ export function DownloadedVerse({
   words,
   children,
   greek = false,
+  map,
   fathers = null,
   onQuickHighlight,
 }: {
@@ -103,6 +104,8 @@ export function DownloadedVerse({
   children: (look: VerseLook, greekOpenerRef: MutableRefObject<((word: number) => boolean) | null>, fathersMark: FathersMark | null) => ReactNode;
   /** The Greek stands beside it (the World English Bible): a word of the window's card opens its Greek. */
   greek?: boolean;
+  /** The map of this Bible's verse numbers to the app's, which comes with the words (lib/bible/downloads/useShownBible.ts). */
+  map: CompareMap | null;
   /** The Fathers on the page's chapter, where this Bible carries them (the World English Bible). */
   fathers?: FathersOnPage | null;
   /** A double click's highlight, offered back for a moment (the chapter's Undo bar). */
@@ -110,7 +113,6 @@ export function DownloadedVerse({
 }) {
   const { t } = useTranslate();
   const router = useRouter();
-  const map = useCompareMap(bible.id);
   const target = map && typeof verse === "number" ? appVerseOf(map, book, pageChapter, chapter, verse) : null;
   // The app's verse, or nothing: a hook is called either way, with a place no verse has.
   const ann = useVerseAnnotation(book, target?.chapter ?? 0, target?.verse ?? 0);
@@ -592,19 +594,4 @@ export function VerseLabel({ label, mark = null }: { label: number | string; mar
       </button>
     </span>
   );
-}
-
-/** A Bible's Compare map, loaded once it is asked for; null while it comes or where it cannot be had. */
-function useCompareMap(id: DownloadableBible["id"]): CompareMap | null {
-  const [map, setMap] = useState<CompareMap | null>(null);
-  useEffect(() => {
-    let live = true;
-    void loadCompareMap(id).then((m) => {
-      if (live) setMap(m);
-    });
-    return () => {
-      live = false;
-    };
-  }, [id]);
-  return map;
 }

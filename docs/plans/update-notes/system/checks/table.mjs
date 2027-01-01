@@ -1,0 +1,3 @@
+import fs from "node:fs"; const r = JSON.parse(fs.readFileSync(process.argv[2])); const looks = [...new Set(r.map((x) => x.look))], screens = ["today", "today-2", "chapter", "discover", "discover-2", "prayers", "prayers-2", "you", "you-2", "settings", "mode", "community", "sheet"];
+console.log("".padEnd(16) + screens.map((s) => s.slice(0, 9).padStart(10)).join("") + "   all"); let sum = 0;
+for (const l of looks) { const t = screens.map((s) => r.find((x) => x.look === l && x.screen === s)?.bad ?? "-"); const n = t.reduce((a, b) => a + (+b || 0), 0); sum += n; console.log(l.padEnd(16) + t.map((x) => String(x).padStart(10)).join("") + String(n).padStart(6)); } console.log("all", sum);

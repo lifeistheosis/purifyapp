@@ -43,7 +43,7 @@ describe("the reader's dock, a book's name", () => {
     expect(DOCK.match(/<span lang=\{nameLang\} dir=\{textDir\(nameLang\)\} className="min-w-0 \[overflow-wrap:anywhere\]">\{name\}<\/span>/g)).toHaveLength(2);
     expect(read("components/bible/MobileChapterPill.tsx")).toMatch(/<ReaderDock\s+name=\{bookName\}/);
     // A title of three lines hangs down from the bar's top, never up past it into the status bar.
-    expect(DOCK).toContain('<div className="flex h-[52px] min-w-0 max-w-[calc(100%-8rem)] items-center-safe">');
+    expect(DOCK).toContain('<div className="flex h-[var(--plates-row-h)] min-w-0 max-w-[calc(100%-8rem)] items-center-safe pt-[2px]">');
   });
 
   it("sends the chapter's controls down a line when it needs the room, the controls as one group", () => {
