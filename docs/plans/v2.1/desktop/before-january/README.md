@@ -6,6 +6,8 @@
 
 **With it goes a mend for the live website:** nobody can share a journal page, every one is answered "Invalid page." (`docs/plans/update-notes/community/share-page.patch`, found and mended on January 1 by the Community chat, with a test that fails on today's code). Only the server changes, so the apps in readers' hands can share again the moment it is live.
 
+**And the mend of his daily email** (his note N53): it asked him for the steps of 1.9 and 2.0 every morning, and would for 2.1's. `docs/plans/update-notes/admin/brief-true.patch`, with its tests, and the four lines of `docs/plans/v2.1/drop.json` by which 2.1's own drop says that the stores wait for all of his notes (January 1, a commit of its own). Both touch the admin and that email alone: no reader sees them. Read by the Overseer on January 1, and not yet run on this tree.
+
 **January 1: with Today's cards under its picture** (note 85, `66d9f23ce`). `round-january.json` lays the same list over the branch as it is with the move: tree `7568c404df21d7990f20df51a0da51d9cdb72852`, which differs from the checked one in thirteen files, all of Today's first week. Proved at 09:22 UTC by `scripts/overseer/prove.mjs`, every check yes: 20,099 tests, types, lint, the store builds still served, the build. January's two patches lie on it clean (`bbc370017e8dd5fdbfbef007f62b1731b68a2e54`, not proved). **No checker has looked at it yet, on purpose:** with his yes to the card's new look the website gets that in the same push, and the checker looks once.
 
 **Its checker said yes** to this very tree at 05:13 UTC, December 29 (`check.md`). **It waits for** a "put it live" typed in the Overseer's chat; no word for it is given yet.

@@ -8,8 +8,8 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `week-card` | The first week's card in its new look (note 85, `docs/plans/v2.1/start-card/`) | Yes | **Yes** (January 1, 14:00 UTC): with the chat of the fixes since 14:09 |
 | `book-words` | N24: what readers say of a book is "This helped me" with a few words, or stars | "This helped me": stars on a Father's work can hurt | |
 | `kurdish` | N79: Kurdish begins with Kurmanji, the menus first, or with Sorani | Kurmanji: more readers, Latin letters. Prayers and the Bible only after a native reader (N82) | |
-| `lent-plan` | N76: one thing to join in Great Lent, all four Gospels in the forty days, free for everyone (`lent/great-lent.md`) | Yes. The idea has his yes of December 24; that it is free for everyone is new | |
-| `parish-sheet` | N74: one printed sheet with the same forty days, and an honest page for the priest, his own priest first (`lent/parish-kit.md`, `lent/sheet.png`) | Yes | |
+| `lent-plan` | N76: one thing to join in Great Lent, all four Gospels in the forty days, free for everyone (`lent/great-lent.md`) | Yes. The idea has his yes of December 24; that it is free for everyone is new | **Yes** (January 1, 14:41 UTC): each section has its part, by the days in `lent/great-lent.md`. The website opens it at his typed word, by February 21 |
+| `parish-sheet` | N74: one printed sheet with the same forty days, and an honest page for the priest, his own priest first (`lent/parish-kit.md`, `lent/sheet.png`) | Yes | **Yes** (January 1, 14:41 UTC): Posts makes it whole, and Ven hands it to his priest himself |
 
 **Set aside until 2.1 is whole,** since the new look changes what they show. They left his page on January 1, kept word for word in `set-aside.json`; the work stands where it was, and each is asked again with the finished app:
 

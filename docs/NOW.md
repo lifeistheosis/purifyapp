@@ -1,10 +1,10 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 14:15 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 14:46 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
-**His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules for every section and whose each note is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact". The calm of December is over for them.
+**His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules for every section and whose each note is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
 
 **The branch:** the chat of the fixes alone puts app code on it until the design system is begun. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. `main` is being merged in now, by the Overseer.
 
@@ -19,12 +19,13 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
+| Jan 31 | Great Lent, his Yes (`docs/plans/update-notes/lent/great-lent.md`): each section's part. The apps have it if 2.1 goes to the stores by March 5 | Four sections |
 
-122 and 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`) are with him; he has not said that he sent them. 119 and 41: the safety net.
+122 and 43 are with him, not known to be sent. Safety net: 119 and 41.
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved. The card's new look joins it, then its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved. The card's new look and two mends join it, then its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
@@ -48,7 +49,7 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 
 ## Live today
 
-- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`). All of 2.1 is in it but the prayer's own screen. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`). 2.1 is in it but the prayer's own screen. The free week's way back: `select public.end_plus_weeks('christmas-2026');`
 - **The gate's walks** start by hand on this branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 

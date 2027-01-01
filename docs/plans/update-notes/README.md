@@ -83,15 +83,15 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
 | 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
 | 81 | Report a translation, on the website alone | Admin | Now: a drawing |
-| 53 | The owner's emails: what they say, then how they look | Admin | Now |
+| 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
 | 52 | Every saint: life, works, icon | Saint Additions | Now: the count and the way |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | After 80 | Ask |
 | 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
 | 83 | Store pages in each language | Posts, after 80 | Later |
-| 76 | Great Lent | Posts, with Theology | The plan is on his page (`lent-plan`) |
-| 74 | A kit for a parish | Posts | The sheet is on his page (`parish-sheet`) |
+| 76 | Great Lent | Posts, with Theology, Commentaries and Updates | His Yes, January 1, 14:41 UTC, free for everyone. Each part by its day (`lent/great-lent.md`); the website opens it by February 21 |
+| 74 | A kit for a parish | Posts, the page for the priest Theology | His Yes, January 1, 14:41 UTC. The sheet whole now; then both go to his priest by his own hand, by January 31 |
 
 **Found by one section for another,** to be given with its next step:
 
