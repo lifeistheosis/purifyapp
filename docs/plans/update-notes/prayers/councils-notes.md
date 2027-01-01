@@ -11,7 +11,7 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 | M P | **Orthodox** | Greek for right faith, and right worship. It is the name of the Church whose faith these pages give. |
 | P | **Ecumenical Council** | Ecumenical means “of the whole inhabited world”. It is a council for the whole Church, not for one region, and the whole Church has received its answer. |
 | P | **Local council** | A meeting of some of the bishops, most often of one region. It does not decide for the whole Church as the seven do, though many of its rules were later accepted by all. |
-|  | **Bishop** | The shepherd and leader of the Christians of a city, made bishop by other bishops in a line that goes back to the apostles whom Jesus chose. |
+|  | **Bishop** | The shepherd and leader of the Christians of a city, made bishop by other bishops in a line that goes back to the Apostles whom Jesus chose. |
 | M | **Presbyter** | The older word for a priest, who serves a church for its bishop. |
 |  | **Deacon** | A man ordained to help the bishop and the priests, in the services and in caring for people. |
 | M P | **Deaconess** | A woman set apart by the laying on of hands to serve in the early Church, above all at the baptism of women. |
@@ -22,7 +22,7 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 | M | **Archimandrite** | Here, the head of a large monastery. |
 | M | **Legate** | Someone sent to speak and sign for a bishop who could not come himself. |
 | M | **See** | A bishop's seat: his city, and the people in his care. |
-| M | **The Apostolic see** | Here, the Church of Rome, where the apostles Peter and Paul taught and were put to death. |
+| M | **The Apostolic see** | Here, the Church of Rome, where the Apostles Peter and Paul taught and were put to death. |
 | M | **The five great sees** | The cities of the five chief bishops: Rome, Constantinople, Alexandria, Antioch and Jerusalem. |
 | M | **New Rome** | New Rome is Constantinople, the capital that the emperor Constantine opened in 330. Old Rome is the city in Italy. |
 | M | **Canon** | A rule for the Church's life, such as how a bishop is chosen. A canon is a rule to live by; a definition says what is believed. |
@@ -46,7 +46,7 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 | M | **Translation of a bishop** *(First Council of Constantinople, 381)* | Moving a bishop from one city to another, which the old canons did not allow. |
 | M | **Subscribe** | To sign one's name under a decision. |
 |  | **Lay people** | The members of the Church who are not clergy. They are also called the faithful. |
-| M | **Simony** | Paying, or taking money, to make someone a priest or a bishop. It is named after Simon, who offered the apostles money (Acts 8:18). |
+| M | **Simony** | Paying, or taking money, to make someone a priest or a bishop. It is named after Simon, who offered the Apostles money (Acts 8:18). |
 | M P | **Economy** *(Council of Carthage, 256)* | Here, the Church easing a rule for the good of a person's soul. It is not about money. |
 | M | **The lapsed** | Christians who gave way under persecution, and sacrificed to the gods of Rome to save their lives. |
 | M P | **Penance, penitents** | A time of repentance after a grave sin, before returning to Communion. Penitents are the people doing it. |

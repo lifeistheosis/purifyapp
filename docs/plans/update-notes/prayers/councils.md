@@ -72,9 +72,9 @@ The two paragraphs at the foot ("The seven councils of the whole Church…" and 
 
 **The "i":**
 
-1. **What is a council?** A council is a meeting of bishops, the leaders of the Church, to settle a question together. The apostles, whom Jesus sent out, met like this in Jerusalem (Acts 15).
+1. **What is a council?** A council is a meeting of bishops, the leaders of the Church, to settle a question together. The Apostles, whom Jesus sent out, met like this in Jerusalem (Acts 15).
    Seven councils are called Ecumenical, from the Greek for “the whole inhabited world”. They met between 325 and 787, and most of their questions were about who Jesus Christ is.
-   The bishops did not come to make a new faith. They came to say clearly what the Church had received from the apostles. That is the Orthodox faith still, and its short form, the Creed, is said in church every Sunday.
+   The bishops did not come to make a new faith. They came to say clearly what the Church had received from the Apostles. That is the Orthodox faith still, and its short form, the Creed, is said in church every Sunday.
 2. **Do all Christians accept the seven?** Not all. Some Churches did not accept the Third Council, and others did not accept the Fourth. Orthodox History tells which, and how it happened. These pages give the faith of the Orthodox Church, and argue with no one.
 3. **Where do the councils' words come from?** As today.
 4. **Who wrote the plain words, and the note before each document?** The editorials did. The document itself is its edition's, word for word.
