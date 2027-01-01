@@ -148,6 +148,8 @@ Found on January 1, 2027, and not used yet:
 | [Wellcome Collection](https://wellcomecollection.org/search/works) | A few icons | Read on each page |
 | Old books on archive.org | Wilpert on the catacombs (1903), the papal tombs (1909) and the mosaics of Rome (1916), for Sts. Lawrence, Stephen, Cyprian and Sixtus; the mosaics of Ravenna; Likhachev's Russian icons (1906); Kondakov, *The Russian Icon* (1928) | Free by age |
 
+**For a saint who has no page yet: St. Raphael of Brooklyn,** February 27. [A photograph in the Library of Congress](https://www.loc.gov/pictures/item/2014696705/), found by Posts and opened on January 1. He sits at the left, beside Archbishop Platon and Bishop Alexander of Alaska, and the negative has each one's name written under him: "Bishop Raphael of Syrian Orthodox Church". That is he: [the Orthodox Church in America's page](https://www.oca.org/saints/all-lives/2027/02/27) has him as head of the Syro-Arab Orthodox Mission, a bishop from 1904 until he died in 1915. Bain News Service, no date on record, "No known restrictions on publication", 24.5 MB in the largest file. The app's calendar does not name him, so this would be a new page, and needs a yes of its own.
+
 **These refused our machines and are not asked again:** Wikimedia Commons, goarch.org, hathitrust.org, patriarchia.ru, basilica.ro, the Heidelberg library, the Finnish museums' search, Helsinki's icon museum, KU Leuven, Harvard's library search.
 
 **The pattern book lacks some days:** September 5 to 8, December 12 and 13, July 28 to 31, August 27 to 29.
