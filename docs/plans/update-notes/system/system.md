@@ -27,7 +27,8 @@ What every screen of Purify is made of, in all 22 looks. One page and its tables
 
 - **No share of a color is ever written** (`/70`, `/20`). That is what broke: one share is a different color on every ground. Two voices are enough, ink and quiet.
 - **Pressed** is one step on: page and card become `fill`, fill becomes `line`.
-- **Chosen** is the accent with `on` and a check, everywhere. In the tab bar it is ink beside quiet, with the icon filled, as now.
+- **Chosen** is the accent with `on` and a check, everywhere. In the tab bar it is ink beside quiet, with the icon filled, as now; in 2026 Christmas it is that look's red, as he has it.
+- **The accent is the ink, or the look's own one hue** where it has one: Christmas red, the rose, the thread in the Linen. 2026 Christmas keeps his three: snow for the page, fir for what is pressed, red for what is chosen.
 - **Color never says a thing alone.** A word or a mark stands with red, green and the accent.
 - **Outside the looks:** the red count on the bell (white on `#c1272d`), another company's own mark, and a screen that is black by design, which wears Dark's block: the prayer's own screen, the picture viewer, the rope, the page that sells Plus.
 
@@ -49,16 +50,16 @@ What every screen of Purify is made of, in all 22 looks. One page and its tables
 | Mosaic | `#0d1c40` | `#182a54` | `#253965` | `#314674` | `#eef3fd` | `#b5bdce` | `#eef3fd` | `#0d1c40` | `#ff7f73` | `#6fd09b` |
 | Damask | `#240b14` | `#351721` | `#45242f` | `#52313b` | `#f9eef1` | `#bda7ad` | `#f9eef1` | `#240b14` | `#f26d62` | `#5ebf8b` |
 | Light | `#f1e8d4` | `#faf7f0` | `#e5d9be` | `#d5c9af` | `#2b2317` | `#645744` | `#2b2317` | `#faf7f0` | `#aa2428` | `#18653c` |
-| 2026 Christmas | `#e9f1ec` | `#f8fcfa` | `#d8e3dc` | `#c9d3cd` | `#143a26` | `#4c6255` | `#1c5a3a` | `#f8fcfa` | `#af292c` | `#1d6940` |
+| 2026 Christmas | `#f1f4f6` | `#ffffff` | `#dae7de` | `#cad7cf` | `#143a26` | `#4e6457` | `#ad1b29` | `#ffffff` | `#b22c2e` | `#216c42` |
 | Jordan | `#e3f0ef` | `#f7fcfc` | `#d1e2e1` | `#c1d2d1` | `#132e36` | `#466068` | `#13525a` | `#f7fcfc` | `#ad282b` | `#1c683f` |
 | Blush | `#f7e8ec` | `#fff9fa` | `#ecd8dd` | `#dcc8ce` | `#3d202b` | `#6d545d` | `#842544` | `#fff9fa` | `#ac272a` | `#1b673e` |
 | Roses | `#f4ece8` | `#fefaf8` | `#e7ddd7` | `#d8cdc8` | `#392327` | `#6f5559` | `#91213e` | `#fefaf8` | `#ae282b` | `#1c693f` |
 | Lavender | `#eee9f6` | `#fbf9ff` | `#e0d9eb` | `#d0cadb` | `#2c233c` | `#5e576c` | `#523982` | `#fbf9ff` | `#ab2529` | `#1b673e` |
 | Olive | `#edeee2` | `#fbfcf6` | `#dee0d0` | `#cfd0c0` | `#24281a` | `#585e49` | `#46541f` | `#fbfcf6` | `#ad282b` | `#1c683f` |
 | Stone | `#e6e3dc` | `#f3f1ee` | `#d8d4cb` | `#c9c5bb` | `#25231f` | `#5e5440` | `#25231f` | `#f3f1ee` | `#a51e24` | `#136239` |
-| Linen | `#f0ede6` | `#fcfbf8` | `#e2ded5` | `#d2cec5` | `#1f1b1a` | `#6f5650` | `#1f1b1a` | `#fcfbf8` | `#ad282b` | `#1c683f` |
+| Linen | `#f0ede6` | `#fcfbf8` | `#e2ded5` | `#d2cec5` | `#1f1b1a` | `#6f5650` | `#a31c29` | `#fcfbf8` | `#ad282b` | `#1c683f` |
 
-Every pair of the table above holds in all 22. The least of each, on any ground it may stand on: ink 9.6, quiet 5.0, accent 6.1, red 4.6, green 5.0, `on` 7.9. A card on its page: 1.11.
+Every pair of the table above holds in all 22. The least of each, on any ground it may stand on: ink 9.9, quiet 5.0, accent 5.5, red 4.6, green 5.0, `on` 7.1. A card on its page: 1.1.
 
 ## 2. Pictures
 
@@ -79,6 +80,7 @@ A drawing is **printed in the look's own two colors**. Its dark half is one colo
 
 - The `<img>` stays in the page, unseen: it loads the file and says when it has come. A WebView without `mask-mode` (before Chrome 120, Safari 15.4) shows the file on a black ground, as today.
 - A feast's icon on Today is an icon: never printed.
+- **Discover's drawings too dark (N26), only if he says yes:** in Dark, True black and Candlelight a tile's drawing is laid on itself once more at 0.75 (`checks/lifted.mjs`, `screens/discover-lighter.webp`). No new file. Black stays black.
 - In a light look Today's picture begins under the bar and is shorter by the bar, so the day stands at the same height in every look. The sky melts over the first 31% of the morning, 46% of the evening.
 
 ## 3. A look's sign
@@ -139,6 +141,17 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Field | `fill`, 52 high, corner 14. In use: a fine quiet edge and the caret, no ring | 7 kinds |
 | Sheet | `card`, corner 28, on the scrim. No blur. Its rows are a group, not pills | `components/ui/Sheet.tsx`, and 31 by hand |
 
+**What the pages still to come need from them.** Nothing here is drawn yet.
+
+| The note | What carries it |
+|---|---|
+| The day told in cards (N33) | A **story**: the whole screen in `page`, one card at a time. Thin tracks at the top, `line`, those seen in `accent`. The icon whole, its words under it and never over it, 28 and 17. A tap goes on, a tap at the start side goes back, a cross closes |
+| The rest of Today (N34), Prayers (N25) | Heading, tile, group, row: four kinds of card become one. No word runs over an icon, Christ's face least of all |
+| A book's reviews (N24), a post (N44) | A card: a round face of 40, the name 17 / 600, the day 15 quiet, the words 17, its actions as icon buttons. What a reader gives a book, stars or a gentler word, is his to choose; if stars, `ink` and `line` |
+| Pray together, Talk together, and the filter (N44) | A choice, and chips |
+| Settings (N10) | Groups of rows, with the switch, the slider and the choice. No glow, no card inside a card |
+| Widgets (N71) | The same values from `roles.json`: a widget cannot read the stylesheet |
+
 ## 6. A press, and how things move
 
 | What | How |
@@ -156,7 +169,7 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Large letters | Every height is a least height, every name may take a second and a third line, nothing ends in dots but the top bar. From 130% up, two things side by side stand one under the other |
 | Strong contrast (`prefers-contrast: more`) | `quiet` becomes `ink`, `line` becomes `quiet`. Nothing else changes |
 | Right to left | Start and end, never left and right. A chevron and an arrow turn; a picture, a sign and a player do not |
-| Less motion | Everything stands at its end at once. A press answers by its ground alone |
+| Less motion (`data-motion="reduce"`, as now) | Everything stands at its end at once. A press answers by its ground alone |
 | A screen reader | A piece is a true button or link with the words that are seen. Chosen is said (`aria-pressed`, `aria-current`). A drawing and a sign are silent. An icon says whose it is |
 | The keyboard | Its ring stays: 2 px of `accent`, 2 off |
 
@@ -190,4 +203,4 @@ Today's first screen whole in Dark, and its cards under the readings. Discover's
 | A reader who chose a look for its flowers meets them at the page's end and a chapter's head, and no more over every screen | He sees it before he says yes |
 | A new piece is written by hand again | The test that refuses a color or a share of one in a file |
 | A phone with an old WebView cannot print a drawing | It shows the file on black, as today. Tried, `system-pieces.css`, part 11 |
-| A printed drawing is more work for an older phone | <!-- slow --> |
+| A printed drawing is more work for an older phone | Measured beside today's app. The processor slowed six times: Today and Discover scroll as evenly as now. Painting takes the same work, and less in Roses. One small cost: in a light look Discover's pictures take about a third longer to open, off the page's own thread (`README.md`) |

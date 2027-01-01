@@ -11,7 +11,9 @@ One set of rules for all 22 looks, shown on three screens. A yes here is a yes t
 | **Every title in DM Sans.** Lora stays for what is read: Scripture, prayers, lives | Your own rule, kept everywhere |
 | **Chosen is always the same:** filled, with a check. No glow | One look at a screen says what is on |
 
-**What stays:** Today's first screen in Dark, Discover's wide pictures, the bottom bar and its five icons, the prayer's own screen in black. Icons and paintings are never tinted.
+**What stays:** Today's first screen in Dark, Discover's wide pictures, the bottom bar and its five icons, the prayer's own screen in black. 2026 Christmas keeps its snow, its green and its red. Icons and paintings are never tinted.
+
+**What you give up:** the flowers no longer stand on every screen, only at a page's end, at a chapter's head and in the look's tile. The paper of Roses goes from cream to a pale rose, since you want no cream.
 
 ## The pictures
 

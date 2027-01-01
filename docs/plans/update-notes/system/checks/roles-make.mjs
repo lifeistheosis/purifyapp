@@ -19,21 +19,22 @@ const LOOKS = {
   mosaic: ["Mosaic", "dark", "#0d1c40", "#eef3fd", {}],
   damask: ["Damask", "dark", "#240b14", "#f9eef1", {}],
   parchment: ["Light", "light", "#f1e8d4", "#2b2317", {}],
-  christmas2026: ["2026 Christmas", "light", ok(0.95, 0.011, 158), "#143a26", { accent: "#1c5a3a" }],
+  // His words: "Christmas themed is snowy White, Green, Red", and no to a first one that was "just green". The page is snow, a card fresh snow, what is pressed a pale fir, what is chosen his red.
+  christmas2026: ["2026 Christmas", "light", "#f1f4f6", "#143a26", { card: "#ffffff", fill: ok(0.915, 0.018, 158), line: ok(0.868, 0.018, 158), accent: "#ad1b29", quietC: 0.034 }],
   jordan: ["Jordan", "light", ok(0.946, 0.014, 190), "#132e36", { accent: "#13525a" }],
   blush: ["Blush", "light", ok(0.945, 0.017, 2), "#3d202b", { accent: "#842544" }],
   rose: ["Roses", "light", ok(0.948, 0.01, 50), "#392327", { accent: "#91213e" }],
   lavender: ["Lavender", "light", ok(0.941, 0.018, 303), "#2c233c", { accent: "#523982" }],
   olive: ["Olive", "light", ok(0.945, 0.016, 112), "#24281a", { accent: "#46541f" }],
   stone: ["Stone", "light", "#e6e3dc", "#25231f", {}],
-  linen: ["Linen", "light", "#f0ede6", "#1f1b1a", {}],
+  linen: ["Linen", "light", "#f0ede6", "#1f1b1a", { accent: "#a31c29" }], // "White cloth, embroidered in red"
 };
 const out = {};
 for (const [id, [name, family, page, ink, own]] of Object.entries(LOOKS)) {
   const [L, C, H] = toOk(page); const [, , iH] = toOk(ink); const dark = family === "dark"; const grey = C < 0.008;
   const card = own.card ?? (dark ? ok(Math.max(L + 0.058, 0.205), C * 1.12, H) : ok(Math.min(0.988, L + 0.043), Math.min(C, 0.02) * 0.45, H));
-  const [cL] = toOk(card); const fill = dark ? ok(cL + 0.056, C * 1.15, H) : ok(L - 0.045, C * 1.35, H); const [fL] = toOk(fill); const line = dark ? ok(fL + 0.048, C * 1.15, H) : ok(fL - 0.048, C * 1.35, H);
-  const quiet = find(fill, grey ? 0.006 : own.quietC ?? (dark ? 0.026 : 0.034), grey ? 286 : dark ? H : iH, dark ? 6 : 5, dark);
+  const [cL] = toOk(card); const fill = own.fill ?? (dark ? ok(cL + 0.056, C * 1.15, H) : ok(L - 0.045, C * 1.35, H)); const [fL] = toOk(fill); const line = own.line ?? (dark ? ok(fL + 0.048, C * 1.15, H) : ok(fL - 0.048, C * 1.35, H));
+  const quiet = find(fill, own.quietC ?? (grey ? 0.006 : dark ? 0.026 : 0.034), grey && !own.quietC ? 286 : dark ? H : iH, dark ? 6 : 5, dark);
   const accent = own.accent ?? ink; const on = dark ? page : card;
   const red = dark ? find(fill, 0.165, 27, 4.6, true) : find(fill, 0.17, 25, 5, false);
   // Said in green: allowed, done, verified. Never the only sign: a word or a mark stands with it, and with red.

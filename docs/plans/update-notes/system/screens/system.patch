@@ -13,7 +13,7 @@ index b04d6372f..64f4ac620 100644
  import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 diff --git a/app/system-looks.css b/app/system-looks.css
 new file mode 100644
-index 000000000..1638f4091
+index 000000000..45441ea75
 --- /dev/null
 +++ b/app/system-looks.css
 @@ -0,0 +1,133 @@
@@ -105,7 +105,7 @@ index 000000000..1638f4091
 +/* 2026 Christmas */
 +html[data-look="christmas2026"],
 +[data-tile="christmas2026"] {
-+ --page: #e9f1ec; --card: #f8fcfa; --fill: #d8e3dc; --line: #c9d3cd; --ink: #143a26; --quiet: #4c6255; --accent: #1c5a3a; --on: #f8fcfa; --red: #af292c; --green: #1d6940;
++ --page: #f1f4f6; --card: #ffffff; --fill: #dae7de; --line: #cad7cf; --ink: #143a26; --quiet: #4e6457; --accent: #ad1b29; --on: #ffffff; --red: #b22c2e; --green: #216c42;
 + --shade: #143a26; --print: block; --file: hidden; --scrim: rgb(0 0 0 / 0.4); --sign: url("/themes/christmas-2026.webp") center bottom / 104% auto no-repeat; --end: url("/themes/christmas-2026.webp") center bottom / 100% auto no-repeat; --end-h: 50vw; --end-gap: 0px; --melt: none; --paper: transparent; --blend: normal;
 +}
 +/* Jordan */
@@ -147,7 +147,7 @@ index 000000000..1638f4091
 +/* Linen */
 +html[data-look="linen"],
 +[data-tile="linen"] {
-+ --page: #f0ede6; --card: #fcfbf8; --fill: #e2ded5; --line: #d2cec5; --ink: #1f1b1a; --quiet: #6f5650; --accent: #1f1b1a; --on: #fcfbf8; --red: #ad282b; --green: #1c683f;
++ --page: #f0ede6; --card: #fcfbf8; --fill: #e2ded5; --line: #d2cec5; --ink: #1f1b1a; --quiet: #6f5650; --accent: #a31c29; --on: #fcfbf8; --red: #ad282b; --green: #1c683f;
 + --shade: #1f1b1a; --print: block; --file: hidden; --scrim: rgb(0 0 0 / 0.4); --sign: url("/themes/linen-head.svg") center / auto 62% no-repeat; --end: url("/themes/linen-head.svg") center / auto 52px no-repeat; --end-h: 52px; --end-gap: 32px; --melt: none; --paper: transparent; --blend: normal;
 +}
 diff --git a/app/system-pieces.css b/app/system-pieces.css
