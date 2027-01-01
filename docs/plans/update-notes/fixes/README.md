@@ -14,6 +14,19 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 
 `frames/` has the pictures, `walks/` the scripts that took them.
 
+## The first week's card, in its new look
+
+His Yes of January 1, drawn in `docs/plans/v2.1/start-card/`. One commit of its own, so the website's round can take it by its id. In the apps and on the website; the card a kept day shows at the end of its page wears it too.
+
+- `card/dark.webp`, `light.webp`, `rose.webp`, `ar.webp`, `360.webp`, `computer.webp`: seven days that wait, six kept, the week's end, in each (`walks/card.mjs`).
+- **A name's size:** 22px as drawn. Only where its longest word would be cut in two it is smaller ("Excommunications" on a phone 360 wide), measured over all 30 names in the 21 languages (`walks/words.mjs`).
+- **On a computer** the card is as wide as the page and its picture is not: as wide, it cut St. Gregory's face.
+- **Christ's icon** (the sign of the Cross) is held at the top of its picture, so His face is whole.
+- **Two things the drawing did not say:** the X on a kept day puts that card away for the day, and tomorrow's comes as it would (`purify:week.away`). The week's end keeps its line "Tomorrow: ..." where a step follows it.
+- **One thing it could not keep:** on St. John's day the X touches the crown of his head. It is the edge of a picture that is square, and no way of holding it frees the corner. His face is clear. In Arabic it does not touch.
+- On the website the card's place is held before the page wakes, and is as tall as the card to the pixel, at 390, 430 and 1280 (`walks/held.mjs`).
+- The day's frame walked whole in the app (`scripts/gate/day-frame.mjs`): a day opened, kept, put back on Today, with no cut and no flash in its frames.
+
 ## Shown first, not in yet
 
 **N22, the bars.** Before, they waited for 84px of scroll and then left by themselves in 560 ms; going up they came back after 32px with a fifth of the way in one frame. Now they go with the finger: they set out after 12 to 15px down and 30 up, are there after about 75px more, take 410 to 430 ms under a slow thumb and 270 to 295 after a throw, the same both ways, and no frame moves them more than a tenth (`walks/bars.mjs`; the same with the processor slowed six times). A thumb that rolls back moves nothing, and a thumb that lets go half way is finished to the nearer end.

@@ -7514,7 +7514,7 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 }
 .ob-exit { animation: ob-exit 420ms var(--ease-house) forwards; pointer-events: none; }
 
-/* The Day 1 card on Today: it rises in, and a band of light crosses it once. */
+/* The Day 1 card on Today: it rises in, once. */
 @keyframes ob-day1-in {
  from { opacity: 0; transform: translateY(14px) scale(0.985); }
  to { opacity: 1; transform: translateY(0) scale(1); }
@@ -7522,36 +7522,108 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 .ob-day1-in {
  animation: ob-day1-in 620ms var(--ease-house) 180ms backwards;
 }
-@keyframes ob-sheen {
- from { transform: translateX(-120%) skewX(-18deg); }
- to { transform: translateX(260%) skewX(-18deg); }
+/* The first week's card (components/onboarding/WeekCard.tsx; his Yes of January 1, 2027, docs/plans/v2.1/start-card/):
+   the day's picture at the side, melting into a calm, flat ground; the day's name; a quiet Begin; seven small marks. The
+   words keep to the ground's side, so none stands over anything drawn. */
+.week-card {
+ container-type: inline-size;
+ position: relative;
+ display: flex;
+ align-items: center;
+ overflow: hidden;
+ min-height: 172px;
+ border-radius: 20px;
+ background: color-mix(in srgb, var(--color-paper) 6%, var(--color-night));
+ color: var(--color-paper);
+ font-family: var(--font-sans);
+ --melt: to right;
+ --name-to: var(--week-name-to, 56cqw);
 }
-.ob-sheen::after {
- content: "";
+.week-card[data-wide] { --name-to: 62cqw; }
+[dir="rtl"] .week-card { --melt: to left; }
+.week-card[data-state="kept"] { min-height: 124px; --name-to: 58cqw; }
+.week-card > img {
  position: absolute;
- inset: 0 auto 0 0;
- width: 40%;
- pointer-events: none;
- background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.10), transparent);
- transform: translateX(-120%) skewX(-18deg);
- animation: ob-sheen 1400ms var(--ease-house) 900ms 1 backwards;
+ inset-block: 0;
+ inset-inline-end: 0;
+ width: 50%;
+ height: 100%;
+ object-fit: cover;
+ -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+ mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
 }
-/* The week's close (2.0, docs/plans/onboarding-2.0.md, 5.1 and mock-up 14):
-   on the day the seventh is kept, the first time the card is shown, a soft
-   light of the palette's own comes down into it from its top, brightens and
-   settles to half, and the sentence comes up, then tomorrow's step. 1.4 s on
-   the house curve, each part in one steady move, never a pop that settles; a
-   pool of light, never rays. Shown again, and with the app's motion reduced,
-   the card simply stands as it ends. */
+.week-card[data-wide] > img {
+ width: 66%;
+ -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+ mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
+}
+.week-card[data-state="kept"] > img { width: 41%; opacity: 0.6; }
+.week-card-words {
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ width: 56%;
+ padding-block: 20px;
+ padding-inline-start: 20px;
+}
+.week-card-line { font-size: 15px; line-height: 1.35; color: color-mix(in srgb, var(--color-paper) 66%, transparent); }
+/* 22px, and smaller only where the name's own longest word would be cut in two (--longest, its width in em). It ends where
+   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. */
+.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+.week-card-line + .week-card-title { margin-top: 5px; }
+.week-card-after { margin-top: 6px; }
+.week-card-go { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 16px; font-weight: 600; }
+.week-card-marks { display: flex; gap: 5px; margin-top: 18px; max-width: min(172px, calc(50cqw - 20px)); }
+.week-card-marks > i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 9px; background: color-mix(in srgb, var(--color-paper) 20%, transparent); }
+.week-card-marks > i[data-on]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-paper); }
+/* A day just kept: its mark fills, from the side the words begin on. At the week's end all seven fill, one after another,
+   and the sentence comes up with them. */
+@keyframes week-mark-fills {
+ from { transform: translateX(var(--unfilled, -101%)); }
+ to { transform: none; }
+}
+[dir="rtl"] .week-card-marks { --unfilled: 101%; }
+.week-card-marks > i[data-fills]::before { animation: week-mark-fills 560ms var(--ease-house) 320ms both; animation-delay: inherit; }
+.week-card-marks > i[data-fills] { animation-delay: 320ms; }
+.week-card[data-moving] .week-card-title { animation: week-close-line 770ms var(--ease-house) 280ms both; }
+.week-card[data-moving] .week-card-after { animation: week-close-line 770ms var(--ease-house) 490ms both; }
+:where([data-motion="reduce"]) .week-card-marks > i[data-fills]::before,
+:where([data-motion="reduce"]) .week-card[data-moving] :is(.week-card-title, .week-card-after) {
+ animation: none;
+}
+/* The way to put it away: a dark round of its own, so it is seen over any picture, a full 44px to a finger. */
+.week-card-x {
+ position: absolute;
+ top: 5px;
+ inset-inline-end: 5px;
+ display: grid;
+ place-items: center;
+ width: 44px;
+ height: 44px;
+ border-radius: 99px;
+ color: #fff;
+}
+.week-card-x::before { content: ""; position: absolute; inset: 5px; border-radius: inherit; background: rgb(0 0 0 / 0.42); }
+.week-card-x > svg { position: relative; }
+
 /* The first week on the website's Today (components/onboarding/WeekOnToday.tsx): on a computer the apps' card is one band
    under the first screen, as wide as the page's column, its words at the start and its one way on at the end. */
 @media (min-width: 1024px) {
- [data-week-slot] > * > * { margin: 0; padding: 1.75rem 3rem; border-radius: 28px; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child { display: contents; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :first-child { order: 1; flex: 1; max-width: 46rem; margin-inline-end: auto; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :last-child { order: 3; margin: 0; }
- [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :last-child { order: 2; flex-shrink: 0; margin: 0; }
+ [data-week-slot] > * > * { margin: 0; }
+ /* The week's own card is as wide as they are. Its picture keeps the shape it has on a phone: wider, it cut a saint's face. */
+ [data-week-slot] .week-card { min-height: 200px; border-radius: 28px; }
+ [data-week-slot] .week-card[data-state="kept"],
+ html[data-week-hold="k"] [data-week-slot] [data-week-unseen="week"] { min-height: 148px; }
+ [data-week-slot] .week-card > img { width: 232px; }
+ [data-week-slot] .week-card[data-wide] > img { width: 360px; }
+ [data-week-slot] .week-card[data-state="kept"] > img { width: 232px; }
+ [data-week-slot] .week-card-words { padding-inline-start: 3rem; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { padding: 1.75rem 3rem; border-radius: 28px; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child { display: contents; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child > :first-child { order: 1; flex: 1; max-width: 46rem; margin-inline-end: auto; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :first-child > :last-child { order: 3; margin: 0; }
+ [data-week-slot] > * > :is([data-road-card], [data-week-unseen="tip"]) > :last-child { order: 2; flex-shrink: 0; margin: 0; }
 }
 /* The week's hold (lib/onboarding/weekHold.ts): the card's place before the page wakes, by an unseen card with the due one's
    own words. Without the mark on <html>, or with the real card there, nothing of it is drawn. */
@@ -7559,19 +7631,25 @@ html:not([data-week-hold]) [data-week-slot=""],
 html:not([data-week-hold]) [data-week-place],
 [data-week-on-today]:not(:empty) + [data-week-place] { display: none; }
 [data-week-place] { visibility: hidden; pointer-events: none; }
-[data-w="eyebrow"]::before { content: var(--week-eyebrow, ""); }
-[data-w="title"]::before { content: var(--week-title, ""); }
-[data-w="line"]::before { content: var(--week-line, ""); }
+:is([data-w="eyebrow"], [data-w="small"])::before { content: var(--week-eyebrow, ""); }
+:is([data-w="title"], [data-w="name"])::before { content: var(--week-title, ""); }
+:is([data-w="line"], [data-w="after"])::before { content: var(--week-line, ""); }
 [data-w="second"]::before { content: var(--week-second, ""); }
-[data-w="button"]::before { content: var(--week-button, ""); }
-html[data-week-hold="d"] [data-w="button"]::after { content: ""; width: 14px; }
+:is([data-w="button"], [data-w="go"])::before { content: var(--week-button, ""); }
 [data-w="eyebrow"] + [data-w="title"] { margin-top: 0.5rem; }
 html[data-week-hold="a"] [data-w="eyebrow"],
-html:not([style*="--week-line"]) [data-w="line"],
+html:not([style*="--week-line"]) :is([data-w="line"], [data-w="after"]),
 html:not([style*="--week-second"]) [data-w="second"],
-html[data-week-hold="k"] [data-w="foot"],
-html[data-week-hold="k"] [data-w="close"] { display: none; }
+html:not([style*="--week-eyebrow"]) [data-w="small"],
+html:not([style*="--week-button"]) [data-w="go"],
+html:is([data-week-hold="d"], [data-week-hold="k"]) [data-week-unseen="tip"],
+html:is([data-week-hold="a"], [data-week-hold="r"]) [data-week-unseen="week"] { display: none; }
+html[data-week-hold="k"] [data-week-unseen="week"] { min-height: 124px; --name-to: 58cqw; }
 html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
+/* The finish of a first Liturgy (components/today/FirstLiturgyReminder.tsx), as the week's close was first drawn (2.0,
+   docs/plans/onboarding-2.0.md, 5.1): a soft light of the palette's own comes down into the card from its top, brightens
+   and settles to half, and the sentence comes up, then the line under it. Shown again, and with the app's motion reduced,
+   the card simply stands as it ends. The week's own card takes its two lines' coming from here (week-close-line). */
 @keyframes week-close-pool {
  0% { opacity: 0; transform: translateY(-22%); }
  45% { opacity: 1; transform: none; }
@@ -7618,7 +7696,6 @@ html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
   stroke-dashoffset: 0;
 }
 :where([data-motion="reduce"]) .ob-slate-mark.is-ready .ob-slate-glow { animation: none; }
-:where([data-motion="reduce"]) .ob-sheen::after { animation: none; display: none; }
 :where([data-motion="reduce"]) .ob-progress,
 :where([data-motion="reduce"]) .ob-choice,
 :where([data-motion="reduce"]) .ob-pick,

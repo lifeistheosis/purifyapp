@@ -92,7 +92,7 @@ describe("the first screen stands first and whole every day", () => {
   });
 
   it("closed, the card folds away and what follows glides up, as every card there does", () => {
-    expect(read("components/onboarding/FirstStepsNudge.tsx")).toContain('onClick={(e) => movePage(onDismiss, { grows: [e.currentTarget.closest("[data-first-step]")] })}');
+    expect(read("components/onboarding/WeekCard.tsx")).toContain("onClick={(e) => movePage(onClose, { grows: [e.currentTarget.parentElement] })}");
   });
 });
 

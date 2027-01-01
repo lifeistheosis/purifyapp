@@ -17,7 +17,9 @@ import { readKeep, readOnboardedDay, readWeek } from "./state";
 import { inTheirWeek, todayAsk } from "./todayAsk";
 import type { WeekDay } from "./useWeek";
 import { localDay } from "./week";
+import { longestWord } from "./longestWord";
 import { HOLD_KEY, type HoldWords } from "./weekHold";
+import { WEEK_PICTURES } from "./weekPicture";
 
 /** `answered`: whatever the page knows that changes the offer, so the words are kept again when it does. */
 export function useWeekHold(day: WeekDay | null, answered = ""): void {
@@ -39,12 +41,15 @@ export function useWeekHold(day: WeekDay | null, answered = ""): void {
             : null;
       const tomorrow = (key: string) => t("onboard.week.tomorrow", { title: t(key) });
       const hold = {
-        days: day.steps.map((s, i): HoldWords => ["d", t("onboard.week.eyebrow", { n: i + 1 }), t(s.titleKey), s.bodyKey ? t(s.bodyKey) : "", "", t("onboard.day1.open")]),
+        days: day.steps.map((s): HoldWords => ["d", t("onboard.week.title"), t(s.titleKey), "", "", t("onboard.day1.open"), longestWord(t(s.titleKey)), WEEK_PICTURES[s.key].wide ? 1 : 0]),
         kept: day.steps.map((s, i): HoldWords | null => {
           if (!keptOnPage(s)) return null;
           const after = day.steps[i + 1];
-          const eyebrow = t("onboard.week.kept", { n: i + 1 });
-          return after ? ["k", eyebrow, tomorrow(after.titleKey), "", "", ""] : ["k", eyebrow, t("onboard.week.close"), day.beyond ? tomorrow(day.beyond.titleKey) : "", "", ""];
+          // The card's name, then the line under it.
+          return after
+            ? ["k", "", t("onboard.week.kept", { n: i + 1 }), tomorrow(after.titleKey), "", ""]
+            : // The week's end is as tall as a day that waits.
+              ["d", "", t("onboard.week.close"), day.beyond ? tomorrow(day.beyond.titleKey) : "", "", "", longestWord(t("onboard.week.close")), 1];
         }),
         offer,
       };

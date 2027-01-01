@@ -1,36 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { Close } from "@/components/ui/icons/Close";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { CARD_BG } from "@/components/ui/Graphite";
 import { reached } from "@/lib/ab/device";
 import { countWeekStep } from "@/lib/analytics/moreCount";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { churchDayOf } from "@/lib/calendar/useChurchDay";
 import { useTodayAtOnce } from "@/lib/calendar/useToday";
-import { dismissNudge, readWeek, wasOnboardedAgain, writeWeek } from "@/lib/onboarding/state";
+import { dismissNudge, putKeptCardAway, readWeek, wasOnboardedAgain, writeWeek } from "@/lib/onboarding/state";
 import { countDayOne } from "@/lib/onboarding/count";
 import { keptOnPage } from "@/lib/onboarding/dayFrame";
 import { firstOpening, stepOpening, type StepOpening, type StepParts } from "@/lib/onboarding/openStep";
 import { DAY_ONE_KEYS, dayOneFor, type DayOneKey } from "@/lib/onboarding/space";
 import { useDayOneShown } from "@/lib/onboarding/useDayOne";
 import { useSpace } from "@/lib/onboarding/useSpace";
-import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
+import { useKeptCardAway, useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
 import { WEEK_LENGTH, afterMet, localDay, stepPassed, stepTaken } from "@/lib/onboarding/week";
+import { WEEK_END_PICTURE, WEEK_PICTURES, type WeekPicture } from "@/lib/onboarding/weekPicture";
 import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
-import { movePage } from "@/lib/ui/inPageMove";
+
+import { WeekCard } from "./WeekCard";
 
 /**
  * "Your Day 1": the first step the onboarding handoff chose for this reader
  * (lib/onboarding/space.ts, dayOneFor), right under Today's first screen,
  * before the verse of the day. Never over the picture or above it (his word
  * of 2026-12-29; from 2026-11-22 it stood first on the screen). It rises in
- * and a band of light crosses it once. One suggestion, dismissible, gone
- * once taken.
+ * once. One suggestion, dismissible, gone once taken. Its dress is
+ * ./WeekCard.tsx: the day's own picture at its side, and the whole card the
+ * door (2.1, his Yes of January 1, 2027).
  *
  * While it shows, the streak's rope waits until it is taken or dismissed
  * (1.8, the owner's pick B of round 6, "Day 1 alone"). Both read whether it
@@ -42,15 +41,14 @@ import { movePage } from "@/lib/ui/inPageMove";
  * (lib/onboarding/week.ts). The next appears the next day they open Purify.
  * Nothing counts up and nothing is lost on a day away; closing a step passes
  * it over, and two passed over in a row end the week quietly. Each step
- * shows its page's own name, and a line only where the app already says one
- * about that page.
+ * shows its page's own name and no more: the name and the picture say it.
  *
  * With the day's frame on (2.0, lib/onboarding/flags.ts, off for readers) a
  * step is kept by the reader's own Done at the end of its page
  * (components/onboarding/DayFrame.tsx), not by opening it. So opening writes
  * nothing and the card waits here, and once the day is kept the card says so
  * until tomorrow, with tomorrow's step by name: nothing leaves Today under
- * the finger. That holds for the steps whose page the frame serves
+ * the finger, unless the reader puts that card away. That holds for the steps whose page the frame serves
  * (lib/onboarding/dayFrame.ts); any other step is taken when it is opened,
  * as it always was, so no day is left that cannot be kept.
  *
@@ -74,6 +72,7 @@ export function FirstStepsNudge() {
   const week = useWeekToday();
   // With the day's frame on (2.0): the same week, with the step kept today. Null without the frame.
   const day = useWeekDay();
+  const away = useKeptCardAway();
   const opening = useStepOpening();
   // Today's step as the card opens it: with the frame, as the day itself opens it (lib/onboarding/dayStep.ts).
   const weekStep = week ? (day && day.waiting === week.index ? day.steps[week.index] : week.step) : null;
@@ -86,19 +85,38 @@ export function FirstStepsNudge() {
 
   // Kept today on its own page, by the reader's Done or by a prayer's own end: the card says so until tomorrow, in place of the step.
   if (day && day.kept != null && !week && keptOnPage(day.steps[day.kept])) {
+    if (away) return null;
+    const putAway = () => putKeptCardAway(localDay(new Date()));
     // The seventh, kept by the reader's own act: the week's close.
     if (day.kept === WEEK_LENGTH - 1 && day.closed) {
       const after = day.beyond;
       return (
-        <CloseCard
-          eyebrow={t("onboard.week.kept", { n: WEEK_LENGTH })}
-          line={t("onboard.week.close")}
-          next={after ? t("onboard.week.tomorrow", { title: t(after.titleKey) }) : null}
+        <WeekCard
+          data-first-step-kept=""
+          data-week-close=""
+          className="mb-4"
+          state="close"
+          picture={WEEK_END_PICTURE}
+          title={t("onboard.week.close")}
+          line={after ? t("onboard.week.tomorrow", { title: t(after.titleKey) }) : null}
+          marks={WEEK_LENGTH}
+          onClose={putAway}
         />
       );
     }
     const next = day.steps[day.kept + 1];
-    return <KeptCard eyebrow={t("onboard.week.kept", { n: day.kept + 1 })} title={next ? t("onboard.week.tomorrow", { title: t(next.titleKey) }) : null} />;
+    return (
+      <WeekCard
+        data-first-step-kept=""
+        className="mb-4"
+        state="kept"
+        picture={next ? WEEK_PICTURES[next.key] : WEEK_END_PICTURE}
+        title={t("onboard.week.kept", { n: day.kept + 1 })}
+        line={next ? t("onboard.week.tomorrow", { title: t(next.titleKey) }) : null}
+        marks={day.kept + 1}
+        onClose={putAway}
+      />
+    );
   }
   if (!ready) return null;
   // A reader who was back when they answered is not on their first day: the
@@ -130,13 +148,16 @@ export function FirstStepsNudge() {
     return (
       <StepCard
         // A reader who is back is not in their first week: the same steps, called their next step.
-        eyebrow={again ? t("onboard.returning.nextEyebrow") : t("onboard.week.eyebrow", { n: week.index + 1 })}
+        eyebrow={again ? t("onboard.returning.nextEyebrow") : t("onboard.week.title")}
+        // The marks say which of the seven it is; said aloud, the count stands in the words.
+        spoken={again ? undefined : t("onboard.week.eyebrow", { n: week.index + 1 })}
+        marks={week.index + 1}
         title={t(step.titleKey)}
-        body={step.bodyKey ? t(step.bodyKey) : null}
+        picture={WEEK_PICTURES[step.key]}
         // The day's readings open at the first of them, as Today's own Read all does.
         href={walk.length ? hrefOf(walk[0]) : step.href}
         // Closed unopened: this step is passed over, and the next comes tomorrow.
-        onDismiss={() => {
+        onClose={() => {
           countWeekStep(week.index + 1, "passed");
           writeWeek(stepPassed(readWeek(), today()));
         }}
@@ -167,10 +188,10 @@ export function FirstStepsNudge() {
       <StepCard
         eyebrow={t("onboard.returning.nextEyebrow")}
         title={t(after.titleKey)}
-        body={after.bodyKey ? t(after.bodyKey) : null}
+        picture={WEEK_PICTURES[after.key]}
         href={after.href}
         // Closed unopened: it is behind the reader, and nothing comes after it until the Church's own days are drawn (5.4).
-        onDismiss={() => writeWeek(afterMet(readWeek(), today(), true))}
+        onClose={() => writeWeek(afterMet(readWeek(), today(), true))}
         onOpen={opening({
           // Not counted: nothing new is counted until the privacy page's sentence says so (5.1).
           count: () => {},
@@ -185,9 +206,9 @@ export function FirstStepsNudge() {
     <StepCard
       eyebrow={again ? t("onboard.returning.nextEyebrow") : t("onboard.day1.eyebrow")}
       title={t(`onboard.day1.${step.key}.title`)}
-      body={t(`onboard.day1.${step.key}.body`)}
+      picture={WEEK_PICTURES[step.key]}
       href={step.href}
-      onDismiss={dismissNudge}
+      onClose={dismissNudge}
       onOpen={opening({
         // Counted only here, where the reader chose it: the website sends a
         // reader straight to their first step as the questions end, which
@@ -225,103 +246,47 @@ function useStepOpening(): (parts: StepParts) => () => void {
   };
 }
 
-/** The week's card once today's step is kept (2.0, the day's frame): the day, and tomorrow's step by name. Nothing to tap. */
-function KeptCard({ eyebrow, title }: { eyebrow: string; title: string | null }) {
-  return (
-    <div
-      data-first-step-kept=""
-      className="lm-card relative mb-4 overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
-      style={CARD_BG}
-    >
-      <p className="font-sans text-caption font-semibold text-premium-ink">{eyebrow}</p>
-      {title ? <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{title}</p> : null}
-    </div>
-  );
-}
-
-/** Whether the week's close has been shown since the app was opened: its finish is a moment, played once. */
-let closeShown = false;
-
-/**
- * The week's card on the day its seventh is kept (2.0, mock-up 14): the day,
- * the one sentence that the week is kept, and tomorrow's step by name. Nothing
- * to tap. The finish, the first time it is shown: a soft light of the
- * palette's own comes down into the card from its top, brightens and settles
- * to half, and the sentence comes up, then tomorrow's step (app/globals.css,
- * the week's close). With the app's motion reduced it simply stands as it ends.
- */
-function CloseCard({ eyebrow, line, next }: { eyebrow: string; line: string; next: string | null }) {
-  const [moving] = useState(() => !closeShown);
-  useEffect(() => {
-    closeShown = true;
-  }, []);
-  return (
-    <div
-      data-first-step-kept=""
-      data-week-close={moving ? "moving" : ""}
-      className="lm-card relative mb-4 overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
-      style={CARD_BG}
-    >
-      <div aria-hidden className="week-close-pool" />
-      <p className="relative font-sans text-caption font-semibold text-premium-ink">{eyebrow}</p>
-      <p className="week-close-a relative mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{line}</p>
-      {next ? <p className="week-close-b relative mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{next}</p> : null}
-    </div>
-  );
-}
-
 function isDayOneKey(key: string): key is DayOneKey {
   return (DAY_ONE_KEYS as readonly string[]).includes(key);
 }
 
-/** The card itself: one design for Day 1 and for each day of a first week. */
+/** A step that waits: Day 1, each day of a first week, and the step after it. */
 function StepCard({
   eyebrow,
+  spoken,
   title,
-  body,
+  picture,
+  marks,
   href,
-  onDismiss,
+  onClose,
   onOpen,
 }: {
   eyebrow: string;
+  /** The small line as it is said aloud, where it says more than it shows. */
+  spoken?: string;
   title: string;
-  /** The line under the title. A week's step whose page has no line of its own stands on its title. */
-  body: string | null;
+  picture: WeekPicture;
+  marks?: number;
   href: string;
-  onDismiss: () => void;
+  onClose: () => void;
   onOpen: () => void;
 }) {
   const { t } = useTranslate();
+  const open = t("onboard.day1.open");
   return (
-    <div
+    <WeekCard
       data-first-step=""
-      className="ob-day1-in ob-sheen lm-card relative mb-4 overflow-hidden rounded-[22px] p-5 ring-1 ring-inset ring-premium/30 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
-      style={CARD_BG}
-    >
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="font-sans text-caption font-semibold text-premium-ink">{eyebrow}</p>
-          <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{title}</p>
-          {body ? <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{body}</p> : null}
-        </div>
-        <button
-          type="button"
-          // It folds away and what stood under it glides up into its place, as the cards beside it do (./RoadCards.tsx).
-          onClick={(e) => movePage(onDismiss, { grows: [e.currentTarget.closest("[data-first-step]")] })}
-          aria-label={t("onboard.nudge.dismiss")}
-          className="-me-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-paper"
-        >
-          <Close size={14} />
-        </button>
-      </div>
-      <Link
-        href={href}
-        onClick={onOpen}
-        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-5 font-sans text-ui font-semibold text-paper transition-[transform,translate,scale,background-color] motion-reduce:transition-none hover:bg-paper/[0.06] active:scale-[0.98]"
-      >
-        {t("onboard.day1.open")}
-        <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-      </Link>
-    </div>
+      className="ob-day1-in mb-4"
+      state="waits"
+      picture={picture}
+      eyebrow={eyebrow}
+      spoken={`${spoken ?? eyebrow}. ${title}. ${open}`}
+      title={title}
+      marks={marks}
+      action={open}
+      href={href}
+      onOpen={onOpen}
+      onClose={onClose}
+    />
   );
 }

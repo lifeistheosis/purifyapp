@@ -5,7 +5,7 @@ Edgar, December 29, 2026, 16:15 UTC, with a picture of Today on Android 122 (not
 **Two parts.**
 
 1. **The move, his word already.** Today opens with its picture, the greeting, Begin, the saint and the readings, whole, on every day of a first week too. Every card stands under the readings, first the week's, 28 px below them. The bar stays clear over the picture. In the apps and on the website. With Updates' builder since 16:27 UTC.
-2. **The new design.** Shown him 16:36 UTC (`today-before-after.jpg`, `new-card.jpg`). **His Yes, a tap on his page, January 1, 2027, 14:00 UTC.** Being built by the chat of the fixes (`docs/plans/update-notes/fixes/`), and next on the website with its push.
+2. **The new design.** Shown him 16:36 UTC (`today-before-after.jpg`, `new-card.jpg`). **His Yes, a tap on his page, January 1, 2027, 14:00 UTC.** Built by the chat of the fixes; its pictures in every look, and what the drawing could not say, are in `docs/plans/update-notes/fixes/README.md`. Next on the website with its push.
 
 ## What it is, and why
 
@@ -41,7 +41,7 @@ Each is in the app already, so none waits for a signal. Two numbers: where the p
 | pentecost, ignatius | `/today/pentecost.v1.webp`, 50% 40% |
 | maryOfEgypt | `/saints/icons/mary-of-egypt.v3.jpg`, 50% 14% |
 | jesusPrayer | `/saints/icons/gregory-palamas.v3.jpg` |
-| signOfCross | `/icons/prayer/christ-pantocrator.v3.jpg` |
+| signOfCross | `/icons/prayer/christ-pantocrator.v3.jpg`, 50% 4% (His face whole) |
 | firstLiturgy, parish, and the week's end | `/art/parish.v2.webp`, 50% 50% |
 
 `rule.v2.webp` is our own drawing of the prayer corner, cut from its large master (`docs/brand/art/mist/picked/onboarding-daily-rule.jpg`) by `rule.py`. The old `/art/rule.webp` had blocks in its darks. The master had an icon painted on its wall, and no icon is ever made up: it is taken off, and the lamp's own light is carried across the place.

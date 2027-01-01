@@ -8,7 +8,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { dayFrameEnabled } from "@/lib/onboarding/flags";
-import { ONBOARDING_EVENT, readKeep, readOnboardedDay, readWeek, type KeepState } from "@/lib/onboarding/state";
+import { ONBOARDING_EVENT, keptCardAway, readKeep, readOnboardedDay, readWeek, type KeepState } from "@/lib/onboarding/state";
 import { inTheirWeek, isQuestion, todayAsk, type TodayAsk } from "@/lib/onboarding/todayAsk";
 import { useRoads } from "@/lib/onboarding/useRoads";
 import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
@@ -42,7 +42,7 @@ export function useTodayAsk(): TodayAsk {
   const day = useWeekDay();
   const streak = useStreak();
   // Who is signed in is read with the rest, before the page is painted, so the card comes with it.
-  const kept = useSyncExternalStore(subscribe, () => `${readKeep()}|${readWeek().at}|${readWeek().day},${readWeek().passed}|${readOnboardedDay()}|${readLocalSessionUser() ? "in" : ""}`, () => "");
+  const kept = useSyncExternalStore(subscribe, () => `${readKeep()}|${readWeek().at}|${readWeek().day},${readWeek().passed}|${readOnboardedDay()},${keptCardAway(localDay(new Date()))}|${readLocalSessionUser() ? "in" : ""}`, () => "");
   const [keep, behind, , , signedIn] = kept.split("|") as [KeepState | "", string, string, string, string];
   // Whether this browser can hold reminders takes a moment longer. Null until then: nothing stands there meanwhile, since a
   // card that gives way to another at once is a flash.
@@ -61,7 +61,7 @@ export function useTodayAsk(): TodayAsk {
   // The apps' own Today has its cards already: on this page nothing is wanted there, and no turn is taken.
   const now = localDay(new Date());
   const inWeek = roads && kept !== "" && !isNativeClient() && inTheirWeek(readWeek(), readOnboardedDay(), now);
-  const keptToday = inWeek && dayFrameEnabled() && day !== null && day.kept !== null && keptOnPage(day.steps[day.kept]);
+  const keptToday = inWeek && !keptCardAway(now) && dayFrameEnabled() && day !== null && day.kept !== null && keptOnPage(day.steps[day.kept]);
   const wants = todayAsk({
     inWeek,
     waiting: week !== null,
@@ -111,7 +111,20 @@ export function WeekOnToday({ ask }: { ask: TodayAsk }) {
     <div data-week-slot={ask === null ? "" : "asks"} className="mb-8 md:mb-12">
       {ask === null ? null : <div data-week-on-today={ask}>{ask === "day" || ask === "kept" ? <FirstStepsNudge /> : <KeepCard />}</div>}
       <div data-week-place aria-hidden>
-        <div data-week-unseen className="p-5">
+        {/* The week's own card (./WeekCard.tsx), for a day that waits or is kept. */}
+        <div data-week-unseen="week" className="week-card">
+          <span className="week-card-words">
+            <span data-w="small" className="week-card-line" />
+            <span data-w="name" className="week-card-title" />
+            <span data-w="after" className="week-card-line week-card-after" />
+            <span data-w="go" className="week-card-go" />
+            <span className="week-card-marks">
+              <i />
+            </span>
+          </span>
+        </div>
+        {/* The tip card (./RoadCards.tsx), for what is offered once a day is kept. */}
+        <div data-week-unseen="tip" className="p-5">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p data-w="eyebrow" className="font-sans text-caption font-semibold" />

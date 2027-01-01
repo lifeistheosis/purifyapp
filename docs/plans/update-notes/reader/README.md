@@ -4,11 +4,14 @@ My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N
 
 | Part | Note | Paper | Stands at |
 |---|---|---|---|
-| 1 | N60 to N69, the ten reader tools | This page | Done, January 1 |
-| 2 | N50, the verse of the day read alone | `verse-alone.md` | Done, January 1 |
-| 3 | N54 and N51, the Bibles | `bibles.md` | In hand |
-| 4 | N35, a choice of voice | `voices.md` | After part 3 |
-| 5 | N87, the Library | `library.md` | After part 4 |
+| 1 | N60 to N69, the ten reader tools | This page | Done, January 1. Both patches go to the chat of the fixes |
+| 2 | N50, the verse of the day read alone | `verse-alone.md` | Done, January 1. The two cut verses go to his ear |
+| 3 | N60, a plain meaning first | This page, "How the card keeps the Lord's name" | Two pictures for his card, `img/ask/` |
+| 4 | N54 and N51, the Bibles | `bibles.md` | In hand |
+| 5 | February's verses of the day, and Lent's forty lines and questions | `../lent/forty-days.md` | By January 31 |
+| 6 | The World English Bible's Study, level with the King James's | `patches/` | After part 5 |
+| 7 | N35, a choice of voice | `voices.md` | After part 6 |
+| 8 | N87, the Library | `library.md` | After part 7 |
 
 No app code is on the branch, and no page is drawn. What was broken is mended in `patches/`, for the chat of the fixes.
 
@@ -59,6 +62,27 @@ Dodson's Greek-English Lexicon, "released by the copyright holder into the publi
 
 It has 99.9% of the New Testament's numbered words and all but 127 of the Old Testament's 464,899, and adds 62 KB to the app's packed size. **The risk:** it is a scholar's short list and no Church Father's, so a word that carries doctrine keeps the Fathers beside it. It is English only, as Strong's is.
 
+![The word's card as it is, and with the plain meaning first](img/ask/meaning-after.webp)
+
+For his card: `img/ask/meaning-before.webp` and `img/ask/meaning-after.webp`, Romans 2:4 in the World English Bible at his phone's size. One line is new and Strong's is quieter; nothing else changed. `checkMock` passes on the seven palettes.
+
+### How the card keeps the Lord's name
+
+In John 1:1 Strong's line ends with "the Divine Expression (i.e. Christ)". Dodson's line for the same word does not name Him, and neither does his line for Spirit. **So where the word is God's own name, the card says who it is first.** Nothing of Strong's is cut: it stands whole under it, as now.
+
+| The word | Where | The first line | Then |
+|---|---|---|---|
+| λόγος, "Word" | John 1:1 and 1:14, 1 John 1:1 and 5:7, Revelation 19:13 | **Christ, the Word of God** | Dodson's "a word, speech, divine utterance, analogy", then Strong's |
+| πνεῦμα, "Spirit" | Wherever the reader's own Bible writes Spirit or Ghost with a capital | **The Holy Spirit** | Dodson's "wind, breath, spirit", then Strong's |
+| μορφή and κενόω, "form" and "emptied" | Philippians 2:6 and 2:7 | No plain line: Strong's alone, as today | Dodson's "outward appearance" and "make unreal" would be said of Christ |
+| χαριτόω, "highly favoured" | Luke 1:28 | No plain line: Strong's alone, as today | Dodson's "I favor" is less than what the angel says to the Mother of God |
+
+**Why those five verses:** the King James writes "Word" with a capital in them and nowhere else in the New Testament, so a test can hold the list to its text. The World English Bible also writes it of the preaching (2 Timothy 2:15, 1 Peter 3:1, Revelation 1:9 and 6:9), so the list goes by the verse and not by the letter.
+
+**Whose words:** the two first lines are ours and no lexicon's. The first is the name He is given in Revelation 19:13. They go on his priest's list as one question before a reader sees them.
+
+**Read beside Strong's:** 258 words, most of them words of faith. On all the others Dodson's line is as sound or sounder: "deity, Godhead" in Colossians 2:9 where Strong's has "divinity", "eternal, unending" where Strong's has "perpetual", "a propitiation, atoning sacrifice". His verbs stand as a Greek dictionary gives them, "I repent, change my mind".
+
 ## What is mended
 
 | Patch | What was wrong | The mend | Proved |
@@ -70,7 +94,7 @@ It has 99.9% of the New Testament's numbered words and all but 127 of the Old Te
 | 2. `patches/fathers-height.patch` | **The first tap on a verse's Fathers opened the sheet at nine tenths of the screen, the next at six.** It rose empty, before its notes were read | It rises with its notes | `proof/fathers-height.mjs` |
 
 **For the chat of the fixes.** `git apply docs/plans/update-notes/reader/patches/words.patch`, then the same for the other: each stands alone, and both lie clean on the branch of January 1, 15:00 UTC. Patch 1 changes two rules of `app/globals.css`, and takes `WebVerse.tsx` off one list in `lib/ui/__tests__/lookSurfaces.test.ts`, since its one colour moved.
-**Passed, with both laid on:** typecheck, the whole unit suite (19,091 tests in three parts), lint on the files they touch, the app's export, and the three proofs on that export. The new tests fail on the old code.
+**Passed, with both laid on:** typecheck, the whole unit suite (20,091 tests in three parts), lint on the files they touch, the app's export, and the three proofs on that export. The new tests fail on the old code.
 **Not run:** lint on the whole tree, the website's build, `checkMock`, large letters, the processor slowed six times, and a real phone.
 
 ## Seen on the way, and whose it is

@@ -168,13 +168,33 @@ const code = (p: string) =>
 describe("the close on Today", () => {
   const card = code("components/onboarding/FirstStepsNudge.tsx");
 
-  it("stands in the seventh's kept card, with the one sentence and tomorrow's step, and nothing to tap", () => {
+  it("stands in the seventh's kept card, with the one sentence and tomorrow's step, and leads nowhere", () => {
     expect(card).toMatch(/if \(day\.kept === WEEK_LENGTH - 1 && day\.closed\) \{/);
-    expect(card).toContain('line={t("onboard.week.close")}');
-    expect(card).toContain('next={after ? t("onboard.week.tomorrow", { title: t(after.titleKey) }) : null}');
-    const close = card.slice(card.indexOf("function CloseCard("), card.indexOf("function isDayOneKey("));
-    expect(close).toContain('data-week-close={moving ? "moving" : ""}');
-    expect(close).not.toMatch(/<(button|Link|a)\b/);
+    const close = card.slice(card.indexOf("day.kept === WEEK_LENGTH - 1 && day.closed"), card.indexOf("const next = day.steps[day.kept + 1];"));
+    expect(close).toContain('data-week-close=""');
+    expect(close).toContain('state="close"');
+    expect(close).toContain('title={t("onboard.week.close")}');
+    expect(close).toContain('line={after ? t("onboard.week.tomorrow", { title: t(after.titleKey) }) : null}');
+    expect(close).toContain("marks={WEEK_LENGTH}");
+    expect(close).not.toContain("href=");
+  });
+
+  it("is put away for the day by its close, and nothing of the week is changed by it", () => {
+    expect(card).toContain("const putAway = () => putKeptCardAway(localDay(new Date()));");
+    expect(card.match(/onClose=\{putAway\}/g)).toHaveLength(2);
+    const state = code("lib/onboarding/state.ts");
+    const put = state.slice(state.indexOf("export function putKeptCardAway("), state.indexOf("}", state.indexOf("export function putKeptCardAway(")));
+    expect(put).not.toMatch(/WEEK_KEY/);
+  });
+
+  it("fills its seven marks one after another, and stands still with the app's motion reduced", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.week-card-marks > i\[data-fills\]::before \{ animation: week-mark-fills 560ms var\(--ease-house\)/);
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.week-card-marks > i\[data-fills\]::before,/);
+    // No light sweeps over it, and no pool of light stands behind its words (his look of January 1, 2027).
+    const dress = code("components/onboarding/WeekCard.tsx");
+    expect(dress).not.toMatch(/week-close-pool|sheen|glow/);
+    expect(css).not.toMatch(/ob-sheen/);
   });
 
   it("offers the step after the week the next day, called the reader's next step, taken when opened", () => {
@@ -182,7 +202,7 @@ describe("the close on Today", () => {
     const after = card.slice(card.indexOf("if (day?.after) {"), card.indexOf("const step = dayOneFor(level, intent);"));
     expect(after).toContain('eyebrow={t("onboard.returning.nextEyebrow")}');
     expect(after).toContain("keep: () => writeWeek(afterMet(readWeek(), today(), false)),");
-    expect(after).toContain("onDismiss={() => writeWeek(afterMet(readWeek(), today(), true))}");
+    expect(after).toContain("onClose={() => writeWeek(afterMet(readWeek(), today(), true))}");
   });
 
   it("is dark behind the day's frame: the week's hook says nothing of it with the frame off", () => {
