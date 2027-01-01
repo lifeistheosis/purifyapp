@@ -2,6 +2,8 @@
 
 **It did not go before January 1:** the week's limit was used up on December 29 (his word, 22:05 UTC). It goes on January 1 or after, at his typed word, and the letter a full day later. The checked tree stands as it is.
 
+**The card's new look has his Yes** (January 1, 14:00 UTC) and is being built. Then the tree is made once more with it, proved and checked, and waits for his typed word.
+
 **January 1: with Today's cards under its picture** (note 85, `66d9f23ce`). `round-january.json` lays the same list over the branch as it is with the move: tree `7568c404df21d7990f20df51a0da51d9cdb72852`, which differs from the checked one in thirteen files, all of Today's first week. Proved at 09:22 UTC by `scripts/overseer/prove.mjs`, every check yes: 20,099 tests, types, lint, the store builds still served, the build. January's two patches lie on it clean (`bbc370017e8dd5fdbfbef007f62b1731b68a2e54`, not proved). **No checker has looked at it yet, on purpose:** with his yes to the card's new look the website gets that in the same push, and the checker looks once.
 
 **Its checker said yes** to this very tree at 05:13 UTC, December 29 (`check.md`). **It waits for** a "put it live" typed in the Overseer's chat; no word for it is given yet.

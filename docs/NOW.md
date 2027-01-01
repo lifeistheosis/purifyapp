@@ -1,30 +1,30 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 14:00 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 14:15 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
 **His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules for every section and whose each note is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact". The calm of December is over for them.
 
-**The branch:** until the pair 123 and 44 is cut, the chat of the fixes alone puts app code on it. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. Then `main` is merged in, and the pages begin.
+**The branch:** the chat of the fixes alone puts app code on it until the design system is begun. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. `main` is being merged in now, by the Overseer.
 
-## The next thing that matters: 2.1 in both stores
+## The next thing that matters: 2.1, with every note in it
 
-Both still show 2.0. The website has told of 2.1 since January 1.
+His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes are in.** Both stores show 2.0. The website has told of 2.1 since January 1.
 
 | By | What | Whose |
 |---|---|---|
-| Now | The fixes of his notes, for one finished pair, Android 123 and iPhone 44 (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
-| Now | The first week's card in its new look (note 85, `docs/plans/v2.1/start-card/`), and whether that pair goes to the stores before the new look of the whole app | Asked on his page |
+| Now | The fixes of his notes, with the first week's card in its new look (his Yes) and the camera's words. Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
+| Now | One design system, shown to him on three screens; then the pages, each at its own yes | Suggestions, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
-| Then | A fresh checker, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
+| At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
 
 122 and 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`) are with him; he has not said that he sent them. 119 and 41: the safety net.
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved and wants its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/`. `round.json` is checked; `round-january.json`, with Today's cards under its picture, is proved. The card's new look joins it, then its checker. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
@@ -54,4 +54,4 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 
 ## After
 
-The repository goes private. The versions after 2.1: `docs/plans/vision.md`; the founding membership: `docs/plans/after-upgrade.md`.
+**The repository can go private at any hour:** he presses it himself; what it changes is in `docs/plans/his-notes.md`, 45. The versions after 2.1: `docs/plans/vision.md`; the founding membership: `docs/plans/after-upgrade.md`.

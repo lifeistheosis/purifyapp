@@ -1,5 +1,7 @@
 # If the pair is made once more: Android 123 and iPhone 44
 
+**Since January 1, 14:00 UTC, this is a test build for his phone and not a pair for the stores:** 2.1 waits until every one of his update notes is in (`docs/plans/update-notes/README.md`, "The order"). What goes into it is the same, with the fixes of those notes. The card has his Yes. An iPhone build is made when he asks for one.
+
 **It is made: note 85 asks for it** (December 29, 16:15 UTC). Today's cards go under its picture, his word already, and the first week's card is drawn anew, at his yes (`../start-card/README.md`). 122 and 43 are then not submitted. January's fasts ride along if his typed yes and his priest's come before the builds are begun; the pair does not wait for them.
 
 **In it, as few commits as can be, which the checker looks at alone:**

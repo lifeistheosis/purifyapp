@@ -4,12 +4,15 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
-- 13:33 · Ven, in the chat, with his 87 update notes · "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
+- 14:12 · Overseer · The plan follows his No (`docs/plans/update-notes/README.md`, "The order"). The week's card is with the chat of the fixes, `main` is being merged into the branch, and seven questions made for the old look are set aside until 2.1 is whole. The repository can go private at any hour: what it changes stands in `docs/plans/his-notes.md`, 45.
+- 14:01 · Ven, in the chat · "why can't we make the repo private?"
+- 14:00 · Ven, on his page · "2.1 first, then the new look": No. So 2.1 waits until every note is in, and no store gets a build before that. "The first week's card, drawn again": Yes.
 - 13:53 · Overseer · His notes are kept in his own words, with whose each is and the order: the fixes first, one design system, then the pages (`docs/plans/update-notes/README.md`). Eight chats begin, each with one first step.
+- 13:33 · Ven, in the chat, with his 87 update notes · "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
 - 13:30 · Ven, in the chat · "remember these changes and /compact". The hand-over says where each thing stands and what each of his answers sets going (`docs/handoffs/overseer.md`).
 - 09:22 · Overseer · The website's January tree is proved, every check yes (`docs/plans/v2.1/desktop/before-january/README.md`). Its checker waits for Ven's answer on the card's new look, so that one push and one check carry both.
-- 09:05 · Ven, in the chat · "continue"
 - 09:15 · Overseer · The week's room is back. Both stores show 2.0. Keep Plus's letter went on both days, none failed. 2.1's note opened on the website by itself and looks right on a phone and a computer. The website's next tree, with Today's cards under its picture, is laid out and being proved. Asked of Ven: has he sent 122 and 43, or shall the pair be made once more with the card in its new look.
+- 09:05 · Ven, in the chat · "continue"
 
 ## 2026-12-29
 

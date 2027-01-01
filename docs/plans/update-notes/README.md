@@ -6,13 +6,16 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 ## The order
 
-1. **The fixes first.** They go into 2.1's app, with the first week's card in its new look once he says yes. Until that pair is cut (Android 123, iPhone 44), only the chat of the fixes puts app code on the branch.
-2. **Then `main` comes into the branch,** so the website and the apps are one line again before anything is redrawn.
+**2.1 waits until every note is in.** Asked on his page whether a finished 2.1 should go to the stores first and the new look follow as its own update, he tapped No (January 1, 14:00 UTC). So 2.1 is one version with all of them, and no store gets a build before it is whole.
+
+1. **The fixes first,** with the first week's card in its new look (his Yes, the same minute). Until the system is begun, only the chat of the fixes puts app code on the branch.
+2. **`main` comes into the branch now,** by a real merge of the Overseer's, so the website and the apps are one line again before anything is redrawn.
 3. **One design system, before any page** (N57). Drawn by Suggestions, shown to him, and at his yes built once, for the whole app, by Updates.
 4. **Then the pages,** each drawn on that system, each with its own yes, and built by the section that holds it, in its own files.
-5. Each group ends with a fresh checker, then a test build for him. The stores and the website wait for his word, as always.
+5. **Each group ends with a fresh checker, then a test build for his phone:** Android, and the iPhone when he asks for it.
+6. **When every note is in:** the whole gate, both builds, the note of 2.1 with its new lines at his yes, and the stores by his own hand. The website moves at his "put it live", as always.
 
-Asked on his page: does a finished 2.1 go to the stores with the fixes, and the new look follow as its own update? Steps 1 to 3 are the same whatever he answers.
+**These do not hold 2.1 back,** since they have a day or a place of their own: N9 (Xcode 27, before April), N53 (his emails), N74 and N76 (the parish kit, Great Lent), N83 (the stores' pages), N85 (the recap, July 1, his own date).
 
 ## For every section
 
@@ -47,7 +50,7 @@ Asked on his page: does a finished 2.1 go to the stores with the fixes, and the 
 | 6, 7 | The wreath stays whole; no empty scroll | Updates, the fixes | Now |
 | 8 | The prayer rope drawn whole (iPhone) | Updates, the fixes | Now |
 | 20 | No floating link on a long press | Updates, the fixes | Now |
-| 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved after the pair |
+| 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved before April |
 | 73 | A store rating, asked at a good moment | Updates, the fixes | After the fixes |
 | 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System |
 | 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
@@ -96,7 +99,7 @@ Asked on his page: does a finished 2.1 go to the stores with the fixes, and the 
 
 | Folder | Chat | First step |
 |---|---|---|
-| `fixes/` | Updates: the fixes, then 2.1's pair | N1, 2, 3, 6, 7, 8, 19, 20, 22, 38 and the fade of N14, each with a test that fails on the old code |
+| `fixes/` | Updates: the fixes, then a test build for his phone | N1, 2, 3, 6, 7, 8, 19, 20, 22, 38 and the fade of N14, each with a test that fails on the old code. Then the first week's card |
 | `system/` | Suggestions: one design system | What is there, the system, and three screens in Dark, Light and one Garden look |
 | `community/` | Updates: Community | What keeps it safe, the clergy form's faults, and why it lags |
 | `admin/` | Admin: languages counted, the owner's emails | The count of 21 languages, and a brief that says what is true today |

@@ -1,0 +1,68 @@
+{
+ "walk-2-1": {
+  "more": "The new pair is Android 123 and iPhone 44. When it is here, try seven things on both phones:\n1. Sign out, then sign in with Google. On the iPhone, with Apple too.\n2. Without Plus, tap something with a lock and see the store's price. Close it, then tap \"Restore purchases\".\n3. Turn on a reminder fifteen minutes ahead and lock the phone.\n4. Tap Listen in a Bible chapter and lock the phone.\n5. Download a Bible, turn on airplane mode, then open a chapter, a prayer and a saint. This matters most on the iPhone.\n6. Put the widget on your home screen and tap it.\n7. Set the phone's text two steps larger and look at the five tabs.",
+  "say": "Nothing to send yet: a finished pair comes after the repairs. If you have already sent 122 and 43, tell the chat.",
+  "section": "updates",
+  "title": "2.1 and the stores"
+ },
+ "store-pictures-look": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "The sixteen pictures stay as you saw them. Only the order changes.\nThe saint and the prayers carry color, so they stop a thumb. Then come the Greek, the Fathers on the verse, the Fathers in full, the Calendar and the journal.\nI recommend yes.\nThe risk: somebody searching for a Bible meets it fourth.\nIf you want the pictures themselves different, press Maybe and say what in the box.",
+  "say": "In search people see only the first three. Today those are three pages of text. Shall Today, St. Basil and Christ stand first?",
+  "section": "posts",
+  "title": "The App Store's pictures, a better order"
+ },
+ "about-2-1": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "24 Church Fathers is now 32, on 33 books of the Bible.\n150 saints is now 350.\nJohn 1 read aloud is now the whole New Testament.\n\"Names from the prayer wall\" goes. The wall ended with 1.9.\n\"Nothing is paraphrased\" goes. We have summaries and modern English now, and the new line says so.\nNew: the prayer rope, and Your Church.\nNo price and no term changes.\nI recommend yes.\nThe risk is small: Apple's field has 14 letters left. If it says too long, the prayer rope's line goes.\nYou paste both yourself. They are on your page of steps.",
+  "say": "Some of its lines were old. Shall the new ones go in?",
+  "section": "posts",
+  "title": "The long text in both stores"
+ },
+ "words-2-1": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "New since you last saw them: Today, Discover and the Bible are named as redrawn, and Begin opens your prayer on a screen of its own. The invitation is one small line now, as you wanted.\nOne sentence goes. Readers who still have the old app 1.9 get a short message that day, and it ended \"The full note is below.\" There it would stand over an old note. Now it ends \"Update the app once your store has 2.1.\"\nI recommend yes.\nA yes sends nothing. You paste the stores' words yourself, and you post the rest.",
+  "say": "What the stores, the app's Community and your posts say when 2.1 is out. Do they read right to you?",
+  "section": "posts",
+  "title": "The words for both stores"
+ },
+ "email-2-1": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "New since you last saw it: fresh pictures from the final app, and a small last part, \"Also new\".\nI recommend yes to how it looks.\nA yes sends nothing. It goes out only when you type it in the Overseer's chat, once a store has 2.1.",
+  "say": "This is the email readers get about 2.1. Does it look right to you?",
+  "section": "posts",
+  "title": "The letter about 2.1"
+ },
+ "cards-2-1": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "The other five cards stay as you saw them.\nThe letter about 2.1 shows the same picture, so it changes there too.\nIn the app the red outline stays: there it leads a reader to what is new.\nI recommend yes.\nA yes posts nothing and sends nothing.",
+  "say": "Six red boxes look like six errors, and the title says already that they are new. Shall they come off?",
+  "section": "posts",
+  "title": "The saints' card, without the red boxes"
+ },
+ "trailer-2-1": {
+  "choices": [
+   "Yes",
+   "No"
+  ],
+  "more": "It opens on the mark, then the new Today, Discover and the Bible. Then your Church, the calendar, modern English and the thirty saints. It ends on \"UPDATE NOW\".\nI recommend yes.\nThe risk: a still cannot show how it moves. You see the whole film before anything is posted, and you post it yourself.",
+  "say": "One unbroken shot, 18.4 seconds, cut to your sound. Shall it be made?",
+  "section": "posts",
+  "title": "The 2.1 trailer, ten stills"
+ }
+}

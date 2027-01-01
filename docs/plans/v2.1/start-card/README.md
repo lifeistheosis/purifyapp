@@ -5,7 +5,7 @@ Edgar, December 29, 2026, 16:15 UTC, with a picture of Today on Android 122 (not
 **Two parts.**
 
 1. **The move, his word already.** Today opens with its picture, the greeting, Begin, the saint and the readings, whole, on every day of a first week too. Every card stands under the readings, first the week's, 28 px below them. The bar stays clear over the picture. In the apps and on the website. With Updates' builder since 16:27 UTC.
-2. **The new design.** Shown him 16:36 UTC (`today-before-after.jpg`, `new-card.jpg`). Built only at his yes, into a new pair, Android 123 and iPhone 44 (`../next-pair/README.md`).
+2. **The new design.** Shown him 16:36 UTC (`today-before-after.jpg`, `new-card.jpg`). **His Yes, a tap on his page, January 1, 2027, 14:00 UTC.** Being built by the chat of the fixes (`docs/plans/update-notes/fixes/`), and next on the website with its push.
 
 ## What it is, and why
 
