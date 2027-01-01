@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 import type { CommunityUser } from "@/lib/community/adminStanding";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { findLinks, spamSignals } from "@/lib/community/spam";
 import { NEW_ACCOUNT_MS } from "@/lib/community/trust";
 import { readTrust } from "@/lib/community/trustServer";
@@ -802,6 +803,7 @@ export async function changeCampaign(admin: SupabaseClient, user: Pick<User, "id
   let write = admin.from("prayer_campaigns").update(update).eq("id", id).eq("creator_id", user.id);
   write = waiting ? write.eq("status", "held").like("held_reason", "new%") : write.neq("status", "removed");
   const { data: written, error } = await write.select("id");
+  dropHeldFeeds();
   if (error) {
     console.warn("[campaigns] change failed", error.message);
     return { ok: false, status: 500, error: "Couldn't change your campaign. Please try again." };

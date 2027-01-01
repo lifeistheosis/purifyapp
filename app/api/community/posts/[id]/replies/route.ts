@@ -5,6 +5,7 @@ import { corsPreflight, withCors } from "@/lib/api/cors";
 import { AUTHOR_MARK_COLS, deriveAuthorMark } from "@/lib/community/authorMark";
 import { NO_AUTHORS, authorsNow, colorsOf, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
 import { avatarSrc } from "@/lib/community/avatarSrc";
+import { feedStirred } from "@/lib/community/feedMemo";
 import { isDecoration, isNameColor } from "@/lib/profile/cosmetics";
 import { isClergyMark } from "@/lib/profile/clergy";
 import { hiddenAuthors, personalisedCacheHeaders } from "@/lib/community/blocks";
@@ -374,6 +375,7 @@ async function handlePOST(req: Request, id: string) {
     // counter is cosmetic and the migration recomputes it.
     console.warn("[community] reply_count bump failed", bumpError.message);
   }
+  feedStirred();
 
   // Tell the author someone answered. Best effort on purpose: the reply is
   // stored and is the thing that matters, so a notification that cannot be

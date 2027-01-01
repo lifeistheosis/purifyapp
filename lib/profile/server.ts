@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getBook } from "@/lib/bible/books";
 import { avatarSrc } from "@/lib/community/avatarSrc";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/readerName";
 import { getSaint } from "@/lib/saints/saints";
 import { censorName, handleIsBlocked } from "@/lib/moderation/server";
@@ -398,7 +399,9 @@ export async function resetToPlainHandle(admin: SupabaseClient, id: string): Pro
       .from("profiles")
       .update({ handle: `reader${Math.floor(100000 + Math.random() * 900000)}`, handle_changed_at: new Date().toISOString() })
       .eq("id", id);
-    if (!error || error.code !== "23505") return;
+    if (error?.code === "23505") continue;
+    dropHeldFeeds();
+    return;
   }
 }
 

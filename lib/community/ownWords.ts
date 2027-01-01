@@ -6,6 +6,7 @@ import { censorPost } from "@/lib/moderation/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
 import type { CommunityUser } from "./adminStanding";
+import { dropHeldFeeds, feedStirred } from "./feedMemo";
 import { guardEdit } from "./guard";
 import { trimExcerpt } from "./notify";
 import { tidyReply } from "./replyWords";
@@ -180,6 +181,7 @@ export async function removeOwnPost(admin: SupabaseClient, userId: string, id: s
       let { data: done, error } = await write({ ...WITHDRAWN_POST_PATCH });
       if (error && isColumnAbsent(error)) ({ data: done, error } = await write({ ...WITHDRAWN_POST_PATCH_MIN }));
       if (!error && (done ?? []).length > 0) {
+        dropHeldFeeds();
         await forgetWords(admin, { post_id: id });
         return { ok: true, outcome: "withdrawn" };
       }
@@ -196,6 +198,7 @@ export async function removeOwnPost(admin: SupabaseClient, userId: string, id: s
 
   const { error } = await admin.from("community_posts").delete().eq("id", id).eq("user_id", userId);
   if (error) return { ok: false, status: 500, error: "Couldn't delete it." };
+  dropHeldFeeds();
   return { ok: true, outcome: "deleted" };
 }
 
@@ -219,6 +222,7 @@ export async function removeOwnReply(admin: SupabaseClient, userId: string, id: 
     if (!counted) return;
     const { error } = await admin.rpc("community_bump_reply_count", { p_post_id: reply.post_id, p_delta: -1 });
     if (error) console.warn("[community] reply_count bump failed", error.message);
+    feedStirred();
   };
 
   // Someone else answered after it, in a thread readers can open: the
@@ -340,6 +344,7 @@ export async function editOwnPost(
     console.warn("[community] post edit failed", error.message);
     return { ok: false, status: 500, error: "Couldn't save your edit. Please try again." };
   }
+  dropHeldFeeds();
   // Held or taken down a moment ago: nothing was written.
   if ((written ?? []).length === 0) return UNDER_REVIEW;
 

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
+import { dropHeldFeeds } from "./feedMemo";
 import { MAX_PINNED } from "./pinning";
 
 /**
@@ -36,6 +37,7 @@ export async function setPinned(
     // Both cleared. Leaving pinned_by behind would keep a name on a row that
     // is no longer an announcement, for no reason.
     const { error } = await admin.from("community_posts").update({ pinned_at: null, pinned_by: null }).eq("id", id);
+    dropHeldFeeds();
     return error ? { ok: false, status: 500, error: error.message } : { ok: true };
   }
 
@@ -61,5 +63,6 @@ export async function setPinned(
     .select("id");
   if (error) return { ok: false, status: 500, error: error.message };
   if (!data || data.length === 0) return { ok: false, status: 404, error: "That post is not there any more.", code: "gone" };
+  dropHeldFeeds();
   return { ok: true };
 }

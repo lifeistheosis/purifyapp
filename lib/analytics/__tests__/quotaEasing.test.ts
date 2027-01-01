@@ -54,7 +54,7 @@ describe("Community's feed", () => {
     expect(held).toBeGreaterThan(-1);
     expect(listed).toBeGreaterThan(-1);
     expect(held).toBeLessThan(listed);
-    expect(get).toContain("holdFeed(memoKey, posts, now)");
+    expect(get).toContain("holdFeed(memoKey, posts, asked, mark)");
   });
 
   it("knows the reader's blocks and their group before any held answer", () => {

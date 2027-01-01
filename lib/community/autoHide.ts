@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdminEmail } from "@/lib/admin/access";
 import { tidyNames } from "@/lib/profile/readerNameServer";
 
+import { dropHeldFeeds } from "./feedMemo";
 import { AUTO, logMod } from "./moderation";
 import { AUTO_HIDE_WEIGHT, reportWeight } from "./trust";
 import { staffAmong } from "./trustServer";
@@ -78,6 +79,7 @@ export async function maybeAutoHide(admin: SupabaseClient, target: Target): Prom
 
     const { error: hideError } = await admin.from(table).update({ status: "held" }).eq("id", id).eq("status", "visible");
     if (hideError) return false;
+    dropHeldFeeds();
     if (!isPost && row.post_id) await admin.rpc("community_bump_reply_count", { p_post_id: row.post_id, p_delta: -1 });
     const detail = `Hidden after ${reporters.length} ${reporters.length === 1 ? "report" : "reports"}`;
     const { error: holdError } = await admin

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
+import { feedStirred } from "@/lib/community/feedMemo";
 import { communityEnabled } from "@/lib/community/flags";
 import { RESPONSE_KINDS, countsOf } from "@/lib/community/responses";
 import { notYet, signedInUser } from "@/lib/community/social";
@@ -73,6 +74,8 @@ async function handlePOST(req: Request) {
     console.warn("[community] response failed", error.message);
     return NextResponse.json({ error: "Couldn't save that." }, { status: 500 });
   }
+
+  feedStirred();
 
   // The totals the trigger just recounted, and what this reader now holds.
   const [{ data: totals }, { data: mine }] = await Promise.all([

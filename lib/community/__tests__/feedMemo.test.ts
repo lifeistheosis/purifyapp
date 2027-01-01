@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { FEED_MEMO_MAX, FEED_MEMO_MS, dropHeldFeeds, feedMemoKey, heldFeed, holdFeed } from "../feedMemo";
+import { communityDay } from "../feastText";
+import { FEED_MEMO_MAX, FEED_MEMO_MS, dropHeldFeeds, feedMark, feedMemoKey, feedStirred, heldFeed, holdFeed, noFeeds, readBehind } from "../feedMemo";
 
 /**
  * The public feed is held on the server for a moment, so readers who poll are
@@ -41,39 +42,110 @@ describe("which answers may be held", () => {
 });
 
 describe("holding an answer", () => {
-  it("hands the same answer out until it is stale, then nothing", () => {
-    const held = new Map();
-    const posts = [{ id: "a" }, { id: "b" }];
-    holdFeed("feed||", posts, T0, held);
-    expect(heldFeed("feed||", T0 + 1, held)).toBe(posts);
-    expect(heldFeed("feed||", T0 + FEED_MEMO_MS - 1, held)).toBe(posts);
-    expect(heldFeed("feed||", T0 + FEED_MEMO_MS, held)).toBeNull();
-    expect(held.size).toBe(0);
+  const posts = [{ id: "a" }, { id: "b" }];
+
+  it("hands the same answer out while it is fresh", () => {
+    const held = noFeeds();
+    holdFeed("feed||", posts, T0, feedMark(held), held);
+    expect(heldFeed("feed||", T0 + 1, held)).toEqual({ posts, old: false });
+    expect(heldFeed("feed||", T0 + FEED_MEMO_MS - 1, held)).toEqual({ posts, old: false });
   });
 
   it("answers nothing for a name it does not hold", () => {
-    const held = new Map();
-    holdFeed("feed||", [], T0, held);
+    const held = noFeeds();
+    holdFeed("feed||", [], T0, feedMark(held), held);
     expect(heldFeed("feed|john/3|", T0 + 1, held)).toBeNull();
   });
 
-  it("forgets everything when something is posted", () => {
-    const held = new Map();
-    holdFeed("feed||", [{ id: "a" }], T0, held);
-    holdFeed("feed|john/3|", [{ id: "b" }], T0, held);
+  it("forgets everything when something is posted or taken down", () => {
+    const held = noFeeds();
+    holdFeed("feed||", [{ id: "a" }], T0, feedMark(held), held);
+    holdFeed("feed|john/3|", [{ id: "b" }], T0, feedMark(held), held);
     dropHeldFeeds(held);
     expect(heldFeed("feed||", T0 + 1, held)).toBeNull();
     expect(heldFeed("feed|john/3|", T0 + 1, held)).toBeNull();
   });
 
   it("never holds more answers than its cap", () => {
-    const held = new Map();
-    for (let n = 0; n < FEED_MEMO_MAX + 40; n += 1) holdFeed(`feed|book/${n}|`, [], T0 + n, held);
-    expect(held.size).toBeLessThanOrEqual(FEED_MEMO_MAX);
-    expect(heldFeed(`feed|book/${FEED_MEMO_MAX + 39}|`, T0 + FEED_MEMO_MAX + 40, held)).toEqual([]);
+    const held = noFeeds();
+    for (let n = 0; n < FEED_MEMO_MAX + 40; n += 1) holdFeed(`feed|book/${n}|`, [], T0 + n, feedMark(held), held);
+    expect(held.feeds.size).toBeLessThanOrEqual(FEED_MEMO_MAX);
+    expect(heldFeed(`feed|book/${FEED_MEMO_MAX + 39}|`, T0 + FEED_MEMO_MAX + 40, held)?.posts).toEqual([]);
   });
 
   it("is short enough that a browser's 15 seconds on top still reads as now", () => {
     expect(FEED_MEMO_MS + 15_000).toBeLessThanOrEqual(60_000);
+  });
+});
+
+/** After a quiet while the last feed is handed out at once, and read anew behind it (2027-01-01). */
+describe("after a quiet while", () => {
+  const posts = [{ id: "a" }];
+  const QUIET = T0 + 20 * 60_000;
+
+  it("hands out the last answer, and says that it is old", () => {
+    const held = noFeeds();
+    holdFeed("feed||", posts, T0, feedMark(held), held);
+    expect(heldFeed("feed||", T0 + FEED_MEMO_MS, held)).toEqual({ posts, old: true });
+    expect(heldFeed("feed||", QUIET, held)).toEqual({ posts, old: true });
+  });
+
+  it("does not when a like, a count or a picture changed since", () => {
+    const held = noFeeds();
+    holdFeed("feed||", posts, T0, feedMark(held), held);
+    feedStirred(held);
+    // For its own time it is handed out as ever.
+    expect(heldFeed("feed||", T0 + 1, held)).toEqual({ posts, old: false });
+    expect(heldFeed("feed||", QUIET, held)).toBeNull();
+  });
+
+  it("does not hand yesterday's out today, fresh or not", () => {
+    // Midnight in the community's own zone, whatever hour that is here.
+    let midnight = T0 - (T0 % 60_000);
+    while (communityDay(new Date(midnight)) === communityDay(new Date(T0))) midnight += 60_000;
+    const held = noFeeds();
+    holdFeed("feed||", posts, midnight - 1_000, feedMark(held), held);
+    expect(heldFeed("feed||", midnight - 1, held)).toEqual({ posts, old: false });
+    expect(heldFeed("feed||", midnight, held)).toBeNull();
+  });
+
+  it("keeps nothing of a read that was under way when a post went", () => {
+    const held = noFeeds();
+    const mark = feedMark(held);
+    dropHeldFeeds(held);
+    holdFeed("feed||", posts, T0, mark, held);
+    expect(heldFeed("feed||", T0 + 1, held)).toBeNull();
+  });
+
+  it("does not take a read for the present once a like came while it ran", () => {
+    const held = noFeeds();
+    const mark = feedMark(held);
+    feedStirred(held);
+    holdFeed("feed||", posts, T0, mark, held);
+    expect(heldFeed("feed||", T0 + 1, held)).toEqual({ posts, old: false });
+    expect(heldFeed("feed||", QUIET, held)).toBeNull();
+  });
+
+  it("reads anew once, however many ask meanwhile, and again after a read that failed", async () => {
+    const held = noFeeds();
+    let reads = 0;
+    let done = () => {};
+    const slow = () => {
+      reads += 1;
+      return new Promise<void>((ok) => (done = ok));
+    };
+    const first = readBehind("feed||", slow, held);
+    await readBehind("feed||", slow, held);
+    expect(reads).toBe(1);
+    done();
+    await first;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await readBehind("feed||", () => Promise.reject(new Error("asleep")), held);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+    const again = readBehind("feed||", slow, held);
+    expect(reads).toBe(2);
+    done();
+    await again;
   });
 });

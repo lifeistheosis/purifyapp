@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { reworkAbsent } from "./opening";
 import { deletePicturesOf } from "./pictures";
+import { feedStirred } from "@/lib/community/feedMemo";
 
 // Keeping prayer campaigns only as long as was said (the rework of 1.9),
 // once an hour from the maintenance heartbeat (lib/ops/maintenance.ts), and
@@ -126,6 +127,7 @@ export async function runCampaignUpkeep(admin: SupabaseClient, now: number = Dat
     admin.from("prayer_campaigns").update({ status: "ended", ended_at: at, updated_at: at }).eq("status", "active").not("days", "is", null).lt("ends_at", at).select("id"),
     "ending",
   );
+  feedStirred();
 
   // For the living: every one, thirty days on.
   const living = sum(

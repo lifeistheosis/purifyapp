@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { accountFiles, deleteAccountFiles } from "@/lib/auth/accountFiles";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { createClientFromRequest } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rateLimited } from "@/lib/security/ratelimit";
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
       req,
     );
   }
+  dropHeldFeeds();
   // The rows went with the account by cascade. Files do not, so they go here,
   // and only now: nothing is deleted for an account that still stands.
   await deleteAccountFiles(admin, files);

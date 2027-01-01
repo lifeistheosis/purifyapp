@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAdminUser } from "@/lib/admin/access";
 import { emailsByUserId, userIdByEmail } from "@/lib/admin/accountEmails";
 import { logActivity } from "@/lib/admin/activityLog";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -148,6 +149,7 @@ export async function PATCH(req: Request) {
       { onConflict: "user_id" },
     )
     .select("user_id");
+  dropHeldFeeds();
   if (error) {
     console.warn("[admin] verification write failed", error.message);
     return NextResponse.json({ error: "Couldn't save that." }, { status: 500 });
