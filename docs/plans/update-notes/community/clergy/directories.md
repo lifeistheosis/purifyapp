@@ -52,4 +52,4 @@ The Assembly's own [list of bishops](https://www.assemblyofbishops.org/directori
 
 ## Opened twice
 
-All 126 links were opened a second time, by a program, at 15:18 UTC. 114 answered. One answered with a page that asks to wait (Romania's dioceses). The two with a star stand behind a wall against programs. Nine, on the sites of Poland, Serbia and Slovakia, did not answer that time; they had been opened an hour before.
+All 126 links were opened a second time, by a program, at 15:18 UTC. 114 answered. One answered with a page that asks to wait (Romania's dioceses). The two with a star stand behind a wall against programs. Nine, on the sites of Poland, Serbia and Slovakia, did not answer that time; they had been opened before, the same day.

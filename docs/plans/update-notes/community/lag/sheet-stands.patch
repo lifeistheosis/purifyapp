@@ -1,0 +1,166 @@
+diff --git a/components/community/profile/ProfileDoors.tsx b/components/community/profile/ProfileDoors.tsx
+index 34bc2bc5e..7f595e529 100644
+--- a/components/community/profile/ProfileDoors.tsx
++++ b/components/community/profile/ProfileDoors.tsx
+@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON } from "@/components/ui/doors";
+ import { cn } from "@/lib/cn";
++import { doorRoom } from "@/lib/profile/doorRoom";
+ import type { ProfileDoor } from "@/lib/profile/doors";
+ import { tabForKey } from "@/lib/ui/sectionTabs";
+ 
+@@ -27,9 +28,10 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
+  * bug"). A reader with many posts made About as tall as their posts, and the
+  * card, already at its full height, scrolled on into nothing. The closed
+  * panels are now held to the space left between the doors and the foot of
+- * what the card can show (`room`, measured against the box that scrolls): a
+- * card at its full height keeps it, so nothing moves, and the short door
+- * scrolls no further than its own words.
++ * what the card can show (`room`, measured against the box that scrolls, as
++ * tall as the card may make it: lib/profile/doorRoom.ts): a card at its full
++ * height keeps it, so nothing moves, and the short door scrolls no further
++ * than its own words.
+  *
+  * With motion on, a door hands its panel over as the house's pieces do (the
+  * mini player's card and pill, app/globals.css): the old panel fades, the new
+@@ -84,16 +86,19 @@ export function ProfileDoors({
+     if (!many || !grid || typeof ResizeObserver === "undefined") return;
+     const box = scrollingBox(grid);
+     const page = box === document.scrollingElement || box === document.documentElement;
++    const card = page ? null : box.closest<HTMLElement>("[data-profile-card]");
+     let frame = 0;
+     const measure = () => {
+       cancelAnimationFrame(frame);
+       frame = requestAnimationFrame(() => {
+-        const seen = page ? window.innerHeight : box.clientHeight;
++        const view = page ? window.innerHeight : box.clientHeight;
++        // The most the card may stand (its max-height, in px once computed), not what it stands at while it eases up.
++        const most = card ? parseFloat(getComputedStyle(card).maxHeight) : NaN;
+         // Where the panels begin in the box's own content, whatever it is scrolled to,
+         // and what stands under them there (the card's padding, the page's foot).
+         const top = grid.getBoundingClientRect().top - (page ? 0 : box.getBoundingClientRect().top) + box.scrollTop;
+         const below = box.scrollHeight - top - grid.offsetHeight;
+-        const next = Math.max(0, Math.round(seen - top - below));
++        const next = doorRoom({ view, card: card?.offsetHeight ?? null, limit: Number.isFinite(most) ? most : null, top, below });
+         // A pixel either way is the measure's own rounding, never a reason to lay out again.
+         setRoom((was) => (was !== null && Math.abs(was - next) <= 1 ? was : next));
+       });
+diff --git a/lib/profile/__tests__/doorRoom.test.ts b/lib/profile/__tests__/doorRoom.test.ts
+new file mode 100644
+index 000000000..ffbb7b91e
+--- /dev/null
++++ b/lib/profile/__tests__/doorRoom.test.ts
+@@ -0,0 +1,40 @@
++/**
++ * A member's sheet rises once and stands (N47). On Edgar's phone (434 by 964) it waited at 592px, went up to 887 when
++ * the member's words came and sank back to 592, because the room of the closed doors was measured while the sheet was
++ * still small. The room is the same now whether the sheet still waits, is on its way, or stands.
++ */
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { doorRoom } from "@/lib/profile/doorRoom";
++
++// His phone: the sheet may stand 887px tall, the doors' panels begin 428px down its content, 32px stand under them.
++const at = (card: number) => doorRoom({ view: card, card, limit: 887, top: 428, below: 32 });
++
++describe("the room a closed door keeps", () => {
++  it("is the same while the sheet waits, eases up and stands", () => {
++    expect(at(887)).toBe(427);
++    for (const card of [592, 648, 775, 884]) expect(at(card)).toBe(427);
++  });
++
++  it("counts what stands in the sheet outside the box that scrolls", () => {
++    expect(doorRoom({ view: 560, card: 592, limit: 887, top: 428, below: 32 })).toBe(395);
++    expect(doorRoom({ view: 855, card: 887, limit: 887, top: 428, below: 32 })).toBe(395);
++  });
++
++  it("is the page's own room on a shared profile, which has no sheet, and never below nothing", () => {
++    expect(doorRoom({ view: 900, card: null, limit: null, top: 500, below: 120 })).toBe(280);
++    expect(doorRoom({ view: 592, card: 592, limit: null, top: 428, below: 32 })).toBe(132);
++    expect(doorRoom({ view: 400, card: 400, limit: 400, top: 428, below: 32 })).toBe(0);
++  });
++
++  it("is asked by the doors with the sheet's own limit", () => {
++    const src = readFileSync(join(process.cwd(), "components/community/profile/ProfileDoors.tsx"), "utf8");
++    expect(src).toMatch(/getComputedStyle\(card\)\.maxHeight/);
++    expect(src).toMatch(/const next = doorRoom\(\{ view, card: card\?\.offsetHeight \?\? null, limit: /);
++    const viewer = readFileSync(join(process.cwd(), "components/community/profile/ProfileViewer.tsx"), "utf8");
++    expect(viewer).toMatch(/data-profile-card\s*className=\{cn\(\s*"[^"]*\bmax-h-\[92dvh\]/);
++  });
++});
+diff --git a/lib/profile/doorRoom.ts b/lib/profile/doorRoom.ts
+new file mode 100644
+index 000000000..f279568cf
+--- /dev/null
++++ b/lib/profile/doorRoom.ts
+@@ -0,0 +1,22 @@
++/**
++ * The room a closed door's panel keeps on a member's profile (components/community/profile/ProfileDoors.tsx):
++ * what is left between the doors and the foot of what the box can show, in px.
++ *
++ * In the card "can show" is its full height, its own limit, and never the height it has at that moment. The card
++ * eases up to its words when they come (useDraggableSheet, smoothHeight), so at the first measure it is still as
++ * small as it waited. Held to that, the closed doors gave their room away and the card, already on its way up,
++ * sank back: 592, 887 and 592px in 0.6s, each time a member was opened for the first time (N47).
++ */
++export function doorRoom(m: {
++  /** What the box that scrolls shows now. */
++  view: number;
++  /** The card's height now, and the most it may have; null for a page, which has no card. */
++  card: number | null;
++  limit: number | null;
++  /** Where the panels begin in the box's own content, and what stands under them there. */
++  top: number;
++  below: number;
++}): number {
++  const whole = m.card !== null && m.limit !== null && m.limit > m.card ? m.view + (m.limit - m.card) : m.view;
++  return Math.max(0, Math.round(whole - m.top - m.below));
++}
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index b458c768e..6dd2ea17a 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -8851,6 +8851,39 @@ await section(50, async () => {
+     );
+     await ctx.close();
+   }
++  // With motion on and the profile answering late, as a phone's network does, that sheet goes up once and never
++  // back (N47): it went to its full height as the words came and sank again. On his phone's size, where About alone
++  // is shorter than the sheet may stand.
++  {
++    const { ctx, page } = await opened({}, { width: 434, height: 964, phone: true });
++    await ctx.route(/\/api\/community\/profile\?/, async (route) => {
++      await new Promise((r) => setTimeout(r, 700));
++      return route.fallback();
++    });
++    await go(page, "/community/");
++    await page.waitForTimeout(1200);
++    await page.evaluate(() => {
++      window.__tall = [];
++      let watched = null;
++      const look = () => {
++        const card = document.querySelector("[data-profile-card]");
++        if (card && card !== watched) {
++          watched = card;
++          // Made after the sheet's own, so it reads the height the frame shows.
++          requestAnimationFrame(() => new ResizeObserver(() => window.__tall.push(Math.round(card.getBoundingClientRect().height))).observe(card));
++        }
++        requestAnimationFrame(look);
++      };
++      requestAnimationFrame(look);
++    });
++    await page.evaluate((h) => { location.hash = `@${h}`; }, MANY.handle);
++    await page.waitForTimeout(2600);
++    const tall = await page.evaluate(() => window.__tall.slice());
++    const most = Math.max(0, ...tall);
++    const last = tall[tall.length - 1] ?? 0;
++    must(tall.length > 0 && most - last <= 2, `a sheet opened late goes up once and stays there (${tall[0] ?? "none"}px, at most ${most}px, then ${last}px)`);
++    await ctx.close();
++  }
+   {
+     const { ctx, page, errors } = await opened();
+     await show(page, PLUS.handle);

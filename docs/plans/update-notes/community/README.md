@@ -8,8 +8,8 @@ The first step is to find out and to measure. No page is drawn and no app code i
 |---|---|---|---|
 | 1 | N58, safety | `safety/README.md` | Done, January 1: what stands, what the stores ask, ten things missing in order, one way in three rounds. `safety/check.mjs` proves round 1's reports |
 | 2 | N43, verified clergy | `clergy/README.md`, and where to look for each Church: `clergy/directories.md` | Done, January 1: twelve faults with their causes, what proves each rank, what is kept and how long, who looks, one way in five short steps |
-| 3 | N44, N47, N42, the lag | `lag/README.md` | In hand |
-| 4 | N85, N86, what an account can tell | `account/README.md` | After part 3 |
+| 3 | N44, N47, N42, the lag | `lag/README.md` | In hand. The mend for the sheet that jumps is ready: `lag/sheet-stands.patch` |
+| 4 | N85, N86, what an account can tell | `account/README.md` | Done, January 1: everything an account keeps, what the recap and the users' Vault may say of it and what never, and three questions for Ven, each with a recommendation |
 
 ## Broken, met on the way
 
