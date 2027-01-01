@@ -66,6 +66,16 @@ Looked for on all of them, in the iPhone's own engine with its two strips stood 
 
 **The rope's page, one thing more.** On a plain computer screen its pictures are drawn at a third of their size. An `<img>` is softened for that and a bitmap is not, so the page asks for it there. What is left of a difference is at most 18 of 255 in a few hundred points of the wool, and no eye finds it.
 
+**The last proof, all of it in one build (`r13`, January 1, 21:17 UTC).** Types, the whole unit suite and the whole lint pass, and the website builds. Today, Prayers, the rope, Community, a chapter and Data are whole at 390, 800 and 1032 wide, in Arabic and in Light. Both gate walks of a new reader pass (`scripts/gate/week-card.mjs`, `scripts/asked-again-walk.mjs`): they had fallen behind the app, and were brought along.
+
+**An answer that comes after five seconds** (`walks/late.mjs`): the Plus button goes as it comes; before, it stayed. The look that falls back to Dark for that while is another thing. It happens only where the phone has kept nothing yet, and it comes back by itself with the answer, however late.
+
+**For who comes after:**
+
+- `../reader/proof/renew.mjs` takes the old Bible from the tree, and the tree has the mended one now. To run it again, give it `data/bible` as it stands on `main` at `74e1dd3ae`.
+- Community's `step-7` no longer lies clean on `NativeBridge.tsx` and `ProfileData.tsx`: `git apply -3`, and both conditions of `takenAlong` are kept.
+- The widgets took the one clock in their own code. Android's compiles against Android's own library, and asked at each hour it turns at 4, 11 and 17 and at midnight, as the app does. The iPhone's (Swift) wants a Mac: the pair's build is the first to read it.
+
 ## N22, the bars
 
 They set out after 12 to 15px down and 30 up, are there after about 75px more, take 410 to 460 ms under a slow thumb and 270 to 310 after a throw, the same both ways, and no frame moves them more than a seventh (`walks/bars.mjs`, the processor slowed six times). A thumb that rolls back moves nothing.
