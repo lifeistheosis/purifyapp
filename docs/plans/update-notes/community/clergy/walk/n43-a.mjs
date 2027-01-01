@@ -1,0 +1,13 @@
+import { launch, open, go, touch, keyboard, state, SHOTS, KB } from "./n43-lib.mjs";
+const b = await launch(); const { page, cdp, said } = await open(b, { reader: "catherine" });
+const say = (n, o) => console.log(n.padEnd(34), JSON.stringify(o));
+await go(page, "/account/profile/edit/"); await page.waitForTimeout(4500);
+await page.locator("#clergy").scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500);
+await page.screenshot({ path: `${SHOTS}/0-card.png` });
+await touch(page, cdp, "#clergy button"); await page.waitForTimeout(900);
+say("open", await state(page)); await page.screenshot({ path: `${SHOTS}/1-open.png` });
+const tapField = async (i) => { const box = await page.locator('[role="dialog"] input, [role="dialog"] textarea').nth(i).boundingBox(); await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + 60, y: box.y + box.height / 2 }] }); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await page.waitForTimeout(120); };
+await tapField(0); await keyboard(page, true); say("jurisdiction, keyboard up", await state(page)); await page.screenshot({ path: `${SHOTS}/2-jurisdiction.png` });
+await page.keyboard.type("Antiochian", { delay: 20 }); await page.keyboard.press("Enter"); await page.waitForTimeout(300); say("Enter in jurisdiction", await state(page));
+await page.screenshot({ path: `${SHOTS}/3-typed.png` });
+console.log(said.slice(0, 5)); await b.close();
