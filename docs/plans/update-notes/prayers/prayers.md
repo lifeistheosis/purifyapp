@@ -168,6 +168,7 @@ Morning prayers, Evening prayers and the Creed are in German too, live since May
 
 - **Neither can be proved.** Nothing in the repository names a book, an edition or a reader. Two searches for their exact words found no published text that has them.
 - **To say instead,** as the German page of Nicaea's Creed by the same hand does: "Deutsche Übersetzung in eigener Verantwortung" (our own translation). The line stands in `data/prayers/rules/morning.de.json`, `evening.de.json` and `creed.de.json`, and in the German part of `data/prayers/rules/creed.json` and `data/prayers/modern/rules/creed.json`.
+- **Ready for the website's next push:** `german-source.patch`, with the German Creed of Nicaea and the German FAQ, which said the same.
 - **And a German-speaking priest reads the three** (N82). They were live before that rule. I recommend that they stay meanwhile, with the honest line.
 
 ## For whoever draws and builds it

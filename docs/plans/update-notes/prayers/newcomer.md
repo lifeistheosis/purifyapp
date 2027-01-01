@@ -92,7 +92,7 @@ A row that opens in its place: the question, the plain answer, one page to go to
 - Two lines that leave these pages are still used by the first week and stay. Four test files in `lib/start/__tests__/` and two walks of the gate hold the old lines and change with them (`newcomer.mjs` names the walks).
 - A plan kept on a phone under the old order opens at the opening where its card is gone; its day, its kind of church and its checklist are kept.
 - On the website the seven answers stay in the page while closed, so a search engine reads them.
-- **Risk:** Start here now says what the Church believes, in our words. It goes to nobody before his priest has read it. Until then the page could lose its two bad doors alone: step 4 to John's first chapter, step 5 to the Creed.
+- **Risk:** Start here now says what the Church believes, in our words. It goes to nobody before his priest has read it. Until then the page can lose its two bad doors alone, step 4 to John's first chapter and step 5 to the Creed: `start-doors.patch`, ready.
 
 ## For the clergy
 
@@ -105,7 +105,9 @@ Nine passages are marked P in `newcomer-words.md`, about 800 words: five answers
 - **Suggestions:** the ten short answers would serve "Come with me on Sunday" (N28) as they are: whoever is invited asks the same ten.
 - **Posts, with the stores' texts:** the long text for both stores says "Start here: seven steps" (`docs/plans/v2.1/store/description.md`). With this in 2.1 it is "seven short answers".
 
-## Found while reading, and not touched
+## Found while reading
+
+Both are mended in `two-lines.patch`, for the website's next push.
 
 - **The lesson on the Sign of the Cross** says that Tertullian's Christians made it "when they rise". His own words do not have that: "at every going in and out, when we put on our clothes and shoes, when we bathe, when we sit at table, when we light the lamps, on couch, on seat" (The Chaplet 3), and it was traced on the forehead.
 - **The study of the Divine Liturgy** says the Creed "is sung by everyone". In many parishes the choir sings it.

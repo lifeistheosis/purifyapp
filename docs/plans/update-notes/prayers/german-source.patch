@@ -1,0 +1,142 @@
+diff --git a/data/councils/first-nicaea/i18n/de/the-symbol-of-the-faith.json b/data/councils/first-nicaea/i18n/de/the-symbol-of-the-faith.json
+index cf6cf5953..2b673ec2c 100644
+--- a/data/councils/first-nicaea/i18n/de/the-symbol-of-the-faith.json
++++ b/data/councils/first-nicaea/i18n/de/the-symbol-of-the-faith.json
+@@ -3,7 +3,7 @@
+  "slug": "the-symbol-of-the-faith",
+  "title": "Das Glaubensbekenntnis",
+  "subtitle": "Das ursprüngliche Nicänische Glaubensbekenntnis, vom Konzil zu Nicäa 325 bestätigt",
+- "source": "Schaff & Wace, Nicene and Post-Nicene Fathers, Reihe II, Bd. 14: The Seven Ecumenical Councils (Edinburgh: T&T Clark, 1900), gemeinfrei. Quellentext über Wikisource. Deutsche Übersetzung in eigener Verantwortung; theologische Fachbegriffe nach der orthodoxen liturgischen Überlieferung (wesensgleich, Theotokos, Pascha) und mit Verweis auf die Übersetzung der Diözese Berlin und Deutschland (ROCOR) und der Metropolie von Wien.",
++ "source": "Schaff & Wace, Nicene and Post-Nicene Fathers, Reihe II, Bd. 14: The Seven Ecumenical Councils (Edinburgh: T&T Clark, 1900), gemeinfrei. Quellentext über Wikisource. Deutsche Übersetzung in eigener Verantwortung; theologische Fachbegriffe nach der orthodoxen liturgischen Überlieferung (wesensgleich, Theotokos, Pascha).",
+  "sections": [
+  {
+   "n": 1,
+diff --git a/data/prayers/modern/rules/creed.json b/data/prayers/modern/rules/creed.json
+index 324b49d8c..77019f02f 100644
+--- a/data/prayers/modern/rules/creed.json
++++ b/data/prayers/modern/rules/creed.json
+@@ -17,7 +17,7 @@
+         },
+         {
+           "jurisdiction": "German (Deutsch)",
+-          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Gemeinfreie Übersetzung in der Tradition der Diözese Berlin und Deutschland (ROKA).",
++          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Deutsche Übersetzung in eigener Verantwortung.",
+           "text": "Ich glaube an den einen Gott, den Vater, den Allmächtigen, den Schöpfer des Himmels und der Erde, alles Sichtbaren und Unsichtbaren.\n\nUnd an den einen Herrn Jesus Christus, Gottes eingeborenen Sohn, der aus dem Vater gezeugt ist vor aller Zeit: Licht vom Lichte, wahrer Gott vom wahren Gott, gezeugt, nicht geschaffen, eines Wesens mit dem Vater, durch den alles geschaffen ist;\n\nder für uns Menschen und um unseres Heiles willen von den Himmeln herabgekommen und Fleisch geworden ist aus dem Heiligen Geist und der Jungfrau Maria und Mensch geworden ist;\n\nder für uns gekreuzigt wurde unter Pontius Pilatus, gelitten hat und begraben worden ist;\n\nund am dritten Tage auferstanden ist nach der Schrift;\n\nund aufgefahren ist in die Himmel und sitzet zur Rechten des Vaters;\n\nund wiederkommen wird in Herrlichkeit, zu richten die Lebenden und die Toten; dessen Reiches kein Ende sein wird.\n\nUnd an den Heiligen Geist, den Herrn, den Lebenschaffenden, der aus dem Vater hervorgeht, der mit dem Vater und dem Sohn zugleich angebetet und verherrlicht wird, der gesprochen hat durch die Propheten.\n\nAn die eine, heilige, katholische und apostolische Kirche.\n\nIch bekenne die eine Taufe zur Vergebung der Sünden.\n\nIch erwarte die Auferstehung der Toten und das Leben der zukünftigen Welt. Amen."
+         }
+       ]
+diff --git a/data/prayers/rules/creed.de.json b/data/prayers/rules/creed.de.json
+index d302ff8ed..1c4dfb150 100644
+--- a/data/prayers/rules/creed.de.json
++++ b/data/prayers/rules/creed.de.json
+@@ -14,7 +14,7 @@
+       "variants": [
+         {
+           "jurisdiction": "Deutsch",
+-          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Gemeinfreie Übersetzung in der Tradition der Diözese Berlin und Deutschland (ROKA).",
++          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Deutsche Übersetzung in eigener Verantwortung.",
+           "text": "Ich glaube an den einen Gott, den Vater, den Allmächtigen, den Schöpfer des Himmels und der Erde, alles Sichtbaren und Unsichtbaren.\n\nUnd an den einen Herrn Jesus Christus, Gottes eingeborenen Sohn, der aus dem Vater gezeugt ist vor aller Zeit: Licht vom Lichte, wahrer Gott vom wahren Gott, gezeugt, nicht geschaffen, eines Wesens mit dem Vater, durch den alles geschaffen ist;\n\nder für uns Menschen und um unseres Heiles willen von den Himmeln herabgekommen und Fleisch geworden ist aus dem Heiligen Geist und der Jungfrau Maria und Mensch geworden ist;\n\nder für uns gekreuzigt wurde unter Pontius Pilatus, gelitten hat und begraben worden ist;\n\nund am dritten Tage auferstanden ist nach der Schrift;\n\nund aufgefahren ist in die Himmel und sitzet zur Rechten des Vaters;\n\nund wiederkommen wird in Herrlichkeit, zu richten die Lebenden und die Toten; dessen Reiches kein Ende sein wird.\n\nUnd an den Heiligen Geist, den Herrn, den Lebenschaffenden, der aus dem Vater hervorgeht, der mit dem Vater und dem Sohn zugleich angebetet und verherrlicht wird, der gesprochen hat durch die Propheten.\n\nAn die eine, heilige, katholische und apostolische Kirche.\n\nIch bekenne die eine Taufe zur Vergebung der Sünden.\n\nIch erwarte die Auferstehung der Toten und das Leben der zukünftigen Welt. Amen."
+         },
+         {
+diff --git a/data/prayers/rules/creed.json b/data/prayers/rules/creed.json
+index 03253d86c..d4489de61 100644
+--- a/data/prayers/rules/creed.json
++++ b/data/prayers/rules/creed.json
+@@ -19,7 +19,7 @@
+         },
+         {
+           "jurisdiction": "German (Deutsch)",
+-          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Gemeinfreie Übersetzung in der Tradition der Diözese Berlin und Deutschland (ROKA).",
++          "source": "Niceno-Konstantinopolitanisches Glaubensbekenntnis. Deutsche Übersetzung in eigener Verantwortung.",
+           "text": "Ich glaube an den einen Gott, den Vater, den Allmächtigen, den Schöpfer des Himmels und der Erde, alles Sichtbaren und Unsichtbaren.\n\nUnd an den einen Herrn Jesus Christus, Gottes eingeborenen Sohn, der aus dem Vater gezeugt ist vor aller Zeit: Licht vom Lichte, wahrer Gott vom wahren Gott, gezeugt, nicht geschaffen, eines Wesens mit dem Vater, durch den alles geschaffen ist;\n\nder für uns Menschen und um unseres Heiles willen von den Himmeln herabgekommen und Fleisch geworden ist aus dem Heiligen Geist und der Jungfrau Maria und Mensch geworden ist;\n\nder für uns gekreuzigt wurde unter Pontius Pilatus, gelitten hat und begraben worden ist;\n\nund am dritten Tage auferstanden ist nach der Schrift;\n\nund aufgefahren ist in die Himmel und sitzet zur Rechten des Vaters;\n\nund wiederkommen wird in Herrlichkeit, zu richten die Lebenden und die Toten; dessen Reiches kein Ende sein wird.\n\nUnd an den Heiligen Geist, den Herrn, den Lebenschaffenden, der aus dem Vater hervorgeht, der mit dem Vater und dem Sohn zugleich angebetet und verherrlicht wird, der gesprochen hat durch die Propheten.\n\nAn die eine, heilige, katholische und apostolische Kirche.\n\nIch bekenne die eine Taufe zur Vergebung der Sünden.\n\nIch erwarte die Auferstehung der Toten und das Leben der zukünftigen Welt. Amen."
+         }
+       ]
+diff --git a/data/prayers/rules/evening.de.json b/data/prayers/rules/evening.de.json
+index 60149090f..0e4f585c5 100644
+--- a/data/prayers/rules/evening.de.json
++++ b/data/prayers/rules/evening.de.json
+@@ -4,7 +4,7 @@
+   "subtitle": "Eine kurze Abendregel mit Rückschau auf den Tag",
+   "intro": "Stehen Sie vor Ihren Ikonen. Bekreuzigen Sie sich. Beten Sie langsam. Wenn der Tag schwer war, ist nun die Zeit, ihn niederzulegen.",
+   "estimatedMinutes": 8,
+-  "source": "Allgemeines orthodoxes Gebetbuch, übersetzt in der Tradition der Diözese Berlin und Deutschland der Russischen Orthodoxen Kirche im Ausland sowie der Metropolie von Wien und Österreich.",
++  "source": "Allgemeines orthodoxes Gebetbuch. Deutsche Übersetzung in eigener Verantwortung.",
+   "prayers": [
+     {
+       "id": "sign-of-cross",
+diff --git a/data/prayers/rules/morning.de.json b/data/prayers/rules/morning.de.json
+index 3004052c7..6dca3f482 100644
+--- a/data/prayers/rules/morning.de.json
++++ b/data/prayers/rules/morning.de.json
+@@ -4,7 +4,7 @@
+   "subtitle": "Eine einfache Morgenregel für den täglichen Gebrauch",
+   "intro": "Stehen Sie nach Osten gewandt, wenn möglich, oder vor Ihren Ikonen. Bekreuzigen Sie sich. Dann beten Sie jedes der folgenden Gebete der Reihe nach, langsam.",
+   "estimatedMinutes": 8,
+-  "source": "Allgemeines orthodoxes Gebetbuch, übersetzt in der Tradition der Diözese Berlin und Deutschland der Russischen Orthodoxen Kirche im Ausland sowie der Metropolie von Wien und Österreich.",
++  "source": "Allgemeines orthodoxes Gebetbuch. Deutsche Übersetzung in eigener Verantwortung.",
+   "prayers": [
+     {
+       "id": "sign-of-cross",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 26a6840b8..944bbf6a2 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -1532,7 +1532,7 @@
+   "ui.wirBegannenMitRobinsonsByzantinischer": "Wir begannen mit Robinsons Byzantinischem Mehrheitstext und wechselten aus einem praktischen Grund zu Nestle 1904: Nestle 1904 trägt volle polytonische Akzente (Hauchzeichen, Zirkumflex, Jota subscriptum), und die frei zugänglichen Fassungen des byzantinischen Textes, die wir finden konnten, waren ihrer Akzente entkleidet. Akzente sind im Koine wichtig. Die beiden Überlieferungen stimmen in der überwiegenden Mehrheit des Neuen Testaments überein; wo sie sich unterscheiden (die Perikope von der Ehebrecherin, gewisse Worte in 1 Johannes, der lange Schluss des Markusevangeliums), legen wir die Verse vor, die die Kirche liest.",
+   "ui.voreingestelltIstDerNeueRevidierte": "Voreingestellt ist der Neue (Revidierte Julianische) Kalender, den das Ökumenische Patriarchat von Konstantinopel und die Mehrheit der kanonischen orthodoxen Jurisdiktionen für die festen Feste gebraucht. Oben auf der Kalenderseite gibt es eine Umschaltung auf den Alten (Julianischen) Kalender, dem das Russische Patriarchat, Serbien, Jerusalem und der Berg Athos folgen: er verschiebt die Suche um dreizehn Tage zurück. Pascha und der bewegliche Zyklus sind beiden Kalendern gemein (berechnet nach dem julianisch gegründeten Algorithmus, der allen kanonischen orthodoxen Kirchen gemein ist).",
+   "ui.vertrauDeinemPriesterDieFastenregeln": "Vertrau deinem Priester. Die Fastenregeln, die wir vorlegen, sind eine vereinfachte Lesung gängiger griechisch-orthodoxer Praxis, nützlich zur täglichen Orientierung, aber kein Ersatz für geistliche Leitung. Örtliche Sitte ist verschieden, Pfarr-Dispensen sind verschieden, und das Triodion und das Pentekostarion tragen Ausnahmen, die ein einzeiliges Abzeichen nicht erfassen kann. Dein geistlicher Vater kennt deine Umstände; wir kennen sie nicht.",
+-  "ui.dieMorgenUndAbendregelStehen": "Die Morgen- und Abendregel stehen im gemeinen englischen Wortlaut, den die großen orthodoxen Gebetbuch-Überlieferungen des letzten Jahrhunderts tragen: das Jordanville-Gebetbuch der Russischen Auslandskirche, die Ausgaben des Hl.-Tichon-Klosters der OCA und das Service Book of the Holy Orthodox-Catholic Apostolic Church von Isabel Hapgood (1906). Diese drei Überlieferungen tragen dieselben Gebete in fast wortgleicher Form. Wir nehmen den Wortlaut, der Bestand hat, und neigen zur älteren Hapgood-Form, wo sie sich unterscheiden. Die deutsche Wiedergabe folgt den etablierten orthodoxen Übersetzungen der Diözese Berlin und Deutschland (ROCOR) und der Metropolie von Wien.",
++  "ui.dieMorgenUndAbendregelStehen": "Die Morgen- und Abendregel stehen im gemeinen englischen Wortlaut, den die großen orthodoxen Gebetbuch-Überlieferungen des letzten Jahrhunderts tragen: das Jordanville-Gebetbuch der Russischen Auslandskirche, die Ausgaben des Hl.-Tichon-Klosters der OCA und das Service Book of the Holy Orthodox-Catholic Apostolic Church von Isabel Hapgood (1906). Diese drei Überlieferungen tragen dieselben Gebete in fast wortgleicher Form. Wir nehmen den Wortlaut, der Bestand hat, und neigen zur älteren Hapgood-Form, wo sie sich unterscheiden. Die deutsche Übersetzung ist unsere eigene.",
+   "ui.dasHeiligenverzeichnisNeigtVorerstZum": "Das Heiligenverzeichnis neigt vorerst zum Griechischen, mit einer Handvoll russischer Heiliger (Hl. Seraphim von Sarow und den beiden Überlieferungen gemeinsamen Vätern wie dem Hl. Maximus dem Bekenner und dem Hl. Symeon dem Neuen Theologen). Der Hl. Sergius von Radonesch, der Hl. Johannes von Kronstadt, die Neumärtyrer, die Optina-Ältesten, die Königlichen Märtyrer und viele weitere stehen auf der Roadmap. Wenn dir ein bestimmter Heiliger wichtig ist und fehlt, schreib uns; die Reihenfolge der Ergänzungen kann sich ändern.",
+   "ui.fRRCkmeldungSchreib": "Für Rückmeldung: schreib an",
+   "ui.wirLesenAllesWirBeantworten": ". Wir lesen alles. Wir beantworten das meiste.",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index d4e668aff..06f119321 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -1532,7 +1532,7 @@
+   "ui.wirBegannenMitRobinsonsByzantinischer": "Wir begannen mit Robinsons Byzantinischer Mehrheitstext und wechselten aus einem praktischen Grund zu Nestle 1904: Nestle 1904 trägt volle polytonische Akzente (Hauche, Zirkumflex, Iota subscriptum), und die öffentlich zugänglichen Fassungen des byzantinischen Texts, die wir finden konnten, waren ihrer Akzente entkleidet. Akzente sind im Koine wichtig. Die beiden Überlieferungen stimmen in der überwiegenden Mehrheit des Neuen Testaments überein; wo sie sich unterscheiden (die Pericope Adulterae, gewisse Worte in 1 Johannes, der lange Schluß des Markus), legen wir die Verse vor, die die Kirche liest.",
+   "ui.voreingestelltIstDerNeueRevidierte": "Voreingestellt ist der Neue (Revidierte Julianische) Kalender, den das Ökumenische Patriarchat von Konstantinopel und die Mehrheit der kanonischen orthodoxen Jurisdiktionen für die festen Feste gebraucht. Oben auf der Kalenderseite gibt es eine Umschaltung auf den Alten (Julianischen) Kalender, dem das Russische Patriarchat, Serbien, Jerusalem und der Berg Athos folgen: er verschiebt die Suche um dreizehn Tage zurück. Pascha und der bewegliche Zyklus sind beiden Kalendern gemein (berechnet nach dem Julianisch gegründeten Algorithmus, der allen kanonischen orthodoxen Kirchen gemein ist).",
+   "ui.vertrauDeinemPriesterDieFastenregeln": "Vertrau deinem Priester. Die Fastenregeln, die wir vorlegen, sind eine vereinfachte Lesung gemeiner griechisch-orthodoxer Praxis, nützlich zur täglichen Orientierung, aber kein Ersatz für geistliche Leitung. Örtliche Sitte ist verschieden, Pfarr-Dispensen sind verschieden, und das Triodion und das Pentekostarion tragen Ausnahmen, die ein einzeiliges Abzeichen nicht erfassen kann. Dein geistlicher Vater kennt deine Umstände; wir kennen sie nicht.",
+-  "ui.dieMorgenUndAbendregelStehen": "Die Morgen- und Abendregel stehen im gemeinen englischen Wortlaut, den die großen orthodoxen Gebetbuch-Überlieferungen des letzten Jahrhunderts tragen: das Jordanville-Gebetbuch der Russischen Auslandskirche, die Ausgaben des Hl.-Tichon-Klosters der OCA und das Service Book of the Holy Orthodox-Catholic Apostolic Church von Isabel Hapgood (1906). Diese drei Überlieferungen tragen dieselben Gebete in fast wortgleicher Form. Wir nehmen den Wortlaut, der Bestand hat, und neigen zur älteren Hapgood-Form, wo sie sich unterscheiden. Die deutsche Wiedergabe folgt den etablierten orthodoxen Übersetzungen der Diözese Berlin und Deutschland (ROCOR) und der Metropolie von Wien.",
++  "ui.dieMorgenUndAbendregelStehen": "Die Morgen- und Abendregel stehen im gemeinen englischen Wortlaut, den die großen orthodoxen Gebetbuch-Überlieferungen des letzten Jahrhunderts tragen: das Jordanville-Gebetbuch der Russischen Auslandskirche, die Ausgaben des Hl.-Tichon-Klosters der OCA und das Service Book of the Holy Orthodox-Catholic Apostolic Church von Isabel Hapgood (1906). Diese drei Überlieferungen tragen dieselben Gebete in fast wortgleicher Form. Wir nehmen den Wortlaut, der Bestand hat, und neigen zur älteren Hapgood-Form, wo sie sich unterscheiden. Die deutsche Übersetzung ist unsere eigene.",
+   "ui.dasHeiligenverzeichnisNeigtVorerstZum": "Das Heiligenverzeichnis neigt vorerst zum Griechischen, mit einer Handvoll russischer Heiligen (Hl. Seraphim von Sarow und den beiden Überlieferungen gemeinsamen Vätern wie dem Hl. Maximus dem Bekenner und dem Hl. Symeon dem Neuen Theologen). Der Hl. Sergius von Radonesch, der Hl. Johannes von Kronstadt, die Neumärtyrer, die Optina-Ältesten, die Königlichen Märtyrer und viele weitere stehen auf der Roadmap. Wenn dir ein bestimmter Heiliger wichtig ist und fehlt, schreib uns; die Reihenfolge der Ergänzungen kann sich ändern.",
+   "ui.fRRCkmeldungSchreib": "Für Rückmeldung: schreib an",
+   "ui.wirLesenAllesWirBeantworten": ". Wir lesen alles. Wir beantworten das meiste.",
+diff --git a/lib/prayers/__tests__/germanSource.test.ts b/lib/prayers/__tests__/germanSource.test.ts
+new file mode 100644
+index 000000000..1b9e10624
+--- /dev/null
++++ b/lib/prayers/__tests__/germanSource.test.ts
+@@ -0,0 +1,32 @@
++import fs from "node:fs";
++import path from "node:path";
++import { describe, expect, it } from "vitest";
++
++// Our German texts said that they stand in the tradition of two dioceses' translations. Nothing records that anybody
++// there has read them (January 1, 2027). They are our own translation, and they say so.
++
++const jsonUnder = (dir: string): string[] =>
++  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
++    const at = path.join(dir, e.name);
++    if (e.isDirectory()) return jsonUnder(at);
++    return e.name.endsWith(".json") ? [at] : [];
++  });
++
++const TEXTS = [
++  ...jsonUnder(path.join("data", "prayers")),
++  ...jsonUnder(path.join("data", "councils")).filter((f) => f.split(path.sep).includes("de")),
++  path.join("lib", "i18n", "messages", "en.json"),
++  path.join("lib", "i18n", "messages", "de.json"),
++];
++
++describe("what our German texts say of where they come from", () => {
++  it("leans on no diocese that has not read them", () => {
++    expect(TEXTS.filter((f) => /Diözese Berlin|Metropolie von Wien/.test(fs.readFileSync(f, "utf8")))).toEqual([]);
++  });
++
++  it("says under the morning, the evening and the Creed that the translation is ours", () => {
++    for (const f of ["morning.de.json", "evening.de.json", "creed.de.json", "creed.json"]) {
++      expect(fs.readFileSync(path.join("data", "prayers", "rules", f), "utf8"), f).toContain("Deutsche Übersetzung in eigener Verantwortung.");
++    }
++  });
++});
