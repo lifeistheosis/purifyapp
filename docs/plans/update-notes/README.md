@@ -9,8 +9,8 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 **2.1 waits until every note is in.** Asked on his page whether a finished 2.1 should go to the stores first and the new look follow as its own update, he tapped No (January 1, 14:00 UTC). So 2.1 is one version with all of them, and no store gets a build before it is whole.
 
 1. **The fixes first,** with the first week's card in its new look (his Yes, the same minute). Until the system is begun, only the chat of the fixes puts app code on the branch.
-2. **`main` comes into the branch now,** by a real merge of the Overseer's, so the website and the apps are one line again before anything is redrawn.
-3. **One design system, before any page** (N57). Drawn by Suggestions, shown to him, and at his yes built once, for the whole app, by Updates.
+2. **`main` came into the branch** on January 1, by a real merge of the Overseer's, so the website and the apps are one line again before anything is redrawn.
+3. **One design system, before any page** (N57). Drawn by Suggestions; his Yes on January 1, 15:55 UTC. Suggestions writes its order, and one chat of Updates builds it once, for the whole app.
 4. **Then the pages,** each drawn on that system, each with its own yes, and built by the section that holds it, in its own files.
 5. **Each group ends with a fresh checker, then a test build for his phone:** Android, and the iPhone when he asks for it.
 6. **When every note is in:** the whole gate, both builds, the note of 2.1 with its new lines at his yes, and the stores by his own hand. The website moves at his "put it live", as always.
@@ -21,7 +21,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 - **His words are the brief.** Read your notes in `notes.md`. What another chat noticed or suggested there is not his word.
 - **See what is there first,** in the app and in the code. Much of this exists, and nothing is built twice. Your rows in `docs/plans/v2.1/after.md` and your last hand-over say what was already found.
-- **Before the system has his yes, no page is drawn.** What can be done until then: find out, measure, mend what is broken, and prepare words, data and sounds. It stands in `docs/plans/update-notes/<your folder>/`, as papers, pictures and patches.
+- **A page is drawn on the system,** by Suggestions' page "How to draw a page on the system" (`system/`). Until the system is built, everything a section makes stands in `docs/plans/update-notes/<your folder>/`, as papers, pictures and patches.
 - **A design is shown before it is built:** the app's own screen at his phone's size (434 by 964 at 2.8125), before and after, one way and not three, few words. `checkMock` passes first.
 - **What needs him goes to the Overseer,** one thing at a time: a title, one short sentence, its picture, what you recommend and the risk. The Overseer puts it on his page, so that he never has many at once. An Open line is never guessed.
 - **Shared files have one hand:** `app/globals.css`, `components/ui/`, `lib/reader/readingModes.ts`. They belong to the chat of the fixes now, and to the builder of the system after. A section keeps its styles in its own files.
@@ -38,9 +38,9 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 | N | In a few words | Whose | Stands at |
 |---|---|---|---|
-| 57 | One design system before the pages | Suggestions | Whole and looked at, January 1: every one of the 22 looks is eleven colors, each with one job (`system/system.md`, pictures in `system/screens/`). Asked in two: the colors (`system`), and the flowers at each page's end (`system-flowers`) |
-| 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | In the system, asked with it. Every pair of colors holds in all 22 looks |
-| 59 | Large text, contrast, screen readers | Suggestions, then everyone | In the system (`system/system.md`, 7), asked with it; then part of every page |
+| 57 | One design system before the pages | Suggestions | **His Yes, January 1, 15:55 UTC,** with the flowers and Discover's light: every one of the 22 looks is eleven colors, each with one job (`system/system.md`, pictures in `system/screens/`). Now its order for the builder; then one chat of Updates builds it, once |
+| 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | His Yes, in the system. Every pair of colors holds in all 22 looks |
+| 59 | Large text, contrast, screen readers | Suggestions, then everyone | His Yes, in the system (`system/system.md`, 7); then part of every page |
 | 56 | Speed as on an older phone | The fixes make the measure; everyone uses it | Now |
 | 19 | No grey box on a press | Updates, the fixes | Now |
 | 22 | The bars follow the finger, both ways | Updates, the fixes | Yes from the Overseer, January 1, with three changes: nothing stands half made under a thumb that stops (the player's card, the reader's pill, the top bar's words) |
@@ -56,38 +56,38 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
 | 70 | What the first steps give a reader | Suggestions | System |
 | 71 | Widgets | Suggestions | System |
-| 55 | Few, useful notifications | Admin | What is sent, and what is wrong: `admin/README.md`, 3. A switch for each kind and a quiet night: asked (`notify-switches`). "Everyone" leaves the panel with the website's next push (`admin/no-everyone.patch`) |
+| 55 | Few, useful notifications | Admin | His Yes to a switch for each kind and a quiet night (`admin/README.md`, 3): being built as patches, and the page drawn on the system for him first. "Everyone" leaves the panel with the website's next push |
 | 50 | The verse of the day, read alone | Commentaries | It can be done for every verse we have, with nothing to record (`reader/verse-alone.md`). How the player looks: System |
-| 60 to 69 | The ten reader tools, refined | Commentaries | Walked on January 1: all ten are there, and most stop at the King James (`reader/README.md`). Two faults are mended as patches, for the fixes. A plain meaning for a word: his page, next |
+| 60 to 69 | The ten reader tools, refined | Commentaries | Walked on January 1: all ten are there, and most stop at the King James (`reader/README.md`). Two faults are mended as patches, for the fixes. His Yes to a word's plain meaning first: now, as a patch |
 | 4, 23, 48 | The book and chapter picker, the reader's settings, the best reader | Commentaries | System |
 | 35 | A choice of voice | Commentaries | Now: what it takes |
-| 36, 37 | Ambience: looks, sounds, motion | Commentaries | System |
-| 24 | The reading room, with what readers say of a book | Commentaries | Ask, then system |
+| 36, 37 | Ambience: looks, sounds, motion | Commentaries | His word: new pictures for the six old sounds. New sounds join them, each heard by him first. Drawn on the system, after the Bibles |
+| 24 | The reading room, with what readers say of a book | Commentaries | His word: "This helped me", never stars. Drawn on the system |
 | 87 | It is called the Library | Commentaries | Now: where the name stands |
 | 39 | A beginner's level, the Ecumenical Councils first | Theology | The words are written, January 1: one row "In plain words" under each council's name, and 255 short notes (`prayers/councils.md`). His priest reads them first; the page: System |
 | 27, 31 | Your first Liturgy; New here | Theology | The words are written and read as a stranger would, January 1 (`prayers/newcomer.md`, `newcomer-words.md`): seven questions with plain answers, and a guide that tells first and asks last. Nine passages for his priest; the page: System. Today's two bad doors are mended for the website's next push |
-| 25, 15 | Prayers and Chants, from the start | Theology | What each holds, and one new order for Prayers, January 1 (`prayers/prayers.md`): the day's prayers, ways to pray, the prayer book. The page: System. To ask with its drawing: one clock for Today and Prayers |
+| 25, 15 | Prayers and Chants, from the start | Theology | What each holds, and one new order for Prayers, January 1 (`prayers/prayers.md`): the day's prayers, ways to pray, the prayer book. His Yes to one clock for every screen: now, as a patch. Then the page, drawn on the system |
 | 16, 17 | Orthodox History and its line of bishops | Theology | Built whole on December 27, waits for his priest; held against these notes now |
 | 49 | The music player | Theology | System |
-| 26, 30 | Discover: warmer, and sizes that say what matters | Suggestions | With the system |
-| 28, 29 | Come with me on Sunday; Find a parish | Suggestions | System |
+| 26, 30 | Discover: warmer, and sizes that say what matters | Suggestions | His Yes to more light in Discover's pictures: built with the system. The page after Today |
+| 28, 29 | Come with me on Sunday; Find a parish | Suggestions | Asked (`come-with-me`): a page the friend opens, in place of a picture. Drawn on the system |
 | 18 | Search | Suggestions; its faults on both phones first | System |
 | 10, 11, 40 | Settings, fewer pages, Security | Suggestions | System |
 | 12, 13 | The Florilegium and the journal | Suggestions | System |
 | 72 | The page of Purify Plus. No price or term changes | Suggestions | System |
 | 58 | Report, block and someone who looks, before posting grows | Updates, Community | Looked at on January 1 (`community/safety/README.md`). Its first round wants two small tables: his typed yes |
-| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Tried on January 1 (`community/clergy/README.md`): two proofs for each rank, asked (`clergy-proof`). Then the drawing, the SQL and a line of the privacy page, one at a time |
+| 43 | Verified clergy: its faults, and what proves it | Updates, Community | Tried on January 1 (`community/clergy/README.md`). His Yes to two proofs for each rank. Then the drawing on the system, the SQL and a line of the privacy page, one at a time |
 | 44, 47 | Community and a member's sheet, fast | Updates, Community | Now: the speed; then system |
 | 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
 | 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
 | 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
-| 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
-| 81 | Report a translation, on the website alone | Admin | Planned on one page (`admin/report-a-translation.md`): asked (`report-translation`) |
+| 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. His Yes to a page in his admin: now, as a patch |
+| 81 | Report a translation, on the website alone | Admin | His Yes (`admin/report-a-translation.md`): being made ready. Its table and the line on the privacy page are typed words of his |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
-| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); old drawings where no painted icon is free: asked (`saint-drawings`). Now old icons whose rights are clear for 26 saints, shown to him first; then the works, and the way through all of them |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). Four saints of January are mended for the website's next push (`saints/patches.md`). A better picture, free, is found for 95 saints, 13 of whom had none (`saints/icons.md`); his yes to an old drawing where no painted icon is free. Now old icons whose rights are clear for 26 saints, and the thirteen; somebody who knows icons looks before they go live. Then the works, and the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
-| 79 | Kurdish | After 80 | Ask |
+| 79 | Kurdish | Admin | His word: Kurmanji, the menus first |
 | 82, 84 | A native reader first; right to left on every screen | Everyone | A rule |
 | 83 | Store pages in each language | Posts, after 80 | Later |
 | 76 | Great Lent | Posts, with Theology, Commentaries and Updates | His Yes, January 1, 14:41 UTC, free for everyone. Each part by its day (`lent/great-lent.md`); the website opens it by February 21 |

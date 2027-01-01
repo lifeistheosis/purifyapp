@@ -1,21 +1,21 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 15:27 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 16:08 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
-**His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules for every section and whose each note is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
+**His 87 update notes lead, N1 to N87:** `docs/plans/update-notes/README.md` has the order, the rules and whose each is. His word, January 1, 13:33 UTC: "now start working on this and implement all changes in the latest v2.1 build and send out all the work to the according chats and underseers. if you need my input put it in the team chat overseer artifact".
 
-**The branch:** the fixes' chat alone puts app code on it until the design system is begun. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`. The Overseer is merging `main` in.
+**The branch:** `main` is in it since January 1. The fixes' chat alone puts app code on it until the design system's builder begins. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`.
 
 ## The next thing that matters: 2.1, with every note in it
 
-His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes are in.** Both stores show 2.0. The website has told of 2.1 since January 1.
+His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes are in.** Both stores show 2.0. The website tells of 2.1.
 
 | By | What | Whose |
 |---|---|---|
-| Now | The fixes of his notes, with the first week's card in its new look (his Yes) and the camera's words. Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
-| Now | One design system, shown to him on three screens; then the pages, each at its own yes | Suggestions, then each section |
+| Now | The fixes of his notes (eight are in, with the first week's card). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
+| Now | One design system, his Yes of January 1: its order for the builder, then built once; then the pages, each at its own yes | Suggestions, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
@@ -25,7 +25,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-tonight.json` lies on clean and waits for the card's new look; then proved and checked. In it: journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-tonight.json` is whole; it is being proved and checked. In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
@@ -36,7 +36,7 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES | The app's fingerprint from Play Console |
+| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES. The push's checker: session_01VuYTwaxANKsAVJizniNz3B | The app's fingerprint from Play Console |
 | Updates, Community | session_01VuYTwbJ6g5zKK1wxu8BdJY | |
 | Suggestions | session_01VuYTwbxx1yUArCCPjU5pa5 | |
 | Commentaries | session_01VuYTwc73g6fdGdr8Z8xLm4 | |

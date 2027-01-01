@@ -1,6 +1,6 @@
 # The website's first push of January
 
-The tree is made by `round-tonight.json`. It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
+The tree is made by `round-tonight.json`: **`c4439a5a06d32d400f74ba6939c48c6edf9621b3`**, 22 pieces, whole since January 1, 16:04 UTC. (Ten minutes before, without the small preview of the card's picture, `120ea91e4`, it was `d728e04226a9`; the two are the same but for that line.) It waits for a "put it live" of Ven's own, typed in the Overseer's chat, and for its checker's yes. What came before it, and his two looks in the admin after the push: `README.md`.
 
 ## What is new over the live website (`dc16f3d95`)
 
@@ -9,10 +9,13 @@ All that the checker of December 29 said yes to (`check.md`; the table in `READM
 | A reader meets | From |
 |---|---|
 | Today opens with its picture. Every card stands under the readings | His word of December 29 (note 85), `66d9f23ce` |
-| The first week's card in its new look, each day with its picture | His Yes, January 1. Built by the chat of the fixes; joins as one commit |
+| The first week's card in its new look, each day with its picture (every day of it in six looks: `docs/plans/update-notes/fixes/card/`) | His Yes, January 1. `737cb09ac` and `120ea91e4`, drawn in `docs/plans/v2.1/start-card/` |
+| "New here? Start here": the fourth step opens John, chapter 1, and the fifth the Creed. On the live website one leads to a plan that asks for Plus, and the other to an empty page | `docs/plans/update-notes/prayers/start-doors.patch` |
 | A journal page can be shared again. On the live website each is answered "Invalid page." | `4e064f64a` |
 | St. Seraphim of Sarov's page as the Church tells his life (January 2), the Prophet Malachi's icon of 1497 in place of a print (January 3, a Sunday: the letter of that day is about him), St. Anthony the Great's whole old icon (January 17), St. Xenia of Rome's life and a true icon of her (January 24) | `docs/plans/update-notes/saints/patches.md` |
 | `/language-editor`, which still said that Purify is in two languages, leads to the contact page | `docs/plans/update-notes/admin/language-editor.patch` |
+| Our German prayers, the German Creed of Nicaea and the German questions say that the translation is ours. They named two dioceses, and nothing records that anybody there has read them | `docs/plans/update-notes/prayers/german-source.patch` |
+| The lesson on the Sign of the Cross says what Tertullian says (*The Chaplet*, 3), and the study of the Liturgy no longer says that everyone sings the Creed | `docs/plans/update-notes/prayers/two-lines.patch` |
 
 | Ven alone meets | From |
 |---|---|
@@ -35,5 +38,6 @@ Someone who built none of it, and mends nothing (`docs/roles/checker.md`). The b
 7. **`/language-editor`** leads to the contact page, and both language menus still work, with a mouse, by touch and with keys.
 8. **Midnight in New York** to January 2, the server's clock set to it: St. Seraphim stands on Today and in the calendar.
 9. **Weight:** Today beside the live one.
+10. **Start here,** each of its seven steps opened, signed out: something is there, and nothing asks for Plus. In English and in one other language. And the lines of the last two rows, read on their pages.
 
 **Its word:** yes or no for this very tree, each point yes, no or "not checked". What is wrong on the live website too is named apart.

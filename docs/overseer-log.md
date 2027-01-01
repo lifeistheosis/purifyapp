@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 16:07 · Overseer · His thirteen answers are with their chats, each with its next step (`docs/plans/update-notes/asks.md`). One more card stands on his page: what "Come with me on Sunday" becomes (N28).
+- 16:04 · Overseer · The website's next push has its tree, `c4439a5a06d3`, 22 pieces, and is proved and checked now. The whole test suite had found one gap: the week's card brought a picture without its small preview (`120ea91e4`).
+- 16:02 · Ven, on his page · Yes to a word's plain meaning first, to one clock for the prayers, and to the languages counted in his admin. Ambience: new pictures for the six old sounds.
+- 15:55 · Ven, on his page · Yes to one design for every look, to the flowers at each page's end, and to more light in Discover's pictures. Yes to a switch for each kind of notification, to "Report a translation", and to two proofs for clergy. What readers say of a book is "This helped me". Kurdish begins with Kurmanji. On old drawings for saints without an icon: "drawing is such a good touch and idea."
+- 15:46 · Overseer · `main` is in the branch (`3c3e27a43`), so the website and the apps are one line again. Every test passed, and the apps weigh what they weighed.
+- 15:38 · Overseer, the fixes · The first week's card is built in its new look (`737cb09ac`), in the apps and on the website. The Overseer looked at every day of it in six looks and read its code.
 - 15:35 · Overseer · The design system is before Ven, in three cards: one set of colors for all 22 looks, the flowers whole at each page's end, more light in Discover's drawings. Suggestions drew it on the app's own screens, and I looked at every picture.
 - 15:35 · Theology · New here and Your first Liturgy are written anew, read as three strangers would read them and held against the Church's own texts. Nine passages wait for his priest. Two bad doors of today's page are being mended for the website's next push.
 - 15:27 · Overseer · Two cards for Ven: old drawings for saints without an icon, and two proofs for clergy. Commentaries walked the ten reader tools (all there, two faults mended as patches), Community tried the clergy form and looked at what keeps it safe, Saint Additions found a better free picture for 95 saints.

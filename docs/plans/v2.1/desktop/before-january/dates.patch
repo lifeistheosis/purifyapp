@@ -1,5 +1,5 @@
 diff --git a/data/seo/page-dates.json b/data/seo/page-dates.json
-index 03f31e73c..3f5296904 100644
+index 03f31e73c..1c4dd3c9f 100644
 --- a/data/seo/page-dates.json
 +++ b/data/seo/page-dates.json
 @@ -186,7 +186,7 @@
@@ -38,3 +38,12 @@ index 03f31e73c..3f5296904 100644
      "/saints/xenophon-and-mary": ["bcfa2a5bfb5a", "2026-11-11"],
      "/saints/zacchaeus-and-alphaeus": ["d807ce509d27", "2026-11-11"],
      "/saints/zacchaeus-and-alphaeus/martyrdom-of-zacchaeus-and-alphaeus": ["2f8d6f155221", "2026-11-10"],
+@@ -796,7 +796,7 @@
+     "/theology/prayer-for-the-departed": ["38e842d706c2", "2026-12-05"],
+     "/theology/repentance-and-confession": ["222d9fa6b7e0", "2026-12-05"],
+     "/theology/the-canon-of-scripture": ["a25f9d4cc44c", "2026-12-26"],
+-    "/theology/the-divine-liturgy": ["86c826802ea3", "2026-12-05"],
++    "/theology/the-divine-liturgy": ["25769081dd26", "2027-01-01"],
+     "/theology/the-holy-icons": ["ff728d7d469a", "2026-12-05"],
+     "/theology/the-last-judgment": ["520016198daf", "2026-12-05"],
+     "/theology/the-priesthood": ["ab47ef242507", "2026-12-05"],
