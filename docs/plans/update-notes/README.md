@@ -81,7 +81,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 41, 42, 45, 46 | The community profile, posts, praying together | Updates, Community | System |
 | 85 | The 2026 recap, July 1, 2027 | Updates, Community | Ask |
 | 86 | The users' Vault | Updates, Community | System. Private unless he says otherwise |
-| 80 | How complete each language is, counted | Admin | Now |
+| 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
 | 81 | Report a translation, on the website alone | Admin | Now: a drawing |
 | 53 | The owner's emails: what they say, then how they look | Admin | Now |
 | 52 | Every saint: life, works, icon | Saint Additions | Now: the count and the way |
@@ -101,6 +101,11 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | Commentaries | The chosen verses of the day end on January 31: February's, then those to May 2. In Lent, from each day's chapters, with a line and a question for each of the forty days | January 31; February 14 |
 | Commentaries, with N35 | No page says that Heart is a computer's voice. It belongs beside Listen, whichever voice he picks | With N35 |
 | Updates | The five small new things of Lent's plan (`lent/great-lent.md`, `lent/README.md`), for the website and for 2.1 | January 31 |
+| Commentaries | The verse of the day in the reader's own Bible. Six languages have a Bible in the app and still get the verse in English; there is nothing to translate (`admin/README.md`) | With N50 |
+| Theology | Our German prayers say they stand "in der Tradition der Diözese Berlin und Deutschland", and nothing records that anybody there has read them: prove it or take it out. The akathist in the app is its first kontakion alone | With Prayers |
+| Saint Additions | The lives of Mary of Egypt and Seraphim of Sarov in German are another text than the English ones, with a slip in one | With N52 |
+| Updates | 43 lines stand in the code and not in the catalogs, English for everyone (`docs/languages.md`) | Before the builds |
+| Posts, with the stores' texts | "Available in 21 languages" is true of the menus alone. Say which languages have the Bible, and promise no prayers or library in the others | With 2.1's words |
 | Everyone | To meet Great Lent, 2.1 goes to the stores by March 5 | March 5 |
 
 "The users' Vault" is a place in the app. "The Vault" alone is where unused work is kept.
