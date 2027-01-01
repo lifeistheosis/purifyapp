@@ -73,18 +73,22 @@ describe("the page around it holds its moving previews still while they are off 
     return { attrs, setAttribute: (n: string) => attrs.add(n), removeAttribute: (n: string) => attrs.delete(n) };
   };
   let looks: ((entries: Seen[]) => void)[] = [];
+  /** How far from the screen each one begins to move. */
+  let margins: (string | undefined)[] = [];
   let stopped = 0;
   afterEach(() => {
     vi.unstubAllGlobals();
     looks = [];
+    margins = [];
     stopped = 0;
   });
   const observer = () =>
     vi.stubGlobal(
       "IntersectionObserver",
       class {
-        constructor(cb: (entries: Seen[]) => void) {
+        constructor(cb: (entries: Seen[]) => void, { rootMargin }: { rootMargin?: string } = {}) {
           looks.push(cb);
+          margins.push(rootMargin);
         }
         observe() {}
         disconnect() {
@@ -108,6 +112,22 @@ describe("the page around it holds its moving previews still while they are off 
     expect(stopped).toBe(1);
     expect(el.attrs.has("data-away")).toBe(false);
     expect(still.holdStillAway!(null)).toBeUndefined();
+  });
+
+  // 2.1, his note 42: five screens of tiles were one part, and all of them moved while the first was near.
+  it("and each of the editor's tiles by itself, as soon as no part of it is seen", async () => {
+    observer();
+    const { holdStillUnseen } = (await import("../stillWhileAway")) as Partial<typeof import("../stillWhileAway")>;
+    expect(holdStillUnseen, "holdStillUnseen").toBeTypeOf("function");
+    const tile = part();
+    const stop = holdStillUnseen!(tile as unknown as Element);
+    expect(margins).toEqual(["0px"]);
+    looks[0]([{ isIntersecting: false, target: tile }]);
+    expect(tile.attrs.has("data-away")).toBe(true);
+    stop!();
+    expect(tile.attrs.has("data-away")).toBe(false);
+    expect(holdStillUnseen!(null)).toBeUndefined();
+    expect(read("components/community/profile/PieceTile.tsx")).toMatch(/<button\s+ref=\{holdStillUnseen\}/);
   });
 
   it("holds everything inside a part marked away still", () => {

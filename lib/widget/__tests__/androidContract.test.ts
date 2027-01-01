@@ -80,7 +80,7 @@ describe("android widgets: the contract", () => {
     const patronKeys = Object.keys(JSON.parse(patron!));
     expect(patronKeys).toEqual(["slug", "name", "nameDay", "nameDayAfter", "icon"]);
     for (const k of patronKeys) known.add(k);
-    for (const k of ["count", "keptToday", "week", "on", "morning", "evening", "version", "date"]) known.add(k);
+    for (const k of ["count", "keptToday", "week", "on", "morning", "midday", "evening", "version", "date"]) known.add(k);
     // Remember the verse (1.9): its faces as lib/widget/remember.ts writes them.
     const verse = { key: "john/3/16", book: "john", chapter: 3, verse: 16, label: "John 3:16", addedAt: 1 };
     const t = (k: string) => k;

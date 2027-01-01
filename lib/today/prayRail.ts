@@ -5,30 +5,31 @@
 //
 // The same prayers in the same order the row of cards showed in 1.7, nothing
 // added: the reader's own rule first when it has the part the hour calls for
-// (lib/prayers/myRule.ts, todayRuleCard), else the Morning or Evening Rule by
-// the hour (lib/prayers/ruleForHour.ts), the same choice the greeting's pill
-// makes (lib/today/greeting.ts, hourPrayer). Then the day's rule from the hour
-// on, and the earlier prayers already said today.
+// (lib/prayers/myRule.ts, todayRuleCard), else the day's prayer by the hour
+// (lib/prayers/ruleForHour.ts), the same choice Begin makes
+// (lib/prayers/hourPrayer.ts). Then the day's rule from the hour on, and the
+// earlier prayers already said today. At midday the Morning prayers stand
+// first under it until they are said: many say them late.
 //
 // Pure: components/today/PrayNowCard.tsx reads the clock and the marks and
 // draws what this says.
 
+import { hourPrayer, prayerTitleKey } from "@/lib/prayers/hourPrayer";
 import type { HourRuleId } from "@/lib/prayers/ruleForHour";
 import { getRuleMeta } from "@/lib/prayers/rules";
-
-import { hourPrayer } from "./greeting";
 
 export type DayRule = "morning" | "midday" | "evening" | "before-sleep";
 
 /** The day's rule in the order of the day. */
 const DAY: readonly DayRule[] = ["morning", "midday", "evening", "before-sleep"];
 
-/** The rule the hour calls for, the ones after it, and the earlier ones kept. */
+/** The rule the hour calls for, the ones after it, and the earlier ones kept. At midday the morning's stays, first, until it is. */
 export function railOrder(now: HourRuleId, kept: (id: DayRule) => boolean): DayRule[] {
   const at = DAY.indexOf(now);
   const after = DAY.slice(at + 1);
-  const before = DAY.slice(0, at).filter(kept);
-  return [now, ...after, ...before];
+  const before = DAY.slice(0, at);
+  const late = now === "midday" ? before.filter((id) => !kept(id)) : [];
+  return [now, ...late, ...after, ...before.filter(kept)];
 }
 
 /** The reader's own rule, when it has the part the hour calls for (todayRuleCard). */
@@ -60,18 +61,12 @@ export const ANTHEM: PrayCard = {
   done: false,
 };
 
-function titleKeyOf(id: DayRule): string {
-  if (id === "morning") return "today.prayNow.morningFallback";
-  if (id === "evening") return "today.prayNow.eveningFallback";
-  return `prayers.rule.${id}.title`;
-}
-
 function ruleCard(id: DayRule, kept: (id: string) => boolean): PrayCard {
   const meta = getRuleMeta(id);
   return {
     key: id,
     href: meta?.href ?? `/prayers/${id}`,
-    titleKey: titleKeyOf(id),
+    titleKey: prayerTitleKey(id),
     minutes: meta?.estimatedMinutes ?? null,
     done: kept(id),
   };

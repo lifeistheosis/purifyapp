@@ -23,6 +23,7 @@
 // device is lib/prayers/useMyRule.ts.
 
 import { rubricMakesTheCross } from "@/lib/prayers/lines";
+import { halfOf, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import type { Intention } from "@/lib/prayers/storage";
 import type { Prayer, Rule } from "@/lib/prayers/types";
 
@@ -316,22 +317,25 @@ export function composeRule(
  * rule's tile wear the half the page will open on (morning or evening), so
  * one picture travels").
  */
-export function openingPart(rule: MyRule, hourPart: MyRulePart, named: MyRulePart | null = null): MyRulePart {
+export function openingPart(rule: MyRule, hourRule: HourRuleId, named: MyRulePart | null = null): MyRulePart {
   if (named) return named;
-  if (rule[hourPart].length > 0) return hourPart;
-  return MY_RULE_PARTS.find((p) => rule[p].length > 0) ?? hourPart;
+  const half = halfOf(hourRule);
+  if (rule[half].length > 0) return half;
+  return MY_RULE_PARTS.find((p) => rule[p].length > 0) ?? half;
 }
 
 /**
  * The card Today leads its Pray row with, when the reader's rule has the
  * part the hour calls for; null otherwise, and Today is as it always was.
+ * At midday that part is its morning (lib/prayers/ruleForHour.ts, halfOf).
  */
-export function todayRuleCard(rule: MyRule, hourPart: MyRulePart): { part: MyRulePart; id: string; href: string; minutes: number } | null {
-  if (rule[hourPart].length === 0) return null;
+export function todayRuleCard(rule: MyRule, hourRule: HourRuleId): { part: MyRulePart; id: string; href: string; minutes: number } | null {
+  const part = halfOf(hourRule);
+  if (rule[part].length === 0) return null;
   return {
-    part: hourPart,
-    id: MY_RULE_IDS[hourPart],
-    href: `/prayers/personal/${hourPart}`,
-    minutes: rule.minutes[hourPart],
+    part,
+    id: MY_RULE_IDS[part],
+    href: `/prayers/personal/${part}`,
+    minutes: rule.minutes[part],
   };
 }

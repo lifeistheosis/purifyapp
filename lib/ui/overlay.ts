@@ -180,6 +180,26 @@ export function useOverlayOpen(): boolean {
 }
 
 /**
+ * Something stands over the page: an overlay, or any sheet at all, the few that never raise the overlay flag among them
+ * (the shop's offer as a reader leaves), until it has gone. For a word that lies over everything and must not lie over
+ * their buttons (components/ui/MotionNotice.tsx).
+ */
+export function usePageCovered(): boolean {
+  return useSyncExternalStore(subscribePageCover, isPageCovered, () => false);
+}
+
+export function isPageCovered(): boolean {
+  return isOverlayOpen() || isSheetUp();
+}
+
+function subscribePageCover(onChange: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  const mo = new MutationObserver(onChange);
+  mo.observe(document.body, { attributes: true, attributeFilter: ["data-overlay-open", "data-sheet-up", "data-sheet-leaving"] });
+  return () => mo.disconnect();
+}
+
+/**
  * Whether something covers the screen: an overlay open that is not a sheet on
  * its way out. A sheet that has begun to leave gives the floating UI back at
  * once, so it returns with the sheet rather than after it (build 89 note 16).

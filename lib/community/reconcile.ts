@@ -14,12 +14,17 @@
 
 import type { CommunityPost } from "./types";
 
+/** The same value, or a new object that says the same: a campaign's card on a post comes as one with every read. */
+function says(a: unknown, b: unknown): boolean {
+  return a === b || (typeof a === "object" && typeof b === "object" && JSON.stringify(a) === JSON.stringify(b));
+}
+
 /** Every field a post card draws, compared by value. */
 function samePost(a: CommunityPost, b: CommunityPost): boolean {
   if (a === b) return true;
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof CommunityPost>;
   for (const k of keys) {
-    if (a[k] !== b[k]) return false;
+    if (!says(a[k], b[k])) return false;
   }
   return true;
 }
@@ -54,6 +59,22 @@ export function sameEntries<V>(prev: Record<string, V>, next: Record<string, V>)
     if (prev[k] !== next[k]) return next;
   }
   return prev;
+}
+
+/**
+ * The previous map when the next one holds the same lists, and otherwise the next one with each list that did not
+ * change kept as it was: a post is handed its own, and one Amen drew every post its reader had answered again.
+ */
+export function sameLists<V>(prev: Record<string, V[]>, next: Record<string, V[]>): Record<string, V[]> {
+  const out: Record<string, V[]> = {};
+  let same = Object.keys(prev).length === Object.keys(next).length;
+  for (const [k, list] of Object.entries(next)) {
+    const had = prev[k];
+    const kept = had !== undefined && had.join(",") === list.join(",");
+    out[k] = kept ? had : list;
+    if (!kept) same = false;
+  }
+  return same ? prev : out;
 }
 
 /** The previous set when the next one holds the same members. */

@@ -32,8 +32,8 @@ public class VerseWidgetProvider extends PurifyWidgetProvider {
 
     /** On Mosaic art the picture is the hour's, so the family turns over at 17:00 as well as at midnight. */
     @Override
-    protected boolean changesAtEvening() {
-        return true;
+    protected int[] turnsAt() {
+        return new int[] {WidgetClock.EVENING_HOUR};
     }
 
     @Override

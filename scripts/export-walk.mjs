@@ -12200,7 +12200,8 @@ await section(81, async () => {
     await page.waitForTimeout(60);
     await page.dispatchEvent("body", "touchend", {});
   };
-  // Both ways, frame by frame: how many places each bar is drawn at, and what stands on the tab bar.
+  // Both ways, frame by frame: how many places each bar is drawn at, and what stands on the tab bar. The tab bar goes
+  // down whole since his N22, so its place is counted; it used to fade where it stood.
   const film = (page) =>
     page.evaluate(async () => {
       const was = document.body.getAttribute("data-bars-away");
@@ -12213,7 +12214,7 @@ await section(81, async () => {
         const end = performance.now() + 600;
         while (performance.now() < end) {
           await new Promise((r) => requestAnimationFrame(r));
-          seen.tab.add(Number(getComputedStyle(tab).opacity).toFixed(2));
+          seen.tab.add(Math.round(new DOMMatrix(getComputedStyle(tab).transform).m42));
           if (top) seen.top.add(getComputedStyle(top).clipPath);
           on.forEach((e, i) => seen.on[i].add(getComputedStyle(e).translate));
         }

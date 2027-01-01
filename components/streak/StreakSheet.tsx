@@ -8,6 +8,7 @@ import { Check } from "@/components/ui/icons/Check";
 import { Sheet } from "@/components/ui/Sheet";
 import { readLastRead } from "@/lib/bible/lastRead";
 import { cn } from "@/lib/cn";
+import { prayerDoor } from "@/lib/prayers/prayerDoor";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { TIER_NAME, tierLadder, tierLevel, type LadderStep } from "@/lib/streak/tiers";
 import { useStreak, type StreakView } from "@/lib/streak/useStreak";
@@ -15,16 +16,17 @@ import { FlameStage, StreakFlame } from "./StreakFlame";
 import { WeekStrip } from "./WeekStrip";
 
 /**
- * Where "Pray" and "Read" go: the rule of the hour, and the chapter left open.
+ * Where "Pray" and "Read" go: the prayer of the hour, and the chapter left open.
  *
- * The rule of the hour is the one Today's Pray now card names. This split at
- * noon on its own, so an afternoon reader was offered the Morning Rule on
- * Today and sent to the Evening Rule from here.
+ * The prayer of the hour is the one Begin on Today opens, the reader's own
+ * rule before the day's (lib/prayers/prayerDoor.ts). This split at noon on its
+ * own, so an afternoon reader was offered the Morning Rule on Today and sent
+ * to the Evening Rule from here.
  */
 export function keepDayLinks(): { pray: string; read: string } {
   const last = typeof window === "undefined" ? null : readLastRead();
   return {
-    pray: ruleIdForHour(new Date().getHours()) === "evening" ? "/prayers/evening" : "/prayers/morning",
+    pray: prayerDoor(ruleIdForHour(new Date().getHours())),
     read: last ? `/bible/${last.book}/${last.chapter}` : "/bible",
   };
 }

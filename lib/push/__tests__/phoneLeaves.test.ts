@@ -30,9 +30,9 @@ vi.mock("@/lib/supabase/localSession", () => ({
   readLocalSessionUser: () => (phone.account ? { id: phone.account } : null),
 }));
 vi.mock("@/lib/api/client", () => ({
-  apiFetch: async (path: string, init: RequestInit = {}) => {
+  apiFetch: async (path: string, init: RequestInit = {}, { alone = false }: { alone?: boolean } = {}) => {
     const method = init.method ?? "GET";
-    const account = phone.account;
+    const account = alone ? null : phone.account;
     if (!phone.signal) throw new TypeError("Failed to fetch");
     if (phone.way[method]) {
       await new Promise<void>((resolve, reject) => {
@@ -68,7 +68,7 @@ vi.mock("@capacitor/push-notifications", () => ({
   },
 }));
 
-import { LEAVE_WAIT_MS, refreshNative, relinkNative, sayLeaving, SAVE_WAIT_MS, unlinkNative, updateNativeTimes } from "../native";
+import { disableNative, LEAVE_WAIT_MS, refreshNative, relinkNative, sayLeaving, SAVE_WAIT_MS, unlinkNative, updateNativeTimes } from "../native";
 
 const LEAVE = "purify:push.native-leave";
 
@@ -166,12 +166,12 @@ describe("a phone's leaving is said until it is heard", () => {
     expect(phone.store.get(LEAVE)).toBe("this-phone");
   });
 
-  it("is never said while an account is signed in", async () => {
+  it("is never said while an account with its reminders on here is signed in", async () => {
+    signedIn("ben");
     phone.store.set(LEAVE, "this-phone");
-    phone.account = "ben";
-    phone.rows.set("this-phone", "ben");
     await sayLeaving();
     expect(phone.heard).toEqual([]);
+    expect(phone.rows.get("this-phone")).toBe("ben");
   });
 
   it("is one question at a time", async () => {
@@ -194,7 +194,7 @@ describe("a phone's leaving is said until it is heard", () => {
 
 describe("the account that signs in next keeps this phone", () => {
   for (const next of ["ben", "anna"]) {
-    it(`drops the mark before anything else when ${next} signs in`, async () => {
+    it(`drops the mark once the phone is ${next}'s`, async () => {
       signedIn("anna");
       phone.signal = false;
       await signOut();
@@ -209,11 +209,51 @@ describe("the account that signs in next keeps this phone", () => {
     });
   }
 
-  it("drops it with the reminders off too", async () => {
-    phone.store.set(LEAVE, "this-phone");
+  it("keeps the mark when the registration was not taken, and says nothing beside it", async () => {
+    signedIn("anna");
+    phone.signal = false;
+    await signOut();
+    phone.signal = true;
+    phone.status = 500;
     await signIn("ben");
+    await sayLeaving();
+    expect(phone.heard.map((c) => c.method)).toEqual(["POST"]);
+    expect(phone.store.get(LEAVE)).toBe("this-phone");
+    // The next launch.
+    phone.status = 200;
+    await refreshNative();
+    expect(phone.rows.get("this-phone")).toBe("ben");
     expect(phone.store.has(LEAVE)).toBe(false);
-    expect(phone.heard).toEqual([]);
+  });
+
+  it("says nothing while a registration is on its way", async () => {
+    vi.useFakeTimers();
+    phone.account = "ben";
+    phone.store.set("purify:push.native-token", "this-phone");
+    phone.store.set(LEAVE, "this-phone");
+    phone.rows.set("this-phone", "anna");
+    phone.way.POST = 1_000;
+    const going = updateNativeTimes({ morning: "06:15" });
+    await vi.advanceTimersByTimeAsync(100);
+    await sayLeaving();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await going;
+    expect(phone.heard.map((c) => c.method)).toEqual(["POST"]);
+    expect(phone.rows.get("this-phone")).toBe("ben");
+    expect(phone.store.has(LEAVE)).toBe(false);
+  });
+
+  it("keeps the mark of an account that signed out while it was being registered", async () => {
+    vi.useFakeTimers();
+    signedIn("ben");
+    phone.way = { POST: 1_000, DELETE: 60_000 };
+    void refreshNative();
+    await vi.advanceTimersByTimeAsync(100);
+    const going = signOut();
+    await vi.advanceTimersByTimeAsync(3_000);
+    await going;
+    expect(phone.rows.get("this-phone")).toBe("ben");
+    expect(phone.store.get(LEAVE)).toBe("this-phone");
   });
 
   it("registers only once a leave already on its way has been answered", async () => {
@@ -272,6 +312,42 @@ describe("the account that signs in next keeps this phone", () => {
       expect(phone.store.has(LEAVE)).toBe(false);
       vi.useRealTimers();
     }
+  });
+});
+
+// Nobody takes the phone over while its reminders are off, so the row of the account that left would stand, and its
+// notifications would come to whoever signed in next.
+describe("with this phone's reminders off, the leaving is still owed after a sign-in", () => {
+  for (const next of ["ben", "anna"]) {
+    it(`lets the old row go when ${next} signs in`, async () => {
+      signedIn("anna");
+      phone.signal = false;
+      await disableNative();
+      await signOut();
+      expect(phone.rows.get("this-phone")).toBe("anna");
+      expect(phone.store.get(LEAVE)).toBe("this-phone");
+
+      phone.signal = true;
+      await signIn(next);
+      expect(phone.heard).toEqual([{ method: "DELETE", account: null, token: "this-phone" }]);
+      expect(phone.rows).toEqual(new Map([["another-phone", "anna"]]));
+      expect(phone.store.has(LEAVE)).toBe(false);
+      await signIn(next);
+      await sayLeaving();
+      expect(phone.heard).toHaveLength(1);
+    });
+  }
+
+  it("is said again when the signal comes back, with the account signed in", async () => {
+    phone.store.set(LEAVE, "this-phone");
+    phone.rows.set("this-phone", "anna");
+    phone.signal = false;
+    await signIn("ben");
+    expect(phone.store.get(LEAVE)).toBe("this-phone");
+    phone.signal = true;
+    await sayLeaving();
+    expect(phone.rows.has("this-phone")).toBe(false);
+    expect(phone.store.has(LEAVE)).toBe(false);
   });
 });
 

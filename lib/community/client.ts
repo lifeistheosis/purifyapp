@@ -201,20 +201,11 @@ export type MyCommunityState = {
   tagged: string[];
 };
 
-const EMPTY_MINE: MyCommunityState = {
-  postIds: [],
-  replyIds: [],
-  reactions: { posts: {}, replies: {} },
-  responses: { posts: {}, replies: {} },
-  moderator: false,
-  owner: false,
-  tagged: [],
-};
-
-export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
+/** What is the reader's in Community, or null when it could not be read: that says nothing of what they have. */
+export async function fetchMyCommunityIds(): Promise<MyCommunityState | null> {
   try {
     const res = await apiFetch("/api/community/mine");
-    if (!res.ok) return EMPTY_MINE;
+    if (!res.ok) return null;
     const data = (await res.json()) as {
       postIds?: string[];
       replyIds?: string[];
@@ -248,7 +239,7 @@ export async function fetchMyCommunityIds(): Promise<MyCommunityState> {
       tagged: Array.isArray(data.tagged) ? data.tagged.filter(isPostId) : [],
     };
   } catch {
-    return EMPTY_MINE;
+    return null;
   }
 }
 

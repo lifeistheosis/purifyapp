@@ -2,6 +2,8 @@
 
 import { startTransition, useEffect, useState } from "react";
 
+import { afterMoves, isMovingInPage } from "@/lib/ui/inPageMove";
+import { isReturning as isPutBack } from "@/lib/ui/returnPlace";
 import { bySwitch, inBrowserStep, isReturning, untilSettled } from "@/lib/ui/routeMotion";
 import { useTakingOver } from "@/lib/ui/useTakingOver";
 
@@ -14,7 +16,8 @@ import { useTakingOver } from "@/lib/ui/useTakingOver";
  *
  * Whole from the first draw wherever a part would be missed: on the server and as a visit starts, so the website's
  * page carries every row for a search engine and a reader without scripts; and on a step back, which returns to the
- * place the reader left, however far down it was.
+ * place the reader left, however far down it was. A list that comes over the network comes after its page (Community's
+ * posts): it is whole from its own first draw while the page is still being put back to that place.
  */
 export function useRowsNow(total: number, first: number): number {
   const whole = useAfterOpening();
@@ -28,17 +31,25 @@ export function useRowsNow(total: number, first: number): number {
  */
 export function useAfterOpening(): boolean {
   const over = useTakingOver();
-  const [whole, setWhole] = useState(() => over || !bySwitch() || isReturning() || inBrowserStep());
+  const [whole, setWhole] = useState(() => over || !bySwitch() || isReturning() || inBrowserStep() || isPutBack());
   useEffect(() => {
     if (whole) return;
     let idle = 0;
+    let gone = false;
     const rest = () => startTransition(() => setWhole(true));
-    // Once the page's own picture is over, and then in the browser's first idle moment.
-    const opened = window.setTimeout(() => {
+    const whenIdle = () => {
+      if (gone) return;
       if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(rest, { timeout: 600 });
       else rest();
+    };
+    // Once the page's own picture is over, and that of the change inside it that brought the part in, and then in the
+    // browser's first idle moment.
+    const opened = window.setTimeout(() => {
+      if (isMovingInPage()) void afterMoves().then(whenIdle);
+      else whenIdle();
     }, untilSettled());
     return () => {
+      gone = true;
       window.clearTimeout(opened);
       if (idle) window.cancelIdleCallback?.(idle);
     };

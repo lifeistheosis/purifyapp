@@ -9,6 +9,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { feedRows } from "../feedRows";
+import type { CommunityPost } from "../types";
+
 const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
 const { FeastPlate } = await import("@/components/community/FeastPlate");
 const { getMessages } = await import("@/lib/i18n");
@@ -68,7 +71,12 @@ describe("the feed draws Purify's own card", () => {
 
   it("stands the saint of the day and an announcement on a card with an edge all round, and draws no rule beside it", () => {
     expect(src).toMatch(/\(feast \|\| announcement\) && !removed && "my-3 bg-paper\/\[0\.045\] px-4 ring-1 ring-inset ring-paper\/10"/);
-    expect(src).toMatch(/i > 0 && !purifyCard\(p\) && !purifyCard\(shownPosts\[i - 1\]\) \?/);
+    expect(src).toContain('{rule ? <hr className="border-paper/[0.08]" /> : null}');
+    const post = (id: string, over: Partial<CommunityPost> = {}) => ({ id, kind: "discussion", ...over }) as CommunityPost;
+    const rules = (...posts: CommunityPost[]) => feedRows(posts, null).filter((r) => r.rule).map((r) => r.post.id);
+    expect(rules(post("saint", { category: "feast" }), post("news", { pinned_at: "2026-12-05T00:00:00Z" }), post("a"), post("b"))).toEqual(["b"]);
+    // Taken down by its writer, an announcement is a line among the others.
+    expect(rules(post("news", { pinned_at: "2026-12-05T00:00:00Z", removed_by_author: true }), post("a"))).toEqual(["a"]);
   });
 
   it("shows each reader the saint of their own calendar, staff both", () => {

@@ -198,6 +198,7 @@ export function DownloadedChapter({
                       greekHere ? (
                         <WebVerse
                           label={label}
+                          at={`${book} ${section.chapter}:${label}`}
                           words={words}
                           greek={typeof label === "number" ? greekHere.get(label) : undefined}
                           strongs={webGreek!.strongs}

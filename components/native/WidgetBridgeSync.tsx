@@ -15,7 +15,8 @@
 //     The first seconds belong to drawing Today and lifting the logo screen,
 //     and nothing here is something a reader is waiting for (PackBridge
 //     waits for the same reason);
-//   - when the streak store changes, a prayer is finished, the calendar
+//   - when the streak store changes, a prayer is finished, the reader's own
+//     rule (which Pray now names before the day's prayers), the calendar
 //     setting or the language changes, a verse is saved or taken off the
 //     bookmarks, or Remember the verse is answered (lib/remember/schedule.ts,
 //     REMEMBER_EVENT);
@@ -46,7 +47,9 @@ import { CALENDAR_STYLE_EVENT, readCalendarStyleDefault } from "@/lib/calendar/s
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { savedPacks, subscribePacks } from "@/lib/packs/store";
 import { useIsNative } from "@/lib/platform/native";
+import { MY_RULE_EVENT } from "@/lib/prayers/myRule";
 import { PRAYER_EVENT, readPrayedDates } from "@/lib/prayers/storage";
+import { readMyRule } from "@/lib/prayers/useMyRule";
 import { PATRON_EVENT, type PatronChange } from "@/lib/profile/patronEvent";
 import { REMEMBER_EVENT, rememberStore, savedVersesOf } from "@/lib/remember/schedule";
 import { todayKey } from "@/lib/rhythm/dayKey";
@@ -162,10 +165,12 @@ function WidgetSync() {
           t: words.t,
         });
         const facts = state.patronFacts(patron?.answer ?? { kind: "unknown" }, today, style);
+        const rule = readMyRule();
         const labels = widgetLabels({
           ...words,
           streak: view.ready ? view.current : null,
           nameDayIn: facts?.daysToNameDay ?? null,
+          rule,
         });
         await pushWidgetState(
           state.widgetEntries({
@@ -174,10 +179,7 @@ function WidgetSync() {
             pascha: paschaReckoningFor(readCourseOrder(), style),
             labels,
             streak: view,
-            prayed: {
-              morning: readPrayedDates(state.PRAYED_RULES.morning),
-              evening: readPrayedDates(state.PRAYED_RULES.evening),
-            },
+            prayed: state.prayedDates(rule, readPrayedDates),
             patron: facts,
             // The next update from the content packs when they carry one, so a
             // date set or moved on the website reaches the widgets without a
@@ -226,6 +228,7 @@ function WidgetSync() {
       });
     }, SETTLE_MS);
     window.addEventListener(PRAYER_EVENT, onChange);
+    window.addEventListener(MY_RULE_EVENT, onChange);
     window.addEventListener(CALENDAR_STYLE_EVENT, onChange);
     window.addEventListener(CHURCH_EVENT, onChange);
     window.addEventListener(REMEMBER_EVENT, onChange);
@@ -239,6 +242,7 @@ function WidgetSync() {
       window.clearTimeout(start);
       window.clearTimeout(timer);
       window.removeEventListener(PRAYER_EVENT, onChange);
+      window.removeEventListener(MY_RULE_EVENT, onChange);
       window.removeEventListener(CALENDAR_STYLE_EVENT, onChange);
       window.removeEventListener(CHURCH_EVENT, onChange);
       window.removeEventListener(REMEMBER_EVENT, onChange);

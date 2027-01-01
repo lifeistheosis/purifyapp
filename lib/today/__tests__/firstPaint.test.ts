@@ -12,11 +12,12 @@ import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
 import { getMessages, t, tn } from "@/lib/i18n";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { parseSpaceSnapshot } from "@/lib/onboarding/state";
+import { hourPrayer } from "@/lib/prayers/hourPrayer";
 import { MY_RULE_KEY, parseMyRule, todayRuleCard } from "@/lib/prayers/myRule";
 import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { beginHref } from "@/lib/prayers/screenDoors";
 import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
-import { hourPrayer, paschaCount } from "@/lib/today/greeting";
+import { paschaCount } from "@/lib/today/greeting";
 import { firstNameOf } from "../firstName";
 import { FIRST_AT, FIRST_ID, firstAt, firstPaint, firstTable, type FirstTable } from "../firstPaint";
 import { HOUR_PICTURES, daysAround, daysFrom, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf } from "../firstScreen";
@@ -193,7 +194,7 @@ describe("the first screen before the page wakes", () => {
   it.each(kinds.map((c) => [c.name, c] as const))("says it, and shows the day's own saint and readings, on every day of a year: %s", (_, c) => {
     const kept = { [CHURCH_KEY]: c.id, [CALENDAR_STYLE_KEY]: c.calendar };
     for (const [i, day] of year.entries()) {
-      const reader = { at: `${day}T${i % 2 ? "20" : "09"}:00`, kept };
+      const reader = { at: `${day}T${["09", "13", "20"][i % 3]}:00`, kept };
       const own = written("en", reader);
       const seen = painted(table, reader);
       expect(seen, day).toMatchObject(own.says);
@@ -222,11 +223,11 @@ describe("the first screen before the page wakes", () => {
           }
   });
 
-  it("begins the reader's own rule, with its minutes, in the part that has one", () => {
+  it("begins the reader's own rule, with its minutes, in the part that has one, and its morning until the evening", () => {
     const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
     const names = { kind: "names" };
     for (const mine of [{ morning: [names], evening: [], minutes: { morning: 6 } }, { morning: [], evening: [names], minutes: { evening: 11.6 } }, { morning: [names], evening: [names] }, { morning: [], evening: [] }])
-      for (const h of ["09", "20"]) {
+      for (const h of ["03", "04", "09", "11", "16", "17", "20"]) {
         const reader = { at: `2027-01-27T${h}:00`, kept: { [MY_RULE_KEY]: JSON.stringify(mine) } };
         expect(painted(table, reader), JSON.stringify(mine)).toMatchObject(written("en", reader).says);
       }

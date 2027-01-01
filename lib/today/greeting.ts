@@ -1,12 +1,10 @@
 // What Today's first screen is made of (components/today/FirstScreen.tsx, by way of ./firstScreen.ts): who leads the day, a
-// great feast or its saint, Pascha's count in the weeks before it, and the prayer behind Begin. Pure.
+// great feast or its saint, and Pascha's count in the weeks before it. The prayer behind Begin is lib/prayers/hourPrayer.ts. Pure.
 //
 // No tone of the week anywhere: the owner parked it on 2026-10-15. Until 2.1 there was one greeting for each type of
 // reader here; since his pick of 2026-12-27 every reader has the one first screen.
 
 import type { Commemoration, PaschaReckoning } from "@/lib/calendar/orthodox";
-import type { HourRuleId } from "@/lib/prayers/ruleForHour";
-import { getRuleMeta } from "@/lib/prayers/rules";
 // The great feasts are the shop's list (it drops a piece before each one):
 // the calendar's own names, which lib/shop/__tests__/feasts.test.ts holds to
 // the calendar's files, and nothing else of the shop.
@@ -71,32 +69,4 @@ export const TRIODION_DAYS = 70;
 export function paschaCount(daysAway: number): { key: "calendar.daysUntilPascha"; count: number } | { key: "prayers.paschaToday" } | null {
   if (daysAway > TRIODION_DAYS) return null;
   return daysAway > 0 ? { key: "calendar.daysUntilPascha", count: daysAway } : { key: "prayers.paschaToday" };
-}
-
-/** The hour's prayer: what the Pray rail on Today leads with. */
-export type HourPrayer = { href: string; titleKey: string; minutes: number | null };
-
-/**
- * The same choice components/today/PrayNowCard.tsx makes for its first card:
- * the reader's own rule when it has the part the hour calls for
- * (lib/prayers/myRule.ts, todayRuleCard), else the Morning or Evening Rule by
- * the hour (lib/prayers/ruleForHour.ts).
- */
-export function hourPrayer(
-  ruleId: HourRuleId,
-  mine: { part: "morning" | "evening"; href: string; minutes: number } | null,
-): HourPrayer {
-  if (mine) {
-    return {
-      href: mine.href,
-      titleKey: mine.part === "evening" ? "prayers.mine.eveningTitle" : "prayers.mine.morningTitle",
-      minutes: mine.minutes || null,
-    };
-  }
-  const meta = getRuleMeta(ruleId);
-  return {
-    href: meta?.href ?? `/prayers/${ruleId}`,
-    titleKey: ruleId === "evening" ? "today.prayNow.eveningFallback" : "today.prayNow.morningFallback",
-    minutes: meta?.estimatedMinutes ?? null,
-  };
 }

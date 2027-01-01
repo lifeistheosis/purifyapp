@@ -1,7 +1,9 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import nextUpdate from "@/data/changelog/next-update.json";
 import { nextNameDay } from "@/lib/desktop/presenceModes";
-import type { HourRuleId } from "@/lib/prayers/ruleForHour";
+import { prayerFor } from "@/lib/prayers/hourPrayer";
+import type { MyRule } from "@/lib/prayers/myRule";
+import { HOUR_RULES, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { keyOf, type DayKey } from "@/lib/rhythm/dayKey";
 import { saintPictureCredit } from "@/lib/credits/saintPictures";
 import { ICONS_URL_PREFIX, iconRightsFor } from "@/lib/saints/iconRights";
@@ -87,12 +89,19 @@ export function streakEntry(view: StreakFacts | null | undefined, today: DayKey)
 
 // ── The prayers ─────────────────────────────────────────────────────────────
 
+/** The days each of the three was said, by the hour it stands at. */
+export type PrayedDates = Readonly<Record<HourRuleId, readonly unknown[]>>;
+
 /**
- * The two rules Pray now offers, by the ids their marks are kept under
- * (lib/prayers/storage.ts: purify.prayers.morning.dates and .evening.dates).
- * The rule's reader and the prayer strand on Today both file there.
+ * Those days for what Pray now offers this reader: the day's prayer, or the
+ * half of their own rule that stands in its place (lib/prayers/hourPrayer.ts),
+ * each by the id its marks are kept under (lib/prayers/storage.ts). So the
+ * widget says "Prayed today" when Today does.
  */
-export const PRAYED_RULES = { morning: "morning", evening: "evening" } as const satisfies Record<HourRuleId, string>;
+export function prayedDates(rule: MyRule, read: (id: string) => readonly unknown[]): PrayedDates {
+  const days = (id: HourRuleId) => read(prayerFor(id, rule).id);
+  return { morning: days("morning"), midday: days("midday"), evening: days("evening") };
+}
 
 /** The latest day a rule was finished, up to today. A day ahead (a clock elsewhere) is not today's. */
 function lastPrayed(dates: readonly unknown[], today: DayKey): DayKey | null {
@@ -103,9 +112,9 @@ function lastPrayed(dates: readonly unknown[], today: DayKey): DayKey | null {
   return last;
 }
 
-/** When each rule was last finished, for "Prayed today" on the Pray now widget. */
-export function prayedEntry(morning: readonly unknown[], evening: readonly unknown[], today: DayKey): string {
-  return JSON.stringify({ morning: lastPrayed(morning, today), evening: lastPrayed(evening, today) });
+/** When each was last finished, for "Prayed today" on the Pray now widget. */
+export function prayedEntry(prayed: PrayedDates, today: DayKey): string {
+  return JSON.stringify(Object.fromEntries(HOUR_RULES.map((id) => [id, lastPrayed(prayed[id], today)])));
 }
 
 // ── The patron saint ────────────────────────────────────────────────────────
@@ -241,7 +250,7 @@ export type WidgetState = {
   pascha?: unknown;
   labels: WidgetLabels | null;
   streak: StreakFacts | null;
-  prayed: { morning: readonly unknown[]; evening: readonly unknown[] };
+  prayed: PrayedDates;
   /** From patronFacts: undefined while unknown. */
   patron: PatronFacts | null | undefined;
   /** The packs' word on the next update, once they carry one. */
@@ -256,7 +265,7 @@ export function widgetEntries(state: WidgetState): WidgetEntries {
     calendarStyle: widgetSideEntry(state.calendarStyle, state.pascha),
     labels: state.labels ? JSON.stringify(state.labels) : undefined,
     streak: streakEntry(state.streak, state.today),
-    prayed: realDay(state.today) ? prayedEntry(state.prayed.morning, state.prayed.evening, state.today) : undefined,
+    prayed: realDay(state.today) ? prayedEntry(state.prayed, state.today) : undefined,
     patron: patronEntry(state.patron),
     update: updateEntry(state.update ?? nextUpdate),
     remember: rememberEntry(state.remember),

@@ -109,7 +109,7 @@ describe("the rope on Today, drawn", () => {
     expect(out).toContain(en["streak.atRiskTitle.other"].replace("{count}", "3"));
     expect(knots(out)).toBe(7);
     expect(out.match(/rope-knot-pulse/g)).toHaveLength(1);
-    expect(out).toMatch(/href="\/prayers\/(morning|evening)"/);
+    expect(out).toMatch(/href="\/prayers\/(morning|midday|evening)"/);
     expect(out).not.toMatch(RED);
     expect(out).not.toContain("streak-pulse");
   });

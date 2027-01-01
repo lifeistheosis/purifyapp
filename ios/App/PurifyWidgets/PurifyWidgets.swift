@@ -95,7 +95,7 @@ struct PrayNowWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("Pray now")
-            .description("Morning prayers until 5 pm, Evening prayers after.")
+            .description("The prayers of the hour: morning, midday, evening.")
             .supportedFamilies([.systemSmall, .systemMedium])
             .contentMarginsDisabled()
         }
@@ -106,7 +106,7 @@ struct PrayNowWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Pray now")
-        .description("Morning prayers until 5 pm, Evening prayers after.")
+        .description("The prayers of the hour: morning, midday, evening.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

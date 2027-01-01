@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import en from "@/lib/i18n/messages/en.json";
 import { DAY_PARTS, dayTimeline, hoursTimeline, litNow, partAt } from "@/lib/prayers/dayTimeline";
 import { currentHourSlug, listHours } from "@/lib/prayers/hours";
+import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { getRuleMeta } from "@/lib/prayers/rules";
-import { timeOfDayAt } from "@/lib/prayers/suggest";
 
 /**
  * The day as a timeline (1.7): the Hours, and the day's prayers by part of
  * the day, with the one the clock is in lit. Every hour of the day lights
  * exactly one Hour and one part, and both come from the answers the rest of
- * the app gives (currentHourSlug and timeOfDayAt), never an hour of its own.
+ * the app gives (currentHourSlug and ruleIdForHour), never an hour of its own.
  */
 
 const messages = en as Record<string, string>;
@@ -74,9 +74,11 @@ describe("the day's timeline", () => {
     }
   });
 
-  it("lights the part the Pray now row is in, at every hour of the day", () => {
+  it("lights the part that holds the hour's prayer, at every hour of the day", () => {
     for (let h = 0; h < 24; h++) {
-      expect(litNow(at(h)).part, `hour ${h}`).toBe(timeOfDayAt(at(h)));
+      const { part } = litNow(at(h));
+      expect(part, `hour ${h}`).toBe(ruleIdForHour(h));
+      expect(groups.find((g) => g.part === part)!.slots.map((s) => s.id), `hour ${h}`).toContain(ruleIdForHour(h));
     }
   });
 });

@@ -20,17 +20,20 @@ import { createClient } from "@/lib/supabase/client";
  * fetch() wrapper for calling Purify's own API routes from client code.
  * Pass a root-relative path (e.g. "/api/shop/checkout"); on the web it is used
  * as-is (same-origin cookies), inside the native shell it is rewritten to
- * `${SITE_URL}${path}` and carries an Authorization: Bearer header.
+ * `${SITE_URL}${path}` and carries an Authorization: Bearer header. `alone` is for
+ * the one call a phone makes for itself and not for the account signed in on it
+ * (lib/push/native.ts, sayLeaving): it carries no sign-in.
  */
 export async function apiFetch(
   path: string,
   init: RequestInit = {},
+  { alone = false }: { alone?: boolean } = {},
 ): Promise<Response> {
   const native = isNativeClient();
   const url = native && path.startsWith("/") ? `${SITE_URL}${path}` : path;
 
   const headers = new Headers(init.headers);
-  if (native) {
+  if (native && !alone) {
     try {
       const {
         data: { session },

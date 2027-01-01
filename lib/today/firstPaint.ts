@@ -16,11 +16,12 @@ import { churchDayOf } from "@/lib/calendar/churchDay";
 import { orthodoxPascha, paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
 import { CHURCH_KEY } from "@/lib/calendar/churchChoice";
 import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
-import { MY_RULE_KEY } from "@/lib/prayers/myRule";
+import { hourPrayer } from "@/lib/prayers/hourPrayer";
+import { MY_RULE_KEY, type MyRulePart } from "@/lib/prayers/myRule";
 import { beginHref } from "@/lib/prayers/screenDoors";
-import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
+import { EVENING_FROM_HOUR, HOUR_RULES, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
-import { hourPrayer, paschaCount } from "@/lib/today/greeting";
+import { paschaCount } from "@/lib/today/greeting";
 import { FIRST_NAME } from "./firstName";
 import { FEAST_PICTURES, HOUR_PICTURES, firstFastKey, firstFeast, type FirstPicture, type FirstRows } from "./firstScreen";
 
@@ -46,9 +47,9 @@ export type FirstTable = {
   l: string;
   /** The greetings: morning, afternoon, evening. */
   g: [string, string, string];
-  /** What Begin opens, its name and its minutes; then the reader's own rule for each part, whose minutes are theirs. */
+  /** What Begin opens, its name and its minutes; then the two halves of a rule of the reader's own, whose minutes are theirs. */
   b: Record<HourRuleId, [href: string, title: string, minutes: string]>;
-  o: Record<HourRuleId, [href: string, title: string]>;
+  o: Record<MyRulePart, [href: string, title: string]>;
   /** "{n} min". */
   m: string;
   /** Each fast's words, as the calendar says it and as a reader who keeps a lighter one is told; and which each day has. */
@@ -60,7 +61,7 @@ export type FirstTable = {
   /** Each Pascha's place among these days, by the Orthodox and by the Western count, and the count's words by how far off it is. */
   p: [orthodox: number[], western: number[]];
   pw: Record<number, string>;
-  /** The pictures: morning, evening, then the feasts' (./firstScreen.ts). */
+  /** The pictures: one for each of the three prayers, then the feasts' (./firstScreen.ts). */
   i: [src: string, wide: string, wideRtl: string, focus: string][];
   /** The Churches that read another order than the Slavic. */
   c: Record<string, string>;
@@ -69,7 +70,7 @@ export type FirstTable = {
   r: Record<string, number[]>;
 };
 
-const PICTURES: readonly [string, FirstPicture][] = [["morning", HOUR_PICTURES.morning], ["evening", HOUR_PICTURES.evening], ...Object.entries(FEAST_PICTURES)];
+const PICTURES: readonly [string, FirstPicture][] = [...HOUR_RULES.map((id): [string, FirstPicture] => [id, HOUR_PICTURES[id]]), ...Object.entries(FEAST_PICTURES)];
 const DAY = 86_400_000;
 
 export function firstTable({ days, locale, t, tn, rows }: { days: readonly string[]; locale: string; t: Say; tn: SayMany; rows: FirstRows }): FirstTable {
@@ -77,7 +78,7 @@ export function firstTable({ days, locale, t, tn, rows }: { days: readonly strin
     s: days[0],
     l: locale,
     g: [t("today.greetingMorning"), t("today.greetingAfternoon"), t("today.greetingEvening")],
-    b: { morning: standard("morning"), evening: standard("evening") },
+    b: { morning: standard("morning"), midday: standard("midday"), evening: standard("evening") },
     o: { morning: own("morning"), evening: own("evening") },
     m: t("today.minRead", { count: "{n}" }),
     fw: [],
@@ -108,7 +109,7 @@ export function firstTable({ days, locale, t, tn, rows }: { days: readonly strin
     const p = hourPrayer(part, null);
     return [beginHref(p.href), t(p.titleKey), p.minutes ? t("today.minRead", { count: p.minutes }) : ""];
   }
-  function own(part: HourRuleId): [string, string] {
+  function own(part: MyRulePart): [string, string] {
     const p = hourPrayer(part, { part, href: `/prayers/personal/${part}`, minutes: 0 });
     return [beginHref(p.href), t(p.titleKey)];
   }
@@ -147,7 +148,8 @@ const SCRIPT = [
   "noon=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),12),",
   "ymd=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()),",
   "x=Math.round((noon-Date.parse(T.s+'T12:00:00Z'))/864e5),",
-  `night=h>=${EVENING_FROM_HOUR}||h<${MORNING_FROM_HOUR},part=night?'evening':'morning',`,
+  // Which of the three it is, and the half of a reader's own rule that stands before it (lib/prayers/ruleForHour.ts).
+  `night=h>=${EVENING_FROM_HOUR}||h<${MORNING_FROM_HOUR},half=night?'evening':'morning',key=night||h<${MIDDAY_FROM_HOUR}?half:'midday',part=key,`,
   `style=get(${JSON.stringify(CALENDAR_STYLE_KEY)})==='old'?'old':'new',order=T.c[get(${JSON.stringify(CHURCH_KEY)})]||'slavic',`,
   "K=order==='finland'&&style==='new'?'fin':style,",
   "says=function(d){return new Intl.DateTimeFormat(Intl.DateTimeFormat.supportedLocalesOf([T.l]).length?T.l:'en',d)};",
@@ -165,15 +167,15 @@ const SCRIPT = [
   "var away=T.p[K==='fin'?1:0].filter(function(d){return d>=x})[0]-x;if(T.pw[away]){put('pascha',T.pw[away]);q('pascha-is').hidden=false}",
   `var pat=json(${JSON.stringify(TODAY_PATRON_KEY)});if(pat&&pat.day===ymd&&pat.on===true&&me.id&&pat.who===me.id)q('nameday').hidden=false;`,
   // The title: a great feast's name, or the greeting.
-  "var G=T.gw[T.gf[K][x]],P=T.i[night?1:0];",
+  `var G=T.gw[T.gf[K][x]],P=T.i[${JSON.stringify(HOUR_RULES)}.indexOf(key)];`,
   "if(G){put('feast',G[0]);var a=q('feast-door');a.setAttribute('href',G[1]);a.hidden=false;q('title').setAttribute('data-long','');if(G[2]>=0){P=T.i[G[2]];part='feast'}}",
   `else{var w=me.user_metadata&&me.user_metadata.display_name;w=typeof w==='string'?(${FIRST_NAME}.exec(w.trim())||[''])[0]:'';`,
   "put('greet',T.g[night?2:h<12?0:1]+(w?', ':'.'));if(w)put('who',w+'.')}",
   // Begin: the day's prayer, or the reader's own rule where it has this part.
-  "var key=night?'evening':'morning',M=json(",
+  "var M=json(",
   JSON.stringify(MY_RULE_KEY),
   "),B=T.b[key],id=key;",
-  "if(M&&M[key]&&M[key].length){var c=M.minutes&&Math.round(M.minutes[key]);B=T.o[key].concat(c>0?T.m.replace('{n}',c):'');id='mine-'+key}",
+  "if(M&&M[half]&&M[half].length){var c=M.minutes&&Math.round(M.minutes[half]);B=T.o[half].concat(c>0?T.m.replace('{n}',c):'');id='mine-'+half}",
   "q('begin').setAttribute('href',B[0]);put('prayer',B[1]);put('minutes',B[2]);",
   "var D=json('purify.prayers.'+id+'.dates');if(D&&D.indexOf&&D.indexOf(ymd)>=0)q('prayed').hidden=false;",
   // The one picture, asked for here and nowhere else.

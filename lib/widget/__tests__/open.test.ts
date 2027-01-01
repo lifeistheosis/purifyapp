@@ -19,6 +19,7 @@ describe("the screens a widget opens", () => {
     expect(widgetTarget(widgetUrl("calendar"))).toBe("/calendar");
     expect(widgetTarget(widgetUrl("whats-new"))).toBe("/whats-new");
     expect(widgetTarget(widgetUrl("pray/morning"))).toBe("/prayers/morning");
+    expect(widgetTarget(widgetUrl("pray/midday"))).toBe("/prayers/midday");
     expect(widgetTarget(widgetUrl("pray/evening"))).toBe("/prayers/evening");
   });
 
@@ -92,7 +93,7 @@ describe("the screens a widget opens", () => {
       "Calendar",
       "calendar?next=//example.org",
       "pray",
-      "pray/midday",
+      "pray/noon",
       "pray/morning/",
       "whats-new/1.6",
       "account",
@@ -107,7 +108,7 @@ describe("the screens a widget opens", () => {
   });
 
   it("only ever answers with an address inside the app", () => {
-    for (const target of ["today", "calendar", "whats-new", "pray/morning", "pray/evening", "verse/john/3/16", "saint/john-chrysostom", "x"]) {
+    for (const target of ["today", "calendar", "whats-new", "pray/morning", "pray/midday", "pray/evening", "verse/john/3/16", "saint/john-chrysostom", "x"]) {
       expect(widgetTarget(widgetUrl(target)), target).toMatch(/^\/(?!\/)/);
     }
   });

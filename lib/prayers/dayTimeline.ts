@@ -6,19 +6,20 @@
 //   - the Hours: the five, in the order of the day, the one the clock is in
 //     lit (currentHourSlug, lib/prayers/hours.ts);
 //   - the day: the daily rule and the Hours together, by part of the day
-//     (on waking, morning, midday, evening, night), the part the clock is in
-//     lit. Each Hour stands in the part its own hour falls in.
+//     (on waking, morning, midday, evening, night), the part of the hour's
+//     prayer lit: the one Today's Begin opens (lib/prayers/ruleForHour.ts).
+//     Each Hour stands in the part its own hour falls in.
 //
 // No hour of the day is written here. The Hours' hours are their data's
-// (lib/prayers/hours.ts) and the parts of the day are the Pray now row's
-// (timeOfDayAt, lib/prayers/suggest.ts), whose evening starts at
-// EVENING_FROM_HOUR (lib/prayers/ruleForHour.ts) like every other screen's.
-// lib/prayers/__tests__/ruleForHour.test.ts holds that.
+// (lib/prayers/hours.ts) and the parts they stand in are timeOfDayAt's
+// (lib/prayers/suggest.ts). lib/prayers/__tests__/ruleForHour.test.ts and
+// oneClock.test.ts hold that.
 //
 // Pure, and read on the device after mount: the pages ship in the static
 // export, where a clock read on the server would freeze the build's hour.
 
 import { currentHourSlug, listHours } from "@/lib/prayers/hours";
+import { ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { getRuleMeta, type TimeOfDay } from "@/lib/prayers/rules";
 import { timeOfDayAt } from "@/lib/prayers/suggest";
 
@@ -70,7 +71,7 @@ export function hoursTimeline(): TimelineSlot[] {
     }));
 }
 
-/** The part of the day an hour of the clock falls in. */
+/** The part of the day an hour of the clock falls in: where an Hour stands. */
 export function partAt(localHour: number): DayPart {
   const tod = timeOfDayAt(new Date(2000, 0, 1, localHour));
   return tod === "any" ? "morning" : tod;
@@ -90,8 +91,8 @@ export function dayTimeline(): { part: DayPart; slots: TimelineSlot[] }[] {
   });
 }
 
-/** What the clock lights: the Hour it is in, and the part of the day. */
-export function litAt(h: number): { hour: string; part: DayPart } {
-  return { hour: currentHourSlug(h), part: partAt(h) };
+/** What the clock lights: the Hour it is in, and the part of the day whose prayer the hour calls for. */
+export function litAt(h: number): { hour: string; part: HourRuleId } {
+  return { hour: currentHourSlug(h), part: ruleIdForHour(h) };
 }
 export const litNow = (now: Date) => litAt(now.getHours());

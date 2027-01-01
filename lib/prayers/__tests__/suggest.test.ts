@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import en from "@/lib/i18n/messages/en.json";
+import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { RULES } from "@/lib/prayers/rules";
 import { suggestRules, timeOfDayAt } from "@/lib/prayers/suggest";
 
@@ -17,11 +18,11 @@ describe("what to pray now", () => {
   });
 
   it("always fills the row, with no planned rule and no repeat", () => {
-    for (const tod of ["waking", "morning", "midday", "evening", "night"] as const) {
+    for (let h = 0; h < 24; h++) {
       for (const season of ["lent", "pascha", "nativity", "fasting", "any"] as const) {
         for (const isFast of [true, false]) {
-          const got = suggestRules({ tod, season, isFast, max: 4 });
-          expect(got.length, `${tod} ${season} ${isFast}`).toBe(4);
+          const got = suggestRules({ now: at(h), season, isFast, max: 4 });
+          expect(got.length, `${h}:00 ${season} ${isFast}`).toBe(4);
           expect(new Set(got.map((r) => r.id)).size).toBe(4);
           expect(got.some((r) => r.planned)).toBe(false);
         }
@@ -29,14 +30,20 @@ describe("what to pray now", () => {
     }
   });
 
-  it("puts the hour first, then the season", () => {
-    expect(suggestRules({ tod: "evening", season: "any", isFast: false })[0].id).toBe("evening");
-    const lent = suggestRules({ tod: "evening", season: "lent", isFast: false });
+  it("puts the hour's prayer first at every hour, then the season", () => {
+    for (let h = 0; h < 24; h++) expect(suggestRules({ now: at(h), season: "any", isFast: false })[0].id, `${h}:00`).toBe(ruleIdForHour(h));
+    const lent = suggestRules({ now: at(19), season: "lent", isFast: false });
     expect(lent.map((r) => r.id)).toContain("lent-ephrem");
   });
 
+  it("follows it with what else belongs to the part of the day: on waking, and before sleep", () => {
+    const row = (h: number) => suggestRules({ now: at(h), season: "any", isFast: false, max: 3 }).map((r) => r.id);
+    expect(row(5)).toEqual(["morning", "upon-waking", "jesus-prayer"]);
+    for (const h of [22, 2]) expect(row(h), `${h}:00`).toEqual(["evening", "compline", "before-sleep"]);
+  });
+
   it("leaves out what the Continue card already shows", () => {
-    const got = suggestRules({ tod: "evening", season: "any", isFast: false, max: 3, exclude: new Set(["evening"]) });
+    const got = suggestRules({ now: at(19), season: "any", isFast: false, max: 3, exclude: new Set(["evening"]) });
     expect(got.map((r) => r.id)).not.toContain("evening");
     expect(got).toHaveLength(3);
   });

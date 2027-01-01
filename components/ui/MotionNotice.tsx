@@ -20,6 +20,7 @@ import {
   setMotionPreference,
 } from "@/lib/ui/motion";
 import { surfaceForPath } from "@/lib/ui/motionPreference";
+import { usePageCovered } from "@/lib/ui/overlay";
 
 /** Set once the reader has answered, either way. */
 export const MOTION_NOTICE_KEY = "purify.motion.notice";
@@ -45,6 +46,9 @@ function remember() {
 export function MotionNotice() {
   const { t } = useTranslate();
   const [show, setShow] = useState(false);
+  // It waits while a sheet stands open, where it lay over the sheet's own button: both keep them at the foot. It is
+  // spent by an answer alone, so it comes back once the sheet has gone.
+  const covered = usePageCovered();
 
   useEffect(() => {
     if (motionPlatform() !== "web") return;
@@ -54,7 +58,7 @@ export function MotionNotice() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (!show) return null;
+  if (!show || covered) return null;
 
   const close = (turnOn: boolean) => {
     remember();

@@ -66,7 +66,7 @@ describe("a Greek word's card in Arabic", () => {
   it("keeps the word's room from the Close on the end side, the Greek still reading left to right", () => {
     // The room is on a line that follows the page, so in Arabic it is on the left, where the Close is.
     // From 2.1 the word reads in its own script's direction: the Greek left to right, the Hebrew right to left.
-    expect(code).toMatch(/<p className="text-title-sm text-paper font-semibold leading-tight pe-7">\s*<span \{\.\.\.scriptOf\(script\)\} style=\{GREEK\}>\s*\{token\.w\}\s*<\/span>\s*<\/p>/);
+    expect(code).toMatch(/<p className="text-title-sm text-paper leading-tight pe-7">\s*<span \{\.\.\.scriptOf\(script\)\} style=\{GREEK\}>\s*\{token\.w\}\s*<\/span>\s*<\/p>/);
     expect(code).toContain(`script === "hebrew" ? ({ lang: "hbo", dir: "rtl" } as const) : ({ lang: "grc", dir: "ltr" } as const)`);
   });
 });

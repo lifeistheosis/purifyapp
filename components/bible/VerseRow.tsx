@@ -8,6 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { loadInterlinear, loadStrongs, loadStrongsHebrew } from "@/lib/bible/chapterData";
+import { plainMeaning } from "@/lib/bible/plainMeaning";
 import { englishOccurrences, greekOf, openWordHover, taggedIndex, wordsThatOpen } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import type { UndoEntry } from "@/lib/ui/useUndo";
@@ -1154,6 +1155,7 @@ export function VerseRow({
  return s ? (strongsMap?.[s] ?? null) : null;
  })()
  }
+ plain={plainMeaning(strongsMap?.[greekTokens[popoverIdx].s ?? ""], greekTokens[popoverIdx].s, `${book} ${chapter}:${verse.n}`, verse.text)}
  anchorRect={anchorRect}
  english={askedWord?.says}
  onClose={closePopover}

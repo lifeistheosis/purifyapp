@@ -6,8 +6,8 @@ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { PrayRail } from "@/components/today/PrayNowCard";
 import { getMessages } from "@/lib/i18n";
 import { sectionMedia } from "@/lib/media/sections";
+import { hourPrayer } from "@/lib/prayers/hourPrayer";
 
-import { hourPrayer } from "../greeting";
 import { ANTHEM, prayRail, railOrder, type MineCard } from "../prayRail";
 
 // Pray on Today (1.8, the owner's pick B of round 13, "The hour, large"):
@@ -18,6 +18,7 @@ type ProviderProps = Parameters<typeof MessagesProvider>[0];
 const en = getMessages("en");
 const none = () => false;
 const keptOnly = (...ids: string[]) => (id: string) => ids.includes(id);
+const MINE_MORNING: MineCard = { part: "morning", id: "mine-morning", href: "/prayers/personal/morning", minutes: 9 };
 const MINE_EVENING: MineCard = { part: "evening", id: "mine-evening", href: "/prayers/personal/evening", minutes: 11 };
 
 describe("the hour's card", () => {
@@ -50,11 +51,22 @@ describe("the hour's card", () => {
     });
   });
 
-  it("makes the same choice as the greeting's pill", () => {
-    for (const [now, mine] of [["morning", null], ["evening", null], ["evening", MINE_EVENING]] as const) {
+  it("is the Midday prayers from eleven, and a reader's own morning still stands then", () => {
+    expect(prayRail("midday", null, none).hour).toMatchObject({
+      key: "midday",
+      href: "/prayers/midday",
+      titleKey: "prayers.rule.midday.title",
+      lineKey: "prayers.rule.midday.description",
+      minutes: 5,
+    });
+    expect(prayRail("midday", MINE_MORNING, none).hour).toMatchObject({ key: "mine-morning", href: "/prayers/personal/morning", minutes: 9 });
+  });
+
+  it("makes the same choice as Begin on Today", () => {
+    for (const [now, mine] of [["morning", null], ["midday", null], ["evening", null], ["midday", MINE_MORNING], ["evening", MINE_EVENING]] as const) {
       const { hour } = prayRail(now, mine, none);
-      const pill = hourPrayer(now, mine);
-      expect({ href: hour.href, titleKey: hour.titleKey, minutes: hour.minutes }).toEqual(pill);
+      const { id, href, titleKey, minutes } = hourPrayer(now, mine);
+      expect(hour).toMatchObject({ key: id, href, titleKey, minutes });
     }
   });
 
@@ -66,7 +78,7 @@ describe("the hour's card", () => {
 });
 
 describe("the tiles under it", () => {
-  const keys = (now: "morning" | "evening", mine: MineCard | null, kept: (id: string) => boolean) =>
+  const keys = (now: "morning" | "midday" | "evening", mine: MineCard | null, kept: (id: string) => boolean) =>
     prayRail(now, mine, kept).tiles.map((t) => t.key);
 
   it("are the rest of the day in order, the anthem last", () => {
@@ -76,6 +88,11 @@ describe("the tiles under it", () => {
     const evening = prayRail("evening", null, none).tiles;
     expect(evening[0]).toMatchObject({ titleKey: "prayers.rule.before-sleep.title", minutes: 2, href: "/prayers/before-sleep" });
     expect(evening[1]).toBe(ANTHEM);
+  });
+
+  it("keep the Morning prayers one row above at midday until they are said: many say them late", () => {
+    expect(keys("midday", null, none)).toEqual(["morning", "evening", "before-sleep", "anthem"]);
+    expect(keys("midday", null, keptOnly("morning"))).toEqual(["evening", "before-sleep", "morning", "anthem"]);
   });
 
   it("bring back an earlier prayer already said today, marked", () => {
@@ -90,7 +107,7 @@ describe("the tiles under it", () => {
   });
 
   it("follow the order of 1.7's row exactly", () => {
-    for (const now of ["morning", "evening"] as const) {
+    for (const now of ["morning", "midday", "evening"] as const) {
       for (const kept of [none, keptOnly("morning"), keptOnly("midday", "morning")]) {
         expect(keys(now, null, kept)).toEqual([...railOrder(now, kept).slice(1), "anthem"]);
       }
@@ -98,8 +115,8 @@ describe("the tiles under it", () => {
   });
 
   it("name every word they show in the catalog", () => {
-    for (const now of ["morning", "evening"] as const) {
-      for (const mine of [null, MINE_EVENING]) {
+    for (const now of ["morning", "midday", "evening"] as const) {
+      for (const mine of [null, MINE_MORNING, MINE_EVENING]) {
         const { hour, tiles } = prayRail(now, mine, none);
         const shown = [hour.titleKey, hour.lineKey, ...tiles.map((t) => t.titleKey), ...tiles.flatMap((t) => (t.subKey ? [t.subKey] : []))];
         for (const key of shown) expect(en[key], key).toBeTruthy();

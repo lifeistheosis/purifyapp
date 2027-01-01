@@ -3,7 +3,7 @@
 
 import type { EarnedBadge } from "./badges";
 import type { ClergyMark, MyClergy, PublicClergy } from "./clergy";
-import type { Cosmetics } from "./cosmetics";
+import type { CardColors, Cosmetics } from "./cosmetics";
 import type { ShownLink, SocialLink } from "./socialLinks";
 import type { CommunityPostKind } from "@/lib/community/types";
 
@@ -140,6 +140,8 @@ export type ProfileSeed = {
   nameColor?: string | null;
   /** The status line, so the card draws it from its first frame (lib/community/authorStatus.ts). */
   status?: string | null;
+  /** The card's own colours, for the same. */
+  colors?: CardColors | null;
 };
 
 /** "john/3" to its label and link, or null when malformed. */

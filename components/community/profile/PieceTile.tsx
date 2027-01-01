@@ -10,6 +10,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { holdStillUnseen } from "@/lib/ui/stillWhileAway";
 
 /** A set of tiles: three across on a phone and beside the card on a computer, six on a tablet. */
 export const PIECES = "grid grid-cols-3 gap-x-3 gap-y-4 pt-1 sm:grid-cols-6 lg:grid-cols-3";
@@ -50,6 +51,7 @@ export function PieceTile({
 }) {
   return (
     <button
+      ref={holdStillUnseen}
       type="button"
       {...(as === "radio" ? { role: "radio", "aria-checked": on } : { "aria-pressed": on })}
       onClick={onClick}

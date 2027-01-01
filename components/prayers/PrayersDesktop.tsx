@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 import { currentHourSlug } from "@/lib/prayers/hourNow";
 import { tileCrop } from "@/lib/prayers/iconCrops";
-import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { halfOf, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { serviceArt } from "@/lib/prayers/serviceArt";
 import { useMounted } from "@/lib/useMounted";
 import type { ShelfCover } from "@/lib/chants/shelf";
@@ -63,7 +63,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
   // The reader's own hour, resolved on the device, as on the phone.
   const mounted = useMounted();
   const hour = mounted ? new Date().getHours() : null;
-  const hourPart = hour === null ? "morning" : ruleIdForHour(hour);
+  const hourPart = hour === null ? "morning" : halfOf(ruleIdForHour(hour));
   const hourNow = hour === null ? null : currentHourSlug(hour);
   const hourArt = hourNow ? serviceArt(hourNow) : null;
 

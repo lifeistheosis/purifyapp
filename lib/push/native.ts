@@ -153,9 +153,18 @@ function removeItem(key: string) {
 /** A leave being said again, while it is on its way. */
 let leaving: Promise<void> | null = null;
 
-/** Ask the server to let this phone's token go. True only when it answers that it has, within `ms`. */
-async function askToLeave(token: string, ms: number, signal?: AbortSignal): Promise<boolean> {
-  const answer = apiFetch(`/api/push/device?token=${encodeURIComponent(token)}`, { method: "DELETE", signal }).then(
+/** How many registrations are on their way. */
+let giving = 0;
+
+/** How many times an account has signed out since the app opened. */
+let goings = 0;
+
+/**
+ * Ask the server to let this phone's token go. True only when it answers that it has, within `ms`. Said with the
+ * sign-in, it lets go that account's row; by the token `alone`, the row of this token, whoever's it is.
+ */
+async function askToLeave(token: string, ms: number, alone = false, signal?: AbortSignal): Promise<boolean> {
+  const answer = apiFetch(`/api/push/device?token=${encodeURIComponent(token)}`, { method: "DELETE", signal }, { alone }).then(
     (res) => res.ok,
     () => false,
   );
@@ -163,18 +172,26 @@ async function askToLeave(token: string, ms: number, signal?: AbortSignal): Prom
 }
 
 /**
- * Give this phone to the account signed in. Every registration goes by here, for two things in this order: a leave
- * not heard yet is not said again (this phone is about to be the account's own), and one already on its way is waited
- * for, or it would be heard second and take the new row away.
+ * Give this phone to the account signed in. Every registration goes by here, for two things: a leave already on its
+ * way is waited for, and none is said while this one is, or it would be heard second and take the new row away
+ * (sayLeaving). Saved, the phone is the account's own, and a leave not heard yet is owed no more, unless the account
+ * signed out meanwhile: that leave is a new one.
  */
 async function giveToAccount(body: string): Promise<Response> {
-  if (readLocalSessionUser()) removeItem(LEAVE_KEY);
-  if (leaving) await leaving;
-  return apiFetch("/api/push/device", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-  });
+  giving += 1;
+  const before = goings;
+  try {
+    if (leaving) await leaving;
+    const res = await apiFetch("/api/push/device", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    if (res.ok && goings === before) removeItem(LEAVE_KEY);
+    return res;
+  } finally {
+    giving -= 1;
+  }
 }
 
 let listenersAttached = false;
@@ -545,9 +562,9 @@ export async function refreshNativeIfMoved(): Promise<void> {
  */
 export async function relinkNative(userId: string): Promise<void> {
   if (!platform()) return;
-  // First, whatever this phone's reminders are: a leave not heard yet is never said over a sign-in (sayLeaving).
-  removeItem(LEAVE_KEY);
-  if (getItem(ON_KEY) !== "1" || getItem(USER_KEY) === userId) return;
+  // With its reminders off nobody takes this phone over, so a leave not heard yet is still owed.
+  if (getItem(ON_KEY) !== "1") return sayLeaving();
+  if (getItem(USER_KEY) === userId) return;
   setItem(USER_KEY, userId);
   await flushPendingNative();
   await refreshNative();
@@ -571,6 +588,7 @@ export async function unlinkNative(): Promise<void> {
   removeItem(USER_KEY);
   const token = getItem(TOKEN_KEY);
   if (!platform() || !token) return;
+  goings += 1;
   setItem(LEAVE_KEY, token);
   if (await askToLeave(token, UNLINK_WAIT_MS)) removeItem(LEAVE_KEY);
 }
@@ -579,18 +597,22 @@ export async function unlinkNative(): Promise<void> {
  * A phone's leaving is said until it is heard.
  *
  * A sign-out with no signal, or one the website did not answer in time, left
- * a mark (unlinkNative). While no account is signed in here the phone says it
- * again, by its token alone: as the app opens, when the signal comes back,
- * and when the app comes back to the front, since a phone asleep is not told
- * of a signal (components/native/NativeBridge.tsx). Heard, the mark goes.
- * With an account signed in nothing is said: the sign-in dropped the mark
- * (relinkNative, giveToAccount).
+ * a mark (unlinkNative). The phone says it again, by its token alone: as the
+ * app opens, when the signal comes back, and when the app comes back to the
+ * front, since a phone asleep is not told of a signal
+ * (components/native/NativeBridge.tsx). Heard, the mark goes.
+ *
+ * An account signed in since does not stop it while this phone's reminders
+ * are off: nobody takes the phone over there, so the other account's row
+ * would stand. With them on the phone is registered to the account instead,
+ * and that drops the mark (giveToAccount); nothing is said beside it.
  */
 export async function sayLeaving(): Promise<void> {
   const token = getItem(LEAVE_KEY);
-  if (!platform() || !token || leaving || readLocalSessionUser()) return;
+  if (!platform() || !token || leaving || giving > 0) return;
+  if (readLocalSessionUser() && getItem(ON_KEY) === "1") return;
   const call = new AbortController();
-  leaving = askToLeave(token, LEAVE_WAIT_MS, call.signal).then((heard) => {
+  leaving = askToLeave(token, LEAVE_WAIT_MS, true, call.signal).then((heard) => {
     if (heard) removeItem(LEAVE_KEY);
     // Nothing late may arrive behind a registration that has stopped waiting for it.
     else call.abort();

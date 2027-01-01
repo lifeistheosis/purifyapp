@@ -37,7 +37,7 @@ extension PurifyEntry {
         case .today:
             return "calendar"
         case .pray:
-            return CivilDay.isEvening(moment.date) ? "pray/evening" : "pray/morning"
+            return "pray/" + moment.prayer.rawValue
         case .streak:
             return "today"
         case .countdown:
@@ -585,9 +585,12 @@ struct Pips: View {
 
 // MARK: - Pray now
 
-/// Morning prayers until 17:00, Evening prayers after. The picture is the
-/// hour: rising light in the morning, a moon over deep blue in the evening.
-/// Once the rule is prayed the card goes quiet and says when the next is.
+/// The prayer of the hour, by the one clock every screen of the app keeps
+/// (CivilDay.prayer): the morning's, the midday's from 11:00, the evening's
+/// from 17:00. The picture is the hour: rising light by day, a moon over deep
+/// blue in the evening. Once the prayer is said the card goes quiet and says
+/// when the next is. A reader with a rule of their own sees that, under the
+/// same three names: the app hands over its words, its minutes and its marks.
 struct PrayFace: View {
     let entry: PurifyEntry
     let size: WidgetFamily
@@ -596,34 +599,53 @@ struct PrayFace: View {
         entry.moment.words
     }
 
-    var evening: Bool {
-        CivilDay.isEvening(entry.moment.date)
+    var prayer: DayPrayer {
+        entry.moment.prayer
     }
 
     var prayed: Bool {
         let marks = entry.moment.prayed
-        let mark = evening ? marks?.evening : marks?.morning
+        let mark: String?
+        switch prayer {
+        case .morning: mark = marks?.morning
+        case .midday: mark = marks?.midday
+        case .evening: mark = marks?.evening
+        }
         return mark != nil && mark == entry.moment.key
     }
 
     var tag: String {
-        evening ? words.text("evening", "Evening") : words.text("morning", "Morning")
+        switch prayer {
+        case .morning: return words.text("morning", "Morning")
+        case .midday: return words.text("midday", "Midday")
+        case .evening: return words.text("evening", "Evening")
+        }
     }
 
     var title: String {
         if prayed { return words.text("prayedToday", "Prayed today") }
-        return evening ? words.text("eveningPrayers", "Evening prayers") : words.text("morningPrayers", "Morning prayers")
+        switch prayer {
+        case .morning: return words.text("morningPrayers", "Morning prayers")
+        case .midday: return words.text("middayPrayers", "Midday prayers")
+        case .evening: return words.text("eveningPrayers", "Evening prayers")
+        }
     }
 
-    /// "8 min", only from the app: the rule's length is the app's to say.
+    /// "8 min", only from the app: the prayer's length is the app's to say.
     var minutes: String {
-        evening ? words.text("eveningMinutes", "") : words.text("morningMinutes", "")
+        switch prayer {
+        case .morning: return words.text("morningMinutes", "")
+        case .midday: return words.text("middayMinutes", "")
+        case .evening: return words.text("eveningMinutes", "")
+        }
     }
 
     var next: String {
-        evening
-            ? words.text("afterEvening", "Morning prayers tomorrow")
-            : words.text("afterMorning", "Evening prayers at 5 pm")
+        switch prayer {
+        case .morning: return words.text("afterMorning", "Midday prayers at 11 am")
+        case .midday: return words.text("afterMidday", "Evening prayers at 5 pm")
+        case .evening: return words.text("afterEvening", "Morning prayers tomorrow")
+        }
     }
 
     var body: some View {
@@ -636,7 +658,7 @@ struct PrayFace: View {
         }
         .artShadow()
         .card(Look.artInsets) {
-            ArtBackground(paint: evening ? "dusk" : "dawn", wide: size != .systemSmall, size: entry.size, quiet: prayed)
+            ArtBackground(paint: prayer == .evening ? "dusk" : "dawn", wide: size != .systemSmall, size: entry.size, quiet: prayed)
         }
     }
 

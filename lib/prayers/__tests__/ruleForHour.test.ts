@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { listHours } from "@/lib/prayers/hours";
-import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { NIGHT_FROM_HOUR, timeOfDayAt } from "@/lib/prayers/suggest";
 
 /**
@@ -17,11 +17,14 @@ import { NIGHT_FROM_HOUR, timeOfDayAt } from "@/lib/prayers/suggest";
  * Each was a bare number in a comparison, so nothing tied them together, and
  * a reader could be wished a good afternoon above the Evening Rule. The owner
  * settled it that day: 17:00, everywhere, held in lib/prayers/ruleForHour.ts.
+ * On 2027-01-01 he settled the other two: the Morning prayers from four, the
+ * Midday prayers from eleven. What each screen does with them is in
+ * oneClock.test.ts.
  *
  * Two halves. The first pins the behaviour at the boundary. The second reads
  * the source of the files that decide a day part from the clock, and fails
- * when one of them writes an evening hour of its own again. Typecheck cannot
- * see that: 18 is a perfectly good number.
+ * when one of them writes one of these hours of its own again. Typecheck
+ * cannot see that: 18 is a perfectly good number.
  */
 
 // Built from local parts, so the hour read back is the hour asked for in
@@ -35,8 +38,8 @@ describe("where evening starts", () => {
     expect(EVENING_FROM_HOUR).toBe(17);
   });
 
-  it("calls for the Morning Rule at 16:59 and the Evening Rule at 17:00", () => {
-    expect(ruleIdForHour(at(16, 59, 59).getHours())).toBe("morning");
+  it("calls for the Midday prayers at 16:59 and the Evening prayers at 17:00", () => {
+    expect(ruleIdForHour(at(16, 59, 59).getHours())).toBe("midday");
     expect(ruleIdForHour(at(17, 0, 0).getHours())).toBe("evening");
     expect(ruleIdForHour(at(23, 59, 59).getHours())).toBe("evening");
   });
@@ -51,13 +54,27 @@ describe("where evening starts", () => {
   });
 
   it("ends, in that row, when Compline begins", () => {
-    // The row has a night the greeting does not: from nine it leads with
-    // Compline and the prayers before sleep. That hour is the END of evening
-    // and says nothing about where evening starts.
+    // The row has a night the greeting does not: from nine Compline and the
+    // prayers before sleep follow the Evening prayers. That hour is the END of
+    // evening and says nothing about where evening starts.
     expect(timeOfDayAt(at(20, 59, 59))).toBe("evening");
     expect(timeOfDayAt(at(21, 0, 0))).toBe("night");
     expect(NIGHT_FROM_HOUR).toBe(listHours().find((h) => h.slug === "compline")?.approxHour);
     expect(NIGHT_FROM_HOUR).toBeGreaterThan(EVENING_FROM_HOUR);
+  });
+});
+
+describe("where midday starts", () => {
+  it("is eleven, where the Pray now row on Prayers already had it", () => {
+    expect(MIDDAY_FROM_HOUR).toBe(11);
+    expect(ruleIdForHour(at(10, 59, 59).getHours())).toBe("morning");
+    expect(ruleIdForHour(at(11, 0, 0).getHours())).toBe("midday");
+    expect(timeOfDayAt(at(10, 59, 59))).toBe("morning");
+    expect(timeOfDayAt(at(11, 0, 0))).toBe("midday");
+  });
+
+  it("leaves the greeting alone: it is a good morning until noon", () => {
+    expect(greetingPartAt(MIDDAY_FROM_HOUR)).toBe("morning");
   });
 });
 
@@ -67,7 +84,7 @@ describe("where morning starts", () => {
   it("is four, where the prayers' own list ends its night", () => {
     expect(MORNING_FROM_HOUR).toBe(4);
     const hours = Array.from({ length: 24 }, (_, h) => h);
-    expect(hours.filter((h) => ruleIdForHour(h) === "morning")).toEqual(hours.filter((h) => h >= 4 && h < 17));
+    expect(hours.filter((h) => ruleIdForHour(h) === "morning")).toEqual(hours.filter((h) => h >= 4 && h < 11));
     expect(timeOfDayAt(at(3, 59, 59))).toBe("night");
     expect(timeOfDayAt(at(4, 0, 0))).not.toBe("night");
   });
@@ -82,8 +99,9 @@ describe("where morning starts", () => {
 // The source guard.
 //
 // WHEN IT FAILS, it names a file, a line and the comparison it found. The fix
-// is nearly always in that file: import EVENING_FROM_HOUR (or ruleIdForHour)
-// from lib/prayers/ruleForHour.ts and compare the hour against that. Do not
+// is nearly always in that file: import ruleIdForHour (or the hour itself,
+// EVENING_FROM_HOUR and its two brothers) from lib/prayers/ruleForHour.ts and
+// compare the hour against that. Do not
 // change the number to make two screens agree, and do not edit this test to
 // let a second number through. If the number really is a different boundary,
 // the way NIGHT_FROM_HOUR is the end of evening in suggest.ts, give it a
@@ -91,7 +109,7 @@ describe("where morning starts", () => {
 //
 // WHAT IT CANNOT SEE. It reads text, not meaning. It knows an hour by its
 // name (HOUR_NAMES below) or by the file filling that name from getHours(),
-// and it knows a late number when the file writes it, bare or behind one
+// and it knows one of these numbers when the file writes it, bare or behind one
 // local name. An hour handed on under a name that says nothing (part(t), then
 // t >= 18), a number reached through two names or brought in from another
 // file, and an hour shifted before it is asked about (ruleIdForHour(h + 1))
@@ -157,13 +175,13 @@ const ALLOWED: { file: string; name: string; value: number; why: string }[] = [
     name: "NIGHT_FROM_HOUR",
     value: 21,
     why:
-      "The END of evening in the Pray now row. Nine is Compline's hour, and from then the row leads with " +
-      "Compline and the prayers before sleep. Evening still STARTS at EVENING_FROM_HOUR there.",
+      "The END of evening in the Pray now row. Nine is Compline's hour, and from then Compline and the " +
+      "prayers before sleep follow the Evening prayers. Evening still STARTS at EVENING_FROM_HOUR there.",
   },
 ];
 
-/** A whole number from 16 to 21 standing alone: not 16px, 1.7, 216 or 0.18. */
-const LATE = String.raw`(?<![\w.$])(?:1[6-9]|2[01])(?![\w.$])`;
+/** The clock's own four and eleven, and a whole number from 16 to 21, standing alone: not 16px, 1.7, 216 or 0.18. */
+const LATE = String.raw`(?<![\w.$])(?:4|11|1[6-9]|2[01])(?![\w.$])`;
 /**
  * What an hour is called in this code: h, hr, or a name with "hour" in it.
  * lateHourComparisons adds the getHours() call itself and any const, let or
@@ -200,14 +218,14 @@ function clockNames(text: string): string[] {
 }
 
 /**
- * Every place an hour is compared against a late number: written bare
+ * Every place an hour is compared against one of those numbers: written bare
  * (h < 19, 17 <= hour, d.getHours() >= 18), or hidden one step away behind a
  * local name (const DUSK = 18, then h >= DUSK). Names in `allowed` are let
  * through. A number that is not compared with an hour is never looked at.
  *
- * And every place the one evening hour is moved (EVENING_FROM_HOUR + 1). That
- * is a second evening hour spelt with the first one's name, and no allowance
- * covers it.
+ * And every place one of the clock's hours is moved (EVENING_FROM_HOUR + 1).
+ * That is a second evening hour spelt with the first one's name, and no
+ * allowance covers it.
  */
 function lateHourComparisons(src: string, allowed: ReadonlySet<string> = new Set()): Finding[] {
   const text = code(src);
@@ -247,8 +265,8 @@ function lateHourComparisons(src: string, allowed: ReadonlySet<string> = new Set
     }
   }
 
-  const moved = /\bEVENING_FROM_HOUR\s*[-+](?:\s*[\w$.]+)?|[-+]\s*EVENING_FROM_HOUR\b/g;
-  for (const m of text.matchAll(moved)) note(m.index ?? 0, `${m[0]}  (the evening hour, moved)`);
+  const moved = /\b(?:MORNING|MIDDAY|EVENING)_FROM_HOUR\s*[-+](?:\s*[\w$.]+)?|[-+]\s*(?:MORNING|MIDDAY|EVENING)_FROM_HOUR\b/g;
+  for (const m of text.matchAll(moved)) note(m.index ?? 0, `${m[0]}  (one of the clock's hours, moved)`);
 
   return found.sort((a, b) => a.line - b.line);
 }
@@ -277,7 +295,7 @@ function clockReaders(): string[] {
     .filter((file) => file && !file.includes("__tests__"));
 }
 
-describe("no screen keeps an evening hour of its own", () => {
+describe("no screen keeps an hour of its own", () => {
   const seen = (src: string) => lateHourComparisons(src).length;
 
   it("still sees the forms that were in the code", () => {
@@ -288,6 +306,9 @@ describe("no screen keeps an evening hour of its own", () => {
     expect(seen(`if (h < 17) return "today.greetingAfternoon";`)).toBe(1); // right, but written twice
     expect(seen(`const evening = new Date().getHours() >= 18;`)).toBe(1);
     expect(seen(`if (17 <= hour) {`)).toBe(1);
+    expect(seen(`if (h >= 7 && h < 11) return "morning";`)).toBe(1); // the Pray now row's midday, until 2027-01-01
+    expect(seen(`if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";`)).toBe(1);
+    expect(seen(`const night = h < 4;`)).toBe(1);
     expect(seen(`if (18 > d.getHours()) {`)).toBe(1);
     expect(seen("const DUSK = 18;\nconst evening = h >= DUSK;")).toBe(1);
   });
@@ -301,13 +322,14 @@ describe("no screen keeps an evening hour of its own", () => {
     expect(seen(`if (h >= EVENING_FROM_HOUR + 1) return "evening";`)).toBe(1);
     expect(seen("const LATE_START = EVENING_FROM_HOUR + 2;\nif (h >= LATE_START) x();")).toBe(1);
     expect(seen(`const sinceEvening = h - EVENING_FROM_HOUR;`)).toBe(1);
+    expect(seen(`if (h >= MIDDAY_FROM_HOUR + 1) return "midday";`)).toBe(1);
   });
 
   it("leaves every other number alone", () => {
     for (const line of [
       `if (h < 12) return "morning";`,
-      `if (h >= 7 && h < 11) return "morning";`,
-      `if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";`,
+      `if (h >= 7 && h < MIDDAY_FROM_HOUR) return "morning";`,
+      `if (h >= MIDDAY_FROM_HOUR && h < EVENING_FROM_HOUR) return "midday";`,
       `if (h >= EVENING_FROM_HOUR && h < NIGHT_FROM_HOUR) return "evening";`,
       `return hour >= EVENING_FROM_HOUR ? "evening" : "morning";`,
       "const tick = new Date();\nconst m = tick.getMinutes();\nif (m >= 20) x();",
@@ -331,7 +353,7 @@ describe("no screen keeps an evening hour of its own", () => {
     expect(lateHourComparisons(src, new Set(["NIGHT_FROM_HOUR"])).map((f) => f.text)).toEqual(["h >= 18"]);
   });
 
-  it("finds no late hour compared with the clock in a file that decides a day part", () => {
+  it("finds no hour of its own compared with the clock in a file that decides a day part", () => {
     const offenders: string[] = [];
     for (const file of DECIDES_A_DAY_PART) {
       const allowed = new Set(ALLOWED.filter((a) => a.file === file).map((a) => a.name));
@@ -339,9 +361,9 @@ describe("no screen keeps an evening hour of its own", () => {
     }
     expect(
       offenders,
-      "These lines compare the hour against a number of their own, or move the evening hour " +
-        "by an offset. Evening starts at EVENING_FROM_HOUR in lib/prayers/ruleForHour.ts on " +
-        "every screen: import it (or ruleIdForHour) and compare against that, as it stands. If " +
+      "These lines compare the hour against a number of their own, or move one of the clock's hours " +
+        "by an offset. The prayers turn at the hours lib/prayers/ruleForHour.ts names, on " +
+        "every screen: import ruleIdForHour (or the hour) and compare against that, as it stands. If " +
         "the number is truly another boundary, name " +
         "it, say why beside it, and add it to ALLOWED in this test:\n  " +
         offenders.join("\n  "),

@@ -1,6 +1,7 @@
 import "server-only";
 import lexicon from "./strongs-greek.json";
 import hebrewLexicon from "./strongs-hebrew.json";
+import plainLexicon from "./dodson-greek.json";
 
 /**
  * Strong's Greek lexicon, slimmed to lemma, transliteration, and a short
@@ -16,9 +17,13 @@ export type StrongsEntry = {
  t: string;
  /** Definition (concise). */
  d: string;
+ /** The plain meaning in a few words, Dodson's (the Greek alone, and not every word: lib/bible/plainMeaning.ts). */
+ p?: string;
 };
 
 const LEX = lexicon as unknown as Record<string, StrongsEntry>;
+/** Dodson's Greek-English Lexicon (public domain; scripts/bibles/dodson.mjs writes it), by the bare number. */
+const PLAIN = plainLexicon as unknown as Record<string, string>;
 
 /** Look up a Strong's entry by raw number ("25") or full key ("G25"). */
 export function strongs(idOrNum: string): StrongsEntry | null {
@@ -31,10 +36,14 @@ export function strongs(idOrNum: string): StrongsEntry | null {
  * The whole lexicon keyed by the bare number a token carries ("25", not
  * "G25"): the one file every chapter's Greek reads from
  * (app/bible-data/strongs.json), in place of a cut-down copy per chapter.
+ * Each word's plain meaning goes with it, so its card fetches nothing more for it.
  */
 export function strongsAll(): Record<string, StrongsEntry> {
   const out: Record<string, StrongsEntry> = {};
-  for (const [key, entry] of Object.entries(LEX)) out[key.startsWith("G") ? key.slice(1) : key] = entry;
+  for (const [key, entry] of Object.entries(LEX)) {
+    const n = key.startsWith("G") ? key.slice(1) : key;
+    out[n] = PLAIN[n] ? { ...entry, p: PLAIN[n] } : entry;
+  }
   return out;
 }
 

@@ -21,6 +21,9 @@
 //
 // A book is read once and kept while it is read (the last few books), so
 // turning a chapter does not read the phone again.
+//
+// Words mended on the website after a Bible was downloaded come to the phone
+// quietly, when the reader opens it (2.1; renewBible, under Renewing).
 
 import { countBibleDownloaded } from "@/lib/analytics/featureCount";
 import { useSyncExternalStore } from "react";
@@ -54,8 +57,8 @@ export type BibleManifest = {
   books: { book: string; chapters: number; bytes: number; hash: string }[];
 };
 
-/** A Bible on the phone. */
-export type SavedBible = { version: string; bytes: number; books: string[]; at: string };
+/** A Bible on the phone; `renewed` holds the books whose words came again since (renewBible), each with their hash. */
+export type SavedBible = { version: string; bytes: number; books: string[]; at: string; renewed?: Record<string, string> };
 
 /**
  * Why a download stopped, each said as it is (build 95 note 21: the sheet told
@@ -89,6 +92,11 @@ const EVENT = "purify:bibles";
 /** The folder in the app's own files where a Bible's books are kept. */
 export function bibleFolder(id: BibleId): string {
   return `bibles/${id}`;
+}
+
+/** A book's file on the phone: under its own name, or with the hash of its words where they came again (renewBible). */
+function fileOnPhone(id: BibleId, book: string, renewed: string | undefined): string {
+  return `${bibleFolder(id)}/${book}${renewed ? `.${renewed}` : ""}.json`;
 }
 
 /** Where on the phone: kept, never backed up, never cleared for space (see above). */
@@ -445,7 +453,8 @@ export function dismissBibleDownload(id: BibleId): void {
  */
 export async function removeBible(id: BibleId, plugin?: Plugin): Promise<void> {
   cancelBibleDownload(id);
-  await runs.get(id)?.catch(() => {});
+  renewals.get(id)?.stop.abort();
+  await Promise.all([runs.get(id)?.catch(() => {}), renewals.get(id)?.run]);
   const fs = plugin ?? (await import("@capacitor/filesystem"));
   try {
     await fs.Filesystem.rmdir({ path: bibleFolder(id), directory: home(fs), recursive: true });
@@ -461,6 +470,110 @@ export async function removeBible(id: BibleId, plugin?: Plugin): Promise<void> {
   for (const key of [...books.keys()]) if (key.startsWith(`${id}/`)) books.delete(key);
   if (readBibleChoice() === id) writeBibleChoice(null);
   setProgress(id, null);
+}
+
+// ---- Renewing -----------------------------------------------------------------
+//
+// A Bible on the phone keeps the words it was downloaded with. Once a word is mended on the website, its list
+// there has another version, and a reader who opens the Bible with a signal gets the books whose words
+// changed, those alone, one after another while the page stands. Nothing shows it: no bar, no notice, no line.
+//
+// The old words stay until the new are whole: a book is checked against the list, written beside the old one,
+// and only then named in the list on the phone. Stopped anywhere, by a lost signal or a closed app, every book
+// is there in the old words or the new, and the next opening goes on with the rest.
+
+/** The Bibles whose list was asked for since the app was opened: once is enough. */
+const askedAfter = new Set<BibleId>();
+const renewals = new Map<BibleId, { stop: AbortController; run: Promise<unknown> }>();
+
+/** Whether the phone is set to save data: then nothing is fetched that was not asked for. */
+function savesData(): boolean {
+  return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+}
+
+/**
+ * Bring a Bible on the phone to the website's words, where they were mended since. Null where there is nothing
+ * to ask: on the website, for a Bible that is not on the phone or is downloading, once it has been asked.
+ */
+export async function renewBible(
+  id: BibleId,
+  { fetcher = (u, i) => fetch(u, i), plugin, native = isNativeClient() }: { fetcher?: Fetch; plugin?: Plugin; native?: boolean } = {},
+): Promise<"same" | "renewed" | "stopped" | null> {
+  if (!native || !isSaved(id) || askedAfter.has(id) || runs.has(id) || savesData()) return null;
+  askedAfter.add(id);
+  const stop = new AbortController();
+  const run = renew(id, stop.signal, fetcher, plugin).catch(() => "stopped" as const);
+  renewals.set(id, { stop, run });
+  const end = await run;
+  renewals.delete(id);
+  // Not reached, or not to its end: asked again when the next chapter is opened.
+  if (end === "stopped") askedAfter.delete(id);
+  return end;
+}
+
+async function renew(id: BibleId, signal: AbortSignal, fetcher: Fetch, plugin?: Plugin): Promise<"same" | "renewed"> {
+  const get = async (url: string, cache: RequestCache) => {
+    const res = await fetcher(url, { signal, cache });
+    if (!res.ok) throw new Stopped("unavailable");
+    return res.text();
+  };
+  /** The Bible's listing with a change, kept: a phone that will not keep it goes on with the listing it has. */
+  const list = (change: Partial<SavedBible>) => {
+    const all = saved();
+    if (signal.aborted || !all[id]) throw new Stopped("cancelled");
+    all[id] = { ...all[id], ...change };
+    writeJson(SAVED_KEY, all);
+    if (JSON.stringify(saved()[id]) !== JSON.stringify(all[id])) throw new Stopped("space");
+  };
+
+  const manifest = readManifest(await get(manifestUrl(id, true), "no-cache"), id);
+  if (manifest.version === saved()[id]?.version) return "same";
+  const fs = plugin ?? (await import("@capacitor/filesystem"));
+  for (const entry of manifest.books) {
+    const renewed = saved()[id]?.renewed ?? {};
+    const old = fileOnPhone(id, entry.book, renewed[entry.book]);
+    if (renewed[entry.book] ? renewed[entry.book] === entry.hash : await holds(fs, old, id, entry)) continue;
+
+    const url = bookUrl(id, entry.book, true);
+    let text = await get(url, "default");
+    if (!checkBook(text, id, entry)) text = await get(url, "reload");
+    const file = checkBook(text, id, entry);
+    if (!file) throw new Stopped("unavailable");
+    await fs.Filesystem.writeFile({
+      path: fileOnPhone(id, entry.book, entry.hash),
+      data: text,
+      directory: home(fs),
+      encoding: fs.Encoding.UTF8,
+      recursive: true,
+    });
+    list({ renewed: { ...renewed, [entry.book]: entry.hash } });
+
+    // The page being read keeps its words, and the next one opened is drawn with the new, already here.
+    const key = `${id}/${entry.book}`;
+    const reading = books.get(key);
+    if (reading) {
+      const now = Promise.resolve(file);
+      brought.set(now, file);
+      books.set(key, now);
+      // A page that is reading the old file has it whole before it goes.
+      await reading;
+    }
+    await fs.Filesystem.deleteFile({ path: old, directory: home(fs) }).catch(() => {});
+  }
+  list({ version: manifest.version, bytes: manifest.bytes, books: manifest.books.map((b) => b.book) });
+  changed();
+  return "renewed";
+}
+
+/** Whether a book's file on the phone has the list's words. It says so as it begins (scripts/bibles/build.mjs), and no more of it is read. */
+async function holds(fs: Plugin, path: string, id: BibleId, entry: BibleManifest["books"][number]): Promise<boolean> {
+  const start = JSON.stringify({ bible: id, book: entry.book, hash: entry.hash }).slice(0, -1);
+  try {
+    const got = await fs.Filesystem.readFile({ path, directory: home(fs), encoding: fs.Encoding.UTF8, offset: 0, length: start.length });
+    return (typeof got.data === "string" ? got.data : await got.data.text()).startsWith(start);
+  } catch {
+    return false;
+  }
 }
 
 // ---- Reading ------------------------------------------------------------------
@@ -500,7 +613,8 @@ export function readBibleBook(
       if (native) {
         if (!savedBibles()[id]?.books.includes(book)) return null;
         const fs = plugin ?? (await import("@capacitor/filesystem"));
-        const got = await fs.Filesystem.readFile({ path: `${bibleFolder(id)}/${book}.json`, directory: home(fs), encoding: fs.Encoding.UTF8 });
+        const path = fileOnPhone(id, book, savedBibles()[id]?.renewed?.[book]);
+        const got = await fs.Filesystem.readFile({ path, directory: home(fs), encoding: fs.Encoding.UTF8 });
         text = typeof got.data === "string" ? got.data : await got.data.text();
       } else {
         const res = await fetcher(bookUrl(id, book, false));
@@ -528,6 +642,8 @@ export function resetBibleStoreForTests(): void {
   books.clear();
   downloads.clear();
   runs.clear();
+  renewals.clear();
+  askedAfter.clear();
   snapshot = null;
   savedRaw = null;
 }

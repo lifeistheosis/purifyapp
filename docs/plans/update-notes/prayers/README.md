@@ -76,6 +76,7 @@ January's nine fasts (`docs/plans/v2.1/theophany-fast/`) go first, by their date
 | The About page | "not a company" | **Ready:** `about-company.patch`, below |
 | The calendar | Great Saturday says wine and oil; no book read for Lent's sheet allows oil | Row 9 of Lent's sheet |
 | Today, Prayers and the widgets | At 12:30, at 22:30 and at 5:30 they offer different prayers | **Ready:** `one-clock.patch` (`clock.md`) |
+| "On this day", on Today and on `/prayers/today` | "Commemorated today" stands under the excommunications (July 16, 1054), the sack of Constantinople (April 12, 1204) and its fall (May 29, 1453). None of the three is a feast of the Church. In Greek the line even says "is celebrated today" ("εορτάζεται σήμερα"), and in Bulgarian "is honoured" | On my list, below, before April 12 |
 
 The smaller ones stand at the foot of each paper.
 
@@ -140,4 +141,5 @@ Resting. Nothing is begun. In this order, when the Overseer writes:
 1. Prayers drawn on the one design, once it is built (N25).
 2. **The prayers in Spanish, Portuguese and Italian, for 2.1:** his word of January 1, in the Overseer's message. After the one design. None goes live before one native reader has read it, and Ven looks for one reader for each language.
 3. Lent's Sundays named by their saints, by January 31.
-4. N15, the chants, and N49, the music player, after Prayers.
+4. **The line under an event that is no feast, before April 12, 2027,** the first day on which a reader meets it (Suggestions' find of January 1; `study.commemoratedToday`, in `components/today/HistoryDayBand.tsx` and `components/history/OnThisDayHistory.tsx`). I propose the date alone for the three, for good: "On this day" stands over it already, and no language needs a new word. Until then the Overseer's word is the same, and Suggestions' new Today does it. How: the event says for itself whether the Church keeps its day; the Julian date says only when it falls (`lib/history/events.ts`, `calendar.basis`). "Commemorated today" stays for May 11, the City's dedication, and September 24, the mission to Alaska, once each is found in a Church's own calendar.
+5. N15, the chants, and N49, the music player, after Prayers.

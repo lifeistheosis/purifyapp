@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { askWho } from "@/lib/supabase/askWho";
 import { getRuleMeta } from "@/lib/prayers/rules";
-import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { greetingPartAt, ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { todayRuleCard } from "@/lib/prayers/myRule";
 import { readPrayedDates } from "@/lib/prayers/storage";
 import { useHour } from "@/lib/prayers/useHour";
@@ -38,23 +38,30 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 const NBSP = "\u00A0";
 
-const MORNING = {
-  id: "morning",
-  href: "/prayers/morning",
-  titleKey: "prayers.rule.morning.title",
-  labelKey: "prayers.today.morningRuleLabel",
-} as const;
+const RULE: Readonly<Record<HourRuleId, { id: HourRuleId; href: string; titleKey: string; labelKey: string }>> = {
+  morning: {
+    id: "morning",
+    href: "/prayers/morning",
+    titleKey: "prayers.rule.morning.title",
+    labelKey: "prayers.today.morningRuleLabel",
+  },
+  midday: {
+    id: "midday",
+    href: "/prayers/midday",
+    titleKey: "prayers.rule.midday.title",
+    labelKey: "prayers.today.middayRuleLabel",
+  },
+  evening: {
+    id: "evening",
+    href: "/prayers/evening",
+    titleKey: "prayers.rule.evening.title",
+    labelKey: "prayers.today.eveningRuleLabel",
+  },
+};
 
-const EVENING = {
-  id: "evening",
-  href: "/prayers/evening",
-  titleKey: "prayers.rule.evening.title",
-  labelKey: "prayers.today.eveningRuleLabel",
-} as const;
-
-/** The rule and the greeting turn together: both are read from lib/prayers/ruleForHour.ts. */
+/** The rule by the one clock, which the greeting reads too: lib/prayers/ruleForHour.ts. */
 function ruleForHour(h: number) {
-  return ruleIdForHour(h) === "evening" ? EVENING : MORNING;
+  return RULE[ruleIdForHour(h)];
 }
 
 const GREETING = { morning: "today.greetingMorning", afternoon: "today.greetingAfternoon", evening: "today.greetingEvening" } as const;
