@@ -1,0 +1,3232 @@
+diff --git a/android/app/src/main/java/net/purifyapp/purify/widget/PrayNowWidgetProvider.java b/android/app/src/main/java/net/purifyapp/purify/widget/PrayNowWidgetProvider.java
+index 68139fa24..feb98dd00 100644
+--- a/android/app/src/main/java/net/purifyapp/purify/widget/PrayNowWidgetProvider.java
++++ b/android/app/src/main/java/net/purifyapp/purify/widget/PrayNowWidgetProvider.java
+@@ -8,16 +8,21 @@ import net.purifyapp.purify.R;
+ import org.json.JSONObject;
+ 
+ /**
+- * The Pray now family (docs/WIDGETS.md, the mock's section 4): the morning
+- * rule until 17:00 and the evening rule after, the same boundary the Today
+- * card uses. The Mosaic picture of the hour (a rising light in the morning, a
+- * moon over deep blue from 17:00), the hour and the minutes in small
+- * capitals, the rule's name, and a round paper button with an arrow. A tap
+- * opens the rule, ready to begin.
++ * The Pray now family (docs/WIDGETS.md, the mock's section 4): the prayer of
++ * the hour, by the one clock every screen of the app keeps (WidgetClock): the
++ * morning prayers from 4:00, the midday prayers from 11:00, the evening
++ * prayers from 17:00 until 4:00. The Mosaic picture of the hour (a rising
++ * light by day, a moon over deep blue from 17:00), the hour and the minutes in
++ * small capitals, the prayer's name, and a round paper button with an arrow. A
++ * tap opens the prayer, ready to begin.
+  *
+- * <p>Once that rule is prayed today (the app hands over the day each rule was
+- * last finished, `prayed`) the card goes quiet: the picture dimmed, "Prayed
+- * today", when the next rule is, and a check instead of the arrow.
++ * <p>Once that prayer is said today (the app hands over the day each was last
++ * finished, `prayed`) the card goes quiet: the picture dimmed, "Prayed today",
++ * when the next one is, and a check instead of the arrow.
++ *
++ * <p>A reader with a rule of their own sees that, under the same three names:
++ * the app hands over its words, its minutes and its marks (lib/widget/labels.ts,
++ * lib/widget/state.ts), and opens it from the same tap (lib/widget/open.ts).
+  */
+ public class PrayNowWidgetProvider extends PurifyWidgetProvider {
+ 
+@@ -27,35 +32,45 @@ public class PrayNowWidgetProvider extends PurifyWidgetProvider {
+     }
+ 
+     @Override
+-    protected boolean changesAtEvening() {
+-        return true;
++    protected int[] turnsAt() {
++        return new int[] {WidgetClock.MORNING_HOUR, WidgetClock.MIDDAY_HOUR, WidgetClock.EVENING_HOUR};
+     }
+ 
+     @Override
+     protected RemoteViews draw(Context context, int id, String variant, boolean wide) {
+-        boolean evening = WidgetClock.isEvening();
++        String prayer = prayer(context);
++        String hour;
++        String minutes;
++        String name;
++        String next;
++        switch (prayer) {
++            case "midday":
++                hour = WidgetData.label(context, "midday", "Midday");
++                minutes = WidgetData.label(context, "middayMinutes", "");
++                name = WidgetData.label(context, "middayPrayers", "Midday prayers");
++                next = WidgetData.label(context, "afterMidday", "Evening prayers at 5 pm");
++                break;
++            case "evening":
++                hour = WidgetData.label(context, "evening", "Evening");
++                minutes = WidgetData.label(context, "eveningMinutes", "");
++                name = WidgetData.label(context, "eveningPrayers", "Evening prayers");
++                next = WidgetData.label(context, "afterEvening", "Morning prayers tomorrow");
++                break;
++            default:
++                hour = WidgetData.label(context, "morning", "Morning");
++                minutes = WidgetData.label(context, "morningMinutes", "");
++                name = WidgetData.label(context, "morningPrayers", "Morning prayers");
++                next = WidgetData.label(context, "afterMorning", "Midday prayers at 11 am");
++        }
+         JSONObject prayed = WidgetData.handed(context, "prayed");
+-        String prayedOn = evening ? WidgetData.text(prayed, "evening") : WidgetData.text(prayed, "morning");
++        String prayedOn = WidgetData.text(prayed, prayer);
+         boolean quiet = !prayedOn.isEmpty() && prayedOn.equals(WidgetClock.today());
+ 
+-        String hour = evening
+-                ? WidgetData.label(context, "evening", "Evening")
+-                : WidgetData.label(context, "morning", "Morning");
+-        String minutes = evening
+-                ? WidgetData.label(context, "eveningMinutes", "8 min")
+-                : WidgetData.label(context, "morningMinutes", "8 min");
+-        String rule = evening
+-                ? WidgetData.label(context, "eveningPrayers", "Evening prayers")
+-                : WidgetData.label(context, "morningPrayers", "Morning prayers");
+-        String next = evening
+-                ? WidgetData.label(context, "afterEvening", "Morning prayers tomorrow")
+-                : WidgetData.label(context, "afterMorning", "Evening prayers at 5 pm");
+-
+         RemoteViews views = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_pray : R.layout.widget_pray_small);
+-        views.setImageViewResource(R.id.pray_art, picture(evening, quiet, wide));
+-        views.setTextViewText(R.id.pray_title, quiet ? WidgetData.label(context, "prayedToday", "Prayed today") : rule);
++        views.setImageViewResource(R.id.pray_art, picture("evening".equals(prayer), quiet, wide));
++        views.setTextViewText(R.id.pray_title, quiet ? WidgetData.label(context, "prayedToday", "Prayed today") : name);
+         if (wide) {
+-            views.setTextViewText(R.id.pray_tag, quiet ? hour : hour + " · " + minutes);
++            views.setTextViewText(R.id.pray_tag, quiet || minutes.isEmpty() ? hour : hour + " · " + minutes);
+             WidgetFaces.line(views, R.id.pray_after, quiet ? next : "");
+         } else {
+             views.setTextViewText(R.id.pray_tag, hour);
+@@ -64,11 +79,24 @@ public class PrayNowWidgetProvider extends PurifyWidgetProvider {
+         views.setInt(R.id.pray_button, "setBackgroundResource", quiet ? R.drawable.widget_play_done : R.drawable.widget_play);
+         views.setImageViewResource(R.id.pray_button, quiet ? R.drawable.widget_check : R.drawable.widget_arrow);
+ 
+-        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, evening ? "pray/evening" : "pray/morning"));
++        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, "pray/" + prayer));
+         return views;
+     }
+ 
+-    /** The hour's picture, square or wide, and its dimmed copy once the rule is prayed (baked, not filtered here). */
++    /**
++     * The prayer this hour calls for. What an app from before the midday prayers handed over has no word for them, and
++     * stays on the phone after an update until the app is opened once: until then the morning stands until the evening, as
++     * it did, and the card keeps the reader's language.
++     */
++    private static String prayer(Context context) {
++        String prayer = WidgetClock.prayer();
++        boolean before = "midday".equals(prayer)
++                && !WidgetData.label(context, "morningPrayers", "").isEmpty()
++                && WidgetData.label(context, "middayPrayers", "").isEmpty();
++        return before ? "morning" : prayer;
++    }
++
++    /** The hour's picture, square or wide, and its dimmed copy once the prayer is said (baked, not filtered here). */
+     private static int picture(boolean evening, boolean quiet, boolean wide) {
+         if (evening) {
+             if (quiet) return wide ? R.drawable.mosaic_dusk_quiet_wide : R.drawable.mosaic_dusk_quiet_square;
+diff --git a/android/app/src/main/java/net/purifyapp/purify/widget/PurifyWidgetProvider.java b/android/app/src/main/java/net/purifyapp/purify/widget/PurifyWidgetProvider.java
+index 21c930187..0cb2fae27 100644
+--- a/android/app/src/main/java/net/purifyapp/purify/widget/PurifyWidgetProvider.java
++++ b/android/app/src/main/java/net/purifyapp/purify/widget/PurifyWidgetProvider.java
+@@ -51,15 +51,15 @@ public abstract class PurifyWidgetProvider extends AppWidgetProvider {
+     /** One look at one size. May throw; the reader then sees a plain line, never a blank card. */
+     protected abstract RemoteViews draw(Context context, int appWidgetId, String variant, boolean wide) throws Exception;
+ 
+-    /** Pray now turns over at 17:00 as well as at midnight. */
+-    protected boolean changesAtEvening() {
+-        return false;
++    /** The hours this family's look changes at besides midnight, none for most. */
++    protected int[] turnsAt() {
++        return new int[0];
+     }
+ 
+     @Override
+     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+         for (int id : ids) manager.updateAppWidget(id, views(context, manager, id));
+-        WidgetClock.scheduleNext(context, getClass(), changesAtEvening());
++        WidgetClock.scheduleNext(context, getClass(), turnsAt());
+     }
+ 
+     @Override
+diff --git a/android/app/src/main/java/net/purifyapp/purify/widget/VerseWidgetProvider.java b/android/app/src/main/java/net/purifyapp/purify/widget/VerseWidgetProvider.java
+index 2f4b9d317..337d78acb 100644
+--- a/android/app/src/main/java/net/purifyapp/purify/widget/VerseWidgetProvider.java
++++ b/android/app/src/main/java/net/purifyapp/purify/widget/VerseWidgetProvider.java
+@@ -32,8 +32,8 @@ public class VerseWidgetProvider extends PurifyWidgetProvider {
+ 
+     /** On Mosaic art the picture is the hour's, so the family turns over at 17:00 as well as at midnight. */
+     @Override
+-    protected boolean changesAtEvening() {
+-        return true;
++    protected int[] turnsAt() {
++        return new int[] {WidgetClock.EVENING_HOUR};
+     }
+ 
+     @Override
+diff --git a/android/app/src/main/java/net/purifyapp/purify/widget/WidgetClock.java b/android/app/src/main/java/net/purifyapp/purify/widget/WidgetClock.java
+index 0a1b59df7..c16668ec7 100644
+--- a/android/app/src/main/java/net/purifyapp/purify/widget/WidgetClock.java
++++ b/android/app/src/main/java/net/purifyapp/purify/widget/WidgetClock.java
+@@ -23,14 +23,21 @@ import java.util.Locale;
+  * <p>updatePeriodMillis is 0 in every widget's info file. The system clamps
+  * that setting to 30 minutes at best and wakes the app to honour it, which is
+  * waste for content that changes once a day. Each widget kind sets one
+- * inexact alarm instead: the next local midnight, or for Pray now the next of
+- * midnight and 17:00, when the morning rule gives way to the evening one.
++ * inexact alarm instead: the next local midnight, or the next hour its look
++ * changes at, when it names any (Pray now the three hours the prayer turns
++ * at, the Verse the hour its picture does).
+  */
+ public final class WidgetClock {
+ 
+     static final String ACTION_TICK = "net.purifyapp.purify.WIDGET_MIDNIGHT";
+ 
+-    /** The hour the evening rule begins, the same boundary the Today card uses. */
++    /**
++     * The one clock for the day's prayers, lib/prayers/ruleForHour.ts said again for a launcher that has no web page to
++     * ask: the morning prayers from 4:00, the midday prayers from 11:00, the evening prayers from 17:00 until 4:00.
++     * lib/prayers/__tests__/oneClock.test.ts holds the two to each other.
++     */
++    static final int MORNING_HOUR = 4;
++    static final int MIDDAY_HOUR = 11;
+     static final int EVENING_HOUR = 17;
+ 
+     private WidgetClock() {}
+@@ -53,6 +60,18 @@ public final class WidgetClock {
+         return key(c);
+     }
+ 
++    /** The prayer an hour calls for, by its name in what the app hands over. */
++    static String prayerAt(int hour) {
++        if (hour >= EVENING_HOUR || hour < MORNING_HOUR) return "evening";
++        return hour < MIDDAY_HOUR ? "morning" : "midday";
++    }
++
++    /** The prayer this hour calls for. */
++    static String prayer() {
++        return prayerAt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
++    }
++
++    /** Whether the day's verse wears its evening picture: until midnight, when the next day's verse comes. */
+     static boolean isEvening() {
+         return Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= EVENING_HOUR;
+     }
+@@ -65,28 +84,33 @@ public final class WidgetClock {
+                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+     }
+ 
+-    /** One alarm for the next change: midnight, or 17:00 first when it is nearer and asked for. */
+-    static void scheduleNext(Context context, Class<?> provider, boolean atEvening) {
+-        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+-        if (alarms == null) return;
+-
+-        Calendar next = Calendar.getInstance();
++    /** The next change after `now`: midnight, or the first of `hours` still to come today. */
++    static Calendar nextTurn(Calendar now, int... hours) {
++        Calendar next = at(now, 0);
+         next.add(Calendar.DAY_OF_MONTH, 1);
+-        next.set(Calendar.HOUR_OF_DAY, 0);
+-        next.set(Calendar.MINUTE, 0);
+-        next.set(Calendar.SECOND, 5);
+-        next.set(Calendar.MILLISECOND, 0);
+-
+-        if (atEvening) {
+-            Calendar evening = Calendar.getInstance();
+-            evening.set(Calendar.HOUR_OF_DAY, EVENING_HOUR);
+-            evening.set(Calendar.MINUTE, 0);
+-            evening.set(Calendar.SECOND, 5);
+-            evening.set(Calendar.MILLISECOND, 0);
+-            if (evening.getTimeInMillis() > System.currentTimeMillis()) next = evening;
++        for (int hour : hours) {
++            Calendar turn = at(now, hour);
++            if (turn.after(now) && turn.before(next)) next = turn;
+         }
++        return next;
++    }
++
++    /** That hour on that day, a few seconds in, so the clock has turned when the widget reads it. */
++    private static Calendar at(Calendar day, int hour) {
++        Calendar c = (Calendar) day.clone();
++        c.set(Calendar.HOUR_OF_DAY, hour);
++        c.set(Calendar.MINUTE, 0);
++        c.set(Calendar.SECOND, 5);
++        c.set(Calendar.MILLISECOND, 0);
++        return c;
++    }
++
++    /** One alarm for the next change: midnight, or the nearest of the hours this family turns at. */
++    static void scheduleNext(Context context, Class<?> provider, int... hours) {
++        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
++        if (alarms == null) return;
+ 
+-        long delay = next.getTimeInMillis() - System.currentTimeMillis();
++        long delay = nextTurn(Calendar.getInstance(), hours).getTimeInMillis() - System.currentTimeMillis();
+         // setExact needs a permission on Android 12+ that this app does not
+         // hold and does not need: a saint's name arriving a few minutes late
+         // is not worth asking a reader for an exact-alarm grant. set() is
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+index 35d523214..f5b299229 100644
+--- a/android/app/src/main/res/values/strings.xml
++++ b/android/app/src/main/res/values/strings.xml
+@@ -28,7 +28,7 @@
+     <string name="widget_verse_label">Verse of the Day</string>
+     <string name="widget_verse_description">The day\'s verse, plain or on Mosaic art</string>
+     <string name="widget_pray_label">Pray now</string>
+-    <string name="widget_pray_description">Morning prayers until 5 pm, evening prayers after, one tap to begin</string>
++    <string name="widget_pray_description">The prayers of the hour, morning, midday and evening, one tap to begin</string>
+     <string name="widget_streak_label">Streak</string>
+     <string name="widget_streak_description">Your streak and the week, as a number or a ring</string>
+     <string name="widget_countdown_label">Countdown</string>
+diff --git a/android/app/src/main/res/xml/pray_widget_info.xml b/android/app/src/main/res/xml/pray_widget_info.xml
+index 270406006..caa095a95 100644
+--- a/android/app/src/main/res/xml/pray_widget_info.xml
++++ b/android/app/src/main/res/xml/pray_widget_info.xml
+@@ -1,9 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!--
+   The Pray now family's declaration (docs/WIDGETS.md): one look, the
+-  morning rule until 17:00 and the evening rule after, so nothing to
+-  configure. Four cells wide by default, as the mock's Android widget; two
+-  cells and up.
++  prayer of the hour (the morning's, the midday's or the evening's), so
++  nothing to configure. Four cells wide by default, as the mock's Android
++  widget; two cells and up.
+ 
+   updatePeriodMillis is 0 on purpose, as for every Purify widget: the
+   provider sets its own alarm for the next change
+diff --git a/components/mobile/PrayersMobile.tsx b/components/mobile/PrayersMobile.tsx
+index 9e0ccd7d2..40c6c64db 100644
+--- a/components/mobile/PrayersMobile.tsx
++++ b/components/mobile/PrayersMobile.tsx
+@@ -4,7 +4,7 @@ import Link from "next/link";
+ import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
+ import { currentHourSlug } from "@/lib/prayers/hourNow";
+ import { tallTileCrop, tileCrop } from "@/lib/prayers/iconCrops";
+-import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { halfOf, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { serviceArt } from "@/lib/prayers/serviceArt";
+ import { useMounted } from "@/lib/useMounted";
+ import { MobileShell } from "./MobileShell";
+@@ -78,7 +78,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+   // is lit and the Hours wear no icon yet.
+   const mounted = useMounted();
+   const hour = mounted ? new Date().getHours() : null;
+-  const hourPart = hour === null ? "morning" : ruleIdForHour(hour);
++  const hourPart = hour === null ? "morning" : halfOf(ruleIdForHour(hour));
+   const hourNow = hour === null ? null : currentHourSlug(hour);
+   const hourArt = hourNow ? serviceArt(hourNow) : null;
+ 
+diff --git a/components/native/NativeBridge.tsx b/components/native/NativeBridge.tsx
+index 10736c31d..a9901f28a 100644
+--- a/components/native/NativeBridge.tsx
++++ b/components/native/NativeBridge.tsx
+@@ -38,6 +38,7 @@ import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
+ import { ENTRY_KEY, FRONT_DOOR_MARK, entryAction } from "@/lib/nav/entry";
+ import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
+ import { isNativeClient, nativePlatform } from "@/lib/platform/native";
++import { reminderDoor } from "@/lib/prayers/prayerDoor";
+ import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative } from "@/lib/push/native";
+ import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
+ import { createClient } from "@/lib/supabase/client";
+@@ -113,7 +114,9 @@ export function NativeBridge() {
+   useEffect(() => {
+     if (!isNativeClient()) return;
+     let frame = 0;
+-    setPushOpener((url) => {
++    setPushOpener((address) => {
++      // A prayer reminder opens the prayer it names, the reader's own rule where they have that half.
++      const url = reminderDoor(address);
+       const to = new URL(url, window.location.origin);
+       const sameScreen = onlyTheHashChanges(window.location, to);
+       router.push(url);
+diff --git a/components/native/WidgetBridgeSync.tsx b/components/native/WidgetBridgeSync.tsx
+index 48960068f..5df8b57e9 100644
+--- a/components/native/WidgetBridgeSync.tsx
++++ b/components/native/WidgetBridgeSync.tsx
+@@ -15,7 +15,8 @@
+ //     The first seconds belong to drawing Today and lifting the logo screen,
+ //     and nothing here is something a reader is waiting for (PackBridge
+ //     waits for the same reason);
+-//   - when the streak store changes, a prayer is finished, the calendar
++//   - when the streak store changes, a prayer is finished, the reader's own
++//     rule (which Pray now names before the day's prayers), the calendar
+ //     setting or the language changes, a verse is saved or taken off the
+ //     bookmarks, or Remember the verse is answered (lib/remember/schedule.ts,
+ //     REMEMBER_EVENT);
+@@ -46,7 +47,9 @@ import { CALENDAR_STYLE_EVENT, readCalendarStyleDefault } from "@/lib/calendar/s
+ import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
+ import { savedPacks, subscribePacks } from "@/lib/packs/store";
+ import { useIsNative } from "@/lib/platform/native";
++import { MY_RULE_EVENT } from "@/lib/prayers/myRule";
+ import { PRAYER_EVENT, readPrayedDates } from "@/lib/prayers/storage";
++import { readMyRule } from "@/lib/prayers/useMyRule";
+ import { PATRON_EVENT, type PatronChange } from "@/lib/profile/patronEvent";
+ import { REMEMBER_EVENT, rememberStore, savedVersesOf } from "@/lib/remember/schedule";
+ import { todayKey } from "@/lib/rhythm/dayKey";
+@@ -162,10 +165,12 @@ function WidgetSync() {
+           t: words.t,
+         });
+         const facts = state.patronFacts(patron?.answer ?? { kind: "unknown" }, today, style);
++        const rule = readMyRule();
+         const labels = widgetLabels({
+           ...words,
+           streak: view.ready ? view.current : null,
+           nameDayIn: facts?.daysToNameDay ?? null,
++          rule,
+         });
+         await pushWidgetState(
+           state.widgetEntries({
+@@ -174,10 +179,7 @@ function WidgetSync() {
+             pascha: paschaReckoningFor(readCourseOrder(), style),
+             labels,
+             streak: view,
+-            prayed: {
+-              morning: readPrayedDates(state.PRAYED_RULES.morning),
+-              evening: readPrayedDates(state.PRAYED_RULES.evening),
+-            },
++            prayed: state.prayedDates(rule, readPrayedDates),
+             patron: facts,
+             // The next update from the content packs when they carry one, so a
+             // date set or moved on the website reaches the widgets without a
+@@ -226,6 +228,7 @@ function WidgetSync() {
+       });
+     }, SETTLE_MS);
+     window.addEventListener(PRAYER_EVENT, onChange);
++    window.addEventListener(MY_RULE_EVENT, onChange);
+     window.addEventListener(CALENDAR_STYLE_EVENT, onChange);
+     window.addEventListener(CHURCH_EVENT, onChange);
+     window.addEventListener(REMEMBER_EVENT, onChange);
+@@ -239,6 +242,7 @@ function WidgetSync() {
+       window.clearTimeout(start);
+       window.clearTimeout(timer);
+       window.removeEventListener(PRAYER_EVENT, onChange);
++      window.removeEventListener(MY_RULE_EVENT, onChange);
+       window.removeEventListener(CALENDAR_STYLE_EVENT, onChange);
+       window.removeEventListener(CHURCH_EVENT, onChange);
+       window.removeEventListener(REMEMBER_EVENT, onChange);
+diff --git a/components/prayers/PrayNow.tsx b/components/prayers/PrayNow.tsx
+index e1dbe7cf2..d58c59714 100644
+--- a/components/prayers/PrayNow.tsx
++++ b/components/prayers/PrayNow.tsx
+@@ -28,7 +28,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
+ import { getRuleMeta } from "@/lib/prayers/rules";
+ import { isFastDay, seasonFor } from "@/lib/prayers/season";
+ import { useRecentPrayers } from "@/lib/prayers/storage";
+-import { suggestRules, timeOfDayAt } from "@/lib/prayers/suggest";
++import { suggestRules } from "@/lib/prayers/suggest";
+ import { useMounted } from "@/lib/useMounted";
+ 
+ type Card = { id: string; href: string; title: string; description?: string; minutes?: number; resume: boolean };
+@@ -96,7 +96,7 @@ export function PrayNow({
+     });
+   }
+   for (const r of suggestRules({
+-    tod: timeOfDayAt(new Date()),
++    now: new Date(),
+     season: seasonFor(today, reckoning),
+     isFast: fastApplies && isFastDay(today, style, reckoning),
+     max: hourOnly ? 1 : SLOTS - cards.length,
+diff --git a/components/prayers/PrayersDesktop.tsx b/components/prayers/PrayersDesktop.tsx
+index a2a1377c5..a3c9ae3fc 100644
+--- a/components/prayers/PrayersDesktop.tsx
++++ b/components/prayers/PrayersDesktop.tsx
+@@ -5,7 +5,7 @@ import Link from "next/link";
+ import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
+ import { currentHourSlug } from "@/lib/prayers/hourNow";
+ import { tileCrop } from "@/lib/prayers/iconCrops";
+-import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { halfOf, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { serviceArt } from "@/lib/prayers/serviceArt";
+ import { useMounted } from "@/lib/useMounted";
+ import type { ShelfCover } from "@/lib/chants/shelf";
+@@ -63,7 +63,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
+   // The reader's own hour, resolved on the device, as on the phone.
+   const mounted = useMounted();
+   const hour = mounted ? new Date().getHours() : null;
+-  const hourPart = hour === null ? "morning" : ruleIdForHour(hour);
++  const hourPart = hour === null ? "morning" : halfOf(ruleIdForHour(hour));
+   const hourNow = hour === null ? null : currentHourSlug(hour);
+   const hourArt = hourNow ? serviceArt(hourNow) : null;
+ 
+diff --git a/components/prayers/TodayHourRule.tsx b/components/prayers/TodayHourRule.tsx
+index eda8bea73..2465a8cf8 100644
+--- a/components/prayers/TodayHourRule.tsx
++++ b/components/prayers/TodayHourRule.tsx
+@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
+ 
+ import { createClient } from "@/lib/supabase/client";
+ import { getRuleMeta } from "@/lib/prayers/rules";
+-import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { greetingPartAt, ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { todayRuleCard } from "@/lib/prayers/myRule";
+ import { readPrayedDates } from "@/lib/prayers/storage";
+ import { useHour } from "@/lib/prayers/useHour";
+@@ -38,23 +38,30 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ 
+ const NBSP = "\u00A0";
+ 
+-const MORNING = {
+-  id: "morning",
+-  href: "/prayers/morning",
+-  titleKey: "prayers.rule.morning.title",
+-  labelKey: "prayers.today.morningRuleLabel",
+-} as const;
+-
+-const EVENING = {
+-  id: "evening",
+-  href: "/prayers/evening",
+-  titleKey: "prayers.rule.evening.title",
+-  labelKey: "prayers.today.eveningRuleLabel",
+-} as const;
+-
+-/** The rule and the greeting turn together: both are read from lib/prayers/ruleForHour.ts. */
++const RULE: Readonly<Record<HourRuleId, { id: HourRuleId; href: string; titleKey: string; labelKey: string }>> = {
++  morning: {
++    id: "morning",
++    href: "/prayers/morning",
++    titleKey: "prayers.rule.morning.title",
++    labelKey: "prayers.today.morningRuleLabel",
++  },
++  midday: {
++    id: "midday",
++    href: "/prayers/midday",
++    titleKey: "prayers.rule.midday.title",
++    labelKey: "prayers.today.middayRuleLabel",
++  },
++  evening: {
++    id: "evening",
++    href: "/prayers/evening",
++    titleKey: "prayers.rule.evening.title",
++    labelKey: "prayers.today.eveningRuleLabel",
++  },
++};
++
++/** The rule by the one clock, which the greeting reads too: lib/prayers/ruleForHour.ts. */
+ function ruleForHour(h: number) {
+-  return ruleIdForHour(h) === "evening" ? EVENING : MORNING;
++  return RULE[ruleIdForHour(h)];
+ }
+ 
+ const GREETING = { morning: "today.greetingMorning", afternoon: "today.greetingAfternoon", evening: "today.greetingEvening" } as const;
+diff --git a/components/streak/StreakSheet.tsx b/components/streak/StreakSheet.tsx
+index 7bcc48a4d..12cf2fdfb 100644
+--- a/components/streak/StreakSheet.tsx
++++ b/components/streak/StreakSheet.tsx
+@@ -8,6 +8,7 @@ import { Check } from "@/components/ui/icons/Check";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { readLastRead } from "@/lib/bible/lastRead";
+ import { cn } from "@/lib/cn";
++import { prayerDoor } from "@/lib/prayers/prayerDoor";
+ import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { TIER_NAME, tierLadder, tierLevel, type LadderStep } from "@/lib/streak/tiers";
+ import { useStreak, type StreakView } from "@/lib/streak/useStreak";
+@@ -15,16 +16,17 @@ import { FlameStage, StreakFlame } from "./StreakFlame";
+ import { WeekStrip } from "./WeekStrip";
+ 
+ /**
+- * Where "Pray" and "Read" go: the rule of the hour, and the chapter left open.
++ * Where "Pray" and "Read" go: the prayer of the hour, and the chapter left open.
+  *
+- * The rule of the hour is the one Today's Pray now card names. This split at
+- * noon on its own, so an afternoon reader was offered the Morning Rule on
+- * Today and sent to the Evening Rule from here.
++ * The prayer of the hour is the one Begin on Today opens, the reader's own
++ * rule before the day's (lib/prayers/prayerDoor.ts). This split at noon on its
++ * own, so an afternoon reader was offered the Morning Rule on Today and sent
++ * to the Evening Rule from here.
+  */
+ export function keepDayLinks(): { pray: string; read: string } {
+   const last = typeof window === "undefined" ? null : readLastRead();
+   return {
+-    pray: ruleIdForHour(new Date().getHours()) === "evening" ? "/prayers/evening" : "/prayers/morning",
++    pray: prayerDoor(ruleIdForHour(new Date().getHours())),
+     read: last ? `/bible/${last.book}/${last.chapter}` : "/bible",
+   };
+ }
+diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
+index 333ab1f9c..ef84a914d 100644
+--- a/components/today/FirstScreen.tsx
++++ b/components/today/FirstScreen.tsx
+@@ -30,6 +30,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { getLocale } from "@/lib/i18n/locales";
+ import { useSpace } from "@/lib/onboarding/useSpace";
+ import { isNativeClient } from "@/lib/platform/native";
++import { hourPrayer } from "@/lib/prayers/hourPrayer";
+ import { todayRuleCard } from "@/lib/prayers/myRule";
+ import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { useHour } from "@/lib/prayers/useHour";
+@@ -38,7 +39,7 @@ import { useNameDayToday } from "@/lib/profile/useNameDayToday";
+ import { dayWalk, goToReading, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
+ import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
+ import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+-import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { paschaCount } from "@/lib/today/greeting";
+ import { COVER_FACES, iconPoint, saintPicture } from "@/lib/today/saintFaces";
+ import { useFirstName } from "@/lib/today/useFirstName";
+ import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
+diff --git a/docs/WIDGETS.md b/docs/WIDGETS.md
+index 9c0de1cc3..459d0f565 100644
+--- a/docs/WIDGETS.md
++++ b/docs/WIDGETS.md
+@@ -19,7 +19,7 @@ when it is placed (Android: a small configure screen; iPhone: Edit Widget).
+ |---|---|---|
+ | Verse | Minimal (default), On Mosaic art | The verse in the Bible |
+ | Today | Saint and fast (default), The week, Rotating | The Calendar |
+-| Pray now | one: morning until 17:00, evening after | The rule, ready to begin |
++| Pray now | one: the prayer of the hour, by the app's one clock (lib/prayers/ruleForHour.ts): morning from 4:00, midday from 11:00, evening from 17:00 until 4:00 | The prayer, ready to begin |
+ | Streak | Number (default), Ring | Today |
+ | Countdown | Next fast (default), Next feast, Next Purify update | The Calendar (the update: What's New) |
+ | My saint | one: the reader's patron saint | That saint's page |
+@@ -116,7 +116,7 @@ changed since the last call.
+ | `calendarStyle` | `"new"` or `"old"` | the reader's calendar setting changes, and on every open |
+ | `labels` | JSON object of label strings (below), in the app's language | the language changes, and on every open |
+ | `streak` | JSON `{ count, keptToday, week: boolean[7], on: "YYYY-MM-DD" }` | the streak changes, and on every open |
+-| `prayed` | JSON `{ morning: "YYYY-MM-DD" or null, evening: "YYYY-MM-DD" or null }` | a morning or evening rule is finished |
++| `prayed` | JSON `{ morning, midday, evening }`, each `"YYYY-MM-DD"` or null: the day what stands at those hours was last said, the day's prayer or the reader's own rule in its place | a prayer is finished, or the reader's own rule changes |
+ | `patron` | JSON `{ slug, name, nameDay: "YYYY-MM-DD", nameDayAfter: "YYYY-MM-DD", icon: "public/..." or null }` or absent | the reader's patron saint is saved in the app, and on every open |
+ | `update` | JSON `{ name, version, date: "YYYY-MM-DD" or null }` | on every open (from the packs when they carry one) |
+ | `remember` | JSON `{ none: true }`, or `{ days: { "YYYY-MM-DD": { ref, step, words, line } or { ref, words, line, done: true } } }` | a verse is saved or taken off the bookmarks, Remember the verse is answered, and on every open (from 1.9) |
+@@ -155,9 +155,10 @@ string the widget sets as it is, already in the app's language and already
+ filled in, so a widget never formats a sentence:
+ 
+ - Faces: `verseOfTheDay`, `todayInTheChurch`, `thisWeek`, `today`, `noFast`,
+-  `morning`, `evening`, `morningPrayers`, `eveningPrayers`,
+-  `morningMinutes` ("8 min"), `eveningMinutes`, `prayedToday`,
+-  `afterMorning` ("Evening prayers at 5 pm"), `afterEvening` ("Morning
++  `morning`, `midday`, `evening`, `morningPrayers`, `middayPrayers`,
++  `eveningPrayers`, `morningMinutes` ("8 min"), `middayMinutes`,
++  `eveningMinutes`, `prayedToday`, `afterMorning` ("Midday prayers at 11
++  am"), `afterMidday` ("Evening prayers at 5 pm"), `afterEvening` ("Morning
+   prayers tomorrow"), `dayStreak`, `keepIt` ("Pray or read today to keep
+   it."), `keptToday`, `coming`, `days`, `day` (after the number one only), `today0` (what a countdown says on the
+   day itself), `nextUpdate`, `soon`, `mySaint`, `nameDayToday`,
+@@ -202,7 +203,8 @@ The targets are fixed and checked by `lib/widget/open.ts`, the same way
+ 
+ - `widget/verse/<book>/<chapter>/<verse>` (book and numbers checked)
+ - `widget/calendar`, `widget/today`, `widget/whats-new`
+-- `widget/pray/morning`, `widget/pray/evening`
++- `widget/pray/morning`, `widget/pray/midday`, `widget/pray/evening` (the reader's own rule
++  where it has that half)
+ - `widget/saint/<slug>` (slug checked against the saints the app knows)
+ 
+ Anything else opens Today.
+@@ -211,8 +213,9 @@ Anything else opens Today.
+ 
+ Package `net.purifyapp.purify.widget`. One provider per family, all sharing
+ `WidgetData` (reads the asset once and the preferences), `WidgetLooks`
+-(colours and text sizes), `WidgetClock` (today's key, and one inexact alarm
+-for the next local midnight, plus 17:00 for Pray now) and `WidgetRefresh`
++(colours and text sizes), `WidgetClock` (today's key, the prayers' hours, and
++one inexact alarm for the next local midnight or the next hour a family turns
++at: 4:00, 11:00 and 17:00 for Pray now) and `WidgetRefresh`
+ (redraw every family). The old `DayWidgetProvider` keeps its class name, so a
+ widget a reader has already placed becomes the Today family's default variant
+ instead of disappearing.
+diff --git a/ios/App/PurifyWidgets/HomeViews.swift b/ios/App/PurifyWidgets/HomeViews.swift
+index b3c7a5020..6651ec535 100644
+--- a/ios/App/PurifyWidgets/HomeViews.swift
++++ b/ios/App/PurifyWidgets/HomeViews.swift
+@@ -37,7 +37,7 @@ extension PurifyEntry {
+         case .today:
+             return "calendar"
+         case .pray:
+-            return CivilDay.isEvening(moment.date) ? "pray/evening" : "pray/morning"
++            return "pray/" + moment.prayer.rawValue
+         case .streak:
+             return "today"
+         case .countdown:
+@@ -585,9 +585,12 @@ struct Pips: View {
+ 
+ // MARK: - Pray now
+ 
+-/// Morning prayers until 17:00, Evening prayers after. The picture is the
+-/// hour: rising light in the morning, a moon over deep blue in the evening.
+-/// Once the rule is prayed the card goes quiet and says when the next is.
++/// The prayer of the hour, by the one clock every screen of the app keeps
++/// (CivilDay.prayer): the morning's, the midday's from 11:00, the evening's
++/// from 17:00. The picture is the hour: rising light by day, a moon over deep
++/// blue in the evening. Once the prayer is said the card goes quiet and says
++/// when the next is. A reader with a rule of their own sees that, under the
++/// same three names: the app hands over its words, its minutes and its marks.
+ struct PrayFace: View {
+     let entry: PurifyEntry
+     let size: WidgetFamily
+@@ -596,34 +599,53 @@ struct PrayFace: View {
+         entry.moment.words
+     }
+ 
+-    var evening: Bool {
+-        CivilDay.isEvening(entry.moment.date)
++    var prayer: DayPrayer {
++        entry.moment.prayer
+     }
+ 
+     var prayed: Bool {
+         let marks = entry.moment.prayed
+-        let mark = evening ? marks?.evening : marks?.morning
++        let mark: String?
++        switch prayer {
++        case .morning: mark = marks?.morning
++        case .midday: mark = marks?.midday
++        case .evening: mark = marks?.evening
++        }
+         return mark != nil && mark == entry.moment.key
+     }
+ 
+     var tag: String {
+-        evening ? words.text("evening", "Evening") : words.text("morning", "Morning")
++        switch prayer {
++        case .morning: return words.text("morning", "Morning")
++        case .midday: return words.text("midday", "Midday")
++        case .evening: return words.text("evening", "Evening")
++        }
+     }
+ 
+     var title: String {
+         if prayed { return words.text("prayedToday", "Prayed today") }
+-        return evening ? words.text("eveningPrayers", "Evening prayers") : words.text("morningPrayers", "Morning prayers")
++        switch prayer {
++        case .morning: return words.text("morningPrayers", "Morning prayers")
++        case .midday: return words.text("middayPrayers", "Midday prayers")
++        case .evening: return words.text("eveningPrayers", "Evening prayers")
++        }
+     }
+ 
+-    /// "8 min", only from the app: the rule's length is the app's to say.
++    /// "8 min", only from the app: the prayer's length is the app's to say.
+     var minutes: String {
+-        evening ? words.text("eveningMinutes", "") : words.text("morningMinutes", "")
++        switch prayer {
++        case .morning: return words.text("morningMinutes", "")
++        case .midday: return words.text("middayMinutes", "")
++        case .evening: return words.text("eveningMinutes", "")
++        }
+     }
+ 
+     var next: String {
+-        evening
+-            ? words.text("afterEvening", "Morning prayers tomorrow")
+-            : words.text("afterMorning", "Evening prayers at 5 pm")
++        switch prayer {
++        case .morning: return words.text("afterMorning", "Midday prayers at 11 am")
++        case .midday: return words.text("afterMidday", "Evening prayers at 5 pm")
++        case .evening: return words.text("afterEvening", "Morning prayers tomorrow")
++        }
+     }
+ 
+     var body: some View {
+@@ -636,7 +658,7 @@ struct PrayFace: View {
+         }
+         .artShadow()
+         .card(Look.artInsets) {
+-            ArtBackground(paint: evening ? "dusk" : "dawn", wide: size != .systemSmall, size: entry.size, quiet: prayed)
++            ArtBackground(paint: prayer == .evening ? "dusk" : "dawn", wide: size != .systemSmall, size: entry.size, quiet: prayed)
+         }
+     }
+ 
+diff --git a/ios/App/PurifyWidgets/PurifyWidgets.swift b/ios/App/PurifyWidgets/PurifyWidgets.swift
+index c9e3b68d0..a46e13ae1 100644
+--- a/ios/App/PurifyWidgets/PurifyWidgets.swift
++++ b/ios/App/PurifyWidgets/PurifyWidgets.swift
+@@ -95,7 +95,7 @@ struct PrayNowWidget: Widget {
+                 PurifyWidgetView(entry: entry)
+             }
+             .configurationDisplayName("Pray now")
+-            .description("Morning prayers until 5 pm, Evening prayers after.")
++            .description("The prayers of the hour: morning, midday, evening.")
+             .supportedFamilies([.systemSmall, .systemMedium])
+             .contentMarginsDisabled()
+         }
+@@ -106,7 +106,7 @@ struct PrayNowWidget: Widget {
+             PurifyWidgetView(entry: entry)
+         }
+         .configurationDisplayName("Pray now")
+-        .description("Morning prayers until 5 pm, Evening prayers after.")
++        .description("The prayers of the hour: morning, midday, evening.")
+         .supportedFamilies([.systemSmall, .systemMedium])
+     }
+ }
+diff --git a/ios/App/PurifyWidgets/WidgetStore.swift b/ios/App/PurifyWidgets/WidgetStore.swift
+index ad22c271f..a8ca83b77 100644
+--- a/ios/App/PurifyWidgets/WidgetStore.swift
++++ b/ios/App/PurifyWidgets/WidgetStore.swift
+@@ -163,6 +163,7 @@ struct HandedStreak: Decodable {
+ 
+ struct HandedPrayed: Decodable {
+     let morning: String?
++    let midday: String?
+     let evening: String?
+ }
+ 
+@@ -267,6 +268,16 @@ struct Words {
+     }
+ }
+ 
++// MARK: - The day's prayers
++
++/// The three prayers of the day, each by its name in what the app hands over
++/// and in the address its tap opens.
++enum DayPrayer: String {
++    case morning
++    case midday
++    case evening
++}
++
+ // MARK: - Civil days on the phone
+ 
+ /// Today as the phone sees it. The table's keys are Gregorian dates, so this
+@@ -306,16 +317,27 @@ enum CivilDay {
+         return calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+     }
+ 
+-    /// The hour the evening rule begins, the same boundary the Today card
+-    /// and Android's WidgetClock use.
++    /// The one clock for the day's prayers, lib/prayers/ruleForHour.ts said
++    /// again for a widget that has no web page to ask, as Android's WidgetClock
++    /// says it: the morning prayers from 4:00, the midday prayers from 11:00,
++    /// the evening prayers from 17:00 until 4:00.
++    /// lib/prayers/__tests__/oneClock.test.ts holds them to each other.
++    static let morningHour = 4
++    static let middayHour = 11
+     static let eveningHour = 17
+ 
+-    static func evening(of date: Date) -> Date? {
+-        calendar.date(bySettingHour: eveningHour, minute: 0, second: 0, of: date)
++    /// The prayer the hour of `date` calls for.
++    static func prayer(at date: Date) -> DayPrayer {
++        let hour = calendar.component(.hour, from: date)
++        if hour >= eveningHour || hour < morningHour { return .evening }
++        return hour < middayHour ? .morning : .midday
+     }
+ 
+-    static func isEvening(_ date: Date) -> Bool {
+-        calendar.component(.hour, from: date) >= eveningHour
++    /// The moments the prayer turns, on the day `date` falls on.
++    static func turns(of date: Date) -> [Date] {
++        [morningHour, middayHour, eveningHour].compactMap { hour in
++            calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date)
++        }
+     }
+ 
+     /// The day a YYYY-MM-DD key names, at noon here.
+diff --git a/ios/App/PurifyWidgets/WidgetTimeline.swift b/ios/App/PurifyWidgets/WidgetTimeline.swift
+index 7336a3caf..6e46da54e 100644
+--- a/ios/App/PurifyWidgets/WidgetTimeline.swift
++++ b/ios/App/PurifyWidgets/WidgetTimeline.swift
+@@ -172,6 +172,19 @@ extension Moment {
+     var openToRefresh: String {
+         words.text("openToRefresh", "Open Purify to refresh")
+     }
++
++    /// The prayer this moment calls for. What an app from before the midday
++    /// prayers handed over has no word for them, and stays on the phone after
++    /// an update until the app is opened once: until then the morning stands
++    /// until the evening, as it did, and the card keeps the reader's language.
++    var prayer: DayPrayer {
++        let prayer = CivilDay.prayer(at: date)
++        let handed = !words.text("morningPrayers", "").isEmpty
++        if prayer == .midday && handed && words.text("middayPrayers", "").isEmpty {
++            return .morning
++        }
++        return prayer
++    }
+ }
+ 
+ // MARK: - Timelines
+@@ -179,8 +192,9 @@ extension Moment {
+ /// When each widget turns over. Every widget gets an entry for now and one
+ /// for the next local midnight, so the new day's saint is there the moment
+ /// the day begins even if the phone asks late for the next timeline. Pray
+-/// now adds 17:00, when the morning rule gives way to the evening one, and
+-/// the rotating Today face adds a step every twenty minutes: iOS does not let
++/// now adds the hours the prayer turns at, today's still to come and the next
++/// day's, so a late phone never leaves the evening standing in the morning.
++/// The rotating Today face adds a step every twenty minutes: iOS does not let
+ /// a widget animate on its own, so it turns as its entries change.
+ enum Timelines {
+     static let rotationStep: TimeInterval = 20 * 60
+@@ -195,8 +209,8 @@ enum Timelines {
+         var dates: [Date] = [now]
+         var policy: TimelineReloadPolicy = .atEnd
+ 
+-        if family == .pray, let evening = CivilDay.evening(of: now), evening > now {
+-            dates.append(evening)
++        if family == .pray {
++            dates += CivilDay.turns(of: now).filter { $0 > now }
+         }
+ 
+         let homeScreen = context.family == .systemSmall || context.family == .systemMedium
+@@ -217,6 +231,11 @@ enum Timelines {
+         }
+ 
+         dates.append(midnight)
++        if family == .pray {
++            dates += CivilDay.turns(of: midnight)
++            // A fresh timeline at midnight all the same: these are for a phone that is late to ask.
++            policy = .after(midnight)
++        }
+         let entries = dates.map { date in Timelines.entry(family, look: look, at: date, in: context) }
+         return Timeline(entries: entries, policy: policy)
+     }
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 538de0a63..fcd8de930 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -978,6 +978,7 @@
+   "prayers.diptychs.reposedLabel": "الرقاد",
+   "prayers.diptychs.remove": "إزالة",
+   "prayers.today.morningRuleLabel": "صلوات الصباح",
++  "prayers.today.middayRuleLabel": "صلوات الظهر",
+   "prayers.today.eveningRuleLabel": "صلوات المساء",
+   "prayers.today.alreadyPrayed": "لقد صلّيت {label} اليوم.",
+   "prayers.today.hourCallsFor": "الساعة تدعو إلى",
+@@ -5419,7 +5420,8 @@
+   "nav.discoverMenu.start": "ابدأ من هنا",
+   "nav.discoverMenu.chants": "التراتيل",
+   "widget.thisWeek": "هذا الأسبوع",
+-  "widget.afterMorning": "صلوات المساء في الساعة {time}",
++  "widget.afterMorning": "صلوات الظهر في الساعة {time}",
++  "widget.afterMidday": "صلوات المساء في الساعة {time}",
+   "widget.afterEvening": "صلوات الصباح غدًا",
+   "widget.coming": "قادم",
+   "widget.days": "أيام",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 57318b2ab..caad244cb 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Починал",
+   "prayers.diptychs.remove": "Премахни",
+   "prayers.today.morningRuleLabel": "утринните молитви",
++  "prayers.today.middayRuleLabel": "обедните молитви",
+   "prayers.today.eveningRuleLabel": "вечерните молитви",
+   "prayers.today.alreadyPrayed": "Днес вече изпълни {label}.",
+   "prayers.today.hourCallsFor": "Часът зове за",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Започнете оттук",
+   "nav.discoverMenu.chants": "Песнопения",
+   "widget.thisWeek": "Тази седмица",
+-  "widget.afterMorning": "Вечерни молитви в {time}",
++  "widget.afterMorning": "Обедни молитви в {time}",
++  "widget.afterMidday": "Вечерни молитви в {time}",
+   "widget.afterEvening": "Утринни молитви утре",
+   "widget.coming": "Предстои",
+   "widget.days": "дни",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 26a6840b8..dea005d34 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Entschlafen",
+   "prayers.diptychs.remove": "Entfernen",
+   "prayers.today.morningRuleLabel": "die Morgengebete",
++  "prayers.today.middayRuleLabel": "die Mittagsgebete",
+   "prayers.today.eveningRuleLabel": "die Abendgebete",
+   "prayers.today.alreadyPrayed": "Du hast {label} heute schon gebetet.",
+   "prayers.today.hourCallsFor": "Die Stunde ruft nach",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Hier beginnen",
+   "nav.discoverMenu.chants": "Gesänge",
+   "widget.thisWeek": "Diese Woche",
+-  "widget.afterMorning": "Abendgebete um {time}",
++  "widget.afterMorning": "Mittagsgebete um {time}",
++  "widget.afterMidday": "Abendgebete um {time}",
+   "widget.afterEvening": "Morgengebete morgen",
+   "widget.coming": "Bevorstehend",
+   "widget.days": "Tage",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 2494d6ff6..9132a46bf 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Κοίμηση",
+   "prayers.diptychs.remove": "Αφαίρεση",
+   "prayers.today.morningRuleLabel": "τις πρωινές προσευχές",
++  "prayers.today.middayRuleLabel": "τις μεσημβρινές προσευχές",
+   "prayers.today.eveningRuleLabel": "τις εσπερινές προσευχές",
+   "prayers.today.alreadyPrayed": "Διαβάσατε ήδη σήμερα {label}.",
+   "prayers.today.hourCallsFor": "Η ώρα ζητά",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Ξεκινήστε εδώ",
+   "nav.discoverMenu.chants": "Ψαλμωδίες",
+   "widget.thisWeek": "Αυτή την εβδομάδα",
+-  "widget.afterMorning": "Εσπερινές προσευχές στις {time}",
++  "widget.afterMorning": "Μεσημβρινές προσευχές στις {time}",
++  "widget.afterMidday": "Εσπερινές προσευχές στις {time}",
+   "widget.afterEvening": "Πρωινές προσευχές αύριο",
+   "widget.coming": "Έρχεται",
+   "widget.days": "ημέρες",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index d4e668aff..9f6596b84 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Reposed",
+   "prayers.diptychs.remove": "Remove",
+   "prayers.today.morningRuleLabel": "the morning prayers",
++  "prayers.today.middayRuleLabel": "the midday prayers",
+   "prayers.today.eveningRuleLabel": "the evening prayers",
+   "prayers.today.alreadyPrayed": "You have already prayed {label} today.",
+   "prayers.today.hourCallsFor": "The hour calls for",
+@@ -5175,7 +5176,8 @@
+   "nav.discoverMenu.start": "Start here",
+   "nav.discoverMenu.chants": "Chants",
+   "widget.thisWeek": "This week",
+-  "widget.afterMorning": "Evening prayers at {time}",
++  "widget.afterMorning": "Midday prayers at {time}",
++  "widget.afterMidday": "Evening prayers at {time}",
+   "widget.afterEvening": "Morning prayers tomorrow",
+   "widget.coming": "Coming",
+   "widget.days": "days",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 0937e848c..382dd380e 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -943,6 +943,7 @@
+   "prayers.diptychs.reposedLabel": "Dormición",
+   "prayers.diptychs.remove": "Quitar",
+   "prayers.today.morningRuleLabel": "las oraciones de la mañana",
++  "prayers.today.middayRuleLabel": "las oraciones del mediodía",
+   "prayers.today.eveningRuleLabel": "las oraciones de la noche",
+   "prayers.today.alreadyPrayed": "Ya has rezado {label} hoy.",
+   "prayers.today.hourCallsFor": "La hora pide",
+@@ -5143,7 +5144,8 @@
+   "nav.discoverMenu.start": "Empiece aquí",
+   "nav.discoverMenu.chants": "Cantos",
+   "widget.thisWeek": "Esta semana",
+-  "widget.afterMorning": "Oraciones de la noche a las {time}",
++  "widget.afterMorning": "Oraciones del mediodía a las {time}",
++  "widget.afterMidday": "Oraciones de la noche a las {time}",
+   "widget.afterEvening": "Mañana, oraciones de la mañana",
+   "widget.coming": "Se acerca",
+   "widget.days": "días",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 2d927c847..71515b654 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Yumao",
+   "prayers.diptychs.remove": "Alisin",
+   "prayers.today.morningRuleLabel": "ang mga panalangin sa umaga",
++  "prayers.today.middayRuleLabel": "ang mga panalangin sa tanghali",
+   "prayers.today.eveningRuleLabel": "ang mga panalangin sa gabi",
+   "prayers.today.alreadyPrayed": "Naipanalangin mo na {label} ngayong araw.",
+   "prayers.today.hourCallsFor": "Nararapat sa oras na ito ang",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Dito magsimula",
+   "nav.discoverMenu.chants": "Mga Awit",
+   "widget.thisWeek": "Ngayong linggo",
+-  "widget.afterMorning": "Mga Panalangin sa Gabi sa ganap na {time}",
++  "widget.afterMorning": "Mga Panalangin sa Tanghali sa ganap na {time}",
++  "widget.afterMidday": "Mga Panalangin sa Gabi sa ganap na {time}",
+   "widget.afterEvening": "Mga Panalangin sa Umaga bukas",
+   "widget.coming": "Darating",
+   "widget.days": "araw",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 64a21b730..78e41cbd1 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -943,6 +943,7 @@
+   "prayers.diptychs.reposedLabel": "Dormition",
+   "prayers.diptychs.remove": "Supprimer",
+   "prayers.today.morningRuleLabel": "les prières du matin",
++  "prayers.today.middayRuleLabel": "les prières de midi",
+   "prayers.today.eveningRuleLabel": "les prières du soir",
+   "prayers.today.alreadyPrayed": "Vous avez déjà récité {label} aujourd'hui.",
+   "prayers.today.hourCallsFor": "L'heure appelle",
+@@ -5162,7 +5163,8 @@
+   "nav.discoverMenu.start": "Commencez ici",
+   "nav.discoverMenu.chants": "Chants",
+   "widget.thisWeek": "Cette semaine",
+-  "widget.afterMorning": "Prières du soir à {time}",
++  "widget.afterMorning": "Prières de midi à {time}",
++  "widget.afterMidday": "Prières du soir à {time}",
+   "widget.afterEvening": "Prières du matin demain",
+   "widget.coming": "À venir",
+   "widget.days": "jours",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 11b028998..bb1cdc7fd 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Elhunyt",
+   "prayers.diptychs.remove": "Eltávolítás",
+   "prayers.today.morningRuleLabel": "a reggeli imádságok",
++  "prayers.today.middayRuleLabel": "a déli imádságok",
+   "prayers.today.eveningRuleLabel": "az esti imádságok",
+   "prayers.today.alreadyPrayed": "Ma már elvégezted: {label}.",
+   "prayers.today.hourCallsFor": "Az óra ezt kívánja:",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Kezdd itt",
+   "nav.discoverMenu.chants": "Énekek",
+   "widget.thisWeek": "Ez a hét",
+-  "widget.afterMorning": "Esti imádságok {time}-kor",
++  "widget.afterMorning": "Déli imádságok {time}-kor",
++  "widget.afterMidday": "Esti imádságok {time}-kor",
+   "widget.afterEvening": "Reggeli imádságok holnap",
+   "widget.coming": "Közeleg",
+   "widget.days": "nap",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 30ba3907a..02c385245 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -939,6 +939,7 @@
+   "prayers.diptychs.reposedLabel": "Wafat",
+   "prayers.diptychs.remove": "Hapus",
+   "prayers.today.morningRuleLabel": "Doa Pagi",
++  "prayers.today.middayRuleLabel": "Doa Siang",
+   "prayers.today.eveningRuleLabel": "Doa Malam",
+   "prayers.today.alreadyPrayed": "Anda sudah mendoakan {label} hari ini.",
+   "prayers.today.hourCallsFor": "Saatnya untuk",
+@@ -5130,7 +5131,8 @@
+   "nav.discoverMenu.start": "Mulai di sini",
+   "nav.discoverMenu.chants": "Kidung",
+   "widget.thisWeek": "Minggu ini",
+-  "widget.afterMorning": "Doa Malam pukul {time}",
++  "widget.afterMorning": "Doa Siang pukul {time}",
++  "widget.afterMidday": "Doa Malam pukul {time}",
+   "widget.afterEvening": "Doa Pagi besok",
+   "widget.coming": "Mendatang",
+   "widget.days": "hari",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 9f8272420..1e1fdbd20 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -943,6 +943,7 @@
+   "prayers.diptychs.reposedLabel": "Dormizione",
+   "prayers.diptychs.remove": "Rimuovi",
+   "prayers.today.morningRuleLabel": "le preghiere del mattino",
++  "prayers.today.middayRuleLabel": "le preghiere di mezzogiorno",
+   "prayers.today.eveningRuleLabel": "le preghiere della sera",
+   "prayers.today.alreadyPrayed": "Hai già recitato {label} oggi.",
+   "prayers.today.hourCallsFor": "L'ora chiede",
+@@ -5138,7 +5139,8 @@
+   "nav.discoverMenu.start": "Comincia da qui",
+   "nav.discoverMenu.chants": "Canti",
+   "widget.thisWeek": "Questa settimana",
+-  "widget.afterMorning": "Preghiere della sera alle {time}",
++  "widget.afterMorning": "Preghiere di mezzogiorno alle {time}",
++  "widget.afterMidday": "Preghiere della sera alle {time}",
+   "widget.afterEvening": "Preghiere del mattino domani",
+   "widget.coming": "In arrivo",
+   "widget.days": "giorni",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 3a8a9d58a..6e9d9c677 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "გარდაცვალება",
+   "prayers.diptychs.remove": "წაშლა",
+   "prayers.today.morningRuleLabel": "დილის ლოცვები",
++  "prayers.today.middayRuleLabel": "შუადღის ლოცვები",
+   "prayers.today.eveningRuleLabel": "საღამოს ლოცვები",
+   "prayers.today.alreadyPrayed": "დღეს უკვე წაიკითხეთ {label}.",
+   "prayers.today.hourCallsFor": "ამ ჟამს შეესაბამება",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "დაიწყეთ აქედან",
+   "nav.discoverMenu.chants": "საგალობლები",
+   "widget.thisWeek": "ეს კვირა",
+-  "widget.afterMorning": "საღამოს ლოცვები {time}-ზე",
++  "widget.afterMorning": "შუადღის ლოცვები {time}-ზე",
++  "widget.afterMidday": "საღამოს ლოცვები {time}-ზე",
+   "widget.afterEvening": "დილის ლოცვები ხვალ",
+   "widget.coming": "მოახლოებული",
+   "widget.days": "დღე",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index f5b723c6a..ea223c4b9 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "निधन",
+   "prayers.diptychs.remove": "हटाउनुहोस्",
+   "prayers.today.morningRuleLabel": "बिहानको प्रार्थना नियम",
++  "prayers.today.middayRuleLabel": "मध्याह्नको प्रार्थना",
+   "prayers.today.eveningRuleLabel": "साँझको प्रार्थना नियम",
+   "prayers.today.alreadyPrayed": "तपाईंले आज {label} पहिल्यै पूरा गरिसक्नुभएको छ।",
+   "prayers.today.hourCallsFor": "यो घडीले माग गर्छ:",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "यहाँबाट सुरु गर्नुहोस्",
+   "nav.discoverMenu.chants": "भजनहरू",
+   "widget.thisWeek": "यो हप्ता",
+-  "widget.afterMorning": "साँझको प्रार्थना नियम {time} मा",
++  "widget.afterMorning": "मध्याह्नको प्रार्थना {time} मा",
++  "widget.afterMidday": "साँझको प्रार्थना नियम {time} मा",
+   "widget.afterEvening": "बिहानको प्रार्थना नियम भोलि",
+   "widget.coming": "आउँदै",
+   "widget.days": "दिन",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index fba672797..e0331f3a3 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -967,6 +967,7 @@
+   "prayers.diptychs.reposedLabel": "Zaśnięcie",
+   "prayers.diptychs.remove": "Usuń",
+   "prayers.today.morningRuleLabel": "modlitwy poranne",
++  "prayers.today.middayRuleLabel": "modlitwy południowe",
+   "prayers.today.eveningRuleLabel": "modlitwy wieczorne",
+   "prayers.today.alreadyPrayed": "Odmówiono już dzisiaj: {label}.",
+   "prayers.today.hourCallsFor": "Ta pora wzywa:",
+@@ -5290,7 +5291,8 @@
+   "nav.discoverMenu.start": "Zacznij tutaj",
+   "nav.discoverMenu.chants": "Śpiewy",
+   "widget.thisWeek": "Ten tydzień",
+-  "widget.afterMorning": "Modlitwy wieczorne o {time}",
++  "widget.afterMorning": "Modlitwy południowe o {time}",
++  "widget.afterMidday": "Modlitwy wieczorne o {time}",
+   "widget.afterEvening": "Modlitwy poranne jutro",
+   "widget.coming": "Nadchodzi",
+   "widget.days": "dni",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index bab4aa332..909640098 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -943,6 +943,7 @@
+   "prayers.diptychs.reposedLabel": "Adormecimento",
+   "prayers.diptychs.remove": "Remover",
+   "prayers.today.morningRuleLabel": "as orações matinais",
++  "prayers.today.middayRuleLabel": "as orações do meio-dia",
+   "prayers.today.eveningRuleLabel": "as orações vespertinas",
+   "prayers.today.alreadyPrayed": "Você já rezou {label} hoje.",
+   "prayers.today.hourCallsFor": "A hora pede",
+@@ -5138,7 +5139,8 @@
+   "nav.discoverMenu.start": "Comece aqui",
+   "nav.discoverMenu.chants": "Cânticos",
+   "widget.thisWeek": "Esta semana",
+-  "widget.afterMorning": "Orações vespertinas às {time}",
++  "widget.afterMorning": "Orações do meio-dia às {time}",
++  "widget.afterMidday": "Orações vespertinas às {time}",
+   "widget.afterEvening": "Orações matinais amanhã",
+   "widget.coming": "A seguir",
+   "widget.days": "dias",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 5a363b498..129610162 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -959,6 +959,7 @@
+   "prayers.diptychs.reposedLabel": "Adormit",
+   "prayers.diptychs.remove": "Ștergeți",
+   "prayers.today.morningRuleLabel": "rugăciunile de dimineață",
++  "prayers.today.middayRuleLabel": "rugăciunile de la amiază",
+   "prayers.today.eveningRuleLabel": "rugăciunile de seară",
+   "prayers.today.alreadyPrayed": "Ați citit deja astăzi {label}.",
+   "prayers.today.hourCallsFor": "Ceasul cere",
+@@ -5222,7 +5223,8 @@
+   "nav.discoverMenu.start": "Începe de aici",
+   "nav.discoverMenu.chants": "Cântări",
+   "widget.thisWeek": "Săptămâna aceasta",
+-  "widget.afterMorning": "Rugăciunile de seară la {time}",
++  "widget.afterMorning": "Rugăciunile de la amiază la {time}",
++  "widget.afterMidday": "Rugăciunile de seară la {time}",
+   "widget.afterEvening": "Rugăciunile de dimineață, mâine",
+   "widget.coming": "Urmează",
+   "widget.days": "zile",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index a65b7ef5a..44ab48b3f 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -965,6 +965,7 @@
+   "prayers.diptychs.reposedLabel": "Преставление",
+   "prayers.diptychs.remove": "Удалить",
+   "prayers.today.morningRuleLabel": "утренние молитвы",
++  "prayers.today.middayRuleLabel": "полуденные молитвы",
+   "prayers.today.eveningRuleLabel": "вечерние молитвы",
+   "prayers.today.alreadyPrayed": "Вы уже прочитали {label} сегодня.",
+   "prayers.today.hourCallsFor": "Сейчас время для",
+@@ -5288,7 +5289,8 @@
+   "nav.discoverMenu.start": "Начните здесь",
+   "nav.discoverMenu.chants": "Песнопения",
+   "widget.thisWeek": "Эта неделя",
+-  "widget.afterMorning": "Вечерние молитвы в {time}",
++  "widget.afterMorning": "Полуденные молитвы в {time}",
++  "widget.afterMidday": "Вечерние молитвы в {time}",
+   "widget.afterEvening": "Утренние молитвы завтра",
+   "widget.coming": "Впереди",
+   "widget.days": "дней",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 805f05f63..2c8db4abe 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -954,6 +954,7 @@
+   "prayers.diptychs.reposedLabel": "Упокојење",
+   "prayers.diptychs.remove": "Уклони",
+   "prayers.today.morningRuleLabel": "јутарње молитве",
++  "prayers.today.middayRuleLabel": "подневне молитве",
+   "prayers.today.eveningRuleLabel": "вечерње молитве",
+   "prayers.today.alreadyPrayed": "Данас сте већ измолили {label}.",
+   "prayers.today.hourCallsFor": "Час позива на",
+@@ -5214,7 +5215,8 @@
+   "nav.discoverMenu.start": "Почните овде",
+   "nav.discoverMenu.chants": "Појање",
+   "widget.thisWeek": "Ова недеља",
+-  "widget.afterMorning": "Вечерње молитве у {time}",
++  "widget.afterMorning": "Подневне молитве у {time}",
++  "widget.afterMidday": "Вечерње молитве у {time}",
+   "widget.afterEvening": "Јутарње молитве сутра",
+   "widget.coming": "Предстоји",
+   "widget.days": "дана",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 9b86cc3c7..9907ba447 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "Vefat",
+   "prayers.diptychs.remove": "Kaldır",
+   "prayers.today.morningRuleLabel": "Sabah duaları",
++  "prayers.today.middayRuleLabel": "Öğle duaları",
+   "prayers.today.eveningRuleLabel": "Akşam duaları",
+   "prayers.today.alreadyPrayed": "Bugün zaten okudunuz: {label}.",
+   "prayers.today.hourCallsFor": "Bu saatin çağrısı",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "Buradan başlayın",
+   "nav.discoverMenu.chants": "İlahiler",
+   "widget.thisWeek": "Bu hafta",
+-  "widget.afterMorning": "Akşam duaları saat {time}",
++  "widget.afterMorning": "Öğle duaları saat {time}",
++  "widget.afterMidday": "Akşam duaları saat {time}",
+   "widget.afterEvening": "Sabah duaları yarın",
+   "widget.coming": "Yaklaşan",
+   "widget.days": "gün",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 68b55183f..956a57dee 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -965,6 +965,7 @@
+   "prayers.diptychs.reposedLabel": "Упокоєння",
+   "prayers.diptychs.remove": "Видалити",
+   "prayers.today.morningRuleLabel": "ранкові молитви",
++  "prayers.today.middayRuleLabel": "полуденні молитви",
+   "prayers.today.eveningRuleLabel": "вечірні молитви",
+   "prayers.today.alreadyPrayed": "Сьогодні ви вже прочитали {label}.",
+   "prayers.today.hourCallsFor": "Зараз час на",
+@@ -5287,7 +5288,8 @@
+   "nav.discoverMenu.start": "Почніть тут",
+   "nav.discoverMenu.chants": "Піснеспіви",
+   "widget.thisWeek": "Цей тиждень",
+-  "widget.afterMorning": "Вечірні молитви о {time}",
++  "widget.afterMorning": "Полуденні молитви об {time}",
++  "widget.afterMidday": "Вечірні молитви о {time}",
+   "widget.afterEvening": "Ранкові молитви завтра",
+   "widget.coming": "Попереду",
+   "widget.days": "днів",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 5cbf6d26c..3e1a232bc 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -941,6 +941,7 @@
+   "prayers.diptychs.reposedLabel": "وصال",
+   "prayers.diptychs.remove": "ہٹائیں",
+   "prayers.today.morningRuleLabel": "صبح کی دعائیں",
++  "prayers.today.middayRuleLabel": "دوپہر کی دعائیں",
+   "prayers.today.eveningRuleLabel": "شام کی دعائیں",
+   "prayers.today.alreadyPrayed": "آپ آج {label} پہلے ہی پڑھ چکے ہیں۔",
+   "prayers.today.hourCallsFor": "اس گھڑی کا تقاضا ہے",
+@@ -5133,7 +5134,8 @@
+   "nav.discoverMenu.start": "یہاں سے شروع کریں",
+   "nav.discoverMenu.chants": "ترتیلیں",
+   "widget.thisWeek": "اس ہفتے",
+-  "widget.afterMorning": "شام کی دعائیں {time} پر",
++  "widget.afterMorning": "دوپہر کی دعائیں {time} پر",
++  "widget.afterMidday": "شام کی دعائیں {time} پر",
+   "widget.afterEvening": "صبح کی دعائیں کل",
+   "widget.coming": "آنے والا",
+   "widget.days": "دن",
+diff --git a/lib/nav/readyAhead.ts b/lib/nav/readyAhead.ts
+index 6a87b1a79..ad3b3b401 100644
+--- a/lib/nav/readyAhead.ts
++++ b/lib/nav/readyAhead.ts
+@@ -55,8 +55,10 @@ export const READY_AHEAD_PAGES = [
+   "/prayers/", // the Prayers tab
+   "/discover/", // the Discover tab
+   "/account/", // the You tab
+-  "/prayers/morning/", // Today's Begin before noon, and the Prayers tab's first row
+-  "/prayers/evening/", // Today's Begin after noon
++  // Today's Begin, and the Prayers tab's first row: the three prayers of the day (lib/prayers/ruleForHour.ts).
++  "/prayers/morning/",
++  "/prayers/midday/",
++  "/prayers/evening/",
+   "/saints/", // Discover's first tile
+   "/settings/", // You's way to Settings
+ ] as const;
+diff --git a/lib/notifications/sources.ts b/lib/notifications/sources.ts
+index bdba57f89..47f49c2cf 100644
+--- a/lib/notifications/sources.ts
++++ b/lib/notifications/sources.ts
+@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
+ import { apiFetch } from "@/lib/api/client";
+ import { christmasSeason, giftSeasonYear } from "@/lib/gifts/season";
+ import type { KeptNotifications } from "@/lib/notifications/kept";
++import { prayerDoor } from "@/lib/prayers/prayerDoor";
+ import { productHref } from "@/lib/shop/productHref";
+ import { bannerOf } from "@/lib/whatsNew/banner";
+ import { toldVersion } from "@/lib/whatsNew/opens";
+@@ -82,7 +83,7 @@ export function reminderItems(kept: KeptNotifications | null, now: Date): FeedIt
+       key: `reminder:${day}:${which}`,
+       kind: "reminder",
+       at: at.toISOString(),
+-      href: `/prayers/${which}`,
++      href: prayerDoor(which),
+       fresh: false,
+       title: which,
+     });
+diff --git a/lib/prayers/__tests__/dayTimeline.test.ts b/lib/prayers/__tests__/dayTimeline.test.ts
+index c75271614..d08ab5f11 100644
+--- a/lib/prayers/__tests__/dayTimeline.test.ts
++++ b/lib/prayers/__tests__/dayTimeline.test.ts
+@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
+ import en from "@/lib/i18n/messages/en.json";
+ import { DAY_PARTS, dayTimeline, hoursTimeline, litNow, partAt } from "@/lib/prayers/dayTimeline";
+ import { currentHourSlug, listHours } from "@/lib/prayers/hours";
++import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { getRuleMeta } from "@/lib/prayers/rules";
+-import { timeOfDayAt } from "@/lib/prayers/suggest";
+ 
+ /**
+  * The day as a timeline (1.7): the Hours, and the day's prayers by part of
+  * the day, with the one the clock is in lit. Every hour of the day lights
+  * exactly one Hour and one part, and both come from the answers the rest of
+- * the app gives (currentHourSlug and timeOfDayAt), never an hour of its own.
++ * the app gives (currentHourSlug and ruleIdForHour), never an hour of its own.
+  */
+ 
+ const messages = en as Record<string, string>;
+@@ -74,9 +74,11 @@ describe("the day's timeline", () => {
+     }
+   });
+ 
+-  it("lights the part the Pray now row is in, at every hour of the day", () => {
++  it("lights the part that holds the hour's prayer, at every hour of the day", () => {
+     for (let h = 0; h < 24; h++) {
+-      expect(litNow(at(h)).part, `hour ${h}`).toBe(timeOfDayAt(at(h)));
++      const { part } = litNow(at(h));
++      expect(part, `hour ${h}`).toBe(ruleIdForHour(h));
++      expect(groups.find((g) => g.part === part)!.slots.map((s) => s.id), `hour ${h}`).toContain(ruleIdForHour(h));
+     }
+   });
+ });
+diff --git a/lib/prayers/__tests__/myRule.test.ts b/lib/prayers/__tests__/myRule.test.ts
+index 409333766..eb33bd86a 100644
+--- a/lib/prayers/__tests__/myRule.test.ts
++++ b/lib/prayers/__tests__/myRule.test.ts
+@@ -221,6 +221,8 @@ describe("on Today", () => {
+   it("leads with the reader's rule only when it has the part the hour calls for", () => {
+     const rule = { ...addItem(emptyMyRule(), "morning", p("morning", "trisagion")), minutes: { morning: 3, evening: 0 } };
+     expect(todayRuleCard(rule, "morning")).toEqual({ part: "morning", id: "mine-morning", href: "/prayers/personal/morning", minutes: 3 });
++    // A rule of one's own has no midday: its morning stands until the evening (lib/prayers/ruleForHour.ts, halfOf).
++    expect(todayRuleCard(rule, "midday")).toEqual(todayRuleCard(rule, "morning"));
+     expect(todayRuleCard(rule, "evening")).toBeNull();
+     expect(todayRuleCard(emptyMyRule(), "morning")).toBeNull();
+   });
+@@ -237,6 +239,7 @@ describe("the half Your rule opens on", () => {
+ 
+   it("is the hour's half when it has prayers", () => {
+     expect(openingPart(both, "morning")).toBe("morning");
++    expect(openingPart(both, "midday")).toBe("morning");
+     expect(openingPart(both, "evening")).toBe("evening");
+   });
+ 
+diff --git a/lib/prayers/__tests__/oneClock.test.ts b/lib/prayers/__tests__/oneClock.test.ts
+new file mode 100644
+index 000000000..8cfba1c10
+--- /dev/null
++++ b/lib/prayers/__tests__/oneClock.test.ts
+@@ -0,0 +1,312 @@
++import fs from "node:fs";
++import path from "node:path";
++
++import { createElement, type ReactElement } from "react";
++import { renderToString } from "react-dom/server";
++import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { PrayersMobile } from "@/components/mobile/PrayersMobile";
++import { DayTimeline } from "@/components/prayers/DayTimeline";
++import { PrayersDesktop } from "@/components/prayers/PrayersDesktop";
++import { keepDayLinks } from "@/components/streak/StreakSheet";
++import { FirstScreen } from "@/components/today/FirstScreen";
++import { PrayRail } from "@/components/today/PrayNowCard";
++import { getMessages, t as say, tn as sayMany } from "@/lib/i18n";
++import { reminderItems } from "@/lib/notifications/sources";
++import { hourPrayer, prayerFor } from "@/lib/prayers/hourPrayer";
++import { MY_RULE_KEY, addItem, emptyMyRule, type MyRule } from "@/lib/prayers/myRule";
++import { prayerDoor, reminderDoor } from "@/lib/prayers/prayerDoor";
++import { EVENING_FROM_HOUR, HOUR_RULES, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, halfOf, ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { beginHref } from "@/lib/prayers/screenDoors";
++import { NOTIFICATION_COPY } from "@/lib/push/copy";
++import { EVENING_DEFAULT, MORNING_DEFAULT } from "@/lib/push/times";
++import { widgetLabels } from "@/lib/widget/labels";
++import { widgetTarget, widgetUrl } from "@/lib/widget/open";
++import { prayedDates } from "@/lib/widget/state";
++
++/**
++ * One clock for the day's prayers (his yes of 2027-01-01): the Morning prayers from 4:00, the Midday prayers from 11:00,
++ * the Evening prayers from 17:00 until 4:00, one answer for every screen, and before it whatever the reader set in a rule
++ * of their own.
++ *
++ * Every place that says what to pray now is asked here at every hour of the day, by a reader with no rule of their own and
++ * by readers with one: the pages as a device draws them, the widgets as the phone draws them, a reminder where it opens.
++ * Each has to name the prayer lib/prayers/ruleForHour.ts names. Until this, at noon Today said Morning and Prayers said
++ * Midday, at six in the morning Prayers said Upon waking, at ten in the evening Small Compline.
++ *
++ * The pages are drawn by react-dom/server with each store answering as it does on a device (the first mock), so the
++ * hour and the reader's rule come from where the pages read them, the clock and the browser's storage. What a page sets in
++ * an effect no such drawing runs, and is held by its source at the end. The script before Today's first paint is held to
++ * the screen hour by hour in lib/today/__tests__/firstPaint.test.ts.
++ */
++vi.mock("react", async (real) => ({ ...(await real<object>()), useSyncExternalStore: (_: unknown, read: () => unknown) => read() }));
++vi.mock("react-dom", async (real) => ({ ...(await real<object>()), createPortal: () => null }));
++vi.mock("next/navigation", async (real) => ({ ...(await real<object>()), usePathname: () => "/", useRouter: () => ({ push() {}, prefetch() {} }) }));
++
++const HOURS = Array.from({ length: 24 }, (_, h) => h);
++const en = getMessages("en");
++const t = (key: string, vars?: Record<string, string | number>) => say(en, key, vars);
++const tn = (key: string, count: number, vars?: Record<string, string | number>) => sayMany(en, "en", key, count, vars);
++
++const names = { kind: "names" } as const;
++const ownRule = (...halves: ("morning" | "evening")[]): MyRule => ({ ...halves.reduce((r, half) => addItem(r, half, names), emptyMyRule()), minutes: { morning: 6, evening: 12 } });
++const READERS: [string, MyRule][] = [
++  ["with no rule of their own", emptyMyRule()],
++  ["with a morning rule of their own", ownRule("morning")],
++  ["with an evening rule of their own", ownRule("evening")],
++  ["with both", ownRule("morning", "evening")],
++];
++
++const kept = new Map<string, string>();
++const at = (h: number, rule: MyRule) => {
++  vi.setSystemTime(new Date(2027, 0, 1, h, 30));
++  kept.set(MY_RULE_KEY, JSON.stringify(rule));
++};
++
++beforeAll(() => {
++  vi.useFakeTimers({ toFake: ["Date"] });
++  const nothing = () => {};
++  vi.stubGlobal("document", { body: {}, documentElement: {}, cookie: "", addEventListener: nothing, removeEventListener: nothing });
++  vi.stubGlobal("window", {
++    localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: nothing },
++    location: { hash: "", origin: "https://purifyapp.net", pathname: "/" },
++    matchMedia: () => ({ matches: false, addEventListener: nothing, removeEventListener: nothing }),
++    addEventListener: nothing,
++    removeEventListener: nothing,
++  });
++});
++afterEach(() => kept.clear());
++afterAll(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++});
++
++type ProviderProps = Parameters<typeof MessagesProvider>[0];
++const drawn = (el: ReactElement) => renderToString(createElement(MessagesProvider, { locale: "en", messages: en } as ProviderProps, el));
++/** The prayers a piece of a page links to, in its order. */
++const doors = (html: string) => [...html.matchAll(/href="(\/prayers\/[^"]+)"/g)].map((m) => m[1]);
++/** The words in the place the first screen keeps for one thing. */
++const place = (html: string, name: string) => new RegExp(`data-f="${name}"[^>]*>([^<]*)<`).exec(html)?.[1];
++
++const ROOT = path.resolve(__dirname, "../../..");
++const source = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
++
++describe("the clock", () => {
++  it("has the Morning prayers from four, the Midday prayers from eleven, the Evening prayers from five in the afternoon until four", () => {
++    expect([MORNING_FROM_HOUR, MIDDAY_FROM_HOUR, EVENING_FROM_HOUR]).toEqual([4, 11, 17]);
++    const hours = (id: string) => HOURS.filter((h) => ruleIdForHour(h) === id);
++    expect(hours("morning")).toEqual([4, 5, 6, 7, 8, 9, 10]);
++    expect(hours("midday")).toEqual([11, 12, 13, 14, 15, 16]);
++    expect(hours("evening")).toEqual([0, 1, 2, 3, 17, 18, 19, 20, 21, 22, 23]);
++  });
++
++  it("keeps a reader's own morning until the evening, since a rule of one's own has no midday", () => {
++    expect(HOUR_RULES.map(halfOf)).toEqual(["morning", "morning", "evening"]);
++  });
++});
++
++describe("the prayer of an hour", () => {
++  it("is the day's own, by its name, its minutes and its page", () => {
++    expect(hourPrayer("morning", null)).toEqual({ id: "morning", part: "morning", href: "/prayers/morning", titleKey: "today.prayNow.morningFallback", minutes: 8 });
++    expect(hourPrayer("midday", null)).toEqual({ id: "midday", part: "midday", href: "/prayers/midday", titleKey: "prayers.rule.midday.title", minutes: 5 });
++    expect(hourPrayer("evening", null)).toEqual({ id: "evening", part: "evening", href: "/prayers/evening", titleKey: "today.prayNow.eveningFallback", minutes: 8 });
++  });
++
++  it("is the reader's own rule before it, where they have that half", () => {
++    const mine = { id: "mine-morning", part: "morning", href: "/prayers/personal/morning", titleKey: "prayers.mine.morningTitle", minutes: 6 };
++    expect(prayerFor("morning", ownRule("morning"))).toEqual(mine);
++    expect(prayerFor("midday", ownRule("morning"))).toEqual(mine);
++    expect(prayerFor("evening", ownRule("morning"))).toEqual(hourPrayer("evening", null));
++    expect(prayerFor("evening", ownRule("evening"))).toMatchObject({ id: "mine-evening", href: "/prayers/personal/evening", minutes: 12 });
++    expect(prayerFor("midday", ownRule("evening"))).toEqual(hourPrayer("midday", null));
++  });
++});
++
++describe.each(READERS)("what a reader %s is told to pray, at every hour", (_, rule) => {
++  const hours = (ask: (h: number, now: ReturnType<typeof prayerFor>) => void) => {
++    for (const h of HOURS) {
++      at(h, rule);
++      ask(h, prayerFor(ruleIdForHour(h), rule));
++    }
++  };
++
++  it("Today's first screen: its name, its minutes and where Begin opens", () => {
++    hours((h, now) => {
++      const screen = drawn(createElement(FirstScreen, { app: true }));
++      expect(doors(screen), `${h}:00`).toEqual([beginHref(now.href)]);
++      expect([place(screen, "prayer"), place(screen, "minutes")], `${h}:00`).toEqual([t(now.titleKey), t("today.minRead", { count: now.minutes! })]);
++    });
++  });
++
++  it("the apps' rows under it: the day's others, and never the same prayer twice", () => {
++    hours((h, now) => {
++      const rows = doors(drawn(createElement(PrayRail)));
++      expect(rows, `${h}:00`).not.toContain(now.href);
++      // Whoever prays the morning late finds it one row under the midday's.
++      if (ruleIdForHour(h) === "midday") expect(rows.slice(0, 2), `${h}:00`).toContain(now.id === "midday" ? "/prayers/morning" : "/prayers/midday");
++    });
++  });
++
++  it("Prayers, on the phone and on the computer: Pray now, under the reader's own rule", () => {
++    const own = t("prayers.mine.title");
++    const praying = t("today.prayNow.eyebrow");
++    hours((h) => {
++      for (const page of [PrayersMobile, PrayersDesktop]) {
++        const html = drawn(createElement(page, { chantCovers: [] }));
++        const from = html.indexOf(`>${praying}<`);
++        expect(from, `${h}:00`).toBeGreaterThan(0);
++        expect(doors(html.slice(from))[0], `${h}:00 ${page.name}`).toBe(`/prayers/${ruleIdForHour(h)}`);
++        // With no rule yet the head offers one; with one, it is read first and its names come with the prayer book.
++        expect(html.slice(0, from).includes(own), `${h}:00 ${page.name}`).toBe(rule.morning.length + rule.evening.length === 0);
++      }
++    });
++  });
++
++  it("the day's prayers as a list: the part that is lit, and the Begin in it", () => {
++    hours((h) => {
++      const list = drawn(createElement(DayTimeline, { variant: "day" }));
++      const lit = [...list.matchAll(/<a[^>]*aria-current="time"[^>]*>/g)].map((m) => doors(m[0])[0]);
++      expect(lit, `${h}:00`).toEqual([`/prayers/${ruleIdForHour(h)}`]);
++    });
++  });
++
++  it("the streak's Pray", () => {
++    hours((h, now) => expect(keepDayLinks().pray, `${h}:00`).toBe(now.href));
++  });
++});
++
++/* ── The widgets ──
++   A launcher and WidgetKit draw them, with no web page to ask, so the clock is said again in Java and in Swift. Both are
++   read from their files and run here. */
++
++const JAVA = "android/app/src/main/java/net/purifyapp/purify/widget/";
++const SWIFT = "ios/App/PurifyWidgets/";
++const numbers = (src: string, names: string[]) => names.map((n) => Number(new RegExp(`\\b${n} = (\\d+)`).exec(src)?.[1]));
++
++/** Android's prayerAt, whose body reads the same in both languages. */
++function androidClock(): (hour: number) => string {
++  const src = source(`${JAVA}WidgetClock.java`);
++  const of = ["MORNING_HOUR", "MIDDAY_HOUR", "EVENING_HOUR"];
++  const body = /static String prayerAt\(int hour\) \{([\s\S]*?)\n {4}\}/.exec(src)![1];
++  const ask = new Function("hour", ...of, body) as (...given: number[]) => string;
++  return (hour) => ask(hour, ...numbers(src, of));
++}
++
++/** The iPhone's prayer(at:), its words turned into the other language's. */
++function iphoneClock(): (hour: number) => string {
++  const src = source(`${SWIFT}WidgetStore.swift`);
++  const of = ["morningHour", "middayHour", "eveningHour"];
++  const body = /static func prayer\(at date: Date\) -> DayPrayer \{\n.*component\(\.hour, from: date\)\n([\s\S]*?)\n {4}\}/.exec(src)![1];
++  const ask = new Function("hour", ...of, body.replace(/if ([^{]+) \{/g, "if ($1) {").replace(/\.(morning|midday|evening)\b/g, '"$1"')) as (...given: number[]) => string;
++  return (hour) => ask(hour, ...numbers(src, of));
++}
++
++describe("the widgets' own clocks", () => {
++  it.each([["Android", androidClock], ["the iPhone", iphoneClock]] as const)("%s names the same prayer at every hour", (_, clock) => {
++    expect(HOURS.map(clock())).toEqual(HOURS.map(ruleIdForHour));
++  });
++
++  it("turn at those hours, and not only at midnight", () => {
++    expect(source(`${JAVA}PrayNowWidgetProvider.java`)).toMatch(/turnsAt\(\) \{\s*return new int\[\] \{WidgetClock\.MORNING_HOUR, WidgetClock\.MIDDAY_HOUR, WidgetClock\.EVENING_HOUR\};/);
++    expect(source(`${SWIFT}WidgetStore.swift`)).toMatch(/static func turns\(of date: Date\) -> \[Date\] \{\s*\[morningHour, middayHour, eveningHour\]/);
++    // The iPhone is handed the next day's turns too, so a late phone never leaves the evening standing in the morning.
++    const timeline = source(`${SWIFT}WidgetTimeline.swift`);
++    expect(timeline).toContain("dates += CivilDay.turns(of: now).filter { $0 > now }");
++    expect(timeline).toContain("dates += CivilDay.turns(of: midnight)");
++  });
++
++  it("ask for the words, the marks and the door of the prayer they name, and for no other", () => {
++    const java = source(`${JAVA}PrayNowWidgetProvider.java`);
++    const swift = source(`${SWIFT}HomeViews.swift`);
++    for (const id of HOUR_RULES) {
++      const after = `after${id[0].toUpperCase()}${id.slice(1)}`;
++      for (const key of [id, `${id}Prayers`, `${id}Minutes`, after]) {
++        expect(java, key).toContain(`WidgetData.label(context, "${key}", `);
++        expect(swift, key).toContain(`words.text("${key}", `);
++      }
++    }
++    expect(java).toContain("WidgetData.text(prayed, prayer)");
++    expect(java).toContain('WidgetOpen.tap(context, id, "pray/" + prayer)');
++    expect(swift).toContain('return "pray/" + moment.prayer.rawValue');
++    expect(source(`${SWIFT}WidgetStore.swift`)).toMatch(/enum DayPrayer: String \{\s*case morning\s*case midday\s*case evening\s*\}/);
++  });
++});
++
++describe.each(READERS)("what Pray now on the home screen says to a reader %s, at every hour", (_, rule) => {
++  const clock = androidClock();
++
++  it("is what Today says: its name, its minutes, whether it is prayed, and where a tap opens", () => {
++    const labels = widgetLabels({ locale: "en", t, tn, rule });
++    const marks = prayedDates(rule, (id) => [id]);
++    for (const h of HOURS) {
++      at(h, rule);
++      const now = prayerFor(ruleIdForHour(h), rule);
++      const its = clock(h) as (typeof HOUR_RULES)[number];
++      expect([labels[`${its}Prayers`], labels[`${its}Minutes`]], `${h}:00`).toEqual([t(now.titleKey), t("today.minRead", { count: now.minutes! })]);
++      expect(marks[its], `${h}:00`).toEqual([now.id]);
++      expect(widgetTarget(widgetUrl(`pray/${its}`)), `${h}:00`).toBe(now.href);
++    }
++  });
++
++  it("names next what the clock brings next, and its hour", () => {
++    const labels = widgetLabels({ locale: "en", t, tn, rule });
++    for (const id of HOUR_RULES) {
++      // From this prayer on, the first hour at which another one stands.
++      const from = HOURS.find((h) => h > 3 && ruleIdForHour(h) === id)!;
++      const turn = HOURS.map((h) => (from + h) % 24).find((h) => prayerFor(ruleIdForHour(h), rule).id !== prayerFor(id, rule).id)!;
++      const says = labels[`after${id[0].toUpperCase()}${id.slice(1)}`];
++      const named = ruleIdForHour(turn);
++      expect(says, id).toBe(named === "morning" ? "Morning prayers tomorrow" : `${t(`prayers.rule.${named}.title`)} at ${turn > 12 ? `${turn - 12} PM` : `${turn} AM`}`);
++    }
++  });
++});
++
++describe("a reminder", () => {
++  const reminders = { kind: "subscribed", times: { morning: MORNING_DEFAULT, evening: EVENING_DEFAULT } };
++
++  it("comes, unless the reader moves it, in the hours of the prayer it names", () => {
++    expect(ruleIdForHour(Number(MORNING_DEFAULT.slice(0, 2)))).toBe("morning");
++    expect(ruleIdForHour(Number(EVENING_DEFAULT.slice(0, 2)))).toBe("evening");
++  });
++
++  it.each(READERS)("opens the prayer it names, as Begin would, for a reader %s, whatever the clock says", (_, rule) => {
++    for (const h of HOURS) {
++      at(h, rule);
++      for (const which of ["morning", "evening"] as const) {
++        const begin = prayerFor(which, rule).href;
++        // The tap on the phone, then the same reminder in the bell's list.
++        expect(reminderDoor(NOTIFICATION_COPY[which].url as string), `${which} ${h}:00`).toBe(begin);
++        const list = reminderItems({ reminders } as Parameters<typeof reminderItems>[0], new Date());
++        expect(list.find((item) => item.title === which)?.href, `${which} ${h}:00`).toBe(begin);
++      }
++    }
++  });
++
++  it("leaves every other notification's address as it is", () => {
++    at(12, ownRule("morning", "evening"));
++    for (const address of ["/", "/calendar", "/community#post-1", "/campaigns/detail?id=1", "/prayers", "/prayers/before-sleep", "/prayers/morning/x"]) expect(reminderDoor(address)).toBe(address);
++    expect(prayerDoor("midday")).toBe("/prayers/personal/morning");
++  });
++
++  it("is opened by that door in the apps", () => {
++    expect(source("components/native/NativeBridge.tsx")).toMatch(/setPushOpener\(\(address\) => \{[\s\S]{0,160}const url = reminderDoor\(address\);/);
++  });
++});
++
++describe("what no drawing here can ask, by its source", () => {
++  it("is the apps' page Today's prayer, which reads the clock as it wakes", () => {
++    const src = source("components/prayers/TodayHourRule.tsx");
++    expect(src).toContain("return RULE[ruleIdForHour(h)];");
++    expect(src).toContain("todayRuleCard(mine, ruleIdForHour(hour))");
++    for (const id of HOUR_RULES) expect(src).toContain(`href: "/prayers/${id}",\n    titleKey: "prayers.rule.${id}.title",\n    labelKey: "prayers.today.${id}RuleLabel",`);
++  });
++
++  it("is the half of the reader's own rule at the head of Prayers, whose names come after the page", () => {
++    for (const file of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) expect(source(file), file).toContain('const hourPart = hour === null ? "morning" : halfOf(ruleIdForHour(hour));');
++  });
++
++  it("is the day's mark, which any of the three keeps", () => {
++    expect(source("lib/rhythm/useDailyRhythm.ts")).toContain("const dayRules = [...HOUR_RULES, MY_RULE_IDS.morning, MY_RULE_IDS.evening];");
++  });
++});
+diff --git a/lib/prayers/__tests__/ruleForHour.test.ts b/lib/prayers/__tests__/ruleForHour.test.ts
+index c88a5f1ef..45e36ad4f 100644
+--- a/lib/prayers/__tests__/ruleForHour.test.ts
++++ b/lib/prayers/__tests__/ruleForHour.test.ts
+@@ -5,7 +5,7 @@ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+ import { listHours } from "@/lib/prayers/hours";
+-import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { NIGHT_FROM_HOUR, timeOfDayAt } from "@/lib/prayers/suggest";
+ 
+ /**
+@@ -17,11 +17,14 @@ import { NIGHT_FROM_HOUR, timeOfDayAt } from "@/lib/prayers/suggest";
+  * Each was a bare number in a comparison, so nothing tied them together, and
+  * a reader could be wished a good afternoon above the Evening Rule. The owner
+  * settled it that day: 17:00, everywhere, held in lib/prayers/ruleForHour.ts.
++ * On 2027-01-01 he settled the other two: the Morning prayers from four, the
++ * Midday prayers from eleven. What each screen does with them is in
++ * oneClock.test.ts.
+  *
+  * Two halves. The first pins the behaviour at the boundary. The second reads
+  * the source of the files that decide a day part from the clock, and fails
+- * when one of them writes an evening hour of its own again. Typecheck cannot
+- * see that: 18 is a perfectly good number.
++ * when one of them writes one of these hours of its own again. Typecheck
++ * cannot see that: 18 is a perfectly good number.
+  */
+ 
+ // Built from local parts, so the hour read back is the hour asked for in
+@@ -35,8 +38,8 @@ describe("where evening starts", () => {
+     expect(EVENING_FROM_HOUR).toBe(17);
+   });
+ 
+-  it("calls for the Morning Rule at 16:59 and the Evening Rule at 17:00", () => {
+-    expect(ruleIdForHour(at(16, 59, 59).getHours())).toBe("morning");
++  it("calls for the Midday prayers at 16:59 and the Evening prayers at 17:00", () => {
++    expect(ruleIdForHour(at(16, 59, 59).getHours())).toBe("midday");
+     expect(ruleIdForHour(at(17, 0, 0).getHours())).toBe("evening");
+     expect(ruleIdForHour(at(23, 59, 59).getHours())).toBe("evening");
+   });
+@@ -51,9 +54,9 @@ describe("where evening starts", () => {
+   });
+ 
+   it("ends, in that row, when Compline begins", () => {
+-    // The row has a night the greeting does not: from nine it leads with
+-    // Compline and the prayers before sleep. That hour is the END of evening
+-    // and says nothing about where evening starts.
++    // The row has a night the greeting does not: from nine Compline and the
++    // prayers before sleep follow the Evening prayers. That hour is the END of
++    // evening and says nothing about where evening starts.
+     expect(timeOfDayAt(at(20, 59, 59))).toBe("evening");
+     expect(timeOfDayAt(at(21, 0, 0))).toBe("night");
+     expect(NIGHT_FROM_HOUR).toBe(listHours().find((h) => h.slug === "compline")?.approxHour);
+@@ -61,13 +64,27 @@ describe("where evening starts", () => {
+   });
+ });
+ 
++describe("where midday starts", () => {
++  it("is eleven, where the Pray now row on Prayers already had it", () => {
++    expect(MIDDAY_FROM_HOUR).toBe(11);
++    expect(ruleIdForHour(at(10, 59, 59).getHours())).toBe("morning");
++    expect(ruleIdForHour(at(11, 0, 0).getHours())).toBe("midday");
++    expect(timeOfDayAt(at(10, 59, 59))).toBe("morning");
++    expect(timeOfDayAt(at(11, 0, 0))).toBe("midday");
++  });
++
++  it("leaves the greeting alone: it is a good morning until noon", () => {
++    expect(greetingPartAt(MIDDAY_FROM_HOUR)).toBe("morning");
++  });
++});
++
+ // Today's first screen (2.1, his pick of 2026-12-27) turns whole: its picture, its greeting and the prayer behind Begin.
+ // At one in the night it had wished a good morning over the Morning prayers.
+ describe("where morning starts", () => {
+   it("is four, where the prayers' own list ends its night", () => {
+     expect(MORNING_FROM_HOUR).toBe(4);
+     const hours = Array.from({ length: 24 }, (_, h) => h);
+-    expect(hours.filter((h) => ruleIdForHour(h) === "morning")).toEqual(hours.filter((h) => h >= 4 && h < 17));
++    expect(hours.filter((h) => ruleIdForHour(h) === "morning")).toEqual(hours.filter((h) => h >= 4 && h < 11));
+     expect(timeOfDayAt(at(3, 59, 59))).toBe("night");
+     expect(timeOfDayAt(at(4, 0, 0))).not.toBe("night");
+   });
+@@ -82,8 +99,9 @@ describe("where morning starts", () => {
+ // The source guard.
+ //
+ // WHEN IT FAILS, it names a file, a line and the comparison it found. The fix
+-// is nearly always in that file: import EVENING_FROM_HOUR (or ruleIdForHour)
+-// from lib/prayers/ruleForHour.ts and compare the hour against that. Do not
++// is nearly always in that file: import ruleIdForHour (or the hour itself,
++// EVENING_FROM_HOUR and its two brothers) from lib/prayers/ruleForHour.ts and
++// compare the hour against that. Do not
+ // change the number to make two screens agree, and do not edit this test to
+ // let a second number through. If the number really is a different boundary,
+ // the way NIGHT_FROM_HOUR is the end of evening in suggest.ts, give it a
+@@ -91,7 +109,7 @@ describe("where morning starts", () => {
+ //
+ // WHAT IT CANNOT SEE. It reads text, not meaning. It knows an hour by its
+ // name (HOUR_NAMES below) or by the file filling that name from getHours(),
+-// and it knows a late number when the file writes it, bare or behind one
++// and it knows one of these numbers when the file writes it, bare or behind one
+ // local name. An hour handed on under a name that says nothing (part(t), then
+ // t >= 18), a number reached through two names or brought in from another
+ // file, and an hour shifted before it is asked about (ruleIdForHour(h + 1))
+@@ -157,13 +175,13 @@ const ALLOWED: { file: string; name: string; value: number; why: string }[] = [
+     name: "NIGHT_FROM_HOUR",
+     value: 21,
+     why:
+-      "The END of evening in the Pray now row. Nine is Compline's hour, and from then the row leads with " +
+-      "Compline and the prayers before sleep. Evening still STARTS at EVENING_FROM_HOUR there.",
++      "The END of evening in the Pray now row. Nine is Compline's hour, and from then Compline and the " +
++      "prayers before sleep follow the Evening prayers. Evening still STARTS at EVENING_FROM_HOUR there.",
+   },
+ ];
+ 
+-/** A whole number from 16 to 21 standing alone: not 16px, 1.7, 216 or 0.18. */
+-const LATE = String.raw`(?<![\w.$])(?:1[6-9]|2[01])(?![\w.$])`;
++/** The clock's own four and eleven, and a whole number from 16 to 21, standing alone: not 16px, 1.7, 216 or 0.18. */
++const LATE = String.raw`(?<![\w.$])(?:4|11|1[6-9]|2[01])(?![\w.$])`;
+ /**
+  * What an hour is called in this code: h, hr, or a name with "hour" in it.
+  * lateHourComparisons adds the getHours() call itself and any const, let or
+@@ -200,14 +218,14 @@ function clockNames(text: string): string[] {
+ }
+ 
+ /**
+- * Every place an hour is compared against a late number: written bare
++ * Every place an hour is compared against one of those numbers: written bare
+  * (h < 19, 17 <= hour, d.getHours() >= 18), or hidden one step away behind a
+  * local name (const DUSK = 18, then h >= DUSK). Names in `allowed` are let
+  * through. A number that is not compared with an hour is never looked at.
+  *
+- * And every place the one evening hour is moved (EVENING_FROM_HOUR + 1). That
+- * is a second evening hour spelt with the first one's name, and no allowance
+- * covers it.
++ * And every place one of the clock's hours is moved (EVENING_FROM_HOUR + 1).
++ * That is a second evening hour spelt with the first one's name, and no
++ * allowance covers it.
+  */
+ function lateHourComparisons(src: string, allowed: ReadonlySet<string> = new Set()): Finding[] {
+   const text = code(src);
+@@ -247,8 +265,8 @@ function lateHourComparisons(src: string, allowed: ReadonlySet<string> = new Set
+     }
+   }
+ 
+-  const moved = /\bEVENING_FROM_HOUR\s*[-+](?:\s*[\w$.]+)?|[-+]\s*EVENING_FROM_HOUR\b/g;
+-  for (const m of text.matchAll(moved)) note(m.index ?? 0, `${m[0]}  (the evening hour, moved)`);
++  const moved = /\b(?:MORNING|MIDDAY|EVENING)_FROM_HOUR\s*[-+](?:\s*[\w$.]+)?|[-+]\s*(?:MORNING|MIDDAY|EVENING)_FROM_HOUR\b/g;
++  for (const m of text.matchAll(moved)) note(m.index ?? 0, `${m[0]}  (one of the clock's hours, moved)`);
+ 
+   return found.sort((a, b) => a.line - b.line);
+ }
+@@ -277,7 +295,7 @@ function clockReaders(): string[] {
+     .filter((file) => file && !file.includes("__tests__"));
+ }
+ 
+-describe("no screen keeps an evening hour of its own", () => {
++describe("no screen keeps an hour of its own", () => {
+   const seen = (src: string) => lateHourComparisons(src).length;
+ 
+   it("still sees the forms that were in the code", () => {
+@@ -288,6 +306,9 @@ describe("no screen keeps an evening hour of its own", () => {
+     expect(seen(`if (h < 17) return "today.greetingAfternoon";`)).toBe(1); // right, but written twice
+     expect(seen(`const evening = new Date().getHours() >= 18;`)).toBe(1);
+     expect(seen(`if (17 <= hour) {`)).toBe(1);
++    expect(seen(`if (h >= 7 && h < 11) return "morning";`)).toBe(1); // the Pray now row's midday, until 2027-01-01
++    expect(seen(`if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";`)).toBe(1);
++    expect(seen(`const night = h < 4;`)).toBe(1);
+     expect(seen(`if (18 > d.getHours()) {`)).toBe(1);
+     expect(seen("const DUSK = 18;\nconst evening = h >= DUSK;")).toBe(1);
+   });
+@@ -301,13 +322,14 @@ describe("no screen keeps an evening hour of its own", () => {
+     expect(seen(`if (h >= EVENING_FROM_HOUR + 1) return "evening";`)).toBe(1);
+     expect(seen("const LATE_START = EVENING_FROM_HOUR + 2;\nif (h >= LATE_START) x();")).toBe(1);
+     expect(seen(`const sinceEvening = h - EVENING_FROM_HOUR;`)).toBe(1);
++    expect(seen(`if (h >= MIDDAY_FROM_HOUR + 1) return "midday";`)).toBe(1);
+   });
+ 
+   it("leaves every other number alone", () => {
+     for (const line of [
+       `if (h < 12) return "morning";`,
+-      `if (h >= 7 && h < 11) return "morning";`,
+-      `if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";`,
++      `if (h >= 7 && h < MIDDAY_FROM_HOUR) return "morning";`,
++      `if (h >= MIDDAY_FROM_HOUR && h < EVENING_FROM_HOUR) return "midday";`,
+       `if (h >= EVENING_FROM_HOUR && h < NIGHT_FROM_HOUR) return "evening";`,
+       `return hour >= EVENING_FROM_HOUR ? "evening" : "morning";`,
+       "const tick = new Date();\nconst m = tick.getMinutes();\nif (m >= 20) x();",
+@@ -331,7 +353,7 @@ describe("no screen keeps an evening hour of its own", () => {
+     expect(lateHourComparisons(src, new Set(["NIGHT_FROM_HOUR"])).map((f) => f.text)).toEqual(["h >= 18"]);
+   });
+ 
+-  it("finds no late hour compared with the clock in a file that decides a day part", () => {
++  it("finds no hour of its own compared with the clock in a file that decides a day part", () => {
+     const offenders: string[] = [];
+     for (const file of DECIDES_A_DAY_PART) {
+       const allowed = new Set(ALLOWED.filter((a) => a.file === file).map((a) => a.name));
+@@ -339,9 +361,9 @@ describe("no screen keeps an evening hour of its own", () => {
+     }
+     expect(
+       offenders,
+-      "These lines compare the hour against a number of their own, or move the evening hour " +
+-        "by an offset. Evening starts at EVENING_FROM_HOUR in lib/prayers/ruleForHour.ts on " +
+-        "every screen: import it (or ruleIdForHour) and compare against that, as it stands. If " +
++      "These lines compare the hour against a number of their own, or move one of the clock's hours " +
++        "by an offset. The prayers turn at the hours lib/prayers/ruleForHour.ts names, on " +
++        "every screen: import ruleIdForHour (or the hour) and compare against that, as it stands. If " +
+         "the number is truly another boundary, name " +
+         "it, say why beside it, and add it to ALLOWED in this test:\n  " +
+         offenders.join("\n  "),
+diff --git a/lib/prayers/__tests__/suggest.test.ts b/lib/prayers/__tests__/suggest.test.ts
+index 696f33f46..72d4495d0 100644
+--- a/lib/prayers/__tests__/suggest.test.ts
++++ b/lib/prayers/__tests__/suggest.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ 
+ import en from "@/lib/i18n/messages/en.json";
++import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { RULES } from "@/lib/prayers/rules";
+ import { suggestRules, timeOfDayAt } from "@/lib/prayers/suggest";
+ 
+@@ -17,11 +18,11 @@ describe("what to pray now", () => {
+   });
+ 
+   it("always fills the row, with no planned rule and no repeat", () => {
+-    for (const tod of ["waking", "morning", "midday", "evening", "night"] as const) {
++    for (let h = 0; h < 24; h++) {
+       for (const season of ["lent", "pascha", "nativity", "fasting", "any"] as const) {
+         for (const isFast of [true, false]) {
+-          const got = suggestRules({ tod, season, isFast, max: 4 });
+-          expect(got.length, `${tod} ${season} ${isFast}`).toBe(4);
++          const got = suggestRules({ now: at(h), season, isFast, max: 4 });
++          expect(got.length, `${h}:00 ${season} ${isFast}`).toBe(4);
+           expect(new Set(got.map((r) => r.id)).size).toBe(4);
+           expect(got.some((r) => r.planned)).toBe(false);
+         }
+@@ -29,14 +30,20 @@ describe("what to pray now", () => {
+     }
+   });
+ 
+-  it("puts the hour first, then the season", () => {
+-    expect(suggestRules({ tod: "evening", season: "any", isFast: false })[0].id).toBe("evening");
+-    const lent = suggestRules({ tod: "evening", season: "lent", isFast: false });
++  it("puts the hour's prayer first at every hour, then the season", () => {
++    for (let h = 0; h < 24; h++) expect(suggestRules({ now: at(h), season: "any", isFast: false })[0].id, `${h}:00`).toBe(ruleIdForHour(h));
++    const lent = suggestRules({ now: at(19), season: "lent", isFast: false });
+     expect(lent.map((r) => r.id)).toContain("lent-ephrem");
+   });
+ 
++  it("follows it with what else belongs to the part of the day: on waking, and before sleep", () => {
++    const row = (h: number) => suggestRules({ now: at(h), season: "any", isFast: false, max: 3 }).map((r) => r.id);
++    expect(row(5)).toEqual(["morning", "upon-waking", "jesus-prayer"]);
++    for (const h of [22, 2]) expect(row(h), `${h}:00`).toEqual(["evening", "compline", "before-sleep"]);
++  });
++
+   it("leaves out what the Continue card already shows", () => {
+-    const got = suggestRules({ tod: "evening", season: "any", isFast: false, max: 3, exclude: new Set(["evening"]) });
++    const got = suggestRules({ now: at(19), season: "any", isFast: false, max: 3, exclude: new Set(["evening"]) });
+     expect(got.map((r) => r.id)).not.toContain("evening");
+     expect(got).toHaveLength(3);
+   });
+diff --git a/lib/prayers/dayTimeline.ts b/lib/prayers/dayTimeline.ts
+index 48f783b29..a07611ca5 100644
+--- a/lib/prayers/dayTimeline.ts
++++ b/lib/prayers/dayTimeline.ts
+@@ -6,19 +6,20 @@
+ //   - the Hours: the five, in the order of the day, the one the clock is in
+ //     lit (currentHourSlug, lib/prayers/hours.ts);
+ //   - the day: the daily rule and the Hours together, by part of the day
+-//     (on waking, morning, midday, evening, night), the part the clock is in
+-//     lit. Each Hour stands in the part its own hour falls in.
++//     (on waking, morning, midday, evening, night), the part of the hour's
++//     prayer lit: the one Today's Begin opens (lib/prayers/ruleForHour.ts).
++//     Each Hour stands in the part its own hour falls in.
+ //
+ // No hour of the day is written here. The Hours' hours are their data's
+-// (lib/prayers/hours.ts) and the parts of the day are the Pray now row's
+-// (timeOfDayAt, lib/prayers/suggest.ts), whose evening starts at
+-// EVENING_FROM_HOUR (lib/prayers/ruleForHour.ts) like every other screen's.
+-// lib/prayers/__tests__/ruleForHour.test.ts holds that.
++// (lib/prayers/hours.ts) and the parts they stand in are timeOfDayAt's
++// (lib/prayers/suggest.ts). lib/prayers/__tests__/ruleForHour.test.ts and
++// oneClock.test.ts hold that.
+ //
+ // Pure, and read on the device after mount: the pages ship in the static
+ // export, where a clock read on the server would freeze the build's hour.
+ 
+ import { currentHourSlug, listHours } from "@/lib/prayers/hours";
++import { ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { getRuleMeta, type TimeOfDay } from "@/lib/prayers/rules";
+ import { timeOfDayAt } from "@/lib/prayers/suggest";
+ 
+@@ -70,7 +71,7 @@ export function hoursTimeline(): TimelineSlot[] {
+     }));
+ }
+ 
+-/** The part of the day an hour of the clock falls in. */
++/** The part of the day an hour of the clock falls in: where an Hour stands. */
+ export function partAt(localHour: number): DayPart {
+   const tod = timeOfDayAt(new Date(2000, 0, 1, localHour));
+   return tod === "any" ? "morning" : tod;
+@@ -90,8 +91,8 @@ export function dayTimeline(): { part: DayPart; slots: TimelineSlot[] }[] {
+   });
+ }
+ 
+-/** What the clock lights: the Hour it is in, and the part of the day. */
+-export function litAt(h: number): { hour: string; part: DayPart } {
+-  return { hour: currentHourSlug(h), part: partAt(h) };
++/** What the clock lights: the Hour it is in, and the part of the day whose prayer the hour calls for. */
++export function litAt(h: number): { hour: string; part: HourRuleId } {
++  return { hour: currentHourSlug(h), part: ruleIdForHour(h) };
+ }
+ export const litNow = (now: Date) => litAt(now.getHours());
+diff --git a/lib/prayers/hourPrayer.ts b/lib/prayers/hourPrayer.ts
+new file mode 100644
+index 000000000..41dce5e1c
+--- /dev/null
++++ b/lib/prayers/hourPrayer.ts
+@@ -0,0 +1,50 @@
++// The prayer of an hour: its name, its minutes and where it opens. Pure.
++//
++// Which of the three it is, the clock says (./ruleForHour.ts). A rule of the reader's own stands before it where it has
++// that half (./myRule.ts, todayRuleCard). Whatever offers the hour's prayer takes its words from here: Today's first
++// screen and the script before it, the apps' rows and the widgets. Where it opens on this device is ./prayerDoor.ts.
++
++import { MY_RULE_IDS, todayRuleCard, type MyRule } from "@/lib/prayers/myRule";
++import type { HourRuleId } from "@/lib/prayers/ruleForHour";
++import { getRuleMeta } from "@/lib/prayers/rules";
++
++export type HourPrayer = {
++  /** The id its marks are kept under (./storage.ts). */
++  id: string;
++  /** The part of the day it belongs to: a reader's own morning rule is the morning's at noon too. */
++  part: HourRuleId;
++  href: string;
++  titleKey: string;
++  minutes: number | null;
++};
++
++/** What the screens that offer a prayer of the day call it. */
++export function prayerTitleKey(id: string): string {
++  if (id === "morning") return "today.prayNow.morningFallback";
++  if (id === "evening") return "today.prayNow.eveningFallback";
++  return `prayers.rule.${id}.title`;
++}
++
++/** The day's own prayer, or the half of the reader's rule that stands in its place (`mine`, from todayRuleCard). */
++export function hourPrayer(ruleId: HourRuleId, mine: { part: "morning" | "evening"; href: string; minutes: number } | null): HourPrayer {
++  if (mine) {
++    return {
++      id: MY_RULE_IDS[mine.part],
++      part: mine.part,
++      href: mine.href,
++      titleKey: mine.part === "evening" ? "prayers.mine.eveningTitle" : "prayers.mine.morningTitle",
++      minutes: mine.minutes || null,
++    };
++  }
++  const meta = getRuleMeta(ruleId);
++  return {
++    id: ruleId,
++    part: ruleId,
++    href: meta?.href ?? `/prayers/${ruleId}`,
++    titleKey: prayerTitleKey(ruleId),
++    minutes: meta?.estimatedMinutes ?? null,
++  };
++}
++
++/** The same, from the reader's whole rule. */
++export const prayerFor = (ruleId: HourRuleId, rule: MyRule): HourPrayer => hourPrayer(ruleId, todayRuleCard(rule, ruleId));
+diff --git a/lib/prayers/myRule.ts b/lib/prayers/myRule.ts
+index 1d74bfbbf..c04f2962c 100644
+--- a/lib/prayers/myRule.ts
++++ b/lib/prayers/myRule.ts
+@@ -23,6 +23,7 @@
+ // device is lib/prayers/useMyRule.ts.
+ 
+ import { rubricMakesTheCross } from "@/lib/prayers/lines";
++import { halfOf, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import type { Intention } from "@/lib/prayers/storage";
+ import type { Prayer, Rule } from "@/lib/prayers/types";
+ 
+@@ -316,22 +317,25 @@ export function composeRule(
+  * rule's tile wear the half the page will open on (morning or evening), so
+  * one picture travels").
+  */
+-export function openingPart(rule: MyRule, hourPart: MyRulePart, named: MyRulePart | null = null): MyRulePart {
++export function openingPart(rule: MyRule, hourRule: HourRuleId, named: MyRulePart | null = null): MyRulePart {
+   if (named) return named;
+-  if (rule[hourPart].length > 0) return hourPart;
+-  return MY_RULE_PARTS.find((p) => rule[p].length > 0) ?? hourPart;
++  const half = halfOf(hourRule);
++  if (rule[half].length > 0) return half;
++  return MY_RULE_PARTS.find((p) => rule[p].length > 0) ?? half;
+ }
+ 
+ /**
+  * The card Today leads its Pray row with, when the reader's rule has the
+  * part the hour calls for; null otherwise, and Today is as it always was.
++ * At midday that part is its morning (lib/prayers/ruleForHour.ts, halfOf).
+  */
+-export function todayRuleCard(rule: MyRule, hourPart: MyRulePart): { part: MyRulePart; id: string; href: string; minutes: number } | null {
+-  if (rule[hourPart].length === 0) return null;
++export function todayRuleCard(rule: MyRule, hourRule: HourRuleId): { part: MyRulePart; id: string; href: string; minutes: number } | null {
++  const part = halfOf(hourRule);
++  if (rule[part].length === 0) return null;
+   return {
+-    part: hourPart,
+-    id: MY_RULE_IDS[hourPart],
+-    href: `/prayers/personal/${hourPart}`,
+-    minutes: rule.minutes[hourPart],
++    part,
++    id: MY_RULE_IDS[part],
++    href: `/prayers/personal/${part}`,
++    minutes: rule.minutes[part],
+   };
+ }
+diff --git a/lib/prayers/prayerDoor.ts b/lib/prayers/prayerDoor.ts
+new file mode 100644
+index 000000000..c50fc1f6e
+--- /dev/null
++++ b/lib/prayers/prayerDoor.ts
+@@ -0,0 +1,19 @@
++// Where a prayer of the day opens on this device, for the doors that stand outside the screens of prayer: the streak's
++// Pray, a widget's tap, a reminder in the bell and a reminder's tap. Each opens what Begin on Today would
++// (./hourPrayer.ts): the reader's own rule where they have that half, else the day's prayer.
++
++import { prayerFor } from "@/lib/prayers/hourPrayer";
++import { HOUR_RULES, type HourRuleId } from "@/lib/prayers/ruleForHour";
++import { getRuleMeta } from "@/lib/prayers/rules";
++import { readMyRule } from "@/lib/prayers/useMyRule";
++
++export const prayerDoor = (ruleId: HourRuleId): string => prayerFor(ruleId, readMyRule()).href;
++
++/**
++ * Where a tapped reminder leads. It opens the prayer it names whatever the clock says, since the reader set its hour
++ * (lib/push/times.ts). Any address that names none of the three stays as it is.
++ */
++export function reminderDoor(address: string): string {
++  const named = HOUR_RULES.find((id) => getRuleMeta(id)?.href === address);
++  return named ? prayerDoor(named) : address;
++}
+diff --git a/lib/prayers/ruleForHour.ts b/lib/prayers/ruleForHour.ts
+index 987d2ab6d..e000abc43 100644
+--- a/lib/prayers/ruleForHour.ts
++++ b/lib/prayers/ruleForHour.ts
+@@ -1,43 +1,45 @@
+ /**
+- * Which daily rule the hour calls for: the Morning Rule from four in the
+- * morning until five in the afternoon, the Evening Rule from then on and
+- * through the night.
++ * The one clock for the day's prayers (his yes of 2027-01-01): the Morning prayers from four, the Midday prayers from
++ * eleven, the Evening prayers from five in the afternoon and through the night until four.
+  *
+- * One answer for every surface that says "pray now". The Today screen's
+- * Pray now card named the Morning Rule at every hour, under a "Good evening"
+- * greeting, because it never asked; the Prayers page asked and got it right.
++ * One answer for every screen that says what to pray now: Today's first screen and the script before it, the apps' rows,
++ * Prayers, the day's list, the streak's Pray, the widgets on both phones. Until then each kept a part of the answer: at
++ * noon Today said Morning and Prayers said Midday, at six in the morning Prayers said Upon waking, at ten in the evening
++ * Small Compline. A screen that needs the hour's prayer asks here; it does not write a number again.
+  *
+- * Deliberately NOT aligned with useDailyRhythm's hour<12 split, which is
+- * answering a different question (which rule to file a mark under).
++ * A rule of the reader's own stands before all three (lib/prayers/myRule.ts, by halfOf below).
+  *
+- * EVENING_FROM_HOUR is also where evening starts on every other screen that
+- * reads the clock (the owner's decision, 2026-10-10): the greeting on Today
+- * and on Prayers, the line under the Prayers masthead, the Pray now row and
+- * the streak sheet's Pray button. Four of them each carried an hour of their
+- * own, 16, 17, 18 and 19, so one reader could be wished a good afternoon
+- * above the Evening Rule. A screen that needs to know whether it is evening
+- * imports this; it does not write the number again.
+- * lib/prayers/__tests__/ruleForHour.test.ts reads those files and fails when
+- * one compares the clock against a late hour of its own, or moves this one by
+- * an offset. It reads text, so it is a net and not a proof: what it cannot
+- * see is written above its source guard.
++ * Deliberately NOT aligned with useDailyRhythm's hour<12 split, which is answering a different question (which rule to
++ * file a mark under). Nor with the Hours (lib/prayers/hours.ts, currentHourSlug), which are the Church's own.
++ *
++ * lib/prayers/__tests__/oneClock.test.ts asks every screen for every hour, and the widgets' Java and Swift for their
++ * numbers. lib/prayers/__tests__/ruleForHour.test.ts reads the files that decide a part of the day, and fails when one
++ * compares the clock against a late hour of its own, or moves this one by an offset. It reads text, so it is a net and
++ * not a proof: what it cannot see is written above its source guard.
+  */
++export const MORNING_FROM_HOUR = 4;
++export const MIDDAY_FROM_HOUR = 11;
+ export const EVENING_FROM_HOUR = 17;
+ 
+-/**
+- * Where the night ends: four in the morning, where the day's own list of prayers begins ("on waking", timeOfDayAt in
+- * lib/prayers/suggest.ts, which reads this). Until 2.1 the day turned at midnight, so a reader up at one was wished a
+- * good morning over the list's own night.
+- */
+-export const MORNING_FROM_HOUR = 4;
++export type HourRuleId = "morning" | "midday" | "evening";
+ 
+-export type HourRuleId = "morning" | "evening";
++/** The three, in the order of the day. */
++export const HOUR_RULES: readonly HourRuleId[] = ["morning", "midday", "evening"];
+ 
+ export function ruleIdForHour(hour: number): HourRuleId {
+-  return hour >= EVENING_FROM_HOUR || hour < MORNING_FROM_HOUR ? "evening" : "morning";
++  if (hour >= EVENING_FROM_HOUR || hour < MORNING_FROM_HOUR) return "evening";
++  return hour < MIDDAY_FROM_HOUR ? "morning" : "midday";
++}
++
++/**
++ * The half of a reader's own rule that stands at those hours. It has a morning and an evening and no midday, so its
++ * morning stands until the evening: whoever made a rule of their own is called to it at noon too.
++ */
++export function halfOf(rule: HourRuleId): "morning" | "evening" {
++  return rule === "evening" ? "evening" : "morning";
+ }
+ 
+-/** What the greeting calls the hour. It turns to evening and to morning with the rule above, never by an hour of its own. */
++/** What the greeting calls the hour. It turns to evening and to morning with the prayers, and to afternoon at noon. */
+ export type GreetingPart = "morning" | "afternoon" | "evening";
+ 
+ export function greetingPartAt(hour: number): GreetingPart {
+diff --git a/lib/prayers/suggest.ts b/lib/prayers/suggest.ts
+index f09c4b3f2..f0125deb7 100644
+--- a/lib/prayers/suggest.ts
++++ b/lib/prayers/suggest.ts
+@@ -1,28 +1,34 @@
+-// What to pray now: the rules that fit the reader's hour, the Church's
+-// season and a fast day, then always-fitting fallbacks so the Pray now row
+-// is never short. Pure; the caller supplies the hour and the day's context
+-// from the reader's own device (see components/prayers/PrayNow.tsx).
++// What to pray now: the hour's prayer by the one clock (./ruleForHour.ts),
++// then what else fits this part of the day, the Church's season and a fast
++// day, then always-fitting fallbacks so the Pray now row is never short.
++// Pure; the caller supplies the hour and the day's context from the reader's
++// own device (see components/prayers/PrayNow.tsx).
+ //
+ // Only real, seeded rules are ever suggested, never a planned one.
+ 
+-import { EVENING_FROM_HOUR, MORNING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
++import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { RULES, type RuleMeta, type Season, type TimeOfDay } from "@/lib/prayers/rules";
+ 
+ /**
+- * Where evening hands over to night, in this row only. Nine is the hour
+- * Compline is read (lib/prayers/hours.ts), and from then the row leads with
+- * Compline and the prayers before sleep, not the Evening Rule.
++ * Where evening hands over to night. Nine is the hour Compline is read
++ * (lib/prayers/hours.ts), and from then Compline and the prayers before sleep
++ * follow the Evening prayers in the row.
+  *
+  * It is the END of evening. Where evening STARTS is EVENING_FROM_HOUR, one
+  * answer for every screen, so no second start belongs here.
+  */
+ export const NIGHT_FROM_HOUR = 21;
+ 
++/**
++ * The five parts of the day, finer than the clock's three: they say which part
++ * an Hour stands in (./dayTimeline.ts) and what is offered after the hour's
++ * own prayer. Which prayer that is they never say: ruleIdForHour does.
++ */
+ export function timeOfDayAt(d: Date): TimeOfDay {
+   const h = d.getHours();
+   if (h >= MORNING_FROM_HOUR && h < 7) return "waking";
+-  if (h >= 7 && h < 11) return "morning";
+-  if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";
++  if (h >= 7 && h < MIDDAY_FROM_HOUR) return "morning";
++  if (h >= MIDDAY_FROM_HOUR && h < EVENING_FROM_HOUR) return "midday";
+   if (h >= EVENING_FROM_HOUR && h < NIGHT_FROM_HOUR) return "evening";
+   return "night";
+ }
+@@ -31,13 +37,14 @@ export function timeOfDayAt(d: Date): TimeOfDay {
+ const FALLBACKS = ["jesus-prayer", "repentance", "creed", "protection", "compline"];
+ 
+ export function suggestRules({
+-  tod,
++  now,
+   season,
+   isFast,
+   max = 4,
+   exclude = new Set<string>(),
+ }: {
+-  tod: TimeOfDay;
++  /** The reader's own clock. */
++  now: Date;
+   season: Season;
+   isFast: boolean;
+   max?: number;
+@@ -52,9 +59,10 @@ export function suggestRules({
+   };
+   const byId = (id: string) => RULES.find((r) => r.id === id);
+ 
+-  // 1) The rule that fits the hour.
++  // 1) The hour's prayer, the one every other screen names; then what else belongs to this part of the day.
++  const tod = timeOfDayAt(now);
++  add(byId(ruleIdForHour(now.getHours())));
+   add(RULES.find((r) => r.timeOfDay === tod && !r.planned));
+-  if (tod === "waking") add(byId("morning"));
+   if (tod === "night") add(byId("before-sleep"));
+ 
+   // 2) Season and fast.
+diff --git a/lib/rhythm/useDailyRhythm.ts b/lib/rhythm/useDailyRhythm.ts
+index dd87e3152..9bbf2e70f 100644
+--- a/lib/rhythm/useDailyRhythm.ts
++++ b/lib/rhythm/useDailyRhythm.ts
+@@ -24,6 +24,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { readLastRead } from "@/lib/bible/lastRead";
+ import { lessonsFor } from "@/lib/prayers/learning";
+ import { MY_RULE_IDS } from "@/lib/prayers/myRule";
++import { HOUR_RULES } from "@/lib/prayers/ruleForHour";
+ import { PRAYER_EVENT } from "@/lib/prayers/storage";
+ import { keyOf } from "./dayKey";
+ import { isKept, rhythm, strandKey, type StrandId } from "./marks";
+@@ -101,13 +102,13 @@ export function useDailyRhythm(): DailyRhythm | null {
+ 
+     // Which rule is being offered right now. Before noon the morning rule,
+     // after it the evening one. The strand counts as kept if ANY rule of the
+-    // day was prayed today, the Morning or Evening Rule or a part of the
+-    // reader's own rule (1.7, lib/prayers/myRule.ts), because the question a
++    // day was prayed today, the Morning, the Midday or the Evening Rule or a
++    // part of the reader's own (1.7, lib/prayers/myRule.ts), because the question a
+     // rhythm asks is "did you pray", not "did you pray the one we happened to
+     // show you".
+     const hour = new Date().getHours();
+     const activeRule = hour < 12 ? "morning" : "evening";
+-    const dayRules = ["morning", "evening", MY_RULE_IDS.morning, MY_RULE_IDS.evening];
++    const dayRules = [...HOUR_RULES, MY_RULE_IDS.morning, MY_RULE_IDS.evening];
+     const prayerKept = dayRules.some((id) => isKept(id, dayKey));
+ 
+     const gospel = day.readings.find((r) => r.kind === "gospel");
+diff --git a/lib/streak/__tests__/ropeRender.test.ts b/lib/streak/__tests__/ropeRender.test.ts
+index 57bfc1e03..a268f37a9 100644
+--- a/lib/streak/__tests__/ropeRender.test.ts
++++ b/lib/streak/__tests__/ropeRender.test.ts
+@@ -109,7 +109,7 @@ describe("the rope on Today, drawn", () => {
+     expect(out).toContain(en["streak.atRiskTitle.other"].replace("{count}", "3"));
+     expect(knots(out)).toBe(7);
+     expect(out.match(/rope-knot-pulse/g)).toHaveLength(1);
+-    expect(out).toMatch(/href="\/prayers\/(morning|evening)"/);
++    expect(out).toMatch(/href="\/prayers\/(morning|midday|evening)"/);
+     expect(out).not.toMatch(RED);
+     expect(out).not.toContain("streak-pulse");
+   });
+diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
+index bd15bf106..dcc89e7b8 100644
+--- a/lib/today/__tests__/firstPaint.test.ts
++++ b/lib/today/__tests__/firstPaint.test.ts
+@@ -12,11 +12,12 @@ import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
+ import { getMessages, t, tn } from "@/lib/i18n";
+ import type { LocaleCode } from "@/lib/i18n/locales";
+ import { parseSpaceSnapshot } from "@/lib/onboarding/state";
++import { hourPrayer } from "@/lib/prayers/hourPrayer";
+ import { MY_RULE_KEY, parseMyRule, todayRuleCard } from "@/lib/prayers/myRule";
+ import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { beginHref } from "@/lib/prayers/screenDoors";
+ import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
+-import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { paschaCount } from "@/lib/today/greeting";
+ import { firstNameOf } from "../firstName";
+ import { FIRST_AT, FIRST_ID, firstAt, firstPaint, firstTable, type FirstTable } from "../firstPaint";
+ import { HOUR_PICTURES, daysAround, daysFrom, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf } from "../firstScreen";
+@@ -193,7 +194,7 @@ describe("the first screen before the page wakes", () => {
+   it.each(kinds.map((c) => [c.name, c] as const))("says it, and shows the day's own saint and readings, on every day of a year: %s", (_, c) => {
+     const kept = { [CHURCH_KEY]: c.id, [CALENDAR_STYLE_KEY]: c.calendar };
+     for (const [i, day] of year.entries()) {
+-      const reader = { at: `${day}T${i % 2 ? "20" : "09"}:00`, kept };
++      const reader = { at: `${day}T${["09", "13", "20"][i % 3]}:00`, kept };
+       const own = written("en", reader);
+       const seen = painted(table, reader);
+       expect(seen, day).toMatchObject(own.says);
+@@ -222,11 +223,11 @@ describe("the first screen before the page wakes", () => {
+           }
+   });
+ 
+-  it("begins the reader's own rule, with its minutes, in the part that has one", () => {
++  it("begins the reader's own rule, with its minutes, in the part that has one, and its morning until the evening", () => {
+     const table = tableFor(daysAround(new Date("2027-01-27T12:00:00Z")));
+     const names = { kind: "names" };
+     for (const mine of [{ morning: [names], evening: [], minutes: { morning: 6 } }, { morning: [], evening: [names], minutes: { evening: 11.6 } }, { morning: [names], evening: [names] }, { morning: [], evening: [] }])
+-      for (const h of ["09", "20"]) {
++      for (const h of ["03", "04", "09", "11", "16", "17", "20"]) {
+         const reader = { at: `2027-01-27T${h}:00`, kept: { [MY_RULE_KEY]: JSON.stringify(mine) } };
+         expect(painted(table, reader), JSON.stringify(mine)).toMatchObject(written("en", reader).says);
+       }
+diff --git a/lib/today/__tests__/greeting.test.ts b/lib/today/__tests__/greeting.test.ts
+index 49d4b8171..21c22ccef 100644
+--- a/lib/today/__tests__/greeting.test.ts
++++ b/lib/today/__tests__/greeting.test.ts
+@@ -6,7 +6,6 @@ import { GREAT_FEASTS, feastDate } from "@/lib/shop/feasts";
+ import {
+   dayLead,
+   greatFeastOn,
+-  hourPrayer,
+   paschaCount,
+   TRIODION_DAYS,
+   type DayLead,
+@@ -76,17 +75,6 @@ describe("who leads the day", () => {
+     }
+     expect(greatFeastOn(civil(2026, 11, 8), civil(2026, 11, 8))).toBeNull();
+   });
+-
+-  it("offers the hour's prayers the Pray rail leads with", () => {
+-    expect(hourPrayer("morning", null)).toEqual({ href: "/prayers/morning", titleKey: "today.prayNow.morningFallback", minutes: 8 });
+-    expect(hourPrayer("evening", null)).toEqual({ href: "/prayers/evening", titleKey: "today.prayNow.eveningFallback", minutes: 8 });
+-    // A rule of the reader's own leads, as on the rail.
+-    expect(hourPrayer("evening", { part: "evening", href: "/prayers/personal/evening", minutes: 12 })).toEqual({
+-      href: "/prayers/personal/evening",
+-      titleKey: "prayers.mine.eveningTitle",
+-      minutes: 12,
+-    });
+-  });
+ });
+ 
+ // Pascha's count on the date line (round 3 r3-21, the owner's pick A).
+diff --git a/lib/today/__tests__/prayRail.test.ts b/lib/today/__tests__/prayRail.test.ts
+index bdcb1b58d..923a89b34 100644
+--- a/lib/today/__tests__/prayRail.test.ts
++++ b/lib/today/__tests__/prayRail.test.ts
+@@ -6,8 +6,8 @@ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+ import { PrayRail } from "@/components/today/PrayNowCard";
+ import { getMessages } from "@/lib/i18n";
+ import { sectionMedia } from "@/lib/media/sections";
++import { hourPrayer } from "@/lib/prayers/hourPrayer";
+ 
+-import { hourPrayer } from "../greeting";
+ import { ANTHEM, prayRail, railOrder, type MineCard } from "../prayRail";
+ 
+ // Pray on Today (1.8, the owner's pick B of round 13, "The hour, large"):
+@@ -18,6 +18,7 @@ type ProviderProps = Parameters<typeof MessagesProvider>[0];
+ const en = getMessages("en");
+ const none = () => false;
+ const keptOnly = (...ids: string[]) => (id: string) => ids.includes(id);
++const MINE_MORNING: MineCard = { part: "morning", id: "mine-morning", href: "/prayers/personal/morning", minutes: 9 };
+ const MINE_EVENING: MineCard = { part: "evening", id: "mine-evening", href: "/prayers/personal/evening", minutes: 11 };
+ 
+ describe("the hour's card", () => {
+@@ -50,11 +51,22 @@ describe("the hour's card", () => {
+     });
+   });
+ 
+-  it("makes the same choice as the greeting's pill", () => {
+-    for (const [now, mine] of [["morning", null], ["evening", null], ["evening", MINE_EVENING]] as const) {
++  it("is the Midday prayers from eleven, and a reader's own morning still stands then", () => {
++    expect(prayRail("midday", null, none).hour).toMatchObject({
++      key: "midday",
++      href: "/prayers/midday",
++      titleKey: "prayers.rule.midday.title",
++      lineKey: "prayers.rule.midday.description",
++      minutes: 5,
++    });
++    expect(prayRail("midday", MINE_MORNING, none).hour).toMatchObject({ key: "mine-morning", href: "/prayers/personal/morning", minutes: 9 });
++  });
++
++  it("makes the same choice as Begin on Today", () => {
++    for (const [now, mine] of [["morning", null], ["midday", null], ["evening", null], ["midday", MINE_MORNING], ["evening", MINE_EVENING]] as const) {
+       const { hour } = prayRail(now, mine, none);
+-      const pill = hourPrayer(now, mine);
+-      expect({ href: hour.href, titleKey: hour.titleKey, minutes: hour.minutes }).toEqual(pill);
++      const { id, href, titleKey, minutes } = hourPrayer(now, mine);
++      expect(hour).toMatchObject({ key: id, href, titleKey, minutes });
+     }
+   });
+ 
+@@ -66,7 +78,7 @@ describe("the hour's card", () => {
+ });
+ 
+ describe("the tiles under it", () => {
+-  const keys = (now: "morning" | "evening", mine: MineCard | null, kept: (id: string) => boolean) =>
++  const keys = (now: "morning" | "midday" | "evening", mine: MineCard | null, kept: (id: string) => boolean) =>
+     prayRail(now, mine, kept).tiles.map((t) => t.key);
+ 
+   it("are the rest of the day in order, the anthem last", () => {
+@@ -78,6 +90,11 @@ describe("the tiles under it", () => {
+     expect(evening[1]).toBe(ANTHEM);
+   });
+ 
++  it("keep the Morning prayers one row above at midday until they are said: many say them late", () => {
++    expect(keys("midday", null, none)).toEqual(["morning", "evening", "before-sleep", "anthem"]);
++    expect(keys("midday", null, keptOnly("morning"))).toEqual(["evening", "before-sleep", "morning", "anthem"]);
++  });
++
+   it("bring back an earlier prayer already said today, marked", () => {
+     const tiles = prayRail("evening", null, keptOnly("morning")).tiles;
+     expect(tiles.map((t) => t.key)).toEqual(["before-sleep", "morning", "anthem"]);
+@@ -90,7 +107,7 @@ describe("the tiles under it", () => {
+   });
+ 
+   it("follow the order of 1.7's row exactly", () => {
+-    for (const now of ["morning", "evening"] as const) {
++    for (const now of ["morning", "midday", "evening"] as const) {
+       for (const kept of [none, keptOnly("morning"), keptOnly("midday", "morning")]) {
+         expect(keys(now, null, kept)).toEqual([...railOrder(now, kept).slice(1), "anthem"]);
+       }
+@@ -98,8 +115,8 @@ describe("the tiles under it", () => {
+   });
+ 
+   it("name every word they show in the catalog", () => {
+-    for (const now of ["morning", "evening"] as const) {
+-      for (const mine of [null, MINE_EVENING]) {
++    for (const now of ["morning", "midday", "evening"] as const) {
++      for (const mine of [null, MINE_MORNING, MINE_EVENING]) {
+         const { hour, tiles } = prayRail(now, mine, none);
+         const shown = [hour.titleKey, hour.lineKey, ...tiles.map((t) => t.titleKey), ...tiles.flatMap((t) => (t.subKey ? [t.subKey] : []))];
+         for (const key of shown) expect(en[key], key).toBeTruthy();
+diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
+index 894cec5ca..ac012a4c3 100644
+--- a/lib/today/firstPaint.ts
++++ b/lib/today/firstPaint.ts
+@@ -16,11 +16,12 @@ import { churchDayOf } from "@/lib/calendar/churchDay";
+ import { orthodoxPascha, paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
+ import { CHURCH_KEY } from "@/lib/calendar/churchChoice";
+ import { CALENDAR_STYLE_KEY } from "@/lib/calendar/styleDefault";
+-import { MY_RULE_KEY } from "@/lib/prayers/myRule";
++import { hourPrayer } from "@/lib/prayers/hourPrayer";
++import { MY_RULE_KEY, type MyRulePart } from "@/lib/prayers/myRule";
+ import { beginHref } from "@/lib/prayers/screenDoors";
+-import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
++import { EVENING_FROM_HOUR, HOUR_RULES, MIDDAY_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
+-import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { paschaCount } from "@/lib/today/greeting";
+ import { FIRST_NAME } from "./firstName";
+ import { FEAST_PICTURES, HOUR_PICTURES, firstFastKey, firstFeast, type FirstPicture, type FirstRows } from "./firstScreen";
+ 
+@@ -46,9 +47,9 @@ export type FirstTable = {
+   l: string;
+   /** The greetings: morning, afternoon, evening. */
+   g: [string, string, string];
+-  /** What Begin opens, its name and its minutes; then the reader's own rule for each part, whose minutes are theirs. */
++  /** What Begin opens, its name and its minutes; then the two halves of a rule of the reader's own, whose minutes are theirs. */
+   b: Record<HourRuleId, [href: string, title: string, minutes: string]>;
+-  o: Record<HourRuleId, [href: string, title: string]>;
++  o: Record<MyRulePart, [href: string, title: string]>;
+   /** "{n} min". */
+   m: string;
+   /** Each fast's words, as the calendar says it and as a reader who keeps a lighter one is told; and which each day has. */
+@@ -60,7 +61,7 @@ export type FirstTable = {
+   /** Each Pascha's place among these days, by the Orthodox and by the Western count, and the count's words by how far off it is. */
+   p: [orthodox: number[], western: number[]];
+   pw: Record<number, string>;
+-  /** The pictures: morning, evening, then the feasts' (./firstScreen.ts). */
++  /** The pictures: one for each of the three prayers, then the feasts' (./firstScreen.ts). */
+   i: [src: string, wide: string, wideRtl: string, focus: string][];
+   /** The Churches that read another order than the Slavic. */
+   c: Record<string, string>;
+@@ -69,7 +70,7 @@ export type FirstTable = {
+   r: Record<string, number[]>;
+ };
+ 
+-const PICTURES: readonly [string, FirstPicture][] = [["morning", HOUR_PICTURES.morning], ["evening", HOUR_PICTURES.evening], ...Object.entries(FEAST_PICTURES)];
++const PICTURES: readonly [string, FirstPicture][] = [...HOUR_RULES.map((id): [string, FirstPicture] => [id, HOUR_PICTURES[id]]), ...Object.entries(FEAST_PICTURES)];
+ const DAY = 86_400_000;
+ 
+ export function firstTable({ days, locale, t, tn, rows }: { days: readonly string[]; locale: string; t: Say; tn: SayMany; rows: FirstRows }): FirstTable {
+@@ -77,7 +78,7 @@ export function firstTable({ days, locale, t, tn, rows }: { days: readonly strin
+     s: days[0],
+     l: locale,
+     g: [t("today.greetingMorning"), t("today.greetingAfternoon"), t("today.greetingEvening")],
+-    b: { morning: standard("morning"), evening: standard("evening") },
++    b: { morning: standard("morning"), midday: standard("midday"), evening: standard("evening") },
+     o: { morning: own("morning"), evening: own("evening") },
+     m: t("today.minRead", { count: "{n}" }),
+     fw: [],
+@@ -108,7 +109,7 @@ export function firstTable({ days, locale, t, tn, rows }: { days: readonly strin
+     const p = hourPrayer(part, null);
+     return [beginHref(p.href), t(p.titleKey), p.minutes ? t("today.minRead", { count: p.minutes }) : ""];
+   }
+-  function own(part: HourRuleId): [string, string] {
++  function own(part: MyRulePart): [string, string] {
+     const p = hourPrayer(part, { part, href: `/prayers/personal/${part}`, minutes: 0 });
+     return [beginHref(p.href), t(p.titleKey)];
+   }
+@@ -147,7 +148,8 @@ const SCRIPT = [
+   "noon=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),12),",
+   "ymd=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()),",
+   "x=Math.round((noon-Date.parse(T.s+'T12:00:00Z'))/864e5),",
+-  `night=h>=${EVENING_FROM_HOUR}||h<${MORNING_FROM_HOUR},part=night?'evening':'morning',`,
++  // Which of the three it is, and the half of a reader's own rule that stands before it (lib/prayers/ruleForHour.ts).
++  `night=h>=${EVENING_FROM_HOUR}||h<${MORNING_FROM_HOUR},half=night?'evening':'morning',key=night||h<${MIDDAY_FROM_HOUR}?half:'midday',part=key,`,
+   `style=get(${JSON.stringify(CALENDAR_STYLE_KEY)})==='old'?'old':'new',order=T.c[get(${JSON.stringify(CHURCH_KEY)})]||'slavic',`,
+   "K=order==='finland'&&style==='new'?'fin':style,",
+   "says=function(d){return new Intl.DateTimeFormat(Intl.DateTimeFormat.supportedLocalesOf([T.l]).length?T.l:'en',d)};",
+@@ -165,15 +167,15 @@ const SCRIPT = [
+   "var away=T.p[K==='fin'?1:0].filter(function(d){return d>=x})[0]-x;if(T.pw[away]){put('pascha',T.pw[away]);q('pascha-is').hidden=false}",
+   `var pat=json(${JSON.stringify(TODAY_PATRON_KEY)});if(pat&&pat.day===ymd&&pat.on===true&&me.id&&pat.who===me.id)q('nameday').hidden=false;`,
+   // The title: a great feast's name, or the greeting.
+-  "var G=T.gw[T.gf[K][x]],P=T.i[night?1:0];",
++  `var G=T.gw[T.gf[K][x]],P=T.i[${JSON.stringify(HOUR_RULES)}.indexOf(key)];`,
+   "if(G){put('feast',G[0]);var a=q('feast-door');a.setAttribute('href',G[1]);a.hidden=false;q('title').setAttribute('data-long','');if(G[2]>=0){P=T.i[G[2]];part='feast'}}",
+   `else{var w=me.user_metadata&&me.user_metadata.display_name;w=typeof w==='string'?(${FIRST_NAME}.exec(w.trim())||[''])[0]:'';`,
+   "put('greet',T.g[night?2:h<12?0:1]+(w?', ':'.'));if(w)put('who',w+'.')}",
+   // Begin: the day's prayer, or the reader's own rule where it has this part.
+-  "var key=night?'evening':'morning',M=json(",
++  "var M=json(",
+   JSON.stringify(MY_RULE_KEY),
+   "),B=T.b[key],id=key;",
+-  "if(M&&M[key]&&M[key].length){var c=M.minutes&&Math.round(M.minutes[key]);B=T.o[key].concat(c>0?T.m.replace('{n}',c):'');id='mine-'+key}",
++  "if(M&&M[half]&&M[half].length){var c=M.minutes&&Math.round(M.minutes[half]);B=T.o[half].concat(c>0?T.m.replace('{n}',c):'');id='mine-'+half}",
+   "q('begin').setAttribute('href',B[0]);put('prayer',B[1]);put('minutes',B[2]);",
+   "var D=json('purify.prayers.'+id+'.dates');if(D&&D.indexOf&&D.indexOf(ymd)>=0)q('prayed').hidden=false;",
+   // The one picture, asked for here and nowhere else.
+diff --git a/lib/today/firstScreen.ts b/lib/today/firstScreen.ts
+index d1a58db04..6c8f25145 100644
+--- a/lib/today/firstScreen.ts
++++ b/lib/today/firstScreen.ts
+@@ -29,9 +29,13 @@ export type FirstPicture = {
+   focus?: string;
+ };
+ 
++// The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
++const BY_DAY: FirstPicture = { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" };
++
+ export const HOUR_PICTURES: Readonly<Record<HourRuleId, FirstPicture>> = {
+-  // The monk looks away from the words, to the light, so he is turned round where the page is read from the right.
+-  morning: { src: "/today/morning.v2.webp", wide: "/today/morning-wide.v2.webp", wideRtl: "/today/morning-wide-rtl.v2.webp" },
++  morning: BY_DAY,
++  // The picture stays at eleven, where the prayer turns: there are two drawings, and it is still day.
++  midday: BY_DAY,
+   // The church is never turned: the lower bar of its cross slants one way.
+   evening: { src: "/today/evening.v2.webp", wide: "/today/evening-wide.v2.webp", wideRtl: "/today/evening-wide-rtl.v2.webp" },
+ };
+diff --git a/lib/today/greeting.ts b/lib/today/greeting.ts
+index 756a48274..fa93691f4 100644
+--- a/lib/today/greeting.ts
++++ b/lib/today/greeting.ts
+@@ -1,12 +1,10 @@
+ // What Today's first screen is made of (components/today/FirstScreen.tsx, by way of ./firstScreen.ts): who leads the day, a
+-// great feast or its saint, Pascha's count in the weeks before it, and the prayer behind Begin. Pure.
++// great feast or its saint, and Pascha's count in the weeks before it. The prayer behind Begin is lib/prayers/hourPrayer.ts. Pure.
+ //
+ // No tone of the week anywhere: the owner parked it on 2026-10-15. Until 2.1 there was one greeting for each type of
+ // reader here; since his pick of 2026-12-27 every reader has the one first screen.
+ 
+ import type { Commemoration, PaschaReckoning } from "@/lib/calendar/orthodox";
+-import type { HourRuleId } from "@/lib/prayers/ruleForHour";
+-import { getRuleMeta } from "@/lib/prayers/rules";
+ // The great feasts are the shop's list (it drops a piece before each one):
+ // the calendar's own names, which lib/shop/__tests__/feasts.test.ts holds to
+ // the calendar's files, and nothing else of the shop.
+@@ -72,31 +70,3 @@ export function paschaCount(daysAway: number): { key: "calendar.daysUntilPascha"
+   if (daysAway > TRIODION_DAYS) return null;
+   return daysAway > 0 ? { key: "calendar.daysUntilPascha", count: daysAway } : { key: "prayers.paschaToday" };
+ }
+-
+-/** The hour's prayer: what the Pray rail on Today leads with. */
+-export type HourPrayer = { href: string; titleKey: string; minutes: number | null };
+-
+-/**
+- * The same choice components/today/PrayNowCard.tsx makes for its first card:
+- * the reader's own rule when it has the part the hour calls for
+- * (lib/prayers/myRule.ts, todayRuleCard), else the Morning or Evening Rule by
+- * the hour (lib/prayers/ruleForHour.ts).
+- */
+-export function hourPrayer(
+-  ruleId: HourRuleId,
+-  mine: { part: "morning" | "evening"; href: string; minutes: number } | null,
+-): HourPrayer {
+-  if (mine) {
+-    return {
+-      href: mine.href,
+-      titleKey: mine.part === "evening" ? "prayers.mine.eveningTitle" : "prayers.mine.morningTitle",
+-      minutes: mine.minutes || null,
+-    };
+-  }
+-  const meta = getRuleMeta(ruleId);
+-  return {
+-    href: meta?.href ?? `/prayers/${ruleId}`,
+-    titleKey: ruleId === "evening" ? "today.prayNow.eveningFallback" : "today.prayNow.morningFallback",
+-    minutes: meta?.estimatedMinutes ?? null,
+-  };
+-}
+diff --git a/lib/today/prayRail.ts b/lib/today/prayRail.ts
+index 43689f46a..2010dd397 100644
+--- a/lib/today/prayRail.ts
++++ b/lib/today/prayRail.ts
+@@ -5,30 +5,31 @@
+ //
+ // The same prayers in the same order the row of cards showed in 1.7, nothing
+ // added: the reader's own rule first when it has the part the hour calls for
+-// (lib/prayers/myRule.ts, todayRuleCard), else the Morning or Evening Rule by
+-// the hour (lib/prayers/ruleForHour.ts), the same choice the greeting's pill
+-// makes (lib/today/greeting.ts, hourPrayer). Then the day's rule from the hour
+-// on, and the earlier prayers already said today.
++// (lib/prayers/myRule.ts, todayRuleCard), else the day's prayer by the hour
++// (lib/prayers/ruleForHour.ts), the same choice Begin makes
++// (lib/prayers/hourPrayer.ts). Then the day's rule from the hour on, and the
++// earlier prayers already said today. At midday the Morning prayers stand
++// first under it until they are said: many say them late.
+ //
+ // Pure: components/today/PrayNowCard.tsx reads the clock and the marks and
+ // draws what this says.
+ 
++import { hourPrayer, prayerTitleKey } from "@/lib/prayers/hourPrayer";
+ import type { HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { getRuleMeta } from "@/lib/prayers/rules";
+ 
+-import { hourPrayer } from "./greeting";
+-
+ export type DayRule = "morning" | "midday" | "evening" | "before-sleep";
+ 
+ /** The day's rule in the order of the day. */
+ const DAY: readonly DayRule[] = ["morning", "midday", "evening", "before-sleep"];
+ 
+-/** The rule the hour calls for, the ones after it, and the earlier ones kept. */
++/** The rule the hour calls for, the ones after it, and the earlier ones kept. At midday the morning's stays, first, until it is. */
+ export function railOrder(now: HourRuleId, kept: (id: DayRule) => boolean): DayRule[] {
+   const at = DAY.indexOf(now);
+   const after = DAY.slice(at + 1);
+-  const before = DAY.slice(0, at).filter(kept);
+-  return [now, ...after, ...before];
++  const before = DAY.slice(0, at);
++  const late = now === "midday" ? before.filter((id) => !kept(id)) : [];
++  return [now, ...late, ...after, ...before.filter(kept)];
+ }
+ 
+ /** The reader's own rule, when it has the part the hour calls for (todayRuleCard). */
+@@ -60,18 +61,12 @@ export const ANTHEM: PrayCard = {
+   done: false,
+ };
+ 
+-function titleKeyOf(id: DayRule): string {
+-  if (id === "morning") return "today.prayNow.morningFallback";
+-  if (id === "evening") return "today.prayNow.eveningFallback";
+-  return `prayers.rule.${id}.title`;
+-}
+-
+ function ruleCard(id: DayRule, kept: (id: string) => boolean): PrayCard {
+   const meta = getRuleMeta(id);
+   return {
+     key: id,
+     href: meta?.href ?? `/prayers/${id}`,
+-    titleKey: titleKeyOf(id),
++    titleKey: prayerTitleKey(id),
+     minutes: meta?.estimatedMinutes ?? null,
+     done: kept(id),
+   };
+diff --git a/lib/widget/__tests__/androidContract.test.ts b/lib/widget/__tests__/androidContract.test.ts
+index 302e11d2c..f022fadbb 100644
+--- a/lib/widget/__tests__/androidContract.test.ts
++++ b/lib/widget/__tests__/androidContract.test.ts
+@@ -80,7 +80,7 @@ describe("android widgets: the contract", () => {
+     const patronKeys = Object.keys(JSON.parse(patron!));
+     expect(patronKeys).toEqual(["slug", "name", "nameDay", "nameDayAfter", "icon"]);
+     for (const k of patronKeys) known.add(k);
+-    for (const k of ["count", "keptToday", "week", "on", "morning", "evening", "version", "date"]) known.add(k);
++    for (const k of ["count", "keptToday", "week", "on", "morning", "midday", "evening", "version", "date"]) known.add(k);
+     // Remember the verse (1.9): its faces as lib/widget/remember.ts writes them.
+     const verse = { key: "john/3/16", book: "john", chapter: 3, verse: 16, label: "John 3:16", addedAt: 1 };
+     const t = (k: string) => k;
+diff --git a/lib/widget/__tests__/labels.test.ts b/lib/widget/__tests__/labels.test.ts
+index e3151ccf4..d51fd9072 100644
+--- a/lib/widget/__tests__/labels.test.ts
++++ b/lib/widget/__tests__/labels.test.ts
+@@ -10,6 +10,7 @@ import { getMessages } from "@/lib/i18n";
+ import { forgetDeviceDatesForTests } from "@/lib/i18n/deviceDates";
+ import { LOCALES, type LocaleCode } from "@/lib/i18n/locales";
+ import { interpolate, resolvePluralKey } from "@/lib/i18n/plural";
++import { addItem, emptyMyRule } from "@/lib/prayers/myRule";
+ 
+ import { buildDayTable } from "../dayTable";
+ import { FAST_RULE_IDS, usualCount, widgetLabels, type LabelsInput } from "../labels";
+@@ -93,8 +94,10 @@ describe("the labels in the contract", () => {
+     expect(labels.today0).toBe("Today");
+     expect(labels.noFast).toBe("No fast");
+     expect(labels.morning).toBe("Morning");
++    expect(labels.midday).toBe("Midday");
+     expect(labels.evening).toBe("Evening");
+     expect(labels.morningPrayers).toBe("Morning prayers");
++    expect(labels.middayPrayers).toBe("Midday prayers");
+     expect(labels.eveningPrayers).toBe("Evening prayers");
+     expect(labels.prayedToday).toBe("Prayed today");
+     expect(labels.coming).toBe("Coming");
+@@ -121,19 +124,38 @@ describe("the labels in the contract", () => {
+ });
+ 
+ describe("Pray now", () => {
+-  it("gives each rule's minutes from the rule's own data", () => {
++  it("gives each prayer's minutes from its own data", () => {
+     const labels = labelsIn("en");
+     expect(labels.morningMinutes).toBe("8 min");
++    expect(labels.middayMinutes).toBe("5 min");
+     expect(labels.eveningMinutes).toBe("8 min");
+     expect(labelsIn("hu").morningMinutes).toBe("8 perc");
+   });
+ 
+-  it("names the hour the Evening Rule begins, the way the language tells the time", () => {
+-    expect(labelsIn("en").afterMorning).toBe("Evening prayers at 5 PM");
+-    expect(labelsIn("de").afterMorning).toBe("Abendgebete um 17:00");
+-    expect(labelsIn("ru").afterMorning).toBe("Вечерние молитвы в 17:00");
++  it("names what comes next and its hour, the way the language tells the time", () => {
++    expect(labelsIn("en").afterMorning).toBe("Midday prayers at 11 AM");
++    expect(labelsIn("de").afterMorning).toBe("Mittagsgebete um 11:00");
++    expect(labelsIn("uk").afterMorning).toBe("Полуденні молитви об 11:00");
++    expect(labelsIn("en").afterMidday).toBe("Evening prayers at 5 PM");
++    expect(labelsIn("de").afterMidday).toBe("Abendgebete um 17:00");
++    expect(labelsIn("ru").afterMidday).toBe("Вечерние молитвы в 17:00");
+     expect(labelsIn("en").afterEvening).toBe("Morning prayers tomorrow");
+   });
++
++  it("says a reader's own rule where they have that half, its morning until the evening", () => {
++    const rule = { ...addItem(emptyMyRule(), "morning", { kind: "names" }), minutes: { morning: 6, evening: 0 } };
++    const labels = labelsIn("en", { rule });
++    for (const at of ["morning", "midday"]) {
++      expect(labels[at], at).toBe("Morning");
++      expect(labels[`${at}Prayers`], at).toBe("Your morning rule");
++      expect(labels[`${at}Minutes`], at).toBe("6 min");
++    }
++    // What comes after it is the evening, whichever of the two it was kept at.
++    expect([labels.afterMorning, labels.afterMidday]).toEqual(["Evening prayers at 5 PM", "Evening prayers at 5 PM"]);
++    expect([labels.evening, labels.eveningPrayers, labels.eveningMinutes]).toEqual(["Evening", "Evening prayers", "8 min"]);
++    // A rule kept without its minutes says none, not the day's prayer's.
++    expect(labelsIn("en", { rule: addItem(emptyMyRule(), "evening", { kind: "names" }) }).eveningMinutes).toBeUndefined();
++  });
+ });
+ 
+ describe("the streak", () => {
+diff --git a/lib/widget/__tests__/open.test.ts b/lib/widget/__tests__/open.test.ts
+index 6c2fde836..cd30e1474 100644
+--- a/lib/widget/__tests__/open.test.ts
++++ b/lib/widget/__tests__/open.test.ts
+@@ -19,6 +19,7 @@ describe("the screens a widget opens", () => {
+     expect(widgetTarget(widgetUrl("calendar"))).toBe("/calendar");
+     expect(widgetTarget(widgetUrl("whats-new"))).toBe("/whats-new");
+     expect(widgetTarget(widgetUrl("pray/morning"))).toBe("/prayers/morning");
++    expect(widgetTarget(widgetUrl("pray/midday"))).toBe("/prayers/midday");
+     expect(widgetTarget(widgetUrl("pray/evening"))).toBe("/prayers/evening");
+   });
+ 
+@@ -92,7 +93,7 @@ describe("the screens a widget opens", () => {
+       "Calendar",
+       "calendar?next=//example.org",
+       "pray",
+-      "pray/midday",
++      "pray/noon",
+       "pray/morning/",
+       "whats-new/1.6",
+       "account",
+@@ -107,7 +108,7 @@ describe("the screens a widget opens", () => {
+   });
+ 
+   it("only ever answers with an address inside the app", () => {
+-    for (const target of ["today", "calendar", "whats-new", "pray/morning", "pray/evening", "verse/john/3/16", "saint/john-chrysostom", "x"]) {
++    for (const target of ["today", "calendar", "whats-new", "pray/morning", "pray/midday", "pray/evening", "verse/john/3/16", "saint/john-chrysostom", "x"]) {
+       expect(widgetTarget(widgetUrl(target)), target).toMatch(/^\/(?!\/)/);
+     }
+   });
+diff --git a/lib/widget/__tests__/state.test.ts b/lib/widget/__tests__/state.test.ts
+index 33601e662..079a94b19 100644
+--- a/lib/widget/__tests__/state.test.ts
++++ b/lib/widget/__tests__/state.test.ts
+@@ -7,16 +7,17 @@ import { readFileSync } from "node:fs";
+ import { describe, expect, it } from "vitest";
+ 
+ import nextUpdate from "@/data/changelog/next-update.json";
++import { addItem, emptyMyRule } from "@/lib/prayers/myRule";
+ import { isUnverified } from "@/lib/saints/iconRights";
+ import { SAINTS } from "@/lib/saints/saints";
+ import type { StripDay } from "@/lib/streak/compute";
+ 
+ import { WIDGET_KEYS } from "../bridge";
+ import {
+-  PRAYED_RULES,
+   calendarStyleEntry,
+   patronEntry,
+   patronFacts,
++  prayedDates,
+   prayedEntry,
+   readPatronAnswer,
+   streakEntry,
+@@ -82,26 +83,30 @@ describe("the streak", () => {
+ });
+ 
+ describe("the prayers", () => {
+-  it("are the Morning and Evening Rules, by the ids their marks are kept under", () => {
+-    expect(PRAYED_RULES).toEqual({ morning: "morning", evening: "evening" });
++  it("are the three of the day, by the ids their marks are kept under, and the reader's own rule where it stands", () => {
++    const asked = (id: string) => [id];
++    expect(prayedDates(emptyMyRule(), asked)).toEqual({ morning: ["morning"], midday: ["midday"], evening: ["evening"] });
++    expect(prayedDates(addItem(emptyMyRule(), "morning", { kind: "names" }), asked)).toEqual({ morning: ["mine-morning"], midday: ["mine-morning"], evening: ["evening"] });
++    expect(prayedDates(addItem(emptyMyRule(), "evening", { kind: "names" }), asked)).toEqual({ morning: ["morning"], midday: ["midday"], evening: ["mine-evening"] });
+   });
+ 
+-  it("hand over the last day each rule was finished", () => {
++  it("hand over the last day each was finished", () => {
+     const morning = ["2026-10-12", "2026-10-14", "2026-10-13"];
+     const evening = ["2026-10-10"];
+-    expect(JSON.parse(prayedEntry(morning, evening, TODAY))).toEqual({ morning: TODAY, evening: "2026-10-10" });
++    expect(JSON.parse(prayedEntry({ morning, midday: [], evening }, TODAY))).toEqual({ morning: TODAY, midday: null, evening: "2026-10-10" });
+   });
+ 
+-  it("say null for a rule never finished, and pass over what is not a day", () => {
+-    expect(JSON.parse(prayedEntry([], ["nonsense", 5, null, "2026-02-30"], TODAY))).toEqual({
++  it("say null for one never finished, and pass over what is not a day", () => {
++    expect(JSON.parse(prayedEntry({ morning: [], midday: [undefined], evening: ["nonsense", 5, null, "2026-02-30"] }, TODAY))).toEqual({
+       morning: null,
++      midday: null,
+       evening: null,
+     });
+   });
+ 
+   it("do not count a day that has not come here yet", () => {
+     // A mark from a phone in a zone ahead is tomorrow's, not today's.
+-    expect(JSON.parse(prayedEntry(["2026-10-13", "2026-10-15"], [], TODAY)).morning).toBe("2026-10-13");
++    expect(JSON.parse(prayedEntry({ morning: ["2026-10-13", "2026-10-15"], midday: [], evening: [] }, TODAY)).morning).toBe("2026-10-13");
+   });
+ });
+ 
+@@ -256,7 +261,7 @@ describe("every entry at once", () => {
+       calendarStyle: "old",
+       labels: { today: "Today" },
+       streak: VIEW,
+-      prayed: { morning: [TODAY], evening: [] },
++      prayed: { morning: [TODAY], midday: [], evening: [] },
+       patron: facts,
+       remember: { none: true },
+     });
+@@ -264,7 +269,7 @@ describe("every entry at once", () => {
+     for (const value of Object.values(entries)) expect(typeof value).toBe("string");
+     expect(entries.calendarStyle).toBe("old");
+     expect(JSON.parse(entries.labels!)).toEqual({ today: "Today" });
+-    expect(JSON.parse(entries.prayed!)).toEqual({ morning: TODAY, evening: null });
++    expect(JSON.parse(entries.prayed!)).toEqual({ morning: TODAY, midday: null, evening: null });
+     expect(JSON.parse(entries.patron!).nameDay).toBe("2026-12-19");
+     expect(JSON.parse(entries.update!)).toEqual({ name: null, version: null, date: null });
+     expect(JSON.parse(entries.remember!)).toEqual({ none: true });
+@@ -276,13 +281,13 @@ describe("every entry at once", () => {
+       calendarStyle: "new",
+       labels: null,
+       streak: { ...VIEW, ready: false },
+-      prayed: { morning: [], evening: [] },
++      prayed: { morning: [], midday: [], evening: [] },
+       patron: undefined,
+     });
+     expect(entries.labels).toBeUndefined();
+     expect(entries.streak).toBeUndefined();
+     expect(entries.patron).toBeUndefined();
+     expect(entries.remember).toBeUndefined();
+-    expect(widgetEntries({ today: TODAY, calendarStyle: "new", labels: null, streak: null, prayed: { morning: [], evening: [] }, patron: null }).patron).toBeNull();
++    expect(widgetEntries({ today: TODAY, calendarStyle: "new", labels: null, streak: null, prayed: { morning: [], midday: [], evening: [] }, patron: null }).patron).toBeNull();
+   });
+ });
+diff --git a/lib/widget/__tests__/sync.test.ts b/lib/widget/__tests__/sync.test.ts
+index 781890739..4364105e8 100644
+--- a/lib/widget/__tests__/sync.test.ts
++++ b/lib/widget/__tests__/sync.test.ts
+@@ -93,8 +93,11 @@ describe("when the sync pushes", () => {
+     expect(sync).toMatch(/window\.setTimeout\(\(\) => \{\s*void whenLanguageSettled\(\)/);
+   });
+ 
+-  it("pushes again on a prayer, a calendar setting, and a return to the front", () => {
++  it("pushes again on a prayer, the reader's own rule, a calendar setting, and a return to the front", () => {
+     expect(sync).toMatch(/addEventListener\(PRAYER_EVENT, /);
++    // The reader's own rule is what Pray now names before the day's prayers.
++    expect(sync).toMatch(/window\.addEventListener\(MY_RULE_EVENT, /);
++    expect(sync).toMatch(/window\.removeEventListener\(MY_RULE_EVENT, /);
+     expect(sync).toMatch(/addEventListener\(CALENDAR_STYLE_EVENT, /);
+     expect(sync).toMatch(/document\.addEventListener\("visibilitychange", /);
+     expect(sync).toMatch(/removeEventListener\(PRAYER_EVENT, /);
+diff --git a/lib/widget/labels.ts b/lib/widget/labels.ts
+index ecc05699e..e56837edb 100644
+--- a/lib/widget/labels.ts
++++ b/lib/widget/labels.ts
+@@ -1,7 +1,8 @@
+ import type { FastRuleId } from "@/lib/calendar/orthodox";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+-import { getRuleMeta } from "@/lib/prayers/rules";
+-import { EVENING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
++import { prayerFor } from "@/lib/prayers/hourPrayer";
++import { emptyMyRule, type MyRule } from "@/lib/prayers/myRule";
++import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ 
+ /**
+  * Every word a home screen widget shows, in the reader's language: the
+@@ -15,9 +16,10 @@ import { EVENING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
+  *
+  * Most of the words are the app's own, from the keys its screens use, so a
+  * widget says what the app says: "Verse of the Day" is today.verseOfDay, the
+- * minutes beside a rule are the Today card's, the streak's line under its
+- * number is the streak sheet's. Only what no screen says has a key of its own,
+- * under `widget.` in lib/i18n/messages.
++ * prayer of the hour and its minutes are the ones over Begin on Today
++ * (lib/prayers/hourPrayer.ts), the streak's line under its number is the
++ * streak sheet's. Only what no screen says has a key of its own, under
++ * `widget.` in lib/i18n/messages.
+  *
+  * Two of them agree with a number, and so follow it: `dayStreak` ("day in a
+  * row", "days in a row") with the count the streak entry carries, which the
+@@ -52,6 +54,15 @@ export type LabelsInput = {
+   streak?: number | null;
+   /** Days from today to the patron's name day, which `nameDayIn` agrees with. */
+   nameDayIn?: number | null;
++  /** The reader's own rule, which stands before the day's prayers where it has that half (lib/prayers/ruleForHour.ts). */
++  rule?: MyRule | null;
++};
++
++/** The small word over each prayer: the part of the day it belongs to. */
++const PART: Readonly<Record<HourRuleId, string>> = {
++  morning: "prayers.tabs.morning",
++  midday: "prayers.timeline.part.midday",
++  evening: "prayers.tabs.evening",
+ };
+ 
+ /**
+@@ -125,15 +136,14 @@ function feastDate(locale: string, month: number, day: number): string | undefin
+ }
+ 
+ /**
+- * The hour the Evening Rule begins (lib/prayers/ruleForHour.ts), as this
+- * language tells the time: "5 PM" where the clock has twelve hours, "17:00"
+- * where it has twenty-four, since "17" alone reads as a number and not an
+- * hour.
++ * The hour a prayer begins (lib/prayers/ruleForHour.ts), as this language
++ * tells the time: "5 PM" where the clock has twelve hours, "17:00" where it
++ * has twenty-four, since "17" alone reads as a number and not an hour.
+  */
+-function eveningHour(locale: string): string | undefined {
++function hourOf(locale: string, hour: number): string | undefined {
+   try {
+     const lang = dateLocale(locale);
+-    const at = new Date(Date.UTC(2023, 0, 1, EVENING_FROM_HOUR));
++    const at = new Date(Date.UTC(2023, 0, 1, hour));
+     const resolved = new Intl.DateTimeFormat(lang, { hour: "numeric", timeZone: "UTC" }).resolvedOptions();
+     const twelve = resolved.hourCycle ? resolved.hourCycle === "h11" || resolved.hourCycle === "h12" : resolved.hour12 === true;
+     const options: Intl.DateTimeFormatOptions = twelve ? { hour: "numeric" } : { hour: "numeric", minute: "2-digit" };
+@@ -185,11 +195,16 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
+   const { locale } = input;
+   const streak = count(input.streak);
+   const nameDayIn = count(input.nameDayIn);
+-  const minutes = (id: "morning" | "evening") => {
+-    const m = getRuleMeta(id)?.estimatedMinutes;
+-    return typeof m === "number" && m > 0 ? t("today.minRead", { count: m }) : undefined;
++  const rule = input.rule ?? emptyMyRule();
++  const morning = prayerFor("morning", rule);
++  const midday = prayerFor("midday", rule);
++  const evening = prayerFor("evening", rule);
++  const minutes = (m: number | null) => (m !== null && m > 0 ? t("today.minRead", { count: m }) : undefined);
++  const at = (key: string, hour: number) => {
++    const time = hourOf(locale, hour);
++    return time ? t(key, { time }) : undefined;
+   };
+-  const hour = eveningHour(locale);
++  const eveningNext = at("widget.afterMidday", EVENING_FROM_HOUR);
+ 
+   const words: Record<string, string | undefined> = {
+     // The faces.
+@@ -198,14 +213,22 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
+     thisWeek: t("widget.thisWeek"),
+     today: t("calendar.today"),
+     noFast: t("calendar.fast.none"),
+-    morning: t("prayers.tabs.morning"),
+-    evening: t("prayers.tabs.evening"),
+-    morningPrayers: t("prayers.rule.morning.title"),
+-    eveningPrayers: t("prayers.rule.evening.title"),
+-    morningMinutes: minutes("morning"),
+-    eveningMinutes: minutes("evening"),
++    // What stands at the morning's, the midday's and the evening's hours. A
++    // reader's own morning stands until the evening, so at midday it is the
++    // morning's word, name and minutes that the widget is handed.
++    morning: t(PART[morning.part]),
++    midday: t(PART[midday.part]),
++    evening: t(PART[evening.part]),
++    morningPrayers: t(morning.titleKey),
++    middayPrayers: t(midday.titleKey),
++    eveningPrayers: t(evening.titleKey),
++    morningMinutes: minutes(morning.minutes),
++    middayMinutes: minutes(midday.minutes),
++    eveningMinutes: minutes(evening.minutes),
+     prayedToday: t("shop.prayedToday"),
+-    afterMorning: hour ? t("widget.afterMorning", { time: hour }) : undefined,
++    // What comes after each: after one's own morning, the evening.
++    afterMorning: midday.part === "midday" ? at("widget.afterMorning", MIDDAY_FROM_HOUR) : eveningNext,
++    afterMidday: eveningNext,
+     afterEvening: t("widget.afterEvening"),
+     dayStreak: tn("streak.daysInARow", streak ?? usualCount(locale)),
+     // The streak sheet's own line: a streak to keep, or one to begin.
+diff --git a/lib/widget/open.ts b/lib/widget/open.ts
+index 73992b179..1816acc71 100644
+--- a/lib/widget/open.ts
++++ b/lib/widget/open.ts
+@@ -21,7 +21,7 @@
+ import profiledSaints from "@/data/calendar/profiled-saints.json";
+ import { PATRON_HOME } from "@/lib/profile/patronEvent";
+ import { getBook } from "@/lib/bible/books";
+-import { getRuleMeta } from "@/lib/prayers/rules";
++import { prayerDoor } from "@/lib/prayers/prayerDoor";
+ 
+ /** What every widget's address starts with. The scheme is the app's id. */
+ export const WIDGET_PREFIX = "net.purifyapp.purify://widget/";
+@@ -34,15 +34,6 @@ export function widgetUrl(target: string): string {
+   return WIDGET_PREFIX + target;
+ }
+ 
+-/**
+- * A daily rule's own screen, from the rule registry, so the widget opens the
+- * rule where the app keeps it. Both rules are in the registry; Today stands in
+- * only if one ever left it.
+- */
+-function ruleRoute(id: "morning" | "evening"): string {
+-  return getRuleMeta(id)?.href ?? TODAY;
+-}
+-
+ /** The targets that carry nothing of their own, letter for letter. */
+ const FIXED = new Map<string, () => string>([
+   ["today", () => TODAY],
+@@ -55,8 +46,11 @@ const FIXED = new Map<string, () => string>([
+   // (build 89, note 17: "it directs you to the app but there's no setting
+   // for it in the app").
+   ["patron", () => PATRON_HOME],
+-  ["pray/morning", () => ruleRoute("morning")],
+-  ["pray/evening", () => ruleRoute("evening")],
++  // The prayer the widget names, where the app keeps it: the reader's own rule
++  // where it has that half, as Begin on Today (lib/prayers/prayerDoor.ts).
++  ["pray/morning", () => prayerDoor("morning")],
++  ["pray/midday", () => prayerDoor("midday")],
++  ["pray/evening", () => prayerDoor("evening")],
+ ]);
+ 
+ /** A chapter or a verse number as a widget writes one: 1 to 999, no leading zero. */
+diff --git a/lib/widget/state.ts b/lib/widget/state.ts
+index 542aa7013..fdcd2de13 100644
+--- a/lib/widget/state.ts
++++ b/lib/widget/state.ts
+@@ -1,7 +1,9 @@
+ import profiledSaints from "@/data/calendar/profiled-saints.json";
+ import nextUpdate from "@/data/changelog/next-update.json";
+ import { nextNameDay } from "@/lib/desktop/presenceModes";
+-import type { HourRuleId } from "@/lib/prayers/ruleForHour";
++import { prayerFor } from "@/lib/prayers/hourPrayer";
++import type { MyRule } from "@/lib/prayers/myRule";
++import { HOUR_RULES, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { keyOf, type DayKey } from "@/lib/rhythm/dayKey";
+ import { saintPictureCredit } from "@/lib/credits/saintPictures";
+ import { ICONS_URL_PREFIX, iconRightsFor } from "@/lib/saints/iconRights";
+@@ -87,12 +89,19 @@ export function streakEntry(view: StreakFacts | null | undefined, today: DayKey)
+ 
+ // ── The prayers ─────────────────────────────────────────────────────────────
+ 
++/** The days each of the three was said, by the hour it stands at. */
++export type PrayedDates = Readonly<Record<HourRuleId, readonly unknown[]>>;
++
+ /**
+- * The two rules Pray now offers, by the ids their marks are kept under
+- * (lib/prayers/storage.ts: purify.prayers.morning.dates and .evening.dates).
+- * The rule's reader and the prayer strand on Today both file there.
++ * Those days for what Pray now offers this reader: the day's prayer, or the
++ * half of their own rule that stands in its place (lib/prayers/hourPrayer.ts),
++ * each by the id its marks are kept under (lib/prayers/storage.ts). So the
++ * widget says "Prayed today" when Today does.
+  */
+-export const PRAYED_RULES = { morning: "morning", evening: "evening" } as const satisfies Record<HourRuleId, string>;
++export function prayedDates(rule: MyRule, read: (id: string) => readonly unknown[]): PrayedDates {
++  const days = (id: HourRuleId) => read(prayerFor(id, rule).id);
++  return { morning: days("morning"), midday: days("midday"), evening: days("evening") };
++}
+ 
+ /** The latest day a rule was finished, up to today. A day ahead (a clock elsewhere) is not today's. */
+ function lastPrayed(dates: readonly unknown[], today: DayKey): DayKey | null {
+@@ -103,9 +112,9 @@ function lastPrayed(dates: readonly unknown[], today: DayKey): DayKey | null {
+   return last;
+ }
+ 
+-/** When each rule was last finished, for "Prayed today" on the Pray now widget. */
+-export function prayedEntry(morning: readonly unknown[], evening: readonly unknown[], today: DayKey): string {
+-  return JSON.stringify({ morning: lastPrayed(morning, today), evening: lastPrayed(evening, today) });
++/** When each was last finished, for "Prayed today" on the Pray now widget. */
++export function prayedEntry(prayed: PrayedDates, today: DayKey): string {
++  return JSON.stringify(Object.fromEntries(HOUR_RULES.map((id) => [id, lastPrayed(prayed[id], today)])));
+ }
+ 
+ // ── The patron saint ────────────────────────────────────────────────────────
+@@ -241,7 +250,7 @@ export type WidgetState = {
+   pascha?: unknown;
+   labels: WidgetLabels | null;
+   streak: StreakFacts | null;
+-  prayed: { morning: readonly unknown[]; evening: readonly unknown[] };
++  prayed: PrayedDates;
+   /** From patronFacts: undefined while unknown. */
+   patron: PatronFacts | null | undefined;
+   /** The packs' word on the next update, once they carry one. */
+@@ -256,7 +265,7 @@ export function widgetEntries(state: WidgetState): WidgetEntries {
+     calendarStyle: widgetSideEntry(state.calendarStyle, state.pascha),
+     labels: state.labels ? JSON.stringify(state.labels) : undefined,
+     streak: streakEntry(state.streak, state.today),
+-    prayed: realDay(state.today) ? prayedEntry(state.prayed.morning, state.prayed.evening, state.today) : undefined,
++    prayed: realDay(state.today) ? prayedEntry(state.prayed, state.today) : undefined,
+     patron: patronEntry(state.patron),
+     update: updateEntry(state.update ?? nextUpdate),
+     remember: rememberEntry(state.remember),

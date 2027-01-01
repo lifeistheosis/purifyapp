@@ -7,9 +7,10 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
-| 4 | N81, "Report a translation" on the website | A plan on one page, `report-a-translation.md`. It waits for Ven's yes: to the plan, its one new table and its line on the privacy page |
+| 4 | N81, "Report a translation" on the website | Ven's Yes to the plan, January 1, 15:55 UTC. **Written and half proved:** `report-translation.patch`. Its own tests pass; the browser, lint and the whole suite are next. Its table (`translation-reports.sql`) and its line on the privacy page wait for his typed yes |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
-| 6 | N55, each notification with its own switch (Ven's Yes, January 1) | Built, tested, and used in a browser. Four small patches are for the website's push after today's; the switches are for the app. Part 6 |
+| 6 | N55, each notification with its own switch (Ven's Yes, January 1) | Built, proved, and used in a browser and on the apps' export. Four small patches are for the website's push after today's; the switches are for the app. Part 6 |
+| 7 | N80, the languages in his panel (Ven's Yes, January 1, 16:02 UTC) | **Written, not yet seen on a screen:** `languages-page.patch`. It goes with the website's push after today's, and needs N80's own files (`e6ad661c5`) before it |
 
 ## 1. How complete each language is (N80)
 
@@ -244,3 +245,15 @@ The built website, a made-up reader, 434 by 964 and 1280 by 900. The browser's p
 | The welcome | Its button turns both prayers on. Community stands under them, off until it is tapped. A browser that says no: the reason, and "Try again" |
 
 **A fault of mine, seen only by eye:** at 360 wide the time covered the word "Evening". It now stands under the name. Measured in 21 languages at 320, 360 and 390 wide: the name, the time and the switch each have their own place.
+
+**The apps' own export,** cut from the same code and walked as an Android phone that says yes and then never gives its address (`node scripts/reminders-walk.mjs`): 20 of 20. Each prayer has its switch in Settings, the tapped one says that it did not work, and it can be tapped again. The walk itself needed a mend, which `switches.patch` carries: Testers mode opens on the new first steps since 2.1, and it was never taught them.
+
+**His panel, Screens,** on made-up figures, 1280 and 390 wide: the line stands once on the page. "Of the devices back after a week, 60% had prayer reminders on (54 of 90). Of new devices, 30% turn them on when asked (192 of 640)." With few: "From 30 returns after a week on, this says how many had prayer reminders on."
+
+### Proved, January 1
+
+- **The four parts for the website, alone:** types 0 errors, 20,109 tests pass and 10 are skipped.
+- **With the switches:** types 0 errors, lint clean, 20,135 tests pass and 10 are skipped, the website builds, it still serves every store build (`scripts/apps-compat.mjs`), and the apps' export builds.
+- **The new lines were read again by a second reader** (a model, not a person who speaks them): a misspelling and some stiff lines were mended. Five of them after the whole run, so for those five only the tests of the words and the switches ran again. Nobody who speaks Georgian has read its two.
+
+**Not run:** no notice was sent, and none was watched arriving. Nothing here was seen on a real phone.

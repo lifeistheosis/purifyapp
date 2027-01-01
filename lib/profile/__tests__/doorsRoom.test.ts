@@ -25,7 +25,7 @@ describe("a profile's doors", () => {
     expect(src).toMatch(/function scrollingBox\(from: HTMLElement\): HTMLElement \{/);
     expect(src).toContain('if (y === "auto" || y === "scroll") return el;');
     // What the box shows, less where the panels begin and what stands under them.
-    expect(src).toContain("const next = Math.max(0, Math.round(seen - top - below));");
+    expect(src).toContain("const next = doorRoom({ view, card: ");
     expect(src).toContain("new ResizeObserver(measure)");
   });
 

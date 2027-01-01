@@ -2,7 +2,7 @@
 
 Theology's record, for the Overseer and the next chat. Begun January 1, 2027. His notes N39, N31, N27, N25, N16 and N17, in his own words: `../notes.md`.
 
-Words and order only, in English. No page is drawn, and nothing in the app is changed. Three small mends lie ready as patches for the website's next push.
+Words and order, in English. No page is drawn, and nothing in the app is changed. Three small mends and the one clock lie ready as patches.
 
 | Part | Note | Paper | In one line | Stands at |
 |---|---|---|---|---|
@@ -10,8 +10,9 @@ Words and order only, in English. No page is drawn, and nothing in the app is ch
 | 2 | N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Done, January 1 |
 | 2 | N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Done, January 1 |
 | 3 | N25, Prayers | `prayers.md` | Six blocks become three: the day's prayers, ways to pray, the prayer book | Done, January 1 |
+| 3b | N25, one clock for the prayers | `clock.md`, `one-clock.patch` | Every screen and both widgets name the same prayer at every hour | Ready, January 1. Not on the branch's code |
 | 4 | N16 and N17, Orthodox History | `history.md` | What was built on December 27 answers both, but for two things | Done, January 1. Nothing changed in it |
-| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf` | One envelope, below | Made, January 1. Not sent |
+| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | Made, January 1. Not sent |
 
 **One thing serves four of these:** a row that opens in its place, with the question, a plain answer and one page to go to. It is drawn once, on the design system, and the councils, Start here, the guide and History's line of bishops all use it.
 
@@ -22,7 +23,7 @@ Words and order only, in English. No page is drawn, and nothing in the app is ch
 3. **The About page says that Purify is kept "by an independent steward, not a company".** It is a company, and the page for the priest says so. About has to agree before that page goes out. I recommend: "This work is kept by a company, Purify Orthodox LLC". His own words, so his to change.
 4. **Each page as it is drawn:** the row that opens, Start here, the guide, a council, Prayers.
 
-Answered: **one clock for the prayers,** his Yes of January 1 (`../asks.md`).
+Answered: **one clock for the prayers,** his Yes of January 1 (`../asks.md`). It is made: `clock.md`.
 
 ## For his priest: one envelope
 
@@ -31,7 +32,8 @@ Answered: **one clock for the prayers,** his Yes of January 1 (`../asks.md`).
 | 1 | `for-a-priest.pdf` | 5 | Nine questions on the first side. Behind it every new line of ours that touches the faith, to mark where he would change one | Start here, Your first Liturgy, the councils' plain words, the four lines on the councils' pages, God's own name in the Bible's word card |
 | 2 | `docs/plans/theology/lines/for-a-priest.pdf` | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint. Sent to Ven on December 27 | Orthodox History |
 | 3 | `lent-fasts.pdf` | 1 | Eleven ticks: what our calendar says on ten days of Lent where good books differ, and whether our reason for the four Gospels is true | The fasting rule in the calendar, before March 15 |
-| 4 | `parish-page.pdf`, with Posts' sheet (`../lent/sheet-letter.pdf`) | 2 | Three questions: would he give the sheet to his people, does he need his bishop's blessing, are the Sundays' names right | The parish kit |
+| 4 | `../saints/icons-for-a-priest.pdf`, Saint Additions' own | 4 | Yes, No and a line under each of 22 old icons: is it the right saint, and may it stand on that saint's page | Those pictures |
+| 5 | `parish-page.pdf`, with Posts' sheet (`../lent/sheet-letter.pdf`) | 2 | Three questions: would he give the sheet to his people, does he need his bishop's blessing, are the Sundays' names right | The parish kit |
 
 January's nine fasts (`docs/plans/v2.1/theophany-fast/`) are with Ven already and go first, by their dates. Great Saturday stands on both sheets: one answer will do.
 
@@ -75,9 +77,8 @@ January's nine fasts (`docs/plans/v2.1/theophany-fast/`) are with Ven already an
 | Nicaea's page | "three natures held in one substance": the Church confesses three Persons of one nature | Question 6 of the paper, with three more lines |
 | The guide and our own lesson | One signs the cross to the chest, the other to the stomach | Question 4 |
 | The About page | "not a company" | His own words, above |
-| Posts' sheet, not live yet | "A mistake? purifyapp.net/support" opens Support Purify, with the subscription and the shop | Posts: support@purifyapp.net |
 | The calendar | Great Saturday says wine and oil; no book read for Lent's sheet allows oil | Row 9 of Lent's sheet |
-| Today and Prayers | At 12:30 and at 22:30 they offer different prayers | The one clock |
+| Today, Prayers and the widgets | At 12:30, at 22:30 and at 5:30 they offer different prayers | **Ready:** `one-clock.patch` (`clock.md`) |
 
 The smaller ones stand at the foot of each paper.
 
@@ -110,7 +111,9 @@ Made on the website's own tree (`docs/plans/v2.1/desktop/before-january/round-to
 
 ## Next
 
-1. The one clock as a patch, with its test.
-2. Prayers drawn on the design system, when Suggestions' page for drawing is on the branch.
+Nothing is begun. In this order, when the Overseer writes:
+
+1. Ven's two answers on his page. The sentence about a computer: switch `HELPED`, draw `parish-page.pdf` again. The About page: one small patch, that one sentence in all 21 catalogs.
+2. Prayers drawn on the one design, once it is built.
 3. Lent's Sundays named by their saints, by January 31.
 4. N15, the chants, and N49, the music player, after Prayers.

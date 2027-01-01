@@ -38,12 +38,16 @@ describe("a short page in the apps", () => {
     expect(readFileSync("components/layout/AppFrame.tsx", "utf8")).toContain('<main data-route-content className="flex-1 safe-pt safe-pb">');
   });
 
-  it("one that is dark on every palette reaches the tab bar, and asks for the room between the bars alone", () => {
+  it("one that is dark on every palette reaches the tab bar, one that stands its words in the middle has a middle, and each asks for the room between the bars alone", () => {
     // What the frame keeps under a page, written again here: if the frame's sum changes, this fails until it does too.
     const frame = /calc\(([^;]+)\);/.exec(body("html.is-native .safe-pb"))![1].split(" + ");
     expect(frame.length).toBeGreaterThan(3);
-    const rule = body(`html.is-native main.safe-pb .dark-island${LIST}`);
+    const rule = body(`html.is-native main.safe-pb :is(.dark-island, .items-center.justify-center)${LIST}`);
     expect(rule).toBe(`min-height: calc(100dvh - var(--inset-top) - 3rem - ${frame.join(" - ")});`);
+  });
+
+  it("the page for an address that leads nowhere stands in the middle inside the apps' frame too (components/campaigns/CampaignsGate.tsx)", () => {
+    expect(readFileSync("components/layout/NotFoundScreen.tsx", "utf8")).toContain('className="min-h-screen bg-night flex items-center justify-center ');
   });
 
   it("every page's ground is one the rule knows", () => {

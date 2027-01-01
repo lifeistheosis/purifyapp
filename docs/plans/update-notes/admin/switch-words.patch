@@ -132,7 +132,7 @@ index cf8017c9d7b8a8763d38a74b673c11748e9e925b..82f5ec7e7d3457f7a63c6809b1ccc89f
 +  "profile.pushToggleHint": "Mga sagot, pagbanggit at pagbati, sa mga device kung saan mo binuksan ang mga abiso.",
    "profile.sectionLinks": "Mga link",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index f20c8e700437e2ff89fca049521c0c8f6d4ba134..7bf90d31276c7eb1e6fbf2dc266941c65391cbf9 100644
+index 7f9a407cd0e2224b07c1bca791098a929dfe7c58..a92123b82ff01e08a414af83d299ba3e65d2c9ac 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -2754,3 +2754,3 @@
@@ -284,13 +284,13 @@ index d6bda350e8b3deb97fbdc6908fb0651cb089fbb4..5bbdf3c8594ab0c0bd66a1617b3e9350
 +  "profile.pushToggleHint": "Respostas, menções e felicitações, nos dispositivos em que você ativou as notificações.",
    "profile.sectionLinks": "Links",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 7f91f7034b15d2fc385bbd33e77d22884f2a88e6..bf65dcc5c71c2afcebe3a653be79573b08c3565d 100644
+index a278305dd48ad7df3db3e96b663a140994efe8fa..fa16d577a3e3894519fc219e26ef7ecff87b499d 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -2782,3 +2782,3 @@
    "notifications.readersEmpty": "Încă nimic de la alți cititori.",
 -  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri, mențiuni și rugăciuni de la alți cititori.",
-+  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri și mențiuni de la alți cititori.",
++  "notifications.signInForReaders": "Autentifică-te pentru a vedea răspunsuri și mențiuni de la alți cititori.",
    "notifications.fromPurify": "De la Purify",
 @@ -2804,3 +2804,3 @@
    "notifications.alertsCommunity": "Comunitate",
@@ -341,13 +341,13 @@ index f0806a093b406238d4d3e46487463194791aee99..c86f5bca7073f76ca4fa0d6fee0de7b3
 +  "profile.pushToggleHint": "Одговори, помињања и честитке, на уређајима на којима сте укључили обавештења.",
    "profile.sectionLinks": "Везе",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index f5a63d3d9147c61b43f558d4b58482590db2bc5d..c525f4e1976ed768bd8d55c8ce15dec952160822 100644
+index f5a63d3d9147c61b43f558d4b58482590db2bc5d..6f079700b2b9bae9ff36f625d7c1b55fec185c05 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
 @@ -2751,3 +2751,3 @@
    "notifications.readersEmpty": "Diğer okurlardan henüz bir şey yok.",
 -  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları, bahsetmeleri ve duaları görmek için oturum açın.",
-+  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları ve bahsetmeleri görmek için oturum açın.",
++  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları ve bahsetmeleri görmek için giriş yapın.",
    "notifications.fromPurify": "Purify'dan",
 @@ -2772,3 +2772,3 @@
    "notifications.alertsCommunity": "Topluluk",
@@ -360,7 +360,7 @@ index f5a63d3d9147c61b43f558d4b58482590db2bc5d..c525f4e1976ed768bd8d55c8ce15dec9
 +  "profile.pushToggleHint": "Bildirimleri açtığınız cihazlarda yanıtlar, bahsetmeler ve iyi dilekler.",
    "profile.sectionLinks": "Bağlantılar",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 95c5f3f98e228b9d329aa8222f55364c8161ec66..23070b64df97b97d5fb2085c25b838aa5aebeae8 100644
+index 95c5f3f98e228b9d329aa8222f55364c8161ec66..d1bd85d69d12a052960076eee4fb9f7f483357b2 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
 @@ -2794,3 +2794,3 @@
@@ -376,7 +376,7 @@ index 95c5f3f98e228b9d329aa8222f55364c8161ec66..23070b64df97b97d5fb2085c25b838aa
 @@ -2999,3 +2999,3 @@
    "profile.pushToggle": "Сповіщення спільноти",
 -  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують, починають за вами стежити, вітають чи моляться за вас, на пристроях, де ви їх ввімкнули.",
-+  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують чи вітають, на пристроях, де ви їх ввімкнули.",
++  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують чи вітають, на пристроях, де ви їх увімкнули.",
    "profile.sectionLinks": "Посилання",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
 index 14014b1ec11bbb6944c57e5ddcb7d145d32a6e7d..c1cfca3e34427c7c0078e2c308cb0160c574b608 100644

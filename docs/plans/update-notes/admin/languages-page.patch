@@ -1,0 +1,397 @@
+diff --git a/components/admin/AdminShell.tsx b/components/admin/AdminShell.tsx
+index a804f826d11501b50ac187dbd266a16ae59b20ba..4e876c3cab19a3472af66797e55c01508bb2cd2d 100644
+--- a/components/admin/AdminShell.tsx
++++ b/components/admin/AdminShell.tsx
+@@ -77,6 +77,7 @@ import { SourcesTab } from "./tabs/SourcesTab";
+ import { ContentTab } from "./tabs/ContentTab";
+ import { PatchNotesTab } from "./tabs/PatchNotesTab";
+ import { RatingsTab } from "./tabs/RatingsTab";
++import { LanguagesTab } from "./tabs/LanguagesTab";
+ import { EmailTab } from "./tabs/EmailTab";
+ import { ContentHealthTab } from "./tabs/ContentHealthTab";
+ import { HealthTab } from "./tabs/HealthTab";
+@@ -150,6 +151,7 @@ type OpsTabId =
+   | "fulfillment"
+   | "push"
+   | "drop"
++  | "languages"
+   | "email"
+   | "shop"
+   | "eikon-box"
+@@ -211,6 +213,7 @@ const COMPONENTS: Partial<Record<TabId, ComponentType>> = {
+   "eikon-box": EikonBoxTab,
+   drop: DropTab,
+   push: PushTab,
++  languages: LanguagesTab,
+   email: EmailTab,
+   traffic: TrafficOverviewTab,
+   "traffic-map": TrafficMapTab,
+diff --git a/components/admin/nav-icons.tsx b/components/admin/nav-icons.tsx
+index 3cc58ca7a486bf81863b887839e5711d89b7b76d..317e77f2da90ff0a749c085f28bfb61f057c5028 100644
+--- a/components/admin/nav-icons.tsx
++++ b/components/admin/nav-icons.tsx
+@@ -177,6 +177,14 @@ export const ADMIN_TAB_ICONS: Record<string, ReactNode> = {
+       <path d="M7.4 10h5.2M7.4 13h5.2" />
+     </svg>
+   ),
++  // The languages: the globe a reader taps to change theirs.
++  languages: (
++    <svg {...S}>
++      <circle cx="10" cy="10" r="7" />
++      <path d="M3 10h14" />
++      <path d="M10 3c2.4 2.6 2.4 11.4 0 14-2.4-2.6-2.4-11.4 0-14Z" />
++    </svg>
++  ),
+   // Email: an envelope, the one icon nobody has to learn.
+   email: (
+     <svg {...S}>
+diff --git a/components/admin/tabs/LanguagesTab.tsx b/components/admin/tabs/LanguagesTab.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..710775861415696354bf9949c1555032776c863f
+--- /dev/null
++++ b/components/admin/tabs/LanguagesTab.tsx
+@@ -0,0 +1,69 @@
++"use client";
++
++import { useState } from "react";
++
++import file from "@/data/release/languages.json";
++import { beyondLine, countedOn, languageRows, type LanguageRow, type LanguagesFile } from "@/lib/admin/languagesRead";
++
++import { Head } from "../money/Head";
++import { BarList, OpenList, PanelHead, Quiet, ink3, line } from "../parts";
++
++const FILE = file as unknown as LanguagesFile;
++const ROWS = languageRows(FILE);
++const FULLER = ROWS.filter((r) => r.fuller);
++
++/**
++ * How much of Purify each language has (N80; Ven's Yes of January 1, 2027: one page beside the releases, that reads
++ * data/release/languages.json as it stands in the build). A release counts again, and its test refuses one that was not
++ * counted (docs/languages.md), so nothing here is asked of a server and no reader is in it.
++ *
++ * The languages that have more than the menus stand first. The others are alike, so they wait behind one tap.
++ */
++export function LanguagesTab() {
++  const [all, setAll] = useState(false);
++  const rest = ROWS.length - FULLER.length;
++  return (
++    <div className="space-y-10">
++      <section>
++        <Head title="Of all that an English reader gets" desc={`Counted ${countedOn(FILE)}, for version ${FILE.version}. Each release counts again.`} />
++        <OpenList
++          items={all ? ROWS : FULLER}
++          keyOf={(r) => r.code}
++          row={(r) => ({ title: r.name, under: r.has, value: r.share })}
++          panel={(r, full) => <Language row={r} full={full} />}
++          foot={
++            rest > 0 ? (
++              <div className="pt-4" style={{ borderTop: line }}>
++                <Quiet onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show ${rest} more, with the menus alone`}</Quiet>
++              </div>
++            ) : null
++          }
++        />
++      </section>
++      <section>
++        <Head title="Outside these figures" desc="In English for nearly everyone, whatever their language." />
++        <p className="font-sans text-[13.5px] leading-[1.6]" style={{ color: "var(--adm-ink-2)" }}>
++          {beyondLine(FILE)}
++        </p>
++      </section>
++    </div>
++  );
++}
++
++function Language({ row, full }: { row: LanguageRow; full: boolean }) {
++  return (
++    <>
++      {full ? (
++        <PanelHead title={row.name} under={row.exact} />
++      ) : (
++        <p className="mb-3 font-sans text-[13px] leading-[18px]" style={ink3}>
++          {row.exact}
++        </p>
++      )}
++      <BarList rows={row.parts} />
++      <p className="pt-3 font-sans text-[13px] leading-[18px]" style={{ ...ink3, borderTop: line }}>
++        {row.read}
++      </p>
++    </>
++  );
++}
+diff --git a/lib/admin/__tests__/languagesPage.test.ts b/lib/admin/__tests__/languagesPage.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a81243cf9e016f5a23798949b6c515591f4858d9
+--- /dev/null
++++ b/lib/admin/__tests__/languagesPage.test.ts
+@@ -0,0 +1,119 @@
++// The languages in his panel (N80): what the page says of the count, in plain words.
++
++import { createElement as h } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { LanguagesTab } from "@/components/admin/tabs/LanguagesTab";
++import file from "@/data/release/languages.json";
++import { LOCALES } from "@/lib/i18n/locales";
++
++import { beyondLine, countedOn, languageRows, share, type LanguagesFile, type Part } from "../languagesRead";
++import { headingOf, pageOf, viewLabel } from "../pages";
++
++const count = (percent: number, units: number, of: number, ours = 0, read = 0) => ({ percent, units, of, ours, read });
++const none: Record<Part, ReturnType<typeof count>> = {
++  menus: count(0, 0, 6000),
++  bible: count(0, 0, 78),
++  prayers: count(0, 0, 27),
++  saints: count(0, 0, 361),
++  works: count(0, 0, 270),
++  audio: count(0, 0, 260),
++};
++// Made up, all of it.
++const MADE: LanguagesFile = {
++  version: "9.1",
++  counted: "2030-02-03",
++  languages: {
++    en: { name: "English", all: 100, parts: none },
++    aa: { name: "Zemblan", all: 20, parts: { ...none, menus: count(99.4, 5957, 6000, 900, 0), saints: count(0.4, 3, 361, 100, 0) } },
++    bb: { name: "Ruritanian", all: 41.26, parts: { ...none, menus: count(99.9, 5999, 6000, 750, 300), bible: count(100, 78, 78), prayers: count(22, 9, 27, 250, 200) } },
++    cc: { name: "Syldavian", all: 99.6, parts: { menus: count(100, 6000, 6000), bible: count(99.7, 77, 78), prayers: count(100, 27, 27), saints: count(100, 361, 361), works: count(100, 270, 270), audio: count(100, 260, 260) } },
++    dd: { name: "Bordurian", all: 0, parts: none },
++  },
++  beyond: [{ name: "The Fathers' commentary" }, { name: "The Councils" }, { name: "History" }, { name: "Theology" }, { name: "The plans" }, { name: "The topics" }],
++  releases: [
++    { version: "8.0", languages: { bb: { all: 45 } } },
++    { version: "9.0", languages: { bb: { all: 42.5 } } },
++    { version: "9.1", languages: { bb: { all: 41.26 } } },
++  ],
++};
++const rows = languageRows(MADE);
++const row = (code: string) => rows.find((r) => r.code === code)!;
++
++describe("what the page says of a language", () => {
++  it("puts the fullest first, and leaves English out, which the others are measured by", () => {
++    expect(rows.map((r) => r.name)).toEqual(["Syldavian", "Ruritanian", "Zemblan", "Bordurian"]);
++  });
++
++  it("never says 100 of what is not whole, and never 0 of what is begun", () => {
++    expect([share(100), share(99.6), share(41.26), share(0.4), share(0)]).toEqual(["100%", "99%", "41%", "under 1%", "0%"]);
++    expect(row("cc").share).toBe("99%");
++  });
++
++  it("says what is there, in one line", () => {
++    expect(row("bb").has).toBe("The menus, the whole Bible and 9 of 27 prayers");
++    expect(row("aa").has).toBe("The menus");
++    expect(row("cc").has).toBe("The menus, 77 of 78 Bible books, every prayer, every saint's page, every work and everything read aloud");
++    expect(row("dd").has).toBe("Nothing yet");
++    expect(rows.filter((r) => r.fuller).map((r) => r.code)).toEqual(["cc", "bb"]);
++  });
++
++  it("says what is missing, part by part", () => {
++    expect(row("bb").parts.map((p) => `${p.name}: ${p.value}, ${p.under}`)).toEqual([
++      "Menus: 99%, All but 1 of 6,000 lines",
++      "Bible: 100%, All 78 books",
++      "Prayers: 22%, 9 of 27 texts begun",
++      "Saints' pages: 0%, None of 361 pages",
++      "The saints' works: 0%, None of 270 works",
++      "Read aloud: 0%, None of 260 chapters",
++    ]);
++    expect(row("aa").parts[3]).toMatchObject({ value: "under 1%", under: "3 of 361 pages begun" });
++    expect(row("cc").parts[1].under).toBe("77 of 78 books");
++  });
++
++  it("says how it stood in the version before this one, not in an older one", () => {
++    expect(row("bb").exact).toBe("41.26% of what an English reader gets. It was 42.5% in 9.0.");
++    expect(row("aa").exact).toBe("20% of what an English reader gets.");
++  });
++
++  it("says who has read our own translations, and never that someone has when nobody did", () => {
++    expect(row("aa").read).toBe("No native speaker and no priest has read what we translated.");
++    expect(row("bb").read).toBe("A native speaker or a priest has read 50% of what we translated.");
++    expect(row("dd").read).toBe("We have translated nothing of it ourselves.");
++  });
++
++  it("names the day it was counted, and what stands outside the figures", () => {
++    expect(countedOn(MADE)).toBe("February 3, 2030");
++    expect(beyondLine(MADE)).toBe("The Fathers' commentary, the Councils, History and Theology, and 2 smaller parts.");
++  });
++});
++
++describe("the page in the build", () => {
++  const FILE = file as unknown as LanguagesFile;
++  const html = renderToStaticMarkup(h(LanguagesTab));
++
++  it("has every language the app offers but English", () => {
++    expect(languageRows(FILE).map((r) => r.code).sort()).toEqual(LOCALES.filter((l) => l.code !== "en").map((l) => l.code).sort());
++  });
++
++  it("says the day, the version, and that a release counts again", () => {
++    expect(html).toContain(`Counted ${countedOn(FILE)}, for version ${FILE.version}. Each release counts again.`);
++  });
++
++  it("shows the languages with more than the menus, and keeps the others behind one tap", () => {
++    const all = languageRows(FILE);
++    const fuller = all.filter((r) => r.fuller);
++    for (const r of fuller) expect(html, r.name).toContain(`>${r.name}</span>`);
++    for (const r of all.filter((x) => !x.fuller)) expect(html, r.name).not.toContain(`>${r.name}</span>`);
++    expect(html).toContain(`Show ${all.length - fuller.length} more, with the menus alone`);
++  });
++
++  it("stands beside the releases, under its own name", () => {
++    expect(pageOf("languages")?.id).toBe("drop");
++    expect(headingOf(pageOf("languages")!, "languages")).toEqual({ title: "Languages", sentence: "How much of Purify each language has." });
++    expect(viewLabel("languages")).toBe("Releases: Languages");
++    // The releases keep the page's name and its sentence.
++    expect(headingOf(pageOf("drop")!, "drop").title).toBe("Releases");
++  });
++});
+diff --git a/lib/admin/__tests__/pages.test.ts b/lib/admin/__tests__/pages.test.ts
+index 419b5b876b79ba290ee3764abbad51cb6c22c8a4..644712cd9b61a4d7126466a9389a0f3dffebe6bd 100644
+--- a/lib/admin/__tests__/pages.test.ts
++++ b/lib/admin/__tests__/pages.test.ts
+@@ -210,7 +210,9 @@ describe("the Tools pages and Strategy as he picked them (r3-17, 2026-10-30)", (
+   it("draws Releases, Content, Community and Services as one page each", () => {
+     // Releases A: one path; Content A: the editors' desk; Community A: one
+     // queue with its own switch; Services A: the library is one line.
+-    for (const id of ["drop", "content", "community", "health"]) expect(tabs(id), id).toEqual([id]);
++    for (const id of ["content", "community", "health"]) expect(tabs(id), id).toEqual([id]);
++    // The release is still one path. Beside it stand the languages, which it counts (N80, his yes of 2027-01-01).
++    expect(tabs("drop")).toEqual(["drop", "languages"]);
+     expect(pageOf("patch-notes")?.id).toBe("drop");
+     expect(pageOf("push")?.id).toBe("drop");
+     // Email is a page of its own again (his word, 2026-12-08: "the drop kit should be separate than
+diff --git a/lib/admin/languagesRead.ts b/lib/admin/languagesRead.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce2680fbb930535d69766a5adce5b33e30066eef
+--- /dev/null
++++ b/lib/admin/languagesRead.ts
+@@ -0,0 +1,116 @@
++/**
++ * The languages page (N80; Ven's Yes of January 1, 2027): how much of Purify each language has, in plain words.
++ *
++ * Every figure is read from data/release/languages.json as it stands in the build. `node scripts/languages.mjs` counts it
++ * from the app's own files with each release (docs/languages.md), so no reader is in it and nobody writes a figure here.
++ * English on the screen counts as missing.
++ *
++ * Pure. Tested in lib/admin/__tests__/languagesPage.test.ts.
++ */
++
++export const PARTS = ["menus", "bible", "prayers", "saints", "works", "audio"] as const;
++export type Part = (typeof PARTS)[number];
++
++type Count = { percent: number; units: number; of: number; ours: number; read: number };
++export type LanguagesFile = {
++  version: string;
++  counted: string;
++  languages: Record<string, { name: string; all: number; parts: Record<Part, Count> }>;
++  beyond: { name: string }[];
++  releases: { version: string; languages: Record<string, { all: number }> }[];
++};
++
++export type PartWords = { name: string; value: string; share: number; under: string };
++export type LanguageRow = {
++  code: string;
++  name: string;
++  /** Of all an English reader gets, whole. */
++  share: string;
++  /** What is there, in one line. */
++  has: string;
++  parts: PartWords[];
++  /** The same with its tenth, and what it was in the version before. */
++  exact: string;
++  /** Whether anybody who speaks it has read what we translated. */
++  read: string;
++  /** Has more than the menus. */
++  fuller: boolean;
++};
++
++const NAMES: Record<Part, string> = { menus: "Menus", bible: "Bible", prayers: "Prayers", saints: "Saints' pages", works: "The saints' works", audio: "Read aloud" };
++const UNITS: Record<Part, string> = { menus: "lines", bible: "books", prayers: "texts", saints: "pages", works: "works", audio: "chapters" };
++
++const num = (n: number) => n.toLocaleString("en-US");
++/** A share as it is said: whole, never 0 of something that is begun, and never 100 of something that is not whole. */
++export const share = (p: number) => (p > 0 && p < 1 ? "under 1%" : `${p < 100 ? Math.min(99, Math.round(p)) : 100}%`);
++
++/** "a, b and c" */
++const list = (words: readonly string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
++
++function partWords(part: Part, c: Count): PartWords {
++  const unit = UNITS[part];
++  const under =
++    c.units === 0
++      ? `None of ${num(c.of)} ${unit}`
++      : c.units === c.of
++        ? `All ${num(c.of)} ${unit}`
++        : part === "menus"
++          ? `All but ${num(c.of - c.units)} of ${num(c.of)} lines`
++          : // A page or a prayer can be begun and not whole; a book of the Bible is there or it is not.
++            `${num(c.units)} of ${num(c.of)} ${unit}${part === "bible" ? "" : " begun"}`;
++  return { name: NAMES[part], value: share(c.percent), share: c.percent, under };
++}
++
++/** What a language has, by its parts of 1 in 100 and more. */
++function has(parts: Record<Part, Count>): string {
++  const said: string[] = [];
++  const { menus, bible, prayers, saints, works, audio } = parts;
++  if (menus.percent >= 1) said.push(menus.percent >= 99 ? "the menus" : `${share(menus.percent)} of the menus`);
++  if (bible.percent >= 1) said.push(bible.units === bible.of ? "the whole Bible" : `${bible.units} of ${bible.of} Bible books`);
++  if (prayers.percent >= 1) said.push(prayers.units === prayers.of ? "every prayer" : `${prayers.units} of ${prayers.of} prayers`);
++  if (saints.percent >= 1) said.push(saints.units === saints.of ? "every saint's page" : `${saints.units} of ${saints.of} saints' pages`);
++  if (works.percent >= 1) said.push(works.units === works.of ? "every work" : `${works.units} of ${works.of} works`);
++  if (audio.percent >= 1) said.push(audio.units === audio.of ? "everything read aloud" : `${audio.units} of ${audio.of} chapters read aloud`);
++  const line = list(said);
++  return line ? line[0].toUpperCase() + line.slice(1) : "Nothing yet";
++}
++
++/** Every language but English, the fullest first. */
++export function languageRows(file: LanguagesFile): LanguageRow[] {
++  const before = [...file.releases].reverse().find((r) => r.version !== file.version);
++  return Object.entries(file.languages)
++    .filter(([code]) => code !== "en")
++    .sort(([, a], [, b]) => b.all - a.all || a.name.localeCompare(b.name))
++    .map(([code, l]) => {
++      const was = before?.languages[code]?.all;
++      const ours = PARTS.reduce((n, p) => n + l.parts[p].ours, 0);
++      const read = PARTS.reduce((n, p) => n + l.parts[p].read, 0);
++      return {
++        code,
++        name: l.name,
++        share: share(l.all),
++        has: has(l.parts),
++        parts: PARTS.map((p) => partWords(p, l.parts[p])),
++        exact: `${l.all}% of what an English reader gets${was === undefined ? "" : `. It was ${was}% in ${before!.version}`}.`,
++        read: !ours
++          ? "We have translated nothing of it ourselves."
++          : read
++            ? `A native speaker or a priest has read ${share((read / ours) * 100)} of what we translated.`
++            : "No native speaker and no priest has read what we translated.",
++        fuller: PARTS.some((p) => p !== "menus" && l.parts[p].percent >= 1),
++      };
++    });
++}
++
++/** "January 1, 2027", from the file's own day. */
++export function countedOn(file: LanguagesFile): string {
++  return new Date(`${file.counted}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
++}
++
++/** What stands outside every figure, the largest four by name. */
++export function beyondLine(file: LanguagesFile): string {
++  const names = file.beyond.map((b) => b.name.replace(/^The /, "the "));
++  const few = names.slice(0, 4);
++  const line = `${list(few)}${names.length > few.length ? `, and ${names.length - few.length} smaller parts` : ""}.`;
++  return line[0].toUpperCase() + line.slice(1);
++}
+diff --git a/lib/admin/pages.ts b/lib/admin/pages.ts
+index e36fc803a5ee60ab6b2075c4f93f1f1930a3fdc5..590c897b28e602afda6100344ecd3cdeee638a74 100644
+--- a/lib/admin/pages.ts
++++ b/lib/admin/pages.ts
+@@ -230,6 +230,8 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
+         sentence: "Everything that tells readers about an update.",
+         views: [
+           { tab: "drop", label: "Releases" },
++          // N80, his yes of 2027-01-01: the languages beside the releases, which count them.
++          { tab: "languages", label: "Languages", title: "Languages", sentence: "How much of Purify each language has." },
+           { tab: "patch-notes", label: "Patch notes", folded: true },
+           { tab: "push", label: "Push", folded: true },
+         ],

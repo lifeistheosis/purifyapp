@@ -8851,6 +8851,39 @@ await section(50, async () => {
     );
     await ctx.close();
   }
+  // With motion on and the profile answering late, as a phone's network does, that sheet goes up once and never
+  // back (N47): it went to its full height as the words came and sank again. On his phone's size, where About alone
+  // is shorter than the sheet may stand.
+  {
+    const { ctx, page } = await opened({}, { width: 434, height: 964, phone: true });
+    await ctx.route(/\/api\/community\/profile\?/, async (route) => {
+      await new Promise((r) => setTimeout(r, 700));
+      return route.fallback();
+    });
+    await go(page, "/community/");
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      window.__tall = [];
+      let watched = null;
+      const look = () => {
+        const card = document.querySelector("[data-profile-card]");
+        if (card && card !== watched) {
+          watched = card;
+          // Made after the sheet's own, so it reads the height the frame shows.
+          requestAnimationFrame(() => new ResizeObserver(() => window.__tall.push(Math.round(card.getBoundingClientRect().height))).observe(card));
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.evaluate((h) => { location.hash = `@${h}`; }, MANY.handle);
+    await page.waitForTimeout(2600);
+    const tall = await page.evaluate(() => window.__tall.slice());
+    const most = Math.max(0, ...tall);
+    const last = tall[tall.length - 1] ?? 0;
+    must(tall.length > 0 && most - last <= 2, `a sheet opened late goes up once and stays there (${tall[0] ?? "none"}px, at most ${most}px, then ${last}px)`);
+    await ctx.close();
+  }
   {
     const { ctx, page, errors } = await opened();
     await show(page, PLUS.handle);
