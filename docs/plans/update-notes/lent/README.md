@@ -48,6 +48,12 @@ All 89 Gospel chapters answer at Purify's own address for the recordings (asked 
 - The Orthodox Church in America, [Holy Week](https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/holy-week): they are appointed for the Hours of its first three days, up to the Passion in each; where a parish cannot, one whole Gospel is sometimes read before Holy Thursday, at home or together.
 - A Russian parish's page by a protopresbyter, [Reading the Four Gospels in Holy Week or the end of Great Lent](https://orthodox.net/greatlent/gospels-reading-lectionay-holy-week-great-lent.html): parishes begin in the fifth or sixth week, and he invites the people to follow the same chapters. So a priest's own list of the Gospels for Lent exists already, in the order Matthew, Mark, Luke, John.
 
+## What a parish uses already
+
+- **For Lent:** a calendar of services with the rule of the fast and what to read, as [one parish's for 2024](https://lasvegasorthodox.com/wp-content/uploads/2024/04/St-Paul-Lenten-Guide-2024.pdf); and a priest's own list of the Gospels, above.
+- **For visitors:** the OCA's Diocese of the Midwest, [First Visit](https://domoca.org/files/Parish%20Health/webinar%20files/Session-4-First-Visit-Welcoming-Atmosphere--distributed.pdf): the bulletin, a literature rack, a card with the church's name and address, a booklet. A parish of St. John of Damascus keeps [a welcome card and a visitor's card](https://stjohnd.org/greeters/). The OCA's [I'm New Here](https://www.oca.org/resource-handbook/parishdevelopment/im-new-here): it is the parishioners, not the priest alone, who greet.
+- **Not checked:** what a priest himself says. No priest has been asked; that is the kit's first step.
+
 ## Eleven fasting days for Theology and his priest
 
 The app beside the Orthodox Church in America's own page, [Fasting and Fast-Free Seasons](https://www.oca.org/liturgics/outlines/fasting-fast-free-seasons-of-the-church), read on January 1. That page says itself that customs differ. Great Saturday is row A1 of `docs/editorial/fasting-rule-matrix.md`; the other ten are in no paper of ours.
@@ -71,11 +77,15 @@ The app beside the Orthodox Church in America's own page, [Fasting and Fast-Free
 - **A plan's day follows the reader today, not the date** (`nextDay`, `lib/plans/progress.ts`): whoever begins late is given day 1. The Holy Week plan does the same, so one change mends both.
 - **Two season cards meet on April 10:** Holy Week's shows from two weeks before Lazarus Saturday (`holyWeekNow`, `lib/plans/season.ts`) and would push Lent's card out for its last two weeks.
 - The badge of the four Gospels is given by the mark `plan:gospels`; finishing this plan should give it too (`lib/profile/earned.ts`).
-- No pack carries a plan (`docs/PACKS.md`), so the apps get it only from the stores. An app that is not updated can still follow: every chapter has Listen, and the sheet is paper.
+- No pack carries a plan (`docs/PACKS.md`), so the apps get it only from the stores, inside 2.1, which waits until every note is in (his tap of January 1, 14:00 UTC). Until then a phone goes to the website: only `/gift`, and `/go/` from 2.1, open the app (`lib/native/appLinks.ts`), so a link to the plan's page opens the browser and never a blank screen. A line in the bell is plain words, so it names the address.
+- A plan begun on the website by a signed-in reader comes into the app with them (`lib/sync/kept.ts`). Every chapter has Listen in the apps of today, and the sheet is paper.
 - Plans are Plus today: Begin opens the page of Plus. This plan alone needs a way past it.
+- The address on a printed sheet must stay true for years. `purifyapp.net/lent`, `/parish` and `/priests` are all free today (404 on January 1).
+- **Reading together by a code** has been live since October for the Fathers' reading paths, with "Parish" among its kinds (`lib/circles/circles.ts`). Its routes and its table take any short name as the path, so a plan could use it with no change to the database. It names who has read each day, so neither page asks for it in Lent.
 
 ## Found on the way, for others
 
+- **Everyone, and Ven:** Heart is a computer's voice, and no page of Purify says so. A priest should hear it from us first; the kit's page tells him. It belongs beside Listen too, whatever he picks for N35.
 - **Commentaries:** the chosen verses of the day end on January 31. On a weekday of Lent with none chosen, the card shows the first line of Isaiah's lesson; on Clean Monday that is Isaiah 1:1, a heading.
 - **Theology:** none of Lent's five Sundays is named by its saint in the calendar's list of saints. Already on its list for March.
 - **Saints, Posts:** the icons of St. John of the Ladder and St. Andrew of Crete are held on Mount Athos. Posts for April 11 and 15 stand on words or another picture.
