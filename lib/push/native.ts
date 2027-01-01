@@ -35,12 +35,16 @@ const PENDING_KEY = "purify:push.pending-native"; // captured signed-out, flush 
 const USER_KEY = "purify:push.native-user"; // the account this phone was last given to
 const OPENED_KEY = "purify:push.opened"; // ids of the taps already opened, newest last
 const ZONE_KEY = "purify:push.native-zone"; // the time zone the server last took from this phone
+const LEAVE_KEY = "purify:push.native-leave"; // the token of a phone that left and has not been heard yet
 
 /** How many opened taps are remembered: far more than can wait in a shade. */
 const OPENED_KEPT = 20;
 
 /** How long a sign-out waits for the phone to be taken off its account. */
 export const UNLINK_WAIT_MS = 2500;
+
+/** How long a leave said again may take. A registration waits for it, so it ends well inside SAVE_WAIT_MS. */
+export const LEAVE_WAIT_MS = 5_000;
 
 /** How long turning reminders on waits for the server to take this phone. */
 export const SAVE_WAIT_MS = 10_000;
@@ -144,6 +148,33 @@ function removeItem(key: string) {
   } catch {
     /* ignore */
   }
+}
+
+/** A leave being said again, while it is on its way. */
+let leaving: Promise<void> | null = null;
+
+/** Ask the server to let this phone's token go. True only when it answers that it has, within `ms`. */
+async function askToLeave(token: string, ms: number, signal?: AbortSignal): Promise<boolean> {
+  const answer = apiFetch(`/api/push/device?token=${encodeURIComponent(token)}`, { method: "DELETE", signal }).then(
+    (res) => res.ok,
+    () => false,
+  );
+  return (await within(answer, ms)) === true;
+}
+
+/**
+ * Give this phone to the account signed in. Every registration goes by here, for two things in this order: a leave
+ * not heard yet is not said again (this phone is about to be the account's own), and one already on its way is waited
+ * for, or it would be heard second and take the new row away.
+ */
+async function giveToAccount(body: string): Promise<Response> {
+  if (readLocalSessionUser()) removeItem(LEAVE_KEY);
+  if (leaving) await leaving;
+  return apiFetch("/api/push/device", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
 }
 
 let listenersAttached = false;
@@ -251,11 +282,7 @@ async function attachListeners(): Promise<void> {
       timezone: tz(),
     };
     try {
-      const res = await apiFetch("/api/push/device", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await giveToAccount(JSON.stringify(payload));
       if (res.status === 401) {
         // Signed-out: keep the token and persist on first sign-in.
         setItem(PENDING_KEY, JSON.stringify(payload));
@@ -433,17 +460,15 @@ export async function updateNativeTimes(change: ReminderChange): Promise<SaveRes
   if (!token || !plat) return "kept";
   const zone = tz();
   try {
-    const res = await apiFetch("/api/push/device", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await giveToAccount(
+      JSON.stringify({
         token,
         platform: plat,
         morningTime: times.morning,
         eveningTime: times.evening,
         timezone: zone,
       }),
-    });
+    );
     if (res.ok) setItem(ZONE_KEY, zone);
     return res.ok ? "saved" : "kept";
   } catch {
@@ -519,7 +544,10 @@ export async function refreshNativeIfMoved(): Promise<void> {
  * to the front.
  */
 export async function relinkNative(userId: string): Promise<void> {
-  if (!platform() || getItem(ON_KEY) !== "1" || getItem(USER_KEY) === userId) return;
+  if (!platform()) return;
+  // First, whatever this phone's reminders are: a leave not heard yet is never said over a sign-in (sayLeaving).
+  removeItem(LEAVE_KEY);
+  if (getItem(ON_KEY) !== "1" || getItem(USER_KEY) === userId) return;
   setItem(USER_KEY, userId);
   await flushPendingNative();
   await refreshNative();
@@ -534,19 +562,44 @@ export async function relinkNative(userId: string): Promise<void> {
  * choice to have notifications on this phone is kept, so the next sign-in
  * gives the phone to that account (relinkNative). Never holds a sign-out up
  * for longer than UNLINK_WAIT_MS.
+ *
+ * What is not answered is kept, as one mark with the token, and said again
+ * (sayLeaving). It is written before the question, so that an app closed in
+ * the middle still has it.
  */
 export async function unlinkNative(): Promise<void> {
   removeItem(USER_KEY);
   const token = getItem(TOKEN_KEY);
   if (!platform() || !token) return;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([
-    apiFetch(`/api/push/device?token=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => undefined),
-    new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, UNLINK_WAIT_MS);
-    }),
-  ]);
-  clearTimeout(timer);
+  setItem(LEAVE_KEY, token);
+  if (await askToLeave(token, UNLINK_WAIT_MS)) removeItem(LEAVE_KEY);
+}
+
+/**
+ * A phone's leaving is said until it is heard.
+ *
+ * A sign-out with no signal, or one the website did not answer in time, left
+ * a mark (unlinkNative). While no account is signed in here the phone says it
+ * again, by its token alone: as the app opens, when the signal comes back,
+ * and when the app comes back to the front, since a phone asleep is not told
+ * of a signal (components/native/NativeBridge.tsx). Heard, the mark goes.
+ * With an account signed in nothing is said: the sign-in dropped the mark
+ * (relinkNative, giveToAccount).
+ */
+export async function sayLeaving(): Promise<void> {
+  const token = getItem(LEAVE_KEY);
+  if (!platform() || !token || leaving || readLocalSessionUser()) return;
+  const call = new AbortController();
+  leaving = askToLeave(token, LEAVE_WAIT_MS, call.signal).then((heard) => {
+    if (heard) removeItem(LEAVE_KEY);
+    // Nothing late may arrive behind a registration that has stopped waiting for it.
+    else call.abort();
+  });
+  try {
+    await leaving;
+  } finally {
+    leaving = null;
+  }
 }
 
 /**
@@ -578,11 +631,7 @@ export async function flushPendingNative(): Promise<void> {
   if (!raw) return;
   const zone = tz();
   try {
-    const res = await apiFetch("/api/push/device", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: withKeptTimes(raw, zone),
-    });
+    const res = await giveToAccount(withKeptTimes(raw, zone));
     if (res.ok) {
       removeItem(PENDING_KEY);
       setItem(ON_KEY, "1");
