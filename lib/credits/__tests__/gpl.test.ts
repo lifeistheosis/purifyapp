@@ -59,7 +59,7 @@ describe("the GNU GPL beside the Almeida", () => {
     for (const name of fs.readdirSync(path.join(ROOT, "lib/i18n/messages")).filter((f) => f.endsWith(".json"))) {
       const cat = JSON.parse(read(`lib/i18n/messages/${name}`)) as Record<string, string>;
       expect(cat["bible.downloads.source.pt-almeida-1911"], name).toContain("GNU GPL");
-      for (const key of ["title", "intro", "copy", "link"]) {
+      for (const key of ["title", "intro", "changes", "copy", "link"]) {
         expect(cat[`credits.gpl.${key}`], `${name} credits.gpl.${key}`).toBeTruthy();
         expect(cat[`credits.gpl.${key}`], `${name} credits.gpl.${key}`).not.toContain("—");
       }

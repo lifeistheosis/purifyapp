@@ -11,7 +11,8 @@
 // build was cut from (data/release/live-apps.json) with the code about to be the website:
 //
 //   1. every file a build streams from the website (its own STREAMED_ROOTS) is there, byte
-//      for byte;
+//      for byte. One door: a Bible's words may be mended, its list with them, when nothing
+//      an app finds its way by has changed (mendedBooks, below);
 //   2. every /api/ address a build's code asks for has a route;
 //   3. its plumbing holds: every origin its CORS list allowed still allowed, the update
 //      prompt never above a build a store serves, every app its app-links file named still
@@ -24,6 +25,7 @@
 //   node scripts/apps-compat.mjs [--web <ref>]      the code about to be the website (HEAD)
 
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,6 +63,55 @@ function blobs(ref, dirs) {
 export function streamedRoots(source) {
   const list = /STREAMED_ROOTS\s*=\s*\[([^\]]*)\]/.exec(source ?? "");
   return list ? [...list[1].matchAll(/"(\/[^"]+)"/g)].map((m) => m[1]) : [];
+}
+
+/**
+ * Whether a build's own code (lib/bible/downloads/store.ts) asks for a Bible's list fresh, holds each book against it, and
+ * asks the website again for a copy it kept from before. 1.9 and 2.0 do. It is what lets words be mended under an app.
+ */
+export function holdsBooksToTheList(source) {
+  const s = source ?? "";
+  return /fetchText\(manifestUrl\([^)]*\),[^)]*"no-cache"/.test(s) && /file\.hash === entry\.hash/.test(s) && /!checkBook\([^)]*\)\) text = await fetchText\([^)]*"reload"/.test(s);
+}
+
+/** A Bible's book but for its words: the chapters, the verse numbers, and which verses have words. */
+const withoutWords = (book) => JSON.stringify([{ ...book, hash: "", chapters: [] }, book.chapters.map((c) => c.map(([label, text, ...more]) => [label, typeof text === "string" && text.trim() !== "", more.length]))]);
+
+/** The most of a Bible's verses a mend may touch. Past it the text is another one, or a broken file. */
+const MENDED_AT_MOST = 0.1;
+
+/**
+ * The books of a Bible whose words were mended since a build was cut, when that is all that changed; null when anything
+ * else did, and then every changed file of it is refused as any other is. A mend: the list names the same books with the
+ * same chapters, under another version, so an app that stopped halfway begins again; each book is what the list says it
+ * is, its hash true to its words; no chapter or verse number is another; and at most one verse in ten is touched.
+ */
+export function mendedBooks(at, web, id) {
+  try {
+    const dir = `public/bibles/${id}`;
+    const before = JSON.parse(show(at, `${dir}/index.json`));
+    const now = JSON.parse(show(web, `${dir}/index.json`));
+    const named = (list) => JSON.stringify([list.bible, list.books.map((b) => [b.book, b.chapters])]);
+    if (named(before) !== named(now) || before.version === now.version) return null;
+    const mended = [];
+    let verses = 0;
+    let touched = 0;
+    for (const entry of now.books) {
+      const text = show(web, `${dir}/${entry.book}.json`);
+      const old = JSON.parse(show(at, `${dir}/${entry.book}.json`));
+      const book = JSON.parse(text);
+      // As scripts/bibles/build.mjs makes it.
+      const hash = crypto.createHash("sha256").update(JSON.stringify(book.chapters) + JSON.stringify(book.elsewhere ?? {})).digest("hex").slice(0, 12);
+      if (book.hash !== hash || entry.hash !== hash || entry.bytes !== Buffer.byteLength(text) || withoutWords(old) !== withoutWords(book)) return null;
+      const changed = book.chapters.flatMap((c, i) => c.filter((v, j) => v[1] !== old.chapters[i][j][1])).length;
+      verses += book.chapters.reduce((n, c) => n + c.length, 0);
+      touched += changed;
+      if (changed) mended.push(entry.book);
+    }
+    return touched <= verses * MENDED_AT_MOST ? { books: mended, verses: touched } : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -167,7 +218,15 @@ export function check({ web = "HEAD", builds, cwd = ROOT }) {
     const theirs = blobs(at, dirs);
     const ours = blobs(web, dirs);
     const gone = [...theirs.keys()].filter((f) => !ours.has(f));
-    const changed = [...theirs.keys()].filter((f) => ours.has(f) && ours.get(f) !== theirs.get(f));
+    let changed = [...theirs.keys()].filter((f) => ours.has(f) && ours.get(f) !== theirs.get(f));
+    // A Bible's words, mended with its list: an app that holds each book against the list takes them.
+    const bibleOf = (f) => /^public\/bibles\/([^/]+)\/[^/]+\.json$/.exec(f)?.[1];
+    for (const id of holdsBooksToTheList(show(at, "lib/bible/downloads/store.ts")) ? new Set(changed.map(bibleOf).filter(Boolean)) : []) {
+      const mend = mendedBooks(at, web, id);
+      if (!mend) continue;
+      changed = changed.filter((f) => bibleOf(f) !== id);
+      lines.push(`  a Bible mended: ${id}, ${mend.verses} verses in ${mend.books.length} books; the chapters and verse numbers as they were, and each book as its list names it`);
+    }
     lines.push(`  streamed files: ${theirs.size} under ${roots.join(" ")}; missing ${gone.length}, changed ${changed.length}`);
     for (const f of [...gone, ...changed].slice(0, 20)) problems.push(`${name}: ${gone.includes(f) ? "missing" : "changed"} ${f}`);
 

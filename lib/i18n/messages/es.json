@@ -130,6 +130,7 @@
   "credits.none": "Todavía ninguna imagen de Purify procede de una fotografía que pida nombrar a su autor.",
   "credits.gpl.title": "La Licencia Pública General de GNU",
   "credits.gpl.intro": "La traducción portuguesa de Almeida de 1911 es de dominio público por su antigüedad. La transcripción de la que Purify la lee la distribuye la CrossWire Bible Society bajo la Licencia Pública General de GNU. Esa licencia no indica versión, así que puede seguirse cualquiera: Purify sigue la versión 3, que se da abajo completa, en su texto original.",
+  "credits.gpl.changes": "En enero de 2027, Purify corrigió las erratas de la transcripción según una edición de Almeida impresa en 1904. Cada corrección figura en la copia de abajo.",
   "credits.gpl.copy": "La copia del texto convertida por Purify, y los programas que la hicieron, se pueden descargar gratis del sitio web de Purify:",
   "credits.gpl.link": "La licencia completa",
   "about.northStar": "La estrella polar",

@@ -5,6 +5,7 @@
 // store builds' own commits; these prove it refuses what would fail them.
 
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -37,7 +38,28 @@ const commit = (message: string) => {
 
 // A store build's commit: it streams chants from the website and asks one route.
 git("init", "-q");
-write("lib/media/streamed.ts", 'export const STREAMED_ROOTS = ["/audio/chants/"] as const;\n');
+write("lib/media/streamed.ts", 'export const STREAMED_ROOTS = ["/audio/chants/", "/bibles/"] as const;\n');
+// A Bible the app downloads, as scripts/bibles/build.mjs writes one, and the lines of the app's own code (1.9 and 2.0)
+// that ask for its list fresh and hold each book against it.
+const STORE = `const manifest = readManifest(await fetchText(manifestUrl(id, native), fetcher, signal, "no-cache", reach), id);
+const ok = file.bible === id && file.book === entry.book && file.hash === entry.hash && Array.isArray(file.chapters);
+if (!checkBook(text, id, entry)) text = await fetchText(url, fetcher, signal, "reload", reach);
+`;
+type Verse = [number | string, string];
+const mark = (change: (verses: Verse[]) => void = () => {}): Verse[][] => {
+  const verses = Array.from({ length: 20 }, (_, i): Verse => [i + 1, `The words of verse ${i + 1}.`]);
+  change(verses);
+  return [verses];
+};
+const writeBible = (chapters: Verse[][], { version = "", hash = "", chaptersSaid = chapters.length } = {}) => {
+  const h = hash || crypto.createHash("sha256").update(JSON.stringify(chapters) + "{}").digest("hex").slice(0, 12);
+  const book = `{"bible":"pt","book":"mark","hash":"${h}","chapters":${JSON.stringify(chapters)}}\n`;
+  write("public/bibles/pt/mark.json", book);
+  write("public/bibles/pt/index.json", `${JSON.stringify({ bible: "pt", version: version || h, bytes: book.length, books: [{ book: "mark", chapters: chaptersSaid, bytes: Buffer.byteLength(book), hash: h }] })}\n`);
+  return h;
+};
+write("lib/bible/downloads/store.ts", STORE);
+const firstHash = writeBible(mark());
 write("public/audio/chants/anthem/en.json", '{"lines":[]}\n');
 write("app/api/chants/cleared/route.ts", "export async function GET() {}\n");
 write("app/api/saints/[slug]/route.ts", "export async function GET() {}\n");
@@ -72,6 +94,40 @@ describe("the live apps' guard", () => {
   it("refuses one that changed it under the app", () => {
     const web = after(() => write("public/audio/chants/anthem/en.json", '{"verses":[]}\n'));
     expect(check({ web, builds: [build], cwd: dir }).problems.join("\n")).toContain("changed public/audio/chants/anthem/en.json");
+  });
+
+  // His Portuguese Bible of 1911 was full of misprints (docs/plans/update-notes/reader/bibles.md), and both apps hold each
+  // book against the website's list. So its words may be mended, and nothing else of it may change.
+  const mended = (vs: Verse[]) => {
+    vs[3][1] = "The mended words of verse 4.";
+  };
+  it("lets a Bible's words be mended, its list with them", () => {
+    const web = after(() => void writeBible(mark(mended)));
+    const said = check({ web, builds: [build], cwd: dir });
+    expect(said.problems).toEqual([]);
+    expect(said.lines.join("\n")).toContain("a Bible mended: pt, 1 verses in 1 books");
+  });
+
+  it.each<[string, () => void]>([
+    ["the list still names the old book", () => (writeBible(mark()), write("public/bibles/pt/mark.json", fs.readFileSync(path.join(dir, "public/bibles/pt/mark.json"), "utf8").replace("verse 4.", "verse four.")))],
+    ["the hash is not true to the words", () => void writeBible(mark(mended), { hash: firstHash, version: "another" })],
+    ["the list keeps its old version, so half a download would be finished with other words", () => void writeBible(mark(mended), { version: firstHash })],
+    ["the list counts other chapters", () => void writeBible(mark(mended), { chaptersSaid: 2 })],
+    ["a verse has another number", () => void writeBible(mark((vs) => void (vs[3][0] = "3a")))],
+    ["a verse is gone", () => void writeBible(mark((vs) => void vs.splice(3, 1)))],
+    ["a verse has lost its words", () => void writeBible(mark((vs) => void (vs[3][1] = "")))],
+    ["more than one verse in ten is another", () => void writeBible(mark((vs) => vs.slice(0, 3).forEach((v) => void (v[1] = "Other words."))))],
+    ["the book does not read", () => write("public/bibles/pt/mark.json", "<html>")],
+  ])("refuses a changed Bible when %s", (_, change) => {
+    expect(check({ web: after(change), builds: [build], cwd: dir }).problems.join("\n")).toContain("changed public/bibles/pt/mark.json");
+  });
+
+  it("refuses a mended Bible under an app that does not hold each book against the list", () => {
+    git("checkout", "-q", store);
+    write("lib/bible/downloads/store.ts", STORE.replace("file.hash === entry.hash && ", ""));
+    const trusting = { ...build, commit: commit("a store build that keeps what it is given") };
+    writeBible(mark(mended));
+    expect(check({ web: commit("the website"), builds: [trusting], cwd: dir }).problems.join("\n")).toContain("changed public/bibles/pt/mark.json");
   });
 
   it("refuses one with no route for an address the app asks", () => {
