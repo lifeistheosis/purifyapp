@@ -1,0 +1,399 @@
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 3d6cb42d2858300b3c1e7b5dfe0a649b49cca299..3b08ff5355d1b6ecbe377f81cd047dd38ef79b73 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -2824,3 +2824,3 @@
+   "notifications.readersEmpty": "لا شيء من القرّاء الآخرين بعد.",
+-  "notifications.signInForReaders": "سجّل الدخول لترى الردود والإشارات والصلوات من القرّاء الآخرين.",
++  "notifications.signInForReaders": "سجّل الدخول لترى الردود والإشارات من القرّاء الآخرين.",
+   "notifications.fromPurify": "من Purify",
+@@ -2849,3 +2849,3 @@
+   "notifications.alertsCommunity": "المجتمع",
+-  "notifications.alertsCommunityHint": "الردود والإشارات والمتابعات والصلوات",
++  "notifications.alertsCommunityHint": "الردود والإشارات والتهاني",
+   "notifications.alertsShop": "المتجر",
+@@ -3036,3 +3036,3 @@
+   "profile.pushToggle": "إشعارات المجتمع",
+-  "profile.pushToggleHint": "الردود والإشارات والمتابعات والتهاني والصلوات، على الأجهزة التي فعّلت فيها الإشعارات.",
++  "profile.pushToggleHint": "الردود والإشارات والتهاني، على الأجهزة التي فعّلت فيها الإشعارات.",
+   "profile.sectionLinks": "الروابط",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index a59ff2903c70f44aeaa8f0fe66ccc0bcdc0bc621..a477fd9f908614a77271a40f799e92ef33ac3372 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Все още нищо от други читатели.",
+-  "notifications.signInForReaders": "Влезте, за да виждате отговори, споменавания и молитви от други читатели.",
++  "notifications.signInForReaders": "Влезте, за да виждате отговори и споменавания от други читатели.",
+   "notifications.fromPurify": "От Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Общност",
+-  "notifications.alertsCommunityHint": "Отговори, споменавания, последователи и молитви",
++  "notifications.alertsCommunityHint": "Отговори, споменавания и поздрави",
+   "notifications.alertsShop": "Магазин",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Известия от общността",
+-  "profile.pushToggleHint": "Отговори, споменавания, последвания, поздрави и молитви, на устройствата, на които сте включили известията.",
++  "profile.pushToggleHint": "Отговори, споменавания и поздрави, на устройствата, на които сте включили известията.",
+   "profile.sectionLinks": "Връзки",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 262d3d2c51d2afd75e401ed269bfda357ce7a31d..104f0e7461ba5284d21a69b020925e6849e114b1 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Noch nichts von anderen Lesern.",
+-  "notifications.signInForReaders": "Melde dich an, um Antworten, Erwähnungen und Gebete von anderen Lesern zu sehen.",
++  "notifications.signInForReaders": "Melde dich an, um Antworten und Erwähnungen von anderen Lesern zu sehen.",
+   "notifications.fromPurify": "Von Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Gemeinschaft",
+-  "notifications.alertsCommunityHint": "Antworten, Erwähnungen, neue Follower und Gebete",
++  "notifications.alertsCommunityHint": "Antworten, Erwähnungen und Glückwünsche",
+   "notifications.alertsShop": "Shop",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Benachrichtigungen aus der Gemeinschaft",
+-  "profile.pushToggleHint": "Antworten, Erwähnungen, neue Follower, Glückwünsche und Gebete, auf den Geräten, auf denen du Benachrichtigungen eingeschaltet hast.",
++  "profile.pushToggleHint": "Antworten, Erwähnungen und Glückwünsche, auf den Geräten, auf denen du Benachrichtigungen eingeschaltet hast.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index c2b326bb984a1498101e51c9deea5d7dc856a05b..74cead4b1824d9ccc8dbffd9677c7d44d69049e7 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Τίποτα ακόμη από άλλους αναγνώστες.",
+-  "notifications.signInForReaders": "Συνδεθείτε για να βλέπετε απαντήσεις, αναφορές και προσευχές από άλλους αναγνώστες.",
++  "notifications.signInForReaders": "Συνδεθείτε για να βλέπετε απαντήσεις και αναφορές από άλλους αναγνώστες.",
+   "notifications.fromPurify": "Από το Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Κοινότητα",
+-  "notifications.alertsCommunityHint": "Απαντήσεις, αναφορές, ακόλουθοι και προσευχές",
++  "notifications.alertsCommunityHint": "Απαντήσεις, αναφορές και ευχές για τη γιορτή σας",
+   "notifications.alertsShop": "Κατάστημα",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Ειδοποιήσεις κοινότητας",
+-  "profile.pushToggleHint": "Απαντήσεις, αναφορές, νέοι ακόλουθοι, ευχές και προσευχές, στις συσκευές όπου έχετε ενεργοποιήσει τις ειδοποιήσεις.",
++  "profile.pushToggleHint": "Απαντήσεις, αναφορές και ευχές για τη γιορτή σας, στις συσκευές όπου έχετε ενεργοποιήσει τις ειδοποιήσεις.",
+   "profile.sectionLinks": "Σύνδεσμοι",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 38edc87b0c8368bda99f5a0f7025a36f8a776d32..c5670121894066c7d9b946c453eeb3f14fec61f4 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2759,3 +2759,3 @@
+   "notifications.readersEmpty": "Nothing from other readers yet.",
+-  "notifications.signInForReaders": "Sign in to see replies, mentions and prayers from other readers.",
++  "notifications.signInForReaders": "Sign in to see replies and mentions from other readers.",
+   "notifications.fromPurify": "From Purify",
+@@ -2780,3 +2780,3 @@
+   "notifications.alertsCommunity": "Community",
+-  "notifications.alertsCommunityHint": "Replies, mentions, follows and prayers",
++  "notifications.alertsCommunityHint": "Replies, mentions and greetings",
+   "notifications.alertsShop": "Shop",
+@@ -2954,3 +2954,3 @@
+   "profile.pushToggle": "Community notifications",
+-  "profile.pushToggleHint": "Replies, mentions, follows, greetings and prayers, on the devices where you turned notifications on.",
++  "profile.pushToggleHint": "Replies, mentions and greetings, on the devices where you turned notifications on.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index e35768ddfda77a00463e236a00c0fd94f5bdf512..10c7b1f5fc7981ee91a0bf8f609acf6511192383 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Todavía nada de otros lectores.",
+-  "notifications.signInForReaders": "Inicia sesión para ver respuestas, menciones y oraciones de otros lectores.",
++  "notifications.signInForReaders": "Inicia sesión para ver respuestas y menciones de otros lectores.",
+   "notifications.fromPurify": "De Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunidad",
+-  "notifications.alertsCommunityHint": "Respuestas, menciones, seguidores y oraciones",
++  "notifications.alertsCommunityHint": "Respuestas, menciones y felicitaciones",
+   "notifications.alertsShop": "Tienda",
+@@ -2948,3 +2948,3 @@
+   "profile.pushToggle": "Notificaciones de la Comunidad",
+-  "profile.pushToggleHint": "Respuestas, menciones, nuevos seguidores, felicitaciones y oraciones, en los dispositivos donde activaste las notificaciones.",
++  "profile.pushToggleHint": "Respuestas, menciones y felicitaciones, en los dispositivos donde activaste las notificaciones.",
+   "profile.sectionLinks": "Enlaces",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index cf8017c9d7b8a8763d38a74b673c11748e9e925b..82f5ec7e7d3457f7a63c6809b1ccc89fc133c00c 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Wala pa mula sa ibang mambabasa.",
+-  "notifications.signInForReaders": "Mag-sign in para makita ang mga sagot, pagbanggit at panalangin mula sa ibang mambabasa.",
++  "notifications.signInForReaders": "Mag-sign in para makita ang mga sagot at pagbanggit mula sa ibang mambabasa.",
+   "notifications.fromPurify": "Mula sa Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Komunidad",
+-  "notifications.alertsCommunityHint": "Mga sagot, pagbanggit, pagsunod at panalangin",
++  "notifications.alertsCommunityHint": "Mga sagot, pagbanggit at pagbati",
+   "notifications.alertsShop": "Tindahan",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Mga abiso ng Komunidad",
+-  "profile.pushToggleHint": "Mga sagot, pagbanggit, pagsunod, pagbati at panalangin, sa mga device kung saan mo binuksan ang mga abiso.",
++  "profile.pushToggleHint": "Mga sagot, pagbanggit at pagbati, sa mga device kung saan mo binuksan ang mga abiso.",
+   "profile.sectionLinks": "Mga link",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index f20c8e700437e2ff89fca049521c0c8f6d4ba134..7bf90d31276c7eb1e6fbf2dc266941c65391cbf9 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -2754,3 +2754,3 @@
+   "notifications.readersEmpty": "Rien d'autres lecteurs pour l'instant.",
+-  "notifications.signInForReaders": "Connectez-vous pour voir les réponses, les mentions et les prières d'autres lecteurs.",
++  "notifications.signInForReaders": "Connectez-vous pour voir les réponses et les mentions d'autres lecteurs.",
+   "notifications.fromPurify": "De la part de Purify",
+@@ -2776,3 +2776,3 @@
+   "notifications.alertsCommunity": "Communauté",
+-  "notifications.alertsCommunityHint": "Réponses, mentions, abonnements et prières",
++  "notifications.alertsCommunityHint": "Réponses, mentions et vœux",
+   "notifications.alertsShop": "Boutique",
+@@ -2950,3 +2950,3 @@
+   "profile.pushToggle": "Notifications de la Communauté",
+-  "profile.pushToggleHint": "Réponses, mentions, personnes qui vous suivent, vœux et prières, sur les appareils où vous avez activé les notifications.",
++  "profile.pushToggleHint": "Réponses, mentions et vœux, sur les appareils où vous avez activé les notifications.",
+   "profile.sectionLinks": "Liens",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index ec6f05c8a625bc56f74e7d6c7747550dd3eadead..e449fefa4909a21296698e95c5dbd5b5a9edea69 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Még semmi más olvasóktól.",
+-  "notifications.signInForReaders": "Jelentkezz be, hogy lásd más olvasók válaszait, említéseit és imáit.",
++  "notifications.signInForReaders": "Jelentkezz be, hogy lásd más olvasók válaszait és említéseit.",
+   "notifications.fromPurify": "A Purifytól",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Közösség",
+-  "notifications.alertsCommunityHint": "Válaszok, említések, követők és imák",
++  "notifications.alertsCommunityHint": "Válaszok, említések és jókívánságok",
+   "notifications.alertsShop": "Bolt",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Közösségi értesítések",
+-  "profile.pushToggleHint": "Válaszok, említések, követések, jókívánságok és imádságok azokon az eszközökön, ahol bekapcsoltad az értesítéseket.",
++  "profile.pushToggleHint": "Válaszok, említések és jókívánságok azokon az eszközökön, ahol bekapcsoltad az értesítéseket.",
+   "profile.sectionLinks": "Linkek",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index d94f6c06462238d362e080babf6e3f74a524448d..600b5da7800a2c32edce51bef2a4a587b82d16a1 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -2749,3 +2749,3 @@
+   "notifications.readersEmpty": "Belum ada apa pun dari pembaca lain.",
+-  "notifications.signInForReaders": "Masuk untuk melihat balasan, sebutan, dan doa dari pembaca lain.",
++  "notifications.signInForReaders": "Masuk untuk melihat balasan dan sebutan dari pembaca lain.",
+   "notifications.fromPurify": "Dari Purify",
+@@ -2770,3 +2770,3 @@
+   "notifications.alertsCommunity": "Komunitas",
+-  "notifications.alertsCommunityHint": "Balasan, sebutan, pengikut, dan doa",
++  "notifications.alertsCommunityHint": "Balasan, sebutan, dan ucapan selamat",
+   "notifications.alertsShop": "Toko",
+@@ -2944,3 +2944,3 @@
+   "profile.pushToggle": "Notifikasi komunitas",
+-  "profile.pushToggleHint": "Balasan, sebutan, pengikut baru, ucapan, dan doa, di perangkat tempat Anda menyalakan notifikasi.",
++  "profile.pushToggleHint": "Balasan, sebutan, dan ucapan selamat, di perangkat tempat Anda menyalakan notifikasi.",
+   "profile.sectionLinks": "Tautan",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index bc4600b40fc519fadc4a370c2abcc51ab61b16a2..de3340bc8a1aaa16153418ad7fa40fe95e782382 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Ancora niente da altri lettori.",
+-  "notifications.signInForReaders": "Accedi per vedere risposte, menzioni e preghiere di altri lettori.",
++  "notifications.signInForReaders": "Accedi per vedere risposte e menzioni di altri lettori.",
+   "notifications.fromPurify": "Da Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunità",
+-  "notifications.alertsCommunityHint": "Risposte, menzioni, nuovi follower e preghiere",
++  "notifications.alertsCommunityHint": "Risposte, menzioni e auguri",
+   "notifications.alertsShop": "Negozio",
+@@ -2948,3 +2948,3 @@
+   "profile.pushToggle": "Notifiche della Comunità",
+-  "profile.pushToggleHint": "Risposte, menzioni, nuovi follower, auguri e preghiere, sui dispositivi in cui hai attivato le notifiche.",
++  "profile.pushToggleHint": "Risposte, menzioni e auguri, sui dispositivi in cui hai attivato le notifiche.",
+   "profile.sectionLinks": "Link",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index e374eaa787de9f95d07b6c2b4c01a14599d65358..d2cf71bf90ede05fc4535607716372a3cea6a4c4 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "სხვა მკითხველებისგან ჯერ არაფერია.",
+-  "notifications.signInForReaders": "შედით სისტემაში, რომ ნახოთ სხვა მკითხველების პასუხები, მოხსენიებები და ლოცვები.",
++  "notifications.signInForReaders": "შედით სისტემაში, რომ ნახოთ სხვა მკითხველების პასუხები და მოხსენიებები.",
+   "notifications.fromPurify": "Purify-სგან",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "საზოგადოება",
+-  "notifications.alertsCommunityHint": "პასუხები, მოხსენიებები, გამოწერები და ლოცვები",
++  "notifications.alertsCommunityHint": "პასუხები, მოხსენიებები და მილოცვები",
+   "notifications.alertsShop": "მაღაზია",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "საზოგადოების შეტყობინებები",
+-  "profile.pushToggleHint": "პასუხები, მოხსენიებები, ახალი მიმდევრები, მილოცვები და ლოცვები იმ მოწყობილობებზე, სადაც შეტყობინებები ჩართული გაქვთ.",
++  "profile.pushToggleHint": "პასუხები, მოხსენიებები და მილოცვები იმ მოწყობილობებზე, სადაც შეტყობინებები ჩართული გაქვთ.",
+   "profile.sectionLinks": "ბმულები",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index fa6bf14c6b4aed65348bbcd47c8af0c516d0be09..d3630850dadc6c8eb53088cd99469707d973bd28 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "अरू पाठकहरूबाट अहिलेसम्म केही छैन।",
+-  "notifications.signInForReaders": "अरू पाठकहरूका जवाफ, उल्लेख र प्रार्थनाहरू हेर्न साइन इन गर्नुहोस्।",
++  "notifications.signInForReaders": "अरू पाठकहरूका जवाफ र उल्लेखहरू हेर्न साइन इन गर्नुहोस्।",
+   "notifications.fromPurify": "Purify बाट",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "समुदाय",
+-  "notifications.alertsCommunityHint": "जवाफ, उल्लेख, फलो र प्रार्थना",
++  "notifications.alertsCommunityHint": "जवाफ, उल्लेख र शुभकामना",
+   "notifications.alertsShop": "पसल",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "समुदायका सूचनाहरू",
+-  "profile.pushToggleHint": "जवाफ, उल्लेख, फलो, शुभकामना र प्रार्थनाहरू, तपाईंले सूचना सक्रिय गर्नुभएका यन्त्रहरूमा।",
++  "profile.pushToggleHint": "जवाफ, उल्लेख र शुभकामनाहरू, तपाईंले सूचना सक्रिय गर्नुभएका यन्त्रहरूमा।",
+   "profile.sectionLinks": "लिङ्कहरू",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index f5f01e391a3c21d755db47dcc86e721be1b8880e..2559453e852c9a57f36ec54550f4359e0132fe40 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -2797,3 +2797,3 @@
+   "notifications.readersEmpty": "Na razie nic od innych czytelników.",
+-  "notifications.signInForReaders": "Zaloguj się, aby widzieć odpowiedzi, wzmianki i modlitwy innych czytelników.",
++  "notifications.signInForReaders": "Zaloguj się, aby widzieć odpowiedzi i wzmianki innych czytelników.",
+   "notifications.fromPurify": "Od Purify",
+@@ -2820,3 +2820,3 @@
+   "notifications.alertsCommunity": "Społeczność",
+-  "notifications.alertsCommunityHint": "Odpowiedzi, wzmianki, obserwacje i modlitwy",
++  "notifications.alertsCommunityHint": "Odpowiedzi, wzmianki i życzenia",
+   "notifications.alertsShop": "Sklep",
+@@ -3002,3 +3002,3 @@
+   "profile.pushToggle": "Powiadomienia społeczności",
+-  "profile.pushToggleHint": "Odpowiedzi, wzmianki, nowi obserwujący, życzenia i modlitwy na urządzeniach, na których włączono powiadomienia.",
++  "profile.pushToggleHint": "Odpowiedzi, wzmianki i życzenia na urządzeniach, na których włączono powiadomienia.",
+   "profile.sectionLinks": "Linki",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index d6bda350e8b3deb97fbdc6908fb0651cb089fbb4..5bbdf3c8594ab0c0bd66a1617b3e9350afa2bc2c 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Ainda nada de outros leitores.",
+-  "notifications.signInForReaders": "Entre para ver respostas, menções e orações de outros leitores.",
++  "notifications.signInForReaders": "Entre para ver respostas e menções de outros leitores.",
+   "notifications.fromPurify": "Do Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunidade",
+-  "notifications.alertsCommunityHint": "Respostas, menções, seguidores e orações",
++  "notifications.alertsCommunityHint": "Respostas, menções e felicitações",
+   "notifications.alertsShop": "Loja",
+@@ -2948,3 +2948,3 @@
+   "profile.pushToggle": "Notificações da Comunidade",
+-  "profile.pushToggleHint": "Respostas, menções, novos seguidores, felicitações e orações, nos dispositivos em que você ativou as notificações.",
++  "profile.pushToggleHint": "Respostas, menções e felicitações, nos dispositivos em que você ativou as notificações.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 7f91f7034b15d2fc385bbd33e77d22884f2a88e6..bf65dcc5c71c2afcebe3a653be79573b08c3565d 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -2782,3 +2782,3 @@
+   "notifications.readersEmpty": "Încă nimic de la alți cititori.",
+-  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri, mențiuni și rugăciuni de la alți cititori.",
++  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri și mențiuni de la alți cititori.",
+   "notifications.fromPurify": "De la Purify",
+@@ -2804,3 +2804,3 @@
+   "notifications.alertsCommunity": "Comunitate",
+-  "notifications.alertsCommunityHint": "Răspunsuri, mențiuni, urmăritori și rugăciuni",
++  "notifications.alertsCommunityHint": "Răspunsuri, mențiuni și urări",
+   "notifications.alertsShop": "Magazin",
+@@ -2983,3 +2983,3 @@
+   "profile.pushToggle": "Notificări din Comunitate",
+-  "profile.pushToggleHint": "Răspunsuri, mențiuni, urmăriri, urări și rugăciuni, pe dispozitivele pe care ai activat notificările.",
++  "profile.pushToggleHint": "Răspunsuri, mențiuni și urări, pe dispozitivele pe care ai activat notificările.",
+   "profile.sectionLinks": "Linkuri",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 42814578a6199ac380badd49e361b9ac2414b26a..92450fad5635ed08f731fb63309a29b63f42a691 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -2795,3 +2795,3 @@
+   "notifications.readersEmpty": "Пока ничего от других читателей.",
+-  "notifications.signInForReaders": "Войдите, чтобы видеть ответы, упоминания и молитвы других читателей.",
++  "notifications.signInForReaders": "Войдите, чтобы видеть ответы и упоминания других читателей.",
+   "notifications.fromPurify": "От Purify",
+@@ -2818,3 +2818,3 @@
+   "notifications.alertsCommunity": "Сообщество",
+-  "notifications.alertsCommunityHint": "Ответы, упоминания, подписки и молитвы",
++  "notifications.alertsCommunityHint": "Ответы, упоминания и поздравления",
+   "notifications.alertsShop": "Магазин",
+@@ -3000,3 +3000,3 @@
+   "profile.pushToggle": "Уведомления сообщества",
+-  "profile.pushToggleHint": "Уведомления, когда вам отвечают, вас упоминают, начинают отслеживать, поздравляют или молятся за вас, на устройствах, где вы их включили.",
++  "profile.pushToggleHint": "Уведомления, когда вам отвечают, вас упоминают или поздравляют, на устройствах, где вы их включили.",
+   "profile.sectionLinks": "Ссылки",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index f0806a093b406238d4d3e46487463194791aee99..c86f5bca7073f76ca4fa0d6fee0de7b31128bd8b 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -2776,3 +2776,3 @@
+   "notifications.readersEmpty": "Још ништа од других читалаца.",
+-  "notifications.signInForReaders": "Пријавите се да видите одговоре, помињања и молитве других читалаца.",
++  "notifications.signInForReaders": "Пријавите се да видите одговоре и помињања других читалаца.",
+   "notifications.fromPurify": "Од Purify",
+@@ -2798,3 +2798,3 @@
+   "notifications.alertsCommunity": "Заједница",
+-  "notifications.alertsCommunityHint": "Одговори, помени, пратиоци и молитве",
++  "notifications.alertsCommunityHint": "Одговори, помињања и честитке",
+   "notifications.alertsShop": "Продавница",
+@@ -2976,3 +2976,3 @@
+   "profile.pushToggle": "Обавештења заједнице",
+-  "profile.pushToggleHint": "Одговори, помињања, нови пратиоци, честитке и молитве, на уређајима на којима сте укључили обавештења.",
++  "profile.pushToggleHint": "Одговори, помињања и честитке, на уређајима на којима сте укључили обавештења.",
+   "profile.sectionLinks": "Везе",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index f5a63d3d9147c61b43f558d4b58482590db2bc5d..c525f4e1976ed768bd8d55c8ce15dec952160822 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Diğer okurlardan henüz bir şey yok.",
+-  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları, bahsetmeleri ve duaları görmek için oturum açın.",
++  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları ve bahsetmeleri görmek için oturum açın.",
+   "notifications.fromPurify": "Purify'dan",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Topluluk",
+-  "notifications.alertsCommunityHint": "Yanıtlar, bahsetmeler, takipler ve dualar",
++  "notifications.alertsCommunityHint": "Yanıtlar, bahsetmeler ve iyi dilekler",
+   "notifications.alertsShop": "Mağaza",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "Topluluk bildirimleri",
+-  "profile.pushToggleHint": "Bildirimleri açtığınız cihazlarda yanıtlar, bahsetmeler, takipler, iyi dilekler ve dualar.",
++  "profile.pushToggleHint": "Bildirimleri açtığınız cihazlarda yanıtlar, bahsetmeler ve iyi dilekler.",
+   "profile.sectionLinks": "Bağlantılar",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 95c5f3f98e228b9d329aa8222f55364c8161ec66..23070b64df97b97d5fb2085c25b838aa5aebeae8 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -2794,3 +2794,3 @@
+   "notifications.readersEmpty": "Поки нічого від інших читачів.",
+-  "notifications.signInForReaders": "Увійдіть, щоб бачити відповіді, згадки та молитви інших читачів.",
++  "notifications.signInForReaders": "Увійдіть, щоб бачити відповіді та згадки інших читачів.",
+   "notifications.fromPurify": "Від Purify",
+@@ -2817,3 +2817,3 @@
+   "notifications.alertsCommunity": "Спільнота",
+-  "notifications.alertsCommunityHint": "Відповіді, згадки, підписки й молитви",
++  "notifications.alertsCommunityHint": "Відповіді, згадки й вітання",
+   "notifications.alertsShop": "Магазин",
+@@ -2999,3 +2999,3 @@
+   "profile.pushToggle": "Сповіщення спільноти",
+-  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують, починають за вами стежити, вітають чи моляться за вас, на пристроях, де ви їх ввімкнули.",
++  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують чи вітають, на пристроях, де ви їх ввімкнули.",
+   "profile.sectionLinks": "Посилання",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 14014b1ec11bbb6944c57e5ddcb7d145d32a6e7d..c1cfca3e34427c7c0078e2c308cb0160c574b608 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "دوسرے قارئین کی طرف سے ابھی کچھ نہیں۔",
+-  "notifications.signInForReaders": "دوسرے قارئین کے جوابات، ذکر اور دعائیں دیکھنے کے لیے سائن اِن کریں۔",
++  "notifications.signInForReaders": "دوسرے قارئین کے جوابات اور ذکر دیکھنے کے لیے سائن اِن کریں۔",
+   "notifications.fromPurify": "Purify کی طرف سے",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "کمیونٹی",
+-  "notifications.alertsCommunityHint": "جوابات، ذکر، فالو اور دعائیں",
++  "notifications.alertsCommunityHint": "جوابات، ذکر اور مبارکبادیں",
+   "notifications.alertsShop": "دکان",
+@@ -2946,3 +2946,3 @@
+   "profile.pushToggle": "کمیونٹی کی اطلاعات",
+-  "profile.pushToggleHint": "جوابات، ذکر، فالوز، مبارکبادیں اور دعائیں، اُن آلات پر جن پر آپ نے اطلاعات آن کی ہیں۔",
++  "profile.pushToggleHint": "جوابات، ذکر اور مبارکبادیں، اُن آلات پر جن پر آپ نے اطلاعات آن کی ہیں۔",
+   "profile.sectionLinks": "لنکس",

@@ -1,0 +1,239 @@
+diff --git a/components/admin/tabs/ScreensTab.tsx b/components/admin/tabs/ScreensTab.tsx
+index c09078a63fa706d74c75a3d2236d3565dfb206e8..5adb95a987734e9725c9146b62b08d4dab377035 100644
+--- a/components/admin/tabs/ScreensTab.tsx
++++ b/components/admin/tabs/ScreensTab.tsx
+@@ -5,11 +5,13 @@ import { useState, type ReactNode } from "react";
+ import type { ScreensAdminPayload } from "@/app/api/admin/screens/route";
+ import {
+   RATE_FLOOR,
++  RETURNS_FLOOR,
+   SCREEN_NAMES,
+   SPAN_WORDS,
+   leaveSentence,
+   leftMost,
+   onwardSentence,
++  remindersSentence,
+   sayTime,
+   usualSpan,
+   type ScreenRow,
+@@ -155,6 +157,7 @@ export function ScreensTab() {
+   const usual = usualSpan(e);
+   const leave = leaveSentence(v);
+   const onward = onwardSentence(v);
++  const reminded = remindersSentence(e);
+ 
+   return (
+     <div className="space-y-6">
+@@ -261,7 +264,12 @@ export function ScreensTab() {
+                     </div>
+                   );
+                 })}
+-                <div className="border-t pt-2" style={{ borderColor: "var(--adm-line)" }}>
++                <div className="space-y-1.5 border-t pt-2" style={{ borderColor: "var(--adm-line)" }}>
++                  {reminded ? (
++                    <Said>{reminded}</Said>
++                  ) : (
++                    <Quiet>From {RETURNS_FLOOR} returns after a week on, this says how many had prayer reminders on.</Quiet>
++                  )}
+                   <Quiet>
+                     {num(e.firstOpens)} new {e.firstOpens === 1 ? "device" : "devices"} opened Purify in this window. A return
+                     counts once it is that many days or more after the first open.
+diff --git a/lib/admin/__tests__/screensRead.test.ts b/lib/admin/__tests__/screensRead.test.ts
+index ce4a83b92d56384bf2dc462e9e65e2824622b458..5a0b2193dfad7deaff5bcbd66c668ae805627ab7 100644
+--- a/lib/admin/__tests__/screensRead.test.ts
++++ b/lib/admin/__tests__/screensRead.test.ts
+@@ -159,6 +159,8 @@ describe("the screens' own counts", () => {
+     })),
+     { id: id(9001), name: "first_open", ts: day(40), props: { platform: "web" } },
+     { id: id(9002), name: "came_back", ts: day(41), props: { day: 1, platform: "web" } },
++    // Where reminders were turned on is read beside the returns (N55).
++    { id: id(9006), name: "reminders_set", ts: day(41), props: { to: "on", where: "card", platform: "ios" } },
+     // Not the screens' own: left alone.
+     { id: id(9003), name: "onboarding_step", ts: day(40), props: { step: "welcome" } },
+     { id: id(9004), name: "catechism_started", ts: day(40), props: {} },
+@@ -170,7 +172,8 @@ describe("the screens' own counts", () => {
+     const { client, requests } = cappedApi({ analytics_events: events });
+     const read = await readScreenEvents(client, FROM, NOW, 2);
+     expect(read.truncated).toBe(false);
+-    expect(read.rows).toHaveLength(2502);
++    expect(read.rows).toHaveLength(2503);
++    expect(read.rows.filter((r) => r.name === "reminders_set")).toHaveLength(1);
+     expect(read.rows.filter((r) => r.name === "screen_closed")).toHaveLength(2500);
+     expect(read.rows.some((r) => r.name.startsWith("onboarding_") || r.name.startsWith("catechism_"))).toBe(false);
+     expect(requests.every((r) => r.ordered && r.rows <= 1000)).toBe(true);
+diff --git a/lib/admin/__tests__/screensSummary.test.ts b/lib/admin/__tests__/screensSummary.test.ts
+index 810b342680ab7c5bc432fe00390f5843637c1dc7..708c930ec0122b089afb48ad93f16a4ecd215f5c 100644
+--- a/lib/admin/__tests__/screensSummary.test.ts
++++ b/lib/admin/__tests__/screensSummary.test.ts
+@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
+ import { SCREENS } from "@/lib/analytics/screens";
+ 
+ import {
++  RETURNS_FLOOR,
+   SCREEN_NAMES,
+   TIME_CAP_MS,
+   finishViews,
+@@ -10,6 +11,7 @@ import {
+   medianSeconds,
+   newViewTally,
+   onwardSentence,
++  remindersSentence,
+   sayTime,
+   screenSentences,
+   summarizeScreenEvents,
+@@ -166,6 +168,58 @@ describe("the screens' own counts", () => {
+   });
+ });
+ 
++// "It has been counted since 1.9, and no page of the panel shows it"
++// (docs/plans/update-notes/admin/README.md, 3, row 8).
++describe("whether reminders go with coming back (N55)", () => {
++  const ev = (name: string, props: Record<string, unknown>, day = "2026-11-20"): EventRow => ({ name, ts: `${day}T00:00:00Z`, props });
++  const many = (n: number, row: EventRow) => Array.from({ length: n }, () => row);
++  const rows: EventRow[] = [
++    ...many(200, ev("first_open", { platform: "ios" })),
++    ...many(50, ev("first_open", { platform: "web" })),
++    ...many(24, ev("came_back", { day: 7, reminders: true, platform: "ios" })),
++    ...many(16, ev("came_back", { day: 7, reminders: false, platform: "ios" })),
++    // Before 1.9 a return said nothing of reminders: it is no "off".
++    ...many(60, ev("came_back", { day: 7, platform: "android" })),
++    // The day and the month are not the week.
++    ...many(9, ev("came_back", { day: 1, reminders: true, platform: "ios" })),
++    ...many(20, ev("reminders_set", { to: "on", where: "questions", platform: "ios" })),
++    ...many(10, ev("reminders_set", { to: "on", where: "card", platform: "ios" })),
++    // Settings is for every device, and turning off is no turning on.
++    ...many(70, ev("reminders_set", { to: "on", where: "settings", platform: "ios" })),
++    ...many(5, ev("reminders_set", { to: "off", where: "card", platform: "ios" })),
++    // Before the window.
++    ev("reminders_set", { to: "on", where: "questions", platform: "ios" }, "2026-10-01"),
++  ];
++  const s = summarizeScreenEvents(rows, new Date(NOW), 30);
++
++  it("counts only the returns that say, and the devices that turned them on when asked", () => {
++    expect(s.all.reminders).toEqual({ backWith: 24, backSaid: 40, whenAsked: 30 });
++    expect(s.apps.reminders).toEqual({ backWith: 24, backSaid: 40, whenAsked: 30 });
++    expect(s.web.reminders).toEqual({ backWith: 0, backSaid: 0, whenAsked: 0 });
++    // Every return is still counted as one.
++    expect(s.all.cameBack[7].count).toBe(100);
++  });
++
++  it("says the two shares beside each other", () => {
++    expect(remindersSentence(s.all)).toBe(
++      "Of the devices back after a week, 60% had prayer reminders on (24 of 40). Of new devices, 12% turn them on when asked (30 of 250).",
++    );
++    expect(screenSentences(finishViews(newViewTally()), s.all, 30)).toContain(remindersSentence(s.all));
++  });
++
++  it("says nothing of a handful", () => {
++    const few = (n: number) =>
++      summarizeScreenEvents(
++        [...many(40, ev("first_open", { platform: "ios" })), ...many(n, ev("came_back", { day: 7, reminders: true, platform: "ios" }))],
++        new Date(NOW),
++        30,
++      ).all;
++    expect(remindersSentence(few(RETURNS_FLOOR - 1))).toBeNull();
++    expect(remindersSentence(few(RETURNS_FLOOR))).not.toBeNull();
++    expect(remindersSentence(s.web)).toBeNull();
++  });
++});
++
+ describe("in plain words", () => {
+   const v = sums(
+     tab(["/prayers/morning", 0], ["/saints/john-chrysostom", 1]),
+diff --git a/lib/admin/screensRead.ts b/lib/admin/screensRead.ts
+index b26c2c66b20bb289b2af6105496cd643213a2a3d..bde8ab574184582e33be667cf42ea90472eb2b29 100644
+--- a/lib/admin/screensRead.ts
++++ b/lib/admin/screensRead.ts
+@@ -32,6 +32,8 @@ const PAGE = 1000;
+ export const MAX_PAGEVIEWS = 400_000;
+ /** Past this many of the screens' counts, the sums say they are partial. */
+ export const MAX_EVENTS = 300_000;
++/** The screens' own counts, and where reminders were turned on, which is read beside the returns (N55). */
++const READ_EVENTS = [...SCREEN_EVENTS, "reminders_set"] as const;
+ /** Ids in one lane. */
+ export const LANE_IDS = 20_000;
+ /** Lanes read at once: enough to be quick, few enough to leave the database to the readers. */
+@@ -261,7 +263,7 @@ export async function readScreenEvents(db: Db, from: Date, now: Date, atOnce = A
+           truncated = true;
+           break;
+         }
+-        let q = db.from("analytics_events").select("id, name, props, ts").in("name", [...SCREEN_EVENTS]).gte("ts", a);
++        let q = db.from("analytics_events").select("id, name, props, ts").in("name", [...READ_EVENTS]).gte("ts", a);
+         if (b !== null) q = q.lt("ts", b);
+         if (after !== null) q = q.gt("id", after);
+         const { data, error } = await q.order("id", { ascending: true }).limit(PAGE);
+diff --git a/lib/admin/screensSummary.ts b/lib/admin/screensSummary.ts
+index a753a4419290f2f21d5202482f367b38efa7cca9..859ea80638b84fd6aa28f2837bd5e00e88d65615 100644
+--- a/lib/admin/screensSummary.ts
++++ b/lib/admin/screensSummary.ts
+@@ -310,6 +310,13 @@ export type EventSums = {
+   firstOpens: number;
+   /** Came back a day, a week, a month or more after a first open: the count, and of how many could have. */
+   cameBack: Record<CameBackDay, { count: number; of: number }>;
++  /**
++   * Prayer reminders and coming back (1.9): of the returns after a week that
++   * say so, those with reminders on; and the devices that turned them on when
++   * Purify asked, in the first questions or on Today's card. Turned on in
++   * Settings is left out: any device can be there, not only a new one.
++   */
++  reminders: { backWith: number; backSaid: number; whenAsked: number };
+ };
+ 
+ /** The kind of device a count names, as a place it was read, or null. */
+@@ -327,6 +334,7 @@ function emptyEvents(): EventSums & { byScreen: Map<ScreenKey, number> } {
+     spans: Object.fromEntries(OPEN_SPANS.map((s) => [s, 0])) as Record<OpenSpan, number>,
+     firstOpens: 0,
+     cameBack: Object.fromEntries(CAME_BACK_DAYS.map((d) => [d, { count: 0, of: 0 }])) as EventSums["cameBack"],
++    reminders: { backWith: 0, backSaid: 0, whenAsked: 0 },
+   };
+ }
+ 
+@@ -373,8 +381,18 @@ export function summarizeScreenEvents(rows: readonly EventRow[], now: Date, days
+         const d = p.day as CameBackDay;
+         if (!CAME_BACK_DAYS.includes(d)) break;
+         for (const s of sums) s.cameBack[d].count += 1;
++        // A return from before 1.9, or from a device that could not say, has no word on it.
++        if (d === 7 && typeof p.reminders === "boolean") {
++          for (const s of sums) {
++            s.reminders.backSaid += 1;
++            if (p.reminders) s.reminders.backWith += 1;
++          }
++        }
+         break;
+       }
++      case "reminders_set":
++        if (p.to === "on" && (p.where === "questions" || p.where === "card")) for (const s of sums) s.reminders.whenAsked += 1;
++        break;
+     }
+   }
+ 
+@@ -438,6 +456,21 @@ export function usualSpan(e: EventSums): OpenSpan | null {
+   return OPEN_SPANS.reduce((a, b) => (e.spans[b] > e.spans[a] ? b : a));
+ }
+ 
++/** Returns after a week it takes before reminders are spoken of: a share of fewer says nothing. */
++export const RETURNS_FLOOR = 30;
++
++/**
++ * Do reminders bring readers back (N55)? Of the devices back after a week, how
++ * many had them on, beside how many new devices turn them on when asked. A
++ * first share well above the second says that readers with reminders come back
++ * more often. It shows that the two go together, never that one is the cause.
++ */
++export function remindersSentence(e: EventSums): string | null {
++  const { backWith, backSaid, whenAsked } = e.reminders;
++  if (backSaid < RETURNS_FLOOR || !e.firstOpens) return null;
++  return `Of the devices back after a week, ${pct(backWith, backSaid)}% had prayer reminders on (${num(backWith)} of ${num(backSaid)}). Of new devices, ${pct(whenAsked, e.firstOpens)}% turn them on when asked (${num(whenAsked)} of ${num(e.firstOpens)}).`;
++}
++
+ /** The window in words, the way the owner reads it. */
+ export function screenSentences(v: ViewSums, e: EventSums, days: number): string[] {
+   const out: string[] = [];
+@@ -460,5 +493,7 @@ export function screenSentences(v: ViewSums, e: EventSums, days: number): string
+   }
+   const week = e.cameBack[7];
+   if (week.of) out.push(`${num(week.count)} of ${plural(week.of, "new device", "new devices")} came back a week or more after the first open.`);
++  const reminded = remindersSentence(e);
++  if (reminded) out.push(reminded);
+   return out;
+ }

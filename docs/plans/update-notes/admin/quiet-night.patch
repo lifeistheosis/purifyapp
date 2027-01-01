@@ -839,7 +839,7 @@ index 267aced7b0af1ff39f7e8b1c8f8d5ace71919dc3..575aea962b56b7fb57999cb6f0a4fbea
      await supa
        .from("push_subscriptions")
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 9af62e6f0c63eb72849581ebcf5c987cc0f37a4d..3b08ff5355d1b6ecbe377f81cd047dd38ef79b73 100644
+index 327e52d3f9c322194badaab8cbdbba5d5ff96312..3d6cb42d2858300b3c1e7b5dfe0a649b49cca299 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
 @@ -2932,2 +2932,3 @@
@@ -847,7 +847,7 @@ index 9af62e6f0c63eb72849581ebcf5c987cc0f37a4d..3b08ff5355d1b6ecbe377f81cd047dd3
 +  "push.community.night": "وصلك شيء جديد أثناء الليل",
    "push.community.body": "تجده في المجتمع.",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 6e07894a5247f3caac2557eeb42830bad4bd73da..a477fd9f908614a77271a40f799e92ef33ac3372 100644
+index 93bbeb7578ddcdca7d313a9b5db227f95ec42171..a59ff2903c70f44aeaa8f0fe66ccc0bcdc0bc621 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
 @@ -2850,2 +2850,3 @@
@@ -855,7 +855,7 @@ index 6e07894a5247f3caac2557eeb42830bad4bd73da..a477fd9f908614a77271a40f799e92ef
 +  "push.community.night": "През нощта дойде нещо за вас",
    "push.community.body": "Ще го намерите в Общност.",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index 8021ea472569c64305fcf557eb56f06d13bbf229..104f0e7461ba5284d21a69b020925e6849e114b1 100644
+index 68ddc344d254ae576b911f1ee71816bb2742b7b0..262d3d2c51d2afd75e401ed269bfda357ce7a31d 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
 @@ -2850,2 +2850,3 @@
@@ -863,7 +863,7 @@ index 8021ea472569c64305fcf557eb56f06d13bbf229..104f0e7461ba5284d21a69b020925e68
 +  "push.community.night": "Über Nacht ist etwas für dich angekommen",
    "push.community.body": "Du findest es in der Gemeinschaft.",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 6b9fb284f527061f7cf6e2a49169c98059907f60..74cead4b1824d9ccc8dbffd9677c7d44d69049e7 100644
+index a643e6f8ed222c3d570e003aa40bd0c3390b1f7a..c2b326bb984a1498101e51c9deea5d7dc856a05b 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
 @@ -2850,2 +2850,3 @@
@@ -871,7 +871,7 @@ index 6b9fb284f527061f7cf6e2a49169c98059907f60..74cead4b1824d9ccc8dbffd9677c7d44
 +  "push.community.night": "Κάτι ήρθε για εσάς μέσα στη νύχτα",
    "push.community.body": "Θα το βρείτε στην Κοινότητα.",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index d7314492dfbbe9c41077672061b1ebe6ac6a638c..c5670121894066c7d9b946c453eeb3f14fec61f4 100644
+index 34894e9d2624a528855f1f063b18db604c4bf8a2..38edc87b0c8368bda99f5a0f7025a36f8a776d32 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -2858,2 +2858,3 @@
@@ -879,7 +879,7 @@ index d7314492dfbbe9c41077672061b1ebe6ac6a638c..c5670121894066c7d9b946c453eeb3f1
 +  "push.community.night": "Something came for you overnight",
    "push.community.body": "It is in Community.",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index 5ee8c2c60baade4e60bb5585b754337ba9fd3bb4..10c7b1f5fc7981ee91a0bf8f609acf6511192383 100644
+index 2b6915f792c3a3c3cacf0515a75f48b26c535939..e35768ddfda77a00463e236a00c0fd94f5bdf512 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
 @@ -2852,2 +2852,3 @@
@@ -887,7 +887,7 @@ index 5ee8c2c60baade4e60bb5585b754337ba9fd3bb4..10c7b1f5fc7981ee91a0bf8f609acf65
 +  "push.community.night": "Llegó algo para ti durante la noche",
    "push.community.body": "Lo encontrarás en Comunidad.",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index a6acf851a963ce4cb9ff6016cdfd13f63600407e..82f5ec7e7d3457f7a63c6809b1ccc89fc133c00c 100644
+index 8f927d042290ab21d09b87def5ed24696af633a1..cf8017c9d7b8a8763d38a74b673c11748e9e925b 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
 @@ -2850,2 +2850,3 @@
@@ -895,7 +895,7 @@ index a6acf851a963ce4cb9ff6016cdfd13f63600407e..82f5ec7e7d3457f7a63c6809b1ccc89f
 +  "push.community.night": "May dumating para sa iyo kagabi",
    "push.community.body": "Makikita mo ito sa Komunidad.",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index 250c11c21fe9d9f0c4d05830950594cd0c7fa8b2..7bf90d31276c7eb1e6fbf2dc266941c65391cbf9 100644
+index 01b3870395953a2073c1be1c28f84572e25ce91a..f20c8e700437e2ff89fca049521c0c8f6d4ba134 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -2854,2 +2854,3 @@
@@ -903,7 +903,7 @@ index 250c11c21fe9d9f0c4d05830950594cd0c7fa8b2..7bf90d31276c7eb1e6fbf2dc266941c6
 +  "push.community.night": "Quelque chose est arrivé pour vous cette nuit",
    "push.community.body": "Vous le trouverez dans Communauté.",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 8ed7c503ed4fb84a3466034469d8ee3c4515ad42..e449fefa4909a21296698e95c5dbd5b5a9edea69 100644
+index 08f8b37747566ad45c54dbc1e88b4b3586b953f7..ec6f05c8a625bc56f74e7d6c7747550dd3eadead 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
 @@ -2850,2 +2850,3 @@
@@ -911,7 +911,7 @@ index 8ed7c503ed4fb84a3466034469d8ee3c4515ad42..e449fefa4909a21296698e95c5dbd5b5
 +  "push.community.night": "Valami érkezett neked az éjjel",
    "push.community.body": "A Közösségben találod.",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index 5e15c6faa7eb3f96f7d655b70adc88be15dd8476..600b5da7800a2c32edce51bef2a4a587b82d16a1 100644
+index 5eac8a9fac431baa82c96e4f4d8ae92e0ca5164c..d94f6c06462238d362e080babf6e3f74a524448d 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
 @@ -2848,2 +2848,3 @@
@@ -919,7 +919,7 @@ index 5e15c6faa7eb3f96f7d655b70adc88be15dd8476..600b5da7800a2c32edce51bef2a4a587
 +  "push.community.night": "Ada yang baru untuk Anda dari semalam",
    "push.community.body": "Anda bisa melihatnya di Komunitas.",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 1f76f3272269416b5ec375ab059e6a4b256881a9..de3340bc8a1aaa16153418ad7fa40fe95e782382 100644
+index 58fc7c56652d2e25fee7e38ab06ee30bbd6cc8b5..bc4600b40fc519fadc4a370c2abcc51ab61b16a2 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
 @@ -2852,2 +2852,3 @@
@@ -927,7 +927,7 @@ index 1f76f3272269416b5ec375ab059e6a4b256881a9..de3340bc8a1aaa16153418ad7fa40fe9
 +  "push.community.night": "È arrivato qualcosa per te durante la notte",
    "push.community.body": "Lo trovi in Comunità.",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index be87b1cc1ff3170793034d606981a6327287e148..d2cf71bf90ede05fc4535607716372a3cea6a4c4 100644
+index ed79a987133b26597a1c5f77cb8a191327916cd9..e374eaa787de9f95d07b6c2b4c01a14599d65358 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
 @@ -2850,2 +2850,3 @@
@@ -935,7 +935,7 @@ index be87b1cc1ff3170793034d606981a6327287e148..d2cf71bf90ede05fc4535607716372a3
 +  "push.community.night": "ღამით თქვენთვის რაღაც ახალი მოვიდა",
    "push.community.body": "მას საზოგადოებაში ნახავთ.",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index a6c15c0e0bfd425ba73b40680014a1e2386441b4..d3630850dadc6c8eb53088cd99469707d973bd28 100644
+index 49a72956ce81150f76cc54542c475acdeb16571e..fa6bf14c6b4aed65348bbcd47c8af0c516d0be09 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
 @@ -2850,2 +2850,3 @@
@@ -943,7 +943,7 @@ index a6c15c0e0bfd425ba73b40680014a1e2386441b4..d3630850dadc6c8eb53088cd99469707
 +  "push.community.night": "राति तपाईंका लागि केही आएको छ",
    "push.community.body": "तपाईं यसलाई समुदायमा पाउनुहुन्छ।",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index 92da36113059ab5780e7851e4ab7356e31a21b3b..2559453e852c9a57f36ec54550f4359e0132fe40 100644
+index 3f124a2b029a7357261d5d36c2c4f668e456c7c6..f5f01e391a3c21d755db47dcc86e721be1b8880e 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
 @@ -2902,2 +2902,3 @@
@@ -951,7 +951,7 @@ index 92da36113059ab5780e7851e4ab7356e31a21b3b..2559453e852c9a57f36ec54550f4359e
 +  "push.community.night": "W nocy przyszło coś dla ciebie",
    "push.community.body": "Znajdziesz to w Społeczności.",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index c13536183ab30cc34f164363d764b2d602a7759b..5bbdf3c8594ab0c0bd66a1617b3e9350afa2bc2c 100644
+index 1a627d1fb3d027af559714a60d61bb89524e09f5..d6bda350e8b3deb97fbdc6908fb0651cb089fbb4 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
 @@ -2852,2 +2852,3 @@
@@ -959,7 +959,7 @@ index c13536183ab30cc34f164363d764b2d602a7759b..5bbdf3c8594ab0c0bd66a1617b3e9350
 +  "push.community.night": "Chegou algo para você durante a noite",
    "push.community.body": "Você encontra isso na Comunidade.",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index f0f6857a9c694cc9f22e58b97a003c147f70a42a..bf65dcc5c71c2afcebe3a653be79573b08c3565d 100644
+index fd153dcaedfcdffd3861c4a81fdeeeab1abf2ea0..7f91f7034b15d2fc385bbd33e77d22884f2a88e6 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -2885,2 +2885,3 @@
@@ -967,7 +967,7 @@ index f0f6857a9c694cc9f22e58b97a003c147f70a42a..bf65dcc5c71c2afcebe3a653be79573b
 +  "push.community.night": "Peste noapte a sosit o veste pentru tine",
    "push.community.body": "O găsești în Comunitate.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index a14fa5b38a0d33f8b89b3dff8a2f0af50cbe81ee..92450fad5635ed08f731fb63309a29b63f42a691 100644
+index 9d56ec37e264c6a16ab2b49cf365358827cb919f..42814578a6199ac380badd49e361b9ac2414b26a 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
 @@ -2900,2 +2900,3 @@
@@ -975,7 +975,7 @@ index a14fa5b38a0d33f8b89b3dff8a2f0af50cbe81ee..92450fad5635ed08f731fb63309a29b6
 +  "push.community.night": "Ночью вам пришло кое-что новое",
    "push.community.body": "Вы найдёте это в Сообществе.",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 343e1f83c50bc320dd9f8ddca339381c07d827ab..c86f5bca7073f76ca4fa0d6fee0de7b31128bd8b 100644
+index a0865d1e556369fabb5474c6201a0d1e52d2440a..f0806a093b406238d4d3e46487463194791aee99 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
 @@ -2878,2 +2878,3 @@
@@ -983,7 +983,7 @@ index 343e1f83c50bc320dd9f8ddca339381c07d827ab..c86f5bca7073f76ca4fa0d6fee0de7b3
 +  "push.community.night": "Током ноћи је стигло нешто за вас",
    "push.community.body": "Наћи ћете то у Заједници.",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index 60ad0ec55343e290269d883cb57324998ea22379..c525f4e1976ed768bd8d55c8ce15dec952160822 100644
+index 6ac50c60c488af65ec20786cb05ae09fdd2acc1f..f5a63d3d9147c61b43f558d4b58482590db2bc5d 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
 @@ -2850,2 +2850,3 @@
@@ -991,7 +991,7 @@ index 60ad0ec55343e290269d883cb57324998ea22379..c525f4e1976ed768bd8d55c8ce15dec9
 +  "push.community.night": "Gece size yeni bir şey geldi",
    "push.community.body": "Topluluk bölümünde bulabilirsiniz.",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 4d031ee652f3af4d914a6f90a0a7b2f3cd23ba21..23070b64df97b97d5fb2085c25b838aa5aebeae8 100644
+index d55c5124de79d138a1f42c4b64e9351760204a4e..95c5f3f98e228b9d329aa8222f55364c8161ec66 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
 @@ -2899,2 +2899,3 @@
@@ -999,7 +999,7 @@ index 4d031ee652f3af4d914a6f90a0a7b2f3cd23ba21..23070b64df97b97d5fb2085c25b838aa
 +  "push.community.night": "Уночі для вас надійшло щось нове",
    "push.community.body": "Ви знайдете це у Спільноті.",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index 5961260e56f683253d4d2f1edf00f577eb43e0bc..c1cfca3e34427c7c0078e2c308cb0160c574b608 100644
+index d73e8443f5c03533d70ef01b2811fd7ec6623b83..14014b1ec11bbb6944c57e5ddcb7d145d32a6e7d 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
 @@ -2850,2 +2850,3 @@

@@ -9,7 +9,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
 | 4 | N81, "Report a translation" on the website | A plan on one page, `report-a-translation.md`. It waits for Ven's yes: to the plan, its one new table and its line on the privacy page |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
-| 6 | N55's card on Ven's page, "Notifications, each with its own switch" | Being built, for his yes: `switches.patch`, `notice-names.patch`, `quiet-night.patch`, in this order. Tested, not yet seen in a browser |
+| 6 | N55, each notification with its own switch (Ven's Yes, January 1) | Built, tested, and used in a browser. Four small patches are for the website's push after today's; the switches are for the app. Part 6 |
 
 ## 1. How complete each language is (N80)
 
@@ -187,3 +187,60 @@ The Overseer's word, January 1, 15:00 UTC. They stand by themselves, in any orde
 **Proved, January 1**, on tonight's push as the Overseer laid it at 15:15 UTC, with the three in it: types 0 errors, lint clean, 20,130 tests pass and 10 are skipped, the website builds, it still serves every store build, and the apps' export builds. Five cases of their tests fail on the live website's code, as they should. Walked on that build at 390 and 1280 wide: the old address answers 307 and the contact page opens with its form. The panel was walked on the preview's made-up marks: it opens on "Update alerts", "Everyone" is not in the list, and the line stands under Plus, Pro, Web push and App.
 
 **Not run:** the digest against the live website, which has the new lines only after the push. Nothing was sent.
+
+## 6. Each notification with its own switch (N55)
+
+Ven's Yes: January 1, 15:54 UTC. The page as it looks today; the new look dresses it later.
+
+![A made-up reader on a phone: all five on, a browser that says no, and the welcome](switches.jpg)
+
+**What Ven should know, in two lines:**
+
+- **From ten at night to seven, on the reader's own clock, no phone sounds for Community.** The bell in the app keeps it all. At seven comes one line: the thing itself, or "Something came for you overnight" when it was more than one. Nothing comes if they have read it by then.
+- **What he sends by hand is not held.** It goes at the hour he presses.
+
+**Six patches, in this order:**
+
+| Patch | What changes | Goes with |
+|---|---|---|
+| `notice-names.patch` | In a browser a second notice no longer takes the first one's place. "Someone followed you" stays in the bell | The website's push after today's |
+| `quiet-night.patch` | The quiet night, and its one line in 21 languages. After `notice-names` | The same |
+| `came-back.patch` | His panel, Screens: of the devices back after a week, how many had reminders on. From 30 returns | The same |
+| `switch-words.patch` | The Community switch says "Replies, mentions and greetings". "Follows" and "prayers" are gone, in 21 languages | The same, and the app |
+| `switches.patch` | Morning and evening each with its own switch and time. Every switch brings the device by itself, and the last one turned off lets it go | The app, by the chat of the fixes, once the new page is drawn and has his Yes. If that is late, before it |
+| `switches-privacy.patch` | The privacy page's sentence, below | The website's push that carries the switches, at his typed yes |
+
+They lie clean on the live website's code (`dc16f3d95`), on tonight's push and on the branch. The switches lie clean before the others too.
+
+**What the website alone gives, and what only a new app has:**
+
+- **With the website's push, for everyone, the 1.9 and 2.0 apps too,** since our server sends: the quiet night, and no notice of a new follower. For browsers: a name for each notice.
+- **Only in a new app:** each switch by itself, and the morning apart from the evening. The 1.9 and 2.0 apps keep what they have, one switch for both prayers, and Community, Shop and Updates only while it is on.
+
+**The privacy page,** `/privacy`, "Push reminders". It never said that the time zone is kept, and it has been from the first day.
+
+- **Before:** "Push reminders (opt-in): if you turn on prayer reminders in /account, the browser's native Web Push API negotiates a subscription endpoint with your push service (...). We store that endpoint, the keys it returned, and the two times you picked, in a push_subscriptions table."
+- **After:** "Notifications (opt-in): if you turn on prayer reminders or other notifications in /account, the browser's native Web Push API negotiates a subscription endpoint with your push service (...). We store that endpoint, the keys it returned, your time zone, and the times you picked for prayer, in a push_subscriptions table."
+
+**Worth knowing:**
+
+- **An account from before November 1 has Community on without having asked,** and no mark anywhere tells such a one from a choice. It is left as it is: when such a reader turns on Shop, Community begins too, and its switch says so.
+- **A device that never told its time zone** has no quiet night.
+- **On the first morning after the push,** a reader may be told a second time of something that came that same night before it.
+- **"Web push" and "App" in his panel** also reach a device that is here for the alerts alone.
+- **Feasts and fasts:** the 17 lines are ready for his priest, `feasts-and-fasts.md`. The SQL beside it is asked for only if the phone does not remind by itself.
+
+### Used in a browser, January 1
+
+The built website, a made-up reader, 434 by 964 and 1280 by 900. The browser's push service and our two routes were stood in for, so no notice was sent.
+
+| Where | What it showed |
+|---|---|
+| Settings, each of the five switched on first, on a device that was never here | It alone comes on. Morning is kept at 7:00, Evening at 21:00, and an alert brings the device with no prayer time |
+| Then the other four beside it | All five on, and they stay on |
+| Then off, one at a time | The rest stay on. The device is let go with the last one alone |
+| A browser that says no, each of the five | It stays off, nothing is saved, and the page says why |
+| Edit profile | Community comes on with the device and is saved with the page. Off and saved, the device is let go. A browser that says no: the reason stands by the Save button |
+| The welcome | Its button turns both prayers on. Community stands under them, off until it is tapped. A browser that says no: the reason, and "Try again" |
+
+**A fault of mine, seen only by eye:** at 360 wide the time covered the word "Evening". It now stands under the name. Measured in 21 languages at 320, 360 and 390 wide: the name, the time and the switch each have their own place.
