@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { AUTHOR_MARK_COLS, deriveAuthorMark } from "@/lib/community/authorMark";
-import { NO_AUTHORS, authorsNow, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
+import { NO_AUTHORS, authorsNow, colorsOf, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
 import { avatarSrc } from "@/lib/community/avatarSrc";
 import { isDecoration, isNameColor } from "@/lib/profile/cosmetics";
 import { isClergyMark } from "@/lib/profile/clergy";
@@ -86,8 +86,9 @@ function publicReply(
     author_clergy: isClergyMark(row.author_clergy) ? row.author_clergy : null,
     // Written by staff: its links are drawn as links. False before the column exists.
     author_staff: Boolean(row.author_staff),
-    // The writer's status line, for the card a name opens (lib/community/authorStatus.ts).
+    // The writer's status line and colours, for the card a name opens (lib/community/authorStatus.ts).
     author_status: statusOf(row, authors),
+    author_colors: colorsOf(row, authors, mark !== null),
     like_count: typeof row.like_count === "number" ? row.like_count : 0,
     dislike_count: typeof row.dislike_count === "number" ? row.dislike_count : 0,
     amen_count: count(row.amen_count),

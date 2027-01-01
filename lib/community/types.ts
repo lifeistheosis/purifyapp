@@ -1,4 +1,5 @@
 import type { ClergyMark } from "@/lib/profile/clergy";
+import type { CardColors } from "@/lib/profile/cosmetics";
 
 import type { AuthorMark } from "./authorMark";
 
@@ -47,6 +48,8 @@ export type CommunityOwnWordsFields = {
    * (lib/community/authorStatus.ts). Optional: an older server sends none.
    */
   author_status?: string | null;
+  /** The colours that card opens in, by the same rule. Optional: an older server sends none. */
+  author_colors?: CardColors | null;
 };
 
 /** Public shape of a community_posts row, snake_case mirroring the columns. */

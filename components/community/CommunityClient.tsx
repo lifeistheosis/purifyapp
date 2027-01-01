@@ -2108,6 +2108,7 @@ function PostCardInner({
         // Undefined when the server did not say (an older one sends no author_status):
         // the card keeps the line's place then (lib/profile/openedFirst.ts, statusWay).
         status: post.author_status,
+        colors: post.author_colors,
       }
     : null;
   // What this reader may do with the post. The menu asks it for itself
@@ -2934,6 +2935,7 @@ function replySeed(r: CommunityReply): ProfileSeed | null {
         nameColor: r.author_name_color ?? null,
         // Undefined when the server did not say, as for a post's writer (statusWay).
         status: r.author_status,
+        colors: r.author_colors,
       }
     : null;
 }

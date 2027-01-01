@@ -75,7 +75,7 @@ import { copyText as putOnClipboard } from "@/lib/ui/copyText";
  *
  * FAST TO OPEN. The request starts when a finger touches the name
  * (lib/profile/cache.ts), the card opens at once with what the feed already
- * knew (the seed: name, picture, frame), and the profile effect waits until
+ * knew (the seed: name, picture, frame, colours), and the profile effect waits until
  * the card has finished sliding in, so the slide is never sharing its frames
  * with a burst of new layers.
  */
@@ -111,7 +111,7 @@ function seedProfile(seed: ProfileSeed): PublicProfile {
     status: seed.status ?? null,
     patronSaint: null,
     favoriteVerse: null,
-    cosmetics: { ...NO_COSMETICS, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null },
+    cosmetics: { ...NO_COSMETICS, ...seed.colors, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null },
     badges: [],
     posts: [],
     parish: null,

@@ -129,7 +129,7 @@ describe("a profile card with a frame", () => {
     // An id the catalog does not draw makes nothing dark; nor does a card with nothing on it.
     expect(profileSurface({ ...NONE, decoration: "neon" }).island).toBe(false);
     expect(profileSurface(NONE).island).toBe(false);
-    // The seed from the feed carries the frame (and not the banner), so the card is dark from its first frame.
-    expect(code("components/community/profile/ProfileViewer.tsx")).toContain("cosmetics: { ...NO_COSMETICS, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null }");
+    // The seed from the feed carries the frame and the flat colours (and not the banner's picture), so the card is dark from its first frame.
+    expect(code("components/community/profile/ProfileViewer.tsx")).toContain("cosmetics: { ...NO_COSMETICS, ...seed.colors, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null }");
   });
 });

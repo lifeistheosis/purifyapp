@@ -16,11 +16,16 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { authorsNow, nameOf, statusOf } from "@/lib/community/authorStatus";
+import { authorsNow, colorsOf, nameOf, statusOf } from "@/lib/community/authorStatus";
 import { BUILT_IN_TERMS } from "@/lib/moderation/terms";
+import { GREYS, cardColors, visibleCosmetics } from "@/lib/profile/cosmetics";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 const VIEWER = read("components/community/profile/ProfileViewer.tsx");
+
+/** What is asked of the writers' profiles, and what was asked before a profile could be private. */
+const COLS_BEFORE_PRIVATE = "handle, display_name, status_text, banner_color, theme_primary, theme_accent";
+const COLS = `${COLS_BEFORE_PRIVATE}, profile_private`;
 
 type Answer = { data: unknown[] | null; error: { code?: string; message?: string } | null };
 
@@ -78,7 +83,7 @@ describe("the profile card grows on a transform", () => {
 describe("authorsNow: the writers' status lines, as their public profiles give them", () => {
   it("gives a public profile's line, none for a private one, in one read for the whole list", async () => {
     const { client, asked } = admin({
-      "handle, display_name, status_text, profile_private": {
+      [COLS]: {
         data: [
           { handle: "anna", status_text: "Lord, have mercy", profile_private: false },
           { handle: "basil", status_text: "Hidden away", profile_private: true },
@@ -91,7 +96,7 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
     const rows = [{ author_handle: "anna" }, { author_handle: "basil" }, { author_handle: "anna" }, { author_handle: "chris" }, { author_handle: "dora" }, { author_handle: null }];
     const got = await authorsNow(client, rows);
     expect([...got.statuses]).toEqual([["anna", "Lord, have mercy"]]);
-    expect(asked).toEqual([{ cols: "handle, display_name, status_text, profile_private", handles: ["anna", "basil", "chris", "dora"] }]);
+    expect(asked).toEqual([{ cols: COLS, handles: ["anna", "basil", "chris", "dora"] }]);
     expect(statusOf({ author_handle: "anna" }, got)).toBe("Lord, have mercy");
     expect(statusOf({ author_handle: "basil" }, got)).toBeNull();
     expect(statusOf({ author_handle: null }, got)).toBeNull();
@@ -99,17 +104,17 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
 
   it("reads every profile as public before profile_private exists, as buildProfile does", async () => {
     const { client, asked } = admin({
-      "handle, display_name, status_text, profile_private": { data: null, error: { code: "42703", message: 'column profiles.profile_private does not exist' } },
-      "handle, display_name, status_text": { data: [{ handle: "anna", display_name: "Anna", status_text: "Glory to God" }], error: null },
+      [COLS]: { data: null, error: { code: "42703", message: 'column profiles.profile_private does not exist' } },
+      [COLS_BEFORE_PRIVATE]: { data: [{ handle: "anna", display_name: "Anna", status_text: "Glory to God" }], error: null },
     });
     const got = await authorsNow(client, [{ author_handle: "anna" }]);
     expect([...got.statuses]).toEqual([["anna", "Glory to God"]]);
     expect([...got.names]).toEqual([["anna", "Anna"]]);
-    expect(asked.map((a) => a.cols)).toEqual(["handle, display_name, status_text, profile_private", "handle, display_name, status_text"]);
+    expect(asked.map((a) => a.cols)).toEqual([COLS, COLS_BEFORE_PRIVATE]);
   });
 
   it("gives nobody a line on any other error, and asks nothing of a list with no handles", async () => {
-    const failing = admin({ "handle, display_name, status_text, profile_private": { data: null, error: { code: "500", message: "down" } } });
+    const failing = admin({ [COLS]: { data: null, error: { code: "500", message: "down" } } });
     const down = await authorsNow(failing.client, [{ author_handle: "anna", author_name: "Anna of old" }]);
     expect(down.statuses.size + down.names.size).toBe(0);
     // The post's own name stands.
@@ -122,8 +127,6 @@ describe("authorsNow: the writers' status lines, as their public profiles give t
 });
 
 describe("authorsNow: the name a writer goes by now, as the card shows it", () => {
-  const COLS = "handle, display_name, status_text, profile_private";
-
   it("gives a public profile's name in place of the post's, and a private profile keeps the post's own", async () => {
     const { client, asked } = admin({
       [COLS]: {
@@ -176,5 +179,55 @@ describe("authorsNow: the name a writer goes by now, as the card shows it", () =
       expect(read(route), route).toContain("author_name: nameOf(row, authors),");
       expect(read(route), route).not.toContain("author_name: row.author_name,");
     }
+  });
+});
+
+describe("the card opens in its writer's own colours (2.1)", () => {
+  // It opened grey, and the whole of it changed to the writer's colours when the profile came: one of the four changes
+  // in half a second that his note 47 is about. What a reader sees if this breaks is that change, or a card that opens
+  // in a colour its profile does not show.
+  const WINE = { bannerColor: "#7a1f2b", themePrimary: "#4a1320", themeAccent: "#14060a" };
+  const GREY = { bannerColor: GREYS[1].primary, themePrimary: GREYS[1].primary, themeAccent: GREYS[1].accent };
+  const saved = (c: Partial<typeof WINE>) => ({ bannerUrl: null, decoration: null, effect: null, bannerColor: null, themePrimary: null, themeAccent: null, ...c });
+  const shownOf = (c: Partial<typeof WINE>, subscribed: boolean) => {
+    const { bannerColor, themePrimary, themeAccent } = visibleCosmetics(saved(c), subscribed);
+    return { bannerColor, themePrimary, themeAccent };
+  };
+
+  it("as the profile shows them, and in none where the list cannot know it", () => {
+    for (const c of [WINE, GREY, { bannerColor: WINE.bannerColor }, { themePrimary: WINE.themePrimary, themeAccent: WINE.themeAccent }]) {
+      expect(cardColors(saved(c), true)).toEqual(shownOf(c, true));
+    }
+    // The four greys are everyone's.
+    expect(cardColors(saved(GREY), false)).toEqual(shownOf(GREY, false));
+    // No mark beside the name: Plus has ended, or runs and is not shown. The profile knows which.
+    expect(cardColors(saved(WINE), false)).toBeNull();
+    expect(cardColors(saved({ ...GREY, bannerColor: WINE.bannerColor }), false)).toBeNull();
+    expect(cardColors(saved({}), true)).toBeNull();
+    // Half of a theme is not drawn.
+    expect(cardColors(saved({ themePrimary: WINE.themePrimary }), true)).toBeNull();
+  });
+
+  it("read with the status line, and for no private profile", async () => {
+    const row = (handle: string, c: typeof WINE, profile_private = false) => ({ handle, display_name: null, status_text: null, banner_color: c.bannerColor, theme_primary: c.themePrimary, theme_accent: c.themeAccent, profile_private });
+    const { client, asked } = admin({ [COLS]: { data: [row("anna", WINE), row("basil", WINE, true), row("chris", GREY)], error: null } });
+    const got = await authorsNow(client, ["anna", "basil", "chris", "dora"].map((author_handle) => ({ author_handle })));
+    expect(asked).toHaveLength(1);
+    expect(colorsOf({ author_handle: "anna" }, got, true)).toEqual(shownOf(WINE, true));
+    expect(colorsOf({ author_handle: "anna" }, got, false)).toBeNull();
+    expect(colorsOf({ author_handle: "basil" }, got, true)).toBeNull();
+    expect(colorsOf({ author_handle: "chris" }, got, false)).toEqual(shownOf(GREY, false));
+    for (const author_handle of ["dora", null]) expect(colorsOf({ author_handle }, got, true)).toBeNull();
+  });
+
+  it("served with every post and reply, and drawn by both cards from their first frame", () => {
+    for (const route of ["app/api/community/posts/route.ts", "app/api/community/posts/[id]/replies/route.ts"]) {
+      expect(read(route)).toContain("author_colors: colorsOf(row, authors, mark !== null),");
+    }
+    const client = read("components/community/CommunityClient.tsx");
+    expect(client).toMatch(/colors: post\.author_colors,/);
+    expect(client).toMatch(/colors: r\.author_colors,/);
+    expect(VIEWER).toMatch(/cosmetics: \{ \.\.\.NO_COSMETICS, \.\.\.seed\.colors, /);
+    expect(read("components/community/profile/ProfileHoverCard.tsx")).toMatch(/themeAccent: null,\s*\.\.\.target\.seed\.colors,/);
   });
 });

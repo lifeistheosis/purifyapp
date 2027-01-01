@@ -355,6 +355,21 @@ export function visibleCosmetics(saved: Cosmetics, subscribed: boolean): Cosmeti
   };
 }
 
+/** The flat colours a profile's card is drawn in, under its picture and whatever moves. */
+export type CardColors = Pick<Cosmetics, "bannerColor" | "themePrimary" | "themeAccent">;
+
+/**
+ * Those colours as visibleCosmetics shows them, for a list that knows of its writers only what stands beside their
+ * names. A reader may hide their mark there, and then a list cannot tell whether Plus runs: a colour only Plus may show
+ * is given by nobody's guess, neither as it was chosen nor as the grey it would be without Plus. Null when there is
+ * nothing to give, or not all of it is known.
+ */
+export function cardColors(saved: CardColors, subscribed: boolean): CardColors | null {
+  if (!subscribed && (bannerNeedsPlus(saved.bannerColor) || themeNeedsPlus(saved.themePrimary, saved.themeAccent))) return null;
+  const { bannerColor, themePrimary, themeAccent } = visibleCosmetics({ ...saved, bannerUrl: null, decoration: null, effect: null }, subscribed);
+  return bannerColor || themePrimary ? { bannerColor, themePrimary, themeAccent } : null;
+}
+
 /** The paid tier from live subscription dates; Pro covers Plus. */
 export function subscriptionTier(
   row: { plus_until?: string | null; pro_until?: string | null } | null | undefined,

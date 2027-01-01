@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 
 import { corsPreflight, corsRoute, withCors } from "@/lib/api/cors";
 import { AUTHOR_MARK_COLS, deriveAuthorMark } from "@/lib/community/authorMark";
-import { NO_AUTHORS, authorsNow, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
+import { NO_AUTHORS, authorsNow, colorsOf, nameOf, statusOf, type AuthorsNow } from "@/lib/community/authorStatus";
 import { avatarSrc } from "@/lib/community/avatarSrc";
 import { isDecoration, isNameColor } from "@/lib/profile/cosmetics";
 import { isClergyMark } from "@/lib/profile/clergy";
@@ -147,6 +147,8 @@ function publicPost(
     // The writer's status line from their public profile, so the card it
     // opens draws it from its first frame (lib/community/authorStatus.ts).
     author_status: statusOf(row, authors),
+    // And the colours that card opens in.
+    author_colors: colorsOf(row, authors, mark !== null),
     reply_count: row.reply_count,
     like_count: row.like_count ?? 0,
     dislike_count: row.dislike_count ?? 0,

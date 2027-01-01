@@ -74,6 +74,7 @@ export function ProfileHoverCard({
       bannerUrl: null,
       themePrimary: null,
       themeAccent: null,
+      ...target.seed.colors,
       decoration: target.seed.decoration ?? null,
       effect: null,
       nameColor: target.seed.nameColor ?? null,
