@@ -1,0 +1,135 @@
+diff --git a/components/today/SpeakerBand.tsx b/components/today/SpeakerBand.tsx
+index ed9e64454..4c0dd26c1 100644
+--- a/components/today/SpeakerBand.tsx
++++ b/components/today/SpeakerBand.tsx
+@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
+ import { getLocale } from "@/lib/i18n/locales";
+ import { avifFor } from "@/lib/media/streamed";
+ import type { QuoteFace } from "@/lib/share/verseCard";
+-import { BAND_PORTRAIT, standsOn } from "@/lib/today/saintFaces";
++import { BAND_PORTRAIT, bandPoint, standsOn } from "@/lib/today/saintFaces";
+ 
+ import { FacePortrait } from "./FacePortrait";
+ import { ShareMark } from "./SaintWindow";
+@@ -86,7 +86,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
+           face={{
+             src: shown.src,
+             avif: avifFor(shown.src),
+-            point: shown.point,
++            point: bandPoint(shown.src, shown.point),
+             fallback: shown.fallback ? { src: shown.fallback.src, point: shown.fallback.point } : null,
+           }}
+           side={side}
+diff --git a/lib/history/__tests__/onThisDay.test.ts b/lib/history/__tests__/onThisDay.test.ts
+index b8ee2200d..54ebbef28 100644
+--- a/lib/history/__tests__/onThisDay.test.ts
++++ b/lib/history/__tests__/onThisDay.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ 
+-import { publishedEvents } from "@/lib/history/events";
++import { eventBySlug, publishedEvents } from "@/lib/history/events";
+ import { TODAY_FOR_HIS_WORD, historyEventsOnDay, todaysHistoryEvent } from "@/lib/history/onThisDay";
+ 
+ /** The reader's day in the UTC-noon frame useToday hands over. */
+@@ -51,4 +51,17 @@ describe("this day in Church history (U9)", () => {
+       expect(todaysHistoryEvent(day(2027, e.calendar!.month, e.calendar!.day), "new")?.slug).toBe(e.slug);
+     }
+   });
++
++  it("keeps Christ's head and the Mother of God's whole on its card, which is wide and low on a tablet", () => {
++    // Where the halo begins on each mosaic, as a share of its height.
++    for (const [slug, halo] of [["great-schism-1054", 0.06], ["foundation-of-constantinople", 0.04]] as const) {
++      const { width, height, focus } = eventBySlug(slug)!.media!;
++      const down = Number(/ ([\d.]+)%$/.exec(focus ?? "50% 35%")![1]) / 100;
++      // The picture is 54% of the card and 124 px tall (components/today/HistoryDayBand.tsx): a tablet, then the website.
++      for (const card of [718, 838]) {
++        const tall = (card * 0.54 * height) / width;
++        expect(down * (tall - 124), `${slug} on a card ${card} px wide`).toBeLessThanOrEqual(halo * tall);
++      }
++    }
++  });
+ });
+diff --git a/lib/history/events.ts b/lib/history/events.ts
+index 733827391..175892a71 100644
+--- a/lib/history/events.ts
++++ b/lib/history/events.ts
+@@ -149,7 +149,8 @@ export type HistoryEventMeta = {
+     /** The file's own pixels, so the plate holds its place before it loads. */
+     width: number;
+     height: number;
+-    /** CSS object-position for a wide plate, when the subject is off centre. */
++    /** CSS object-position for a wide plate, when the subject is off centre; and for Today's card, which is wide and low on
++     *  a tablet, where a holy face stands near the picture's top. */
+     focus?: string;
+     alt: string;
+     /** The work depicted. */
+@@ -882,6 +883,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+       shape: "whole",
+       width: 1200,
+       height: 748,
++      focus: "50% 4%",
+       alt: "Mosaic of the Theotokos enthroned with Christ, St Constantine on her left offering a model of the walled city and St Justinian on her right offering a model of Hagia Sophia, their names in Greek beside them.",
+       work: "The southwestern entrance mosaic, Hagia Sophia, Constantinople",
+       artist: "Byzantine mosaicists; photograph by Myrabella",
+@@ -1565,6 +1567,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+       shape: "whole",
+       width: 1200,
+       height: 1000,
++      focus: "50% 4%",
+       alt: "Mosaic of Christ enthroned with a Gospel book, the emperor Constantine IX Monomachos offering a purse at his right and the Empress Zoe holding a scroll at his left, their names in Greek on the gold.",
+       work: "Christ between Constantine IX Monomachos and the Empress Zoe, Hagia Sophia, Constantinople",
+       artist: "Byzantine mosaicists (photograph by Myrabella, CC0)",
+diff --git a/lib/today/__tests__/saintFaces.test.ts b/lib/today/__tests__/saintFaces.test.ts
+index f6b9b21ab..7480e6d05 100644
+--- a/lib/today/__tests__/saintFaces.test.ts
++++ b/lib/today/__tests__/saintFaces.test.ts
+@@ -15,6 +15,7 @@ import { allSayings } from "@/lib/today/saying";
+ import {
+   APP_ONLY_ICONS,
+   BAND_PORTRAIT,
++  bandPoint,
+   COVER_FACES,
+   DESERT_FATHERS,
+   ICON_FOCUS,
+@@ -218,6 +219,18 @@ describe("the speaker on a band", () => {
+     }
+   });
+ 
++  it("stands an icon of many from its own top, so Christ at its head is whole on every width", () => {
++    const face = sayingFace({ attribution: "Abba Isaac" }, true)!;
++    expect(face.src).toBe("/saints/icons/fathers-of-sinai.jpg");
++    // The card as it stood on phones of 360 and 434, a tablet of 834 and the website: Christ's head is the icon's first 8%.
++    for (const band of [{ width: 318, height: 412 }, { width: 392, height: 341 }, { width: 718, height: 230 }, { width: 838, height: 230 }]) {
++      const p = placePortrait(band, bandPoint(face.src, face.point), standsOn(face.looks), 618 / 800);
++      expect(p.top, `${band.width}x${band.height}`).toBe(0);
++    }
++    // One man's portrait is placed by his face, as before.
++    expect(bandPoint("/covers/authors/anthony-the-great.v1.jpg", [0.5, 0.3])).toEqual([0.5, 0.3]);
++  });
++
+   it("stops growing once it is as wide as the band, so a long saying does not make a giant of him", () => {
+     const tall = placePortrait({ width: 358, height: 400 }, [0.5, 0.3], "right");
+     expect(tall.width).toBeCloseTo(358, 6);
+diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
+index ef3e28e14..257cb55f9 100644
+--- a/lib/today/saintFaces.ts
++++ b/lib/today/saintFaces.ts
+@@ -539,6 +539,17 @@ export function standsOn(looks: Gaze, rtl = false): BandSide {
+  */
+ export const BAND_PORTRAIT = { minHeight: 216, zoom: 1.45, eye: 0.33, across: { right: 0.78, left: 0.2 } } as const;
+ 
++/**
++ * Icons of many, with Christ at their head. On a band each stands from its own top, so He is whole: placed by a face in
++ * its first row, the icon of the Fathers of Sinai lost His head beside every saying of Abba Isaac's.
++ */
++const FROM_ITS_TOP: ReadonlySet<string> = new Set(["fathers-of-sinai.jpg"]);
++
++/** The point a band places a picture by: the speaker's face, or the top of an icon of many. */
++export function bandPoint(src: string, point: readonly [number, number]): readonly [number, number] {
++  return FROM_ITS_TOP.has(src.split(/[?#]/)[0].split("/").pop() ?? "") ? [point[0], 0] : point;
++}
++
+ /**
+  * Where a portrait stands in a band `box` (px) so his face (`point`, 0 to 1
+  * across and down the picture) lands where the sheet set it. `aspect` is the

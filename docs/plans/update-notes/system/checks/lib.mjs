@@ -94,7 +94,7 @@ let REF;
 
 /** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. */
 export async function openApp(b, to, o = {}) {
-  const { look = null, day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, reader = "1", lang = "en", store = {}, plus = true, reduce = false, answers = {}, wait = 1800, letters = null } = o;
+  const { look = null, day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, reader = "1", lang = "en", store = {}, plus = true, reduce = false, answers = {}, wait = 2600, letters = null } = o; // 2600 ms: before that the opening picture can still lie over the page, as a grey veil
   const now = Date.parse(`${day}T${time}:00-05:00`);
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: lang === "en" ? "en-US" : lang, timezoneId: "America/New_York", serviceWorkers: "block" });
   const asked = [], said = [];
