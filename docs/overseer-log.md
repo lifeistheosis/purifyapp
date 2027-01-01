@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 13:30 · Ven, in the chat · "remember these changes and /compact". The hand-over says where each thing stands and what each of his answers sets going (`docs/handoffs/overseer.md`).
 - 09:22 · Overseer · The website's January tree is proved, every check yes (`docs/plans/v2.1/desktop/before-january/README.md`). Its checker waits for Ven's answer on the card's new look, so that one push and one check carry both.
 - 09:05 · Ven, in the chat · "continue"
 - 09:15 · Overseer · The week's room is back. Both stores show 2.0. Keep Plus's letter went on both days, none failed. 2.1's note opened on the website by itself and looks right on a phone and a computer. The website's next tree, with Today's cards under its picture, is laid out and being proved. Asked of Ven: has he sent 122 and 43, or shall the pair be made once more with the card in its new look.

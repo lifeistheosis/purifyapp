@@ -1,4 +1,4 @@
-# Hand-over: the Overseer, 2026-12-29, evening
+# Hand-over: the Overseer, 2027-01-01, morning
 
 Kept by session_01VuYTwcJCPrC3T3E2SEebVH for whoever carries it on. What is in flight is in `docs/NOW.md` and is not said again here. What must stay private is told to a fresh chat in its starting message alone.
 
@@ -12,7 +12,13 @@ December 29, 22:05 UTC: "we are at 99% weekly usage we will talk again soon." Th
 
 **His choice, told to him:** send Android 122 and iPhone 43 now, by his page of steps (the advice: the day holds, and the one thing lost is the card over Today's picture in a new reader's first week), or wait for a new pair. The sixteen pictures went to him as one file in the offered order: Today, St. Basil, Christ, the Greek, the Fathers, the book, the Calendar, the journal.
 
-**January 1, 09:05 UTC: "continue".** Seen by 09:15: both stores show 2.0; Keep Plus's letter went on both days and none failed; 2.1's note opened on the website by itself and looks right on a phone and a computer; no new tap. The advice to him turns once more: if he has not sent 122 and 43, one finished pair is better than two releases, since the week's room is back. The website's tree with Today's cards under its picture is `round-january.json`.
+**January 1, 09:05 UTC: "continue".** Both stores still show 2.0. Keep Plus's letter went on both days and none failed. 2.1's note opened on the website by itself and looks right. No new tap. The free week ends tonight, 11:59 PM in New York. The advice to him turned once more: if he has not sent 122 and 43, he waits, since one finished pair is better than two releases and the week's room is back.
+
+**The question before him** (09:16 and 09:24 UTC, with the card's picture; 13:30 UTC: "remember these changes and /compact", which answers neither way): "Shall I build this card into a new pair, Android 123 and iPhone 44, or have you already sent 122 and 43?"
+
+- **"Build the new pair"** is his yes to the card as drawn, to the pair, and to sending 44 to TestFlight. Updates' builder gets `docs/plans/v2.1/next-pair/README.md` and `docs/plans/v2.1/start-card/` whole: the new look, the camera's words, and January's fasts if both words are there by then. The Overseer looks at every day's card (Dark, Light, a look, Arabic, 360 wide, a computer). Then one app export, and the checker looks once, at the app and at the website's tree with the same change. Then `android-apk.yml` (it takes 123 by itself), `ios-release.yml` with `build_number` 44 said, both files read whole, the APK to him, and his page of steps made again: `node docs/plans/v2.1/store-forms/steps.mjs <folder> 123 44`, put in the place of the old one.
+- **"I already sent 2.1":** 122 and 43 stay as they are. The same work becomes 2.1.1, with a number and a note of its own.
+- **"Put it live"** before either: the tree that has a checker's yes is `round.json` (`286bb6519`), and it can go at once; it shows the card where it was. `round-january.json` (`7568c404d`) has every check but no checker yet.
 
 **On January 1, in this order:**
 
@@ -20,7 +26,7 @@ December 29, 22:05 UTC: "we are at 99% weekly usage we will talk again soon." Th
 2. January's fasts on the website, at his priest's word and his typed yes: `round-with-fasts.json` in `docs/plans/v2.1/desktop/before-january/`. Question 3 is for January 2 and 3, the other two for January 5 and 6 and the Sunday letter of January 3.
 3. The website's push, at a new "put it live". The checked tree can go as it stands: it shows the card where it was. With the card moved it is a new tree, to be proved and checked.
 4. The letter of 2.1: a full day after that push, when a store serves 2.1, at his typed yes. Not on January 1.
-5. See that Keep Plus's letter went. Then his taps (`asks`), Google's form from his export, and the rows below.
+5. His taps (`asks`), Google's form from his export, and the rows below.
 
 The builder and the checker rest and are not written to before that: each message wakes a chat and costs. The small tools for the live site, a build and Today's card: `docs/plans/v2.1/tools/`.
 
@@ -35,12 +41,11 @@ The builder and the checker rest and are not written to before that: each messag
 | By | What | Next step |
 |---|---|---|
 | On | **The prayer's own screen** (notes 83, 84, his pick "C"): its switch is on since `712b4fc71`, December 28, 21:29 UTC, for the apps and the website alike (`docs/plans/v2.1/prayer-screen/README.md`) | In Android 122 and iPhone 43, and on the website with its next push. Its chat is closed. Off again: `NEXT_PUBLIC_PRAYER_SCREEN=0`, or the one line in `lib/prayers/screen.ts` |
-| Now | **A new pair, Android 123 and iPhone 44,** for his find of December 29 (note 85): no card over Today's picture, and that card drawn anew. 122 and 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`, from `af89e2bbc`) are with him and are not submitted | The move is in the code (`66d9f23ce`). The new look waits for his yes, typed to the Overseer (`docs/plans/v2.1/start-card/`). What else rides with it: `docs/plans/v2.1/next-pair/README.md`. Then the gate, both builds, his walk, and he submits |
+| Now | **A new pair, Android 123 and iPhone 44,** for his find of December 29 (note 85): no card over Today's picture, and that card drawn anew. 122 and 43 (`docs/plans/v2.1/build-122.md`, `build-43.md`, from `af89e2bbc`) are with him; he has not said whether he sent them | The move is in the code (`66d9f23ce`). The new look waits for his yes, typed to the Overseer (`docs/plans/v2.1/start-card/`). What else rides with it: `docs/plans/v2.1/next-pair/README.md`. Then the gate, both builds, his walk, and he submits |
 | His yes | The App Store's sixteen pictures are final (`docs/plans/v2.1/store/README.md`). Offered: a new order, and the saints' picture without its red marks on the card and in the letter | `docs/handoffs/posts.md`, "Open, in order". The two long texts for the stores want one tap. He puts all of it in himself |
 | Dec 29 | The two stores' privacy forms (`docs/plans/v2.1/store-forms.md`) | His answers. Then he submits, by Wednesday morning |
 | Dec 29 | **January's fasts** (`docs/plans/v2.1/theophany-fast/`) | His priest's word and his own yes, both typed to the Overseer. On the website before January 2 and 3 |
 | Before Jan 1 | The website once more (`docs/plans/v2.1/desktop/next-push.md`) | At a new "put it live" |
-| Dec 30, 11:00 UTC | Keep Plus's letter goes by itself, and on 31 to whoever came back | No push near that hour. See that it went; the figures go to him in the chat alone |
 | Jan 1 | 2.1 opens by itself | Its email goes only at his typed yes that day. The pictures of 2.1 in his page's archive are taken again from the final build (`docs/plans/underseers/archive/README.md`): the Overseer's own since the Overseer editor is closed |
 | Jan 2 | The owner's report, after 05:10 UTC | Every account as it was before the free week |
 | Once 2.1 is with the stores | `main` goes into the branch by a real merge | Types, tests, lint. Then the builders' and checkers' chats are closed |
