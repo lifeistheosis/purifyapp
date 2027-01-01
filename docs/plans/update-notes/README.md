@@ -38,9 +38,9 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 | N | In a few words | Whose | Stands at |
 |---|---|---|---|
-| 57 | One design system before the pages | Suggestions | On paper, January 1: every one of the 22 looks is eleven colors, each with one job (`system/system.md`). Its three screens are being drawn for his yes |
-| 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | Now |
-| 59 | Large text, contrast, screen readers | Suggestions, then everyone | Now |
+| 57 | One design system before the pages | Suggestions | Whole and looked at, January 1: every one of the 22 looks is eleven colors, each with one job (`system/system.md`, pictures in `system/screens/`). Asked in two: the colors (`system`), and the flowers at each page's end (`system-flowers`) |
+| 14 | Every look on one colour and contrast system | Suggestions; the fade at the foot is the fixes' | In the system, asked with it. Every pair of colors holds in all 22 looks |
+| 59 | Large text, contrast, screen readers | Suggestions, then everyone | In the system (`system/system.md`, 7), asked with it; then part of every page |
 | 56 | Speed as on an older phone | The fixes make the measure; everyone uses it | Now |
 | 19 | No grey box on a press | Updates, the fixes | Now |
 | 22 | The bars follow the finger, both ways | Updates, the fixes | Yes from the Overseer, January 1, with three changes: nothing stands half made under a thumb that stops (the player's card, the reader's pill, the top bar's words) |
@@ -64,9 +64,9 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 36, 37 | Ambience: looks, sounds, motion | Commentaries | System |
 | 24 | The reading room, with what readers say of a book | Commentaries | Ask, then system |
 | 87 | It is called the Library | Commentaries | Now: where the name stands |
-| 39 | A beginner's level, the Ecumenical Councils first | Theology | Now: the words |
-| 27, 31 | Your first Liturgy; New here | Theology | Now: the words |
-| 25, 15 | Prayers and Chants, from the start | Theology | Now: what each holds; then system |
+| 39 | A beginner's level, the Ecumenical Councils first | Theology | The words are written, January 1: one row "In plain words" under each council's name, and 255 short notes (`prayers/councils.md`). His priest reads them first; the page: System |
+| 27, 31 | Your first Liturgy; New here | Theology | The words are written and read as a stranger would, January 1 (`prayers/newcomer.md`, `newcomer-words.md`): seven questions with plain answers, and a guide that tells first and asks last. Nine passages for his priest; the page: System. Today's two bad doors are mended for the website's next push |
+| 25, 15 | Prayers and Chants, from the start | Theology | What each holds, and one new order for Prayers, January 1 (`prayers/prayers.md`): the day's prayers, ways to pray, the prayer book. The page: System. To ask with its drawing: one clock for Today and Prayers |
 | 16, 17 | Orthodox History and its line of bishops | Theology | Built whole on December 27, waits for his priest; held against these notes now |
 | 49 | The music player | Theology | System |
 | 26, 30 | Discover: warmer, and sizes that say what matters | Suggestions | With the system |
@@ -102,7 +102,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | Commentaries, with N35 | No page says that Heart is a computer's voice. It belongs beside Listen, whichever voice he picks | With N35 |
 | Updates | The five small new things of Lent's plan (`lent/great-lent.md`, `lent/README.md`), for the website and for 2.1 | January 31 |
 | Commentaries | The verse of the day in the reader's own Bible. Six languages have a Bible in the app and still get the verse in English; there is nothing to translate (`admin/README.md`) | With N50 |
-| Theology | Our German prayers say they stand "in der Tradition der Diözese Berlin und Deutschland", and nothing records that anybody there has read them: prove it or take it out. The akathist in the app is its first kontakion alone | With Prayers |
+| Theology | Our German prayers say they stand "in der Tradition der Diözese Berlin und Deutschland", and nothing records that anybody there has read them: prove it or take it out (a patch, for the website's next push). The akathist in the app is its first kontakion alone | January 1; with Prayers |
 | Saint Additions | The lives of Mary of Egypt and Seraphim of Sarov in German are another text than the English ones, with a slip in one | With N52 |
 | Updates | 43 lines stand in the code and not in the catalogs, English for everyone (`docs/languages.md`) | Before the builds |
 | Posts, with the stores' texts | "Available in 21 languages" is true of the menus alone. Say which languages have the Bible, and promise no prayers or library in the others | With 2.1's words |

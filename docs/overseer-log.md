@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 15:35 · Overseer · The design system is before Ven, in three cards: one set of colors for all 22 looks, the flowers whole at each page's end, more light in Discover's drawings. Suggestions drew it on the app's own screens, and I looked at every picture.
+- 15:35 · Theology · New here and Your first Liturgy are written anew, read as three strangers would read them and held against the Church's own texts. Nine passages wait for his priest. Two bad doors of today's page are being mended for the website's next push.
 - 15:27 · Overseer · Two cards for Ven: old drawings for saints without an icon, and two proofs for clergy. Commentaries walked the ten reader tools (all there, two faults mended as patches), Community tried the clergy form and looked at what keeps it safe, Saint Additions found a better free picture for 95 saints.
 - 15:27 · Overseer · The Prophet Malachi joins the website's next push. His icon of 1497 for January 3, a Sunday; the tree lies on clean with fifteen pieces and waits for the first week's card.
 - 15:15 · Saint Additions · St. Anthony the Great and St. Xenia of Rome are ready for January 17 and 24, each with a true old icon, and her life in place of an entry that said the books do not know her (`37a01133d`). The Overseer held her life against the Church's page and looked at the pictures: both join the website's next push. Next: old icons whose rights are clear for 26 saints, shown to Ven first.
