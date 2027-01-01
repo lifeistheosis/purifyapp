@@ -13,8 +13,9 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { isPageCovered, setOverlayOpen, sheetLeaves, sheetRises } from "@/lib/ui/overlay";
 import { dearSelectors } from "@/scripts/lib/dear-selectors.mjs";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
@@ -51,5 +52,48 @@ describe("the motion notice while a prayer stands", () => {
   it("is spent by an answer alone, so the next page has it still", () => {
     expect(NOTICE.match(/\bremember\(\)/g)).toHaveLength(2);
     expect(NOTICE).toMatch(/const close = \(turnOn: boolean\) => \{\s*remember\(\);/);
+  });
+});
+
+// A sheet keeps its button at its foot, and the card stands at the foot of the screen over everything: it lay on that
+// button (found on the website at January's update, 2027-01-01).
+describe("the motion notice while a sheet stands open", () => {
+  const body = { dataset: {} as Record<string, string> };
+  beforeEach(() => {
+    vi.stubGlobal("document", { body, documentElement: { style: {}, dataset: {} } });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is not drawn, and comes back once the sheet has gone", () => {
+    expect(NOTICE).toMatch(/const covered = usePageCovered\(\);/);
+    expect(NOTICE).toMatch(/if \(!show \|\| covered\) return null;/);
+    expect(isPageCovered()).toBe(false);
+    // As a sheet does it (useDraggableSheet.ts, Sheet.tsx): it rises, raises the flag, begins to leave, and is gone.
+    const left = sheetRises();
+    setOverlayOpen(true);
+    expect(isPageCovered()).toBe(true);
+    left();
+    const gone = sheetLeaves();
+    expect(isPageCovered()).toBe(true);
+    setOverlayOpen(false);
+    gone();
+    expect(isPageCovered()).toBe(false);
+  });
+
+  it("so too for the sheets that never raise the overlay's flag, and with one sheet over another", () => {
+    const first = sheetRises();
+    const second = sheetRises();
+    expect(body.dataset.overlayOpen).toBeUndefined();
+    expect(isPageCovered()).toBe(true);
+    second();
+    expect(isPageCovered()).toBe(true);
+    first();
+    expect(isPageCovered()).toBe(false);
+  });
+
+  it("and every mark it reads is one it watches", () => {
+    const watched = /function subscribePageCover[\s\S]*?attributeFilter: \[([^\]]*)\]/.exec(read("lib/ui/overlay.ts"))?.[1];
+    expect(watched).toBe('"data-overlay-open", "data-sheet-up", "data-sheet-leaving"');
+    expect(read("lib/ui/useDraggableSheet.ts")).toContain("return open ? sheetRises() : sheetLeaves();");
   });
 });

@@ -1,0 +1,9 @@
+// The word about less motion, and a sheet: where it stands before the sheet opens, while it stands open, and once it has gone. Phone, tablet, computer.
+import { createRequire } from "node:module"; const { chromium } = createRequire("/home/user/purifyapp/package.json")("playwright");
+const at = process.argv[2] ?? "http://localhost:3100"; const tag = process.argv[3] ?? "new"; const [path, name] = [process.argv[4] ?? "/saints/john-chrysostom", process.argv[5] ?? "Share"];
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+for (const [w, h] of [[390, 844], [800, 1100], [1280, 860]]) { const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", hasTouch: w < 900 }); await ctx.addInitScript(() => { localStorage.setItem("purify:onboarding.seen", "1"); localStorage.setItem("purify:cookie-consent", "essential"); });
+  const page = await ctx.newPage(); await page.goto(at + path, { waitUntil: "load" }); await page.waitForTimeout(4000); const note = page.locator("[data-foot-bar][role='status']"); const stands = async () => ((await note.count()) && (await note.first().isVisible()) ? JSON.stringify(await note.first().boundingBox()) : "no"); const before = await stands();
+  const door = page.getByRole("button", { name: new RegExp(name, "i") }).locator("visible=true").first(); await door.click({ timeout: 5000 }).catch((e) => console.log("no door", String(e).slice(0, 120))); await page.waitForTimeout(900); const open = await page.evaluate(() => ({ ...document.body.dataset })); const during = await stands(); await page.screenshot({ path: `/tmp/notice-${tag}-${w}.png` });
+  await page.keyboard.press("Escape"); await page.waitForTimeout(900); console.log(w, "before", before, "| open", JSON.stringify(open), "| during", during, "| after", await stands()); await ctx.close(); }
+await b.close();
