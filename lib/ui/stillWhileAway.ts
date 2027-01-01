@@ -17,8 +17,8 @@
 
 export const AWAY_ATTR = "data-away";
 
-/** Hold `el`'s moving parts still while it is off screen. Returns the way to stop, which lets them move. */
-export function stillWhileAway(el: Element): () => void {
+/** Hold `el`'s moving parts still while it is off screen, and until it is `margin` from it. Returns the way to stop, which lets them move. */
+export function stillWhileAway(el: Element, margin = "50% 0px"): () => void {
   if (typeof IntersectionObserver === "undefined") return () => {};
   const io = new IntersectionObserver(
     (entries) => {
@@ -27,7 +27,7 @@ export function stillWhileAway(el: Element): () => void {
         else e.target.setAttribute(AWAY_ATTR, "");
       }
     },
-    { rootMargin: "50% 0px" },
+    { rootMargin: margin },
   );
   io.observe(el);
   return () => {
@@ -42,4 +42,13 @@ export function stillWhileAway(el: Element): () => void {
  */
 export function holdStillAway(el: Element | null): (() => void) | undefined {
   return el ? stillWhileAway(el) : undefined;
+}
+
+/**
+ * For one of many small ones: still whenever no part of it is seen. The editor's Plus part is five screens of tiles, and
+ * as one part all of them moved while any was near (2.1, his note 42; the measures:
+ * docs/plans/update-notes/community/lag/README.md).
+ */
+export function holdStillUnseen(el: Element | null): (() => void) | undefined {
+  return el ? stillWhileAway(el, "0px") : undefined;
 }
