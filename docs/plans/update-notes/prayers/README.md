@@ -2,7 +2,7 @@
 
 Theology's record, for the Overseer and the next chat. Begun January 1, 2027. His notes N39, N31, N27, N25, N16 and N17, in his own words: `../notes.md`.
 
-**Resting until the Overseer writes.** Words and order, in English. No page is drawn. Three small mends are live since January 1. The one clock and the About page's sentence lie ready as patches.
+**Resting until the Overseer writes.** Words and order, in English. No page is drawn. Three small mends are live since January 1. The one clock, the About page's sentence and two small lines beside it lie ready as patches.
 
 | Part | Note | Paper | In one line | Stands at |
 |---|---|---|---|---|
@@ -12,14 +12,14 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 | 3 | N25, Prayers | `prayers.md` | Six blocks become three: the day's prayers, ways to pray, the prayer book | Done, January 1 |
 | 3b | N25, one clock for the prayers | `clock.md`, `one-clock.patch` | Every screen and both widgets name the same prayer at every hour | Ready, January 1. Not on the branch's code |
 | 4 | N16 and N17, Orthodox History | `history.md` | What was built on December 27 answers both, but for two things | Done, January 1. Nothing changed in it |
-| | About Purify: it is a company | `about-company.patch` | "Kept by a company, Purify Orthodox LLC", where the page said "not a company". In all 21 languages | Ready, January 1. For the website's next push |
-| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | With Ven since January 1, 20:03 UTC. He gives it himself |
+| | About Purify: it is a company | `about-company.patch`, `small-lines.patch` | "Kept by a company, Purify Orthodox LLC", where the page said "not a company". In all 21 languages | Ready, January 1. For the website's next push |
+| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | With Ven since January 1, 20:02 UTC. He gives it himself |
 
 **One thing serves four of these:** a row that opens in its place, with the question, a plain answer and one page to go to. It is drawn once, on the design system, and the councils, Start here, the guide and History's line of bishops all use it.
 
 ## What needs Ven, one at a time
 
-1. **The envelope for his priest,** by his own hand. It is with Ven since January 1, 20:03 UTC: January's nine fasts on one page, then these five papers in one file of twelve. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
+1. **The envelope for his priest,** by his own hand. It is with Ven since January 1, 20:02 UTC: January's nine fasts on one page, then these five papers in one file of twelve. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
 2. **Answered: No** (January 1, 19:31 UTC). One sentence on the page for the priest, "A computer helps us to write them", of our short explanations. It stays off, and the page is right as it stands. The switch is out of `parish-page.mjs`, so the sentence cannot come back by accident.
 3. **Answered: Yes** (January 1, 19:31 UTC). The About page said that Purify is kept "by an independent steward, not a company". It says: "This work is kept by a company, Purify Orthodox LLC, and it is an Eastern Orthodox led project from top to bottom." Made: `about-company.patch`, below.
 4. **Each page as it is drawn:** the row that opens, Start here, the guide, a council, Prayers.
@@ -31,7 +31,7 @@ Answered before them: **one clock for the prayers,** his Yes of January 1 (`../a
 | | The paper | Sides | What it asks | What waits for it |
 |---|---|---:|---|---|
 | 1 | `for-a-priest.pdf` | 5 | Nine questions on the first side. Behind it every new line of ours that touches the faith, to mark where he would change one | Start here, Your first Liturgy, the councils' plain words, the four lines on the councils' pages, God's own name in the Bible's word card |
-| 2 | `docs/plans/theology/lines/for-a-priest.pdf` | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint. Sent to Ven on December 27 | Orthodox History |
+| 2 | `docs/plans/theology/lines/for-a-priest.pdf`, which its own script prints (`for-a-priest.mjs`) | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint | Orthodox History |
 | 3 | `lent-fasts.pdf` | 1 | Eleven ticks: what our calendar says on ten days of Lent where good books differ, and whether our reason for the four Gospels is true | The fasting rule in the calendar, before March 15 |
 | 4 | `../saints/icons-for-a-priest.pdf`, Saint Additions' own | 3 | Yes, No and a line under each of thirteen old icons: is it the right saint, and may it stand on that saint's page | The first pictures of thirteen saints |
 | 5 | `parish-page.pdf`, with Posts' sheet (`../lent/sheet-letter.pdf`) | 2 | Three questions: would he give the sheet to his people, does he need his bishop's blessing, are the Sundays' names right | The parish kit |
@@ -108,7 +108,17 @@ His Yes of January 1, 19:31 UTC. It changes the opening of one paragraph on `/ab
 
 **Proved** on the live website's own tree: 20,179 tests, types, lint, the catalogs' audit and the website's build. On the branch, with the one clock beside it: 20,356 tests, types, lint and the audit. Then the page was opened at 390 and 1440 wide, in English, German and Arabic: the sentence reads right, the name sits right inside the Arabic line, and there is no error. **Not checked:** no native reader has read the other 20 languages; each was held by a second reader of ours.
 
-**Searched for the same old claim,** in all 21 catalogs, the code, the emails, the foot, the help and the stores' texts: nobody else says it. What stands near it went to the Overseer. **Two headings on the same page are wrong today and are left:** "How it is kept" reads "How it is stored" in Russian and in Georgian (`about.howItIsKept`).
+**Searched for the same old claim,** in all 21 catalogs, the code, the emails, the foot, the help and the stores' texts: nobody else says it. What stood near it went to the Overseer, who asked for the next patch.
+
+### Two small lines beside it: `small-lines.patch`
+
+The Overseer's order of January 1, for the same push. It lies clean on the live website and on the branch, with `about-company.patch` under it or without, and over the next push's own rows.
+
+- **The heading "How it is kept"** (`about.howItIsKept`) read "How it is stored" in Russian and in Georgian. Now it is "Кто заботится о Purify" and "ვინ უვლის Purify-ს", who takes care of Purify: the same verb that the team's badge has in each (`profile.badgeAbout.team`).
+- **`/llms.txt`,** which AI tools read before they answer somebody who asks about Purify: "Purify is run by a company, Purify Orthodox LLC", and the apps for Android and for iPhone, each with its store's address. It said "the Purify Team" and knew no iPhone app. The name comes from `lib/legal/entity.ts` and the addresses from `lib/appUpdate/release.ts`.
+- **The test,** `lib/seo/__tests__/llmsTxt.test.ts`: the name and both addresses stand in the answer. It fails on the old words.
+
+**Proved** on the live website's tree with the About page's patch under it: types, lint, the catalogs' audit and the 654 tests near it. The file was read, and About opened at 390 and 1440 in Russian and Georgian, on a copy run here. **Not run:** the whole suite and the website's build, which are the push's own check.
 
 ## How it was checked
 
