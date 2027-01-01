@@ -73,7 +73,7 @@ describe("a chant's media address", () => {
     expect(chantMediaUrl("/chant-timing/psalm-135/el.json", true)).toBe("/chant-timing/psalm-135/el.json");
     expect(inBucket("https://audio.purifyapp.net/read/john/1.mp3")).toBe(false);
     // The website's pages may play from the bucket (the read-aloud opened it).
-    expect(fs.readFileSync("lib/security/headers.ts", "utf8")).toContain(`"media-src 'self' https://audio.purifyapp.net"`);
+    expect(fs.readFileSync("lib/security/headers.ts", "utf8")).toContain(`"media-src 'self' https://audio.purifyapp.net `);
   });
 
   it("is said as minutes and seconds", () => {

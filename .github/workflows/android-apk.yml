@@ -1,4 +1,6 @@
 name: Android build
+# A run given a commit (the "tree" input) names it: GitHub's own line on the run's page is the branch's head.
+run-name: ${{ inputs.tree && format('Android build of {0}', inputs.tree) || '' }}
 
 # On-demand Android build. Produces, and publishes to the android-release
 # GitHub release (private repo):
@@ -46,6 +48,10 @@ on:
         description: "Publish the build to its release (the downloads). Uncheck for a compile check: nothing is published, and the release APK is kept as this run's artifact for 3 days."
         type: boolean
         default: true
+      tree:
+        description: "The whole id of the commit to build. Empty: the branch's head as the run starts."
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -56,6 +62,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tree }}
+
+      - name: Name the commit that is built
+        env:
+          TREE: ${{ inputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILT="$(git rev-parse HEAD)"
+          if [ -n "$TREE" ]; then
+            if [ "$TREE" != "$BUILT" ]; then
+              echo "::error::\"tree\" takes the whole id of a commit, forty letters and digits. It was given: $TREE"
+              exit 1
+            fi
+            # A commit of somebody's copy of this public repository can be fetched
+            # by its id as well. Only what this branch holds is built.
+            case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$TREE...$GITHUB_SHA" --jq .status)" in
+              ahead | identical) ;;
+              *) echo "::error::The branch this run was started on does not hold $TREE."; exit 1 ;;
+            esac
+          fi
+          echo "BUILT=$BUILT" >> "$GITHUB_ENV"
+          echo "Built from commit $BUILT" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: A test web build is the local-first release build
         if: ${{ inputs.website == 'test web' && !inputs.local_first }}
@@ -239,7 +269,7 @@ jobs:
             Signed release build of the Purify Android shell. app-release.aab
             is the Play Store upload (cannot be sideloaded). app-release.apk
             and app-debug.apk are installable on a device for testing.
-            Replaced on every workflow run.
+            Replaced on every workflow run. Built from commit ${{ env.BUILT }}.
           files: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
@@ -257,7 +287,7 @@ jobs:
             The release APK pointed at the private test web and its own
             database, for testing before a release. Never for a store: there is
             no AAB. Uninstall the store build first, then install this file.
-            Replaced on every test web run.
+            Replaced on every test web run. Built from commit ${{ env.BUILT }}.
           files: |
             android/app/build/outputs/apk/release/purify-test-web.apk
           fail_on_unmatched_files: true

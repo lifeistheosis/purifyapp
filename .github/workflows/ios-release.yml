@@ -1,4 +1,6 @@
 name: iOS build (signed)
+# A run given a commit (the "tree" input) names it: GitHub's own line on the run's page is the branch's head.
+run-name: ${{ inputs.tree && format('iOS build (signed) of {0}', inputs.tree) || '' }}
 
 # Signed, uploadable iOS build. Replaces the old unsigned ios-ipa.yml, which
 # produced something nobody could install: it targeted macos-14 (Xcode 15, below
@@ -55,6 +57,10 @@ on:
         description: "Override CFBundleVersion. Leave empty to use the workflow run number. Only needed to recover from a duplicate-build-number rejection."
         type: string
         required: false
+      tree:
+        description: "The whole id of the commit to build. Empty: the branch's head as the run starts."
+        type: string
+        required: false
       # The texts of the bundle packed (scripts/ios-pack.mjs), and opened on the
       # phone by ios/App/App/PackedRouter.swift: about 79 MB of files where
       # there were 237. Off, the build is the one we knew before.
@@ -82,6 +88,29 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tree }}
+      - name: Name the commit that is built
+        env:
+          TREE: ${{ inputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILT="$(git rev-parse HEAD)"
+          if [ -n "$TREE" ]; then
+            if [ "$TREE" != "$BUILT" ]; then
+              echo "::error::\"tree\" takes the whole id of a commit, forty letters and digits. It was given: $TREE"
+              exit 1
+            fi
+            # A commit of somebody's copy of this public repository can be fetched
+            # by its id as well. Only what this branch holds is built.
+            case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$TREE...$GITHUB_SHA" --jq .status)" in
+              ahead | identical) ;;
+              *) echo "::error::The branch this run was started on does not hold $TREE."; exit 1 ;;
+            esac
+          fi
+          echo "BUILT=$BUILT" >> "$GITHUB_ENV"
+          echo "Built from commit $BUILT" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -133,6 +162,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tree }}
+
+      - name: Name the commit that is built
+        env:
+          TREE: ${{ inputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILT="$(git rev-parse HEAD)"
+          if [ -n "$TREE" ]; then
+            if [ "$TREE" != "$BUILT" ]; then
+              echo "::error::\"tree\" takes the whole id of a commit, forty letters and digits. It was given: $TREE"
+              exit 1
+            fi
+            # A commit of somebody's copy of this public repository can be fetched
+            # by its id as well. Only what this branch holds is built.
+            case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$TREE...$GITHUB_SHA" --jq .status)" in
+              ahead | identical) ;;
+              *) echo "::error::The branch this run was started on does not hold $TREE."; exit 1 ;;
+            esac
+          fi
+          echo "BUILT=$BUILT" >> "$GITHUB_ENV"
+          echo "Built from commit $BUILT" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -931,7 +984,8 @@ jobs:
             app ships). Uploaded to App Store Connect for TestFlight when the
             workflow's upload input is checked. Replaced on every run. The
             CFBundleVersion is the workflow run number; set it in
-            lib/appUpdate/release.ts only AFTER the build is live.
+            lib/appUpdate/release.ts only AFTER the build is live. Built from
+            commit ${{ env.BUILT }}.
           files: ${{ env.IPA_PATH }}
           fail_on_unmatched_files: true
 

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { AUTO, logMod, type ModActor, type ModResult } from "@/lib/community/moderation";
 import { writeRemovalNotice, type RemovalReason } from "@/lib/community/removal";
 import { tidyNames } from "@/lib/profile/readerNameServer";
@@ -110,6 +111,7 @@ export async function approveCampaign(admin: SupabaseClient, actor: ModActor, id
     .update({ status, held_reason: null, ...(hiddenByReports(c.held_reason) ? { mod_cleared_at: at } : {}), updated_at: at })
     .eq("id", id)
     .eq("status", "held");
+  dropHeldFeeds();
   if (error) return { ok: false, status: 500, error: error.message };
   await closeReports(admin, actor, id, "dismissed");
   await logMod(admin, actor, { action: "approve_campaign", target: "campaign", targetId: id, summary: summary(c) });
@@ -162,6 +164,7 @@ export async function removeCampaign(
     // Two moderators at once: the second finds it down, and is not the one who took it down.
     .neq("status", "removed")
     .select("id");
+  dropHeldFeeds();
   if (error) return { ok: false, status: 500, error: error.message };
   if ((taken ?? []).length === 0) return { ok: true };
   await removePicture(admin, id, c.creator_id);
@@ -205,6 +208,7 @@ export async function restoreCampaign(admin: SupabaseClient, actor: ModActor, id
     .update({ status, removed_reason: null, removed_by_email: null, held_reason: null, mod_cleared_at: at, updated_at: at })
     .eq("id", id)
     .eq("status", "removed");
+  dropHeldFeeds();
   if (error) return { ok: false, status: 500, error: error.message };
   await logMod(admin, actor, { action: "restore_campaign", target: "campaign", targetId: id, summary: summary(c) });
   return { ok: true };
@@ -346,6 +350,7 @@ export async function maybeHideCampaign(admin: SupabaseClient, campaignId: strin
       .update({ status: "held", held_reason: detail, updated_at: new Date(now).toISOString() })
       .eq("id", campaignId)
       .eq("status", "active");
+    dropHeldFeeds();
     if (error) return false;
     await logMod(admin, AUTO, {
       action: "auto_hide",

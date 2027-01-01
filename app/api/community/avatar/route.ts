@@ -4,6 +4,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { ownAvatarPaths } from "@/lib/community/avatarFile";
 import { AVATAR_BUCKET, AVATAR_COPIES } from "@/lib/community/avatarPath";
+import { feedStirred } from "@/lib/community/feedMemo";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { forgetUploads, recordUploadOwner } from "@/lib/security/uploadOwners";
 import { publicPrefix } from "@/lib/security/uploadPath";
@@ -159,10 +160,12 @@ async function handlePOST(req: Request) {
     // Otherwise the picture of record is saved and showing, so it stays. The
     // old file stays too this once: their metadata may still name it, and a
     // kitchen review written now would copy that address.
+    feedStirred();
     return NextResponse.json({ ok: true, url });
   }
 
   if (replaced.length > 0) await retire(admin, user.id, replaced, url);
+  feedStirred();
   return NextResponse.json({ ok: true, url });
 }
 

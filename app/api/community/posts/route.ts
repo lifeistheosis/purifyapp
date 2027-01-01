@@ -10,7 +10,7 @@ import { hiddenAuthors } from "@/lib/community/blocks";
 import { chapterRefOf, findChapterRef, validChapterRef } from "@/lib/community/chapterRef";
 import { ensureFeastThread } from "@/lib/community/feast";
 import { communityDay } from "@/lib/community/feastText";
-import { dropHeldFeeds, feedMemoKey, heldFeed, holdFeed } from "@/lib/community/feedMemo";
+import { dropHeldFeeds, feedMark, feedMemoKey, heldFeed, holdFeed, readBehind } from "@/lib/community/feedMemo";
 import { requestStanding } from "@/lib/community/adminStanding";
 import { guardWrite } from "@/lib/community/guard";
 import { notifyClergyOfQuestion, notifyMentions } from "@/lib/community/notify";
@@ -339,8 +339,9 @@ export async function GET(req: Request) {
   // The feed of a reader with no block or mute of their own is every such
   // reader's feed, which is why it leaves here as "public, max-age=15". It is
   // held in this process for a short while as well, so readers who poll are
-  // one read of the database between them (lib/community/feedMemo.ts). A
-  // group's thread, Following, one post by its id and a filtered feed are
+  // one read of the database between them, and after a quiet while the last
+  // one is handed out at once and read anew behind (lib/community/feedMemo.ts).
+  // A group's thread, Following, one post by its id and a filtered feed are
   // never held.
   const memoKey = feedMemoKey({
     scopedGroup,
@@ -351,22 +352,12 @@ export async function GET(req: Request) {
     category,
     bothCalendars,
   });
-  if (memoKey) {
-    const held = heldFeed(memoKey, Date.now());
-    if (held) {
-      return withCors(
-        NextResponse.json(
-          { posts: held },
-          { headers: { "Cache-Control": "public, max-age=15", Vary: "Origin, Authorization" } },
-        ),
-        req,
-      );
-    }
-  }
+  const asked = Date.now();
+  const held = memoKey ? heldFeed(memoKey, asked) : null;
 
   // The day's feast thread opens itself on the first read of a new day,
   // after the response, so nobody waits for it (lib/community/feast.ts).
-  if (!scopedGroup && !followees && !chapter && !category && !onePost) {
+  if (!(held && !held.old) && !scopedGroup && !followees && !chapter && !category && !onePost) {
     try {
       after(() => ensureFeastThread(admin));
     } catch {
@@ -379,7 +370,7 @@ export async function GET(req: Request) {
    * 20261005 (feast_day), `calendar` from 20261205011818 (feast_calendar).
    */
   type FeastRules = { day: boolean; calendar: boolean };
-  const today = communityDay(new Date());
+  const today = communityDay(new Date(asked));
   const listPosts = (cols: string, feast: FeastRules) => {
     // A post its writer deleted after others replied stays in its place as a
     // placeholder, so their replies can still be read (build 95 note 10;
@@ -430,59 +421,75 @@ export async function GET(req: Request) {
     );
   };
 
-  let { data, error } = await listPosts(POST_COLS_STAFF, { day: true, calendar: true });
-  if (error && isColumnAbsent(error)) {
-    // 20261208105233_community_author_staff.sql not applied yet: only the owner's links work.
-    ({ data, error } = await listPosts(POST_COLS_CALENDAR, { day: true, calendar: true }));
-  }
-  if (error && isColumnAbsent(error)) {
-    // 20261205011818_feast_calendar.sql not applied yet: every feast thread is the New Calendar's.
-    ({ data, error } = await listPosts(POST_COLS_ATTACHED, { day: true, calendar: false }));
-  }
-  if (error && isColumnAbsent(error)) {
-    // 20261129005240_post_attached_campaign.sql not applied yet: no post carries a campaign.
-    ({ data, error } = await listPosts(POST_COLS_EDITED, { day: true, calendar: false }));
-  }
-  if (error && isColumnAbsent(error)) {
-    // 20261113075725_community_own_words.sql not applied yet: nothing has been
-    // edited, so nothing says so.
-    ({ data, error } = await listPosts(POST_COLS_THREE, { day: true, calendar: false }));
-  }
-  if (error && isColumnAbsent(error) && !chapter && !category) {
-    // 20261005000000_community_three.sql not applied yet: no categories, chapters,
-    // seals or responses, and no feast threads. A chapter or question read has
-    // nothing to fall back to and answers empty below.
-    ({ data, error } = await listPosts(POST_COLS_WITH_PROFILE, { day: false, calendar: false }));
-  }
-  if (error && isColumnAbsent(error) && !chapter && !category) {
-    // 20261001000000_profiles_badges.sql not applied yet: no handles, no frames.
-    ({ data, error } = await listPosts(POST_COLS, { day: false, calendar: false }));
-  }
-  if (error && isColumnAbsent(error) && !chapter && !category) {
-    // 20260905000100_community_author_mark.sql not applied yet. Read the list the
-    // table does have; publicPost() then derives no mark, which is the truth.
-    ({ data, error } = await listPosts(POST_COLS_BEFORE_MARK, { day: false, calendar: false }));
-  }
-  if (error) {
-    console.warn("[community] list failed", error.message);
-    return withCors(NextResponse.json({ posts: [] }), req);
-  }
+  /** The posts as they are now, or null when they could not be read. */
+  const readPosts = async () => {
+    const mark = feedMark();
+    let { data, error } = await listPosts(POST_COLS_STAFF, { day: true, calendar: true });
+    if (error && isColumnAbsent(error)) {
+      // 20261208105233_community_author_staff.sql not applied yet: only the owner's links work.
+      ({ data, error } = await listPosts(POST_COLS_CALENDAR, { day: true, calendar: true }));
+    }
+    if (error && isColumnAbsent(error)) {
+      // 20261205011818_feast_calendar.sql not applied yet: every feast thread is the New Calendar's.
+      ({ data, error } = await listPosts(POST_COLS_ATTACHED, { day: true, calendar: false }));
+    }
+    if (error && isColumnAbsent(error)) {
+      // 20261129005240_post_attached_campaign.sql not applied yet: no post carries a campaign.
+      ({ data, error } = await listPosts(POST_COLS_EDITED, { day: true, calendar: false }));
+    }
+    if (error && isColumnAbsent(error)) {
+      // 20261113075725_community_own_words.sql not applied yet: nothing has been
+      // edited, so nothing says so.
+      ({ data, error } = await listPosts(POST_COLS_THREE, { day: true, calendar: false }));
+    }
+    if (error && isColumnAbsent(error) && !chapter && !category) {
+      // 20261005000000_community_three.sql not applied yet: no categories, chapters,
+      // seals or responses, and no feast threads. A chapter or question read has
+      // nothing to fall back to and answers empty below.
+      ({ data, error } = await listPosts(POST_COLS_WITH_PROFILE, { day: false, calendar: false }));
+    }
+    if (error && isColumnAbsent(error) && !chapter && !category) {
+      // 20261001000000_profiles_badges.sql not applied yet: no handles, no frames.
+      ({ data, error } = await listPosts(POST_COLS, { day: false, calendar: false }));
+    }
+    if (error && isColumnAbsent(error) && !chapter && !category) {
+      // 20260905000100_community_author_mark.sql not applied yet. Read the list the
+      // table does have; publicPost() then derives no mark, which is the truth.
+      ({ data, error } = await listPosts(POST_COLS_BEFORE_MARK, { day: false, calendar: false }));
+    }
+    if (error) {
+      console.warn("[community] list failed", error.message);
+      return null;
+    }
 
-  const now = Date.now();
-  const rows = (data ?? []) as unknown as Record<string, unknown>[];
-  // A placeholder only while replies hang from it, and drawn with nothing of
-  // its writer; every other post through the projection above.
-  const shown = shownPosts(rows);
-  const authors = await authorsNow(admin, shown.filter((r) => !isWithdrawn(r)));
-  // A campaign its writer attached (2.0), as its card, while it is open to every reader.
-  const campaigns = await attachedCampaigns(admin, shown);
-  const posts = shown.map((r) => {
-    if (isWithdrawn(r)) return withdrawnPost(r);
-    const post = publicPost(r, now, authors);
-    const campaign = campaigns.get(String(r.attached_campaign ?? ""));
-    return campaign ? { ...post, campaign } : post;
-  });
-  if (memoKey) holdFeed(memoKey, posts, now);
+    const now = Date.now();
+    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    // A placeholder only while replies hang from it, and drawn with nothing of
+    // its writer; every other post through the projection above.
+    const shown = shownPosts(rows);
+    const authors = await authorsNow(admin, shown.filter((r) => !isWithdrawn(r)));
+    // A campaign its writer attached (2.0), as its card, while it is open to every reader.
+    const campaigns = await attachedCampaigns(admin, shown);
+    const posts = shown.map((r) => {
+      if (isWithdrawn(r)) return withdrawnPost(r);
+      const post = publicPost(r, now, authors);
+      const campaign = campaigns.get(String(r.attached_campaign ?? ""));
+      return campaign ? { ...post, campaign } : post;
+    });
+    if (memoKey) holdFeed(memoKey, posts, asked, mark);
+    return posts;
+  };
+
+  if (memoKey && held?.old) {
+    try {
+      after(() => readBehind(memoKey, readPosts));
+    } catch {
+      // Outside a request: read all the same, and not waited for.
+      void readBehind(memoKey, readPosts);
+    }
+  }
+  const posts = held?.posts ?? (await readPosts());
+  if (!posts) return withCors(NextResponse.json({ posts: [] }), req);
 
   return withCors(
     NextResponse.json(

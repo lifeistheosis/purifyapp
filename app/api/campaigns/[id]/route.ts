@@ -6,6 +6,7 @@ import { isJulyRow } from "@/lib/campaigns/model";
 import { campaignsCaller } from "@/lib/campaigns/opening";
 import { deletePicturesOf } from "@/lib/campaigns/pictures";
 import { circleOf, forReader, hiddenFor, mayOpen, readCampaignRow } from "@/lib/campaigns/server";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { campaignStatusSchema } from "@/lib/security/schemas";
 import { removeOwnedUpload } from "@/lib/security/uploadOwners";
@@ -86,6 +87,7 @@ async function handlePATCH(req: Request, id: string) {
   // Its creator can keep it out of "Prayed by many" (his yes to item 118).
   if (parsed.data.listed !== undefined) patch.listed = parsed.data.listed;
   const { error } = await admin.from("prayer_campaigns").update(patch).eq("id", id);
+  dropHeldFeeds();
   if (error) {
     console.warn("[campaigns] update failed", error.message);
     return NextResponse.json({ error: "Couldn't update." }, { status: 500 });
@@ -133,6 +135,7 @@ async function handleDELETE(req: Request, id: string) {
   // campaign's, and would leave the files (lib/campaigns/pictures.ts).
   await deletePicturesOf(admin, [id]);
   const { error } = await admin.from("prayer_campaigns").delete().eq("id", id).eq("creator_id", who.user.id);
+  dropHeldFeeds();
   if (error) {
     console.warn("[campaigns] delete failed", error.message);
     return NextResponse.json({ error: "Couldn't take it down." }, { status: 500 });

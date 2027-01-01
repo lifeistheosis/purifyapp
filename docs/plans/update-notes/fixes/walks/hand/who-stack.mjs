@@ -1,0 +1,5 @@
+import { open, launch } from "/home/user/purifyapp/docs/plans/update-notes/community/lag/measure/open.mjs"; import fs from "node:fs";
+const b = await launch(); const { page, cdp } = await open(b, { reader: process.env.READER ?? "catherine", hold: (w) => (w === "door" ? 150 : 0) });
+await cdp.send("Network.enable"); await cdp.send("Runtime.setAsyncCallStackDepth", { maxDepth: 32 }).catch(() => {}); await cdp.send("Debugger.enable"); await cdp.send("Debugger.setAsyncCallStackDepth", { maxDepth: 32 });
+cdp.on("Network.requestWillBeSent", (e) => { if (!/auth\/v1\/user$/.test(e.request.url) || e.request.method === "OPTIONS") return; const out = []; let s = e.initiator.stack; while (s) { for (const f of s.callFrames) { const p = process.env.APP_OUT + new URL(f.url).pathname; if (!fs.existsSync(p)) continue; const L = fs.readFileSync(p, "utf8").split("\n")[f.lineNumber] ?? ""; out.push(f.functionName + " :: " + L.slice(Math.max(0, f.columnNumber - 90), f.columnNumber + 60)); } s = s.parent; } console.log("=== ask\n" + out.slice(-7).join("\n")); });
+await page.goto("https://localhost/", { waitUntil: "load" }); await page.waitForTimeout(8000); await b.close();

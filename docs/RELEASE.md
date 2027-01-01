@@ -185,6 +185,11 @@ between store builds (`docs/PACKS.md`).
 **The gate's walks run at GitHub,** started by hand on the branch, for one named commit (since 2026-12-27; no helper branch):
 `gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/gate-walks.yml/dispatches -f ref=<the branch> -f 'inputs[tree]=<commit>'`.
 
+**A build is cut from that same commit,** while others go on pushing: "Android build" (`android-apk.yml`) and "iOS build
+(signed)" (`ios-release.yml`) take it as `inputs[tree]`, its whole id, and the branch has to hold it. Left empty it is the
+branch's head, as before. The run's page and the download's say "Built from commit ...": GitHub's own line on a run is the
+branch's head, and the small id beside a download is its first day's.
+
 ## The iPhone keeps its texts packed
 
 An iPhone keeps every file of an app open, where Android keeps them packed. So from 2.1 the iPhone build packs its own

@@ -32,8 +32,8 @@ describe("read-aloud", () => {
     expect(READ_ALOUD_RECORDINGS).toBe("https://audio.purifyapp.net/read");
     expect(readAloudSrc("john", 1, false)).toBe("https://audio.purifyapp.net/read/john/1.mp3");
     expect(readAloudSrc("john", 1, true)).toBe("https://audio.purifyapp.net/read/john/1.mp3");
-    // The website's pages may play from it, and nothing else new.
-    expect(fs.readFileSync("lib/security/headers.ts", "utf8")).toContain(`"media-src 'self' https://audio.purifyapp.net"`);
+    // The website's pages may play from it. What else they may play: lib/security/__tests__/cspMedia.test.ts.
+    expect(fs.readFileSync("lib/security/headers.ts", "utf8")).toContain(`"media-src 'self' https://audio.purifyapp.net `);
   });
 
   it("knows a playing chapter's book from the bucket's address and a saved copy's", () => {

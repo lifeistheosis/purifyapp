@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
+import { feedStirred } from "@/lib/community/feedMemo";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { communityEnabled } from "@/lib/community/flags";
 import { notifyOfLike } from "@/lib/community/notify";
@@ -198,6 +199,8 @@ async function handlePOST(req: Request) {
       return NextResponse.json({ error: "Couldn't save that." }, { status: 500 });
     }
   }
+
+  feedStirred();
 
   // A post's author is told of a new like in the bell (2.1, the bell's revamp): after the answer has gone, and
   // never for a like they already held (lib/community/notify.ts, notifyOfLike).

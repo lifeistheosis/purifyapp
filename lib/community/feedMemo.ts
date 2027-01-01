@@ -1,3 +1,5 @@
+import { communityDay } from "./feastText";
+
 /**
  * The public feed, held for a moment on the server (2026-11-21).
  *
@@ -19,11 +21,21 @@
  * by its id, and the feed of a reader who has blocked or muted anyone. Those
  * are one reader's view and are read fresh every time, as before.
  *
- * A new post drops what is held (dropHeldFeeds, from the route's own POST), so
- * a post is in the next read. Edits, replies' counts, responses and removals
- * reach other readers within FEED_MEMO_MS plus the 15 seconds a browser may
- * keep the answer. What is held lives in this process only and is gone at a
- * restart.
+ * WHEN IT IS OLDER THAN THAT (2027-01-01). After a quiet while the next reader waited for the whole read, up to 1.9
+ * seconds. If nothing has changed since, the answer held IS the present feed, so it is handed out at once and read
+ * anew behind it, for the next ask. What a change does to it:
+ *
+ *   gone at once     a post added, taken down, edited, pinned or brought back; its writer's profile cleared; a campaign
+ *   (dropHeldFeeds)  taken down. Also for a read that was under way: it may have seen the post before it went.
+ *   lives out its    a like, a reply's count, a picture or a name. Handed out for FEED_MEMO_MS, as ever, and not after.
+ *   time (feedStirred)
+ *   the day turns    never handed out on the next day: yesterday's saint leaves the feed with the day.
+ *
+ * What the server is not told of (a name saved from the phone straight to the library, a row changed by hand, another
+ * server in the minute of a deploy) is then one look late, until the next ask twenty seconds on. Every place that
+ * writes what a feed shows is held to one of the two by __tests__/feedLetGo.test.ts.
+ *
+ * What is held lives in this process only and is gone at a restart.
  */
 
 /** How long one answer is handed out again. */
@@ -31,18 +43,18 @@ export const FEED_MEMO_MS = 45_000;
 /** Answers held at once: the feed, Ask a Priest, and a page for each chapter lately read. */
 export const FEED_MEMO_MAX = 200;
 
-type Held = { at: number; posts: unknown[] };
+type Held = { at: number; posts: unknown[]; stirred: number };
 
-const STORE = Symbol.for("purify.community.feedMemo");
+/** `gone` and `stirred` count the changes of each kind; `reading` are the names being read anew behind an answer. */
+export type HeldFeeds = { feeds: Map<string, Held>; gone: number; stirred: number; reading: Set<string> };
 
-function heldFeeds(): Map<string, Held> {
-  const g = globalThis as unknown as Record<symbol, Map<string, Held> | undefined>;
-  let map = g[STORE];
-  if (!map) {
-    map = new Map<string, Held>();
-    g[STORE] = map;
-  }
-  return map;
+export const noFeeds = (): HeldFeeds => ({ feeds: new Map(), gone: 0, stirred: 0, reading: new Set() });
+
+const STORE = Symbol.for("purify.community.heldFeeds");
+
+function heldFeeds(): HeldFeeds {
+  const g = globalThis as unknown as Record<symbol, HeldFeeds | undefined>;
+  return (g[STORE] ??= noFeeds());
 }
 
 /**
@@ -67,28 +79,57 @@ export function feedMemoKey(asked: {
   return `feed|${asked.chapter ?? ""}|${asked.category ?? ""}${asked.bothCalendars ? "|both" : ""}`;
 }
 
-/** The answer held under this name, if it is still fresh. */
-export function heldFeed(key: string, nowMs: number, held: Map<string, Held> = heldFeeds()): unknown[] | null {
-  const hit = held.get(key);
+/**
+ * The answer held under this name, or null when it has to be read. `old`: past its time with nothing changed since, so
+ * it is handed out and read anew behind (readBehind).
+ */
+export function heldFeed(key: string, nowMs: number, held: HeldFeeds = heldFeeds()): { posts: unknown[]; old: boolean } | null {
+  const hit = held.feeds.get(key);
   if (!hit) return null;
-  if (nowMs - hit.at >= FEED_MEMO_MS) {
-    held.delete(key);
-    return null;
+  if (communityDay(new Date(hit.at)) === communityDay(new Date(nowMs))) {
+    if (nowMs - hit.at < FEED_MEMO_MS) return { posts: hit.posts, old: false };
+    if (hit.stirred === held.stirred) return { posts: hit.posts, old: true };
   }
-  return hit.posts;
+  held.feeds.delete(key);
+  return null;
 }
 
-/** Hold an answer that was just read from the database. */
-export function holdFeed(key: string, posts: unknown[], nowMs: number, held: Map<string, Held> = heldFeeds()): void {
-  if (!held.has(key) && held.size >= FEED_MEMO_MAX) {
-    const oldest = held.keys().next();
-    if (!oldest.done) held.delete(oldest.value);
+/** Where the changes stand, taken before a read begins and given back with what it found (holdFeed). */
+export type FeedMark = { gone: number; stirred: number };
+export const feedMark = (held: HeldFeeds = heldFeeds()): FeedMark => ({ gone: held.gone, stirred: held.stirred });
+
+/** Hold an answer read from the database, unless a post went while it was being read. `askedMs`: when it was asked for, which says its day. */
+export function holdFeed(key: string, posts: unknown[], askedMs: number, mark: FeedMark, held: HeldFeeds = heldFeeds()): void {
+  if (mark.gone !== held.gone) return;
+  const { feeds } = held;
+  if (!feeds.has(key) && feeds.size >= FEED_MEMO_MAX) {
+    const oldest = feeds.keys().next();
+    if (!oldest.done) feeds.delete(oldest.value);
   }
-  held.delete(key);
-  held.set(key, { at: nowMs, posts });
+  feeds.delete(key);
+  feeds.set(key, { at: askedMs, posts, stirred: mark.stirred });
 }
 
-/** Forget every held answer: something was posted. */
-export function dropHeldFeeds(held: Map<string, Held> = heldFeeds()): void {
-  held.clear();
+/** Read one answer anew behind the old one, once however many ask for it meanwhile. */
+export async function readBehind(key: string, read: () => Promise<unknown>, held: HeldFeeds = heldFeeds()): Promise<void> {
+  if (held.reading.has(key)) return;
+  held.reading.add(key);
+  try {
+    await read();
+  } catch (e) {
+    console.warn("[community] feed not read anew", e instanceof Error ? e.message : String(e));
+  } finally {
+    held.reading.delete(key);
+  }
+}
+
+/** Forget every held answer: a post came, went or changed. */
+export function dropHeldFeeds(held: HeldFeeds = heldFeeds()): void {
+  held.gone += 1;
+  held.feeds.clear();
+}
+
+/** Something small in the feed changed (a like, a count, a picture): what is held is not handed out past its time. */
+export function feedStirred(held: HeldFeeds = heldFeeds()): void {
+  held.stirred += 1;
 }

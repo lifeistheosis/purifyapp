@@ -5,7 +5,7 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NAME_FIELD } from "@/components/prayers/NameForm";
 import { apiFetch } from "@/lib/api/client";
-import { GIFT_CARD, type GiftWhen } from "@/lib/gifts/card";
+import { GIFT_CARD, type GiftWhen } from "@/lib/gifts/season";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 
 import { GiftFeatures } from "@/components/gifts/GiftFeatures";

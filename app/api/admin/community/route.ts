@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 import { CARE_NOTE_SEND } from "@/lib/campaigns/careOn";
@@ -549,6 +550,7 @@ export async function POST(req: Request) {
         .from("prayer_campaigns")
         .update({ status: "removed", updated_at: now })
         .eq("id", id));
+      dropHeldFeeds();
       if (!error && removed?.image_url) {
         // Only a picture that is provably the creator's own upload. The row's
         // URL was once accepted with nothing but a host check, so it could

@@ -8,6 +8,9 @@
 // mount. Web renders per request and needs only a few days to cover either
 // side of UTC; the export carries a long runway.
 //
+// The look-up in the table, which is the browser's part, is ./theDay.ts: this
+// file works the sets out, and a page in a browser never asks it for anything.
+//
 // Pure given a bank. bank.ts is the server-only caller that supplies the
 // questions and the source resolver; a test supplies a fixture.
 
@@ -80,16 +83,4 @@ export function buildDailyWindow(
 
   for (const key of keys) days[key] = [setFor(key, "new"), setFor(key, "old")];
   return { days, questions };
-}
-
-/** The questions for one day and reckoning, in set order. */
-export function questionsFor(
-  window: DailyWindow,
-  key: string,
-  reckoning: Reckoning,
-): ClientQuestion[] {
-  const entry = window.days[key];
-  if (!entry) return [];
-  const idx = reckoning === "new" ? entry[0] : entry[1];
-  return idx.map((i) => window.questions[i]).filter((q): q is ClientQuestion => !!q);
 }

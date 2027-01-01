@@ -1,0 +1,4 @@
+import { open, launch } from "/home/user/purifyapp/docs/plans/update-notes/community/lag/measure/open.mjs";
+const b = await launch(); const { page, net, said } = await open(b, { reader: "plus", store: { "purify.accounts.owner": "00000000-0000-4000-8000-000000000034", "purify:psalms113.moved": "1", "purify:bookmarks": JSON.stringify([{ id: "a", kind: "bible-chapter", book: "john", bookName: "John", chapter: 1, label: "John 1", addedAt: Date.now() }]) }, hold: (w) => (w === "door" ? 150 : 0) });
+const t0 = Date.now(); page.on("request", (q) => { const p = new URL(q.url()).pathname; if (q.method() !== "OPTIONS" && /^\/(rest|auth)/.test(p)) console.log(Date.now() - t0, q.method(), p); });
+await page.goto("https://localhost/", { waitUntil: "load" }); await page.waitForTimeout(8000); console.log(net, said.slice(0, 6)); await b.close();

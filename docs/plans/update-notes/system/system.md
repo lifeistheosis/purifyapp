@@ -141,13 +141,13 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Chip | 36 high to the eye, 44 to the finger, round, `fill`. Only to filter what is on the screen | |
 | Switch, slider, check | On: the accent, with an `on` knob. Off: `fill`, with a quiet knob | |
 | Field | `fill`, 52 high, corner 14. In use: a fine quiet edge and the caret, no ring | 7 kinds |
-| Sheet | `card`, corner 28, on the scrim. No blur. Its rows are a group, not pills | `components/ui/Sheet.tsx`, and 31 by hand |
+| Sheet | Corner 28, on the scrim. No blur. **In Dark, True black and Candlelight it stands on `page`, with a fine `line` along its top edge** (his word, January 1: "I kinda liked the darker contrast"). In every other look it stands on `card`. Its rows are a group on the sheet itself, not pills and not a card | `components/ui/Sheet.tsx`, and 31 by hand |
 
-**What the pages still to come need from them.** Nothing here is drawn yet.
+**What the pages still to come need from them.** The story is drawn, the rest is not yet.
 
 | The note | What carries it |
 |---|---|
-| The day told in cards (N33) | A **story**: the whole screen in `page`, one card at a time. Thin tracks at the top, `line`, those seen in `accent`. The icon whole, its words under it and never over it, 28 and 17. A tap goes on, a tap at the start side goes back, a cross closes |
+| The day told in cards (N33) | A **story**: the whole screen, one card at a time, dark on every palette as Now playing is: black on Dark and in the light looks, `page` in the others. Thin tracks at the top, those seen in `accent`, those to come in `ink` at 38%. The icon whole and framed on the first card and the last, its words under it and never over it. Between them a **scene** from the shelf (`today/scenes/`): an old photograph from the top of the screen down to the words, where it falls into the dark, its place and year at the foot, 13 `quiet`. The words begin on one line on every card: 28 and 22. One quotation alone has no picture, 34. A tap goes on, a tap at the start side goes back, a cross closes. Drawn: `today/story.webp` |
 | The rest of Today (N34), Prayers (N25) | Heading, tile, group, row: four kinds of card become one. No word runs over an icon, Christ's face least of all |
 | A book's reviews (N24), a post (N44) | A card: a round face of 40, the name 17 / 600, the day 15 quiet, the words 17, its actions as icon buttons. What a reader gives a book, stars or a gentler word, is his to choose; if stars, `ink` and `line` |
 | Pray together, Talk together, and the filter (N44) | A choice, and chips |
@@ -174,6 +174,7 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Less motion (`data-motion="reduce"`, as now) | Everything stands at its end at once. A press answers by its ground alone |
 | A screen reader | A piece is a true button or link with the words that are seen. Chosen is said (`aria-pressed`, `aria-current`). A drawing and a sign are silent. An icon says whose it is |
 | The keyboard | Its ring stays: 2 px of `accent`, 2 off |
+| An old iPhone (iOS 15) | It mixes no colors. So whatever is drawn with `color-mix` is drawn plainly first, and with its full curve inside `@supports (color: color-mix(in srgb, red, blue))`. It reads the JPEG beside each AVIF. `checks/old.mjs` shows a screen as it stands there |
 
 ## 8. What leaves the app
 

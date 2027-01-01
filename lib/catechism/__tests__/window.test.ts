@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { pickDaily } from "../select";
 import type { ClientQuestion, Question } from "../types";
-import { buildDailyWindow, questionsFor, windowDaysFor, windowKeys, windowStart } from "../window";
+import { questionsFor } from "../theDay";
+import { buildDailyWindow, windowDaysFor, windowKeys, windowStart } from "../window";
 import { makeBank, quietCalendar } from "./fixture";
 
 function toClient(q: Question): ClientQuestion {

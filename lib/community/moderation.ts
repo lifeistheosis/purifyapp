@@ -13,6 +13,7 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
 import { standingOf, type CommunityUser } from "./adminStanding";
 import { DANGER_NEEDS_REASON, DANGER_NEEDS_REASON_CODE, DANGER_NOT_QUOTED, repliesHeldForDanger } from "./dangerHolds";
+import { dropHeldFeeds } from "./feedMemo";
 import { insertNotifications, notifyClergyOfQuestion, notifyMentions, notifyOfReply } from "./notify";
 import { setPinned } from "./pinning.server";
 import { DEFAULT_REMOVAL_REASON, writeRemovalNotice, type RemovalReason } from "./removal";
@@ -356,6 +357,8 @@ async function removePost(admin: SupabaseClient, actor: ModActor, id: string, re
     .update({ status: "removed", removed_reason: reason?.trim() || null, removed_by_email: actor.email ?? actor.name })
     .eq("id", id);
   if (error) return { ok: false, status: 500, error: error.message };
+  // At once, before the rest is written down: it is in nobody's next feed.
+  dropHeldFeeds();
   await closeReports(admin, actor, { post_id: id }, "actioned");
   await resolveHolds(admin, actor, { post_id: id }, "removed");
   const p = post as { user_id: string | null; title: string | null; body: string | null; author_name: string; status?: string };
@@ -690,8 +693,16 @@ async function profileAction(admin: SupabaseClient, actor: ModActor, action: "cl
   return { ok: true };
 }
 
-/** Run one moderation action as `actor`. */
-export async function runModAction(
+/** Run one moderation action as `actor`. By the time anyone is told it is done, the feed held on the server has let go of it. */
+export async function runModAction(...asked: Parameters<typeof act>): Promise<ModResult> {
+  try {
+    return await act(...asked);
+  } finally {
+    dropHeldFeeds();
+  }
+}
+
+async function act(
   admin: SupabaseClient,
   actor: ModActor,
   action: ModAction,

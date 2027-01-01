@@ -1,4 +1,4 @@
-// The gift of Plus: its price, when it can arrive, and its Christmas season, with nothing in it a browser cannot carry
+// The gift of Plus: its price, when it can arrive, its Christmas season and how its code looks, with nothing in it a browser cannot carry
 // (no node:crypto, no zod). The paywall's door to the gift and the bell's notice of it read these on every screen
 // (2.1, suggestions round 1, item 1; his yes of 2026-12-18), so they stand apart from the checkout's own rules in
 // lib/gifts/card.ts, which re-exports them.
@@ -9,6 +9,9 @@ export const GIFT_CARD = { cents: 5999, currency: "usd", days: 365 } as const;
 /** When it arrives: now, Christmas Day, or the Nativity on the old calendar. */
 export const GIFT_WHEN = ["now", "dec25", "jan7"] as const;
 export type GiftWhen = (typeof GIFT_WHEN)[number];
+
+/** The secret in the link, as it is made in ./card.ts: 24 letters and digits, nothing to confuse (no 0/O, 1/I). */
+export const GIFT_CODE = /^[A-HJ-NP-Z2-9]{24}$/;
 
 /** The day in UTC, at noon, so no date moves across midnight. */
 export const utcDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12));

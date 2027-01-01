@@ -1,0 +1,9 @@
+import { launch, reader, sleep } from "../lib.mjs"; const b = await launch(); const a = await reader(b, "/discover/", { wait: 2200 }); const { page, cdp, t } = a;
+await page.evaluate(() => { window.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); }, true); });
+const q = await page.evaluate(() => { const r = [...document.querySelectorAll(".press-card")].map((e) => e.getBoundingClientRect()).find((r) => r.top > 150 && r.bottom < 850); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+const say = (w) => page.evaluate((w) => { const c = document.querySelector(".press-card:active"); return [w, [...document.querySelectorAll(":active")].slice(-1)[0]?.className?.slice?.(0, 40) ?? null, c && getComputedStyle(c).filter, c && getComputedStyle(c).transform].join(" | "); }, w);
+await t.down(q.x, q.y); for (const ms of [30, 80, 120, 150]) { await sleep(ms); console.log(await say("touch +" + ms)); } await t.up(0); await sleep(300);
+await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: q.x, y: q.y }] }); await sleep(300); console.log(await say("raw touch")); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300);
+await cdp.send("Emulation.setEmitTouchEventsForMouse", { enabled: true, configuration: "mobile" }); await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: q.x, y: q.y, button: "left", clickCount: 1 }); await sleep(300); console.log(await say("emulated from mouse")); await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: q.x, y: q.y, button: "left", clickCount: 1 }); await cdp.send("Emulation.setEmitTouchEventsForMouse", { enabled: false });
+await sleep(300); await page.mouse.move(q.x, q.y); await page.mouse.down(); await sleep(300); console.log(await say("mouse")); await page.mouse.up();
+await b.close();

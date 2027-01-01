@@ -7,6 +7,7 @@ import { identity } from "@/lib/profile/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
 import { communityDay, feastThreadText, type FeastCalendar } from "./feastText";
+import { dropHeldFeeds } from "./feedMemo";
 
 // The day's feast threads: one conversation for each day's feast or saint,
 // opened by @purify and pinned above the feed for that day. Made the first
@@ -133,5 +134,6 @@ async function openFeastPost(
     console.warn(`[community] feast thread (${o.calendar}) not opened`, error.message);
     return false;
   }
+  dropHeldFeeds();
   return true;
 }

@@ -5,6 +5,7 @@ import { isAdminEmail } from "@/lib/admin/access";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { getBook } from "@/lib/bible/books";
+import { feedStirred } from "@/lib/community/feedMemo";
 import { STANDING_BADGES, isBadgeId } from "@/lib/profile/badges";
 import {
   bannerNeedsPlus,
@@ -371,6 +372,7 @@ async function handlePUT(req: Request) {
       console.warn("[profile] save failed", error.message);
       return NextResponse.json({ error: "Could not save your profile. Please try again." }, { status: 500 });
     }
+    feedStirred();
   }
 
   // The request came down: words a moderator was still to look at are no
