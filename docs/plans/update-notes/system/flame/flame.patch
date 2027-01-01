@@ -846,7 +846,7 @@ index f7f70859c..dbf7ed9ee 100644
          );
 diff --git a/components/streak/flame.css b/components/streak/flame.css
 new file mode 100644
-index 000000000..1ccfa39e8
+index 000000000..9e06e9196
 --- /dev/null
 +++ b/components/streak/flame.css
 @@ -0,0 +1,174 @@
@@ -1003,7 +1003,7 @@ index 000000000..1ccfa39e8
 + from { opacity: 0; }
 +}
 +@keyframes fl-part {
-+ from { transform: translateX(var(--from)); }
++ from { transform: translateX(calc(var(--from) * var(--side, -1) * -1)); }
 +}
 +.fl[data-fire="gone"] > .fl-fire {
 + animation: fl-sink 0.24s cubic-bezier(0.4, 0, 0.6, 1) var(--wait, 0s) both;
@@ -1025,20 +1025,24 @@ index 000000000..1ccfa39e8
 + animation: none !important;
 +}
 diff --git a/components/streak/streak-sheet.css b/components/streak/streak-sheet.css
-index d540c9f5b..14595f3ff 100644
+index d540c9f5b..60793c524 100644
 --- a/components/streak/streak-sheet.css
 +++ b/components/streak/streak-sheet.css
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,11 @@
 -/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. */
 +/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. The room
 +   over it is for its leap: the part that scrolls cuts what reaches over its edge. */
  .streak-sheet {
 - padding-top: calc(var(--spacing) * 3);
++ --side: -1;
 + padding-top: calc(var(--spacing) * 7);
++}
++:where([dir="rtl"]) .streak-sheet {
++ --side: 1;
  }
  /* The rows stand on the sheet itself, from edge to edge: no card on a card (system.md, "Sheet"). */
  .streak-flames {
-@@ -11,14 +12,23 @@
+@@ -11,6 +16,14 @@
  .streak-flames > .ui-row {
   padding-inline: calc(var(--spacing) * 5);
  }
@@ -1053,8 +1057,7 @@ index d540c9f5b..14595f3ff 100644
  .streak-lights {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
-+ direction: ltr;
+@@ -18,7 +31,7 @@
  }
  .streak-count {
   margin-top: 12px;
@@ -1063,16 +1066,8 @@ index d540c9f5b..14595f3ff 100644
   font-family: var(--font-sans);
   font-size: 34px;
   font-weight: 700;
-@@ -36,17 +46,98 @@
-  max-width: 300px;
-  text-align: center;
+@@ -38,15 +51,90 @@
  }
-+.streak-next {
-+ --side: -1;
-+}
-+.streak-next:dir(rtl) {
-+ --side: 1;
-+}
  .streak-next .ui-track > i {
   height: 6px;
 + overflow: hidden;
@@ -1168,7 +1163,7 @@ index d540c9f5b..14595f3ff 100644
  }
  .streak-small {
   display: flex;
-@@ -64,5 +155,5 @@
+@@ -64,5 +152,5 @@
   color: var(--quiet);
  }
  .streak-flames > li > span:last-child:not(.ui-words) {
