@@ -12,6 +12,7 @@
 
 import { askWho } from "@/lib/supabase/askWho";
 import { createClient } from "@/lib/supabase/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { isDeveloperEmail, DEV_PLUS_ENTITLEMENTS } from "@/lib/dev/developer";
 import { devPlusCookiePresent } from "@/lib/dev/options";
@@ -127,22 +128,49 @@ export async function canSync(): Promise<boolean> {
 
 export type PremiumTier = "free" | "plus" | "pro";
 
+/** Whose sign-in this device holds now. */
+const readerHere = () => readLocalSessionUser()?.id ?? null;
+
+/**
+ * What `read` finds within `ms`, else "unknown": a page never waits longer. An answer that comes after that was thrown
+ * away, and a member whose first opening was very slow saw the Plus button until the next page. It is handed to `late`
+ * now, if the reader it is about is still here. "unknown" is never handed on: it tells nothing.
+ *
+ * `asked` is called by `read` once it is known who the reader is.
+ */
+async function inTime<T>(read: (asked: () => void) => Promise<T | "unknown">, ms: number, late?: (answer: T) => void): Promise<T | "unknown"> {
+  let whose: string | null = null;
+  let over = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const answer = read(() => (whose = readerHere())).catch(() => "unknown" as const);
+  const limit = new Promise<"unknown">((resolve) => {
+    timer = setTimeout(() => ((over = true), resolve("unknown")), ms);
+  });
+  void answer.then((found) => {
+    clearTimeout(timer);
+    if (over && late && found !== "unknown" && readerHere() === whose) late(found as T);
+  });
+  return Promise.race([answer, limit]);
+}
+
 /**
  * The signed-in user's actual premium tier, read straight from the
  * entitlements row. Deliberately NOT gated on the enforcement flags: a
  * comped or paid account holds Plus/Pro regardless of whether the Plus
  * layer is enforced on this surface, and the nav "Activated" badge should
- * reflect what they actually have. "unknown" when it could not be asked, and races a short
- * timeout so it can never hang the header (same guard as
- * hasActiveProClient — a held cross-tab auth lock must not stall the nav).
+ * reflect what they actually have. "unknown" when it could not be asked, or
+ * not within three seconds (a held cross-tab auth lock), so it can never hang
+ * the header: the caller then keeps what it last knew instead of flashing the
+ * account down to Free. `late` is given the answer that comes after that.
  */
-export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
-  const check = (async (): Promise<PremiumTier | "unknown"> => {
+export function getClientPremiumTier(late?: (tier: PremiumTier) => void): Promise<PremiumTier | "unknown"> {
+  return inTime<PremiumTier>(async (asked) => {
     const supabase = createClient();
     const {
       data: { user },
       error: authError,
     } = await askWho();
+    asked();
     // Could not ask is not a no (askClientEntitlements above): no signal, or a row that could not be read.
     if (!user) return couldNotAsk(authError) ? "unknown" : "free";
     const { data, error } = await supabase
@@ -156,15 +184,7 @@ export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
     if (active(data?.pro_until)) return "pro";
     if (active(data?.plus_until)) return "plus";
     return "free";
-  })();
-  // On a hung read (a held cross-tab auth lock), resolve to "unknown" rather
-  // than "free": the caller keeps its last known / cached tier instead of
-  // flashing the account down to Free. A genuine free/no-row read still
-  // returns "free" from the check above.
-  const timeout = new Promise<"unknown">((resolve) =>
-    setTimeout(() => resolve("unknown"), 3000),
-  );
-  return Promise.race([check, timeout]).catch(() => "unknown");
+  }, 3000, late);
 }
 
 export type ClientPlan = {
@@ -177,11 +197,11 @@ export type ClientPlan = {
 
 /**
  * Full plan detail for the /plan screen: tier + the period-end dates +
- * source. Same direct entitlement read + timeout guard as
+ * source. Same direct entitlement read, limit and `late` as
  * getClientPremiumTier; returns "unknown" on a hung read so the screen can
  * keep waiting rather than showing Free.
  */
-export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
+export async function getClientPlan(late?: (plan: ClientPlan) => void): Promise<ClientPlan | "unknown"> {
   const FREE: ClientPlan = {
     tier: "free",
     plusUntil: null,
@@ -189,12 +209,13 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
     source: null,
     supporter: false,
   };
-  const check = (async (): Promise<ClientPlan | "unknown"> => {
+  return inTime<ClientPlan>(async (asked) => {
     const supabase = createClient();
     const {
       data: { user },
       error: authError,
     } = await askWho();
+    asked();
     if (!user) return couldNotAsk(authError) ? "unknown" : FREE;
     const { data, error } = await supabase
       .from("entitlements")
@@ -214,11 +235,7 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
       source: (data.plus_source as string | null) ?? null,
       supporter: data.is_supporter === true,
     };
-  })();
-  const timeout = new Promise<"unknown">((resolve) =>
-    setTimeout(() => resolve("unknown"), 3500),
-  );
-  return Promise.race([check, timeout]).catch(() => "unknown");
+  }, 3500, late);
 }
 
 /**

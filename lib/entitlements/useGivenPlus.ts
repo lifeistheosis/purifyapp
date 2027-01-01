@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getClientPlan } from "./client";
+import { getClientPlan, type ClientPlan } from "./client";
 import { givenPlusEnds } from "./keepPlus";
 
 /**
@@ -14,9 +14,8 @@ export function useGivenPlus(hasPlus: boolean): string | null | undefined {
   useEffect(() => {
     if (!hasPlus) return;
     let alive = true;
-    void getClientPlan().then((plan) => {
-      if (alive) setEnds(plan === "unknown" ? null : givenPlusEnds(plan));
-    });
+    const take = (plan: ClientPlan) => void (alive && setEnds(givenPlusEnds(plan)));
+    void getClientPlan(take).then((plan) => (plan === "unknown" ? alive && setEnds(null) : take(plan)));
     return () => {
       alive = false;
     };
