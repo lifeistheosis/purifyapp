@@ -16,7 +16,7 @@ Begun January 1, 2027. His words: `../notes.md`. Each mend is the least that tak
 | N19 | Two boxes behind round corners: a pressed card laid 3% of white under itself, square, and Android lays a grey rectangle over whatever is tapped that does not say otherwise. | What is pressed goes darker in its own shape, and the phone's rectangle is drawn on nothing in the apps. What had only that rectangle dims instead. | `lib/ui/__tests__/pressShape.test.ts` | Android's own rectangle: a browser on a computer never draws it, so its going is read from the stylesheet. |
 | N47 | The room a member's sheet keeps for its fullest tab was measured while the sheet was still on its way up, so it came out too small and the sheet sank back: 592, 887 and 592px at each member's first opening. | The room is measured against the height the sheet may have. It goes up once and stays, whichever tab is chosen. | `lib/profile/__tests__/doorRoom.test.ts` | How it feels on his phone. |
 
-`frames/` has the pictures, `walks/` the scripts that took them.
+`frames/` has the pictures, `walks/` the scripts that took them. N9, what the move to Xcode 27 asks of us by April: `xcode-27.md`.
 
 ## The first week's card, in its new look
 
