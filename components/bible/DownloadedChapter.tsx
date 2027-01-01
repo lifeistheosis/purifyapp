@@ -145,7 +145,7 @@ export function DownloadedChapter({
   if (!page) return null;
   if (page.elsewhere) {
     return (
-      <div className="rounded-[18px] border border-paper/10 bg-paper/[0.03] px-5 py-5" data-bible-elsewhere="">
+      <div className="ui-card" data-bible-elsewhere="">
         <p className="font-sans text-detail leading-[1.55] text-paper/80">{t("bible.downloads.elsewhere", { chapter: page.elsewhere })}</p>
         <Link
           href={`/bible/${book}/${page.elsewhere}`}

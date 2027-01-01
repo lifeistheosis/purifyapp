@@ -468,7 +468,7 @@ export function StartCampaign() {
                 </div>
 
                 {/* The rest, a row each, as Your rule sets its rows. */}
-                <div className="set-panel mt-6">
+                <div className="ui-group mt-6">
                   {whom === "living" ? (
                     <WayRow
                       lead={

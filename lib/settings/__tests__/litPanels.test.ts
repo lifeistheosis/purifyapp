@@ -65,14 +65,6 @@ function decls(selector: string): Record<string, string> {
   }
   return out;
 }
-/** The theme's own block (the Dark palette). */
-const THEME = (() => {
-  const at = CSS.indexOf("@theme {");
-  const body = CSS.slice(at, CSS.indexOf("\n}", at));
-  const out: Record<string, string> = {};
-  for (const m of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim();
-  return out;
-})();
 
 /** A name or line as React writes it into HTML. */
 const html = (s: string) => s.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
@@ -386,7 +378,7 @@ describe("the material", () => {
   });
 
   it("is built on the page's tokens, so every palette carries it", () => {
-    for (const sel of [".set-panel", ".set-plate", ".set-track", ".set-switch", ".set-well"]) {
+    for (const sel of [".ui-group", ".set-plate", ".set-track", ".set-switch", ".set-well"]) {
       const body = Object.values(decls(sel)).join(";");
       expect(body, sel).toMatch(/var\(--color-(night|paper)/);
       expect(body, sel).not.toMatch(/#[0-9a-f]{3,6}\b/i);
@@ -399,8 +391,8 @@ describe("the material", () => {
       expect(shadow, sel).toBeDefined();
       expect(shadow, sel).not.toMatch(/rgb\(255 255 255/);
     }
-    expect(decls('html[data-reading-mode="parchment"] .set-panel').background).toMatch(/#f9f3e5/);
-    expect(decls('html[data-reading-mode="black"] .set-panel')["box-shadow"]).toBe("inset 0 0 0 1px rgb(255 255 255 / 0.1)");
+    expect(decls('html[data-reading-mode="parchment"] .ui-group').background).toMatch(/#f9f3e5/);
+    expect(decls('html[data-reading-mode="black"] .ui-group')["box-shadow"]).toBe("inset 0 0 0 1px rgb(255 255 255 / 0.1)");
   });
 
   it("opens still: every transition waits for the screen to be up, and each has its escape", () => {

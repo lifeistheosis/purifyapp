@@ -95,7 +95,7 @@ export function RelatedRail({
                 {/* At the label's own share: /40 read 2.31:1 on Light and under 4.5:1 on all five palettes (checkMock, 2026-11-10). */}
                 <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{links.length}</span>
               </p>
-              <ul className="theology-tray mt-2 overflow-hidden rounded-[18px] py-1">
+              <ul className="ui-group mt-2 overflow-hidden py-1">
                 {links.map((l) => (
                   <li key={l.href} className="theology-rule">
                     <Link

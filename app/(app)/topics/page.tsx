@@ -75,7 +75,7 @@ export default async function TopicsIndexPage() {
           <ul data-topic-cards="" className="mt-7 space-y-3">
             {cards.map((card, at) => (
               <li key={card.slug}>
-                <Link href={`/topics/${card.slug}`} data-topic-card={card.slug} className="theology-tray press-card relative flex min-h-11 items-start gap-3.5 rounded-[20px] p-3">
+                <Link href={`/topics/${card.slug}`} data-topic-card={card.slug} className="ui-card press-card relative flex min-h-11 items-start gap-3.5 p-3">
                   {/* New in the library, until it is opened (build 102 note 5). */}
                   <NewGlow href={`/topics/${card.slug}`} />
                   {card.picture ? (

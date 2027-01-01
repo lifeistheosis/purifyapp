@@ -26,7 +26,7 @@ import { WarmChantWords } from "./WarmChantWords";
  *               serif, its one line, and the chevron of a door that opens.
  *
  * No play mark, no disc and no gradient band. The card is the house's raised
- * tray (.theology-tray), which follows every palette. Its first cover travels
+ * tray (.ui-card), which follows every palette. Its first cover travels
  * into the library's first tile when that tile wears the same picture
  * (data-carry, lib/ui/routeMotion.ts; components/chants/ChantsHome.tsx takes
  * it); on a day the library opens on another chant, nothing travels.
@@ -39,7 +39,7 @@ export function ChantsDoor({ covers, className }: { covers: readonly ShelfCover[
     <Link
       href="/chants"
       data-chants-door=""
-      className={cn("theology-tray press-card group flex flex-col overflow-hidden rounded-[28px] pb-4 ps-4 pt-4", className)}
+      className={cn("ui-group press-card group flex flex-col overflow-hidden pb-4 ps-4 pt-4", className)}
     >
       {covers.length > 0 ? (
         <span aria-hidden data-chants-shelf="" className="flex gap-2.5">

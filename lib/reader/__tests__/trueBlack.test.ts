@@ -151,9 +151,9 @@ describe("the True black palette", () => {
 
   it("redraws the surfaces that were painted with a literal", () => {
     // A card with its own gradient keeps its graphite and its white halo
-    // when the tokens turn black. These three are the phone's main cards,
-    // the featured band and the full-height hero.
-    for (const c of ["lm-card", "lm-feature", "lm-hero"]) {
+    // when the tokens turn black. The cards are the one
+    // card now (.ui-card), on each look's own ground: the hero is what is left.
+    for (const c of ["lm-hero"]) {
       expect(
         BLACK_RULES.some(([sel]) => sel.includes(`${BLACK} .${c}`)),
         `no True black rule for .${c}`,
@@ -161,24 +161,9 @@ describe("the True black palette", () => {
     }
   });
 
-  it("switches off the glows a component lays over a ground", () => {
-    // The white halo behind a page's heading and the blurred disc in a hub
-    // tile's corner are elements of their own, so no token and no lm-* rule
-    // reaches them. Each wears a class, and this is the rule that reads it.
-    for (const c of ["page-halo", "tile-sheen"]) {
-      expect(
-        BLACK_RULES.some(([sel, body]) => sel.includes(`${BLACK} .${c}`) && /display:\s*none/.test(body)),
-        `no True black rule hides .${c}`,
-      ).toBe(true);
-    }
-  });
-
-  it("reads its quiet over AA on the page, a card and the feature band", () => {
-    const feature = BLACK_RULES.find(([s]) => s === `${BLACK} .lm-feature`);
-    const band = /background:\s*(#[0-9a-f]{6})\b/i.exec(feature?.[1] ?? "");
-    expect(band, "the feature band is a plain hex").not.toBeNull();
+  it("reads its quiet over AA on the page, and on a card", () => {
     const quiet = luminance(hexRgb(roles.black.quiet));
-    for (const [name, ground] of [["the page", roles.black.page], ["a card", roles.black.card], ["the feature band", band![1]]]) {
+    for (const [name, ground] of [["the page", roles.black.page], ["a card", roles.black.card]]) {
       expect((quiet + 0.05) / (luminance(hexRgb(ground)) + 0.05), name).toBeGreaterThanOrEqual(4.5);
     }
   });

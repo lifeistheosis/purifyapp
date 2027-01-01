@@ -346,7 +346,7 @@ export function MyRuleBuilder() {
             {/* The other way in. The part's start is the head's pill, where Pray
                 my rule stands (build 93 note 16): drawn here too, it stood
                 twice on one screen, and the arbiter's word was to drop it. */}
-            <div data-mine-ways className="set-panel mt-4">
+            <div data-mine-ways className="ui-group mt-4">
               <WayRow
                 lead={
                   <WayPlate>

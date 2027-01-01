@@ -40,7 +40,7 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
   return (
     <article
       id={term.id}
-      className={`scroll-mt-24 rounded-xl py-5 transition-colors ${lit ? "bg-paper/[0.05] px-3" : ""}`}
+      className={`scroll-mt-24 rounded-[14px] py-5 transition-colors ${lit ? "bg-fill px-3" : ""}`}
     >
       <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper">{term.term}</h2>
       {term.greek ? (

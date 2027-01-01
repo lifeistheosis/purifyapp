@@ -302,7 +302,7 @@ function TextBlock({
 const BLOCK_INSET = "ps-[23px]";
 
 /**
- * Scripture on the page: a raised card, the house's own (.theology-tray). Its
+ * Scripture on the page: a raised card, the house's own (.ui-card). Its
  * place is its heading, in the reading face, and opens the passage at the
  * verse; under it the words from the app's own Bible, verbatim, in the size
  * the app reads at. Never edited here.
@@ -329,7 +329,7 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       // Asked for a second time, the verse is not laid again: it is brought
       // into view and its edge lit for a moment (usePage, show).
       className={cn(
-        "theology-tray relative rounded-[18px] px-4 pb-4 pt-1.5 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
+        "ui-group relative px-4 pb-4 pt-1.5 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
         noticed ? "outline-paper/60" : "outline-transparent",
       )}
     >
@@ -390,7 +390,7 @@ function VerseCardWords({ block, verses }: { block: VerseCardBlock; verses: numb
 function LibraryCard({ index, block, onRemove }: { index: number; block: Extract<PageBlock, { type: "library" }>; onRemove: () => void }) {
   const { t } = useTranslate();
   return (
-    <figure data-page-block={index} data-page-library="" className="theology-tray relative rounded-[18px] px-4 pb-1 pt-4">
+    <figure data-page-block={index} data-page-library="" className="ui-group relative px-4 pb-1 pt-4">
       <blockquote dir="auto" className="whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-paper/90">
         {block.text}
       </blockquote>
@@ -620,7 +620,7 @@ function CalloutBlock({
   }, [text]);
   const next = CALLOUT_ICONS[(CALLOUT_ICONS.indexOf(icon) + 1) % CALLOUT_ICONS.length];
   return (
-    <div data-page-block={index} data-page-callout={icon} className="relative flex items-start gap-1 rounded-2xl bg-paper/[0.07] py-1.5 pe-12 ps-1.5">
+    <div data-page-block={index} data-page-callout={icon} className="ui-card relative flex items-start gap-1 py-1.5 pe-12 ps-1.5">
       <button type="button" onClick={() => onIcon(next)} aria-label={t("journal.page.calloutIcon")} className="tap-press grid h-11 w-11 shrink-0 place-items-center text-paper/85">
         {CALLOUT_ICON[icon]({ size: 20 })}
       </button>
@@ -1011,7 +1011,7 @@ function StyleRows({ editor }: { editor: PageEditor }) {
 
 /** One of Plus's blocks in the More panel: its icon, its name, and the Plus mark without Plus. */
 /** The tray More's rows lie in: the faint list the rows on You are (components/you/YouRows.tsx). */
-const MORE_TRAY = "overflow-hidden rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]";
+const MORE_TRAY = "ui-group";
 
 /** One of More's rows: its glyph, its whole name on as many lines as it needs, and without Plus the mark. */
 function MoreChoice({ icon, label, locked, page = false, cover = false, onClick }: { icon: ReactNode; label: string; locked: boolean; page?: boolean; cover?: boolean; onClick: () => void }) {

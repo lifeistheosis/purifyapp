@@ -2751,7 +2751,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    Settings carves its choices (r3-01 A); the prayers as numbered steps on
    one thread; the names as rows of medallions. The panels, plates and rows
    the ways in, In which prayers and its ticks stand on are Settings' own
-   (.set-panel, .set-plate, .set-link), so every palette carries them.
+   (.ui-group, .set-plate, .set-link), so every palette carries them.
 
    All of it on the page's tokens. On Parchment nothing glows (white cannot
    glow on paper): what is lit is the ink. Every movement here has its escape
@@ -2979,7 +2979,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  box-shadow: none;
 }
 
-/* The two ways into an empty part, rows of one lit panel (.set-panel). */
+/* The two ways into an empty part, rows of one group (.ui-group). */
 .rule-way {
  min-height: 66px;
  /* By start and end, so it turns in Arabic (it stood 2px off a mirror). */
@@ -3956,11 +3956,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
    True black a panel is the card's grey, since no shadow shows on black.
    EIKON's seal and its box stay black on every palette: they are printed
    things. */
-.shop-raise {
- background: var(--color-night-soft);
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 4.5%, var(--color-night-soft)), color-mix(in srgb, #000 8%, var(--color-night-soft)));
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7.5%, transparent);
-}
 /* Carved into the page: the estimate under a lit step, a field. */
 .shop-well {
  background: var(--color-night-deep);
@@ -4061,8 +4056,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
 }
 /* A thread's bubbles: the reader's own quiet on the page, theirs raised. */
 .shop-bubble-me {
- background-color: var(--color-night-soft);
- background-color: color-mix(in srgb, var(--color-paper) 13%, var(--color-night));
+ background: var(--fill);
 }
 /* The composer, held clear of the last message and above the tab bar, the
    mini player and today's readings bar on a phone; in the thread's own
@@ -4167,11 +4161,6 @@ html.is-native .shop-thread-end {
  animation: none;
 }
 
-/* Parchment: paper lit from above, its shadows warm, and nothing glows. */
-html[data-reading-mode="parchment"] .shop-raise {
- background: linear-gradient(180deg, color-mix(in srgb, #fff 30%, var(--color-night-soft)), var(--color-night-soft));
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 11%, transparent);
-}
 html[data-reading-mode="parchment"] .shop-well {
  background: linear-gradient(180deg, rgb(80 60 30 / 0.1), transparent), var(--color-night-deep);
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 10%, transparent);
@@ -4183,10 +4172,6 @@ html[data-reading-mode="parchment"] .shop-knob {
 html[data-reading-mode="parchment"] .shop-mark[data-state="now"],
 html[data-reading-mode="parchment"] .shop-dot {
  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-paper) 16%, transparent);
-}
-/* True black: the card's grey, lit from above by its hairline alone. */
-html[data-reading-mode="black"] .shop-raise {
- background: linear-gradient(180deg, #1b1b1b, #121212);
 }
 
 /* The niche a section's icon stands in (components/mobile/SectionMasthead,
@@ -4297,20 +4282,7 @@ html[data-reading-mode="parchment"] .you-hero-ring {
  animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
 }
 
-/* Where you left off (components/you/PickUpCard.tsx): one flat ground and a
-   hairline, with no light on the card, on its way in or on its line (his
-   rule "No spotlight, no glow"; it was lit from its top corner until then).
-   True black takes its ground from lm-card, which it wears too; Parchment's
-   lm-card is lighter at its top, so there these cards and the kept verse
-   (.you-flat) wear its middle tone alone. */
-.you-pickup {
- background: var(--color-night-soft);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
-}
-html[data-reading-mode="parchment"] .you-flat.lm-card {
- background: var(--card) !important;
-}
+/* Where you left off (components/you/PickUpCard.tsx): a cover's edge. */
 .you-cover::after {
  content: "";
  position: absolute;
@@ -4323,10 +4295,7 @@ html[data-reading-mode="parchment"] .you-flat.lm-card {
 /* The verse kept (KeptVerse), on one flat ground: its two
    actions as one bar at its foot, a shade under the card. */
 .you-verse-foot {
- background-color: rgb(0 0 0 / 0.18);
-}
-html[data-reading-mode="parchment"] .you-verse-foot {
- background-color: rgb(43 35 23 / 0.05);
+ background-color: var(--fill);
 }
 
 .you-tile::after {
@@ -6127,30 +6096,11 @@ html[data-reading-mode="parchment"] .premium-pill:hover {
   linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.45));
 }
 
-/* A card or tile: paper a shade lighter than the page. */
-html[data-reading-mode="parchment"] .lm-card {
- background: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
-  linear-gradient(155deg, #f9f3e5 0%, #f4ecda 60%, #efe5d0 100%) !important;
-}
-/* A featured band (the day's rule, the call to pray): a shade deeper than
-   the page, so it still stands forward the way the lighter graphite does. */
-html[data-reading-mode="parchment"] .lm-feature {
- background: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, transparent 55%),
-  linear-gradient(150deg, #eadfc6 0%, #e4d7ba 60%, #ddcfae 100%) !important;
-}
 /* A full-height hero: the page itself with its candle glow in white. */
 html[data-reading-mode="parchment"] .lm-hero {
  background: radial-gradient(ellipse 75% 60% at 25% 30%, rgb(255 255 255 / 0.55) 0%, transparent 65%),
   radial-gradient(ellipse 55% 45% at 80% 70%, rgb(255 255 255 / 0.35) 0%, transparent 70%),
   linear-gradient(180deg, #f6efe0 0%, #f1e8d4 55%, #ebe1cb 100%) !important;
-}
-/* The account header's violet mood, on paper. */
-html[data-reading-mode="parchment"] .lm-violet {
- background: radial-gradient(120% 80% at 80% 90%, rgb(124 82 196 / 0.13) 0%, transparent 60%),
-  linear-gradient(180deg, #f7f1e6 0%, #eee5d2 100%) !important;
-}
-html[data-reading-mode="parchment"] .lm-violet-wave {
- fill: rgb(124 82 196 / 0.07);
 }
 /* The soft wave along a hero card's foot: a shade of the page's own ink
    (it was a khaki gold, 120 95 50, until refinement 2 of 1.8). */
@@ -6160,12 +6110,6 @@ html[data-reading-mode="parchment"] .lm-wave {
 /* The reader's initials disc (components/profile/InitialsAvatar.tsx). */
 html[data-reading-mode="parchment"] .lm-avatar {
  background: linear-gradient(155deg, #fbf6ea 0%, #efe5d0 100%) !important;
-}
-/* Discover's cards: paper with a white light in the corner, as a card has
-   (it was a gold pool until refinement 2 of 1.8). */
-html[data-reading-mode="parchment"] .lm-gold {
- background: radial-gradient(120% 100% at 0% 0%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
-  linear-gradient(155deg, #f9f3e5 0%, #f1e8d4 100%) !important;
 }
 
 /* A white image drawn for a dark ground (the home page's cross): ink. */
@@ -6209,32 +6153,6 @@ html[data-reading-mode="parchment"] .dark-island,
  color: var(--color-paper);
 }
 
-/* ── True black: surfaces drawn with a literal ───────────────────────
-   The fault Light had, the other way up. The tokens turn the page black,
-   but a card painted with its own gradient keeps the graphite it was drawn
-   in: a faint cool cast, and a white halo in one corner. On an OLED screen
-   that halo is a glow on a black page, the thing this palette is chosen to
-   be rid of. The lm-* classes already mark every such surface for Light, so
-   they are reused here, and each becomes a flat neutral grey on the ramp of
-   the token block. !important for the reason Light has it: the background
-   it replaces is an inline style.
-
-   Every surface that wears lm-card or lm-violet already draws its own
-   hairline (a border or an inset ring), and that is what holds its edge on
-   black. The feature band draws none, so it is given one here, in the
-   place of a drop shadow that cannot show on this ground.
-
-   lm-invert needs nothing: it is right on any dark page. */
-html[data-reading-mode="black"] .lm-card,
-html[data-reading-mode="black"] .lm-violet {
- background: var(--color-night-soft) !important;
-}
-/* A featured band (the day's rule, the call to pray): one step lighter than
-   a card, so it still stands forward. */
-html[data-reading-mode="black"] .lm-feature {
- background: #222222 !important;
- --tw-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-}
 /* A full-height hero is the page, so it is black. */
 html[data-reading-mode="black"] .lm-hero {
  background: #000000 !important;
@@ -6244,8 +6162,7 @@ html[data-reading-mode="black"] .lm-avatar {
  background: #222222 !important;
 }
 /* The wave along a hero card's foot: a darker fold of the same card. */
-html[data-reading-mode="black"] .lm-wave,
-html[data-reading-mode="black"] .lm-violet-wave {
+html[data-reading-mode="black"] .lm-wave {
  fill: rgb(0 0 0 / 0.6);
 }
 
@@ -6258,22 +6175,6 @@ html[data-reading-mode="black"] .menaion-surface {
 }
 html[data-reading-mode="black"] .menaion-surface[data-season]::after {
  content: none;
-}
-
-/* Two things a component lays over a ground, where no token and no lm-*
-   class reaches. The white halo some pages set behind their heading
-   (Journal, Plans, Saved, Florilegium, Campaigns, and Prayers and
-   Discover on a desktop) lights the top of a page that should be black.
-   The blurred white disc in the corner of a hub tile and of the feature
-   band (components/mobile/SoftTiles.tsx) is a glow on a card that is
-   redrawn flat above. Both are switched off here.
-
-   Each wears a class for this rule to find. An inline background cannot be
-   found by its text: once React has drawn the page on the device, the
-   browser spells the style its own way and the match is gone. */
-html[data-reading-mode="black"] .page-halo,
-html[data-reading-mode="black"] .tile-sheen {
- display: none;
 }
 
 /* A field's example words: the second voice (app/pieces.css), in the base
@@ -7292,40 +7193,6 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  line-height: 1.45;
  color: var(--quiet);
 }
-.set-panel {
- --set-grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
- position: relative;
- border-radius: 22px;
- /* For a browser without color-mix (an Android WebView older than 111). */
- background: var(--set-grain), var(--color-night-soft);
- background:
-  var(--set-grain),
-  radial-gradient(120% 70% at 88% 0%, rgb(var(--panel-sheen) / 0.065), transparent 50%),
-  linear-gradient(172deg, color-mix(in srgb, var(--color-night-soft) 96%, var(--color-paper)) 0%, var(--color-night-soft) 48%, color-mix(in srgb, var(--color-night-soft) 70%, var(--color-night)) 100%);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
-}
-/* The rows, and the carved line between them: past the plates, a hairline of
-   light over a line of shade. */
-.set-panel > * {
- position: relative;
-}
-.set-panel > * + *::before {
- content: "";
- position: absolute;
- top: 0;
- inset-inline: 57px 0;
- height: 1px;
- background: color-mix(in srgb, var(--color-paper) 6.5%, transparent);
- pointer-events: none;
-}
-.set-panel > :first-child {
- border-start-start-radius: 22px;
- border-start-end-radius: 22px;
-}
-.set-panel > :last-child {
- border-end-start-radius: 22px;
- border-end-end-radius: 22px;
-}
 .set-row {
  display: block;
  padding: 13px 16px 14px;
@@ -8306,13 +8173,6 @@ html[data-reading-mode="parchment"] .set-focus-wash {
  transition: none;
 }
 
-/* Parchment: paper lit from above, its shadows warm, and nothing glows. */
-html[data-reading-mode="parchment"] .set-panel {
- background:
-  radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
-  linear-gradient(155deg, #f9f3e5 0%, #f4ecda 60%, #efe5d0 100%);
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
-}
 html[data-reading-mode="parchment"] .set-plate,
 html[data-reading-mode="parchment"] .set-btn {
  background: linear-gradient(180deg, #fdf9f0, #ece2cb);
@@ -8348,12 +8208,6 @@ html[data-reading-mode="parchment"] .set-slider-track {
 }
 html[data-reading-mode="parchment"] .set-day {
  background: rgb(43 35 23 / 0.05);
-}
-
-/* True black: the card's grey inside a hairline, the grain still on it. */
-html[data-reading-mode="black"] .set-panel {
- background: var(--set-grain), var(--color-night-soft);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
 /* ── Plus paywall entrance ────────────────────────────────────────────
@@ -8838,12 +8692,6 @@ html.is-native {
 
    A raised surface: a subject's tray of rows, the search's kinds, a
    doctrine's Scripture and Related rows. */
-.theology-tray {
- background: linear-gradient(180deg, rgb(28 28 31) 0%, rgb(21 21 24) 100%);
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 5%, var(--color-night)) 0%, color-mix(in srgb, var(--color-paper) 2%, var(--color-night)) 100%);
- border: 1px solid rgb(255 255 255 / 0.085);
- border-color: color-mix(in srgb, var(--color-paper) 8.5%, transparent);
-}
 /* The subject's own icon behind a card's head (the path's cards on the hub,
    components/theology/TheologyHub.tsx), blurred and grey: its light, not a
    picture. Still: nothing here moves. */
@@ -8861,19 +8709,6 @@ html.is-native {
 /* On paper the same light is a grey cast, and the card's quiet line read 3.9:1 on it. */
 html[data-reading-mode="parchment"] .faith-tray-glow {
  display: none;
-}
-/* A hairline between rows, from past the row's start to the end. */
-.theology-rule + .theology-rule {
- position: relative;
-}
-.theology-rule + .theology-rule::before {
- content: "";
- position: absolute;
- inset-inline: 18px 16px;
- top: 0;
- height: 1px;
- background: rgb(255 255 255 / 0.06);
- background: color-mix(in srgb, var(--color-paper) 6%, transparent);
 }
 /* A row lights white as it is pressed, and for the keyboard (A's chosen row). */
 .theology-row {
@@ -9349,13 +9184,7 @@ html[data-reading-mode="parchment"] .path-plate[data-state="current"] {
 /* What is in hand, lit white: the next read on a card, the question a step
    opens on. Its glyph's plate lights with it. */
 .path-lit {
- background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.05));
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 11%, transparent), color-mix(in srgb, var(--color-paper) 5%, transparent));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
-}
-html[data-reading-mode="parchment"] .path-lit {
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
+ background: var(--fill);
 }
 .path-lit .theology-plate {
  color: var(--color-night);
@@ -14725,12 +14554,7 @@ html:is([data-look="nightsky"], [data-candle-season]):has([data-no-room]) body::
  display: none;
 }
 
-/* The cards and bands the app draws with a literal (the lm-* classes, as
-   True black and Light re-ink them): each look's own. */
-html[data-look] :is(.lm-card, .lm-violet, .lm-gold) {
- background: var(--surface-card) !important;
-}
-html[data-look] :is(.lm-feature, .lm-avatar) {
+html[data-look] .lm-avatar {
  background: var(--surface-band) !important;
 }
 html[data-look] .lm-hero {
@@ -14751,12 +14575,6 @@ html[data-look] .lm-hero[role="dialog"] {
 html[data-look][data-reading-mode="parchment"] {
  --look-paper-high: color-mix(in oklab, var(--color-night) 42%, #ffffff);
  --look-paper-low: var(--color-night-soft);
-}
-html[data-look][data-reading-mode="parchment"] .set-panel {
- background:
-  radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
-  linear-gradient(155deg, var(--look-paper-high) 0%, color-mix(in oklab, var(--color-night) 70%, #ffffff) 60%, var(--color-night) 100%);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
 html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .rule-node:not([data-lit]):not([data-quiet]), .set-plate, .set-btn, .set-switch-knob, .shop-knob) {
  background: linear-gradient(180deg, var(--look-paper-high), var(--look-paper-low));
@@ -14837,7 +14655,6 @@ html[data-look="christmas2026"] {
  --ink-rubric: 176 29 43;
 }
 
-
 html[data-look="christmas2026"] .lit-surface {
  --lit-on-fast: #143a26;
  --lit-muted: rgb(20 58 38 / 0.72);
@@ -14873,7 +14690,6 @@ html[data-look="jordan"] {
  --ink-rubric: 150 40 32;
 }
 
-
 html[data-look="jordan"] .lit-surface {
  --lit-on-fast: #132e36;
  --lit-muted: rgb(19 46 54 / 0.7);
@@ -14883,7 +14699,6 @@ html[data-look="jordan"] .lit-surface {
 html[data-look="blush"] {
  --ink-rubric: 150 40 32;
 }
-
 
 html[data-look="blush"] .lit-surface {
  --lit-on-fast: #3d202b;
@@ -14895,7 +14710,6 @@ html[data-look="rose"] {
  --ink-rubric: 150 40 32;
 }
 
-
 html[data-look="rose"] .lit-surface {
  --lit-on-fast: #392327;
  --lit-muted: rgb(57 35 39 / 0.7);
@@ -14906,7 +14720,6 @@ html[data-look="lavender"] {
  --ink-rubric: 150 40 32;
 }
 
-
 html[data-look="lavender"] .lit-surface {
  --lit-on-fast: #2c233c;
  --lit-muted: rgb(44 35 60 / 0.7);
@@ -14916,7 +14729,6 @@ html[data-look="lavender"] .lit-surface {
 html[data-look="olive"] {
  --ink-rubric: 150 40 32;
 }
-
 
 html[data-look="olive"] .lit-surface {
  --lit-on-fast: #24281a;
@@ -14940,7 +14752,6 @@ html[data-look="stone"] {
  --ink-rubric: 150 40 32;
 }
 
-
 html[data-look="stone"] .lit-surface {
  --lit-on-fast: #25231f;
  --lit-muted: rgb(37 35 31 / 0.7);
@@ -14960,7 +14771,6 @@ html[data-look="damask"] .lit-surface {
 html[data-look="linen"] {
  --ink-rubric: 150 40 32;
 }
-
 
 html[data-look="linen"] .lit-surface {
  --lit-on-fast: #1f1b1a;
@@ -15148,7 +14958,7 @@ a.set-lab.set-link {
    now is the old Purify design ... the text ... in that card". The card they
    just scanned, front and back, lies in a soft light at the top of the screen
    (the real print files, public/eikon/), so the screen carries on from the
-   parcel; the gift is a ticket on Settings' raised panel (.set-panel) with a
+   parcel; the gift is a ticket on Settings' group (.ui-group) with a
    torn line; then the full button, and what Plus opens as Settings'
    own rows. components/gifts/OrderGiftClient.tsx.
 

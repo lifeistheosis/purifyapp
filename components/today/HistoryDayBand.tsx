@@ -29,7 +29,7 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
     <Link
       href={`/history/${event.slug}`}
       data-today-band="history"
-      className="press-card relative block min-h-[124px] w-full overflow-hidden rounded-[18px] bg-night-deep text-start"
+      className="ui-card p-0 press-card relative block min-h-[124px] w-full overflow-hidden text-start"
     >
       {picture ? (
         <>

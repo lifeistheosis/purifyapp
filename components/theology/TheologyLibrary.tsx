@@ -46,7 +46,7 @@ export type WayCounts = Record<(typeof WAYS)[number]["key"], number>;
 export function WaysRows({ counts }: { counts: WayCounts }) {
   return (
     // The 2.0 tour lights the four ways together: each holds ten more (lib/whatsNew/tour.ts).
-    <ul data-theology-ways="rows" data-tour="ways" className="theology-tray overflow-hidden rounded-[20px] px-1.5 py-1">
+    <ul data-theology-ways="rows" data-tour="ways" className="ui-group">
       {WAYS.map((w) => (
         <li key={w.key} className="theology-rule">
           <Link href={w.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
@@ -109,7 +109,7 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
  */
 export function CreedRow({ added = false }: { added?: boolean }) {
   return (
-    <ul data-theology-creed="" className="theology-tray overflow-hidden rounded-[20px] px-1.5 py-1">
+    <ul data-theology-creed="" className="ui-group">
       <li>
         <Link href="/theology/creed" className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
           <span className="min-w-0 flex-1">

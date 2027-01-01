@@ -55,7 +55,7 @@ describe("the book", () => {
 
   it("says its chapters are one whole, inside the card, whose held length is not theirs", () => {
     // The wrapper holds the chapters and nothing else, and is the card's child.
-    expect(src).toMatch(/style=\{BOOK_BG\}\s*>\s*\{\/\*[\s\S]*?\*\/\}\s*<div data-shown-whole="">\s*\{chapters\.map\(/);
+    expect(src).toMatch(/className="ui-group prayer-book [^"]*"\s*>\s*\{\/\*[\s\S]*?\*\/\}\s*<div data-shown-whole="">\s*\{chapters\.map\(/);
     // The card itself is what holds its length while a chapter folds: it is not the whole.
     expect(src).not.toMatch(/data-prayer-book=""[^>]*data-shown-whole/);
     expect(src).toContain("card.style.minHeight = `${card.offsetHeight}px`;");

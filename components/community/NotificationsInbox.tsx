@@ -358,7 +358,7 @@ export function NotificationsInbox({
   const hidden = whole ? 0 : readers.length - PREVIEW;
 
   const listOf = (rows: CommunityNotification[], className?: string, id?: string) => (
-    <ul id={id} className={cn("divide-y divide-paper/8 overflow-hidden rounded-2xl border border-paper/12 bg-paper/[0.02]", className)}>
+    <ul id={id} className={cn("ui-group divide-y divide-line", className)}>
       {rows.map((n) => {
         const isNew = fresh.has(n.id);
         // A notice about a prayer campaign opens the campaign's own pages.

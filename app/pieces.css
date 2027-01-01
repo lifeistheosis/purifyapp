@@ -232,6 +232,30 @@ html[data-look="nightsky"],
  .ui-group {
   overflow: hidden;
  }
+ /* A card or a group that lies in another, or in a sheet, is a step of `fill`: the same ground twice would not be seen. */
+ :is(.ui-card, .ui-group, .ui-sheet) .ui-card {
+  border-radius: 14px;
+  background: var(--fill);
+ }
+ :is(.ui-card, .ui-group) .ui-group {
+  border-radius: 14px;
+  background: var(--fill);
+ }
+ /* The line between two rows. It begins where the second one's words do, whatever leads them: its words are the part that
+    takes the room (`flex-1`), and the line starts where that part starts, at the row's top, and runs to the group's edge.
+    A row with no such part draws none of its own. */
+ .ui-group > * {
+  position: relative;
+ }
+ .ui-group > * + * > .flex-1::before,
+ .ui-group > * + * > :is(a, button, div, label) > .flex-1::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 100vw;
+  height: 1px;
+  background: var(--line);
+ }
  /* A row: what leads it, its words, what ends it. The hairline over it begins where its words begin, whatever leads it. */
  .ui-row {
   display: flex;

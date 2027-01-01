@@ -10,19 +10,8 @@ import { cropStyle, type Crop } from "@/lib/prayers/iconCrops";
 /**
  * Shared mobile design-language primitives for the Figma-style rework:
  * large soft rounded "doors" (SoftTile) and a gradient feature band
- * (FeatureBand). Grayscale scheme — tone variants are graded neutrals so
- * a grid of tiles reads as a calm set without colour. Used on the Today,
- * Prayers, Bible, and Calendar mobile surfaces so they share one look.
+ * (FeatureBand), on the one card of every page (.ui-card, app/pieces.css).
  */
-
-const TONES = {
-  a: "linear-gradient(155deg, #303034 0%, #1f1f22 100%)",
-  b: "linear-gradient(155deg, #28282c 0%, #18181b 100%)",
-  c: "linear-gradient(155deg, #343438 0%, #232326 100%)",
-  d: "linear-gradient(155deg, #2b2b30 0%, #1c1c1f 100%)",
-} as const;
-
-export type Tone = keyof typeof TONES;
 
 export function SoftTileGrid({
   children,
@@ -39,7 +28,6 @@ export function SoftTile({
   label,
   sub,
   icon,
-  tone = "a",
   external = false,
   wide = false,
   picture,
@@ -49,7 +37,6 @@ export function SoftTile({
   label: React.ReactNode;
   sub?: React.ReactNode;
   icon: React.ReactNode;
-  tone?: Tone;
   /** Render a plain anchor opening in a new context (native shell uses this
    *  to hand web-only destinations, like the shop, to the system browser). */
   external?: boolean;
@@ -78,7 +65,7 @@ export function SoftTile({
   const Tag = external ? "a" : Link;
   if (picture && !wide) {
     return (
-      <PictureTile href={href} label={label} sub={sub} picture={picture} tone={tone} external={external} priority={priority} />
+      <PictureTile href={href} label={label} sub={sub} picture={picture} external={external} priority={priority} />
     );
   }
   return (
@@ -86,15 +73,10 @@ export function SoftTile({
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={
-        "lm-card press-card group relative overflow-hidden rounded-[22px] p-4 ring-1 ring-inset ring-paper/10" +
+        "ui-card press-card group relative overflow-hidden" +
         (wide ? " col-span-2 flex items-center gap-3.5" : "")
       }
-      style={{ background: TONES[tone] }}
     >
-      <span
-        aria-hidden
-        className="tile-sheen pointer-events-none absolute -end-5 -bottom-6 h-24 w-24 rounded-full bg-paper/10 blur-xl"
-      />
       {picture && wide ? (
         // Whole, or not yet at all (build 85, note 52): its plate is its box meanwhile.
         <span aria-hidden className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-paper/[0.07]">
@@ -164,7 +146,6 @@ export function PictureTile({
   carry,
   lit = false,
   heading = "h2",
-  tone = "a",
   external = false,
   priority = false,
   tour,
@@ -188,7 +169,6 @@ export function PictureTile({
   lit?: boolean;
   /** h3 under a section's own heading (Prayers' Practices). */
   heading?: "h2" | "h3";
-  tone?: Tone;
   external?: boolean;
   /** On the first screen: its picture is asked for at once, not when scrolled to. */
   priority?: boolean;
@@ -206,11 +186,10 @@ export function PictureTile({
       data-lit={lit || undefined}
       data-tour={tour}
       className={cn(
-        "lm-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden rounded-[22px] pb-3 ps-3.5 pe-3 pt-3 ring-1 ring-inset ring-paper/10",
+        "ui-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden pb-3 ps-3.5 pe-3 pt-3",
         lit && "tile-lit",
         className,
       )}
-      style={{ background: TONES[tone] }}
     >
       {/* The picture in a frame of its own, cut to the tile's shape: what
           travels into the page the tile opens (lib/ui/routeMotion.ts, 1.9).
@@ -285,16 +264,8 @@ export function FeatureBand({
   return (
     <Link
       href={href}
-      className="lm-feature press-card group relative block overflow-hidden rounded-[28px] p-5"
-      style={{
-        background:
-          "radial-gradient(115% 90% at 88% 12%, rgba(255,255,255,0.16) 0%, transparent 55%), linear-gradient(150deg, #34343a 0%, #232327 60%, #1a1a1d 100%)",
-      }}
+      className="ui-card press-card group relative block overflow-hidden"
     >
-      <span
-        aria-hidden
-        className="tile-sheen pointer-events-none absolute -end-6 -top-8 h-32 w-32 rounded-full bg-paper/15 blur-2xl"
-      />
       <div className="relative flex items-start gap-4">
         {/* White and silver, the app's own ink: no gold or yellow in the UI
             (the owner, 2026-10-10). */}

@@ -167,7 +167,7 @@ export function KeptVerse({
 
   return (
     <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
-      <div className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}>
+      <div className={cn("ui-card p-0 relative overflow-hidden text-center", wide && "h-full min-h-[300px]")}>
         <div className={cn("relative", wide && "flex h-full min-h-[inherit] flex-col")}>
           {href ? (
             <Link href={href} className={cn("tap-press px-[22px] pb-1 pt-5", wide ? "flex flex-1 flex-col items-center justify-center px-8" : "block", coming && "[&>*]:invisible")}>

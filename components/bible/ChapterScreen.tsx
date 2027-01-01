@@ -406,7 +406,7 @@ export function ChapterScreen({
                     book is buggy"); folded by their own height, they pushed the chapter down 64px in one
                     frame at a phone's speed (Gate 20's motion walk, 2026-12-05). */}
                 {intro && introFacts ? (
-                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="" data-before-you-read="">
+                  <details className="ui-card p-0 page-open-after group/intro mb-6" data-fold-glide="" data-before-you-read="">
                     <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/intro:text-paper/90 [&::-webkit-details-marker]:hidden">
                       <T k="bible.beforeYouRead" />
                       <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/intro:rotate-180 motion-reduce:transition-none">
@@ -444,7 +444,7 @@ export function ChapterScreen({
                   </details>
                 ) : null}
                 {intro && !introFacts && (
-                  <details className="page-open-after mb-6 group rounded-md border border-paper/10 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors" data-before-you-read="">
+                  <details className="ui-card p-0 page-open-after mb-6 group transition-colors" data-before-you-read="">
                     <summary className="cursor-pointer list-none px-6 py-4 flex items-center justify-between">
                       <span className="font-sans text-caption font-semibold text-paper/55 group-open:text-paper/75 transition-colors">
                         <T k="bible.aboutThisBook" />

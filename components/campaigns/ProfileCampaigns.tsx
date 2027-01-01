@@ -21,7 +21,7 @@ export function ProfileCampaigns({ campaigns, onOpen }: { campaigns: readonly Pu
   const { t } = useTranslate();
   if (campaigns.length === 0) return null;
   return (
-    <div data-profile-campaigns="" role="group" aria-label={t("community.prayerCampaigns")} className="set-panel">
+    <div data-profile-campaigns="" role="group" aria-label={t("community.prayerCampaigns")} className="ui-group">
       {campaigns.map((c) => (
         <BoardRow key={c.id} campaign={c} onOpen={onOpen} />
       ))}

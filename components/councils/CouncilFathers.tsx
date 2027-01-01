@@ -71,7 +71,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
     </span>
   );
   const card =
-    "block rounded-[20px] bg-night-soft p-3.5 ring-1 ring-inset ring-paper/8 overflow-hidden";
+    "ui-card block p-3.5 overflow-hidden";
 
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">

@@ -22,7 +22,7 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
   return (
     <Link
       href={`/saints/${saint.slug}`}
-      className="group block rounded-xl border border-gold/30 bg-gradient-to-br from-gold/[0.08] via-night to-night p-6 md:p-8 hover:border-gold/55 transition-colors duration-200"
+      className="ui-card group block transition-colors duration-200"
     >
       <div className="flex flex-col sm:flex-row items-start gap-6 md:gap-8">
         <SaintIcon

@@ -192,8 +192,8 @@ function OrderCard({ order, now, rail, current }: { order: BuyerOrder; now: numb
     <li
       className={cn(
         "press-card relative flex items-center gap-3",
-        rail ? "rounded-2xl p-3" : "shop-raise rounded-[20px] p-3",
-        rail && current && "shop-raise ring-1 ring-paper/50",
+        rail ? "rounded-2xl p-3" : "ui-card p-3",
+        rail && current && "bg-fill",
       )}
     >
       <OrderPieces items={order.items} width={rail ? 44 : 50} height={rail ? 56 : 62} />

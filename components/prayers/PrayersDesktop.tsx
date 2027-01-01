@@ -19,7 +19,7 @@ import { RuleToday } from "@/components/prayers/RuleToday";
 import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 import { PrayerNote } from "@/components/prayers/PrayerBook";
 import { SearchDoor } from "@/components/search/SearchField";
-import { CARD, CARD_BG, PILL } from "@/components/ui/Graphite";
+import { CARD, PILL } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { T } from "@/components/i18n/T";
 import { cn } from "@/lib/cn";
@@ -104,7 +104,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
             <T k="prayers.heart.eyebrow" />
           </h2>
           <div className="mt-3 grid items-stretch gap-6 md:grid-cols-2">
-            <div className={cn(CARD, "h-full p-5 hover:translate-y-0 md:p-6")} style={CARD_BG}>
+            <div className={cn(CARD, "h-full")}>
               <p className="font-heading text-title-sm font-semibold leading-[1.4] text-paper">
                 <T k="prayers.heart.line1" />
                 <br />

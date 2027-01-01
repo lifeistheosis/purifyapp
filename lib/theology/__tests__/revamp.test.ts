@@ -276,7 +276,7 @@ describe("the new screens' addresses", () => {
 
 describe("the revamp's look", () => {
   it("marks what is in hand by an edge", () => {
-    for (const selector of [".path-lit", '.path-plate[data-state="current"]', '.path-node[data-state="next"]']) {
+    for (const selector of ['.path-plate[data-state="current"]', '.path-node[data-state="next"]']) {
       expect(rule(selector), selector).toMatch(/box-shadow: (inset )?0 0 0 [\d.]+px /);
       expect(css, selector).toContain(`html[data-reading-mode="parchment"] ${selector} {`);
     }
@@ -291,7 +291,7 @@ describe("the revamp's look", () => {
   });
 
   it("draws its surfaces from the ground and the ink, with a plain value first for an old WebView", () => {
-    for (const selector of [".path-lit", ".path-node", ".theology-entry", ".council-film::after"]) {
+    for (const selector of [".path-node", ".theology-entry", ".council-film::after"]) {
       const body = rule(selector);
       expect(body, selector).toContain("color-mix(in srgb, var(--color-");
       // The plain value comes first, the mix after it, which an old WebView skips.

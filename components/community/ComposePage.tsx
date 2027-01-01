@@ -584,7 +584,7 @@ export function ComposePage({
                   />
                 </div>
                 {gathered.length === 0 ? (
-                  <p className="mt-6 rounded-[14px] border border-paper/[0.08] bg-paper/[0.03] p-4 font-sans text-detail text-paper/65">
+                  <p className="ui-card mt-6 font-sans text-detail text-paper/65">
                     {t("community.emptyFlorilegium")}{" "}
                     <Link href="/florilegium" onClick={onClose} className="font-semibold text-paper hover:underline">
                       {t("community.openFlorilegium")}

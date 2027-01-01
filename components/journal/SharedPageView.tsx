@@ -9,7 +9,7 @@
 //
 // Drawn as the app draws a page since build 95 (note 6, part 3, his yes of
 // 2026-11-13 about 20:47 UTC): Scripture is a raised card, the house's own
-// (.theology-tray), its place at its head in the reading face; a quote stays
+// (.ui-card), its place at its head in the reading face; a quote stays
 // on the page, in italics, set in past the speech mark, never raised and never
 // boxed. A library quote is a plain quote here, so it is drawn as one: a
 // raised card would claim the library for words nobody checked. The cover
@@ -88,7 +88,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         });
         const many = b.to > b.from;
         return (
-          <figure key={i} data-shared-verse="" className="theology-tray rounded-[18px] px-4 pb-4 pt-1.5">
+          <figure key={i} data-shared-verse="" className="ui-group px-4 pb-4 pt-1.5">
             <figcaption>
               <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
                 <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
@@ -158,7 +158,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         );
       case "callout":
         return (
-          <div key={i} className="flex items-start gap-3 rounded-2xl bg-paper/[0.07] px-4 py-3">
+          <div key={i} className="ui-card flex items-start gap-3">
             <span className="mt-0.5 shrink-0 text-paper/85">{CALLOUT[b.icon]}</span>
             <p dir="auto" className={cn("min-w-0 whitespace-pre-line text-body leading-[1.65] text-paper", font)}>{b.text}</p>
           </div>

@@ -87,7 +87,7 @@ describe("one calm surface", () => {
     expect(page).toMatch(/role="radiogroup" aria-label=\{t\("journal\.kindLabel"\)\} data-journal-kinds="" className="set-track/);
     expect(page).toContain('<PageBlocks editor={editor} placeholder={t("journal.composer.placeholder")} onPage');
     const writing = page.slice(page.indexOf("function Writing("));
-    expect(writing).not.toMatch(/theology-tray|rounded-\[\d+px\] border|ring-2|focus:ring/);
+    expect(writing).not.toMatch(/ui-card|ui-group|rounded-\[\d+px\] border|ring-2|focus:ring/);
   });
 
   it("the cover is a band at the head of the page that scrolls with it, its credit one small line", () => {
@@ -107,7 +107,7 @@ describe("one calm surface", () => {
     expect(quote).toContain('{t("journal.page.fromLibrary")}');
     expect(quote).toContain('{t("journal.composer.open")}');
     expect(quote).toContain("href={block.href}");
-    expect(quote).not.toMatch(/<textarea|<input|theology-tray/);
+    expect(quote).not.toMatch(/<textarea|<input|ui-card|ui-group/);
     // A quote of one's own never wears the library's line.
     const own = code(blocks.slice(blocks.indexOf("function QuoteCard("), blocks.indexOf("// ── Plus's blocks")));
     expect(own).not.toContain("journal.page.fromLibrary");

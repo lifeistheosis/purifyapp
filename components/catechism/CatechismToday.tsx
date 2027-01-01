@@ -48,7 +48,7 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
       href="/catechism"
       data-look="card"
       className={cn(
-        "today-small press-card flex items-center gap-3 rounded-[22px] border border-paper/11 bg-paper/[0.035] px-[18px] py-4 hover:bg-paper/[0.06]",
+        "ui-card today-small press-card flex items-center gap-3 px-[18px] py-4",
         className,
       )}
     >

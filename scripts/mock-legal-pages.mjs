@@ -168,7 +168,7 @@ async function legal(address, doc, name, { bar = true, tap, cards = false } = {}
 
   if (cards) {
     await page.evaluate(() => {
-      const el = document.querySelector("[data-legal-text] .theology-tray:not([data-legal-contents])");
+      const el = document.querySelector("[data-legal-text] .ui-card:not([data-legal-contents])");
       if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120);
     });
     await still(page, `${name}-cards`);

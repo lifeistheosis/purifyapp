@@ -40,7 +40,7 @@ export function ProfileSettings() {
   ];
 
   return (
-    <section className="mt-10 rounded-lg border border-paper/12 bg-paper/[0.02] p-6 md:p-7">
+    <section className="ui-card mt-10">
       <p className="font-sans text-caption font-semibold text-paper/55 mb-5">
         {t("prayers.rope.settings")}
       </p>

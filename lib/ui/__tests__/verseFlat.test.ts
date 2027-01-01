@@ -122,8 +122,8 @@ describe("no glow over a verse, a saint's words or today's square", () => {
     for (const name of names) {
       // A light written in the class itself, or a name that says it is one.
       if (/radial|drop-shadow|text-shadow|(^|:)(blur|shadow)-|-lit$|-light$|-glow$/.test(name)) lit.push(name);
-      // lm-card is the ground of every card in the app, not a light over this one.
-      if (name === "lm-card") continue;
+      // ui-card is the ground of every card in the app, not a light over this one.
+      if (name === "ui-card") continue;
       const named = new RegExp(`\\.${escaped(name)}(?![\\w-])`);
       for (const [, selector, body] of CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         if (named.test(selector) && LIGHT.test(body)) lit.push(`${name} by ${selector.trim()}`);

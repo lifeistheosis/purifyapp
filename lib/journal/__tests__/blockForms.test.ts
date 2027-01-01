@@ -49,9 +49,9 @@ describe("what is brought in is raised, what is typed is the page, and none stan
   const figureOf = (src: string) => src.slice(src.indexOf("<figure"), src.indexOf(">", src.indexOf("className=", src.indexOf("<figure"))) + 200);
 
   it("Scripture and a Father's words stand on the house's tray; a quote of one's own on the page itself", () => {
-    expect(figureOf(verse)).toContain("theology-tray relative rounded-[18px]");
-    expect(figureOf(father)).toContain("theology-tray relative rounded-[18px]");
-    expect(own.slice(own.indexOf("<figure"), own.indexOf("<label"))).not.toMatch(/theology-tray|\bbg-|\bborder\b/);
+    expect(figureOf(verse)).toContain("ui-group relative");
+    expect(figureOf(father)).toContain("ui-group relative");
+    expect(own.slice(own.indexOf("<figure"), own.indexOf("<label"))).not.toMatch(/ui-card|ui-group|\bbg-|\bborder\b/);
   });
 
   it("no rule down a side of any of them", () => {

@@ -53,7 +53,7 @@ export function AnswerPanel({
   return (
     <div aria-live="polite" aria-atomic="true" className="mt-6 min-h-[1px]">
       {revealed && (
-        <div className="rise-in rounded-2xl border border-paper/12 bg-paper/[0.03] p-5">
+        <div className="ui-card rise-in">
           <p className="font-sans text-ui font-semibold text-paper">
             {correct
               ? t("catechism.correct")

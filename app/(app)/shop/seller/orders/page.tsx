@@ -71,7 +71,7 @@ export default async function SellerOrdersPage() {
               <li key={r.id}>
                 <Link
                   href={`/shop/seller/orders/${r.order.id}`}
-                  className="flex items-center justify-between gap-4 rounded-md border border-paper/10 bg-night px-4 py-3"
+                  className="ui-card flex items-center justify-between gap-4 px-4 py-3"
                 >
                   <span className="min-w-0 truncate font-sans text-detail text-paper">
                     {r.order.items.map((i) => i.title).join(", ")}

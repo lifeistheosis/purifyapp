@@ -19,7 +19,7 @@ export type SettingsItem = {
 
 export function SettingsList({ items }: { items: SettingsItem[] }) {
   return (
-    <ul className="rounded-2xl border border-paper/10 bg-paper/[0.03] overflow-hidden">
+    <ul className="ui-group">
       {items.map((it, i) => (
         <li
           key={it.label}

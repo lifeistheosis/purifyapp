@@ -305,7 +305,7 @@ export function OAuthConnectionsCard({
   }
 
   return (
-    <section className="rounded-lg border border-paper/12 bg-paper/[0.02] p-6">
+    <section className="ui-card">
       <h2 className="text-title-sm text-paper mb-1">
         {t("ui.connectedAccounts")}
       </h2>
@@ -314,7 +314,7 @@ export function OAuthConnectionsCard({
       </p>
       <ul className="flex flex-col gap-3 max-w-[480px]">
         {/* Google, live */}
-        <li className="flex items-center justify-between gap-4 rounded-md border border-paper/10 bg-paper/[0.02] px-4 py-3">
+        <li className="ui-card flex items-center justify-between gap-4 px-4 py-3">
           <div className="min-w-0">
             <p className="font-sans text-detail font-medium text-paper">
               {t("ui.google")}
@@ -362,7 +362,7 @@ export function OAuthConnectionsCard({
             native path that makes sign-in work cannot be used to link. Inside
             the app the row reports state and offers no action, which is honest.
             Unlinking Apple is not offered yet on either surface. */}
-        <li className="flex items-center justify-between gap-4 rounded-md border border-paper/10 bg-paper/[0.02] px-4 py-3">
+        <li className="ui-card flex items-center justify-between gap-4 px-4 py-3">
           <div className="min-w-0">
             <p className="font-sans text-detail font-medium text-paper">
               {t("ui.apple")}
@@ -386,7 +386,7 @@ export function OAuthConnectionsCard({
       {/* Always-on explainer when the user has no password set, so a
           newcomer understands the disabled state BEFORE clicking. */}
       {googleIdentity && !hasPassword ? (
-        <div className="mt-4 rounded-md border border-gold/30 bg-gold/[0.05] p-4">
+        <div className="ui-card mt-4">
           <p className="font-sans text-caption font-semibold text-gold/85 mb-1.5">
             {t("ui.whyCanTIUnlink")}
           </p>
@@ -408,7 +408,7 @@ export function OAuthConnectionsCard({
       ) : null}
 
       {error === "needs-password" ? (
-        <div className="mt-4 rounded-md border border-gold/45 bg-gold/[0.08] p-4">
+        <div className="ui-card mt-4">
           <p className="font-sans text-caption font-semibold text-gold/90 mb-1.5">
             {t("ui.oneStepBeforeYouCan")}
           </p>

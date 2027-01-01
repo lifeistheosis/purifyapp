@@ -45,7 +45,7 @@ export function ForgotForm() {
 
   if (sent) {
     return (
-      <div className="rounded-lg border border-gold/35 bg-gold/[0.06] p-5">
+      <div className="ui-card">
         <p className="font-sans text-caption font-semibold text-gold mb-2">
           {t("forgot.sentTitle")}
         </p>

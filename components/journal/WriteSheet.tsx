@@ -44,7 +44,7 @@ import type { PageEditor } from "./usePage";
 
 export type WriteSheetView = "menu" | "verse" | "quote" | "cover" | "highlight" | "more" | "notebook" | "tags";
 
-const TRAY = "theology-tray overflow-hidden rounded-[18px] px-1.5 py-1";
+const TRAY = "ui-group";
 const ROW = "theology-row tap-press flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-start";
 /** A field with no box: the words on the sheet's own ground, a hairline under them. */
 const FIELD = "block h-12 w-full border-b border-paper/15 bg-transparent font-sans text-body text-paper placeholder:text-paper/55 focus:outline-none";

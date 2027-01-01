@@ -100,7 +100,7 @@ describe("Plus's blocks in the editor (step 2)", () => {
     expect(check).toContain("aria-checked={item.done}");
     expect(check).toMatch(/grid h-11 w-11 shrink-0 place-items-center/);
     const callout = blocks.slice(blocks.indexOf("function CalloutBlock"), blocks.indexOf("function RemoveButton"));
-    expect(callout).toContain("rounded-2xl bg-paper/[0.07]");
+    expect(callout).toContain("ui-card relative");
     expect(callout).not.toMatch(/border-s-|border-l-|border-r-|border-e-/);
   });
 

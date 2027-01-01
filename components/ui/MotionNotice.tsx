@@ -12,7 +12,6 @@
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD_BG } from "@/components/ui/Graphite";
 import {
   motionPlatform,
   motionPreference,
@@ -74,8 +73,7 @@ export function MotionNotice() {
       // own screen is open (screen/PrayerScreen.tsx), where it lay over the words. Unanswered, it comes on the next page.
       // Steps away while one of the app's fields has the keyboard (app/globals.css).
       data-foot-bar
-      className="[body:has(:is([data-prayer-still],.prayer-screen[data-open]))_&]:hidden lm-card fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-2xl p-4 shadow-float ring-1 ring-inset ring-paper/12 md:bottom-6"
-      style={CARD_BG}
+      className="[body:has(:is([data-prayer-still],.prayer-screen[data-open]))_&]:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-[22px] bg-card p-5 shadow-float md:bottom-6"
     >
       <p className="font-sans text-detail leading-[1.5] text-paper/85">{t("motion.notice.body")}</p>
       <div className="mt-3 flex justify-end gap-2">

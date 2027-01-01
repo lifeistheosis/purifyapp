@@ -172,7 +172,7 @@ export function RemindersOn({
                 {clockTime(r.time, locale)}
               </time>
               <div
-                className="ob-on-card lm-card flex items-center gap-3.5 rounded-[18px] bg-gradient-to-b from-paper/[0.06] to-paper/[0.03] py-3 ps-3 pe-3.5 ring-1 ring-inset ring-paper/[0.085]"
+                className="ui-card ob-on-card flex items-center gap-3.5 py-3 ps-3 pe-3.5"
                 style={{ animationDelay: `${r.at}ms` }}
               >
                 <ArtPlate id={r.id} size="sm" />

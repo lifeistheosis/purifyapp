@@ -290,7 +290,7 @@ export function RememberCardView({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep px-5 pb-[18px] pt-[22px] text-center", className)}
+      className={cn("ui-card relative overflow-hidden px-5 pb-[18px] pt-[22px] text-center", className)}
     >
       <div className="relative">
         {/* On four dark looks the head's ink rises, to read over 4.5:1 on the

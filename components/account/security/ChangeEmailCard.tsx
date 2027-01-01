@@ -50,7 +50,7 @@ export function ChangeEmailCard({ currentEmail, pendingEmail = null }: { current
   }
 
   return (
-    <section className="rounded-lg border border-paper/12 bg-paper/[0.02] p-6">
+    <section className="ui-card">
       <h2 className="text-title-sm text-paper mb-1">
         {t("ui.changeEmail")}
       </h2>

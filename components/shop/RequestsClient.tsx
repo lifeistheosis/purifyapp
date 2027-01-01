@@ -9,7 +9,6 @@ import { MailGlyph } from "@/components/shop/shopGlyphs";
 import { ShopError, ShopLoading, ShopSignInPrompt } from "@/components/shop/ShopStates";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Plus } from "@/components/ui/icons/Plus";
-import { cn } from "@/lib/cn";
 import { deviceDateLocale } from "@/lib/i18n/deviceDates";
 import { saintShopHref } from "@/lib/shop/bySaint";
 import { BUDGET_BAND_LABELS } from "@/lib/shop/format";
@@ -106,7 +105,7 @@ export function RequestsClient() {
       </header>
       <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
         <div>
-          <Link href="/shop/request" className="shop-raise press-card mb-[18px] mt-4 flex min-h-11 items-center gap-3 rounded-[18px] px-3.5 py-3 lg:hidden">
+          <Link href="/shop/request" className="ui-card press-card mb-[18px] mt-4 flex min-h-11 items-center gap-3 px-3.5 py-3 lg:hidden">
             <span aria-hidden className="shop-well grid size-9 shrink-0 place-items-center rounded-full text-paper">
               <Plus size={18} />
             </span>
@@ -127,7 +126,7 @@ export function RequestsClient() {
           )}
         </div>
         {wide ? (
-          <aside className="shop-raise hidden rounded-[22px] p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
+          <aside className="ui-card hidden p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
             <h2 className="text-title-sm leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
             <p className="mt-1 font-sans text-detail leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
             <div className="mt-3.5">
@@ -156,7 +155,7 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
     .join(" · ");
 
   return (
-    <li className="shop-raise rounded-[20px]" data-request={r.status}>
+    <li className="ui-card p-0" data-request={r.status}>
       <div className="flex items-start gap-3.5 p-3.5">
         <RequestIcon src={saint?.icon ?? null} width={62} height={82} className="rounded-[10px]" />
         <div className="min-w-0 flex-1">

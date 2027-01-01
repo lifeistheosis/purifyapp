@@ -17,7 +17,7 @@
 import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD, CARD_BG } from "@/components/ui/Graphite";
+import { CARD } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
@@ -62,11 +62,11 @@ export function PrayNow({
     return variant === "desktop" ? (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
         {Array.from({ length: SLOTS }, (_, i) => (
-          <div key={i} className={cn(CARD, "min-h-[168px] opacity-50 hover:translate-y-0")} style={CARD_BG} />
+          <div key={i} className={cn(CARD, "min-h-[168px] opacity-50")} />
         ))}
       </div>
     ) : (
-      <div className={cn(CARD, "gap-4 p-5 hover:translate-y-0 md:p-5")} style={CARD_BG} aria-hidden>
+      <div className={cn(CARD, "gap-4")} aria-hidden>
         {Array.from({ length: hourOnly ? 1 : SLOTS }, (_, i) => (
           <Skeleton key={i} className="h-10 w-full" weight="faint" />
         ))}
@@ -120,7 +120,7 @@ export function PrayNow({
 
   if (variant === "mobile") {
     return (
-      <div className={cn(CARD, "p-0 hover:translate-y-0 md:p-0")} style={CARD_BG}>
+      <div className={cn(CARD, "p-0")}>
         <ul className="divide-y divide-paper/10">
           {cards.map((c) => (
             <li key={c.id}>
@@ -156,7 +156,7 @@ export function PrayNow({
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((c) => (
         <li key={c.id} className="flex">
-          <Link href={c.href} className={cn(CARD, "min-h-[168px] w-full p-6 md:p-6")} style={CARD_BG}>
+          <Link href={c.href} className={cn(CARD, "min-h-[168px] w-full")}>
             <div className="flex min-h-6 items-center justify-between gap-3">
               {c.resume ? chip : <span />}
               {c.minutes ? (

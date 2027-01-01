@@ -419,7 +419,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             className="mt-8"
           />
 
-          <section aria-label={t("shop.details")} className="mt-8 rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:p-6">
+          <section aria-label={t("shop.details")} className="ui-card mt-8">
             <h2 className="text-title-sm text-paper">
               {t("shop.details")}
             </h2>
@@ -437,7 +437,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
           {/* Shipping and returns */}
           {storeShippingMd || storeReturnMd ? (
-            <section aria-label={t("shop.shippingAndReturns")} className="mt-6 rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:p-6">
+            <section aria-label={t("shop.shippingAndReturns")} className="ui-card mt-6">
               <h2 className="text-title-sm text-paper">
                 {t("shop.shippingReturns")}
               </h2>
@@ -468,7 +468,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             <section aria-label={t("shop.aboutThisSaint")} className="mt-6">
               <Link
                 href={`/saints/${saint.slug}`}
-                className="press-card block rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:p-6"
+                className="ui-card press-card block"
               >
                 <p className="font-heading font-semibold text-title-sm text-paper">
                   {saint.name}
@@ -492,7 +492,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 const words = saintWordsFor(saint.slug);
                 if (!words) return null;
                 return (
-                  <div data-shop-saint-words="" className="mt-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5 md:p-6">
+                  <div data-shop-saint-words="" className="ui-card mt-3">
                     <p className="font-sans text-caption text-paper/55">{t("saints.inHisOwnWords")}</p>
                     <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-detail leading-[1.6] text-paper/85">
                       {words.text}

@@ -109,7 +109,7 @@ export function PrayerCornerSet({
     return (
       <section
         aria-labelledby="set-offer"
-        className={cn("grid gap-6 rounded-2xl border border-paper/10 bg-night-soft/50 p-4 tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6", className)}
+        className={cn("ui-card grid gap-6 tab:grid-cols-2 tab:items-center md:gap-x-10", className)}
       >
         {/* Three across; on a tablet the icon large and the other two beside it, as tall together as the words are. */}
         <ul className="grid grid-cols-3 gap-2 tab:gap-3">
@@ -177,7 +177,7 @@ export function PrayerCornerSet({
   return (
     <section
       aria-labelledby="set-compact"
-      className={cn("rounded-2xl border border-paper/10 bg-night-soft/50 p-4 md:p-5", className)}
+      className={cn("ui-card", className)}
     >
       <div>
         <h2 id="set-compact" className="text-title-sm text-paper">

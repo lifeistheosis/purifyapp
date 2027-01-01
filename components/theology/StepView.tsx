@@ -106,7 +106,7 @@ export function StepView({
                       href={read.href}
                       data-read-state={s}
                       onClick={() => noteOpened(read, step.id)}
-                      className={`${s === "next" ? "path-lit" : "theology-tray"} tap-press block rounded-[16px] px-3.5 py-3`}
+                      className={`ui-card ${s === "next" ? "path-lit " : ""}tap-press block px-3.5 py-3`}
                     >
                       <span className="flex items-start justify-between gap-3">
                         <span lang="en" dir="ltr" className="font-heading text-body font-semibold leading-tight text-paper">
@@ -172,7 +172,7 @@ export function StepView({
       </ol>
 
       {/* Up next, at the step's end: the next step, or after the ninth the whole library. */}
-      <div data-step-next="" className="theology-tray mt-8 flex items-center gap-3 rounded-[22px] p-3.5">
+      <div data-step-next="" className="ui-card mt-8 flex items-center gap-3 p-3.5">
         {next ? (
           <span aria-hidden className="w-[42px] shrink-0">
             <WholeIcon src={next.picture.src} className="aspect-[4/5] w-full rounded-[6px]" />

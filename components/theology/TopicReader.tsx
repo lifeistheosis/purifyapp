@@ -138,7 +138,7 @@ export function TopicReader({
           data-study-stats=""
           data-mock-allow="stripe"
           data-mock-why="the lines between the study's three figures"
-          className="theology-tray saint-head-in mt-5 flex items-stretch rounded-[16px]"
+          className="ui-group saint-head-in mt-5 flex items-stretch"
           style={{ "--i": 2 } as CSSProperties}
         >
           {minutes ? (
@@ -190,7 +190,7 @@ function ScripturePart({ body }: { body: TheologyBody }) {
       <PartLabel count={refs.length}>
         <T k="study.theology.scriptureCrossRefs" />
       </PartLabel>
-      <ul className="theology-tray mt-2 overflow-hidden rounded-[18px] py-1">
+      <ul className="ui-group mt-2 overflow-hidden py-1">
         {refs.map((s, i) => (
           <li key={i} className="theology-rule">
             <Link
@@ -235,7 +235,7 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
           <PartLabel count={studies.length}>
             <T k="study.doctrine" />
           </PartLabel>
-          <ul className="theology-tray mt-2 overflow-hidden rounded-[18px] py-1">
+          <ul className="ui-group mt-2 overflow-hidden py-1">
             {studies.map((slug) => {
               const minutes = getTopicMeta(slug)?.estimatedMinutes;
               return (

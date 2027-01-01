@@ -106,7 +106,7 @@ export function AmbassadorDashboard() {
   }
 
   if (load.state === "loading") {
-    return <div className="mx-auto max-w-[960px] px-5 pt-16 md:px-8" aria-busy="true"><div className="h-40 animate-pulse rounded-2xl bg-paper/[0.04] motion-reduce:animate-none" /></div>;
+    return <div className="mx-auto max-w-[960px] px-5 pt-16 md:px-8" aria-busy="true"><div className="ui-card p-0 h-40 animate-pulse motion-reduce:animate-none" /></div>;
   }
   if (load.state === "signed-out") {
     return (
@@ -187,7 +187,7 @@ export function AmbassadorDashboard() {
       </header>
 
       {amb.status === "paused" ? (
-        <p role="status" className="mt-6 rounded-xl border border-paper/12 bg-paper/[0.04] px-4 py-3 font-sans text-ui text-paper/75">
+        <p role="status" className="ui-card mt-6 font-sans text-ui text-paper/75">
           {t("ambassador.paused")}
         </p>
       ) : null}
@@ -195,13 +195,13 @@ export function AmbassadorDashboard() {
       {/* The link */}
       <section
         aria-labelledby="amb-link"
-        className="rise-in mt-8 rounded-2xl border border-paper/15 bg-night-soft/50 p-5 md:p-6"
+        className="ui-card rise-in mt-8"
         style={{ animationDelay: "80ms" }}
       >
         <h2 id="amb-link" className="text-ui text-paper">
           {t("ambassador.yourLink")}
         </h2>
-        <p className="mt-3 break-all rounded-lg bg-night/60 px-3 py-2.5 font-mono text-detail text-paper">{me.link}</p>
+        <p className="rounded-[14px] bg-fill mt-3 break-all px-3 py-2.5 font-mono text-detail text-paper">{me.link}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => void copyLink()} className={PRIMARY}>
             {copied ? t("ambassador.copied") : t("ambassador.copy")}
@@ -227,7 +227,7 @@ export function AmbassadorDashboard() {
       </dl>
 
       {/* Visits by day */}
-      <section aria-labelledby="amb-visits" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
+      <section aria-labelledby="amb-visits" className="ui-card mt-6">
         <h2 id="amb-visits" className="text-detail text-paper/70">
           {t("ambassador.chartLabel")}
         </h2>
@@ -244,7 +244,7 @@ export function AmbassadorDashboard() {
       </section>
 
       {/* Getting paid */}
-      <section aria-labelledby="amb-pay" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
+      <section aria-labelledby="amb-pay" className="ui-card mt-6">
         <h2 id="amb-pay" className="text-ui text-paper">
           {t("ambassador.payoutsTitle")}
         </h2>
@@ -277,7 +277,7 @@ export function AmbassadorDashboard() {
       </section>
 
       {/* Orders */}
-      <section aria-labelledby="amb-orders" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
+      <section aria-labelledby="amb-orders" className="ui-card mt-6">
         <h2 id="amb-orders" className="text-ui text-paper">
           {t("ambassador.recentTitle")}
         </h2>

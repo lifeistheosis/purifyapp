@@ -136,7 +136,7 @@ export function ListingForm({
           {t("shop.uploadYourOwnPhotos")}
         </p>
         {media.map((m, i) => (
-          <div key={i} className="grid gap-3 rounded-lg border border-paper/10 bg-night-soft/40 p-4 sm:grid-cols-[1fr_1fr_auto]">
+          <div key={i} className="ui-card grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <div className="space-y-1.5">
               <span className={labelCls}>
                 {t("shop.photos")} {i === 0 ? "(cover)" : ""}

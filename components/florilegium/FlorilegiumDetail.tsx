@@ -337,7 +337,7 @@ export function ItemCard({
           </div>
         </div>
       ) : item.note ? (
-        <div className="mb-3 mt-1.5 rounded-[14px] bg-paper/[0.05] px-3.5 py-3" data-gathered-note="">
+        <div className="ui-card mb-3 mt-1.5" data-gathered-note="">
           <p className="font-sans text-caption font-semibold text-paper/60">{t("bible.yourNote")}</p>
           <p dir="auto" className="mt-1 font-serif text-detail leading-[1.6] text-paper/85">
             {item.note}

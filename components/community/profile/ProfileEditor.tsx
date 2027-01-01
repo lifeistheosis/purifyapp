@@ -905,7 +905,7 @@ export function ProfileEditor() {
 
           {/* Every effect and moving banner shown as it moves: held still while
               the part is off screen, which is most of the time (build 103 note 1). */}
-          <section ref={holdStillAway} className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-5" aria-labelledby="pe-plus">
+          <section ref={holdStillAway} className="ui-card" aria-labelledby="pe-plus">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p id="pe-plus" role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
@@ -1170,7 +1170,7 @@ const FIELD =
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">
+    <section className="ui-card space-y-4">
       <p role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
         {title}
       </p>

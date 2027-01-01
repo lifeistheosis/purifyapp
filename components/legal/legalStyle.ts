@@ -43,7 +43,7 @@ export const LEGAL_A = "text-paper underline underline-offset-2 decoration-paper
 export const LEGAL_UL = "mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40";
 
 /** A raised surface inside a text: the two ways to keep your reading, side by side. */
-export const LEGAL_CARD = "theology-tray rounded-[18px] px-4 py-4";
+export const LEGAL_CARD = "ui-card";
 
 /** A raised surface's own name. */
 export const LEGAL_CARD_NAME = "mb-2 font-sans text-detail font-semibold text-paper";

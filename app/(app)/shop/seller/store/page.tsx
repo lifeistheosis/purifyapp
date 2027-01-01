@@ -24,7 +24,7 @@ export default async function SellerStorePage() {
     return (
       <div className="max-w-[720px] pb-16">
         <h1 className="text-heading text-paper">Store</h1>
-        <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
+        <div className="ui-card mt-6">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared
           </p>

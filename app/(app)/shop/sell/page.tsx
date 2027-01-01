@@ -46,7 +46,7 @@ export default function SellPage() {
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
         {WHO.map((w) => (
           // Written in English, not yet in the catalogs, and says so (build 90 note 4).
-          <div key={w.title} lang="en" dir="ltr" className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+          <div key={w.title} lang="en" dir="ltr" className="ui-card">
             <h2 className="text-title-sm text-paper">{w.title}</h2>
             <p className="mt-2 font-serif text-detail text-paper/65 leading-[1.6]">
               {w.body}
@@ -55,7 +55,7 @@ export default function SellPage() {
         ))}
       </section>
 
-      <section className="mt-8 rounded-lg border border-paper/10 bg-night-soft/60 p-6">
+      <section className="ui-card mt-8">
         <h2 className="text-caption text-paper/60">
           <T k="shop.howReviewWorks" />
         </h2>

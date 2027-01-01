@@ -187,7 +187,7 @@ function OrderPage({
             ) : null}
             <Link
               href="/shop/policies#returns"
-              className="shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-detail font-semibold leading-tight text-paper/90"
+              className="ui-card tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] px-1.5 text-center font-sans text-detail font-semibold leading-tight text-paper/90"
             >
               <ReturnsGlyph size={20} />
               {t("shop.returns")}
@@ -237,7 +237,7 @@ function OrderPage({
           ) : null}
 
           {reviewable.length ? (
-            <section aria-label={t("shop.reviewYourPurchase")} className="shop-raise mt-5 rounded-[18px] p-4">
+            <section aria-label={t("shop.reviewYourPurchase")} className="ui-card mt-5">
               <h2 className="text-title-sm text-paper">{t("shop.reviewYourPurchase")}</h2>
               <p className="mt-1 font-sans text-caption text-paper/55">{t("shop.shareAnHonestReviewTo")}</p>
               <ul className="mt-3 space-y-2.5">
@@ -289,7 +289,7 @@ function Tile({
       aria-controls={controls}
       onClick={onClick}
       className={cn(
-        "shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-detail font-semibold leading-tight",
+        "ui-card tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] px-1.5 text-center font-sans text-detail font-semibold leading-tight",
         pressed ? "text-paper ring-1 ring-paper/50" : "text-paper/90",
       )}
     >
@@ -306,7 +306,7 @@ function Parcel({ order }: { order: BuyerOrder }) {
   return (
     <section aria-label={t("shop.items")}>
       <p className="mb-2 px-1 font-sans text-detail font-semibold text-paper/60">{t("shop.items")}</p>
-      <ul className="shop-raise divide-y divide-paper/[0.09] overflow-hidden rounded-[18px]">
+      <ul className="ui-group divide-y divide-line">
         {orderLines(order).map((line, i) => {
           if (line.kind === "item") {
             const item = order.items[i];

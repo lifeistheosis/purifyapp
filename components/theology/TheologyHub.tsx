@@ -166,7 +166,7 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
           {t("study.theology.beginWhereChurchBegins")}
         </h2>
       ) : null}
-      <div className="theology-tray relative mt-4 overflow-hidden rounded-[20px]">
+      <div className="ui-group relative mt-4">
         <WholeIcon src={step.picture.src} eager className="theology-card-picture h-[188px] w-full" />
         <div className="relative -mt-3.5 px-4 pb-4">
           <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
@@ -209,7 +209,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
           {done ? t("study.theology.byFaith") : t("prayers.today.whereYouLeftOff")}
         </p>
       )}
-      <div className="theology-tray relative mt-2.5 overflow-hidden rounded-[20px] p-4">
+      <div className="ui-card relative mt-2.5 overflow-hidden">
         {/* The step's own icon, blurred and grey: the card's light. */}
         <span aria-hidden className="faith-tray-glow" style={{ backgroundImage: `url(${step.picture.src})` }} />
         <Link href={`/theology/path/${step.id}`} className="relative flex items-center gap-[15px]">
@@ -301,7 +301,7 @@ function FoldedPath({ steps, states, label }: { steps: PathStep[]; states: StepS
   const step = steps[current >= 0 ? current : 0];
   return (
     <details data-path-folded="" className="group mt-8">
-      <summary className="theology-tray press-card flex cursor-pointer list-none items-center gap-3 rounded-[18px] p-3 [&::-webkit-details-marker]:hidden">
+      <summary className="ui-card press-card flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
         <PathMedal src={step.picture.src} focus={step.picture.focus} size={44} inner={34} states={states} />
         <span className="min-w-0 flex-1">
           <span className="block font-heading text-ui font-semibold leading-tight text-paper">{t("study.theology.byFaith")}</span>

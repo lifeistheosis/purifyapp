@@ -128,7 +128,7 @@ export function CampaignBoard() {
           ) : board.campaigns.length === 0 ? (
             <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.newlyAskedNone")}</p>
           ) : (
-            <div className="set-panel" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
+            <div className="ui-group" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
               {shown.map((c) => (
                 <BoardRow key={c.id} campaign={c} />
               ))}
@@ -142,7 +142,7 @@ export function CampaignBoard() {
         <PrayedByMany kind={chosen} />
 
         {/* The reader's own, and the rules, as rows of a panel of their own. */}
-        <div className="set-panel mt-9">
+        <div className="ui-group mt-9">
           <Link href="/campaigns/mine" className={DOOR_ROW}>
             <WayPlate>
               <Lampada size={18} />

@@ -38,7 +38,7 @@ export function OnThisDayHistory({
           <Link
             key={e.slug}
             href={`/history/${e.slug}`}
-            className="tap-press block rounded-lg border border-paper/12 bg-night-soft/50 px-5 py-4 motion-safe:transition-colors motion-safe:duration-200 hover:border-paper/25 hover:bg-night-soft/80 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+            className="ui-card tap-press block px-5 py-4 motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
           >
             <p className="font-sans text-caption font-semibold text-paper/60">
               {e.displayDate}

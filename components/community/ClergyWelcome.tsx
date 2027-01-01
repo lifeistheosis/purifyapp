@@ -84,7 +84,7 @@ export function ClergyWelcome({
     >
       <div className="pb-2" data-clergy-welcome>
         <p className="font-sans text-ui text-paper/75">{t("clergy.welcome.lead")}</p>
-        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-paper/12 bg-paper/[0.04] p-4">
+        <div className="ui-card mt-4 flex items-center gap-4">
           <CommunityAvatar name={name} url={photo} size={56} />
           <div className="min-w-0">
             <p className="flex items-center gap-2 font-sans text-body font-semibold leading-6 text-paper">

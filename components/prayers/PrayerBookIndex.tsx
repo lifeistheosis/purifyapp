@@ -24,7 +24,7 @@
 import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD, CARD_BG } from "@/components/ui/Graphite";
+import { CARD } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { RULE_CATEGORY_ORDER, rulesByCategory, type RuleCategory, type RuleMeta } from "@/lib/prayers/rules";
@@ -60,7 +60,7 @@ export function PrayerBookIndex({ variant }: { variant: "desktop" | "mobile" }) 
   }).filter((g) => g.ready.length > 0 || g.planned.length > 0);
 
   return (
-    <div className={cn(CARD, "hover:translate-y-0", desktop ? "p-7 md:p-10" : "p-5 md:p-5")} style={CARD_BG}>
+    <div className={cn(CARD, "", desktop ? "p-7 md:p-10" : "p-5 md:p-5")}>
       {groups.map(({ category, ready, planned }, i) => {
         // Two columns from lg: the last row's rules take no rule under them.
         // Below lg it is one column and only the last rule goes without.

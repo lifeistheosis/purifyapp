@@ -131,7 +131,7 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
                   <Link
                     href={`/plans/${plan.id}`}
                     data-plan-tile={plan.id}
-                    className="tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] bg-night-soft p-3 ring-1 ring-inset ring-paper/10"
+                    className="ui-card tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-3"
                   >
                     {/* The picture fills the tile above its words and melts into the
                         tile's ground just before them, so the words always stand on
@@ -189,7 +189,7 @@ function ContinueCard({
   const read = progress ? Object.keys(progress.done).length : 0;
   const total = plan.days.length;
   return (
-    <section aria-labelledby="plans-continue" data-plans-continue="" className="rounded-[22px] bg-night-soft p-5 ring-1 ring-inset ring-paper/10">
+    <section aria-labelledby="plans-continue" data-plans-continue="" className="ui-card">
       <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: next + 1, total })}</p>
       <h2 id="plans-continue" className="mt-1 text-title-sm leading-snug text-paper">
         <Link href={`/plans/${plan.id}`} className="hit-44 hover:underline">
@@ -241,7 +241,7 @@ function SeasonCard({
   // In a language the device can write (lib/i18n/deviceDates.ts), at noon UTC as the season gives it.
   const date = begins ? new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(begins) : null;
   return (
-    <section aria-labelledby="plans-season" data-plans-season="" data-tour="plans" className={cn("overflow-hidden rounded-[22px] bg-night-soft ring-1 ring-inset ring-paper/10", !first && "mt-4")}>
+    <section aria-labelledby="plans-season" data-plans-season="" data-tour="plans" className={cn("ui-card p-0 overflow-hidden", !first && "mt-4")}>
       <Link href={`/plans/${plan.id}`} className="tap-press block">
         {/* The picture in a frame of its own: what travels into the head of the plan's page (1.9; data-carry). */}
         <span aria-hidden data-carry={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity} className="block h-36 overflow-hidden">

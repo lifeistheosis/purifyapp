@@ -81,7 +81,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
     // The id is where Settings' "Delete account" row lands
     // (/account/data#danger); scroll-mt clears the bar fixed to a phone's top.
     <section id="danger" className="mt-12 scroll-mt-24">
-      <details className="group rounded-md border border-paper/12 bg-paper/[0.02] open:bg-paper/[0.04] transition-colors">
+      <details className="ui-card p-0 group transition-colors">
         <summary className="cursor-pointer list-none px-5 py-3.5 flex items-center justify-between">
           <span className="flex items-baseline gap-3">
             <span className="font-sans text-caption font-semibold text-paper/55">
@@ -152,7 +152,6 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
             <Row
               title={t("account.deleteAccount")}
               body={t("ui.dangerDeleteAccountBody")}
-              destructive
             >
               {!confirmDelete ? (
                 <button
@@ -205,19 +204,15 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
 function Row({
   title,
   body,
-  destructive,
   children,
 }: {
   title: string;
   body: string;
-  destructive?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div
-      className={`flex flex-col md:flex-row md:items-start justify-between gap-4 rounded-md p-4 ${
-        destructive ? "border border-crimson/25 bg-crimson/[0.06]" : ""
-      }`}
+      className="ui-card flex flex-col justify-between gap-4 md:flex-row md:items-start"
     >
       <div className="min-w-0">
         <p className="font-sans text-ui font-semibold text-paper leading-tight">

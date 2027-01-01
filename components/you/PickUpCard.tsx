@@ -190,7 +190,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
   const label = t("prayers.today.whereYouLeftOff");
   return (
     <section aria-label={label} data-you-pickup="" className={className}>
-      <div className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]">
+      <div className="ui-card p-0 you-pickup relative overflow-hidden">
         <Link
           href={first.href}
           data-pickup={first.key.split(":")[0]}
@@ -255,7 +255,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
         href={first.href}
         data-pickup={first.key.split(":")[0]}
         data-pickup-first=""
-        className="you-pickup you-flat lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
+        className="ui-card you-pickup tap-press relative flex items-center gap-5 overflow-hidden pe-5"
       >
         <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
         <span className="min-w-0 flex-1">
@@ -279,7 +279,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
               key={r.key}
               href={r.href}
               data-pickup={r.key.split(":")[0]}
-              className="you-flat lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
+              className="ui-card tap-press flex items-center gap-3.5 overflow-hidden p-3 pe-4 motion-safe:transition-colors"
             >
               <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
               <span className="min-w-0 flex-1">

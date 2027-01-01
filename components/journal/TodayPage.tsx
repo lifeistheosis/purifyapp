@@ -87,7 +87,7 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
   const line = [date, day.headline?.name, fasting ? t(`calendar.fast.${day.fast.ruleId}.label`) : null].filter(Boolean).join(" · ");
 
   return (
-    <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="dark-island page-open-after relative mt-7 overflow-hidden rounded-[22px] border border-paper/12 bg-night-deep px-5 pb-3 pt-5">
+    <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="ui-card dark-island page-open-after relative mt-7 overflow-hidden px-5 pb-3 pt-5">
       <p id="journal-today" role="heading" aria-level={2} className="font-heading text-heading font-semibold leading-[1.1] text-paper">
         {weekday}
       </p>

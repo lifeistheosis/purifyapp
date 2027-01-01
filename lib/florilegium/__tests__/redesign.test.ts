@@ -375,7 +375,7 @@ describe("the sheet that picks a gathering", () => {
 describe("the card a reader without Plus meets", () => {
   it("is drawn on the house's tray, and says what is theirs stays theirs", () => {
     const out = render(createElement(PlusGate, { titleKey: "plus.florilegium.title", blurbKey: "plus.florilegium.body", modalFeature: "florilegium" }));
-    expect(out).toContain("theology-tray");
+    expect(out).toContain("ui-group");
     expect(out).toContain(">Your collections are part of Purify Plus</h2>");
     expect(out).toContain(html(EN["study.everythingYouHaveAlreadyGathered"]));
     expect(out.match(/<button/g)).toHaveLength(1);

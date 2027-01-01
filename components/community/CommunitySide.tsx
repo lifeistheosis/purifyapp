@@ -57,7 +57,7 @@ export function PlusProfileNudge({ profile }: { profile: MyProfile }) {
   const { t } = useTranslate();
   const upgrade = useUpgradeModal();
   return (
-    <div className="rounded-2xl border border-paper/15 bg-paper/[0.04] p-4">
+    <div className="ui-card">
       <p role="heading" aria-level={2} className="font-heading font-semibold text-title-sm leading-snug text-paper">
         {t("profile.plusNudgeTitle")}
       </p>

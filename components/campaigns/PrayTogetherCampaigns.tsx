@@ -110,7 +110,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         </div>
       ) : null}
       {rest.length > 0 ? (
-        <div className="set-panel mt-3" data-campaigns-carried="">
+        <div className="ui-group mt-3" data-campaigns-carried="">
           {rest.map((c) => (
             <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} banner={c.banner} title={c.title} line={`${t("community.wallInMyPrayers")} · ${until(c)}`} />
           ))}
@@ -122,7 +122,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
           <h3 id="campaigns-circles" className="mt-5 text-detail text-paper/80">
             {t("campaigns.inYourCircles")}
           </h3>
-          <div className="set-panel mt-2" role="group" aria-labelledby="campaigns-circles" data-campaigns-circles="">
+          <div className="ui-group mt-2" role="group" aria-labelledby="campaigns-circles" data-campaigns-circles="">
             {circled.map((c) => (
               <BoardRow key={c.id} campaign={c} />
             ))}
@@ -157,7 +157,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         ) : (
           // The rows stand in the panel themselves, as Your rule's do: the
           // carved line and the rounded ends are the panel's own children's.
-          <div className="set-panel" role="group" aria-labelledby="campaigns-asked">
+          <div className="ui-group" role="group" aria-labelledby="campaigns-asked">
             {asked.slice(0, SHOWN).map((c) => (
               <BoardRow key={c.id} campaign={c} />
             ))}

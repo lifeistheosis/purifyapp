@@ -29,7 +29,7 @@ export function FirstLiturgyCard() {
       <h2 id="start-liturgy-title" className="text-title-sm leading-tight text-paper">
         {t("start.liturgy.title")}
       </h2>
-      <div className="mt-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">
+      <div className="ui-card mt-3">
         <p className="font-sans text-body leading-[1.6] text-paper/75">{t("start.liturgy.card.lead")}</p>
         {begun ? <p className="mt-3 font-sans text-detail font-semibold text-paper/70">{where.join(" · ")}</p> : null}
         <Link

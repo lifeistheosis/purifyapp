@@ -27,7 +27,7 @@ export function RecentStudies({ studies }: { studies: RecentStudy[] }) {
       <h3 id="theology-recent" className="text-body leading-tight text-paper">
         {t("study.theology.recentlyAdded")}
       </h3>
-      <ul className="theology-tray mt-2.5 overflow-hidden rounded-[20px] px-1.5 py-1">
+      <ul className="ui-group mt-2.5">
         {studies.map((s) => (
           <li key={s.slug} className="theology-rule">
             <Link href={`/theology/${s.slug}`} className="theology-row flex min-h-[56px] items-center gap-3 rounded-[14px] px-2 py-2 theology-row-leaves">

@@ -106,7 +106,7 @@ export function PrayedByMany({ kind = null }: { kind?: CampaignKind | null }) {
         ) : list.length === 0 ? (
           <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.many.none")}</p>
         ) : (
-          <div className="set-panel" role="group" aria-labelledby="board-many">
+          <div className="ui-group" role="group" aria-labelledby="board-many">
             {list.map((c) => (
               <BoardRow key={c.id} campaign={c} />
             ))}

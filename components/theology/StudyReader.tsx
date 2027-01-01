@@ -187,7 +187,7 @@ export function StudyReader({
         />
 
         {/* Up next: the next part, or after the last what the path brings next. */}
-        <div data-reader-next="" className="theology-tray mt-10 flex items-center gap-3 rounded-[22px] px-3.5 py-[13px]">
+        <div data-reader-next="" className="ui-card mt-10 flex items-center gap-3 px-3.5 py-[13px]">
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-caption font-semibold text-paper/55">
               {nextHeading !== null ? `${t("walk.upNext")} · ${part + 1}` : t("walk.upNext")}

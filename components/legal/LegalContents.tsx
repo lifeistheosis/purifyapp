@@ -155,7 +155,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
   return (
     // The reader's own language for the list's name, whatever language the text around it is in. In the
     // apps it stays on a tablet too, where a wide page of the website has the rail (native-md-block).
-    <div ref={anchor} data-legal-contents="fold" lang={locale} dir={textDir(locale)} className="theology-tray mt-7 overflow-hidden rounded-[18px] px-1.5 py-1 native-md-block">
+    <div ref={anchor} data-legal-contents="fold" lang={locale} dir={textDir(locale)} className="ui-group mt-7 native-md-block">
       <button
         type="button"
         aria-expanded={open}

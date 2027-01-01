@@ -87,7 +87,7 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
           ) : mine.length === 0 ? (
             <p className="px-1 font-sans text-detail leading-relaxed text-paper/70">{t("community.compose.noCampaigns")}</p>
           ) : (
-            <div className="set-panel" role="group" aria-label={t("campaigns.mine.title")}>
+            <div className="ui-group" role="group" aria-label={t("campaigns.mine.title")}>
               {mine.map((c) => {
                 const icon = getPrayerIcon(campaignPicture(c.for_whom, c.banner));
                 return (

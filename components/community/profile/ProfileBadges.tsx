@@ -304,7 +304,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
       </ul>
       <div
         aria-live="polite"
-        className="mt-2.5 flex items-center gap-3 rounded-2xl border border-paper/15 bg-paper/[0.06] px-3.5 py-3"
+        className="ui-card mt-2.5 flex items-center gap-3 px-3.5 py-3"
       >
         <Medal id={shown.id} size={40} lit={!notYet(shown.id)} className={notYet(shown.id) ? "opacity-40" : undefined} />
         <span className="grid min-w-0 flex-1">

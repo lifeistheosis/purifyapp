@@ -70,7 +70,7 @@ export function MessagesClient() {
         <h1 className="text-title leading-[1.12] text-paper">{t("shop.messages")}</h1>
       </header>
 
-      <Link href="/shop/support" className="shop-raise press-card mt-4 flex items-center gap-3 rounded-[18px] px-3.5 py-3">
+      <Link href="/shop/support" className="ui-card press-card mt-4 flex items-center gap-3 px-3.5 py-3">
         <EikonSeal size={36} />
         <span className="min-w-0 flex-1">
           <span className="block font-sans text-ui font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
@@ -116,7 +116,7 @@ export function InboxList({
       : d.toLocaleDateString(deviceDateLocale(), { month: "short", day: "numeric" });
   };
   return (
-    <ul className={cn(compact ? "space-y-1" : "shop-raise divide-y divide-paper/[0.09] overflow-hidden rounded-[18px]", className)}>
+    <ul className={cn(compact ? "space-y-1" : "ui-group divide-y divide-line", className)}>
       {view.rows.map((row) => {
         const order = row.orderId ? view.orders.get(row.orderId) ?? null : null;
         const current = row.href === currentHref;
@@ -128,7 +128,7 @@ export function InboxList({
               className={cn(
                 "press-card relative flex items-start gap-3",
                 compact ? "rounded-[14px] p-3" : "px-3.5 py-3.5",
-                compact && current && "shop-raise ring-1 ring-paper/50",
+                compact && current && "bg-fill",
               )}
             >
               {row.unread ? (

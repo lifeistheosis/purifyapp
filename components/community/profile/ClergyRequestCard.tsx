@@ -77,7 +77,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
   const ready = jurisdiction.trim().length >= 2 && evidence.trim().length >= 10;
 
   return (
-    <section ref={card} id={CLERGY_REQUEST_ID} className="space-y-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5" aria-labelledby="pe-clergy">
+    <section ref={card} id={CLERGY_REQUEST_ID} className="ui-card space-y-3" aria-labelledby="pe-clergy">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 shrink-0">
           <ClergySeal mark={clergy.status === "verified" ? (clergy.rank ?? "clergy") : "priest"} size={22} />
@@ -94,7 +94,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
                 : t("clergy.body")}
           </p>
           {clergy.status === "declined" ? (
-            <p className="mt-2 rounded-lg border border-paper/12 bg-black/20 px-3 py-2 font-sans text-caption text-paper/70">
+            <p className="ui-card mt-2 font-sans text-caption text-paper/70">
               {clergy.note ? t("clergy.declinedWithNote", { note: clergy.note }) : t("clergy.declined")}
             </p>
           ) : null}

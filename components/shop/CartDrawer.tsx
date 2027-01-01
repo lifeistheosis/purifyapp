@@ -190,7 +190,7 @@ export function CartDrawer() {
                   return (
                     <li
                       key={lineKey(item)}
-                      className="flex gap-3 rounded-xl border border-paper/10 bg-night-soft/60 p-3"
+                      className="ui-card flex gap-3 p-3"
                     >
                       {/* Its picture stays (no data-carry): the drawer starts sliding away on the tap, before
                           the page is pictured, and a picture lifted from it would leave from where the slide

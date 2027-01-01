@@ -104,7 +104,7 @@ export function ShopSupportClient() {
 
       <form
         onSubmit={start}
-        className="mt-8 rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:p-6"
+        className="ui-card mt-8"
       >
         <label className="block">
           <span className="font-sans text-detail font-medium text-paper/80">

@@ -50,7 +50,7 @@ function RowInside({ it }: { it: YouRow }) {
 
 export function YouRows({ items }: { items: readonly YouRow[] }) {
   return (
-    <ul className="overflow-hidden rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]">
+    <ul className="ui-group">
       {items.map((it, i) => (
         <li key={it.href ?? it.label} className="relative">
           {/* The hairline between rows begins where the words do. */}

@@ -31,7 +31,7 @@ export function OrderPin({ order }: { order: BuyerOrder }) {
   return (
     <Link
       href={`/shop/orders/detail?id=${order.id}`}
-      className="shop-raise press-card mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5"
+      className="ui-card press-card mt-3 flex items-center gap-3 px-3 py-2.5"
     >
       <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="38px" className="rounded-lg" style={{ width: 38, height: 48 }} />
       <span className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
   return (
     <section aria-label={t("shop.yourOrder")}>
       <p className="mb-2 font-sans text-detail font-semibold text-paper/60">{t("shop.yourOrder")}</p>
-      <div className="shop-raise rounded-[20px] p-4">
+      <div className="ui-card">
         <div className="flex items-start gap-3">
           <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="56px" className="rounded-[11px]" style={{ width: 56, height: 70 }} />
           <div className="min-w-0 flex-1">

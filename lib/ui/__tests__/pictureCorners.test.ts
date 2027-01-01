@@ -107,7 +107,7 @@ describe("Today's readings band", () => {
   const band = rail.slice(start, rail.indexOf("</section>", start));
 
   it("fades its page of the manuscript into the band's own ground, with nothing laid over it", () => {
-    expect(band).toContain('className="relative overflow-hidden rounded-[18px] bg-night-deep"');
+    expect(band).toContain('className="ui-card p-0 relative overflow-hidden"');
     expect(band).toContain('className="today-readings-picture pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"');
     expect(band.match(/<img\b/g)?.length).toBe(1);
     // No shade over the page any more, in either direction.
@@ -172,7 +172,7 @@ describe("the speaker's portrait on a band", () => {
     expect(portrait).toContain('<span className="today-face-foot absolute inset-0">');
     expect(portrait.match(/<img\b/g)?.length).toBe(1);
     expect(`${portrait}\n${speaker}`).not.toMatch(/bg-gradient-to-|\bfrom-night-deep\/|\bto-night-deep\//);
-    expect(speaker).toContain('className="today-band relative isolate rounded-[18px] bg-night-deep text-start"');
+    expect(speaker).toContain('className="ui-card p-0 today-band relative isolate text-start"');
   });
 
   it("cuts the band at its edge without making it a box that scrolls (gate 2.1-4, Back on Today)", () => {

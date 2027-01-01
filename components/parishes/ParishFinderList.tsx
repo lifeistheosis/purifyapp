@@ -78,7 +78,7 @@ export function ParishFinderList() {
         <Link
           href="/start/first-liturgy"
           data-parish-guide=""
-          className="theology-tray tap-press mt-7 flex max-w-[64ch] items-center gap-3 rounded-[20px] px-4 py-3.5"
+          className="ui-card tap-press mt-7 flex max-w-[64ch] items-center gap-3 px-4 py-3.5"
         >
           <span className="min-w-0 flex-1">
             <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">

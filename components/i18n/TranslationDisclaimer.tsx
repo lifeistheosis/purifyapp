@@ -16,7 +16,7 @@ export function TranslationDisclaimer() {
   if (locale === "en" || coming) return null;
   return (
     <aside
-      className="mb-8 rounded-md border border-paper/12 bg-paper/[0.04] px-4 py-3"
+      className="ui-card mb-8"
       role="note"
     >
       <p className="font-sans text-caption font-semibold text-gold/85 mb-1">

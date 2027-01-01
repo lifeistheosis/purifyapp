@@ -5,7 +5,7 @@
  * Plus page's preview of it.
  *
  * The raised tray, its rows and their plates are the house's, first drawn
- * for Theology (app/globals.css, `.theology-tray`, `.theology-row`,
+ * for Theology (app/globals.css, `.ui-card`, `.theology-row`,
  * `.theology-plate`, `.theology-rule`) and worn by the four pages the owner
  * passed on 2026-11-10 (components/theology/wayStyle.ts). They are the
  * ground and the ink and their mixes, so they hold in every palette.
@@ -18,7 +18,7 @@ export const FLOR_TITLE = "florilegium-title";
 export const FLOR_H2 = "text-title-sm leading-tight text-paper";
 
 /** One raised tray of rows. */
-export const FLOR_TRAY = "theology-tray overflow-hidden rounded-[20px] px-1.5 py-1";
+export const FLOR_TRAY = "ui-group";
 
 /** A row of a tray: a place to go, or one thing to do. */
 export const FLOR_ROW = "theology-row flex min-h-[60px] w-full items-center gap-3 rounded-[14px] px-2 py-2 text-start";

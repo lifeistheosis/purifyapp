@@ -134,7 +134,7 @@ export default async function HeresyProfilePage({
         lineLang="en"
       >
         {/* Its record at a glance, as a council's facts are set. */}
-        <dl data-heresy-facts="" className="theology-tray mt-6 grid grid-cols-1 divide-y divide-paper/8 rounded-[16px] font-sans">
+        <dl data-heresy-facts="" className="ui-group mt-6 grid grid-cols-1 divide-y divide-line font-sans">
           {facts.map((f) => (
             <div key={f.key} className="min-w-0 px-3.5 py-2.5">
               <dt className="text-detail font-semibold text-paper/55">

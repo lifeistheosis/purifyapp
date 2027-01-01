@@ -83,11 +83,6 @@ const FOLD_MS = 240;
 const FOLD_HOLD_MS = FOLD_MS + 80;
 
 
-const BOOK_BG = {
-  background:
-    "radial-gradient(115% 70% at 88% 4%, rgba(255,255,255,0.06) 0%, transparent 55%), linear-gradient(170deg, #26262b 0%, #1b1b1e 45%, #161619 100%)",
-};
-
 /** The one akathist the book carries (lib/prayers/akathists.ts), named under the row. */
 const AKATHIST_KEY = "prayers.akathist.theotokos.title";
 
@@ -197,8 +192,7 @@ export function PrayerBookContents({
     <div
       ref={book}
       data-prayer-book=""
-      className="prayer-book lm-card relative overflow-hidden rounded-[28px] py-1.5 ring-1 ring-inset ring-paper/10"
-      style={BOOK_BG}
+      className="ui-group prayer-book relative py-1.5"
     >
       {/* The book's chapters, as one thing: the page goes until their end is
           in sight when one opens. Inside the card, whose held length is not

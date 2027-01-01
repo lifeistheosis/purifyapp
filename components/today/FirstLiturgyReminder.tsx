@@ -158,7 +158,7 @@ export function FirstLiturgyLook({
     <section
       aria-labelledby="first-liturgy-reminder"
       data-look="card"
-      className={cn("today-small rounded-[22px] border border-paper/11 bg-paper/[0.035] px-[18px] py-4", className)}
+      className={cn("ui-card today-small px-[18px] py-4", className)}
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -299,7 +299,7 @@ export function AfterLook({
       data-look="card"
       data-liturgy-after={card.kind}
       {...finish}
-      className={cn("today-small rounded-[22px] border border-paper/11 bg-paper/[0.035] px-[18px] py-4", went && "relative overflow-hidden", className)}
+      className={cn("ui-card today-small px-[18px] py-4", went && "relative overflow-hidden", className)}
     >
       {pool}
       <div key="card" className={cn("flex items-start gap-3", went && "relative")}>

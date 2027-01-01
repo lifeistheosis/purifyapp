@@ -223,12 +223,12 @@ describe("the journal's page in the approved look", () => {
   });
 
   it("today's page stands on the night, as the one thing that leads", () => {
-    expect(today).toMatch(/className="dark-island [^"]*rounded-\[22px\] border border-paper\/12 bg-night-deep/);
+    expect(today).toMatch(/className="ui-card dark-island /);
   });
 
   it("an empty journal's question is a row to tap, in the house's tray, with the pen", () => {
     const empty = client.slice(client.indexOf('data-journal-empty=""'), client.indexOf("<JournalFeed"));
-    expect(empty).toMatch(/<div className="theology-tray /);
+    expect(empty).toMatch(/<div className="ui-group /);
     expect(empty).toMatch(/className="theology-row tap-press flex min-h-\[64px\] w-full/);
     expect(empty).toContain("<Pen size={18} />");
   });

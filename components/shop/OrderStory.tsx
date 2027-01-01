@@ -52,7 +52,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
   if (off) {
     // Refunded or cancelled: off the road, so one line says so instead of a ladder.
     return (
-      <section aria-label={t("shop.orderProgress")} data-story className="shop-raise rounded-[22px] px-4 py-[18px]">
+      <section aria-label={t("shop.orderProgress")} data-story className="ui-card">
         <p className="flex items-center gap-3.5">
           <span aria-hidden className="shop-mark" data-state="done" />
           <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{t(STATUS_KEY[off])}</span>
@@ -133,7 +133,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
   }
 
   return (
-    <section aria-label={t("shop.orderProgress")} data-story className="shop-raise rounded-[22px] px-4 py-[18px]">
+    <section aria-label={t("shop.orderProgress")} data-story className="ui-card">
       <ol>
         {steps.map((s, i) => (
           <li

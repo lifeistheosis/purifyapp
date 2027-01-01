@@ -15,7 +15,7 @@ export function campaignHref(id: string): string {
 }
 
 /**
- * One campaign as a row of a lit panel (.set-panel), drawn as Your rule's
+ * One campaign as a row of a lit panel (.ui-group), drawn as Your rule's
  * rows are (components/prayers/mine/WayRow.tsx): the picture of its kind at
  * the start, its title and one line under it, the arrow at the end. A link,
  * where a way row is a button, because it opens the campaign's own page.

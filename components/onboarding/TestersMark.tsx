@@ -75,7 +75,7 @@ export function TestersMark() {
     <div
       ref={mark}
       role="status"
-      className="testers-mark lm-card fixed start-3 z-[95] flex max-w-[calc(100vw-1.5rem)] items-center rounded-pill bg-night-soft shadow-float ring-1 ring-inset ring-paper/25"
+      className="testers-mark fixed start-3 z-[95] flex max-w-[calc(100vw-1.5rem)] items-center rounded-pill bg-card shadow-float"
     >
       <Link
         href="/settings#testers"

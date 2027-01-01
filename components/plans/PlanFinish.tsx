@@ -48,7 +48,7 @@ export function PlanFinish({
     <section aria-labelledby="plan-finish" data-plan-finish="" className="mt-8">
       <FinishMoment
         headingId="plan-finish"
-        className="rounded-[22px] bg-night-soft px-5 py-8 ring-1 ring-inset ring-paper/10"
+        className="ui-card"
         title={t("plans.finish.title", { day: day + 1 })}
         line={streak > 0 ? tn("plans.streak", streak) : null}
       />

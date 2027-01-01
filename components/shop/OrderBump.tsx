@@ -47,7 +47,7 @@ export function OrderBump({
   return (
     <section
       aria-label={heading}
-      className={cn("flex items-center gap-3 rounded-xl border border-paper/12 bg-paper/[0.03] p-3", className)}
+      className={cn("ui-card flex items-center gap-3 p-3", className)}
     >
       <Link href={productHref(product, native)} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper/[0.05]">
         {image ? (

@@ -125,7 +125,7 @@ describe("the day, under the Ladder", () => {
 
   it("draws where the reader left off as one flat card: the newest large with its way in, the two after it small", () => {
     const card = code(CARD);
-    expect(card).toContain('className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]"');
+    expect(card).toContain('className="ui-card p-0 you-pickup relative overflow-hidden"');
     expect(card).toContain("const [first, ...rest] = rows;");
     expect(card).toContain("data-pickup-first");
     expect(card).toContain('<Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />');
@@ -138,7 +138,7 @@ describe("the day, under the Ladder", () => {
   it("sets the kept verse on one flat ground, Learn by heart and Share one bar at its foot", () => {
     const verse = code(VERSE);
     // As tall as what stands beside it on a computer, with the corners of its neighbours there (his note 31).
-    expect(verse).toContain('className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}');
+    expect(verse).toContain('className={cn("ui-card p-0 relative overflow-hidden text-center", wide && "h-full min-h-[300px]")}');
     expect(verse).toContain('className="inline-flex text-paper"');
     expect(verse).toMatch(/<div className="you-verse-foot [^"]*flex [^"]*">\s*<button type="button" data-you-learn=""[\s\S]*?<span aria-hidden className="my-3 w-px shrink-0 bg-paper\/10" \/>\s*<button type="button" data-you-share=""/);
     // No more loose pills.
@@ -159,13 +159,13 @@ describe("the day, under the Ladder", () => {
     expect(shelf).toContain('t("saved.emptyLine")');
   });
 
-  it("keeps the rows quiet: a name, one line, the chevron, on the page's own ground, with no icon tile", () => {
+  it("keeps the rows quiet: a name, one line, the chevron, in one group, with no icon tile", () => {
     // Round 3 of the fifteen screens: fresh eyes, of this list, "puts an icon tile on every row".
     // Until then each row was led by a glyph on the plate Settings is made of.
     const rows = code(ROWS);
     expect(rows).not.toMatch(/\bPlate\b|\bicon\b/);
     expect(code(PAGE)).not.toMatch(/\bicon:|SettingsGlyph|<Glyph\b/);
-    expect(rows).toContain("rounded-[18px] bg-paper/[0.03] ring-1 ring-inset ring-paper/[0.08]");
+    expect(rows).toContain('<ul className="ui-group">');
   });
 
   it("shows a new reader nothing empty: no invitation, and no card under it (round 3; 2.1)", () => {
@@ -200,8 +200,8 @@ describe("black, white and grey, on every palette", () => {
   it("puts no glow on the rope, where the reader left off, or the kept verse, on any palette", () => {
     const css = read(CSS);
     // His rule "No spotlight, no glow": one ground and a hairline.
-    expect(css).toContain(".you-pickup {\n background: var(--color-night-soft);\n box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);");
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-flat\.lm-card \{\s*background: var\(--card\) !important;/);
+    // Both are the one card (.ui-card, app/pieces.css): one ground, and no edge.
+    expect(css).not.toMatch(/\.you-pickup \{[^}]*(background|box-shadow)/);
     expect(css).not.toMatch(/\.you-lit|\.you-go|\.you-progress-lit|\.rope-knot-lit|\.rope-count-lit/);
     for (const file of [CARD, VERSE, "components/streak/PrayerRope.tsx", "components/today/StreakRow.tsx"]) {
       expect(code(file), file).not.toMatch(/-lit\b|verse-light|radial-gradient|shadow-\[/);

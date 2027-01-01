@@ -139,7 +139,7 @@ export function PayoutsClient() {
 
   if (!view.configured) {
     return (
-      <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
+      <div className="ui-card mt-6">
         <p className="font-sans text-ui font-semibold text-paper">
           {t("shop.payoutsUnconfiguredTitle")}
         </p>
@@ -166,8 +166,8 @@ export function PayoutsClient() {
       <div
         className={
           ready
-            ? "rounded-lg border border-paper/12 bg-night-soft/60 p-5"
-            : "rounded-lg border border-paper/30 bg-paper/[0.06] p-5"
+            ? "ui-card"
+            : "ui-card"
         }
       >
         <p className="font-sans text-ui font-semibold text-paper">
@@ -192,7 +192,7 @@ export function PayoutsClient() {
       </div>
 
       <dl className="grid grid-cols-2 gap-4">
-        <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+        <div className="ui-card">
           <dt className="font-sans text-caption font-semibold text-paper/55">
             {t("shop.payoutsCanTakePayment")}
           </dt>
@@ -200,7 +200,7 @@ export function PayoutsClient() {
             {view.chargesEnabled ? t("shop.payoutsYes") : t("shop.payoutsNotYet")}
           </dd>
         </div>
-        <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+        <div className="ui-card">
           <dt className="font-sans text-caption font-semibold text-paper/55">
             {t("shop.payoutsToYourBank")}
           </dt>
@@ -211,7 +211,7 @@ export function PayoutsClient() {
       </dl>
 
       {commissionLabel ? (
-        <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+        <div className="ui-card">
           <p className="font-sans text-caption font-semibold text-paper/55">
             {t("shop.payoutsYourCommission")}
           </p>

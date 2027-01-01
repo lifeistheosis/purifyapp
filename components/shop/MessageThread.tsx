@@ -186,7 +186,7 @@ export function MessageThread({
                     onTouchEnd={(e) => handleTouchEnd(m, e)}
                     className={cn(
                       "relative select-none rounded-[20px] px-3.5 pb-[9px] pt-[11px]",
-                      mine ? "shop-bubble-me rounded-br-md text-paper" : "shop-raise rounded-bl-md text-paper/95",
+                      mine ? "shop-bubble-me rounded-br-md text-paper" : "bg-card rounded-bl-md text-paper/95",
                     )}
                   >
                     <p className="select-text whitespace-pre-wrap font-sans text-ui leading-[1.45]">{m.body}</p>
@@ -238,7 +238,7 @@ export function MessageThread({
       </ol>
 
       {closed ? (
-        <p className="shop-raise mt-6 rounded-[18px] p-4 font-sans text-detail text-paper/60">{t("shop.thisConversationIsClosed")}</p>
+        <p className="ui-card mt-6 font-sans text-detail text-paper/60">{t("shop.thisConversationIsClosed")}</p>
       ) : (
         <Composer
           placeholder={t("shop.writeToPlaceholder", { name: counterpartyName })}

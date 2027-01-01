@@ -421,7 +421,7 @@ export function DiscordModes() {
           </div>
           {favorite ? (
             quote ? (
-              <figure className="rounded-lg bg-paper/[0.04] p-4">
+              <figure className="ui-card">
                 <p className="font-sans text-caption font-semibold text-paper/55">
                   {t("settings.discordTodaysLine")}
                 </p>

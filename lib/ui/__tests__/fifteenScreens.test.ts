@@ -83,8 +83,8 @@ describe("Today: the day leads once, with the screen's one white button", () => 
   });
 
   it("draws the verse on the page, without a box, and the fast as a row in one tray", () => {
-    expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|lm-card|bg-night-deep)\b/);
-    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="theology-tray /);
+    expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|ui-card|bg-night-deep)\b/);
+    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="ui-card /);
   });
 });
 
@@ -185,7 +185,7 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
     expect(hub.match(/text-caption font-semibold text-paper\/55">\s*\{t\("readingsFlow\.of"/g) ?? []).toHaveLength(2);
     expect(read("components/search/SearchRows.tsx")).toContain('id === current ? "text-paper" : "text-paper/75"');
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.theology-tray|\.lm-card)[^{]*\.text-paper\\\//);
+    expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.ui-card|\.ui-group)[^{]*\.text-paper\\\//);
   });
 
   // Found by the export walk (section 50, Updates 33): the profile kept a grid

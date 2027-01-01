@@ -60,7 +60,7 @@ export function SetFinish({
   return (
     <section
       aria-labelledby={compact ? "set-finish-drawer" : "set-finish"}
-      className={cn("rounded-xl border border-paper/12 bg-paper/[0.03]", compact ? "p-3" : "p-3.5", className)}
+      className={cn("ui-card p-0", compact ? "p-3" : "p-3.5", className)}
     >
       <h2
         id={compact ? "set-finish-drawer" : "set-finish"}

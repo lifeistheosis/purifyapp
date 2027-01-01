@@ -176,7 +176,7 @@ export function CampaignPictures({
       <Sheet open={open !== null} onClose={() => setOpenId(null)} title={t("campaigns.pictures")} desktop openFull>
         {open ? (
           <div className="pb-1 pt-1">
-            <div className="overflow-hidden rounded-[14px] bg-paper/[0.06]">
+            <div className="ui-card p-0 overflow-hidden">
               <ArrivingImage key={open.id} src={open.url} alt={open.alt ?? t("campaigns.pictureAlt")} decoding="async" className="mx-auto block max-h-[48svh] w-auto max-w-full object-contain" />
             </div>
             {open.alt ? <p className="mt-3 break-words font-serif text-body leading-[1.6] text-paper/90">{open.alt}</p> : null}
@@ -340,7 +340,7 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
           }}
         />
         {preview ? (
-          <div className="overflow-hidden rounded-[14px] bg-paper/[0.06]">
+          <div className="ui-card p-0 overflow-hidden">
             <ArrivingImage src={preview} alt="" decoding="async" className="mx-auto block max-h-[36svh] w-auto max-w-full object-contain" />
           </div>
         ) : null}

@@ -136,17 +136,17 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
     const bone = row && "lg:min-h-[235px]";
     return (
       <div aria-hidden data-church-bones="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4")}>
-        <div className={cn("min-h-[124px] rounded-[18px] bg-night-deep px-4 py-3.5", bone)}>
+        <div className={cn("ui-card min-h-[124px] px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-20" weight="faint" />
           <Skeleton className="mt-2.5 h-5 w-1/2" />
           <Skeleton className="mt-2.5 h-3 w-2/5" weight="faint" />
         </div>
-        <div className={cn("min-h-[112px] rounded-[18px] border border-paper/8 bg-night-deep px-4 py-3.5", bone)}>
+        <div className={cn("ui-card min-h-[112px] px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-16" weight="faint" />
           <Skeleton className="mt-2.5 h-5 w-2/5" />
           <Skeleton className="mt-3 h-7 w-4/5" rounded="rounded-pill" weight="faint" />
         </div>
-        <div className={cn("min-h-[104px] rounded-[18px] bg-night-deep px-4 py-3.5", bone)}>
+        <div className={cn("ui-card min-h-[104px] px-4 py-3.5", bone)}>
           <Skeleton className="h-3 w-24" weight="faint" />
           <Skeleton className="mt-2.5 h-4 w-3/5" />
           <Skeleton className="mt-2 h-4 w-2/5" />
@@ -266,14 +266,14 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         {history ? <HistoryDayBand event={history} /> : null}
 
         {showFast && !path ? (
-          <Link href="/fasting" data-today-band="fast" className="theology-tray tap-press flex items-center gap-3 rounded-[20px] px-4 py-3.5">
+          <Link href="/fasting" data-today-band="fast" className="ui-card tap-press flex items-center gap-3 px-4 py-3.5">
             <span className="min-w-0 flex-1">{fastBody}</span>
             <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
           </Link>
         ) : path ? (
           // Two ways on from one band, each its own link: the fast, and the
           // path at its foot under a hairline.
-          <div data-today-band="fast" className="theology-tray overflow-hidden rounded-[20px]">
+          <div data-today-band="fast" className="ui-group">
             {showFast ? (
               <Link href="/fasting" className="flex items-center gap-3 px-4 pb-3 pt-3.5 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
                 <span className="min-w-0 flex-1">{fastBody}</span>
@@ -292,7 +292,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
           </div>
         ) : null}
 
-        <section data-today-band="readings" aria-labelledby="today-readings" className="relative overflow-hidden rounded-[18px] bg-night-deep">
+        <section data-today-band="readings" aria-labelledby="today-readings" className="ui-card p-0 relative overflow-hidden">
           {/* The shade along the start is the band's own ground: the page is
               faded into it by a mask (.today-readings-picture in globals.css),
               not darkened by a layer laid over it. The band clips each layer
@@ -579,7 +579,7 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) 
       </span>
     </>
   );
-  const look = "relative block min-h-[124px] w-full overflow-hidden rounded-[18px] bg-night-deep text-start";
+  const look = "ui-group relative block min-h-[124px] w-full text-start";
   if (saint.href) {
     return (
       <Link href={saint.href} data-today-band="saint" className={cn("press-card", look)}>

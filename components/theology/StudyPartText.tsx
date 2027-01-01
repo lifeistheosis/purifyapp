@@ -91,7 +91,7 @@ export function StudyCouncils({ councils }: { councils: NonNullable<TheologyBody
       </h3>
       <ul className="mt-3 space-y-3">
         {councils.map((c, i) => (
-          <li key={i} className="theology-tray rounded-[18px] px-5 py-5">
+          <li key={i} className="ui-card">
             <p lang="en" dir="ltr" className="font-sans text-caption text-paper/55">
               {c.name} · {c.year}
             </p>

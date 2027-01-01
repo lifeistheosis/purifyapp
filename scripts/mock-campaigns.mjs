@@ -769,7 +769,7 @@ await shot("09-start-living", "starting a campaign, for the living", "/campaigns
     await page.fill("#campaign-name-field", "Maria");
     await page.fill("#campaign-words-field", "She goes into hospital on Thursday. Please remember her this week.");
     // What for: an illness, which brings its own prayer to the row under it.
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "An illness" }).click();
     await settle(page, 700);
     await page.evaluate(() => document.activeElement?.blur());
@@ -806,7 +806,7 @@ await shot("10-start-reposed", "starting a campaign, for the reposed", "/campaig
 await shot("11-how-long", "starting one: how long", "/campaigns/new", "[role=dialog]:not([data-campaign-new])", {
   prepare: async (page) => {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
-    await page.locator("[data-campaign-new] .set-panel button").nth(1).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(1).click();
     await page.waitForSelector("[role=radiogroup]", { timeout: 8000 });
     // The sheet comes up on a spring: tap once it rests, and tap its own last line (a tap sent while it
     // was still arriving met the sheet's head for thirty seconds, with four browsers at work at once).
@@ -1033,7 +1033,7 @@ await shot("27-circle-choice", "starting one: who can see it, with a circle chos
   circles: true,
   prepare: async (page) => {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
-    const row = page.locator("[data-campaign-new] .set-panel button", { hasText: "Who can see it" });
+    const row = page.locator("[data-campaign-new] .ui-group button", { hasText: "Who can see it" });
     await row.waitFor({ timeout: 15000 });
     await row.click();
     await page.locator("[data-campaign-audience] [role=radio]", { hasText: PARISH.name }).click();
@@ -1049,10 +1049,10 @@ await shot("27-circle-choice", "starting one: who can see it, with a circle chos
 await shot("30-the-prayer", "starting one: the prayer, with the kind's own ticked", "/campaigns/new", "[role=dialog]:not([data-campaign-new])", {
   prepare: async (page) => {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "An illness" }).click();
     await settle(page, 700);
-    await page.locator("[data-campaign-new] .set-panel button").nth(2).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(2).click();
     await page.waitForSelector("[role=radiogroup]", { timeout: 8000 });
     await settle(page, 700);
     await page.setViewportSize({ width: 390, height: 980 });
@@ -1098,7 +1098,7 @@ await shot("33-comment-safety", "a comment whose words may mean danger: what its
 await shot("34-place", "starting one: a place, a country chosen and a town typed", "/campaigns/new", "[role=dialog]:has([data-campaign-place])", {
   prepare: async (page) => {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
-    await page.locator("[data-campaign-new] .set-panel button", { hasText: "Place" }).click();
+    await page.locator("[data-campaign-new] .ui-group button", { hasText: "Place" }).click();
     await page.waitForSelector("[data-campaign-place] [role=combobox]", { timeout: 8000 });
     await settle(page, 500);
     await choosePlace(page, "gree", "Greece");
@@ -1115,10 +1115,10 @@ await shot("40-start-place", "starting one: the Place row with a town and a coun
     await page.fill("#campaign-title-field", "For Peter's exams");
     await page.fill("#campaign-name-field", "Peter");
     await page.fill("#campaign-words-field", "His finals begin on Monday.");
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "An exam or studies" }).click();
     await settle(page, 700);
-    await page.locator("[data-campaign-new] .set-panel button", { hasText: "Place" }).click();
+    await page.locator("[data-campaign-new] .ui-group button", { hasText: "Place" }).click();
     await page.waitForSelector("[data-campaign-place] [role=combobox]", { timeout: 8000 });
     await settle(page, 500);
     await choosePlace(page, "gree", "Greece");
@@ -1364,10 +1364,10 @@ if (WALK) {
     await page.fill("#campaign-name-field", "Elias");
     await page.fill("#campaign-words-field", "He travels home on Friday.");
     // The prayer's row, before a kind is chosen: the name alone.
-    const prayerRow = page.locator("[data-campaign-new] .set-panel button").nth(2);
+    const prayerRow = page.locator("[data-campaign-new] .ui-group button").nth(2);
     expectThat((await prayerRow.innerText()).includes("The prayer") && (await prayerRow.innerText()).includes("The name alone"), `the prayer's row reads "${(await prayerRow.innerText()).replace(/\n/g, " / ")}" before a kind is chosen`);
     // What for: a journey, which brings its own prayer, Psalm 120. It is sent as the kind set it.
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "A journey" }).click();
     await settle(page, 700);
     expectThat((await prayerRow.innerText()).includes("Psalm 120"), `a journey did not bring Psalm 120: the row reads "${(await prayerRow.innerText()).replace(/\n/g, " / ")}"`);
@@ -1405,7 +1405,7 @@ if (WALK) {
 
   await walk("starting one: each kind brings its own prayer, and a prayer the creator chose stays through a change of kind", "/campaigns/new", async (page) => {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
-    const rows = page.locator("[data-campaign-new] .set-panel button");
+    const rows = page.locator("[data-campaign-new] .ui-group button");
     const row = async () => (await rows.nth(2).innerText()).replace(/\n/g, " / ");
     const choose = async (kind) => {
       await rows.nth(0).click();
@@ -1623,7 +1623,7 @@ if (WALK) {
   const fillStart = async (page, who = "Someone else") => {
     await page.fill("#campaign-title-field", "For Peter's exams");
     await page.fill("#campaign-name-field", "Peter");
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "Studies" }).click();
     await settle(page, 700);
     await page.locator("[role=radio]", { hasText: who }).click();
@@ -1631,7 +1631,7 @@ if (WALK) {
     await boxes.nth(0).click();
     await boxes.nth(1).click();
   };
-  const placeRow = (page) => page.locator("[data-campaign-new] .set-panel button", { hasText: "Place" });
+  const placeRow = (page) => page.locator("[data-campaign-new] .ui-group button", { hasText: "Place" });
   const openPlace = async (page) => {
     await placeRow(page).click();
     await page.waitForSelector("[data-campaign-place] [role=combobox]", { timeout: 8000 });
@@ -1857,7 +1857,7 @@ if (WALK) {
   await walk("changing its words: not offered once a moderator has read it, and one read in the meantime keeps its words and says why", `/campaigns/detail?id=${NICHOLAS}`, async (page) => {
     await page.waitForSelector("#campaign-title", { timeout: 15000 });
     await page.evaluate(() => window.dispatchEvent(new Event("purify:campaign-menu-open")));
-    await page.waitForSelector("[role=dialog] .set-panel", { timeout: 8000 });
+    await page.waitForSelector("[role=dialog] .ui-group", { timeout: 8000 });
     expectThat((await page.locator("[role=dialog] button", { hasText: "Change the words" }).count()) === 0, "a campaign a moderator has read offers to change its words");
     await page.keyboard.press("Escape");
     // One that waited when the page opened, and was read before Save was pressed.
@@ -1886,7 +1886,7 @@ if (WALK) {
     expectThat((await page.locator("#campaign-title").innerText()).includes("For Elias on his journey"), "the page shows words that were not kept");
     expectThat(!(await page.locator("[data-campaign-standing]").innerText().catch(() => "")).includes("Waiting for a moderator"), "the page still says it waits for a moderator");
     await page.evaluate(() => window.dispatchEvent(new Event("purify:campaign-menu-open")));
-    await page.waitForSelector("[role=dialog] .set-panel", { timeout: 8000 });
+    await page.waitForSelector("[role=dialog] .ui-group", { timeout: 8000 });
     expectThat((await page.locator("[role=dialog] button", { hasText: "Change the words" }).count()) === 0, "its words are still offered to change after a moderator has read it");
   }, { mine: [NICHOLAS, HELD], late: true });
 
@@ -1949,7 +1949,7 @@ if (WALK) {
     expectThat((await page.inputValue("#campaign-title-field")) === "For Irene's recovery" && (await page.inputValue("#campaign-name-field")) === "Irene", "the title and the name did not come over");
     expectThat((await page.inputValue("#campaign-words-field")).startsWith("She is home and mending."), "the words did not come over");
     // The first panel is the rows; the second holds the lines of who it is for.
-    const rows = plain(await page.locator("[data-campaign-new] .set-panel").first().innerText());
+    const rows = plain(await page.locator("[data-campaign-new] .ui-group").first().innerText());
     for (const part of ["An illness", "A week", "The Trisagion Prayers", "Sibiu, Romania"]) expectThat(rows.includes(part), `the rows do not say "${part}": ${rows.replace(/\n/g, " / ")}`);
     // What is given again: who it is for, and the two ticks. Create is dim until they are.
     const create = page.locator("[data-campaign-new] .compose-foot button");
@@ -2081,13 +2081,13 @@ if (WALK) {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
     await page.fill("#campaign-title-field", "For Thomas after his fall");
     await page.fill("#campaign-name-field", "Thomas");
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "An illness" }).click();
     await settle(page, 700);
     // Everyone in Community until a circle is chosen, and said so at the foot.
     const foot = page.locator("[data-campaign-audience-line]");
     expectThat((await foot.getAttribute("data-campaign-audience-line")) === "everyone" && (await foot.innerText()).includes("Everyone in Community can read this"), "the foot does not say everyone can read it");
-    const row = page.locator("[data-campaign-new] .set-panel button", { hasText: "Who can see it" });
+    const row = page.locator("[data-campaign-new] .ui-group button", { hasText: "Who can see it" });
     expectThat((await row.innerText()).includes("Everyone in Community"), "the row does not start at everyone");
     await row.click();
     const lines = page.locator("[data-campaign-audience] [role=radio]");
@@ -2115,11 +2115,11 @@ if (WALK) {
     await page.waitForSelector("#campaign-title-field", { timeout: 15000 });
     await settle(page, 900);
     expectThat(calls.some((c) => c.path === "/api/campaigns/circles"), "the reader's circles were not asked for");
-    expectThat((await page.locator("[data-campaign-new] .set-panel button", { hasText: "Who can see it" }).count()) === 0, "a reader in no circle is offered the choice");
+    expectThat((await page.locator("[data-campaign-new] .ui-group button", { hasText: "Who can see it" }).count()) === 0, "a reader in no circle is offered the choice");
     expectThat((await page.locator("[data-campaign-audience-line]").getAttribute("data-campaign-audience-line")) === "everyone", "the foot does not say everyone");
     await page.fill("#campaign-title-field", "For Elias on his journey");
     await page.fill("#campaign-name-field", "Elias");
-    await page.locator("[data-campaign-new] .set-panel button").nth(0).click();
+    await page.locator("[data-campaign-new] .ui-group button").nth(0).click();
     await page.locator("[role=radio]", { hasText: "A journey" }).click();
     await settle(page, 700);
     await page.locator("[role=radio]", { hasText: "Someone else" }).click();

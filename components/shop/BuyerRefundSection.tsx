@@ -109,7 +109,7 @@ export function BuyerRefundSection({
   // A live or settled request: report it honestly.
   if (latest && latest.status !== "cancelled") {
     return (
-      <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+      <div className="ui-card">
         <p className="font-sans text-ui font-semibold text-paper">
           {REFUND_STATUS_LABELS[latest.status]}
         </p>
@@ -124,7 +124,7 @@ export function BuyerRefundSection({
           {" · "}{t("shop.reason")} {REFUND_REASON_LABELS[latest.reason]}
         </p>
         {latest.resolution_note ? (
-          <p className="mt-2 rounded-md bg-night/60 p-3 font-serif text-body text-paper/80 leading-[1.6]">
+          <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-paper/80 leading-[1.6]">
             {t("shop.sellerSNote")}{latest.resolution_note}&rdquo;
           </p>
         ) : null}
@@ -151,7 +151,7 @@ export function BuyerRefundSection({
   if (!open && hideIntro) return null;
 
   return (
-    <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
+    <div className="ui-card">
       {!open ? (
         <>
           <p className="font-sans text-ui font-semibold text-paper">

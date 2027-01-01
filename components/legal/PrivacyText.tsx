@@ -86,7 +86,7 @@ function PrivacyEn() {
  is presented plainly.
  </p>
  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
- <div className="theology-tray rounded-[18px] px-4 py-4">
+ <div className="ui-card">
  <p className="mb-2 font-sans text-detail font-semibold text-paper">
  On this device (no account)
  </p>
@@ -106,7 +106,7 @@ function PrivacyEn() {
  phone&rsquo;s settings, or remove the app.
  </p>
  </div>
- <div className="theology-tray rounded-[18px] px-4 py-4">
+ <div className="ui-card">
  <p className="mb-2 font-sans text-detail font-semibold text-paper">
  Signed in
  </p>
@@ -974,7 +974,7 @@ function PrivacyDe() {
  die Wahl wird schlicht vorgelegt.
  </p>
  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
- <div className="theology-tray rounded-[18px] px-4 py-4">
+ <div className="ui-card">
  <p className="mb-2 font-sans text-detail font-semibold text-paper">
  Auf diesem Gerät (ohne Konto)
  </p>
@@ -996,7 +996,7 @@ function PrivacyDe() {
  Einstellungen deines Telefons, oder entferne die App.
  </p>
  </div>
- <div className="theology-tray rounded-[18px] px-4 py-4">
+ <div className="ui-card">
  <p className="mb-2 font-sans text-detail font-semibold text-paper">
  Angemeldet
  </p>

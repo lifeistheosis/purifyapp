@@ -57,7 +57,7 @@ export default async function ApologeticsIndexPage() {
             <ul className="mt-3 space-y-3">
               {answers.map((answer) => (
                 <li key={answer.slug}>
-                  <Link href={`/apologetics/${answer.slug}`} data-answer-card={answer.slug} className="theology-tray press-card relative block min-h-11 rounded-[20px] p-3.5">
+                  <Link href={`/apologetics/${answer.slug}`} data-answer-card={answer.slug} className="ui-card press-card relative block min-h-11 p-3.5">
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/apologetics/${answer.slug}`} />
                     <div className="flex items-center gap-3">

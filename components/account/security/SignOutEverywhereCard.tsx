@@ -39,7 +39,7 @@ export function SignOutEverywhereCard() {
   }
 
   return (
-    <section className="rounded-lg border border-crimson/35 bg-crimson/[0.04] p-6">
+    <section className="ui-card">
       <h2 className="text-title-sm text-paper mb-1">
         {t("account.signOutEverywhere")}
       </h2>

@@ -215,7 +215,7 @@ function NoteCard({
   return (
     <article
       ref={cardRef}
-      className="rounded-2xl bg-paper/[0.035] px-4 pb-1.5 pt-3.5 ring-1 ring-inset ring-paper/10"
+      className="ui-card px-4 pb-1.5 pt-3.5"
     >
       {brief && !label ? null : (
         <div className="mb-2 flex items-baseline justify-between gap-3">

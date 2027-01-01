@@ -116,7 +116,7 @@ export function ApplicationClient() {
         </div>
       ) : (
         <div className="mt-8 space-y-6">
-          <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-6">
+          <div className="ui-card">
             <div className="flex items-center justify-between gap-4">
               <p className="font-heading font-semibold text-title text-paper">
                 {app.proposed_store_name}
@@ -139,7 +139,7 @@ export function ApplicationClient() {
             </p>
           </div>
 
-          <dl className="rounded-lg border border-paper/10 bg-night-soft/60 p-6 font-sans text-detail">
+          <dl className="ui-card font-sans text-detail">
             <div className="flex justify-between gap-6 border-b border-white/6 py-2">
               <dt className="text-paper/60">{t("shop.sellerType")}</dt>
               <dd className="text-paper/85">{app.seller_type.replace(/_/g, " ")}</dd>

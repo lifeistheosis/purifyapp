@@ -49,7 +49,7 @@ export function SafetyLine({ first = false, className }: { first?: boolean; clas
     );
   }
   return (
-    <div data-campaign-safety="first" role="status" className={cn("rounded-[14px] border border-paper/20 bg-paper/[0.05] p-4", className)}>
+    <div data-campaign-safety="first" role="status" className={cn("ui-card", className)}>
       <p className="font-sans text-ui font-semibold leading-snug text-paper">{t("campaigns.safety.first")}</p>
       <p className="mt-2 font-sans text-detail leading-relaxed text-paper/85">{words}</p>
     </div>

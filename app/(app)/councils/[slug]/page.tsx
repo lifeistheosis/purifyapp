@@ -179,7 +179,7 @@ export default async function CouncilProfilePage({
   data-mock-allow="stripe"
   data-mock-why="the line between a council's facts, side by side"
   className={cn(
-  "mt-5 grid rounded-[16px] border border-paper/8 bg-paper/[0.04] font-sans",
+  "ui-card p-0 mt-5 grid font-sans",
   sideBySide ? "grid-cols-2 divide-x divide-paper/8" : "grid-cols-1 divide-y divide-paper/8",
   )}
  >
@@ -201,11 +201,7 @@ export default async function CouncilProfilePage({
      seven, which are received without qualification. */}
  {c.reception && (
  <aside
- className={`mt-6 rounded-lg border px-5 py-4 ${
- c.reception.status === "not-received"
- ? "border-crimson/30 bg-crimson/[0.06]"
- : "border-paper/25 bg-paper/[0.05]"
- }`}
+ className="ui-card mt-6"
  >
  <p className="font-sans text-caption font-semibold text-paper/55">
  {c.reception.status === "not-received" ? (
@@ -344,7 +340,7 @@ export default async function CouncilProfilePage({
  <li key={h.slug}>
  <Link
  href={`/heresies/${h.slug}`}
- className="group block rounded-md border border-paper/12 bg-paper/[0.03] hover:border-paper/45 hover:bg-paper/[0.04] transition-colors px-5 py-4"
+ className="ui-card group block transition-colors"
  >
  <p lang="en" dir="ltr" className="font-heading font-semibold text-lede text-paper group-hover:text-paper transition-colors">
  {h.name}

@@ -84,7 +84,7 @@ export default async function SellerEarningsPage() {
         {cards.map((c) => (
           <li
             key={c.label}
-            className="rounded-lg border border-paper/10 bg-night-soft/60 p-5"
+            className="ui-card"
           >
             <p className="font-sans text-caption font-semibold text-paper/55">
               {c.label}
@@ -152,7 +152,7 @@ export default async function SellerEarningsPage() {
                 {top.map((t, i) => (
                   <li
                     key={t.title}
-                    className="flex items-center justify-between gap-4 rounded-lg border border-paper/10 bg-night-soft/60 px-4 py-3"
+                    className="ui-card flex items-center justify-between gap-4 px-4 py-3"
                   >
                     <p className="min-w-0 truncate font-sans text-ui text-paper">
                       <span className="mr-3 font-heading font-semibold text-paper/45">

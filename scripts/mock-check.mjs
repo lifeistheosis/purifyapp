@@ -1858,9 +1858,9 @@ const FIXTURES = `
   <a href="/reading/the-way-of-a-pilgrim/" class="mt-1 flex min-h-11 flex-col font-sans"><span class="sr-only"><span>The Way of a Pilgrim, Anonymous</span></span><span aria-hidden="true" class="text-ui text-paper">The Way of a Pilgrim</span></a>
   <button type="button" data-mock-allow="cut" data-mock-why="a reader's own title, rightly cut in a list" class="mt-1 block min-h-11 w-40 truncate text-start font-sans text-ui text-paper">A long title a reader wrote for the wall</button>
   <blockquote lang="en" data-mock-allow="emdash" data-mock-why="a Father's own words, as his edition prints them" class="mt-3 font-serif text-body italic leading-[1.6] text-paper/85">Chapter I.\u2014Introduction. Reason for writing</blockquote>
-  <div class="theology-tray mt-3 rounded-[18px] px-4 py-3"><p class="font-sans text-ui text-paper">A line on a tray</p><p class="font-sans text-caption text-paper/70">And a quieter one under it</p></div>
+  <div class="ui-card mt-3"><p class="font-sans text-ui text-paper">A line on a tray</p><p class="font-sans text-caption text-paper/70">And a quieter one under it</p></div>
   <div class="mt-3" style="height:120px;background-image:linear-gradient(var(--color-night),var(--color-paper))"><p class="font-sans text-ui text-paper">Ink at the ground end</p></div>
-  <div class="theology-tray mt-3 rounded-[18px] py-3">
+  <div class="ui-group mt-3">
     <div class="flex gap-2 overflow-x-auto px-4" style="scrollbar-width:none"><button type="button" class="min-h-11 shrink-0 px-3 font-sans text-ui text-paper">A door in its row</button><button type="button" class="min-h-11 shrink-0 px-3 font-sans text-ui text-paper">And the door beside it</button><button type="button" class="min-h-11 shrink-0 px-3 font-sans text-ui text-paper">One at the row's edge</button><button type="button" class="min-h-11 shrink-0 px-3 font-sans text-ui text-paper">A door out of its row</button></div>
     <div class="mt-2 h-12 overflow-y-auto px-4" style="scrollbar-width:none"><p class="font-sans text-ui text-paper">A line in its box</p><p class="mt-8 font-sans text-ui text-paper">A line under its fold</p></div>
   </div>

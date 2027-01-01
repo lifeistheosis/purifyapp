@@ -556,7 +556,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} title={campaign.title} desktop openFull>
         {/* Settings' own rows (components/settings/LitPanel.tsx): a glyph on
             its plate, the words, and what the row does. */}
-        <div className="set-panel mb-1 mt-1">
+        <div className="ui-group mb-1 mt-1">
           {mine ? (
             <>
               {/* Its picture and what it asks for are its creator's to change at any time (2.0; his word,

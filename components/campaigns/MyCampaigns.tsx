@@ -57,7 +57,7 @@ export function MyCampaigns() {
           {carried.length === 0 ? (
             <p className="font-sans text-detail leading-relaxed text-paper/70">{t("shop.youHaveNotJoinedA")}</p>
           ) : (
-            <div className="set-panel" role="group" aria-labelledby="mine-carried">
+            <div className="ui-group" role="group" aria-labelledby="mine-carried">
               {carried.map((c) => (
                 <CampaignRow key={c.id} id={c.id} forWhom={c.forWhom} banner={c.banner} title={c.title} line={t("prayers.diptychs.wallUntil", { date: dayText(c.until, locale) })} />
               ))}
@@ -97,7 +97,7 @@ export function MyCampaigns() {
           ) : mine.started.length === 0 ? (
             <p className="font-sans text-detail leading-relaxed text-paper/70">{t("shop.youHaveNotStartedA")}</p>
           ) : (
-            <div className="set-panel" role="group" aria-labelledby="mine-started">
+            <div className="ui-group" role="group" aria-labelledby="mine-started">
               {mine.started.map((c) => (
                 <BoardRow key={c.id} campaign={c} />
               ))}

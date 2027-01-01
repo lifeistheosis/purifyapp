@@ -11,7 +11,7 @@ export const WAY_TITLE = "way-title";
 export const WAY_H2 = "text-title-sm leading-tight text-paper";
 
 /** One raised tray of rows, the hub's (TheologyLibrary's WaysRows, RecentStudies). */
-export const WAY_TRAY = "theology-tray overflow-hidden rounded-[20px] px-1.5 py-1";
+export const WAY_TRAY = "ui-group";
 
 /** A count or a length at a line's end: small, in tabular figures. */
 export const WAY_FACT = "shrink-0 whitespace-nowrap font-sans text-caption tabular-nums text-paper/55";
@@ -33,4 +33,4 @@ export const LEAF_LEAD = "font-serif text-[17px] leading-[1.65] text-paper/90";
 export const LEAF_WORDS = "font-serif text-[16.5px] italic leading-[1.7] text-paper/88";
 
 /** One quoted passage on its raised surface, as a study sets what the councils said (StudyCouncils). */
-export const LEAF_CARD = "theology-tray rounded-[18px] px-4 py-4";
+export const LEAF_CARD = "ui-card";

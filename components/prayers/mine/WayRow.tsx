@@ -6,7 +6,7 @@ import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 /**
- * One row of Your rule's lit panels (.set-panel): a tall picture or plate at
+ * One row of Your rule's lit panels (.ui-group): a tall picture or plate at
  * the start, the title and its line beside it, the arrow at the end.
  *
  * "Start from the morning prayers", "Add prayers one by one" and "In which

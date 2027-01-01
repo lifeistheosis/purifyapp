@@ -316,7 +316,7 @@ export function JournalClient() {
                       pen today's readings wear: until build 95 the question
                       stood as plain words between two hairlines, and nothing
                       said a tap on it begins a page. */}
-                  <div className="theology-tray mt-3 overflow-hidden rounded-[20px] px-1.5 py-1">
+                  <div className="ui-group mt-3">
                     <button
                       type="button"
                       onClick={() => begin({ kind: "reflection", body: "", prompt: { text: t(emptyPromptKey(now)) } })}

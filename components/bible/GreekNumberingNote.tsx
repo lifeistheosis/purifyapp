@@ -17,7 +17,7 @@ export function GreekNumberingNote() {
   const choice = useOtOriginal();
   if (!on || (GREEK_FIRST && choice !== "greek")) return null;
   return (
-    <p className="mb-8 rounded-md border border-paper/10 bg-paper/[0.03] px-4 py-3 font-sans text-detail leading-[1.55] text-paper/65">
+    <p className="ui-card mb-8 font-sans text-detail leading-[1.55] text-paper/65">
       {t("bible.greekNumberedApart")}
     </p>
   );

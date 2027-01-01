@@ -190,7 +190,7 @@ describe("a quotation on these pages", () => {
     expect(code("lib/citations/resolve.ts")).toContain("saintSlug: c.saintSlug,");
     expect(code("lib/citations/resolve.ts")).toContain("ownWork: hisWords,");
     const style = code(STYLE);
-    expect(style).toContain('export const LEAF_CARD = "theology-tray rounded-[18px] px-4 py-4";');
+    expect(style).toContain('export const LEAF_CARD = "ui-card";');
     expect(style).toMatch(/export const LEAF_WORDS = "font-serif text-\[16\.5px\] italic leading-\[1\.7\] text-paper\/88";/);
   });
 
@@ -299,7 +299,7 @@ describe("words the app did not write", () => {
 describe("a heresy's record", () => {
   it("says the century once, at the head, and the rest at a glance on one raised surface", () => {
     const page = code(HERESY);
-    expect(page).toContain('<dl data-heresy-facts="" className="theology-tray ');
+    expect(page).toContain('<dl data-heresy-facts="" className="ui-group');
     for (const key of ["study.proponent", "study.heresies.alsoCalled", "study.heresies.condemnedAt"]) expect(page, key).toContain(`key: "${key}"`);
     // The century is the head's own line: it is not said again beneath it.
     expect(page).not.toContain("study.period");

@@ -37,7 +37,7 @@ export function RememberedIn() {
   }
   return (
     <>
-      <div className="set-panel mt-4">
+      <div className="ui-group mt-4">
         <WayRow
           lead={
             <WayPlate>

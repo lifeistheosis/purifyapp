@@ -98,7 +98,7 @@ export function PostSignInBridge() {
   return (
     <div
       role="status"
-      className="mt-6 rounded-lg border border-gold/45 bg-gold/[0.06] p-5 flex items-start gap-4"
+      className="ui-card mt-6 flex items-start gap-4"
     >
       <div className="min-w-0 flex-1">
         <p className="font-sans text-caption font-semibold text-gold mb-2">

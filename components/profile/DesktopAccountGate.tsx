@@ -33,12 +33,12 @@ export function DesktopAccountGate() {
     <section className="hidden md:block native-md-hidden px-8 py-24 bg-night min-h-[calc(100dvh-72px)]">
       <div className="mx-auto max-w-[820px] w-full">
         <div aria-hidden className="animate-pulse">
-          <div className="h-32 rounded-lg border border-paper/10 bg-paper/[0.03]" />
+          <div className="ui-card p-0 h-32" />
           <div className="mt-8 grid grid-cols-4 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 rounded-md border border-paper/10 bg-paper/[0.03]"
+                className="ui-card p-0 h-24"
               />
             ))}
           </div>

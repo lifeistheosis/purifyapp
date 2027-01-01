@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FAST_DOT } from "@/lib/calendar/fastDot";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CARD, CARD_BG, CTA, Eyebrow } from "@/components/ui/Graphite";
+import { CARD, CTA, Eyebrow } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { useSpace } from "@/lib/onboarding/useSpace";
@@ -32,7 +32,7 @@ export function PrayersDayCard() {
   const { fastApplies } = useSpace();
 
   return (
-    <Link href="/prayers/today" className={CARD} style={CARD_BG}>
+    <Link href="/prayers/today" className={CARD}>
       <Eyebrow>{t("prayers.tabs.today")}</Eyebrow>
       {day ? (
         <>

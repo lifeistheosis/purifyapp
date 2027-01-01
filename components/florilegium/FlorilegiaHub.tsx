@@ -191,7 +191,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
                   href={starterHref(s.id)}
                   data-starter={s.id}
                   data-kept={kept ? "" : undefined}
-                  className="tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] bg-night-soft p-3 ring-1 ring-inset ring-paper/10"
+                  className="ui-card tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-3"
                 >
                   {/* The picture in a frame of its own, cut to the tile's
                       shape: what travels to the head of the page the tile

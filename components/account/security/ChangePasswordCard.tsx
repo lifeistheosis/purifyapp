@@ -96,7 +96,7 @@ export function ChangePasswordCard({
 
   if (!hasPassword) {
     return (
-      <section id="change-password" className="rounded-lg border border-gold/35 bg-gold/[0.05] p-6 scroll-mt-24">
+      <section id="change-password" className="ui-card scroll-mt-24">
         <h2 className="text-title-sm text-paper mb-1">
           {t("ui.setAPassword")}
         </h2>
@@ -138,7 +138,7 @@ export function ChangePasswordCard({
   }
 
   return (
-    <section id="change-password" className="rounded-lg border border-paper/12 bg-paper/[0.02] p-6 scroll-mt-24">
+    <section id="change-password" className="ui-card scroll-mt-24">
       <h2 className="text-title-sm text-paper mb-1">
         {t("ui.changePassword")}
       </h2>

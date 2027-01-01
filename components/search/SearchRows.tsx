@@ -377,7 +377,7 @@ export function EmptyLine({ children }: { children: ReactNode }) {
 export function OfflineLine() {
   const { t } = useTranslate();
   return (
-    <p role="status" className="flex items-center gap-2.5 rounded-[12px] border border-paper/[0.08] bg-paper/[0.045] px-3 py-2.5 font-sans text-detail font-medium leading-[1.4] text-paper/72">
+    <p role="status" className="ui-card flex items-center gap-2.5 px-3 py-2.5 font-sans text-detail font-medium leading-[1.4] text-paper/72">
       <NoSignal size={18} className="shrink-0 text-paper/60" />
       {t("search.offline")}
     </p>

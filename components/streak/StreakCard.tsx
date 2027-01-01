@@ -30,7 +30,7 @@ export function StreakCard({ className, layout = "stack" }: { className?: string
   const { t, tn } = useTranslate();
   const view = useStreak();
   const [open, setOpen] = useState(false);
-  if (!view.ready) return <div aria-hidden data-streak-card-hold="" className={cn("hidden h-[168px] rounded-2xl border border-paper/10 bg-paper/[0.03] [html[data-kept]_&]:block", className)} />;
+  if (!view.ready) return <div aria-hidden data-streak-card-hold="" className={cn("ui-card p-0 hidden h-[168px] [html[data-kept]_&]:block", className)} />;
   if (view.best === 0 && !view.keptToday) return null;
   const state = view.current === 0 ? "out" : view.keptToday ? "lit" : "pending";
   return (

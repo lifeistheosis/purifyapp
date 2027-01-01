@@ -150,7 +150,7 @@ export function RequestIconForm({
 
   if (state === "done") {
     return (
-      <div className="shop-raise rounded-[20px] p-6">
+      <div className="ui-card">
         <p className="font-heading text-title-sm font-semibold text-paper">{t("shop.yourRequestIsWithUs")}</p>
         <p className="mt-3 font-serif text-body leading-[1.65] text-paper/70">{t("shop.weReadEveryRequestAnd")}</p>
         <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper">
@@ -164,7 +164,7 @@ export function RequestIconForm({
   return (
     <form onSubmit={onSubmit}>
       {chosen ? (
-        <div className="shop-raise shop-arrive flex items-center gap-3.5 rounded-[20px] p-3.5" data-chosen>
+        <div className="ui-card shop-arrive flex items-center gap-3.5 p-3.5" data-chosen>
           <RequestIcon src={chosen.saint?.icon ?? null} width={66} height={88} className="rounded-[10px]" />
           <div className="min-w-0 flex-1">
             <p className="font-sans text-detail text-paper/60">{t("shop.saintOrSubject")}</p>
@@ -211,7 +211,7 @@ export function RequestIconForm({
             />
           </div>
           {open ? (
-            <ul id={listId} role="listbox" aria-label={t("shop.saintOrSubject")} className="shop-raise mt-2 divide-y divide-paper/[0.09] overflow-hidden rounded-[18px]">
+            <ul id={listId} role="listbox" aria-label={t("shop.saintOrSubject")} className="ui-group mt-2 divide-y divide-line">
               {options.map((o, i) => (
                 // The row is the option; the keys belong to the field, where focus stays.
                 // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -266,7 +266,7 @@ export function RequestIconForm({
         </label>
       ) : null}
 
-      <div ref={moreBox} className="shop-raise mt-4 overflow-hidden rounded-[18px]">
+      <div ref={moreBox} className="ui-card p-0 mt-4 overflow-hidden">
         <button
           type="button"
           aria-expanded={more}
