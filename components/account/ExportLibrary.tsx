@@ -76,7 +76,7 @@ export function ExportLibrary() {
   return (
     <section className="min-h-[calc(100dvh-72px)] bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="export-title">
       <div className="mx-auto w-full max-w-[560px]">
-        <h1 id="export-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper">
+        <h1 id="export-title" className="text-title leading-[1.12] text-paper">
           {t("ui.exportYourLibrary")}
         </h1>
         <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">

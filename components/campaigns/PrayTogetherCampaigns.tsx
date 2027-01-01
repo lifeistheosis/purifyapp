@@ -92,7 +92,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
   return (
     <section aria-labelledby="campaigns-heading" data-campaigns="">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="campaigns-heading" className="min-w-0 font-heading text-lede leading-tight text-paper">
+        <h2 id="campaigns-heading" className="min-w-0 text-lede leading-tight text-paper">
           {t("community.prayerCampaigns")}
         </h2>
         <Link
@@ -119,7 +119,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
 
       {circled.length > 0 ? (
         <>
-          <h3 id="campaigns-circles" className="mt-5 font-sans text-detail font-semibold text-paper/80">
+          <h3 id="campaigns-circles" className="mt-5 text-detail text-paper/80">
             {t("campaigns.inYourCircles")}
           </h3>
           <div className="set-panel mt-2" role="group" aria-labelledby="campaigns-circles" data-campaigns-circles="">
@@ -130,7 +130,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         </>
       ) : null}
 
-      <h3 id="campaigns-asked" className="mt-5 font-sans text-detail font-semibold text-paper/80">
+      <h3 id="campaigns-asked" className="mt-5 text-detail text-paper/80">
         {t("campaigns.newlyAsked")}
       </h3>
       <div className="mt-2">

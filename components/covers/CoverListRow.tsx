@@ -39,7 +39,7 @@ export function CoverListRow({
     <>
       {cover}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-serif text-lede font-semibold leading-tight text-paper">{title}</span>
+        <span className="font-heading text-lede font-semibold leading-tight text-paper">{title}</span>
         {meta ? <span className="mt-1 font-sans text-caption text-paper/55">{meta}</span> : null}
         {blurb ? (
           <span className="mt-1.5 line-clamp-2 font-sans text-detail leading-relaxed text-paper/65">{blurb}</span>

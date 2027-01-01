@@ -194,7 +194,7 @@ export function ConfirmDialog({
         <div ref={bodyRef} className="px-6 pb-6 pt-3 md:p-7">
           <h2
             id="confirm-dialog-title"
-            className="text-title-sm text-paper leading-[1.2] tracking-[-0.01em]"
+            className="text-title-sm text-paper leading-[1.2]"
           >
             {title}
           </h2>

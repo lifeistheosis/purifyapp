@@ -288,7 +288,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
           <header className="mt-6 md:mt-8">
             <div className="flex items-start justify-between gap-4">
-              <TitleTag className="text-balance text-heading leading-[1.1] tracking-[-0.01em] text-paper md:text-display-sm">
+              <TitleTag className="text-balance text-heading leading-[1.1] text-paper md:text-display-sm">
                 {product.title}
               </TitleTag>
               <FavoriteButton
@@ -470,7 +470,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 href={`/saints/${saint.slug}`}
                 className="press-card block rounded-2xl border border-paper/10 bg-night-soft/60 p-5 md:p-6"
               >
-                <p className="font-heading text-title-sm text-paper">
+                <p className="font-heading font-semibold text-title-sm text-paper">
                   {saint.name}
                 </p>
                 <p className="mt-0.5 font-sans text-caption text-paper/55">

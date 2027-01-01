@@ -32,7 +32,7 @@ export default async function EarlierUpdatesPage() {
         <article className="mx-auto w-full max-w-[760px]">
           <WhatsNewDisclaimer />
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <h1 id="earlier-updates-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+            <h1 id="earlier-updates-title" className="text-title leading-[1.12] text-paper md:text-heading">
               <T k="whatsnew.earlier" />
             </h1>
             <ChangelogControls />

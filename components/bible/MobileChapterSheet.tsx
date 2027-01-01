@@ -167,7 +167,7 @@ export function MobileChapterSheet({
       <div ref={placeList} data-books-sheet="" className={turned ? TURN : undefined}>
         {bibleCanon().map(({ testament, categories }) => (
           <section key={testament} aria-labelledby={`books-${testament}`}>
-            <h2 id={`books-${testament}`} className="px-1 pb-0.5 pt-5 font-heading text-[21px] font-bold leading-[1.2] text-paper">
+            <h2 id={`books-${testament}`} className="px-1 pb-0.5 pt-5 text-[21px] leading-[1.2] text-paper">
               {t(testament === "OT" ? "bible.theOldTestament" : "bible.theNewTestament")}
             </h2>
             {categories.map((cat) => (

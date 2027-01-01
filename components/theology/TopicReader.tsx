@@ -122,7 +122,7 @@ export function TopicReader({
             id="doctrine-title"
             lang="en"
             dir="ltr"
-            className={`${subject ? "mt-[3px]" : "mt-3"} font-serif text-[27px] font-bold leading-[1.12] tracking-[-0.2px] text-balance text-paper md:text-display-sm`}
+            className={`${subject ? "mt-[3px]" : "mt-3"} text-[27px] leading-[1.12] text-balance text-paper md:text-display-sm`}
           >
             {body.title}
           </h1>
@@ -241,7 +241,7 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
               return (
                 <li key={slug} className="theology-rule">
                   <Link href={`/theology/${slug}`} className="theology-row mx-1.5 flex min-h-[48px] items-center gap-3 rounded-[14px] px-3 py-2.5 theology-row-leaves">
-                    <span lang="en" dir="ltr" className="min-w-0 flex-1 font-serif text-[15px] font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+                    <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-[15px] font-semibold leading-[1.25] text-paper/92 rtl:text-right">
                       {/* The study's own title. This printed the slug ("council
                           of florence") until build 80. */}
                       {getTopicMeta(slug)?.title ?? slug.replace(/-/g, " ")}
@@ -271,7 +271,7 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
 /** A part's name over its rows, in sentence case, with how many there are. */
 function PartLabel({ children, count }: { children: React.ReactNode; count: number | null }) {
   return (
-    <h2 className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-paper/55">
+    <h2 className="flex items-baseline justify-between px-1 text-caption text-paper/55">
       {children}
       {count !== null ? <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{count}</span> : null}
     </h2>

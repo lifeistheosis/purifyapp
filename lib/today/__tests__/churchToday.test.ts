@@ -430,7 +430,7 @@ describe("the saint's band in a right-to-left language", () => {
     const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
     const at = src.indexOf("function SaintBand(");
     const band = src.slice(at, src.indexOf("const look =", at));
-    expect(band).toContain('"mt-0.5 block font-heading text-lede font-bold leading-tight text-paper rtl:text-end"');
+    expect(band).toContain('"mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper rtl:text-end"');
     expect(band).toMatch(/<span lang="en" dir="ltr" className="[^"]*text-paper\/55 rtl:text-end">\s*\{saint\.line\.plain\}/);
     // By the run's own end, never a side: Today sets no words left or right
     // (todayMirror.test.ts; the whole suite found rtl:text-right, Updates 33).

@@ -19,7 +19,7 @@ export function CouncilShelves({ shelves }: { shelves: { council: ShelfCouncil; 
     <article data-council-shelves="" className="bg-night px-5 pb-24 pt-5 md:px-8 md:pt-14">
       <div className="mx-auto w-full max-w-[1100px]">
         <header>
-          <h1 id="shelves-title" className="text-heading font-semibold leading-[1.08] tracking-[-0.02em] text-balance text-paper md:text-display-sm">
+          <h1 id="shelves-title" className="text-heading leading-[1.08] text-balance text-paper md:text-display-sm">
             {t("reading.surface.councils")}
           </h1>
           <p className="mt-3 max-w-[46ch] font-sans text-body leading-[1.55] text-paper/70">{t("reading.surface.councilsBlurb")}</p>

@@ -50,7 +50,7 @@ export default async function AccountPage() {
           <p className="font-sans text-detail font-semibold text-paper/55 mb-4">
             {t(m, "account.eyebrow")}
           </p>
-          <h1 className="font-sans text-display-sm md:text-display font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+          <h1 className="text-display-sm md:text-display leading-[1.05] text-paper">
             {t(m, "account.h1")}
           </h1>
           <p className="mt-6 font-serif text-body text-paper/85 leading-[1.7] max-w-[640px]">

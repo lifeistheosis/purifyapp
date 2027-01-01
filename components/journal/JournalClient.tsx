@@ -248,7 +248,7 @@ export function JournalClient() {
               is at the foot of the screen (WriteButton). */}
           <header className="text-center">
             <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-            <h1 id="journal-title" className="page-open-title mt-3 font-heading text-[34px] font-normal leading-[1.08] tracking-[-0.3px] text-paper md:text-[44px]">
+            <h1 id="journal-title" className="page-open-title mt-3 text-[34px] leading-[1.08] text-paper md:text-[44px]">
               {t("journal.title")}
             </h1>
             <p className="page-open-sub mx-auto mt-2.5 max-w-[34ch] text-balance font-serif text-[17px] italic leading-[1.45] text-paper/75">{t("journal.lede")}</p>
@@ -309,7 +309,7 @@ export function JournalClient() {
 
               {items.length === 0 ? (
                 <section aria-labelledby="journal-empty" data-journal-empty="" className="mt-8">
-                  <p id="journal-empty" role="heading" aria-level={2} className="font-serif text-[20px] font-semibold leading-[1.25] text-paper">
+                  <p id="journal-empty" role="heading" aria-level={2} className="font-heading text-[20px] font-semibold leading-[1.25] text-paper">
                     {t("journal.emptyTitle")}
                   </p>
                   {/* A thing to act on is a row in the house's tray, with the

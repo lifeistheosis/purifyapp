@@ -172,7 +172,7 @@ function SourceList({ labelKey, sources }: { labelKey: string; sources: SourceCi
   if (!sources.length) return null;
   return (
     <div className="mt-8">
-      <h3 className="text-ui font-semibold text-paper/85">
+      <h3 className="text-ui text-paper/85">
         <T k={labelKey} />
       </h3>
       {/* A long word breaks where it must (Gate 2.0, 2026-11-13): a note that
@@ -207,7 +207,7 @@ function Scripture({ refs }: { refs: string[] }) {
   if (!refs.length) return null;
   return (
     <div className="mt-8">
-      <h3 className="text-ui font-semibold text-paper/85">
+      <h3 className="text-ui text-paper/85">
         <T k="study.history.inScripture" />
       </h3>
       <ul className="mt-3 flex flex-wrap gap-x-5 pointer-fine:gap-y-2">
@@ -255,7 +255,7 @@ export function EventHeader({ meta }: { meta: HistoryEventMeta }) {
         id="event-title"
         lang="en"
         dir="ltr"
-        className="mt-2 text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+        className="mt-2 text-heading leading-[1.1] text-paper text-balance md:text-display-sm"
       >
         {meta.title}
       </h1>
@@ -371,7 +371,7 @@ export function EventArticle({
       ) : null}
 
       <Part id={PART_IDS.sources} titleKey="study.history.sources">
-        <h3 className="text-ui font-semibold text-paper/85">
+        <h3 className="text-ui text-paper/85">
           <T k="study.history.howSure" />
         </h3>
         <p className="mt-2 font-sans text-ui leading-[1.6] text-paper/85">

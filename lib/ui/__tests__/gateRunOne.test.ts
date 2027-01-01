@@ -128,7 +128,7 @@ describe("words a reader can read", () => {
   it("the lines the gate found at 2.31:1 and 2.05:1 wear a share each palette draws at its own safe strength", () => {
     const lines: [file: string, mark: string][] = [
       ["components/fasting/FastingTrackerClient.tsx", 'style={{ animationDelay: "340ms" }}'],
-      ["components/start/StartHere.tsx", "w-8 shrink-0 text-center font-serif text-title"],
+      ["components/start/StartHere.tsx", "w-8 shrink-0 text-center font-heading text-title"],
       ["components/start/liturgy/GuideSteps.tsx", "w-4 shrink-0 text-end font-semibold tabular-nums"],
       ["components/start/liturgy/GuideSheets.tsx", "w-5 shrink-0 text-end font-sans text-caption"],
       ["app/(app)/councils/[slug]/[document]/page.tsx", '<p className="font-sans text-caption text-paper/'],

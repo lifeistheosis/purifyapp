@@ -121,7 +121,7 @@ export function TheologyHub({
 
       <section aria-labelledby="theology-path" className="mt-7">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="theology-path" className="font-serif text-[17px] font-bold leading-tight text-paper">
+          <h2 id="theology-path" className="text-[17px] leading-tight text-paper">
             {t("study.theology.byFaith")}
           </h2>
           {walked > 0 ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{of}</span> : null}
@@ -133,7 +133,7 @@ export function TheologyHub({
       {/* The path's end, then Go deeper: the whole library after the ninth. */}
       <section id={deeper} aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
         <p className="font-sans text-caption font-semibold text-paper/55">{t("discover.eyebrow")}</p>
-        <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
+        <h2 id="go-deeper-title" className="mt-1.5 text-[23px] leading-tight text-paper">
           {t("study.apologetics.goDeeper")}
         </h2>
         <div className="mt-3.5">{slots.waysRows}</div>
@@ -162,7 +162,7 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
         {fresh ? t("study.theology.byFaith") : t("prayers.today.whereYouLeftOff")}
       </p>
       {fresh ? (
-        <h2 className="mt-[7px] font-serif text-[27px] font-bold leading-[1.12] text-balance text-paper">
+        <h2 className="mt-[7px] text-[27px] leading-[1.12] text-balance text-paper">
           {t("study.theology.beginWhereChurchBegins")}
         </h2>
       ) : null}
@@ -170,7 +170,7 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
         <WholeIcon src={step.picture.src} eager className="theology-card-picture h-[188px] w-full" />
         <div className="relative -mt-3.5 px-4 pb-4">
           <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
-          <h3 id="theology-head" className="mt-0.5 font-serif text-[22px] font-bold leading-tight text-paper">
+          <h3 id="theology-head" className="mt-0.5 text-[22px] leading-tight text-paper">
             {step.title}
           </h3>
           {done ? null : <NextRow step={step} steps={steps} progress={progress} short />}
@@ -224,7 +224,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
                 </>
               ) : null}
             </span>
-            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-serif text-[21px] font-bold leading-[1.15] text-paper rtl:text-right">
+            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-heading text-[21px] font-semibold leading-[1.15] text-paper rtl:text-right">
               {step.title}
             </span>
           </span>
@@ -259,7 +259,7 @@ function NextRow({ step, steps, progress, short = false }: { step: PathStep; ste
           <KindIcon kind={read.kind} size={17} />
         </span>
         <span className="min-w-0 flex-1">
-          <span lang="en" dir="ltr" className="block font-serif text-[15.5px] font-semibold leading-[1.26] text-paper rtl:text-right">
+          <span lang="en" dir="ltr" className="block font-heading text-[15.5px] font-semibold leading-[1.26] text-paper rtl:text-right">
             {read.title}
           </span>
           <span className="mt-0.5 block font-sans text-caption text-paper/52">
@@ -284,7 +284,7 @@ function NextRow({ step, steps, progress, short = false }: { step: PathStep; ste
         <ArrivingImage src={next.picture.src} className="h-full w-full object-cover" style={{ objectPosition: next.picture.focus ?? "50% 30%" }} />
       </span>
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className="block font-serif text-[15.5px] font-semibold leading-[1.26] text-paper rtl:text-right">
+        <span lang="en" dir="ltr" className="block font-heading text-[15.5px] font-semibold leading-[1.26] text-paper rtl:text-right">
           {next.title}
         </span>
         <span className="mt-0.5 block font-sans text-caption text-paper/52">{t("walk.upNext")}</span>
@@ -304,7 +304,7 @@ function FoldedPath({ steps, states, label }: { steps: PathStep[]; states: StepS
       <summary className="theology-tray press-card flex cursor-pointer list-none items-center gap-3 rounded-[18px] p-3 [&::-webkit-details-marker]:hidden">
         <PathMedal src={step.picture.src} focus={step.picture.focus} size={44} inner={34} states={states} />
         <span className="min-w-0 flex-1">
-          <span className="block font-serif text-[15.5px] font-semibold leading-tight text-paper">{t("study.theology.byFaith")}</span>
+          <span className="block font-heading text-[15.5px] font-semibold leading-tight text-paper">{t("study.theology.byFaith")}</span>
           <span className="mt-0.5 block font-sans text-caption tabular-nums text-paper/52">{label}</span>
         </span>
         <ChevronDown size={16} className="shrink-0 text-paper/55 transition-transform duration-300 ease-house group-open:rotate-180 motion-reduce:transition-none" />

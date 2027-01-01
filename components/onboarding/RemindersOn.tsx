@@ -122,7 +122,7 @@ export function RemindersOn({
         {t("onboard.reminders.eyebrow")}
       </p>
       <h2
-        className={`${enter}text-title font-bold leading-tight text-paper`}
+        className={`${enter}text-title leading-tight text-paper`}
         style={fresh ? undefined : { animationDelay: "130ms" }}
       >
         {t("onboard.reminders.title")}
@@ -177,7 +177,7 @@ export function RemindersOn({
               >
                 <ArtPlate id={r.id} size="sm" />
                 <span className="min-w-0">
-                  <span className="block font-serif text-body font-semibold leading-tight text-paper">{r.title}</span>
+                  <span className="block font-heading text-body font-semibold leading-tight text-paper">{r.title}</span>
                   <span className="mt-1 block text-pretty font-sans text-detail leading-[1.45] text-paper/60">{r.body}</span>
                 </span>
               </div>

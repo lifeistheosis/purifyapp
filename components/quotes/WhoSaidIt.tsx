@@ -112,7 +112,7 @@ export function WhoSaidIt() {
       <div className="mx-auto w-full max-w-[820px]">
         <header>
           <p className="font-sans text-caption font-semibold text-paper/55">{t("whoSaidIt.eyebrow")}</p>
-          <h1 className="mt-3 font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display">
+          <h1 className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
             {t("whoSaidIt.title")}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("whoSaidIt.intro")}</p>

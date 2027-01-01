@@ -94,7 +94,7 @@ export function ShopSupportClient() {
         <p className="font-sans text-caption font-semibold text-paper/60">
           {t("shop.purifyShop")}
         </p>
-        <h1 className="mt-2 font-display-serif text-heading text-paper">
+        <h1 className="mt-2 text-heading text-paper">
           {t("shop.contactEikonSupport")}
         </h1>
         <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">

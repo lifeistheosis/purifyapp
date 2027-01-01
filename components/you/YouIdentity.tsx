@@ -40,7 +40,7 @@ import { shownName } from "@/lib/profile/readerName";
 /** Who is here: not known yet, nobody, or a reader with a name. */
 export type YouWho = { state: "unknown" } | { state: "out" } | { state: "in"; id: string; name: string };
 
-const NAME = "words-halo block truncate font-heading text-[30px] font-bold leading-[1.15] tracking-[-0.01em] text-paper";
+const NAME = "words-halo block truncate font-heading text-[30px] font-semibold leading-[1.15] text-paper";
 // The ink itself, not nine tenths of it: "Optional", the word under Sign in since the sign-in lines
 // were rewritten, stands on a lighter part of the Ladder than the line it replaced, and at 90 percent
 // it measured 4.40:1 on Candlelight (scripts/words-on-pictures.mjs, 2026-11-11; 4.99:1 at the ink).

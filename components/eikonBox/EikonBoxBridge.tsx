@@ -101,7 +101,7 @@ export function EikonBoxBridge() {
             ×
           </button>
         </div>
-        <p className="mt-1.5 font-serif text-lede text-paper leading-snug">
+        <p className="mt-1.5 font-heading font-semibold text-lede text-paper leading-snug">
           Where should your box go?
         </p>
         <p className="mt-1 font-sans text-caption text-paper/60 leading-[1.55]">

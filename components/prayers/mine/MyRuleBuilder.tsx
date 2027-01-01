@@ -424,7 +424,7 @@ export function MyRuleBuilder() {
         })}
 
         <section aria-labelledby="mine-names" className="mt-14">
-          <h2 id="mine-names" className="text-title-sm font-bold leading-tight text-paper">
+          <h2 id="mine-names" className="text-title-sm leading-tight text-paper">
             {t("prayers.mine.namesHeading")}
           </h2>
           <p className="mt-2 max-w-[60ch] font-sans text-detail leading-[1.55] text-paper/60">{t("prayers.commemorate.whereHint")}</p>

@@ -71,7 +71,7 @@ export function GatheringPages({ title, readOnly = false }: { title: string; rea
                   dir="auto"
                   data-mock-allow="cut"
                   data-mock-why="a reader's own title or words, cut to one line in a list of their pages"
-                  className="block truncate font-serif text-[17px] font-semibold leading-[1.3] text-paper"
+                  className="block truncate font-heading text-[17px] font-semibold leading-[1.3] text-paper"
                 >
                   {p.title || line(p.words)}
                 </span>
@@ -95,7 +95,7 @@ export function GatheringPages({ title, readOnly = false }: { title: string; rea
               }}
               className={FLOR_ROW}
             >
-              <span className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.writeHere")}</span>
+              <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.writeHere")}</span>
             </button>
           </li>
         )}

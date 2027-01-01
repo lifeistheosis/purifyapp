@@ -41,7 +41,7 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
               &ldquo;{saint.byname}&rdquo;
             </p>
           )}
-          <h3 lang="en" dir="ltr" className="font-sans text-title md:text-heading font-bold text-paper leading-[1.05] tracking-[-0.02em]">
+          <h3 lang="en" dir="ltr" className="text-title md:text-heading text-paper leading-[1.05]">
             {saint.name}
           </h3>
           {epithet ? (

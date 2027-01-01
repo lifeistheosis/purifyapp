@@ -334,7 +334,7 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       )}
     >
       <figcaption className="pe-9">
-        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-serif text-[17px] font-semibold leading-tight text-paper">
+        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-[17px] font-semibold leading-tight text-paper">
           <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
           <span className="min-w-0">{label}</span>
         </Link>

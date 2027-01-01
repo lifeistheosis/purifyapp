@@ -28,7 +28,7 @@ export function BoardMessageView({ message }: { message: BoardMessage }) {
       </div>
       <h2
         id="board-headline"
-        className="mt-3 font-display-serif text-title md:text-heading text-paper leading-[1.1]"
+        className="mt-3 text-title md:text-heading text-paper leading-[1.1]"
       >
         {message.headline}
       </h2>

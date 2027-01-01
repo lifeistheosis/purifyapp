@@ -212,7 +212,7 @@ export default async function HeresyProfilePage({
                   <Link href={`/councils/${c.slug}`} className={ROW}>
                     <CouncilMark slug={c.slug} />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-serif text-[15.5px] font-semibold leading-[1.26] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-[15.5px] font-semibold leading-[1.26] text-paper/92 rtl:text-right">
                         {c.byname}
                       </span>
                       <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-paper/55 rtl:text-right">
@@ -228,7 +228,7 @@ export default async function HeresyProfilePage({
                   <Link href={c.href ?? `/history/${c.history}`} className={ROW}>
                     <CouncilMark />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-serif text-[15.5px] font-semibold leading-[1.26] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-[15.5px] font-semibold leading-[1.26] text-paper/92 rtl:text-right">
                         {c.name}
                       </span>
                       <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-paper/55 rtl:text-right">

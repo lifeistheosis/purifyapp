@@ -53,7 +53,7 @@ export function PlusGate({
           <span className="inline-flex items-center rounded-pill border border-premium/55 bg-premium/[0.12] px-3 py-1 font-sans text-caption font-semibold text-premium-ink">
             <T k="study.purifyPlus" />
           </span>
-          <h2 className="mt-2.5 font-serif text-[19px] font-bold leading-snug text-paper text-balance">{t(titleKey)}</h2>
+          <h2 className="mt-2.5 text-[19px] leading-snug text-paper text-balance">{t(titleKey)}</h2>
           <p className="mt-2 max-w-[60ch] font-sans text-detail leading-[1.6] text-paper/70">{t(blurbKey)}</p>
         </div>
       </div>

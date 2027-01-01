@@ -139,7 +139,7 @@ export function SaintLife({
         {readFrom.length ? (
           <section aria-labelledby="life-books" className={`mt-8 max-w-[680px] ${DESKTOP_READING.column}`}>
             {/* A sans label: the heading rule in globals.css sets Lora on every heading. */}
-            <h3 id="life-books" className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+            <h3 id="life-books" className="text-caption text-paper/55">
               <T k="study.history.sources" />
             </h3>
             <ul className="mt-2 space-y-1.5">

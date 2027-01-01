@@ -136,7 +136,7 @@ export function WidgetTipCard({ className }: { className?: string }) {
               <p className="font-sans text-caption font-semibold text-paper/55">
                 {t("widgetTip.eyebrow")}
               </p>
-              <p id="widget-tip-title" className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">
+              <p id="widget-tip-title" className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">
                 {t("widgetTip.title")}
               </p>
               <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{t("widgetTip.body")}</p>

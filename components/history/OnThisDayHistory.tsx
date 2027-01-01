@@ -51,9 +51,8 @@ export function OnThisDayHistory({
                 </span>
               ) : null}
             </p>
-            {/* Was a <p className="font-heading">: heading appearance
-                without heading semantics. The unlayered h1..h6 rule in
-                globals.css supplies the same face. */}
+            {/* Was a <p className="font-heading font-semibold">: heading appearance
+                without heading semantics. */}
             <h3 className="mt-1 text-title-sm text-paper leading-snug">
               {e.title}
             </h3>

@@ -157,7 +157,7 @@ export function FeaturedWork({
                 id="featured-title"
                 lang="en"
                 dir="ltr"
-                className="sr-only text-title font-semibold leading-[1.1] tracking-[-0.015em] text-paper text-balance md:not-sr-only"
+                className="sr-only text-title leading-[1.1] text-paper text-balance md:not-sr-only"
               >
                 <Link href={cardHref(card)} prefetch={false} className="hover:underline hover:underline-offset-4">
                   {card.title}

@@ -88,7 +88,7 @@ export function NoteFigures({ cardId }: { cardId: string }) {
             {/* One picture per instance: the sheet keeps its body between notes. */}
             <PortraitIcon key={person.portrait.file} portrait={person.portrait} />
             <div className="min-w-0">
-              <p className="font-serif text-body font-semibold leading-snug text-paper text-pretty">{t(person.nameKey)}</p>
+              <p className="font-heading text-body font-semibold leading-snug text-paper text-pretty">{t(person.nameKey)}</p>
               <p className="mt-0.5 font-sans text-caption text-paper/55">{feast}</p>
             </div>
           </div>

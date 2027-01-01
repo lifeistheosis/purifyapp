@@ -46,7 +46,7 @@ export function CheckoutCancelledClient() {
       <p className="font-sans text-caption font-semibold text-paper/60">
         {t("shop.purifyShop")}
       </p>
-      <h1 className="mt-3 font-display-serif text-heading md:text-display-sm text-paper">
+      <h1 className="mt-3 text-heading md:text-display-sm text-paper">
         {t("shop.checkoutCancelled")}
       </h1>
       <p className="mt-4 font-serif text-lede text-paper/70 leading-[1.65]">

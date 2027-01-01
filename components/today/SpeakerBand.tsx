@@ -106,7 +106,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           </span>
         )}
         {name ? (
-          <Link href={name.href} lang="en" dir="ltr" className="today-band-link -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px] font-heading text-lede font-bold leading-tight text-paper">
+          <Link href={name.href} lang="en" dir="ltr" className="today-band-link -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px] font-heading text-lede font-semibold leading-tight text-paper">
             {name.text}
           </Link>
         ) : null}
@@ -114,7 +114,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           lang="en" dir="ltr"
           data-band-words=""
           className={cn(
-            "font-heading italic font-medium text-paper/90",
+            "font-serif italic font-medium text-paper/90",
             long ? "text-[15px] leading-[1.42]" : "text-[16px] leading-[1.44]",
             side ? "mt-2" : "mt-2.5 pe-5",
           )}

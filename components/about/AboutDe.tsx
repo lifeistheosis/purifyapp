@@ -21,7 +21,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="font-sans text-detail font-semibold text-paper/55 mb-4">
  <T k="ui.ber" />
  </p>
- <h1 id="about-title" className="font-sans text-display-sm md:text-display font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+ <h1 id="about-title" className="text-display-sm md:text-display leading-[1.05] text-paper">
  <T k="ui.eineWohnungFRDas" />
  </h1>
 
@@ -43,7 +43,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.worausEsGemachtIst" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.jederTextGenanntJedeQuelle" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -80,7 +80,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.deinLeseLebenGehRt" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.einBundBerDiePrivatheit" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -115,7 +115,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.wieEsBewahrtWird" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.sendungsorientiertUnabhNgigGebaut" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -157,7 +157,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.leserDiePurifyMitgeprGt" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.mitwirkende" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -185,7 +185,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.leserDiePurifyBekanntGemacht" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.fRderer" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">

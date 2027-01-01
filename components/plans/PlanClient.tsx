@@ -153,7 +153,7 @@ export function PlanClient({ id, minutes, words }: { id: string; minutes: number
           />
         ) : (
           <section className="mt-5 rounded-[22px] bg-night-soft p-5 ring-1 ring-inset ring-paper/10 md:p-7">
-            <p className="font-serif text-title-sm text-paper">{t("plans.finished")}</p>
+            <p className="font-heading font-semibold text-title-sm text-paper">{t("plans.finished")}</p>
           </section>
         )}
 

@@ -24,7 +24,7 @@ export default async function ContactSupportPage() {
         <p className="font-sans text-caption font-semibold text-paper/60">
           <T k="nav.getHelp" />
         </p>
-        <h1 className="mt-3 font-display-serif text-heading md:text-display-sm text-paper">
+        <h1 className="mt-3 text-heading md:text-display-sm text-paper">
           <T k="ui.howCanWeHelp" />
         </h1>
         <p className="mx-auto mt-4 max-w-[520px] font-serif text-body text-paper/70 leading-[1.65]">

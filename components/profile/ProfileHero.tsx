@@ -109,7 +109,7 @@ export function ProfileHero({
                 }
               }}
               maxLength={NAME_MAX}
-              className="h-12 w-full min-w-0 max-w-[320px] rounded-pill border border-paper/30 bg-paper/[0.06] px-4 font-heading text-lede text-paper focus:border-paper/60 focus:outline-none"
+              className="h-12 w-full min-w-0 max-w-[320px] rounded-pill border border-paper/30 bg-paper/[0.06] px-4 font-heading font-semibold text-lede text-paper focus:border-paper/60 focus:outline-none"
             />
             <div className="flex gap-2">
               <button

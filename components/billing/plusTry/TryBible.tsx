@@ -40,7 +40,7 @@ export function JohnPage({ verses = TRY_VERSES }: { verses?: number }) {
   return (
     <article className="px-[18px] pb-16 pt-[18px]">
       <header className="text-center">
-        <h3 className="font-heading text-[30px] leading-[1.08] tracking-[-0.2px] text-paper">
+        <h3 className="text-[30px] leading-[1.08] text-paper">
           {t("bible.books.john")}
           {/* 60, not 55: under the window's glow, Candlelight's grey at 55 was 4.48:1 here (measured on the export). */}
           <span className="mt-0.5 block font-sans text-[13px] font-normal tracking-normal text-paper/60">

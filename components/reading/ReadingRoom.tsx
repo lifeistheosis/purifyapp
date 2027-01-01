@@ -309,7 +309,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
         <div className="mx-auto w-full max-w-[1100px]">
           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
           <ArtHead place="reading" />
-          <h1 className="hidden text-heading font-semibold leading-tight tracking-[-0.01em] text-paper md:block native-md-hidden">
+          <h1 className="hidden text-heading leading-tight text-paper md:block native-md-hidden">
             {t("nav.reading")}
           </h1>
 
@@ -422,7 +422,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               ))}
 
               <section aria-labelledby="row-library" className="mt-11">
-                <h2 id="row-library" className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper md:text-title-sm">
+                <h2 id="row-library" className="text-[19px] leading-tight text-paper md:text-title-sm">
                   {t("reading.row.alsoInLibrary")}
                 </h2>
                 <ul className="mt-2 divide-y divide-paper/8 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">

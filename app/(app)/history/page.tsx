@@ -39,7 +39,7 @@ export default function HistoryPage() {
       {/* The page's name is its title, and one quiet line under it (2.1, round 12 items 14 and 15, his yes). */}
       <h1
         id="history-title"
-        className="max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+        className="max-w-[720px] text-heading leading-[1.1] text-paper text-balance md:text-display-sm"
       >
         <T k="nav.discoverMenu.history" />
       </h1>

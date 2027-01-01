@@ -67,7 +67,7 @@ export function CollectionView({
             <div aria-hidden className="cover-head-shade" />
           </div>
           <div className="cover-head-words relative">
-            <h1 id="collection-title" className="text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+            <h1 id="collection-title" className="text-balance text-heading leading-[1.1] text-paper">
               {t(collectionNameKey(slug))}
             </h1>
           </div>

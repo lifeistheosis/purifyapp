@@ -99,7 +99,7 @@ export function RuleToday({ hourPart }: { hourPart: MyRulePart }) {
   if (!today) {
     return (
       <section aria-labelledby="rule-today" className="px-5">
-        <h2 id="rule-today" className="text-title-sm leading-tight tracking-[-0.01em] text-paper">
+        <h2 id="rule-today" className="text-title-sm leading-tight text-paper">
           {t("prayers.mine.title")}
         </h2>
         <p className="mt-1.5 max-w-[44ch] font-sans text-detail leading-[1.55] text-paper/65">{t("prayers.mine.intro")}</p>
@@ -160,7 +160,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
       <div className="flex items-center gap-3.5 px-5">
         <RuleRing done={today.done} total={today.total} />
         <div className="min-w-0">
-          <h2 id="rule-today" className="text-title-sm leading-tight tracking-[-0.01em] text-paper">
+          <h2 id="rule-today" className="text-title-sm leading-tight text-paper">
             {t("prayers.ruleToday.title")}
           </h2>
           <p className="mt-1 font-sans text-detail text-paper/60">{line}</p>

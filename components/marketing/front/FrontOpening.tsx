@@ -19,7 +19,7 @@ import { FrontTitle } from "./FrontTitle";
  */
 export function FrontOpening({ messages, locale }: { messages: Messages; locale: string }) {
   return (
-    <section aria-labelledby="front-title" data-sans-headings="" className="mist-hero">
+    <section aria-labelledby="front-title" className="mist-hero">
       <div className="mist-hero-stage dark-island bg-night text-paper">
         <div className="mist-hero-picture bg-night">
           <div className="mist-hero-art">

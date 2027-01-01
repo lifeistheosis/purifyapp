@@ -34,7 +34,7 @@ function ProductGrid({
   return (
     <section aria-label={title} className="mt-10">
       <div className="mb-5 flex items-baseline justify-between gap-3">
-        <h2 className="font-display-serif text-title md:text-heading text-paper">
+        <h2 className="text-title md:text-heading text-paper">
           {title}
         </h2>
         <span className="font-sans text-caption text-paper/45">
@@ -93,7 +93,7 @@ export function StoreClient({ slug }: { slug: string }) {
   if (!data) {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-        <h1 className="font-display-serif text-heading text-paper">
+        <h1 className="text-heading text-paper">
           {t("shop.storeNotFound")}
         </h1>
         <Link
@@ -160,7 +160,7 @@ export function StoreClient({ slug }: { slug: string }) {
         </div>
       ) : null}
       <header className="pt-12 text-center md:pt-20">
-        <h1 className="font-display-serif text-display-sm md:text-display tracking-[0.14em] text-paper">
+        <h1 className="text-display-sm md:text-display tracking-[0.14em] text-paper">
           {store.public_name.toUpperCase()}
         </h1>
         {store.tagline ? (
@@ -268,7 +268,7 @@ export function StoreClient({ slug }: { slug: string }) {
       )}
 
       <section aria-label={t("shop.howItWorks")} className="mt-14 rounded-lg border border-paper/10 bg-night-soft/60 p-6 md:p-8">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.how")} {store.public_name} {t("shop.works")}
         </h2>
         {store.operational_disclosure ? (
@@ -279,7 +279,7 @@ export function StoreClient({ slug }: { slug: string }) {
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           {store.shipping_policy_md ? (
             <div>
-              <h3 className="font-sans text-caption font-semibold text-paper/60">
+              <h3 className="text-caption text-paper/60">
                 {t("shop.shipping")}
               </h3>
               <div className="mt-3">
@@ -289,7 +289,7 @@ export function StoreClient({ slug }: { slug: string }) {
           ) : null}
           {store.return_policy_md ? (
             <div>
-              <h3 className="font-sans text-caption font-semibold text-paper/60">
+              <h3 className="text-caption text-paper/60">
                 {t("shop.returns")}
               </h3>
               <div className="mt-3">

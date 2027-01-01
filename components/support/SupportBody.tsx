@@ -48,7 +48,7 @@ export function SupportBody() {
         <p className="mb-4 font-sans text-detail font-semibold text-paper/55">
           <T k="nav.supportPurify" />
         </p>
-        <h1 id="support-title" className="font-sans text-display-sm font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display">
+        <h1 id="support-title" className="text-display-sm leading-[1.05] text-paper md:text-display">
           <T k="support.title" />
         </h1>
         <p className="mt-6 font-serif text-body leading-[1.7] text-paper/85">

@@ -41,7 +41,7 @@ export default function CouncilsPage() {
  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
  <ArtHead place="councils" />
  {/* The page's name is its title, said once (2.1, round 12 items 14 and 15, his yes). */}
- <h1 id="councils-title" className="max-w-[560px] font-serif text-[27px] font-bold leading-[1.13] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
+ <h1 id="councils-title" className="max-w-[560px] text-[27px] leading-[1.13] text-balance text-paper md:text-display-sm">
  <T k="councils.eyebrow" />
  </h1>
 
@@ -63,7 +63,7 @@ export default function CouncilsPage() {
   credit={picture.credit}
   kicker={
   <span className="flex items-baseline gap-[7px]">
-  <span className="font-serif text-detail font-semibold tracking-[0.08em] text-paper/65">{NUMERALS[c.ordinal ?? 0]}</span>
+  <span className="font-heading text-detail font-semibold tracking-[0.08em] text-paper/65">{NUMERALS[c.ordinal ?? 0]}</span>
   <span className="font-sans text-caption font-semibold text-paper/55">{c.year}</span>
   </span>
   }
@@ -82,7 +82,7 @@ export default function CouncilsPage() {
  {local.length > 0 && (
  <section aria-labelledby="local-councils" className="mt-12">
  <div className="flex items-baseline justify-between gap-4">
- <h2 id="local-councils" className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper md:text-title-sm">
+ <h2 id="local-councils" className="text-[19px] leading-tight text-paper md:text-title-sm">
  <T k="study.councils.localRegional" />
  </h2>
  <span className="font-sans text-detail text-paper/55 tabular-nums">{local.length}</span>

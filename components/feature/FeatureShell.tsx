@@ -23,7 +23,7 @@ export function FeatureShell({
         <p className="font-sans text-detail font-semibold text-paper/60 mb-4">
           {eyebrow}
         </p>
-        <h1 className="font-sans text-display-sm md:text-display-lg font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+        <h1 className="text-display-sm md:text-display-lg leading-[1.05] text-paper">
           {title}
         </h1>
         <p className="font-sans text-body md:text-lede text-paper/75 mt-5 max-w-[640px]">

@@ -250,7 +250,7 @@ export function OwnerDashboard({
           <div className="space-y-6">
             <div>
               <h2
-                className="mb-3 font-sans text-[13px] font-medium"
+                className="mb-3 text-[13px]"
                 style={{ color: "var(--adm-ink-3)" }}
               >
                 Counted, not assumed
@@ -383,7 +383,7 @@ export function OwnerDashboard({
                       : "Waiting on measured inputs"}
                   </p>
                   <h2
-                    className="mt-0.5 font-sans text-[22px] font-semibold tracking-[-0.02em]"
+                    className="mt-0.5 text-[22px]"
                     style={{ color: "var(--adm-ink)" }}
                   >
                     Projection
@@ -834,7 +834,7 @@ export function OwnerDashboard({
         <header className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h1
-              className="font-sans text-[20px] font-semibold tracking-[-0.01em]"
+              className="text-[20px]"
               style={{ color: "var(--adm-ink)" }}
             >
               Owner

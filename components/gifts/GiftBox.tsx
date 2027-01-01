@@ -277,7 +277,6 @@ export function GiftBox({
       aria-modal="true"
       aria-labelledby={id}
       tabIndex={-1}
-      data-sans-headings=""
       data-phase={phase}
       data-asked={asked ? "" : undefined}
       data-again={failed ? "" : undefined}
@@ -322,7 +321,7 @@ export function GiftBox({
             </TiedBox>
           </div>
           <div className="giftbox-name" style={{ top: fit?.name }}>
-            <h2 ref={name} id={id} dir="auto" className="text-title leading-[34px] tracking-[-0.015em]">
+            <h2 ref={name} id={id} dir="auto" className="text-title leading-[34px]">
               {who}
             </h2>
             {/* Always laid out, unseen until it is needed. A new element then, so a screen reader is told. */}

@@ -197,7 +197,7 @@ export function FastingTrackerClient() {
             2026-12-20: a page's name is its title). */}
         <header className="text-center">
           <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance font-heading text-[34px] font-normal leading-[1.08] tracking-[-0.3px] text-paper md:max-w-none md:text-[44px]">
+          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance text-[34px] leading-[1.08] text-paper md:max-w-none md:text-[44px]">
             {t("today.fastEyebrow")}
           </h1>
           <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
@@ -211,7 +211,7 @@ export function FastingTrackerClient() {
           style={{ animationDelay: "120ms" }}
         >
           <p className="font-sans text-caption font-semibold text-paper/60">{t("calendar.todayLink")}</p>
-          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 font-heading text-[26px] font-normal leading-[1.15] text-paper">
+          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 text-[26px] leading-[1.15] text-paper">
             <FastGlyph kind={todayFast.kind} size={22} />
             <span className="min-w-0">{todayLabel}</span>
           </h2>
@@ -241,7 +241,7 @@ export function FastingTrackerClient() {
             it moved every row under it (fresh eyes M5). */}
         <div data-fast-count="" className={cn("reveal-rise mt-5 divide-y px-1", keptInAll === 0 ? "divide-transparent" : "divide-paper/10")} style={{ animationDelay: "180ms" }}>
           <p className="flex items-baseline gap-3 py-3">
-            <span className={cn("w-9 shrink-0 text-center font-heading text-title leading-none tabular-nums", streak === 0 ? "text-paper/60" : "text-paper")}>{streak}</span>
+            <span className={cn("w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums", streak === 0 ? "text-paper/60" : "text-paper")}>{streak}</span>
             <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
               <span aria-hidden={streak !== 0} className={`col-start-1 row-start-1 ${streak === 0 ? "" : "invisible"}`}>
                 {t("fasting.streakNone")}
@@ -258,7 +258,7 @@ export function FastingTrackerClient() {
               nothing: a new reader meets one sentence, not a column of
               zeros, and nothing moves when the first day is marked. */}
           <p aria-hidden={keptInAll === 0} className={cn("flex items-baseline gap-3 py-3", keptInAll === 0 && "invisible")}>
-            <span className="w-9 shrink-0 text-center font-heading text-title leading-none tabular-nums text-paper">{keptInAll}</span>
+            <span className="w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums text-paper">{keptInAll}</span>
             <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
               <span aria-hidden={Boolean(summary.partial)} className={`col-start-1 row-start-1 ${summary.partial ? "invisible" : ""}`}>
                 {tn("fasting.keptInAll", keptInAll)}
@@ -272,7 +272,7 @@ export function FastingTrackerClient() {
 
         {/* Recent days as marks in one tray: each day its fast's own mark in a ring, filled once the reader has
             marked it (Kept, In part and Broke alike), its date under it. A tap opens the day under the marks. */}
-        <h2 className="reveal-rise mt-8 font-serif text-[20px] font-semibold leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
+        <h2 className="reveal-rise mt-8 text-[20px] leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
           {t("fasting.recentDays")}
         </h2>
         <div data-fast-days="" className="theology-tray reveal-rise mt-3 rounded-[20px] px-2 py-3" style={{ animationDelay: "280ms" }}>

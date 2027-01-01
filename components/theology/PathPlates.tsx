@@ -48,7 +48,7 @@ export function PathPlates({
               <span
                 lang="en"
                 dir="ltr"
-                className={`mt-[7px] block font-serif text-[13.5px] font-semibold leading-[1.24] ${
+                className={`mt-[7px] block font-heading text-[13.5px] font-semibold leading-[1.24] ${
                   state === "current" ? "text-paper" : state === "walked" ? "text-paper/60" : "text-paper/92"
                 }`}
               >

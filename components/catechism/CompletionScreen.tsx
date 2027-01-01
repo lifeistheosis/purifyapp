@@ -72,7 +72,7 @@ export function CompletionScreen({
         })}
       </ol>
 
-      <h2 className="mt-6 font-serif text-title font-bold leading-[1.2] text-paper">
+      <h2 className="mt-6 text-title leading-[1.2] text-paper">
         {t("catechism.doneTitle")}
       </h2>
       <p className="mt-2 font-serif text-body text-paper/75">

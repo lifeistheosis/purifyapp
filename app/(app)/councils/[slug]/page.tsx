@@ -160,7 +160,7 @@ export default async function CouncilProfilePage({
  <T k={ordinalKey(c)} />
  </p>
  {/* The council's name, facts and accounts are English; its labels the reader's (build 90 note 4). */}
- <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
+ <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 text-[26px] leading-[1.1] text-balance text-paper md:text-display-sm">
  {c.byname}
  </h1>
  <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-paper/70">
@@ -264,7 +264,7 @@ export default async function CouncilProfilePage({
  {/* Defined / Condemned */}
  <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
  <div id="council-defined" className="scroll-mt-24">
- <h2 className="font-sans text-caption font-semibold text-paper/55 mb-4">
+ <h2 className="text-caption text-paper/55 mb-4">
  <T k="study.councils.defined" />
  </h2>
  <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc pl-5 marker:text-paper/60">
@@ -274,7 +274,7 @@ export default async function CouncilProfilePage({
  </ul>
  </div>
  <div id="council-condemned" className="scroll-mt-24">
- <h2 className="font-sans text-caption font-semibold text-paper/55 mb-4">
+ <h2 className="text-caption text-paper/55 mb-4">
  <T k="study.councils.condemned" />
  </h2>
  <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc pl-5 marker:text-paper/30">
@@ -287,7 +287,7 @@ export default async function CouncilProfilePage({
 
  {/* Historical narrative */}
  <div id="council-context" className="mt-14 scroll-mt-24">
- <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
+ <h2 className="text-caption text-paper/55 mb-5">
  <T k="study.councils.historicalContext" />
  </h2>
  {c.review && (
@@ -306,7 +306,7 @@ export default async function CouncilProfilePage({
  {/* Principal opposed */}
  {c.principalOpposed && c.principalOpposed.length > 0 && (
  <div id="council-parties" className="mt-12 scroll-mt-24">
- <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
+ <h2 className="text-caption text-paper/55 mb-5">
  <T k="study.councils.opposingParties" />
  </h2>
  <ul className="space-y-5">
@@ -336,7 +336,7 @@ export default async function CouncilProfilePage({
  {/* Heresies condemned */}
  {condemnedHeresies.length > 0 && (
  <div id="council-heresies" className="mt-14 scroll-mt-24">
- <h2 className="font-sans text-caption font-semibold text-paper/55 mb-5">
+ <h2 className="text-caption text-paper/55 mb-5">
  <T k="study.councils.heresiesCondemned" />
  </h2>
  <ul className="space-y-3">
@@ -346,7 +346,7 @@ export default async function CouncilProfilePage({
  href={`/heresies/${h.slug}`}
  className="group block rounded-md border border-paper/12 bg-paper/[0.03] hover:border-paper/45 hover:bg-paper/[0.04] transition-colors px-5 py-4"
  >
- <p lang="en" dir="ltr" className="font-serif text-lede text-paper group-hover:text-paper transition-colors">
+ <p lang="en" dir="ltr" className="font-heading font-semibold text-lede text-paper group-hover:text-paper transition-colors">
  {h.name}
  </p>
  <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-paper/75 leading-[1.6]">

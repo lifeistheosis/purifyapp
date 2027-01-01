@@ -92,7 +92,7 @@ export function StepView({
               <span aria-hidden data-state={state} className="path-node absolute start-0 top-0">
                 {state === "read" ? <Check size={13} strokeWidth={2.4} /> : null}
               </span>
-              <h2 className="flex min-h-[22px] items-center justify-between gap-3 font-sans text-caption font-semibold text-paper/55">
+              <h2 className="flex min-h-[22px] items-center justify-between gap-3 text-caption text-paper/55">
                 <span>{tn(LABEL[part.kind], part.items.length)}</span>
                 {part.kind === "question" ? null : (
                   <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
@@ -109,7 +109,7 @@ export function StepView({
                       className={`${s === "next" ? "path-lit" : "theology-tray"} tap-press block rounded-[16px] px-3.5 py-3`}
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper">
+                        <span lang="en" dir="ltr" className="font-heading text-[17px] font-semibold leading-tight text-paper">
                           {read.title}
                         </span>
                         {s === "read" ? (
@@ -145,7 +145,7 @@ export function StepView({
                         <span className="min-w-0 flex-1">
                           <span
                             lang="en" dir="ltr"
-                            className={`block font-serif text-[17px] font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-paper/60" : "text-paper"}`}
+                            className={`block font-heading text-[17px] font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-paper/60" : "text-paper"}`}
                           >
                             {read.title}
                           </span>
@@ -186,7 +186,7 @@ export function StepView({
           <span
             lang={next ? "en" : undefined}
             dir={textDir(next ? "en" : undefined)}
-            className="mt-1 block font-serif text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right"
+            className="mt-1 block font-heading text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right"
           >
             {next ? next.title : t("study.apologetics.goDeeper")}
           </span>

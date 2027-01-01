@@ -20,7 +20,7 @@ import { T } from "@/components/i18n/T";
 import { NamesYouCarry } from "@/components/prayers/NamesYouCarry";
 
 /** A section's name, as the design sets "All prayers": Lora, no label over it. */
-const H2 = "text-lede leading-tight tracking-[-0.005em] text-paper";
+const H2 = "text-lede leading-tight text-paper";
 
 /** The icons Practices wear, the ones the app pairs with each (lib/prayers/serviceArt.ts). */
 const AKATHISTS = serviceArt("akathist-theotokos");

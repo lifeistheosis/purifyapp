@@ -140,7 +140,7 @@ export function StoreForm() {
       <p className={hintCls}>{t("shop.storeFixedFields")}</p>
 
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.storeIdentity")}
         </h2>
 
@@ -184,7 +184,7 @@ export function StoreForm() {
       </section>
 
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.storeContact")}
         </h2>
         <label className="block space-y-1.5">
@@ -211,7 +211,7 @@ export function StoreForm() {
       </section>
 
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.storePolicies")}
         </h2>
         <label className="block space-y-1.5">

@@ -169,7 +169,7 @@ export function PrayerRope() {
       )}
 
       {/* Where the phone's bar is not (a computer), the page names itself; on a phone the bar's title is the h1. */}
-      <h1 className="hidden font-sans text-title-sm font-semibold text-paper md:block md:sr-only native-md-hidden">
+      <h1 className="hidden text-title-sm text-paper md:block md:sr-only native-md-hidden">
         <T k="prayers.rope.title" />
       </h1>
       {/* The words, the count and the controls, with the spaces between them (.rope-words): each space has the size it was

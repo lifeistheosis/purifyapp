@@ -84,7 +84,7 @@ export function CommunityHead({
 
       <header className="relative mx-auto w-full max-w-[720px] px-5 pt-8 md:pt-12 lg:max-w-[1060px]">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="community-head-title text-heading font-bold leading-[1.1] text-paper">{t("community.title")}</h1>
+          <h1 className="community-head-title text-heading leading-[1.1] text-paper">{t("community.title")}</h1>
           {bell}
         </div>
         {door === "open" ? (

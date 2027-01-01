@@ -163,7 +163,7 @@ export function OnePrayer({ onAmen, onNotNow }: { onAmen: () => void; onNotNow: 
     <>
       <Picture src={PRAYER_PICTURE} alt={t("onboard.first.icon")} focus="50% 0%" />
       <Foot className="text-center">
-        <h1 id={HEADING} className="onboard-step-in font-sans text-[15px] text-paper" style={{ "--heading-weight": 500, animationDelay: "120ms" } as CSSProperties}>
+        <h1 id={HEADING} className="onboard-step-in text-[15px] text-paper" style={{ "--heading-weight": 500, animationDelay: "120ms" } as CSSProperties}>
           {t("onboard.day1.jesusPrayer.title")}
         </h1>
         <p className="onboard-step-in mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper" style={{ animationDelay: "220ms" }}>
@@ -210,7 +210,7 @@ export function Account({ onWithout, onSend, onSignedIn }: { onWithout: () => vo
   const { t } = useTranslate();
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-5 pt-5 md:flex-none md:my-auto md:py-10">
-      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper rtl:leading-[1.3] rtl:tracking-normal" style={{ animationDelay: "60ms" }}>
+      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-paper rtl:leading-[1.3]" style={{ animationDelay: "60ms" }}>
         {t("onboard.account.title")}
       </h1>
       <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "120ms" }}>

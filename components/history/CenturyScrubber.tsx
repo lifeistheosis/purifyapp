@@ -54,7 +54,7 @@ export function CenturyScrubber({
         <label htmlFor={id} className="font-sans text-caption font-semibold text-paper/60">
           {t("study.jumpByCentury")}
         </label>
-        <output htmlFor={id} className="font-serif text-lede text-paper tabular-nums" aria-hidden>
+        <output htmlFor={id} className="font-heading font-semibold text-lede text-paper tabular-nums" aria-hidden>
           {centuryName(century, locale)}
         </output>
       </div>

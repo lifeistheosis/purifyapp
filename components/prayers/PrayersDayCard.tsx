@@ -37,7 +37,7 @@ export function PrayersDayCard() {
       {day ? (
         <>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="font-heading text-display-sm font-bold leading-none tabular-nums text-paper">
+            <span className="font-heading text-display-sm font-semibold leading-none tabular-nums text-paper">
               {day.today.getUTCDate()}
             </span>
             <span className="font-heading text-title-sm font-semibold text-paper/75">

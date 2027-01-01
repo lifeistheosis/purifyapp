@@ -156,15 +156,13 @@ export function TodayHourRule() {
         </p>
 
         {/* The rule's name IS this section's heading, so the visible
-            hierarchy and the accessibility tree say the same thing. It
-            renders in Lora 700 from the unlayered h1..h6 rule in
-            globals.css, which is the face this title wants anyway.
+            hierarchy and the accessibility tree say the same thing.
 
             NBSP before the hour resolves: the box keeps its height, so
             nothing below it moves when the real title lands. */}
         <h2
           id="today-act"
-          className="mt-1.5 text-title leading-[1.1] tracking-[-0.01em] text-paper"
+          className="mt-1.5 text-title leading-[1.1] text-paper"
         >
           {ready ? t(rule.titleKey) : NBSP}
         </h2>

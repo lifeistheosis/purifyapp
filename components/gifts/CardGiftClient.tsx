@@ -136,7 +136,7 @@ export function CardGiftClient() {
   }
 
   return (
-    <section data-sans-headings="" className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
+    <section className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
       <div className="relative mx-auto w-full max-w-md px-[18px]">
         <div className="set-panel">
           <div>
@@ -147,7 +147,7 @@ export function CardGiftClient() {
                 // Only while the answer is awaited: a gift not found has no giver to wait for.
                 <Skeleton className="h-3.5 w-32" />
               )}
-              <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] tracking-[-0.015em] text-paper">
+              <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] text-paper">
                 {t("orderGift.title")}
               </h1>
               <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{t("cardGift.meta")}</p>

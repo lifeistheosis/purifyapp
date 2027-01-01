@@ -19,7 +19,7 @@ export function DeveloperOptions() {
 
   return (
     <section className="mx-auto w-full max-w-[640px] px-5 pb-16 pt-8" aria-labelledby="developer-title">
-      <h1 id="developer-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper">
+      <h1 id="developer-title" className="text-title leading-[1.12] text-paper">
         Developer options
       </h1>
       <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">

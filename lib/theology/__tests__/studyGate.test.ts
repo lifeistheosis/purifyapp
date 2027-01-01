@@ -33,7 +33,7 @@ describe("a study's page", () => {
   it("and the head stands where it stood: the room the link gained is taken from the space around it", () => {
     // 44 where it was 26: nine pixels over it and nine under.
     expect(page).toContain('className={`saint-head-in ${subject ? "mt-[19px]" : "mt-7"}`}');
-    expect(page).toContain('className={`${subject ? "mt-[3px]" : "mt-3"} font-serif text-[27px]');
+    expect(page).toContain('className={`${subject ? "mt-[3px]" : "mt-3"} text-[27px]');
   });
 
   it("no label over a part is fainter than the house lifts to 4.5:1", () => {
@@ -42,7 +42,7 @@ describe("a study's page", () => {
     const label = /function PartLabel[\s\S]*?<h2 className="([^"]+)"/.exec(page);
     expect(label).not.toBeNull();
     const cls = label![1];
-    expect(cls).toContain("font-sans text-caption font-semibold");
+    expect(cls).toContain("text-caption");
     expect(share(cls), cls).toBeGreaterThanOrEqual(45);
     expect(share(cls), cls).toBeLessThanOrEqual(60);
   });

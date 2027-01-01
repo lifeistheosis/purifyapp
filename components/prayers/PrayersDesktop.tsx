@@ -51,7 +51,7 @@ import { cn } from "@/lib/cn";
  * which his pick kept.
  */
 
-const H2 = "text-lede leading-tight tracking-[-0.005em] text-paper";
+const H2 = "text-lede leading-tight text-paper";
 const AKATHISTS = serviceArt("akathist-theotokos");
 const LEARNING = serviceArt("learning");
 /** Three across a computer's width the phone's tile is a strip; taller, the icon is framed as on a phone and the words stand on its shaded foot. */
@@ -105,7 +105,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
           </h2>
           <div className="mt-3 grid items-stretch gap-6 md:grid-cols-2">
             <div className={cn(CARD, "h-full p-5 hover:translate-y-0 md:p-6")} style={CARD_BG}>
-              <p className="font-heading text-title-sm font-bold leading-[1.4] text-paper">
+              <p className="font-heading text-title-sm font-semibold leading-[1.4] text-paper">
                 <T k="prayers.heart.line1" />
                 <br />
                 <T k="prayers.heart.line2" />

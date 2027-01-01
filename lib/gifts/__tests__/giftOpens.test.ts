@@ -135,11 +135,10 @@ describe("the box itself", () => {
   it("follows a printed card's page that is of a piece with it: the same button, no light round it, no serif", () => {
     const page = read("components/gifts/CardGiftClient.tsx");
     expect(page).toContain('import { GiftBox, PILL, type PendingGift } from "@/components/gifts/GiftBox";');
-    expect(page).toContain('<section data-sans-headings=""');
+    expect(page).not.toMatch(/font-serif|font-display-serif/);
     // The ticket throws a shade, and is drawn over what follows it unless that stands over it in turn.
     expect(page).toContain('className="gift-after relative mt-4"');
     expect(read("components/gifts/GiftBox.tsx")).not.toContain("rule-pray");
-    expect(read("app/globals.css")).toContain("[data-sans-headings] :is(h1, h2, h3, h4, .set-h) {");
   });
 
   it("reads the card out only once it is open", () => {

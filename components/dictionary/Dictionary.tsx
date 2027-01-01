@@ -42,7 +42,7 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
       id={term.id}
       className={`scroll-mt-24 rounded-xl py-5 transition-colors ${lit ? "bg-paper/[0.05] px-3" : ""}`}
     >
-      <h2 lang="en" dir="ltr" className="font-serif text-title-sm font-bold leading-tight text-paper">{term.term}</h2>
+      <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper">{term.term}</h2>
       {term.greek ? (
         <p lang="el" dir="ltr" className="mt-0.5 font-serif text-detail text-paper/55">
           {term.greek}
@@ -105,7 +105,7 @@ export function Dictionary() {
           <p className="font-sans text-caption font-semibold text-paper/55">
             {t("dictionary.eyebrow")}
           </p>
-          <h1 className="mt-3 font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display">
+          <h1 className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
             {t("dictionary.title")}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("dictionary.intro")}</p>

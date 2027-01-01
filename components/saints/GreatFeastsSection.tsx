@@ -32,7 +32,7 @@ export function GreatFeastsSection({
         {feasts.map((f) => {
           const inner = (
             <>
-              <span lang="en" dir="ltr" className="min-w-0 font-serif text-body leading-snug text-paper">
+              <span lang="en" dir="ltr" className="min-w-0 font-heading font-semibold text-body leading-snug text-paper">
                 {f.name}
               </span>
               <span lang="en" dir="ltr" className="shrink-0 font-sans text-caption text-paper/55">

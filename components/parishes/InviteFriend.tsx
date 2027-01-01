@@ -34,7 +34,7 @@ export function InviteFriend() {
         className="theology-tray tap-press mt-3 flex w-full max-w-[64ch] items-center gap-3 rounded-[20px] px-4 py-3.5 text-start"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-serif text-lede font-semibold leading-[25px] text-paper">{t("invite.title")}</span>
+          <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">{t("invite.title")}</span>
           <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">{t("invite.body")}</span>
         </span>
         <Share size={18} className="shrink-0 text-paper/45" />

@@ -90,14 +90,8 @@ export function VerseOfDayView({
         <span aria-hidden className="inline-flex text-paper">
           <Cross size={24} />
         </span>
-        {/* The inline font is not a style preference: globals.css sets
-            h1..h6 to Lora 700 UNLAYERED, which beats any font-* utility,
-            so an <h2 className="font-sans"> would still render as bold
-            Lora and this small label would change face the moment it
-            became a heading. */}
         <Label
           id={headingId}
-          style={headingId ? { fontFamily: "var(--font-sans)", fontWeight: 600 } : undefined}
           className="mt-2 font-sans text-[13px] font-semibold leading-snug text-paper/55"
         >
           <T k="today.verseOfDay" />

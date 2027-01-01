@@ -131,7 +131,7 @@ export function ListingForm({
       className="space-y-8"
     >
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">{t("shop.photos")}</h2>
+        <h2 className="text-title text-paper">{t("shop.photos")}</h2>
         <p className="font-sans text-detail text-paper/60">
           {t("shop.uploadYourOwnPhotos")}
         </p>
@@ -187,7 +187,7 @@ export function ListingForm({
       </section>
 
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">{t("shop.theIcon")}</h2>
+        <h2 className="text-title text-paper">{t("shop.theIcon")}</h2>
         <label className="block space-y-1.5">
           <span className={labelCls}>{t("shop.title")}</span>
           <input dir="auto"
@@ -313,7 +313,7 @@ export function ListingForm({
       </section>
 
       <section className="space-y-5">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.priceAvailability")}
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">

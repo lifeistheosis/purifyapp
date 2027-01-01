@@ -97,7 +97,7 @@ export function BibleLanguageOffer() {
           shown ? "scale-100 opacity-100" : "scale-[0.96] opacity-0",
         )}
       >
-        <h2 id="bible-language-title" className="text-balance font-heading text-title-sm font-bold leading-tight text-paper">
+        <h2 id="bible-language-title" className="text-balance text-title-sm leading-tight text-paper">
           {t("bible.languageOffer.title")}
         </h2>
         <p id="bible-language-body" className="mx-auto mt-3 max-w-[30ch] text-pretty font-sans text-detail leading-[1.55] text-paper/70">

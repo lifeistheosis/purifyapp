@@ -12,7 +12,7 @@
 // manner. The Premium pill in the bars keeps its own look (app/globals.css
 // .premium-pill) until he says.
 //
-// Type is DM Sans and Lora only. Never font-display-serif (DM Serif Display):
+// Type is DM Sans and Lora only. Never the ornate DM Serif Display:
 // it has been taken back off the app's surfaces twice, and the owner asked
 // that the premium redesign not use it.
 //

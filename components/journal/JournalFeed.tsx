@@ -212,7 +212,7 @@ export function JournalFeed({
   return (
     // data-print-part: what Print or save as PDF prints (1.9, lib/ui/printPart.ts).
     <div data-print-part="">
-      <p role="heading" aria-level={1} className="hidden font-heading text-title font-bold print:block">
+      <p role="heading" aria-level={1} className="hidden font-heading text-title font-semibold print:block">
         {t("journal.title")}
       </p>
       {chips.length > 1 || notebooks.length > 0 ? (
@@ -305,7 +305,7 @@ export function JournalFeed({
       {groups.map((g) => (
         <section key={g.day} aria-labelledby={`journal-day-${g.day}`} className="mt-8">
           {/* A heading by role, the day's name in Lora (every h1 to h6 is, globals.css). */}
-          <p id={`journal-day-${g.day}`} role="heading" aria-level={2} data-journal-day="" className="font-serif text-[20px] font-semibold leading-[1.25] text-paper">
+          <p id={`journal-day-${g.day}`} role="heading" aria-level={2} data-journal-day="" className="font-heading text-[20px] font-semibold leading-[1.25] text-paper">
             {g.day === "undated" ? dayName(g.day) : g.day === today || g.day === yesterday ? dayName(g.day) : weekdayOf(g.day)}
             {/* On paper "Today" means nothing a week later: the date beside it (1.9). */}
             {g.day === today ? <span className="hidden print:inline">{`, ${dayName(g.day, false)}`}</span> : null}

@@ -67,7 +67,7 @@ export function MessagesClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-16 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="font-heading text-[30px] font-semibold leading-[1.12] tracking-[-0.2px] text-paper">{t("shop.messages")}</h1>
+        <h1 className="text-[30px] leading-[1.12] text-paper">{t("shop.messages")}</h1>
       </header>
 
       <Link href="/shop/support" className="shop-raise press-card mt-4 flex items-center gap-3 rounded-[18px] px-3.5 py-3">

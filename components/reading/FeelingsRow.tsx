@@ -45,7 +45,7 @@ function nameSize(name: string): CSSProperties {
   return { "--door-name": at(23, 126), "--door-name-md": at(26, 172) } as CSSProperties;
 }
 const NAME =
-  "font-serif font-semibold leading-[1.1] text-paper text-balance hyphens-auto [overflow-wrap:anywhere] [font-size:var(--door-name)] md:[font-size:var(--door-name-md)]";
+  "font-heading font-semibold leading-[1.1] text-paper text-balance hyphens-auto [overflow-wrap:anywhere] [font-size:var(--door-name)] md:[font-size:var(--door-name-md)]";
 
 /**
  * The row by feeling (1.8, the owner's note of 2026-10-17: "a section for

@@ -54,7 +54,7 @@ export function FirstWeekClient() {
       <p className="font-sans text-caption font-semibold text-gold/80">Email</p>
       {!user || !signature ? (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">Your first week</h1>
+          <h1 className="mt-3 text-title text-paper">Your first week</h1>
           <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
             This link does not carry your own code, so nothing can be turned on from here. Open the welcome email
             again and press Send it to me there.
@@ -62,19 +62,19 @@ export function FirstWeekClient() {
         </>
       ) : state === "done" ? (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">It is on its way</h1>
+          <h1 className="mt-3 text-title text-paper">It is on its way</h1>
           <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
             The guide comes over your first week. Each email has a link at its foot that stops the rest.
           </p>
         </>
       ) : state === "refused" ? (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">Nothing was turned on</h1>
+          <h1 className="mt-3 text-title text-paper">Nothing was turned on</h1>
           <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">{said}</p>
         </>
       ) : (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">Send the first-week guide?</h1>
+          <h1 className="mt-3 text-title text-paper">Send the first-week guide?</h1>
           <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
             Three short emails: the day after you joined, on the morning prayers; on your third day, on the calendar;
             and on your seventh, on keeping a verse. Each comes only if you have not done it yet. One press and it is

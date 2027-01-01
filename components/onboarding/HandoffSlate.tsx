@@ -78,7 +78,7 @@ export function HandoffSlate({
         </span>
       </div>
 
-      <h2 className="mt-8 text-title font-bold leading-tight text-paper">
+      <h2 className="mt-8 text-title leading-tight text-paper">
         <span key={ready ? "ready" : "setting"} className="ob-slate-title inline-block">
           {ready ? t("onboard.handoff.ready") : t("onboard.handoff.setting")}
         </span>

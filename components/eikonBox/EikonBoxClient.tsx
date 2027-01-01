@@ -168,7 +168,7 @@ export function EikonBoxClient() {
   if (!eikonBoxEnabled()) {
     return (
       <div className={CARD}>
-        <h1 className="font-serif text-title-sm text-paper">The EIKON Box</h1>
+        <h1 className="text-title-sm text-paper">The EIKON Box</h1>
         <p className="mt-2 font-sans text-ui text-paper/60 leading-[1.6]">
           Opening soon. Your Pro membership already includes it, and we will
           tell you the moment the first box is on its way.
@@ -212,7 +212,7 @@ export function EikonBoxClient() {
         <p className="font-sans text-caption font-semibold text-gold/80">
           Purify Pro
         </p>
-        <h1 className="mt-2 font-serif text-title-sm text-paper">The EIKON Box</h1>
+        <h1 className="mt-2 text-title-sm text-paper">The EIKON Box</h1>
         <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
           Each month a curated box of Orthodox devotional goods: an icon, a
           prayer rope, incense, a booklet, or seasonal gifts. Pro members get
@@ -253,7 +253,7 @@ export function EikonBoxClient() {
       {/* ── No drop yet ──────────────────────────────────────────────── */}
       {!drop && (
         <div className={CARD}>
-          <h1 className="font-serif text-title-sm text-paper">Your EIKON Box</h1>
+          <h1 className="text-title-sm text-paper">Your EIKON Box</h1>
           <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
             The next box is gathered at the start of the month, and one is set aside for you.
           </p>
@@ -274,7 +274,7 @@ export function EikonBoxClient() {
             <p className="font-sans text-caption font-semibold text-gold/80">
               {monthLabel(drop.periodMonth)}
             </p>
-            <h1 className="mt-1.5 font-serif text-title-sm text-paper">
+            <h1 className="mt-1.5 text-title-sm text-paper">
               {drop.title}
             </h1>
             {drop.teaser && (

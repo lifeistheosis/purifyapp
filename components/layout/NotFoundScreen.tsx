@@ -33,7 +33,7 @@ export function NotFoundScreen() {
         <p className="font-sans text-caption font-semibold text-paper/55 mb-6">
           {404}
         </p>
-        <h1 className="font-serif text-display md:text-display-lg text-paper leading-[1.1]">
+        <h1 className="text-display md:text-display-lg text-paper leading-[1.1]">
           {t("notFound.h1")}
         </h1>
         <p className="mt-5 font-sans text-body text-paper/65 max-w-[480px] mx-auto leading-[1.6]">

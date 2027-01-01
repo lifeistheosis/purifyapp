@@ -68,7 +68,7 @@ function Heading({ id, title, body }: { id: string; title: string; body?: string
       <p className="onboard-step-in mb-3 font-sans text-caption text-premium-ink/85" style={{ animationDelay: "70ms" }}>
         {t("onboard.level.eyebrow")}
       </p>
-      <h2 id={id} className="onboard-step-in text-title font-bold leading-tight text-paper" style={{ animationDelay: "130ms" }}>
+      <h2 id={id} className="onboard-step-in text-title leading-tight text-paper" style={{ animationDelay: "130ms" }}>
         {title}
       </h2>
       {body ? (

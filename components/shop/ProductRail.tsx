@@ -24,7 +24,7 @@ export function ProductRail({
   return (
     <section aria-label={title} className="mt-10">
       <div className="mb-4 flex items-baseline justify-between gap-4 px-5 md:px-0">
-        <h2 className="font-heading text-title-sm text-paper md:text-title">{title}</h2>
+        <h2 className="text-title-sm text-paper md:text-title">{title}</h2>
         {seeAllHref ? (
           <Link
             href={seeAllHref}

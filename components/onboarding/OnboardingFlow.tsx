@@ -1281,7 +1281,7 @@ function Step({
       >
         {eyebrow}
       </p>
-      <h2 className="onboard-step-in text-title font-bold leading-tight text-paper" style={{ animationDelay: "130ms" }}>
+      <h2 className="onboard-step-in text-title leading-tight text-paper" style={{ animationDelay: "130ms" }}>
         {title}
       </h2>
       {body ? (

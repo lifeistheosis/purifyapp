@@ -23,7 +23,7 @@ export default async function SignInPage({
   const friendlyKey = error ? friendlyErrorKey(error) : null;
   return (
     <div>
-      <h1 className="font-sans text-title font-bold text-paper leading-tight mb-2">
+      <h1 className="text-title text-paper leading-tight mb-2">
         <T k="ui.welcomeBack" />
       </h1>
       <p className="font-serif text-ui text-paper/75 mb-7">

@@ -53,7 +53,7 @@ export function StudyPartText({ blocks, summary, study, part }: { blocks: EssayB
 
 function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean }) {
   if (block.kind === "heading") {
-    return <h3 className="pt-3 font-sans text-lede font-semibold text-paper">{block.text}</h3>;
+    return <h3 className="pt-3 text-lede text-paper">{block.text}</h3>;
   }
   if (block.kind === "blockquote") {
     return (
@@ -86,7 +86,7 @@ export function StudyCouncils({ councils }: { councils: NonNullable<TheologyBody
   if (councils.length === 0) return null;
   return (
     <section data-study-councils="" className="mt-10">
-      <h3 className="font-serif text-[18px] font-bold leading-tight text-paper">
+      <h3 className="text-[18px] leading-tight text-paper">
         <T k="study.theology.fromTheCouncils" />
       </h3>
       <ul className="mt-3 space-y-3">

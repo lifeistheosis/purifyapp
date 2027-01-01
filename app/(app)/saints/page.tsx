@@ -23,7 +23,7 @@ export default function SaintsPage() {
         <header className="border-b border-paper/8 pb-7 md:pb-10">
           {/* 48px was a desktop hero size wearing a phone's clothes. The
               step to `sm` keeps the large treatment everywhere it fits. */}
-          <h1 className="font-display-serif text-heading sm:text-display md:text-display-lg text-paper leading-[0.98] tracking-[-0.01em]">
+          <h1 className="text-heading sm:text-display md:text-display-lg text-paper leading-[0.98]">
             <T k="saints.h1" />
           </h1>
           <p className="mt-5 md:mt-6 max-w-[620px] font-sans text-ui md:text-body text-paper/75 leading-relaxed">

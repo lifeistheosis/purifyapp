@@ -1578,17 +1578,8 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
 }
 
 /* ── Headings ───────────────────────────────────────────────────────────
- * app/globals.css sets Lora, the verse-of-the-day serif, on h1..h6 sitewide
- * in an UNLAYERED rule, deliberately so it beats per-element font-sans
- * utilities "without having to edit every heading". That is right for the
- * reader and wrong here: it was quietly overriding the font-sans that
- * AdminShell's page title and every Card title already ask for, so the admin
- * rendered its headings in a liturgical serif while every label and number
- * beside them was sans.
- *
- * Unlayered too, because a utility could not win against that rule either.
- * (0,1,1) beats the (0,0,1) of a bare element selector, so this takes the
- * admin back to sans without touching globals.css or the reader.
+ * The admin's own, in the sans at 700 as it always was: the reader's titles
+ * are 600 and a hair closer (app/pieces.css, "One voice for titles").
  */
 .adm h1,
 .adm h2,
@@ -1597,6 +1588,7 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
 .adm h5,
 .adm h6 {
   font-family: var(--font-sans);
+  font-weight: 700;
   letter-spacing: normal;
 }
 

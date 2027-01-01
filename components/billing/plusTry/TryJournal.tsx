@@ -72,7 +72,7 @@ export default function TryJournal({ row }: TryProps) {
     <TryWindow label={t(row.name)} tall>
       <div className="px-5 pb-16 pt-6">
         <header>
-          <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper">
+          <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title leading-[1.12] text-paper">
             {t("journal.title")}
             <ExampleTag />
           </h3>

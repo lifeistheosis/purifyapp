@@ -106,7 +106,7 @@ function GatePanel({
 }) {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pt-10 md:px-8 md:pt-14">
-      <h1 className="font-display-serif text-heading text-paper">{title}</h1>
+      <h1 className="text-heading text-paper">{title}</h1>
       <div className="mt-4">{children}</div>
     </div>
   );

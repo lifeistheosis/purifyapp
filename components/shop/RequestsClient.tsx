@@ -100,7 +100,7 @@ export function RequestsClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8 lg:max-w-[1200px]">
       <header className="pt-6 md:pt-14">
-        <h1 className="font-heading text-[28px] font-semibold leading-[1.12] tracking-[-0.2px] text-paper">
+        <h1 className="text-[28px] leading-[1.12] text-paper">
           {t("shop.yourIconRequests")}
         </h1>
       </header>
@@ -128,7 +128,7 @@ export function RequestsClient() {
         </div>
         {wide ? (
           <aside className="shop-raise hidden rounded-[22px] p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
-            <h2 className="font-heading text-[18px] font-semibold leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
+            <h2 className="text-[18px] leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
             <p className="mt-1 font-sans text-[13px] leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
             <div className="mt-3.5">
               <RequestIconForm signedIn onSent={reload} />

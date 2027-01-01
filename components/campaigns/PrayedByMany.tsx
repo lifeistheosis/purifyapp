@@ -77,7 +77,7 @@ export function PrayedByMany({ kind = null }: { kind?: CampaignKind | null }) {
 
   return (
     <section data-campaigns-many="" aria-labelledby="board-many" className="mt-9">
-      <h2 id="board-many" className="font-sans text-detail font-semibold text-paper/80">
+      <h2 id="board-many" className="text-detail text-paper/80">
         {t("campaigns.many.title")}
       </h2>
       <SegmentedSwitch

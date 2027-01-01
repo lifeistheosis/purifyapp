@@ -70,7 +70,7 @@ export function GiveClient({ choices }: { choices: readonly GiftWhen[] }) {
           <div>
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
               <p className="gift-eyebrow text-paper/62">{season ? t("giveGift.eyebrowChristmas") : t("giveGift.eyebrow")}</p>
-              <h1 id="gift-title" className="gift-title mt-[7px] font-serif text-[30px] font-bold leading-[1.05] text-paper">
+              <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-paper">
                 {t("orderGift.title")}
               </h1>
               <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{t("giveGift.meta")}</p>

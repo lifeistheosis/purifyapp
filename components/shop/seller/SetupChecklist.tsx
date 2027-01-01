@@ -54,7 +54,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
       className="mt-5 rounded-lg border border-paper/25 bg-paper/[0.04] p-5 md:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.setupTitle")}
         </h2>
         <p className="font-sans text-caption tabular-nums text-paper/55">

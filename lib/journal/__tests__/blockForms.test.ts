@@ -95,8 +95,8 @@ describe("each wears the mark of what it is: its tool's own glyph (build 93 note
     expect(own).not.toMatch(/<Quill|<Book |<Link/);
   });
 
-  it("the two raised forms are not alike: Scripture's place is a heading in the reading face, a Father's source a small line", () => {
-    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-serif text-\[17px\] font-semibold\b/);
+  it("the two raised forms are not alike: Scripture's place is a heading, a Father's source a small line", () => {
+    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-heading text-\[17px\] font-semibold\b/);
     expect(father).toMatch(/data-page-library-source="" className="[^"]*\bfont-sans text-caption font-semibold\b/);
   });
 });

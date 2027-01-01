@@ -150,7 +150,7 @@ export function NameDayCard({ className }: { className?: string }) {
           </span>
         ) : null}
         <div className="min-w-0">
-          <h2 className="font-heading text-ui font-semibold leading-tight text-paper">{t("today.nameDay.title")}</h2>
+          <h2 className="text-ui leading-tight text-paper">{t("today.nameDay.title")}</h2>
           <Link
             href={`/saints/${saint.slug}`}
             className="mt-0.5 block font-sans text-caption text-paper/60 underline-offset-4 hover:underline"

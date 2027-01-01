@@ -14,7 +14,7 @@ export default function BiblePage() {
     <>
       {/* An old "/bible?q=John 15:26" link goes on to the verse. */}
       <BibleQueryJump />
-      <div className="pf bf bg-night" data-sans-headings="">
+      <div className="pf bf bg-night">
         <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
         <BibleFront />
         <span aria-hidden className="page-end" />

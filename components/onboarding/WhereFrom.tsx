@@ -77,7 +77,7 @@ export function WhereFrom({
       </span>
       <h2
         id={`${id}q`}
-        className="onboard-step-in text-balance text-[27px] font-bold leading-[1.15] text-paper"
+        className="onboard-step-in text-balance text-[27px] leading-[1.15] text-paper"
         style={{ animationDelay: "100ms" }}
       >
         {t("onboard.background.title")}

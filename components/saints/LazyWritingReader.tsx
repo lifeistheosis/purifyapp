@@ -98,7 +98,7 @@ export function WorkOutline() {
     <div ref={outline} aria-busy="true" data-work-outline="" className={`pb-24 safe-pb-reader ${FONT_CLASSES[font]} ${SIZE_CLASSES[size]}`}>
       <div className="mx-auto min-h-[70vh] w-full max-w-[680px] xl:max-w-[36em]">
         <div aria-hidden className="mb-5 text-center">
-          <span className="relative block font-heading text-[40px] leading-[1.08] min-[380px]:text-[44px]">
+          <span className="relative block font-heading font-semibold text-[40px] leading-[1.08] min-[380px]:text-[44px]">
             {" "}
             <Skeleton weight="strong" className="absolute inset-0 m-auto h-[0.72em] w-40" />
           </span>

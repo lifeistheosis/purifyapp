@@ -52,7 +52,7 @@ export function SaintIconsRail({
   return (
     <section aria-label={`Icons of ${saintName}`} className="mt-12 border-t border-white/8 pt-8">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display-serif text-title text-paper">
+        <h2 className="text-title text-paper">
           {t("shop.iconsOfThisSaint")}
         </h2>
         <Link

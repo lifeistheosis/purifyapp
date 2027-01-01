@@ -106,7 +106,7 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
       <>
         {plainBar}
         <div className="mx-auto w-full max-w-[640px] px-5 py-16 text-center">
-          <p className="font-serif text-lede text-paper">{t(result?.state === "error" ? "shop.thisCampaignCouldNotBe" : "shop.thisCampaignCouldNotBeX")}</p>
+          <p className="font-heading font-semibold text-lede text-paper">{t(result?.state === "error" ? "shop.thisCampaignCouldNotBe" : "shop.thisCampaignCouldNotBeX")}</p>
           <Link href={HOME} className="mt-6 inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-5 font-sans text-detail font-semibold text-paper hover:border-paper/45">
             {t("community.prayTogether")}
           </Link>
@@ -372,7 +372,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 
       {/* The prayer, whole, with the name in it: the prayer book's words, in
           the English the reader picked, and where they are printed. */}
-      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 font-heading text-lede leading-tight text-paper focus:outline-none">
+      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-lede leading-tight text-paper focus:outline-none">
         {t("campaigns.thePrayer")}
       </h2>
       {campaign.for_whom === "departed" ? (
@@ -396,7 +396,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
       )}
       {psalm ? (
         <div className="mt-6">
-          <h3 className="font-sans text-detail font-semibold text-paper/80">{prayerName(psalm.entry, t)}</h3>
+          <h3 className="text-detail text-paper/80">{prayerName(psalm.entry, t)}</h3>
           <div lang="en" dir="ltr" className="mt-2">
             {(psalm.prayer.text ?? "").split(/\n\n+/).map((stanza, i) => (
               <p key={i} className={cn("whitespace-pre-line break-words font-serif text-[16px] leading-[1.6] text-paper/90", i > 0 && "mt-3")}>

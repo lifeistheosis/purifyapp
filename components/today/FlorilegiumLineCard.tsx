@@ -43,7 +43,7 @@ export function FlorilegiumLineCard({ className }: { className?: string }) {
 
   return (
     <article data-florilegium-line={fromStarter ? "starter" : "own"} className={cn("rounded-2xl border border-paper/10 bg-paper/[0.03] p-3.5", className)}>
-      <h2 className="font-heading text-ui font-semibold leading-tight text-paper">{t(fromStarter ? "study.florilegium.title" : "community.yourFlorilegium")}</h2>
+      <h2 className="text-ui leading-tight text-paper">{t(fromStarter ? "study.florilegium.title" : "community.yourFlorilegium")}</h2>
       <Link
         href={gatheringHref(florilegium.id)}
         className="mt-0.5 block font-sans text-caption text-paper/60 underline-offset-4 hover:underline"

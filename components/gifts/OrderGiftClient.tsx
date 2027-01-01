@@ -374,7 +374,7 @@ export function OrderGiftClient() {
     foot = until ? (
       <div className="flex items-baseline justify-between gap-3 font-sans text-detail text-paper/70">
         <span>{t("orderGift.yoursUntil")}</span>
-        <b className="font-serif text-[17px] font-semibold text-paper">{day(until)}</b>
+        <b className="font-heading text-[17px] font-semibold text-paper">{day(until)}</b>
       </div>
     ) : (
       <p className="font-sans text-detail text-paper/70">{t("orderGift.successBodyNoDate")}</p>
@@ -479,7 +479,7 @@ export function OrderGiftClient() {
             <div className="flex items-center gap-4 px-[18px] pb-4 pt-[18px]">
               <div className="min-w-0 flex-1">
                 <p className="gift-eyebrow text-paper/62">{t("orderGift.eyebrow")}</p>
-                <h1 id="gift-title" className="gift-title mt-[7px] font-serif text-[30px] font-bold leading-[1.05] text-paper">
+                <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-paper">
                   {t("orderGift.title")}
                 </h1>
                 {state || loadError ? (

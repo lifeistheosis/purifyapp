@@ -110,7 +110,7 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
       {tiles.length > 0 ? (
         <section aria-labelledby={current || seasonPlan ? "plans-more" : undefined} aria-label={current || seasonPlan ? undefined : t("plans.title")} className={cn((current || seasonPlan) && "mt-8")}>
           {current || seasonPlan ? (
-            <h2 id="plans-more" className="font-sans text-caption font-semibold text-paper/55">
+            <h2 id="plans-more" className="text-caption text-paper/55">
               {t("plans.more")}
             </h2>
           ) : null}
@@ -191,7 +191,7 @@ function ContinueCard({
   return (
     <section aria-labelledby="plans-continue" data-plans-continue="" className="rounded-[22px] bg-night-soft p-5 ring-1 ring-inset ring-paper/10">
       <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: next + 1, total })}</p>
-      <h2 id="plans-continue" className="mt-1 font-serif text-title-sm font-semibold leading-snug text-paper">
+      <h2 id="plans-continue" className="mt-1 text-title-sm leading-snug text-paper">
         <Link href={`/plans/${plan.id}`} className="hit-44 hover:underline">
           {t(`plans.${plan.id}.name`)}
         </Link>
@@ -256,7 +256,7 @@ function SeasonCard({
           {date ? (
             <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.season.begins", { date })}</p>
           ) : null}
-          <h2 id="plans-season" className={cn("font-serif text-title-sm font-semibold leading-snug text-paper", date && "mt-1")}>
+          <h2 id="plans-season" className={cn("text-title-sm leading-snug text-paper", date && "mt-1")}>
             {t(`plans.${plan.id}.name`)}
           </h2>
           <p className="mt-1 font-sans text-detail leading-[1.55] text-paper/70">{t(`plans.${plan.id}.body`)}</p>

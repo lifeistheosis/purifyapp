@@ -100,7 +100,7 @@ export function LibrarySheet({
     return (
       <li key={`${r.id}/${prayerId}`} className="flex items-center gap-3 py-2.5">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span lang={r.lang} dir={textDir(r.lang)} className="truncate font-serif text-ui font-semibold text-paper">
+          <span lang={r.lang} dir={textDir(r.lang)} className="truncate font-heading text-ui font-semibold text-paper">
             {title}
           </span>
           <span className="truncate font-sans text-caption text-paper/50">
@@ -144,7 +144,7 @@ export function LibrarySheet({
         <>
           {saved.length ? (
             <section aria-labelledby="mine-lib-saved" className="mb-5">
-              <h3 id="mine-lib-saved" className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+              <h3 id="mine-lib-saved" className="text-caption text-paper/55">
                 {t("prayers.mine.saved")}
               </h3>
               <ul className="divide-y divide-paper/10">{saved.map(({ r, p }) => row(r, p.id, p.title, prayerMinutes(p, r.rule), true))}</ul>
@@ -154,7 +154,7 @@ export function LibrarySheet({
           <ul className="mb-5 border-y border-paper/10">
             <li className="flex items-center gap-3 py-2.5">
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-serif text-ui font-semibold text-paper">{t("prayers.mine.names")}</span>
+                <span className="font-heading text-ui font-semibold text-paper">{t("prayers.mine.names")}</span>
                 <span className="font-sans text-caption text-paper/50">{t("prayers.mine.namesSub")}</span>
               </span>
               <button
@@ -174,7 +174,7 @@ export function LibrarySheet({
 
           {groups.map(({ g, rules }) => (
             <section key={g} aria-labelledby={`mine-lib-${g}`} className="mb-5">
-              <h3 id={`mine-lib-${g}`} className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+              <h3 id={`mine-lib-${g}`} className="text-caption text-paper/55">
                 {t(GROUP_KEY[g])}
               </h3>
               <ul className="divide-y divide-paper/10">
@@ -192,7 +192,7 @@ export function LibrarySheet({
                         className="tap-press flex min-h-12 w-full items-center gap-3 py-2 text-start"
                       >
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate font-serif text-ui font-semibold text-paper">{ruleName(r)}</span>
+                          <span className="truncate font-heading text-ui font-semibold text-paper">{ruleName(r)}</span>
                           <span className="font-sans text-caption text-paper/50">
                             {[tn("prayers.reader.prayerCount", r.rule.prayers.length), t("today.minRead", { count: r.rule.estimatedMinutes })].join(" · ")}
                           </span>

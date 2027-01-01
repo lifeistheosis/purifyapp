@@ -217,7 +217,7 @@ function Rows({
               <ArtPlate id={slot.id} size="sm" />
               <span className="flex min-w-0 flex-1 flex-col pt-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={cn("font-serif text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
+                  <span className={cn("font-heading text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
                     {t(slot.titleKey)}
                   </span>
                   {on && nowWord ? <span className="font-sans text-caption font-semibold text-paper/70">{nowWord}</span> : null}

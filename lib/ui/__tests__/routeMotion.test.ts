@@ -876,7 +876,7 @@ describe("a picture that leads to its own page", () => {
     expect(pictureTile.indexOf("data-carry={picture}")).toBeLessThan(pictureTile.indexOf('data-carry-over=""'));
     // A starter's tile on the Florilegium: its name, and whichever line stands under it.
     const hub = read("components/florilegium/FlorilegiaHub.tsx");
-    expect(hub).toMatch(/<h3 data-carry-over="" className="relative font-serif/);
+    expect(hub).toMatch(/<h3 data-carry-over="" className="relative text-\[16px\]/);
     expect(hub.match(/<p data-carry-over="" className="relative mt-1/g) ?? []).toHaveLength(2);
 
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");

@@ -146,7 +146,7 @@ export default async function TheologyHubPage() {
             <p className="font-sans text-caption font-semibold text-paper/55">
               <T k="study.theology.studyLibrary" />
             </p>
-            <h1 className="mt-3 font-serif text-display-lg font-bold leading-[1.02] tracking-[-0.025em] text-paper">
+            <h1 className="mt-3 text-display-lg leading-[1.02] text-paper">
               <T k="nav.discoverMenu.theology" />
             </h1>
           </header>

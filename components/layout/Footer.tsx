@@ -18,8 +18,8 @@ import { TEST_WEB_LABEL, isTestWeb } from "@/lib/testWeb";
 
 type LinkItem = { label: string; href: string; external?: boolean };
 
-/** The app's sans, said on the element: app/globals.css gives every heading the serif from outside the layers, which a class cannot beat. */
-const SANS = { fontFamily: "var(--font-sans)" } as const;
+/** The foot's column names. It stands on the front page, which keeps what it was drawn with: 700, and no closer. */
+const COLUMN = "text-caption tracking-normal [--heading-weight:700]";
 
 /**
  * The version in the last line is the one a reader has been told of: the one before this until this version's day
@@ -116,7 +116,7 @@ export function Footer() {
      {cols.map((col) => (
       <details key={col.heading} className="group border-b border-white/8">
        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-        <h4 style={SANS} className="font-sans text-caption font-semibold text-paper/60">
+        <h4 className={`${COLUMN} text-paper/60`}>
          {col.heading}
         </h4>
         <svg
@@ -147,7 +147,7 @@ export function Footer() {
     <div className="hidden md:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
      {cols.map((col) => (
       <div key={col.heading}>
-       <h4 style={SANS} className="font-sans text-caption font-semibold text-paper/55 mb-5">
+       <h4 className={`${COLUMN} mb-5 text-paper/55`}>
         {col.heading}
        </h4>
        {/* 44 to a finger, a tablet's (the arbiter's word of 2026-11-11:

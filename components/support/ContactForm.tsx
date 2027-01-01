@@ -52,7 +52,7 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   if (ticketNumber) {
     return (
       <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.05] p-6 text-center">
-        <p className="font-display-serif text-title text-paper">Message received</p>
+        <p className="font-heading font-semibold text-title text-paper">Message received</p>
         <p className="mt-2 font-sans text-detail text-paper/70">
           We&rsquo;ll reply by email shortly. Your ticket number is
         </p>

@@ -84,7 +84,7 @@ export default async function TopicsIndexPage() {
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
-                    <h2 lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper rtl:text-right">
+                    <h2 lang="en" dir="ltr" className="text-[17px] leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>
                     <p lang="en" dir="ltr" className="mt-[5px] font-serif text-[14px] italic leading-[1.48] text-paper/80 rtl:text-right">

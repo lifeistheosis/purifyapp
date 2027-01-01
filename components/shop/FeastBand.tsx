@@ -61,7 +61,7 @@ export function FeastBand({
           lib/ui/__tests__/lookSurfaces.test.ts holds it. */}
       <div className="shop-feature relative overflow-hidden rounded-2xl grid gap-6 p-4 text-paper ring-1 ring-inset ring-paper/10 tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6">
         <div className="relative flex flex-col gap-3">
-          <h2 id="shop-feast" className="shop-ink text-balance text-title-sm leading-tight tracking-[-0.01em] text-paper tab:text-title tab:leading-[1.15]">
+          <h2 id="shop-feast" className="shop-ink text-balance text-title-sm leading-tight text-paper tab:text-title tab:leading-[1.15]">
             {banner.feast.name}
           </h2>
           <p className="shop-ink text-balance font-sans text-detail font-semibold leading-[1.4] text-paper/75">{when}</p>

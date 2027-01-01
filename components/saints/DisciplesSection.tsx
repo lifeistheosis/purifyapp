@@ -26,7 +26,7 @@ export function DisciplesSection({ saint, disciples }: { saint: Pick<Saint, "pro
           const target = getSaint(d.slug);
           const inner = (
             <>
-              <span lang="en" dir="ltr" className="block font-serif text-body font-semibold leading-snug text-paper">
+              <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-snug text-paper">
                 {target?.name ?? d.slug}
               </span>
               <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption text-paper/60">

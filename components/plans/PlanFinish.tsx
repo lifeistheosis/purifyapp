@@ -63,13 +63,13 @@ export function PlanFinish({
             {t("plans.finish.tomorrow")}
           </p>
           <p className="mt-1 font-sans text-caption text-paper/50">{t("plans.dayOf", { day: next + 1, total: plan.days.length })}</p>
-          <p className="mt-1 font-serif text-title-sm font-semibold leading-snug text-paper">{dayLabel(plan.days[next], bookName)}</p>
+          <p className="mt-1 font-heading text-title-sm font-semibold leading-snug text-paper">{dayLabel(plan.days[next], bookName)}</p>
           {firstLine(tomorrow?.intro ?? null) ? (
             <p className="mt-2 max-w-[60ch] font-sans text-ui leading-[1.6] text-paper/70">{firstLine(tomorrow?.intro ?? null)}</p>
           ) : null}
         </section>
       ) : (
-        <p className="mt-10 border-t border-paper/10 pt-6 font-serif text-title-sm text-paper">{t("plans.finished")}</p>
+        <p className="mt-10 border-t border-paper/10 pt-6 font-heading font-semibold text-title-sm text-paper">{t("plans.finished")}</p>
       )}
 
       <button

@@ -62,11 +62,11 @@ function LidSeal({ size }: { size: number }) {
         <rect x="0" y="55" width="100" height="16" rx="1" />
         <rect x="22" y="131" width="56" height="15" rx="1" transform="rotate(18 50 138)" />
       </g>
-      <text x="101.3" y="123" textAnchor="middle" fontWeight="700" fontSize="33" letterSpacing="2.6" fill="#121214" style={{ fontFamily: "var(--font-heading)" }}>
+      <text x="101.3" y="123" textAnchor="middle" fontWeight="700" fontSize="33" letterSpacing="2.6" fill="#121214" style={{ fontFamily: "var(--font-serif)" }}>
         {SEAL_NAME}
       </text>
       <rect x="81" y="135.5" width="38" height="1.1" fill="#121214" opacity=".45" />
-      <text x="100" y="156" textAnchor="middle" fontStyle="italic" fontSize="13" fill="#3b3b40" style={{ fontFamily: "var(--font-heading)" }}>
+      <text x="100" y="156" textAnchor="middle" fontStyle="italic" fontSize="13" fill="#3b3b40" style={{ fontFamily: "var(--font-serif)" }}>
         {SEAL_BY}
       </text>
     </svg>

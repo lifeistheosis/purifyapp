@@ -26,7 +26,7 @@ export function FirstLiturgyCard() {
 
   return (
     <section aria-labelledby="start-liturgy-title" className="mt-12">
-      <h2 id="start-liturgy-title" className="text-title-sm font-bold leading-tight text-paper">
+      <h2 id="start-liturgy-title" className="text-title-sm leading-tight text-paper">
         {t("start.liturgy.title")}
       </h2>
       <div className="mt-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">

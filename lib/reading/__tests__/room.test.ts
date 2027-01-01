@@ -237,7 +237,7 @@ describe("a book's page", () => {
 
   it("has the chapter's head as its one heading, no box round the words, and the next chapter under the last line", () => {
     const head = code("components/saints/WorkHead.tsx");
-    expect(head).toContain('<h1 className="font-heading text-paper">');
+    expect(head).toContain('<h1 className="text-paper">');
     expect(head).toContain("onClick={openWorkContents}");
     const reader = code("components/saints/WritingReader.tsx");
     expect(reader).not.toMatch(/<h1\b/);

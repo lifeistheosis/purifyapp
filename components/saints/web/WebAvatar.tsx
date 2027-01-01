@@ -24,7 +24,7 @@ export function WebAvatar({ node, size, className }: { node: WebNode; size: numb
       <span
         aria-hidden
         className={cn(
-          "grid shrink-0 place-items-center border border-paper/15 bg-night-soft font-serif font-bold leading-none text-paper",
+          "grid shrink-0 place-items-center border border-paper/15 bg-night-soft font-heading font-semibold leading-none text-paper",
           className,
         )}
         style={{ width: size, height: size, borderRadius: Math.round(size * 0.26), fontSize: Math.round(size * 0.36) }}
@@ -39,7 +39,7 @@ export function WebAvatar({ node, size, className }: { node: WebNode; size: numb
       aria-hidden
       className={cn(
         "grid shrink-0 place-items-center overflow-hidden rounded-full bg-night-soft",
-        icon ? "" : "border border-paper/15 font-serif font-semibold leading-none text-paper/60",
+        icon ? "" : "border border-paper/15 font-heading font-semibold leading-none text-paper/60",
         className,
       )}
       style={{ width: size, height: size, fontSize: icon ? undefined : Math.round(size * 0.38) }}

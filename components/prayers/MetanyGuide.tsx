@@ -20,7 +20,7 @@ export function MetanyGuide() {
   return (
     <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="metany-title">
       <div className="mx-auto w-full max-w-[640px]">
-        <h1 id="metany-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+        <h1 id="metany-title" className="text-title leading-[1.12] text-paper md:text-heading">
           {t(WORDS.title.key)}
         </h1>
         <p className="mt-4 max-w-[60ch] font-sans text-body leading-[1.65] text-paper/80">{t(WORDS.lead.key)}</p>
@@ -30,7 +30,7 @@ export function MetanyGuide() {
           const rule = RULES[id];
           return (
             <section key={id} data-metany-rule={id} className="mt-10 border-t border-paper/10 pt-8" aria-labelledby={`metany-${id}`}>
-              <h2 id={`metany-${id}`} className="font-sans text-subtitle font-semibold leading-[1.25] text-paper">
+              <h2 id={`metany-${id}`} className="text-subtitle leading-[1.25] text-paper">
                 {t(rule.name.key)}
               </h2>
               {rule.quotes.map((qid, i) => {

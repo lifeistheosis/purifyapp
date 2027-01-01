@@ -165,7 +165,7 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
 function PlanHead({ name, badge }: { name: ReactNode; badge?: ReactNode }) {
   return (
     <div className="flex flex-wrap content-start items-center gap-x-3 gap-y-2">
-      <h3 className="text-title font-bold leading-tight text-paper">{name}</h3>
+      <h3 className="text-title leading-tight text-paper">{name}</h3>
       {badge && <span className={PREMIUM_CHIP}>{badge}</span>}
     </div>
   );

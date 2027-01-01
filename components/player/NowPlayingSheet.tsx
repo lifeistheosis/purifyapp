@@ -550,7 +550,7 @@ export function NowPlayingSheet() {
               </div>
               <div className="mx-auto mt-6 flex w-full max-w-[340px] items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-serif text-[26px] font-bold leading-tight text-paper">{audio.title ? <Reference>{audio.title}</Reference> : null}</h2>
+                  <h2 className="text-[26px] leading-tight text-paper">{audio.title ? <Reference>{audio.title}</Reference> : null}</h2>
                   {audio.artist ? <p className="mt-1 truncate font-sans text-ui text-paper/55">{audio.artist}</p> : null}
                 </div>
                 <SaveOffline src={audio.src} className="-me-2.5" />

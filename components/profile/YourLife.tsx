@@ -113,8 +113,8 @@ const END = "tap-press hit-44 inline-flex shrink-0 items-center gap-1.5 font-san
 /** A section's one short heading, and at its end the one way on. */
 export function Head({ id, children, end }: { id?: string; children: ReactNode; end?: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-1" data-sans-headings="">
-      <h2 id={id} className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper">
+    <div className="flex items-baseline justify-between gap-4 px-1">
+      <h2 id={id} className="text-[19px] leading-tight text-paper">
         {children}
       </h2>
       {end}

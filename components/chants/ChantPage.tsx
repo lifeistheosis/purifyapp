@@ -184,8 +184,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   return (
     // Clipped across, never scrolled: on a computer the player's bar runs the window's whole width
     // from inside the column (app/globals.css, "The player's bar").
-    // In the app's sans, headings too (2.1: [data-sans-headings], as the store and the Calendar were redrawn).
-    <section data-sans-headings className="chant-page relative bg-night px-5 [overflow-x:clip] md:px-8">
+    <section className="chant-page relative bg-night px-5 [overflow-x:clip] md:px-8">
       {/* While it sings, a phone's icon folds up and the words take its room (2.1, his note of
           2026-12-12: "you can't actually see the incoming lyrics that well"). */}
       <div className="chant-screen mx-auto w-full max-w-[720px]" data-singing={play.playing || undefined}>
@@ -215,7 +214,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
             <NewOnPage className="doctrine-shadow mb-1.5" />
             <h1
               id="chant-name"
-              className="doctrine-shadow font-sans text-[28px] leading-[1.12] tracking-[-0.015em] text-balance text-paper [--heading-weight:700]"
+              className="doctrine-shadow text-[28px] leading-[1.12] text-balance text-paper"
             >
               {title}
             </h1>

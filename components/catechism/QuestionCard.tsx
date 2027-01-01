@@ -91,7 +91,7 @@ export function QuestionCard({
       </p>
       <p
         id={promptId}
-        className="mt-3 font-serif text-title-sm md:text-title font-semibold leading-[1.3] text-paper"
+        className="mt-3 font-heading text-title-sm md:text-title font-semibold leading-[1.3] text-paper"
       >
         {question.prompt}
       </p>

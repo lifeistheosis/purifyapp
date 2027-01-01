@@ -474,7 +474,7 @@ export function MobileCommentarySheet({
                   reader. Inside the name, "John 1:1" and its 27 read as "John 1:127" (2.1, the minimalist
                   batch, 11). */}
               <p className="mt-0.5 flex min-w-0 items-center gap-2">
-                <span id={titleId} className="truncate font-serif text-body text-paper">
+                <span id={titleId} className="truncate font-heading font-semibold text-body text-paper">
                   {lastHeading ?? `${bookName} ${chapter}:${shownVerse}`}
                 </span>
                 {notes.length > 0 ? (

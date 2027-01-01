@@ -468,7 +468,7 @@ export function ProfileViewer({
                 {t(POST_KIND_KEYS[p.kind])} · {timeAgo(p.createdAt)}
               </p>
               {p.title ? (
-                <p dir="auto" className="mt-1 font-serif text-[16px] font-semibold leading-snug text-paper">
+                <p dir="auto" className="mt-1 font-heading text-[16px] font-semibold leading-snug text-paper">
                   <SymbolText text={p.title} />
                 </p>
               ) : null}
@@ -670,7 +670,7 @@ export function ProfileViewer({
                 </div>
               ) : (
                 <div className="py-6 text-center">
-                  <p className="font-serif text-lede text-paper/85">
+                  <p className="font-heading font-semibold text-lede text-paper/85">
                     {loaded.state === "unavailable"
                       ? t("profile.notOpenYet")
                       : loaded.state === "missing"

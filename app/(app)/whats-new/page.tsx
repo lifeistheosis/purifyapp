@@ -44,7 +44,7 @@ async function WhatsNewContent() {
   const headline = headlineKey(release);
 
   return (
-    <section data-sans-headings="" className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
+    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
       <article className="mx-auto w-full max-w-[960px]">
         <WhatsNewDisclaimer />
         <header className="md:grid md:grid-cols-2 md:items-center md:gap-10">
@@ -55,7 +55,7 @@ async function WhatsNewContent() {
             </figure>
           ) : null}
           <div className="mt-5 md:mt-0">
-            <h1 id="whats-new-title" className="font-sans text-title font-semibold leading-[1.15] tracking-[-0.02em] text-paper md:text-heading">
+            <h1 id="whats-new-title" className="text-title leading-[1.15] text-paper md:text-heading">
               <T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />
             </h1>
             <p className="mt-1.5 max-w-[34ch] text-balance font-sans text-ui leading-[1.45] text-paper/65 md:text-body">

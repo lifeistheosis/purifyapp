@@ -122,7 +122,7 @@ export function StudyReader({
 
       {/* On a computer, the study's name, the way back to it, and where the reader is; a phone's bar says both. */}
       <header className="relative mb-4 hidden md:block native-md-hidden">
-        <h1 lang="en" dir="ltr" className="font-serif text-title-sm font-bold leading-tight text-paper">
+        <h1 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper">
           <Link href={`/theology/${slug}`} className="hover:underline">
             {title}
           </Link>
@@ -168,7 +168,7 @@ export function StudyReader({
                 lang={heading ? "en" : undefined}
                 dir={textDir(heading ? "en" : undefined)}
                 // On the subject's light: a step stronger on the dimmest palettes (globals.css, .reader-part-heading).
-                className="reader-part-heading font-serif text-[13.5px] italic leading-snug text-paper/58"
+                className="reader-part-heading text-[13.5px] leading-snug text-paper/58"
               >
                 {heading || t("paths.part", { n, total })}
               </h2>
@@ -192,7 +192,7 @@ export function StudyReader({
             <span className="block font-sans text-caption font-semibold text-paper/55">
               {nextHeading !== null ? `${t("walk.upNext")} · ${part + 1}` : t("walk.upNext")}
             </span>
-            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-serif text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right">
+            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-heading text-[15px] font-semibold leading-[1.3] text-paper rtl:text-right">
               {nextHeading !== null ? nextHeading || t("paths.part", { n: part + 1, total }) : end.title ?? t("study.apologetics.goDeeper")}
             </span>
           </span>

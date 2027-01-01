@@ -44,7 +44,7 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
       <div className="flex items-center gap-3.5 pt-3">
         <WebAvatar node={{ kind: "saint", id: "center", person: center, ties: [] }} size={58} />
         <div className="min-w-0">
-          <p className="font-serif text-title-sm font-bold leading-tight text-paper">{center.name}</p>
+          <p className="font-heading text-title-sm font-semibold leading-tight text-paper">{center.name}</p>
           <p className="mt-0.5 font-sans text-detail text-paper/60">
             {center.years ? (
               <>

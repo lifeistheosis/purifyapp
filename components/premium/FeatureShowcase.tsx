@@ -89,7 +89,7 @@ export function FeatureShowcase({
               style={{ background: posterGround(i) }}
             >
               <FeatureMark id={it.id} className="text-paper/85" />
-              <span className="font-serif text-[16px] font-semibold leading-[1.2] text-paper">
+              <span className="font-heading text-[16px] font-semibold leading-[1.2] text-paper">
                 {it.title}
                 {it.soon ? <SoonPill label={soonLabel} /> : null}
               </span>

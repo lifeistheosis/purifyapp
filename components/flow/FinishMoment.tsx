@@ -30,7 +30,7 @@ export function FinishMoment({
       <span aria-hidden className="grid h-14 w-14 place-items-center rounded-full bg-paper text-night">
         <Check size={26} strokeWidth={2.2} className="check-draw finish-draw" />
       </span>
-      <h2 id={headingId} className="mt-5 text-title-sm font-bold leading-tight text-paper">
+      <h2 id={headingId} className="mt-5 text-title-sm leading-tight text-paper">
         {title}
       </h2>
       {line ? <p className="mt-1.5 font-sans text-detail text-paper/60">{line}</p> : null}

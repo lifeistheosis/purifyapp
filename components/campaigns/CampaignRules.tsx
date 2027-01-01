@@ -36,7 +36,7 @@ export function CampaignRules() {
   return (
     <section data-campaign-rules="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
-        <h1 id={RULES_TITLE} className="font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+        <h1 id={RULES_TITLE} className="text-title leading-[1.1] text-paper">
           {t("campaigns.rules.title")}
         </h1>
         <ol className="mt-6 space-y-4">

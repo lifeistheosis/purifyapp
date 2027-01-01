@@ -165,7 +165,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
         onClick={() => movePage(() => setOpen((was) => !was), { grows: [anchor.current] })}
         className="theology-row flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-2.5 text-start"
       >
-        <span className="min-w-0 flex-1 font-serif text-[16px] font-semibold leading-tight text-paper">{t("saints.contents")}</span>
+        <span className="min-w-0 flex-1 font-heading text-[16px] font-semibold leading-tight text-paper">{t("saints.contents")}</span>
         {sections.length > 0 ? <span className={WAY_FACT}>{sections.length}</span> : null}
         <ChevronDown size={16} className={`shrink-0 text-paper/55 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
       </button>

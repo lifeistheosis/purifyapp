@@ -20,7 +20,7 @@ export default function HoursPage() {
       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="hours-title">
         <div className="mx-auto w-full max-w-[640px]">
           <header>
-            <h1 id="hours-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+            <h1 id="hours-title" className="text-title leading-[1.12] text-paper md:text-heading">
               <T k="ui.theHours" />
             </h1>
             {/* One quiet line (2.1, round 12, 15, his yes of 2026-12-20): the paragraph under it and the note at

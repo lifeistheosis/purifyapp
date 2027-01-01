@@ -322,7 +322,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
                     : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
                 )}
               >
-                <span className="block font-serif text-[16px] font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
+                <span className="block font-heading text-[16px] font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
                 <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/72">{t(`profile.badgeAbout.${b.id}`)}</span>
                 {notYet(b.id) ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{t("profile.badgeToEarn")}</span> : null}
                 {b.since ? (

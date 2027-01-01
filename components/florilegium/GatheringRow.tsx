@@ -47,7 +47,7 @@ export function GatheringRowBody({ f, gathered = false, carry = false }: { f: Fl
       ) : null}
       <span className="min-w-0 flex-1">
         {/* The reader's words and the line's, each read its own way, so a line of English in a page that reads from the right is cut at its end, not its beginning. */}
-        <span dir="auto" className="block truncate font-serif text-[17px] font-semibold leading-[1.3] text-paper">
+        <span dir="auto" className="block truncate font-heading text-[17px] font-semibold leading-[1.3] text-paper">
           {f.title}
         </span>
         {newest ? (

@@ -140,7 +140,7 @@ export function PrayerCornerSet({
           <div className="flex min-w-0 flex-col gap-6">
             {/* More under the heading than between its own two lines, or what it is reads as a third. */}
             <div className="flex flex-col gap-4">
-              <h2 id="set-offer" className="shop-ink text-title-sm leading-tight tracking-[-0.01em] text-paper tab:text-title tab:leading-[1.15]">
+              <h2 id="set-offer" className="shop-ink text-title-sm leading-tight text-paper tab:text-title tab:leading-[1.15]">
                 {t("shop.setTitle")}
               </h2>
               <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">{t("shop.setBody")}</p>

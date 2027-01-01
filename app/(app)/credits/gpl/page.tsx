@@ -28,7 +28,7 @@ export default function GplPage() {
       <MobileTopBar titleKey="credits.gpl.title" back />
       <section className={`${SECTION} bg-night`}>
         <article className="mx-auto w-full max-w-[760px]">
-          <h1 className="font-sans text-display-sm font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display">
+          <h1 className="text-display-sm leading-[1.05] text-paper md:text-display">
             <T k="credits.gpl.title" />
           </h1>
           <p className="mt-6 font-serif text-body leading-[1.7] text-paper/75">

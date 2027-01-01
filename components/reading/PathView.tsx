@@ -56,7 +56,7 @@ export function PathView({ path }: { path: View }) {
       <div className="mx-auto w-full max-w-[820px]">
         <header>
           <p className="font-sans text-caption font-semibold text-paper/55">{t("paths.title")}</p>
-          <h1 id="path-title" className="mt-3 font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display">
+          <h1 id="path-title" className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
             {t(`paths.${path.id}.name`)}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t(`paths.${path.id}.body`)}</p>
@@ -77,7 +77,7 @@ export function PathView({ path }: { path: View }) {
                   {day.readings.map((r) => (
                     <li key={r.href}>
                       <Link href={r.href} className={`group block ${read ? "opacity-60" : ""}`}>
-                        <span lang="en" dir="ltr" className="block font-serif text-title-sm font-semibold leading-tight text-paper group-hover:underline">
+                        <span lang="en" dir="ltr" className="block font-heading text-title-sm font-semibold leading-tight text-paper group-hover:underline">
                           {r.title}
                         </span>
                         {/* The author and the place are English; a part's number is the reader's words. A line of
@@ -153,7 +153,7 @@ export function PathList({ paths }: { paths: { id: string; days: number; minutes
     <section className="bg-night px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[820px]">
         <header>
-          <h1 id="paths-title" className="font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display">
+          <h1 id="paths-title" className="text-display-sm leading-[1.08] text-paper md:text-display">
             {t("paths.title")}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("paths.intro")}</p>
@@ -162,7 +162,7 @@ export function PathList({ paths }: { paths: { id: string; days: number; minutes
           {paths.map((p) => (
             <li key={p.id}>
               <Link href={`/reading/paths/${p.id}`} className="group block py-5">
-                <span className="block font-serif text-title-sm font-semibold leading-tight text-paper group-hover:underline">{t(`paths.${p.id}.name`)}</span>
+                <span className="block font-heading text-title-sm font-semibold leading-tight text-paper group-hover:underline">{t(`paths.${p.id}.name`)}</span>
                 <span className="mt-1 block max-w-[60ch] font-serif text-detail leading-[1.6] text-paper/70">{t(`paths.${p.id}.body`)}</span>
                 <span className="mt-1 block font-sans text-caption text-paper/50">
                   {tn("today.paschaDays", p.days)} · {readingTime(p.minutes, t)}

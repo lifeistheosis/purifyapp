@@ -45,12 +45,12 @@ export function WorkHead({ head }: { head: SectionHead }) {
       {/* New in the library, until the reader has been here (build 102 note 5). */}
       <NewOnPage className="mx-auto mb-2" />
       <div className="relative">
-        <h1 className="font-heading text-paper">
+        <h1 className="text-paper">
           <span
             lang={nameLang}
             dir={textDir(nameLang)}
             className={cn(
-              "page-open-title block text-balance break-words leading-[1.08] tracking-[-0.3px]",
+              "page-open-title block text-balance break-words leading-[1.08]",
               long ? "text-[30px] min-[380px]:text-[32px]" : "text-[40px] min-[380px]:text-[44px]",
             )}
           >

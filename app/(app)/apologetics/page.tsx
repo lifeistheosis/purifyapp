@@ -61,7 +61,7 @@ export default async function ApologeticsIndexPage() {
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/apologetics/${answer.slug}`} />
                     <div className="flex items-center gap-3">
-                      <h3 lang="en" dir="ltr" className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
+                      <h3 lang="en" dir="ltr" className="min-w-0 flex-1 text-[17px] leading-[1.3] text-paper rtl:text-right">
                         {answer.title}
                       </h3>
                       <NewUntilOpened href={`/apologetics/${answer.slug}`} className={WAY_FACT}>

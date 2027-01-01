@@ -181,7 +181,7 @@ export function FlorilegiumPickerSheet({
             </form>
           ) : (
             <button type="button" onClick={() => setNaming(true)} data-florilegium-begin="" className={FLOR_ROW}>
-              <span className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
+              <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
             </button>
           )}
         </li>

@@ -140,7 +140,7 @@ export function ChapterWalkClient({
           <h1
             id="walk-chapter-title"
             lang="en" dir="ltr"
-            className="text-title font-bold leading-[1.15] tracking-[-0.01em] text-paper text-balance"
+            className="text-title leading-[1.15] text-paper text-balance"
           >
             {walk.title}
           </h1>

@@ -145,7 +145,7 @@ export function KeptHero({
           </p>
         ) : null}
         <Heading
-          className="paywall-in paywall-title max-w-[340px] text-balance font-heading text-[26px] font-bold leading-[1.12] text-paper"
+          className="paywall-in paywall-title max-w-[340px] text-balance font-heading text-[26px] font-semibold leading-[1.12] text-paper"
           style={{ animationDelay: "120ms" }}
         >
           {t("plus.kept.title")}

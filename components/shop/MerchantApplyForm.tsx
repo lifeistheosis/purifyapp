@@ -83,7 +83,7 @@ export function MerchantApplyForm() {
   if (state === "done") {
     return (
       <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-8">
-        <p className="font-display-serif text-title text-paper">
+        <p className="font-heading font-semibold text-title text-paper">
           {t("shop.applicationReceived")}
         </p>
         <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">

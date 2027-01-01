@@ -64,7 +64,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
               id="step-title"
               lang="en"
               dir="ltr"
-              className="doctrine-shadow saint-head-in mt-[7px] font-serif text-[30px] font-bold leading-[1.1] text-balance text-paper md:text-display-sm"
+              className="doctrine-shadow saint-head-in mt-[7px] text-[30px] leading-[1.1] text-balance text-paper md:text-display-sm"
               style={{ "--i": 1 } as CSSProperties}
             >
               {step.title}

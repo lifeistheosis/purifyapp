@@ -142,7 +142,7 @@ export function Face({ src, name, size }: { src?: string; name: string; size: nu
           style={{ objectPosition: `50% ${iconFace(src)}%` }}
         />
       ) : null}
-      <span className={cn("font-serif font-bold text-paper/70", src && "img-arrive-under")} style={{ fontSize: size * 0.4 }}>
+      <span className={cn("font-heading font-semibold text-paper/70", src && "img-arrive-under")} style={{ fontSize: size * 0.4 }}>
         {initial}
       </span>
       <span className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]" />
@@ -206,7 +206,7 @@ export function ResultRow({
     >
       {saint ? <Face src={row.picture} name={row.label} size={face} /> : <Plate glyph={glyphFor(row, door)} />}
       <span className="min-w-0 flex-1">
-        <span className="block font-serif text-[15px] font-semibold leading-[1.25] text-paper/92">
+        <span className="block font-heading text-[15px] font-semibold leading-[1.25] text-paper/92">
           <Hit text={row.label} query={query} />
         </span>
         {line ? (
@@ -336,7 +336,7 @@ export function DayLine({
     >
       {face ? <Face src={face.src} name={face.name} size={30} /> : <Plate glyph={glyph} />}
       <span className="min-w-0 flex-1">
-        <span className="block break-words font-serif text-[15px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+        <span className="block break-words font-heading text-[15px] font-semibold leading-[1.25] text-paper/92">{title}</span>
         {sub ? <span className="mt-[3px] block truncate font-sans text-caption leading-[1.4] text-paper/52">{sub}</span> : null}
       </span>
       <ChevronRight size={13} className="shrink-0 text-paper/30 rtl:-scale-x-100" />
@@ -446,7 +446,7 @@ export function TopBand({
       {/* The name first in the reading order, as every row reads (its name,
           then what it is); the eyebrow is drawn above it. */}
       <span className="relative flex h-full w-[64%] flex-col justify-end ps-4 pe-2 pb-[13px] pt-3.5">
-        <span className="mt-[5px] line-clamp-2 font-serif text-[18.5px] font-bold leading-[1.17] text-paper">
+        <span className="mt-[5px] line-clamp-2 font-heading text-[18.5px] font-semibold leading-[1.17] text-paper">
           <Hit text={row.label} query={query} />
         </span>
         {line ? <span className="mt-[5px] line-clamp-2 font-sans text-caption leading-[1.4] text-paper/72">{line}</span> : null}

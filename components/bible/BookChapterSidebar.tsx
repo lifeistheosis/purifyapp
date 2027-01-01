@@ -44,7 +44,7 @@ export function BookChapterSidebar({
           ) : (
             <span className="h-7 w-7 shrink-0" aria-hidden />
           )}
-          <h2 className="font-sans text-lede font-semibold text-paper text-center truncate flex-1 min-w-0">
+          <h2 className="text-lede text-paper text-center truncate flex-1 min-w-0">
             {book.name}
           </h2>
           {next ? (

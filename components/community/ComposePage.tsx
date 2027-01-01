@@ -437,7 +437,7 @@ export function ComposePage({
             >
               <Close size={18} />
             </button>
-            <p aria-hidden className="compose-fold pointer-events-none absolute inset-x-16 truncate text-center font-serif text-[17px] font-semibold text-paper">
+            <p aria-hidden className="compose-fold pointer-events-none absolute inset-x-16 truncate text-center font-heading text-[17px] font-semibold text-paper">
               {headTitle}
             </p>
           </div>
@@ -458,7 +458,7 @@ export function ComposePage({
                   <Picture src={cover.picture} fallback={cover.fallback} position="50% 22%" />
                 </span>
                 <span className="absolute inset-0 bg-gradient-to-r from-night from-38% via-night/55 via-54% to-transparent to-78% rtl:bg-gradient-to-l" />
-                <span className="absolute inset-y-0 start-4 end-14 flex items-center truncate font-serif text-[18px] font-semibold text-paper">{aboutLabel}</span>
+                <span className="absolute inset-y-0 start-4 end-14 flex items-center truncate font-heading text-[18px] font-semibold text-paper">{aboutLabel}</span>
                 <button
                   type="button"
                   tabIndex={-1}
@@ -505,7 +505,7 @@ export function ComposePage({
               <span className="community-head-shade absolute inset-0" />
             </div>
             <div className="relative mx-auto w-full max-w-[640px] px-5" style={{ paddingTop: `calc(${INSET_TOP} + 4.375rem)` }}>
-              <h2 id="compose-title" data-compose-title="" className="community-head-title font-serif text-[30px] font-bold leading-[36px] text-paper">
+              <h2 id="compose-title" data-compose-title="" className="community-head-title text-[30px] leading-[36px] text-paper">
                 {headTitle}
               </h2>
               {aboutLabel ? (
@@ -650,7 +650,7 @@ export function ComposePage({
                   // every field to (app/globals.css), and the question's
                   // longer prompt a size down so it stays on one line.
                   style={{ fontSize: kind === "question" ? 20 : 22 }}
-                  className="block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2.5 font-serif font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                  className="block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2.5 font-heading font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
                 />
                 <div data-compose-words="" className="mt-4">
                   <MentionField

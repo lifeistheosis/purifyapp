@@ -77,13 +77,12 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
   const chooseLanguage = (next: string | null) => movePage(() => setLanguage(next));
 
   return (
-    // In the app's sans, headings too (2.1: [data-sans-headings], as the player and the Calendar were redrawn).
-    <section data-sans-headings className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
+    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
       <div className="mx-auto w-full max-w-[720px]">
         {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
         <ArtHead place="chants" />
         <header>
-          <h1 className="text-title font-bold leading-tight tracking-[-0.01em] text-paper md:text-heading">{t("chants.title")}</h1>
+          <h1 className="text-title leading-tight text-paper md:text-heading">{t("chants.title")}</h1>
           <p className="mt-2 max-w-[52ch] font-sans text-ui leading-[1.55] text-paper/60">{t("chants.lead")}</p>
         </header>
 
@@ -193,7 +192,7 @@ function Featured({ row, language, withVersions }: { row: ChantIndexRow; languag
           />
         </Link>
         <div className="chants-top-text min-w-0 md:pt-1">
-          <h2 id="chants-featured" className="text-title-sm font-bold leading-tight text-paper">
+          <h2 id="chants-featured" className="text-title-sm leading-tight text-paper">
             <Link href={href} className="hover:underline hover:underline-offset-4">
               {title}
             </Link>

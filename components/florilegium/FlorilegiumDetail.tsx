@@ -178,11 +178,11 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
             <div className={FLOR_TRAY}>
               {native ? (
                 <button type="button" onClick={() => void shareText(f.title, florilegiumAsText(f))} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
                 </button>
               ) : (
                 <button type="button" onClick={printPart} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
+                  <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
                 </button>
               )}
             </div>

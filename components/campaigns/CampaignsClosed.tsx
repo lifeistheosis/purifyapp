@@ -40,7 +40,7 @@ export function CampaignsClosed({ unreached }: { unreached: boolean }) {
   return (
     <section data-campaigns-closed={unreached ? "unreached" : "closed"} className="flex min-h-[70vh] items-center justify-center px-5 py-16">
       <div className="mx-auto w-full max-w-[520px] text-center">
-        <h1 role={unreached ? "alert" : undefined} className="font-serif text-heading leading-[1.2] text-paper">
+        <h1 role={unreached ? "alert" : undefined} className="text-heading leading-[1.2] text-paper">
           {t(unreached ? "campaigns.loadFailed" : "campaigns.notOpen")}
         </h1>
         <div className="mt-8">

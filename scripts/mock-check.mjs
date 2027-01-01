@@ -1658,6 +1658,14 @@ export async function checkMock(page, selector, { allowGold = false, palettes = 
     // between the two measures the same way round, and mirrors neither, was
     // moving while it was measured: it is said, not failed, as nothing
     // could be compared.
+    //
+    // A title's letters stand a hair closer, and never in Arabic or Urdu, whose letters join (app/pieces.css, "One voice
+    // for titles"): the same title is a pixel or two wider there, and what follows it stands that much further on. So both
+    // ways are measured with the letters at their own distance (January 1, 2027).
+    await page.evaluate(() => {
+      const still = document.querySelector("style[data-mock-check]");
+      if (still) still.textContent += "\n*, *::before, *::after { letter-spacing: normal !important; }";
+    });
     await wear(page, before.mode, before.look);
     const leftToRight = async () => {
       await page.evaluate((rtlLangs) => {

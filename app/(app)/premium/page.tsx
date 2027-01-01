@@ -46,7 +46,7 @@ function PremiumView() {
           <p className="mb-4 inline-flex items-center gap-2 font-sans text-detail font-semibold text-paper/55">
             <T k="plus.badge" />
           </p>
-          <h1 className="text-display-sm font-bold leading-[1.05] tracking-[-0.02em] text-paper md:text-display">
+          <h1 className="text-display-sm leading-[1.05] text-paper md:text-display">
             <T k="premium.h1" />
           </h1>
           <p className="mx-auto mt-6 max-w-[620px] font-sans text-body leading-relaxed text-paper/75 md:text-lede">
@@ -71,7 +71,7 @@ function PremiumView() {
       <section className="px-5 pb-6 md:px-8">
         <div className="mx-auto max-w-[1120px]">
           <div className="mb-8 text-center md:mb-10">
-            <h2 className="text-title font-bold tracking-[-0.01em] text-paper"><T k="premium.plansHeading" /></h2>
+            <h2 className="text-title text-paper"><T k="premium.plansHeading" /></h2>
             <p className="mx-auto mt-3 max-w-[520px] font-sans text-ui text-paper/60"><T k="premium.plansSub" /></p>
           </div>
 
@@ -95,7 +95,7 @@ function PremiumView() {
             <div className="flex justify-center">
               <LampMark />
             </div>
-            <p className="mt-4 font-heading text-title font-bold text-paper"><T k="premium.supportKicker" /></p>
+            <p className="mt-4 font-heading text-title font-semibold text-paper"><T k="premium.supportKicker" /></p>
             <p className="mx-auto mt-3 max-w-[460px] font-sans text-ui leading-relaxed text-paper/65">
               <T k="premium.supportLine" />
             </p>

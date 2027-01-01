@@ -35,7 +35,7 @@ export function StoresClient() {
   return (
     <div className="mx-auto w-full max-w-[1000px] px-5 pb-16 md:px-8">
       <header className="pt-12 md:pt-16">
-        <h1 className="text-display-sm tracking-[-0.015em] text-paper md:text-display">
+        <h1 className="text-display-sm text-paper md:text-display">
           {t("shop.theStores")}
         </h1>
         <p className="mt-4 max-w-[560px] font-serif text-body text-paper/70 leading-[1.65]">

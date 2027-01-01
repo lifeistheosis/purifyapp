@@ -128,7 +128,7 @@ export function WeekOnToday({ ask }: { ask: TodayAsk }) {
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p data-w="eyebrow" className="font-sans text-caption font-semibold" />
-              <p data-w="title" className="font-heading text-title-sm font-bold leading-tight" />
+              <p data-w="title" className="font-heading text-title-sm font-semibold leading-tight" />
               <p data-w="line" className="mt-1.5 font-sans text-detail leading-[1.55]" />
               <p data-w="second" className="mt-1.5 font-sans text-detail leading-[1.55]" />
             </div>

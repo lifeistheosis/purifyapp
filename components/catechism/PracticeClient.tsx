@@ -72,7 +72,7 @@ export function PracticeClient({
         <p className="font-sans text-caption text-gold/80">
           {t("catechism.collections.practiceEyebrow")}
         </p>
-        <h1 className="mt-2 font-serif text-title md:text-heading font-bold leading-[1.15] text-paper">
+        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
           {collection.name}
         </h1>
         {state.total > 0 && (
@@ -137,7 +137,7 @@ function Run({
     const score = stage.answers.filter((a) => a.correct).length;
     return (
       <div className="mt-8 rise-in">
-        <h2 className="font-serif text-title font-bold leading-[1.2] text-paper">
+        <h2 className="text-title leading-[1.2] text-paper">
           {t("catechism.doneTitle")}
         </h2>
         <p className="mt-2 font-serif text-body text-paper/75">

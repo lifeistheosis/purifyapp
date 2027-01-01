@@ -120,7 +120,7 @@ export function ReleaseDetails({
             const Icon = ICON[category.id];
             return (
               <section key={category.id} className="mt-5">
-                <h4 className="flex items-center gap-2 font-sans text-caption font-semibold text-paper/70">
+                <h4 className="flex items-center gap-2 text-caption text-paper/70">
                   <Icon size={15} className="shrink-0 text-paper/60" />
                   {category.label}
                   <span className="font-normal text-paper/55">{lines.length}</span>

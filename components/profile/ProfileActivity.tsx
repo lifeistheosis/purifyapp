@@ -75,7 +75,7 @@ export function ProfileActivity() {
                   <p className="mt-5 font-sans text-caption font-semibold text-paper/55">
                     {t(KIND_LABEL_KEY[b.kind] ?? "ui.savedKindWriting")}
                   </p>
-                  <p className="mt-1.5 line-clamp-2 font-heading text-lede font-bold leading-snug text-paper">
+                  <p className="mt-1.5 line-clamp-2 font-heading text-lede font-semibold leading-snug text-paper">
                     {savedTitle(b) || bookmarkHref(b)}
                   </p>
                   {source ? (

@@ -215,7 +215,7 @@ export function PayoutsClient() {
           <p className="font-sans text-caption font-semibold text-paper/55">
             {t("shop.payoutsYourCommission")}
           </p>
-          <p className="mt-2 font-display-serif text-heading text-paper">
+          <p className="mt-2 font-heading font-semibold text-heading text-paper">
             {commissionLabel}
           </p>
           <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">

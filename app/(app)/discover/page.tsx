@@ -84,7 +84,7 @@ export default async function DiscoverPage() {
               {/* Hero */}
               <header className="max-w-[780px]">
                 <Eyebrow>{t(m, "discover.eyebrow")}</Eyebrow>
-                <h1 className="mt-4 text-heading font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display-sm lg:text-display">
+                <h1 className="mt-4 text-heading leading-[1.05] text-paper md:text-display-sm lg:text-display">
                   {t(m, "discover.h1")}
                 </h1>
                 <p className="mt-6 max-w-[560px] font-sans text-ui leading-[1.6] text-paper/75 md:text-lede">

@@ -42,7 +42,7 @@ export function FeastPlate({
             </span>
           ) : null}
         </p>
-        <p dir="auto" className="mt-1 font-heading text-[21px] font-bold leading-[1.2] tracking-[-0.01em] text-paper">
+        <p dir="auto" className="mt-1 font-heading text-[21px] font-semibold leading-[1.2] text-paper">
           {name}
         </p>
         {slug ? (

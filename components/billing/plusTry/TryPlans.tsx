@@ -54,7 +54,7 @@ export default function TryPlans({ row }: TryProps) {
   return (
     <TryWindow label={t(row.name)} tall>
       <div className="px-5 pb-16 pt-6">
-        <h3 className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper">{t("plans.title")}</h3>
+        <h3 className="text-title leading-[1.12] text-paper">{t("plans.title")}</h3>
         <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">{t("plans.lede")}</p>
         {streak > 0 ? <p className="mt-4 font-sans text-detail font-semibold text-paper/80">{tn("plans.streak", streak)}</p> : null}
 
@@ -76,7 +76,7 @@ export default function TryPlans({ row }: TryProps) {
                   className="tap-press flex w-full items-start gap-3 py-4 text-start"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block font-serif text-title-sm font-semibold leading-snug", on ? "text-paper" : "text-paper/75")}>{t(`plans.${p.id}.name`)}</span>
+                    <span className={cn("block font-heading text-title-sm font-semibold leading-snug", on ? "text-paper" : "text-paper/75")}>{t(`plans.${p.id}.name`)}</span>
                     <span className="mt-1 block font-sans text-detail leading-[1.55] text-paper/70">{t(`plans.${p.id}.body`)}</span>
                     <span className="mt-1.5 block font-sans text-caption text-paper/60">{tn("plans.days", p.days.length)}</span>
                   </span>

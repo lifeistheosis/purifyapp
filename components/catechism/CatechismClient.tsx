@@ -106,7 +106,7 @@ export function CatechismClient({
           {t("catechism.eyebrow")}
         </p>
         {today ? (
-          <h1 className="mt-2 font-serif text-title md:text-heading font-bold leading-[1.15] text-paper">
+          <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
             {dateLabel(today, locale)}
           </h1>
         ) : (

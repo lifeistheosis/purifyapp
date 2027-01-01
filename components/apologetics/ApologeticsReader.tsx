@@ -156,7 +156,7 @@ function EssayPart({ block }: { block: EssayBlock }) {
   if (block.kind === "heading") {
     const level = block.level ?? 2;
     if (level === 2) return <h2 className={`pt-4 ${WAY_H2}`}>{block.text}</h2>;
-    return <h3 className="pt-2 font-serif text-[15.5px] font-semibold leading-tight text-paper">{block.text}</h3>;
+    return <h3 className="pt-2 text-[15.5px] leading-tight text-paper">{block.text}</h3>;
   }
   if (block.kind === "blockquote") {
     // On its own type, with no rule beside it (CLAUDE.md, "No side stripes").
@@ -194,7 +194,7 @@ function QuotationCard({ q }: { q: Quotation }) {
       <div className="flex items-center gap-3">
         <FatherFace father={{ slug: saint?.slug, name: q.author, iconUrl: saint?.iconUrl }} size={34} />
         <div lang="en" dir="ltr" className="min-w-0 flex-1">
-          <p className="font-serif text-[15px] font-semibold leading-[1.25] text-paper/92">{q.author}</p>
+          <p className="font-heading text-[15px] font-semibold leading-[1.25] text-paper/92">{q.author}</p>
           {!placed && (q.work || q.reference) ? (
             <p className="mt-0.5 font-sans text-caption italic leading-[1.4] text-paper/55">
               {q.work}

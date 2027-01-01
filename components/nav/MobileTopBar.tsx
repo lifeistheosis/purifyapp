@@ -343,7 +343,7 @@ export function MobileTopBar({
           </p>
         ) : (
           <h1
-            className="flex min-w-0 items-baseline font-sans text-ui font-semibold leading-tight tracking-[-0.005em] text-paper"
+            className="flex min-w-0 items-baseline text-ui leading-tight text-paper"
             title={fullTitle}
           >
             <span lang={titleLang} dir={textDir(titleLang)} className="truncate">

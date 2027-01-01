@@ -88,7 +88,7 @@ export function RuleHead({
       </div>
 
       <div className="rule-head-words relative">
-        <h1 id="mine-title" className="rule-head-title text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper md:text-heading">
+        <h1 id="mine-title" className="rule-head-title text-title leading-[1.1] text-paper md:text-heading">
           {t("prayers.mine.title")}
         </h1>
         <p className="rule-head-line mt-2 max-w-[46ch] font-sans text-detail leading-[1.5] text-paper/75">{t("prayers.mine.intro")}</p>

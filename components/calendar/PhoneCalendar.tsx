@@ -499,7 +499,6 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
 
   return (
     <div
-      data-sans-headings=""
       className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:px-8"
       data-calendar-ready
       data-calendar="phone"

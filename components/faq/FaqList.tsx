@@ -38,7 +38,7 @@ export function FaqList({ questions, eyebrow, h1, lead, leadLang }: { questions:
  <section className={`${SECTION} bg-night`}>
  <article className="mx-auto max-w-[760px] w-full">
  <p className="font-sans text-detail font-semibold text-paper/55 mb-4">{eyebrow}</p>
- <h1 id="faq-title" className="font-sans text-display-sm md:text-display font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+ <h1 id="faq-title" className="text-display-sm md:text-display leading-[1.05] text-paper">
  {h1}
  </h1>
  <p lang={leadLang} dir={textDir(leadLang)} className="mt-6 font-serif text-body text-paper/75 leading-[1.7]">{lead}</p>

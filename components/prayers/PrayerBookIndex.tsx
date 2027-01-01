@@ -67,7 +67,7 @@ export function PrayerBookIndex({ variant }: { variant: "desktop" | "mobile" }) 
         const lastRow = ready.length - (ready.length % 2 || 2);
         return (
           <section key={category} className={cn(i > 0 && (desktop ? "mt-10" : "mt-8"))}>
-            <h3 className={cn("font-bold leading-tight text-paper", desktop ? "text-title-sm" : "text-lede")}>
+            <h3 className={cn("leading-tight text-paper", desktop ? "text-title-sm" : "text-lede")}>
               {t(CATEGORY_KEY[category])}
             </h3>
             {ready.length > 0 ? (

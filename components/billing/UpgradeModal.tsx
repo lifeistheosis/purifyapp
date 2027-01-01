@@ -537,7 +537,7 @@ function UpgradeSheet({
         <>
           {/* The library as a short strip, the walker in the middle of it. */}
           <LibraryPicture className="-mx-5 h-[148px]" crop="inset-0 h-full object-[50%_72%]" />
-          <h2 className="mt-1 text-title-sm font-semibold leading-tight text-paper md:text-title">
+          <h2 className="mt-1 text-title-sm leading-tight text-paper md:text-title">
             {t("plus.active.title")}
           </h2>
           <p className="mt-3 font-sans text-ui leading-[1.65] text-paper/75">

@@ -295,7 +295,7 @@ export function PatronChooser({
             </ul>
             {letters.map(([letter, group]) => (
               <section key={letter} aria-labelledby={`${id}-${letter}`}>
-                <h3 id={`${id}-${letter}`} className="px-2 pb-1 pt-4 font-sans text-caption font-semibold text-paper/60">
+                <h3 id={`${id}-${letter}`} className="px-2 pb-1 pt-4 text-caption text-paper/60">
                   {letter}
                 </h3>
                 <ul className="space-y-0.5">{group.map(row)}</ul>

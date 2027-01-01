@@ -83,7 +83,7 @@ export function LessonList({ lessons, lang }: { lessons: LessonRow[]; lang: stri
                 {done ? <Check size={15} /> : l.order}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span lang={lang} dir={textDir(lang)} className="font-serif text-lede font-semibold leading-tight text-paper">
+                <span lang={lang} dir={textDir(lang)} className="font-heading text-lede font-semibold leading-tight text-paper">
                   {l.title}
                 </span>
                 <span lang={lang} dir={textDir(lang)} className="mt-1 font-sans text-detail leading-[1.55] text-paper/60">

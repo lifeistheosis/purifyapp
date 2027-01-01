@@ -25,7 +25,7 @@ export default function ReadingModePage() {
         <article className="mx-auto w-full max-w-[720px]">
           {/* Desktop only: on a phone the bar above already says it. */}
           <header className="mb-10 hidden md:block native-md-hidden">
-            <h1 className="font-display-serif text-heading text-paper leading-[1.05]">
+            <h1 className="text-heading text-paper leading-[1.05]">
               <T k="ui.readingMode" />
             </h1>
           </header>

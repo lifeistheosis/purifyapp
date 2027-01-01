@@ -8,7 +8,7 @@
 export const WAY_TITLE = "way-title";
 
 /** A part's name on a way's page, in Lora, as the hub names its own ("Recently added"). */
-export const WAY_H2 = "font-serif text-[17px] font-bold leading-tight text-paper";
+export const WAY_H2 = "text-[17px] leading-tight text-paper";
 
 /** One raised tray of rows, the hub's (TheologyLibrary's WaysRows, RecentStudies). */
 export const WAY_TRAY = "theology-tray overflow-hidden rounded-[20px] px-1.5 py-1";

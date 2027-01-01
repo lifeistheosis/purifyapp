@@ -44,7 +44,7 @@ function LessonText({ blocks, lang, marks = [] }: { blocks: Block[]; lang: strin
         const gap = i === 0 ? "" : b.kind === "heading" ? "mt-12" : blocks[i - 1].kind === "heading" ? "mt-3" : "mt-[1.85em]";
         if (b.kind === "heading") {
           return (
-            <h2 key={i} className={cn(gap, "text-lede font-bold leading-snug text-paper")}>
+            <h2 key={i} className={cn(gap, "text-lede leading-snug text-paper")}>
               {b.lines[0]}
             </h2>
           );
@@ -99,7 +99,7 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
         <p className="font-sans text-caption text-paper/55">
           <T k="prayers.lessonMeta" replacements={{ order: lesson.order, minutes: lesson.estimatedMinutes }} />
         </p>
-        <h1 id="lesson-title" lang={lang} dir={textDir(lang)} className="mt-3 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+        <h1 id="lesson-title" lang={lang} dir={textDir(lang)} className="mt-3 text-title leading-[1.12] text-paper md:text-heading">
           {lesson.title}
         </h1>
       </header>
@@ -118,7 +118,7 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
 
       {lesson.prayer ? (
         <section aria-labelledby="lesson-prayer" className="mt-12 border-y border-paper/10 py-8">
-          <h2 id="lesson-prayer" className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+          <h2 id="lesson-prayer" className="text-caption text-paper/55">
             <T k="footer.prayer" />
           </h2>
           <div lang={lang} dir={textDir(lang)} className="mt-4 whitespace-pre-line font-serif text-lede leading-[1.75] text-paper">
@@ -129,7 +129,7 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
 
       {lesson.tryThis ? (
         <section aria-labelledby="lesson-try" className="mt-12">
-          <h2 id="lesson-try" className="font-sans text-caption text-paper/55" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+          <h2 id="lesson-try" className="text-caption text-paper/55">
             <T k="prayers.tryThis" />
           </h2>
           <p lang={lang} dir={textDir(lang)} className="mt-3 font-serif text-body italic leading-[1.7] text-paper/75">

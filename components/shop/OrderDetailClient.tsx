@@ -96,7 +96,7 @@ export function OrderDetailClient() {
   if (!data || !data.order) {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-        <h1 className="font-heading text-[28px] font-semibold text-paper">{t("shop.orderNotFound")}</h1>
+        <h1 className="text-[28px] text-paper">{t("shop.orderNotFound")}</h1>
         <Link
           href="/shop/orders"
           className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
@@ -162,7 +162,7 @@ function OrderPage({
           <p className="font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
             {orderConfirmationNumber(order.id)}
           </p>
-          <h1 className="mt-0.5 font-heading text-[23px] font-semibold leading-[1.18] text-paper">
+          <h1 className="mt-0.5 text-[23px] leading-[1.18] text-paper">
             {first}
             {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
           </h1>
@@ -238,7 +238,7 @@ function OrderPage({
 
           {reviewable.length ? (
             <section aria-label={t("shop.reviewYourPurchase")} className="shop-raise mt-5 rounded-[18px] p-4">
-              <h2 className="font-heading text-[17px] font-semibold text-paper">{t("shop.reviewYourPurchase")}</h2>
+              <h2 className="text-[17px] text-paper">{t("shop.reviewYourPurchase")}</h2>
               <p className="mt-1 font-sans text-caption text-paper/55">{t("shop.shareAnHonestReviewTo")}</p>
               <ul className="mt-3 space-y-2.5">
                 {reviewable.map((item, i) => (

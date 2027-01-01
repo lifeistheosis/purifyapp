@@ -57,7 +57,7 @@ export function StoreReviewsSection({
       className="mt-14 scroll-mt-24"
     >
       <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display-serif text-title md:text-heading text-paper">
+        <h2 className="text-title md:text-heading text-paper">
           {t("shop.whatBuyersSayAbout")} {storeName}
         </h2>
         {data && data.reviewCount > 0 ? (

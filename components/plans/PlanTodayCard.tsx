@@ -60,7 +60,7 @@ export function PlanTodayCard({
     <>
       <section aria-labelledby="plan-today" data-plan-today="" className="mt-5 rounded-[22px] bg-night-soft p-5 ring-1 ring-inset ring-paper/10 md:p-7">
         <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: dayNumber, total })}</p>
-        <h2 id="plan-today" className="mt-1.5 text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+        <h2 id="plan-today" className="mt-1.5 text-balance text-heading leading-[1.1] text-paper">
           {reference}
         </h2>
         {guide?.intro ? (

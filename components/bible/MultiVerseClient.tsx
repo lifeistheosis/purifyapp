@@ -169,7 +169,7 @@ export function MultiVerseClient() {
           return (
             <article key={`hit-${i}`} className="min-w-0">
               <header className="mb-3 flex items-baseline justify-between gap-4 flex-wrap">
-                <h2 className="font-display-serif text-title text-paper leading-tight">
+                <h2 className="text-title text-paper leading-tight">
                   {label}
                 </h2>
                 <Link
@@ -224,7 +224,7 @@ function Shell({
             <T k="bible.multiEyebrow" />
           </p>
           {heading ? (
-            <h1 className="font-display-serif text-display-sm md:text-display text-paper tracking-[-0.01em] leading-[1.05]">
+            <h1 className="text-display-sm md:text-display text-paper leading-[1.05]">
               {heading}
             </h1>
           ) : null}

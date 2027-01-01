@@ -58,7 +58,7 @@ export function ReviewsSection({
   return (
     <section id="reviews" aria-label={t("shop.reviews")} className="mt-10 scroll-mt-24">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display-serif text-title text-paper">{t("shop.reviews")}</h2>
+        <h2 className="text-title text-paper">{t("shop.reviews")}</h2>
         {data && data.reviewCount > 0 ? (
           <RatingStars avg={data.avgStars} count={data.reviewCount} />
         ) : null}

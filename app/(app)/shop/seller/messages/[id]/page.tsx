@@ -43,7 +43,7 @@ export default async function SellerConversationPage({
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Messages
       </Link>
-      <h1 className="mt-3 font-display-serif text-title text-paper">
+      <h1 className="mt-3 text-title text-paper">
         {conv.subject}
       </h1>
       {conv.order_id ? (

@@ -88,7 +88,7 @@ export function YourChurch({
   return (
     <div className="fs-church mx-auto flex w-full max-w-md flex-col">
       <div className="shrink-0 px-6 pt-5">
-        <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper rtl:leading-[1.3] rtl:tracking-normal [@media(max-height:700px)]:text-[26px]" style={{ animationDelay: "60ms" }}>
+        <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-paper rtl:leading-[1.3] [@media(max-height:700px)]:text-[26px]" style={{ animationDelay: "60ms" }}>
           {t("onboard.church.title")}
         </h1>
         <p className="onboard-step-in mt-2 font-sans text-ui leading-[1.5] text-paper/75" style={{ animationDelay: "110ms" }}>

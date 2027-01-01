@@ -384,7 +384,6 @@ export function FirstSteps({
       aria-label={asks ? t(asks) : undefined}
       tabIndex={-1}
       data-first-steps={step}
-      data-sans-headings=""
       data-fs-wide=""
       className={cn(
         "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",

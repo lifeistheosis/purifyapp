@@ -80,7 +80,7 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
             <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain" />
           </div>
         </div>
-        <h1 className="relative mt-7 max-w-[22ch] text-balance font-serif text-title leading-tight text-paper md:mt-10 md:text-display-sm">
+        <h1 className="relative mt-7 max-w-[22ch] text-balance text-title leading-tight text-paper md:mt-10 md:text-display-sm">
           {product.title}
         </h1>
         {hook ? <p className="relative mt-4 max-w-[36ch] text-pretty font-serif text-lede italic text-paper/80">{hook}</p> : null}
@@ -94,7 +94,7 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
             {facts.map((f) => (
               <div key={f.term} className="eikon-rise text-center">
                 <dt className="font-sans text-caption text-paper/75">{f.term}</dt>
-                <dd className="mt-2 text-balance font-serif text-title leading-snug text-paper">{f.value}</dd>
+                <dd className="mt-2 text-balance font-heading font-semibold text-title leading-snug text-paper">{f.value}</dd>
               </div>
             ))}
           </dl>

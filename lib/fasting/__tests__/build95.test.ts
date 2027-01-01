@@ -21,7 +21,7 @@ describe("the Fast opens as a chapter opens", () => {
   it("the mark, the small line, the title and the short rule, with the house's own motion", () => {
     expect(page).toMatch(/<header className="text-center">/);
     expect(page).toMatch(/<PurifyMark aria-hidden size=\{22\} className="page-open-sub /);
-    expect(page).toMatch(/<h1 className="page-open-title [^"]*font-heading/);
+    expect(page).toMatch(/<h1 className="page-open-title [^"]*text-\[34px\]/);
     expect(page).toMatch(/className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper\/25"/);
   });
 });

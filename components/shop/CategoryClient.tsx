@@ -104,13 +104,13 @@ export function CategoryClient({ category }: { category: string }) {
               <SaintAvatar saint={saint} sizes="72px" className="size-14 md:size-[4.5rem]" />
               <div className="min-w-0">
                 <p className="font-sans text-caption font-semibold text-paper/55">{t("shop.shopBySaint")}</p>
-                <h1 className="text-balance text-title leading-[1.15] tracking-[-0.01em] text-paper md:text-display-sm">
+                <h1 className="text-balance text-title leading-[1.15] text-paper md:text-display-sm">
                   {saint.shortName}
                 </h1>
               </div>
             </div>
           ) : (
-            <h1 className="text-heading tracking-[-0.01em] text-paper md:text-display-sm">
+            <h1 className="text-heading text-paper md:text-display-sm">
               {valid ? title : t("study.category")}
             </h1>
           )}

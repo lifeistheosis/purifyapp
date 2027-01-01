@@ -90,7 +90,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
   if (!state.signedIn) {
     return (
       <section aria-labelledby="together-title" className="mt-8 border-y border-paper/[0.07] py-5">
-        <h2 id="together-title" className="font-serif text-title-sm font-semibold text-paper">{t("together.title")}</h2>
+        <h2 id="together-title" className="text-title-sm text-paper">{t("together.title")}</h2>
         <p className="mt-1 font-sans text-caption text-paper/55">
           <Link href={`/signin?next=/reading/paths/${pathId}`} className="underline underline-offset-4">
             {t("together.signIn")}
@@ -135,7 +135,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
 
   return (
     <section aria-labelledby="together-title" className="mt-8 border-y border-paper/[0.07] py-5">
-      <h2 id="together-title" className="font-serif text-title-sm font-semibold text-paper">{t("together.title")}</h2>
+      <h2 id="together-title" className="text-title-sm text-paper">{t("together.title")}</h2>
       {state.circles.length === 0 ? <p className="mt-1 max-w-[60ch] font-sans text-caption leading-[1.6] text-paper/55">{t("together.intro")}</p> : null}
 
       {state.circles.map((c) => (

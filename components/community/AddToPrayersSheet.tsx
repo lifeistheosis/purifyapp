@@ -59,7 +59,7 @@ export function AddToPrayersSheet({
     <Sheet open={open} onClose={onClose} title={t("community.wallAdd")} desktop openFull>
       {pick ? (
         <div className="pb-1 pt-1">
-          <p className="break-words font-serif text-lede text-paper">{pick.name}</p>
+          <p className="break-words font-heading font-semibold text-lede text-paper">{pick.name}</p>
           {pick.intention ? (
             <p className="mt-1 break-words font-sans text-detail leading-relaxed text-paper/70">{pick.intention}</p>
           ) : null}

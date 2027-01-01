@@ -88,7 +88,7 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
 
   return (
     <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="dark-island page-open-after relative mt-7 overflow-hidden rounded-[22px] border border-paper/12 bg-night-deep px-5 pb-3 pt-5">
-      <p id="journal-today" role="heading" aria-level={2} className="font-heading text-[34px] font-normal leading-[1.1] text-paper">
+      <p id="journal-today" role="heading" aria-level={2} className="font-heading text-[34px] font-semibold leading-[1.1] text-paper">
         {weekday}
       </p>
       <p className="mt-1.5 text-pretty font-sans text-caption leading-[1.45] text-paper/70">{line}</p>

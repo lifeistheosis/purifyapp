@@ -65,7 +65,7 @@ export function ParishFinderList() {
           <p className="font-sans text-caption font-semibold text-paper/55">
             <T k="nav.discover" />
           </p>
-          <h1 className="mt-3 font-serif text-display-sm md:text-display font-bold leading-[1.08] tracking-[-0.02em] text-paper">
+          <h1 className="mt-3 text-display-sm md:text-display leading-[1.08] text-paper">
             <T k="parishes.title" />
           </h1>
           <p className="mt-5 max-w-[64ch] font-serif text-body text-paper/80 leading-[1.75]">
@@ -81,7 +81,7 @@ export function ParishFinderList() {
           className="theology-tray tap-press mt-7 flex max-w-[64ch] items-center gap-3 rounded-[20px] px-4 py-3.5"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-serif text-lede font-semibold leading-[25px] text-paper">
+            <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">
               <T k="onboard.day1.firstLiturgy.title" />
             </span>
             <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">
@@ -107,10 +107,8 @@ export function ParishFinderList() {
                 // Named from its own label so each group is a landmark a screen
                 // reader can jump to, and the name stays translated.
                 <section key={region.id} aria-labelledby={headingId}>
-                  {/* The house Eyebrow at level 2, not an h2 tag: globals.css
-                      sets every h1 to h6 in the heading serif at 700,
-                      unlayered, so the small sans label cannot be drawn on a
-                      real heading. This keeps the outline and the look. */}
+                  {/* The house Eyebrow at level 2: a small label that is in
+                      the page's outline too. */}
                   <Eyebrow
                     id={headingId}
                     level={2}
@@ -135,7 +133,7 @@ export function ParishFinderList() {
                           className="group flex items-center gap-4 py-4 transition-colors active:bg-paper/[0.04]"
                         >
                           <span className="min-w-0 flex-1">
-                            <span lang="en" dir="ltr" className="block font-serif text-body font-semibold leading-snug text-paper/90 transition-colors group-hover:text-paper rtl:text-right">
+                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-snug text-paper/90 transition-colors group-hover:text-paper rtl:text-right">
                               {f.name}
                             </span>
                             <span lang="en" dir="ltr" className="mt-1 block font-sans text-caption leading-snug text-paper/65 rtl:text-right">

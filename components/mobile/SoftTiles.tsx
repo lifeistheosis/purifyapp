@@ -112,7 +112,7 @@ export function SoftTile({
       {wide ? (
         <>
           <div className="relative min-w-0 flex-1">
-            <h2 className="font-serif text-title-sm leading-tight text-paper">{label}</h2>
+            <h2 className="text-title-sm leading-tight text-paper">{label}</h2>
             {sub ? (
               <p className="mt-0.5 truncate font-sans text-caption text-paper/60">{sub}</p>
             ) : null}
@@ -125,7 +125,7 @@ export function SoftTile({
         <>
           {/* h2: these tiles sit directly under the surface's single h1, so h3
               skipped a level. The size comes from the class, not the tag. */}
-          <h2 className="relative mt-3 font-serif text-title-sm leading-tight text-paper [overflow-wrap:anywhere] hyphens-auto">
+          <h2 className="relative mt-3 text-title-sm leading-tight text-paper [overflow-wrap:anywhere] hyphens-auto">
             {label}
           </h2>
           {sub ? (
@@ -314,7 +314,7 @@ export function FeatureBand({
           <p className="font-sans text-caption font-semibold text-paper/70">
             {eyebrow}
           </p>
-          <h2 className="mt-1 font-serif text-title-sm leading-[1.15] text-paper">
+          <h2 className="mt-1 text-title-sm leading-[1.15] text-paper">
             {title}
           </h2>
           {sub ? (

@@ -100,7 +100,7 @@ export function ClergyWelcome({
           </div>
         </div>
         {/* The face is set here because the app's own h3 is set in its serif, past any class (app/globals.css). */}
-        <h3 className="mt-6 text-ui text-paper" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
+        <h3 className="mt-6 text-ui text-paper">
           {t("clergy.welcome.can")}
         </h3>
         <ul className="mt-1">

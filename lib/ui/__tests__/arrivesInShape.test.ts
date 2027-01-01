@@ -84,7 +84,7 @@ describe("a Father's work in the apps, before its text has come", () => {
     expect(head).toContain("mt-1.5 block font-sans text-ui");
     expect(head).toContain("mt-5 block h-px w-7 bg-paper/25");
     expect(html).toContain('class="mb-5 text-center"');
-    expect(html).toContain('class="relative block font-heading text-[40px] leading-[1.08] min-[380px]:text-[44px]"');
+    expect(html).toContain('class="relative block font-heading font-semibold text-[40px] leading-[1.08] min-[380px]:text-[44px]"');
     expect(html).toContain('class="relative mt-1.5 block font-sans text-ui"');
     expect(html).toContain('class="mx-auto mt-5 block h-px w-7 bg-paper/25"');
     // Each line holds its own line box (an empty line in that type), with the bar laid in it,

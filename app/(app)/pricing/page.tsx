@@ -34,7 +34,7 @@ export default function PricingPage() {
         <ClientErrorBoundary
           fallback={
             <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
-              <p className="font-heading text-title font-bold text-paper">
+              <p className="font-heading text-title font-semibold text-paper">
                 <T k="study.purifyPlus" />
               </p>
               <p className="mx-auto mt-3 max-w-[320px] font-sans text-ui leading-relaxed text-paper/60">

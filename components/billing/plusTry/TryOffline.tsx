@@ -78,7 +78,7 @@ export default function TryOffline({ row }: TryProps) {
         />
         <div className="mt-5 flex w-full max-w-[300px] items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-serif text-[22px] font-bold leading-tight text-paper">{`${name} ${TRY_CHAPTER.chapter}`}</p>
+            <p className="font-heading text-[22px] font-semibold leading-tight text-paper">{`${name} ${TRY_CHAPTER.chapter}`}</p>
             {figureName ? <p className="mt-1 truncate font-sans text-detail text-paper/55">{figureName}</p> : null}
           </div>
           {phase.look === "saving" ? (

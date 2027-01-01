@@ -23,7 +23,7 @@ export function CollectionsClient({ index }: { index: CollectionIndexEntry[] }) 
         <p className="font-sans text-caption text-gold/80">
           {t("catechism.eyebrow")}
         </p>
-        <h1 className="mt-2 font-serif text-title md:text-heading font-bold leading-[1.15] text-paper">
+        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
           {t("catechism.collections.title")}
         </h1>
         <p className="mt-3 font-serif text-body leading-[1.7] text-paper/70 max-w-[52ch]">

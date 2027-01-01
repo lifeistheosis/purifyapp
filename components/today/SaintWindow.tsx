@@ -157,7 +157,7 @@ export function SaintWindowHead({
         </span>
         <PictureCreditNote src={picture?.src} />
         <span className="min-w-0">
-          <span className="block font-heading text-lede font-bold leading-tight text-paper">{saint.name}</span>
+          <span className="block font-heading text-lede font-semibold leading-tight text-paper">{saint.name}</span>
           {byline ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{byline}</span> : null}
         </span>
         <ChevronRight size={14} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
@@ -197,7 +197,7 @@ export function SaintWindowBody({
       <blockquote
         lang="en" dir="ltr"
         data-saint-words=""
-        className={`mt-4 font-heading italic leading-[1.42] text-paper ${long ? "text-lede" : "text-title-sm"}`}
+        className={`mt-4 font-serif italic leading-[1.42] text-paper ${long ? "text-lede" : "text-title-sm"}`}
       >
         {quoted(words.text)}
       </blockquote>

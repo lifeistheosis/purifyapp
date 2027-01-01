@@ -120,7 +120,7 @@ export function PlanPath({
             {t("paths.day", { n: i + 1 })}
             {isToday ? <span>{t("plans.today")}</span> : null}
           </span>
-          <span className={cn("mt-0.5 font-serif text-body font-semibold leading-snug [overflow-wrap:anywhere]", isToday ? "text-paper" : isRead ? "text-paper/70" : "text-paper/80")}>
+          <span className={cn("mt-0.5 font-heading text-body font-semibold leading-snug [overflow-wrap:anywhere]", isToday ? "text-paper" : isRead ? "text-paper/70" : "text-paper/80")}>
             {dayLabel(plan.days[i], bookName)}
           </span>
         </Link>

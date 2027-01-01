@@ -231,7 +231,7 @@ export function CartClient() {
                         href={productHref(item.slug, native)}
                         data-mock-allow="target"
                         data-mock-why="the piece's picture beside it, 80 by 96 (96 by 112 wider), opens the same page (WCAG 2.5.8's equivalent control)"
-                        className="min-w-0 break-words font-heading text-ui font-bold leading-snug text-paper underline-offset-4 hover:underline md:text-body"
+                        className="min-w-0 break-words font-heading text-ui font-semibold leading-snug text-paper underline-offset-4 hover:underline md:text-body"
                       >
                         {item.title}
                       </Link>

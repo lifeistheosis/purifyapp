@@ -141,7 +141,7 @@ export default async function SellerOverviewPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="font-display-serif text-heading text-paper">
+      <h1 className="text-heading text-paper">
         Welcome back
         {ctx.store ? (
           <span className="text-paper/60">, {ctx.store.public_name}</span>
@@ -190,7 +190,7 @@ export default async function SellerOverviewPage() {
               <p className="font-sans text-caption font-semibold text-paper/55">
                 {c.label}
               </p>
-              <p className="mt-2 font-display-serif text-heading text-paper">
+              <p className="mt-2 font-heading font-semibold text-heading text-paper">
                 {c.value}
               </p>
             </Link>
@@ -200,7 +200,7 @@ export default async function SellerOverviewPage() {
 
       <section aria-label="Orders that need you" className="mt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-display-serif text-title text-paper">
+          <h2 className="text-title text-paper">
             Needs your attention
           </h2>
           <Link

@@ -72,7 +72,7 @@ export function OrdersClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="font-heading text-[30px] font-semibold leading-[1.12] tracking-[-0.2px] text-paper">{t("shop.yourOrders")}</h1>
+        <h1 className="text-[30px] leading-[1.12] text-paper">{t("shop.yourOrders")}</h1>
         <p className="mt-1.5 font-sans text-[13px] leading-snug text-paper/60">{t("shop.ordersLede")}</p>
       </header>
       <OrdersList orders={orders} now={now} onChanged={reload} className="mt-6" />

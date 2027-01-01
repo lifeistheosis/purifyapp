@@ -96,7 +96,7 @@ describe("a chant's name on its icon (the hold of the chants, 2026-11-12)", () =
     const page = fs.readFileSync(path.join(ROOT, "components/chants/ChantPage.tsx"), "utf8");
     expect(page).toContain('data-chant-control="name"');
     // In the app's sans since 2.1 (the chant player redrawn, his yes of 2026-12-12), on the same halo.
-    expect(page).toContain('className="doctrine-shadow font-sans text-[28px]');
+    expect(page).toContain('className="doctrine-shadow text-[28px]');
   });
 });
 

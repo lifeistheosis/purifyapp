@@ -30,7 +30,7 @@ export function ChristmasDelivery({ products, className }: { products: readonly 
           <Truck size={18} aria-hidden />
         </span>
         <div className="flex min-w-0 flex-col gap-3">
-          <h2 id="shop-delivery" className="shop-ink font-sans text-detail font-semibold leading-[1.4] text-paper">
+          <h2 id="shop-delivery" className="shop-ink text-detail leading-[1.4] text-paper">
             {t("shop.deliveryTitle")}
           </h2>
           {days.map((d) => {

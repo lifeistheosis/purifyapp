@@ -31,7 +31,7 @@ export default async function LearnToPrayPage() {
         <div className="mx-auto w-full max-w-[640px]">
           <header className="flex flex-col items-center text-center">
             <ArtPlate id="learning" size="md" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
-            <h1 id="learn-title" className="mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+            <h1 id="learn-title" className="mt-6 text-title leading-[1.12] text-paper md:text-heading">
               <T k="ui.learnToPray" />
             </h1>
             <p className="mt-2 font-sans text-caption text-paper/50">

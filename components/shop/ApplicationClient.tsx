@@ -97,7 +97,7 @@ export function ApplicationClient() {
         <p className="font-sans text-caption font-semibold text-paper/60">
           {t("shop.sellOnPurify")}
         </p>
-        <h1 className="mt-2 font-display-serif text-heading text-paper">
+        <h1 className="mt-2 text-heading text-paper">
           {t("shop.yourMerchantApplication")}
         </h1>
       </header>
@@ -118,7 +118,7 @@ export function ApplicationClient() {
         <div className="mt-8 space-y-6">
           <div className="rounded-lg border border-paper/10 bg-night-soft/60 p-6">
             <div className="flex items-center justify-between gap-4">
-              <p className="font-display-serif text-title text-paper">
+              <p className="font-heading font-semibold text-title text-paper">
                 {app.proposed_store_name}
               </p>
               <span className="shrink-0 rounded-pill border border-paper/40 bg-paper/10 px-3 py-1 font-sans text-caption font-semibold text-paper">

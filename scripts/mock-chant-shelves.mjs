@@ -47,7 +47,7 @@ async function answer(ctx) {
 /** What the home shows: the chant at the top, each shelf and its chants, and how often each chant stands. */
 const read = (page) =>
   page.evaluate(() => {
-    const home = document.querySelector("section[data-sans-headings]");
+    const home = document.querySelector("main section.bg-night");
     const top = home?.querySelector("#chants-featured")?.textContent?.trim() ?? null;
     const shelves = [...(home?.querySelectorAll('section[aria-labelledby^="chants-row-"]') ?? [])].map((s) => ({
       name: s.querySelector('[role="heading"]')?.textContent?.trim(),
@@ -74,7 +74,7 @@ async function shoot(page, name) {
 }
 
 async function held(page, label) {
-  const ok = printMockCheck(await checkMock(page, "section[data-sans-headings]", { pixels: true }), label);
+  const ok = printMockCheck(await checkMock(page, "main section.bg-night", { pixels: true }), label);
   if (!ok) faults += 1;
 }
 

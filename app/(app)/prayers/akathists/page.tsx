@@ -38,7 +38,7 @@ export default function AkathistsPage() {
       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="akathists-title">
         <div className="mx-auto w-full max-w-[640px]">
           <header>
-            <h1 id="akathists-title" className="text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper md:text-heading">
+            <h1 id="akathists-title" className="text-title leading-[1.12] text-paper md:text-heading">
               <T k="prayers.akathists" />
             </h1>
             <p className="mt-4 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
@@ -52,7 +52,7 @@ export default function AkathistsPage() {
                 <Link href={`/prayers/akathists/${a.slug}`} className="press-card flex items-center gap-4 py-4">
                   <ArtPlate id={`akathist-${a.slug}`} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-serif text-lede font-semibold leading-tight text-paper">
+                    <span className="font-heading text-lede font-semibold leading-tight text-paper">
                       <T k={akathistTitleKey(a.slug)} />
                     </span>
                     <span className="mt-1 font-sans text-caption text-paper/55">

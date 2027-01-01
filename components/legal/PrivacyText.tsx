@@ -33,7 +33,7 @@ export function PrivacyText({ lang }: { lang: "en" | "de" }) {
 function PrivacyEn() {
   return (
     <>
- <h1 className="font-serif text-title font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper">
+ <h1 className="text-title leading-[1.12] text-balance text-paper">
  <T k="privacy.h1" />
  </h1>
  {/* The heading is the catalog's, in the reader's language; from here on the
@@ -68,7 +68,7 @@ function PrivacyEn() {
  <LegalContents />
 
  {/* Two account paths */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  On this device vs signed in
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -257,7 +257,7 @@ function PrivacyEn() {
  </p>
 
  {/* What we record */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  What we record
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -350,7 +350,7 @@ function PrivacyEn() {
  </p>
 
  {/* What we don't */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  What we don&rsquo;t
  </h2>
  <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
@@ -414,7 +414,7 @@ function PrivacyEn() {
  </ul>
 
  {/* Where it lives */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Where it lives
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -554,7 +554,7 @@ function PrivacyEn() {
  these rows at 90 days. That job (docs/operations/analytics-retention.md)
  was never switched on, and the owner chose to have the page say what
  happens rather than start it. */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  How long we keep it
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -578,7 +578,7 @@ function PrivacyEn() {
  </p>
 
  {/* Third parties */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Third parties the site touches
  </h2>
  <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
@@ -626,7 +626,7 @@ function PrivacyEn() {
  </ul>
 
  {/* The shop & payments */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  The EIKON shop and payments
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -686,7 +686,7 @@ function PrivacyEn() {
  </ul>
 
  {/* Prayer features — what's local, what's synced */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  The prayer features
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -754,7 +754,7 @@ function PrivacyEn() {
  </p>
 
  {/* AI bots */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  The AI-crawler policy
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -824,7 +824,7 @@ function PrivacyEn() {
  </p>
 
  {/* Browser storage */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  What lives in your browser
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -836,7 +836,7 @@ function PrivacyEn() {
  </p>
 
  {/* Changes */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Changes to this page
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -873,7 +873,7 @@ function PrivacyEn() {
  </ul>
 
  {/* Offline cache */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Offline cache (the service worker)
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -922,7 +922,7 @@ function PrivacyEn() {
 function PrivacyDe() {
   return (
     <>
- <h1 className="font-serif text-title font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper">
+ <h1 className="text-title leading-[1.12] text-balance text-paper">
  Was wir aufzeichnen und was nicht.
  </h1>
  {/* Its own language, as the English says its own: the two keep one shape. */}
@@ -956,7 +956,7 @@ function PrivacyDe() {
  <LegalContents />
 
  {/* Two account paths */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Auf diesem Gerät oder angemeldet
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1153,7 +1153,7 @@ function PrivacyDe() {
  </p>
 
  {/* What we record */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Was wir aufzeichnen
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1263,7 +1263,7 @@ function PrivacyDe() {
  </p>
 
  {/* What we don't */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Was wir nicht tun
  </h2>
  <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
@@ -1329,7 +1329,7 @@ function PrivacyDe() {
  </ul>
 
  {/* Where it lives */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Wo es liegt
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1470,7 +1470,7 @@ function PrivacyDe() {
 </p>
 
  {/* Retention */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Wie lange wir es behalten
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1495,7 +1495,7 @@ function PrivacyDe() {
  </p>
 
  {/* Third parties */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Dritte, die die Seite berührt
  </h2>
  <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
@@ -1545,7 +1545,7 @@ function PrivacyDe() {
  </ul>
 
  {/* The shop & payments */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Der EIKON-Laden und Zahlungen
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1613,7 +1613,7 @@ function PrivacyDe() {
  </ul>
 
  {/* Prayer features */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Die Gebetsfunktionen
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1685,7 +1685,7 @@ function PrivacyDe() {
  </p>
 
  {/* AI bots */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Die KI-Crawler-Regel
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1759,7 +1759,7 @@ function PrivacyDe() {
  </p>
 
  {/* Browser storage */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Was in deinem Browser liegt
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1771,7 +1771,7 @@ function PrivacyDe() {
  </p>
 
  {/* Changes */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Änderungen an dieser Seite
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
@@ -1808,7 +1808,7 @@ function PrivacyDe() {
  </ul>
 
  {/* Offline cache */}
- <h2 className="mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
  Offline-Zwischenspeicher (der Service-Worker)
  </h2>
  <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">

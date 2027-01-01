@@ -135,7 +135,7 @@ export function PathNight({ className, children }: { className: string; children
   }, [less]);
 
   return (
-    <div ref={box} data-sans-headings="" className={className}>
+    <div ref={box} className={className}>
       {children}
     </div>
   );

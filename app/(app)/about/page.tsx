@@ -33,7 +33,7 @@ function AboutEn() {
  <p className="font-sans text-detail font-semibold text-paper/55 mb-4">
  <T k="about.eyebrow" />
  </p>
- <h1 id="about-title" className="font-sans text-display-sm md:text-display font-bold leading-[1.05] tracking-[-0.025em] text-paper">
+ <h1 id="about-title" className="text-display-sm md:text-display leading-[1.05] text-paper">
  <T k="about.h1" />
  </h1>
 
@@ -55,7 +55,7 @@ function AboutEn() {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="about.whatItIsMadeOf" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="about.everyTextNamed" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -92,7 +92,7 @@ function AboutEn() {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="about.yourReadingLifeIsYours" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="about.covenantOnPrivacy" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -127,7 +127,7 @@ function AboutEn() {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="about.howItIsKept" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="about.missionFirst" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -170,7 +170,7 @@ function AboutEn() {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.readersWhoHaveShapedPurify" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.contributors" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
@@ -198,7 +198,7 @@ function AboutEn() {
  <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
  <T k="ui.readersWhoHaveSpreadThe" />
  </p>
- <h2 className="mt-2 font-sans text-title md:text-heading font-bold text-paper tracking-[-0.02em] leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
  <T k="ui.promoters" />
  </h2>
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">

@@ -165,7 +165,7 @@ export function PrayNow({
                 </span>
               ) : null}
             </div>
-            <h3 className="mt-3 text-lede font-bold leading-tight text-paper md:text-title-sm">{c.title}</h3>
+            <h3 className="mt-3 text-lede leading-tight text-paper md:text-title-sm">{c.title}</h3>
             {c.description ? (
               <p className="mt-2 line-clamp-2 font-sans text-detail leading-[1.5] text-paper/65">{c.description}</p>
             ) : null}

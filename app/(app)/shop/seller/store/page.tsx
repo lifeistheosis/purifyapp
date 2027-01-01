@@ -23,7 +23,7 @@ export default async function SellerStorePage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="font-display-serif text-heading text-paper">Store</h1>
+        <h1 className="text-heading text-paper">Store</h1>
         <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared
@@ -40,7 +40,7 @@ export default async function SellerStorePage() {
   return (
     <div className="max-w-[720px] pb-16">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="font-display-serif text-heading text-paper">Store</h1>
+        <h1 className="text-heading text-paper">Store</h1>
         <p className="inline-flex rounded-pill border border-paper/20 px-3 py-1 font-sans text-caption font-semibold text-paper/75">
           {ctx.store.status}
         </p>

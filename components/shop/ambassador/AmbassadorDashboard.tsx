@@ -180,7 +180,7 @@ export function AmbassadorDashboard() {
   return (
     <div className="mx-auto w-full max-w-[960px] px-5 pb-24 pt-10 md:px-8 md:pt-14">
       <header className="rise-in">
-        <h1 className="text-heading font-bold leading-tight text-paper md:text-display-sm">{t("ambassador.title")}</h1>
+        <h1 className="text-heading leading-tight text-paper md:text-display-sm">{t("ambassador.title")}</h1>
         <p className="mt-2 font-serif text-lede text-paper/70">
           {amb.displayName ? t("ambassador.greetingNamed", { name: amb.displayName }) : t("ambassador.greeting")}
         </p>
@@ -198,7 +198,7 @@ export function AmbassadorDashboard() {
         className="rise-in mt-8 rounded-2xl border border-paper/15 bg-night-soft/50 p-5 md:p-6"
         style={{ animationDelay: "80ms" }}
       >
-        <h2 id="amb-link" className="font-sans text-ui font-semibold text-paper">
+        <h2 id="amb-link" className="text-ui text-paper">
           {t("ambassador.yourLink")}
         </h2>
         <p className="mt-3 break-all rounded-lg bg-night/60 px-3 py-2.5 font-mono text-detail text-paper">{me.link}</p>
@@ -228,7 +228,7 @@ export function AmbassadorDashboard() {
 
       {/* Visits by day */}
       <section aria-labelledby="amb-visits" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
-        <h2 id="amb-visits" className="font-sans text-detail font-medium text-paper/70">
+        <h2 id="amb-visits" className="text-detail text-paper/70">
           {t("ambassador.chartLabel")}
         </h2>
         <ol className="mt-4 flex h-28 items-end gap-[3px]" aria-label={t("ambassador.chartLabel")}>
@@ -245,7 +245,7 @@ export function AmbassadorDashboard() {
 
       {/* Getting paid */}
       <section aria-labelledby="amb-pay" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
-        <h2 id="amb-pay" className="font-sans text-ui font-semibold text-paper">
+        <h2 id="amb-pay" className="text-ui text-paper">
           {t("ambassador.payoutsTitle")}
         </h2>
         <p className="mt-2 font-sans text-ui leading-[1.55] text-paper/70">
@@ -278,7 +278,7 @@ export function AmbassadorDashboard() {
 
       {/* Orders */}
       <section aria-labelledby="amb-orders" className="mt-6 rounded-2xl border border-paper/10 bg-paper/[0.02] p-5">
-        <h2 id="amb-orders" className="font-sans text-ui font-semibold text-paper">
+        <h2 id="amb-orders" className="text-ui text-paper">
           {t("ambassador.recentTitle")}
         </h2>
         {(me.recent ?? []).length === 0 ? (
@@ -305,7 +305,7 @@ export function AmbassadorDashboard() {
 
       {/* How it works */}
       <section aria-labelledby="amb-how" className="mt-6 px-1">
-        <h2 id="amb-how" className="font-sans text-detail font-medium text-paper/70">
+        <h2 id="amb-how" className="text-detail text-paper/70">
           {t("ambassador.howTitle")}
         </h2>
         <ol className="mt-2 list-decimal space-y-1.5 ps-5 font-sans text-detail leading-[1.55] text-paper/60 marker:text-paper/35">
@@ -361,7 +361,7 @@ function StatusChip({ status, clearsAt }: { status: "pending" | "cleared" | "pai
 function Empty({ title, body, children, foot }: { title: string; body: string; children: React.ReactNode; foot?: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-      <h1 className="text-heading font-bold text-paper">{title}</h1>
+      <h1 className="text-heading text-paper">{title}</h1>
       <p className="mt-3 font-serif text-lede leading-[1.6] text-paper/70">{body}</p>
       <div className="mt-6 flex justify-center">{children}</div>
       {foot}

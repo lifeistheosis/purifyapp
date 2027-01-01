@@ -85,12 +85,12 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
     return html.slice(open, html.indexOf(">", open) + 1);
   };
 
-  it("Scripture is a raised card, its place at its head and in the reading face", () => {
+  it("Scripture is a raised card, its place at its head", () => {
     const verse = figureOf(out, "But whosoever drinketh");
     expect(verse).toContain("theology-tray");
     expect(verse).not.toMatch(/\bborder\b/);
     expect(out.indexOf("John 4:14")).toBeLessThan(out.indexOf("But whosoever drinketh"));
-    expect(out).toMatch(/font-serif text-\[17px\] font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
+    expect(out).toMatch(/font-heading text-\[17px\] font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
   });
 
   it("a quote, the reader's own or the library's (a plain quote here), is never raised and never boxed", () => {

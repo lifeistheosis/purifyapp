@@ -36,7 +36,7 @@ export default async function SettingsPartPage({ params }: { params: Params }) {
       <section className="bg-night min-h-screen px-4 py-6 md:px-8 md:py-16">
         <article className="mx-auto w-full max-w-[720px]">
           <header className="mb-10 hidden md:block native-md-hidden">
-            <h1 className="font-display-serif text-heading text-paper leading-[1.05]">
+            <h1 className="text-heading text-paper leading-[1.05]">
               <T k={PART_TITLE[part]} />
             </h1>
           </header>

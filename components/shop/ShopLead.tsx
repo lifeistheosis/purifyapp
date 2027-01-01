@@ -74,7 +74,7 @@ export function ShopLead({
             style={fit}
             className={cn(
               alone ? "text-[length:min(12cqi,56px,var(--lead-fit))]" : "text-[length:min(21.4cqi,56px,var(--lead-fit))]",
-              "shop-ink title-in text-balance hyphens-manual leading-[1.06] tracking-[-0.025em] text-paper",
+              "shop-ink title-in text-balance hyphens-manual leading-[1.06] text-paper",
             )}
           >
             {title}

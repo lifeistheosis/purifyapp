@@ -88,7 +88,7 @@ describe("What's new opens on the update itself", () => {
   // His word, 2026-12-25, on 2.1's page: "I don't like the ui design its too bright." Under its picture the first
   // screen gave off five times the light it does now.
   it("is calm: the app's own rows on the page's ground, in its sans, with no lit panel and a quieter picture", () => {
-    expect(PAGE).toContain('<section data-sans-headings="" className="bg-night ');
+    expect(PAGE).toContain('<section className="bg-night ');
     expect(PAGE).not.toMatch(/text-display/);
     const board = read("components/whats-new/ReleaseBoard.tsx");
     expect(board).not.toMatch(/set-panel|font-heading/);

@@ -55,7 +55,7 @@ export default async function SellerOrdersPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="font-display-serif text-heading text-paper">Orders</h1>
+      <h1 className="text-heading text-paper">Orders</h1>
 
       {openRefunds.length > 0 ? (
         <section
@@ -63,7 +63,7 @@ export default async function SellerOrdersPage() {
           aria-label="Open refund requests"
           className="mt-6 rounded-lg border border-crimson-soft/40 bg-crimson-soft/[0.06] p-5"
         >
-          <h2 className="font-sans text-ui font-semibold text-paper">
+          <h2 className="text-ui text-paper">
             Refund requests waiting on you
           </h2>
           <ul className="mt-3 space-y-2">
@@ -136,7 +136,7 @@ function OrderSection({
 }) {
   return (
     <section aria-label={title} className="mt-8">
-      <h2 className="font-display-serif text-title text-paper">
+      <h2 className="text-title text-paper">
         {title}
         <span className="ml-2 font-sans text-detail text-paper/50">
           {orders.length}

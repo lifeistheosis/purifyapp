@@ -37,7 +37,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
 
   return (
     <section data-study-contents="" aria-labelledby="study-contents" className="mt-6">
-      <h2 id="study-contents" className="flex items-center gap-2.5 font-sans text-caption font-semibold text-paper/55">
+      <h2 id="study-contents" className="flex items-center gap-2.5 text-caption text-paper/55">
         {t("saints.contents")}
         <span aria-hidden className="h-px flex-1 bg-paper/10" />
       </h2>
@@ -55,7 +55,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
               <span
                 lang={part.heading ? "en" : undefined}
                 dir={textDir(part.heading ? "en" : undefined)}
-                className={`min-w-0 flex-1 font-serif text-[14.5px] font-semibold leading-[1.28] rtl:text-right ${state === "next" ? "text-paper" : "text-paper/86"}`}
+                className={`min-w-0 flex-1 font-heading text-[14.5px] font-semibold leading-[1.28] rtl:text-right ${state === "next" ? "text-paper" : "text-paper/86"}`}
               >
                 {part.heading || t("paths.part", { n, total })}
               </span>

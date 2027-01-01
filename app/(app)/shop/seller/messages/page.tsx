@@ -24,7 +24,7 @@ export default async function SellerMessagesPage() {
 
   return (
     <div className="max-w-[760px] pb-16">
-      <h1 className="font-display-serif text-heading text-paper">Messages</h1>
+      <h1 className="text-heading text-paper">Messages</h1>
 
       {conversations.length === 0 ? (
         <p className="mt-4 font-serif text-body text-paper/65 leading-[1.65]">

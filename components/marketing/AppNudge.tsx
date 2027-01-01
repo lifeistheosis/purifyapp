@@ -284,7 +284,7 @@ function NudgeSheet({
           <p className="mt-5 font-sans text-caption font-semibold text-premium-ink [@media(max-height:550px)]:mt-1">
             {t("appNudge.eyebrow")}
           </p>
-          <h2 id={titleId} className="mt-2 text-balance text-title-sm font-bold leading-tight text-paper">
+          <h2 id={titleId} className="mt-2 text-balance text-title-sm leading-tight text-paper">
             {t("appNudge.title")}
           </h2>
           <p className="mx-auto mt-3 max-w-[34ch] text-pretty font-sans text-ui leading-[1.55] text-paper/70">

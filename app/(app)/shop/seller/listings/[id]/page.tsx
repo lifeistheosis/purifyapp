@@ -35,7 +35,7 @@ export default async function EditListingPage({
         Listings
       </Link>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display-serif text-heading text-paper">
+        <h1 className="text-heading text-paper">
           Edit listing
         </h1>
         {product.status === "published" ? (

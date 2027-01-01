@@ -87,6 +87,36 @@ html[data-look="nightsky"],
  backdrop-filter: none;
 }
 
+/* One voice for titles: a page's name, a section's, a card's and a row's are the sans at 600, its letters a hair closer.
+   The serif is for what is read: Scripture, a prayer, a life, a book. In the base layer, so a class beside a title still
+   has the last word. Never closer in Arabic or Urdu, whose letters join; and the two top bars keep theirs, as drawn.
+   A reader's own face is for what they read, and names no title. */
+@layer base {
+ h1,
+ h2,
+ h3,
+ h4,
+ h5,
+ h6,
+ .set-h {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight, 600);
+  letter-spacing: -0.012em;
+ }
+ .font-heading {
+  letter-spacing: -0.012em;
+ }
+ :is(h1, h2, h3, h4, h5, h6, .set-h, .font-heading):is(:lang(ar), :lang(ur)) {
+  letter-spacing: normal;
+ }
+ :where([data-tab-topbar]) h1 {
+  letter-spacing: -0.01em;
+ }
+ :where([data-mobile-topbar]) h1 {
+  letter-spacing: -0.005em;
+ }
+}
+
 /* Two voices: ink and quiet. No share of the ink is a word's color, so the shares the pages still write are drawn as one of
    the two: 76 and more is ink, 40 to 75 is quiet, and under 40 is a mark and no word. In the utilities' own layer, and
    weighing what each of them weighs, so what a word does under a finger or a pointer (hover:text-paper) still wins.

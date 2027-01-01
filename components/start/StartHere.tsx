@@ -56,7 +56,7 @@ export function StartHere() {
           />
           <h1
             id="start-title"
-            className="mt-7 font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display"
+            className="mt-7 text-display-sm leading-[1.08] text-paper md:text-display"
           >
             <T k="start.title" />
           </h1>
@@ -85,12 +85,12 @@ export function StartHere() {
                     where type this large needs 3:1 (fresh eyes L5). */}
                 <span
                   aria-hidden
-                  className="w-8 shrink-0 text-center font-serif text-title font-semibold leading-none text-paper/50 motion-safe:transition-colors group-hover:text-paper/60"
+                  className="w-8 shrink-0 text-center font-heading text-title font-semibold leading-none text-paper/50 motion-safe:transition-colors group-hover:text-paper/60"
                 >
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-body font-semibold leading-snug text-paper/90 motion-safe:transition-colors group-hover:text-paper">
+                  <span className="block font-heading text-body font-semibold leading-snug text-paper/90 motion-safe:transition-colors group-hover:text-paper">
                     <T k={step.titleKey} />
                   </span>
                   <span className="mt-1 block font-sans text-detail leading-snug text-paper/60">

@@ -80,7 +80,7 @@ describe("a plan's own page", () => {
     );
     expect(HEAD).toContain("useCoversVersion();");
     expect(HEAD).toMatch(/className="cover-head-picture under-topbar relative -mx-5 overflow-hidden/);
-    expect(HEAD).toMatch(/<h1 id="plan-title" className="cover-head-title [^"]*font-serif /);
+    expect(HEAD).toMatch(/<h1 id="plan-title" className="cover-head-title [^"]*text-heading /);
     expect(SHELL).toContain('revealTitleOn="plan-title" overlay />');
     expect(SHELL).toContain("<PlanHead id={id} />");
     // One name on the page: the shell draws none of its own.
@@ -101,8 +101,8 @@ describe("a plan's own page", () => {
     expect(HEAD).not.toMatch(/border-(s|e|l|r|inline-start)-\d|bg-gradient/);
   });
 
-  it("makes the day one card for reading: its small line, the passage large in the serif, one Begin", () => {
-    expect(CARD).toMatch(/<p className="font-sans text-caption font-semibold text-paper\/55">\{t\("plans\.dayOf", \{ day: dayNumber, total \}\)\}<\/p>\s*<h2 id="plan-today" className="[^"]*font-serif text-heading /);
+  it("makes the day one card for reading: its small line, the passage large, one Begin", () => {
+    expect(CARD).toMatch(/<p className="font-sans text-caption font-semibold text-paper\/55">\{t\("plans\.dayOf", \{ day: dayNumber, total \}\)\}<\/p>\s*<h2 id="plan-today" className="[^"]*text-heading /);
     expect(CARD.match(/bg-paper /g)).toHaveLength(1);
     expect(CARD).toContain('data-plan-begin=""');
   });

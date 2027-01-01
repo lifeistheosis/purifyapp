@@ -332,8 +332,8 @@ export function ChapterScreen({
                     the title only brings back the way out of focus. */}
                 <header id="chapter-title" className="mb-5 text-center">
                   <div className="relative">
-                    <h1 className="font-heading text-paper">
-                      <span className="page-open-title block text-balance break-words text-[40px] leading-[1.08] tracking-[-0.3px] min-[380px]:text-[44px]">
+                    <h1 className="text-paper">
+                      <span className="page-open-title block text-balance break-words text-[40px] leading-[1.08] min-[380px]:text-[44px]">
                         <T k={`bible.books.${slug}`} />
                       </span>{" "}
                       <span className="page-open-sub mt-1.5 block font-sans text-ui font-normal tracking-normal text-paper/55">

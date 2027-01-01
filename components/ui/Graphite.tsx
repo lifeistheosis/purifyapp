@@ -17,8 +17,7 @@ import { cn } from "@/lib/cn";
 
 /** The small uppercase eyebrow that leads a section. Give it a `level`
  *  when it is the section's heading, so the outline has one. It stays a
- *  <p> with a heading role because app/globals.css sets every h1 to h6 in
- *  the serif heading face, unlayered, which no utility class can undo. */
+ *  <p> with a heading role: a small label over a title, and not a title. */
 export function Eyebrow({
   children,
   className,

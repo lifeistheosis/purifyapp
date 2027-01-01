@@ -89,7 +89,7 @@ export function StreakSavedHost() {
             <StreakFlame size={96} state="lit" tier={tierLevel(view.current)} flicker />
           </span>
         </FlameStage>
-        <p className="relative mt-5 font-serif text-title-sm leading-tight text-paper">{t("streak.savedTitle")}</p>
+        <p className="relative mt-5 font-heading font-semibold text-title-sm leading-tight text-paper">{t("streak.savedTitle")}</p>
         <p className="relative mt-2 font-sans text-ui text-paper/75">{tn("streak.savedBody", view.current)}</p>
         <button
           type="button"

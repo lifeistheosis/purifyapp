@@ -83,7 +83,7 @@ export function CheckoutSuccessClient() {
         <p className="mt-6 font-sans text-caption font-semibold text-paper/60">
           {t("shop.purifyShop")}
         </p>
-        <h1 className="mt-3 font-display-serif text-heading md:text-display-sm text-paper">
+        <h1 className="mt-3 text-heading md:text-display-sm text-paper">
           {t("study.thankYou")}
         </h1>
       </div>

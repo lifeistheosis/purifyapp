@@ -195,7 +195,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
           The simpler rule reads every fast day the same way, so it has none.
           Under the first screen, whose line has named it, only what it adds. */}
       {said ? null : (
-        <span className="mt-0.5 flex items-center gap-2 font-serif text-lede font-semibold leading-[25px] text-paper">
+        <span className="mt-0.5 flex items-center gap-2 font-heading text-lede font-semibold leading-[25px] text-paper">
           {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
           <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
         </span>
@@ -566,7 +566,7 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) 
           className={
             saint.quiet
               ? "mt-1 block font-sans text-ui italic text-paper/55"
-              : "mt-0.5 block font-heading text-lede font-bold leading-tight text-paper rtl:text-end"
+              : "mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper rtl:text-end"
           }
         >
           {saint.name}

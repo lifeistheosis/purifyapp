@@ -48,7 +48,7 @@ export function SupporterMarkButton({ tier, size }: { tier: AuthorMark | undefin
       <Sheet open={open} onClose={() => setOpen(false)} title={t(key)}>
         <div className="px-1 pb-2">
           <p className="font-sans text-ui leading-relaxed text-paper/85">{t(pro ? "community.mark.bodyPro" : "community.mark.body")}</p>
-          <p className="mt-2 font-serif text-body text-paper">{t("plus.kept.title")}</p>
+          <p className="mt-2 font-heading font-semibold text-body text-paper">{t("plus.kept.title")}</p>
           <Link
             href="/pricing"
             onClick={() => setOpen(false)}

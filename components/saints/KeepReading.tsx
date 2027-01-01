@@ -92,7 +92,7 @@ export function KeepReading({ next, onGo, followed = false }: { next: SectionHea
         aria-describedby={`${id}-hint`}
         className="mt-6 flex min-h-11 cursor-pointer flex-col items-center"
       >
-        <span id={`${id}-name`} lang={nextLang} dir={textDir(nextLang)} className="block font-serif text-title text-paper/90">
+        <span id={`${id}-name`} lang={nextLang} dir={textDir(nextLang)} className="block font-heading font-semibold text-title text-paper/90">
           {pill(next)}
         </span>
         {next.caption ? (

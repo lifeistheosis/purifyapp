@@ -113,7 +113,7 @@ function TipCard({
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</p> : null}
           {mark ? <p>{mark}</p> : null}
-          <p id={id} className={cn("font-heading text-title-sm font-bold leading-tight text-paper", (eyebrow || mark) && "mt-2")}>
+          <p id={id} className={cn("font-heading text-title-sm font-semibold leading-tight text-paper", (eyebrow || mark) && "mt-2")}>
             {title}
           </p>
           {body ? <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{body}</p> : null}

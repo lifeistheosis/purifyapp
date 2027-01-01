@@ -20,7 +20,7 @@ export default function StrugglesPage() {
         <div className="mx-auto w-full max-w-[820px]">
           <h1
             id="struggles-title"
-            className="font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display"
+            className="text-display-sm leading-[1.08] text-paper md:text-display"
           >
             <T k="struggles.title" />
           </h1>
@@ -31,7 +31,7 @@ export default function StrugglesPage() {
             {STRUGGLES.map((s) => (
               <li key={s}>
                 <Link href={`/fathers-on/${s}`} className="group block py-5">
-                  <span className="block font-serif text-title-sm font-semibold leading-tight text-paper group-hover:underline">
+                  <span className="block font-heading text-title-sm font-semibold leading-tight text-paper group-hover:underline">
                     <T k={STRUGGLE_TITLE[s]} />
                   </span>
                   <span className="mt-1 block font-sans text-caption text-paper/55">

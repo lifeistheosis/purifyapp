@@ -156,7 +156,5 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
     const card = code("components/community/profile/ProfileCard.tsx");
     const face = card.slice(card.indexOf("export function ProfileFace"), card.indexOf("function ArrivingRow"));
     expect(face).not.toMatch(/font-serif|\bitalic\b/);
-    // On an open profile it is a heading, and the site's own rule for those is the serif, over any class.
-    expect(face).toContain('<div data-sans-headings="" ');
   });
 });

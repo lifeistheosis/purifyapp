@@ -32,7 +32,7 @@ export function CollectionCard({
   return (
     <li className="py-6 first:pt-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-serif text-title-sm font-bold leading-[1.25] text-paper">
+        <h2 className="text-title-sm leading-[1.25] text-paper">
           {collection.name}
         </h2>
         {complete && (

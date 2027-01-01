@@ -85,7 +85,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
   return (
     <section data-passage-deck="" className="mt-9">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-serif text-[18px] font-bold leading-tight text-paper">{t("study.theology.fromTheFathers")}</h3>
+        <h3 className="text-[18px] leading-tight text-paper">{t("study.theology.fromTheFathers")}</h3>
         <span className="flex items-center gap-1">
           <span aria-live="polite" className="font-sans text-[13px] tabular-nums text-paper/55">
             {t("readingsFlow.of", { n: Math.min(at, passages.length - 1) + 1, total: passages.length })}

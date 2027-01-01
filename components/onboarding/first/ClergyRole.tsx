@@ -11,7 +11,7 @@ export function ClergyRole({ role, onChoose }: { role: Role | null; onChoose: (r
   const { t } = useTranslate();
   return (
     <>
-      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper rtl:leading-[1.3] rtl:tracking-normal" style={{ animationDelay: "60ms" }}>
+      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-paper rtl:leading-[1.3]" style={{ animationDelay: "60ms" }}>
         {t("onboard.role.title")}
       </h1>
       <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "110ms" }}>

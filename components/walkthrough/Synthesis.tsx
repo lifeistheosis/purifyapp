@@ -326,7 +326,7 @@ export function Synthesis({
             id="walk-finished"
             ref={heading}
             tabIndex={-1}
-            className="text-title-sm font-bold leading-tight text-paper outline-none"
+            className="text-title-sm leading-tight text-paper outline-none"
           >
             {justFinished ? t("walk.chapterWalked", { n: chapter }) : t("walk.walkedOn", { date: on })}
           </h2>
@@ -376,7 +376,7 @@ export function Synthesis({
   const ready = ordered && attributed;
   return (
     <section aria-labelledby="walk-gather" data-walk-gather className="mt-16">
-      <h2 id="walk-gather" className="text-title-sm font-bold leading-tight text-paper">
+      <h2 id="walk-gather" className="text-title-sm leading-tight text-paper">
         {t("walk.synthesisTitle")}
       </h2>
       <div className="mt-6 space-y-10">

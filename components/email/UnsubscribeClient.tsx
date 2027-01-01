@@ -56,7 +56,7 @@ export function UnsubscribeClient() {
       <p className="font-sans text-caption font-semibold text-gold/80">Email</p>
       {!token ? (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">Choose what email you get</h1>
+          <h1 className="mt-3 text-title text-paper">Choose what email you get</h1>
           <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
             This link does not carry your own code, so nothing can be turned off from here. Sign in and open your
             account to choose what email you get, or reply to any email from us and we will stop it for you. Email
@@ -65,7 +65,7 @@ export function UnsubscribeClient() {
         </>
       ) : state === "done" ? (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">You are unsubscribed</h1>
+          <h1 className="mt-3 text-title text-paper">You are unsubscribed</h1>
           <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
             You will not get {listName} from Purify again. Email about your orders, your membership, your account
             and your support messages still arrives, because those are about things you asked for or have with us.
@@ -73,7 +73,7 @@ export function UnsubscribeClient() {
         </>
       ) : (
         <>
-          <h1 className="mt-3 font-serif text-title text-paper">Stop {listName}?</h1>
+          <h1 className="mt-3 text-title text-paper">Stop {listName}?</h1>
           <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
             One press and it stops. You can turn it back on any time from your account.
           </p>

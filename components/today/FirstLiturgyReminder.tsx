@@ -168,7 +168,7 @@ export function FirstLiturgyLook({
               {t("start.liturgy.title")}
             </span>
           </p>
-          <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{when}</p>
+          <p className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">{when}</p>
           <p className="mt-1 font-sans text-detail text-paper/60">{parts.join(" · ")}</p>
           {onDay ? <p className="mt-1 font-sans text-detail text-paper/80">{t("start.liturgy.today.calm")}</p> : null}
         </div>
@@ -310,7 +310,7 @@ export function AfterLook({
               {t("start.liturgy.title")}
             </span>
           </p>
-          <p aria-live="polite" className={cn("mt-2 font-heading text-title-sm font-bold leading-tight text-paper", went && "week-close-a relative")}>
+          <p aria-live="polite" className={cn("mt-2 font-heading text-title-sm font-semibold leading-tight text-paper", went && "week-close-a relative")}>
             {line}
           </p>
           {sub ? (

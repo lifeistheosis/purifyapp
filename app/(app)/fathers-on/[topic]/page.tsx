@@ -29,7 +29,7 @@ export default async function StrugglePage({ params }: { params: Params }) {
         <div className="mx-auto w-full max-w-[820px]">
           <h1
             id="struggle-title"
-            className="font-serif text-display-sm font-bold leading-[1.08] tracking-[-0.02em] text-paper md:text-display"
+            className="text-display-sm leading-[1.08] text-paper md:text-display"
           >
             <T k={STRUGGLE_TITLE[topic]} />
           </h1>

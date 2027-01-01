@@ -46,7 +46,7 @@ export function WalkthroughsHub({ books }: { books: HubBook[] }) {
   return (
     <section className="bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="walk-hub-title">
       <div className="mx-auto w-full max-w-[680px]">
-        <h1 id="walk-hub-title" className="text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+        <h1 id="walk-hub-title" className="text-heading leading-[1.1] text-paper">
           {t("walk.hubTitle")}
         </h1>
         <p className="mt-3 max-w-[56ch] font-sans text-body leading-[1.6] text-paper/70">{t("walk.hubIntro")}</p>

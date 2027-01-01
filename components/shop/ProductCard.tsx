@@ -151,7 +151,6 @@ export function ProductCard({
       style={style}
       // h-full: the stretched link fills its cell of the row, so a tap under a short name still opens the piece.
       className={cn("group relative isolate flex h-full flex-col", className)}
-      data-sans-headings=""
     >
       <div
         className={cn(

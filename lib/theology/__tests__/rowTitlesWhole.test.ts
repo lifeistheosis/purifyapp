@@ -9,7 +9,7 @@ const file = fs.readFileSync(path.join(__dirname, "..", "..", "..", "components/
 
 describe("the theology rows' titles", () => {
   it("wrap rather than cut", () => {
-    const titles = [...file.matchAll(/className="([^"]*font-serif text-\[17px\][^"]*)"/g)].map((m) => m[1]);
+    const titles = [...file.matchAll(/className="([^"]*font-heading text-\[17px\][^"]*)"/g)].map((m) => m[1]);
     expect(titles.length).toBeGreaterThanOrEqual(2);
     for (const cls of titles) expect(cls, cls).not.toMatch(/\btruncate\b|line-clamp/);
   });

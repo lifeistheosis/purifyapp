@@ -164,7 +164,7 @@ export function MobileHeader({
       >
         {/* `title-in` lifts the title a few px as the screen arrives. Transform
             only: the opacity is already owned by `.route-fade` above it. */}
-        <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight tracking-[-0.01em] text-paper", !info && "flex-1")}>
+        <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight text-paper", !info && "flex-1")}>
           {resolvedTitle}
         </h1>
         {info ? (

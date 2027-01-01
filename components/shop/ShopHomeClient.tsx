@@ -137,7 +137,7 @@ export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
   const waiting = loading || !settled;
 
   return (
-    <div data-sans-headings="" className="mx-auto w-full max-w-[1200px] tab:px-5 md:px-8">
+    <div className="mx-auto w-full max-w-[1200px] tab:px-5 md:px-8">
       {/* One grid down the whole page, and one scale of spaces (docs/plans/shop/front-page.md): two places across on a
           phone and four on a computer, where a block of two stands beside another. Every piece's picture is one size. */}
       <div className="mt-6 grid grid-cols-1 gap-y-10 tab:mt-10 tab:grid-flow-row-dense tab:grid-cols-2 tab:items-start tab:gap-x-6 tab:gap-y-16 md:gap-x-10">

@@ -92,7 +92,7 @@ describe("each page the four lists open", () => {
     // The head: its mark, its name, its one small line.
     for (const hook of ["data-leaf-page={kind}", "data-leaf-head", "data-leaf-name", "data-leaf-line"]) expect(frame, hook).toContain(hook);
     // The name is in Lora at title size, never a small label over a giant headline.
-    expect(frame).toMatch(/<h1\s+id=\{LEAF_TITLE\}\s+data-leaf-name=""\s+lang=\{nameLang\}\s+dir=\{textDir\(nameLang\)\}\s+className="font-serif text-title font-bold /);
+    expect(frame).toMatch(/<h1\s+id=\{LEAF_TITLE\}\s+data-leaf-name=""\s+lang=\{nameLang\}\s+dir=\{textDir\(nameLang\)\}\s+className="text-title /);
     // A long word breaks where its language allows: in German the Creed's name ran off a phone's edge.
     expect(frame).toMatch(/<h1\s[^>]* hyphens-auto break-words"\s*>/);
     for (const file of OWN) expect(code(file), file).not.toMatch(/text-display/);

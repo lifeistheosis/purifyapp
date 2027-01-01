@@ -120,7 +120,7 @@ export function BookHeader({
             id={heading === "h1" ? "work-title" : undefined}
             lang="en"
             dir="ltr"
-            className={cn("text-title font-semibold leading-[1.12] tracking-[-0.01em] text-paper text-balance", !stacked && "md:text-heading")}
+            className={cn("text-title font-semibold leading-[1.12] text-paper text-balance", !stacked && "md:text-heading")}
           >
             {card.title}
           </Heading>

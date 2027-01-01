@@ -17,7 +17,7 @@ export default function RequestIconPage() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="font-heading text-[28px] font-semibold leading-[1.12] tracking-[-0.2px] text-paper">
+        <h1 className="text-[28px] leading-[1.12] text-paper">
           <T k="shop.requestAnIcon" />
         </h1>
         <p className="mt-1.5 font-sans text-[13.5px] leading-snug text-paper/65">

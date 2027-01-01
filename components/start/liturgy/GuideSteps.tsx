@@ -60,7 +60,7 @@ function StepHeading({ headingRef, children }: { headingRef: HeadingRef; childre
       id="liturgy-step-title"
       ref={headingRef}
       tabIndex={-1}
-      className="text-title font-bold leading-[1.15] tracking-[-0.01em] text-paper outline-none"
+      className="text-title leading-[1.15] text-paper outline-none"
     >
       {children}
     </h2>
@@ -212,7 +212,7 @@ export function StepKind({ headingRef, plan }: { headingRef: HeadingRef; plan: L
       {/* "Not sure": how to find out, never a verdict on a parish. */}
       {plan.kind === "unsure" ? (
         <section aria-labelledby="liturgy-unsure" className="mt-8">
-          <h3 id="liturgy-unsure" className="text-lede font-semibold leading-snug text-paper">
+          <h3 id="liturgy-unsure" className="text-lede leading-snug text-paper">
             {t(WORDS.kind.unsureTitle.key)}
           </h3>
           <div className="mt-2 space-y-3">
@@ -330,7 +330,7 @@ function ItemRow({ item, onWhy }: { item: Item; onWhy: (title: string, why: Why)
   const link = item.link;
   return (
     <li className="py-5 first:pt-1">
-      <h3 className="text-lede font-semibold leading-snug text-paper">{title}</h3>
+      <h3 className="text-lede leading-snug text-paper">{title}</h3>
       <p className={cn(BODY, "mt-1.5")}>{t(item.body.key)}</p>
       {item.why || link ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-5">
@@ -454,7 +454,7 @@ export function StepReady({
       <p className={cn(BODY, "mt-3")}>{t(WORDS.ready.lead.key)}</p>
 
       <section aria-labelledby="liturgy-plan" className="mt-9">
-        <h3 id="liturgy-plan" className="text-lede font-semibold text-paper">
+        <h3 id="liturgy-plan" className="text-lede text-paper">
           {t(WORDS.ready.plan.key)}
         </h3>
         <dl className={cn("mt-3", ROWS)}>
@@ -499,7 +499,7 @@ export function StepReady({
 
       <section aria-labelledby="liturgy-checklist" className="mt-10">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 id="liturgy-checklist" className="text-lede font-semibold text-paper">
+          <h3 id="liturgy-checklist" className="text-lede text-paper">
             {t(WORDS.ready.checklist.key)}
           </h3>
           <p className="shrink-0 font-sans text-caption text-paper/55">
@@ -528,7 +528,7 @@ export function StepReady({
       </section>
 
       <section aria-labelledby="liturgy-next" className="mt-10">
-        <h3 id="liturgy-next" className="text-lede font-semibold text-paper">
+        <h3 id="liturgy-next" className="text-lede text-paper">
           {t(WORDS.ready.next.key)}
         </h3>
         <ul className={cn("mt-3", ROWS)}>

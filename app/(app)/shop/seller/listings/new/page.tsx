@@ -15,7 +15,7 @@ export default async function NewListingPage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="font-display-serif text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-paper">Listings</h1>
         <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared
@@ -38,7 +38,7 @@ export default async function NewListingPage() {
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Listings
       </Link>
-      <h1 className="mt-3 font-display-serif text-heading text-paper">
+      <h1 className="mt-3 text-heading text-paper">
         New listing
       </h1>
       <div className="mt-8">

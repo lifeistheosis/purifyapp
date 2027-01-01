@@ -340,7 +340,7 @@ export function DiscordModes() {
                   </span>
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="font-heading text-lede font-bold leading-tight text-paper">
+                      <span className="font-heading text-lede font-semibold leading-tight text-paper">
                         {t(`settings.discordMode.${mode}`)}
                       </span>
                       {mode === "plus" ? (
@@ -371,7 +371,7 @@ export function DiscordModes() {
                 </p>
                 {patron.state === "ready" ? (
                   <>
-                    <p className="font-heading text-lede font-bold text-paper">{patron.saint.name}</p>
+                    <p className="font-heading text-lede font-semibold text-paper">{patron.saint.name}</p>
                     {patron.nameDay ? (
                       <p className="font-sans text-caption text-gold">
                         {patron.nameDay.today

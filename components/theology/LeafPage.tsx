@@ -102,7 +102,7 @@ export function LeafPage({
               data-leaf-name=""
               lang={nameLang}
               dir={textDir(nameLang)}
-              className="font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-balance text-paper rtl:text-right hyphens-auto break-words"
+              className="text-title leading-[1.1] text-balance text-paper rtl:text-right hyphens-auto break-words"
             >
               {name}
             </h1>

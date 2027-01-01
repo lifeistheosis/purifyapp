@@ -132,7 +132,7 @@ export function CampaignPictures({
 
   return (
     <section data-campaign-pictures="" aria-labelledby="campaign-pictures-title" className="mt-8">
-      <h2 id="campaign-pictures-title" className="font-heading text-lede leading-tight text-paper">
+      <h2 id="campaign-pictures-title" className="text-lede leading-tight text-paper">
         {t("campaigns.pictures")}
       </h2>
       {/* A grid, four to a row, and never a row to scroll sideways: five

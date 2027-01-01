@@ -57,7 +57,7 @@ export function InitialsAvatar({
     <span
       aria-hidden="true"
       className={
-        "lm-avatar inline-flex shrink-0 select-none items-center justify-center rounded-full border border-paper/15 font-display-serif leading-none text-paper/90" +
+        "lm-avatar inline-flex shrink-0 select-none items-center justify-center rounded-full border border-paper/15 font-heading font-semibold leading-none text-paper/90" +
         (className ? ` ${className}` : "")
       }
       style={{

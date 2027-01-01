@@ -94,7 +94,7 @@ const EN = catalog("en");
 const CODES = LOCALES.map((l) => l.code);
 
 describe("the first page", () => {
-  it("names itself in Lora with one small line, and closes with the long paragraph in small type", () => {
+  it("names itself with one small line, and closes with the long paragraph in small type", () => {
     const page = code(PAGE);
     expect(page).toContain('<h1 id="florilegium-title" className={FLOR_H1}>');
     expect(page).toContain('<T k="study.florilegium.title" />');
@@ -106,7 +106,7 @@ describe("the first page", () => {
     expect(page.indexOf("<FlorilegiumGate />")).toBeLessThan(page.indexOf("data-florilegium-note"));
     // No small label over a giant sentence, and no glow drawn by hand.
     for (const gone of ["<Eyebrow", "text-display", "text-heading", "page-halo", "radial-gradient"]) expect(page, gone).not.toContain(gone);
-    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H1 = "font-serif text-title font-bold');
+    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H1 = "text-title ');
   });
 
   it("lists the reader's gatherings as rows in one raised tray, the last of them beginning a new one", () => {
@@ -136,7 +136,7 @@ describe("the first page", () => {
       expect(src, file).not.toContain("text-eyebrow");
       expect(src, file).not.toContain("<Eyebrow");
     }
-    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H2 = "font-serif ');
+    expect(read("components/florilegium/florStyle.ts")).toContain('FLOR_H2 = "text-[17px] ');
   });
 
   it("draws the starters as picture tiles that open a page each, a kept one saying so in words", () => {

@@ -35,7 +35,7 @@ export default function SellPage() {
         <p className="font-sans text-caption font-semibold text-paper/60">
           <T k="shop.purifyShop" />
         </p>
-        <h1 className="mt-2 font-display-serif text-heading md:text-display-sm text-paper">
+        <h1 className="mt-2 text-heading md:text-display-sm text-paper">
           <T k="shop.sellOnPurify" />
         </h1>
         <p className="mt-3 font-serif text-lede text-paper/70 leading-[1.6]">
@@ -47,7 +47,7 @@ export default function SellPage() {
         {WHO.map((w) => (
           // Written in English, not yet in the catalogs, and says so (build 90 note 4).
           <div key={w.title} lang="en" dir="ltr" className="rounded-lg border border-paper/10 bg-night-soft/60 p-5">
-            <h2 className="font-display-serif text-title-sm text-paper">{w.title}</h2>
+            <h2 className="text-title-sm text-paper">{w.title}</h2>
             <p className="mt-2 font-serif text-detail text-paper/65 leading-[1.6]">
               {w.body}
             </p>
@@ -56,7 +56,7 @@ export default function SellPage() {
       </section>
 
       <section className="mt-8 rounded-lg border border-paper/10 bg-night-soft/60 p-6">
-        <h2 className="font-sans text-caption font-semibold text-paper/60">
+        <h2 className="text-caption text-paper/60">
           <T k="shop.howReviewWorks" />
         </h2>
         <ol className="mt-3 space-y-2 font-serif text-body text-paper/70 leading-[1.65]">
@@ -71,7 +71,7 @@ export default function SellPage() {
       </section>
 
       <div className="mt-10">
-        <h2 className="font-display-serif text-title text-paper"><T k="study.apply" /></h2>
+        <h2 className="text-title text-paper"><T k="study.apply" /></h2>
         <MerchantApplyGate />
       </div>
     </div>

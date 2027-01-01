@@ -121,9 +121,9 @@ describe("the moment reminders turn on", () => {
   it("draws its heading exactly as the question does, so the glide never jumps", () => {
     const drawn = draw();
     expect(drawn).toContain('<p class="mb-3 font-sans text-caption text-premium-ink/85">');
-    expect(drawn).toContain('<h2 class="text-title font-bold leading-tight text-paper">');
+    expect(drawn).toContain('<h2 class="text-title leading-tight text-paper">');
     expect(FLOW).toContain('className="onboard-step-in mb-3 font-sans text-caption text-premium-ink/85"');
-    expect(FLOW).toContain('className="onboard-step-in text-title font-bold leading-tight text-paper"');
+    expect(FLOW).toContain('className="onboard-step-in text-title leading-tight text-paper"');
     // The body the leftovers draw is the question's body.
     expect(FLOW).toContain('className={`onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/70 ');
     expect(drawn).toContain('<p class="mt-3 font-sans text-ui leading-[1.6] text-paper/70">');

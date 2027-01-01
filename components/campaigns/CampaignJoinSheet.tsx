@@ -78,7 +78,7 @@ export function CampaignJoinSheet({
   return (
     <Sheet open={open} onClose={onClose} title={t("community.wallAdd")} desktop openFull>
       <div data-campaign-join="" className="pb-1 pt-1">
-        <p className="break-words font-serif text-lede text-paper">{pick.name}</p>
+        <p className="break-words font-heading font-semibold text-lede text-paper">{pick.name}</p>
         <p className="mt-1 break-words font-sans text-detail leading-relaxed text-paper/70">{pick.title}</p>
 
         <p id="campaign-join-where" className="mt-5 font-sans text-detail font-semibold text-paper/80">

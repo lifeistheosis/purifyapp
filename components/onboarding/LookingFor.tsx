@@ -63,7 +63,7 @@ export function LookingFor({
     <div className="flex flex-1 flex-col md:flex-none">
       <h2
         id={`${id}q`}
-        className="onboard-step-in text-balance text-[26px] font-bold leading-[1.15] text-paper"
+        className="onboard-step-in text-balance text-[26px] leading-[1.15] text-paper"
         style={{ animationDelay: "70ms" }}
       >
         {t("onboard.intent.lookingFor")}

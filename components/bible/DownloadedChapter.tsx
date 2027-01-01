@@ -170,7 +170,7 @@ export function DownloadedChapter({
         {page.sections.map((section) => (
           <Fragment key={section.chapter}>
             {section.chapter !== chapter ? (
-              <h2 lang={locale} dir={textDir(locale)} className="pt-8 pb-2 text-center font-sans text-ui font-normal text-paper/55">
+              <h2 lang={locale} dir={textDir(locale)} className="pt-8 pb-2 text-center text-ui text-paper/55">
                 {t("bible.chapterN", { n: section.chapter })}
               </h2>
             ) : null}

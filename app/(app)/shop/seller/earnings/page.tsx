@@ -78,7 +78,7 @@ export default async function SellerEarningsPage() {
 
   return (
     <div className="max-w-[860px] pb-16">
-      <h1 className="font-display-serif text-heading text-paper">Earnings</h1>
+      <h1 className="text-heading text-paper">Earnings</h1>
 
       <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {cards.map((c) => (
@@ -89,7 +89,7 @@ export default async function SellerEarningsPage() {
             <p className="font-sans text-caption font-semibold text-paper/55">
               {c.label}
             </p>
-            <p className="mt-2 font-display-serif text-heading text-paper">
+            <p className="mt-2 font-heading font-semibold text-heading text-paper">
               {c.value}
             </p>
             {c.sub ? (
@@ -107,7 +107,7 @@ export default async function SellerEarningsPage() {
       ) : (
         <>
           <section aria-label="By month" className="mt-10">
-            <h2 className="font-display-serif text-title text-paper">By month</h2>
+            <h2 className="text-title text-paper">By month</h2>
             <div className="mt-4 overflow-hidden rounded-lg border border-paper/10">
               <table className="w-full">
                 <thead>
@@ -145,7 +145,7 @@ export default async function SellerEarningsPage() {
 
           {top.length > 0 ? (
             <section aria-label="Top sellers" className="mt-10">
-              <h2 className="font-display-serif text-title text-paper">
+              <h2 className="text-title text-paper">
                 Top sellers
               </h2>
               <ul className="mt-4 space-y-2">
@@ -155,7 +155,7 @@ export default async function SellerEarningsPage() {
                     className="flex items-center justify-between gap-4 rounded-lg border border-paper/10 bg-night-soft/60 px-4 py-3"
                   >
                     <p className="min-w-0 truncate font-sans text-ui text-paper">
-                      <span className="mr-3 font-display-serif text-paper/45">
+                      <span className="mr-3 font-heading font-semibold text-paper/45">
                         {i + 1}
                       </span>
                       {t.title}

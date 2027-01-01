@@ -47,7 +47,7 @@ export function PlanHead({ id }: { id: string }) {
         <div aria-hidden className="cover-head-shade" />
       </div>
       <div className="cover-head-words relative">
-        <h1 id="plan-title" className="cover-head-title text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+        <h1 id="plan-title" className="cover-head-title text-balance text-heading leading-[1.1] text-paper">
           {t(`plans.${id}.name`)}
         </h1>
       </div>

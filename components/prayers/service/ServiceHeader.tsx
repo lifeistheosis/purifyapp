@@ -107,7 +107,7 @@ export function ServiceHeader({
       <ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />
       <h1
         id={titleId}
-        className="doctrine-shadow relative -mt-16 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:mt-6 md:text-heading"
+        className="doctrine-shadow relative -mt-16 text-title leading-[1.12] text-paper text-balance md:mt-6 md:text-heading"
       >
         {title}
       </h1>

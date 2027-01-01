@@ -910,7 +910,7 @@ function CommunityScreen({
           <PrayTogether signedIn={Boolean(me)} campaign={campaign} />
         ) : result?.state === "dark" ? (
           <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
-            <p className="font-serif text-lede text-paper/80">
+            <p className="font-heading font-semibold text-lede text-paper/80">
               {t("community.openingSoon")}
             </p>
             <p className="mx-auto mt-2 max-w-[400px] font-sans text-ui text-paper/55">
@@ -1091,7 +1091,7 @@ function CommunityScreen({
                 // feed could not be reached (Updates 88 and 91, Community
                 // offline: y 343 then 347). It starts where the outline did.
                 <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
-                  <p className="font-serif text-lede text-paper/80">
+                  <p className="font-heading font-semibold text-lede text-paper/80">
                     {t("community.loadFailed")}
                   </p>
                   <button
@@ -1127,7 +1127,7 @@ function CommunityScreen({
               ) : result.posts.length === 0 ? (
                 // Starts where the outline did, as the card above.
                 <div className="rounded-2xl border border-paper/10 bg-black/20 p-8 text-center">
-                  <p className="font-serif text-lede text-paper/80">
+                  <p className="font-heading font-semibold text-lede text-paper/80">
                     {t("community.quietHere")}
                   </p>
                   <p className="mt-2 font-sans text-ui text-paper/55">
@@ -2311,7 +2311,7 @@ function PostCardInner({
               which has none, and not this card's own copy in the moment
               between deleting here and the feed's next read. */}
           {view.title && !editing && !removed && !feast ? (
-            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 tracking-[-0.005em] text-paper", announcement ? "font-heading text-[21px] font-bold leading-[1.22]" : "text-[19px] leading-[1.28]")}>
+            <h3 dir="auto" {...READERS_WORDS} className={cn("mt-1.5 text-paper", announcement ? "text-[21px] leading-[1.22]" : "text-[19px] leading-[1.28]")}>
               <SymbolText text={view.title} />
             </h3>
           ) : null}

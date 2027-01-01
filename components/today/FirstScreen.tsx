@@ -102,7 +102,7 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
   const Title = app ? "h2" : "h1";
 
   return (
-    <section ref={screen} id={FIRST_ID} className="tf" data-app={app || undefined} data-part={(feast?.picture ? "feast" : ruleId) ?? undefined} data-sans-headings="" suppressHydrationWarning>
+    <section ref={screen} id={FIRST_ID} className="tf" data-app={app || undefined} data-part={(feast?.picture ? "feast" : ruleId) ?? undefined} suppressHydrationWarning>
       <div className="tf-stage">
         <Picture picture={shown} rtl={getLocale(locale).dir === "rtl"} hold={picture} />
         <div className="tf-words">

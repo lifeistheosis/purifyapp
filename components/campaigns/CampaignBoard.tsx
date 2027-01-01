@@ -69,7 +69,7 @@ export function CampaignBoard() {
     <section data-campaign-board="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
         <header>
-          <h1 id={BOARD_TITLE} className="font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+          <h1 id={BOARD_TITLE} className="text-title leading-[1.1] text-paper">
             {t("community.prayerCampaigns")}
           </h1>
           <p className="mt-3 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
@@ -83,7 +83,7 @@ export function CampaignBoard() {
         </header>
 
         <div className="mt-9 flex min-h-11 items-center gap-3">
-          <h2 id="board-asked" className="min-w-0 flex-1 font-sans text-detail font-semibold text-paper/80">
+          <h2 id="board-asked" className="min-w-0 flex-1 text-detail text-paper/80">
             {t("campaigns.newlyAsked")}
           </h2>
           {kinds.length > 1 ? (

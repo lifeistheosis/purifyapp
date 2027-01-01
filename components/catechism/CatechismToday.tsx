@@ -54,7 +54,7 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
     >
       <span className="min-w-0 flex-1">
         <span className="block font-sans text-caption font-semibold text-paper/60">{t("catechism.card.eyebrow")}</span>
-        <span className="mt-1 block font-heading text-lede font-bold leading-snug text-paper">{t("catechism.title")}</span>
+        <span className="mt-1 block font-heading text-lede font-semibold leading-snug text-paper">{t("catechism.title")}</span>
       </span>
       <span className="inline-flex min-h-11 shrink-0 items-center rounded-pill border border-paper/22 px-[18px] font-sans text-ui font-semibold text-paper">
         {t("today.prayNow.begin")}

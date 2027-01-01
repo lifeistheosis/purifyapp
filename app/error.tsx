@@ -61,7 +61,7 @@ export default function GlobalError({
         <p className="font-sans text-caption font-semibold text-paper/55 mb-6">
           {t("error.eyebrow")}
         </p>
-        <h1 className="font-serif text-display-sm md:text-display text-paper leading-[1.1]">
+        <h1 className="text-display-sm md:text-display text-paper leading-[1.1]">
           {t("error.h1")}
         </h1>
         <p className="mt-5 font-sans text-body text-paper/65 max-w-[480px] mx-auto leading-[1.6]">

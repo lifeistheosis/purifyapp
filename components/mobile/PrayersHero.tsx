@@ -74,7 +74,7 @@ export function PrayersHero({ children }: { children?: ReactNode }) {
       <figure className="prayers-hero-verse prayers-hero-in relative px-5">
         {/* What the bar watches: 12px of room over the first line, taken up and given back. */}
         <blockquote ref={words} data-prayers-words="" className="-mt-3 pt-3">
-          <p className="words-halo font-heading text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance">
+          <p className="words-halo font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance">
             {t("ui.prayWithoutCeasing")}
           </p>
         </blockquote>

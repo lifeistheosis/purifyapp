@@ -26,7 +26,7 @@ export default async function SellerListingsPage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="font-display-serif text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-paper">Listings</h1>
         <div className="mt-6 rounded-lg border border-paper/30 bg-paper/[0.06] p-5">
           <p className="font-sans text-ui font-semibold text-paper">
             Your store is being prepared
@@ -45,7 +45,7 @@ export default async function SellerListingsPage() {
   return (
     <div className="pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display-serif text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-paper">Listings</h1>
         <Link
           href="/shop/seller/listings/new"
           className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90"
@@ -56,7 +56,7 @@ export default async function SellerListingsPage() {
 
       {products.length === 0 ? (
         <div className="mt-8 rounded-lg border border-paper/10 bg-night-soft/60 p-8">
-          <p className="font-display-serif text-title text-paper">
+          <p className="font-heading font-semibold text-title text-paper">
             Nothing listed yet.
           </p>
           <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
@@ -87,7 +87,7 @@ export default async function SellerListingsPage() {
                     ) : (
                       <div
                         aria-hidden
-                        className="flex h-full items-center justify-center font-display-serif text-title text-paper/20"
+                        className="flex h-full items-center justify-center font-heading font-semibold text-title text-paper/20"
                       >
                         ☩
                       </div>
@@ -104,7 +104,7 @@ export default async function SellerListingsPage() {
                     </span>
                   </div>
                   <div className="p-4">
-                    <h3 className="truncate font-display-serif text-title-sm leading-snug text-paper">
+                    <h3 className="truncate text-title-sm leading-snug text-paper">
                       {p.title}
                     </h3>
                     <p className="mt-1.5 font-sans text-ui font-semibold text-paper">

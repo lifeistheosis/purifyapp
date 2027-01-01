@@ -306,7 +306,7 @@ export function RememberCardView({
           // name rises into place, a short rule draws out from its middle, and the line comes in under it,
           // in the house's motion (.set-finish-*, app/globals.css). Motion off, it is all there at once.
           <div data-set-finish="" role="status" className="mt-2">
-            <p lang="en" dir="ltr" className="set-finish-title font-heading text-[24px] font-bold leading-tight text-paper">
+            <p lang="en" dir="ltr" className="set-finish-title font-heading text-[24px] font-semibold leading-tight text-paper">
               {finished.title}
             </p>
             <span aria-hidden className="set-finish-rule mx-auto mt-3.5 block h-px w-10 bg-paper/40" />
@@ -322,13 +322,13 @@ export function RememberCardView({
             {href ? (
               <Link
                 href={href}
-                className="tap-press hit-44 mt-2 inline-block font-heading text-[24px] font-bold leading-tight text-paper"
+                className="tap-press hit-44 mt-2 inline-block font-heading text-[24px] font-semibold leading-tight text-paper"
                 {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}
               >
                 {reference}
               </Link>
             ) : (
-              <p className="mt-2 font-heading text-[24px] font-bold leading-tight text-paper">{reference}</p>
+              <p className="mt-2 font-heading text-[24px] font-semibold leading-tight text-paper">{reference}</p>
             )}
 
             {text ? (

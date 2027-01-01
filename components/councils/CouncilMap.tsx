@@ -138,7 +138,7 @@ export function CouncilMap({
 
   return (
     <section aria-labelledby={`${id}-title`} className="mt-14">
-      <h2 id={`${id}-title`} className="font-serif text-title-sm text-paper">
+      <h2 id={`${id}-title`} className="text-title-sm text-paper">
         {t(titleKey)}
       </h2>
       {introKey ? <p className="mt-2 max-w-[720px] font-sans text-detail leading-[1.6] text-paper/55">{t(introKey)}</p> : null}

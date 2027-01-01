@@ -26,7 +26,7 @@ export default function TryHistory({ row }: TryProps) {
         <div className="px-5 pb-16 pt-5">
           <div lang="en" dir="ltr">
             <p className="font-sans text-caption font-semibold tabular-nums text-paper/55">{meta.displayDate}</p>
-            <h3 className="mt-1 text-title-sm font-bold leading-[1.15] text-paper">{meta.title}</h3>
+            <h3 className="mt-1 text-title-sm leading-[1.15] text-paper">{meta.title}</h3>
           </div>
           <InEnglishNote />
           <div lang="en" dir="ltr">

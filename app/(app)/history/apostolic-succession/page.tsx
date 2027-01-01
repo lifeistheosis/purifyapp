@@ -34,7 +34,7 @@ export default function ApostolicSuccessionPage() {
       </p>
       <h1
         id="succession-title"
-        className="mt-2 max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+        className="mt-2 max-w-[720px] text-heading leading-[1.1] text-paper text-balance md:text-display-sm"
       >
         <T k="study.history.succession.title" />
       </h1>

@@ -19,7 +19,7 @@
 export const LEGAL_PAGE_NAME = "legal-page-name";
 
 /** The text's own title, in Lora, as every page names itself. */
-export const LEGAL_H1 = "font-serif text-title font-bold leading-[1.12] tracking-[-0.01em] text-balance text-paper";
+export const LEGAL_H1 = "text-title leading-[1.12] text-balance text-paper";
 
 /** The words a text opens on. What it sets in bold stays in the full ink, so a notice the law wants seen is seen. */
 export const LEGAL_LEAD = "mt-4 font-serif text-[17px] leading-[1.65] text-paper/80";
@@ -28,10 +28,10 @@ export const LEGAL_LEAD = "mt-4 font-serif text-[17px] leading-[1.65] text-paper
 export const LEGAL_LEAD_NEXT = "mt-3 font-serif text-[17px] leading-[1.65] text-paper/80";
 
 /** A section's heading. It stops under the bar when the contents list brings it up. */
-export const LEGAL_H2 = "mt-11 scroll-mt-20 font-serif text-[21px] font-bold leading-[1.2] text-balance text-paper";
+export const LEGAL_H2 = "mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper";
 
 /** A heading inside a section. */
-export const LEGAL_H3 = "mt-7 font-serif text-[16.5px] font-bold leading-[1.3] text-paper";
+export const LEGAL_H3 = "mt-7 text-[16.5px] leading-[1.3] text-paper";
 
 /** Running words. */
 export const LEGAL_P = "mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88";

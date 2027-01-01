@@ -46,11 +46,11 @@ export function MyCampaigns() {
   return (
     <section data-my-campaigns="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
-        <h1 id={MINE_TITLE} className="font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+        <h1 id={MINE_TITLE} className="text-title leading-[1.1] text-paper">
           {t("campaigns.mine.title")}
         </h1>
 
-        <h2 id="mine-carried" className="mt-8 font-sans text-detail font-semibold text-paper/80">
+        <h2 id="mine-carried" className="mt-8 text-detail text-paper/80">
           {t("shop.campaignsYouArePraying")}
         </h2>
         <div className="mt-2">
@@ -65,7 +65,7 @@ export function MyCampaigns() {
           )}
         </div>
 
-        <h2 id="mine-started" className="mt-9 font-sans text-detail font-semibold text-paper/80">
+        <h2 id="mine-started" className="mt-9 text-detail text-paper/80">
           {t("shop.campaignsYouStarted")}
         </h2>
         <div className="mt-2">

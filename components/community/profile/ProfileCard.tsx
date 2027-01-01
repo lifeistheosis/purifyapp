@@ -237,8 +237,7 @@ export function ProfileFace({
   const at = handleBeside(profile.name, profile.handle);
   const beside = Boolean(at && afterHandle);
   return (
-    // Its name in the app's sans on an open profile too, where it is a heading (app/globals.css, data-sans-headings).
-    <div data-sans-headings="" className="relative flex flex-col items-center text-center">
+    <div className="relative flex flex-col items-center text-center">
       <span data-carry-into={carryInto} className="inline-flex shrink-0 rounded-full">
         <CommunityAvatar
           name={profile.name}

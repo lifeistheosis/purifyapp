@@ -36,7 +36,7 @@ export function CampaignCard({ campaign }: { campaign: RunningCampaign }) {
           {campaign.eyebrow ? (
             <p className="text-balance font-sans text-caption font-semibold text-paper/55">{campaign.eyebrow}</p>
           ) : null}
-          <h2 dir="auto" className="mt-1 font-heading text-[15.5px] font-semibold leading-[1.25] text-paper">
+          <h2 dir="auto" className="mt-1 text-[15.5px] leading-[1.25] text-paper">
             <Link
               href={campaign.href}
               className="after:absolute after:inset-0 after:rounded-[18px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-paper/70"

@@ -56,10 +56,10 @@ export function CouncilWords({
   const work = shown.kind === "father" ? shown.work : null;
   return (
     <section aria-labelledby="council-words" data-council-words="" className="mt-8 rounded-[18px] border border-paper/8 bg-paper/[0.03] px-4 pb-4 pt-3.5">
-      <h2 id="council-words" className="font-sans text-caption font-semibold text-paper/55">
+      <h2 id="council-words" className="text-caption text-paper/55">
         {t("study.heresies.inTheirWords")}
       </h2>
-      <blockquote lang="en" dir="ltr" className="mt-2.5 font-heading text-title-sm italic leading-[1.42] text-paper">
+      <blockquote lang="en" dir="ltr" className="mt-2.5 font-serif text-title-sm italic leading-[1.42] text-paper">
         {`${OPEN}${text}${CLOSE}`}
       </blockquote>
       <SourceLine cite={shown} className="mt-2.5" />

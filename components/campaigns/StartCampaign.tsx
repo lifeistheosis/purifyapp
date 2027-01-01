@@ -354,7 +354,7 @@ export function StartCampaign() {
               <span className="community-head-shade absolute inset-0" />
             </div>
             <div className="relative mx-auto w-full max-w-[640px] px-5" style={{ paddingTop: `calc(${INSET_TOP} + 4.375rem)` }}>
-              <h1 id="campaign-new-title" className="community-head-title font-serif text-[30px] font-bold leading-[36px] text-paper">
+              <h1 id="campaign-new-title" className="community-head-title text-[30px] leading-[36px] text-paper">
                 {t("shop.startAPrayerCampaign")}
               </h1>
               {writer && writer !== "out" ? (
@@ -372,7 +372,7 @@ export function StartCampaign() {
           <div className="relative mx-auto w-full max-w-[640px] px-5 pb-8">
             {writer === "out" ? (
               <div className="mt-10 text-center">
-                <p className="font-serif text-lede text-paper">{t("shop.signInToStartA")}</p>
+                <p className="font-heading font-semibold text-lede text-paper">{t("shop.signInToStartA")}</p>
                 <Link
                   href="/signin?next=/campaigns/new"
                   className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night hover:bg-paper/90"
@@ -421,7 +421,7 @@ export function StartCampaign() {
                     placeholder={t("campaigns.new.titlePlaceholder")}
                     aria-describedby="campaign-title-hint"
                     style={{ fontSize: 22 }}
-                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-serif font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-heading font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
                   />
 
                   {/* Said where it is written (his word, 2026-11-28: "the title stays locked when you create the

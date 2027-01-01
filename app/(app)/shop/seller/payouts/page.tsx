@@ -16,7 +16,7 @@ export default async function SellerPayoutsPage() {
 
   return (
     <div className="max-w-[720px] pb-16">
-      <h1 className="font-display-serif text-heading text-paper">Payouts</h1>
+      <h1 className="text-heading text-paper">Payouts</h1>
       <p className="mt-2 font-serif text-body text-paper/70 leading-[1.6]">
         Purify takes payment from the buyer at checkout and Stripe passes your
         share to your bank. Purify never holds your bank details.

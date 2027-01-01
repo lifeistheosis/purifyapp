@@ -30,7 +30,7 @@ export default function SettingsPage() {
               this said it again in large letters over a sentence, a screen of
               words before the first setting. */}
           <header className="mb-10 hidden md:block native-md-hidden">
-            <h1 className="font-display-serif text-heading text-paper leading-[1.05]">
+            <h1 className="text-heading text-paper leading-[1.05]">
               <T k="settings.title" />
             </h1>
           </header>

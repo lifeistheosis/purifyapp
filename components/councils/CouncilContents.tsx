@@ -46,7 +46,7 @@ export function CouncilContents({ parts }: { parts: CouncilPart[] }) {
   if (parts.length < 2) return null;
   return (
     <nav data-council-contents="" aria-labelledby="council-contents" className="mt-8">
-      <h2 id="council-contents" className="flex items-center gap-2.5 font-sans text-caption font-semibold text-paper/55">
+      <h2 id="council-contents" className="flex items-center gap-2.5 text-caption text-paper/55">
         <T k="saints.contents" />
         <span aria-hidden className="h-px flex-1 bg-paper/10" />
       </h2>
@@ -58,7 +58,7 @@ export function CouncilContents({ parts }: { parts: CouncilPart[] }) {
               <span aria-hidden data-state="ahead" className="path-node font-sans text-[11px] font-bold text-paper/70">
                 {i + 1}
               </span>
-              <span className="min-w-0 flex-1 font-serif text-[14.5px] font-semibold leading-[1.28] text-paper/86 rtl:text-right">
+              <span className="min-w-0 flex-1 font-heading text-[14.5px] font-semibold leading-[1.28] text-paper/86 rtl:text-right">
                 <T k={part.k} />
               </span>
             </a>

@@ -93,7 +93,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
     if (over) return null;
     return (
       <div className="mx-auto flex max-w-[640px] flex-col items-center py-16 text-center">
-        <h1 id="prayer-title" className="text-title font-bold leading-[1.12] text-paper">
+        <h1 id="prayer-title" className="text-title leading-[1.12] text-paper">
           {t(titleKey)}
         </h1>
         <p className="mt-3 max-w-[40ch] font-sans text-detail leading-[1.6] text-paper/65">{t("prayers.mine.partEmpty")}</p>

@@ -64,7 +64,7 @@ export function SetFinish({
     >
       <h2
         id={compact ? "set-finish-drawer" : "set-finish"}
-        className="flex items-center gap-2 font-sans text-detail font-semibold text-paper"
+        className="flex items-center gap-2 text-detail text-paper"
       >
         <PrayerRope size={16} className="shrink-0 text-paper" aria-hidden />
         {t("shop.setFinishTitle")}

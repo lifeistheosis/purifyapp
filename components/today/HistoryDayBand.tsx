@@ -51,7 +51,7 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
       ) : null}
       <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
         <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
-        <span className="mt-0.5 block font-heading text-lede font-bold leading-tight text-paper">{event.title}</span>
+        <span className="mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper">{event.title}</span>
         <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">
           {event.displayDate}
           {kept ? ` ${t("study.commemoratedToday")}` : null}
