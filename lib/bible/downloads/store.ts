@@ -468,6 +468,14 @@ export async function removeBible(id: BibleId, plugin?: Plugin): Promise<void> {
 /** The last books read, by "bible/book". */
 const books = new Map<string, Promise<BibleBookFile | null>>();
 const KEEP = 4;
+/** What each of those readings brought, once it has. */
+const brought = new WeakMap<Promise<BibleBookFile | null>, BibleBookFile>();
+
+/** A book that has been read already, for a page that is drawn now and cannot wait; undefined while it has not. */
+export function bookHere(id: BibleId, book: string): BibleBookFile | undefined {
+  const kept = books.get(`${id}/${book}`);
+  return kept && brought.get(kept);
+}
 
 /**
  * A book of a Bible, for a page: from the phone in the apps (null when the
@@ -509,7 +517,8 @@ export function readBibleBook(
   while (books.size > KEEP) books.delete(books.keys().next().value!);
   // A book that could not be read is asked for again next time.
   void reading.then((file) => {
-    if (!file && books.get(key) === reading) books.delete(key);
+    if (file) brought.set(reading, file);
+    else if (books.get(key) === reading) books.delete(key);
   });
   return reading;
 }

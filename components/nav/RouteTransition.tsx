@@ -11,7 +11,7 @@ import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
-import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
+import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, moveOf, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
 
 // On the server there is no layout to read and useLayoutEffect only warns
@@ -233,7 +233,7 @@ export function RouteTransition() {
     if (note === "traverse" || !canMove()) return;
     // Whatever arrived is pictured as the page arriving: the page, or its
     // outline where the page was slow to come (see above).
-    beginNav(note);
+    beginNav(moveOf(note, pathname));
     quietEntrance(note);
     carryIn(pathname);
   }, [pathname]);

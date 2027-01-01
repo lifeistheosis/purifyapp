@@ -48,6 +48,7 @@ import {
   pageOf,
   setDown,
   standBeside,
+  moveOf,
   takeNav,
   tourCarries,
   untilSettled,
@@ -1173,7 +1174,7 @@ describe("the wiring", () => {
 
   it("the layout effect lifts the dim, lets a step back go on, and leaves the browser's own Back alone", () => {
     const effect = bridge.slice(bridge.indexOf("useIsoLayoutEffect(() => {"), bridge.indexOf("}, [pathname]);"));
-    const order = ["endRouteExit();", "takeNav(from, pathname)", "if (arrived())", 'note === "traverse" || !canMove()', "beginNav(note);"].map((mark) => effect.indexOf(mark));
+    const order = ["endRouteExit();", "takeNav(from, pathname)", "if (arrived())", 'note === "traverse" || !canMove()', "beginNav(moveOf(note, pathname));"].map((mark) => effect.indexOf(mark));
     expect(order.every((at) => at > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -1278,6 +1279,15 @@ describe("the stylesheet", () => {
       for (const move of moves) expect(move, name).toMatch(/^0 (?:0|\d+px)$/);
       expect(frames, name).not.toMatch(/transform|translateX/);
     }
+  });
+
+  it("a chapter of the Bible comes in where it will stand, as the next chapter does (2.1, N3)", () => {
+    for (const to of ["/bible/romans/1", "/bible/romans/1/", "/bible/1-corinthians/13/"]) expect(moveOf("forward", to), to).toBe("swap");
+    // Every other page settles in, and a step back is a step back.
+    for (const to of ["/bible", "/bible/romans", "/prayers/morning", "/saints/basil/works"]) expect(moveOf("forward", to), to).toBe("forward");
+    expect(moveOf("back", "/bible/romans/1")).toBe("back");
+    // What the change is, is not changed: the way out of a reader counts it a step forward.
+    expect(takeNav("/bible", "/bible/romans/1")).toBe("forward");
   });
 
   it("the tab bar is pictured apart from the page, so it stands still", () => {

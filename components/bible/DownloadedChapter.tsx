@@ -188,6 +188,7 @@ export function DownloadedChapter({
                     verse={typeof label === "number" ? label : ""}
                     words={words}
                     greek={!!greekHere}
+                    map={text.map}
                     fathers={fathers}
                     onQuickHighlight={quick.offer}
                   >

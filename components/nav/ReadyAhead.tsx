@@ -11,6 +11,7 @@
 
 import { useEffect } from "react";
 
+import { watchBibleDoors } from "@/lib/bible/downloads/readAhead";
 import { isOnboarded } from "@/lib/onboarding/state";
 import { goOnWhenStill, startReadyAhead } from "@/lib/nav/readyAhead";
 import { isNativeClient } from "@/lib/platform/native";
@@ -19,6 +20,9 @@ import { isNativeClient } from "@/lib/platform/native";
 export const SETTLE_MS = 400;
 
 export function ReadyAhead() {
+  // And a downloaded Bible's book, as the finger lands on its chapter (lib/bible/downloads/readAhead.ts).
+  useEffect(() => (isNativeClient() ? watchBibleDoors() : undefined), []);
+
   useEffect(() => {
     if (!isNativeClient()) return;
     let timer = 0;

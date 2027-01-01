@@ -103,13 +103,24 @@ const MAPS: Record<BibleId, () => Promise<{ default: unknown }>> = {
 };
 
 const loaded = new Map<BibleId, Promise<CompareMap | null>>();
+/** The maps that have come, for a page that is drawn now and cannot wait. */
+const here = new Map<BibleId, CompareMap>();
+
+/** A Bible's map where it has come already; undefined while it has not. */
+export function compareMapHere(id: BibleId): CompareMap | undefined {
+  return here.get(id);
+}
 
 /** A Bible's map, loaded once a visit; null when it cannot be had. */
 export function loadCompareMap(id: BibleId): Promise<CompareMap | null> {
   const known = loaded.get(id);
   if (known) return known;
   const p = MAPS[id]()
-    .then((m) => m.default as CompareMap)
+    .then((m) => {
+      const map = m.default as CompareMap;
+      here.set(id, map);
+      return map;
+    })
     .catch(() => {
       loaded.delete(id);
       return null;

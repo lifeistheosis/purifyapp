@@ -228,6 +228,18 @@ export function takeNav(from: string, to: string): NavNote {
 }
 
 /**
+ * How the page arriving at `to` is moved, of a change that is `note`. A chapter of the Bible comes in where it will
+ * stand (2.1, N3: "opening this screen has the text move for a couple frames weirdly"). Every other page settles up by
+ * 14px as it shows, which a picture or a list carries well; on a page that is all words, each line was seen to be in
+ * one place and then in another, and its round buttons with it. So it is brought in as the next chapter is, a plain
+ * fade. What the change IS does not change: the way out of a reader still counts it a step forward.
+ */
+export function moveOf(note: NavKind, to: string): NavKind {
+  const at = depth(to);
+  return note === "forward" && at.length === 3 && at[0] === "bible" && /^\d+$/.test(at[2]) ? "swap" : note;
+}
+
+/**
  * Set on <html> while the update tour's title page covers the screen (components/whats-new/tour/TourLayer.tsx): its
  * first stop's page comes under it, unseen. A picture of the page taken by the browser would hold the title page inside
  * it. The tour before 2.1 had this fault at every stop: its words blinked to the page's own ground, and the tab bar,
