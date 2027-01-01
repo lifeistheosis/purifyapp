@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 16:30 · Theology · The envelope for his priest is whole: nine questions with the words behind them, Lent's fasting days on one side, and the page for a parish's priest. It waits for one sentence he says Yes or No to (`priest-computer`).
+- 16:29 · Overseer · Three more cards: the Portuguese Bible mended, with its narrow door in the guard (`portuguese`), the About page's "not a company" (`about-company`), and a computer's help told to priests. Admin's three patches on notifications read whole, right; a look in a browser comes next.
 - 16:18 · Overseer · The website's update passes every check, and its checker stops it for one thing. 20,164 tests, types, lint, page dates, the apps in readers' hands and the build say yes to tree c4439a5a06d3. On a tablet, and on one kept card on a computer, the week's card cuts a face or a cross. It is with the card's maker; the tree is laid again after it.
 - 16:18 · Overseer · Four more answers from Ven, 16:13 and 16:14 UTC. The friend's page for a Sunday: Yes, with Suggestions. The recap: 2026 alone, each reader's own, and what it tells: with Community, which writes it down.
 - 16:18 · Overseer · The bars go with the finger now (N22). Looked at held half way, and its code read: nothing stands half made. In the branch since 1c1a5a80d; it goes out with Android 123.
