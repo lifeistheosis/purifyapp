@@ -8,9 +8,9 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 **2.1 waits until every note is in.** Asked on his page whether a finished 2.1 should go to the stores first and the new look follow as its own update, he tapped No (January 1, 14:00 UTC). So 2.1 is one version with all of them, and no store gets a build before it is whole.
 
-1. **The fixes first,** with the first week's card in its new look (his Yes, the same minute). Until the system is begun, only the chat of the fixes puts app code on the branch.
+1. **The fixes first,** with the first week's card in its new look (his Yes, the same minute). Two chats put app code on the branch: the fixes, and the builder of the system. Everyone else saves patches.
 2. **`main` came into the branch** on January 1, by a real merge of the Overseer's, so the website and the apps are one line again before anything is redrawn.
-3. **One design system, before any page** (N57). Drawn by Suggestions; his Yes on January 1, 15:55 UTC. Suggestions writes its order, and one chat of Updates builds it once, for the whole app.
+3. **One design system, before any page** (N57). Drawn by Suggestions; his Yes on January 1, 15:55 UTC. Its order is `system/build.md`, and one chat of Updates has been building it since 16:47 UTC, once, for the whole app.
 4. **Then the pages,** each drawn on that system, each with its own yes, and built by the section that holds it, in its own files.
 5. **Each group ends with a fresh checker, then a test build for his phone:** Android, and the iPhone when he asks for it.
 6. **When every note is in:** the whole gate, both builds, the note of 2.1 with its new lines at his yes, and the stores by his own hand. The website moves at his "put it live", as always.
@@ -23,10 +23,10 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 
 - **His words are the brief.** Read your notes in `notes.md`. What another chat noticed or suggested there is not his word.
 - **See what is there first,** in the app and in the code. Much of this exists, and nothing is built twice. Your rows in `docs/plans/v2.1/after.md` and your last hand-over say what was already found.
-- **A page is drawn on the system,** by Suggestions' page "How to draw a page on the system" (`system/`). Until the system is built, everything a section makes stands in `docs/plans/update-notes/<your folder>/`, as papers, pictures and patches.
+- **A page is drawn on the system,** by `system/draw.md`, half a page. Until the system is built, everything a section makes stands in `docs/plans/update-notes/<your folder>/`, as papers, pictures and patches.
 - **A design is shown before it is built:** the app's own screen at his phone's size (434 by 964 at 2.8125), before and after, one way and not three, few words. `checkMock` passes first.
 - **What needs him goes to the Overseer,** one thing at a time: a title, one short sentence, its picture, what you recommend and the risk. The Overseer puts it on his page, so that he never has many at once. An Open line is never guessed.
-- **Shared files have one hand:** `app/globals.css`, `components/ui/`, `lib/reader/readingModes.ts`. They belong to the chat of the fixes now, and to the builder of the system after. A section keeps its styles in its own files.
+- **Shared files have one hand:** `app/globals.css`, `components/ui/`, `lib/reader/readingModes.ts`. The fixes add to `app/globals.css` in blocks of their own; the builder of the system only takes rules out of it, holds `lib/reader/readingModes.ts`, and takes `components/ui/` at its fifth step. A section keeps its styles in its own files.
 - **The app has almost no room:** 84.3 MB of 85.0 packed, 227.9 of 240 on a phone. What a note adds is fetched when it is asked for, or its weight is found elsewhere first.
 - **An older phone decides** (N56): each redesign is measured with the processor slowed six times, scrolled and opened by a finger. A sheet that blurs the whole page behind it, or redraws shadows as it moves, does not pass.
 - **Large letters, strong contrast, a screen reader** (N59), **and Arabic and Urdu** (N84) are part of every drawing and every check, not a step at the end.

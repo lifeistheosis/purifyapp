@@ -16,6 +16,8 @@ export type WeekPicture = {
   /** How wide a narrow one may be for its height on a card wider than a phone's: a square shows a tall icon from the
    *  hair to the beard. */
   whole: number;
+  /** On the low card of a day that is kept, it is drawn as many times the card's height, past its foot. */
+  tall?: number;
 };
 
 const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true, whole: 1.54 });
@@ -23,8 +25,9 @@ const narrow = (src: string, at = "50% 50%", whole = 1.18): WeekPicture => ({ sr
 
 const START = wide("/art/start.v2.webp");
 const RULE = wide("/art/rule.v2.webp", "50% 42%");
-// Wider than a square, where the card's close lay over his eye on a day that is kept.
-const JOHN = narrow("/covers/john.v1.jpg", "50% 0%", 1.25);
+// His head stands at the picture's right, where the card has its close. Held by that side, and nearer on a low card, his
+// eyes are beside it and below it.
+const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75 };
 // Two of its windows: as wide as the others it showed four, and none of them whole.
 const YEAR = narrow("/art/calendar.v2.webp", "66% 50%");
 const READING = wide("/art/reading.v2.webp", "60% 50%");
@@ -68,7 +71,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
   pentecost: PENTECOST,
   ignatius: PENTECOST,
   maryOfEgypt: narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1),
-  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 50%", 0.96),
+  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 26%", 0.96),
   signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%", 1),
   firstLiturgy: PARISH,
   parish: PARISH,

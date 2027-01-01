@@ -53,24 +53,29 @@ describe("what the card shows of its picture", () => {
   const num = (selector: string, re: RegExp) => Number(re.exec(rule(selector))?.[1] ?? Number.NaN);
   const shape = (selector: string) => num(selector, /--shape: ([\d.]+);/);
   const share = (selector: string) => num(selector, /max-width: (\d+)%;/) / 100;
-  // Where each stands in its picture, in shares of its height: the hair, the brow, the foot of the beard. Seen by eye.
+  // Where each stands in its picture, in shares of its height: the hair, the foot of the beard, and the eye nearest the close. Seen by eye.
   const FACES = {
-    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, brow: 0.19, beard: 0.41, eye: [0.5, 0.25] },
-    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, brow: 0.24, beard: 0.58, eye: [0.56, 0.29] },
-    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, brow: 0.17, beard: 0.41, eye: [0.56, 0.24] },
-    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, brow: 0.17, beard: 0.53, eye: [0.73, 0.25] },
-    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, brow: 0.2, beard: 0.42, eye: [0.6, 0.24] },
+    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, beard: 0.41, eye: [0.5, 0.25] },
+    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, beard: 0.58, eye: [0.56, 0.29] },
+    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, beard: 0.41, eye: [0.56, 0.24] },
+    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, beard: 0.53, eye: [0.8, 0.25] },
+    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, beard: 0.42, eye: [0.6, 0.24] },
     // The church, from the top of its cross to its step.
-    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, brow: 0.15, beard: 0.83, eye: null },
+    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, eye: null },
   } as const;
-  const cards = (state: "waits" | "kept") => [300, 330, 374, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].map((w) => [w, state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124] as const);
+  // A phone's card is taller where its words take a line more.
+  const cards = (state: "waits" | "kept") =>
+    [300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
+      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124;
+      return (w < 440 ? [low, low + 9, low + 29] : [low]).map((h) => [w, h] as const);
+    });
 
   it("has a box that follows from the card's height", () => {
-    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: 100%;[^}]*aspect-ratio: var\(--shape\);/);
+    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: calc\(100% \* var\(--tall, 1\)\);[^}]*aspect-ratio: calc\(var\(--shape\) \/ var\(--tall, 1\)\);/);
     expect(css).toMatch(/@container \(min-width: 440px\) \{\s*\.week-card:not\(\[data-wide\]\) > img \{\s*--shape: var\(--whole\);/);
     // And nothing gives it a width of its own on a computer.
     expect(css).not.toMatch(/\[data-week-slot\] \.week-card[^{]*> img \{/);
-    expect(read("components/onboarding/WeekCard.tsx")).toContain('"--whole": picture.whole');
+    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined }');
   });
 
   it("is a face from the hair to the beard, and a church with its cross, on every card there is", () => {
@@ -80,17 +85,16 @@ describe("what the card shows of its picture", () => {
       for (const state of ["waits", "kept"] as const)
         for (const [w, h] of cards(state)) {
           const own = state === "kept" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
-          const phone = w < 440;
-          const box = Math.min(h * (phone || picture.wide ? shape(own) : picture.whole), w * share(own));
-          const scale = Math.max(box / face.size[0], h / face.size[1]);
+          const box = Math.min(h * (w < 440 || picture.wide ? shape(own) : picture.whole), w * share(own));
+          const drawn = h * (state === "kept" ? (picture.tall ?? 1) : 1);
+          const scale = Math.max(box / face.size[0], drawn / face.size[1]);
           const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
-          const top = ((ph - h) * Y) / ph;
+          const top = ((ph - drawn) * Y) / ph;
           const where = `${src}, ${state}, a card of ${w} by ${h}`;
-          // A phone's card, the widest of them, begins at a saint's hair line; a wider one has the whole head.
-          expect(top, `${where}: the top`).toBeLessThan(phone ? face.brow : face.hair);
+          expect(top, `${where}: the top`).toBeLessThan(face.hair);
           expect(top + h / ph, `${where}: the foot`).toBeGreaterThan(face.beard);
           // The card's close, a round of 34 in its corner, is over no eye.
-          if (face.eye && !phone) expect(Math.hypot(face.eye[0] * pw - (pw - box) * X - (box - 27), face.eye[1] * ph - (ph - h) * Y - 27), `${where}: the close`).toBeGreaterThan(17);
+          if (face.eye) expect(Math.hypot(face.eye[0] * pw - (pw - box) * X - (box - 27), face.eye[1] * ph - (ph - drawn) * Y - 27), `${where}: the close`).toBeGreaterThan(17);
         }
     }
   });

@@ -300,7 +300,7 @@ function BookRow({
         onClick={(e) => onToggle(book.slug, e.currentTarget)}
         className={cn(
           "flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors motion-reduce:transition-none active:bg-paper/[0.04]",
-          open && "bg-paper/[0.05]",
+          open && "bg-paper/[0.05] active:bg-paper/[0.1]",
         )}
       >
         {/* min-w-0 so a long name wraps inside the row and does not push the

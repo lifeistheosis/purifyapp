@@ -1,0 +1,141 @@
+546fc7b57bd6e422b4a30ac4151cc96dd30a6eaa
+diff --git a/app/globals.css b/app/globals.css
+index 9d5f63e3072aa61759dd5c5eaf38495084a3c76b..3bbf418c26ebf4c0ceb4cc4b243e8e6d0a20614f 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -7664,7 +7664,8 @@ html[data-reading-mode="parchment"] .ob-on-mark {
+ .week-card[data-state="kept"] { min-height: 124px; --name-to: 58cqw; }
+ /* The picture takes a share of the card, and never more than its height allows: --shape is how wide it may be for its
+    height, a little over what the widest phone gives it. A box with no such end grew wide and low on a tablet and on a
+-   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. */
++   phone held on its side, and cut a saint's face at the brow and the church's cross off its dome. One that would have
++   its face under the card's close on a low card is drawn larger there, past the card's foot (--tall). */
+ .week-card > img {
+  --shape: 1.18;
+  position: absolute;
+@@ -7672,8 +7673,8 @@ html[data-reading-mode="parchment"] .ob-on-mark {
+  inset-inline-end: 0;
+  width: auto;
+  max-width: 50%;
+- height: 100%;
+- aspect-ratio: var(--shape);
++ height: calc(100% * var(--tall, 1));
++ aspect-ratio: calc(var(--shape) / var(--tall, 1));
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+  mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
+diff --git a/components/onboarding/WeekCard.tsx b/components/onboarding/WeekCard.tsx
+index ddce549f194a746184d1877df403fd1562f10be9..b18667532671d643fcc697ab6068491149ae88b5 100644
+--- a/components/onboarding/WeekCard.tsx
++++ b/components/onboarding/WeekCard.tsx
+@@ -66,7 +66,7 @@ export function WeekCard({
+   const face = (
+     <>
+       {/* eslint-disable-next-line @next/next/no-img-element -- the app carries it, at the size it is drawn */}
+-      <img src={picture.src} alt="" decoding="async" style={{ objectPosition: picture.at, "--whole": picture.whole } as CSSProperties} />
++      <img src={picture.src} alt="" decoding="async" style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined } as CSSProperties} />
+       <span className="week-card-words">
+         {eyebrow ? <span className="week-card-line">{eyebrow}</span> : null}
+         <span className="week-card-title" style={{ "--longest": longestWord(title) } as CSSProperties}>{title}</span>
+diff --git a/lib/onboarding/__tests__/weekPicture.test.ts b/lib/onboarding/__tests__/weekPicture.test.ts
+index ae2694883c28f54eeb290756be3d2ee2bdeb5f8e..aed3a9d3a578539f21f1dbabdad525598bfad886 100644
+--- a/lib/onboarding/__tests__/weekPicture.test.ts
++++ b/lib/onboarding/__tests__/weekPicture.test.ts
+@@ -53,24 +53,29 @@ describe("what the card shows of its picture", () => {
+   const num = (selector: string, re: RegExp) => Number(re.exec(rule(selector))?.[1] ?? Number.NaN);
+   const shape = (selector: string) => num(selector, /--shape: ([\d.]+);/);
+   const share = (selector: string) => num(selector, /max-width: (\d+)%;/) / 100;
+-  // Where each stands in its picture, in shares of its height: the hair, the brow, the foot of the beard. Seen by eye.
++  // Where each stands in its picture, in shares of its height: the hair, the foot of the beard, and the eye nearest the close. Seen by eye.
+   const FACES = {
+-    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, brow: 0.19, beard: 0.41, eye: [0.5, 0.25] },
+-    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, brow: 0.24, beard: 0.58, eye: [0.56, 0.29] },
+-    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, brow: 0.17, beard: 0.41, eye: [0.56, 0.24] },
+-    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, brow: 0.17, beard: 0.53, eye: [0.73, 0.25] },
+-    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, brow: 0.2, beard: 0.42, eye: [0.6, 0.24] },
++    "/icons/prayer/christ-pantocrator.v3.jpg": { size: [749, 1463], hair: 0.06, beard: 0.41, eye: [0.5, 0.25] },
++    "/saints/icons/gregory-palamas.v3.jpg": { size: [450, 600], hair: 0.12, beard: 0.58, eye: [0.56, 0.29] },
++    "/saints/icons/mary-of-egypt.v3.jpg": { size: [450, 600], hair: 0.1, beard: 0.41, eye: [0.56, 0.24] },
++    "/covers/john.v1.jpg": { size: [1024, 1024], hair: 0.06, beard: 0.53, eye: [0.8, 0.25] },
++    "/covers/david.v1.jpg": { size: [1024, 1024], hair: 0.15, beard: 0.42, eye: [0.6, 0.24] },
+     // The church, from the top of its cross to its step.
+-    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, brow: 0.15, beard: 0.83, eye: null },
++    "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, eye: null },
+   } as const;
+-  const cards = (state: "waits" | "kept") => [300, 330, 374, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].map((w) => [w, state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124] as const);
++  // A phone's card is taller where its words take a line more.
++  const cards = (state: "waits" | "kept") =>
++    [300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
++      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124;
++      return (w < 440 ? [low, low + 9, low + 29] : [low]).map((h) => [w, h] as const);
++    });
+ 
+   it("has a box that follows from the card's height", () => {
+-    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: 100%;[^}]*aspect-ratio: var\(--shape\);/);
++    expect(rule(".week-card > img")).toMatch(/width: auto;[^}]*height: calc\(100% \* var\(--tall, 1\)\);[^}]*aspect-ratio: calc\(var\(--shape\) \/ var\(--tall, 1\)\);/);
+     expect(css).toMatch(/@container \(min-width: 440px\) \{\s*\.week-card:not\(\[data-wide\]\) > img \{\s*--shape: var\(--whole\);/);
+     // And nothing gives it a width of its own on a computer.
+     expect(css).not.toMatch(/\[data-week-slot\] \.week-card[^{]*> img \{/);
+-    expect(read("components/onboarding/WeekCard.tsx")).toContain('"--whole": picture.whole');
++    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined }');
+   });
+ 
+   it("is a face from the hair to the beard, and a church with its cross, on every card there is", () => {
+@@ -80,17 +85,16 @@ describe("what the card shows of its picture", () => {
+       for (const state of ["waits", "kept"] as const)
+         for (const [w, h] of cards(state)) {
+           const own = state === "kept" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
+-          const phone = w < 440;
+-          const box = Math.min(h * (phone || picture.wide ? shape(own) : picture.whole), w * share(own));
+-          const scale = Math.max(box / face.size[0], h / face.size[1]);
++          const box = Math.min(h * (w < 440 || picture.wide ? shape(own) : picture.whole), w * share(own));
++          const drawn = h * (state === "kept" ? (picture.tall ?? 1) : 1);
++          const scale = Math.max(box / face.size[0], drawn / face.size[1]);
+           const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
+-          const top = ((ph - h) * Y) / ph;
++          const top = ((ph - drawn) * Y) / ph;
+           const where = `${src}, ${state}, a card of ${w} by ${h}`;
+-          // A phone's card, the widest of them, begins at a saint's hair line; a wider one has the whole head.
+-          expect(top, `${where}: the top`).toBeLessThan(phone ? face.brow : face.hair);
++          expect(top, `${where}: the top`).toBeLessThan(face.hair);
+           expect(top + h / ph, `${where}: the foot`).toBeGreaterThan(face.beard);
+           // The card's close, a round of 34 in its corner, is over no eye.
+-          if (face.eye && !phone) expect(Math.hypot(face.eye[0] * pw - (pw - box) * X - (box - 27), face.eye[1] * ph - (ph - h) * Y - 27), `${where}: the close`).toBeGreaterThan(17);
++          if (face.eye) expect(Math.hypot(face.eye[0] * pw - (pw - box) * X - (box - 27), face.eye[1] * ph - (ph - drawn) * Y - 27), `${where}: the close`).toBeGreaterThan(17);
+         }
+     }
+   });
+diff --git a/lib/onboarding/weekPicture.ts b/lib/onboarding/weekPicture.ts
+index 6464a0ef5301cb329a6324ff71ca837753a88622..a61a8955ba75b9b636969c2ba5cf182fefa8352f 100644
+--- a/lib/onboarding/weekPicture.ts
++++ b/lib/onboarding/weekPicture.ts
+@@ -16,6 +16,8 @@ export type WeekPicture = {
+   /** How wide a narrow one may be for its height on a card wider than a phone's: a square shows a tall icon from the
+    *  hair to the beard. */
+   whole: number;
++  /** On the low card of a day that is kept, it is drawn as many times the card's height, past its foot. */
++  tall?: number;
+ };
+ 
+ const wide = (src: string, at = "50% 50%"): WeekPicture => ({ src, at, wide: true, whole: 1.54 });
+@@ -23,8 +25,9 @@ const narrow = (src: string, at = "50% 50%", whole = 1.18): WeekPicture => ({ sr
+ 
+ const START = wide("/art/start.v2.webp");
+ const RULE = wide("/art/rule.v2.webp", "50% 42%");
+-// Wider than a square, where the card's close lay over his eye on a day that is kept.
+-const JOHN = narrow("/covers/john.v1.jpg", "50% 0%", 1.25);
++// His head stands at the picture's right, where the card has its close. Held by that side, and nearer on a low card, his
++// eyes are beside it and below it.
++const JOHN: WeekPicture = { ...narrow("/covers/john.v1.jpg", "100% 0%", 1.25), tall: 1.75 };
+ // Two of its windows: as wide as the others it showed four, and none of them whole.
+ const YEAR = narrow("/art/calendar.v2.webp", "66% 50%");
+ const READING = wide("/art/reading.v2.webp", "60% 50%");
+@@ -68,7 +71,7 @@ export const WEEK_PICTURES: Readonly<Record<WeekStepKey | DayOneKey, WeekPicture
+   pentecost: PENTECOST,
+   ignatius: PENTECOST,
+   maryOfEgypt: narrow("/saints/icons/mary-of-egypt.v3.jpg", "50% 14%", 1),
+-  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 50%", 0.96),
++  jesusPrayer: narrow("/saints/icons/gregory-palamas.v3.jpg", "50% 26%", 0.96),
+   signOfCross: narrow("/icons/prayer/christ-pantocrator.v3.jpg", "50% 4%", 1),
+   firstLiturgy: PARISH,
+   parish: PARISH,

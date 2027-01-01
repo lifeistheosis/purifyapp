@@ -2,16 +2,35 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. **No saint's page is changed and no app code is here.**
 
+**Resting since January 1, 2027, 16:56 UTC, at the Overseer's word of 16:31.** What is ready waits for Ven's two answers. What is half done is saved, and "Where the half-done stands" says how far each is.
+
 | Part | Note | Paper | Stands at |
 |---|---|---|---|
-| 1 | N52, the count | `count.md`, `count.json`, `count.mjs`, `pictures-by-eye.json`, `lives-read.md` | Done, January 1 |
-| 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done, January 1 |
-| 1d | N52, the works free in English and not here | `works.md` | In hand |
-| 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Done, January 1. In the website's next push |
-| 1e | N52, seventeen old icons whose rights are clear | `patches.md`, `old-icons.patch`, `old-icons.jpg` | Ready, January 1. Waits for his Yes or No, and for one who knows icons |
+| 1 | N52, the count | `count.md`, `count.json`, `count.mjs`, `pictures-by-eye.json`, `lives-read.md` | Done |
+| 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done |
+| 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Done. In the website's next push |
+| 1e | N52, seventeen old icons whose rights are clear: nine, and eight drawings | `patches.md`; `old-icons-nine.patch`, `old-icons-drawn.patch`, `old-icons.patch` for both; `old-icons.jpg` | Ready. Two cards on his page |
+| 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | Ready. Waits for one who knows icons |
+| 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | Ready |
+| 1h | N52, the sheet for one who knows icons, 22 pictures | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
+| 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
 | 2 | N33, one saint in cards | `story/anthony-the-great.md` | Written. A fresh check is still to come |
-| 3 | N51, Hispanic saints | `hispanic-saints.md` | In hand |
-| 4 | The way through all of them | `the-way.md` | After part 3 |
+| 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | Half done, a draft |
+| 4 | The way through all of them | | Not begun as a paper. What it rests on is below |
+
+## Where the half-done stands
+
+**First when the Overseer writes again:** one short list of icons in the Nationalmuseum, Stockholm, at most twelve, for saints who have none or a poor one, each with its own page, so that Ven can press Download himself. Nothing here is laid on before one who knows icons has looked and Ven has tapped.
+
+- **Painted icons of the eight for whom only a drawing is found so far.** Not begun. To look at: the icons that show August day by day, the mosaics of Ravenna for St. Lawrence, the Stroganov painters' icons for Sts. Adrian and Natalia, the seventeenth-century icons of St. Basil. Where to look: `icons.md`, "Where else to look".
+- **Ten saints whose free fresco must name the Fund.** Settled how, not made (`patches.md`, under the seventeen). The second pictures, which need no name, are seen in the pattern book for Photius and Anicetus (leaf 416), Diomedes (420), Florus and Laurus (422) and Titus (428). To find: Thaddeus, Agathonicus and Lupus about leaves 424 to 426, Eusignius about 410, Symeon of the Wonderful Mountain on May 24. St. Pimen's leaf is missing from the book.
+- **Eleven of the forty for whom nothing is found yet:** in `icons.md`, under "Keep what they have for now".
+- **Fifty more better pictures are found** (`icons-found.json`) and neither cut nor laid on; three of them wait for an answer on who is painted. They need room in the apps first: `icons.md`, the last section.
+- **The works:** `works.md` says what is free for twenty Fathers. No text is opened yet.
+- **The Hispanic saints:** the first list stands, each with its source. The two forms of the bishops' list are still to be compared, and the old witnesses opened.
+- **The story of St. Anthony:** written, each card with its source. One who did not write it still has to check every card.
+- **The way through all of them,** in short: saints with no picture first, then by the coming feasts, and nobody is left out. In each batch the picture with its rights, the life with its sources shown, the works, and the languages a native reader has read. Whoever writes a life never checks it. Three things stand before it: room in the apps, the letters for 18 saints (`docs/1.9-build/PERMISSION-LETTERS.md`, by Ven's own hand), and his word on whether the 199 short entries may get a life in our own plain words with the sources named, as St. Xenia of Petersburg has.
+- **Community posts tagged for this section, open, nothing recorded yet:** `b4a0520e-2887-475f-8162-64c2b98c209d`, `7f4f1372-2c8e-4182-87e2-08ecb631f70b`, `339ca22f-c5e3-49e6-86b7-76e5ed6f2497`.
 
 ## The count, January 1, 2027
 
@@ -46,4 +65,4 @@ Written by `count.mjs` from the app's own files. Every one of the 296 pictures w
 
 - Read first: `.claude/rules/content.md`, the standard for a new page (`docs/editorial/menologion-month.md`), the two papers on permissions (`docs/1.9-build/`), and what earlier chats looked for, saint by saint.
 - Run again at any time: `node --experimental-strip-types --no-warnings docs/plans/update-notes/saints/count.mjs`, with `--gaps` for what is missing and `--write` for the two files.
-- No tests, types or builds were run: nothing here is app code.
+- The patches were laid on, tested and looked at in a browser, then taken off again: `patches.md`, "Checked". The apps and the website were not built.
