@@ -1,0 +1,367 @@
+diff --git a/app/api/admin/push/preview/route.ts b/app/api/admin/push/preview/route.ts
+index e883d10ffedfdba74a22674cca34cebf415cb01f..d9bccb635e37e729b8814e290985cd7dc2ca6a51 100644
+--- a/app/api/admin/push/preview/route.ts
++++ b/app/api/admin/push/preview/route.ts
+@@ -3,7 +3,7 @@ import { z } from "zod";
+ 
+ import { getAdminUser } from "@/lib/admin/access";
+ import { createAdminClient } from "@/lib/supabase/admin";
+-import { resolveAudience, type Audience } from "@/lib/push/audience";
++import { AUDIENCES, resolveAudience } from "@/lib/push/audience";
+ import { webPushConfigured, apnsConfigured, fcmConfigured } from "@/lib/push/send";
+ 
+ export const runtime = "nodejs";
+@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
+  * dry-run). No message is sent here.
+  */
+ const schema = z.object({
+-  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
++  audience: z.enum(AUDIENCES),
+ });
+ 
+ export async function POST(req: Request) {
+@@ -34,7 +34,7 @@ export async function POST(req: Request) {
+   }
+ 
+   const admin = createAdminClient();
+-  const resolved = await resolveAudience(admin, parsed.data.audience as Audience);
++  const resolved = await resolveAudience(admin, parsed.data.audience);
+ 
+   return NextResponse.json({
+     web: resolved.webCount,
+diff --git a/app/api/admin/push/send/route.ts b/app/api/admin/push/send/route.ts
+index 0bf02b9bb1555cb06f28e1aac9f76395e91c0290..fdce3dc91232e452d69688452294fb5c54e7fc2b 100644
+--- a/app/api/admin/push/send/route.ts
++++ b/app/api/admin/push/send/route.ts
+@@ -3,7 +3,7 @@ import { z } from "zod";
+ 
+ import { getAdminUser } from "@/lib/admin/access";
+ import { createAdminClient } from "@/lib/supabase/admin";
+-import { resolveAudience, type Audience } from "@/lib/push/audience";
++import { AUDIENCES, resolveAudience } from "@/lib/push/audience";
+ import { broadcast, broadcastStatus, webPushConfigured, webPushProblem } from "@/lib/push/send";
+ import { apnsConfigured, apnsProblem } from "@/lib/push/providers/apns";
+ import { fcmConfigured, fcmProblem } from "@/lib/push/providers/fcm";
+@@ -48,7 +48,7 @@ const sendSchema = z.object({
+     .startsWith("/", "Deep link must be a site path")
+     .optional()
+     .default("/"),
+-  audience: z.enum(["all", "plus", "pro", "web", "native", "shop", "updates"]),
++  audience: z.enum(AUDIENCES),
+   confirm: z.literal(true),
+ });
+ 
+@@ -105,7 +105,7 @@ export async function POST(req: Request) {
+   }
+ 
+   const admin = createAdminClient();
+-  const resolved = await resolveAudience(admin, audience as Audience);
++  const resolved = await resolveAudience(admin, audience);
+ 
+   // Fail loudly on a precondition failure instead of "sending" to nobody.
+   // When the push migrations are missing, the audience query errors, every
+@@ -132,7 +132,9 @@ export async function POST(req: Request) {
+     return NextResponse.json(
+       {
+         error:
+-          "No registered devices for this audience, so nothing was sent. Web push needs the VAPID keys set; Android needs google-services.json in the build and FCM_SERVICE_ACCOUNT_JSON on the server.",
++          audience === "updates" || audience === "shop"
++            ? "No device belongs to a reader who turned this alert on, so nothing was sent."
++            : "No registered devices for this audience, so nothing was sent. Web push needs the VAPID keys set; Android needs google-services.json in the build and FCM_SERVICE_ACCOUNT_JSON on the server.",
+         recipients: 0,
+         audience,
+       },
+diff --git a/components/admin/releases/push.tsx b/components/admin/releases/push.tsx
+index b3588da82da7e38a5a599bff35eecf129db495dc..5709b9dc416fbf8272012778adacb494b68a4b70 100644
+--- a/components/admin/releases/push.tsx
++++ b/components/admin/releases/push.tsx
+@@ -23,23 +23,25 @@
+ import { useEffect, useState } from "react";
+ 
+ import { adminJson } from "@/lib/admin/fetchJson";
++import type { Audience } from "@/lib/push/audience";
+ import { MAX_BODY, MAX_TITLE, checkNotificationCopy } from "@/lib/push/doctrine";
+ 
+ import { DataTable, Email, Pill, ToolbarButton } from "../primitives";
+ import { DeliveryStatus } from "../push/DeliveryStatus";
+ import { MyDevicesTest } from "../push/MyDevicesTest";
+ 
+-type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
+ const AUDIENCES: [Audience, string][] = [
+-  ["all", "Everyone"],
++  // The two that were asked for stand first (2.1, his answer of 2026-12-18: "You press Send in admin"). A version's
++  // news goes to Update alerts, and nothing goes to everyone (note N55; lib/push/audience.ts).
++  ["updates", "Update alerts: readers who asked"],
++  ["shop", "Shop alerts: readers who asked"],
+   ["plus", "Plus subscribers"],
+   ["pro", "Pro members"],
+   ["web", "Web push"],
+   ["native", "App (iOS and Android)"],
+-  // 2.1: only the readers who turned that alert on (his answer of 2026-12-18: "You press Send in admin").
+-  ["shop", "Shop alerts: readers who asked"],
+-  ["updates", "Update alerts: readers who asked"],
+ ];
++/** The two whose readers turned on just this. */
++const ASKED: readonly Audience[] = ["updates", "shop"];
+ 
+ type Preview = {
+   web: number;
+@@ -106,7 +108,7 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string;
+   const [title, setTitle] = useState(initial?.title ?? "");
+   const [body, setBody] = useState(initial?.body ?? "");
+   const [url, setUrl] = useState("/");
+-  const [audience, setAudience] = useState<Audience>("all");
++  const [audience, setAudience] = useState<Audience>("updates");
+   const { preview, failed: countFailed, retry: countAgain } = usePushPreview(audience);
+   const [confirming, setConfirming] = useState(false);
+   const [busy, setBusy] = useState(false);
+@@ -209,6 +211,11 @@ export function PushComposer({ initial, onSent }: { initial?: { title?: string;
+               ))}
+             </select>
+           </label>
++          {ASKED.includes(audience) ? null : (
++            <p className="font-sans text-[12px] leading-[1.55]" style={ink3}>
++              Not all of these readers asked for news. A version&rsquo;s news goes to Update alerts.
++            </p>
++          )}
+           {preview ? (
+             <p className="font-sans text-[13px]" style={ink2}>
+               <span className="font-semibold" style={ink}>
+diff --git a/docs/DROP.md b/docs/DROP.md
+index ee719fb721deba184ff32a5add2d1eeca29ab36b..c9101f32275b9d3d76c7fa6d649f6b43f3636b2f 100644
+--- a/docs/DROP.md
++++ b/docs/DROP.md
+@@ -214,6 +214,8 @@ An error refuses the drop. A warning is for a person to read.
+   What the owner then writes in the composer is his own: there digits,
+   exclamation marks and emoji are allowed (his word, 2026-12-08; the same
+   file, "What the owner writes by hand"), and the send route holds it to that.
++  It goes to Update alerts, the readers who turned them on, and never to
++  everyone (`lib/push/audience.ts`).
+ - **D2.4 The release email says the same.** Its points are written in
+   `lib/whatsNew/releaseEmail.ts`, where the send route reads them. The drop
+   does not copy them: it holds every point marked `email` to that file, word
+diff --git a/lib/push/__tests__/audience.test.ts b/lib/push/__tests__/audience.test.ts
+index f16f6ec317b8f28e1c8c05101f8bd8effa681df3..4b6127d1aa41e5a671c16146a4635d88905ca963 100644
+--- a/lib/push/__tests__/audience.test.ts
++++ b/lib/push/__tests__/audience.test.ts
+@@ -27,6 +27,7 @@ function stubClient(
+       const thenable = {
+         select: () => thenable,
+         gt: () => thenable,
++        eq: () => thenable,
+         order: () => thenable,
+         range: (from: number, to: number) => ((window = [from, Math.min(to, from + 999)]), thenable),
+         then: (resolve: (v: unknown) => unknown) =>
+@@ -43,8 +44,8 @@ function stubClient(
+ describe("resolveAudience", () => {
+   it("reports an error instead of silently returning zero recipients", async () => {
+     // Neither push table exists: exactly production's state today.
+-    const supa = stubClient({});
+-    const r = await resolveAudience(supa, "all");
++    const supa = stubClient({ profiles: { data: [] } });
++    const r = await resolveAudience(supa, "updates");
+ 
+     expect(r.total).toBe(0);
+     expect(r.errors.length).toBe(2);
+@@ -54,10 +55,11 @@ describe("resolveAudience", () => {
+ 
+   it("stays quiet when the tables exist and are simply empty", async () => {
+     const supa = stubClient({
++      profiles: { data: [] },
+       push_subscriptions: { data: [] },
+       device_push_tokens: { data: [] },
+     });
+-    const r = await resolveAudience(supa, "all");
++    const r = await resolveAudience(supa, "updates");
+ 
+     expect(r.total).toBe(0);
+     expect(r.errors).toEqual([]);
+@@ -65,6 +67,7 @@ describe("resolveAudience", () => {
+ 
+   it("resolves real destinations across both transports", async () => {
+     const supa = stubClient({
++      profiles: { data: [{ id: "u1" }] },
+       push_subscriptions: {
+         data: [{ endpoint: "https://x/1", p256dh: "k", auth: "a", user_id: "u1" }],
+       },
+@@ -72,7 +75,7 @@ describe("resolveAudience", () => {
+         data: [{ token: "t1", platform: "android", user_id: "u1" }],
+       },
+     });
+-    const r = await resolveAudience(supa, "all");
++    const r = await resolveAudience(supa, "updates");
+ 
+     expect(r.webCount).toBe(1);
+     expect(r.nativeCount).toBe(1);
+@@ -116,6 +119,7 @@ describe("resolveAudience", () => {
+   // the first thousand of each kind and reported that as everyone.
+   it("reaches every destination past the first thousand", async () => {
+     const supa = stubClient({
++      profiles: { data: Array.from({ length: 2300 }, (_, i) => ({ id: `u${i}` })) },
+       push_subscriptions: {
+         data: Array.from({ length: 2300 }, (_, i) => ({ endpoint: `https://x/${i}`, p256dh: "k", auth: "a", user_id: `u${i}` })),
+       },
+@@ -123,7 +127,7 @@ describe("resolveAudience", () => {
+         data: Array.from({ length: 1001 }, (_, i) => ({ token: `t${i}`, platform: "android", user_id: `u${i}` })),
+       },
+     });
+-    const r = await resolveAudience(supa, "all");
++    const r = await resolveAudience(supa, "updates");
+ 
+     expect(r.webCount).toBe(2300);
+     expect(r.nativeCount).toBe(1001);
+diff --git a/lib/push/__tests__/everyone.test.ts b/lib/push/__tests__/everyone.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a094c47d6bed7650ecdf604a77e1ebb4de4ceac
+--- /dev/null
++++ b/lib/push/__tests__/everyone.test.ts
+@@ -0,0 +1,106 @@
++// Nothing goes to everyone (note N55). Most devices are here for the prayer reminders alone, and a word to "Everyone"
++// reached them too. Both routes of the panel are run for real here, over a database that answers from memory: the old
++// choice is refused and sends nothing, and a version's news reaches the readers who turned Update alerts on.
++
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++type Row = Record<string, unknown>;
++const ASKED = "reader-who-asked-for-news";
++const PRAYERS = "reader-who-asked-for-prayers";
++
++const state = vi.hoisted(() => ({
++  tables: {} as Record<string, Record<string, unknown>[]>,
++  logged: [] as Record<string, unknown>[],
++  sentTo: [] as string[],
++}));
++
++vi.mock("@/lib/admin/access", () => ({ getAdminUser: async () => ({ id: "owner", email: null }) }));
++vi.mock("@/lib/supabase/admin", () => ({
++  createAdminClient: () => ({
++    from(name: string) {
++      let rows: Row[] = state.tables[name] ?? [];
++      const q = {
++        select: () => q,
++        order: () => q,
++        gt: () => q,
++        eq: (k: string, v: unknown) => ((rows = rows.filter((r) => r[k] === v)), q),
++        range: (a: number, b: number) => ((rows = rows.slice(a, b + 1)), q),
++        insert: async (row: Row) => (state.logged.push(row), { error: null }),
++        then: (done: (v: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(done),
++      };
++      return q;
++    },
++  }),
++}));
++vi.mock("@/lib/push/send", () => ({
++  webPushConfigured: () => true,
++  webPushProblem: () => null,
++  apnsConfigured: () => true,
++  fcmConfigured: () => true,
++  broadcastStatus: () => "sent",
++  broadcast: async (_admin: unknown, _payload: unknown, to: { webSubs: { endpoint: string }[]; tokens: { token: string }[] }) => {
++    state.sentTo.push(...to.webSubs.map((s) => s.endpoint), ...to.tokens.map((t) => t.token));
++    return { web: { sent: to.webSubs.length, failed: 0 }, native: { sent: to.tokens.length, failed: 0 } };
++  },
++}));
++
++async function ask(route: "send" | "preview", audience: string) {
++  const { POST } = route === "send" ? await import("@/app/api/admin/push/send/route") : await import("@/app/api/admin/push/preview/route");
++  const res = await POST(
++    new Request("http://localhost/", {
++      method: "POST",
++      body: JSON.stringify({ title: "Purify 2.1 is here", body: "See what is new.", url: "/whats-new", audience, confirm: true }),
++    }),
++  );
++  return { status: res.status, answer: (await res.json()) as Record<string, unknown> };
++}
++
++beforeEach(() => {
++  state.logged.length = 0;
++  state.sentTo.length = 0;
++  state.tables = {
++    profiles: [
++      { id: ASKED, push_updates: true, push_shop: false },
++      { id: PRAYERS, push_updates: false, push_shop: false },
++    ],
++    push_subscriptions: [ASKED, PRAYERS].map((user_id) => ({ endpoint: `browser of ${user_id}`, p256dh: "k", auth: "a", user_id })),
++    device_push_tokens: [ASKED, PRAYERS].map((user_id) => ({ token: `phone of ${user_id}`, platform: "ios", user_id })),
++  };
++});
++
++describe("a word from the panel", () => {
++  it("cannot be sent to everyone: refused, nothing sent, nothing logged", async () => {
++    expect((await ask("send", "all")).status).toBe(400);
++    expect((await ask("preview", "all")).status).toBe(400);
++    expect(state.sentTo).toEqual([]);
++    expect(state.logged).toEqual([]);
++  });
++
++  it("goes, as a version's news, only to the readers who turned Update alerts on", async () => {
++    expect((await ask("preview", "updates")).answer).toMatchObject({ web: 1, native: 1, total: 2 });
++    expect((await ask("send", "updates")).status).toBe(200);
++    expect(state.sentTo.sort()).toEqual([`browser of ${ASKED}`, `phone of ${ASKED}`]);
++    expect(state.logged).toMatchObject([{ audience: "updates", recipients_count: 2 }]);
++  });
++
++  it("says why nothing went when nobody asked, and not that a key is missing", async () => {
++    state.tables.profiles = [];
++    const { status, answer } = await ask("send", "updates");
++    expect(status).toBe(409);
++    expect(answer.error).toBe("No device belongs to a reader who turned this alert on, so nothing was sent.");
++  });
++});
++
++describe("the panel itself", () => {
++  const panel = readFileSync(join(process.cwd(), "components/admin/releases/push.tsx"), "utf8");
++
++  it("offers no Everyone, and opens on Update alerts", () => {
++    const choices = [...panel.slice(panel.indexOf("const AUDIENCES"), panel.indexOf("];", panel.indexOf("const AUDIENCES"))).matchAll(/^ {2}\["(\w+)", "([^"]+)"\]/gm)].map((m) => [m[1], m[2]]);
++    expect(choices[0]).toEqual(["updates", "Update alerts: readers who asked"]);
++    expect(choices.map(([id]) => id).sort()).toEqual(["native", "plus", "pro", "shop", "updates", "web"]);
++    expect(panel).toContain('useState<Audience>("updates")');
++    expect(panel).not.toContain('"Everyone"');
++  });
++});
+diff --git a/lib/push/audience.ts b/lib/push/audience.ts
+index c4aee7beb80a57cbb8512b86f2d172b31c3a97f5..2f0fcf79d517fcca1f8eb84c2e40c12a1297b3d6 100644
+--- a/lib/push/audience.ts
++++ b/lib/push/audience.ts
+@@ -4,16 +4,21 @@ import "server-only";
+ // subscriptions + native tokens). Recipient count = number of
+ // destinations, i.e. how many notifications actually go out.
+ //
+-//   all    → every push_subscriptions row + every device_push_tokens row
+-//   plus   → users with active Plus (entitlements.plus_until > now)
+-//   pro    → users with active Pro (entitlements.pro_until > now)
+-//   web    → all web push subscriptions
+-//   native → all native device tokens
+-
++//   updates → readers who turned Update alerts on (profiles.push_updates)
++//   shop    → readers who turned Shop alerts on (profiles.push_shop)
++//   plus    → users with active Plus (entitlements.plus_until > now)
++//   pro     → users with active Pro (entitlements.pro_until > now)
++//   web     → all web push subscriptions
++//   native  → all native device tokens
++//
++// NO "EVERYONE" (note N55). Most devices are here for the prayer reminders
++// alone, and Apple asks that news goes only to those who asked for it
++// (guideline 4.5.4). A version's news goes to "updates". The send log's old
++// rows still say "all", and its table still takes the word.
+ //
+ // EVERY LIST IS READ IN PAGES. These three reads named no limit, and a request
+ // with none stops at 1,000 rows all the same, without an error. So a
+-// broadcast to "all" reached at most a thousand browsers and a thousand
++// broadcast to everyone reached at most a thousand browsers and a thousand
+ // phones and logged that as everyone; and for plus/pro the list of entitled
+ // readers was cut too, which dropped members who had every right to hear.
+ 
+@@ -26,7 +31,8 @@ import type { WebSub, NativeToken } from "./send";
+  * (profiles.push_shop, push_updates; off until turned on, his answer of 2026-12-18). Before their columns exist the
+  * audience cannot be read, and the send is refused rather than sent to everyone.
+  */
+-export type Audience = "all" | "plus" | "pro" | "web" | "native" | "shop" | "updates";
++export const AUDIENCES = ["updates", "shop", "plus", "pro", "web", "native"] as const;
++export type Audience = (typeof AUDIENCES)[number];
+ 
+ export type ResolvedAudience = {
+   webSubs: WebSub[];

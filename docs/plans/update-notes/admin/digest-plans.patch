@@ -1,0 +1,269 @@
+diff --git a/app/api/owner/digest/route.ts b/app/api/owner/digest/route.ts
+index d07ceaea75c58f5752ff2c98640239a00aea9249..b06c9a1bee159c8699a1bd890f8108ff254be816 100644
+--- a/app/api/owner/digest/route.ts
++++ b/app/api/owner/digest/route.ts
+@@ -7,6 +7,7 @@ import { monthlyCosts } from "@/lib/admin/goals.server";
+ import { estimatedMrrCents } from "@/lib/premium/mrr";
+ import { notOwnTestOrdersFilter } from "@/lib/admin/testOrders";
+ import { buildDigest, digestTokenMatches, type DigestInputs } from "@/lib/owner/digest";
++import { planCounts } from "@/lib/owner/planCounts";
+ import { rateLimited } from "@/lib/security/ratelimit";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { pageAll } from "@/lib/supabase/pageAll";
+@@ -66,7 +67,7 @@ export async function GET(req: NextRequest) {
+       total, new7, newPrev7, new30,
+       sessions7, sessionsPrev7,
+       views7Rows,
+-      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters,
++      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters, plans,
+     ] = await Promise.all([
+       count(admin.from("profiles").select("id", head)),
+       count(admin.from("profiles").select("id", head).gte("joined_at", d7)),
+@@ -90,6 +91,7 @@ export async function GET(req: NextRequest) {
+       // Traffic share (lib/admin/dayCounts.server.ts): 28 rows of numbers.
+       readDayRows(dayKey(new Date(now - 28 * day)), 28).catch(() => null),
+       Promise.all([letter("free_week_on"), letter("keep_plus")]).then(([on, ending]) => ({ free_week_on: on, keep_plus: ending })).catch(() => null),
++      planCounts(admin).catch(() => null),
+     ]);
+ 
+     const inputs: DigestInputs = {
+@@ -125,6 +127,7 @@ export async function GET(req: NextRequest) {
+       keep: cancelled30 === null || uncancelled30 === null ? null : { cancelled30, uncancelled30 },
+       daily: buckets,
+       letters,
++      plans,
+       sources: {
+         revenuecat: !!process.env.REVENUECAT_V2_API_KEY && !!process.env.REVENUECAT_PROJECT_ID,
+         mercury: !!process.env.MERCURY_API_TOKEN,
+diff --git a/docs/owner-digest.md b/docs/owner-digest.md
+index 03484d7e80d3ed9ee395909d5e57d8be809df6e3..eb94f2ecde37cddce8117e99aa7af2c778b8296d 100644
+--- a/docs/owner-digest.md
++++ b/docs/owner-digest.md
+@@ -6,6 +6,8 @@ His word, 2026-11-24: "can we setup a system so you can look at that whenever",
+ 
+ `GET https://purifyapp.net/api/owner/digest` answers Purify's totals as JSON: accounts (total, new this week and the week before, new in 30 days), readers (signed-in readers this week and the week before, sessions, page views), Plus (paying, trials, comped, gifted, grandfathered, his own, test, by store, set to end, billing issues, estimated MRR at list price), and the shop's paid orders and revenue for 30 days without his test orders. It answers rates beside them: paying Plus over accounts, the share of paying Plus set to end, the week's change.
+ 
++**Each reading plan, begun and finished** (`lib/owner/planCounts.ts`), for the Nativity Fast and Great Lent (`docs/plans/update-notes/lent/great-lent.md`). Counted since 1.9, once for a plan on a device and never again, so a reader who keeps the same plan the next year is not in it twice. The forty days of the Nativity Fast on Today (`lib/reading/paths.ts`) are another thing, and are counted nowhere.
++
+ It carries no email, no name, no id and no row (`lib/owner/digest.ts`, `digestHasNoPersonalData`, tested). It counts Plus with the admin's own `subscriptionStats`, so it agrees with the Revenue tab.
+ 
+ ## Why a token
+diff --git a/lib/owner/__tests__/planCounts.test.ts b/lib/owner/__tests__/planCounts.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdc1ec94415a78a2ae1ee1a86a04b55129626f06
+--- /dev/null
++++ b/lib/owner/__tests__/planCounts.test.ts
+@@ -0,0 +1,106 @@
++// Each reading plan's begun and finished, in the owner's digest (note N76, Great Lent: "one number, of those who
++// began, how many finished"). The route is run for real, over a database that answers from memory the way Supabase
++// does: a head request with its count in Content-Range.
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { READING_PLANS } from "@/lib/plans/plans";
++import { digestHasNoPersonalData } from "../digest";
++import { planLines } from "../planLines.mjs";
++
++const TOKEN = "t".repeat(48);
++
++/** What the devices sent (lib/analytics/featureCounting.ts), made up. */
++const EVENTS = [
++  ...Array.from({ length: 5 }, () => ({ name: "plan_begun", plan: "nativity" })),
++  ...Array.from({ length: 2 }, () => ({ name: "plan_finished", plan: "nativity" })),
++  { name: "plan_begun", plan: "psalter" },
++  // Somebody's own words, in the shape of an id.
++  { name: "plan_begun", plan: "a-made-up-plan" },
++];
++
++/** Every request for the plans' counts, and whether the database fails them. */
++const asked: { method: string; prefer: string; plan: string | null; name: string | null }[] = [];
++let plansFail = false;
++
++function database(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
++  const url = new URL(String(input instanceof Request ? input.url : input));
++  const headers = new Headers(init?.headers);
++  const method = init?.method ?? "GET";
++  const plan = url.searchParams.get("props->>plan");
++  if (url.pathname.endsWith("/analytics_events")) {
++    const name = url.searchParams.get("name");
++    asked.push({ method, prefer: headers.get("prefer") ?? "", plan, name });
++    if (plansFail) return Promise.resolve(new Response(null, { status: 500, statusText: "down" }));
++    const n = EVENTS.filter((e) => `eq.${e.name}` === name && `eq.${e.plan}` === plan).length;
++    return Promise.resolve(new Response(null, { status: 200, headers: { "content-range": `*/${n}` } }));
++  }
++  if (url.pathname.includes("/rpc/")) return Promise.resolve(Response.json(null));
++  if (method === "HEAD") return Promise.resolve(new Response(null, { status: 200, headers: { "content-range": "*/0" } }));
++  return Promise.resolve(Response.json([], { headers: { "content-range": "*/0" } }));
++}
++
++async function digest() {
++  const { GET } = await import("@/app/api/owner/digest/route");
++  const { NextRequest } = await import("next/server");
++  return GET(new NextRequest("http://localhost/api/owner/digest", { headers: { authorization: `Bearer ${TOKEN}` } }));
++}
++
++beforeEach(() => {
++  asked.length = 0;
++  plansFail = false;
++  vi.stubEnv("OWNER_DIGEST_TOKEN", TOKEN);
++  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://database.test");
++  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "made-up");
++  vi.stubEnv("MERCURY_API_TOKEN", "");
++  vi.stubGlobal("fetch", vi.fn(database));
++});
++afterEach(() => {
++  vi.unstubAllEnvs();
++  vi.unstubAllGlobals();
++});
++
++describe("the owner's digest says how many began and finished each reading plan", () => {
++  it("counts every plan Purify has, a true zero among them, and no other word", async () => {
++    const res = await digest();
++    expect(res.status).toBe(200);
++    const { plans, ...rest } = await res.json();
++    expect(Object.keys(plans).sort()).toEqual(READING_PLANS.map((p) => p.id).sort());
++    expect(plans.nativity).toEqual({ begun: 5, finished: 2 });
++    expect(plans.psalter).toEqual({ begun: 1, finished: 0 });
++    expect(plans.holyweek).toEqual({ begun: 0, finished: 0 });
++    expect(JSON.stringify(plans)).not.toContain("made-up");
++    expect(digestHasNoPersonalData({ plans, ...rest })).toBe(true);
++  });
++
++  it("moves no rows: each count is a head request", async () => {
++    await digest();
++    expect(asked).toHaveLength(READING_PLANS.length * 2);
++    for (const a of asked) expect(a, JSON.stringify(a)).toMatchObject({ method: "HEAD", prefer: expect.stringContaining("count=exact") });
++  });
++
++  it("says that they could not be read, never 0, and still answers the rest", async () => {
++    plansFail = true;
++    const res = await digest();
++    expect(res.status).toBe(200);
++    const d = await res.json();
++    expect(d.plans).toBeNull();
++    expect(d.accounts).toBeDefined();
++  });
++});
++
++describe("the owner's report prints them", () => {
++  it("the most begun first, each with both counts", () => {
++    expect(planLines({ psalter: { begun: 1, finished: 0 }, nativity: { begun: 5, finished: 2 }, holyweek: { begun: 0, finished: 0 } })).toEqual([
++      "Reading plans, once for each on a device since 1.9:",
++      "  nativity: 5 begun, 2 finished",
++      "  psalter: 1 begun, 0 finished",
++      "  holyweek: 0 begun, 0 finished",
++    ]);
++  });
++
++  it("names them as missing when the read failed, and while the live website is the older one", () => {
++    expect(planLines(null)).toEqual(["Reading plans: could not read"]);
++    expect(planLines(undefined)).toEqual(["Reading plans: missing, the live website does not send them yet"]);
++  });
++});
+diff --git a/lib/owner/digest.ts b/lib/owner/digest.ts
+index b9018e0922b8d2af44244048a08e7f99486a006a..2bb047d7c4d5b66bb0f10b55b7661a151e3e0619 100644
+--- a/lib/owner/digest.ts
++++ b/lib/owner/digest.ts
+@@ -1,5 +1,7 @@
+ import { timingSafeEqual } from "node:crypto";
+ 
++import type { PlanCounts } from "@/lib/owner/planCounts";
++
+ /**
+  * The owner's digest: the few totals a chat reads to tell him how Purify is
+  * doing, served by /api/owner/digest to a holder of OWNER_DIGEST_TOKEN.
+@@ -66,6 +68,8 @@ export type DigestInputs = {
+   daily: { day: string; visitors: number; views: number; signups: number }[] | null;
+   /** The free week's letters by how each send ended (email_sends), so a send to every reader can be checked. Null: not read. */
+   letters: Record<string, { sent: number; pending: number; skipped: number; failed: number }> | null;
++  /** Each reading plan, begun and finished (lib/owner/planCounts.ts). Null: not read. */
++  plans: PlanCounts | null;
+   /** Which outside sources this server holds a key for, so a chat can check Render's setup. */
+   sources: { revenuecat: boolean; mercury: boolean; stripe: boolean };
+ };
+diff --git a/lib/owner/planCounts.ts b/lib/owner/planCounts.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..65970f192be8e341fd6c37a6e01ddc7a1489a04e
+--- /dev/null
++++ b/lib/owner/planCounts.ts
+@@ -0,0 +1,34 @@
++import type { SupabaseClient } from "@supabase/supabase-js";
++
++import { READING_PLANS } from "@/lib/plans/plans";
++
++/** Begun and finished, for each reading plan by its id. */
++export type PlanCounts = Record<string, { begun: number; finished: number }>;
++
++/**
++ * How many began and how many finished each reading plan, for the owner's digest (note N76, Great Lent: "one number,
++ * of those who began, how many finished").
++ *
++ * The plans' own counts (lib/analytics/featureCounting.ts), from the day they began with 1.9: once for a plan on a
++ * device, with no name. Counted in the database by head requests, which move no rows. Only the plans Purify has are
++ * asked for, so an id somebody made up never shows, and a new plan is here the day it is in the list. A failed read
++ * throws: it is never a zero.
++ */
++export async function planCounts(admin: SupabaseClient): Promise<PlanCounts> {
++  const of = async (name: "plan_begun" | "plan_finished", plan: string) => {
++    const { count, error } = await admin
++      .from("analytics_events")
++      .select("id", { count: "exact", head: true })
++      .eq("name", name)
++      .eq("props->>plan", plan);
++    if (error || count === null) throw new Error(error?.message || `no count of ${name} for ${plan}`);
++    return count;
++  };
++  const rows = await Promise.all(
++    READING_PLANS.map(async ({ id }) => {
++      const [begun, finished] = await Promise.all([of("plan_begun", id), of("plan_finished", id)]);
++      return [id, { begun, finished }] as const;
++    }),
++  );
++  return Object.fromEntries(rows);
++}
+diff --git a/lib/owner/planLines.mjs b/lib/owner/planLines.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e1adc79d5c7e3ab945f9716533bc535656eee29
+--- /dev/null
++++ b/lib/owner/planLines.mjs
+@@ -0,0 +1,12 @@
++// The reading plans as plain lines, for `node scripts/owner-report.mjs`. What they count: lib/owner/planCounts.ts.
++
++/**
++ * @param {Record<string, { begun: number, finished: number }> | null | undefined} plans
++ * @returns {string[]}
++ */
++export function planLines(plans) {
++  if (plans === null) return ["Reading plans: could not read"];
++  if (!plans) return ["Reading plans: missing, the live website does not send them yet"];
++  const rows = Object.entries(plans).sort((a, b) => b[1].begun - a[1].begun || b[1].finished - a[1].finished || a[0].localeCompare(b[0]));
++  return ["Reading plans, once for each on a device since 1.9:", ...rows.map(([id, p]) => `  ${id}: ${p.begun} begun, ${p.finished} finished`)];
++}
+diff --git a/scripts/owner-report.mjs b/scripts/owner-report.mjs
+index c3fa6e11679f1d7706c8913572bacd5b1f7fe43f..e856543bbceb89b9a4a7bc865907533cc3f2c52c 100644
+--- a/scripts/owner-report.mjs
++++ b/scripts/owner-report.mjs
+@@ -23,6 +23,7 @@
+ const RC_PROJECT = "proj2ed00c93";
+ 
+ import { categorize, summarizeBank, unnoted } from "../lib/owner/bank.mjs";
++import { planLines } from "../lib/owner/planLines.mjs";
+ import { shopLines } from "../lib/owner/shopLines.mjs";
+ 
+ 
+@@ -106,6 +107,7 @@ async function main() {
+     } else if (d.costs === null) console.log("Running costs: could not read");
+     if (d.keep) console.log(`Last 30 days: ${d.keep.cancelled30} cancelled in the store, ${d.keep.uncancelled30} turned renewal back on`);
+     else if (d.keep === null) console.log("Cancellations: could not read");
++    for (const line of planLines(d.plans)) console.log(line);
+   }
+   const r = report.revenuecat;
+   console.log("");
+diff --git a/lib/owner/__tests__/digest.test.ts b/lib/owner/__tests__/digest.test.ts
+index 95a59c030b8675910a2d1b937b94dda6cd6a0e97..3369b2b0cc4b29bdf2407a4bbb31767438312e6e 100644
+--- a/lib/owner/__tests__/digest.test.ts
++++ b/lib/owner/__tests__/digest.test.ts
+@@ -34,2 +34,3 @@ const inputs: DigestInputs = {
+   letters: { free_week_on: { sent: 12, pending: 0, skipped: 1, failed: 0 } },
++  plans: { nativity: { begun: 5, finished: 2 } },
+   sources: { revenuecat: true, mercury: false, stripe: true },
