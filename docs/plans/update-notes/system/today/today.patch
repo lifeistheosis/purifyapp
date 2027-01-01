@@ -1,23 +1,25 @@
 diff --git a/app/system-pieces.css b/app/system-pieces.css
-index b33872479..a9bd07621 100644
+index b33872479..4d30a6c31 100644
 --- a/app/system-pieces.css
 +++ b/app/system-pieces.css
-@@ -33,6 +33,14 @@ html .theme-island.theme-island {
+@@ -33,6 +33,16 @@ html .theme-island.theme-island {
   --surface-band: var(--card);
  }
  
 +/* A flame that is not burning is dark red in a dark look, as it always was. A light look lays it pale: there it read as
-+   a black drop (components/streak/StreakFlame.tsx). */
-+html[data-reading-mode="parchment"] {
-+ --flame-unlit: color-mix(in srgb, var(--red) 24%, var(--card));
-+ --flame-held: color-mix(in srgb, var(--red) 54%, var(--card));
-+ --flame-held-heart: var(--red);
++   a black drop (components/streak/StreakFlame.tsx). An iPhone that mixes no colors (iOS 15) keeps the dark red. */
++@supports (color: color-mix(in srgb, red, blue)) {
++ html[data-reading-mode="parchment"] {
++  --flame-unlit: color-mix(in srgb, var(--red) 24%, var(--card));
++  --flame-held: color-mix(in srgb, var(--red) 54%, var(--card));
++  --flame-held-heart: var(--red);
++ }
 +}
 +
  /* The flame keeps its own red in the three grey looks, where Today stays as it is. */
  html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) {
   --color-streak: var(--red);
-@@ -226,6 +234,16 @@ html[data-reading-mode="parchment"] .week-card {
+@@ -226,6 +236,16 @@ html[data-reading-mode="parchment"] .week-card {
   background: var(--accent);
  }
  /* The print stands in the picture's own frame ("The first week's card", app/globals.css). */
@@ -34,7 +36,7 @@ index b33872479..a9bd07621 100644
  .week-card > .print {
   --shape: 1.18;
   inset-inline-start: auto;
-@@ -248,6 +266,19 @@ html[data-reading-mode="parchment"] .week-card {
+@@ -248,6 +268,19 @@ html[data-reading-mode="parchment"] .week-card {
   opacity: 0.6;
  }
  
@@ -54,7 +56,7 @@ index b33872479..a9bd07621 100644
  /* 7. Today's first screen: the same ground from the picture's foot to the page's end, in every look. In the three grey looks
     it is today's own, to the pixel. */
  html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is(.tf, .tf-stage) {
-@@ -294,6 +325,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
+@@ -294,6 +327,46 @@ html[data-reading-mode="parchment"] .tf-pic .print {
    border-bottom-color: transparent;
   }
  }
@@ -632,7 +634,7 @@ index 000000000..0122d1f2f
 +  );
 +}
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
-index 47a855dc8..204562882 100644
+index 47a855dc8..c84bd1ef4 100644
 --- a/components/today/FirstScreen.tsx
 +++ b/components/today/FirstScreen.tsx
 @@ -11,23 +11,27 @@
@@ -640,7 +642,7 @@ index 47a855dc8..204562882 100644
  
  import Link from "next/link";
 -import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
  
  import { Reference } from "@/components/bible/Reference";
  import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -728,7 +730,7 @@ index 47a855dc8..204562882 100644
        ))}
        {readings.map((r, i) => (
          <Readings key={r.key} list={r.row} day={r.day} at={i} hidden={waiting} />
-@@ -245,39 +266,104 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
+@@ -245,39 +266,109 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint |
  
  const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
  
@@ -744,19 +746,24 @@ index 47a855dc8..204562882 100644
 +  const { level, background } = useSpace();
    const native = isNativeClient();
 +  const plate = useRef<HTMLSpanElement>(null);
-+  const [from, setFrom] = useState<DOMRect | null | undefined>(undefined);
++  const [from, setFrom] = useState<{ box: DOMRect | null; carried: boolean } | null>(null);
    const picture = saintPicture(saint.saint, native);
 -  const face = saint.saint ? COVER_FACES[saint.saint.slug] : undefined;
 +  const story = storyOf(saint.saint?.slug);
 +  const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
 +  // The streak's sheet opens it too, when the day's prayer is done.
 +  const told = story !== null && !hidden;
++  const own = saint.saint?.iconUrl;
++  // Out of the place it has on Today, with the picture that stands there: with no connection, the one the app carries.
++  const open = useCallback(
++    () => setFrom({ box: plate.current?.getBoundingClientRect() ?? null, carried: own !== undefined && plate.current?.querySelector("img")?.getAttribute("src") === own }),
++    [own],
++  );
 +  useEffect(() => {
 +    if (!told) return;
-+    const open = () => setFrom(plate.current?.getBoundingClientRect() ?? null);
 +    window.addEventListener(OPEN_STORY, open);
 +    return () => window.removeEventListener(OPEN_STORY, open);
-+  }, [told]);
++  }, [told, open]);
 +  // His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt").
 +  const title = saint.saint?.epithet?.split(" · ").find((part) => !saint.name.toLowerCase().includes(part.toLowerCase()));
 +  const walk = day ? dayWalk(day) : [];
@@ -795,7 +802,7 @@ index 47a855dc8..204562882 100644
 +          story
 +            ? (e) => {
 +                e.preventDefault();
-+                setFrom(plate.current?.getBoundingClientRect() ?? null);
++                open();
 +              }
 +            : undefined
 +        }
@@ -831,10 +838,10 @@ index 47a855dc8..204562882 100644
 -      </span>
 -    </Link>
 +      </Link>
-+      {story && from !== undefined && picture ? (
++      {story && from && picture ? (
 +        <SaintStory
 +          story={story}
-+          picture={{ src: picture.src, avif: picture.kind === "cover" ? picture.avif : null }}
++          picture={picture}
 +          from={from}
 +          door={doorOf(story.slug, readerTypeOf(level, background))}
 +          next={
@@ -852,14 +859,14 @@ index 47a855dc8..204562882 100644
 +              : null
 +          }
 +          onRead={markRead}
-+          onClose={() => setFrom(undefined)}
++          onClose={() => setFrom(null)}
 +        />
 +      ) : null}
 +    </>
    );
  }
  
-@@ -288,6 +374,10 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+@@ -288,6 +379,10 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
    const books = localBookNames(t);
    // A tap on one begins the day's readings as one walk, at that one, as "Read all" does from the first.
    const walk = dayWalk(day);
@@ -870,7 +877,7 @@ index 47a855dc8..204562882 100644
    return (
      <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
        {list.map((r, i) => (
-@@ -310,6 +400,21 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
+@@ -310,6 +405,21 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
            </span>
          </Link>
        ))}
@@ -893,10 +900,26 @@ index 47a855dc8..204562882 100644
    );
  }
 diff --git a/components/today/HistoryDayBand.tsx b/components/today/HistoryDayBand.tsx
-index 7661cc658..d42683157 100644
+index 7661cc658..e49f66665 100644
 --- a/components/today/HistoryDayBand.tsx
 +++ b/components/today/HistoryDayBand.tsx
-@@ -29,11 +29,12 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+@@ -8,6 +8,9 @@ import { isNativeClient } from "@/lib/platform/native";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ArrivingImage } from "@/components/ui/ArrivingImage";
+ 
++/** Remembered, and not kept: these three stand with their date alone until Theology has its words for them. */
++const DATE_ALONE: readonly string[] = ["great-schism-1054", "sack-of-constantinople-1204", "fall-of-constantinople"];
++
+ /**
+  * This day in Church history (1.9, U9; his yes of 2026-11-09 to "one card
+  * under the day's saints, with the event's picture, on the days an event
+@@ -24,16 +27,17 @@ import { ArrivingImage } from "@/components/ui/ArrivingImage";
+ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+   const { t } = useTranslate();
+   const picture = eventPicture(event, isNativeClient());
+-  const kept = event.calendar && event.calendar.basis !== "gregorian";
++  const kept = event.calendar && event.calendar.basis !== "gregorian" && !DATE_ALONE.includes(event.slug);
+   return (
      <Link
        href={`/history/${event.slug}`}
        data-today-band="history"
@@ -911,7 +934,7 @@ index 7661cc658..d42683157 100644
              {picture.preview ? (
                <span className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${picture.preview})` }} />
              ) : null}
-@@ -46,13 +47,13 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+@@ -46,13 +50,13 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
                style={{ objectPosition: picture.focus ?? "50% 35%" }}
              />
            </span>
@@ -1314,19 +1337,23 @@ index b84cd7e36..2c5bd58e6 100644
          </span>
 diff --git a/components/today/SaintStory.tsx b/components/today/SaintStory.tsx
 new file mode 100644
-index 000000000..c5135fd39
+index 000000000..df0c41735
 --- /dev/null
 +++ b/components/today/SaintStory.tsx
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,275 @@
 +"use client";
 +
 +// A saint's story, over the whole screen (N33; the system's "story", docs/plans/update-notes/system/system.md, 5): one
 +// card at a time, thin tracks at the top, a tap goes on and a tap at the start side goes back. No clock drives it: a slow
-+// reader is never hurried. His icon stands whole and his words under it, never over it. What the Lord, the saint and
-+// Scripture say is in the book's letters, what is told in the app's own, so the eye sees what is quoted.
++// reader is never hurried. His icon stands whole on the first card and the last, in its frame, and no word runs over it.
++// Between them a card shows the kind of place it tells of: an old photograph from the shelf (lib/today/stories/scenes.ts)
++// that fills the screen from the top and falls into the dark where the words begin. What the Lord, the saint and Scripture
++// say is in the book's letters, what is told in the app's own, so the eye sees what is quoted.
++//
++// A screen that a picture fills is dark on every palette, as Now playing is (.dark-island).
 +
 +import Link from "next/link";
-+import { useEffect, useRef, useState, type MouseEvent } from "react";
++import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 +import { createPortal } from "react-dom";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -1335,11 +1362,14 @@ index 000000000..c5135fd39
 +import { Close } from "@/components/ui/icons/Close";
 +import { Share } from "@/components/ui/icons/Share";
 +import { cn } from "@/lib/cn";
++import { avifFor, streamedUrl } from "@/lib/media/streamed";
 +import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 +import { isEngraving } from "@/lib/saints/engravings";
 +import { NEW_WORDS } from "@/lib/today/newWords";
 +import { sayingWith } from "@/lib/today/saying";
++import type { SaintPicture } from "@/lib/today/saintFaces";
 +import { keptOf, type SaintStory as Story, type StoryDoor } from "@/lib/today/stories";
++import { SCENES, type SceneWord } from "@/lib/today/stories/scenes";
 +import { useEscape } from "@/lib/ui/escape";
 +import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 +import { useReducedMotion } from "@/lib/ui/motion";
@@ -1354,6 +1384,44 @@ index 000000000..c5135fd39
 +  return text.replaceAll(" ...", "\u00a0...").split(/(“[^”]*”)/).map((part, i) => (part.startsWith("“") ? <span key={i} className="story-said">{part}</span> : part));
 +}
 +
++/** His icon from the website, as AVIF and then as its JPEG; when neither can be had, or there is none, the one the app carries. */
++type IconFile = { src: string; avif: string | null; carried?: true };
++function filesOf(picture: SaintPicture): IconFile[] {
++  if (picture.kind === "icon") return [{ src: picture.src, avif: null, carried: true }];
++  const { src, avif, fallback } = picture;
++  return [...(avif ? [{ src, avif }] : []), { src, avif: null }, ...(fallback ? [{ src: fallback, avif: null, carried: true as const }] : [])];
++}
++
++/**
++ * The story's scenes, one over another behind the cards. Only the one being told is seen. `onHere`: it has arrived whole, so
++ * it is shown in one piece and never line by line.
++ */
++function Scenes({ words, seen, onHere }: { words: readonly SceneWord[]; seen: SceneWord | null; onHere: (word: SceneWord) => void }) {
++  return (
++    <div className="story-scenes">
++      {words.map((word) => {
++        const src = streamedUrl(SCENES[word].file);
++        return (
++          <picture key={word} data-on={word === seen || undefined} style={{ "--focus": `${SCENES[word].focus}%` } as CSSProperties}>
++            <source type="image/avif" srcSet={avifFor(src) ?? undefined} />
++            <img
++              lang="en"
++              dir="ltr"
++              src={src}
++              alt={word === seen ? SCENES[word].alt : ""}
++              title={SCENES[word].credit}
++              decoding="async"
++              onLoad={(e) => {
++                e.currentTarget.decode().then(() => onHere(word), () => {});
++              }}
++            />
++          </picture>
++        );
++      })}
++    </div>
++  );
++}
++
 +export function SaintStory({
 +  story,
 +  picture,
@@ -1364,9 +1432,9 @@ index 000000000..c5135fd39
 +  onClose,
 +}: {
 +  story: Story;
-+  picture: { src: string; avif: string | null };
-+  /** Where his icon stood on Today: it grows out of its place. */
-+  from: DOMRect | null;
++  picture: SaintPicture;
++  /** Where his icon stood on Today: it grows out of its place. `carried`: with no connection the app's own small one stood there. */
++  from: { box: DOMRect | null; carried: boolean };
 +  door: StoryDoor;
 +  /** What comes after his story: the day's Gospel. */
 +  next: { label: string; href: string; onClick?: () => void } | null;
@@ -1377,15 +1445,26 @@ index 000000000..c5135fd39
 +  const { t } = useTranslate();
 +  const [at, setAt] = useState(0);
 +  const [making, setMaking] = useState(false);
++  const [here, setHere] = useState<readonly SceneWord[]>([]);
 +  const root = useRef<HTMLDivElement>(null);
 +  const icon = useRef<HTMLSpanElement>(null);
-+  const was = useRef<DOMRect | null>(from);
++  // The app's own small icon stands in another shape here than on Today: it comes with the screen, and does not grow.
++  const was = useRef<DOMRect | null>(from.carried ? null : from.box);
 +  const still = useReducedMotion();
++  const files = filesOf(picture);
++  const [tried, setTried] = useState(from.carried ? files.length - 1 : 0);
++  const file = files[tried];
 +  const last = story.cards.length - 1;
 +  const card = story.cards[at];
 +  // A card that is one quotation and nothing else stands alone: no icon, larger letters.
 +  const alone = /^“[^”]*”$/.test(card.text);
 +  const kind = at === 0 ? "cover" : at === last ? "end" : alone ? "alone" : "told";
++  // A scene is asked for two cards ahead: it is there when its card comes, and who leaves early has not fetched the rest.
++  const [far, setFar] = useState(0);
++  if (at > far) setFar(at);
++  const scenes = useMemo(() => [...new Set(story.cards.slice(0, far + 3).flatMap((c) => c.scene ?? []))], [story, far]);
++  // Until its picture has arrived, and with no signal, his icon stands in the scene's place.
++  const scene = card.scene && here.includes(card.scene) ? card.scene : null;
 +  // The words it leaves with the reader, whole and with their source, as the app's own checked saying has them.
 +  const saying = sayingWith(story.slug, keptOf(story));
 +  const go = (by: 1 | -1) => setAt((n) => Math.min(last, Math.max(0, n + by)));
@@ -1453,8 +1532,10 @@ index 000000000..c5135fd39
 +      aria-label={story.cards[0].title}
 +      tabIndex={-1}
 +      data-card={kind}
-+      className="story"
++      data-scene={scene ?? undefined}
++      className="story dark-island"
 +    >
++      <Scenes words={scenes} seen={scene} onHere={(word) => setHere((was) => [...was, word])} />
 +      <div className="story-top">
 +        <div role="img" aria-label={`${at + 1} / ${story.cards.length}`} className="ui-track">
 +          {story.cards.map((_, i) => (
@@ -1467,11 +1548,18 @@ index 000000000..c5135fd39
 +      </div>
 +      {/* The stage answers a tap anywhere, as every story does; the two buttons after it say the same to a keyboard and a screen reader. */}
 +      <div role="presentation" className="story-stage" onClick={tap}>
-+        <span ref={icon} className={cn("story-icon", isEngraving(picture.src) && "engraved")}>
-+          <picture>
-+            {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
-+            <img src={picture.src} alt={kind === "cover" ? NEW_WORDS.storyIcon(story.cards[0].title ?? "") : ""} decoding="async" />
-+          </picture>
++        <span ref={icon} data-carried={file?.carried} className={cn("story-icon", file && !file.carried && isEngraving(file.src) && "engraved")}>
++          {file ? (
++            <picture key={tried}>
++              {file.avif ? <source type="image/avif" srcSet={file.avif} /> : null}
++              <img
++                src={file.src}
++                alt={kind === "cover" ? NEW_WORDS.storyIcon(story.cards[0].title ?? "") : ""}
++                decoding="async"
++                onError={() => setTried((n) => n + 1)}
++              />
++            </picture>
++          ) : null}
 +        </span>
 +        <div key={at} aria-live="polite" lang="en" dir="ltr" className="story-words">
 +          {card.title ? <h2 className="story-title">{card.title}</h2> : null}
@@ -1484,6 +1572,11 @@ index 000000000..c5135fd39
 +      </div>
 +      <div className="story-foot">
 +        {kind === "cover" ? <p className="story-quiet">{NEW_WORDS.tap}</p> : null}
++        {scene ? (
++          <p lang="en" dir="ltr" className="story-source">
++            {SCENES[scene].line}
++          </p>
++        ) : null}
 +        {kind === "end" ? (
 +          <>
 +            <Link href={door.href} onClick={onClose} className="ui-full tap-press">
@@ -2438,21 +2531,31 @@ index 000000000..179991d9d
 +}
 diff --git a/components/today/story.css b/components/today/story.css
 new file mode 100644
-index 000000000..6bcb36f80
+index 000000000..45cab77ea
 --- /dev/null
 +++ b/components/today/story.css
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,438 @@
 +/*
-+ * A saint's story, over the whole screen: components/today/SaintStory.tsx. His icon stands large in one place on every
-+ * card, as wide as the words under it, and only the words change, so the eye never has to look for them; where the words
-+ * are one quotation alone, the icon goes and they stand by themselves. Sizes, sides and colors are the system's
++ * A saint's story, over the whole screen: components/today/SaintStory.tsx. On every card the words begin on one line, so the
++ * eye never has to look for them. Over them stands his icon, whole and framed (the first card and the last), or a scene: an
++ * old photograph that fills the screen from its top and falls into the dark just where the words begin. Where the words are
++ * one quotation alone, they stand by themselves. Sizes, sides and colors are the system's
 + * (docs/plans/update-notes/system/system.md).
 + */
 +.story {
 + --side: calc(var(--spacing) * 5);
 + --wide: calc(min(100vw, 560px) - 2 * var(--side));
-+ /* The tracks and the way out take 64, the longest card 220, and the room about it and under it 44: the icon has the rest. */
-+ --room: calc(100svh - var(--inset-top) - var(--inset-bottom) - 328px);
++ /* The tracks and the way out take 64, the longest card 224, the line at the foot 30, the room about them 32: the picture has the rest. */
++ --room: calc(100svh - var(--inset-top) - var(--inset-bottom) - 350px);
++ --tall: min(var(--wide) * 1.25, var(--room));
++ /* The least of his icon: on a low phone its foot gives way, never his face or his hands. Where the phone's own letters are
++    set larger it gives way further, as far as the end of his beard; so it does on the last card, whose button stands under
++    the words the whole story leads to. */
++ --face: calc(var(--wide) * 0.53);
++ --least: max(var(--face), var(--wide) * 0.72 / var(--letters, 1));
++ /* A scene ends where the words begin. */
++ --words-at: calc(var(--inset-top) + 64px + var(--tall) + var(--spacing) * 5);
++ --in: left;
 + position: fixed;
 + inset: 0;
 + z-index: 58;
@@ -2467,6 +2570,15 @@ index 000000000..6bcb36f80
 + user-select: none;
 + -webkit-user-select: none;
 +}
++/* Black on Dark, as he chose for the prayer's own screen, and in the light looks, where this screen is dark as Now playing
++   is. The other dark looks keep their own ground, and the scenes fall into it. */
++html:not([data-reading-mode], [data-look]) .story.dark-island,
++html[data-reading-mode="parchment"] .story.dark-island {
++ --page: #000;
++}
++html[dir="rtl"] .story {
++ --in: right;
++}
 +.story-top,
 +.story-stage,
 +.story-foot {
@@ -2480,6 +2592,11 @@ index 000000000..6bcb36f80
 + height: 64px;
 + padding-top: 10px;
 +}
++/* The tracks still to come are seen on a bright sky as on the dark. */
++.story .ui-track > i:not([data-on]) {
++ background: var(--ink);
++ opacity: 0.38;
++}
 +.story-close {
 + position: absolute;
 + top: 17px;
@@ -2487,6 +2604,7 @@ index 000000000..6bcb36f80
 +}
 +/* Words longer than their room, in large letters: the icon's foot gives way first, and then the card is scrolled. */
 +.story-stage {
++ position: relative;
 + display: flex;
 + flex-direction: column;
 + align-items: flex-start;
@@ -2496,13 +2614,12 @@ index 000000000..6bcb36f80
 + overscroll-behavior: contain;
 + cursor: pointer;
 +}
-+/* Whole, four by five. On a low phone its foot gives way, never his face or his hands; where the phone's own letters are
-+   set larger it gives way further, as far as the end of his beard. */
++/* Whole, four by five. */
 +.story-icon {
 + flex: 0 1 auto;
 + width: var(--wide);
-+ height: min(var(--wide) * 1.25, var(--room));
-+ min-height: max(var(--wide) * 0.53, var(--wide) * 0.72 / var(--letters, 1));
++ height: var(--tall);
++ min-height: var(--least);
 + overflow: hidden;
 + border-radius: 22px;
 + transform-origin: 0 0;
@@ -2514,10 +2631,119 @@ index 000000000..6bcb36f80
 + object-fit: cover;
 + object-position: 50% 0;
 +}
++/* With no connection the icon the app carries stands there, whole and at its own size: its foot just over the words. */
++.story-icon[data-carried] {
++ display: flex;
++ align-items: flex-end;
++ border-radius: 0;
++}
++.story-icon[data-carried] picture {
++ display: contents;
++}
++.story-icon[data-carried] img {
++ width: auto;
++ max-width: 100%;
++ height: auto;
++ max-height: 100%;
++ border-radius: 14px;
++}
++/* The scenes: one over another behind the cards, and one is seen. What lies over them is still: dark at the top, where the
++   tracks and the phone's clock stand, and dark again where the words begin. */
++.story-scenes {
++ position: absolute;
++ inset: 0 0 auto;
++ width: min(100%, 660px);
++ height: var(--words-at);
++ margin-inline: auto;
++ overflow: hidden;
++}
++/* It ends a pixel before the dark over it does, or a line of it shows at that edge. */
++.story-scenes picture {
++ position: absolute;
++ inset: 0 0 1px;
++ overflow: hidden;
++ opacity: 0;
++}
++.story-scenes picture[data-on] {
++ opacity: 1;
++}
++.story-scenes img {
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++ object-position: 50% var(--focus);
++ transform-origin: 50% 40%;
++}
++.story-scenes::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ /* Each fade is drawn twice: plainly, for an iPhone that mixes no colors (iOS 15), and with its full curve under it. */
++ --top: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent calc(var(--inset-top) + 136px));
++ --foot: linear-gradient(to top, var(--page) 4%, transparent 42%);
++ --sides: linear-gradient(to right, var(--page), rgba(0, 0, 0, 0.46) 9%, transparent 24%, transparent 76%, rgba(0, 0, 0, 0.46) 91%, var(--page));
++ --words: linear-gradient(to var(--in), var(--page) 4%, transparent 42%);
++ --low: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 22%);
++ background: var(--top), var(--foot);
++}
++@supports (color: color-mix(in srgb, red, blue)) {
++ .story-scenes::after {
++  --top: linear-gradient(
++   to bottom,
++   color-mix(in srgb, var(--page) 82%, transparent),
++   color-mix(in srgb, var(--page) 62%, transparent) calc(var(--inset-top) + 18px),
++   color-mix(in srgb, var(--page) 40%, transparent) calc(var(--inset-top) + 56px),
++   color-mix(in srgb, var(--page) 14%, transparent) calc(var(--inset-top) + 96px),
++   transparent calc(var(--inset-top) + 136px)
++  );
++  --foot: linear-gradient(
++   to top,
++   var(--page),
++   color-mix(in srgb, var(--page) 92%, transparent) 6%,
++   color-mix(in srgb, var(--page) 66%, transparent) 16%,
++   color-mix(in srgb, var(--page) 30%, transparent) 27%,
++   color-mix(in srgb, var(--page) 8%, transparent) 36%,
++   transparent 43%
++  );
++  --sides: linear-gradient(
++   to right,
++   var(--page),
++   color-mix(in srgb, var(--page) 46%, transparent) 9%,
++   transparent 24%,
++   transparent 76%,
++   color-mix(in srgb, var(--page) 46%, transparent) 91%,
++   var(--page)
++  );
++  --words: linear-gradient(
++   to var(--in),
++   var(--page),
++   color-mix(in srgb, var(--page) 88%, transparent) 6%,
++   color-mix(in srgb, var(--page) 52%, transparent) 18%,
++   color-mix(in srgb, var(--page) 16%, transparent) 32%,
++   transparent 44%
++  );
++  --low: linear-gradient(to top, color-mix(in srgb, var(--page) 64%, transparent), transparent 22%);
++ }
++}
++.story[data-scene] .story-icon {
++ opacity: 0;
++}
 +.story-words {
++ position: relative;
 + flex: none;
++ isolation: isolate;
 + width: 100%;
 + margin-top: calc(var(--spacing) * 5);
++}
++/* In large letters the words begin higher, over the scene, and bring the dark with them. */
++.story[data-scene] .story-words::before {
++ content: "";
++ position: absolute;
++ z-index: -1;
++ --above: min(220px, 26svh);
++ inset: calc(-1 * var(--above)) calc(-1 * var(--side)) calc(-3 * var(--spacing));
++ background: linear-gradient(to bottom, transparent, var(--page) var(--above));
++ opacity: clamp(0, calc((var(--letters, 1) - 1) * 10), 1);
 +}
 +.story-words > * + * {
 + margin-top: 4px;
@@ -2556,13 +2782,9 @@ index 000000000..6bcb36f80
 +.story[data-card="alone"] .story-icon {
 + display: none;
 +}
-+.story[data-card="alone"] .story-stage {
-+ justify-content: safe center;
-+}
 +.story[data-card="alone"] .story-words {
 + max-width: 640px;
-+ margin-top: 0;
-+ margin-inline: auto;
++ margin: auto;
 +}
 +.story[data-card="alone"] .story-text {
 + font-size: 34px;
@@ -2572,6 +2794,9 @@ index 000000000..6bcb36f80
 + margin-top: calc(var(--spacing) * 5);
 +}
 +/* The end: what is left with the reader, and the one way on. */
++.story[data-card="end"] {
++ --least: var(--face);
++}
 +.story[data-card="end"] .story-title {
 + font-size: 22px;
 + letter-spacing: -0.015em;
@@ -2587,6 +2812,18 @@ index 000000000..6bcb36f80
 + position: relative;
 + display: grid;
 + padding-bottom: calc(var(--spacing) * 2);
++}
++/* The line's room is kept with and without it, so nothing moves when a scene arrives. */
++.story[data-card="told"] .story-foot {
++ min-height: 30px;
++ align-items: end;
++}
++/* Where and when the photograph was taken. */
++.story-source {
++ color: var(--quiet);
++ font-size: 13px;
++ line-height: 1.4;
++ text-wrap: balance;
 +}
 +.story[data-card="cover"] .story-foot {
 + padding-bottom: calc(var(--spacing) * 4);
@@ -2631,6 +2868,9 @@ index 000000000..6bcb36f80
 +.story-step:focus-visible {
 + opacity: 1;
 +}
++.story-foot:has(.story-step:focus-visible) .story-source {
++ visibility: hidden;
++}
 +/* A narrow or a low phone: the three largest sizes come down one step. */
 +@media (max-width: 404.98px), (max-height: 699.98px) {
 + .story-text {
@@ -2643,8 +2883,35 @@ index 000000000..6bcb36f80
 +  font-size: 22px;
 + }
 +}
-+/* A screen wider than it is tall: his icon at the start, and his words and the way on beside it. */
++/* A screen wider than the scene: its sides fall into the dark too. */
++@media (min-width: 660.02px) and (max-aspect-ratio: 9999/10000) {
++ .story-scenes::after {
++  background: var(--top), var(--foot), var(--sides);
++ }
++}
++/* A screen wider than it is tall: his icon at the start, and his words and the way on beside it. A scene fills the start
++   side from top to bottom, and falls into the dark where the words begin. */
 +@media (min-aspect-ratio: 1/1) {
++ .story {
++  --scene-beside: min(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 106px) * 0.8, (min(100vw, 1040px) - 2 * var(--side)) * 0.42);
++  --beside: var(--scene-beside);
++ }
++ .story .story-scenes {
++  inset-inline: 0 auto;
++  width: calc((100vw - min(100vw, 1040px)) / 2 + var(--side) + var(--scene-beside) + var(--spacing) * 7);
++  height: 100%;
++  margin: 0;
++ }
++ .story .story-scenes picture {
++  inset-block: 0;
++  inset-inline: 0 1px;
++ }
++ .story-scenes::after {
++  background: var(--top), var(--words), var(--low);
++ }
++ .story[data-scene] .story-words::before {
++  content: none;
++ }
 + .story :is(.story-top, .story-stage, .story-foot) {
 +  max-width: 1040px;
 +  padding-inline: max(var(--side), env(safe-area-inset-left, 0px));
@@ -2665,20 +2932,40 @@ index 000000000..6bcb36f80
 + .story .story-words.story-words {
 +  flex: 1;
 +  align-self: center;
-+  margin-top: 0;
++  margin-block: 0;
 + }
-+ /* The way on begins where the words do. */
++ /* Under the words stands all that is said at the foot; the picture's side is the picture's alone. */
++ .story .story-foot > :not(.story-step) {
++  margin-inline-start: calc(var(--beside) + var(--spacing) * 9);
++ }
++ .story[data-card="cover"] .story-foot {
++  padding-bottom: calc(var(--spacing) * 2);
++ }
 + .story .story-foot > :is(.ui-full, .story-after) {
-+  --beside: calc(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 190px) * 0.8);
 +  max-width: 440px;
-+  margin-inline-start: calc(min(var(--beside), 42%) + var(--spacing) * 9);
++ }
++ /* The last card's foot is taller, so his icon is smaller, and the words begin beside it. */
++ .story[data-card="end"] {
++  --beside: min(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 190px) * 0.8, (min(100vw, 1040px) - 2 * var(--side)) * 0.42);
 + }
 +}
 +:where([data-motion="full"]) .story {
 + animation: story-opens 260ms var(--ease-house) both;
 +}
-+:where([data-motion="full"]) .story-words {
++:where([data-motion="full"]) .story-words > * {
 + animation: story-words 260ms var(--ease-house) both;
++}
++/* One dissolve from picture to picture. A scene comes nearer, slowly and at one speed, as long as it is looked at; it goes
++   back to its place when it is gone, so nothing runs unseen and nothing jumps. */
++:where([data-motion="full"]) :is(.story-icon, .story-scenes picture) {
++ transition: opacity 360ms var(--ease-house);
++}
++:where([data-motion="full"]) .story-scenes img {
++ transition: transform 0s 400ms;
++}
++:where([data-motion="full"]) .story-scenes picture[data-on] img {
++ transform: scale(1.07);
++ transition: transform 18s linear;
 +}
 +@keyframes story-opens {
 + from { opacity: 0; }
@@ -2817,6 +3104,37 @@ index aeaedb8ba..0411bdc63 100644
            >
              {children}
            </div>
+diff --git a/docs/licensing/STORY_SCENES.md b/docs/licensing/STORY_SCENES.md
+new file mode 100644
+index 000000000..dbea9dc66
+--- /dev/null
++++ b/docs/licensing/STORY_SCENES.md
+@@ -0,0 +1,25 @@
++# The scenes behind the saints' stories
++
++The pictures on the cards of a saint's story on Today (N33): old photographs of the kind of place a card tells of. **A scene ships only if its source and its rights are written here.** The same records are in `lib/today/stories/scenes.ts`, and `lib/today/__tests__/scenes.test.ts` holds the two together.
++
++**Free, all of them.** Five are from the Library of Congress' G. Eric and Edith Matson Collection, whose records say "No known restrictions on publication", read on January 1, 2027. One is cut from a picture History has shown since 1.7. None is on the heritage list (`lib/marketing/heritagePictures.ts`), so a card of a story may be sent.
++
++**What was done to them.** Cut upright, three by four; toned warm and dark; the edges fall into the dark. In the church one bright window behind the lamp is held back, as a printer does. On the dunes specks of dust on the plate are spotted out. Nothing else was taken out, and nothing was drawn or moved. The tool, and how a scene is added: `docs/plans/update-notes/system/today/scenes/`.
++
++**What a card says of them.** The place and the year, as the record has them, because the place is not the saint's own. Each was opened and looked at whole before it was cut, and again on a phone.
++
++| Word | What it is, in its record's words | Made | Number | Record |
++|---|---|---|---|---|
++| `nile` | "Egyptian views; The pyramids of Gizeh. Modern village of Memphis". American Colony Photo Department, Jerusalem | approximately 1900 to 1920 | LC-DIG-matpc-01514, its right half | https://www.loc.gov/pictures/item/2019692996/ |
++| `church` | "Bethlehem. Church of the Nativity. (Interior. The nave)". American Colony Photo Department or its successor, the Matson Photo Service | between 1898 and 1946 | LC-DIG-matpc-05910 | https://www.loc.gov/pictures/item/2019697137/ |
++| `tomb` | "Valleys of Jehoshaphat and Hinnom. A rock-hewn tomb at Akeldama. Int[erior] & loculi". American Colony Photo Department, Jerusalem | approximately 1920 to 1933 | LC-DIG-matpc-02527, its right half | https://www.loc.gov/pictures/item/2019696216/ |
++| `cave` | "Sinai. Convent of St. Katherine [i.e., Monastery of Saint Catherine] from distant cave entrance". American Colony Photo Department or the Matson Photo Service | between 1898 and 1946 | LC-DIG-matpc-05413 | https://www.loc.gov/pictures/item/2019697090/ |
++| `desert` | "Agriculture in Egypt. Road blockaded with sand dunes ...". American Colony Photo Department, Jerusalem | about 1934 | LC-DIG-matpc-16341 | https://www.loc.gov/pictures/item/2019707119/ |
++| `constantine` | The southwestern entrance mosaic, Hagia Sophia, Constantinople, about 1000: St. Constantine with his city. Photograph by Myrabella, 2013, public domain, as `HISTORY_MEDIA.md` has it. Christ and the Mother of God, in its middle, are left out whole, so that neither is cut; the corner over the city, where a fragment of her name stood, falls into the dark | about 1000 | `public/history/media/foundation-of-constantinople.v1.jpg` | https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg |
++
++**Looked at and left out,** so that nobody looks again:
++
++- The Nile's overflow near the pyramids, evening (matpc 00274, 11692): a man stands unseen in the dark of the bank, and only his reflection shows, head down.
++- The open book in Sinai's library (07260): its picture and headpiece look like St. Gregory the Theologian's homilies, and no record says what it is, so it cannot stand for the Gospel.
++- Dunes near Bir Hassana (17870): car tracks. Dunes near Suez (16340): a man in a sun hat.
++- St. Catherine's church, Sinai (07259): very fine, but the sun bursts in over the altar like a burst of rays. Kept in mind for a story of Sinai.
 diff --git a/lib/history/events.ts b/lib/history/events.ts
 index 733827391..175892a71 100644
 --- a/lib/history/events.ts
@@ -2847,6 +3165,27 @@ index 733827391..175892a71 100644
        alt: "Mosaic of Christ enthroned with a Gospel book, the emperor Constantine IX Monomachos offering a purse at his right and the Empress Zoe holding a scroll at his left, their names in Greek on the gold.",
        work: "Christ between Constantine IX Monomachos and the Empress Zoe, Hagia Sophia, Constantinople",
        artist: "Byzantine mosaicists (photograph by Myrabella, CC0)",
+diff --git a/lib/readAloud/__tests__/covers.test.ts b/lib/readAloud/__tests__/covers.test.ts
+index 87d3fbc3e..1779e1888 100644
+--- a/lib/readAloud/__tests__/covers.test.ts
++++ b/lib/readAloud/__tests__/covers.test.ts
+@@ -210,11 +210,13 @@ describe("every cover picture", () => {
+     // own: saints/, the saints' hero pictures (lib/saints/__tests__/heroes.test.ts),
+     // and authors/, the reading room's cover icons, with from 1.9 councils/ and
+     // feelings/, a council's icon on its books and the How you feel doors'
+-    // (lib/reading/__tests__/coverArt.test.ts); and from 2.0 share/, the larger
+-    // copies a shared picture draws (lib/share/__tests__/largePictures.test.ts).
++    // (lib/reading/__tests__/coverArt.test.ts); from 2.0 share/, the larger
++    // copies a shared picture draws (lib/share/__tests__/largePictures.test.ts);
++    // and from 2.1 scenes/, the old photographs behind a saint's story
++    // (lib/today/__tests__/scenes.test.ts).
+     const dir = path.join(ROOT, "public", "covers");
+     const entries = fs.readdirSync(dir, { withFileTypes: true });
+-    expect(entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()).toEqual(["authors", "councils", "feelings", "saints", "share"]);
++    expect(entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()).toEqual(["authors", "councils", "feelings", "saints", "scenes", "share"]);
+     // Each picture also has its AVIF beside it (1.7.2, scripts/covers-avif.mjs), and nothing else is there.
+     const onDisk = entries.filter((e) => e.isFile()).map((e) => `/covers/${e.name}`);
+     const files = figures.map(([, f]) => f.file);
 diff --git a/lib/saints/engravings.ts b/lib/saints/engravings.ts
 new file mode 100644
 index 000000000..42d2817b1
@@ -2914,6 +3253,71 @@ index 000000000..5a35fce16
 +  const from = before === 1 ? 0 : before;
 +  return { from, to, left: to - days, flame: FLAME_STEPS.find((f) => f.at === to) ?? null };
 +}
+diff --git a/lib/today/__tests__/scenes.test.ts b/lib/today/__tests__/scenes.test.ts
+new file mode 100644
+index 000000000..9634dde92
+--- /dev/null
++++ b/lib/today/__tests__/scenes.test.ts
+@@ -0,0 +1,59 @@
++// The shelf of scenes behind the saints' stories (N33). What a reader would notice if this broke: a card whose picture never
++// comes, or a picture on a card that we may not show.
++
++import fs from "node:fs";
++
++import { describe, expect, it } from "vitest";
++
++import { HERITAGE_PICTURES } from "@/lib/marketing/heritagePictures";
++import { isStreamedMedia } from "@/lib/media/streamed";
++import { storyOf } from "@/lib/today/stories";
++import { SCENES, type Scene } from "@/lib/today/stories/scenes";
++
++const scenes = Object.entries(SCENES) as [string, Scene][];
++const stories = fs.readdirSync("lib/today/stories").filter((f) => f.endsWith(".json"));
++
++describe("the scenes behind a saint's story", () => {
++  it("are on the website with their lighter copy, streamed, and nothing else stands in their folder", () => {
++    for (const [word, s] of scenes) {
++      expect(s.file, word).toMatch(new RegExp(`^/covers/scenes/${word}\\.v\\d+\\.jpg$`));
++      expect(isStreamedMedia(s.file), word).toBe(true);
++      for (const f of [s.file, s.file.replace(/\.jpg$/, ".avif")]) expect(fs.existsSync(`public${f}`), f).toBe(true);
++    }
++    const named = scenes.flatMap(([, s]) => [s.file, s.file.replace(/\.jpg$/, ".avif")]).sort();
++    expect(fs.readdirSync("public/covers/scenes").map((f) => `/covers/scenes/${f}`).sort()).toEqual(named);
++  });
++
++  it("are free to show, each with the page that says so and a row in the record", () => {
++    const record = fs.readFileSync("docs/licensing/STORY_SCENES.md", "utf8");
++    for (const [word, s] of scenes) {
++      expect(["No known restrictions on publication", "Public domain"], word).toContain(s.rights);
++      expect(s.record, word).toMatch(/^https:\/\/(www\.loc\.gov\/pictures\/item\/\d+\/|commons\.wikimedia\.org\/wiki\/File:)/);
++      expect(record, word).toContain(s.record);
++      expect(JSON.stringify(HERITAGE_PICTURES), word).not.toContain(s.file);
++      expect(s.line.length, `${word}: its line is one line on a small phone`).toBeLessThan(52);
++    }
++  });
++
++  it("leave him an icon that the app itself carries, for a story opened with no connection", () => {
++    const icons = fs.readdirSync("public/saints/icons");
++    for (const f of stories) {
++      const icon = icons.find((i) => i.startsWith(f.replace(/json$/, "")));
++      expect(icon, f).toBeDefined();
++      expect(isStreamedMedia(`/saints/icons/${icon}`), f).toBe(false);
++    }
++  });
++
++  it("are asked for by words that the shelf has", () => {
++    for (const f of stories) {
++      const story = storyOf(f.replace(/\.json$/, ""));
++      expect(story, f).not.toBeNull();
++      const last = story!.cards.length - 1;
++      story!.cards.forEach((c, i) => {
++        if (c.scene) expect(Object.keys(SCENES), `${f}, card ${i + 1}`).toContain(c.scene);
++        // His icon stands whole on the first card and the last, and a quotation alone stands alone.
++        if (i === 0 || i === last || /^“[^”]*”$/.test(c.text)) expect(c.scene, `${f}, card ${i + 1}`).toBeUndefined();
++      });
++    }
++  });
++});
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 index e2bd7ce7b..29868e53f 100644
 --- a/lib/today/firstPaint.ts
@@ -2990,10 +3394,10 @@ index 91026c779..81a78c223 100644
    return SAYINGS;
 diff --git a/lib/today/stories/anthony-the-great.json b/lib/today/stories/anthony-the-great.json
 new file mode 100644
-index 000000000..b89979d67
+index 000000000..46ecc5d19
 --- /dev/null
 +++ b/lib/today/stories/anthony-the-great.json
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,43 @@
 +{
 +  "slug": "anthony-the-great",
 +  "minutes": 1,
@@ -3004,15 +3408,19 @@ index 000000000..b89979d67
 +      "text": "Hurt and alone, he asked the Lord: where were You? This is his story, and the answer he was given."
 +    },
 +    {
++      "scene": "nile",
 +      "text": "Egypt, about the year 270. Anthony is about twenty. His father and mother have died. He has a little sister, and three hundred acres of good land."
 +    },
 +    {
++      "scene": "church",
 +      "text": "He walks into church as the Gospel is read: “If thou wilt be perfect, go and sell that thou hast, and give to the poor.” He goes straight out and gives his land away. He leaves his sister in good hands, and keeps nothing."
 +    },
 +    {
++      "scene": "tomb",
 +      "text": "He goes to pray alone in a tomb, away from the village. One night demons beat him, and he is found as if dead. His family and neighbours sit round him in church. At midnight he wakes, and asks a friend to carry him back."
 +    },
 +    {
++      "scene": "cave",
 +      "text": "He cannot stand, so he prays lying down. Then the roof seems to open. A ray of light comes down to him, and the pain is gone. He asks: “Where wert thou?”"
 +    },
 +    {
@@ -3020,9 +3428,11 @@ index 000000000..b89979d67
 +      "gloss": "Succour: help in trouble"
 +    },
 +    {
++      "scene": "desert",
 +      "text": "He goes into the desert and prays alone for nearly twenty years. When friends break down his door, he comes out well, and at peace. Others come to live as he does, until the desert is full of monks."
 +    },
 +    {
++      "scene": "constantine",
 +      "text": "Even the emperor Constantine writes to him. Anthony tells the monks: “Do not be astonished if an emperor writes to us, for he is a man; but rather wonder that God wrote the Law for men and has spoken to us through His own Son.”"
 +    },
 +    {
@@ -3033,10 +3443,10 @@ index 000000000..b89979d67
 +}
 diff --git a/lib/today/stories/index.ts b/lib/today/stories/index.ts
 new file mode 100644
-index 000000000..0c9c228e8
+index 000000000..a33cd5547
 --- /dev/null
 +++ b/lib/today/stories/index.ts
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +"use client";
 +
 +// The saints' stories (N33): one to ten cards for a saint, about a minute, opened from his place on Today.
@@ -3047,8 +3457,10 @@ index 000000000..0c9c228e8
 +import type { ReaderType } from "@/lib/onboarding/readerType";
 +
 +import anthony from "./anthony-the-great.json";
++import type { SceneWord } from "./scenes";
 +
-+export type StoryCard = { title?: string; day?: string; text: string; gloss?: string };
++/** One card. `scene` is a word of the shelf (./scenes.ts): without one the card shows his icon, or stands alone where it is one quotation. */
++export type StoryCard = { scene?: SceneWord; title?: string; day?: string; text: string; gloss?: string };
 +export type SaintStory = { slug: string; minutes: number; cards: StoryCard[] };
 +/** What the last card opens: it alone changes with the reader (lib/onboarding/road.ts). `minutes` where it is known. */
 +export type StoryDoor = { label: string; href: string };
@@ -3101,6 +3513,100 @@ index 000000000..0c9c228e8
 +  }, [mark]);
 +  return [slug !== null && stored === mark, read];
 +}
+diff --git a/lib/today/stories/scenes.ts b/lib/today/stories/scenes.ts
+new file mode 100644
+index 000000000..daf98ad19
+--- /dev/null
++++ b/lib/today/stories/scenes.ts
+@@ -0,0 +1,88 @@
++// The shelf of scenes behind the saints' stories (N33): an old photograph of a place, under one word. Whoever writes a story
++// gives a card a scene by its word ("scene": "desert"), so a new saint costs his text, and a new photograph only where the
++// shelf has none. A scene shows the kind of place the card tells of and never claims to be that place: its line says where
++// and when it was taken, as its record says it.
++//
++// The pictures are the website's, in the covers' folder, and the apps carry none (lib/media/streamed.ts); with no signal a
++// card keeps the saint's icon. Each is public domain, so it needs no credit on the card; its whole record, and the pictures
++// that were left out, are in docs/licensing/STORY_SCENES.md. How one is cut and toned, and how one is added:
++// docs/plans/update-notes/system/today/scenes/.
++
++export type Scene = {
++  /** Three wide by four tall, its AVIF beside it. A picture that is replaced gets a new name. */
++  file: string;
++  /** What is seen, for a reader who cannot see it. */
++  alt: string;
++  /** The line at the card's foot: the place and the year. */
++  line: string;
++  /** Who made it and who keeps it. The picture carries it, as History's card does. */
++  credit: string;
++  /** What a low screen keeps in view, in percent from the top. */
++  focus: number;
++  /** The record its rights were read on, and what it says. */
++  record: string;
++  rights: string;
++};
++
++const COLONY = "American Colony Photo Department, Jerusalem; Library of Congress";
++const COLONY_OR_MATSON = "American Colony Photo Department or Matson Photo Service, Jerusalem; Library of Congress";
++const LOC = "No known restrictions on publication";
++
++export const SCENES = {
++  nile: {
++    file: "/covers/scenes/nile.v1.jpg",
++    alt: "A village among palms by still water, a woman and children on the bank.",
++    line: "Memphis, Egypt, 1900 to 1920",
++    credit: COLONY,
++    focus: 34,
++    record: "https://www.loc.gov/pictures/item/2019692996/",
++    rights: LOC,
++  },
++  church: {
++    file: "/covers/scenes/church.v1.jpg",
++    alt: "The nave of an old church, its columns leading to the icon screen and the altar.",
++    line: "Church of the Nativity, Bethlehem, 1898 to 1946",
++    credit: COLONY_OR_MATSON,
++    focus: 50,
++    record: "https://www.loc.gov/pictures/item/2019697137/",
++    rights: LOC,
++  },
++  tomb: {
++    file: "/covers/scenes/tomb.v1.jpg",
++    alt: "A dark chamber cut into the rock, two small doorways in its far wall.",
++    line: "A rock tomb outside Jerusalem, 1920 to 1933",
++    credit: COLONY,
++    focus: 48,
++    record: "https://www.loc.gov/pictures/item/2019696216/",
++    rights: LOC,
++  },
++  cave: {
++    file: "/covers/scenes/cave.v1.jpg",
++    alt: "From inside a dark cave, daylight on the mountains, and a monastery small in the valley.",
++    line: "From a cave on Mount Sinai, 1898 to 1946",
++    credit: COLONY_OR_MATSON,
++    focus: 40,
++    record: "https://www.loc.gov/pictures/item/2019697090/",
++    rights: LOC,
++  },
++  desert: {
++    file: "/covers/scenes/desert.v1.jpg",
++    alt: "Footprints going up a dune, and nobody in sight.",
++    line: "Dunes in Egypt, about 1934",
++    credit: COLONY,
++    focus: 46,
++    record: "https://www.loc.gov/pictures/item/2019707119/",
++    rights: LOC,
++  },
++  constantine: {
++    file: "/covers/scenes/constantine.v1.jpg",
++    alt: "St. Constantine in gold mosaic, holding his city in his hands.",
++    line: "Mosaic in Hagia Sophia, Constantinople, about 1000",
++    credit: "Byzantine mosaicists; photograph by Myrabella, 2013",
++    focus: 20,
++    record: "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg",
++    rights: "Public domain",
++  },
++} as const satisfies Record<string, Scene>;
++
++export type SceneWord = keyof typeof SCENES;
 diff --git a/lib/ui/useDraggableSheet.ts b/lib/ui/useDraggableSheet.ts
 index 08b441492..bd0488cc3 100644
 --- a/lib/ui/useDraggableSheet.ts

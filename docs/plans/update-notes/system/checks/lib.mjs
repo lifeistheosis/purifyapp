@@ -115,6 +115,9 @@ export async function asReader(ctx, now, o = {}) {
     const key = u.pathname.replace(/\/$/, "");
     if (own[key] !== undefined) return json(route, own[key]);
     if (q.method() !== "GET") return json(route, { ok: true });
+    // A scene of the saints' stories is in the drawing's tree, and not yet on the website.
+    const scene = key.startsWith("/covers/scenes/") && path.join(TREE, "public", path.normalize(key));
+    if (scene && fs.existsSync(scene)) return route.fulfill({ status: 200, headers: cors(q), contentType: key.endsWith(".avif") ? "image/avif" : "image/jpeg", body: fs.readFileSync(scene) });
     // A reader's own rows, or other readers' words, are never read from the live site.
     if (/^\/api\/(?!liturgical|today|feast|calendar|readings|saint|shop\/catalog|bible|search|daily|church)/.test(u.pathname)) return json(route, {}, 404);
     return mainWeb(route);
@@ -146,7 +149,12 @@ export async function asReader(ctx, now, o = {}) {
   return asked;
 }
 
-/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. */
+// The oldest iPhone that draws the app is one on iOS 15.4 to 15.8: a 6s, a 7, a first SE. Below it no style is read at all,
+// since Tailwind keeps them in @layer. What these phones do not know is made an unknown word in each sheet as it is served,
+// so a rule fails here as it fails there. Their pictures (no AVIF) are not imitated.
+const onIos15 = (css) => css.replaceAll("color-mix(", "no-mix(").replace(/(\d)(cqw|cqh|cqi|cqb|cqmin|cqmax|lh)\b/g, "$1none").replaceAll("@container", "@no-container").replace(/([;{]overflow(?:-[xy])?:)\s*clip/g, "$1no-clip").replaceAll("animation-timeline", "no-timeline").replace(/safe center/g, "no-safe");
+
+/** One page of the app. look: the registry's id ("dark", "parchment", "rose" ...). Signed in unless reader is null; with Plus unless plus is false. ios15: as such an iPhone reads the sheets. */
 export async function openApp(b, to, o = {}) {
   const { day = "2026-12-30", time = "09:20", w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = HIS.scale, lang = "en", wait = 2600, letters = null } = o; // 2600 ms: before that the opening picture can still lie over the page, as a grey veil
   const now = Date.parse(`${day}T${time}:00-05:00`);
@@ -155,6 +163,7 @@ export async function openApp(b, to, o = {}) {
   await serveLikeTheShell(ctx, OUT, {});
   const asked = await asReader(ctx, now, o);
   const page = await ctx.newPage();
+  if (o.ios15) await page.route((u) => u.origin === ORIGIN && u.pathname.endsWith(".css"), (r) => r.fulfill({ status: 200, contentType: "text/css", body: onIos15(fs.readFileSync(path.join(OUT, path.normalize(new URL(r.request().url()).pathname)), "utf8")) }));
   page.on("pageerror", (e) => said.push(`THROWN ${String(e.stack ?? e).slice(0, 300)}`));
   page.on("console", (m) => { if (m.type() === "error") said.push(m.text().slice(0, 200)); });
   await page.clock.setFixedTime(new Date(now));
