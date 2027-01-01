@@ -15,7 +15,12 @@
  * Nth occurrence in the English is the Nth Greek word with that number.
  */
 
+import { formNumber } from "./wordForms";
+
 export type Tagged = { w: string; s?: string | null };
+
+/** A word of the Greek, with its parse where the text has one. */
+export type GreekToken = Tagged & { p?: string };
 
 const norm = (w: string) => w.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 
@@ -57,6 +62,33 @@ export function greekFor(tags: readonly Tagged[], greek: readonly Tagged[], k: n
   return last;
 }
 
+/**
+ * The Greek word a tapped English word opens, or null: by the number of its
+ * form first (lib/bible/wordForms.ts), so "was" opens ἦν and the "said" of
+ * "answered and said, saying" opens εἶπεν and not λέγων; then by the
+ * dictionary's number, as greekFor has always found it. The New Testament
+ * only, whose Greek is parsed: the Old Testament's English was numbered from
+ * the Greek beside it (scripts/tag-septuagint-english.mjs), so there "my" and
+ * μου both carry the dictionary's number already.
+ */
+export function greekOf(tags: readonly Tagged[], greek: readonly GreekToken[], k: number): number | null {
+  if (!tags[k]?.s) return null;
+  if (!greek.some((g) => g.p)) return greekFor(tags, greek, k);
+  const forms = greek.map((g, i) => ({ w: g.w, s: formNumber({ w: g.w, s: g.s ?? undefined, p: g.p }, { s: greek[i + 1]?.s ?? undefined }) }));
+  return greekFor(tags, forms, k) ?? greekFor(tags, greek, k);
+}
+
+/** Which of the verse's words open their Greek, by their place: the ones the verse's card underlines. */
+export function wordsThatOpen(words: readonly string[], tags: readonly Tagged[] | undefined, greek: readonly GreekToken[] | undefined): ReadonlySet<number> {
+  const open = new Set<number>();
+  if (!tags?.length || !greek?.length) return open;
+  words.forEach((_, i) => {
+    const k = taggedIndex(words, tags, i);
+    if (k !== null && greekOf(tags, greek, k) !== null) open.add(i);
+  });
+  return open;
+}
+
 /** The word a reader is pointing at, by its number and which occurrence of it: the pair it lights. */
 export type WordHover = { s: string; occ: number } | null;
 
@@ -72,6 +104,9 @@ export function openWordHover(tokens: readonly Tagged[] | undefined, index: numb
   if (!s) return null;
   return { s, occ: greekOccurrences(tokens)[index] ?? 0 };
 }
+
+/** How a word wears it that its Greek is open, on the page and in the verse's card. */
+export const WORD_LIT = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
 
 /** Which occurrence of its number each Greek word is in its verse; -1 for a word with no number. */
 export function greekOccurrences(tokens: readonly Tagged[]): number[] {

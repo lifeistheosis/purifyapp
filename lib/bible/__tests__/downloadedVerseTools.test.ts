@@ -74,10 +74,10 @@ describe("the gestures, one for one with the app's verse", () => {
   });
 
   it("opens the window on a click, highlights on a double click or a double tap with Undo, opens it on a hold, and marks the words a press crosses", () => {
-    expect(verse).toMatch(/clickOpenRef\.current = window\.setTimeout\(\(\) => \{\s*clickOpenRef\.current = null;\s*setOpen\(true\);\s*\}, CLICK_OPEN_MS\);/);
+    expect(verse).toMatch(/clickOpenRef\.current = window\.setTimeout\(\(\) => \{\s*clickOpenRef\.current = null;\s*openWindow\(\);\s*\}, CLICK_OPEN_MS\);/);
     expect(verse).toMatch(/function onDoubleClick[\s\S]*?quickHighlight\(\);/);
     expect(verse).toMatch(/if \(isSecondTap\(lastTapRef\.current, here\)\) \{\s*lastTapRef\.current = null;\s*e\?\.preventDefault\(\);\s*quickHighlight\(\);/);
-    expect(verse).toMatch(/pressTimerRef\.current = window\.setTimeout\(\(\) => \{[\s\S]*?setOpen\(true\);[\s\S]*?\}, LONG_PRESS_MS\);/);
+    expect(verse).toMatch(/pressTimerRef\.current = window\.setTimeout\(\(\) => \{[\s\S]*?openWindow\(\);[\s\S]*?\}, LONG_PRESS_MS\);/);
     expect(verse).toMatch(/if \(Math\.hypot\(m\.clientX - from\.x, m\.clientY - from\.y\) > MOUSE_DRAG_PX \|\| \(there !== null && there !== idx\)\) \{\s*dragged = true;\s*startDrag\(idx\);/);
     expect(verse).toContain('label: t(removing ? "bible.highlightRemoved" : "bible.highlightAdded"),');
     expect(read("components/bible/DownloadedChapter.tsx")).toContain("<UndoBar entry={quick.entry} onUndo={quick.undo} />");

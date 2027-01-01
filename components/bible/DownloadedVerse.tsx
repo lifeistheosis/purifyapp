@@ -11,7 +11,8 @@ import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { readWordMarks, toggleWordRange, useWordMarks, wordMarksKey } from "@/lib/bible/downloads/wordMarks";
 import { colorById, HIGHLIGHT_COLORS, highlightLabelNow, lastHighlightColor, rememberHighlightColor } from "@/lib/bible/highlightColors";
 import { highlightVars } from "@/lib/bible/highlightPalette";
-import { isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
+import { answersPress, isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
+import { loadWebGreekVerse, webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
 import { useBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/cn";
 import { textDir, type TextDirection } from "@/lib/i18n/textDir";
@@ -24,11 +25,15 @@ import { softTick } from "@/lib/ui/softTick";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 import { VerseContextMenu, type ContextMenuGroup } from "./VerseContextMenu";
 import { VerseFocus, type StudyRow } from "./VerseFocus";
+import { WordPopover } from "./WordPopover";
 
 /** As the app's verse waits (components/bible/VerseRow.tsx): a click opens the window after this long, unless a second click makes it a double click. */
 const CLICK_OPEN_MS = 300;
 /** As the app's verse: how far a press may move and still be a click; past it, it marks the words it crosses. */
 const MOUSE_DRAG_PX = 4;
+
+/** The way from a verse's card to its Greek: which of its words open any, and to open one. */
+export type WordGreek = { opens: () => ReadonlySet<number>; open: (word: number) => boolean };
 
 /** How the verse wears its marks: the whole verse's colour, and the words marked with theirs. */
 export type VerseLook = { verseColor: string | null; words: ReadonlySet<number>; wordColor: string | null };
@@ -88,6 +93,7 @@ export function DownloadedVerse({
   children,
   greek = false,
   map,
+  onWordStudy,
   fathers = null,
   onQuickHighlight,
 }: {
@@ -101,11 +107,16 @@ export function DownloadedVerse({
   verse: number | "";
   words: string;
   /** The verse as the page draws it, given how it wears its marks, the way its Greek is opened, and its Fathers' mark. */
-  children: (look: VerseLook, greekOpenerRef: MutableRefObject<((word: number) => boolean) | null>, fathersMark: FathersMark | null) => ReactNode;
+  children: (look: VerseLook, greekOpenerRef: MutableRefObject<WordGreek | null>, fathersMark: FathersMark | null) => ReactNode;
   /** The Greek stands beside it (the World English Bible): a word of the window's card opens its Greek. */
   greek?: boolean;
   /** The map of this Bible's verse numbers to the app's, which comes with the words (lib/bible/downloads/useShownBible.ts). */
   map: CompareMap | null;
+  /**
+   * The chapter has its Greek, drawn beside it or not (the World English Bible): with Interlinear off the
+   * card reads its verse's as it rises (2.1, N60), and this opens every place a word stands.
+   */
+  onWordStudy?: (s: string, lemma?: string) => void;
   /** The Fathers on the page's chapter, where this Bible carries them (the World English Bible). */
   fathers?: FathersOnPage | null;
   /** A double click's highlight, offered back for a moment (the chapter's Undo bar). */
@@ -134,7 +145,26 @@ export function DownloadedVerse({
   const [dragColor, setDragColor] = useState<string | null>(null);
   const dragStartRef = useRef<number | null>(null);
   const wordsRef = useRef<HTMLDivElement | null>(null);
-  const greekOpenerRef = useRef<((word: number) => boolean) | null>(null);
+  const greekOpenerRef = useRef<WordGreek | null>(null);
+  // The words of the card that open their Greek: those wear the dotted line (2.1, N60).
+  const [opens, setOpens] = useState<ReadonlySet<number> | null>(null);
+  const [cardGreek, setCardGreek] = useState<Awaited<ReturnType<typeof loadWebGreekVerse>>>(null);
+  const [word, setWord] = useState<{ at: number; index: number; rect: DOMRect; english: string } | null>(null);
+  function openWindow() {
+    setOpen(true);
+    if (greek) return setOpens(greekOpenerRef.current?.opens() ?? null);
+    if (cardGreek || !onWordStudy || typeof verse !== "number") return;
+    void loadWebGreekVerse(book, chapter, verse).then((read) => {
+      setCardGreek(read);
+      setOpens(webWordsThatOpen(webWordsGreek(words, read?.greek)));
+    });
+  }
+  // A word of the card tapped with no Greek drawn beside the verse: its sheet rises over the card, as the app's own verse's does.
+  function openCardWord(idx: number, el: HTMLElement) {
+    const at = webWordsGreek(words, cardGreek?.greek)[idx];
+    if (at) setWord({ at: idx, index: at.greek, rect: el.getBoundingClientRect(), english: (el.textContent ?? "").replace(/[^\p{L}\p{N}'’-]/gu, "") });
+  }
+  const token = word ? cardGreek?.greek.tokens?.[word.index] : undefined;
   const clickOpenRef = useRef<number | null>(null);
   const pressTimerRef = useRef<number | null>(null);
   const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -271,7 +301,7 @@ export function DownloadedVerse({
       if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
       clickOpenRef.current = window.setTimeout(() => {
         clickOpenRef.current = null;
-        setOpen(true);
+        openWindow();
       }, CLICK_OPEN_MS);
     };
     window.addEventListener("mousemove", onMove);
@@ -313,7 +343,7 @@ export function DownloadedVerse({
     pressTimerRef.current = window.setTimeout(() => {
       pressTimerRef.current = null;
       heldRef.current = true;
-      setOpen(true);
+      openWindow();
       try {
         navigator.vibrate?.(15);
       } catch {
@@ -439,12 +469,14 @@ export function DownloadedVerse({
 
   return (
     <>
-      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the verse's words: its window opens by keyboard from the chapter's own tools */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- the verse's words: its window opens by keyboard from the chapter's own tools */}
       <div
         ref={wordsRef}
         data-downloaded-verse=""
         data-own-press=""
-        style={{ touchAction: "pan-y" }}
+        // As VerseRow's: with a click of its own, a finger on a word stays the word's (2.1).
+        onClick={answersPress}
+        style={{ touchAction: "pan-y", WebkitTapHighlightColor: "transparent" }}
         className="cursor-pointer select-none"
         onMouseDown={onMouseDown}
         onDoubleClick={onDoubleClick}
@@ -471,13 +503,36 @@ export function DownloadedVerse({
           onWord={
             greek
               ? (idx) => {
+                  // A word with no Greek leaves the card as it is: it used to shut it and open nothing.
+                  if (!opens?.has(idx)) return;
                   setOpen(false);
-                  greekOpenerRef.current?.(idx);
+                  greekOpenerRef.current?.open(idx);
+                }
+              : opens?.size
+                ? openCardWord
+                : undefined
+          }
+          opens={opens}
+          lit={word?.at ?? null}
+          study={study}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+      {word && token ? (
+        <WordPopover
+          token={token}
+          entry={token.s ? (cardGreek?.strongs[token.s] ?? null) : null}
+          anchorRect={word.rect}
+          english={word.english}
+          onClose={() => setWord(null)}
+          onWordStudy={
+            token.s && onWordStudy
+              ? () => {
+                  setWord(null);
+                  onWordStudy(token.s!, cardGreek?.strongs[token.s!]?.l);
                 }
               : undefined
           }
-          study={study}
-          onClose={() => setOpen(false)}
         />
       ) : null}
       {ctxAnchor ? <VerseContextMenu x={ctxAnchor.x} y={ctxAnchor.y} onClose={() => setCtxAnchor(null)} groups={menuGroups()} /> : null}

@@ -20,9 +20,10 @@ import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
 import { highlightVars } from "@/lib/bible/highlightPalette";
-import { englishOccurrences, greekFor, openWordHover, type WordHover } from "@/lib/bible/wordAlign";
+import { webWordsGreek, webWordsThatOpen } from "@/lib/bible/webGreekWords";
+import { englishOccurrences, greekFor, openWordHover, WORD_LIT, type WordHover } from "@/lib/bible/wordAlign";
 
-import { MarkedWords, VerseLabel, type FathersMark, type VerseLook } from "./DownloadedVerse";
+import { MarkedWords, VerseLabel, type FathersMark, type VerseLook, type WordGreek } from "./DownloadedVerse";
 import { GreekLine } from "./GreekLine";
 import { WordPopover } from "./WordPopover";
 
@@ -130,8 +131,6 @@ function webGreekReady(slug: string, wantedChapters: readonly number[]): { page:
   return { page: webGreekPage(file, wanted, new Map(appChapters.map((c, i) => [c, lines[i]] as const)), strongs) };
 }
 
-const MATCHED = { backgroundColor: "rgba(183,176,163,0.45)", color: "var(--color-paper)" } as const;
-
 /** One WEB verse: its words, and the Greek beside them where it has any. */
 export function WebVerse({
   label,
@@ -154,7 +153,7 @@ export function WebVerse({
   /** A tap on a linked word opens its Greek. Off where the verse's tools take the tap (2.0): the window's card opens it instead. */
   wordsOpenGreek?: boolean;
   /** Filled with the way to open the Greek of the verse's nth word, for the window's card (2.0). */
-  greekOpenerRef?: MutableRefObject<((word: number) => boolean) | null>;
+  greekOpenerRef?: MutableRefObject<WordGreek | null>;
   /** The Fathers' mark on the verse's number, where they comment on the app's verse it stands for (2.0). */
   mark?: FathersMark | null;
 }) {
@@ -172,20 +171,21 @@ export function WebVerse({
   const linked = openWordHover(tokens, open?.index) ?? hover;
   const matched = (k: number) => !!linked && !!tags?.[k]?.s && tags[k].s === linked.s && occurrences[k] === linked.occ;
 
-  // The window's card opens a word's Greek here, at the word on the page (2.0): the
-  // card's nth word is the verse's nth part that has a word (a quote before the
-  // first word is a part of its own). Kept current on every draw.
+  // The window's card opens a word's Greek here, at the word on the page (2.0), by the
+  // card's own count of the words (lib/bible/webGreekWords.ts). Kept current on every draw.
   const wordsRef = useRef<HTMLParagraphElement | null>(null);
   useEffect(() => {
     if (!greekOpenerRef) return;
-    greekOpenerRef.current = (word: number) => {
-      const k = parts.map((p, i) => (p.word ? i : -1)).filter((i) => i >= 0)[word];
-      if (k === undefined || !tags || !tokens || !tags[k]?.s) return false;
-      const el = wordsRef.current?.querySelector<HTMLElement>(`[data-web-word="${k}"]`);
-      const g = el ? greekFor(tags, tokens, k) : null;
-      if (!el || g === null) return false;
-      setOpen({ index: g, rect: el.getBoundingClientRect(), english: parts[k].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
-      return true;
+    const list = () => webWordsGreek(words, hasGreek ? greek : undefined);
+    greekOpenerRef.current = {
+      opens: () => webWordsThatOpen(list()),
+      open: (word) => {
+        const w = list()[word];
+        const el = w ? wordsRef.current?.querySelector<HTMLElement>(`[data-web-word="${w.part}"]`) : null;
+        if (!w || !el) return false;
+        setOpen({ index: w.greek, rect: el.getBoundingClientRect(), english: parts[w.part].word.replace(/[^\p{L}\p{N}'’-]/gu, "") });
+        return true;
+      },
     };
     return () => {
       greekOpenerRef.current = null;
@@ -260,7 +260,7 @@ export function WebVerse({
                       data-word-idx={wordAt[k]}
                       {...markAttrs}
                       className="cursor-pointer rounded-[3px] transition-colors duration-100"
-                      style={lit ? MATCHED : mark ? tint : undefined}
+                      style={lit ? WORD_LIT : mark ? tint : undefined}
                       onMouseEnter={() => setHover({ s: tags[k].s!, occ: occurrences[k] })}
                       onMouseLeave={() => setHover(null)}
                     >
@@ -274,7 +274,7 @@ export function WebVerse({
                   {p.after ? (
                     <span
                       {...(markBridge && look?.wordColor ? { "data-hl-color": look.wordColor } : {})}
-                      style={bridge ? { backgroundColor: MATCHED.backgroundColor } : markBridge ? tint : undefined}
+                      style={bridge ? { backgroundColor: WORD_LIT.backgroundColor } : markBridge ? tint : undefined}
                     >
                       {p.after}
                     </span>

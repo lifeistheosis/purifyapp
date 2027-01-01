@@ -74,3 +74,10 @@ export function isTouchContextMenu(pointerType: string | undefined, msSinceTouch
   if (pointerType === "mouse") return false;
   return msSinceTouch < TOUCH_ECHO_MS;
 }
+
+/**
+ * A verse's words have a click of their own, and it does nothing (2.1). Chrome hands a finger on a thing with no
+ * click to the nearest button within its reach, which on a verse's words is a verse's number beside or under
+ * them: the wrong verse opened, one touch in ten (docs/plans/update-notes/reader/README.md).
+ */
+export const answersPress = () => {};

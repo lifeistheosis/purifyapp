@@ -17,6 +17,7 @@ import { Share } from "@/components/ui/icons/Share";
 import { Star } from "@/components/ui/icons/Star";
 import { Sheet } from "@/components/ui/Sheet";
 import { highlightVars } from "@/lib/bible/highlightPalette";
+import { WORD_LIT } from "@/lib/bible/wordAlign";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { shareText } from "@/lib/share/shareImage";
 import { textDir } from "@/lib/i18n/textDir";
@@ -79,6 +80,8 @@ export function VerseFocus({
   onCopy,
   onNote,
   onWord,
+  opens,
+  lit = null,
   study,
   onClose,
 }: {
@@ -100,6 +103,10 @@ export function VerseFocus({
   onNote?: () => void;
   /** A word of the card tapped, by its place in the verse: its Greek (where the chapter has it). */
   onWord?: (idx: number, el: HTMLElement) => void;
+  /** The words that open their Greek (2.1): those wear the dotted line, and no others. Null until it is known. */
+  opens?: ReadonlySet<number> | null;
+  /** The word whose Greek is open: it stays lit while it is read, as on the page (build 102 note 8). */
+  lit?: number | null;
   study: StudyRow[];
   onClose: () => void;
 }) {
@@ -228,7 +235,7 @@ export function VerseFocus({
               </p>
               {/* A word tapped opens its Greek, as the page's words do (the owner's
                   "tap the English word", 1.9); Study's Greek is the way there by
-                  keyboard. The words wear the page's dotted line where they can. */}
+                  keyboard. A word that opens one wears the dotted line, and no other does. */}
               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
               <p
                 lang={textLang}
@@ -255,7 +262,15 @@ export function VerseFocus({
                     .map((w, i) => (
                       <Fragment key={i}>
                         {i ? " " : null}
-                        <span data-word-idx={i}>{w}</span>
+                        <span
+                          data-word-idx={i}
+                          data-word-opens={onWord && opens?.has(i) ? "" : undefined}
+                          data-word-lit={i === lit ? "" : undefined}
+                          className={i === lit ? "-mx-[2px] rounded-[4px] px-[2px]" : undefined}
+                          style={i === lit ? WORD_LIT : undefined}
+                        >
+                          {w}
+                        </span>
                       </Fragment>
                     ))}
                 </span>

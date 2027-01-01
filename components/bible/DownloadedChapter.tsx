@@ -88,7 +88,8 @@ export function DownloadedChapter({
   // The Greek beside the World English Bible (2.0, components/bible/WebVerse.tsx):
   // the chapters on the page that have it, read once Interlinear is on.
   const interlinear = useInterlinearDrawn();
-  const withGreek = bible.id === "en-web" && interlinear ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
+  const haveGreek = bible.id === "en-web" ? (page?.sections ?? []).map((s) => s.chapter).filter((c) => webGreekChapter(book, c)) : [];
+  const withGreek = interlinear ? haveGreek : [];
   const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
   const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
   // A double click's highlight, offered back for a moment, as the app's Bible offers it (components/bible/ChapterReader.tsx).
@@ -189,6 +190,7 @@ export function DownloadedChapter({
                     words={words}
                     greek={!!greekHere}
                     map={text.map}
+                    onWordStudy={haveGreek.includes(section.chapter) ? openStudy : undefined}
                     fathers={fathers}
                     onQuickHighlight={quick.offer}
                   >
@@ -216,7 +218,7 @@ export function DownloadedChapter({
           </Fragment>
         ))}
       </div>
-      {withGreek.length ? studySheet : null}
+      {haveGreek.length ? studySheet : null}
       {fathersHere ? <CommentarySheetHost opener={sheet} book={book} bookName={bookName} chapter={chapter} commentary={notes} /> : null}
       <UndoBar entry={quick.entry} onUndo={quick.undo} />
     </article>

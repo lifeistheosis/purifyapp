@@ -8,7 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { loadInterlinear, loadStrongs, loadStrongsHebrew } from "@/lib/bible/chapterData";
-import { englishOccurrences, greekFor, openWordHover, taggedIndex } from "@/lib/bible/wordAlign";
+import { englishOccurrences, greekOf, openWordHover, taggedIndex, wordsThatOpen } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import type { UndoEntry } from "@/lib/ui/useUndo";
 import {
@@ -43,6 +43,7 @@ import { cn } from "@/lib/cn";
 import { plusFeaturesNow, usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { keepText, verseKey } from "@/lib/remember/schedule";
 import {
+ answersPress,
  LONG_PRESS_MS,
  SCROLL_SLOP_PX,
  TOUCH_ECHO_MS,
@@ -291,7 +292,7 @@ export function VerseRow({
  strongs: Record<string, StrongsEntry>;
  } | null>(null);
  /** The English word the card was opened from, for its line over the Greek. */
- const [askedWord, setAskedWord] = useState<string | null>(null);
+ const [askedWord, setAskedWord] = useState<{ at: number; says: string } | null>(null);
  const greekTokens = originalTokens ?? lazyGreek?.tokens;
  const strongsMap = strongs ?? lazyGreek?.strongs;
  function openPopover(idx: number, el: HTMLElement) {
@@ -328,9 +329,9 @@ export function VerseRow({
  setLazyGreek({ tokens, strongs: all ?? {} });
  }
  const k = taggedIndex(words, tags, idx);
- const g = k === null ? null : greekFor(tags, tokens, k);
+ const g = k === null ? null : greekOf(tags, tokens, k);
  if (g === null) return;
- setAskedWord(words[idx].replace(/[^\p{L}\p{N}'’-]/gu, ""));
+ setAskedWord({ at: idx, says: words[idx].replace(/[^\p{L}\p{N}'’-]/gu, "") });
  openPopover(g, el);
  }
 
@@ -434,6 +435,19 @@ export function VerseRow({
  // does). The v3.7 invariant survives for a single tap, which writes
  // nothing; a double tap is the one tap that does (1.8, quickHighlight).
  const [showTools, setShowTools] = useState(false);
+ // The words of the verse's card that open their Greek, read as the card rises:
+ // those wear the dotted line, and a word that opens nothing does not (2.1, N60).
+ const [opens, setOpens] = useState<ReadonlySet<number> | null>(null);
+ useEffect(() => {
+ if (!showTools || !greekAvailable) return;
+ let here = true;
+ void loadInterlinear(book, chapter).then((lines) => {
+ if (here) setOpens(wordsThatOpen(tokenize(verse.text), lines?.english[verse.n], lines?.tokens[verse.n]));
+ });
+ return () => {
+ here = false;
+ };
+ }, [showTools, greekAvailable, book, chapter, verse.n, verse.text]);
  // Compare's sheet (1.9), mounted only while open: no verse loads anything until asked.
  const [compareOpen, setCompareOpen] = useState(false);
  const pressTimerRef = useRef<number | null>(null);
@@ -784,7 +798,7 @@ export function VerseRow({
   * keyboard-only-user gap.
   */}
  {/* The verse is the app's English, left to right under Arabic and Urdu (build 90 note 4); its commentary mark is named in the reader's words. */}
- {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+ {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
  <p
  lang="en"
  dir="ltr"
@@ -799,7 +813,12 @@ export function VerseRow({
  ref={wordsRef}
  // The app-wide hold-to-copy stands aside here: a verse has its own pill.
  data-own-press=""
- style={{ touchAction: "pan-y" }}
+ // A press Chrome knows the words answer (2.1): without it a finger on a word was
+ // handed to the nearest button within its reach, the next verse's number, and the
+ // wrong verse opened (one touch in ten). The tap itself is the handlers' below; the
+ // flash a phone gives a thing with a click stays off.
+ onClick={answersPress}
+ style={{ touchAction: "pan-y", WebkitTapHighlightColor: "transparent" }}
  onMouseDown={onWordsMouseDown}
  onTouchStart={onWordsTouchStart}
  onTouchMove={onWordsTouchMove}
@@ -881,15 +900,14 @@ export function VerseRow({
  {/* Selected (1.9, the verse strip): a ghost of a highlight, the same
    stroke line by line in a faint white, so the verse reads chosen, not
    yet marked; a verse already highlighted keeps its colour with the
-   ghost's edge. Where its words open their Greek, they wear a faint
-   dotted line (.verse-ghost-words). */}
+   ghost's edge. The words that open their Greek wear their dotted line in
+   the card (VerseFocus). */}
  <span
  className={cn(
  (ann.highlighted || showTools) &&
  "box-decoration-clone rounded-[4px] px-[3px] -mx-[3px] py-[0.1em] motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200",
  ann.highlighted && "bg-[var(--hl-verse)]",
  showTools && (ann.highlighted ? "verse-ghost-edge" : "verse-ghost"),
- showTools && greekAvailable && "verse-ghost-words",
  )}
  >
  {hasEnglishTokens
@@ -1137,7 +1155,7 @@ export function VerseRow({
  })()
  }
  anchorRect={anchorRect}
- english={askedWord ?? undefined}
+ english={askedWord?.says}
  onClose={closePopover}
  onWordStudy={
  onWordStudy && greekTokens[popoverIdx].s
@@ -1308,6 +1326,8 @@ export function VerseRow({
  openNote();
  }}
  onWord={greekAvailable ? (idx, el) => void openEnglishWord(idx, el) : undefined}
+ opens={opens}
+ lit={askedWord?.at ?? null}
  study={studyRows()}
  onClose={() => setShowTools(false)}
  />
