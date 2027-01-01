@@ -1,6 +1,8 @@
 # Today, whole
 
-**For Ven's yes.** One drawing of Today from its picture to its end, and what opens from it, in the design system he said Yes to on January 1, 2027. His notes N33, N34, N5, N21 and N32. Nothing is built.
+One drawing of Today from its picture to its end, and what opens from it, in the design system he said Yes to on January 1, 2027. His notes N33, N34, N5, N21 and N32.
+
+**Ven's Yes, January 1, 20:18 UTC: Today from top to bottom** ("Today, shorter: each thing once"). The builder has it. **Still to come to him, a card each:** the streak, a verse to learn, and the saint's story, which gets pictures of its own first. The halves for his page are in `slider/`.
 
 ![Before, after, and after in Light](today.webp)
 
