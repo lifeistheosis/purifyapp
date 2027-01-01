@@ -87,6 +87,7 @@ The version must come out as `6e582e007093`. `build.mjs` run a second time refus
 | The list taken off (the test does it each time) | The module's own text, letter for letter: nothing was changed that is not listed |
 | Stray signs, brackets, verse ends | None stray, every bracket closes, and 21 verses end without a stop because the printed page ends them so |
 | The whole unit suite, with the patch and both mends of part 1; lint on the files; the types | 20,096 passed, 11 skipped; clean; clean |
+| The website's build, with the patch | Built, no error |
 | The app's export, and the app used in it at his phone's size | Built. The mended Bible downloads, opens, and shows the two verses of the picture. The licence page has its new line in English, Portuguese and Arabic, nothing runs over, no error |
 
 **What it does to the apps in readers' hands (1.9 and 2.0).** Read in their own code, at the commits they were cut from:
@@ -102,7 +103,7 @@ No address, no file's shape and no verse's number changes: 67 files before and a
 
 **What the guard says.** `node scripts/apps-compat.mjs`, run on a commit that holds the mended text, **refuses it**: "missing 0, changed 61", the sixty mended books and their list, and nothing else. It is right by its rule: it holds every file the apps stream to the store builds, byte for byte, and cannot tell a mended word from a broken file. Two ways on:
 
-1. **A narrow door, for the Bibles alone (what I recommend).** A book may change when the website's own list names it as it now is, and its chapters and verse numbers are the same as before; anything else is refused as today. The risk: a later change that spoils words, and keeps the shape, would pass this guard. The test of the mends stands against that, since it takes the list off and must find the old text, letter for letter. It changes a rule of his (`AGENTS.md`, "never break the apps already in readers' hands"), so it waits for his yes.
+1. **A narrow door, for the Bibles alone (what I recommend): `patches/guard-bibles.patch`.** A Bible's words may change when all of this is true: the app's own code holds each book against the list (1.9 and 2.0 do), the list names each book as it now is and has a new version, every chapter and verse number is the one it was, no verse has lost its words, and no more than one verse in ten is touched. Anything else is refused as today. Tried on the mended Bible: "1344 verses in 60 books", let through for both apps. With one verse number changed in Mark: refused. With a chant's file changed beside it: refused. Eleven tests of it pass. The risk: a later change that spoils words in fewer than one verse in ten, and keeps the shape, would pass this guard. The test of the mends stands against that, since it takes the list off and must find the old text, letter for letter. It adds ten words to a rule of his (`AGENTS.md`, "never break the apps already in readers' hands"), so **it waits for his yes and is laid by nobody before it.**
 2. **The mended text at a new address.** No rule changes. But the readers of today keep the misprints, the website holds the Bible twice, and 2.1 needs more code.
 
 **What a reader may notice.**

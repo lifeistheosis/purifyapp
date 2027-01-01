@@ -1,0 +1,191 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index f3a02366e..be33a5303 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -32,7 +32,7 @@ npm run test:e2e         # Playwright, against a running server
+ 
+ **A page carries what it shows, and fetches the rest.** A client component's props are written into each page twice, which once made Bible chapters 462 MB of a 720 MB app. Text a reader has to ask for is a static file under a `force-static` route, fetched by a relative address (`app/bible-data/`, `app/saints-data/`). On the website the commentary and the Fathers' works stay in the page, where a search engine reads them (`IS_STATIC_EXPORT`).
+ 
+-**Never break the apps already in readers' hands.** They call the live website and cannot be changed after the stores serve them. No push to `main` may lose, move or change a file they stream (chants, read-aloud timings, covers, the pictures of history and the shop, the Bibles), an address they call, or who may call it (CORS). A changed route must still take what they send and answer what they read: a field added is ignored, a field renamed or removed breaks them. `scripts/apps-compat.mjs` refuses what it can see and lists the changed routes. Read each one against the store builds' own code, at the commits in `data/release/live-apps.json`, before the push.
++**Never break the apps already in readers' hands.** They call the live website and cannot be changed after the stores serve them. No push to `main` may lose, move or change a file they stream (chants, read-aloud timings, covers, the pictures of history and the shop, the Bibles), an address they call, or who may call it (CORS). A Bible's words alone may be mended, its list with them. A changed route must still take what they send and answer what they read: a field added is ignored, a field renamed or removed breaks them. `scripts/apps-compat.mjs` refuses what it can see and lists the changed routes. Read each one against the store builds' own code, at the commits in `data/release/live-apps.json`, before the push.
+ 
+ ## Done
+ 
+diff --git a/lib/build/__tests__/appsCompat.test.ts b/lib/build/__tests__/appsCompat.test.ts
+index a82e7dee3..799d85ef9 100644
+--- a/lib/build/__tests__/appsCompat.test.ts
++++ b/lib/build/__tests__/appsCompat.test.ts
+@@ -5,6 +5,7 @@
+ // store builds' own commits; these prove it refuses what would fail them.
+ 
+ import { execFileSync } from "node:child_process";
++import crypto from "node:crypto";
+ import fs from "node:fs";
+ import os from "node:os";
+ import path from "node:path";
+@@ -37,7 +38,28 @@ const commit = (message: string) => {
+ 
+ // A store build's commit: it streams chants from the website and asks one route.
+ git("init", "-q");
+-write("lib/media/streamed.ts", 'export const STREAMED_ROOTS = ["/audio/chants/"] as const;\n');
++write("lib/media/streamed.ts", 'export const STREAMED_ROOTS = ["/audio/chants/", "/bibles/"] as const;\n');
++// A Bible the app downloads, as scripts/bibles/build.mjs writes one, and the lines of the app's own code (1.9 and 2.0)
++// that ask for its list fresh and hold each book against it.
++const STORE = `const manifest = readManifest(await fetchText(manifestUrl(id, native), fetcher, signal, "no-cache", reach), id);
++const ok = file.bible === id && file.book === entry.book && file.hash === entry.hash && Array.isArray(file.chapters);
++if (!checkBook(text, id, entry)) text = await fetchText(url, fetcher, signal, "reload", reach);
++`;
++type Verse = [number | string, string];
++const mark = (change: (verses: Verse[]) => void = () => {}): Verse[][] => {
++  const verses = Array.from({ length: 20 }, (_, i): Verse => [i + 1, `The words of verse ${i + 1}.`]);
++  change(verses);
++  return [verses];
++};
++const writeBible = (chapters: Verse[][], { version = "", hash = "", chaptersSaid = chapters.length } = {}) => {
++  const h = hash || crypto.createHash("sha256").update(JSON.stringify(chapters) + "{}").digest("hex").slice(0, 12);
++  const book = `{"bible":"pt","book":"mark","hash":"${h}","chapters":${JSON.stringify(chapters)}}\n`;
++  write("public/bibles/pt/mark.json", book);
++  write("public/bibles/pt/index.json", `${JSON.stringify({ bible: "pt", version: version || h, bytes: book.length, books: [{ book: "mark", chapters: chaptersSaid, bytes: Buffer.byteLength(book), hash: h }] })}\n`);
++  return h;
++};
++write("lib/bible/downloads/store.ts", STORE);
++const firstHash = writeBible(mark());
+ write("public/audio/chants/anthem/en.json", '{"lines":[]}\n');
+ write("app/api/chants/cleared/route.ts", "export async function GET() {}\n");
+ write("app/api/saints/[slug]/route.ts", "export async function GET() {}\n");
+@@ -74,6 +96,40 @@ describe("the live apps' guard", () => {
+     expect(check({ web, builds: [build], cwd: dir }).problems.join("\n")).toContain("changed public/audio/chants/anthem/en.json");
+   });
+ 
++  // His Portuguese Bible of 1911 was full of misprints (docs/plans/update-notes/reader/bibles.md), and both apps hold each
++  // book against the website's list. So its words may be mended, and nothing else of it may change.
++  const mended = (vs: Verse[]) => {
++    vs[3][1] = "The mended words of verse 4.";
++  };
++  it("lets a Bible's words be mended, its list with them", () => {
++    const web = after(() => void writeBible(mark(mended)));
++    const said = check({ web, builds: [build], cwd: dir });
++    expect(said.problems).toEqual([]);
++    expect(said.lines.join("\n")).toContain("a Bible mended: pt, 1 verses in 1 books");
++  });
++
++  it.each<[string, () => void]>([
++    ["the list still names the old book", () => (writeBible(mark()), write("public/bibles/pt/mark.json", fs.readFileSync(path.join(dir, "public/bibles/pt/mark.json"), "utf8").replace("verse 4.", "verse four.")))],
++    ["the hash is not true to the words", () => void writeBible(mark(mended), { hash: firstHash, version: "another" })],
++    ["the list keeps its old version, so half a download would be finished with other words", () => void writeBible(mark(mended), { version: firstHash })],
++    ["the list counts other chapters", () => void writeBible(mark(mended), { chaptersSaid: 2 })],
++    ["a verse has another number", () => void writeBible(mark((vs) => void (vs[3][0] = "3a")))],
++    ["a verse is gone", () => void writeBible(mark((vs) => void vs.splice(3, 1)))],
++    ["a verse has lost its words", () => void writeBible(mark((vs) => void (vs[3][1] = "")))],
++    ["more than one verse in ten is another", () => void writeBible(mark((vs) => vs.slice(0, 3).forEach((v) => void (v[1] = "Other words."))))],
++    ["the book does not read", () => write("public/bibles/pt/mark.json", "<html>")],
++  ])("refuses a changed Bible when %s", (_, change) => {
++    expect(check({ web: after(change), builds: [build], cwd: dir }).problems.join("\n")).toContain("changed public/bibles/pt/mark.json");
++  });
++
++  it("refuses a mended Bible under an app that does not hold each book against the list", () => {
++    git("checkout", "-q", store);
++    write("lib/bible/downloads/store.ts", STORE.replace("file.hash === entry.hash && ", ""));
++    const trusting = { ...build, commit: commit("a store build that keeps what it is given") };
++    writeBible(mark(mended));
++    expect(check({ web: commit("the website"), builds: [trusting], cwd: dir }).problems.join("\n")).toContain("changed public/bibles/pt/mark.json");
++  });
++
+   it("refuses one with no route for an address the app asks", () => {
+     const web = after(() => fs.rmSync(path.join(dir, "app/api/chants"), { recursive: true }));
+     expect(check({ web, builds: [build], cwd: dir }).problems.join("\n")).toContain("no route answers /api/chants/cleared");
+diff --git a/scripts/apps-compat.mjs b/scripts/apps-compat.mjs
+index 7e60828f0..28dde342d 100644
+--- a/scripts/apps-compat.mjs
++++ b/scripts/apps-compat.mjs
+@@ -11,7 +11,8 @@
+ // build was cut from (data/release/live-apps.json) with the code about to be the website:
+ //
+ //   1. every file a build streams from the website (its own STREAMED_ROOTS) is there, byte
+-//      for byte;
++//      for byte. One door: a Bible's words may be mended, its list with them, when nothing
++//      an app finds its way by has changed (mendedBooks, below);
+ //   2. every /api/ address a build's code asks for has a route;
+ //   3. its plumbing holds: every origin its CORS list allowed still allowed, the update
+ //      prompt never above a build a store serves, every app its app-links file named still
+@@ -24,6 +25,7 @@
+ //   node scripts/apps-compat.mjs [--web <ref>]      the code about to be the website (HEAD)
+ 
+ import { execFileSync } from "node:child_process";
++import crypto from "node:crypto";
+ import fs from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -63,6 +65,55 @@ export function streamedRoots(source) {
+   return list ? [...list[1].matchAll(/"(\/[^"]+)"/g)].map((m) => m[1]) : [];
+ }
+ 
++/**
++ * Whether a build's own code (lib/bible/downloads/store.ts) asks for a Bible's list fresh, holds each book against it, and
++ * asks the website again for a copy it kept from before. 1.9 and 2.0 do. It is what lets words be mended under an app.
++ */
++export function holdsBooksToTheList(source) {
++  const s = source ?? "";
++  return /fetchText\(manifestUrl\([^)]*\),[^)]*"no-cache"/.test(s) && /file\.hash === entry\.hash/.test(s) && /!checkBook\([^)]*\)\) text = await fetchText\([^)]*"reload"/.test(s);
++}
++
++/** A Bible's book but for its words: the chapters, the verse numbers, and which verses have words. */
++const withoutWords = (book) => JSON.stringify([{ ...book, hash: "", chapters: [] }, book.chapters.map((c) => c.map(([label, text, ...more]) => [label, typeof text === "string" && text.trim() !== "", more.length]))]);
++
++/** The most of a Bible's verses a mend may touch. Past it the text is another one, or a broken file. */
++const MENDED_AT_MOST = 0.1;
++
++/**
++ * The books of a Bible whose words were mended since a build was cut, when that is all that changed; null when anything
++ * else did, and then every changed file of it is refused as any other is. A mend: the list names the same books with the
++ * same chapters, under another version, so an app that stopped halfway begins again; each book is what the list says it
++ * is, its hash true to its words; no chapter or verse number is another; and at most one verse in ten is touched.
++ */
++export function mendedBooks(at, web, id) {
++  try {
++    const dir = `public/bibles/${id}`;
++    const before = JSON.parse(show(at, `${dir}/index.json`));
++    const now = JSON.parse(show(web, `${dir}/index.json`));
++    const named = (list) => JSON.stringify([list.bible, list.books.map((b) => [b.book, b.chapters])]);
++    if (named(before) !== named(now) || before.version === now.version) return null;
++    const mended = [];
++    let verses = 0;
++    let touched = 0;
++    for (const entry of now.books) {
++      const text = show(web, `${dir}/${entry.book}.json`);
++      const old = JSON.parse(show(at, `${dir}/${entry.book}.json`));
++      const book = JSON.parse(text);
++      // As scripts/bibles/build.mjs makes it.
++      const hash = crypto.createHash("sha256").update(JSON.stringify(book.chapters) + JSON.stringify(book.elsewhere ?? {})).digest("hex").slice(0, 12);
++      if (book.hash !== hash || entry.hash !== hash || entry.bytes !== Buffer.byteLength(text) || withoutWords(old) !== withoutWords(book)) return null;
++      const changed = book.chapters.flatMap((c, i) => c.filter((v, j) => v[1] !== old.chapters[i][j][1])).length;
++      verses += book.chapters.reduce((n, c) => n + c.length, 0);
++      touched += changed;
++      if (changed) mended.push(entry.book);
++    }
++    return touched <= verses * MENDED_AT_MOST ? { books: mended, verses: touched } : null;
++  } catch {
++    return null;
++  }
++}
++
+ /**
+  * Every /api/ address a build's code names, with a variable part as ":p": written alone ("/api/packs"), after the site's
+  * own address in a variable (`${site}/api/packs`, as both apps ask for the packs and for the way back from a sign-in), or
+@@ -167,7 +218,15 @@ export function check({ web = "HEAD", builds, cwd = ROOT }) {
+     const theirs = blobs(at, dirs);
+     const ours = blobs(web, dirs);
+     const gone = [...theirs.keys()].filter((f) => !ours.has(f));
+-    const changed = [...theirs.keys()].filter((f) => ours.has(f) && ours.get(f) !== theirs.get(f));
++    let changed = [...theirs.keys()].filter((f) => ours.has(f) && ours.get(f) !== theirs.get(f));
++    // A Bible's words, mended with its list: an app that holds each book against the list takes them.
++    const bibleOf = (f) => /^public\/bibles\/([^/]+)\/[^/]+\.json$/.exec(f)?.[1];
++    for (const id of holdsBooksToTheList(show(at, "lib/bible/downloads/store.ts")) ? new Set(changed.map(bibleOf).filter(Boolean)) : []) {
++      const mend = mendedBooks(at, web, id);
++      if (!mend) continue;
++      changed = changed.filter((f) => bibleOf(f) !== id);
++      lines.push(`  a Bible mended: ${id}, ${mend.verses} verses in ${mend.books.length} books; the chapters and verse numbers as they were, and each book as its list names it`);
++    }
+     lines.push(`  streamed files: ${theirs.size} under ${roots.join(" ")}; missing ${gone.length}, changed ${changed.length}`);
+     for (const f of [...gone, ...changed].slice(0, 20)) problems.push(`${name}: ${gone.includes(f) ? "missing" : "changed"} ${f}`);
+ 
