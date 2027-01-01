@@ -1,31 +1,30 @@
 # The website's next push
 
-**The last one:** December 28, 2026, 20:19 UTC, `dc16f3d95`, the mends of Edgar's walk (`walk-mends/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up.
+**The last one:** January 1, 2027, 19:03 UTC, `74e1dd3ae`, the January update (`before-january/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up. One push a day at most, so January 2 at the earliest.
 
-**When:** once more before January 1, since the website opens 2.1's note that day, and before January 2 if January's fasts have their two words. Not near December 30, 11:00 UTC, when Keep Plus's letter goes out.
-
-**The tree is laid** (December 29): `before-january/README.md`, with its round file, a second one with January's fasts, and what its checker is asked.
+**The tree is not laid yet.** Its round file is made on `74e1dd3ae`, in a folder of its own, once the first two rows are in.
 
 ## What it carries
 
 | What | From | Waits for |
 |---|---|---|
-| **The prayer's own screen** (notes 83 and 84, his pick C): Begin opens it on the website too. It is on by its default since `712b4fc71`, and the note has its two lines ("Yes, both lines", 01:26 UTC, December 29) | the branch, from `cf865fc7c` on | the website's own checker |
-| **2.1's note and the one word of the January 1 message** | `before-january/one-word.patch` (why: `../december-29.md`, step 5) | his yes to the word, asked with the words for both stores |
-| **The letter of January 1, its pictures, and the bell's message:** the invitation is a small line, the note's two new lines are in, the pictures are the final pair's. Live before the letter is sent, or the old one goes | `../email-pictures/letter.patch`, on the branch from `84dbcd17f` on, laid before the one word of the row above: `git apply --index docs/plans/v2.1/email-pictures/letter.patch && node scripts/drop.mjs check` | his look at the letter: `../email-pictures/letter.jpg` |
-| **January's fasts** | `../theophany-fast/`: two held patches | his priest's word and his own typed yes. The third question is live before January 2, the first two before Sunday, January 3, whose letter names both days |
-| Today's circle shows the saint's face, not only a brow or an edge, on ten days of the year: December 21, 29 and 30, January 19, 26 and 31, February 10 and 15, July 4, October 26 | `397d42a28` | nothing |
-| No hard line where the icon begins beside the saint's words: two days of the year on a phone and a computer, every day on a tablet | `1d66da0db` | nothing |
-| In a browser that asks for less motion, the card that says so no longer lies over a prayer: it is not drawn on a prayer's still page, nor while a prayer's own screen is open (begun from Today, it lay over the words), and comes on the next page, until it is answered | `motion-notice.patch` beside this page, held off the branch until 2.1 is with the stores. It lies on `af89e2bbc`: `git apply --index docs/plans/v2.1/desktop/motion-notice.patch && npx vitest run lib/ui/__tests__/motionNoticeWaits.test.ts lib/ui/__tests__/cheapHas.test.ts` | nothing |
-| The light behind the saint's words, and in the Calendar's square of today, off | `../with-everything/saint-band-light.png` | nothing: "Take both off", 01:33 UTC, December 29 |
+| **Three icons of January** that some readers do not see (`before-january/live.md`) | The fixes: `docs/plans/update-notes/fixes/patches/` | Being mended. Before the letter of Sunday, January 3, if it can be: that letter shows one of them |
+| A phone's leaving is said until it is heard: the website's half | `docs/plans/update-notes/fixes/patches/phone-leaves.patch` | Nothing. The app's half is in the branch, and works once this is live |
+| Notices: one name for each kind, nothing sounds from ten at night to seven, his panel counts who came back, the switch's words in 21 languages | `docs/plans/update-notes/admin/`: `notice-names.patch`, `quiet-night.patch`, `came-back.patch`, `switch-words.patch`, in this order. Tried on `74e1dd3ae` on January 1: they lie clean | Nothing |
+| The languages, counted in his admin (N80) | `docs/plans/update-notes/admin/languages-page.patch`, over N80's own files (`e6ad661c5`) | Nothing |
+| "Report a translation" (N81) | `docs/plans/update-notes/admin/report-translation.patch`, with its table's SQL | Two typed yeses of his: the table, and one line of the privacy page. All three together or none |
+| The About page says that a company keeps this work | To be written by Theology | His Yes on his page (`about-company`) |
+| The Portuguese Bible, mended by the printed page, with the one narrow door in the apps' guard | `docs/plans/update-notes/reader/patches/guard-bibles.patch`, `almeida.patch`; the steps are in `docs/plans/update-notes/reader/bibles.md` | His Yes on his page (`portuguese`) |
+| Old icons in place of new ones | `docs/plans/update-notes/saints/patches.md`: one of the three, never two | His Yes on his page (`icons-old`), and somebody who knows icons looks first |
+| **January's fasts** | `../theophany-fast/`: two held patches | His priest's word and his own typed yes |
 
-The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`).
+What is not ready stays out: nothing waits for a row that waits for somebody. The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`). Orthodox History too (`history/`).
 
 ## Before it goes up
 
-1. The app's code stands still: the last pair of builds is made, or its commit is named.
-2. The tree over the live `main` by a round file, `walk-mends/round.json` as the pattern, proved whole with `scripts/overseer/prove.mjs`.
-3. A fresh checker on that very tree, on a computer and in a phone's browser, on Dark, Light and 2026 Christmas: the prayer's own screen first, with a keyboard and a mouse.
+1. The tree over the live `main` by a round file, `before-january/round-every-language.json` as the pattern, proved whole with `scripts/overseer/prove.mjs`.
+2. A fresh checker on that very tree.
+3. The steps around the push and after it: `scripts/overseer/README.md`.
 
 ## What must go together
 

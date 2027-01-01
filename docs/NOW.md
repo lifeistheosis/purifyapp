@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 18:53 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 19:26 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,7 +14,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | The fixes of his notes (twelve are in). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
+| Now | The fixes of his notes (most are in). Then a fresh checker, and Android 123 for his phone (`docs/plans/v2.1/next-pair/README.md`) | Updates, the fixes |
 | Now | One design system, his Yes of January 1: being built, six steps (`docs/plans/update-notes/system/build.md`); then the pages, each at its own yes | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
@@ -25,7 +25,9 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 ## The website
 
-**Its next push,** at his typed word: `docs/plans/v2.1/desktop/before-january/january-1.md`. `round-every-language.json`, proved and checked (18:50 UTC). In it: the week's card, journal pages shared again, four saints' pages (St. Seraphim is January 2), his daily email. Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`). Three new icons are missing for some readers: the quick mend is his, asked in the chat; the lasting one is with the fixes.
+
+**The next push,** January 2 at the earliest, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
@@ -36,20 +38,20 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES. The design's builder: session_01VuYTwaYnvmdAD3vmQFMGe2. The push's checker: session_01VuYTwaxANKsAVJizniNz3B | The app's fingerprint from Play Console |
+| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES. The design's builder: session_01VuYTwaYnvmdAD3vmQFMGe2 | The app's fingerprint from Play Console |
 | Updates, Community | session_01VuYTwbJ6g5zKK1wxu8BdJY | |
 | Suggestions | session_01VuYTwbxx1yUArCCPjU5pa5 | |
 | Commentaries | session_01VuYTwc73g6fdGdr8Z8xLm4 | |
 | Theology | session_01VuYTwcBs9SigvwbF1sPNHf | His priest: the fasts, the papacy study, the Pope's page, the front page, the bishops' lines. The letter to Souroti |
 | Saint Additions | session_01VuYTwcUo8C9MXZpECamjaL | |
 | Admin | session_01VuYTwdApgEnCvcvxkgRBw9. Lost gifts (F-53): saved (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
-| Posts | session_01VuYTwb81hVDYy7dUTUmqa9. The Orthodox edit (77) is with him. New: `docs/plans/promo-edits/edit-10/` | The new edit's script, its song |
+| Posts | session_01VuYTwb81hVDYy7dUTUmqa9. The Orthodox edit (77) is with him. New: `docs/plans/promo-edits/edit-10/` | The new edit: his voice, its song (the stills have his yes) |
 | Shop | None | The bracelet's main type |
 | Company | Quiet; its chat holds private notes. "SSM" stays too | |
 
 ## Live today
 
-- **Website:** main `dc16f3d95` since 20:29 UTC on December 28 (`docs/plans/v2.1/desktop/walk-mends/live.md`; the way back is `d59a14d04`). 2.1 is in it but the prayer's own screen. The free week's way back: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `74e1dd3ae` since 19:14 UTC on January 1; the way back is `dc16f3d95`. The free week's way back: `select public.end_plus_weeks('christmas-2026');`
 - **The gate's walks** start by hand on this branch (`.github/workflows/gate-walks.yml`).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 

@@ -2,7 +2,7 @@
 
 **May the tree `73c6ff54b5472c909668eb586178f3fda3537b1d` go live: yes.** (18:50 UTC, January 1, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
 
-Should his word come before that tree is proved, `cc05f473018c117ea05085c0bbaa3c56214d6330` may go in its place: my yes of 18:18 stands, with the one fault that the newer tree mends, the last line under "Sent back".
+**It went up at 19:03 UTC** as `74e1dd3ae2a8ace587cf71479e33e15486be01b2`. `round.mjs --is` says that commit is this very tree, no file apart. What the live website showed is under "After the push".
 
 Checker: a fresh chat that built none of it and mends nothing. The tree was laid out from `round-every-language.json` and its name read back from its files. It is the tree `ac6e6d5a58b6b711cd3db11add12e9d6c5a8fb0b`, which had my yes at 17:37, with four files of the first week's card mended twice and nothing else: the trees were held against each other file by file. So the card was walked again here, and the other points stand as they were walked on the first tree. All three were built and served beside the tree of December 29 (`286bb6519`) and the live website's own (`dc16f3d95`). What a signed-in reader does was tried in the made-up house (`../made-up-house/README.md`). The browser could reach this machine alone, and nothing was sent. The tools are kept: `walks/README.md`.
 
@@ -18,6 +18,16 @@ Checker: a fresh chat that built none of it and mends nothing. The tree was laid
 | 8 | **Midnight in New York** | The server's clock set to run over it, and the browser's: St. Seraphim is on Today and in the calendar from January 2, and not before, on a Today left open across midnight too | yes |
 | 9 | **Weight** | Today beside the live website's own tree, both built and served the live site's way. Without pictures 1,364 KB against 1,287 on a phone, and 1,392 against 1,315 on a computer: the 77 KB are the prayer's own screen, as on December 29. On a slowed phone it stands as soon as the live one (3.2 s on both), on a computer too (0.2 s), and nothing moves. In the first week the card draws one picture more, of 13 to 195 KB | yes |
 | 10 | **Start here** | The seven steps opened signed out, in English and in German: each leads where its words say, something is there, nothing asks for Plus, and Back returns. The German prayers, the Creed and the questions say that the translation is ours; the lesson says what Tertullian says; the Liturgy's study no longer says that everybody sings the Creed. Each read on its page, and the five pages that changed carry January 1 in the sitemap | yes |
+
+## After the push
+
+The live website has handed out the new build since 19:14:40 UTC. Opened there from 19:15 on, only to read, with nobody signed in, at 434 (Ven's phone) and 1440:
+
+- **Today**: right at both without a first week, and with a made-up one: its card waiting at both, and kept at 434.
+- **St. Seraphim's page**: right at both.
+- **A made-up shared address** is refused ("This page is not in our index."), and so is a share call by somebody not signed in. Both apps' own origins may still ask.
+- `/language-editor` leads to the contact page. The sitemap carries January 1 for St. Seraphim.
+- **Not right:** three new pictures are not handed out at one place until the cache in front of the website is cleared. The website itself hands them out, and so does the other place that answered me. Every other new file of this push is handed out at both. The cause is older than this push, and the Overseer has it by message.
 
 ## Sent back on the way, and mended
 
@@ -50,6 +60,6 @@ Each was sent with its file, its screen and what should have been, and walked ag
 
 - Safari and real phones, by me. The picture is now held by the card's width too (`cqw`), which Safari has known since 16, as the rest of the card has asked from the start. The card's maker measured the faces in WebKit as well.
 - Languages other than English, Arabic and German, but for the saints' faces; looks other than Dark, Light and rose.
-- What only the live database fills in, the live push itself, and the apps' own export.
+- What only the live database fills in, and the apps' own export.
+- The live website from any place but the two that answered me, and for a reader who is signed in.
 - Why the front page moved once under one of my walks. It did not in 48 more loads, here or on the live website's tree, and this push does not touch that page.
-- `round.mjs --is` on the commit that goes up: there is none yet.

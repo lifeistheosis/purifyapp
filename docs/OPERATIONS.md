@@ -42,7 +42,7 @@ Run `git config core.hooksPath .githooks` once, so the push guard covers you. Re
 
 **A fix:** a test that fails on the old code and passes on the new; typecheck, the whole unit suite and lint clean; the app export and the website build where `AGENTS.md`, "Done", asks for them; `checkMock` with pixels on each touched screen at 390, 800 and 1032 wide, on every palette and look and in Arabic; each touched control tapped as a reader taps it; one report with the commits.
 
-**A redesign:** measured too as on an older Android phone, the processor slowed six times.
+**A redesign:** measured too as on an older Android phone: `node scripts/slow-phone.mjs <page>`.
 
 **A release candidate:** the pre-build gate passes on one export, cut as the release will be (`.claude/rules/release.md`). No app code lands while it runs. A change after it means a new export and a new check of what changed.
 

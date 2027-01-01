@@ -1,6 +1,6 @@
 # The website's first push of January
 
-**The tree that goes up: `73c6ff54b5472c909668eb586178f3fda3537b1d`**, laid by `round-every-language.json` as one commit on the live website's `dc16f3d95`. **Proved whole at 18:26 UTC on January 1** by `scripts/overseer/prove.mjs`, every check yes: 20,156 tests, types, lint, every page's date, the store builds still served, the build. **Its checker said yes at 18:50 UTC** (`check-january-1.md`), with no fault open on it. It waits for Ven's typed word, for this very tree.
+**Live since January 1, 19:14 UTC: `live.md`.** The tree that went up: `73c6ff54b5472c909668eb586178f3fda3537b1d`, laid by `round-every-language.json` as one commit on what was live before, `dc16f3d95`. Proved whole at 18:26 UTC by `scripts/overseer/prove.mjs`, every check yes: 20,156 tests, types, lint, every page's date, the store builds still served, the build. Its checker said yes at 18:50 UTC (`check-january-1.md`).
 
 How it came to be, each tree the one before with the first week's card mended and nothing else:
 
@@ -12,9 +12,7 @@ How it came to be, each tree the one before with the first week's card mended an
 | `cc05f473018c` | `round-with-the-eye.json` | King David's eye, and two faces on pages under 325 px (`david.patch`) |
 | **`73c6ff54b547`** | **`round-every-language.json`** | Every face whole and lit in all 21 languages, at a day's end as on Today (`every-language.patch`) |
 
-**If the push is made on another day than January 1 by UTC,** every page's date is written again first (`scripts/page-dates.mjs`): the tree's name changes then, and its checker is told.
-
-## What is new over the live website (`dc16f3d95`)
+## What is new over the website before it (`dc16f3d95`)
 
 All that the checker of December 29 said yes to (`check.md`; the table in `README.md`): the prayer's own screen, 2.1's note with its two new lines, no light behind the saint's words, the saint's face in Today's circle. And since then:
 
@@ -22,8 +20,8 @@ All that the checker of December 29 said yes to (`check.md`; the table in `READM
 |---|---|
 | Today opens with its picture. Every card stands under the readings | His word of December 29 (note 85), `66d9f23ce` |
 | The first week's card in its new look, each day with its picture (every day of it in six looks: `docs/plans/update-notes/fixes/card/`) | His Yes, January 1. `737cb09ac`, `120ea91e4`, `a8c1e397c` and `john.patch` (the app's part of `546fc7b57`), drawn in `docs/plans/v2.1/start-card/` |
-| "New here? Start here": the fourth step opens John, chapter 1, and the fifth the Creed. On the live website one leads to a plan that asks for Plus, and the other to an empty page | `docs/plans/update-notes/prayers/start-doors.patch` |
-| A journal page can be shared again. On the live website each is answered "Invalid page." | `4e064f64a` |
+| "New here? Start here": the fourth step opens John, chapter 1, and the fifth the Creed. Before, one led to a plan that asks for Plus, and the other to an empty page | `docs/plans/update-notes/prayers/start-doors.patch` |
+| A journal page can be shared again. Before, each was answered "Invalid page." | `4e064f64a` |
 | St. Seraphim of Sarov's page as the Church tells his life (January 2), the Prophet Malachi's icon of 1497 in place of a print (January 3, a Sunday: the letter of that day is about him), St. Anthony the Great's whole old icon (January 17), St. Xenia of Rome's life and a true icon of her (January 24) | `docs/plans/update-notes/saints/patches.md` |
 | `/language-editor`, which still said that Purify is in two languages, leads to the contact page | `docs/plans/update-notes/admin/language-editor.patch` |
 | Our German prayers, the German Creed of Nicaea and the German questions say that the translation is ours. They named two dioceses, and nothing records that anybody there has read them | `docs/plans/update-notes/prayers/german-source.patch` |

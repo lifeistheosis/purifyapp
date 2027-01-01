@@ -1,6 +1,6 @@
 # The website's last push before January 1
 
-**The push that goes now, with everything in it, and what its checker is asked: `january-1.md`.** This paper is its history.
+**It is live since January 1, 2027, 19:14 UTC: `live.md`.** What is in it, and what its checker was asked: `january-1.md`. This paper is its history; what still holds here is "After the push, his two looks in the admin".
 
 **It did not go before January 1:** the week's limit was used up on December 29 (his word, 22:05 UTC). It goes on January 1 or after, at his typed word, and the letter a full day later. The checked tree stands as it is.
 
