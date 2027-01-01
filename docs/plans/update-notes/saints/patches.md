@@ -138,7 +138,7 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 
 - **The six wall paintings name their photographer** under the picture, in a line with the licence and the address: "Photograph by Branko Jovanović, BLAGO Fund" (`lib/credits/saintPictures.ts`). So they are not in the widget, on Discord, in a journal's banner or in a letter. The other seven are free, and may stand in all of them.
 - **No letter is needed any more** for St. George the Chozebite, Sts. Nicander and Hermas, St. Lazarus, Sts. Onesiphorus and Porphyrius and St. Irenarchus (`docs/1.9-build/ICON-PERMISSIONS.md` says so in the patch).
-- **They go in with the fixes' mend for January's three pictures, or after it, never before** (`docs/plans/v2.1/desktop/next-push.md`). Their file names are new, and a picture asked for while the website changes over is remembered as missing: for a day under these names, for a year under a name with a version, as January's three had. Until they are live, nobody asks the live website for these names.
+- **They go in with the fixes' mend for new pictures, or after it, never before** (`docs/plans/v2.1/desktop/next-push.md`). The live site is asked only for what is live.
 - **Where each was cut:** `cuts.json`, for these and for the seventeen.
 
 ## Room for them: nine icons at the size a screen draws them

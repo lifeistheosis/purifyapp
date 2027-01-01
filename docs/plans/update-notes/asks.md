@@ -31,6 +31,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | `portuguese` | N54: the Portuguese Bible with its 331 misprints and 1,035 missing stops put right by the printed page, and with it one narrow door in the guard of the apps in readers' hands: a Bible's words may be mended, nothing else of it (`reader/bibles.md`, `reader/patches/guard-bibles.patch`) | Yes. No Portuguese reader has read it yet. It changes a rule of his in `AGENTS.md`, so it waits for him | **Yes** (January 1, 19:31 UTC): both patches are laid, and go up with the website's next update at his typed word |
 | `about-company` | The About page says "not a company"; since November it is one, and the Terms name it. New: "This work is kept by a company, Purify Orthodox LLC" (`prayers/README.md`, "What needs Ven", 3) | Yes. The page for a parish's priest says a company, and the two may not contradict each other | **Yes** (January 1, 19:31 UTC): with Theology, as a patch for the website's next update |
 | `priest-computer` | N74: may the page for a parish's priest say of our short explanations "A computer helps us to write them" (`prayers/README.md`, "What needs Ven", 2) | Yes. It already says so of the voice. After it the envelope for his priest goes to him whole | **No** (January 1, 19:31 UTC): the page says nothing of it, and the envelope for his priest goes to him |
+| `today-whole` | N33, N34, N5: Today a third shorter, each thing once. "Pray" and "The Church today" go, the saint stands larger, and the page ends with one word of a Father beside his face (`system/today/README.md`) | Yes. Whoever opened the midday or bedtime prayers from Today looks for them in Prayers once. The saint's story, the streak and the verse to learn come next, each a card of its own | Asked January 1, 19:48 UTC |
 
 **Set aside until 2.1 is whole,** since the new look changes what they show. They left his page on January 1, kept word for word in `set-aside.json`; the work stands where it was, and each is asked again with the finished app:
 
@@ -52,11 +53,11 @@ Each stands on his page as one card. This list says what was asked and what he a
 | The privacy page's line on it | `admin/report-a-translation.md`, "One line for the privacy page" | The same push |
 | The privacy page on notifications: a browser can be here for more than the prayers, and its time zone is kept, which the page never said | `admin/switches-privacy.patch` | The push that carries the switches |
 | The privacy page on what is read to its end: remembered with its day, on the phone alone | `community/account/privacy-line.patch` | The app, with `read-days.patch`, and the website's push just before it |
-| The privacy page on Community's last posts: they stay on the device for a day at most, so that Community opens at once, and go at sign-out. Two older sentences there are put right with it | Community writes it (`community/`) | The app, with `community/lag/step-7.patch`, which waits for it |
+| The privacy page on Community's last posts: they stay on the device for a day at most, so that Community opens at once, and go at sign-out. Two older sentences there are put right with it | `community/lag/README.md`, part 5; `community/lag/step-7-privacy.patch` | The app, with `community/lag/step-7.patch`, which waits for it. The words may go to the website first |
 | Verified clergy: the SQL, then a line of the privacy page | Not written yet | After its drawing |
 | The recap: a line of the privacy page | Not written yet | Before July 1 |
 
-**The question that decides 2.1's day** is `three-languages` above, asked on January 1 once Commentaries' table of the Bibles was read. The works are 6.35 million words in each language and would hold 2.1 back far past Lent.
+**What decided 2.1's size** is `three-languages` above, his "That much" of January 1. The works are 6.35 million words in each language and would hold 2.1 back far past Lent.
 
 **Not asked:** N86, whether anyone else may see a reader's Vault. His note says private unless he says otherwise, so it is private.
 

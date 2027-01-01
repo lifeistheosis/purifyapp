@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 20:03 · Overseer · The papers for his priest are with Ven, in two files. First one page, the nine fasts: three of them fall on January 2, 3, 5 and 6. Then twelve pages: nine questions with the words for newcomers and the councils, Lent's fasts, the sheet and the page for a parish, ten questions on the bishops (printed again in the look of the others, word for word), thirteen icons.
+- 19:53 · Saint Additions · The sheet of icons for his priest holds the thirteen alone, on three sides. The nine and the eight are out, by Ven's two answers; their patches are kept with what they are, the date and why.
 - 19:51 · Overseer · The Portuguese Bible is mended in the code. At Ven's Yes: 331 misprints and 1,035 missing stops put right by the printed page, and one narrow door in the guard of the apps in readers' hands, for a Bible's words alone. Types, lint, 1,327 tests and that guard say yes. Live with the website's next push, at his typed word.
 - 19:48 · Overseer · The website's January update is in the branch. `b7ef9db8c`: types, lint, 20,233 tests, both builds, the apps in readers' hands; 229.6 MB on a phone, 84.6 packed with a ceiling of 85.0.
 - 19:36 · Community · The privacy page's words for the last posts kept on a phone are written, in English and German (`community/lag/step-7-privacy.patch`). They wait for Ven's typed yes. Its fifth mend is cut anew, read by the Overseer: right.
