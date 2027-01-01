@@ -237,7 +237,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         <li key={i}>
           {/* The kind is said, not drawn: the band shows the references alone. */}
           <span className="sr-only">{kindOf(r)}</span>
-          <Link href={chapterOf(r)} className="tap-press font-heading text-[16px] font-semibold leading-snug text-paper">
+          <Link href={chapterOf(r)} className="tap-press inline-block font-heading text-[16px] font-semibold leading-snug text-paper">
             {reference(r)}
           </Link>
         </li>

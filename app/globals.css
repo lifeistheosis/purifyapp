@@ -9408,8 +9408,16 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
    `.tap-press`  — small controls (tab-bar items, pills, icon buttons):
                    a crisp ~4% dip.
    `.press-card` — larger tappable cards (Today cards, list rows): a
-                   gentler ~2% dip plus a faint darken, so big surfaces
+                   gentler ~2% dip plus a faint darkening, so big surfaces
                    feel pressed without the whole card lurching.
+
+   A press never lays a ground behind the thing pressed (2.1, N19). The card
+   had one, 3% of white, and a tile's round corners are on what is in it, so
+   it stood out as a square grey box behind them. Darkening is of what is
+   drawn, so it has the thing's own shape whatever that is. Darker, and not
+   paler: paled, a picture's dark tile went grey on a light page, as a thing
+   switched off does. It waits for 60ms, in which a scroll that begins on a
+   card has begun, and shows nothing.
 
    Both transition the spring-BACK over 220ms (house easing) but snap
    DOWN fast (90ms), which is what makes a press read as a press rather
@@ -9420,7 +9428,8 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  transition:
    transform 220ms var(--ease-house),
    color 200ms ease-out,
-   background-color 220ms ease-out;
+   background-color 220ms ease-out,
+   filter 220ms ease-out;
  -webkit-tap-highlight-color: transparent;
  touch-action: manipulation;
 }
@@ -9430,8 +9439,9 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 }
 .press-card:active {
  transform: scale(var(--press-scale-card));
- background-color: rgba(255, 255, 255, 0.03);
- transition-duration: 90ms;
+ filter: brightness(0.82);
+ transition-duration: 90ms, 90ms, 90ms, 120ms;
+ transition-delay: 0s, 0s, 0s, 60ms;
 }
 :where([data-motion="reduce"]) .tap-press,
 :where([data-motion="reduce"]) .press-card {
@@ -9440,6 +9450,25 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 :where([data-motion="reduce"]) .tap-press:active,
 :where([data-motion="reduce"]) .press-card:active {
  transform: none;
+}
+
+/* And nothing else in the apps wears the system's own box (2.1, N19). Android lays a grey rectangle over whatever is
+   tapped, its corners its own, on every link and button that does not say otherwise, and most did not. It goes, and what
+   had nothing else to answer with dims, in its own shape and after the same 60ms. In the base layer, so anything that
+   says how it answers a press (an active: of its own, or a rule in this file) keeps its own. Not what fills its parent:
+   that is a sheet's scrim, or the whole of a card laid open as one link, which draws nothing of its own. Nor what is
+   held and drawn along. */
+html.is-native {
+ -webkit-tap-highlight-color: transparent;
+}
+@layer base {
+ html.is-native :is(a[href], button, summary):active:not(:disabled, .inset-0, .touch-none, .cursor-grab, .tap-press, .press-card, .theology-row, .set-link, .search-row, .prayer-action, [class*="active:"]) {
+  animation: press-dim 120ms ease-out 60ms forwards;
+ }
+}
+@keyframes press-dim {
+ from { opacity: 1; }
+ to { opacity: 0.72; }
 }
 
 /* Touch-target floor.
@@ -9649,6 +9678,7 @@ html[data-reading-mode="parchment"] [data-door-face]::after {
 }
 [data-door-list] > li[data-lifted] .press-card:active {
  transform: none;
+ filter: none;
 }
 [data-door-list][data-moving] > li:not([data-lifted]) {
  transition: transform var(--duration-fast) var(--ease-house);
