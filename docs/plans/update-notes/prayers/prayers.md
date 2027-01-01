@@ -144,10 +144,10 @@ Every old address still opens its page.
 
 ## One clock for Today and Prayers
 
-**To ask him, with the drawing:** Morning prayers from 4:00, Midday prayers from 11:00, Evening prayers from 17:00 until 4:00. Today's head, Today's list and Prayers all go by it.
+**His Yes of January 1** (`../asks.md`, `one-clock`): Morning prayers from 4:00, Midday prayers from 11:00, Evening prayers from 17:00 until 4:00, one answer for every screen. A reader's own rule stands before it.
 
-- **I recommend yes.** Evening and night are his own rule of October 10 already ("one answer for every screen"). Only the hours from 11:00 to 17:00 change, on Today's head. Small Compline stays among the Hours.
-- **The risk:** who opens Purify for the first time at noon is offered the midday prayers, five minutes. The morning's stand one row above.
+- **It is made,** as `one-clock.patch`. What changes on each screen, and what an app already in a reader's hands does: `clock.md`.
+- **The drawing of Prayers goes by it:** the day's prayers have three rows, and the lit one is the hour's. Small Compline stands among the Hours, and Upon waking in the prayer book.
 
 ## The prayers that are missing
 
