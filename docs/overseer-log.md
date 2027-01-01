@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 19:03 · Overseer · The website's January update is on main. Edgar's word, typed at 18:57 UTC in answer to "Shall I put this update live on purifyapp.net now?": "yea confirm it". Commit `74e1dd3ae`, tree `73c6ff54b547`, the one the checker said yes to. The guard passed in 3 minutes 40; the site is building.
+- 18:57 · Ven · The stills of edit 10 are right, and they are the look of the long videos: "these stills are surprisingly beautiful. also I would want our long form videos to look like this." Written into `.claude/rules/posts.md` and `docs/plans/long-form.md`.
 - 18:54 · Overseer · Community's five mends for its lag are read, and right. Four go into the app in their order (`step-8`, `step-6`, `step-4`, `tiles`). The fifth keeps the last posts on the phone for a day, which the privacy page does not say yet: it waits for a line there, at Ven's typed yes.
 - 18:50 · The checker · Yes to the website's newest tree, with no fault open. `73c6ff54b547`: 1,950 faces measured on the week's card, in English at 17 widths and in all 21 languages at five, every one whole and in the light. It waits for Ven's typed word.
 - 18:44 · Posts · All three groups of pictures for the new edit are in. The Library of Congress for the living Church, and seven free paintings for the martyrs and for what happened to Rome. Saved next as `docs/plans/promo-edits/edit-10/PICTURES.md`.

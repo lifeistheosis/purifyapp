@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2027-01-01** · "these stills are surprisingly beautiful. also I would want our long form videos to look like this." Of the stills of promo edit 10, drawn again from the reference he gave · `.claude/rules/posts.md`, "Long videos"; `docs/plans/long-form.md`.
 - **2026-12-31** · "sounds right", to "Priest or native speaker check: no prayer or Bible text goes live in a new language without one" (N82 of `docs/plans/update-notes/notes.md`) · `.claude/rules/content.md`, "A new language waits for its reader".
 - **2026-12-31** · "yes", to "one shared design system first, then the pages, so nothing gets redone" (N57) and to "test every redesign on an older Android phone before it ships" (N56) · `.claude/rules/design.md`, "One system first, then the pages"; `docs/OPERATIONS.md`, "Done means proved".
 - **2026-12-29** · "looks good but don't out the starting card above our image keep this design and all of the cards under (starting day card for example) and we need to have a new design for that card also". Of Today on Android 122, where the first week's card pushed the picture down · `.claude/rules/design.md`, "Today opens with its picture".

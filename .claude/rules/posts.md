@@ -34,4 +34,4 @@ An edit is an unpaid post on Purify's own accounts.
 
 ## Long videos
 
-**Long form: history as it happened.** Slow, cinematic, long holds. It says only what happened, from named sources, and gives the East's view in the East's own words, with no opinion of ours. The description links the page of the app where the story is. What still waits on him: `docs/plans/long-form.md`.
+**Long form: history as it happened.** In the look of edit 10's stills, which he called beautiful (`docs/plans/promo-edits/edit-10/STILLS.md`, "The look"), slow, with long holds. It says only what happened, from named sources, and gives the East's view in the East's own words, with no opinion of ours. The description links the page of the app where the story is. What still waits on him: `docs/plans/long-form.md`.

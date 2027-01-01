@@ -8,6 +8,7 @@ January 1, 2027. Words by the Overseer, for Ven to read aloud and change. **Noth
 - 17:21 UTC: "analyze the script the guy used on his video and the linguistic style he used. the formatting the explanation of his brand. and let's use that with ours. and also the intro of his video is him. since we don't have any recording of us we can do a different but still eyes catching visual".
 - 17:47 UTC: "im fine with a horizontal and a portrait version", "of the edit".
 - 17:56 UTC, of the first two sheets of stills: "i don't like the stills. remember use the reference". Drawn again in the reference's own look: `STILLS.md`.
+- 18:57 UTC, of the new ones: "these stills are surprisingly beautiful. also I would want our long form videos to look like this."
 
 ## What the reference does, and we do
 
@@ -55,7 +56,7 @@ The look, the frames, where each picture is from and how to fetch it: `STILLS.md
 ## Before it is posted
 
 1. Ven says the script is right, or changes a line.
-2. The stills with the captions on them, in both shapes (with him since 18:41 UTC), and his yes.
+2. The stills with the captions on them, in both shapes: **his yes, 18:57 UTC.**
 3. He records his voice: one quiet room, the phone a hand away, the whole script twice. He sends it with the song's file.
 4. One render of each shape, cut to his voice. Of each he gets a second copy with his voice alone, so that he can add the song inside the app he posts from.
 5. His priest reads the words or sees the film: they speak of the Creed and the Church.

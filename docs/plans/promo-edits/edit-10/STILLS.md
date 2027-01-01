@@ -1,6 +1,8 @@
 # Promo edit 10, the stills
 
-January 1, 2027. The first two sheets (the eyes of Christ very close, then saints one after another, the words in DM Sans) were drawn from our own habits. His word, 17:56 UTC: **"i don't like the stills. remember use the reference"**. So they were drawn again, each frame beside the reference's own frame for the same moment. With him since 18:41 UTC: 18 horizontal, 9 portrait. **Nothing is rendered before his yes.**
+January 1, 2027. The first two sheets (the eyes of Christ very close, then saints one after another, the words in DM Sans) were drawn from our own habits. His word, 17:56 UTC: **"i don't like the stills. remember use the reference"**. So they were drawn again, each frame beside the reference's own frame for the same moment. Sent to him 18:41 UTC: 18 horizontal, 9 portrait.
+
+**His word, 18:57 UTC: "these stills are surprisingly beautiful. also I would want our long form videos to look like this."** So this look is the edit's, and the long videos' too (`docs/plans/long-form.md`). The film is rendered once his voice and the song are here.
 
 `stills-horizontal.jpg` and `stills-portrait.jpg` hold our frames alone. The reference, its maker, its link and the song are told in the chats and stand in no file.
 
