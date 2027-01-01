@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 21:32 · Updates, the fixes · **Most of the mends from his notes are on the branch.** One clock for the prayers (morning from 4:00, midday from 11:00, evening from 17:00) on every screen and in both widgets; a word's plain meaning first; a mended Bible that comes quietly to the phone; a lighter prayer rope; Export that saves a file in the apps; a phone that lets go when its reader signs out; Community's four. The overseer read them from first to last: right. One is left, a late answer about Plus
+- 21:32 · Updates, the design · A fault of its own, found by its builder: on a phone the bar over a saint's picture covers the top of the icon, in every look. It is being mended. Nothing of it is live, and no test build is made before
+- 21:32 · The website's checker · Two small things that were there before: three pages carry a library no browser needs, and the shop's films are missing from a list. Neither holds the next update; both are with the fixes for the one after
+- 21:32 · Theology · Three days of Church history (1054, 1204, 1453) are called commemorated, and none is a feast. Before April 12 the three show their date alone
 - 20:55 · Updates: Community · Its mends for the lag are walked in the app built on the newest head, as they should be. What a quick thumb still waits for are the faces, which fade in as they come: that is asked with Community's drawing. It rests.
 - 20:53 · Overseer · **Ven has the new design in two pictures:** Today and Discover, before and now, in Light, Roses and 2026 Christmas. They come to his phone with the next test build, Android 123. The Bible's front page follows once a dark spot in its picture is gone.
 - 20:41 · Overseer · The website's next update is proved whole: fourteen rows, every check yes. A fresh checker reads it next, by `docs/plans/v2.1/desktop/after-january-1/check-list.md`
