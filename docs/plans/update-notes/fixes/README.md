@@ -62,6 +62,10 @@ The sheets come in 255 to 305 ms and go in 280 to 320, no frame more than a sixt
 - **What answers.** 281 kinds of link, button, chip and row held on 20 pages and in 15 sheets, the tab bar with them (`walks/nothing.mjs`). Two answered with nothing, and do now: a reading's name on Today, which was told to shrink and could not, being a word in a line; and the open book in the list of chapters, whose press was paler than the ground it stood on.
 - **What still answers with nothing:** a sheet's dark ground, when it is tapped to close the sheet; what fills a card that is laid open as one link; a handle that is held and drawn along. All on purpose. And with Reduce motion on, a small round button or a tab whose only answer was to shrink: it was so before, and is not touched here.
 
+## N7, its second part
+
+A page that stands its words in the middle has to have a middle. Where campaigns are not in a build, "This page is not in our index" is drawn inside the apps' frame: with no height of its own it would stand at the top, and with the screen's it stood 100px too low and scrolled by 150 over nothing. It has the room between the bars now. `frames/n7-not-found.webp`, before and now. At 360 by 780 its own words are taller than that room, so there it still scrolls, and ends with them.
+
 ## N47, a member's sheet
 
 Community's patch (`../community/lag/README.md`), as it was drawn there. The sheet's height at every frame of a first opening, the member's words 0.7 seconds late: before 592, 887, 592; now 592, 887 at 434 by 964, 592, 718 at 360 by 780, 592, 776 at 390 by 844, and the same on each of its three tabs (`walks/sheet.mjs`). A member who wrote little has an empty lower half, as at every second opening before: how tall a sheet should be is for the page's drawing.
