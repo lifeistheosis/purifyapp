@@ -1,0 +1,7 @@
+// What a phone has with the World English Bible downloaded and read in: its books in a stand-in for the phone's files, each read answered after `ms`, as a phone's plugin does.
+import fs from "node:fs"; const DIR = "/home/user/purifyapp/public/bibles/en-web";
+export const withWeb = (books = ["romans", "john"], ms = 30) => {
+  const list = JSON.parse(fs.readFileSync(`${DIR}/index.json`, "utf8")); const files = Object.fromEntries(books.map((b) => [`bibles/en-web/${b}.json`, fs.readFileSync(`${DIR}/${b}.json`, "utf8")]));
+  return { store: { "purify:bibles.saved": JSON.stringify({ "en-web": { version: list.version, bytes: list.bytes, books: list.books.map((b) => b.book), at: "2026-12-01T00:00:00.000Z" } }), "purify.bible.download": "en-web" },
+    init: `(() => { const files = ${JSON.stringify(files)}; const go = () => { const C = window.Capacitor; if (!C) return false; const was = C.nativePromise; C.PluginHeaders = [...(C.PluginHeaders ?? []).filter((p) => p.name !== "Filesystem"), { name: "Filesystem", methods: ["mkdir", "writeFile", "readFile", "deleteFile", "rmdir", "stat", "readdir", "getUri"].map((name) => ({ name, rtype: "promise" })) }]; C.nativePromise = async (p, m, o = {}) => { if (p !== "Filesystem") return was?.call(C, p, m, o); await new Promise((r) => setTimeout(r, ${ms})); if (m === "readFile") { if (!files[o.path]) throw new Error("File does not exist"); return { data: files[o.path] }; } return {}; }; return true; }; if (!go()) { const i = setInterval(() => go() && clearInterval(i), 1); } })();` };
+};
