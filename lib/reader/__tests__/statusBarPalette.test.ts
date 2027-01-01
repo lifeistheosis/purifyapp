@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { READING_THEMES, themeAttributes } from "@/lib/reader/readingModes";
 import { BAR_NIGHT, barPlace, behindTheBar, groundOf, luminanceOf, plainColor, statusBarColor, statusBarMarks, type BarLayer } from "@/lib/reader/statusBarColor";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
 
 /**
  * The phone's status bar follows the page (lib/reader/statusBarColor.ts is
@@ -29,7 +31,7 @@ import { BAR_NIGHT, barPlace, behindTheBar, groundOf, luminanceOf, plainColor, s
  * stack of the page's layers shows at the bar's place; and how the bridge is
  * wired.
  */
-const css = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 const bridge = readFileSync("components/native/NativeBridge.tsx", "utf8");
 const follower = readFileSync("components/native/statusBar.ts", "utf8");
 
@@ -111,12 +113,8 @@ describe("every palette a reader can wear", () => {
     for (const p of palettes) expect(statusBarColor(p.declared), p.label).toBe(p.declared.toLowerCase());
     const strip = (id: string) => statusBarColor(palettes.find((p) => p.id === id)!.declared);
     // The ones a phone showed wrong: black, Candlelight's black, the coloured dark looks, and Light's paper.
-    expect(strip("black")).toBe("#000000");
-    expect(strip("candlelight")).toBe("#050505");
-    expect(strip("mosaic")).toBe("#0d1c40");
-    expect(strip("damask")).toBe("#240b14");
+    for (const id of ["black", "candlelight", "mosaic", "damask", "parchment", "linen"] as const) expect(strip(id), id).toBe(roles[id].page);
     expect(strip("parchment")).not.toBe(BAR_NIGHT);
-    expect(strip("linen")).toBe("#f6f4ef");
     // No two palettes share a page, so no two share a strip.
     expect(new Set(palettes.map((p) => statusBarColor(p.declared))).size).toBe(22);
   });

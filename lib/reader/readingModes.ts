@@ -231,7 +231,7 @@ export const READING_THEMES: {
   {
     id: "blush",
     label: "Blush",
-    blurb: "Pink paper, a bloom of rose low on the page",
+    blurb: "Pink paper, dark ink",
     labelKey: "picture.look.blush",
     blurbKey: "settings.paletteBlushHint",
     family: "garden",
@@ -240,7 +240,7 @@ export const READING_THEMES: {
   {
     id: "rose",
     label: "Roses",
-    blurb: "Cream paper and Redouté's roses",
+    blurb: "Pale paper and Redouté's roses",
     labelKey: "picture.look.rose",
     blurbKey: "settings.paletteRosesHint",
     family: "garden",

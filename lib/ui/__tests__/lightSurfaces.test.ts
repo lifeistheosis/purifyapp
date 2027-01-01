@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * A surface painted dark with a literal must say what it does on Light.
  *
@@ -65,7 +67,7 @@ const SAFE: Record<string, string> = {
   "components/premium/PremiumUI.tsx": "defines premiumCardBg, the premium set pieces' dark ground; every element that wears it carries dark-island",
 };
 
-const CSS = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
+const CSS = asWorn();
 
 describe("surfaces drawn for dark say what they do on Light", () => {
   const all = ROOTS.flatMap((r) => files(join(ROOT, r)));

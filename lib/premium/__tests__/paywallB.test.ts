@@ -61,8 +61,8 @@ describe("the premium surfaces", () => {
       expect(code(file), file).toContain("src={ART.plus.webp}");
     }
     expect(fs.existsSync("public/art/plus.v2.webp")).toBe(true);
-    // The library is dark: on the light palettes the page rises over its foot, or the headline is ink on black.
-    expect(code("components/billing/KeptPaywall.tsx")).toContain('hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }}');
+    // The library is dark: the page rises over its foot in every look, or a light look's headline is ink on black.
+    expect(code("components/billing/KeptPaywall.tsx")).toContain('<div className="absolute inset-0" style={{ background: PAGE_RISES }} />');
     expect(code("components/billing/PlusPaywall.tsx")).toContain("<KeptHero");
     expect(code("components/billing/UpgradeModal.tsx")).toContain("<KeptHero");
     // A carried picture: the export keeps it (scripts/native-build.mjs sets aside only the streamed folders).

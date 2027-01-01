@@ -2,7 +2,7 @@
 
 Ven said Yes to all of it on his page, January 1, 2027, 15:55 UTC: the system, the flowers at each page's end, Discover's light (N26). One chat builds it, once, for the whole app.
 
-- `system.md` says what is right. `roles.json` holds the values. `screens/system.patch` is the drawing as code, on `d1b814fc9`: copy from it.
+- `system.md` says what is right. `lib/looks/roles.json` holds the values. `screens/system.patch` is the drawing as code, on `d1b814fc9`: copy from it.
 - **His yes covers** the colors, the pictures, the signs, the titles and the pieces, with the same words in the same order on every page.
 - **It does not cover a page drawn anew.** Where a piece would need a new layout, the place stays as it is and goes into `left.md` here, for its own drawing and his yes.
 
@@ -17,7 +17,7 @@ Ven said Yes to all of it on his page, January 1, 2027, 15:55 UTC: the system, t
 | File | What it holds |
 |---|---|
 | `lib/looks/roles.json` | The values of the 22 looks. The one place a color is written |
-| `app/looks.css` | Written from it by `scripts/looks-css.mjs` (now `checks/roles-css.mjs`), never by hand: each look's block, its sign, and the ten names for Tailwind (`bg-page`, `text-quiet`, `border-line`) |
+| `app/looks.css` | Written from it by `node scripts/looks-css.mjs`, never by hand: each look's block, its sign, and the ten names for Tailwind (`bg-page`, `text-quiet`, `border-line`) |
 | `app/pieces.css` | By hand, from `system-pieces.css`. Laid after `globals.css` in `app/layout.tsx`, as in the patch |
 | `components/ui/` | The pieces |
 
@@ -36,6 +36,17 @@ Ven said Yes to all of it on his page, January 1, 2027, 15:55 UTC: the system, t
 - **Kept out by name:** the admin panel (`.adm`), and the website's front page with its bar and foot (one mark round its block in `app/page.tsx`). Both keep today's values.
 - Two looks' own lines change in the 21 catalogs: Roses ("Cream paper and Redouté's roses") and Blush ("a bloom of rose low on the page").
 - **Goes:** groups A, B and C, and the 42 class names in 18 components that name a look (`[html[data-reading-mode=parchment]_&]:`).
+- **Found while building, and done here** (each is the smallest change that keeps what he was shown):
+  - The chosen row of a list (`bg-gold/15`) is the look's **fill**: the accent at 15 left the line under a name at 4.3 to 4.5:1 in six looks. A share of the accent in words is the accent whole.
+  - Settings' own quiet words took their color by hand in five places. They are the quiet.
+  - A look's small page (`.set-mode-page`) wears the look (`data-tile`), so its 21 colors by hand go here, not in step 3.
+  - Pro's card is lit a touch less at its head (59 to 55 of 255), so the quiet reads there in every look.
+  - A member's card in a look of its own (`.theme-island`) keeps its faint lines at 75 percent: the two voices leave it alone.
+  - On a light look the page rises a little more behind the first focus's name (72 to 78 percent).
+  - A word that lies on a picture is ink, never the quiet: a saint's web names and lines, the web card's line, the paywall's first line, the florilegium's source, the streak's number in the top bar.
+  - Theology's first card loses the grey cast at its head on the light looks: it is a light on Dark and a stain on paper.
+  - You's flat cards, Settings' small plates and the rule's nodes were cream by hand in every light look: they are the look's own.
+  - The front page and the admin panel keep the one lift they had (42 and 45 drawn at 50).
 - **Proof:** `mock` and `seen` on the 13 screens in 22 looks; `same` and `front` for what must not change, below; the walk by eye.
 
 **3. The pictures and the signs.**

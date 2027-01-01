@@ -290,7 +290,7 @@ export function CartDrawer() {
                 </p>
               </div>
               {preview.savingsCents > 0 ? (
-                <p className="mt-0.5 flex items-center justify-between gap-3 font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+                <p className="mt-0.5 flex items-center justify-between gap-3 font-sans text-caption font-semibold text-emerald-300">
                   <span>{t("shop.offerSaving")}</span>
                   <span>{t("shop.cartDealSavingAmount", { amount: formatPrice(preview.savingsCents, currency) })}</span>
                 </p>

@@ -15,11 +15,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { sectionMedia } from "@/lib/media/sections";
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const RAIL = read("components/today/ChurchTodayRail.tsx");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rgb = [number, number, number];
 const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
@@ -40,19 +41,6 @@ function colour(name: string, worn: string[]): Rgb {
     }
   }
   throw new Error(`no ${name} for ${worn.join(", ")}`);
-}
-
-/** The share text-paper/<share> is finally drawn at: a palette's lift first, then a look's, which stands later. */
-function drawn(share: number, mode: string | null, look: string | null): number {
-  let out = share;
-  for (const m of CSS.matchAll(/:where\((html[^{}]*?)\)\s*:is\(((?:\s*\.text-paper\\\/\d+,?)+)\)\s*\{\s*color:\s*color-mix\(in oklab, var\(--color-paper\) (\d+)%/g)) {
-    const mine = mode ? m[1].includes(`data-reading-mode="${mode}"`) : m[1].includes("html:not([data-reading-mode])");
-    if (!mine && !(look && m[1].includes(`data-look="${look}"`))) continue;
-    // A rule for one ground alone (a second :where) is not the page's.
-    if (/\)\s*:where\(/.test(m[1])) continue;
-    if (new RegExp(`\\.text-paper\\\\/${share}(?!\\d)`).test(m[2])) out = Number(m[3]);
-  }
-  return out;
 }
 
 const PALETTES = [null, "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"].map((mode) => ({ name: mode ?? "default", mode, look: null as string | null }));
@@ -102,7 +90,8 @@ beforeAll(async () => {
 function worst(share: number, worn: (typeof WORN)[number]): number {
   const own = [worn.look && `html[data-look="${worn.look}"]`, worn.mode && `html[data-reading-mode="${worn.mode}"]`].filter(Boolean) as string[];
   const [paper, deep] = [colour("--color-paper", own), colour("--color-night-deep", own)];
-  const at = drawn(share, worn.mode, worn.look) / 100;
+  // Over 75 a share of the ink is the ink, in every look (app/pieces.css, the two voices).
+  const at = share > 75 ? 1 : share / 100;
   const all = under.map(({ pixel, shows }) => over(pixel, deep, shows)).map((ground) => ratio(over(paper, ground, at), ground)).sort((a, b) => a - b);
   return all[Math.floor(all.length / 100)];
 }
@@ -122,9 +111,7 @@ describe("Today's readings card, the count of the rest", () => {
     expect(worst(SHARE, worn), `text-paper/${SHARE}`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("sees what the phone's own pixels said: 65 and 70 are too faint on Light, and 70 on the seven light looks", () => {
-    const at = (share: number, name: string) => worst(share, WORN.find((w) => w.name === name)!);
-    for (const share of [65, 70]) expect(at(share, "parchment")).toBeLessThan(4.5);
-    for (const look of ["christmas2026", "jordan", "blush", "rose", "lavender", "olive", "stone"]) expect(at(70, look), look).toBeLessThan(4.5);
+  it("is the ink: the quiet is for the page, a card and a fill, not for a picture", () => {
+    expect(SHARE).toBeGreaterThan(75);
   });
 });

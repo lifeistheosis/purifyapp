@@ -14,11 +14,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LOCALES } from "@/lib/i18n/locales";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
 const buttons = read("components/community/ResponseButtons.tsx");
-const raw = read("app/globals.css");
+const raw = asWorn();
 const css = raw.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Every body of a rule whose selector list is exactly `selector`, together. */

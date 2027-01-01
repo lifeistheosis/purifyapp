@@ -163,7 +163,7 @@ export default async function CouncilProfilePage({
  <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
  {c.byname}
  </h1>
- <p lang="en" dir="ltr" className={cn("mt-1.5 font-sans text-detail text-paper/70", picture && "[html[data-reading-mode=parchment][data-look]_&]:text-paper/80")}>
+ <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-paper/70">
  {c.year} &middot; {placeOf(c.location)}
  </p>
  </header>

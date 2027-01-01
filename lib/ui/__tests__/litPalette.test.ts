@@ -12,12 +12,11 @@
 // Appendix A.
 
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
-const CSS = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+const CSS = asWorn();
 
 type Rgb = { r: number; g: number; b: number; a: number };
 

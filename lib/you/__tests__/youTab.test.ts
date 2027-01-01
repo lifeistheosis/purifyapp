@@ -201,7 +201,7 @@ describe("black, white and grey, on every palette", () => {
     const css = read(CSS);
     // His rule "No spotlight, no glow": one ground and a hairline.
     expect(css).toContain(".you-pickup {\n background: var(--color-night-soft);\n box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);");
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-flat\.lm-card \{\s*background: #f4ecda !important;/);
+    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-flat\.lm-card \{\s*background: var\(--card\) !important;/);
     expect(css).not.toMatch(/\.you-lit|\.you-go|\.you-progress-lit|\.rope-knot-lit|\.rope-count-lit/);
     for (const file of [CARD, VERSE, "components/streak/PrayerRope.tsx", "components/today/StreakRow.tsx"]) {
       expect(code(file), file).not.toMatch(/-lit\b|verse-light|radial-gradient|shadow-\[/);

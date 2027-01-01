@@ -434,7 +434,7 @@ export function WebCard({
             {/* On a phone the folded card says the years alone: the years and the kinds ran past its
                 edge at 360 ("c. 361–c. 408 · History · In…", 2.1, the fifty, 38), and the tall card
                 and the web's own key name the kinds. A saint with no years keeps the kinds here. */}
-            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/75" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
+            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/80" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
               {years ? <span>{years}</span> : null}
               {/* The dot takes the line's own ink: at 30 percent it read 1.76:1 on Light and no more than 2.2 anywhere. */}
               {years && kinds.length ? <span aria-hidden className="mx-[7px] max-md:hidden">·</span> : null}

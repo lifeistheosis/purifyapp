@@ -7,15 +7,14 @@
 // token block in app/globals.css, or setting the attribute does nothing and
 // a reader who chose it sees the default palette with no error anywhere.
 
-import fs from "node:fs";
-import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PREPAINT_LOOKS_DARK, PREPAINT_LOOKS_LIGHT, PREPAINT_THEME_IDS, THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { READING_THEMES, READING_THEME_KEY, themeAttributes, type ReadingTheme } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
-const css = fs.readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+const css = asWorn();
 
 // The season's look (lib/reader/christmas.ts) is worn through December 2026, by the device's own
 // calendar; these are the palettes' own rules, so the clock stands outside the season. The season's

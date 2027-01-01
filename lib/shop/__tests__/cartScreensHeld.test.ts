@@ -29,7 +29,6 @@ const bump = read("OrderBump.tsx");
 const thanks = read("CheckoutSuccessClient.tsx");
 const drawer = read("CartDrawer.tsx");
 
-const ON_LIGHT = "[html[data-reading-mode=parchment]_&]:";
 /** Tailwind's spacing step in px (0.25rem a step). */
 const px = (cls: string, name: string) => {
   const m = new RegExp(`(?:^|\\s)${name}-(\\d+(?:\\.\\d+)?)(?=\\s|$)`).exec(cls);
@@ -118,11 +117,12 @@ describe("start and end, not left and right", () => {
 });
 
 describe("the cart's colours on every palette", () => {
-  it("every green word deepens on Light and the light looks", () => {
+  // The green is the look's own in every look (app/pieces.css), so no word names a look for it.
+  it("every green word is the look's green", () => {
     for (const [name, src] of [["CartClient", cart], ["OrderBump", bump]] as const) {
       const lists = [...src.matchAll(/className="([^"]*\btext-emerald-300\b[^"]*)"/g)].map((m) => m[1]);
       expect(lists.length, name).toBeGreaterThan(0);
-      for (const l of lists) expect(l, `${name}: ${l}`).toContain(`${ON_LIGHT}text-emerald-200`);
+      expect(src, name).not.toContain("parchment]_&]:text-emerald");
     }
   });
   it("no struck price is fainter than the house's 45%", () => {

@@ -71,7 +71,7 @@ export function OrderBump({
         {priceCents != null && priceCents < product.price_cents ? (
           <p className="font-sans text-caption tabular-nums">
             <span className="me-1.5 text-paper/45 line-through">{formatPrice(product.price_cents, product.currency ?? "usd")}</span>
-            <span className="font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">{formatPrice(priceCents, product.currency ?? "usd")}</span>
+            <span className="font-semibold text-emerald-300">{formatPrice(priceCents, product.currency ?? "usd")}</span>
           </p>
         ) : (
           <p className="font-sans text-caption tabular-nums text-paper/70">{formatPrice(product.price_cents, product.currency ?? "usd")}</p>

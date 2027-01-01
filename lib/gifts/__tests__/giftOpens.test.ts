@@ -15,6 +15,7 @@ import { PITCH } from "@/lib/gifts/cord";
 import { closedPose, cord, UNTIE_MS, type BoxPhase } from "@/lib/gifts/opening";
 import { getMessages } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
+import roles from "@/lib/looks/roles.json";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const bridge = read("components/gifts/GiftBridge.tsx");
@@ -112,7 +113,7 @@ describe("the box itself", () => {
 
   it("takes the strip a computer keeps for its scrollbar into the night with it, on Light too", () => {
     const css = read("app/globals.css");
-    const night = css.slice(css.indexOf('html[data-reading-mode="parchment"] .dark-island,\n')).match(/--color-night: (#\w+);/)![1];
+    const night = roles.default.page;
     expect(css).toContain(`html[data-reading-mode="parchment"]:has(.giftbox:not([data-leaving])) {\n background-color: ${night};`);
   });
 

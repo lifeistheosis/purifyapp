@@ -46,26 +46,15 @@ function listsWith(src: string, cls: RegExp): string[] {
 }
 
 describe("the shop's greens on a light ground", () => {
-  // Tailwind's pale greens take their deep shade on Light (app/globals.css,
-  // --color-emerald-300 #047857), which still read 3.4 to 4.4:1 on the light
-  // looks' grounds. Their deeper step (--color-emerald-200, #065f46 on Light,
-  // 5.5:1 and up) is worn there; Dark keeps its own green.
-  const greens = [
-    ["PrayerCornerSet", set],
-    ["BuyBar", bar],
-    ["ProductCard", card],
-    ["CartSignals", signals],
-    ["CartDrawer", drawer],
-  ] as const;
-  for (const [name, src] of greens) {
-    it(`${name}: every green word deepens on Light`, () => {
-      const lists = listsWith(src, /\btext-emerald-300\b/);
-      expect(lists.length, name).toBeGreaterThan(0);
-      for (const l of lists) expect(l, `${name}: ${l}`).toContain(`${ON_LIGHT}text-emerald-200`);
-    });
-  }
-  it("CartSignals: the ladder's done rows deepen on Light", () => {
-    expect(/function DoneRow[\s\S]*?<li className="([^"]+)"/.exec(signals)?.[1]).toContain(`${ON_LIGHT}text-emerald-200`);
+  // Tailwind's pale greens are the look's own green in every look (app/pieces.css), which reads at 4.5:1 and up on the
+  // page, a card and a fill (lib/looks/__tests__/looks.test.ts), so no word of the shop names a look for its green.
+  it("every green word is the look's green, and none has a class for Light", () => {
+    const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
+    for (const step of [200, 300]) expect(pieces).toContain(`--color-emerald-${step}: var(--green);`);
+    for (const [name, src] of [["PrayerCornerSet", set], ["BuyBar", bar], ["ProductCard", card], ["CartSignals", signals], ["CartDrawer", drawer]] as const) {
+      expect(listsWith(src, /\btext-emerald-(?:200|300)\b/).length, name).toBeGreaterThan(0);
+      expect(src, name).not.toContain(`${ON_LIGHT}text-emerald`);
+    }
   });
   it("the greens that are a ground or an edge follow the palette on Light", () => {
     for (const [name, src] of [["ProductCard", card], ["CartSignals", signals], ["PrayerCornerSet", set], ["BuyBar", bar]] as const) {

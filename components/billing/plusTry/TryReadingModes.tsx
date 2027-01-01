@@ -5,20 +5,20 @@
 // beside three that Plus adds: Candlelight, Monastery and one of the fourteen
 // looks, Night sky (1.9). A tap repaints the page in the window, and only the
 // page: the reader's own palette is never changed by a preview
-// (lib/premium/plusTry.ts, TRY_PALETTES, held to app/globals.css).
+// (its colors: [data-tile], app/looks.css).
 //
 // The three used to stand in one carved switch. Four names do not fit it:
 // measured in the 21 languages, a name was cut at 390px in 5 and at 360px in
 // 14. Settings' own small pages (ModeTile) carry a name of any length under
 // them, and they are what a reader picks from once they have Plus.
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import type { TryProps } from "@/components/billing/PlusTry";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BIBLE_START_SIZE, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { ModeTile } from "@/components/settings/ReadingModePages";
-import { TRY_CHAPTER, TRY_LOOK, TRY_PALETTES, TRY_PALETTE_ORDER, paletteVars, type TryPalette } from "@/lib/premium/plusTry";
+import { TRY_CHAPTER, TRY_LOOK, TRY_PALETTE_ORDER, type TryPalette } from "@/lib/premium/plusTry";
 import { READING_THEMES, type ReadingTheme } from "@/lib/reader/readingModes";
 
 import { JohnPage } from "./TryBible";
@@ -37,18 +37,20 @@ export default function TryReadingModes({ row }: TryProps) {
   const book = t("bible.books.john");
   const chapter = t("bible.chapterN", { n: TRY_CHAPTER.chapter });
   const pick = (id: ReadingTheme) => {
-    if (id in TRY_PALETTES) setPalette(id as TryPalette);
+    const tried = TRY_PALETTE_ORDER.find((p) => p.id === id);
+    if (tried) setPalette(tried.id);
   };
 
   return (
     <>
-      {/* The window wears the palette it shows, never the reader's (TRY_PALETTES), and a look's own picture and sign with it. */}
+      {/* The window wears the palette it shows, never the reader's (data-tile, app/looks.css), and a look's own picture and sign with it. */}
       <div
+        data-tile={palette}
         data-try-look={palette === TRY_LOOK ? palette : undefined}
         data-mock-allow="palette"
         data-mock-why="the preview wears the palette it shows, Dark, Candlelight, Monastery or Night sky, not the reader's"
       >
-        <TryWindow label={t(row.name)} style={paletteVars(palette) as CSSProperties} className="motion-safe:transition-colors motion-safe:duration-300">
+        <TryWindow label={t(row.name)} className="motion-safe:transition-colors motion-safe:duration-300">
           <JohnPage />
         </TryWindow>
       </div>

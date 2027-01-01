@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
 import { SectionMasthead } from "@/components/mobile/SectionMasthead";
 import { GREYS, THEMES, THEME_ACCENT_MAX_LUMINANCE, luminance, readableThemeAccent, readableThemeColor, type Cosmetics } from "@/lib/profile/cosmetics";
+import { asWorn, word } from "@/lib/looks/__tests__/asWorn";
 
 /**
  * Words over pictures: the three finds of Fable Themes' sweep that fell to
@@ -123,7 +124,7 @@ describe("the reading room's feelings doors", () => {
 });
 
 type Rgb = [number, number, number];
-const CSS = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 /** A palette's or a look's own ink (--color-paper), as its block in globals.css writes it; Dark's is the theme's. */
 function paperOf(selector: string): Rgb {
   for (const m of CSS.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
@@ -155,7 +156,7 @@ describe("a saint's web, the line under each name", () => {
     expect(web.match(/className=\{cn\(TAG_CLASS, LABEL_SHADOW\)\}/g), "the web, the glide's ghosts, the chosen saint").toHaveLength(3);
   });
 
-  it("is 4.5:1 or more over the middle icon's light on every dark palette, and still a step under the name", () => {
+  it("is 4.5:1 or more over the middle icon's light on every dark palette, as the name over it", () => {
     // The ground under the hardest line, the least kind hundredth under its
     // letters with their halo kept, measured on the export: "787" at St
     // Adrian of Rome's web, the gate's own, and "Constantinople I" at St
@@ -163,25 +164,16 @@ describe("a saint's web, the line under each name", () => {
     // icon (the light is the middle saint's own icon, blurred). Each palette's
     // own night shows through the light; Mosaic is the look that fell short
     // with them (its blue ground).
-    const PAPER = {
-      Dark: "@theme",
-      "True black": 'html[data-reading-mode="black"]',
-      Candlelight: 'html[data-reading-mode="candlelight"]',
-      Monastery: 'html[data-reading-mode="monastery"]',
-      Mosaic: 'html[data-look="mosaic"]',
-    } as const;
-    const GROUND: Record<string, Record<keyof typeof PAPER, Rgb>> = {
+    const LOOK = { Dark: "default", "True black": "black", Candlelight: "candlelight", Monastery: "monastery", Mosaic: "mosaic" } as const;
+    const GROUND: Record<string, Record<keyof typeof LOOK, Rgb>> = {
       "St Adrian's web": { Dark: [66, 66, 68], "True black": [56, 56, 56], Candlelight: [57, 57, 57], Monastery: [64, 67, 72], Mosaic: [64, 74, 101] },
       "St Amphilochius's web": { Dark: [71, 71, 75], "True black": [63, 63, 63], Candlelight: [65, 65, 65], Monastery: [70, 72, 78], Mosaic: [70, 81, 108] },
     };
     for (const [place, grounds] of Object.entries(GROUND)) {
-      for (const [palette, ground] of Object.entries(grounds) as [keyof typeof PAPER, Rgb][]) {
-        expect(onGround(paperOf(PAPER[palette]), share / 100, ground), `${place}, ${palette}, at ${share} percent of its ink`).toBeGreaterThanOrEqual(4.5);
+      for (const [palette, ground] of Object.entries(grounds) as [keyof typeof LOOK, Rgb][]) {
+        expect(onGround(word(LOOK[palette], share), 1, ground), `${place}, ${palette}, at ${share} percent of its ink`).toBeGreaterThanOrEqual(4.5);
       }
     }
-    // The name over it stands at 95.
-    expect(web).toContain('"text-paper/95"');
-    expect(share).toBeLessThan(95);
   });
 });
 
@@ -192,21 +184,14 @@ describe("a saint's web, the line under each name", () => {
 // Candlelight.
 describe("a reader's profile sheet", () => {
   const card = code("components/community/profile/ProfileCard.tsx");
-  // The share each palette draws for a share written (app/globals.css, the faint text's lift).
-  const LIFT: Record<string, Record<number, number>> = {
-    Dark: { 42: 50, 45: 50 },
-    Candlelight: { 42: 60, 45: 60, 48: 60, 50: 60, 52: 60, 55: 60 },
-    Monastery: { 42: 55, 45: 55, 48: 55, 50: 55, 52: 55 },
-  };
-  const PAPER = { Dark: "@theme", Candlelight: 'html[data-reading-mode="candlelight"]', Monastery: 'html[data-reading-mode="monastery"]' } as const;
-  const drawn = (palette: keyof typeof PAPER, share: number) => (LIFT[palette][share] ?? share) / 100;
+  const LOOK = { Dark: "default", Candlelight: "candlelight", Monastery: "monastery" } as const;
 
   it("draws the Favorite verse label, in its panel's lit corner, 4.5:1 or more on every dark palette", () => {
     const share = Number(/<p className=\{cn\(EYEBROW, "relative flex items-center gap-1\.5 text-paper\/(\d+)"\)\}>/.exec(card)?.[1] ?? 52);
     // The ground under the label at its least kind, measured on the sheets it failed on.
-    const GROUND: Record<keyof typeof PAPER, Rgb> = { Dark: [56, 56, 59], Candlelight: [49, 49, 52], Monastery: [49, 56, 67] };
-    for (const palette of Object.keys(PAPER) as (keyof typeof PAPER)[]) {
-      expect(onGround(paperOf(PAPER[palette]), drawn(palette, share), GROUND[palette]), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
+    const GROUND: Record<keyof typeof LOOK, Rgb> = { Dark: [56, 56, 59], Candlelight: [49, 49, 52], Monastery: [49, 56, 67] };
+    for (const palette of Object.keys(LOOK) as (keyof typeof LOOK)[]) {
+      expect(onGround(word(LOOK[palette], share), 1, GROUND[palette]), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -219,8 +204,8 @@ describe("a reader's profile sheet", () => {
     expect(profileSurface({ ...theme, themePrimary: null, themeAccent: null }).themed).toBe(false);
     // The ground under the line on the themed card where it failed (the same on every palette: the theme's own colour).
     const ground: Rgb = [70, 67, 66];
-    for (const palette of Object.keys(PAPER) as (keyof typeof PAPER)[]) {
-      expect(onGround(paperOf(PAPER[palette]), drawn(palette, share), ground), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
+    for (const palette of Object.keys(LOOK) as (keyof typeof LOOK)[]) {
+      expect(onGround(word(LOOK[palette], share), 1, ground), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
@@ -261,7 +246,7 @@ describe("a card painted in its reader's theme", () => {
     }
   });
 
-  it("draws its faint lines at 75 percent, after every palette's and every look's own rule for them", () => {
+  it("draws its faint lines at 75 percent, which the two voices leave alone", () => {
     expect(rule, "the island's rule for its faint lines").not.toBeNull();
     expect(share).toBe(75);
     const listed = new Set([...rule![1].matchAll(/\.text-paper\\\/(\d+)/g)].map((m) => Number(m[1])));
@@ -273,12 +258,9 @@ describe("a card painted in its reader's theme", () => {
     const faint = [...written].filter((n) => n >= 40 && n < share).sort((a, b) => a - b);
     expect(faint.length).toBeGreaterThan(6);
     expect(faint.filter((n) => !listed.has(n)), "shares the island leaves as the palette draws them").toEqual([]);
-    // Each palette and each look redraws the same shares at its own; the island's rule weighs what
-    // theirs weigh (:where), so a hover still wins, and stands after all of them, so inside the card it is the one drawn.
-    const at = rule!.index;
-    const theirs = [...CSS.matchAll(/:where\(html[^{]*\.text-paper\\\/\d+[^{]*\{/g)].map((m) => m.index!);
-    expect(theirs.length).toBeGreaterThan(15);
-    expect(theirs.filter((i) => i > at), "a palette's or a look's rule after the island's").toEqual([]);
+    // The two voices (app/pieces.css, which is read after this sheet) leave the card alone, so this rule is the one drawn.
+    const quiet = /:is\(\.text-paper\\\/40[^{]*\{/.exec(fs.readFileSync(path.join(ROOT, "app/pieces.css"), "utf8"))?.[0];
+    expect(quiet).toContain(".theme-island *");
   });
 
   it("holds 4.5:1 where its faint lines stand, on every house theme and grey", () => {

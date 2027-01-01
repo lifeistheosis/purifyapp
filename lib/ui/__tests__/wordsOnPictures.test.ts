@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * Words on a picture (1.9, the Themes chat's sweep: docs/1.9-build/notes/
  * themes-fable.md, section 25). A picture has no one colour, so these words
@@ -20,7 +22,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 const bare = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
-const CSS = bare(read("app/globals.css"));
+const CSS = bare(asWorn());
 
 /** The body of the one rule whose selector is exactly this. */
 function rule(css: string, selector: string): string {

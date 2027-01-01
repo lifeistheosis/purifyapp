@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * What the store pictures' run found on the app's own screens (2026-11-12;
  * docs/plans/v1.9/store/README.md, "For the arbiter"; the arbiter's word of
@@ -44,7 +46,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 
 describe("a. words in their own line", () => {
   it("the interlinear's Greek words name the 44px rule's exception, with its reason", () => {
@@ -165,8 +167,8 @@ describe("c. the wide calendar", () => {
     }
   });
 
-  it("deepens on the light looks what their darker grounds took below 4.5:1: the month's feast names", () => {
-    expect(cell).toContain('cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100');
+  it("draws the month's feast names in the red whole, which the light looks' darker grounds need", () => {
+    expect(cell).toContain('cell.hasFeast ? "rubric" : "text-paper/60"');
   });
 });
 

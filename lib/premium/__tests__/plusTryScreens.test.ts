@@ -35,7 +35,7 @@ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
 import { getMessages } from "@/lib/i18n";
 import { PLUS_ROWS, plusRowsLedBy, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
-import { TRY_PALETTES } from "@/lib/premium/plusTry";
+import ROLES from "@/lib/looks/roles.json";
 import { TRY_COMPARE_BIBLES } from "@/lib/premium/tryCompare";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
@@ -76,7 +76,7 @@ describe("the rows", () => {
     const modes = out.slice(out.indexOf('data-plus-feature="reading-modes"'), out.indexOf('data-plus-feature="cross-refs"'));
     expect(modes).toContain(">Aa<");
     expect(modes).toContain("bg-paper/[0.08]");
-    expect(out).not.toContain(TRY_PALETTES.candlelight.night);
+    expect(out).not.toContain(ROLES.candlelight.page);
   });
 
   it("draw the Listen offline row whole, with no entrance of its own to wait on", () => {
@@ -213,7 +213,7 @@ describe("each feature's own screen", () => {
 
   it("the reading modes: John 1 in Candlelight, with Dark, Monastery and one look beside it as Settings' small pages", () => {
     const out = preview(TryReadingModes, "reading-modes");
-    expect(out).toContain(`--color-night:${TRY_PALETTES.candlelight.night}`);
+    expect(out).toContain('data-tile="candlelight"');
     // Four small pages, each with its name whole under it, and the one shown lit.
     const tiles = out.match(/<button type="button" aria-pressed="(?:true|false)"[^>]*class="set-mode">[\s\S]*?<\/button>/g) ?? [];
     expect(tiles).toHaveLength(4);

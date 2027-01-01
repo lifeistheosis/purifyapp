@@ -165,8 +165,8 @@ function wearing(k, app) {
 const kitOf = (mode) => varsOf(kit, `:root[data-reading-mode="${mode}"]`);
 const appOf = (mode) => varsOf(css, `html[data-reading-mode="${mode}"]`);
 
-/** The app's parchment: the ground, the card and the well of its Light palette. No design is set on these. */
-const PARCHMENT = ["color-night", "color-night-soft", "color-night-deep"].map((n) => toHex(toRgb(appOf("parchment")[n])));
+/** The app's parchment: the page, the card and the fill of its Light look. No design is set on these. */
+const PARCHMENT = ["page", "card", "fill"].map((role) => JSON.parse(read("lib/looks/roles.json")).parchment[role]);
 
 /**
  * The light an email wears: a clean white carrying the app's ink, never

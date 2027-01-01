@@ -103,11 +103,10 @@ export function LibraryPicture({ className, crop = "inset-0 h-full object-bottom
 const SHEET_CROP = "inset-x-0 -top-[40%] h-[140%] object-[8%_50%] rtl:object-[92%_50%] lg:inset-0 lg:h-full lg:object-[50%_60%] lg:rtl:object-[50%_60%]";
 
 /**
- * On the light palettes the sheet is paper and its words are ink, which the dark
- * library under them would hide: there the page rises over the picture's foot
- * before the words begin.
+ * The page rises over the picture's foot before the words begin. On a light look the
+ * sheet is paper and its words are ink, which the dark library under them would hide.
  */
-const PAPER_RISES = "linear-gradient(to top, var(--color-night) 24px, color-mix(in srgb, var(--color-night) 68%, transparent) 92px, transparent 160px)";
+const PAGE_RISES = "linear-gradient(to top, var(--color-night) 24px, color-mix(in srgb, var(--color-night) 68%, transparent) 92px, transparent 160px)";
 
 /**
  * "Purify is kept by those it helps", over the library. In the sheet it runs
@@ -134,14 +133,14 @@ export function KeptHero({
       {/* On a computer, where the sheet's paywall is wide (2.0), the picture fills what the plans
           leave of the column, so the plans stand whole at any height of screen. */}
       <LibraryPicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} crop={sheet ? SHEET_CROP : undefined}>
-        {sheet ? <div className="absolute inset-0 hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }} /> : null}
+        {sheet ? <div className="absolute inset-0" style={{ background: PAGE_RISES }} /> : null}
       </LibraryPicture>
       <div className={cn("relative -mt-[88px] px-5", !sheet && "mx-auto max-w-[520px] sm:px-6")}>
         {eyebrow ? (
           // Over the picture's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
           // Candlelight there (the gate's final run, 2026-11-12); at 75 it is 4.85:1 at its least
           // on the five palettes and the seventeen looks.
-          <p className="paywall-in font-sans text-caption font-semibold text-paper/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]" style={{ animationDelay: "80ms" }}>
+          <p className="paywall-in font-sans text-caption font-semibold text-paper/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]" style={{ animationDelay: "80ms" }}>
             {eyebrow}
           </p>
         ) : null}
@@ -152,12 +151,9 @@ export function KeptHero({
           {t("plus.kept.title")}
         </Heading>
         {/* Where the title takes one line (Arabic), this line rises onto the
-            picture's foot (the scribe's, then): on paper it read 3.77 to 4.04:1 there, on
-            Light and the light looks, at 390, 800 and 1032. On paper it is
-            inked at 80 (75 still read 4.20); the dark palettes passed and
-            keep 70. */}
+            picture's foot. */}
         <p
-          className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80"
+          className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/80"
           style={{ animationDelay: "200ms" }}
         >
           {t("plus.footer")}

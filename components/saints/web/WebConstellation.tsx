@@ -100,30 +100,18 @@ import { creditWords } from "@/lib/credits/saintPictures";
 /** Legible over the lines and the icon's light, in the page's own ground. */
 const LABEL_SHADOW = "[text-shadow:0_1px_6px_var(--color-night),0_0_2px_var(--color-night)]";
 /** A saint's name and its line under his circle, and the middle saint's ring and name: drawn the same for a saint who leaves in a glide. */
-const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22]";
+const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] text-paper";
 /**
- * The line under a saint's name ("Nicaea, 787", "In the Lives") at 75 percent
- * of the ink. It stands over the middle icon's light, and at 50 (55 and 60
- * on the palettes that lift their faint words) it read 3.75:1 to 4.42:1 on
- * the four dark palettes on its pixels (the gate's sweep of words over
- * pictures, 2026-11-11, at St Adrian of Rome's web). The light is the middle
- * saint's own icon, so a bright icon is a hard web: of the 114 webs with an
- * icon, St Amphilochius of Iconium's is the brightest, and there 70 still
- * left Candlelight, the dimmest ink, at 4.32 and Mosaic at 4.49. At 75 it is
- * 4.5:1 or more on the five palettes and the seventeen looks at both webs;
- * still a step under the name, which stands at 95. On paper it takes 85
- * (FAINT): the light looks draw their foot over the screen's last lines,
- * and a tag going quiet into it read 4.33:1 to 4.46:1 at 75 on seven of
- * them (St John's web, the hold of 2026-11-12); at 85 it passes on all.
+ * The line under a saint's name ("Nicaea, 787", "In the Lives"): the ink, as the name over it, told from it by its size
+ * and its weight. It stands over the middle icon's light, where the quiet read 3.62:1 in the dark looks (of the 114 webs
+ * with an icon, St Amphilochius of Iconium's is the brightest).
  *
  * It is read whole (the gate's final check, 2026-11-13, fail 5: "Constantinople,
  * 381" lost its year to an ellipsis): it wraps, a wide word breaking at its
  * syllable (tagText), at the line height the layout counts it by (TAG_LINE,
  * lib/saints/webLayout.ts, tagLines), the one it took from the page before.
  */
-const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-paper/75 [html[data-reading-mode=parchment]_&]:text-paper/85";
-/** The name of a saint shown on a plate, a step fainter than the others, and inked as the line under it is. */
-const FAINT = "text-paper/75 [html[data-reading-mode=parchment]_&]:text-paper/85";
+const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-paper";
 const MIDDLE_RING_CLASS =
   "rounded-full shadow-[0_0_0_4px_var(--color-night),0_0_0_5.5px_color-mix(in_srgb,var(--color-paper)_55%,transparent),0_14px_40px_rgb(0_0_0/0.55)]";
 const MIDDLE_NAME_CLASS = "mt-2.5 text-center font-serif text-[16px] font-bold leading-[1.2] text-paper";
@@ -1523,7 +1511,7 @@ export function WebConstellation({
                     aria-hidden
                     lang="en"
                     dir="ltr"
-                    className={cn(NAME_CLASS, node.kind === "saint" && !node.person.icon ? FAINT : "text-paper/95", LABEL_SHADOW)}
+                    className={cn(NAME_CLASS, LABEL_SHADOW)}
                   >
                     <WebName name={name} />
                   </span>
@@ -1609,7 +1597,6 @@ function GlideGhosts({
   const chosen = old.nodes.find((n) => n.id === `saint:${data.center.slug}`);
   const oldMiddleStays = data.nodes.some((n) => n.id === `saint:${old.center.slug}`);
   const nameOf = (node: WebNode) => (node.kind === "saint" ? node.person.short : node.name);
-  const tone = (node: WebNode) => (node.kind === "saint" && !node.person.icon ? FAINT : "text-paper/95");
 
   return (
     <div aria-hidden className="saint-web-ghost pointer-events-none">
@@ -1641,7 +1628,7 @@ function GlideGhosts({
             <span className={cn("saint-web-ring rounded-full", node.kind === "council" && "rounded-[13px]")}>
               <WebAvatar node={node} size={NODE_SIZE} />
             </span>
-            <span lang="en" dir="ltr" className={cn(NAME_CLASS, tone(node), LABEL_SHADOW)}>
+            <span lang="en" dir="ltr" className={cn(NAME_CLASS, LABEL_SHADOW)}>
               <WebName name={nameOf(node)} />
             </span>
             {tag ? <span className={cn(TAG_CLASS, LABEL_SHADOW)}>{tagText(tag)}</span> : null}
@@ -1661,7 +1648,7 @@ function GlideGhosts({
           className="absolute left-0 top-0 flex w-[25.6%] flex-col items-center text-center"
           style={{ opacity: 0 }}
         >
-          <span lang="en" dir="ltr" className={cn(NAME_CLASS, tone(chosen), LABEL_SHADOW)}>
+          <span lang="en" dir="ltr" className={cn(NAME_CLASS, LABEL_SHADOW)}>
             <WebName name={nameOf(chosen)} />
           </span>
           {tagOf(chosen, t) ? <span className={cn(TAG_CLASS, LABEL_SHADOW)}>{tagText(tagOf(chosen, t))}</span> : null}

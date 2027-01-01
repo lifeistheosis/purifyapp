@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * The wide calendar's feast red on the palettes earned by reading
  * (2026-11-13, Updates 21's checkMock on /calendar/ at 800 and 1032, the
@@ -26,7 +28,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 const CELL = read("components/calendar/CalendarCell.tsx");
 
 type RGB = [number, number, number];
@@ -54,13 +56,6 @@ function token(body: string, name: string): string | undefined {
 /** The rubric every palette has unless it sets its own (the first one declared, in :root). */
 const ROOT_RUBRIC = CSS.match(/--ink-rubric:\s*([^;]+);/)![1].trim();
 
-/** The feast name's opacity on a palette, read from the cell's own class. */
-function nameAlpha(mode: string): number {
-  const line = CELL.split("\n").find((l) => l.includes('cell.hasFeast ? "rubric opacity-90'));
-  expect(line).toBeTruthy();
-  return line!.includes(`[html[data-reading-mode=${mode}]_&]:opacity-100`) ? 1 : 0.9;
-}
-
 describe("the wide calendar's feast red on the palettes earned by reading", () => {
   for (const mode of ["councils", "cappadocian"]) {
     const body = block(`html[data-reading-mode="${mode}"]`);
@@ -77,11 +72,14 @@ describe("the wide calendar's feast red on the palettes earned by reading", () =
     ] as const) {
       const ground = over(paper, alpha, night);
       it(`${mode}: the number and the name hold 4.5:1 on ${cell}`, () => {
-        expect(ratio(red, ground), "the number").toBeGreaterThanOrEqual(4.5);
-        expect(ratio(over(red, nameAlpha(mode), ground), ground), "the name").toBeGreaterThanOrEqual(4.5);
+        expect(ratio(red, ground)).toBeGreaterThanOrEqual(4.5);
       });
     }
   }
+
+  it("draws a feast's name in the red whole, in every look", () => {
+    expect(CELL).toContain('cell.hasFeast ? "rubric" : "text-paper/60"');
+  });
 
   it("keeps Cappadocian's red its own hue, a hair lighter, not a new colour", () => {
     // 214 78 62 until 2026-11-13, 219 83 66 until 2.1's calendar on the page's own ground.

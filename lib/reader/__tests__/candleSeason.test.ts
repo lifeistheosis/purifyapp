@@ -7,6 +7,8 @@ import { currentSeason, orthodoxPascha, type CalStyle } from "@/lib/calendar/ort
 import { SEASON_TONES } from "@/lib/calendar/tone";
 import { CANDLE_LIGHTS, CANDLE_SEASON_KEY, SEASON_LIGHT, candleLight, type CandleSeason } from "@/lib/reader/candleSeason";
 import { isGoldTone, oklchOf } from "@/lib/ui/goldTone";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
 
 /**
  * Candlelight keeps the season (1.9): in the Church's three long fasts the
@@ -32,7 +34,7 @@ import { isGoldTone, oklchOf } from "@/lib/ui/goldTone";
  */
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 const BARE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rgb = [number, number, number];
@@ -155,9 +157,8 @@ describe("the lights", () => {
     // The shares the page is drawn at, each from where it is written.
     const stepBack = Number(/\.candle-reading \[data-verse\]:not\(\[data-lit\]\):not\(:has\(\[data-verse-strip\]\)\) \{\s*opacity: (0\.\d+);/.exec(BARE)?.[1]);
     const numbers = Number(/\.candle-reading \[data-verse\] sup\.text-paper\\\/55 \{\s*color: color-mix\(in oklab, var\(--color-paper\) (\d+)%/.exec(BARE)?.[1]) / 100;
-    const faint = Number(/:where\(html\[data-reading-mode="candlelight"\]\) :is\([^)]*\.text-paper\\\/55[^)]*\) \{\s*color: color-mix\(in oklab, var\(--color-paper\) (\d+)%/.exec(BARE)?.[1]) / 100;
     const words = Number(/"text-paper\/(\d+)",\s*FONT_CLASSES\[font\]/.exec(read("components/bible/ChapterReader.tsx"))?.[1]) / 100;
-    expect([stepBack, numbers, faint, words]).toEqual([0.86, 0.72, 0.6, 0.9]);
+    expect([stepBack, numbers, words]).toEqual([0.86, 0.72, 0.9]);
 
     const short: string[] = [];
     for (const id of SEASONS) {
@@ -169,7 +170,7 @@ describe("the lights", () => {
         ["a stepped-back verse's number", mix(paper, ground, numbers * stepBack)],
         ["a stepped-back commentary number", mix(red, ground, stepBack)],
         ["a commentary number being read", red],
-        ["a faint line", mix(paper, ground, faint)],
+        ["a quiet line", hex(roles.candlelight.quiet)],
       ];
       for (const [what, ink] of kinds) {
         const r = ratio(ink, ground);

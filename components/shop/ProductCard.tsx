@@ -41,12 +41,12 @@ const WIDE = {
   row: { plate: "", picture: "relative mx-auto aspect-square w-[calc(50%-0.375rem)] tab:w-[calc(25%-0.75rem)] md:w-[calc(25%-1.375rem)]" },
 } as const;
 
-/** The dot beside the availability line: green for in hand, gold for made
- *  to order, blue for coming, grey for gone. */
+/** The dot beside the availability line: green for in hand, the ink for made
+ *  to order, its quiet voice for coming, fainter for gone. */
 export const DOT: Record<ShopInventoryStatus, string> = {
-  ready_to_ship: "bg-emerald-400 [html[data-reading-mode=parchment]_&]:bg-emerald-300",
+  ready_to_ship: "bg-green",
   special_order: "bg-paper",
-  coming_soon: "bg-sky-400 [html[data-reading-mode=parchment]_&]:bg-sky-300",
+  coming_soon: "bg-quiet",
   out_of_stock: "bg-paper/35",
 };
 
@@ -138,7 +138,7 @@ export function ProductCard({
         className={cn(
           "hit-44 tap-press absolute bottom-2 end-2 z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors",
           added
-            ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/60 [html[data-reading-mode=parchment]_&]:text-emerald-200"
+            ? "border-emerald-300/60 bg-emerald-400/15 text-emerald-300"
             : "border-paper/20 bg-night/70 text-paper hover:border-paper hover:bg-paper hover:text-night",
         )}
       >

@@ -1,0 +1,7 @@
+// wide.mjs <tag> <screens or addresses,...> <look,...> <WxH[:lang[:letters]],...> [cols] : the walk by eye. Each screen in each look at each width, language and size of letters, on one sheet.
+import { launch, openApp, shot, sheet, PICS } from "./lib.mjs"; import { pick } from "./screens.mjs";
+const [tag, which, looks, sizes, cols = "4"] = process.argv.slice(2); const q = []; const b = await launch(); const t0 = Date.now();
+for (const s of pick(which)) for (const look of looks.split(",")) for (const z of sizes.split(",")) { const [wh, lang = "en", letters] = z.split(":"); const [w, h] = wh.split("x").map(Number); q.push({ s, look, w, h, lang, letters: +letters || null, name: `${tag}-${s.id}-${look}-${z.replace(/:/g, "-")}` }); }
+const all = [...q];
+await Promise.all(Array.from({ length: +(process.env.AT_ONCE ?? 2) }, async () => { while (q.length) { const c = q.shift(); const a = await openApp(b, c.s.to, { look: c.look, w: c.w, h: c.h, scale: 1, lang: c.lang, letters: c.letters, ...(c.w > 500 ? { top: 24, foot: 20 } : {}), ...(c.s.o ?? {}) }); if (c.s.act) await c.s.act(a.page); await shot(a.page, c.name); const over = await a.page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) console.log(c.name, "runs wide by", over); await a.ctx.close(); } }));
+await sheet(b, all.map((c) => [c.name.slice(tag.length + 1), `${PICS}/${c.name}.png`]), `${PICS}/${tag}.png`, { cols: +cols }); console.log(`${PICS}/${tag}.png, ${all.length} pictures, ${Math.round((Date.now() - t0) / 1000)} s`); await b.close();

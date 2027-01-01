@@ -313,8 +313,8 @@ export function CartClient() {
           </div>
           {preview.savingsCents > 0 ? (
             <div className="mt-1.5 flex items-center justify-between gap-3">
-              <p className="font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">{t("shop.offerSaving")}</p>
-              <p className="font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+              <p className="font-sans text-caption font-semibold text-emerald-300">{t("shop.offerSaving")}</p>
+              <p className="font-sans text-caption font-semibold text-emerald-300">
                 {t("shop.cartDealSavingAmount", { amount: formatPrice(preview.savingsCents, currency) })}
               </p>
             </div>
@@ -323,7 +323,7 @@ export function CartClient() {
           <div className="mt-1.5 flex items-center justify-between gap-3">
             <p className="font-sans text-caption text-paper/55">{t("shop.shipping")}</p>
             {pro ? (
-              <p className="font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+              <p className="font-sans text-caption font-semibold text-emerald-300">
                 {config ? (
                   <span className="me-1.5 text-paper/45 line-through">
                     {formatPrice(config.flatShippingCents, currency)}
@@ -332,7 +332,7 @@ export function CartClient() {
                 {t("shop.freeWithPurifyPro")}
               </p>
             ) : shipsFree ? (
-              <p className="font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+              <p className="font-sans text-caption font-semibold text-emerald-300">
                 {config ? (
                   <span className="me-1.5 text-paper/45 line-through">
                     {formatPrice(config.flatShippingCents, currency)}

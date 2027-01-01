@@ -2,8 +2,9 @@
 // yellow too as that contrast color just use a glowly white. that yellow is
 // vibe coded." The four Premium tokens kept their names, so every surface
 // that wore the gold (a badge, a selected choice, a Plus mark, the profile
-// badges) turned at once; this holds them there on every palette, with the
-// Parchment accent that was a dark gold, and the glow on the Premium pill.
+// badges) turned at once. They are the look's own accent, ink and quiet now
+// (app/pieces.css, the one design); this holds them there, with no gold in
+// any look, and the glow on the Premium pill.
 //
 // What a reader would notice if this broke: a yellow or brown mark anywhere
 // a Premium colour is used, or a grey on paper too faint to read.
@@ -15,7 +16,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const CSS = fs.readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
+
+const CSS = asWorn();
 const BARE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The custom properties of every rule whose selector is exactly `selector`, later ones winning. */
@@ -54,38 +58,23 @@ function isGrey([r, g, b]: Rgb, spread: number): boolean {
 }
 
 const PREMIUM = ["--color-premium", "--color-premium-ink", "--color-premium-bright", "--color-premium-soft"];
-const ACCENT = ["--color-gold", "--color-gold-soft", "--color-gold-pale"];
 const PARCHMENT = 'html[data-reading-mode="parchment"]';
+const PIECES = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
+const LOOKS = Object.entries(roles);
 
 describe("the Premium tokens", () => {
-  const dark = tokens("@theme");
-
-  it("are silver and white on the dark palettes, the brightest pure white", () => {
-    for (const name of PREMIUM) expect(isGrey(rgb(dark[name]), 4), `${name}: ${dark[name]}`).toBe(true);
-    expect(dark["--color-premium-bright"]).toBe("#ffffff");
-    // No dark palette sets them again, so they are Dark's on all of them.
-    for (const id of ["candlelight", "monastery", "black"]) {
-      const own = tokens(`html[data-reading-mode="${id}"]`);
-      for (const name of PREMIUM) expect(own[name], `${id} sets ${name}`).toBeUndefined();
+  it("are the look's own accent, ink and quiet: Premium has no color of its own", () => {
+    for (const [name, role] of [["premium", "accent"], ["premium-ink", "ink"], ["premium-bright", "ink"], ["premium-soft", "quiet"]]) {
+      expect(PIECES).toContain(`--color-${name}: var(--${role});`);
     }
   });
 
-  it("read on every dark ground", () => {
-    for (const id of ["@theme", 'html[data-reading-mode="candlelight"]', 'html[data-reading-mode="monastery"]', 'html[data-reading-mode="black"]']) {
-      const ground = rgb(tokens(id)["--color-night"]);
-      for (const name of PREMIUM) expect(contrast(rgb(dark[name]), ground), `${name} on ${id}`).toBeGreaterThanOrEqual(7);
-    }
-  });
-
-  it("are ink greys on Parchment, never brown or yellow, and read on its page and its cards", () => {
-    const paper = tokens(PARCHMENT);
-    const page = rgb(paper["--color-night"]);
-    const card = rgb(paper["--color-night-soft"]);
-    for (const name of [...PREMIUM, ...ACCENT]) {
-      const ink = rgb(paper[name]);
-      expect(isGrey(ink, 6), `${name}: ${paper[name]}`).toBe(true);
-      expect(contrast(ink, page), `${name} on the page`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(ink, card), `${name} on a card`).toBeGreaterThanOrEqual(4.5);
+  it("are white and grey on Dark and True black, and read on the page and a card of every look", () => {
+    for (const look of [roles.default, roles.black]) for (const c of [look.accent, look.ink, look.quiet]) expect(isGrey(rgb(c), 4), c).toBe(true);
+    for (const [id, look] of LOOKS) {
+      for (const role of ["accent", "ink", "quiet"] as const) {
+        for (const ground of ["page", "card"] as const) expect(contrast(rgb(look[role]), rgb(look[ground])), `${id}: ${role} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 
@@ -95,7 +84,7 @@ describe("the Premium tokens", () => {
   });
 
   it("carry none of the gold they were", () => {
-    const tokenLines = BARE.match(/--color-(?:premium|gold)[a-z-]*\s*:\s*[^;]+;/g) ?? [];
+    const tokenLines = `${BARE}${LOOKS.map(([, l]) => `--color-gold: ${l.accent};`).join("")}`.match(/--color-(?:premium|gold)[a-z-]*\s*:\s*[^;]+;/g) ?? [];
     expect(tokenLines.length).toBeGreaterThan(10);
     for (const line of tokenLines) {
       expect(line).not.toMatch(/#c9a25a|#e2c68b|#efd9a3|#d6b877|#7d5f18|#6b4f12|#5a420e|#6f5314|#7c621d|#6b5316|#5d4a1a/i);

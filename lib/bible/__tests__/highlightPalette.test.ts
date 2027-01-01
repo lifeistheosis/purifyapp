@@ -23,8 +23,10 @@ import {
   type HighlightColor,
 } from "../highlightPalette";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 const ROOT = path.resolve(__dirname, "../../..");
-const CSS = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 
 // ── Colour arithmetic ──────────────────────────────────────────────────────
 

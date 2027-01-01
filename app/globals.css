@@ -4536,7 +4536,7 @@ html[data-reading-mode="parchment"] .you-mark-lit {
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
 html[data-reading-mode="parchment"] .you-flat.lm-card {
- background: #f4ecda !important;
+ background: var(--card) !important;
 }
 .you-cover::after {
  content: "";
@@ -6226,41 +6226,14 @@ html[data-motion="reduce"][data-account-switched] body {
  animation-timing-function: var(--ease-house);
 }
 
-/* ── Premium Reading Modes (Purify Pro) ──────────────────────────────
-   AppThemeController (components/theme/AppThemeController.tsx), mounted in
-   the root layout, reflects the persisted theme as `data-reading-mode` on
-   <html> for the WHOLE app, and the pre-paint script in app/layout.tsx sets
-   it before first paint. This note used to say the attribute existed only
-   while a reader surface was mounted; that stopped being true when the
-   palette became the app's palette, and a surface designed on that
-   assumption breaks for every reader on Parchment, which is free. Each mode
-   re-maps the @theme palette variables, so every `bg-night` /
-   `text-paper/NN` / `*-gold` utility, and the body itself, re-colors in
-   one paint with zero per-component styling.
-
-   Contrast notes: body text is paper-on-night in every mode; every
-   pair holds ≥ 7:1 (AAA) for body copy. Parchment inverts the pair
-   (light page, dark ink) and switches `color-scheme` so form controls
-   and scrollbars follow. */
-
-/* Candlelight: black and light grey, late-hour reading. Warm amber until
-   2026-09-25, changed at the owner's direction. It stays the dimmest of the
-   dark modes: Default's white text is 1.48x the contrast of this grey on
-   this black, which is the point of a late-hour palette. Body text 13.8:1 on
-   the page and 12.0:1 on a card (AAA); text-paper/55 section labels 4.54:1.
-   1.9: the ground went from #0a0a0a to #050505 with the candle's room
-   (.candle-veil below), and the settings' page of it with it. */
-html[data-reading-mode="candlelight"] {
- --color-night: #050505;
- --color-night-soft: #18181b;
- --color-paper: #d4d4d8;
- --color-gold: #e4e4e7;
- --color-gold-soft: #a1a1aa;
- --color-gold-pale: #ededf0;
- /* Liturgical gold becomes light grey too, so the theme carries no yellow:
-    the reader's drop cap and the calendar's feast marks read it. */
- --color-festal: #e4e4e7;
-}
+/* ── The reading modes ───────────────────────────────────────────────
+   AppThemeController (components/theme/AppThemeController.tsx), in the root
+   layout, keeps the reader's look on <html> for the whole app, as
+   `data-reading-mode` or `data-look`, and the pre-paint script sets it
+   before the first paint. Its colors are in app/looks.css, written from
+   lib/looks/roles.json, and the app's older names (--color-night,
+   --color-paper, --color-gold) stand on them in app/pieces.css. Here is what
+   a look has besides its colors. */
 
 /* Candlelight, as the owner picked it (1.9, A and B of 2026-11-06): a
    candle's room, not a colour. The ground is darker, a soft white light
@@ -6269,7 +6242,7 @@ html[data-reading-mode="candlelight"] {
    line is lit and the others step back to 86%. A verse with its strip open
    is always lit. Still with reduced motion. No gold: the light is white.
    The step back was 58% until 2026-11-09, and checkMock measured what that
-   did on this ground (#050505, in the palette's own block above): the words
+   did on this ground (#050505): the words
    of a verse stepped back at 4.20:1, its number at 2.64:1, under the 4.5:1
    every word is held to. The red commentary numbers decide the floor (84%
    passes, 82% does not); 86% keeps a margin, and the plain verse numbers,
@@ -6327,82 +6300,20 @@ html[data-candle-season] .candle-veil {
  transition: none;
 }
 
-/* Monastery — cool stone and quiet indigo. */
-html[data-reading-mode="monastery"] {
- --color-night: #0d1119;
- --color-night-soft: #171e2b;
- --color-paper: #e6ebf4;
- --color-gold: #aebedd;
- --color-gold-soft: #8fa2c4;
- --color-gold-pale: #dbe4f4;
-}
-
-/* True black (1.6): the Dark palette on a ground of #000000, for OLED
-   screens, where a black pixel is a pixel switched off. Free to every
-   reader (FREE_THEMES in lib/reader/readingModes.ts).
-
-   Dark's own ink and its white and silver accents, unchanged. Only the
-   grounds move, and every grey this palette adds is neutral: equal red,
-   green and blue, no cool cast. Nothing can sit below black, so the
-   recessed well is the page itself. A card is told from the page by one
-   step of grey (#161616 on #000000 is 1.16:1, a little more than Dark's
-   card on Dark's page) and by the hairlines the components already draw in
-   paper at 10 to 20 percent.
-
-   Body text 21:1 on the page and 18.1:1 on a card (AAA). A translucent
-   label reads as it does on Dark, text-paper/55 at 6.3:1 here and 6.2:1
-   there: the ground is darker, but it also lends the label less. One label
-   sat on the line and fell under it, text-paper/45: 4.53:1 on Dark's page,
-   4.41:1 on this one. It is lifted back over AA at the foot of the True
-   black section below.
-
-   This palette adds no yellow and no gold, and takes one away: the feast
-   marks, real gold on Dark when this was written, turn silver as they do on
-   Candlelight. What Dark colours for a reason is left as Dark has it: the
-   fasting registers (--fast-*: the tan and the amber they had went grey and
-   purple in 1.7.1), the liturgical ones (--tone-*: crimson, green, and the
-   white light where gold once was), and the Premium tokens
-   (--color-premium*), silver and white on every dark palette since 1.8. No
-   gold or yellow is left in any of them (lib/ui/__tests__/noGold.test.ts).
-   Any of them can be given a neutral value in the block below, and the test
-   then holds that too.
-   lib/reader/__tests__/trueBlack.test.ts reads these blocks and holds the
-   ground, the accents and the neutrality. */
+/* True black (1.6): Dark on a ground of #000000, for OLED screens, where a
+   black pixel is a pixel switched off. Free to every reader. What Dark
+   colors for a reason is left as Dark has it: the fasting registers
+   (--fast-*) and the liturgical ones (--tone-*). No gold or yellow is left in
+   any of them (lib/ui/__tests__/noGold.test.ts). */
 html[data-reading-mode="black"] {
- --color-night: #000000;
- --color-night-soft: #161616;
- --color-night-deep: #000000;
- --color-paper: #ffffff;
- --color-gold: #eaeaec;
- --color-gold-soft: #cfcfd3;
- --color-gold-pale: #f4f4f5;
- --color-festal: #eaeaec;
-
  /* The white sheen on a raised card is a glow on this ground. Black over a
     dark card is no sheen at all. */
  --panel-sheen: 0 0 0;
 }
 
-/* Parchment — aged paper, dark ink. The semantic pair flips: `night`
-   becomes the light page, `paper` becomes the ink. */
+/* Light, and every light look over it: a light page under dark ink. */
 html[data-reading-mode="parchment"] {
- --color-night: #f1e8d4;
- --color-night-soft: #e7dcc1;
- --color-paper: #2b2317;
- /* The accent in ink greys, never brown or yellow (the owner, 2026-10-28:
-    "stop using that yellow"). It was a dark gold, #7c621d, at 4.8 to 1.
-    On the page: 7.8, 6.1 and 9.9 to 1. */
- --color-gold: #45454b;
- --color-gold-soft: #55555b;
- --color-gold-pale: #36363b;
  color-scheme: light;
-
- /* The recessed well goes DARKER than the page on a dark theme and LIGHTER
-    is wrong here too: on parchment it should read as a shallow inset, so it
-    steps a little deeper into the paper rather than toward black. */
- --color-night-deep: #e6dcc4;
- /* The page's ink, not a gold (1.7.1). */
- --color-festal: #2b2317;
 
  /* The rubric is the one that matters most. At 226 226 229 with no light
     override it is near-white, so every feast day number and every feast name
@@ -6434,17 +6345,6 @@ html[data-reading-mode="parchment"] {
  --fast-normal: 122 112 92;
 }
 
-/* Candlelight and Monastery only need the well, since everything else on
-   the calendar already resolves through tokens they remap. True black sets
-   its well in its own block above. Candlelight's well sits one step under
-   its ground (#050505 from 1.9), as it did under the old #0a0a0a. */
-html[data-reading-mode="candlelight"] {
- --color-night-deep: #000000;
-}
-html[data-reading-mode="monastery"] {
- --color-night-deep: #080b11;
-}
-
 /* ── Light mode: surfaces drawn for dark ─────────────────────────────
    Reported by the owner 2026-09-25 with two screenshots: on Light, the home
    page's "Paths to walk" cards and the Purify Plus card were dark ink on a
@@ -6457,45 +6357,23 @@ html[data-reading-mode="monastery"] {
 
    The dark palettes are untouched by everything in this section.
 
-   1. Colours that only ever had a dark value get a Light one here.
-   2. lm-* classes: a surface that follows the palette. On Light it becomes
+   1. lm-* classes: a surface that follows the palette. On Light it becomes
       paper a shade above or below the page, and the text-paper on it reads
       as ink, as it was always meant to. !important only where the dark
       background it replaces is an inline style.
-   3. .dark-island: a set piece that is dark by design (the gold plan cards,
+   2. .dark-island: a set piece that is dark by design (the gold plan cards,
       the gift reveal) stays dark on every palette, with the tokens inside
       it put back to the dark palette's so its text is light again.
 
-   Anything a reader reads or navigates by takes 2. Only a set piece takes 3.
+   Anything a reader reads or navigates by takes 1. Only a set piece takes 2.
    A new surface with a literal dark background needs one or the other, or
    it breaks for every reader on Light, which is free. */
 
+/* Two other companies' marks, in a shade of their own that reads on paper: 4.7:1 and more on every light look under its
+   own 7% tint, Stone the least kind (2026-11-29). */
 html[data-reading-mode="parchment"] {
- --color-crimson-soft: #9b2c26;
- --color-streak: #b3241c;
- --color-sage-soft: #2f6b58;
- --color-link: #3b45a8;
- --color-link-soft: #2c3590;
- /* The Premium silver turns to ink greys on paper, never brown or yellow
-    (1.8): 7.8, 11.1, 14.1 and 6.1 to 1 on the page. */
- --color-premium: #45454b;
- --color-premium-ink: #2e2e33;
- --color-premium-bright: #1b1b1f;
- --color-premium-soft: #55555b;
- --color-on-paper: #f7f0e1;
- --color-comment: #b3261e;
- --color-comment-hover: #8f1d17;
- --color-social-ig: #a82456; /* 4.7:1 and more on every light palette under its own 7% tint, Stone the least kind (2026-11-29) */
- --color-social-reddit: #962a00; /* the same measure: 5.4:1 and more, Stone the least kind (2026-11-29) */
-
- /* Tailwind's pale status shades appear here only as text on dark (a
-    subscriber's green, an error's rose): on paper they take their deep
-    shades, the same hue. */
- --color-emerald-200: #065f46;
- --color-emerald-300: #047857;
- --color-rose-300: #be123c;
- --color-red-300: #b91c1c;
- --color-sky-300: #0369a1;
+ --color-social-ig: #a82456;
+ --color-social-reddit: #962a00;
 }
 
 /* The Premium pill, silver (1.8): on paper the sheen is a pale pearl, lit
@@ -6598,34 +6476,10 @@ html[data-reading-mode="parchment"] .dark-island .bg-black\/30 {
    surfaceClass) is its own island on every palette, not only on this one: its
    ground is the reader's two colours whatever the palette, so it wears the dark
    palette's ink everywhere (the arbiter, 2026-11-11). Its faint lines are drawn
-   at 75 percent by the rule after the looks below. */
+   at 75 percent by the rule after the looks below. Dark's colors stand on both
+   in app/looks.css. */
 html[data-reading-mode="parchment"] .dark-island,
 .theme-island {
- --color-night: #101013;
- --color-night-soft: #1d1d20;
- --color-night-deep: #0b0b0e;
- --color-paper: #ffffff;
- --color-gold: #eaeaec;
- --color-gold-soft: #cfcfd3;
- --color-gold-pale: #f4f4f5;
- --color-festal: #eaeaec;
- --color-crimson-soft: #f8cac7;
- --color-streak: #ff5a4f;
- --color-sage-soft: #bfd6cc;
- --color-link: #a4adff;
- --color-link-soft: #c7cdff;
- --color-premium: #d9d9dd;
- --color-premium-ink: #ececef;
- --color-premium-bright: #ffffff;
- --color-premium-soft: #c7c7cb;
- --color-on-paper: #49424e;
- --color-comment: #f2594e;
- --color-comment-hover: #ff7a6e;
- --color-emerald-200: oklch(90.5% 0.093 164.15);
- --color-emerald-300: oklch(84.5% 0.143 164.978);
- --color-rose-300: oklch(81% 0.117 11.638);
- --color-red-300: oklch(80.8% 0.114 19.571);
- --color-sky-300: oklch(82.8% 0.111 230.318);
  color-scheme: dark;
  color: var(--color-paper);
 }
@@ -6697,156 +6551,12 @@ html[data-reading-mode="black"] .tile-sheen {
  display: none;
 }
 
-/* text-paper/45 is on about 300 eyebrows, counts and lines of fine print.
-   It is 4.53:1 on Dark's page and 4.41:1 on this one, under the 4.5:1 of
-   WCAG AA, and the ink is already pure white, so only its share can rise.
-   At 47 percent it is 4.75:1 on the page, 4.81:1 on a card and 4.60:1 on
-   the feature band.
-
-   In the utilities layer and under :where() on purpose. The rule then
-   weighs exactly what the utility weighs and comes after it, so it replaces
-   the 45 and nothing else: a hover:text-paper or a group-hover on the same
-   element still wins. A plain rule here, or !important, would hold the
-   label at 47 percent through its hover. text-paper/40 is under AA on Dark
-   as well and is left as it is. */
-@layer utilities {
- :where(html[data-reading-mode="black"]) :is(.text-paper\/42, .text-paper\/45) {
- color: rgb(255 255 255 / 0.47);
- }
-}
-
-/* Faint text on every palette (1.9, build 88 note 4, found 2026-11-07 while
-   measuring a note's sheet). The grey lines (captions, dates, counts, fine
-   print) are the palette's ink at 45 to 60 percent, about 1,550 uses. On
-   Light, the free palette for readers who get dizzy on dark ones, every one
-   of them was under WCAG AA's 4.5:1: 2.6:1 at 45 percent, 3.9:1 at 60. On
-   Candlelight 55 percent was 4.5:1 on the page and 4.47:1 on a card; on
-   Monastery, Councils and Cappadocian 50 percent was 4.4:1 to 4.5:1; on Dark
-   45 percent was 4.42:1 on a card. Nothing caught it: the axe suite runs on
-   Dark only.
-
-   So each palette draws the shares that fall short at the share it needs,
-   measured on the page, on a card (night-soft) and in a 4 percent box: Light
-   70 percent, Candlelight 60, Monastery, Councils and Cappadocian 55, Dark
-   50 for its 45. Black keeps its own rule above. In the utilities layer and
-   under :where(), as Black's, so a hover:text-paper on the same element
-   still wins. lib/ui/__tests__/faintText.test.ts does the arithmetic on every
-   palette, so the next palette or the next nudge cannot fall under again.
-   Not here: the 40 percent share (under AA on every palette, kept for marks
-   that are decorative or disabled, which WCAG leaves out) and placeholders.
-
-   Every share the app writes is named, the odd ones too (1.9, the Themes
-   chat's sweep, section 25 of its notes): the app also writes 42, 48, 52,
-   56 and 58, about twenty places, which a palette drew as written (Theology's
-   "7 citations from the Fathers", at 52, was 2.93:1 on Light), and on Light's
-   cards 62, 65 and 66 fell short too. Each palette names the shares under its
-   own (Dark and True black 42; Candlelight 42, 48 and 52; Monastery, Councils
-   and Cappadocian 42, 48 and 52; Light everything under 68). The test reads
-   every share written in app/ and components/, so the next odd one is held.
-   52 joined the three's list after the arithmetic had passed it: on a row
-   of Theology's hub, whose ground is lighter than a card, "7 citations from
-   the Fathers" read 4.49:1 on Monastery and 4.38:1 on Councils and
-   Cappadocian, measured on the export where the letters are
-   (scripts/words-on-pictures.mjs). At the three's own 55 percent it is
-   4.67:1 to 4.79:1. */
-@layer utilities {
- :where(html:not([data-reading-mode])) :is(.text-paper\/42, .text-paper\/45) {
- color: color-mix(in oklab, var(--color-paper) 50%, transparent);
- }
- :where(html[data-reading-mode="parchment"]) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66) {
- color: color-mix(in oklab, var(--color-paper) 70%, transparent);
- }
- :where(html[data-reading-mode="candlelight"]) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55) {
- color: color-mix(in oklab, var(--color-paper) 60%, transparent);
- }
- :where(html[data-reading-mode="monastery"], html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52) {
- color: color-mix(in oklab, var(--color-paper) 55%, transparent);
- }
- /* Two grounds the shares above were not measured on (1.9, the day the mock
-    checker began to measure a word on a gradient; both were "not measured,
-    look" until then). Each is scoped by a second :where(), so it weighs what
-    the rules above weigh, a hover:text-paper on the same element still wins,
-    and faintText.test.ts reads the shares above as the page's own.
-
-    The graphite card (.lm-card, components/ui/Graphite.tsx) is typed in, the
-    same on every dark palette, and lit at one corner: 51 51 56 at its
-    lightest, where a card is 29 29 32. Candlelight's ink is the dimmest of
-    the dark palettes, and at its 60 percent "~5 min" on a row of Prayers'
-    card read 4.42:1 and the row's arrow 4.46. On a graphite card Candlelight
-    draws its faint shares at 66: 4.67:1 at the card's lightest point, and
-    5.01 where that row's time stands (5.06 its arrow). */
- :where(html[data-reading-mode="candlelight"]) :where(.lm-card) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65) {
- color: color-mix(in oklab, var(--color-paper) 66%, transparent);
- }
- /* The Plus page's plan cards (app/(app)/premium/page.tsx, PlanCard) are
-    typed in too, and Pro's is lit more at its head than a graphite card:
-    59 59 62 at its lightest. On a tablet, where the cards stand side by
-    side, its price line "or $199 / year" read 4.31:1 there on Candlelight
-    and its rows 4.35 and 4.42 (Admin's run at 1032, 2026-11-12). On a plan
-    card Candlelight draws its faint shares at 70, those up to 68 with them:
-    4.59:1 at Pro's lightest point. */
- :where(html[data-reading-mode="candlelight"]) :where(.premium-plan-card) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
- color: color-mix(in oklab, var(--color-paper) 70%, transparent);
- }
- /* And the two palettes earned by reading, once checkMock wore them
-    (Updates 22's run on the export of 968347b3, 2026-11-13): "or $199 /
-    year" read 4.42:1 on Councils and 4.40 on Cappadocian at 1032, their
-    cream at its faint share on the cards' lit head. On a plan card they draw
-    their faint shares at 62: 4.57:1 at Pro's lightest point. */
- :where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :where(.premium-plan-card) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
- color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- /* And on the graphite card, lit at one corner: in Arabic the Plus page's
-    free card puts its small line, "Free, and always", in that corner, where
-    it read 4.45:1 on Councils and 4.43 on Cappadocian (Updates 33, checkMock
-    on round 1's export). The same share as their plan cards. */
- :where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :where(.lm-card) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
- color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- /* And on the house's lit row (bg-gold/15, the reader's own in a chooser):
-    the two palettes' accent is a silver white, so the fill is a step lighter
-    than a card, and their cream at its faint share fell short on it. The
-    Translation sheet's note under the Bible being read, "Public domain. The
-    Greek Old Testament used by the Apostles.", read 4.32:1 on both (Gate 2,
-    the export of a8a35dde7; components/bible/TranslationList.tsx and
-    BibleRow.tsx). The same share as their other lit grounds: 4.9:1. */
- :where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :where(.bg-gold\/15) :is(.text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58) {
- color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- /* The saint web's sheet (.saint-web-card) is a step darker than Light's
-    card, as a tray is: the line under a saint's name, at Light's 70, read
-    4.41:1 ("787") and 4.47 ("Councils"). At 75, as faint words on a tray,
-    it is 5.02 and 5.08. Light alone: a light look draws its faint text at a
-    share of its own. */
- :where(html[data-reading-mode="parchment"]:not([data-look])) :where(.saint-web-card) .text-paper\/60 {
- color: color-mix(in oklab, var(--color-paper) 75%, transparent);
- }
- /* Every field's placeholder (1.9, the placeholder sweep; it began with the
-    writing sheet's): the 55 percent share, Light's and Candlelight's own as
-    above. lib/ui/__tests__/placeholderContrast.test.ts holds every field in
-    app/ and components/ to it. */
- :where(html[data-reading-mode="parchment"]) .placeholder\:text-paper\/55::placeholder {
- color: color-mix(in oklab, var(--color-paper) 70%, transparent);
- }
- :where(html[data-reading-mode="candlelight"]) .placeholder\:text-paper\/55::placeholder {
- color: color-mix(in oklab, var(--color-paper) 60%, transparent);
- }
-}
-
-/* A field with no placeholder colour of its own: Tailwind's default is the
-   field's own text at 50 percent, under 4.5:1 on Light, Candlelight and
-   Monastery. It takes the same 55 percent share of the palette's ink, at
-   each palette's own share, in the base layer, so a field's own placeholder:
-   class still wins. The admin keeps its own (.adm ::placeholder). */
+/* A field's example words: the second voice (app/pieces.css), in the base
+   layer, so a field's own placeholder: class still wins. The admin keeps its
+   own (.adm ::placeholder). */
 @layer base {
  ::placeholder {
- color: color-mix(in oklab, var(--color-paper) 55%, transparent);
- }
- :where(html[data-reading-mode="parchment"]) ::placeholder {
- color: color-mix(in oklab, var(--color-paper) 70%, transparent);
- }
- :where(html[data-reading-mode="candlelight"]) ::placeholder {
- color: color-mix(in oklab, var(--color-paper) 60%, transparent);
+ color: var(--quiet);
  }
 }
 
@@ -6887,7 +6597,7 @@ html[data-reading-mode="black"] .tile-sheen {
  --lit-on-feast: #18181b;
  --lit-fast: #4a2e80;
  --lit-on-fast: #f9f6f0;
- --lit-fast-accent: #9178d1;
+ --lit-fast-accent: #977fd5;
  --lit-fast-border: rgb(145 120 209 / 0.75);
  --lit-muted: rgb(249 246 240 / 0.6);
  --lit-line: rgb(249 246 240 / 0.4);
@@ -6956,39 +6666,6 @@ html[data-reading-mode="parchment"] .lit-surface {
  font-weight: 400;
 }
 
-/* ── Collection palettes (Study Collections, v1.4) ────────────────────
-   One block per collection theme, named by `theme_id` in
-   data/catechism/collections.json and registered with `collection: true`
-   in lib/reader/readingModes.ts. Same mechanism as the palettes above: the
-   block re-maps the @theme tokens and every utility, every icon drawn in
-   currentColor, and the body itself re-colour in the one 350ms body
-   transition declared at the top of this section. There is no separate
-   icon set: the glyphs already resolve through --color-gold and
-   --color-paper, so the block IS the icon recolour.
-
-   Brand family only: deep navy, cream, rubric red, and the house's white
-   and silver for the accent, as on Dark. They were gold until 1.8; the
-   owner, 2026-10-28: the accent is a glowing white, never yellow
-   (refinement 2). Body text (paper on night) holds above 12:1 in both; the
-   accent on night holds above 14:1; the rubric red on the Cappadocian
-   ground holds 5.2:1, above AA for the feast names and day numbers it
-   colours.
-
-   Adding one: copy a block, keep the six --color-* tokens and the well,
-   check the contrast pairs above, then follow the list in
-   lib/reader/readingModes.ts. */
-
-/* Councils: deep navy, cream ink, the white and silver accent. */
-html[data-reading-mode="councils"] {
- --color-night: #0a1020;
- --color-night-soft: #141c31;
- --color-night-deep: #060a16;
- --color-paper: #efe7d3;
- --color-gold: #eaeaec;
- --color-gold-soft: #cfcfd3;
- --color-gold-pale: #f4f4f5;
-}
-
 /* Cappadocian: a warm dusk ground, cream ink, the white and silver accent,
    and the rubric red of an icon for the calendar's feast names and numbers.
    The red was 214 78 62 until 2026-11-13: on a feast day's cell of the wide
@@ -6997,13 +6674,6 @@ html[data-reading-mode="councils"] {
    chroma kept, and the names take the full red on this palette
    (CalendarCell.tsx), both hold 4.6:1 there. */
 html[data-reading-mode="cappadocian"] {
- --color-night: #160f12;
- --color-night-soft: #221820;
- --color-night-deep: #0f090c;
- --color-paper: #f1e6d2;
- --color-gold: #eaeaec;
- --color-gold-soft: #cfcfd3;
- --color-gold-pale: #f4f4f5;
  /* The feast red a hair lighter again in 2.1 (219 83 66 to 226 96 78, its hue
     kept): the computer's month now stands on the page's own ground, not the
     deeper one, and a feast day's number read 4.41:1 there (checkMock, the
@@ -7890,7 +7560,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  padding-inline: 6px;
  font-size: 12.5px;
  line-height: 1.45;
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ color: var(--quiet);
 }
 .set-panel {
  --set-grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
@@ -7952,7 +7622,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  margin-top: 2px;
  font-size: 11.5px;
  line-height: 1.4;
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ color: var(--quiet);
 }
 /* What the chosen answer means, under its track. */
 .set-sub {
@@ -7961,7 +7631,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  font-size: 13px;
  font-style: italic;
  line-height: 1.45;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: var(--quiet);
 }
 .set-chev {
  flex: none;
@@ -8079,7 +7749,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  font-weight: 600;
  line-height: 1.15;
  text-align: center;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: var(--quiet);
  -webkit-tap-highlight-color: transparent;
 }
 .set-track > :is(button, a)::before {
@@ -8283,9 +7953,9 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  -webkit-tap-highlight-color: transparent;
 }
 .set-mode-page {
- --mp-ground: #101013;
- --mp-ink: #ffffff;
- --mp-accent: #eaeaec;
+ --mp-ground: var(--page);
+ --mp-ink: var(--ink);
+ --mp-accent: var(--accent);
  --mp-sheen: 0.075;
  position: relative;
  display: block;
@@ -8300,35 +7970,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
   0 10px 16px -6px rgb(0 0 0 / 0.85);
 }
 .set-mode-page[data-palette="parchment"] {
- --mp-ground: #f1e8d4;
- --mp-ink: #2b2317;
- --mp-accent: #45454b;
  --mp-sheen: 0.5;
-}
-.set-mode-page[data-palette="black"] {
- --mp-ground: #000000;
- --mp-ink: #ffffff;
- --mp-accent: #eaeaec;
-}
-.set-mode-page[data-palette="candlelight"] {
- --mp-ground: #050505;
- --mp-ink: #d4d4d8;
- --mp-accent: #e4e4e7;
-}
-.set-mode-page[data-palette="monastery"] {
- --mp-ground: #0d1119;
- --mp-ink: #e6ebf4;
- --mp-accent: #aebedd;
-}
-.set-mode-page[data-palette="councils"] {
- --mp-ground: #0a1020;
- --mp-ink: #efe7d3;
- --mp-accent: #eaeaec;
-}
-.set-mode-page[data-palette="cappadocian"] {
- --mp-ground: #160f12;
- --mp-ink: #f1e6d2;
- --mp-accent: #eaeaec;
 }
 /* The light from above that every page catches. */
 .set-mode-page::after {
@@ -8832,14 +8474,14 @@ html[data-reading-mode="parchment"] .earned-ember {
  font-size: var(--text-caption);
  font-weight: 600;
  line-height: 1;
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ color: var(--quiet);
 }
 .set-well .set-vn {
  margin-inline-end: 0.18em;
  font-family: var(--font-sans);
  font-size: 0.55em;
  vertical-align: 0.5em;
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+ color: var(--quiet);
 }
 /* The slider takes a press anywhere along it, and a drag across it; a drag
    up or down is the page's, so it still scrolls from here. */
@@ -8872,7 +8514,7 @@ html[data-reading-mode="parchment"] .earned-ember {
  position: absolute;
  font-family: var(--font-serif);
  line-height: 1;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: var(--quiet);
 }
 .set-slider-a1 {
  inset-inline-start: 2px;
@@ -8938,13 +8580,7 @@ html[data-reading-mode="parchment"] .earned-ember {
  margin-top: 6px;
  margin-inline: 28px 30px;
 }
-/* The names under the slider are words a reader reads, small ones (10.5px),
-   so they are held to 4.5:1 like Settings' other quiet words: the ink at 62
-   percent, and on Light and Candlelight at those palettes' own share (the
-   quiet words' lists further down). At 50 percent they read 2.97:1 on Light,
-   3.87:1 on Candlelight and 4.35:1 to 4.45:1 on Monastery, Councils and
-   Cappadocian, measured on the export where the letters are
-   (scripts/words-on-pictures.mjs; 1.9, the Themes chat's sweep). */
+/* The names under the slider are words a reader reads, small ones (10.5px): the quiet. */
 .set-slider-names > span {
  position: absolute;
  top: 0;
@@ -8953,7 +8589,7 @@ html[data-reading-mode="parchment"] .earned-ember {
  font-size: 10.5px;
  line-height: 15px;
  white-space: nowrap;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: var(--quiet);
 }
 [dir="rtl"] .set-slider-names > span {
  translate: 50% 0;
@@ -9016,7 +8652,7 @@ html[data-reading-mode="parchment"] .earned-ember {
    fuller, so every line of a name stands on paper (6.0:1 and over, three
    lines too), and the picture still shows above it. */
 html[data-reading-mode="parchment"] .set-focus-wash {
- background-image: linear-gradient(to bottom, transparent 25%, color-mix(in srgb, var(--color-night) 72%, transparent) 58%, color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
+ background-image: linear-gradient(to bottom, transparent 25%, color-mix(in srgb, var(--color-night) 78%, transparent) 58%, color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
 }
 .set-root .set-focus-card img {
  transition: opacity 320ms var(--ease-house);
@@ -9132,32 +8768,6 @@ html[data-reading-mode="parchment"] .set-switch {
 }
 html[data-reading-mode="parchment"] .set-track > :is(button, a)::before {
  box-shadow: 0 2px 5px rgb(70 52 20 / 0.3);
-}
-/* Settings' quiet words, legible on every palette (found by checkMock on
-   Settings' calendar section, 2026-11-10). The hint under a section's title, the line under a row's
-   name, what a chosen answer means and a track's unchosen choices are the
-   ink at 55 or 62 percent. On Light they read 3.3 to 4.1:1, on Candlelight
-   they sat on 4.5:1 or under it where the panel is lit, and Monastery,
-   Councils and Cappadocian dipped under it there too. Each palette that
-   needs it draws them at the share that holds 4.5:1 on its own ground (the
-   page, the panel where it is lightest, the track), as the faint-text rules
-   do for the short shares; Dark and True black keep theirs. The size
-   preview's caption ("John 1", on the well's own ground) joined them in the
-   Themes chat's sweep: at 40 percent it read 2.31:1 to 3.82:1 on all five.
-   Its verse numbers too, which were the accent at 50 percent (2.39:1 on
-   Light, by checkMock on the export): now the ink at the quiet share, as
-   the Bible draws its verse numbers in the ink. And the names under the
-   size slider (the ones not chosen: the chosen one is the ink whole), which
-   were the ink at 50 percent, 2.97:1 on Light.
-   lib/ui/__tests__/faintText.test.ts does the arithmetic. */
-html[data-reading-mode="parchment"] :is(.set-hint, .set-desc, .set-sub, .set-well-ref, .set-well .set-vn, .set-slider-names > span:not([data-on]), .set-slider-a1, .set-slider-a2, .set-track > :is(button, a):not(:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])):not(:hover)) {
- color: color-mix(in srgb, var(--color-paper) 72%, transparent);
-}
-html[data-reading-mode="candlelight"] :is(.set-hint, .set-desc, .set-sub, .set-well-ref, .set-well .set-vn, .set-slider-names > span:not([data-on]), .set-slider-a1, .set-slider-a2, .set-track > :is(button, a):not(:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])):not(:hover)) {
- color: color-mix(in srgb, var(--color-paper) 64%, transparent);
-}
-:where(html[data-reading-mode="monastery"], html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) .set-desc {
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
 }
 /* Your rule's part switch (.rule-track) reads its unlit parts at 4.5:1 on
    Parchment too, whose track is a light ground: 70% of the ink (55% read
@@ -9704,42 +9314,12 @@ html[data-reading-mode="parchment"] [data-door-face]::after {
 
    A raised surface: a subject's tray of rows, the search's kinds, a
    doctrine's Scripture and Related rows. */
-/* A track's unlit choices on Light, where a choice is a link or a pressed
-   button (the doors, 1.9): the ink at the share that holds 4.5:1 on the track. */
-html[data-reading-mode="parchment"] .set-track > :is(button, a):not(:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])) {
- color: color-mix(in srgb, var(--color-paper) 76%, transparent);
-}
 .theology-tray {
  background: linear-gradient(180deg, rgb(28 28 31) 0%, rgb(21 21 24) 100%);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 5%, var(--color-night)) 0%, color-mix(in srgb, var(--color-paper) 2%, var(--color-night)) 100%);
  border: 1px solid rgb(255 255 255 / 0.085);
  border-color: color-mix(in srgb, var(--color-paper) 8.5%, transparent);
  box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.07), 0 24px 38px -22px rgb(0 0 0 / 0.95), 0 2px 6px rgb(0 0 0 / 0.35);
-}
-/* Faint words on a tray, on Light. A tray is a step darker than Light's
-   page, and a step's count on the hub's card ("1 of 9", components/theology/
-   TheologyHub.tsx) stands on it under the step's picture as it fades in:
-   Light's own 70 percent read 4.26:1 there, measured on the export where
-   the letters are (scripts/words-on-pictures.mjs; 1.9, the Themes chat's
-   sweep). At 75 it is 4.83:1. Light alone: a light look draws its faint
-   text at a share of its own, most of them higher than this. The count is
-   the small line of the fifteen screens' round 1, at 55 (1.9): it holds
-   that share too, or the round's raise from 50 left it at Light's 70 and
-   4.26:1 again (Updates 33, the round's export). */
-html[data-reading-mode="parchment"]:not([data-look]) .theology-tray :is(.text-paper\/50, .text-paper\/55) {
- color: color-mix(in oklab, var(--color-paper) 75%, transparent);
-}
-/* And the two palettes earned by reading, at a tablet's widths (Updates 33,
-   checkMock with pixels on round 1's export): the count read 4.42:1 on
-   Councils and 4.39 on Cappadocian at 800 and 1032, on both the hub's
-   cards (under the step's picture as it fades, and over its blurred
-   light), at their faint share of 55. On a tray their small line draws at
-   66, with the shares they fold into it. Monastery too (Updates 38, checkMock
-   with pixels on round 3's screens): the first step's "1 of 9" read 4.37:1
-   in Arabic at 800 and 1032, standing at the card's right edge over the
-   step's picture as it fades. */
-:where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"], html[data-reading-mode="monastery"]) .theology-tray :is(.text-paper\/50, .text-paper\/52, .text-paper\/55) {
- color: color-mix(in oklab, var(--color-paper) 66%, transparent);
 }
 /* The subject's own icon behind a card's head (the path's cards on the hub,
    components/theology/TheologyHub.tsx), blurred and grey: its light, not a
@@ -9754,6 +9334,10 @@ html[data-reading-mode="parchment"]:not([data-look]) .theology-tray :is(.text-pa
  filter: blur(36px) grayscale(1) brightness(1.25);
  opacity: 0.2;
  pointer-events: none;
+}
+/* On paper the same light is a grey cast, and the card's quiet line read 3.9:1 on it. */
+html[data-reading-mode="parchment"] .faith-tray-glow {
+ display: none;
 }
 /* A hairline between rows, from past the row's start to the end. */
 .theology-rule + .theology-rule {
@@ -13744,23 +13328,6 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
  opacity: 0.6;
 }
 
-/* ── The verse to learn's head ───────────────────────────────────────────
-   "Remember the verse · Purify Plus" (components/today/RememberCard.tsx).
-   Four dark looks draw their faint ink at 62 percent (Mosaic at 66) on a
-   card a step lighter than the night, where a head this small needs more.
-   On those four it draws at 80, and reads 7.48:1 (Mosaic, the least) to
-   8.56:1 on the flat card (measured in 2.1).
-   It outweighs the looks' own shares (a :where() and one class) by the
-   html's look and a class more; the other looks keep theirs.
-   No light stands behind a verse, its cross or its words: his rule "No
-   spotlight, no glow", held in lib/ui/__tests__/verseFlat.test.ts. */
-@layer utilities {
- html:is([data-look="incense"], [data-look="athos"], [data-look="forest"], [data-look="mosaic"]) .remember-head,
- html:is([data-look="incense"], [data-look="athos"], [data-look="forest"], [data-look="mosaic"]) .remember-head .text-paper\/45 {
-  color: color-mix(in oklab, var(--color-paper) 80%, transparent);
- }
-}
-
 /* The verse picture's text size (components/share/PictureSheet.tsx, his
    "mix of A and B" of round 11): a thin track, white up to the size chosen
    (--filled), and a white knob lit like the sheet's other choices. Its box is
@@ -15576,7 +15143,7 @@ html.is-native .chant-screen {
  font-size: 13px;
  font-weight: 600;
  line-height: 1.15;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: var(--quiet);
  -webkit-tap-highlight-color: transparent;
  /* With .tap-press's own spring back, which this list replaces. */
  transition: color 240ms var(--ease-house), transform 220ms var(--ease-house);
@@ -15614,14 +15181,6 @@ html[data-reading-mode="parchment"] .chant-doors {
 }
 html[data-reading-mode="parchment"] .chant-doors > button::before {
  box-shadow: 0 2px 5px rgb(70 52 20 / 0.35);
-}
-/* On Light a closed door's word wears the palette's own faint share, 70
-   percent: at the strip's 62 it was 3.92:1 on the strip's deeper ground
-   (the pre-build gate's first run, docs/1.9-build/notes/gate-run-1.md), and
-   at 70 it is 4.95:1. Under :where(), so it weighs what the plain rule
-   weighs and only follows it: the open door's ink and a hover still win. */
-:where(html[data-reading-mode="parchment"]) .chant-doors > button {
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 /* A door opened by the reader: what is below it fades in where it stands. */
 @keyframes chant-door-in {
@@ -16196,7 +15755,7 @@ html[data-look][data-reading-mode="parchment"] .set-panel {
   inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent),
   0 12px 28px -18px color-mix(in srgb, var(--color-paper) 45%, transparent);
 }
-html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .set-btn, .set-switch-knob, .shop-knob) {
+html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .rule-node:not([data-lit]):not([data-quiet]), .set-plate, .set-btn, .set-switch-knob, .shop-knob) {
  background: linear-gradient(180deg, var(--look-paper-high), var(--look-paper-low));
 }
 html[data-look][data-reading-mode="parchment"] :is(.community-half-thumb, .community-tray::after) {
@@ -16212,59 +15771,9 @@ html[data-look][data-reading-mode="parchment"] .community-head-shade {
  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, color-mix(in srgb, var(--color-night) 74%, transparent) 40%, color-mix(in srgb, var(--color-night) 90%, transparent) 70%, var(--color-night) 96%);
 }
 
-/* Settings' quiet words (its hints, its lines, a track's unlit choices) on a
-   dark look, at the share that holds 4.5:1 on its page and its panels, as
-   Candlelight has its own. A light look takes Light's. */
-html[data-look]:not([data-reading-mode]) :is(.set-hint, .set-desc, .set-sub, .set-well-ref, .set-well .set-vn, .set-slider-names > span:not([data-on]), .set-slider-a1, .set-slider-a2, .set-track > :is(button, a):not(:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])):not(:hover)) {
- color: color-mix(in srgb, var(--color-paper) var(--look-quiet), transparent);
-}
-
-/* Light's accent, and a light look's, where the app writes it at a share for
-   words (text-gold/65 to /80, text-gold-pale/70): under 85 percent it falls
-   below 4.5:1 on the page. A look's accent is a colour, the wine of Roses or
-   the green of Olive; Light's is a graphite (#45454b), and the Themes chat
-   measured its words at those shares at 3.0:1 to 4.2:1 on Light's page (34
-   places; the Saints' Greek line at 3.32:1), section 25 of its notes. So
-   Light and every light look draw those at the share that holds it: this rule
-   was the looks' alone until 2026-11-10. The fainter shares (/35 to /55) are
-   ornaments, hidden from a screen reader, and stay as written.
-   lib/ui/__tests__/faintText.test.ts does the sums. */
-@layer utilities {
- :where(html[data-reading-mode="parchment"]) :is(.text-gold\/65, .text-gold\/70, .text-gold\/75, .text-gold\/80) {
-  color: color-mix(in oklab, var(--color-gold) 85%, transparent);
- }
- :where(html[data-reading-mode="parchment"]) .text-gold-pale\/70 {
-  color: color-mix(in oklab, var(--color-gold-pale) 80%, transparent);
- }
-}
-
-/* Each look: its tokens, its cards, its picture, its foot, the liturgical
-   surfaces in its own ink (lib/ui/__tests__/litPalette.test.ts), and the
-   share its faint text is drawn at ("Faint text on every palette", above).
-   Every share the app writes from 40 to 60 percent is named, the odd ones
-   too (42, 48, 52, 56, 58), so none slips between two rules. A light look
-   draws every share under 70 percent at that one share (Light, since the
-   Themes chat's sweep, lifts everything under 68 too, its cards being darker
-   than its page), and its ink is dark
-   enough that Light's own 70 percent holds 4.5:1 on its page, its cards and
-   a 4 percent box, so Light's rules need no second copy. Mosaic, whose
-   bands are the lightest of the dark looks, lifts 62 and 65 as well.
-   lib/ui/__tests__/faintText.test.ts reads every share written in app/ and
-   components/ and does the sums for each look. */
+/* Each look: its picture, its foot, and the liturgical surfaces in its own ink
+   (lib/ui/__tests__/litPalette.test.ts). Its colors are in app/looks.css. */
 html[data-look="nightsky"] {
- --color-night: #05070d;
- --color-night-soft: #0f1420;
- --color-night-deep: #020308;
- --color-paper: #edf0f6;
- --color-gold: #f3f5f9;
- --color-gold-soft: #c5cddb;
- --color-gold-pale: #fbfcfe;
- --color-festal: #f3f5f9;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #141a2a 0%, #0d1220 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #1a2236 0%, #111827 100%);
  --room:
   linear-gradient(180deg, transparent 76%, #05070d 89%),
   var(--sky-stars) center top / cover no-repeat,
@@ -16278,35 +15787,8 @@ html[data-look="nightsky"] .lit-surface {
  --lit-line: rgb(237 240 246 / 0.4);
 }
 
-@layer utilities {
- :where(html[data-look="nightsky"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 60%, transparent);
- }
- :where(html[data-look="nightsky"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 60%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="nightsky"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 60%, transparent);
- }
-}
-
 html[data-look="dawn"] {
- --color-night: #080a1e;
- --color-night-soft: #151938;
- --color-night-deep: #05061a;
- --color-paper: #f2eff8;
- --color-gold: #f7f3fc;
- --color-gold-soft: #cbc2df;
- --color-gold-pale: #fcfaff;
- --color-festal: #f6c5cc;
  --ink-rubric: 244 170 180;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #1a1f42 0%, #10142e 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #21274f 0%, #151938 100%);
  --room: var(--room-dawn) center bottom / cover no-repeat;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16318,37 +15800,8 @@ html[data-look="dawn"] .lit-surface {
  --lit-line: rgb(242 239 248 / 0.4);
 }
 
-@layer utilities {
- :where(html[data-look="dawn"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- :where(html[data-look="dawn"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="dawn"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-
 html[data-look="incense"] {
- --color-night: #17141d;
- --color-night-soft: #221e2a;
- --color-night-deep: #0f0d14;
- --color-paper: #f1eef7;
- --color-gold: #f8f5fd;
- --color-gold-soft: #c4bcd8;
- --color-gold-pale: #fdfcff;
- --color-festal: #e3d9f7;
  --ink-rubric: 255 160 150;
- --color-comment: #ff8a7d;
- --color-comment-hover: #ffa89c;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #2a2534 0%, #1c1924 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #322c3e 0%, #24202d 100%);
  --room: var(--scene-incense) center bottom / 100% auto no-repeat, #17141d;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16358,20 +15811,6 @@ html[data-look="incense"] .lit-surface {
  --color-paper: #f1eef7;
  --lit-muted: rgb(241 238 247 / 0.6);
  --lit-line: rgb(241 238 247 / 0.4);
-}
-
-@layer utilities {
- :where(html[data-look="incense"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- :where(html[data-look="incense"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="incense"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
 }
 
 /* The Holy Mountain, reworked (2026-11-13, build 95 note 16). Its first
@@ -16386,22 +15825,7 @@ html[data-look="incense"] .lit-surface {
    thing, so the foot is solid up to their top (152px): no word is drawn
    across them, and in a reader the dock stands there. */
 html[data-look="athos"] {
- --color-night: #0e1420;
- --color-night-soft: #182031;
- --color-night-deep: #090d16;
- --color-paper: #edf1f8;
- --color-gold: #f6f8fd;
- --color-gold-soft: #b8c3dc;
- --color-gold-pale: #fcfdff;
- --color-festal: #d6e0f8;
  --ink-rubric: 255 165 150;
- --color-comment: #ff8a7d;
- --color-comment-hover: #ffa89c;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #1f283c 0%, #141b2b 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #273147 0%, #1a2233 100%);
  --room: var(--scene-athos) center bottom / 100% auto no-repeat, #0e1420;
  --foot-solid: 152px;
  --foot-clear: 256px;
@@ -16411,20 +15835,6 @@ html[data-look="athos"] .lit-surface {
  --color-paper: #edf1f8;
  --lit-muted: rgb(237 241 248 / 0.6);
  --lit-line: rgb(237 241 248 / 0.4);
-}
-
-@layer utilities {
- :where(html[data-look="athos"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- :where(html[data-look="athos"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="athos"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
 }
 
 /* Forest and Jordan (2026-11-13, build 95 note 16). Their colours are as
@@ -16438,22 +15848,7 @@ html[data-look="athos"] .lit-surface {
    kept in docs/1.9-build/kept/desert-look/, and a device that stored it
    wears Roses (RETIRED_THEMES). */
 html[data-look="forest"] {
- --color-night: #0b1711;
- --color-night-soft: #14231b;
- --color-night-deep: #060f0b;
- --color-paper: #edf5ef;
- --color-gold: #f5faf6;
- --color-gold-soft: #b4cbbd;
- --color-gold-pale: #fbfefc;
- --color-festal: #cfe9d9;
  --ink-rubric: 255 165 150;
- --color-comment: #ff8a7d;
- --color-comment-hover: #ffa89c;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #1b2d23 0%, #122019 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #22372b 0%, #16261d 100%);
  --room: var(--scene-forest) center bottom / 100% auto no-repeat, #0b1711;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16480,20 +15875,7 @@ html[data-look="forest"] {
    phone, and in the apps it stands higher by what the bar has grown (--foot-up,
    above; scripts/scene-check.mjs). */
 html[data-look="christmas2026"] {
- --color-night: #f8fafc;
- --color-night-soft: #f1f6f2;
- --color-night-deep: #e2ebe5;
- --color-paper: #143a26;
- --color-gold: #b01d2b;
- --color-gold-soft: #9a2731;
- --color-gold-pale: #9e1623;
- --color-festal: #b01d2b;
  --ink-rubric: 176 29 43;
- --color-on-paper: #f8fafc;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.8) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #ffffff 0%, #f8fbf9 60%, #f3f7f4 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #eaf2ec 0%, #e4ede7 100%);
  --room: var(--scene-christmas) center bottom / 100% auto no-repeat, #f8fafc;
  /* The garland stands 194px tall at a phone's 390, its leaves to 181px and dense to 166px: solid over
     them, and its fade gone a little above their tips, so the page's words come clear just over the
@@ -16519,27 +15901,6 @@ html[data-look="christmas2026"] [data-tab-link="lit"] {
  color: var(--color-festal);
 }
 
-/* The look's quiet words at 76 percent, every share of them, as each light
-   look of the families has its own: its green ink is a little lighter than
-   Light's near black, so the shares Light leaves as they are (68 among them)
-   would stand under 4.5:1 on its soft grounds, and the three Light draws at
-   its own 70 percent (62, 65 and 66, missing from this list until Gate 2.1-2)
-   did stand under it on Today's readings band, the day's ground with the
-   Bible's picture over it: "· 1 more" at 4.29:1 (faintText.test.ts). */
-@layer utilities {
- :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
- :where(html[data-look="christmas2026"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="christmas2026"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-
 /* The season's shelf in the picker (components/settings/ReadingModeGallery.tsx):
    through December 2026 it stands for every reader, with the season's words;
    after it, for a reader who keeps the look, with the keepsake's. The root's
@@ -16559,35 +15920,8 @@ html[data-look="forest"] .lit-surface {
  --lit-line: rgb(237 245 239 / 0.4);
 }
 
-@layer utilities {
- :where(html[data-look="forest"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
- :where(html[data-look="forest"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="forest"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 62%, transparent);
- }
-}
-
 html[data-look="jordan"] {
- --color-night: #e4efed;
- --color-night-soft: #d6e6e3;
- --color-night-deep: #cbdfdc;
- --color-paper: #132e36;
- --color-gold: #13525a;
- --color-gold-soft: #2a5a62;
- --color-gold-pale: #0e464f;
- --color-festal: #13525a;
  --ink-rubric: 150 40 32;
- --color-on-paper: #e4efed;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #f8fcfb 0%, #eef6f4 60%, #e2efec 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #d9e9e6 0%, #cde1dd 100%);
  --room: #e4efed;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16603,37 +15937,8 @@ html[data-look="jordan"] .lit-surface {
  --lit-line: rgb(19 46 54 / 0.55);
 }
 
-@layer utilities {
- :where(html[data-look="jordan"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
- :where(html[data-look="jordan"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="jordan"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-
 html[data-look="blush"] {
- --color-night: #efe8e8;
- --color-night-soft: #f0d9dd;
- --color-night-deep: #ecd5d9;
- --color-paper: #3d202b;
- --color-gold: #842544;
- --color-gold-soft: #96385f;
- --color-gold-pale: #6f1c3a;
- --color-festal: #842544;
  --ink-rubric: 150 40 32;
- --color-comment: #a3202a;
- --color-comment-hover: #861824;
- --color-on-paper: #efe8e8;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #fffafa 0%, #fbeff1 60%, #f6e4e8 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #f3dde1 0%, #ecd0d6 100%);
  --room: var(--room-blush) center bottom / cover no-repeat;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16649,37 +15954,8 @@ html[data-look="blush"] .lit-surface {
  --lit-line: rgb(61 32 43 / 0.58);
 }
 
-@layer utilities {
- :where(html[data-look="blush"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
- :where(html[data-look="blush"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="blush"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-
 html[data-look="rose"] {
- --color-night: #eceae4;
- --color-night-soft: #e8dfcf;
- --color-night-deep: #e5dccb;
- --color-paper: #392327;
- --color-gold: #91213e;
- --color-gold-soft: #8a2a40;
- --color-gold-pale: #7a1c36;
- --color-festal: #91213e;
  --ink-rubric: 150 40 32;
- --color-comment: #a3202a;
- --color-comment-hover: #861824;
- --color-on-paper: #eceae4;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #fdfaf4 0%, #f8f2e7 60%, #f2eadc 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #ebe2d2 0%, #e3d8c5 100%);
  --room: var(--room-rose) center bottom / cover no-repeat;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16695,35 +15971,8 @@ html[data-look="rose"] .lit-surface {
  --lit-line: rgb(57 35 39 / 0.55);
 }
 
-@layer utilities {
- :where(html[data-look="rose"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
- :where(html[data-look="rose"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="rose"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-
 html[data-look="lavender"] {
- --color-night: #e9e6eb;
- --color-night-soft: #e1d9ed;
- --color-night-deep: #dad0e8;
- --color-paper: #2c233c;
- --color-gold: #523982;
- --color-gold-soft: #5b4683;
- --color-gold-pale: #432e6e;
- --color-festal: #523982;
  --ink-rubric: 150 40 32;
- --color-on-paper: #e9e6eb;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #fbf9fd 0%, #f3eef8 60%, #ebe3f3 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #e1d8ee 0%, #d8cde8 100%);
  --room: var(--room-lavender) center bottom / cover no-repeat;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16739,35 +15988,8 @@ html[data-look="lavender"] .lit-surface {
  --lit-line: rgb(44 35 60 / 0.55);
 }
 
-@layer utilities {
- :where(html[data-look="lavender"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
- :where(html[data-look="lavender"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="lavender"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
-}
-
 html[data-look="olive"] {
- --color-night: #e7e6df;
- --color-night-soft: #dddcc9;
- --color-night-deep: #d8d7c2;
- --color-paper: #24281a;
- --color-gold: #3e4a1e;
- --color-gold-soft: #48511f;
- --color-gold-pale: #343d17;
- --color-festal: #3e4a1e;
  --ink-rubric: 150 40 32;
- --color-on-paper: #e7e6df;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #fafaf3 0%, #f2f1e6 60%, #eae9d9 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #e0dfcc 0%, #d6d5bf 100%);
  --room: var(--room-olive) center bottom / cover no-repeat;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16783,38 +16005,8 @@ html[data-look="olive"] .lit-surface {
  --lit-line: rgb(36 40 26 / 0.58);
 }
 
-@layer utilities {
- :where(html[data-look="olive"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
- :where(html[data-look="olive"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="olive"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-
 html[data-look="mosaic"] {
- --color-night: #0d1c40;
- --color-night-soft: #182b58;
- --color-night-deep: #08142f;
- --color-paper: #eef3fd;
- --color-gold: #f7f9ff;
- --color-gold-soft: #b7c7ea;
- --color-gold-pale: #fcfdff;
- --color-festal: #cfe0ff;
  --ink-rubric: 255 175 160;
- --color-comment: #ff8a7d;
- --color-comment-hover: #ffa89c;
- --color-streak: #ff7a70;
- --look-quiet: 66%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #1d3263 0%, #13244c 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #243b70 0%, #182b58 100%);
  --room: var(--scene-mosaic) center bottom / 100% auto no-repeat, #0d1c40;
  --foot-solid: 146px;
  --foot-clear: 246px;
@@ -16828,39 +16020,8 @@ html[data-look="mosaic"] .lit-surface {
  --lit-line: rgb(238 243 253 / 0.4);
 }
 
-@layer utilities {
- :where(html[data-look="mosaic"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65) {
-  color: color-mix(in oklab, var(--color-paper) 66%, transparent);
- }
- :where(html[data-look="mosaic"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 66%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="mosaic"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 66%, transparent);
- }
-}
-
 html[data-look="stone"] {
- --color-night: #e3e0d9;
- --color-night-soft: #d8d4cb;
- --color-night-deep: #cfcbc1;
- --color-paper: #25231f;
- --color-gold: #3a3833;
- --color-gold-soft: #55524a;
- --color-gold-pale: #2a2824;
- --color-festal: #3a3833;
  --ink-rubric: 150 40 32;
- --color-comment: #a3202a;
- --color-comment-hover: #861824;
- --color-streak: #a01f18;
- --color-sage-soft: #285a4a;
- --color-on-paper: #e3e0d9;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #f4f2ee 0%, #ebe9e3 60%, #e2dfd8 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #dbd8d0 0%, #d1cdc3 100%);
  --room: var(--scene-stone) center bottom / 100% auto no-repeat, #e3e0d9;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16876,37 +16037,8 @@ html[data-look="stone"] .lit-surface {
  --lit-line: rgb(37 35 31 / 0.55);
 }
 
-@layer utilities {
- :where(html[data-look="stone"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
- :where(html[data-look="stone"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="stone"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 78%, transparent);
- }
-}
-
 html[data-look="damask"] {
- --color-night: #240b14;
- --color-night-soft: #351523;
- --color-night-deep: #17060c;
- --color-paper: #f9eef1;
- --color-gold: #fdf6f8;
- --color-gold-soft: #dcbcc6;
- --color-gold-pale: #fffafb;
- --color-festal: #f6cfd9;
  --ink-rubric: 255 175 155;
- --color-comment: #ff8a7d;
- --color-comment-hover: #ffa89c;
- --look-quiet: 64%;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #3c1a29 0%, #2a101c 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #462031 0%, #361624 100%);
  --room: var(--scene-damask) center bottom / 100% auto no-repeat, #240b14;
  --foot-solid: 104px;
  --foot-clear: 240px;
@@ -16918,35 +16050,8 @@ html[data-look="damask"] .lit-surface {
  --lit-line: rgb(249 238 241 / 0.4);
 }
 
-@layer utilities {
- :where(html[data-look="damask"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60) {
-  color: color-mix(in oklab, var(--color-paper) 64%, transparent);
- }
- :where(html[data-look="damask"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 64%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="damask"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 64%, transparent);
- }
-}
-
 html[data-look="linen"] {
- --color-night: #f6f4ef;
- --color-night-soft: #ebe8e1;
- --color-night-deep: #e3dfd6;
- --color-paper: #1f1b1a;
- --color-gold: #a31c29;
- --color-gold-soft: #8f2a33;
- --color-gold-pale: #8c1522;
- --color-festal: #a31c29;
  --ink-rubric: 150 40 32;
- --color-on-paper: #f6f4ef;
- --surface-card: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(155deg, #ffffff 0%, #faf8f4 60%, #f1eee8 100%);
- --surface-band: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
-  linear-gradient(150deg, #ebe7df 0%, #e2ddd3 100%);
 }
 
 html[data-look="linen"] .lm-card {
@@ -16957,20 +16062,6 @@ html[data-look="linen"] .lit-surface {
  --lit-on-fast: #1f1b1a;
  --lit-muted: rgb(31 27 26 / 0.7);
  --lit-line: rgb(31 27 26 / 0.55);
-}
-
-@layer utilities {
- :where(html[data-look="linen"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
-  color: color-mix(in oklab, var(--color-paper) 72%, transparent);
- }
- :where(html[data-look="linen"]) .placeholder\:text-paper\/55::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 72%, transparent);
- }
-}
-@layer base {
- :where(html[data-look="linen"]) ::placeholder {
-  color: color-mix(in oklab, var(--color-paper) 72%, transparent);
- }
 }
 
 /* Each look's own rules: what stands in the place of the short rule at a
@@ -17270,17 +16361,13 @@ a.set-lab.set-link {
  margin-top: 8px;
 }
 
-/* A look's small page: its ground, ink and accent are its tokens
-   (lib/settings/__tests__/litPanels.test.ts holds them together), and behind
+/* A look's small page: its ground, ink and accent are its look's own (it wears data-tile, app/looks.css), and behind
    its words stands its own picture, set down by the tab bar's height at the
    page's scale, since a small page has no bar. */
 .set-mode-page {
  background: var(--mp-back, var(--mp-ground));
 }
 .set-mode-page[data-palette="nightsky"] {
- --mp-ground: #05070d;
- --mp-ink: #edf0f6;
- --mp-accent: #f3f5f9;
  --mp-back: var(--sky-stars) center top / cover no-repeat, radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%), linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
 }
 .set-mode-page[data-palette="nightsky"] .set-mode-rule {
@@ -17331,54 +16418,30 @@ a.set-lab.set-link {
  color: var(--color-paper);
 }
 .set-mode-page[data-palette="dawn"] {
- --mp-ground: #080a1e;
- --mp-ink: #f2eff8;
- --mp-accent: #f7f3fc;
  --mp-back: var(--room-dawn) center bottom / cover no-repeat;
 }
 .set-mode-page[data-palette="incense"] {
- --mp-ground: #17141d;
- --mp-ink: #f1eef7;
- --mp-accent: #f8f5fd;
  --mp-back: var(--scene-incense) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="athos"] {
- --mp-ground: #0e1420;
- --mp-ink: #edf1f8;
- --mp-accent: #f6f8fd;
  --mp-back: var(--scene-athos) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="forest"] {
- --mp-ground: #0b1711;
- --mp-ink: #edf5ef;
- --mp-accent: #f5faf6;
  --mp-back: var(--scene-forest) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="christmas2026"] {
- --mp-ground: #f8fafc;
- --mp-ink: #143a26;
- --mp-accent: #b01d2b;
  --mp-sheen: 0.5;
  --mp-back: var(--scene-christmas) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="jordan"] {
- --mp-ground: #e4efed;
- --mp-ink: #132e36;
- --mp-accent: #13525a;
  --mp-sheen: 0.5;
  --mp-back: var(--mp-ground);
 }
 .set-mode-page[data-palette="blush"] {
- --mp-ground: #efe8e8;
- --mp-ink: #3d202b;
- --mp-accent: #842544;
  --mp-sheen: 0.5;
  --mp-back: var(--room-blush) center bottom / cover no-repeat;
 }
 .set-mode-page[data-palette="rose"] {
- --mp-ground: #eceae4;
- --mp-ink: #392327;
- --mp-accent: #91213e;
  --mp-sheen: 0.5;
  --mp-back: var(--room-rose) center bottom / cover no-repeat;
 }
@@ -17390,9 +16453,6 @@ a.set-lab.set-link {
  opacity: 1;
 }
 .set-mode-page[data-palette="lavender"] {
- --mp-ground: #e9e6eb;
- --mp-ink: #2c233c;
- --mp-accent: #523982;
  --mp-sheen: 0.5;
  --mp-back: var(--room-lavender) center bottom / cover no-repeat;
 }
@@ -17404,9 +16464,6 @@ a.set-lab.set-link {
  opacity: 1;
 }
 .set-mode-page[data-palette="olive"] {
- --mp-ground: #e7e6df;
- --mp-ink: #24281a;
- --mp-accent: #3e4a1e;
  --mp-sheen: 0.5;
  --mp-back: var(--room-olive) center bottom / cover no-repeat;
 }
@@ -17418,28 +16475,16 @@ a.set-lab.set-link {
  opacity: 1;
 }
 .set-mode-page[data-palette="mosaic"] {
- --mp-ground: #0d1c40;
- --mp-ink: #eef3fd;
- --mp-accent: #f7f9ff;
  --mp-back: var(--scene-mosaic) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="stone"] {
- --mp-ground: #e3e0d9;
- --mp-ink: #25231f;
- --mp-accent: #3a3833;
  --mp-sheen: 0.5;
  --mp-back: var(--scene-stone) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="damask"] {
- --mp-ground: #240b14;
- --mp-ink: #f9eef1;
- --mp-accent: #fdf6f8;
  --mp-back: var(--scene-damask) center bottom calc(-35.75px * var(--mp-k)) / 100% auto no-repeat, var(--mp-ground);
 }
 .set-mode-page[data-palette="linen"] {
- --mp-ground: #f6f4ef;
- --mp-ink: #1f1b1a;
- --mp-accent: #a31c29;
  --mp-sheen: 0.5;
 }
 .set-mode-page[data-palette="mosaic"] .set-mode-rule {

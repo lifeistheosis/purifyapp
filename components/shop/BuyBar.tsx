@@ -196,7 +196,7 @@ export function BuyBar({
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           </button>
         ) : null}
-        <p className="mt-1 font-sans text-detail font-medium text-emerald-300/90 max-md:hidden [html[data-reading-mode=parchment]_&]:text-emerald-200">{shippingLabel}</p>
+        <p className="mt-1 font-sans text-detail font-medium text-emerald-300/90 max-md:hidden">{shippingLabel}</p>
 
         {purchasable && checkoutOn ? (
           <>
@@ -209,7 +209,7 @@ export function BuyBar({
                 className={cn(
                   "tap-press inline-flex min-h-12 items-center justify-center rounded-pill border px-4 font-sans text-ui font-semibold transition-colors md:order-2",
                   added
-                    ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
+                    ? "border-emerald-300/50 bg-emerald-500/15 text-emerald-300"
                     : "border-paper/25 text-paper hover:border-paper/50",
                 )}
               >

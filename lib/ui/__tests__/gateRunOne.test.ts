@@ -146,29 +146,11 @@ describe("words a reader can read", () => {
     for (const cls of rules) expect(cls).toMatch(/(?:^|\s)text-paper\/45(?:\s|$)/);
   });
 
-  it("the chant's closed tabs are 4.5:1 on Light's deeper ground", () => {
+  it("the chant's closed tabs are the quiet, in every look", () => {
     const css = read("app/globals.css");
-    const light = css.slice(css.indexOf('html[data-reading-mode="parchment"] {'));
-    const hex = (name: string) => {
-      const m = light.match(new RegExp(`${name}: (#[0-9a-f]{6});`));
-      expect(m, name).not.toBeNull();
-      return [1, 3, 5].map((i) => parseInt(m![1].slice(i, i + 2), 16));
-    };
-    const ink = hex("--color-paper");
-    const ground = hex("--color-night-deep");
-    const share = css.match(/:where\(html\[data-reading-mode="parchment"\]\) \.chant-doors > button \{\s*color: color-mix\(in srgb, var\(--color-paper\) (\d+)%, transparent\);/);
-    expect(share).not.toBeNull();
-    const a = Number(share![1]) / 100;
-    const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
-    const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    const drawn = ink.map((c, i) => c * a + ground[i] * (1 - a));
-    const ratio = (lum(ground) + 0.05) / (lum(drawn) + 0.05);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
-    // The strip's own 62 percent is what fell short there: 3.9:1.
-    const was = ink.map((c, i) => c * 0.62 + ground[i] * 0.38);
-    expect((lum(ground) + 0.05) / (lum(was) + 0.05)).toBeLessThan(4.5);
-    // It only follows the plain rule, so the open door's ink and a hover still win.
-    expect(css.indexOf(share![0])).toBeGreaterThan(css.indexOf('.chant-doors > button[aria-selected="true"] {'));
+    const door = css.slice(css.indexOf("\n.chant-doors > button {"));
+    expect(door.slice(0, door.indexOf("}"))).toContain("color: var(--quiet);");
+    expect(css).not.toMatch(/html\[data-[^{]*\.chant-doors > button \{[^}]*\bcolor:/);
   });
 });
 

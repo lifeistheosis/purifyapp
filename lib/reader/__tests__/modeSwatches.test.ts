@@ -19,7 +19,6 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { READING_THEMES } from "@/lib/reader/readingModes";
 
 const read = (rel: string) => fs.readFileSync(path.resolve(__dirname, "../../..", rel), "utf8");
 
@@ -42,14 +41,11 @@ describe("the reader's Reading mode section", () => {
     expect(CODE).toContain("<GoalTile");
   });
 
-  it("every palette that can stand on the shelf has its page in the stylesheet, on its own ground", () => {
-    // Dark is the page's own default; every other palette, and every look, sets its ground.
+  it("every look stands on the shelf in its own colors, and the stylesheet writes none of them again", () => {
+    const pages = read("components/settings/ReadingModePages.tsx");
+    expect(pages.match(/data-palette=\{palette\}\n\s*data-tile=\{palette\}/g)).toHaveLength(2);
     const base = /\.set-mode-page \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
-    expect(/--mp-ground:\s*(#[0-9a-f]{6})/i.exec(base)?.[1].toLowerCase()).toBe("#101013");
-    for (const { id } of READING_THEMES) {
-      if (id === "default") continue;
-      const block = [...CSS.matchAll(new RegExp(`\\.set-mode-page\\[data-palette="${id}"\\] \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join("\n");
-      expect(block, id).toMatch(/--mp-ground:\s*#[0-9a-f]{6}/i);
-    }
+    for (const [name, role] of [["ground", "page"], ["ink", "ink"], ["accent", "accent"]]) expect(base).toContain(`--mp-${name}: var(--${role});`);
+    expect(CSS).not.toMatch(/--mp-(ground|ink|accent):\s*#/);
   });
 });

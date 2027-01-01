@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * The house's question before an act that matters (components/ui/ConfirmDialog.tsx)
  * can be read on every palette.
@@ -34,7 +36,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const code = readFileSync(join(process.cwd(), "components/ui/ConfirmDialog.tsx"), "utf8");
-const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+const css = asWorn();
 
 type Rgb = [number, number, number];
 type Paint = { rgb: Rgb; a: number };

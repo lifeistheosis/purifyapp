@@ -2,10 +2,9 @@
 // on every palette (1.9, the arbiter's sweep of 2026-11-09).
 //
 // What it holds, by the stylesheet's own arithmetic (as faintText.test.ts
-// does for faint text): every placeholder in app/ and components/ is a share
-// each palette draws at 4.5:1 or more on the page, a card and the fills the
-// fields sit on; a field with no placeholder colour of its own takes the base
-// layer's default, which passes the same way; the admin's fields keep their
+// does for faint text): every placeholder in app/ and components/ is the quiet
+// of the look, 4.5:1 or more on the page, a card and the fills the fields sit
+// on, with a class of its own or without; the admin's fields keep their
 // own (56 percent, and .adm ::placeholder on --adm-ink-3, from the admin's
 // own commits 621702e and 9624cdf). And three more that stepped back too far
 // once: Candlelight's verses not being read (86 percent, not 58), the day's
@@ -20,10 +19,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { READING_THEMES } from "@/lib/reader/readingModes";
+import roles from "@/lib/looks/roles.json";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 const BARE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rgb = [number, number, number];
@@ -44,8 +44,7 @@ function token(selector: string, name: string): string | null {
   return null;
 }
 
-const MODES = ["default", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"] as const;
-type Mode = (typeof MODES)[number];
+type Mode = "default" | "parchment" | "black" | "candlelight" | "monastery" | "councils" | "cappadocian";
 
 function colour(mode: Mode, name: string): Rgb {
   const own = mode === "default" ? null : token(`html[data-reading-mode="${mode}"]`, name);
@@ -79,37 +78,6 @@ function sources(dir: string): string[] {
 const FILES = [...sources("app"), ...sources("components")];
 const ADMIN = (f: string) => /(^|\/)(app|components)\/admin\//.test(f);
 
-/** The share a palette finally draws a placeholder of `placeholder:text-paper/<share>` at, from the stylesheet's rules. */
-function drawnPlaceholder(mode: Mode, share: number): number {
-  if (mode === "default") return share;
-  const rule = new RegExp(
-    `:where\\(html\\[data-reading-mode="${mode}"\\]\\)\\s*\\.placeholder\\\\:text-paper\\\\\\/${share}::placeholder\\s*\\{\\s*color:\\s*color-mix\\(in oklab, var\\(--color-paper\\) (\\d+)%`,
-  );
-  const m = rule.exec(BARE);
-  return m ? Number(m[1]) : share;
-}
-
-/**
- * The base layer's block that holds the default placeholder: the one that
- * opens with it. It was the last base-layer block in the file until the looks
- * (1.9) added one each after it, for their own default.
- */
-const DEFAULT_BLOCK = (() => {
-  const m = /@layer base \{\s*::placeholder \{/.exec(BARE);
-  if (!m) throw new Error("no base placeholder default");
-  return `\n${BARE.slice(m.index, BARE.indexOf("\n}", m.index))}`;
-})();
-
-/** The share the base layer's default draws a field's placeholder at, on a palette. */
-function drawnDefault(mode: Mode): number {
-  const base = DEFAULT_BLOCK;
-  const own = mode === "default" ? null : new RegExp(`:where\\(html\\[data-reading-mode="${mode}"\\]\\) ::placeholder \\{\\s*color: color-mix\\(in oklab, var\\(--color-paper\\) (\\d+)%`).exec(base);
-  if (own) return Number(own[1]);
-  const all = /\n ::placeholder \{\s*color: color-mix\(in oklab, var\(--color-paper\) (\d+)%/.exec(base);
-  if (!all) throw new Error("no base placeholder default");
-  return Number(all[1]);
-}
-
 /** The fills a field with a placeholder class sits on: its own bg-paper share, beside the page and a card. */
 const FILLS = (() => {
   const fills = new Set<number>([0.04]);
@@ -123,24 +91,16 @@ const FILLS = (() => {
   return [...fills].sort();
 })();
 
-function shortOf(at: (mode: Mode) => number, label: string): string[] {
+/** Where a color reads under 4.5:1: on the page, a card, and every fill a field sits on, in every look. */
+function shortOf(at: (look: (typeof roles)["default"]) => string, label: string): string[] {
   const short: string[] = [];
-  for (const mode of MODES) {
-    const night = colour(mode, "--color-night");
-    const soft = colour(mode, "--color-night-soft");
-    const paper = colour(mode, "--color-paper");
-    const share = at(mode) / 100;
-    const grounds: [string, Rgb][] = [
-      ["the page", night],
-      ["a card", soft],
-      ...FILLS.flatMap((a): [string, Rgb][] => [
-        [`a ${Math.round(a * 100)}% field on the page`, mix(paper, night, a)],
-        [`a ${Math.round(a * 100)}% field on a card`, mix(paper, soft, a)],
-      ]),
-    ];
+  for (const [id, look] of Object.entries(roles)) {
+    const [page, card, ink] = [look.page, look.card, look.ink].map(hex);
+    const grounds: [string, Rgb][] = [["the page", page], ["a card", card], ["a fill", hex(look.fill)]];
+    for (const a of FILLS) grounds.push([`a ${Math.round(a * 100)}% field on the page`, mix(ink, page, a)], [`a ${Math.round(a * 100)}% field on a card`, mix(ink, card, a)]);
     for (const [where, ground] of grounds) {
-      const r = ratio(mix(paper, ground, share), ground);
-      if (r < 4.5) short.push(`${mode}: ${label} at ${Math.round(share * 100)}% on ${where}: ${r.toFixed(2)}:1`);
+      const r = ratio(hex(at(look)), ground);
+      if (r < 4.5) short.push(`${id}: ${label} on ${where}: ${r.toFixed(2)}:1`);
     }
   }
   return short;
@@ -165,17 +125,13 @@ describe("placeholders, on every palette", () => {
     expect(read("components/florilegium/florStyle.ts")).toContain("placeholder:text-paper/55");
   });
 
-  it("each palette draws it at 4.5:1 or more on the page, a card, and every fill a field sits on", () => {
+  it("is the quiet of the look, with a class of its own or without, and holds 4.5:1 on every ground a field sits on", () => {
     expect(FILLS.length).toBeGreaterThan(1);
-    const short = shortOf((mode) => drawnPlaceholder(mode, 55), "placeholder:text-paper/55");
-    expect(short, short.join("\n")).toEqual([]);
-  });
-
-  it("a field with no placeholder colour of its own takes the base layer's default, which passes the same way", () => {
-    expect(DEFAULT_BLOCK).toMatch(/@layer base \{\s*::placeholder \{/);
-    expect([drawnDefault("default"), drawnDefault("parchment"), drawnDefault("candlelight")]).toEqual([55, 70, 60]);
-    const short = shortOf(drawnDefault, "the default placeholder");
-    expect(short, short.join("\n")).toEqual([]);
+    expect(read("app/pieces.css")).toMatch(/\.placeholder\\:text-paper\\\/55[^{]*::placeholder \{\s*color: var\(--quiet\);/);
+    // A field with no class: the base layer's, so that a class on the field still wins. No look says another.
+    expect(BARE).toMatch(/@layer base \{\s*::placeholder \{\s*color: var\(--quiet\);/);
+    expect(BARE).not.toMatch(/html\[data-[^{]*::placeholder/);
+    expect(shortOf((look) => look.quiet, "a field's example")).toEqual([]);
   });
 
   it("the admin keeps its own: its four fields at 56 percent, and .adm ::placeholder on --adm-ink-3, legible on both of its themes", () => {
@@ -193,60 +149,6 @@ describe("placeholders, on every palette", () => {
     ] as const) {
       expect(theme).toContain(`--adm-ink-3: ${ink};`);
       for (const ground of grounds) expect(ratio(hex(ink), hex(ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-});
-
-// The looks (1.9): each worn as data-look over Dark or over Light, each with
-// its own share for a field's hint, written twice as the palettes' are: once
-// for placeholder:text-paper/55 in the utilities layer, once for a field with
-// no colour of its own in the base layer. Both stand after Dark's and
-// Light's, so they are what a reader wearing the look sees.
-describe("placeholders, on every look", () => {
-  const LOOKS = READING_THEMES.filter((theme) => theme.look).map((theme) => theme.id as string);
-  const shareOf = (look: string, selector: string): number => {
-    const m = new RegExp(`:where\\(html\\[data-look="${look}"\\]\\) ${selector} \\{\\s*color: color-mix\\(in oklab, var\\(--color-paper\\) (\\d+)%`).exec(BARE);
-    if (!m) throw new Error(`${look}: no rule for ${selector}`);
-    return Number(m[1]);
-  };
-  const own = (look: string, name: string): Rgb => {
-    const raw = token(`html[data-look="${look}"]`, name);
-    if (!raw) throw new Error(`${look}: no ${name}`);
-    return hex(raw);
-  };
-
-  it("each look draws a field's hint at one share, with or without a colour of its own, at 4.5:1 or more on every ground a field sits on", () => {
-    // The fourteen of the families, and the season's look, 2026 Christmas (2.0).
-    expect(LOOKS.length).toBe(15);
-    const short: string[] = [];
-    for (const look of LOOKS) {
-      const classed = shareOf(look, "\\.placeholder\\\\:text-paper\\\\\\/55::placeholder");
-      const plain = shareOf(look, "::placeholder");
-      expect(plain, look).toBe(classed);
-      const night = own(look, "--color-night");
-      const soft = own(look, "--color-night-soft");
-      const paper = own(look, "--color-paper");
-      const grounds: [string, Rgb][] = [
-        ["the page", night],
-        ["a card", soft],
-        ...FILLS.flatMap((a): [string, Rgb][] => [
-          [`a ${Math.round(a * 100)}% field on the page`, mix(paper, night, a)],
-          [`a ${Math.round(a * 100)}% field on a card`, mix(paper, soft, a)],
-        ]),
-      ];
-      for (const [where, ground] of grounds) {
-        const r = ratio(mix(paper, ground, classed / 100), ground);
-        if (r < 4.5) short.push(`${look}: a placeholder at ${classed}% on ${where}: ${r.toFixed(2)}:1`);
-      }
-    }
-    expect(short, short.join("\n")).toEqual([]);
-  });
-
-  it("each look's default sits in the base layer, so a field's own placeholder class still wins", () => {
-    for (const look of LOOKS) {
-      const at = BARE.indexOf(`:where(html[data-look="${look}"]) ::placeholder {`);
-      expect(at, look).toBeGreaterThan(0);
-      expect(BARE.lastIndexOf("@layer base {", at), look).toBeGreaterThan(BARE.lastIndexOf("@layer utilities {", at));
     }
   });
 });
@@ -269,9 +171,7 @@ describe("words stepped back, on every palette", () => {
     expect(timeline).not.toContain("opacity-70");
     expect(timeline).toContain('on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85"');
     expect(timeline).toContain('quiet && !on ? "text-paper/70" : "text-paper/80"');
-    // 70 percent of the ink reads on every palette, on the page and a card.
-    const short = shortOf(() => 70, "text-paper/70");
-    expect(short, short.join("\n")).toEqual([]);
+    expect(shortOf((look) => look.quiet, "an hour that waits")).toEqual([]);
   });
 
   it("the mini player draws in and out in one movement of its own, at one pace, past the bars' half way (2.1, N22)", () => {

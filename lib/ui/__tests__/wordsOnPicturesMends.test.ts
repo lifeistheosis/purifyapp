@@ -32,18 +32,17 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-const PAPER_80 = "[html[data-reading-mode=parchment]_&]:text-paper/80";
 
 describe("words over pictures, mended", () => {
-  it("Prayers' chants door: its kicker inked at 80% on Candlelight, the line under its name at 80% on paper, both at 70% elsewhere", () => {
+  it("Prayers' chants door: its kicker and the line under its name, the quiet in every look", () => {
     // The card's sheen lies under its words: "Sung prayer" read 4.10:1 on Candlelight and
     // "Hymns to listen to..." 4.40:1 on Light (the gate's faint lines, the arbiter's word of 18:40 UTC).
     // In Arabic the words start beside the disc, under the sheen's bright corner: at 60 the kicker read 4.40:1 on
     // Monastery at 390 and 4.36 at 800 and 1032, 4.26 to 4.32 on Councils and Cappadocian; at 65 the line read 4.35 on
     // Candlelight (2026-11-13). At 70 every palette and look passed, the two earned by reading with them.
     const src = read("components/mobile/SoftTiles.tsx");
-    expect(src).toContain('className="font-sans text-caption font-semibold text-paper/70 [html[data-reading-mode=candlelight]_&]:text-paper/80"');
-    expect(src).toContain(`className="mt-1.5 font-sans text-caption text-paper/70 leading-[1.5] ${PAPER_80}"`);
+    expect(src).toContain('className="font-sans text-caption font-semibold text-paper/70"');
+    expect(src).toContain(`className="mt-1.5 font-sans text-caption text-paper/70 leading-[1.5]"`);
   });
 
   it("Plans: a tile's picture ends where its words begin, so they stand on the tile's ground", () => {
@@ -86,24 +85,19 @@ describe("words over pictures, mended", () => {
     );
   });
 
-  it("A council's head over its icon: the kicker in the halo at the full ink, the line under the name at 80% on the light looks", () => {
+  it("A council's head over its icon: the kicker in the halo at the full ink, the line under the name in the quiet", () => {
     // On the seven Ecumenical Councils' pages "First Ecumenical Council" to "Seventh" read 2.46 to 3.57:1 at 80% over
     // the icon's foot, on three to five palettes each, and "325 · Nicaea in Bithynia" 4.43 to 4.49 at 70% on two light
     // looks (the gate's confirm run of 2026-11-12). A council with no picture (Ancyra) keeps its ink.
     const page = read("app/(app)/councils/[slug]/page.tsx");
     expect(page).toContain('<p id="council-ordinal" className={cn("font-sans text-caption font-semibold", picture ? "words-halo text-paper" : "text-paper/80")}>');
-    expect(page).toContain('className={cn("mt-1.5 font-sans text-detail text-paper/70", picture && "[html[data-reading-mode=parchment][data-look]_&]:text-paper/80")}');
+    expect(page).toContain('className="mt-1.5 font-sans text-detail text-paper/70"');
   });
 
-  it("A council's shelf: the minutes under each book at 75% on Light, where the backdrop's foot lies under the first row", () => {
-    // At Light's own 70 (its lift of every share under 68) they read 4.17 to 4.49:1 on all seven shelves (the gate's
-    // confirm run of 2026-11-12); at 75 every shelf passed on the five palettes and the seventeen looks. The light
-    // looks lift the share to 76 to 80 on their own, so the rule is Light's alone.
-    const shelf = read("components/councils/CouncilShelf.tsx");
-    expect(shelf).toContain('<span className="mt-2 block text-center font-sans text-caption text-paper/55 [html[data-reading-mode=parchment]:not([data-look])_&]:text-paper/75">');
-    const css = read("app/globals.css");
-    const lift = (look: string) => Number(css.match(new RegExp(`:where\\(html\\[data-look="${look}"\\]\\) :is\\([^)]*\\.text-paper\\\\/55[^)]*\\) \\{\\n\\s*color: color-mix\\(in oklab, var\\(--color-paper\\) (\\d+)%`))?.[1]);
-    for (const look of ["jordan", "blush", "rose", "lavender", "olive", "stone"]) expect(lift(look)).toBeGreaterThanOrEqual(75);
+  it("A council's shelf: the minutes under each book, the quiet in every look", () => {
+    // On Light they read 4.17 to 4.49:1 over the backdrop's foot (the gate's confirm run of 2026-11-12) and had a share of
+    // their own there. checks/seen.mjs measures them by the pixels now.
+    expect(read("components/councils/CouncilShelf.tsx")).toContain('<span className="mt-2 block text-center font-sans text-caption text-paper/55">');
   });
 
   it("The Plus dock's small print at 65%, clear of the Join button's glow on every palette", () => {
@@ -114,23 +108,23 @@ describe("words over pictures, mended", () => {
     expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
   });
 
-  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the picture's foot (Arabic)", () => {
+  it("The Plus hero's line is the ink, since a title of one line lifts it onto the picture's foot (Arabic)", () => {
     // "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks at 390, 800
     // and 1032; English, under a title of two lines, stands on the page and passed. At 75 it still read 4.20.
     const src = read("components/billing/KeptPaywall.tsx");
-    expect(src).toContain(`className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/70 ${PAPER_80}"`);
+    expect(src).toContain(`className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/80"`);
   });
 
-  it("The picture sheet's tabs: a tab not chosen at 80% on paper, where the preview's shadow falls across the row", () => {
+  it("The picture sheet's tabs: a tab not chosen is the quiet, which holds where the preview's shadow falls across the row", () => {
     // "Words" read 4.11:1 and "Size" 4.32 by the pixels on Light and the light looks (named by Updates 4 on 2026-11-13;
     // checkMock reads the row's ground from its colours and passed it). At 80: 5.26 and 5.58.
     const src = read("components/share/PictureSheet.tsx");
-    expect(src).toContain(`tab === item.id ? ON : "text-paper/60 ${PAPER_80}"`);
+    expect(src).toContain(`tab === item.id ? ON : "text-paper/60"`);
   });
 
-  it("A chant's head: a halo of the page's own colour under its words on paper, and its kind inked at 80% there", () => {
+  it("A chant's head: a halo of the page's own colour under its words on paper, and its kind in the quiet", () => {
     const page = read("components/chants/ChantPage.tsx");
-    expect(page).toContain(`className="doctrine-shadow mt-1 truncate font-sans text-[13px] leading-[18px] text-paper/60 ${PAPER_80}"`);
+    expect(page).toContain(`className="doctrine-shadow mt-1 truncate font-sans text-[13px] leading-[18px] text-paper/60"`);
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).toContain(
       'html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {\n text-shadow: 0 0 2px var(--color-night), 0 0 8px var(--color-night), 0 0 18px var(--color-night);\n}',

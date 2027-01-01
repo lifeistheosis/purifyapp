@@ -9,12 +9,13 @@
 // pairs alongside the others. Vitest here is a node environment with no
 // DOM, and nothing else can check a colour.
 
-import fs from "node:fs";
-import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const CSS = fs.readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
+
+const CSS = asWorn();
 
 // Comments out first: this stylesheet explains itself at length, and a brace
 // or a hex in the prose is not a rule.
@@ -86,12 +87,6 @@ function luminance([r, g, b]: Rgb): number {
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
 }
 
-/** The contrast of white at `alpha` against the opaque ground it lies on. */
-function whiteOn(alpha: number, [r, g, b]: Rgb): number {
-  const flat = (v: number) => 255 * alpha + v * (1 - alpha);
-  return (luminance([flat(r), flat(g), flat(b)]) + 0.05) / (luminance([r, g, b]) + 0.05);
-}
-
 describe("the True black palette", () => {
   const black = tokens(BLACK);
 
@@ -104,8 +99,9 @@ describe("the True black palette", () => {
     expect(black["--color-night"]).toBe("#000000");
   });
 
-  it("puts nothing below black: the recessed well is the page", () => {
-    expect(black["--color-night-deep"]).toBe(black["--color-night"]);
+  it("has nothing below black, so its well is the fill: a step up, as in every look", () => {
+    expect(roles.black.page).toBe("#000000");
+    for (const role of ["card", "fill"] as const) expect(luminance(hexRgb(roles.black[role])), role).toBeGreaterThan(0);
   });
 
   it("keeps a card off the page, and still very dark", () => {
@@ -141,7 +137,8 @@ describe("the True black palette", () => {
     // silver, which leans cool by at most four steps (#cfcfd3). So: the
     // three channels within four of each other, and red and green never
     // above blue, which is what warm means.
-    const seen = BLACK_RULES.flatMap(([sel, body]) => literals(body).map((l) => ({ sel, ...l })));
+    // The red and the green are for what is red and what is done, and are not its own.
+    const seen = BLACK_RULES.flatMap(([sel, body]) => literals(body.split(roles.black.red).join("").split(roles.black.green).join("")).map((l) => ({ sel, ...l })));
     expect(seen.length).toBeGreaterThan(10);
     for (const { sel, raw, rgb } of seen) {
       const [r, g, b] = rgb;
@@ -176,36 +173,13 @@ describe("the True black palette", () => {
     }
   });
 
-  it("lifts the text-paper/45 label over AA, and leaves its hover alone", () => {
-    // White at 45 percent is 4.53:1 on Dark's page and 4.41:1 on #000000:
-    // the ground is darker, but it lends a translucent label less, and the
-    // ink is already pure white. So this palette raises the label's share.
-    // One rule for the shares under AA here: 45, and since the Themes chat's
-    // sweep the odd 42 the app also writes (app/globals.css).
-    const sel = `:where(${BLACK}) :is(.text-paper\\/42, .text-paper\\/45)`;
-    const rule = BLACK_RULES.find(([s]) => s === sel);
-    expect(rule, `no rule for ${sel}`).toBeDefined();
-    const m = /color:\s*rgb\(255 255 255 \/ (0?\.\d+)\)/.exec(rule![1]);
-    expect(m, "the label is pure white at a plain alpha").not.toBeNull();
-    const alpha = Number(m![1]);
-
-    // The three grounds a label sits on here: the page, a card, and the
-    // feature band, which is the lightest and so the hardest of the three.
+  it("reads its quiet over AA on the page, a card and the feature band", () => {
     const feature = BLACK_RULES.find(([s]) => s === `${BLACK} .lm-feature`);
     const band = /background:\s*(#[0-9a-f]{6})\b/i.exec(feature?.[1] ?? "");
     expect(band, "the feature band is a plain hex").not.toBeNull();
-    const grounds: [string, Rgb][] = [
-      ["the page", hexRgb(black["--color-night"])],
-      ["a card", hexRgb(black["--color-night-soft"])],
-      ["the feature band", hexRgb(band![1])],
-    ];
-    for (const [name, ground] of grounds) {
-      expect(Number(whiteOn(alpha, ground).toFixed(2)), `text-paper/45 on ${name}`).toBeGreaterThanOrEqual(4.5);
+    const quiet = luminance(hexRgb(roles.black.quiet));
+    for (const [name, ground] of [["the page", roles.black.page], ["a card", roles.black.card], ["the feature band", band![1]]]) {
+      expect((quiet + 0.05) / (luminance(hexRgb(ground)) + 0.05), name).toBeGreaterThanOrEqual(4.5);
     }
-
-    // In the utilities layer and under :where(), so the rule weighs what the
-    // utility weighs and comes after it. A hover:text-paper on the same
-    // element then still wins; a plain rule would hold the label through it.
-    expect(BARE.replace(/\s+/g, " ")).toContain(`@layer utilities { ${sel} {`);
   });
 });

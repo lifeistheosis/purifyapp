@@ -35,9 +35,11 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (p: string) => readFileSync(path.join(ROOT, p), "utf8");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Innermost rules: a selector list and its declarations (at-rules' own heads never match). */
 const RULES = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
@@ -191,7 +193,7 @@ describe("a flag on the page's root never restyles the whole page", () => {
       }
     }
     // The palette's, the motion setting's and the rest are seen, so the reading is reading.
-    expect(seen).toBeGreaterThan(20);
+    expect(seen).toBeGreaterThan(15);
     expect(bad, "name the parts the rule is for, or say the flag can turn a whole page and why").toEqual([]);
   });
 

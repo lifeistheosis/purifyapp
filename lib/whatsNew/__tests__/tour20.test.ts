@@ -14,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { TourTitlePage } from "@/components/whats-new/tour/TourLook";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 import { IDLE, TOURS, awaitingSteps, highlightSteps, reduceTour, stepCount, storyKey, tourFor } from "../tour";
 import { CURRENT_VERSION, featureRelease } from "../version";
@@ -318,7 +319,7 @@ describe("the tour's quiet words read on every palette", () => {
   // Where the tour stands ("1 of 4"), Back and Skip are the ink at a share over the bar's ground,
   // the palette's night-soft, and Skip on the title page over its night. Found on the 2.0 stills:
   // 3.1:1 on Light and 4.2:1 on Candlelight at 52%, and Skip 4.4:1 on Light at 64% (4.5:1 is the floor).
-  const css = read("app/globals.css");
+  const css = asWorn();
   const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const lum = (rgb: number[]) => {
     const [r, g, b] = rgb.map((v) => {

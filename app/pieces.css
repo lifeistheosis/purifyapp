@@ -6,6 +6,121 @@
    `components`: a class beside it (a margin, a width, `hidden`) still has the last word. */
 @layer theme, base, components, utilities;
 
+/* The app's older names stand on the look's own, until each page says the new ones itself. A piece that lies on the page in
+   other colors (.dark-island, .theme-island, a look's tile) says them again, since a name keeps what it was given higher
+   up. Without weight, so a place that gives one of them a value of its own keeps it. */
+:where(:root, .dark-island, .theme-island, [data-tile]) {
+ --color-night: var(--page);
+ --color-night-soft: var(--card);
+ --color-night-deep: var(--card);
+ --color-paper: var(--ink);
+ --color-gold: var(--accent);
+ --color-gold-soft: var(--accent);
+ --color-gold-pale: var(--accent);
+ --color-festal: var(--accent);
+ --color-premium: var(--accent);
+ --color-premium-ink: var(--ink);
+ --color-premium-bright: var(--ink);
+ --color-premium-soft: var(--quiet);
+ --color-link: var(--accent);
+ --color-link-soft: var(--accent);
+ --color-on-paper: var(--on);
+ --color-comment: var(--red);
+ --color-comment-hover: var(--red);
+ --color-crimson-soft: var(--red);
+ --color-red-300: var(--red);
+ --color-rose-300: var(--red);
+ --color-sage-soft: var(--green);
+ --color-emerald-200: var(--green);
+ --color-emerald-300: var(--green);
+ --surface-card: var(--card);
+ --surface-band: var(--card);
+}
+/* The flame keeps its own red in the three grey looks, where Today's first screen stays as it is. */
+html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])),
+html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is(.dark-island, .theme-island) {
+ --color-streak: var(--red);
+}
+
+/* Two places keep the colors they had before the system, by name: the admin panel, and the website's front page with its
+   bar and its foot (app/page.tsx), which wears Dark whatever a reader chose. */
+:where(.adm, [data-front-page], [data-front-page] :is(.dark-island, .theme-island)) {
+ --color-night: #101013;
+ --color-night-soft: #1d1d20;
+ --color-night-deep: #0b0b0e;
+ --color-paper: #ffffff;
+ --color-gold: #eaeaec;
+ --color-gold-soft: #cfcfd3;
+ --color-gold-pale: #f4f4f5;
+ --color-festal: #eaeaec;
+ --color-premium: #d9d9dd;
+ --color-premium-ink: #ececef;
+ --color-premium-bright: #ffffff;
+ --color-premium-soft: #c7c7cb;
+ --color-link: #a4adff;
+ --color-link-soft: #c7cdff;
+ --color-on-paper: #49424e;
+ --color-comment: #f2594e;
+ --color-comment-hover: #ff7a6e;
+ --color-crimson-soft: #f8cac7;
+ --color-red-300: oklch(80.8% 0.114 19.571);
+ --color-rose-300: oklch(81% 0.117 11.638);
+ --color-sage-soft: #bfd6cc;
+ --color-emerald-200: oklch(90.5% 0.093 164.15);
+ --color-emerald-300: oklch(84.5% 0.143 164.978);
+}
+
+/* The page: one color, nothing under it and nothing over it. Night sky keeps its stars. */
+html[data-look]:not([data-look="nightsky"]) body::before,
+html[data-look] body::after {
+ display: none !important;
+}
+html.is-native[data-look]:not([data-look="nightsky"], [data-look="linen"]) .safe-pb:not([data-foot-bar]) {
+ padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h)) !important;
+}
+html[data-look="linen"] .tab-topbar::after {
+ display: none;
+}
+/* The bars stand on the page's own color, with the hairline they have, and nothing is blurred behind them. */
+.topbar-safe.topbar-safe:not([data-front-page] *) {
+ background: var(--page);
+ -webkit-backdrop-filter: none;
+ backdrop-filter: none;
+}
+
+/* Two voices: ink and quiet. No share of the ink is a word's color, so the shares the pages still write are drawn as one of
+   the two: 76 and more is ink, 40 to 75 is quiet, and under 40 is a mark and no word. In the utilities' own layer, and
+   weighing what each of them weighs, so what a word does under a finger or a pointer (hover:text-paper) still wins.
+   Out of it: the two places above; a themed profile card, whose ground is the reader's own colors (app/globals.css); and
+   the two bars in Dark, True black and Candlelight, which keep the greys they have as Today's first screen does. */
+@layer utilities {
+ :is(.text-paper\/76, .text-paper\/78, .text-paper\/80, .text-paper\/82, .text-paper\/85, .text-paper\/86, .text-paper\/88, .text-paper\/90, .text-paper\/92, .text-paper\/93, .text-paper\/95):where(:not(.adm *, [data-front-page] *, html:not([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is([data-tab-topbar], [data-mobile-topbar], [data-tab-bar]) *)) {
+  color: var(--color-paper);
+ } /* A word in the accent is the accent, at no share of it. */
+ :is(.text-gold\/70, .text-gold\/80, .text-gold\/85, .text-gold\/90, .text-gold-pale\/80):where(:not(.adm *, [data-front-page] *, html:not([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is([data-tab-topbar], [data-mobile-topbar], [data-tab-bar]) *)) {
+  color: var(--color-gold);
+ }
+
+ :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68, .text-paper\/70, .text-paper\/72, .text-paper\/75):where(:not(.adm *, [data-front-page] *, .theme-island *, html:not([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) :is([data-tab-topbar], [data-mobile-topbar], [data-tab-bar]) *)) {
+  color: var(--quiet);
+ }
+ /* The streak's number stands in the top bar over the tab's picture, where the quiet read 3.75:1: there it is ink. */
+ [data-bar-streak] .text-paper\/75:where(html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-reading-mode="candlelight"])) *) {
+  color: var(--ink);
+ }
+ /* The two places that keep their own colors keep their faintest word too: 42 and 45 were drawn at 50. */
+ :is(.text-paper\/42, .text-paper\/45):where(.adm *, [data-front-page] *) {
+  color: color-mix(in oklab, var(--color-paper) 50%, transparent);
+ }
+ /* A row lit as the chosen one: the accent at 15 percent left its second line under 4.5:1 in six looks, `fill` holds it. */
+ .bg-gold\/15:where(:not(.adm *, [data-front-page] *)) {
+  background-color: var(--fill);
+ }
+ :is(.placeholder\:text-paper\/40, .placeholder\:text-paper\/50, .placeholder\:text-paper\/55, .placeholder\:text-paper\/56):where(:not(.adm *, [data-front-page] *))::placeholder {
+  color: var(--quiet);
+ }
+}
+
 @layer components {
  /* The pieces by name (system.md, 5). The components in components/ui/ wear these, and a drawing does.
     Steps are the app's own (--spacing, 4.25 each). Every height is a least height, so a name may take a second line. */
@@ -305,5 +420,16 @@
  }
  .ui-track > i[data-on] {
   background: var(--accent);
+ }
+}
+
+/* A phone set to strong contrast: the second voice speaks as the first, and the hairlines are seen. */
+@media (prefers-contrast: more) {
+ html:root:root,
+ html .dark-island.dark-island,
+ html .theme-island.theme-island,
+ [data-tile][data-tile] {
+  --quiet: var(--ink);
+  --line: color-mix(in srgb, var(--ink) 60%, var(--page));
  }
 }

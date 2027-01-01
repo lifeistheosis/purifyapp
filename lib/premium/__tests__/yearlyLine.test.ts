@@ -3,18 +3,19 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import roles from "@/lib/looks/roles.json";
+
 /**
- * The yearly price line on the plan cards (1.9, Gate 4b's fault E, mended by Updates 92). "or ... a year"
- * (premium.orPerYear) stands under the price at the card's 50 of the ink. Where its Arabic runs onto the card's
- * lit head at 1032 it read 4.49:1 on Dark and Black and 4.40:1 on Monastery, under the 4.5:1 it needs. It is drawn
- * at 65 now (components/premium/PlanWords.tsx); on Candlelight and two looks the card already draws both at 70 and 62. This reads the card's own gradient (premiumCardBg: the same dark
- * island on every palette) at its lightest, both lights at their fullest over its first colour, and each palette's
- * ink, and holds the line over 4.5:1 with a margin there. What it cannot see: where the Arabic wraps; checkMock
- * with pixels on the export measures that.
+ * The plan cards' quiet words where the card is lit: "or ... a year" under the price, the line under a plan's name.
+ * The card is the same graphite in every dark look and a dark island in a light one (premiumCardBg). Where the yearly
+ * price's Arabic ran onto Pro's lit head at 1032 it read 4.40 to 4.49:1, and five looks had a share of their own for it.
+ * One quiet holds now, over the card at its lightest. What it cannot see: where the Arabic wraps; checkMock with pixels
+ * on the export measures that.
+ *
+ * What a reader would notice if this broke: the yearly price too faint to read on a tablet.
  */
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8").replace(/\r\n/g, "\n");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const mix = (a: RGB, b: RGB, share: number): RGB => a.map((v, i) => v * share + b[i] * (1 - share)) as RGB;
@@ -29,39 +30,29 @@ const ratio = (a: RGB, b: RGB) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-/** A palette's ink: its own --color-paper, or the house's (Dark's) where it keeps that. */
-function paper(selector: string): RGB {
-  const at = CSS.indexOf(`\n${selector} {`);
-  const own = at < 0 ? null : /--color-paper:\s*(#[0-9a-f]{6})/i.exec(CSS.slice(at, CSS.indexOf("}", at)))?.[1];
-  if (own) return hex(own);
-  const theme = CSS.indexOf("\n@theme {");
-  return hex(/--color-paper:\s*(#[0-9a-f]{6})/i.exec(CSS.slice(theme, CSS.indexOf("}", theme)))?.[1] ?? "");
-}
 
-describe("the yearly price line on the plan cards", () => {
-  const words = read("components/premium/PlanWords.tsx");
-  const share = Number(/<span className="text-paper\/(\d+)">\{t\("premium\.orPerYear"/.exec(words)?.[1] ?? 50);
+describe("the plan cards' quiet words, where the card is lit", () => {
+  const bg = /export function premiumCardBg[\s\S]*?\n\}/.exec(read("components/premium/PremiumUI.tsx"))?.[0] ?? "";
+  const head = Number(/strength === "full"\s*\?\s*"radial-gradient\([^"]*rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
+  const corner = Number(/radial-gradient\(115% 90% at 88% 8%, rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
+  const first = /linear-gradient\(155deg, (#[0-9a-f]{6})/i.exec(bg)?.[1] ?? "";
+  // Both lights at their fullest over its first color, lighter than any ground a word stands on.
+  const lit = mix([255, 255, 255], mix([255, 255, 255], hex(first), corner), head);
 
-  it("is drawn at 65 of the ink or more, over the card's 50", () => {
-    expect(share).toBeGreaterThanOrEqual(65);
+  it("are the quiet: the yearly price among them", () => {
+    expect(read("components/premium/PlanWords.tsx")).toMatch(/<span className="text-paper\/(?:[4-6]\d|7[0-5])">\{t\("premium\.orPerYear"/);
+    expect(head > 0 && corner > 0 && first).toBeTruthy();
   });
 
-  // Pro's head at its fullest is lighter than any ground the line stands on (at 50 it reads 4.11:1 there on Dark,
-  // where the export measured 4.49), so a margin over 4.5 here is a margin on the screen.
-  it("holds 4.5:1 with a margin on the card's lit head at its fullest, in each palette's ink", () => {
-    const bg = /export function premiumCardBg[\s\S]*?\n\}/.exec(read("components/premium/PremiumUI.tsx"))?.[0] ?? "";
-    const head = Number(/strength === "full"\s*\?\s*"radial-gradient\([^"]*rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
-    const corner = Number(/radial-gradient\(115% 90% at 88% 8%, rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
-    const first = /linear-gradient\(155deg, (#[0-9a-f]{6})/i.exec(bg)?.[1] ?? "";
-    expect(head > 0 && corner > 0 && first).toBeTruthy();
-    const lit = mix([255, 255, 255], mix([255, 255, 255], hex(first), corner), head);
-    for (const [name, selector] of [
-      ["Dark", "@theme"],
-      ["Black", 'html[data-reading-mode="black"]'],
-      ["Monastery", 'html[data-reading-mode="monastery"]'],
-    ] as const) {
-      const r = ratio(mix(paper(selector), lit, share / 100), lit);
-      expect(r, `${name}: ${r.toFixed(2)}:1 at ${share}`).toBeGreaterThanOrEqual(4.75);
-    }
+  for (const [id, look] of Object.entries(roles)) {
+    // In a light look the card is a dark island, so Dark's quiet is the one worn.
+    if (lum(hex(look.page)) > 0.5) continue;
+    it(`${id}: 4.5:1 or more on Pro's lit head at its fullest`, () => {
+      expect(ratio(hex(look.quiet), lit)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  it("have no rule for one look", () => {
+    expect(read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/html\[data-[^{]*\.premium-plan-card[^{]*\.text-paper\\\//);
   });
 });

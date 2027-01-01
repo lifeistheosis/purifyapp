@@ -2,7 +2,7 @@
 // each one out knowing what it did, and nothing he asked for in one look is lost. --list prints a group's rules whole, each with the note that stands over it. APP_TREE reads another tree.
 // A rule stands in the first group it fits. What fits none is the last group, and is read one by one.
 import fs from "node:fs"; import path from "node:path"; const ROOT = process.env.APP_TREE ?? new URL("../../../../../", import.meta.url).pathname;
-const FILES = ["app/globals.css", ...fs.globSync("{app,components}/**/*.css", { cwd: ROOT }).filter((f) => f !== "app/globals.css" && !/system-(looks|pieces)|admin-theme/.test(f))];
+const FILES = ["app/globals.css", ...fs.globSync("{app,components}/**/*.css", { cwd: ROOT }).filter((f) => f !== "app/globals.css" && !/system-(looks|pieces)|admin-theme|app\/(looks|pieces)\.css/.test(f))];
 const NAMES = /data-look(?!="(line|card)")|data-reading-mode|data-palette=|data-swatch=/;
 /** The stylesheet as rules: the selector, the body, the line it begins on and the comment that stands before it. */
 export function rules(css) { const out = []; let i = 0, line = 1, note = ""; const stack = []; let head = "", at = 1;

@@ -83,6 +83,9 @@ export default async function Home() {
      (app/globals.css, [data-no-room]; his word of 2026-12-06, "the front page on web should have no
      artifacts on the bottom from the theme"). The apps' Today, above, keeps its own. */}
  <span hidden data-no-room="" />
+ {/* The page keeps the colors it was drawn in, with its bar and its foot, while the app's pages wear the looks'
+     (app/pieces.css, [data-front-page]). It makes no box of its own. */}
+ <div data-front-page="" className="contents">
  {/* Purify is an app, said where a search engine reads it (his note 39). */}
  {!IS_STATIC_EXPORT && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd(t(m, "home.heroSubtitle"))) }} />}
  {/* The website's one bar, the same on every page (his word, 2026-12-02; components/nav/AppNav.tsx). */}
@@ -100,6 +103,7 @@ export default async function Home() {
  <FrontPath messages={m} locale={locale} ratings={proof.ratings} reviews={proof.reviews} />
  </main>
  <Footer />
+ </div>
  </WebOnly>
  )}
  {/* PWA install prompt: web-only behavior, self-hides inside the app. */}

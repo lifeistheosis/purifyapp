@@ -28,10 +28,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8").replace(/\r\n/g, "\n");
 const SHEET = read("components/share/PictureSheet.tsx");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 const BARE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rgb = [number, number, number];

@@ -21,6 +21,7 @@ import { READING_THEMES } from "@/lib/reader/readingModes";
 import type { Store } from "@/lib/reading/progress";
 import { parseReadToEnd, withReadToEnd, type ReadToEnd } from "@/lib/reading/readToEnd";
 import { getSaint } from "@/lib/saints/saints";
+import roles from "@/lib/looks/roles.json";
 
 const none: ReadToEnd = { councils: [], works: [] };
 const done = (of: number): Store[string] => ({ n: of, i: of - 1, of, at: 1, done: true });
@@ -118,11 +119,8 @@ describe("the marks and the palettes", () => {
     const en = JSON.parse(fs.readFileSync("lib/i18n/messages/en.json", "utf8")) as Record<string, string>;
     expect(en["settings.paletteCouncilsHint"]).toBe("Deep navy, cream and silver");
     expect(READING_THEMES.find((t) => t.id === "councils")?.blurb).toBe(en["settings.paletteCouncilsHint"]);
-    // What the palette is: navy ground, cream ink, and the house's white and silver where gold was.
-    const css = fs.readFileSync("app/globals.css", "utf8");
-    const block = /html\[data-reading-mode="councils"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(block).toContain("--color-night: #0a1020;");
-    expect(block).toContain("--color-gold: #eaeaec;");
+    // What the palette is: navy ground, cream ink, a silver quiet, and the cream where gold was.
+    expect(roles.councils).toMatchObject({ page: "#0a1020", ink: "#efe7d3", quiet: "#a4a9b6", accent: "#efe7d3" });
   });
 
   it("are named in every language, with how they are earned, and Plus said to a reader without it", () => {

@@ -29,15 +29,17 @@
 // every word the page writes; nothing on a look or on paper; and Candlelight's
 // three fasts, whose light the prayer page keeps as the Bible does.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { CANDLE_LIGHTS } from "@/lib/reader/candleSeason";
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
 
-const CSS = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+const CSS = asWorn();
 const BARE = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Rgb = [number, number, number];
@@ -122,39 +124,12 @@ function light(p: Palette): { pool: number; breath: number } | null {
   return { pool: read("--prayer-pool"), breath: read("--prayer-breath") };
 }
 
-/**
- * The share a palette finally draws text-paper/<share> at (Faint text on every
- * palette), as lib/ui/__tests__/faintText.test.ts reads it: the palette under
- * a look answers first, the look's own rule last.
- */
-function drawn(p: Palette, share: number): number {
-  let out = share;
-  const rule = /:where\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s*(:is\(([^)]*)\)|\.text-paper\\\/(\d+))\s*\{\s*color:\s*([^;]+);/g;
-  const mode = p.look ? (p.look === "light" ? "parchment" : "default") : p.id;
-  for (const m of BARE.matchAll(rule)) {
-    const where = m[1];
-    const forMode = mode === "default" ? /html:not\(\[data-reading-mode\]\)/.test(where) : where.includes(`data-reading-mode="${mode}"`);
-    const forLook = p.look !== undefined && where.includes(`data-look="${p.id}"`);
-    if (!forMode && !forLook) continue;
-    const classes = m[3] ? [...m[3].matchAll(/\.text-paper\\\/(\d+)/g)].map((c) => Number(c[1])) : [Number(m[4])];
-    if (!classes.includes(share)) continue;
-    const pct = /var\(--color-paper\)\s+(\d+(?:\.\d+)?)%/.exec(m[5]);
-    const alpha = /\/\s*(0?\.\d+)\s*\)/.exec(m[5]);
-    if (pct) out = Number(pct[1]);
-    else if (alpha) out = Number(alpha[1]) * 100;
-  }
-  return out;
-}
-
-/** The files that draw a prayer page, and every faint share (under 70 percent of the ink) they write. */
-const PAGE_FILES = ["components/prayers/PrayerRuleReader.tsx", ...readdirSync(join(process.cwd(), "components/prayers/service")).filter((f) => f.endsWith(".tsx")).map((f) => `components/prayers/service/${f}`)];
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 const bare = (rel: string) =>
   read(rel)
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
-const FAINT_WRITTEN = [...new Set(PAGE_FILES.flatMap((f) => [...read(f).matchAll(/\btext-paper\/(\d+)\b/g)].map((m) => Number(m[1]))))].filter((n) => n < 70).sort((x, y) => x - y);
 
 const lin = (c: number) => {
   const v = c / 255;
@@ -302,13 +277,9 @@ describe("the light behind the prayer is the palette's own (1.9, build 90 note 8
           if (r < 4.5) short.push(`${what} in ${step}, at ${Math.round(at * 100)}%: ${r.toFixed(2)}:1`);
         }
       }
-      // The notes and captions do not step back, and are the faint shares as the palette draws them.
-      expect(FAINT_WRITTEN.length).toBeGreaterThan(2);
-      for (const share of FAINT_WRITTEN) {
-        const at = drawn(palette, share) / 100;
-        const r = ratio(mix(paper, ground, at), ground);
-        if (r < 4.5) short.push(`text-paper/${share}, drawn at ${Math.round(at * 100)}%: ${r.toFixed(2)}:1`);
-      }
+      // The notes and captions do not step back, and are the look's quiet, whatever share of the ink they write.
+      const r = ratio(hex(roles[id as keyof typeof roles].quiet), ground);
+      if (r < 4.5) short.push(`the quiet: ${r.toFixed(2)}:1`);
       expect(short, short.join("\n")).toEqual([]);
     });
   }
@@ -361,10 +332,8 @@ describe("the light behind the prayer is the palette's own (1.9, build 90 note 8
           if (r < 4.5) short.push(`${season.id}: ${what} in ${step}: ${r.toFixed(2)}:1`);
         }
       }
-      for (const share of FAINT_WRITTEN) {
-        const r = ratio(mix(paper, ground, drawn(candle, share) / 100), ground);
-        if (r < 4.5) short.push(`${season.id}: text-paper/${share}: ${r.toFixed(2)}:1`);
-      }
+      const r = ratio(hex(roles.candlelight.quiet), ground);
+      if (r < 4.5) short.push(`${season.id}: the quiet: ${r.toFixed(2)}:1`);
     }
     expect(Object.keys(CANDLE_LIGHTS).sort()).toEqual(["dormition", "lent", "nativity"]);
     expect(short, short.join("\n")).toEqual([]);

@@ -26,10 +26,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 const BAR = read("components/mobile/MobileHeader.tsx");
 
 /** The rule that lets a look's room through: its selector for the page's own sections. */

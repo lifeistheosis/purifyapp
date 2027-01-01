@@ -22,7 +22,17 @@ export const SCREENS = [
   { id: "community", name: "Community", to: "/community/" },
   { id: "sheet", name: "An open sheet (the chapter's settings)", to: "/bible/john/1/", act: async (page) => { await tapName("^more actions$")(page).catch(() => tapName("reader settings")(page)); await still(page); } },
 ];
+/** Words that stand over a picture or its shadow, where the quiet was found too pale look by look before the one design. Named, never part of "all". */
+export const OVER = [
+  { id: "web", name: "A saint's web", to: "/saints/amphilochius-of-iconium/web/", o: { wait: 5200 } },
+  { id: "chant", name: "A chant's head", to: "/chants/agni-parthene/" },
+  { id: "council", name: "A council's head", to: "/councils/chalcedon/" },
+  { id: "shelf", name: "A council's shelf", to: "/councils/chalcedon/", act: async (page) => { await page.evaluate(() => document.querySelector("[data-council-shelf], .council-shelf, [id*=shelf]")?.scrollIntoView({ block: "center" })); await sleep(900); } },
+  { id: "plus", name: "The Plus page", to: "/premium/" },
+  { id: "plus-2", name: "The Plus page, its plans", to: "/premium/", act: async (page) => { await page.evaluate(() => document.querySelector("[data-plan-card=pro]")?.scrollIntoView({ block: "start" })); await sleep(900); } },
+  { id: "search", name: "Search, its doors", to: "/", act: async (page) => { await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.getClientRects().length && /^search/i.test(b.getAttribute("aria-label") ?? ""))?.click()); await sleep(1500); } },
+];
 /** The screens a command names: "all", the names above, or any address of the app ("/bible/psalms/50/"), so each chat runs the checks on its own page. */
-export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = SCREENS.find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
+export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = [...SCREENS, ...OVER].find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
 /** The app's pages, for the counts that read the whole of it. */
 export const PAGES = ["/", "/discover/", "/bible/", "/bible/john/1/", "/bible/psalms/50/", "/prayers/", "/prayers/morning/", "/prayers/personal/", "/prayers/prayer-rope/", "/prayers/akathists/", "/prayers/hours/", "/prayers/learning/", "/prayers/today/", "/account/", "/account/profile/", "/account/profile/edit/", "/settings/", "/settings/reading-mode/", "/settings/calendar/", "/settings/language/", "/settings/space/", "/settings/prayers/", "/settings/about/", "/settings/account/", "/settings/data/", "/settings/storage/", "/whats-new/", "/saints/", "/saints/apostle-jude/", "/saints/mary-of-egypt/", "/calendar/", "/fasting/", "/councils/", "/councils/chalcedon/", "/history/", "/theology/", "/theology/creed/", "/heresies/", "/heresies/arianism/", "/chants/", "/chants/agni-parthene/", "/premium/", "/plans/", "/plans/nativity/", "/reading/", "/reading/books/", "/saved/", "/florilegium/", "/journal/", "/community/", "/walkthroughs/job/", "/start/", "/signin/", "/dictionary/", "/catechism/", "/apologetics/", "/topics/", "/fathers-on/", "/who-said-it/", "/gift/", "/support/", "/faq/"];

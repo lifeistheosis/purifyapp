@@ -174,54 +174,18 @@ describe("The small line: sentence case, never capitals spaced out", () => {
 });
 
 describe("Found by checkMock on the round 1 export (Updates 29)", () => {
-  // The four looks are dark ones (no reading mode under them), so a rule for
-  // the light looks never reached them: the export of the round read the
-  // same 4.31 to 4.47:1 again (Updates 33).
-  it("lifts the verse to learn's head on the four dark looks where it read under 4.5:1", () => {
+  // Four places were read under 4.5:1 and had a rule of their own for the looks that fell short: the verse to learn's head,
+  // the step's count on a tray, the free card's small line in the graphite card's lit corner, the search doors' names.
+  // Each is the quiet now, one voice that holds on all of those grounds in every look (lib/ui/__tests__/faintText.test.ts).
+  it("writes the verse to learn's head, a step's count and a search door's name at a share that is the quiet, with no rule for one look", () => {
     const card = read("components/today/RememberCard.tsx");
     expect(card).toContain('className="remember-head font-sans text-[13px] font-semibold text-paper/60"');
     expect(card).toContain('<span className="text-paper/45"> · {t("plus.badge")}</span>');
-    expect(card).not.toContain("[html[data-reading-mode=parchment][data-look]_&]:text-paper/80");
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const looks = 'html:is([data-look="incense"], [data-look="athos"], [data-look="forest"], [data-look="mosaic"])';
-    expect(css).toContain(
-      `${looks} .remember-head,\n ${looks} .remember-head .text-paper\\/45 {\n  color: color-mix(in oklab, var(--color-paper) 80%, transparent);`,
-    );
-  });
-
-  // The step's count on Theology's cards ("1 of 9"): on Light a tray drew
-  // /50 at 75 for it (4.83:1), so the round's raise to /55 left it at Light's
-  // 70 (4.26:1 on the resume card); on Councils and Cappadocian /50 and /55
-  // both draw at 55 (4.42 and 4.39:1 at 800 and 1032). Updates 33. Monastery
-  // read 4.37:1 in Arabic at 800 and 1032, the count at the card's right edge
-  // over the step's picture as it fades (Updates 38): it draws at 66 too.
-  it("keeps the step's count on a tray above 4.5:1 on Light, on the two palettes earned by reading and on Monastery", () => {
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toContain(
-      'html[data-reading-mode="parchment"]:not([data-look]) .theology-tray :is(.text-paper\\/50, .text-paper\\/55) {\n color: color-mix(in oklab, var(--color-paper) 75%, transparent);',
-    );
-    expect(css).toContain(
-      ':where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"], html[data-reading-mode="monastery"]) .theology-tray :is(.text-paper\\/50, .text-paper\\/52, .text-paper\\/55) {\n color: color-mix(in oklab, var(--color-paper) 66%, transparent);',
-    );
-    // Both counts are the small line, on a tray.
     const hub = read("components/theology/TheologyHub.tsx");
     expect(hub.match(/text-caption font-semibold text-paper\/55">\s*\{t\("readingsFlow\.of"/g) ?? []).toHaveLength(2);
-  });
-
-  // In Arabic the Plus page's free card puts its small line in the graphite
-  // card's lit corner: 4.45 and 4.43:1 on Councils and Cappadocian (Updates 33).
-  it("lifts the faint ink on the graphite card on the two palettes earned by reading", () => {
+    expect(read("components/search/SearchRows.tsx")).toContain('id === current ? "text-paper" : "text-paper/75"');
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toContain(
-      ':where(html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :where(.lm-card) :is(.text-paper\\/42, .text-paper\\/45, .text-paper\\/48, .text-paper\\/50, .text-paper\\/52, .text-paper\\/55, .text-paper\\/56, .text-paper\\/58, .text-paper\\/60) {\n color: color-mix(in oklab, var(--color-paper) 62%, transparent);',
-    );
-  });
-
-  // The search's doors found for a word read 4.27 to 4.47:1 at 75 on Light and
-  // the light looks, whose own faint ink is 72 to 78 (Updates 33).
-  it("draws the search doors' names at 85 on Light and the light looks", () => {
-    const rows = read("components/search/SearchRows.tsx");
-    expect(rows).toContain('id === current ? "text-paper" : "text-paper/75 [html[data-reading-mode=parchment]_&]:text-paper/85"');
+    expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.theology-tray|\.lm-card)[^{]*\.text-paper\\\//);
   });
 
   // Found by the export walk (section 50, Updates 33): the profile kept a grid

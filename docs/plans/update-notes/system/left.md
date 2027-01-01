@@ -1,0 +1,8 @@
+# What is left as it was
+
+A place the one design does not settle by itself: it needs a new layout, or a picture redrawn. Each stays as it is until Suggestions draws it. Nothing here is broken by the steps: each was so before them.
+
+| Where | What | Found in |
+|---|---|---|
+| The chant player, the two skip buttons | The little "15" inside the arrow is 7 px and reads 2:1. It is part of a drawn icon, and the button has its name for a screen reader | Step 2 |
+| The books' covers (Reading, and wherever a cover lies) | A title lies on the cover's own picture with a soft shade under it. Over a bright robe the letters read 1.9:1 by the sum, though the shade holds them to the eye. The cover is a picture with its own colors, the same in every look | Step 2 |

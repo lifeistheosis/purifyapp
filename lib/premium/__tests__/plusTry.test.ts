@@ -22,14 +22,12 @@ import {
   TRY_EXAMPLES,
   TRY_GATHERING,
   TRY_MINUTE_MS,
-  TRY_PALETTES,
   TRY_PALETTE_ORDER,
   TRY_SAVE_MS,
   TRY_SOUND,
   TRY_WORDS,
   WORD_FADE_MS,
   nextTryRow,
-  paletteVars,
   savedSoFar,
   startWordSwitch,
   stepWordSwitch,
@@ -39,6 +37,12 @@ import {
   trySoundOf,
   type WordSwitch,
 } from "@/lib/premium/plusTry";
+
+/** The declarations of the first rule whose whole selector is `selector`, in app/globals.css. */
+function block(selector: string): string {
+  const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+  return new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`, "m").exec(css)?.[1] ?? "";
+}
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const code = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -246,40 +250,14 @@ describe("the Thread the history preview follows", () => {
 });
 
 describe("the palettes the reading modes preview shows", () => {
-  const css = code("app/globals.css");
-  const block = (selector: string) => {
-    const re = new RegExp(`${selector.replace(/[[\]"()]/g, (c) => `\\${c}`)} \\{([^}]*)\\}`, "g");
-    return [...css.matchAll(re)].map((m) => m[1]).join("\n");
-  };
-  const value = (src: string, token: string) => new RegExp(`${token}:\\s*(#[0-9a-f]{6})`, "i").exec(src)?.[1]?.toLowerCase();
-
-  it("are app/globals.css's own, token for token", () => {
-    const theme = /@theme \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
-    const sources = {
-      default: theme,
-      candlelight: block('html[data-reading-mode="candlelight"]'),
-      monastery: block('html[data-reading-mode="monastery"]'),
-      // The look among them (1.9): its own block, the one a reader's screen wears.
-      nightsky: block('html[data-look="nightsky"]'),
-    } as const;
-    for (const [id, src] of Object.entries(sources) as [keyof typeof TRY_PALETTES, string][]) {
-      const p = TRY_PALETTES[id];
-      expect(value(src, "--color-night"), id).toBe(p.night);
-      expect(value(src, "--color-night-soft"), id).toBe(p.nightSoft);
-      expect(value(src, "--color-night-deep"), id).toBe(p.nightDeep);
-      expect(value(src, "--color-paper"), id).toBe(p.paper);
-    }
-  });
-
-  it("are set on the window alone, as variables, never on the page", () => {
-    expect(paletteVars("candlelight")).toEqual({
-      "--color-night": "#050505",
-      "--color-night-soft": "#18181b",
-      "--color-night-deep": "#000000",
-      "--color-paper": "#d4d4d8",
-    });
+  it("are worn by the window as a look's tile wears them, with no color written here", () => {
     expect(TRY_PALETTE_ORDER.map((p) => p.id)).toEqual(["default", "candlelight", "monastery", "nightsky"]);
-    expect(bare(`${TRY_DIR}/TryReadingModes.tsx`)).toContain('useState<TryPalette>("candlelight")');
+    const looks = code("app/looks.css");
+    for (const p of TRY_PALETTE_ORDER) expect(looks, p.id).toContain(`[data-tile="${p.id}"] {`);
+    const src = bare(`${TRY_DIR}/TryReadingModes.tsx`);
+    expect(src).toContain("data-tile={palette}");
+    expect(src).toContain('useState<TryPalette>("candlelight")');
+    expect(src + code("lib/premium/plusTry.ts")).not.toMatch(/--color-(night|paper)/);
   });
 
   it("show one look beside the three, by the names the registry gives them (1.9)", async () => {

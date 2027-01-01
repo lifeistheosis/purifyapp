@@ -121,12 +121,10 @@ describe("words and the two shares kept for marks", () => {
     }
   });
 
-  it("keeps the two shares out of the palettes' safe list, so a mark stays a mark", () => {
-    // Naming 40 on the everyday palettes would lift every chevron and divider with it. The looks name it for
-    // their own grounds; the five everyday palettes do not.
-    const css = read("app/globals.css");
-    const everyday = css.slice(css.indexOf("/* Faint text on every palette"), css.indexOf("/* Every field's placeholder"));
-    expect(everyday).toContain("the 40 percent share (under AA on every palette, kept for marks");
-    expect(everyday).not.toMatch(/\.text-paper\\\/(?:35|40)\b/);
+  it("keeps 35 percent out of the two voices, so a mark stays a mark", () => {
+    // The quiet begins at 40 (app/pieces.css): 35 is drawn as it is written, and a word at it is refused above.
+    const voices = read("app/pieces.css");
+    expect(voices).toContain(".text-paper\\/40");
+    expect(voices).not.toMatch(/\.text-paper\\\/3\d\b/);
   });
 });

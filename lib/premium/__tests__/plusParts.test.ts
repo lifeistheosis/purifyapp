@@ -30,11 +30,12 @@ import {
   isPartSpecimen,
 } from "@/lib/premium/plusParts";
 import { PLUS_ROWS, rowLeads } from "@/lib/premium/plusRows";
-import { TRY_CHAPTER, TRY_PALETTES, TRY_REF_VERSES, TRY_WORDS } from "@/lib/premium/plusTry";
+import { TRY_CHAPTER, TRY_PALETTE_ORDER, TRY_REF_VERSES, TRY_WORDS } from "@/lib/premium/plusTry";
 import { TRY_COMPARE_BIBLES } from "@/lib/premium/tryCompare";
 import { DECORATIONS } from "@/lib/profile/cosmetics";
 import { READING_THEMES } from "@/lib/reader/readingModes";
 import { JOHN_1_OPENING } from "@/lib/settings/preview";
+import roles from "@/lib/looks/roles.json";
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
 /** A file's code, without its comments. */
@@ -138,13 +139,13 @@ describe("what each specimen shows is the app's own", () => {
     expect(parts).not.toMatch(/[Ͱ-Ͽἀ-῿]/);
   });
 
-  it("the reading modes: three palettes Plus adds, each one the Try preview holds to the stylesheet", () => {
+  it("the reading modes: three palettes Plus adds, each one a look the app has and the Try preview shows", () => {
     expect(PART_MODES).toHaveLength(3);
     for (const id of PART_MODES) {
-      expect(TRY_PALETTES, id).toHaveProperty(id);
+      expect(TRY_PALETTE_ORDER.map((p) => p.id as string), id).toContain(id);
       const mode = READING_THEMES.find((m) => m.id === id);
       expect(mode?.labelKey, id).toBeTruthy();
-      expect(read("app/globals.css"), id).toContain(`.set-mode-page[data-palette="${id}"]`);
+      expect(Object.keys(roles), id).toContain(id);
     }
     // Dark is every reader's: it is not shown as a part of Plus.
     expect(PART_MODES as readonly string[]).not.toContain("default");

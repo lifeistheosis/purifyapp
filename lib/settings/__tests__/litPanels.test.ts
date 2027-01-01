@@ -18,6 +18,8 @@ import { READING_THEMES, isFreeTheme, themeAttributes, type ReadingTheme } from 
 
 import { JOHN_1_OPENING } from "../preview";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 /**
  * Settings as it is drawn from 1.8: the owner's pick A of round 3, "Lit
  * panels" (Homebase/boards/purify-master/variants/r3-01-settings, locked
@@ -47,7 +49,7 @@ const code = (rel: string) =>
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Every rule as [selector, body], in order, at-rules' insides included. */
 const RULES: [string, string][] = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
@@ -266,19 +268,12 @@ describe("the reading modes", () => {
     expect(short, short.join("\n")).toEqual([]);
   });
 
-  it("wears each palette's own ground, ink and accent, as its block in the stylesheet sets them", () => {
-    // A look's tokens are under its own attribute (1.9); the rest under their mode.
-    const looks = new Set(READING_THEMES.filter((t) => t.look).map((t) => t.id));
-    const tokens = (id: ReadingTheme) => (id === "default" ? THEME : decls(looks.has(id) ? `html[data-look="${id}"]` : `html[data-reading-mode="${id}"]`));
-    const page = (id: ReadingTheme) => ({ ...decls(".set-mode-page"), ...(id === "default" ? {} : decls(`.set-mode-page[data-palette="${id}"]`)) });
-    for (const { id } of READING_THEMES) {
-      const want = tokens(id);
-      const got = page(id);
-      expect(want["--color-night"], `${id} ground in its palette`).toMatch(/^#[0-9a-f]{6}$/);
-      expect(got["--mp-ground"], `${id} ground`).toBe(want["--color-night"]);
-      expect(got["--mp-ink"], `${id} ink`).toBe(want["--color-paper"]);
-      expect(got["--mp-accent"], `${id} accent`).toBe(want["--color-gold"]);
-    }
+  it("wears each look's own page, ink and accent, by wearing the look", () => {
+    const page = decls(".set-mode-page");
+    expect([page["--mp-ground"], page["--mp-ink"], page["--mp-accent"]]).toEqual(["var(--page)", "var(--ink)", "var(--accent)"]);
+    expect(CSS).not.toMatch(/\.set-mode-page\[data-palette[^{]*\{[^}]*--mp-(?:ground|ink|accent):/);
+    const src = fs.readFileSync(path.join(process.cwd(), "components/settings/ReadingModePages.tsx"), "utf8");
+    expect(src.match(/className="set-mode-page[^>]*data-tile=\{palette\}/g) ?? src.match(/data-tile=\{palette\}/g)).toHaveLength(2);
   });
 });
 

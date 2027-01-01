@@ -35,16 +35,16 @@ export const PREMIUM_GHOST =
 export const PREMIUM_CHIP =
   "inline-flex items-center rounded-pill border border-paper/25 bg-paper/[0.06] px-2.5 py-0.5 font-sans text-caption font-semibold text-paper/85";
 
-/** The graphite card background, lit softly from above. */
+/** The graphite card background, lit softly from above: no brighter than every look's quiet still reads on (yearlyLine.test.ts). */
 export function premiumCardBg(strength: "none" | "soft" | "full" = "soft"): React.CSSProperties {
   const glow =
     strength === "full"
-      ? "radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.09) 0%, transparent 60%), "
+      ? "radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.07) 0%, transparent 60%), "
       : strength === "soft"
         ? "radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 60%), "
         : "";
   return {
-    background: `${glow}radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.04) 0%, transparent 55%), linear-gradient(155deg, #1f1f22 0%, #18181b 60%, #131315 100%)`,
+    background: `${glow}radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.03) 0%, transparent 55%), linear-gradient(155deg, #1f1f22 0%, #18181b 60%, #131315 100%)`,
   };
 }
 

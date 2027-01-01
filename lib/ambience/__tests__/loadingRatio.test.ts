@@ -50,6 +50,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AmbienceSnapshot } from "@/lib/ambience/player";
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/bible/john/1" }));
 vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k, locale: "en" }) }));
@@ -85,7 +86,7 @@ vi.mock("@/lib/prayers/persistentAudioStore", () => ({
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8").replace(/\r\n/g, "\n");
 const bare = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-const CSS = bare(read("app/globals.css"));
+const CSS = bare(asWorn());
 const TAILWIND = bare(read("node_modules/tailwindcss/theme.css"));
 
 type Rgb = [number, number, number];
@@ -185,7 +186,6 @@ const share = (raw: string) => (raw.startsWith("[") ? (raw.endsWith("%]") ? pars
 function faintest(classes: string[]): { alpha: number; why: string[] } {
   const why: string[] = [];
   let opacity = 1;
-  let ink = 1;
   for (const c of classes) {
     const utility = c.split(":").pop() ?? c;
     const o = /^opacity-(\d+|\[[^\]]+\])$/.exec(utility);
@@ -197,8 +197,10 @@ function faintest(classes: string[]): { alpha: number; why: string[] } {
     const t = /^text-([a-z]+(?:-[a-z]+)*)(?:\/(\d+|\[[^\]]+\]))?$/.exec(utility);
     if (t && token("@theme", `--color-${t[1]}`)) {
       expect(t[1], `the state line's own ink (${c}); the arithmetic reads it as the paper, on the photograph's foot`).toBe("paper");
-      if (t[2]) ink = Math.min(ink, share(t[2]));
-      why.push(`${c}: ink at ${t[2] ? share(t[2]) : 1}`);
+      // A share of the ink over 75 is the ink (app/pieces.css, the two voices; lib/ui/__tests__/faintText.test.ts).
+      const at = t[2] ? share(t[2]) : 1;
+      expect(at, `${c} is the quiet, which stands on no photograph`).toBeGreaterThan(0.75);
+      why.push(`${c}: the ink`);
       continue;
     }
     if (utility.startsWith("animate-") && utility !== "animate-none") {
@@ -213,7 +215,7 @@ function faintest(classes: string[]): { alpha: number; why: string[] } {
       }
     }
   }
-  return { alpha: opacity * ink, why };
+  return { alpha: opacity, why };
 }
 
 async function loadingTile(): Promise<{ tile: string[]; line: string[] }> {

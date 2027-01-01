@@ -16,10 +16,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHRISTMAS, KEEPSAKE_KEY, KEEPSAKE_META, christmasSeason, cleanKeepsake, grantKeepsake, joinKeepsake, keepKeepsake, readKeepsake } from "@/lib/reader/christmas";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
 import { FREE_THEMES, READING_THEMES } from "@/lib/reader/readingModes";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import roles from "@/lib/looks/roles.json";
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const CSS = read("app/globals.css");
+const CSS = asWorn();
 
 /** A device's storage, as the window has it. */
 function device(start: Record<string, string> = {}, { refuseWrites = false } = {}) {
@@ -206,11 +208,9 @@ describe("how the app is wired to it", () => {
 
 describe("the look", () => {
   it("is snow white, evergreen and red: the page, the ink, and the house's red", () => {
-    const block = CSS.slice(CSS.indexOf('html[data-look="christmas2026"] {'));
-    const own = block.slice(0, block.indexOf("}"));
-    expect(own).toContain("--color-night: #f8fafc;");
-    expect(own).toContain("--color-paper: #143a26;");
-    expect(own).toContain("--color-festal: #b01d2b;");
+    const { page, card, ink, accent, red } = roles.christmas2026;
+    expect({ page, card, ink }).toEqual({ page: "#f1f4f6", card: "#ffffff", ink: "#143a26" });
+    for (const c of [accent, red]) expect(c, "a red").toMatch(/^#(?:a|b)[0-9a-f](?:1|2)[0-9a-f]2[0-9a-f]$/);
   });
 
   it("makes the tab bar's lit tab red, in this look alone", () => {

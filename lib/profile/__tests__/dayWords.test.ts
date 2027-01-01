@@ -49,12 +49,11 @@ describe("a tile's name", () => {
     }
     expect(editor.match(/className=\{PIECES\}/g)).toHaveLength(5);
   });
-  it("is dark enough on the light looks, and so is the letter in its picture", () => {
-    // At 70 percent of the ink a tile's name read 4.44:1 on 2026 Christmas, and the letter of a reader with no picture
-    // 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26). This tile takes 80 percent on every
-    // look, and a picked one all of it.
+  it("is the ink, and the letter in its picture is the quiet, in every look", () => {
+    // At 70 percent of the ink the letter of a reader with no picture read 4.20 to 4.42:1 on the light looks (checkMock on
+    // the app's build of 2026-12-26). The quiet holds on the face's faint tint (lib/ui/__tests__/faintText.test.ts).
     expect(tile).toContain('on ? "text-paper" : "text-paper/80")}>{label}</span>');
-    expect(read("components/community/CommunityAvatar.tsx")).toContain("text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80");
+    expect(read("components/community/CommunityAvatar.tsx")).toContain("overflow-hidden rounded-full font-sans font-semibold text-paper/70\"");
   });
   it("takes its day from dayWords", () => {
     expect(editor).toMatch(/const dateLabel = \(iso: string\) => dayWords\(iso, document\.documentElement\.lang\);/);

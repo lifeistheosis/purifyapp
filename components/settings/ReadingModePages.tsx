@@ -351,6 +351,7 @@ export function ModePage({
         aria-hidden
         className="set-mode-page set-mode-swatch"
         data-palette={palette}
+        data-tile={palette}
         data-mock-allow="contrast palette"
         data-mock-why="a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it"
       />
@@ -361,6 +362,7 @@ export function ModePage({
       aria-hidden
       className="set-mode-page"
       data-palette={palette}
+      data-tile={palette}
       data-mock-allow="contrast palette"
       data-mock-why="a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it"
     >

@@ -167,7 +167,7 @@ function CalendarCellImpl({
  className={cn(
  "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3 rtl:text-end",
  "[overflow-wrap:anywhere] hyphens-manual",
- cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
+ cell.hasFeast ? "rubric" : "text-paper/60",
  )}
  >
  {label.whole ? (

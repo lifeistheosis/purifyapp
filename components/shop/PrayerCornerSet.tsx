@@ -246,13 +246,13 @@ export function PrayerCornerSet({
           {offPercent > 0 || free ? (
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
               {offPercent > 0 ? (
-                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300">
                   <Tag size={15} aria-hidden />
                   {t("shop.setSave", { percent: offPercent, amount: formatPrice(priced.savingsCents, currency) })}
                 </p>
               ) : null}
               {free ? (
-                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300 [html[data-reading-mode=parchment]_&]:text-emerald-200">
+                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300">
                   <Truck size={15} />
                   {t("shop.setShipsFree")}
                 </p>
@@ -267,7 +267,7 @@ export function PrayerCornerSet({
           className={cn(
             "tap-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill px-6 font-sans text-ui font-semibold transition-colors",
             complete || justAdded
-              ? "border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
+              ? "border border-emerald-300/50 bg-emerald-400/10 text-emerald-300"
               : "bg-paper text-night hover:bg-paper/90",
           )}
         >

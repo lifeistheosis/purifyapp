@@ -36,6 +36,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
+
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 
@@ -119,7 +121,6 @@ const NAMED: Named = {
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
   "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
-  "components/bible/ChapterDiscussions.tsx: bg-black/15": WELL,
   "components/community/ActionMenu.tsx: bg-black/20": WELL,
   "components/community/CommunityClient.tsx: bg-black/20": WELL,
   "components/community/CommunityClient.tsx: bg-black/30": WELL,
@@ -188,7 +189,7 @@ describe("the pages and components draw no surface in a fixed colour that is not
 
 // ── The stylesheet ──────────────────────────────────────────────────────────
 
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 /** A rule inside a palette's or a look's own block, or an island that puts a palette's tokens back. */
 const SCOPED = /html\[data-(reading-mode|look)|\[data-look|\[data-reading-mode|data-candle-season|\.dark-island|\.theme-island|data-try-look|data-palette=|:root|@theme/;
 /** A solid literal colour: a hex of three or six digits, or rgb() with no alpha. */

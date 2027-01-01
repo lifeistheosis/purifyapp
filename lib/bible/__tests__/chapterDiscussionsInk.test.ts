@@ -20,10 +20,8 @@ import { describe, expect, it } from "vitest";
  * chapter's discussions too faint to read.
  */
 describe("the chapter's discussions on paper", () => {
-  it("a post's card has no well on paper, and keeps its well on the dark palettes", () => {
+  it("a post's card has no well in any look: its border holds it", () => {
     const src = fs.readFileSync(path.join(process.cwd(), "components/bible/ChapterDiscussions.tsx"), "utf8");
-    expect(src).toContain(
-      'className="flex items-start gap-3 rounded-xl border border-paper/10 bg-black/15 p-3 transition-colors hover:border-paper/25 [html[data-reading-mode=parchment]_&]:bg-transparent"',
-    );
+    expect(src).toContain('className="flex items-start gap-3 rounded-xl border border-paper/10 p-3 transition-colors hover:border-paper/25"');
   });
 });
