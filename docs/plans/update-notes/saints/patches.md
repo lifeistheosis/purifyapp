@@ -29,6 +29,15 @@ Looked for elsewhere: the slip stands in this one sentence. His short text, the 
 
 With both in, the saints', the search engines' and Today's unit tests passed: 94 files, 2,727 tests (January 1, 14:55 UTC).
 
+## The Prophet Malachi, January 3
+
+**`malachi.patch`: his icon of 1497 in place of a black and white print.**
+
+- **The picture.** The prophets' row of the Kirillo-Belozersky monastery, 1497, public domain: the icon his book already wears in the app. His name stands in red beside him, and his scroll carries his prophecy of the messenger sent to prepare the way. Cut from our own square of it (`public/covers/malachi.v1.jpg`, 768 by 1024 of its 1024 by 1024) to 450 by 600, 60 KB.
+- **The Sunday letter of January 3 is about him.** With this on the website before it goes, it goes out with the icon.
+- The new name is `prophet-malachi.v2.jpg`, with its line in `RECUT`.
+- His words on the page do not change.
+
 ## St. Anthony the Great, January 17
 
 **`anthony.patch`: a whole, large icon in place of a picture 152 wide.**
@@ -53,6 +62,6 @@ Left out, because only one of the two says it: that she was made a deaconess, an
 - **No line in `RECUT`, on purpose.** An old address may not lead to a picture that must name its maker, and `lib/journal/__tests__/covers.test.ts` holds that. The old print stays in the app (18 KB), since a journal page may wear it.
 - **The Sunday letter.** It would have sent such a picture with no name under it. Two lines in `lib/email/saintCard.ts` leave it out, as the widget does, and a test holds it for every saint. So the letter of January 24 stands on its words.
 
-## Checked, January 1, 2027, 15:10 UTC
+## Checked, January 1, 2027, 15:19 UTC
 
-All four together, and St. Anthony's and St. Xenia's each alone, apply over the branch and over `origin/main`. With all four in: typecheck 0 errors, 5,603 unit tests pass, lint clean, and the three pages were looked at in a browser at 393 by 852. Not run: the apps' builds. They add 79 KB to the apps.
+All five together, in any order, and each alone (St. Seraphim's second needs his first) apply over the branch and over `origin/main`. With all five in: typecheck 0 errors, 5,828 unit tests pass over the folders they touch, lint clean, and the four pages were looked at in a browser at 393 by 852. Not run: the apps' builds. They add 117 KB to the apps.
