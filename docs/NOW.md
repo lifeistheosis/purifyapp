@@ -23,7 +23,7 @@ One screen, rewritten when the state changes. 2027-01-01, 09:15 UTC.
 
 What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. The website's rounds: `docs/plans/v2.1/desktop/README.md`.
 
-**The website's next push:** at his typed word, with Today's cards under its picture (`round-january.json`, being proved) (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
+**The website's next push:** at his typed word, with Today's cards under its picture (`round-january.json`, proved; its checker comes with the card's new look) (`docs/plans/v2.1/desktop/before-january/`). Then the priest's changes to the front page, with 20 languages (`docs/plans/v2.1/desktop/front-page/live.md`). **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`).
 
 ## The sections
 
