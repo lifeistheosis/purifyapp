@@ -63,10 +63,10 @@ describe("what the card shows of its picture", () => {
     // The church, from the top of its cross to its step.
     "/art/parish.v2.webp": { size: [1024, 765], hair: 0.15, beard: 0.83, eye: null },
   } as const;
-  // A phone's card is taller where its words take a line more.
+  // A phone's card is taller where its words take a line more, and under 290 a kept day's always do.
   const cards = (state: "waits" | "kept") =>
-    [300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
-      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : 124;
+    [200, 203, 232, 243, 256, 263, 277, 280, 281, 290, 300, 303, 330, 333, 374, 377, 391, 400, 500, 552, 612, 640, 760, 900, 941, 1172, 1900].flatMap((w) => {
+      const low = state === "waits" ? (w > 900 ? 200 : 172) : w > 900 ? 148 : w < 291 ? 159 : 124;
       return (w < 440 ? [low, low + 9, low + 29] : [low]).map((h) => [w, h] as const);
     });
 
@@ -75,18 +75,22 @@ describe("what the card shows of its picture", () => {
     expect(css).toMatch(/@container \(min-width: 440px\) \{\s*\.week-card:not\(\[data-wide\]\) > img \{\s*--shape: var\(--whole\);/);
     // And nothing gives it a width of its own on a computer.
     expect(css).not.toMatch(/\[data-week-slot\] \.week-card[^{]*> img \{/);
-    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ objectPosition: picture.at, "--whole": picture.whole, "--tall": state === "kept" ? picture.tall : undefined }');
+    expect(read("components/onboarding/WeekCard.tsx")).toContain('style={{ "--at": picture.at, "--whole": picture.whole, "--kept-tall": picture.tall, "--small-tall": picture.small?.tall, "--small-at": picture.small?.at }');
+    expect(rule(".week-card > img")).toMatch(/object-position: var\(--at\);/);
+    expect(rule('.week-card[data-state="kept"] > img')).toMatch(/--tall: var\(--kept-tall, 1\);/);
+    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.week-card\[data-state="kept"\] > img \{ --tall: var\(--small-tall, var\(--kept-tall, 1\)\); object-position: var\(--small-at, var\(--at\)\); \}/);
   });
 
   it("is a face from the hair to the beard, and a church with its cross, on every card there is", () => {
     for (const [src, face] of Object.entries(FACES)) {
       const picture = all.map(([, p]) => p).find((p) => p.src === src)!;
-      const [X, Y] = picture.at.split(" ").map((x) => Number.parseInt(x, 10) / 100);
       for (const state of ["waits", "kept"] as const)
         for (const [w, h] of cards(state)) {
+          const small = state === "kept" && w <= 280 ? picture.small : undefined;
+          const [X, Y] = (small?.at ?? picture.at).split(" ").map((x) => Number.parseInt(x, 10) / 100);
           const own = state === "kept" ? '.week-card[data-state="kept"] > img' : picture.wide ? ".week-card[data-wide] > img" : ".week-card > img";
           const box = Math.min(h * (w < 440 || picture.wide ? shape(own) : picture.whole), w * share(own));
-          const drawn = h * (state === "kept" ? (picture.tall ?? 1) : 1);
+          const drawn = h * (state === "kept" ? (small?.tall ?? picture.tall ?? 1) : 1);
           const scale = Math.max(box / face.size[0], drawn / face.size[1]);
           const [pw, ph] = [face.size[0] * scale, face.size[1] * scale];
           const top = ((ph - drawn) * Y) / ph;

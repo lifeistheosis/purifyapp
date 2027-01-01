@@ -7678,6 +7678,7 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  height: calc(100% * var(--tall, 1));
  aspect-ratio: calc(var(--shape) / var(--tall, 1));
  object-fit: cover;
+ object-position: var(--at);
  -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
  mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) 24%, #000 46%);
 }
@@ -7687,7 +7688,10 @@ html[data-reading-mode="parchment"] .ob-on-mark {
  -webkit-mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
  mask-image: linear-gradient(var(--melt), transparent 20%, rgb(0 0 0 / 0.5) 42%, #000 66%);
 }
-.week-card[data-state="kept"] > img { --shape: 1.32; max-width: 41%; opacity: 0.6; }
+.week-card[data-state="kept"] > img { --shape: 1.32; --tall: var(--kept-tall, 1); max-width: 41%; opacity: 0.6; }
+@container (max-width: 280px) {
+ .week-card[data-state="kept"] > img { --tall: var(--small-tall, var(--kept-tall, 1)); object-position: var(--small-at, var(--at)); }
+}
 /* A card wider than a phone's has room to spare: an icon says for itself how wide it may stand there (--whole). */
 @container (min-width: 440px) {
  .week-card:not([data-wide]) > img { --shape: var(--whole); }
