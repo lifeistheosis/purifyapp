@@ -85,6 +85,9 @@ describe("Today: the day leads once, with the screen's one white button", () => 
   it("draws the verse on the page, without a box, and the fast as a row in one tray", () => {
     expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|lm-card|bg-night-deep)\b/);
     expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="ui-card /);
+    // The prayers above it are rows in one group, and no tray with a shadow is left on Today.
+    expect(read("components/today/PrayNowCard.tsx")).toContain('<ul className="ui-group">');
+    for (const file of ["ChurchTodayRail.tsx", "PrayNowCard.tsx"]) expect(read(`components/today/${file}`)).not.toContain("theology-tray");
   });
 });
 

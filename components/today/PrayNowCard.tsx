@@ -81,7 +81,7 @@ export function PrayRail({ className }: { className?: string }) {
         </Link>
       </div>
 
-      <ul className="theology-tray overflow-hidden rounded-[20px]">
+      <ul className="ui-group">
         {tiles.map((tile, i) => (
           <li key={tile.key} className={cn(i > 0 && "border-t border-paper/10")}>
             <Tile tile={tile} hidden={tile.key !== "anthem" && !ruleId} />
