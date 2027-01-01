@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 17:02 · Overseer · The website's tree is ac6e6d5a58b6: St. John's eyes are free of the card's X on a phone (john.patch, the app's part of 546fc7b57). The whole proof runs, and its checker walks the very same tree
+- 17:02 · Saint Additions · 22 old icons stand on one sheet for the priest, each with its saint, day, age and source (icons-for-a-priest.pdf, looked at by me). Thirteen of those saints had no picture at all. Patches: old-icons-nine, old-icons-drawn, new-icons, and lighter-icons, which makes room for them. It rests now
+- 17:02 · Admin · Each notification has its own switch, seen in a browser in every state. Six patches, four of them for the website's push after today's. The table for reported translations is written as SQL and waits for Ven's typed yes (read whole by me)
+- 17:02 · Community · The recap tells of 2026 alone, by his three answers. From 2.1 the phone remembers a chapter read to its end (read-days.patch, read whole by me); its line on the privacy page waits for his typed yes
+- 17:02 · Updates, the fixes · What floats goes as gently as it came (N38): the wind bar, the small menus, the tools over chosen words. Code and frames looked at by me; not yet on a real phone
 - 16:48 · Overseer · The one design is being built. Suggestions' order has six steps, each one commit with its proof (`system/build.md`), and half a page tells every chat how to draw on it (`system/draw.md`). Its builder began at 16:47.
 - 16:46 · Overseer · The website's update passes every check with the card's mend (tree 5d32972e2752: 20,156 tests, types, lint, page dates, the apps in readers' hands, the build), and I walked it myself: the card at three widths, Start here's eight doors, two saints. Its checker holds it for one thing on phones: on one kept day the card's close lies over St. John's eyes.
 - 16:34 · Updates, the fixes · The week's card is right at every width (`a8c1e397c`): its picture follows the card's height, so a face is whole and the church has its cross. Two of the reader's mends are in as well: a tap on a word opens its own verse, and the Fathers' sheet rises at one height.
