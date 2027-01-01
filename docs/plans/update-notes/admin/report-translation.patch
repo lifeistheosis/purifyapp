@@ -141,14 +141,14 @@ index 0000000000000000000000000000000000000000..148ba592341758ac1ba74041bb4bf555
 +}
 diff --git a/components/i18n/ReportTranslation.tsx b/components/i18n/ReportTranslation.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b7800970afb
+index 0000000000000000000000000000000000000000..aae849604bbdc9c58a262d490bf070d07765d149
 --- /dev/null
 +++ b/components/i18n/ReportTranslation.tsx
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,148 @@
 +"use client";
 +
 +import Link from "next/link";
-+import { useEffect, useRef, useState } from "react";
++import { useCallback, useEffect, useRef, useState } from "react";
 +
 +import { Sheet } from "@/components/ui/Sheet";
 +import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
@@ -187,6 +187,13 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +  // Read as the finger comes down: by the click, the tap itself has let the marked words go.
 +  const taken = useRef("");
 +  const thanks = useRef<HTMLParagraphElement>(null);
++  // Opened by the keyboard, it takes the focus in and gives it back as it closes. A finger is left alone, or a phone's
++  // own keys would come up over it.
++  const byKeys = useRef(false);
++  const link = useRef<HTMLButtonElement>(null);
++  const first = useCallback((el: HTMLTextAreaElement | null) => {
++    if (byKeys.current) el?.focus({ preventScroll: true });
++  }, []);
 +
 +  useEffect(() => {
 +    if (at === "sent") thanks.current?.focus();
@@ -195,6 +202,7 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +  if (locale === DEFAULT_LOCALE) return null;
 +
 +  function begin(byKey: boolean) {
++    byKeys.current = byKey;
 +    const said = byKey ? marked() : taken.current;
 +    taken.current = "";
 +    // What was being written stays, if the sheet was closed by mistake.
@@ -205,6 +213,11 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +    } else if (said) setWords(said);
 +    setError(null);
 +    setOpen(true);
++  }
++
++  function close() {
++    setOpen(false);
++    if (byKeys.current) link.current?.focus({ preventScroll: true });
 +  }
 +
 +  async function send() {
@@ -225,6 +238,7 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +  return (
 +    <>
 +      <button
++        ref={link}
 +        type="button"
 +        aria-haspopup="dialog"
 +        onPointerDown={() => (taken.current = marked())}
@@ -233,7 +247,7 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +      >
 +        {t("reportTranslation.title")}
 +      </button>
-+      <Sheet open={open} onClose={() => setOpen(false)} title={t("reportTranslation.title")} desktop openFull keyboard>
++      <Sheet open={open} onClose={close} title={t("reportTranslation.title")} desktop openFull keyboard>
 +        {at === "sent" ? (
 +          <div className="pb-1 pt-1">
 +            <p ref={thanks} tabIndex={-1} role="status" className="font-sans text-body text-paper focus:outline-none">
@@ -249,13 +263,15 @@ index 0000000000000000000000000000000000000000..ca2696248b291cce78b6805f7ade6b78
 +            <label htmlFor="report-translation-words" className={`mt-5 ${LABEL}`}>
 +              {t("reportTranslation.words")}
 +            </label>
-+            <textarea dir="auto" id="report-translation-words" value={words} onChange={(e) => setWords(e.target.value)} rows={2} maxLength={REPORT_MAX} className={FIELD} />
++            <textarea ref={first} dir="auto" id="report-translation-words" value={words} onChange={(e) => setWords(e.target.value)} rows={2} maxLength={REPORT_MAX} className={FIELD} />
 +            <label htmlFor="report-translation-should" className={`mt-5 ${LABEL}`}>
 +              {t("reportTranslation.should")} <span className="font-normal text-paper/70">({t("common.optional")})</span>
 +            </label>
 +            <textarea dir="auto" id="report-translation-should" value={should} onChange={(e) => setShould(e.target.value)} rows={2} maxLength={REPORT_MAX} className={FIELD} />
 +            {/* For robots alone: no reader sees it or comes to it, so what fills it is one, and the server keeps nothing of it. */}
-+            <input dir="auto" type="text" name="subject" tabIndex={-1} autoComplete="off" aria-hidden value={subject} onChange={(e) => setSubject(e.target.value)} className="sr-only" />
++            <div aria-hidden className="sr-only">
++              <input dir="auto" type="text" name="subject" tabIndex={-1} autoComplete="off" value={subject} onChange={(e) => setSubject(e.target.value)} className="h-11 w-44" />
++            </div>
 +            {error ? (
 +              <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
 +                {error}

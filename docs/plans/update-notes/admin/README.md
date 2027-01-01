@@ -7,10 +7,10 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
-| 4 | N81, "Report a translation" on the website | Ven's Yes to the plan, January 1, 15:55 UTC. **Written and half proved:** `report-translation.patch`. Its own tests pass; the browser, lint and the whole suite are next. Its table (`translation-reports.sql`) and its line on the privacy page wait for his typed yes |
+| 4 | N81, "Report a translation" on the website | Ven's Yes to the plan, January 1, 15:55 UTC. Built, proved and used in a browser: `report-translation.patch`. **Ready to ask for:** its table, then its line on the privacy page, each at his typed yes. Part 7 |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
 | 6 | N55, each notification with its own switch (Ven's Yes, January 1) | Built, proved, and used in a browser and on the apps' export. Four small patches are for the website's push after today's; the switches are for the app. Part 6 |
-| 7 | N80, the languages in his panel (Ven's Yes, January 1, 16:02 UTC) | **Written, not yet seen on a screen:** `languages-page.patch`. It goes with the website's push after today's, and needs N80's own files (`e6ad661c5`) before it |
+| 7 | N80, the languages in his panel (Ven's Yes, January 1, 16:02 UTC) | Built, proved and seen: `languages-page.patch`, for the website's push after today's. Part 8 |
 
 ## 1. How complete each language is (N80)
 
@@ -54,6 +54,7 @@ The largest gap is not the best first step: the works are 6.35 million words.
 
 - **Spanish (N51) and Portuguese (N54)** stand at the same place: every menu, 66 of 78 Bible books (the 12 others, and the Greek parts of Esther and Daniel, are missing), no prayers, 10 of 361 saints begun, no works, no audio.
 - **Italian (N54):** every menu and no Bible at all. The rest as Spanish.
+- **Since this count** (`../reader/bibles.md`): the Portuguese Bible's 331 misprints are mended, and wait for Ven's yes. The Italian Bible is chosen, the Diodati. Neither moves a figure before it is in the app.
 - **Kurdish (N79):** nothing yet. The menus alone are 36,300 words.
 
 ### Found on the way
@@ -163,7 +164,7 @@ Ven said yes to: "Notifications: smart, few and easy to control, so they bring p
 
 ## 4. "Report a translation" (N81)
 
-The plan, on one page: `report-a-translation.md`. One quiet link beside the language button at the foot of the website, never in the apps. A reader sends the words that are wrong and what they should say. We keep no name, and no correction goes in on one reader's word.
+Ven's Yes to the plan: January 1, 15:55 UTC. The plan, on one page: `report-a-translation.md`. What was built from it is part 7.
 
 **Broken on the live website, seen on the way:** https://purifyapp.net/language-editor still says that Purify is in English and German. Nothing on the website leads there. Its mend is in part 5.
 
@@ -257,3 +258,75 @@ The built website, a made-up reader, 434 by 964 and 1280 by 900. The browser's p
 - **The new lines were read again by a second reader** (a model, not a person who speaks them): a misspelling and some stiff lines were mended. Five of them after the whole run, so for those five only the tests of the words and the switches ran again. Nobody who speaks Georgian has read its two.
 
 **Not run:** no notice was sent, and none was watched arriving. Nothing here was seen on a real phone.
+
+## 7. "Report a translation", ready to ask for (N81)
+
+One quiet link by the language button at the foot of the website, in every language but English, and never in the apps. A reader who has marked the wrong words on the page finds them written in already.
+
+![The link at the foot in Spanish, its sheet with the words marked on the page, a report that could not be sent, and one that was; under them the same on a computer](report-translation.jpg)
+
+**What Ven is asked for, one at a time:**
+
+1. **The table,** `translation-reports.sql`. It keeps the day, the language, the page, the words, and what they should say. Never who sent them. Our server alone can read or write it, and every report is deleted after 180 days. It can be taken back with one line, which stands in the file.
+2. **One line on the privacy page,** under "Where it lives", after the line on a search that finds nothing. The page is in English and in German:
+   - "When you report a translation, we keep the words you send, the page and the language, never who you are, for 180 days, so we can mend it. Anything that looks like an email address or a phone number is removed before it is kept."
+   - "Wenn du eine Übersetzung meldest, behalten wir 180 Tage lang die Wörter, die du schickst, die Seite und die Sprache, niemals aber, wer du bist, damit wir sie ausbessern können. Alles, was wie eine E-Mail-Adresse oder eine Telefonnummer aussieht, wird entfernt, bevor es behalten wird."
+
+**At his two words, in this order:** the SQL goes into `supabase/migrations/` under that day's own time, and `report-translation.patch` goes with it in the same push. Neither goes alone: without its table the patch fails `lib/supabase/__tests__/tablesInFolder.test.ts`, as it should, and a reader would only be told that it could not be sent.
+
+| | |
+|---|---|
+| **The link** | In the quiet size of the foot's own links. Under the language button on a phone and a tablet, beside it from 1280 |
+| **The sheet** | The house's own. Two fields, one button, the words "For words that are wrong. Pages still in English are not translated yet." |
+| **Afterwards** | "Reported. Thank you.", said only of what was kept. Under it: "Do you read this language well? Write to us.", the way to the contact page. So we find the readers N82 needs |
+| **To read them** | `node scripts/translation-reports.mjs`: each report beside its line in the menus and the English one. `docs/translation-reports.md` says who mends what |
+| **Ven** | A row in his daily email, by language, on a day that some came. Never the words |
+
+**Three things the plan did not say:**
+
+- **150 a day from one connection,** beside its 30 an hour and 500 a day from everyone. Without it one person could fill everyone's 500.
+- **A search that finds nothing is cleaned by the same rule now.** It lets less through than before: web addresses go too, and digits in every script.
+- **Years written "1054-1204" are taken out,** since they look like a phone number. Privacy first.
+
+### Used in a browser, January 1
+
+The built website, signed out. Where a report had to be kept, the route was stood in for, so nothing was written anywhere.
+
+| What was done | What it showed |
+|---|---|
+| The foot, in 20 languages, at 320, 360, 390, 434, 768, 1024, 1280 and 1440 wide | The link stands on one line, 44 high, over nothing else. In English it is not there |
+| The sheet, in Spanish, Arabic, Georgian, Romanian, Ukrainian and Urdu on phones, Spanish and Arabic on a computer | The words marked on the page stand in it. Too many, not kept, no connection: each says so, and nothing written is lost. Closed by mistake and opened again, it is all there. Sent: "Reported. Thank you." |
+| What goes out | The words, what they should say, the page and the language. No cookie, and no sign-in |
+| By the keyboard alone | Enter opens it in its first field, Tab goes to the second and to Send, and closing it gives the place back. The robots' field is never reached |
+| The real route, with no table to write to | 503, and "Reported" is not said. Another website is refused. A robot is thanked, and nothing of it is kept |
+| The house's rules (`checkMock`, with pixels) on each of the eight | All passed |
+
+**Two faults of mine, seen only here and mended:** the robots' field was too small for the house's rule on touch sizes, and a keyboard reader was left at the top of the page when the sheet closed.
+
+**Proved on tonight's push,** with the languages' page (part 8) in it: types 0 errors, lint clean, 20,216 tests pass and 10 are skipped, the website builds, and it still serves every store build. **One test fails until the table's SQL goes with it,** and passes with it (55 of 55 of the database's tests). The apps' export builds too, and opened as an Android phone it has neither the foot nor the link.
+
+**Not run:** the script against the live website, which has the route only after the push. It says so plainly today. No native speaker has read the six new lines; a second reader (a model) has, and the Georgian ones want a Georgian.
+
+**Seen on the way, not mine:** the notice for readers who ask for less motion (`components/ui/MotionNotice.tsx`) stands over any open sheet on a computer and covers its button. And the house's sheet takes no focus when it opens: each one that opens by the keyboard has to do it itself, as this one does.
+
+## 8. The languages, in his panel (N80)
+
+Ven's Yes: January 1, 16:02 UTC. Releases has a second view, Languages.
+
+![Languages in his panel, on a computer with German open, and on a phone](languages-page.jpg)
+
+- **It reads `data/release/languages.json` as it stands in the build,** the same figures as `docs/languages.md`. It says the day they were counted, and for which version. A release that was not counted again is refused (`languageCompletion.test.ts`), so the page cannot grow old by itself.
+- **Seven languages have more than the menus, and stand first.** The other 13 have the menus alone, so they wait behind one tap.
+- **One opens to its six parts,** each with what is there and what is missing: "All but 43 of 5,964 lines", "None of 78 books", "65 of 361 pages begun". Under them, whether anybody who speaks it has read what we translated. Nobody has yet, in any language.
+- **No reader's figure is on it,** and nothing is asked of a server.
+
+| Choice | Why |
+|---|---|
+| A view of Releases, and not a fifteenth page of his rail | His rail holds 14 at most, as he picked it. So it is beside the releases, as the ask said, and his rail does not grow |
+| Whole figures in the list, a tenth in the open one | 39.9 and 39.5 are both "40%" to the eye. The tenth matters only beside the version before it |
+| "begun", for prayers and saints' pages | A page counts from its first translated word. Only its share says whether it is whole |
+| Never 100% of what is not whole, and never 0% of what is begun | 99.4% would read as done |
+
+**How it goes:** with the website's push after today's, and **after N80's own files** (`e6ad661c5`: the count, its test and the figures), which are on the branch and not yet on `main`. On the branch, or on a tree that has them, the patch lies clean.
+
+**Proved,** with part 7, on tonight's push. **Used in the panel's preview** at 360, 390, 434, 800, 1032 and 1280 wide, in its dark and its light look: a tap and the keyboard open a language, the 13 others come with one tap, nothing scrolls sideways. In the picture the strip of checks is left out, since the preview has no server to ask.
