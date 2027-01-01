@@ -7,7 +7,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
-import { GIFT_CODE } from "@/lib/gifts/card";
+import { GIFT_CODE } from "@/lib/gifts/season";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { useMounted } from "@/lib/useMounted";

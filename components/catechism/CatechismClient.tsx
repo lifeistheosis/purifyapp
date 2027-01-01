@@ -20,7 +20,7 @@ import {
 import type { Answer, AttemptAnswer, ClientQuestion, DailyWindow, Reckoning } from "@/lib/catechism/types";
 import { recordCorrectAnswers } from "@/lib/catechism/progressLocal";
 import { postCollectionProgress } from "@/lib/catechism/progressSync";
-import { questionsFor } from "@/lib/catechism/window";
+import { questionsFor } from "@/lib/catechism/theDay";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 import { AnswerPanel } from "./AnswerPanel";

@@ -18,8 +18,9 @@ import { z } from "zod";
 
 import { GIFT_CARD, GIFT_WHEN, utcDay, type GiftWhen } from "./season";
 
-// The price, the days a gift can arrive and the Christmas season live in ./season.ts, which a browser can carry.
-export { GIFT_CARD, GIFT_WHEN, christmasSeason, whenChoices, type GiftWhen } from "./season";
+// The price, the days a gift can arrive, the Christmas season and how a code looks live in ./season.ts, which a browser can
+// carry. A page's own part reads them there, never here: this file has node's crypto in it.
+export { GIFT_CARD, GIFT_CODE, GIFT_WHEN, christmasSeason, whenChoices, type GiftWhen } from "./season";
 
 /** How a gift card's Stripe session is told from a shop order and a reader-to-reader gift. */
 export const GIFT_CARD_KIND = "gift_card";
@@ -68,7 +69,6 @@ export function newGiftCode(bytes: Uint8Array = randomBytes(24)): string {
   for (let i = 0; i < 24; i++) out += ALPHABET[bytes[i] % ALPHABET.length];
   return out;
 }
-export const GIFT_CODE = /^[A-HJ-NP-Z2-9]{24}$/;
 
 /** The metadata the checkout writes on the server, which a buyer cannot touch. */
 export function cardMetadata(input: GiveInput, now: Date): Record<string, string> {
