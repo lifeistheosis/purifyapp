@@ -5,7 +5,8 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | Part | Note | Paper | Stands at |
 |---|---|---|---|
 | 1 | N52, the count | `count.md`, `count.json`, `count.mjs`, `pictures-by-eye.json`, `lives-read.md` | Done, January 1 |
-| 1b | N52, the gaps, icons first | `icons.md`, `icons-found.json`, `pattern-book.json` | In hand |
+| 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done, January 1 |
+| 1d | N52, the works free in English and not here | `works.md` | In hand |
 | 1c | N52, mends for the days at hand, each with its source | `patches.md` and its patches | In hand |
 | 2 | N33, one saint in cards | `story/anthony-the-great.md` | Written. A fresh check is still to come |
 | 3 | N51, Hispanic saints | `hispanic-saints.md` | In hand |
