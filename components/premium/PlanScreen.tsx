@@ -115,14 +115,17 @@ export function PlanScreen() {
       // giving up and treating it as free. A phone that last knew a plan is
       // never sent to the offer on a guess (no signal): it waits and goes on asking.
       const holds = (cachedPremiumTier() ?? "free") !== "free";
+      let known = false;
+      const take = (p: ClientPlan) => {
+        known = true;
+        if (alive) setPlan(p);
+      };
       for (let i = 0; i < 3 || holds; i++) {
-        const p = await getClientPlan();
-        if (!alive) return;
-        if (p !== "unknown") {
-          setPlan(p);
-          return;
-        }
+        const p = await getClientPlan(take);
+        if (!alive || known) return;
+        if (p !== "unknown") return take(p);
         await new Promise((r) => setTimeout(r, i < 3 ? 600 : 5_000));
+        if (known) return;
       }
       if (alive) setPlan(FREE);
     })();

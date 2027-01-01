@@ -6,11 +6,12 @@
 //   1. a device that finished the earlier questions, with no account: it is
 //      greeted "We updated our onboarding" (never the welcome a new visitor
 //      gets), walks the new questions, and lands on Today with its steps
-//      called "Your next step" and its streak's rope still standing. Opened
-//      again, it is asked nothing;
+//      called "Your next step" and its streak in the top bar. Opened again,
+//      it is asked nothing;
 //   2. the same with an account from before: the same greeting, and the
 //      reminders asked, since someone is signed in;
-//   3. a new visitor still gets the welcome;
+//   3. a new visitor still gets the welcome (or, for half of them, 2.1's
+//      first steps: lib/onboarding/firstSteps.ts; both are looked at);
 //   4. the reader every other walk and picture stands for is asked nothing.
 //
 // A session shaped like Supabase's is set for the picture only; nothing
@@ -34,7 +35,10 @@ const stillsAt = argv.indexOf("--stills");
 const STILLS = stillsAt >= 0 ? path.resolve(argv[stillsAt + 1]) : null;
 if (STILLS) fs.mkdirSync(STILLS, { recursive: true });
 
+/** The day `n` days ago, as the phone names its days. */
+const day = (n) => new Date(Date.now() - n * 86_400_000).toLocaleDateString("en-CA");
 const ANSWERED_BEFORE = {
+  "purify.prayers.morning.dates": JSON.stringify([day(2), day(1)]),
   "purify:onboarded": "3",
   "purify:background": "orthodox",
   "purify:level": "practicing",
@@ -141,8 +145,8 @@ for (const account of [false, true]) {
   const cardWords = up ? (await card.innerText()).replace(/\s+/g, " ") : "";
   say(up && /your next step/i.test(cardWords) && !/first week/i.test(cardWords), `answered before, ${who}: Today's card is "Your next step", not a first week`);
   if (!account) {
-    const rope = page.getByRole("button", { name: /\bdays?\b/i }).first();
-    say((await rope.count()) > 0, "answered before: the streak's rope stands on Today beside the card");
+    const streak = page.locator("header").getByRole("button", { name: /\bdays?\b|streak/i }).first();
+    say((await streak.count()) > 0 && (await streak.isVisible()), "answered before: the streak stands in the top bar over the card");
     await still(page, "[data-first-step]", "2-today.png");
   }
   // Opened again: asked nothing.
@@ -153,13 +157,13 @@ for (const account of [false, true]) {
   await ctx.close();
 }
 
-// 3. A new visitor.
-{
-  const { ctx, page } = await phone({ "purify:onboarded": "0" });
+// 3. A new visitor: the two openings, each by a number that draws it.
+for (const [seed, opens, what] of [["walk", "Welcome to Purify", "the welcome, as before"], ["walks", "Pray with the Orthodox Church, every day", "the first steps"]]) {
+  const { ctx, page } = await phone({ "purify:onboarded": "0", "purify:ab.seed": seed });
   await go(page, "/");
   const welcome = await page.getByRole("button", { name: "Begin", exact: true }).waitFor({ timeout: 30000 }).then(() => true, () => false);
   const now = welcome ? await words(page) : "";
-  say(now.includes("Welcome to Purify") && !now.includes("We updated our onboarding"), "a new visitor: the welcome, as before");
+  say(now.includes(opens) && !now.includes("We updated our onboarding"), `a new visitor: ${what}`);
   await ctx.close();
 }
 

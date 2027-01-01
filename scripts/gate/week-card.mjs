@@ -12,8 +12,10 @@
 //      the step's own? The step was written as taken at the tap, so the card went 4 ms after it
 //      and Today jumped before the transition began (lib/onboarding/openStep.ts).
 //
-// Each reader is new and walks the questions as a finger would (Begin, where they come from,
-// Continue, Not yet, one picture card, Continue), on the Android shell. Run from the repository's
+// Each reader is new and walks the questions as a finger would (Begin, no account, where they come from,
+// Continue, Not yet, one picture card, Continue), on the Android shell. Half of the new readers meet
+// the first steps of 2.1 instead (lib/onboarding/firstSteps.ts), by a number their phone draws: each
+// reader here is given one that draws the welcome. Run from the repository's
 // root on the export in out/; writes nothing.
 //   node scripts/gate/week-card.mjs [WxH,WxH,...]
 import fs from "node:fs";
@@ -97,6 +99,7 @@ for (const [W, H] of SIZES) {
     await ctx.addInitScript(() => {
       try {
         localStorage.setItem("purify:whatsNewSeen", "99");
+        localStorage.setItem("purify:ab.seed", "walk");
       } catch {}
     });
     await ctx.addInitScript(watch);
@@ -113,6 +116,7 @@ for (const [W, H] of SIZES) {
       await page.waitForTimeout(1200);
     };
     await answer(/^Begin/);
+    await answer(/^Continue without an account/);
     await answer(new RegExp(`^${from}`));
     await answer(/^Continue/);
     await answer(/^Not yet/);

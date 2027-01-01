@@ -75,11 +75,14 @@ export function usePremiumTier(): PremiumTier | "loading" {
     let asked = 0;
     const ask = () => {
       const mine = ++asked;
-      getClientPremiumTier().then((t) => {
-        if (!alive || mine !== asked || t === "unknown") return;
+      const take = (t: PremiumTier) => {
+        if (!alive || mine !== asked) return;
         writeCache(t);
         setTier(t);
-      });
+      };
+      // One that comes after the limit counts as well: thrown away, a member's slow first opening showed the Plus
+      // button until the next page.
+      void getClientPremiumTier(take).then((t) => t !== "unknown" && take(t));
     };
     ask();
     const stop = onEntitlementsChanged(ask);
