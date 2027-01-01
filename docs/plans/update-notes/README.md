@@ -52,7 +52,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 20 | No floating link on a long press | Updates, the fixes | Now |
 | 9 | Xcode 27 before April | Updates, the fixes | Written down now, moved before April |
 | 73 | A store rating, asked at a good moment | Updates, the fixes | After the fixes |
-| 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System |
+| 33, 34 | Today: the day told in cards, and what stands under it | Suggestions; the saints' stories: Saint Additions | System. The first story's words are written: St. Anthony in nine cards, for January 17 (`saints/story/anthony-the-great.md`) |
 | 5, 21, 32 | The Florilegium card, the streak, learning a verse | Suggestions | System |
 | 70 | What the first steps give a reader | Suggestions | System |
 | 71 | Widgets | Suggestions | System |
@@ -84,7 +84,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 | 80 | How complete each language is, counted | Admin | Counted on January 1 (`docs/languages.md`), and again with each release. Where he wants to see it: ask |
 | 81 | Report a translation, on the website alone | Admin | Now: a drawing |
 | 53 | The owner's emails: what they say, then how they look | Admin | The brief tells what is true: mended, for the website's next push (`admin/brief-true.patch`). The look: System |
-| 52 | Every saint: life, works, icon | Saint Additions | Now: the count and the way |
+| 52 | Every saint: life, works, icon | Saint Additions | Counted on January 1: of 361 saints, 65 have no picture and 110 only a short entry (`saints/README.md`). The missing icons now, then the way through all of them |
 | 51 | Spanish whole, and Hispanic saints | Saint Additions the saints, Commentaries the Bible, the rest after 80 | Now: the list of saints |
 | 54 | Portuguese and Italian whole | Commentaries the Bibles, the rest after 80 | Now: which editions we may use |
 | 79 | Kurdish | After 80 | Ask |
