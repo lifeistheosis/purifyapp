@@ -358,7 +358,7 @@ describe("the Nativity Fast's path", () => {
   });
 
   it("draws the fast as one row in its tray when there is no path to offer (1.9)", () => {
-    expect(draw(NOV_13)).toMatch(/<a data-today-band="fast" class="theology-tray tap-press flex/);
+    expect(draw(NOV_13)).toMatch(/<a data-today-band="fast" class="ui-card tap-press flex/);
   });
 });
 

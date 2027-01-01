@@ -84,7 +84,7 @@ describe("Today: the day leads once, with the screen's one white button", () => 
 
   it("draws the verse on the page, without a box, and the fast as a row in one tray", () => {
     expect(read("components/today/VerseOfDayView.tsx")).not.toMatch(/<article className="[^"]*\b(border|lm-card|bg-night-deep)\b/);
-    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="theology-tray /);
+    expect(read("components/today/ChurchTodayRail.tsx")).toMatch(/data-today-band="fast" className="ui-card /);
   });
 });
 

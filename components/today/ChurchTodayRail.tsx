@@ -266,14 +266,14 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         {history ? <HistoryDayBand event={history} /> : null}
 
         {showFast && !path ? (
-          <Link href="/fasting" data-today-band="fast" className="theology-tray tap-press flex items-center gap-3 rounded-[20px] px-4 py-3.5">
+          <Link href="/fasting" data-today-band="fast" className="ui-card tap-press flex items-center gap-3 px-4 py-3.5">
             <span className="min-w-0 flex-1">{fastBody}</span>
             <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
           </Link>
         ) : path ? (
           // Two ways on from one band, each its own link: the fast, and the
           // path at its foot under a hairline.
-          <div data-today-band="fast" className="theology-tray overflow-hidden rounded-[20px]">
+          <div data-today-band="fast" className="ui-group">
             {showFast ? (
               <Link href="/fasting" className="flex items-center gap-3 px-4 pb-3 pt-3.5 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
                 <span className="min-w-0 flex-1">{fastBody}</span>

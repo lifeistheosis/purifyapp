@@ -812,6 +812,12 @@ html.is-native .under-back-bar {
  }
 }
 
+/* A sheet and the reader's pill over a pale page. Their shade is made for the dark looks: on Light, and on every look worn
+   over it, it lay above a sheet's head and under the pill as a black cloud. Marked where the shade is written. */
+html[data-reading-mode="parchment"] .soft-on-pale {
+ box-shadow: 0 8px 32px rgb(0 0 0 / 0.3);
+}
+
 /* Companions of the bar (e.g. the Bible chapter sticky header, the reader
    progress line, the saints work progress line) hard-coded `top-12` (48px,
    right under the 3rem bar) to sit just below it; on native the pinned bar is
