@@ -11,28 +11,58 @@ Words and order only, in English. No page is drawn, and nothing in the app is ch
 | 2 | N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Done, January 1 |
 | 3 | N25, Prayers | `prayers.md` | Six blocks become three: the day's prayers, ways to pray, the prayer book | Done, January 1 |
 | 4 | N16 and N17, Orthodox History | `history.md` | What was built on December 27 answers both, but for two things | Done, January 1. Nothing changed in it |
-| | For his priest | `for-a-priest.pdf` | One list, below | Made, January 1. Not sent |
+| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf` | One envelope, below | Made, January 1. Not sent |
 
 **One thing serves four of these:** a row that opens in its place, with the question, a plain answer and one page to go to. It is drawn once, on the design system, and the councils, Start here, the guide and History's line of bishops all use it.
 
 ## What needs Ven, one at a time
 
-1. **The paper for his priest,** by his own hand. First, since it takes the longest. I recommend that it goes together with what Theology makes next for the same priest (Lent's fasts, the page in the parish kit). **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word.
-2. **One clock for Today and Prayers,** with the drawing of Prayers: morning from 4:00, midday from 11:00, evening from 17:00 until 4:00. I recommend yes (`prayers.md`).
-3. **Each page as it is drawn,** once the design system has his yes: the row that opens, Start here, the guide, a council, Prayers.
+1. **The envelope for his priest,** by his own hand. First, since it takes the longest. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
+2. **One sentence on the page for the priest:** "A computer helps us to write them", of our short explanations. I recommend it. The page says that the voice is a computer's, so a priest will take the rest for people's work, and would learn it later from somebody else. It is ready and switched off (`HELPED` in `parish-page.mjs`).
+3. **The About page says that Purify is kept "by an independent steward, not a company".** It is a company, and the page for the priest says so. About has to agree before that page goes out. I recommend: "This work is kept by a company, Purify Orthodox LLC". His own words, so his to change.
+4. **Each page as it is drawn:** the row that opens, Start here, the guide, a council, Prayers.
 
-## For his priest: one list
+Answered: **one clock for the prayers,** his Yes of January 1 (`../asks.md`).
+
+## For his priest: one envelope
 
 | | The paper | Sides | What it asks | What waits for it |
 |---|---|---:|---|---|
-| 1 | `for-a-priest.pdf` | 5 | Eight questions on the first side. Behind it every new line of ours that touches the faith, to mark where he would change one | Start here, Your first Liturgy, the councils' plain words, the four lines on the councils' pages |
+| 1 | `for-a-priest.pdf` | 5 | Nine questions on the first side. Behind it every new line of ours that touches the faith, to mark where he would change one | Start here, Your first Liturgy, the councils' plain words, the four lines on the councils' pages, God's own name in the Bible's word card |
 | 2 | `docs/plans/theology/lines/for-a-priest.pdf` | 1 | Ten ticks: who stands in the lines of bishops, and who is a saint. Sent to Ven on December 27 | Orthodox History |
+| 3 | `lent-fasts.pdf` | 1 | Eleven ticks: what our calendar says on ten days of Lent where good books differ, and whether our reason for the four Gospels is true | The fasting rule in the calendar, before March 15 |
+| 4 | `parish-page.pdf`, with Posts' sheet (`../lent/sheet-letter.pdf`) | 2 | Three questions: would he give the sheet to his people, does he need his bishop's blessing, are the Sundays' names right | The parish kit |
 
-**The eight:** who may receive Communion, and how we say it; the holy gifts, where we name no moment; what we say of the Church to a stranger; the sign of the cross, stomach or breast; until which day the prayers of Lent and of Pascha stand first; four lines on the councils that are wrong today; how the bishops' pages look; and, if he has time, a sentence on each of three things that strangers ask.
+January's nine fasts (`docs/plans/v2.1/theophany-fast/`) are with Ven already and go first, by their dates. Great Saturday stands on both sheets: one answer will do.
+
+**Others have lines for him too, and they are not in this envelope:** Admin's seventeen for the reminders of feasts and fasts (`../admin/feasts-and-fasts.md`), and the personal words of the recap (`../community/account/README.md`).
+
+**The nine:** who may receive Communion, and how we say it; the holy gifts, where we name no moment; what we say of the Church to a stranger; the sign of the cross, stomach or breast; until which day the prayers of Lent and of Pascha stand first; four lines on the councils that are wrong today; how the bishops' pages look; God's own name in the Bible's word card; and, if he has time, a sentence on each of three things that strangers ask.
 
 **If he has five minutes, the first side is enough** for the questions of doctrine that are open. The other four hold the words themselves, about 3,900.
 
 **Later, each when it is there:** a missing prayer with its page of the book (before a journey, before Confession, for the sick), and the three German prayers, for a priest who speaks German (N82).
+
+## What the three papers rest on
+
+**The ninth question, God's own name.** The rule is Commentaries' (`../reader/README.md`). Held against every verse of the King James New Testament that writes Spirit or Ghost with a capital (210), two places fall outside it, and the paper says so:
+
+- **John 4:24, "God is a Spirit".** St John Chrysostom, Homily 33 on John: "He declareth nothing else than His incorporeal Nature." So the card may not say "The Holy Spirit" there. The World English Bible writes that one small.
+- **"The seven Spirits" (Revelation 1:4, 3:1, 4:5 and 5:6).** St Victorinus and St Bede, in our own library, read the one sevenfold Spirit. St Andrew of Caesarea leaves it open: the angels, or the workings of the Spirit (on 3:1, in an excerpt of the Fathers of the Church, volume 123, as a search engine gives it).
+- **The other wording for the Word** is St John of Damascus's own, Exact Exposition IV.6, "when Christ was called": "the Son and Word of God became Christ after He had dwelt in the womb of His holy ever-virgin Mother". He has St Cyril with him. John 1:1 speaks of before that.
+
+**Lent's fasts.** `lent-fasts.json` holds each day, each book with its address, and each quotation in its own language; `lent-fasts.mjs` draws the side, and stops if a quotation is not in the book named before it. All 42 quotations were held word for word against the pages they come from, each calendar's mark under its own date.
+
+- **One rule for the whole sheet.** Our calendar has one rule for everyone, and tells its readers that it keeps common Greek practice (`calendar.fastingDisclaimer`, and the FAQ). So the Greek Archdiocese of America's calendar for 2027 decides, and where another good book allows more, a line says so: "Some Churches allow wine and oil today. Ask your priest."
+- **Two days that Posts' list did not have:** St Innocent (March 31, Old Calendar April 13) and St Tikhon of Moscow (April 7, Old Calendar April 20), which the Orthodox Church in America adds to the same rule.
+- **St George moves:** the Greek calendar names him on April 23, a strict fast, and on Bright Monday, May 3. Antioch moved him so in 2021, when Lent had these same days. That answers what Posts had left open.
+- **"She stops before the Passion"** (`../lent/great-lent.md`) is the Orthodox Church in America's way. The Typikon, chapter 49, has Matthew, Mark and Luke read whole, and John as far as "Now is the Son of man glorified".
+- **January's nine answers agree with the same Greek calendar,** all nine. One address in `docs/plans/v2.1/theophany-fast/sources.json` is dead: the Church of Cyprus's page. The one for 2027 is in `lent-fasts.json`.
+- **Not checked:** the Archdiocese's own page refuses a program, so its calendar was read as the site KRIOS gives it. A person can open goarch.org/chapel/calendar and look at March 24, April 14, 16 and 23.
+
+**For whoever builds it, after his word.** `fastingStatus` (`lib/calendar/orthodox.ts`): wine and oil on March 22 (Old), March 26 (New) and April 8 (Old), April 15 and April 29; strict on May 1; the line on the others. In another year the feasts' leave falls on a weekday from the second week of Lent to the sixth. A new line needs all 21 catalogs. The apps in readers' hands keep the old rule until they are updated.
+
+**The page for the priest.** `parish-page.mjs` holds fourteen facts to the place they stand in the code, and stops when one changes. It has the six things of the plan (`../lent/parish-kit.md`) and one more, which a priest needs before he gives it to families: our terms say thirteen and over, and under eighteen with a parent, and readers can write to one another. It names no subscription and no price. "Draft" and the three questions come off when he has answered.
 
 ## Wrong on the live pages today
 
@@ -44,6 +74,9 @@ Words and order only, in English. No page is drawn, and nothing in the app is ch
 | The study of the Divine Liturgy | The Creed "is sung by everyone" | The same patch |
 | Nicaea's page | "three natures held in one substance": the Church confesses three Persons of one nature | Question 6 of the paper, with three more lines |
 | The guide and our own lesson | One signs the cross to the chest, the other to the stomach | Question 4 |
+| The About page | "not a company" | His own words, above |
+| Posts' sheet, not live yet | "A mistake? purifyapp.net/support" opens Support Purify, with the subscription and the shop | Posts: support@purifyapp.net |
+| The calendar | Great Saturday says wine and oil; no book read for Lent's sheet allows oil | Row 9 of Lent's sheet |
 | Today and Prayers | At 12:30 and at 22:30 they offer different prayers | The one clock |
 
 The smaller ones stand at the foot of each paper.
@@ -69,11 +102,15 @@ Made on the website's own tree (`docs/plans/v2.1/desktop/before-january/round-to
 | `node docs/plans/update-notes/prayers/check.mjs` | 255 notes, each found on a page it belongs to, 35 words at most, one or two sentences. "Every note holds." |
 | `node docs/plans/update-notes/prayers/newcomer.mjs` | Every line against the app's own catalog, every quotation against its file, and who else uses a line that goes. "Every line holds." |
 | `node docs/plans/update-notes/prayers/for-a-priest.mjs` | Makes the paper from the words of the four papers, so it cannot say something else. Run it again after any change |
+| `lent-fasts.mjs`, `parish-page.mjs`, the same way | One side each, or they fail. "30 quotations held", "14 held" |
 | Readers | For each of parts 1 and 2, one read as somebody who knows nothing of the Church, and another held every line against the Church's own texts. What they found is in the words |
 | The live site | The councils, Start here, the guide, Prayers and History opened on January 1, on a phone's width |
 
 **Not checked:** none of the new words has been seen on a page, in another language or by a priest.
 
-## Next, when told
+## Next
 
-N15, the chants, and N49, the music player.
+1. The one clock as a patch, with its test.
+2. Prayers drawn on the design system, when Suggestions' page for drawing is on the branch.
+3. Lent's Sundays named by their saints, by January 31.
+4. N15, the chants, and N49, the music player, after Prayers.
