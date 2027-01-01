@@ -895,12 +895,12 @@ index 8f927d042290ab21d09b87def5ed24696af633a1..cf8017c9d7b8a8763d38a74b673c1174
 +  "push.community.night": "May dumating para sa iyo kagabi",
    "push.community.body": "Makikita mo ito sa Komunidad.",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index 01b3870395953a2073c1be1c28f84572e25ce91a..f20c8e700437e2ff89fca049521c0c8f6d4ba134 100644
+index 01b3870395953a2073c1be1c28f84572e25ce91a..7f9a407cd0e2224b07c1bca791098a929dfe7c58 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -2854,2 +2854,3 @@
    "push.community.tagged": "Purify a pris en compte votre publication",
-+  "push.community.night": "Quelque chose est arrivé pour vous cette nuit",
++  "push.community.night": "Vous avez reçu quelque chose cette nuit",
    "push.community.body": "Vous le trouverez dans Communauté.",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
 index 08f8b37747566ad45c54dbc1e88b4b3586b953f7..ec6f05c8a625bc56f74e7d6c7747550dd3eadead 100644
@@ -959,12 +959,12 @@ index 1a627d1fb3d027af559714a60d61bb89524e09f5..d6bda350e8b3deb97fbdc6908fb0651c
 +  "push.community.night": "Chegou algo para você durante a noite",
    "push.community.body": "Você encontra isso na Comunidade.",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index fd153dcaedfcdffd3861c4a81fdeeeab1abf2ea0..7f91f7034b15d2fc385bbd33e77d22884f2a88e6 100644
+index fd153dcaedfcdffd3861c4a81fdeeeab1abf2ea0..a278305dd48ad7df3db3e96b663a140994efe8fa 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -2885,2 +2885,3 @@
    "push.community.tagged": "Purify ți-a luat în considerare postarea",
-+  "push.community.night": "Peste noapte a sosit o veste pentru tine",
++  "push.community.night": "Azi-noapte a sosit ceva pentru tine",
    "push.community.body": "O găsești în Comunitate.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
 index 9d56ec37e264c6a16ab2b49cf365358827cb919f..42814578a6199ac380badd49e361b9ac2414b26a 100644

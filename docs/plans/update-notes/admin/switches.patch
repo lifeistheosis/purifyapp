@@ -2101,10 +2101,17 @@ index 0000000000000000000000000000000000000000..76fd6e2cd52fcd32639b745414d9f966
 +  return reach;
 +}
 diff --git a/scripts/reminders-walk.mjs b/scripts/reminders-walk.mjs
-index 9c34e0db9095c94ea9d1b2559a5246024f5dc060..6a4e76576a5a68375d8e6f9341808a1fd0a483e0 100644
+index 9c34e0db9095c94ea9d1b2559a5246024f5dc060..a8ae0b469f4560c4de24eb49d031e8ce9eb9e17c 100644
 --- a/scripts/reminders-walk.mjs
 +++ b/scripts/reminders-walk.mjs
-@@ -17,7 +17,8 @@
+@@ -12,12 +12,13 @@
+ //      then never gives its address: the button does not stay on "…", the
+ //      step says it did not work and offers the tap again;
+ //   3. the same in Testers mode: one more plain line says which wait it was;
+-//   4. the new questions as a reader with no account (Testers mode's
+-//      "Preview as signed out"): no reminders step at all.
++//   4. a reader with no account (Testers mode's "Preview as signed out") in
++//      the first steps, which Testers mode opens on: no reminders step at all.
  //
  //   5. Today's account card, back from a sign-in, and the reminders in
  //      Settings, on the same silent phone: each says it did not work and
@@ -2114,6 +2121,74 @@ index 9c34e0db9095c94ea9d1b2559a5246024f5dc060..6a4e76576a5a68375d8e6f9341808a1f
  //
  // The phone's own code is stood in for (a browser has none): its question is
  // answered yes, and its request for an address is left unanswered. A session
+@@ -53,6 +54,9 @@ const SESSION = JSON.stringify({
+ });
+ const SIGNED_IN = { "sb-placeholder-auth-token": SESSION };
+ const AT_REMINDERS = { "purify:onboarded": "0", "purify:onboarding.stage": "reminders" };
++// Half of new readers meet the first steps instead (FIRST_STEPS_SHARE, lib/onboarding/flags.ts). This device's draw is
++// 0.63, so it meets the questions this walk reads.
++const THE_QUESTIONS = { "purify:ab.seed": "walk" };
+ const TESTERS = { "purify:testers": "{}" };
+ 
+ /** The Android shell's bridge, with a push plugin that asks and then says nothing. */
+@@ -108,7 +112,7 @@ const atStep = (page) => page.getByText("A nudge to pray, morning and evening.")
+ 
+ // 1. The older questions, no account, as the Android app.
+ {
+-  const { ctx, page } = await phone({ "purify:onboarded": "0" });
++  const { ctx, page } = await phone({ "purify:onboarded": "0", ...THE_QUESTIONS });
+   await go(page, "/");
+   const d = dialog(page);
+   const tap = async (re) => {
+@@ -170,7 +174,7 @@ for (const testers of [false, true]) {
+   await ctx.close();
+ }
+ 
+-// 4. The new questions as a reader with no account: no reminders step.
++// 4. A reader with no account in the first steps, which Testers mode opens on: no reminders step.
+ {
+   const { ctx, page } = await phone({ "purify:onboarded": "0", ...SIGNED_IN, ...TESTERS, "purify:testers.signedout": "1" });
+   await go(page, "/");
+@@ -179,27 +183,24 @@ for (const testers of [false, true]) {
+   const seen = [];
+   const tap = async (re) => {
+     const b = d.getByRole("button", { name: re }).first();
+-    if (!(await b.count())) return false;
++    if (!(await b.count()) || !(await b.isEnabled())) return false;
+     await b.click();
+-    await page.waitForTimeout(900);
++    await page.waitForTimeout(1200);
+     return true;
+   };
+-  let last = "";
+-  for (let i = 0; i < 20; i++) {
++  const week = page.locator('[data-first-screen="week"]');
++  for (let i = 0; i < 16 && !(await week.count()); i++) {
+     const now = await words(page);
+     seen.push(now);
+-    if (now.includes("Setting up your space") || now.includes("A nudge to pray")) break;
+-    const same = now === last;
+-    last = now;
+-    if (await tap(/^Begin$/)) continue;
+-    if (same || /Continue with \d/.test(now)) if (await tap(/^Continue/)) continue;
+-    if (await tap(/^Catholic$/)) continue;
+-    if (await tap(/^Not yet/)) continue;
+-    if (await tap(/^(Scripture|A rule of prayer|The councils)/)) continue;
+-    if (await tap(/^Continue/)) continue;
+-    break;
++    if (now.includes("A nudge to pray")) break;
++    let tapped = false;
++    for (const re of [/^Begin$/, /^Amen$/, /^Continue( with \d+)?$/, /^Continue without an account/, /^Catholic$/, /^Not yet/, /^The councils/]) {
++      if ((tapped = await tap(re))) break;
++    }
++    // The prayer's finish passes by itself.
++    if (!tapped) await page.waitForTimeout(1500);
+   }
+-  say(seen.some((s) => s.includes("Setting up your space")) && !seen.some((s) => s.includes("A nudge to pray")), "the new questions, no account: they end with no reminders step");
++  say((await week.count()) === 1 && !seen.some((s) => s.includes("A nudge to pray")), "the first steps, no account: they end on the first week, with no reminders step");
+   await ctx.close();
+ }
+ 
 @@ -245,17 +246,18 @@ for (const testers of [false, true]) {
  {
    const { ctx, page } = await phone({ "purify:onboarded": "99", ...SIGNED_IN });
