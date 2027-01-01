@@ -87,7 +87,7 @@ Both are one page, `sheet.html`. **Typed:** he writes his parish and its service
 
 **And on the page round it:** two fields and one button, so there is nothing to learn. The sheet stands under them and changes as he types, so he sees what he prints. The bulletin's lines are last, with a button that copies them. It is made from the design kit; its two fields are its own, since the kit has none, and light as the app's do when tapped. The page takes the new look when that has his yes; the paper does not change.
 
-**When it goes live (Updates):** first `purifyapp.net/lent` answers and his priest has read it. Then `DRAFT` in `sheet.mjs` is turned off and the script is run again. `sheet.html` is whole and needs nothing else, so it can be served as `app/invest/route.ts` serves its page, which also carries its own rule. What it must keep: that rule, and its print rules.
+**When it goes live (Updates):** first `purifyapp.net/lent` answers and his priest has read it. Then `DRAFT` in `sheet.mjs` is turned off and the script is run again. `sheet.html` is whole and needs nothing else, so it can be served as `app/invest/route.ts` serves its page, which also carries its own rule: `proxy.ts` passes that address by, and `scripts/native-build.mjs` keeps it out of the apps. What the sheet must keep: its rule, and its print rules.
 
 ## Eleven fasting days for Theology and his priest
 
