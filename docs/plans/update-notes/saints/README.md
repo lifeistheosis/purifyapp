@@ -7,7 +7,8 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1 | N52, the count | `count.md`, `count.json`, `count.mjs`, `pictures-by-eye.json`, `lives-read.md` | Done, January 1 |
 | 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done, January 1 |
 | 1d | N52, the works free in English and not here | `works.md` | In hand |
-| 1c | N52, mends for the days at hand, each with its source | `patches.md` and its patches | In hand |
+| 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Done, January 1. In the website's next push |
+| 1e | N52, seventeen old icons whose rights are clear | `patches.md`, `old-icons.patch`, `old-icons.jpg` | Ready, January 1. Waits for his Yes or No, and for one who knows icons |
 | 2 | N33, one saint in cards | `story/anthony-the-great.md` | Written. A fresh check is still to come |
 | 3 | N51, Hispanic saints | `hispanic-saints.md` | In hand |
 | 4 | The way through all of them | `the-way.md` | After part 3 |
