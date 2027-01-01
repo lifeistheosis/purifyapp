@@ -19,7 +19,7 @@
  --side: 1.25rem;
  --gap: 14px;
  --soft: color-mix(in srgb, var(--color-paper) 70%, transparent);
- --quiet: color-mix(in srgb, var(--color-paper) 58%, transparent);
+ --second: color-mix(in srgb, var(--color-paper) 58%, transparent);
  /* The pixel its letters are measured in. In five columns it is smaller where a reader's phone draws every letter larger. */
  --px: 1px;
  font-family: var(--font-sans);
@@ -31,7 +31,7 @@ html.is-native .pf {
 /* On the Light palette the same greys want more ink. */
 html[data-reading-mode="parchment"] .pf {
  --soft: color-mix(in srgb, var(--color-paper) 78%, transparent);
- --quiet: color-mix(in srgb, var(--color-paper) 69%, transparent);
+ --second: color-mix(in srgb, var(--color-paper) 69%, transparent);
 }
 /* A name the app holds in English alone stands, on a page read from the right, where the page's own words stand. */
 [dir="rtl"] .pf [dir="ltr"] {

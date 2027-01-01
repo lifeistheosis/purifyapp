@@ -612,7 +612,7 @@ export function VerseLabel({ label, mark = null }: { label: number | string; mar
       <sup className={cn("font-sans text-eyebrow font-semibold tracking-[0.05em]", hover && "group-hover/cmt:underline underline-offset-2")}>{label}</sup>
       <span
         aria-hidden
-        className={cn("ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-accent/75", hover && "group-hover/cmt:bg-accent transition-colors")}
+        className={cn("ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-old-red/75", hover && "group-hover/cmt:bg-old-red transition-colors")}
         {...KEEP_RED}
       />
     </span>

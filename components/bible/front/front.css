@@ -138,7 +138,7 @@ html:not(.is-native) .bf-today h2 {
  display: inline;
  margin-inline-start: 0.25rem;
  vertical-align: -0.125em;
- color: var(--quiet);
+ color: var(--second);
 }
 [dir="rtl"] .bf-arrow {
  scale: -1 1;

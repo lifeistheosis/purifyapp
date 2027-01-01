@@ -2,7 +2,7 @@
 
 What every screen of Purify is made of, in all 22 looks. One page and its tables. **His Yes: January 1, 2027, 15:55 UTC,** to all of it, as shown in `screens/`. How it is built: `build.md`. How a page is drawn on it: `draw.md`.
 
-- The colors: `roles.json`, made by `checks/roles-make.mjs`, proved by `checks/prove.mjs`.
+- The colors: `lib/looks/roles.json`, made by `checks/roles-make.mjs`, proved by `checks/prove.mjs`.
 - The drawing that wears them, as code: `screens/system.patch`. Where a value here and a value there differ, this page is right.
 
 **The one rule.** A screen names a role, never a color. The look answers for the role. So a piece built once is right in every look, and nothing can be missing or unaccounted for.
@@ -34,7 +34,7 @@ What every screen of Purify is made of, in all 22 looks. One page and its tables
 - **Outside the looks:** the red count on the bell (white on `#c1272d`), another company's own mark, and a screen that is dark by design, which wears Dark's block: the picture viewer, the rope, the page that sells Plus. The prayer's own screen is pure black in Dark and True black; in every other look it has that look's own page, and no picture (his pick, `docs/plans/v2.1/prayer-screen/README.md`).
 - **In Dark, True black and Candlelight** Today's first screen and the two bars keep the greys they have, and the flame its own red: nothing of them changes, to the pixel.
 
-**The 22 looks.** The first thirteen are dark. `shade`, the dark half of a tile, is in `roles.json`.
+**The 22 looks.** The first thirteen are dark. `shade`, the dark half of a tile, is in `lib/looks/roles.json`.
 
 | Look | page | card | fill | line | ink | quiet | accent | on | red | green |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -153,7 +153,7 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | A book's reviews (N24), a post (N44) | A card: a round face of 40, the name 17 / 600, the day 15 quiet, the words 17, its actions as icon buttons. What a reader gives a book, stars or a gentler word, is his to choose; if stars, `ink` and `line` |
 | Pray together, Talk together, and the filter (N44) | A choice, and chips |
 | Settings (N10) | Groups of rows, with the switch, the slider and the choice. No glow, no card inside a card |
-| Widgets (N71) | The same values from `roles.json`: a widget cannot read the stylesheet |
+| Widgets (N71) | The same values from `lib/looks/roles.json`: a widget cannot read the stylesheet |
 
 ## 6. A press, and how things move
 

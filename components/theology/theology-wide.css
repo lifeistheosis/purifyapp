@@ -90,7 +90,7 @@ html.is-native .tw-first .pf-line {
 }
 .tw-on {
  flex: none;
- color: var(--quiet);
+ color: var(--second);
 }
 
 /* The step in hand, and the walked ones. A line round the first, no light; a check on the others, in the picture's own colours. */
@@ -135,7 +135,7 @@ html.is-native .tw-first .pf-line {
 }
 .tw-count {
  font-size: calc(17 * var(--px));
- color: var(--quiet);
+ color: var(--second);
  font-variant-numeric: tabular-nums;
 }
 .tw-ways .pf-says {

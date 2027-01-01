@@ -170,11 +170,11 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
               onChange={(e) => seek(Number(e.target.value))}
               aria-label={t("shop.videoPosition")}
               aria-valuetext={`${clock(time)} / ${clock(length)}`}
-              style={{ "--fill": `${fill}%` } as CSSProperties}
+              style={{ "--filled": `${fill}%` } as CSSProperties}
               className={
                 "h-11 min-w-12 flex-1 cursor-pointer appearance-none bg-transparent " +
                 "[&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full " +
-                "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-paper)_var(--fill),color-mix(in_oklab,var(--color-paper),transparent_68%)_var(--fill))] " +
+                "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-paper)_var(--filled),color-mix(in_oklab,var(--color-paper),transparent_68%)_var(--filled))] " +
                 "[&::-webkit-slider-thumb]:-mt-[5.5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none " +
                 "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-paper " +
                 "[&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-paper/30 " +

@@ -437,7 +437,7 @@ function Choices({
                 aria-label={t("bible.textSize")}
                 onChange={(e) => change({ size: Number(e.target.value) })}
                 className="picture-range flex-1"
-                style={{ "--fill": `${(style.size / (TEXT_SCALES.length - 1)) * 100}%` } as CSSProperties}
+                style={{ "--filled": `${(style.size / (TEXT_SCALES.length - 1)) * 100}%` } as CSSProperties}
               />
               <span aria-hidden className="font-sans text-base text-paper/55">
                 A

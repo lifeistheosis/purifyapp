@@ -59,7 +59,8 @@ describe("the looks' pictures", () => {
         return /\.(tsx?|css)$/.test(e.name) ? [rel] : [];
       });
     const elsewhere = [...sources("app"), ...sources("components"), ...sources("lib")]
-      .filter((f) => f !== path.join("app", "globals.css"))
+      // A look's sign is a picture of its own and stands in its block (app/looks.css, written from lib/looks/roles.json).
+      .filter((f) => f !== path.join("app", "globals.css") && f !== path.join("app", "looks.css"))
       .filter((f) => fs.readFileSync(path.join(ROOT, f), "utf8").includes("/themes/"));
     expect(elsewhere).toEqual([]);
   });

@@ -96,7 +96,7 @@ export function DesktopInstallCTA({
           "font-sans text-ui leading-none font-medium whitespace-nowrap inline-flex items-center justify-center rounded-pill transition-[background-color,color,box-shadow,transform,translate,scale] motion-reduce:transition-none duration-200 ease-out cursor-pointer",
           variant === "inverse"
             ? "bg-paper text-on-paper hover:bg-paper/90"
-            : "bg-ink text-paper hover:bg-ink/90",
+            : "bg-old-ink text-paper hover:bg-old-ink/90",
           "px-8 py-4 active:scale-[0.98] sm:col-start-1 sm:row-start-1",
           className,
         )}

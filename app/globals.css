@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./looks.css";
 
 /* Tailwind finds class names by scanning the project folder, and a Claude
    Code session's worktree is a whole second checkout inside it
@@ -73,15 +74,15 @@
  Tokens below; pick the set that matches the surface. */
 
  /* Warm-light study surfaces */
- --color-ink: #49424e;
- --color-ink-soft: #6b6470;
- --color-ink-mute: #a39ea8;
  --color-paper: #ffffff;
  --color-paper-warm: #faf7f3;
- --color-line: #ece8e4;
 
- --color-accent: #dc372d;
- --color-accent-deep: #a3261f;
+ /* The old light kit's own red, ink and hairline, for Button, ProgressBar, DesktopInstallCTA and the small red mark on a
+    verse with commentary. Their first names belong to the looks now (app/looks.css). */
+ --color-old-ink: #49424e;
+ --color-old-line: #ece8e4;
+ --color-old-red: #dc372d;
+ --color-old-red-deep: #a3261f;
 
  /* Dark sacred surfaces — a neutral grayscale "black / gray / white"
     scheme (the Book nexus grayscale ramp). Near-black base with a faint
@@ -2111,15 +2112,15 @@ html[data-reading-mode="parchment"] .reader-lit {
 }
 .page-open-words > :nth-child(-n + 8) {
  animation: page-open-fade 380ms var(--ease-house) backwards;
- animation-delay: calc(var(--page-open-start, 0ms) + 240ms + var(--line, 0) * var(--stagger-step-tight));
+ animation-delay: calc(var(--page-open-start, 0ms) + 240ms + var(--nth, 0) * var(--stagger-step-tight));
 }
-.page-open-words > :nth-child(2) { --line: 1; }
-.page-open-words > :nth-child(3) { --line: 2; }
-.page-open-words > :nth-child(4) { --line: 3; }
-.page-open-words > :nth-child(5) { --line: 4; }
-.page-open-words > :nth-child(6) { --line: 5; }
-.page-open-words > :nth-child(7) { --line: 6; }
-.page-open-words > :nth-child(8) { --line: 7; }
+.page-open-words > :nth-child(2) { --nth: 1; }
+.page-open-words > :nth-child(3) { --nth: 2; }
+.page-open-words > :nth-child(4) { --nth: 3; }
+.page-open-words > :nth-child(5) { --nth: 4; }
+.page-open-words > :nth-child(6) { --nth: 5; }
+.page-open-words > :nth-child(7) { --nth: 6; }
+.page-open-words > :nth-child(8) { --nth: 7; }
 /* A set known by heart (2.0, components/today/RememberCard.tsx): the chapter's opening, in the
    card. The set's name rises a few pixels into place, a short rule draws out from its middle, and
    the line fades in under it, each a step after the one before. No light moves and nothing
@@ -13730,7 +13731,7 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
 
 /* The verse picture's text size (components/share/PictureSheet.tsx, his
    "mix of A and B" of round 11): a thin track, white up to the size chosen
-   (--fill), and a white knob lit like the sheet's other choices. Its box is
+   (--filled), and a white knob lit like the sheet's other choices. Its box is
    44px tall to a finger and its margins give the 8px back, so the track
    stands where it stood and nothing round it moves: what .hit-44 does for
    the other small controls, which an input cannot take (it draws no
@@ -13747,7 +13748,7 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
 .picture-range::-webkit-slider-runnable-track {
  height: 3px;
  border-radius: 999px;
- background: linear-gradient(to right, var(--color-paper) var(--fill, 50%), color-mix(in srgb, var(--color-paper) 15%, transparent) var(--fill, 50%));
+ background: linear-gradient(to right, var(--color-paper) var(--filled, 50%), color-mix(in srgb, var(--color-paper) 15%, transparent) var(--filled, 50%));
 }
 .picture-range::-webkit-slider-thumb {
  -webkit-appearance: none;

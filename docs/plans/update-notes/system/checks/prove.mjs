@@ -1,6 +1,6 @@
 // prove.mjs [roles.json] : every pair the system allows, in every look. Exits 1 if one falls short.
 import fs from "node:fs"; import { ratio } from "./color.mjs";
-const R = JSON.parse(fs.readFileSync(process.argv[2] ?? new URL("../roles.json", import.meta.url))); const bad = []; const least = {};
+const R = JSON.parse(fs.readFileSync(process.argv[2] ?? new URL("../../../../../lib/looks/roles.json", import.meta.url))); const bad = []; const least = {};
 const G = ["page", "card", "fill"];
 const RULE = [...G.map((g) => ["ink", g, 7]), ...G.map((g) => ["quiet", g, 4.5]), ...G.map((g) => ["accent", g, 4.5]), ...G.map((g) => ["red", g, 4.5]), ...G.map((g) => ["green", g, 4.5]), ["on", "accent", 7], ["card", "page", 1.1], ["fill", "card", 1.13], ["fill", "page", 1.1], ["line", "page", 1.2], ["line", "card", 1.25]];
 console.log("look".padEnd(16) + RULE.map(([a, b]) => `${a}/${b}`.padStart(13)).join(""));

@@ -209,8 +209,8 @@ describe("the chapter opens like a book", () => {
       expect(body, selector).not.toMatch(/\b(both|forwards)\b/);
     }
     // The verses arrive in reading order, a tight step apart.
-    expect(css).toContain("var(--line, 0) * var(--stagger-step-tight)");
-    expect(css).toMatch(/\.page-open-words > :nth-child\(8\) \{ --line: 7; \}/);
+    expect(css).toContain("var(--nth, 0) * var(--stagger-step-tight)");
+    expect(css).toMatch(/\.page-open-words > :nth-child\(8\) \{ --nth: 7; \}/);
     const reader = code("components/bible/ChapterReader.tsx");
     // 1.9: Candlelight adds its own class to the same container.
     expect(reader).toContain('cn("page-open-words space-y-2", flowable && "reading-flow", candle && "candle-reading")');

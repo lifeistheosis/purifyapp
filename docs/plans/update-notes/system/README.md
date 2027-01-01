@@ -5,7 +5,7 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 | Part | What | Where | State |
 |---|---|---|---|
 | 1 | What is there: 22 looks on 13 screens, measured, and the pieces counted | `now.md`, pictures in `now/`, tools in `checks/` | Done, January 1 |
-| 2 | The system: one page and its tables, with the real values | `system.md`, `roles.json` | **His Yes, January 1, 15:55 UTC** |
+| 2 | The system: one page and its tables, with the real values | `system.md`, `lib/looks/roles.json` | **His Yes, January 1, 15:55 UTC** |
 | 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | **His Yes, the same minute:** the system, the flowers at each page's end, Discover's light |
 | 4 | The order for the builder: the files, six steps, what goes and what it was for, what must not change, what proves it | `build.md` | Done, January 1 |
 | 5 | How every other chat draws its page on the system, with the pieces by name | `draw.md`, `screens/kit.webp` | Done, January 1 |

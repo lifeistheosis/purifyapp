@@ -850,7 +850,7 @@ export function VerseRow({
  </sup>
  <span
  aria-hidden
- className="ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-accent/75 group-hover/cmt:bg-accent transition-colors"
+ className="ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-old-red/75 group-hover/cmt:bg-old-red transition-colors"
  {...KEEP_RED}
  />
  </span>
@@ -879,7 +879,7 @@ export function VerseRow({
  </sup>
  <span
  aria-hidden
- className="ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-accent/75"
+ className="ms-[2px] inline-block h-[5px] w-[5px] rounded-full bg-old-red/75"
  {...KEEP_RED}
  />
  </span>
@@ -1051,7 +1051,7 @@ export function VerseRow({
  >
  <span
  aria-hidden
- className="inline-block h-[5px] w-[5px] rounded-full bg-accent/75 hover:bg-accent transition-colors"
+ className="inline-block h-[5px] w-[5px] rounded-full bg-old-red/75 hover:bg-old-red transition-colors"
  {...KEEP_RED}
  />
  </a>
@@ -1071,7 +1071,7 @@ export function VerseRow({
  >
  <span
  aria-hidden
- className="inline-block h-[5px] w-[5px] rounded-full bg-accent/75"
+ className="inline-block h-[5px] w-[5px] rounded-full bg-old-red/75"
  {...KEEP_RED}
  />
  </button>

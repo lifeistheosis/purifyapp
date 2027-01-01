@@ -63,7 +63,7 @@ export function ProgressBar({
   const percent = Math.round(clamped * 100);
 
   const fillTone =
-    tone === "paper" ? "bg-paper" : tone === "accent" ? "bg-accent" : "bg-gold";
+    tone === "paper" ? "bg-paper" : tone === "accent" ? "bg-old-red" : "bg-gold";
 
   return (
     <div

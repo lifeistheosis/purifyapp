@@ -1,4 +1,4 @@
-// roles-make.mjs : writes ../roles.json, the color roles of each look, from that look's own page, ink and hue as the app has them today.
+// roles-make.mjs : writes lib/looks/roles.json, the color roles of each look, from that look's own page, ink and hue as the app has them today.
 // Grounds step by the same amount in every look; quiet and red are found, the calmest value that still passes on every ground. prove.mjs holds the result to the rule.
 import fs from "node:fs"; import { lum, mix, ok, ratio, toOk } from "./color.mjs";
 /** The value of a hue, C strong, that gives `need` to 1 on `ground`: lighter on a dark ground, darker on a light one. */
@@ -42,4 +42,4 @@ for (const [id, [name, family, page, ink, own]] of Object.entries(LOOKS)) {
   // The dark half of a printed drawing: a step under the page in a dark look, the ink in a light one.
   out[id] = { name, family, page, card, fill, line, ink, quiet, accent, on, red, green, shade: dark ? mix(page, "#000000", 0.7) : ink };
 }
-fs.writeFileSync(new URL("../roles.json", import.meta.url), JSON.stringify(out, null, 1).replace(/\{\n\s+"name"/g, '{ "name"').replace(/",\n\s+"/g, '", "').replace(/"\n\s+\}/g, '" }') + "\n");
+fs.writeFileSync(new URL("../../../../../lib/looks/roles.json", import.meta.url), JSON.stringify(out, null, 1).replace(/\{\n\s+"name"/g, '{ "name"').replace(/",\n\s+"/g, '", "').replace(/"\n\s+\}/g, '" }') + "\n");

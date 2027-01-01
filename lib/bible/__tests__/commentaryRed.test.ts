@@ -24,8 +24,8 @@ describe("the commentary mark's red", () => {
   });
 
   it("is told so on every one of the mark's four dots", () => {
-    const dots = [...src.matchAll(/className="[^"]*inline-block h-\[5px\] w-\[5px\] rounded-full bg-accent\/75[^"]*"\s*\{\.\.\.KEEP_RED\}/g)];
-    const all = [...src.matchAll(/inline-block h-\[5px\] w-\[5px\] rounded-full bg-accent\/75/g)];
+    const dots = [...src.matchAll(/className="[^"]*inline-block h-\[5px\] w-\[5px\] rounded-full bg-old-red\/75[^"]*"\s*\{\.\.\.KEEP_RED\}/g)];
+    const all = [...src.matchAll(/inline-block h-\[5px\] w-\[5px\] rounded-full bg-old-red\/75/g)];
     expect(all).toHaveLength(4);
     expect(dots).toHaveLength(4);
   });

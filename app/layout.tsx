@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 // each in scripts/fonts/google-fonts.mjs, which writes app/fonts/google.
 import "./fonts/google";
 import "./globals.css";
+import "./pieces.css";
 import { RootFrame } from "@/components/layout/RootFrame";
 import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
