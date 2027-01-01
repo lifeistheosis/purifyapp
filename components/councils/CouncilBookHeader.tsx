@@ -91,7 +91,6 @@ export function CouncilBookHeader({
           crop={cover?.crop}
           size="hero"
           priority
-          className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
         />
         <div className="mt-6 flex min-w-0 max-w-[620px] flex-col items-center md:mt-1 md:items-start">
           <Heading id={heading === "h1" ? "work-title" : undefined} lang="en" dir="ltr" className="text-title font-semibold leading-[1.12] text-paper text-balance md:text-heading">

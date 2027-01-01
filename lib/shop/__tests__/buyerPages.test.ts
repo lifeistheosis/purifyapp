@@ -148,11 +148,10 @@ describe("every page", () => {
   });
 
   it("marks done solid, now lit and ahead hollow, with nothing glowing on Parchment", () => {
-    expect(rule('.shop-mark[data-state="now"]')).toMatch(/box-shadow:[\s\S]*0 0 14px/);
+    expect(rule('.shop-mark[data-state="now"]')).toMatch(/box-shadow:\s*0 0 0 4px [^;]*;/);
     expect(rule('html[data-reading-mode="parchment"] .shop-mark[data-state="now"],\nhtml[data-reading-mode="parchment"] .shop-dot')).toMatch(
       /box-shadow: 0 0 0 3px/,
     );
-    expect(rule('html[data-reading-mode="parchment"] .shop-lit')).toMatch(/text-shadow: none;/);
     expect(rule('.shop-mark[data-state="dashed"]')).toMatch(/dashed/);
   });
 

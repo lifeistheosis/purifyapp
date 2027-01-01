@@ -92,7 +92,7 @@ export function BibleLanguageOffer() {
       />
       <div
         className={cn(
-          "relative w-full max-w-[340px] rounded-[24px] border border-paper/12 bg-night-soft px-6 pb-5 pt-7 text-center shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]",
+          "relative w-full max-w-[340px] rounded-[24px] border border-paper/12 bg-night-soft px-6 pb-5 pt-7 text-center shadow-float",
           "motion-safe:transition-[opacity,transform,translate,scale] motion-safe:duration-200 motion-safe:ease-house",
           shown ? "scale-100 opacity-100" : "scale-[0.96] opacity-0",
         )}

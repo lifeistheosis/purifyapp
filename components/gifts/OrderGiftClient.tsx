@@ -73,7 +73,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 /** The gift pages' one white button. */
 export const PILL =
-  "rule-pray tap-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-60";
+  "tap-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-60";
 
 /**
  * What Plus opens: the /plan page's own features, five of them. Once the gift

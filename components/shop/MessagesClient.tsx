@@ -147,7 +147,7 @@ export function InboxList({
                   <span
                     className={cn(
                       "ms-auto shrink-0 font-sans text-caption",
-                      row.unread ? "shop-lit font-semibold text-paper" : "text-paper/60",
+                      row.unread ? "font-semibold text-paper" : "text-paper/60",
                     )}
                   >
                     {when(row.at)}

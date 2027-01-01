@@ -142,10 +142,7 @@ describe("your rule today", () => {
     expect(code("components/prayers/mine/MyRuleReader.tsx")).toMatch(/window\.location\.hash[\s\S]*goToPrayer\(id, \{ smooth: false \}\)/);
   });
 
-  it("lights a checked step and the ring in white, never yellow, and plainly on Parchment", () => {
-    const css = read(CSS);
-    expect(css).toMatch(/\.rule-check-lit \{\s*box-shadow: 0 0 12px -1px rgba\(255, 255, 255, 0\.35\);/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.rule-check-lit \{\s*box-shadow: none;/);
+  it("fills a checked step and the ring with the page's ink, never yellow", () => {
     for (const file of [RULE, HERO, PAGE]) {
       expect(code(file), file).not.toMatch(/\b(?:text|bg|ring|border|from|via|to)-(?:gold|amber|yellow)\b/);
     }
@@ -380,11 +377,10 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
     // On Parchment the shade is paper, laid deeper under the ink, and the words' shadow is a halo of it.
     expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-shade \{\s*background: linear-gradient\(180deg, transparent 30%, color-mix\(in srgb, var\(--color-night\) 70%, transparent\) 62%, color-mix\(in srgb, var\(--color-night\) 92%, transparent\) 100%\);/);
     expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-name,\s*html\[data-reading-mode="parchment"\] \.tile-line \{\s*text-shadow: 0 0 8px color-mix\(in srgb, var\(--color-night\) 90%, transparent\);/);
-    expect(css).toMatch(/\.tile-lit \{[^}]*0 0 26px rgb\(255 255 255 \/ 0\.2\)/);
+    expect(css).toMatch(/\.tile-lit \{\s*box-shadow: 0 0 0 1\.5px [^,;]*;/);
     const parchmentLit = /html\[data-reading-mode="parchment"\] \.tile-lit \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(parchmentLit).toContain("var(--color-paper) 70%");
     expect(parchmentLit).not.toMatch(/rgb\(255 255 255/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-dot \{\s*box-shadow: none;/);
     const tiles = code(TILES);
     expect(tiles).toContain('lit && "tile-lit"');
     // Cut to the tile's corners itself, and said to stand on the picture: it is pictured apart from the
@@ -491,10 +487,9 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
 
   it("lights the Hours' row white with its plate ringed, ink grey on Parchment, and holds no gold", () => {
     const css = read(CSS);
-    expect(css).toMatch(/\.book-lit \{[^}]*0 0 24px rgb\(255 255 255 \/ 0\.1\)/);
+    expect(css).toMatch(/\.book-lit \{[^}]*box-shadow: inset 0 0 0 1px [^,;]*;/);
     const parchment = /html\[data-reading-mode="parchment"\] \.book-lit \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(parchment).toContain("var(--color-paper) 30%");
-    expect(parchment).not.toContain("0 0 24px");
     expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.book-leaf \{\s*background: rgb\(43 35 23 \/ 0\.05\);/);
     // The picture tile, not the glyph tile beside it in the same file, whose
     // plate is text-gold-pale, a token kept under its old name and a near

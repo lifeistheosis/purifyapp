@@ -188,7 +188,7 @@ function Featured({ row, language, withVersions }: { row: ChantIndexRow; languag
             size="hero"
             // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
             carryInto={row.cover?.src}
-            className="w-full rounded-[12px] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.7)]"
+            className="w-full rounded-[12px]"
           />
         </Link>
         <div className="chants-top-text min-w-0 md:pt-1">

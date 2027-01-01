@@ -247,7 +247,7 @@ export function VerseCardActions({
           onClick={toggleFav}
           aria-pressed={fav}
           aria-label={t("common.save")}
-          className={cn(ROUND, fav ? "reader-lit border-paper/45" : "border-paper/15")}
+          className={cn(ROUND, fav ? "border-paper/45" : "border-paper/15")}
         >
           <Heart size={19} filled={fav} />
         </button>
@@ -262,7 +262,7 @@ export function VerseCardActions({
               });
             }}
             aria-label={heard.playing ? t("readAloud.pause") : t("readAloud.listen")}
-            className={cn(ROUND, heard.playing ? "reader-lit border-paper/45" : "border-paper/15")}
+            className={cn(ROUND, heard.playing ? "border-paper/45" : "border-paper/15")}
           >
             {/* The triangle's weight sits left of its box: a pixel right centres
                 it. It points right in every language, as media controls do, so
@@ -305,7 +305,7 @@ export function VerseCardActions({
         {toast && (
           <div
             role="status"
-            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper px-3 py-1 font-sans text-caption font-semibold text-night shadow-lg"
+            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper px-3 py-1 font-sans text-caption font-semibold text-night shadow-float"
           >
             {toast}
           </div>

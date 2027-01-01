@@ -75,7 +75,7 @@ export function CampaignBoard() {
           <p className="mt-3 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
           <Link
             href="/campaigns/new"
-            className="tap-press reader-lit mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+            className="tap-press mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
           >
             <Plus size={17} />
             {t("shop.startACampaign")}

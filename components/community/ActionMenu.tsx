@@ -64,7 +64,7 @@ export function ActionMenu({
    * then grows to fit it.
    */
   glyph?: React.ReactNode;
-  /** The button is lit, white with a soft glow: a choice in the menu is on. */
+  /** The button is lit, in the page's full ink: a choice in the menu is on. */
   lit?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -166,7 +166,7 @@ export function ActionMenu({
               aria-label={label}
               tabIndex={-1}
               onKeyDown={onKeyDown}
-              className="menu-comes fixed z-[95] min-w-[11rem] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-2xl"
+              className="menu-comes fixed z-[95] min-w-[11rem] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-float"
               style={place}
             >
               {items.map((item) => (

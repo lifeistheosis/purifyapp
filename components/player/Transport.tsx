@@ -134,7 +134,7 @@ export function Transport({
         disabled={!canPlay && !playing}
         aria-busy={busy || undefined}
         aria-label={playing ? t("prayers.pause") : t("prayers.play")}
-        className="tap-press grid shrink-0 place-items-center rounded-full bg-paper text-night shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] motion-safe:transition-opacity disabled:opacity-40"
+        className="tap-press grid shrink-0 place-items-center rounded-full bg-paper text-night motion-safe:transition-opacity disabled:opacity-40"
         style={{ width: size, height: size }}
       >
         {playing ? (
@@ -239,7 +239,7 @@ export function optionClass(on: boolean): string {
   return cn(
     "tap-press flex min-h-11 min-w-0 flex-col items-center justify-start gap-1.5 rounded-xl px-0 py-1 font-sans text-[11.5px] font-semibold leading-none motion-safe:transition-colors hover:bg-paper/[0.05]",
     on
-      ? "text-paper [text-shadow:0_0_10px_rgba(255,255,255,0.45)] [&_svg]:[filter:drop-shadow(0_0_6px_rgba(255,255,255,0.5))]"
+      ? "text-paper"
       : "text-paper/60 hover:text-paper",
   );
 }

@@ -74,7 +74,7 @@ export default function TryOffline({ row }: TryProps) {
           src={cover.src}
           fallback={cover.fallback}
           size={168}
-          className="h-[168px] w-[168px] rounded-[16px] object-cover object-[50%_18%] shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+          className="h-[168px] w-[168px] rounded-[16px] object-cover object-[50%_18%]"
         />
         <div className="mt-5 flex w-full max-w-[300px] items-end justify-between gap-3">
           <div className="min-w-0">

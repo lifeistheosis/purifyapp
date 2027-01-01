@@ -70,7 +70,7 @@ export function VespersToggle({ touch }: { touch: boolean }) {
         "mt-2.5 flex w-full items-center gap-3 rounded-[14px] border px-3.5 text-start font-sans transition-colors",
         touch ? "min-h-14 py-2.5" : "min-h-12 py-2",
         on
-          ? "reader-lit border-paper bg-paper text-night"
+          ? "border-paper bg-paper text-night"
           : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:border-paper/30 hover:bg-paper/10",
       )}
     >

@@ -151,7 +151,6 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
                   className={cn(
                     "font-sans text-[15px] font-semibold leading-snug",
                     s.state === "todo" ? "text-paper/50" : "text-paper",
-                    s.state === "now" && "shop-lit",
                   )}
                 >
                   {t(STATUS_KEY[s.word])}

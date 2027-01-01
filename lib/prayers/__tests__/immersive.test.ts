@@ -152,15 +152,6 @@ describe("the line being prayed lit, the rest dim", () => {
     expect(css).not.toMatch(/:where\(\[data-motion="reduce"\]\)[^{]*\[data-step\][^{]*\{\s*opacity/);
   });
 
-  it("lights the line being prayed with a soft glow of the palette's own ink, plain ink on Parchment", () => {
-    // White on Dark and True black, whose ink is that white (the owner, 2026-10-28: the accent is a
-    // glowing white, never yellow); a look's own light on a look. Never a colour typed in (note 8).
-    const lit = rule(css, ':where([data-motion="full"]) [data-prayer-reader][data-following] [data-line][data-lit]');
-    expect(lit).toMatch(/text-shadow: 0 0 \d+px color-mix\(in srgb, var\(--color-paper\) \d+%, transparent\);/);
-    expect(lit).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);
-    expect(rule(css, 'html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit]')).toContain("text-shadow: none;");
-  });
-
   it("sets the prayers in the middle of the page, as one office: no line between them, each named by a small label", () => {
     // `relative` holds Easy Scroll's rests, placed inside each step (build 90 note 6). His word of
     // 2026-11-30: a rule is one guided session ending in the dismissal, not "prayer, amen, prayer,

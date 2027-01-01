@@ -197,7 +197,7 @@ export function PrayerBookContents({
     <div
       ref={book}
       data-prayer-book=""
-      className="prayer-book lm-card relative overflow-hidden rounded-[28px] py-1.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10"
+      className="prayer-book lm-card relative overflow-hidden rounded-[28px] py-1.5 ring-1 ring-inset ring-paper/10"
       style={BOOK_BG}
     >
       {/* The book's chapters, as one thing: the page goes until their end is
@@ -354,7 +354,7 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
         <span
           aria-hidden
           data-carry={icon?.src}
-          className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft shadow-[0_6px_14px_-6px_rgba(0,0,0,0.8)]"
+          className="book-plate relative h-10 w-[30px] shrink-0 overflow-hidden rounded-[6px] bg-night-soft"
         >
           {icon ? (
             <ArrivingImage
@@ -368,7 +368,7 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
           <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/12" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("book-lit-name block font-heading text-[15.5px] font-semibold leading-[1.2]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
+          <span className={cn("block font-heading text-[15.5px] font-semibold leading-[1.2]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
           <span className={cn("mt-0.5 block font-sans text-caption leading-[1.35]", lit ? "text-paper/85" : "text-paper/55")}>{line}</span>
         </span>
         <ChevronRight size={14} className={cn("shrink-0 rtl:-scale-x-100", lit ? "text-paper/80" : "text-paper/34")} />

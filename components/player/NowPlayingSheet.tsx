@@ -538,13 +538,13 @@ export function NowPlayingSheet() {
                     src={audio.art}
                     fallback={audio.artFallback}
                     size={340}
-                    className="aspect-square h-auto max-h-full w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px] object-[50%_18%] shadow-[0_24px_50px_rgba(0,0,0,0.55)]"
+                    className="aspect-square h-auto max-h-full w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px] object-[50%_18%]"
                   />
                 ) : (
                   // No picture (a chant with no cover): the plate, never an empty space (1.8).
                   <CrossPlate
                     size="hero"
-                    className="aspect-square w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px] shadow-[0_24px_50px_rgba(0,0,0,0.55)]"
+                    className="aspect-square w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px]"
                   />
                 )}
               </div>

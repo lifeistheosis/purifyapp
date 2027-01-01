@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-const PILL = 'className="reader-lit tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"';
+const PILL = 'className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-[14.5px] font-semibold text-night"';
 
 describe("Theology's Next pill", () => {
   it("is 44px in the study's reader, for the next part and for what comes after the last", () => {
@@ -35,7 +35,7 @@ describe("Theology's Next pill", () => {
       const src = fs.readFileSync(path.join(dir, file), "utf8");
       // A pressed thing whose own height is given in pixels: none under 44, unless it carries the
       // 44px touch box that reaches past what it paints (.hit-44, app/globals.css).
-      for (const m of src.matchAll(/reader-lit tap-press[^"]*\bh-\[(\d+)px\][^"]*/g)) {
+      for (const m of src.matchAll(/tap-press[^"]*\bh-\[(\d+)px\][^"]*/g)) {
         if (/\bhit-44\b/.test(m[0])) continue;
         expect(Number(m[1]), `${file}: ${m[0].slice(0, 60)}`).toBeGreaterThanOrEqual(44);
       }

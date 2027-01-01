@@ -164,7 +164,7 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
           {details ? <p className="mt-[3px] font-sans text-caption leading-snug text-paper/60">{details}</p> : null}
           <p className="mt-2.5 flex items-center gap-2.5">
             <LifeMarks life={life} />
-            <span className={cn("font-sans text-[13.5px] font-semibold text-paper", life.lit && "shop-lit")}>
+            <span className="font-sans text-[13.5px] font-semibold text-paper">
               {t(REQUEST_WORD_KEY[life.word])}
             </span>
           </p>

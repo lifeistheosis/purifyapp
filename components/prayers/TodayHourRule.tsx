@@ -193,7 +193,7 @@ export function TodayHourRule() {
               across a 750px column is the tell of a stretched phone card. */}
           <PrayerDoorLink
             href={rule.href}
-            className="tap-press inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gold px-7 py-3 font-sans text-ui font-semibold text-night shadow-[0_6px_16px_-4px_rgba(0,0,0,0.5)] transition-colors duration-200 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4 sm:w-auto"
+            className="tap-press inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gold px-7 py-3 font-sans text-ui font-semibold text-night transition-colors duration-200 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4 sm:w-auto"
           >
             <span>{t("today.prayNow.begin")}</span>
             <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

@@ -144,7 +144,7 @@ export function ReorderList({
         {rows.map((row, i) => (
           <li
             key={row.key}
-            className="rule-step relative flex items-center gap-3 motion-safe:transition-transform motion-safe:duration-150 data-[dragging]:z-10 data-[dragging]:rounded-[14px] data-[dragging]:bg-night-soft data-[dragging]:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] data-[dragging]:transition-none"
+            className="rule-step relative flex items-center gap-3 motion-safe:transition-transform motion-safe:duration-150 data-[dragging]:z-10 data-[dragging]:rounded-[14px] data-[dragging]:bg-night-soft data-[dragging]:shadow-float data-[dragging]:transition-none"
           >
             <span aria-hidden className="rule-node" data-lit={row.lit ? "" : undefined}>
               {row.lit ? <Orans size={15} /> : i + 1}

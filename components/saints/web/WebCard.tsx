@@ -530,7 +530,7 @@ export function WebCard({
                 <>
                   <Link
                     href={`/saints/${node.person.slug}`}
-                    className="saint-web-way-lit tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                    className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
                   >
                     {byPronoun(node.person.pronoun, {
                       his: t("saints.web.openHisPage"),
@@ -559,7 +559,7 @@ export function WebCard({
               ) : (
                 <Link
                   href={`/councils/${node.slug}`}
-                  className="saint-web-way-lit tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                  className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
                 >
                   {t("saints.web.openCouncil")}
                 </Link>

@@ -114,7 +114,7 @@ const FONT_KEYS: Record<Font, string> = { serif: "bible.fontSerif", sans: "setti
 const SHAPE_KEYS: Record<Shape, string> = { story: "picture.shape.story", square: "picture.shape.square", post: "picture.shape.post" };
 
 /** A choice that is on: white, softly lit (the owner's accent, never yellow). */
-const ON = "reader-lit bg-paper font-semibold text-night";
+const ON = "bg-paper font-semibold text-night";
 
 /** The sheet, with no first look that must stay in the app: a picture held in Greece or Italy (lib/share/cardFace.ts). */
 export function PictureSheet(props: Parameters<typeof Choices>[0]) {
@@ -315,7 +315,7 @@ function Choices({
           role="img"
           aria-label={t("picture.preview")}
           className={cn(
-            "block h-[min(348px,36dvh)] w-auto max-w-full rounded-[14px] bg-night-deep shadow-[0_18px_40px_rgba(0,0,0,0.6)] motion-safe:transition-opacity",
+            "block h-[min(348px,36dvh)] w-auto max-w-full rounded-[14px] bg-night-deep motion-safe:transition-opacity",
             !fits && "opacity-25",
           )}
         />
@@ -413,7 +413,7 @@ function Choices({
                   style={{ fontFamily: font === "serif" ? "var(--font-serif)" : "var(--font-sans)", fontWeight: font === "caps" ? 800 : 500 }}
                   className={cn(
                     "tap-press h-12 flex-1 rounded-[14px] border text-[22px] text-paper",
-                    style.font === font ? "reader-lit border-2 border-paper" : "border-paper/15",
+                    style.font === font ? "border-2 border-paper" : "border-paper/15",
                   )}
                 >
                   {font === "caps" ? "AA" : "Aa"}
@@ -534,7 +534,7 @@ function LookTile({
       <span
         className={cn(
           "relative grid size-[50px] place-items-center overflow-hidden rounded-[14px] border text-paper/80",
-          on ? "reader-lit border-2 border-paper" : "border-paper/15",
+          on ? "border-2 border-paper" : "border-paper/15",
         )}
       >
         {drawn ? <canvas ref={ref} width={TILE * TILE_SCALE} height={TILE * TILE_SCALE} aria-hidden className="block size-full" /> : children}
@@ -635,7 +635,7 @@ function LayoutTile({
       onClick={onClick}
       className={cn(
         "tap-press flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] border py-px font-sans text-[13px] font-semibold",
-        on ? "reader-lit border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
+        on ? "border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
       )}
     >
       <span className="block h-[33px] w-[28.5px] shrink-0 overflow-hidden rounded-[6px] bg-night-deep">
@@ -669,7 +669,7 @@ function Swatch({ look, on, label, onClick }: { look: QuoteLook; on: boolean; la
       <span
         className={cn(
           "relative block size-[46px] rounded-full",
-          on && "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper),0_0_16px_rgb(255_255_255/0.45)]",
+          on && "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper)]",
         )}
       >
         <canvas ref={ref} width={SWATCH * TILE_SCALE} height={SWATCH * TILE_SCALE} aria-hidden className="block size-full rounded-full" />

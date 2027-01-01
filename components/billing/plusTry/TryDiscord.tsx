@@ -87,7 +87,7 @@ export default function TryDiscord({ row }: TryProps) {
             onClick={() => setChosen(c === today.color ? null : c)}
             className={cn(
               "paywall-choice grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 p-[3px]",
-              color === c ? "border-paper shadow-[0_0_14px_-2px_rgba(255,255,255,0.55)]" : "border-transparent",
+              color === c ? "border-paper" : "border-transparent",
             )}
           >
             <span aria-hidden className="block h-full w-full rounded-full" style={{ background: SWATCH[c] }} />

@@ -379,7 +379,7 @@ export function NotificationsInbox({
               {/* New since the reader last looked: a white dot, softly lit
                   (the owner's accent, never a colour). */}
               {isNew ? (
-                <span className="reader-lit absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-paper ring-2 ring-night" />
+                <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-paper ring-2 ring-night" />
               ) : null}
             </span>
             <span className="min-w-0 flex-1">

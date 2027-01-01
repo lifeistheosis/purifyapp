@@ -73,7 +73,7 @@ const CARD_H = "--reader-dock-card-h";
 /** The pill's height (globals.css, .reader-dock). */
 const PILL_PX = 52;
 /** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
-const DOCK_GROUND = "bg-night-soft shadow-[0_14px_34px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/[0.08]";
+const DOCK_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.08]";
 /** The page's foot, which keeps the card's room: a reader's page, and a page with a text's own pill. */
 const FOOT_ROOM = ".safe-pb-reader, html.has-text-pill .safe-pb";
 

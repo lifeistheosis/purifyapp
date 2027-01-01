@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 /**
  * The mini player's cover (1.8, the owner's pick B of r3-05, "the small
  * pill"): the picture as a disc in a ring, and the ring is how far it has
- * played. Lit white while it plays, grey while it waits; on Parchment the
- * ink, with no glow (app/globals.css, .mini-player-ring-lit). It took the
+ * played. The page's ink while it plays (.mini-player-ring-lit), grey while it
+ * waits. It took the
  * place of 1.7's thin line along the card's foot. Drawn for the eye: the
  * time is in Now Playing, and the title beside it names what plays.
  *

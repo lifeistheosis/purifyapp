@@ -812,7 +812,7 @@ export function CommandPalette() {
           "search-ground flex flex-col",
           phone
             ? "absolute inset-x-0 top-0 h-full"
-            : "relative max-h-[78vh] w-full max-w-[640px] overflow-hidden rounded-card border border-paper/12 shadow-2xl",
+            : "relative max-h-[78vh] w-full max-w-[640px] overflow-hidden rounded-card border border-paper/12 shadow-float",
         )}
         style={phone && frame ? { top: frame.top, height: frame.height } : undefined}
       >

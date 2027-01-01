@@ -109,7 +109,7 @@ export default function TryProfile({ row }: TryProps) {
       <TryWindow label={t(row.name)}>
         <div className="px-4 pb-16 pt-5">
           <div
-            className={cn("relative overflow-hidden rounded-2xl border shadow-xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
+            className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
             style={surface.style}
           >
             <ProfileEffect effect={cosmetics.effect} quiet />

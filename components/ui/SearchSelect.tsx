@@ -333,7 +333,7 @@ export function SearchSelect<V extends string>({
               ref={menuRef}
               // A phone's sheet stands above the gesture bar while the keyboard is down (app/globals.css).
               data-list-sheet={place.sheet ? "" : undefined}
-              className="fixed z-[130] flex flex-col overflow-hidden rounded-xl border border-paper/15 bg-night-soft font-sans shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)]"
+              className="fixed z-[130] flex flex-col overflow-hidden rounded-xl border border-paper/15 bg-night-soft font-sans shadow-float"
               style={menuStyle}
             >
               <div className="shrink-0 border-b border-paper/10 p-2">

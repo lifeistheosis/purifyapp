@@ -552,7 +552,7 @@ export function ProfileEditor() {
   // picture in its frame, the name, the status, and what About holds.
   const previewCard = (
     <div
-      className={cn("relative overflow-hidden rounded-2xl border shadow-xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
+      className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
       style={surface.style}
     >
       <ProfileEffect effect={cosmetics.effect} quiet />

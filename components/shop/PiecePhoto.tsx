@@ -89,7 +89,7 @@ export function OrderPieces({
       <span className="absolute end-0 top-0 block opacity-90">
         <PiecePhoto photo={second} sizes={`${w}px`} className={rounded} style={{ width: w, height: h }} />
       </span>
-      <span className="absolute bottom-0 start-0 block rounded-xl shadow-[0_8px_16px_-6px_rgba(0,0,0,0.6)]">
+      <span className="absolute bottom-0 start-0 block rounded-xl">
         <PiecePhoto photo={first} sizes={`${w}px`} className={rounded} style={{ width: w, height: h }} />
       </span>
     </span>

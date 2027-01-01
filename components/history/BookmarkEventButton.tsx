@@ -6,9 +6,7 @@
 // One of the two buttons at the right of the event page's bar, with Share,
 // beside the bar's search (1.8, the owner's note 67 of build 80: Share and
 // Save were "just floating there", a row of their own under the summary).
-// The bar's own 44px box and ink; saved, the app's drawn bookmark is filled
-// and lit white with a soft white glow, the plain ink on Parchment
-// (globals.css, History, .history-saved-lit).
+// The bar's own 44px box and ink; saved, the app's drawn bookmark is filled.
 //
 // It knows its state in the first frame. useBookmarks reads the device in the
 // page's first render (useSyncExternalStore), and only the web's first page,
@@ -50,7 +48,7 @@ export function BookmarkEventButton({
         saved ? "text-paper" : "text-paper/70 hover:text-paper",
       )}
     >
-      <Bookmark {...TOP_ICON} filled={saved} className={saved ? "history-saved-lit" : undefined} />
+      <Bookmark {...TOP_ICON} filled={saved} />
     </button>
   );
 }

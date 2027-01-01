@@ -239,7 +239,7 @@ export function SaintHeroPicture({
         // picture it travels to the icon that stands in for it, above; never
         // into the wide picture, which is another picture with the name over it.
         data-carry-into={iconUrl}
-        className="h-[260px] w-auto rounded-[12px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-paper/10 md:h-[300px]"
+        className="h-[260px] w-auto rounded-[12px] ring-1 ring-paper/10 md:h-[300px]"
       />
       <PictureCredit src={iconUrl} />
     </figure>

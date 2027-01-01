@@ -94,7 +94,7 @@ export function ProfileHoverCard({
       onPointerEnter={onKeep}
       onPointerLeave={onLeave}
       className={cn(
-        "fixed z-[70] overflow-hidden rounded-2xl border shadow-2xl",
+        "fixed z-[70] overflow-hidden rounded-2xl border shadow-float",
         surfaceClass(surface),
         surface.themed ? "border-white/10" : "border-paper/15",
       )}

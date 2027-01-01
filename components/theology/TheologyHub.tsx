@@ -145,7 +145,7 @@ export function TheologyHub({
 }
 
 const BUTTON =
-  "reader-lit tap-press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night";
+  "tap-press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-[15px] font-semibold text-night";
 
 /**
  * A reader completely new: the first step and its short answer, then what

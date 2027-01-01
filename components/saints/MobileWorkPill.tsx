@@ -202,7 +202,7 @@ export function MobileWorkPill({
       <RunningLine head={head} words={words} />
       <div
         className={cn(
-          "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.55)]",
+          "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-float",
           covered ? "pointer-events-none" : "pointer-events-auto",
         )}
       >

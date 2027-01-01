@@ -369,7 +369,7 @@ export function followClass(following: boolean): string {
     "inline-flex h-11 min-w-[156px] items-center justify-center rounded-pill px-6 font-sans text-ui font-semibold motion-safe:transition-colors",
     following
       ? "border border-paper/25 text-paper/85 hover:border-paper/45"
-      : "bg-paper text-night shadow-[0_0_0_1px_rgb(255_255_255/0.5),0_0_22px_rgb(255_255_255/0.18)] hover:bg-paper/90",
+      : "bg-paper text-night shadow-[0_0_0_1px_rgb(255_255_255/0.5)] hover:bg-paper/90",
   );
 }
 
@@ -388,7 +388,7 @@ export function ProfileMoment({
   action: ReactNode;
 }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-paper/20 bg-paper/[0.06] p-3 text-start shadow-[0_0_22px_rgb(255_255_255/0.06)]">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-paper/20 bg-paper/[0.06] p-3 text-start">
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-paper/[0.1] text-paper" aria-hidden="true">
         {icon}
       </span>
@@ -404,7 +404,7 @@ export function ProfileMoment({
 
 /** A raised panel, as the sheet draws its cards: the palette's own ink, lit along the top. */
 const PANEL =
-  "rounded-[20px] border border-paper/[0.085] bg-gradient-to-b from-paper/[0.07] to-paper/[0.025] shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_18px_30px_-20px_rgb(0_0_0/0.95)]";
+  "rounded-[20px] border border-paper/[0.085] bg-gradient-to-b from-paper/[0.07] to-paper/[0.025]";
 const EYEBROW = "font-sans text-caption font-semibold text-paper/55";
 
 /**
@@ -451,7 +451,7 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
       data-profile-patron={patron.slug}
       className={cn(PANEL, "press-card flex items-center gap-3.5 py-[11px] ps-[11px] pe-3 text-start")}
     >
-      <span className="relative h-16 w-[52px] shrink-0 overflow-hidden rounded-xl bg-paper/[0.08] shadow-[0_0_0_1px_rgb(255_255_255/0.16),0_8px_16px_-8px_rgb(0_0_0/0.9)]">
+      <span className="relative h-16 w-[52px] shrink-0 overflow-hidden rounded-xl bg-paper/[0.08] shadow-[0_0_0_1px_rgb(255_255_255/0.16)]">
         {facts?.icon ? (
           <ArrivingImage src={facts.icon} className="absolute inset-0 h-full w-full object-cover object-[50%_25%]" decoding="async" />
         ) : (

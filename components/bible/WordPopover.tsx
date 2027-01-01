@@ -257,7 +257,7 @@ function WordAnchored({
  ref={ref}
  role="dialog"
  aria-label={t("bible.wordDetails", { word: token.w })}
- className="fixed z-50 rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
+ className="fixed z-50 rounded-lg border border-paper/20 bg-night-soft shadow-float p-4"
  style={{ width: POPOVER_W, left, top }}
  >
  <button
@@ -431,7 +431,7 @@ function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script 
       role="dialog"
       aria-label={t("bible.wordDetails", { word: token.w })}
       data-word-sheet=""
-      className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform"
+      className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-float will-change-transform"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {/* The handle and the word are one grab area, the one place a pull closes it. */}

@@ -308,7 +308,7 @@ function Writing({ first }: { first: JournalDraft }) {
             aria-expanded={sheet !== null}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => setSheet("menu")}
-            className="journal-add tap-press inline-flex h-11 w-11 items-center justify-center rounded-full bg-night-soft text-paper shadow-[0_10px_26px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/15"
+            className="journal-add tap-press inline-flex h-11 w-11 items-center justify-center rounded-full bg-night-soft text-paper shadow-float ring-1 ring-inset ring-paper/15"
           >
             <Plus size={20} />
           </button>

@@ -19,7 +19,7 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
  * ornament or a made picture standing in for an icon (the owner's notes on
  * the generic AI look, 2026-10-16). No colour is washed out of the icon.
  *
- * 1.8: the plate is the dark ground with the three-bar cross glowing white,
+ * 1.8: the plate is the dark ground with the three-bar cross,
  * and on a hero or a card the chant's languages under it, in their own
  * scripts (components/ui/CrossPlate.tsx). Until then it was the chant's name
  * on the bare ground, and a thumb was an empty square; the coordinator's walk

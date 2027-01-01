@@ -601,7 +601,7 @@ export function SelectionTools() {
                   style={{ left: first.left - 3 - 22, top: first.top - 30 }}
                 >
                   <span aria-hidden className="mx-auto flex h-[30px] w-11 flex-col items-center">
-                    <span className="h-3 w-3 rounded-full bg-paper shadow-[0_1px_4px_rgba(0,0,0,0.4)]" />
+                    <span className="h-3 w-3 rounded-full bg-paper" />
                     <span className="w-0.5 flex-1 bg-paper" />
                   </span>
                 </button>
@@ -614,7 +614,7 @@ export function SelectionTools() {
                 >
                   <span aria-hidden className="mx-auto flex h-[30px] w-11 flex-col items-center">
                     <span className="w-0.5 flex-1 bg-paper" />
-                    <span className="h-3 w-3 rounded-full bg-paper shadow-[0_1px_4px_rgba(0,0,0,0.4)]" />
+                    <span className="h-3 w-3 rounded-full bg-paper" />
                   </span>
                 </button>
               </>
@@ -641,7 +641,7 @@ export function SelectionTools() {
               aria-modal="false"
               aria-label={t("saints.words.tools")}
               data-screen-edge={wide ? undefined : "bottom"}
-              className="press-pill-in pointer-events-auto w-full max-w-[20rem] rounded-[26px] border border-paper/15 bg-night/95 px-1.5 pb-1.5 pt-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur"
+              className="press-pill-in pointer-events-auto w-full max-w-[20rem] rounded-[26px] border border-paper/15 bg-night/95 px-1.5 pb-1.5 pt-1.5 shadow-float backdrop-blur"
             >
               <>
                   <HighlightPicker

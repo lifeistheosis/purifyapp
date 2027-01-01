@@ -216,7 +216,7 @@ export function DiscoverDropdown({
           className={cn(
             "absolute left-1/2 top-full mt-3 min-w-[230px] origin-top",
             "rounded-md border border-white/12 bg-night/95 backdrop-blur-xl",
-            "shadow-[0_10px_40px_rgba(0,0,0,0.55)] py-2 z-50",
+            "shadow-float py-2 z-50",
             // Smooth linear open/close: fade + a small slide-and-scale from
             // the trigger. Linear easing as requested; reduced motion snaps.
             // Tailwind 4 writes translate-* and scale-* as their own

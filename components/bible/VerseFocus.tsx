@@ -228,7 +228,7 @@ export function VerseFocus({
             ) : null}
             <article
               ref={card}
-              className="verse-focus-card pointer-events-auto rounded-[28px] border border-paper/[0.12] bg-night-soft px-[22px] pb-6 pt-5 shadow-[0_0_70px_color-mix(in_oklab,var(--color-paper)_9%,transparent),0_24px_60px_rgb(0_0_0/0.45)]"
+              className="verse-focus-card pointer-events-auto rounded-[28px] border border-paper/[0.12] bg-night-soft px-[22px] pb-6 pt-5 shadow-float"
             >
               <p className="font-sans text-caption font-semibold text-paper/70">
                 {reference} · {edition}

@@ -138,7 +138,7 @@ export function FirstLiturgyLook({
         className={cn("today-small flex items-center gap-1 border-y border-paper/8", className)}
       >
         <Link href="/start/first-liturgy" className="tap-press flex min-w-0 flex-1 items-center gap-3 py-[13px] ps-1">
-          <Lampada size={18} className="today-glyph-lit shrink-0 text-paper" />
+          <Lampada size={18} className="shrink-0 text-paper" />
           <span className="min-w-0 flex-1">
             <span id="first-liturgy-reminder" className="block font-sans text-ui font-semibold leading-snug text-paper">
               {heading}
@@ -163,7 +163,7 @@ export function FirstLiturgyLook({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2.5">
-            <Lampada size={22} className="today-glyph-lit shrink-0 text-paper" />
+            <Lampada size={22} className="shrink-0 text-paper" />
             <span id="first-liturgy-reminder" className="font-sans text-caption font-semibold text-paper/60">
               {t("start.liturgy.title")}
             </span>
@@ -271,7 +271,7 @@ export function AfterLook({
       >
         {pool}
         <div key="line" className={cn("flex min-w-0 flex-1 items-start gap-3 py-[13px] ps-1", went && "relative")}>
-          <Lampada size={18} className="today-glyph-lit mt-0.5 shrink-0 text-paper" />
+          <Lampada size={18} className="mt-0.5 shrink-0 text-paper" />
           <div className="min-w-0 flex-1">
             <p
               id="first-liturgy-reminder"
@@ -305,7 +305,7 @@ export function AfterLook({
       <div key="card" className={cn("flex items-start gap-3", went && "relative")}>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2.5">
-            <Lampada size={22} className="today-glyph-lit shrink-0 text-paper" />
+            <Lampada size={22} className="shrink-0 text-paper" />
             <span id="first-liturgy-reminder" className="font-sans text-caption font-semibold text-paper/60">
               {t("start.liturgy.title")}
             </span>

@@ -428,7 +428,7 @@ export function TopBand({
       data-idx={0}
       data-active={active || undefined}
       className={cn(
-        "press-card relative block h-[132px] w-full overflow-hidden rounded-[20px] text-start shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09),0_20px_34px_-20px_rgb(0_0_0/0.95)]",
+        "press-card relative block h-[132px] w-full overflow-hidden rounded-[20px] text-start shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)]",
         active && "ring-2 ring-paper/70",
       )}
     >

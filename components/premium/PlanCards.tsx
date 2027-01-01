@@ -151,7 +151,7 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
       id={id}
       data-plan-card={tone}
       className={cn(
-        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] md:p-7",
+        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset md:p-7",
         level,
         tone === "pro" ? "ring-paper/25" : "ring-paper/[0.12]",
       )}

@@ -355,7 +355,7 @@ export function SaveOfflineMark({
         onClick={onClick}
         aria-expanded={expanded}
         aria-label={label}
-        className={cn(box, "text-paper hover:bg-paper/[0.06] [filter:drop-shadow(0_0_6px_rgba(255,255,255,0.45))]")}
+        className={cn(box, "text-paper hover:bg-paper/[0.06]")}
       >
         <svg width={23} height={23} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="12" cy="12" r="9" />

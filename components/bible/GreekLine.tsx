@@ -83,7 +83,6 @@ export function GreekLine({
                       gMatched
                         ? {
                             backgroundColor: "rgba(183,176,163,0.45)",
-                            boxShadow: "0 0 10px rgba(183,176,163,0.55)",
                           }
                         : undefined
                     }

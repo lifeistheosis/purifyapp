@@ -143,7 +143,6 @@ function Group({
             "font-sans font-semibold",
             rail ? "text-[13px] text-paper/70" : "text-[15px]",
             !rail && (unfinished ? "text-paper/60" : "text-paper"),
-            !rail && group.mark === "now" && "shop-lit",
           )}
         >
           {label}

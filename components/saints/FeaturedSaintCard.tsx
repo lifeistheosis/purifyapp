@@ -30,7 +30,7 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
           size="lg"
           // The first thing on Saints, so its icon comes with the page and not after it.
           priority
-          className="ring-2 ring-gold/40 shadow-[0_0_36px_rgba(183,176,163,0.18)]"
+          className="ring-2 ring-gold/40"
         />
         <div className="min-w-0 flex-1">
           <p className="font-sans text-caption font-semibold text-gold mb-2">

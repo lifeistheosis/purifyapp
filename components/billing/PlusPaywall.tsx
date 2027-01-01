@@ -794,7 +794,7 @@ function TierSwitch({
             aria-pressed={on}
             className={cn(
               "paywall-choice min-h-11 flex-1 rounded-pill px-4 text-center font-sans text-ui font-semibold",
-              on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
+              on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
             )}
           >
             {x === "pro" ? t("nav.proPill") : t("nav.plusPill")}

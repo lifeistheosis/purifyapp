@@ -1051,7 +1051,7 @@ function CommunityScreen({
                 className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-paper/15 bg-paper/[0.04] px-4 py-3 font-sans text-detail text-paper/85 transition-colors hover:border-paper/30"
               >
                 <span className="font-semibold">{t("community.modButton")}</span>
-                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "reader-lit bg-paper text-night" : "bg-paper/10 text-paper/60")}>
+                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "bg-paper text-night" : "bg-paper/10 text-paper/60")}>
                   {modWaiting === null ? "…" : tn("community.modWaiting", modWaiting)}
                 </span>
               </Link>
@@ -1088,7 +1088,7 @@ function CommunityScreen({
                     setLinked(null);
                     setFocus(null);
                   }}
-                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full border border-paper/15 bg-night text-paper/70 shadow-pop transition-colors hover:text-paper"
+                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full border border-paper/15 bg-night text-paper/70 shadow-float transition-colors hover:text-paper"
                 >
                   <Close size={15} />
                 </button>
@@ -1448,7 +1448,7 @@ function Composer({
           type="button"
           data-compose-open="field"
           onClick={() => flushSync(() => show({ from: "field" }))}
-          className="community-well min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
+          className="min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
         >
           {fieldAsks ? t("community.askPrompt") : groupId ? t("community.composePromptGroup") : t("community.composePrompt")}
         </button>
@@ -2402,7 +2402,7 @@ function PostCardInner({
             // 1.8 it was the house quotation, a rule beside the words, which
             // the sheet replaces with this card (r3-02, Anna's verse).
             <figure className="community-quote mt-2.5 rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center">
-              <PurifyMark size={22} className="community-quote-mark mx-auto mb-2.5 block text-paper" />
+              <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
               <blockquote>
                 <p
                   ref={quoteFold}

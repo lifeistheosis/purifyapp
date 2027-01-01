@@ -43,7 +43,7 @@ export function Eyebrow({
 
 /** The graphite card. Pair with style={CARD_BG}. */
 export const CARD =
-  "lm-card group relative flex flex-col overflow-hidden rounded-[28px] p-7 ring-1 ring-inset ring-paper/10 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.5)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8";
+  "lm-card group relative flex flex-col overflow-hidden rounded-[28px] p-7 ring-1 ring-inset ring-paper/10 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8";
 
 export const CARD_BG = {
   background:

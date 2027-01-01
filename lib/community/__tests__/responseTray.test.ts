@@ -167,8 +167,6 @@ describe("the tray's look", () => {
     expect(css).toMatch(
       /html\[data-reading-mode="parchment"\] \.community-tray,\s*html\[data-reading-mode="parchment"\] \.community-tray::after \{\s*border-color: rgb\(43 35 23 \/ 0\.16\);\s*background-color: #fbf6ea;\s*background-image: none;/,
     );
-    // The held word's glow goes out with every other light on paper.
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] :is\([^)]*\.community-lit[,)]/);
   });
 
   // The words on the tray, worked out on each palette from its own tokens:

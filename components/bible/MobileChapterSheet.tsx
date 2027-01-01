@@ -39,7 +39,7 @@ import { TranslationList, useTranslationChoice } from "./TranslationList";
  *    switch: the owner's note 65, "cut out the whole entire Old Testament
  *    and New Testament selectors".
  *  - It opens on the book being read, its chapters as a grid under its row,
- *    the chapter being read lit white (.reader-lit; ink on Parchment). A tap
+ *    the chapter being read filled with the page's ink. A tap
  *    on another book opens its grid in its place, and keeps the row where
  *    the finger is.
  *  - At its foot, the three doors the tab's page held: today's readings,
@@ -333,7 +333,7 @@ function BookRow({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums transition-colors motion-reduce:transition-none",
                     reading
-                      ? "reader-lit bg-paper text-night"
+                      ? "bg-paper text-night"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >

@@ -113,7 +113,6 @@ export function BookHeader({
           focusY={card.cover?.focusY}
           size="hero"
           priority
-          className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
         />
         <div className={cn("mt-6 flex min-w-0 max-w-[620px] flex-col items-center", !stacked && "md:mt-1 md:items-start")}>
           <Heading

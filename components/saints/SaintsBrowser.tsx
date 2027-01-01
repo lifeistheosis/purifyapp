@@ -329,7 +329,7 @@ function KindCard({ label, count, picture, active, onClick }: { label: string; c
       onClick={onClick}
       data-lit={active || undefined}
       className={cn(
-        "lm-card press-card relative flex h-[184px] w-[128px] shrink-0 snap-start flex-col overflow-hidden rounded-[22px] bg-paper/[0.05] text-start shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10",
+        "lm-card press-card relative flex h-[184px] w-[128px] shrink-0 snap-start flex-col overflow-hidden rounded-[22px] bg-paper/[0.05] text-start ring-1 ring-inset ring-paper/10",
         active && "tile-lit",
       )}
     >

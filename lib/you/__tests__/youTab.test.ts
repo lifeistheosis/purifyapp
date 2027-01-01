@@ -206,7 +206,6 @@ describe("black, white and grey, on every palette", () => {
     for (const file of [CARD, VERSE, "components/streak/PrayerRope.tsx", "components/today/StreakRow.tsx"]) {
       expect(code(file), file).not.toMatch(/-lit\b|verse-light|radial-gradient|shadow-\[/);
     }
-    expect(css).toContain(".you-mark-lit {\n filter: none;");
     // The words over the Ladder stand in the house's halo of the page's own
     // ground (.words-halo, held in lib/ui/__tests__/wordsOnPictures.test.ts),
     // which is paper on Parchment: no black shadow under the ink there.

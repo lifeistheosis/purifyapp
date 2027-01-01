@@ -86,7 +86,7 @@ export function SoftTile({
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={
-        "lm-card press-card group relative overflow-hidden rounded-[22px] p-4 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10" +
+        "lm-card press-card group relative overflow-hidden rounded-[22px] p-4 ring-1 ring-inset ring-paper/10" +
         (wide ? " col-span-2 flex items-center gap-3.5" : "")
       }
       style={{ background: TONES[tone] }}
@@ -206,7 +206,7 @@ export function PictureTile({
       data-lit={lit || undefined}
       data-tour={tour}
       className={cn(
-        "lm-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden rounded-[22px] pb-3 ps-3.5 pe-3 pt-3 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10",
+        "lm-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden rounded-[22px] pb-3 ps-3.5 pe-3 pt-3 ring-1 ring-inset ring-paper/10",
         lit && "tile-lit",
         className,
       )}
@@ -285,7 +285,7 @@ export function FeatureBand({
   return (
     <Link
       href={href}
-      className="lm-feature press-card group relative block overflow-hidden rounded-[28px] p-5 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.5)]"
+      className="lm-feature press-card group relative block overflow-hidden rounded-[28px] p-5"
       style={{
         background:
           "radial-gradient(115% 90% at 88% 12%, rgba(255,255,255,0.16) 0%, transparent 55%), linear-gradient(150deg, #34343a 0%, #232327 60%, #1a1a1d 100%)",
@@ -306,7 +306,7 @@ export function FeatureBand({
           aria-hidden
           data-mock-allow="picture"
           data-mock-why="the card's own sign (a play mark) on its disc, not a frame waiting for a picture"
-          className="shrink-0 inline-flex h-12 w-12 items-center justify-center rounded-full bg-paper text-night shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)]"
+          className="shrink-0 inline-flex h-12 w-12 items-center justify-center rounded-full bg-paper text-night"
         >
           {icon ?? <Play size={15} centered />}
         </span>
@@ -326,7 +326,7 @@ export function FeatureBand({
       </div>
       {cta ? (
         <div className="relative mt-4 flex justify-end">
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night shadow-[0_6px_16px_-4px_rgba(0,0,0,0.5)]">
+          <span className="inline-flex items-center gap-1.5 rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night">
             {cta}
             <ChevronGlyph />
           </span>

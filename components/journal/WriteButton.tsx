@@ -35,7 +35,7 @@ export function WriteButton({
       data-journal-write=""
       className={cn(
         "tap-press inline-flex h-12 items-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night motion-safe:transition-colors hover:bg-paper/90",
-        placement === "foot" && "pointer-events-auto shadow-[0_14px_34px_rgba(0,0,0,0.45)]",
+        placement === "foot" && "pointer-events-auto shadow-float",
       )}
     >
       <Pen size={18} className="shrink-0" />

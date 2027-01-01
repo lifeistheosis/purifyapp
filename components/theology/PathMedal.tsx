@@ -44,7 +44,7 @@ export function PathMedal({
             strokeLinecap="round"
             strokeDasharray={`${dash.toFixed(2)} ${(around - dash).toFixed(2)}`}
             strokeDashoffset={((-i * around) / n + around / 4).toFixed(2)}
-            className={state === "walked" ? "text-paper/80" : state === "current" ? "path-ring-lit text-paper" : "text-paper/15"}
+            className={state === "walked" ? "text-paper/80" : state === "current" ? "text-paper" : "text-paper/15"}
           />
         ))}
       </svg>

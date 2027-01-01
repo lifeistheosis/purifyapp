@@ -31,8 +31,8 @@ import { usePartWords } from "./partWords";
  *    components/reading/ShareWorkRow.tsx).
  *  - A work in two levels lists its larger parts as the Bible lists its
  *    books, "Conference 10 · 14 ch", the one being read opened at its
- *    chapters as a grid, the chapter being read lit white (.reader-lit; ink
- *    on Parchment) with its own title under the grid. A part the edition
+ *    chapters as a grid, the chapter being read filled with the
+ *    page's ink, with its own title under the grid. A part the edition
  *    leaves out stands in its place, quiet: "Conference 12, Not in this
  *    edition". A tap on another part opens its grid in its place, and keeps
  *    the row where the finger is.
@@ -175,7 +175,7 @@ export function WorkContents({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums motion-safe:transition-colors",
                     reading
-                      ? "reader-lit bg-paper text-night"
+                      ? "bg-paper text-night"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >

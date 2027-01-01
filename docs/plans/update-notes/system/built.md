@@ -157,3 +157,29 @@ One part for each step of `build.md`: its commit, its proof, and what was not lo
 - A piece's name in the shop stays at 500, and two lines of the first opening at 500 and 700, as they were drawn and approved.
 
 **Not looked at:** a phone.
+
+## Step 5. The pieces
+
+### 5a. Flat
+
+What lies on a page is seen by its ground: no shadow, no glow, no light inside it. What floats over a page (a sheet, a menu, a pill over the words, the player, a note that comes and goes) has one shadow, `--shadow-float`, the same in every look.
+
+| What went | How many |
+|---|---|
+| Rules in `app/globals.css` left with nothing in them | about 95 |
+| Shadows and glows in the components | 73 classes in 104 files |
+| Names of shadows | Seven became one |
+| Glows (`checks/glows.mjs`) | 118 before. The 29 it still counts are not glows of a page: the soft edge that keeps a word readable over a picture, the sung words, the opening's cross and the Plus mark |
+
+`lib/looks/__tests__/flat.test.ts` refuses a second shadow, a glow and a light inside, in the stylesheets and in the components. A line round a thing is an edge, and stays.
+
+**Stays as it was:** the readers' own profile looks and medals, the gift and its box, the shop's box, the first opening, the page that sells Plus, the Plus mark in the top bar (the bar does not move by a pixel), and the words of a chant as they are sung (`left.md`).
+
+
+| Proof | |
+|---|---|
+| `shadows.mjs pages` and `all`, in Light | 0 kinds of shadow on 62 pages and 13 screens |
+| `same.mjs` on Today in the three grey looks, by day, by evening, on a feast, in Arabic, with letters a third larger | 20 of 20 the same |
+| `bars.mjs` | 62 tops, 8 differ by 0.3% at most: the hair in the chevron, as before |
+| `front.mjs`, with no look and with Roses | The same but for one faint light under the opening's arrow, 5 of 255 at most, which the front page keeps by its own class again |
+| The unit suite | 20,419 passed, and two spoke: a council's Father held a glow (rewritten), and a highlight in the journal had lost the 3 px it reaches past its words (put back: it is ink and no shadow) |

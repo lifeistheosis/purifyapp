@@ -24,7 +24,7 @@ export function SharedProfile({ profile }: { profile: PublicProfile }) {
   return (
     <div className="mx-auto w-full max-w-[560px]">
       <div
-        className={cn("relative overflow-hidden rounded-2xl border shadow-2xl", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/15")}
+        className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/15")}
         style={surface.style}
       >
         <ProfileEffect effect={profile.cosmetics.effect} quiet />

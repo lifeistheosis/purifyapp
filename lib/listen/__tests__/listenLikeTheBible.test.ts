@@ -55,7 +55,7 @@ describe("one way to listen, the Bible's (build 98 note 2)", () => {
     }
     // The Bible's own pill button: the same face as its Listen (components/bible/ReadAloud.tsx).
     const bible = read("components/bible/ReadAloud.tsx");
-    const face = "reader-lit tap-press hit-44 ms-1 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-paper px-3";
+    const face = "tap-press hit-44 ms-1 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-paper px-3";
     expect(bible).toContain(face);
     expect(HERE).toContain(face);
   });

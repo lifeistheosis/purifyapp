@@ -129,7 +129,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
               aria-hidden
               data-gathering-picture=""
               data-carry-into={gatheringCarry(f.id)}
-              className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-night-soft shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] print:hidden"
+              className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-night-soft print:hidden"
             >
               <CoverArt src={picture.src} fallback={picture.fallback} size={144} className="absolute inset-0 h-full w-full" />
               <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/10" />

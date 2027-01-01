@@ -213,16 +213,15 @@ describe("the page", () => {
   });
 
   it("shows a shared line as the card it becomes in the feed", () => {
-    for (const cls of ["rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center", "community-quote-mark mx-auto mb-2.5 block text-paper"]) {
+    for (const cls of ["rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center", "mx-auto mb-2.5 block text-paper"]) {
       expect(client, cls).toContain(cls);
       expect(page, cls).toContain(cls);
     }
     expect(page).toContain('"whitespace-pre-line font-serif text-[17px] font-medium leading-[1.5] text-paper"');
   });
 
-  it("lights what is chosen white, and on Parchment the plain ink", () => {
-    expect(css).toMatch(/\.compose-lit \{\s*box-shadow: 0 0 0 1px rgb\(255 255 255 \/ 0\.3\), 0 0 24px rgb\(255 255 255 \/ 0\.26\);/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] :is\(\.compose-lit, [^)]*\) \{\s*box-shadow: none;/);
+  it("rings what is chosen, with no light round it", () => {
+    expect(css).toMatch(/\.compose-lit \{\s*box-shadow: 0 0 0 1px [^,;]*;/);
     // The page's own chrome has no gold: only the reader's Plus frame may wear it.
     expect(page).not.toMatch(/gold|amber|yellow|premium/i);
     expect(page).toContain("decoration={decoration}");

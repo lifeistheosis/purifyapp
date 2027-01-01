@@ -12,14 +12,13 @@ import { clergyLabelKey, type ClergyMark } from "@/lib/profile/clergy";
  * Granted by hand by the team (app/api/admin/clergy), never by the reader,
  * and drawn from a rank word the feed carries (author_clergy), never an id.
  *
- * White from 1.8, the brightest of the marks beside a name and the one that
- * glows (the owner's pick of r3-02 drew the marks in the house greys, an open
+ * White from 1.8, the brightest of the marks beside a name (the owner's pick of r3-02 drew the marks in the house greys, an open
  * question built as drawn: the seal white, the verified tick grey, the Plus
  * cross silver). It was wine red with a pale gold cross, and the owner wants
  * no colour in the app but white, grey and black. The disc is the page's ink
- * and the cross its ground (app/globals.css, .clergy-seal), so the seal is
+ * and the cross its ground, so the seal is
  * white with a dark cross on the dark palettes and dark with a light cross on
- * Parchment, where a white seal would vanish and a glow cannot be seen.
+ * Parchment, where a white seal would vanish.
  *
  * Same contract as the verified tick and the supporter mark: role="img"
  * with its meaning as the label, the SVG hidden so it is spoken once, not a
@@ -45,7 +44,7 @@ export function ClergySeal({ mark, size = 15 }: { mark: ClergyMark | null | unde
       </svg>
       <span
         aria-hidden="true"
-        className="supporter-tip absolute left-1/2 top-full z-20 mt-2 whitespace-nowrap rounded-md border border-paper/15 bg-night-soft px-2.5 py-1 font-sans text-eyebrow font-medium text-paper shadow-lg"
+        className="supporter-tip absolute left-1/2 top-full z-20 mt-2 whitespace-nowrap rounded-md border border-paper/15 bg-night-soft px-2.5 py-1 font-sans text-eyebrow font-medium text-paper shadow-float"
       >
         {label}
       </span>

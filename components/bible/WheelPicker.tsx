@@ -161,7 +161,7 @@ export function WheelPicker({
           aria-hidden
           data-wheel-column=""
           className={
-            "pointer-events-none absolute left-1/2 top-1/2 z-50 block w-max min-w-[8.5rem] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-paper/15 bg-night px-2 shadow-overlay transition-opacity duration-150 " +
+            "pointer-events-none absolute left-1/2 top-1/2 z-50 block w-max min-w-[8.5rem] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-paper/15 bg-night px-2 shadow-float transition-opacity duration-150 " +
             (leaving ? "opacity-0" : "opacity-100")
           }
           style={{ height: ROW * ROWS }}

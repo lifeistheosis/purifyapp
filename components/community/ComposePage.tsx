@@ -754,7 +754,7 @@ function SharedLine({ item }: { item: FlorilegiumItem }) {
   const mark = "inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-paper/10 bg-paper/[0.07] text-paper/85";
   return (
     <figure data-compose-card="" className="community-quote rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center">
-      <PurifyMark size={22} className="community-quote-mark mx-auto mb-2.5 block text-paper" />
+      <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
       <blockquote>
         <p dir="auto" className="whitespace-pre-line font-serif text-[17px] font-medium leading-[1.5] text-paper">{item.text}</p>
       </blockquote>

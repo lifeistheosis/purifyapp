@@ -377,8 +377,8 @@ describe("the page as the owner picked it, r3-27 A", () => {
   it("is black, white and grey in every palette, and still with motion off", () => {
     expect(block.length).toBeGreaterThan(2000);
     expect(block).not.toMatch(/gold|amber|yellow|#d8b25c|#cfa65a/i);
-    // Parchment and True black have their own lines; nothing glows on paper.
-    expect(block).toContain('html[data-reading-mode="parchment"] .rule-pray');
+    // Parchment and True black have their own lines.
+    expect(block).toContain('html[data-reading-mode="parchment"] .rule-node');
     expect(block).toContain('html[data-reading-mode="black"] .rule-node');
     // Each movement has its escape.
     for (const moving of [".rule-head-img", ".rule-head-img[data-on]", ".rule-track > button", ".rule-track > button::before"]) {

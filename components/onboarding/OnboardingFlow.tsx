@@ -1266,7 +1266,7 @@ function Step({
       {icon ? (
         <span
           aria-hidden
-          className="lm-card onboard-mark-in mb-6 inline-flex h-20 w-20 items-center justify-center rounded-[26px] text-gold-pale shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-paper/12"
+          className="lm-card onboard-mark-in mb-6 inline-flex h-20 w-20 items-center justify-center rounded-[26px] text-gold-pale ring-1 ring-inset ring-paper/12"
           style={{
             background:
               "radial-gradient(120% 90% at 50% 8%, rgba(255,255,255,0.10) 0%, transparent 60%), linear-gradient(155deg, #2a2a2f 0%, #18181b 100%)",

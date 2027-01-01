@@ -117,7 +117,7 @@ export function StarterPage({ id }: { id: string }) {
           <span
             aria-hidden
             data-carry-into={picture.src}
-            className="relative block aspect-[4/5] w-[132px] shrink-0 overflow-hidden rounded-[16px] bg-night-soft shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
+            className="relative block aspect-[4/5] w-[132px] shrink-0 overflow-hidden rounded-[16px] bg-night-soft"
           >
             <CoverArt src={picture.src} fallback={picture.fallback} size={264} className="absolute inset-0 h-full w-full" />
             <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/10" />

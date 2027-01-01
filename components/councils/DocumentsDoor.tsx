@@ -44,7 +44,7 @@ export function DocumentsDoor({ href, books, minutes, fan }: { href: string; boo
       data-council-door=""
       className={cn(
         "press-card relative mt-6 flex items-center gap-3 overflow-hidden rounded-[18px] border border-paper/10 py-3.5 ps-4 pe-3.5",
-        "bg-gradient-to-b from-paper/[0.07] to-paper/[0.03] shadow-[0_18px_30px_-20px_rgba(0,0,0,0.95)]",
+        "bg-gradient-to-b from-paper/[0.07] to-paper/[0.03]",
       )}
     >
       <span className="block min-w-0 flex-1">
@@ -82,7 +82,7 @@ function MiniCover({ book, width }: { book: FanBook & { src: string }; width: nu
   const avif = avifFor(book.src);
   return (
     <span
-      className="dark-island relative block overflow-hidden rounded-[4px] bg-night shadow-[0_8px_14px_-6px_rgba(0,0,0,0.85)]"
+      className="dark-island relative block overflow-hidden rounded-[4px] bg-night"
       style={{
         width,
         height: Math.round(width * 1.5),

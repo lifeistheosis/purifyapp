@@ -90,7 +90,7 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
             </p>
           </div>
         </div>
-        <p className={stateOf(order) === "now" ? "shop-lit mt-3.5 font-sans text-[14.5px] font-semibold text-paper" : "mt-3.5 font-sans text-[14.5px] font-semibold text-paper"}>
+        <p className="mt-3.5 font-sans text-[14.5px] font-semibold text-paper">
           {t(STATUS_KEY[word])}
         </p>
         <div className="mt-2.5">

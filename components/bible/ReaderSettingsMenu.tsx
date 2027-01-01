@@ -132,8 +132,7 @@ function AmbienceRow({ touch, onLeave }: { touch: boolean; onLeave?: () => void 
 /**
  * A full-width on/off row: Focus reading, Interlinear Greek, and in the
  * reader's ••• sheet the bookmark (components/bible/ReaderMoreSheet.tsx).
- * On, it is the page's ink with a soft white light about it (1.8, the
- * owner: "just use a glowly white"; app/globals.css, .reader-lit).
+ * On, it is filled with the page's ink.
  */
 export function ToggleRow({
   on,
@@ -156,7 +155,7 @@ export function ToggleRow({
         "w-full inline-flex items-center justify-between gap-3 rounded-pill border px-3.5 font-sans text-detail font-medium transition-colors",
         touch ? "min-h-12" : "min-h-11",
         on
-          ? "reader-lit border-paper bg-paper text-night"
+          ? "border-paper bg-paper text-night"
           : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:bg-paper/10 hover:border-paper/30",
       )}
     >
@@ -435,7 +434,7 @@ export function ReaderSettingsMenu({ showInterlinear, startSize }: { showInterli
           // under it scrolled while Candlelight at night and the rest stood
           // past the window's foot. Held to the room under its button
           // (maxHeight, set as it opens), never to the page.
-          className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel rounded-lg border border-paper/20 bg-night-soft shadow-pop p-4"
+          className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel rounded-lg border border-paper/20 bg-night-soft shadow-float p-4"
           style={maxHeight ? { maxHeight } : undefined}
           data-reader-menu-panel=""
         >

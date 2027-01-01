@@ -255,7 +255,7 @@ function NudgeSheet({
       />
       <div
         ref={panelRef}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-[0_-12px_40px_rgba(0,0,0,0.32)] will-change-transform"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-float will-change-transform"
       >
         <div className="flex cursor-grab touch-none select-none justify-center pb-2 pt-3 active:cursor-grabbing" {...grab}>
           <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
@@ -278,7 +278,7 @@ function NudgeSheet({
               alt=""
               width={72}
               height={72}
-              className="relative h-[72px] w-[72px] rounded-[18px] ring-1 ring-paper/15 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)]"
+              className="relative h-[72px] w-[72px] rounded-[18px] ring-1 ring-paper/15"
             />
           </div>
           <p className="mt-5 font-sans text-caption font-semibold text-premium-ink [@media(max-height:550px)]:mt-1">

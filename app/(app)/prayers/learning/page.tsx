@@ -30,7 +30,7 @@ export default async function LearnToPrayPage() {
       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="learn-title">
         <div className="mx-auto w-full max-w-[640px]">
           <header className="flex flex-col items-center text-center">
-            <ArtPlate id="learning" size="md" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
+            <ArtPlate id="learning" size="md" />
             <h1 id="learn-title" className="mt-6 text-title leading-[1.12] text-paper md:text-heading">
               <T k="ui.learnToPray" />
             </h1>

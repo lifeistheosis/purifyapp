@@ -71,11 +71,10 @@ describe("a passage's three actions", () => {
     expect(deck.indexOf('data-quote-tools=""')).toBeGreaterThan(deck.indexOf("</ul>"));
   });
 
-  it("are of one height where they are pills, Share lit white", () => {
+  it("are of one height where they are pills, Share filled with the page's ink", () => {
     const share = classesOn(deck, 'data-quote-share=""');
     expect(share).toContain("rounded-pill");
     expect(share).toContain("bg-paper");
-    expect(share).toContain("reader-lit");
     expect(heightOf(share)).toBe("h-[34px]");
     const source = sourceClasses();
     expect(heightOf(source)).toBe("h-[34px]");

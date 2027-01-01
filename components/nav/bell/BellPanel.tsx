@@ -323,7 +323,7 @@ export function BellPanel({
       }}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-4rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-overlay",
+        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-4rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-float",
         "end-[max(2rem,calc((100%-1240px)/2+2rem))] origin-top-right rtl:origin-top-left",
         "transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         visible ? "opacity-100 translate-y-0 scale-100" : "pointer-events-none opacity-0 -translate-y-1.5 scale-[0.985]",

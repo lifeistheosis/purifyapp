@@ -486,7 +486,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               {/* The three things a reader does with it, as its card under
                   Pray together has them (components/community/CampaignCard.tsx). */}
               <div className="saint-head-in mt-5 flex items-center gap-2" style={{ "--i": 3 } as CSSProperties}>
-                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "reader-lit shrink-0 bg-paper text-night")}>
+                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "shrink-0 bg-paper text-night")}>
                   <Lampada size={18} />
                   {t("streak.pray")}
                 </a>

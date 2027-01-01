@@ -150,7 +150,7 @@ export function ExitIntent() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="exit-intent-title"
-        className="relative w-full max-w-[480px] rounded-2xl border border-paper/12 bg-night px-7 pb-7 pt-2 text-center shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] will-change-transform"
+        className="relative w-full max-w-[480px] rounded-2xl border border-paper/12 bg-night px-7 pb-7 pt-2 text-center shadow-float will-change-transform"
       >
         <div className="mb-3 flex cursor-grab touch-none select-none justify-center py-2 active:cursor-grabbing" {...grab}>
           <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/20" />

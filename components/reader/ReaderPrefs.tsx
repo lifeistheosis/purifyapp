@@ -574,7 +574,7 @@ function FocusExit({ onExit }: { onExit: () => void }) {
           title={t("ui.exitFocusReadingEsc")}
           data-reader-exit
           className={cn(
-            "hit-44 inline-flex h-10 items-center gap-2 rounded-pill border border-paper/15 bg-night-soft px-4 font-sans text-detail font-medium text-paper/85 shadow-pop hover:border-paper/35 hover:text-paper",
+            "hit-44 inline-flex h-10 items-center gap-2 rounded-pill border border-paper/15 bg-night-soft px-4 font-sans text-detail font-medium text-paper/85 shadow-float hover:border-paper/35 hover:text-paper",
             "focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
             "motion-safe:transition-opacity motion-safe:duration-300",
             visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",

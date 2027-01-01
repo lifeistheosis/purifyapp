@@ -231,7 +231,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
           type="button"
           data-quote-share=""
           onClick={() => setSharing(true)}
-          className="reader-lit tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-end whitespace-nowrap rounded-pill bg-paper px-3 font-sans text-[13px] font-semibold text-night"
+          className="tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-end whitespace-nowrap rounded-pill bg-paper px-3 font-sans text-[13px] font-semibold text-night"
         >
           <Share size={14} />
           {t("common.share")}

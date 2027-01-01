@@ -39,7 +39,7 @@ export function PathPlates({
               <span data-state={state} data-carry={s.picture.src} className="path-plate">
                 <WholeIcon src={s.picture.src} eager={i < 6} className="aspect-[4/5] w-full rounded-[3px]" />
                 {state === "walked" ? (
-                  <span aria-hidden className="path-plate-check absolute end-[7px] top-[7px] grid size-5 place-items-center rounded-full bg-paper text-night">
+                  <span aria-hidden className="absolute end-[7px] top-[7px] grid size-5 place-items-center rounded-full bg-paper text-night">
                     <Check size={13} strokeWidth={2.4} />
                   </span>
                 ) : null}

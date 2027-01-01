@@ -179,7 +179,7 @@ export default async function CouncilProfilePage({
   data-mock-allow="stripe"
   data-mock-why="the line between a council's facts, side by side"
   className={cn(
-  "mt-5 grid rounded-[16px] border border-paper/8 bg-paper/[0.04] font-sans shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]",
+  "mt-5 grid rounded-[16px] border border-paper/8 bg-paper/[0.04] font-sans",
   sideBySide ? "grid-cols-2 divide-x divide-paper/8" : "grid-cols-1 divide-y divide-paper/8",
   )}
  >

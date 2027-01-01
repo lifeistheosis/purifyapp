@@ -393,13 +393,12 @@ describe("the material", () => {
     }
   });
 
-  it("lights nothing on Parchment, where white cannot glow, and gives True black a hairline in place of a shadow", () => {
-    for (const sel of [".set-check", ".set-slider-thumb", ".set-slider-fill", ".set-track > :is(button, a)::before", ".set-mode-swatch"]) {
+  it("lights nothing on Parchment, and gives True black a hairline", () => {
+    for (const sel of [".set-mode-swatch"]) {
       const shadow = decls(`html[data-reading-mode="parchment"] ${sel}`)["box-shadow"];
       expect(shadow, sel).toBeDefined();
       expect(shadow, sel).not.toMatch(/rgb\(255 255 255/);
     }
-    expect(decls('html[data-reading-mode="parchment"] .set-plate > *').filter).toBe("none");
     expect(decls('html[data-reading-mode="parchment"] .set-panel').background).toMatch(/#f9f3e5/);
     expect(decls('html[data-reading-mode="black"] .set-panel')["box-shadow"]).toBe("inset 0 0 0 1px rgb(255 255 255 / 0.1)");
   });

@@ -206,21 +206,12 @@
   doesn't shadow Tailwind's default rounded-xl, still used at 12px) */
  --radius-pill: 999px;
 
- /* Paper-surface elevation: ink-tinted, subtle. */
- --shadow-sm: 0 1px 2px rgba(73, 66, 78, 0.06);
- --shadow-md: 0 8px 24px rgba(73, 66, 78, 0.08);
- --shadow-lg: 0 16px 48px rgba(73, 66, 78, 0.12);
-
- /* Dark-surface elevation: black drop shadows for floating chrome on
-  night backgrounds. One token per tier so a single tweak propagates,
-  the way the chart tokens above do. */
- --shadow-raise: 0 8px 24px rgba(0, 0, 0, 0.45);   /* pills, FABs */
- --shadow-pop: 0 8px 32px rgba(0, 0, 0, 0.5);      /* popovers, menus */
- --shadow-overlay: 0 24px 48px rgba(0, 0, 0, 0.6); /* large dropdowns */
- /* A hero card resting on the page, not floating over it: tighter and more
-    grounded than --shadow-overlay. Was a literal on the calendar's feast
-    panel, the only box-shadow on that screen. */
- --shadow-panel: 0 18px 40px -14px rgba(0, 0, 0, 0.5);
+ /* The one shadow (docs/plans/update-notes/system/system.md, part 5): only what
+    floats over a page has one, and it is the same for every one of them, in
+    every look: a sheet, a menu, a note that comes and goes, a pill over the
+    words. What lies on the page lies flat: no shadow, no glow, no light
+    inside it. */
+ --shadow-float: 0 8px 32px rgb(0 0 0 / 0.3);
 
  /* ── Motion ────────────────────────────────────────────────────────────
   Every animation in the app used to hand-type its curve and its duration,
@@ -667,29 +658,6 @@ html.is-native .mini-player-seat {
 :where([data-motion="reduce"]) .photo-comes {
  animation: none;
 }
-
-/* The cover's ring, lit while it plays: white with a soft white glow (the
-   owner, 2026-10-28: the accent is a glowing white). On Parchment, where
-   white cannot glow, it is the plain ink. On the svg, not on the arc: a
-   filter on an svg's own shape is not drawn by every WebView. */
-.mini-player-ring-lit {
- filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.95)) drop-shadow(0 0 7px rgb(255 255 255 / 0.45));
-}
-html[data-reading-mode="parchment"] .mini-player-ring-lit {
- filter: none;
-}
-
-/* The cross on the plate in a picture's place (components/ui/CrossPlate.tsx,
-   a chant with no cover, a track with no picture): white with a soft white
-   glow, as the ring's lit arc; on Parchment the plain ink. On the svg, for
-   the same reason as the ring. Still, so nothing for reduced motion. */
-.cross-plate-mark {
- filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.85)) drop-shadow(0 0 10px rgb(255 255 255 / 0.35));
-}
-html[data-reading-mode="parchment"] .cross-plate-mark {
- filter: none;
-}
-
 html.is-native .safe-pt {
  padding-top: var(--inset-top);
 }
@@ -1998,19 +1966,6 @@ html.foot-handover::view-transition-old(foot-player) {
  }
 }
 
-/* What is lit on the page glows white, softly (the owner, 2026-10-28: "just
-   use a glowly white"): Listen on the pill, a switch in the reader's sheets
-   that is on, and the chapter being read in the strip of chapters. */
-.reader-lit {
- box-shadow: 0 0 14px -2px rgb(255 255 255 / 0.42);
-}
-/* On Parchment what is lit is ink, and nothing glows, as everywhere on Light
-   (the owner's pick A of r3-20, drawn in Light: the chapter being read in the
-   books sheet). A white glow there is only a pale ring round the ink. */
-html[data-reading-mode="parchment"] .reader-lit {
- box-shadow: none;
-}
-
 /* The chapter opens like a book (ChapterScreen, ChapterReader): the book's
    name rises into place, its chapter comes in under it, the short rule draws
    out from its middle, and the first lines arrive one after another. Not as a
@@ -2244,8 +2199,7 @@ html[data-reading-mode="parchment"] .saint-web-light {
  transition: none;
 }
 /* The saint chosen in the new web (the one the reader came from) takes his
-   lit ring once the glide is done, on the ring's own fade; meanwhile the old
-   web's rings go with the two who change places (WebConstellation). */
+   ring once the glide is done (WebConstellation). */
 .saint-web-canvas[data-gliding] .saint-web-node .saint-web-ring-on {
  box-shadow: none;
 }
@@ -2267,8 +2221,7 @@ html.is-native .saint-web-sheet {
  border-radius: 22px;
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 4%, var(--color-night-soft)), color-mix(in srgb, #000 10%, var(--color-night-soft)));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.075), inset 0 1px 0 rgb(var(--panel-sheen) / 0.09), 0 16px 36px rgb(0 0 0 / 0.62), 0 2px 6px rgb(0 0 0 / 0.4);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7.5%, transparent), inset 0 1px 0 rgb(var(--panel-sheen) / 0.09), 0 16px 36px rgb(0 0 0 / 0.62), 0 2px 6px rgb(0 0 0 / 0.4);
+ box-shadow: var(--shadow-float);
  translate: 0 var(--saint-web-pull, 0px);
  transition:
   translate var(--duration-base) var(--ease-house),
@@ -2375,19 +2328,12 @@ html[data-reading-mode="parchment"] .saint-web-card-light {
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7%, transparent);
 }
 .saint-web-card-face {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 6px 14px rgb(0 0 0 / 0.5);
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 16%, transparent), 0 6px 14px rgb(0 0 0 / 0.5);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 16%, transparent);
 }
 .saint-web-handle-face {
  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 22%, transparent);
-}
-/* The way on that matters most, lit: white with a soft white glow. */
-.saint-web-way-lit {
- box-shadow: 0 0 18px rgb(255 255 255 / 0.18);
-}
-html[data-reading-mode="parchment"] .saint-web-way-lit {
- box-shadow: none;
 }
 /* Tucked: the handle stands on the foot's edge, its lip under it. */
 .saint-web-handle {
@@ -2397,7 +2343,6 @@ html[data-reading-mode="parchment"] .saint-web-way-lit {
  border: 1px solid rgb(255 255 255 / 0.13);
  border: 1px solid color-mix(in srgb, var(--color-paper) 13%, transparent);
  border-bottom: 0;
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.12), 0 -6px 16px rgb(0 0 0 / 0.42);
  translate: -50% 12px;
  opacity: 0;
  pointer-events: none;
@@ -2423,8 +2368,7 @@ html.is-native .saint-web-handle {
  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 50px);
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 6%, var(--color-night-soft)), color-mix(in srgb, var(--color-paper) 1%, var(--color-night-soft)));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 20px rgb(0 0 0 / 0.55);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent), 0 8px 20px rgb(0 0 0 / 0.55);
+ box-shadow: var(--shadow-float);
  -webkit-tap-highlight-color: transparent;
  translate: 0 -50px;
  opacity: 0;
@@ -2463,8 +2407,8 @@ html.is-native .saint-web-putback {
 .saint-web-key {
  background: linear-gradient(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.32)) var(--color-night);
  background: linear-gradient(180deg, rgb(0 0 0 / 0.42), color-mix(in srgb, var(--color-paper) 2.5%, transparent)), var(--color-night);
- box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(255 255 255 / 0.055), 0 1px 0 rgb(var(--panel-sheen) / 0.05);
- box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.65), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5.5%, transparent), 0 1px 0 rgb(var(--panel-sheen) / 0.05);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.055);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5.5%, transparent);
 }
 .saint-web-key-part {
  color: rgb(255 255 255 / 0.52);
@@ -2505,32 +2449,20 @@ html.is-native .saint-web-putback {
  color: var(--color-paper);
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 8%, var(--color-night-soft)), color-mix(in srgb, var(--color-paper) 2%, var(--color-night-soft)));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(var(--panel-sheen) / 0.14), 0 6px 14px rgb(0 0 0 / 0.5), 0 0 18px rgb(255 255 255 / 0.07);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent), inset 0 1px 0 rgb(var(--panel-sheen) / 0.14), 0 6px 14px rgb(0 0 0 / 0.5), 0 0 18px rgb(255 255 255 / 0.07);
-}
-.saint-web-key-part[aria-pressed="true"] .saint-web-key-word {
- text-shadow: 0 0 10px rgb(255 255 255 / 0.45);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
 }
 .saint-web-key-part[aria-pressed="true"] .saint-web-key-count {
  color: rgb(255 255 255 / 0.6);
  color: color-mix(in srgb, var(--color-paper) 60%, transparent);
 }
-.saint-web-key-part[aria-pressed="true"] svg {
- filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.8));
-}
 html[data-reading-mode="parchment"] .saint-web-key {
  background: color-mix(in srgb, var(--color-paper) 7%, var(--color-night));
- box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.14), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
 html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] {
  background: var(--color-night);
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent), 0 3px 8px rgb(0 0 0 / 0.12);
-}
-html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] .saint-web-key-word {
- text-shadow: none;
-}
-html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] svg {
- filter: none;
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
 }
 /* Light's ink at the dark palettes' shares read 1.97 to 3.91:1 on the key's
    carved ground (checkMock, 2026-11-10). On Light the kinds and their counts
@@ -2559,7 +2491,7 @@ html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] .sa
  transition: box-shadow var(--duration-fast) var(--ease-house);
 }
 .saint-web-ring-on {
- box-shadow: 0 0 0 3px var(--color-night), 0 0 0 4.5px var(--color-paper), 0 0 16px 4px rgb(255 255 255 / 0.4);
+ box-shadow: 0 0 0 3px var(--color-night), 0 0 0 4.5px var(--color-paper);
 }
 [data-saint-web-canvas] .saint-web-node[data-held] {
  z-index: 5;
@@ -2803,24 +2735,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
 :where([data-motion="reduce"]) .prayers-hero-rule.prayers-hero-in {
  animation: none;
 }
-
-/* Your rule today (components/prayers/RuleToday.tsx): a checked step and the
-   ring's lit arc are the page's accent, white with a soft white glow (the
-   owner, 2026-10-28: the accent is a glowing white, never yellow). On
-   Parchment, where white cannot glow, they are the plain ink. */
-.rule-check-lit {
- box-shadow: 0 0 12px -1px rgba(255, 255, 255, 0.35);
-}
-.rule-ring-lit {
- filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
-}
-html[data-reading-mode="parchment"] .rule-check-lit {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .rule-ring-lit {
- filter: none;
-}
-
 /* ── Your rule: the icon above, the steps below (1.8) ──
    The owner's pick A of round r3-27 (note 73 of build 86, "A with a rule";
    Homebase/boards/purify-master/variants/r3-27-your-rule.png): the page of
@@ -2943,14 +2857,6 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
 .rule-head-line {
  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
 }
-/* Pray my rule, in the icon's light. */
-.rule-pray {
- box-shadow:
-  0 0 26px rgb(255 255 255 / 0.26),
-  0 6px 14px -4px rgb(0 0 0 / 0.75),
-  inset 0 -1px 0 rgb(0 0 0 / 0.12);
-}
-
 /* Morning and Evening: a carved track, the part shown raised out of it and
    lit (.set-track's, for a tablist). */
 .rule-track {
@@ -2960,10 +2866,7 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
  padding: 4px;
  border-radius: 15px;
  background: var(--color-night-deep);
- box-shadow:
-  inset 0 2px 5px rgb(0 0 0 / 0.75),
-  inset 0 0 0 1px rgb(0 0 0 / 0.5),
-  0 1px 0 color-mix(in srgb, var(--color-paper) 7%, transparent);
+ box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5);
 }
 .rule-track > button {
  position: relative;
@@ -2990,10 +2893,6 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
  border-radius: inherit;
  background: var(--color-paper);
  background: linear-gradient(180deg, var(--color-paper) 0%, color-mix(in srgb, var(--color-paper) 92%, var(--color-night)) 100%);
- box-shadow:
-  0 0 20px rgb(255 255 255 / 0.3),
-  0 3px 6px rgb(0 0 0 / 0.65),
-  inset 0 -1px 0 rgb(0 0 0 / 0.12);
  opacity: 0;
  scale: 0.94;
  transition: opacity 240ms var(--ease-house), scale 320ms var(--ease-house);
@@ -3059,14 +2958,11 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
  color: color-mix(in srgb, var(--color-paper) 80%, transparent);
  background: var(--color-night-soft);
  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-night-soft) 88%, var(--color-paper)), var(--color-night) 75%);
- box-shadow:
-  inset 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 24%, transparent),
-  0 2px 6px rgb(0 0 0 / 0.6);
+ box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 24%, transparent);
 }
 .rule-node[data-lit] {
  color: var(--color-night);
  background: var(--color-paper);
- box-shadow: 0 0 14px rgb(255 255 255 / 0.55);
 }
 /* Add prayers: a quiet ring, never a dashed one (a dashed placeholder is the
    kind the owner ruled out, build 93 notes 4 and 16). */
@@ -3091,9 +2987,7 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
  overflow: hidden;
  border-radius: 8px;
  background: var(--color-night-soft);
- box-shadow:
-  0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent),
-  0 4px 10px rgb(0 0 0 / 0.6);
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
 }
 .rule-way-plate {
  width: 34px;
@@ -3141,9 +3035,7 @@ html[data-reading-mode="parchment"] .rule-ring-lit {
  color: color-mix(in srgb, var(--color-paper) 82%, transparent);
  background: var(--color-night-soft);
  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--color-night-soft) 86%, var(--color-paper)), var(--color-night) 72%);
- box-shadow:
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 16%, transparent),
-  0 6px 14px -4px rgb(0 0 0 / 0.8);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 16%, transparent);
 }
 /* Add a name: the quiet ring of Add prayers, never dashed (build 93 notes 4
    and 16; checkMock's "dashed"). */
@@ -3208,9 +3100,6 @@ html[data-reading-mode="candlelight"] :is(.rule-med-sub, .rule-meds-none) {
 .rule-tick[data-on] {
  color: var(--color-night);
  background: var(--color-paper);
- box-shadow:
-  0 0 12px rgb(255 255 255 / 0.65),
-  0 2px 4px rgb(0 0 0 / 0.5);
 }
 
 /* Parchment: paper lit from above, its shadows warm, and nothing glows. */
@@ -3225,24 +3114,16 @@ html[data-reading-mode="parchment"] .rule-head-line {
 html[data-reading-mode="parchment"] .rule-head-words > .rule-head-line {
  color: color-mix(in srgb, var(--color-paper) 80%, transparent);
 }
-html[data-reading-mode="parchment"] .rule-pray,
-html[data-reading-mode="parchment"] .rule-node[data-lit],
-html[data-reading-mode="parchment"] .rule-tick[data-on] {
- box-shadow: none;
-}
 html[data-reading-mode="parchment"] .rule-track {
- box-shadow: inset 0 2px 4px rgb(70 52 20 / 0.22), inset 0 0 0 1px rgb(43 35 23 / 0.08);
-}
-html[data-reading-mode="parchment"] .rule-track > button::before {
- box-shadow: 0 2px 5px rgb(70 52 20 / 0.3);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
 }
 html[data-reading-mode="parchment"] .rule-node:not([data-lit]):not([data-quiet]),
 html[data-reading-mode="parchment"] .rule-med-disc:not([data-add]) {
  background: linear-gradient(180deg, #fdf9f0, #ece2cb);
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.14), 0 2px 5px rgb(70 52 20 / 0.22);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.14);
 }
 html[data-reading-mode="parchment"] .rule-way-pic {
- box-shadow: 0 0 0 1px rgb(43 35 23 / 0.14), 0 3px 8px rgb(70 52 20 / 0.3);
+ box-shadow: 0 0 0 1px rgb(43 35 23 / 0.14);
 }
 
 /* True black: no shadow shows on black, so the nodes and discs keep a hairline. */
@@ -3350,12 +3231,12 @@ html[data-reading-mode="candlelight"] :not([data-lit]) > .tile-line {
    ink and a soft white glow; on Parchment the ring alone, and the paper's
    own warm shadow. */
 .tile-lit {
- box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7), 0 0 26px rgb(255 255 255 / 0.2), 0 12px 28px -14px rgb(0 0 0 / 0.55);
- box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent), 0 0 26px rgb(255 255 255 / 0.2), 0 12px 28px -14px rgb(0 0 0 / 0.55);
+ box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7);
+ box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 html[data-reading-mode="parchment"] .tile-lit {
- box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.7), 0 12px 28px -18px rgb(70 52 20 / 0.45);
- box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent), 0 12px 28px -18px rgb(70 52 20 / 0.45);
+ box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.7);
+ box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 /* The lit point before "Now": a white light, the ink on Parchment. */
 .tile-dot {
@@ -3366,12 +3247,7 @@ html[data-reading-mode="parchment"] .tile-lit {
  vertical-align: 1px;
  border-radius: 9999px;
  background: var(--color-paper);
- box-shadow: 0 0 9px rgb(255 255 255 / 0.95), 0 0 2px rgb(255 255 255);
 }
-html[data-reading-mode="parchment"] .tile-dot {
- box-shadow: none;
-}
-
 /* The prayer book: one card, its chapters parted by a hairline. Scroll
    anchoring stays out of it, so the page that opens or shuts never moves the
    chapter that was tapped on one engine and not on the other: the component
@@ -3393,33 +3269,27 @@ html[data-reading-mode="parchment"] .tile-dot {
    a warm shade a step into the paper, as the app's other wells are. */
 .book-leaf {
  background: linear-gradient(180deg, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.16));
- box-shadow: inset 0 9px 14px -10px rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.05);
- box-shadow: inset 0 9px 14px -10px rgb(0 0 0 / 0.85), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
 }
 html[data-reading-mode="parchment"] .book-leaf {
  background: rgb(43 35 23 / 0.05);
- box-shadow: inset 0 7px 12px -10px rgb(70 52 20 / 0.35), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
 /* The row that is now, the Hours in the daily rule: lit white, its plate
    ringed; ink grey on Parchment, nothing glowing. */
 .book-lit {
  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.045));
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 10%, transparent), color-mix(in srgb, var(--color-paper) 4.5%, transparent));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 24px rgb(255 255 255 / 0.1);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent), 0 0 24px rgb(255 255 255 / 0.1);
-}
-.book-lit .book-lit-name {
- text-shadow: 0 0 12px rgb(255 255 255 / 0.35);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
 }
 .book-lit .book-plate {
- box-shadow: 0 0 0 1.5px var(--color-night), 0 0 0 2.5px rgb(255 255 255 / 0.9), 0 0 14px rgb(255 255 255 / 0.35);
- box-shadow: 0 0 0 1.5px var(--color-night), 0 0 0 2.5px color-mix(in srgb, var(--color-paper) 90%, transparent), 0 0 14px rgb(255 255 255 / 0.35);
+ box-shadow: 0 0 0 1.5px var(--color-night), 0 0 0 2.5px rgb(255 255 255 / 0.9);
+ box-shadow: 0 0 0 1.5px var(--color-night), 0 0 0 2.5px color-mix(in srgb, var(--color-paper) 90%, transparent);
 }
 html[data-reading-mode="parchment"] .book-lit {
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
-}
-html[data-reading-mode="parchment"] .book-lit .book-lit-name {
- text-shadow: none;
 }
 html[data-reading-mode="parchment"] .book-lit .book-plate {
  box-shadow: 0 0 0 1.5px var(--color-night), 0 0 0 2.5px color-mix(in srgb, var(--color-paper) 90%, transparent);
@@ -4083,39 +3953,24 @@ html[data-reading-mode="parchment"] .mist-hero-day {
 .shop-raise {
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 4.5%, var(--color-night-soft)), color-mix(in srgb, #000 8%, var(--color-night-soft)));
- box-shadow:
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7.5%, transparent),
-  inset 0 1px 0 rgb(var(--panel-sheen) / 0.09),
-  0 16px 34px -6px rgb(0 0 0 / 0.55),
-  0 2px 6px rgb(0 0 0 / 0.35);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7.5%, transparent);
 }
 /* Carved into the page: the estimate under a lit step, a field. */
 .shop-well {
  background: var(--color-night-deep);
  background: linear-gradient(180deg, rgb(0 0 0 / 0.42), color-mix(in srgb, var(--color-paper) 2.5%, transparent)), var(--color-night);
- box-shadow:
-  inset 0 2px 5px rgb(0 0 0 / 0.65),
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5.5%, transparent),
-  0 1px 0 rgb(var(--panel-sheen) / 0.05);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5.5%, transparent);
 }
 /* A small button raised out of the panel: Remove, a row's door. */
 .shop-knob {
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 9%, var(--color-night-soft)), color-mix(in srgb, var(--color-paper) 2%, var(--color-night-soft)));
- box-shadow:
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 14%, transparent),
-  inset 0 1px 0 rgb(var(--panel-sheen) / 0.14),
-  0 6px 14px rgb(0 0 0 / 0.5);
-}
-/* What is lit: the word of the step it is on, the date of an unread thread. */
-.shop-lit {
- text-shadow: 0 0 14px color-mix(in srgb, var(--color-paper) 42%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 14%, transparent);
 }
 /* The one white button on a page (Track your package, Send request). */
 .shop-btn-lit {
  background-color: var(--color-paper);
  color: var(--color-night);
- box-shadow: 0 0 22px color-mix(in srgb, var(--color-paper) 22%, transparent);
 }
 .shop-mark {
  position: relative;
@@ -4137,9 +3992,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
  box-shadow: none;
 }
 .shop-mark[data-state="now"] {
- box-shadow:
-  0 0 0 4px color-mix(in srgb, var(--color-paper) 15%, transparent),
-  0 0 14px color-mix(in srgb, var(--color-paper) 85%, transparent);
+ box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-paper) 15%, transparent);
 }
 .shop-mark[data-state="dashed"] {
  background-color: transparent;
@@ -4191,9 +4044,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
  height: 7px;
  border-radius: 50%;
  background: var(--color-paper);
- box-shadow:
-  0 0 0 4px color-mix(in srgb, var(--color-paper) 15%, transparent),
-  0 0 14px color-mix(in srgb, var(--color-paper) 85%, transparent);
+ box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-paper) 15%, transparent);
 }
 /* The heart given to a message: the app's own drawing, white, with a short
    glow (no emoji, no red). */
@@ -4201,7 +4052,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
  color: var(--color-paper);
  background-color: var(--color-night);
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 18%, transparent);
- filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-paper) 45%, transparent));
 }
 /* A thread's bubbles: the reader's own quiet on the page, theirs raised. */
 .shop-bubble-me {
@@ -4314,31 +4164,19 @@ html.is-native .shop-thread-end {
 /* Parchment: paper lit from above, its shadows warm, and nothing glows. */
 html[data-reading-mode="parchment"] .shop-raise {
  background: linear-gradient(180deg, color-mix(in srgb, #fff 30%, var(--color-night-soft)), var(--color-night-soft));
- box-shadow:
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 11%, transparent),
-  0 12px 26px -16px rgb(70 50 20 / 0.5),
-  0 1px 3px rgb(70 50 20 / 0.12);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 11%, transparent);
 }
 html[data-reading-mode="parchment"] .shop-well {
  background: linear-gradient(180deg, rgb(80 60 30 / 0.1), transparent), var(--color-night-deep);
- box-shadow: inset 0 2px 4px rgb(70 50 20 / 0.18), inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 10%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 10%, transparent);
 }
 html[data-reading-mode="parchment"] .shop-knob {
  background: linear-gradient(180deg, #fffaf0, #f6eedb);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 22%, transparent), 0 4px 10px -4px rgb(70 50 20 / 0.4);
-}
-html[data-reading-mode="parchment"] .shop-lit {
- text-shadow: none;
-}
-html[data-reading-mode="parchment"] .shop-btn-lit {
- box-shadow: none;
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 22%, transparent);
 }
 html[data-reading-mode="parchment"] .shop-mark[data-state="now"],
 html[data-reading-mode="parchment"] .shop-dot {
  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-paper) 16%, transparent);
-}
-html[data-reading-mode="parchment"] .shop-heart {
- filter: none;
 }
 /* True black: the card's grey, lit from above by its hairline alone. */
 html[data-reading-mode="black"] .shop-raise {
@@ -4408,7 +4246,7 @@ html[data-reading-mode="black"] .shop-raise {
  padding-top: calc(var(--hero-top) + 5.6rem);
 }
 .you-hero-ring {
- box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 0 18px rgb(255 255 255 / 0.35), 0 10px 22px -8px rgb(0 0 0 / 0.9);
+ box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
 }
 .you-hero-empty {
  background-color: rgb(255 255 255 / 0.04);
@@ -4422,16 +4260,9 @@ html[data-reading-mode="black"] .shop-raise {
  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 16%, transparent);
 }
-.you-mark-lit {
- filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.45));
-}
 html[data-reading-mode="parchment"] .you-hero-ring {
- box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.75), 0 10px 22px -10px rgb(70 52 20 / 0.5);
+ box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.75);
 }
-html[data-reading-mode="parchment"] .you-mark-lit {
- filter: none;
-}
-
 /* The life kept at the Ladder's foot (components/you/LifeKept.tsx): the
    prayer rope and the week's line stand on the page itself, as Today's rope
    does, with no card (round 3 of the fifteen screens). Until then the rope
@@ -4492,12 +4323,6 @@ html[data-reading-mode="parchment"] .you-verse-foot {
  background-color: rgb(43 35 23 / 0.05);
 }
 
-/* What you have kept, as covers (KeptShelf): each picture darkens toward its
-   foot for its name, inside a hairline of light. A set piece, dark on every
-   palette (dark-island), so its words are white on the picture there too. */
-.you-tile {
- box-shadow: 0 16px 26px -14px rgb(0 0 0 / 0.95);
-}
 .you-tile::after {
  content: "";
  position: absolute;
@@ -4509,10 +4334,6 @@ html[data-reading-mode="parchment"] .you-verse-foot {
 .you-tile-shade {
  background: linear-gradient(180deg, rgb(10 10 12 / 0) 18%, rgb(10 10 12 / 0.62) 52%, rgb(10 10 12 / 0.96) 86%);
 }
-html[data-reading-mode="parchment"] .you-tile {
- box-shadow: 0 12px 24px -14px rgb(70 52 20 / 0.55);
-}
-
 /* The Ladder and the reader arrive as Prayers' picture and verse do: the
    picture slowly, from a little larger, then the reader, then the rope.
    With motion off they are simply there. */
@@ -4714,10 +4535,10 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
    opens its Greek wears a faint dotted line. Parchment's are its ink. */
 .verse-ghost {
  background-color: rgb(255 255 255 / 0.085);
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 0 22px rgb(255 255 255 / 0.06);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 .verse-ghost-edge {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 22px rgb(255 255 255 / 0.06);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
 }
 .verse-ghost-words [data-word-opens] {
  text-decoration-line: underline;
@@ -6300,19 +6121,16 @@ html[data-reading-mode="parchment"] .premium-pill:hover {
   linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.45));
 }
 
-/* A card or tile: paper a shade lighter than the page, a warm shadow in
-   place of the black one. */
+/* A card or tile: paper a shade lighter than the page. */
 html[data-reading-mode="parchment"] .lm-card {
  background: radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
   linear-gradient(155deg, #f9f3e5 0%, #f4ecda 60%, #efe5d0 100%) !important;
- --tw-shadow: 0 12px 28px -18px rgb(70 52 20 / 0.45);
 }
 /* A featured band (the day's rule, the call to pray): a shade deeper than
    the page, so it still stands forward the way the lighter graphite does. */
 html[data-reading-mode="parchment"] .lm-feature {
  background: radial-gradient(115% 90% at 88% 12%, rgb(255 255 255 / 0.5) 0%, transparent 55%),
   linear-gradient(150deg, #eadfc6 0%, #e4d7ba 60%, #ddcfae 100%) !important;
- --tw-shadow: 0 14px 32px -18px rgb(70 52 20 / 0.5);
 }
 /* A full-height hero: the page itself with its candle glow in white. */
 html[data-reading-mode="parchment"] .lm-hero {
@@ -7432,11 +7250,7 @@ html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
    it floated over the button at the foot of the Plus sheet, the one place an
    admin most needs to see as a reader does. The sheet has its own close, so
    the way out of Testers mode is one tap further and never lost. */
-body[data-overlay-open="1"] .testers-mark { display: none; }
-.testers-dot { box-shadow: 0 0 8px rgb(255 255 255 / 0.8); }
-html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
-
-/* ── Settings: lit panels (1.8) ───────────────────────────────────────
+body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: lit panels (1.8) ───────────────────────────────────────
    The owner's pick A of round 3, "Lit panels" (Homebase/boards/
    purify-master/variants/r3-01-settings, locked 2026-10-30), from his note 9
    of build 80: the screen "feels vibe coded, like clicking buttons on a
@@ -7482,11 +7296,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
   var(--set-grain),
   radial-gradient(120% 70% at 88% 0%, rgb(var(--panel-sheen) / 0.065), transparent 50%),
   linear-gradient(172deg, color-mix(in srgb, var(--color-night-soft) 96%, var(--color-paper)) 0%, var(--color-night-soft) 48%, color-mix(in srgb, var(--color-night-soft) 70%, var(--color-night)) 100%);
- box-shadow:
-  inset 0 1px 0 color-mix(in srgb, var(--color-paper) 9%, transparent),
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent),
-  0 22px 40px -16px rgb(0 0 0 / 0.8),
-  0 2px 5px rgb(0 0 0 / 0.3);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
 }
 /* The rows, and the carved line between them: past the plates, a hairline of
    light over a line of shade. */
@@ -7500,7 +7310,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  inset-inline: 57px 0;
  height: 1px;
  background: color-mix(in srgb, var(--color-paper) 6.5%, transparent);
- box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
  pointer-events: none;
 }
 .set-panel > :first-child {
@@ -7580,13 +7389,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  color: var(--color-paper);
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-night-soft) 87%, var(--color-paper)), color-mix(in srgb, var(--color-night-soft) 95.5%, var(--color-paper)));
- box-shadow:
-  inset 0 1px 0 color-mix(in srgb, var(--color-paper) 20%, transparent),
-  inset 0 -1px 0 rgb(0 0 0 / 0.4),
-  0 3px 8px rgb(0 0 0 / 0.5);
-}
-.set-plate > * {
- filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.55));
 }
 .set-plate-text {
  display: inline-flex;
@@ -7625,10 +7427,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  color: var(--color-paper);
  background: var(--color-night-soft);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-night-soft) 87%, var(--color-paper)), color-mix(in srgb, var(--color-night-soft) 95.5%, var(--color-paper)));
- box-shadow:
-  inset 0 1px 0 color-mix(in srgb, var(--color-paper) 20%, transparent),
-  inset 0 -1px 0 rgb(0 0 0 / 0.4),
-  0 3px 8px rgb(0 0 0 / 0.5);
 }
 
 /* A carved track of choices. The chosen one is raised out of it: its lit
@@ -7641,10 +7439,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  padding: 4px;
  border-radius: 15px;
  background: var(--color-night-deep);
- box-shadow:
-  inset 0 2px 5px rgb(0 0 0 / 0.75),
-  inset 0 0 0 1px rgb(0 0 0 / 0.5),
-  0 1px 0 color-mix(in srgb, var(--color-paper) 7%, transparent);
+ box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5);
 }
 .set-track > :is(button, a) {
  position: relative;
@@ -7670,10 +7465,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  border-radius: inherit;
  background: var(--color-paper);
  background: linear-gradient(180deg, var(--color-paper) 0%, color-mix(in srgb, var(--color-paper) 92%, var(--color-night)) 100%);
- box-shadow:
-  0 0 20px rgb(255 255 255 / 0.3),
-  0 3px 6px rgb(0 0 0 / 0.65),
-  inset 0 -1px 0 rgb(0 0 0 / 0.12);
  opacity: 0;
  scale: 0.94;
 }
@@ -7715,9 +7506,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  height: 30px;
  border-radius: 15px;
  background-color: var(--color-night-deep);
- box-shadow:
-  inset 0 2px 4px rgb(0 0 0 / 0.8),
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 7%, transparent);
  -webkit-tap-highlight-color: transparent;
 }
 /* A switch that waits (a save on its way, or the answer it shows not in yet) is dimmed, as the
@@ -7734,18 +7523,15 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  border-radius: 50%;
  background: var(--color-paper);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 82%, var(--color-night)), color-mix(in srgb, var(--color-paper) 61%, var(--color-night)));
- box-shadow: 0 2px 5px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 .set-switch[aria-checked="true"] {
  background-color: var(--color-paper);
  background-color: color-mix(in srgb, var(--color-paper) 92%, var(--color-night));
- box-shadow: 0 0 16px rgb(255 255 255 / 0.32), inset 0 1px 2px rgb(0 0 0 / 0.18);
 }
 .set-switch[aria-checked="true"] .set-switch-knob {
  translate: 20px 0;
  background: var(--color-night);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-night-soft) 85%, var(--color-paper)), var(--color-night));
- box-shadow: 0 2px 4px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 [dir="rtl"] .set-switch[aria-checked="true"] .set-switch-knob {
  translate: -20px 0;
@@ -7762,7 +7548,6 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  border-radius: 50%;
  background: var(--color-paper);
  color: var(--color-night);
- box-shadow: 0 0 12px rgb(255 255 255 / 0.65), 0 2px 4px rgb(0 0 0 / 0.5);
 }
 
 /* The reading modes in Settings, one row (build 95 note 18, the owner: "a
@@ -7852,16 +7637,11 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  height: 46px;
  border-radius: 8px;
  background: var(--page);
- box-shadow:
-  0 0 0 1px color-mix(in srgb, var(--ring) 13%, transparent),
-  0 10px 16px -6px rgb(0 0 0 / 0.85);
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--ring) 13%, transparent);
 }
 .set-mode[aria-pressed="true"] .set-mode-swatch {
  translate: 0 -3px;
- box-shadow:
-  0 0 0 2px var(--ring),
-  0 0 22px rgb(255 255 255 / 0.45),
-  0 12px 18px -6px rgb(0 0 0 / 0.85);
+ box-shadow: 0 0 0 2px var(--ring);
 }
 .set-mode-name {
  max-width: 66px;
@@ -8095,7 +7875,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  height: 216px;
  margin: -108px auto 0;
  border-radius: 50%;
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 22%, transparent), 0 0 28px color-mix(in srgb, var(--color-gold-pale) 12%, transparent);
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 22%, transparent);
  animation: earned-mandorla 1100ms var(--ease-house) 200ms both;
 }
 .earned-ember {
@@ -8240,9 +8020,7 @@ html[data-reading-mode="parchment"] .earned-ember {
  border-radius: 14px;
  background: var(--color-night);
  color: color-mix(in srgb, var(--color-paper) 92%, transparent);
- box-shadow:
-  inset 0 2px 6px rgb(0 0 0 / 0.65),
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5%, transparent);
 }
 .set-well::after {
  content: "";
@@ -8324,9 +8102,6 @@ html[data-reading-mode="parchment"] .earned-ember {
  height: 4px;
  border-radius: 2px;
  background: var(--color-night-deep);
- box-shadow:
-  inset 0 1px 2px rgb(0 0 0 / 0.9),
-  0 1px 0 color-mix(in srgb, var(--color-paper) 7%, transparent);
 }
 .set-slider-fill {
  position: absolute;
@@ -8335,7 +8110,6 @@ html[data-reading-mode="parchment"] .earned-ember {
  width: calc(var(--at) * 100%);
  border-radius: 2px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.65);
 }
 .set-slider-stop {
  position: absolute;
@@ -8363,7 +8137,6 @@ html[data-reading-mode="parchment"] .earned-ember {
  border-radius: 50%;
  background: var(--color-paper);
  background: linear-gradient(180deg, var(--color-paper), color-mix(in srgb, var(--color-paper) 89%, var(--color-night)));
- box-shadow: 0 0 16px rgb(255 255 255 / 0.6), 0 3px 6px rgb(0 0 0 / 0.65);
 }
 .set-slider-names {
  position: relative;
@@ -8466,13 +8239,9 @@ html[data-reading-mode="parchment"] .set-focus-wash {
  padding: 7px 12px;
  border-radius: 13px;
  background: rgb(0 0 0 / 0.24);
- box-shadow:
-  inset 0 1px 3px rgb(0 0 0 / 0.55),
-  0 1px 0 color-mix(in srgb, var(--color-paper) 5%, transparent);
 }
 .set-day-sun {
  flex: none;
- filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.7)) drop-shadow(0 0 12px rgb(255 255 255 / 0.28));
 }
 .set-day-eyebrow {
  display: block;
@@ -8536,29 +8305,16 @@ html[data-reading-mode="parchment"] .set-panel {
  background:
   radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
   linear-gradient(155deg, #f9f3e5 0%, #f4ecda 60%, #efe5d0 100%);
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.7),
-  inset 0 0 0 1px rgb(43 35 23 / 0.08),
-  0 12px 28px -18px rgb(70 52 20 / 0.45);
-}
-html[data-reading-mode="parchment"] .set-panel > * + *::before {
- box-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
 }
 html[data-reading-mode="parchment"] .set-plate,
 html[data-reading-mode="parchment"] .set-btn {
  background: linear-gradient(180deg, #fdf9f0, #ece2cb);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 2px 5px rgb(70 52 20 / 0.22);
-}
-html[data-reading-mode="parchment"] .set-plate > *,
-html[data-reading-mode="parchment"] .set-day-sun {
- filter: none;
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1);
 }
 html[data-reading-mode="parchment"] .set-track,
 html[data-reading-mode="parchment"] .set-switch {
- box-shadow: inset 0 2px 4px rgb(70 52 20 / 0.22), inset 0 0 0 1px rgb(43 35 23 / 0.08);
-}
-html[data-reading-mode="parchment"] .set-track > :is(button, a)::before {
- box-shadow: 0 2px 5px rgb(70 52 20 / 0.3);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
 }
 /* Your rule's part switch (.rule-track) reads its unlit parts at 4.5:1 on
    Parchment too, whose track is a light ground: 70% of the ink (55% read
@@ -8567,22 +8323,11 @@ html[data-reading-mode="parchment"] .set-track > :is(button, a)::before {
 html[data-reading-mode="parchment"] .rule-track > button[aria-selected="false"] {
  color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
-html[data-reading-mode="parchment"] .set-switch[aria-checked="true"] {
- box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
-}
 html[data-reading-mode="parchment"] .set-switch-knob {
  background: linear-gradient(180deg, #fdf9f0, #e2d6bb);
- box-shadow: 0 2px 4px rgb(70 52 20 / 0.35);
 }
 html[data-reading-mode="parchment"] .set-switch[aria-checked="true"] .set-switch-knob {
  background: linear-gradient(180deg, #fdf9f0, #efe5d0);
-}
-html[data-reading-mode="parchment"] .set-check,
-html[data-reading-mode="parchment"] .set-slider-thumb {
- box-shadow: 0 2px 4px rgb(70 52 20 / 0.3);
-}
-html[data-reading-mode="parchment"] .set-slider-fill {
- box-shadow: none;
 }
 /* On paper a swatch has its edge and no light: the one that is on has its ring. */
 html[data-reading-mode="parchment"] .set-mode-swatch {
@@ -8593,11 +8338,10 @@ html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-swa
 }
 html[data-reading-mode="parchment"] .set-well,
 html[data-reading-mode="parchment"] .set-slider-track {
- box-shadow: inset 0 2px 5px rgb(70 52 20 / 0.2), inset 0 0 0 1px rgb(43 35 23 / 0.08);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
 }
 html[data-reading-mode="parchment"] .set-day {
  background: rgb(43 35 23 / 0.05);
- box-shadow: inset 0 1px 3px rgb(70 52 20 / 0.18), 0 1px 0 rgb(255 255 255 / 0.6);
 }
 
 /* True black: the card's grey inside a hairline, the grain still on it. */
@@ -8694,24 +8438,20 @@ html[data-reading-mode="parchment"] .paywall-title:not(.dark-island *) {
    the window is a page a shade deeper, with no glow and no shade; with motion
    turned down nothing moves, and the minute's line stands still. */
 .plus-try-window {
- box-shadow:
-  inset 0 0 0 1px rgb(255 255 255 / 0.11),
-  inset 0 1px 0 rgb(255 255 255 / 0.1),
-  0 22px 40px -22px rgb(0 0 0 / 0.95),
-  0 0 0 5px rgb(255 255 255 / 0.025);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11), 0 0 0 5px rgb(255 255 255 / 0.025);
 }
 .plus-try-glow {
  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0));
 }
 .plus-try-track {
  background: rgb(0 0 0 / 0.35);
- box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .plus-try-tile-lit {
- box-shadow: 0 0 22px -4px rgb(255 255 255 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.9);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9);
 }
 html[data-reading-mode="parchment"] .plus-try-window:not(.dark-island *) {
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.14), 0 14px 30px -24px rgb(43 35 23 / 0.6);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.14);
 }
 html[data-reading-mode="parchment"] .plus-try-glow:not(.dark-island *) {
  background: none;
@@ -8719,7 +8459,7 @@ html[data-reading-mode="parchment"] .plus-try-glow:not(.dark-island *) {
 }
 html[data-reading-mode="parchment"] .plus-try-track:not(.dark-island *) {
  background: rgb(43 35 23 / 0.06);
- box-shadow: inset 0 1px 3px rgb(43 35 23 / 0.18), inset 0 0 0 1px rgb(43 35 23 / 0.1);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1);
 }
 html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  box-shadow: none;
@@ -8730,7 +8470,6 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 }
 .plus-try-minute-fill {
  transform: scaleX(0);
- box-shadow: 0 0 8px rgb(255 255 255 / 0.8);
  animation: plus-try-minute 60s linear both;
 }
 .plus-try-minute-fill.is-ended {
@@ -9024,8 +8763,8 @@ html.is-native {
    The face's own press (.press-card) lets go as it lifts. While a door is
    held, the others step aside on the house curve; the door itself follows
    the finger with no curve at all, since it is the reader's hand. Only
-   transform and opacity move. On a light ground the shadow is the paper's own
-   (--shadow-lg), as a card on paper casts one.
+   transform and opacity move. Its shadow is the one of everything that floats
+   (--shadow-float).
 
    The system's own hold is off on a door: no callout, no selection, and no
    drag of the link or its picture out of the page (iOS starts its own on a
@@ -9052,13 +8791,10 @@ html.is-native {
  position: absolute;
  inset: 0;
  border-radius: inherit;
- box-shadow: var(--shadow-pop);
+ box-shadow: var(--shadow-float);
  opacity: 0;
  pointer-events: none;
  transition: opacity var(--duration-fast) var(--ease-house);
-}
-html[data-reading-mode="parchment"] [data-door-face]::after {
- box-shadow: var(--shadow-lg);
 }
 [data-door-list] > li[data-lifted] {
  position: relative;
@@ -9101,7 +8837,6 @@ html[data-reading-mode="parchment"] [data-door-face]::after {
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 5%, var(--color-night)) 0%, color-mix(in srgb, var(--color-paper) 2%, var(--color-night)) 100%);
  border: 1px solid rgb(255 255 255 / 0.085);
  border-color: color-mix(in srgb, var(--color-paper) 8.5%, transparent);
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.07), 0 24px 38px -22px rgb(0 0 0 / 0.95), 0 2px 6px rgb(0 0 0 / 0.35);
 }
 /* The subject's own icon behind a card's head (the path's cards on the hub,
    components/theology/TheologyHub.tsx), blurred and grey: its light, not a
@@ -9148,8 +8883,8 @@ html[data-reading-mode="parchment"] .faith-tray-glow {
  outline: none;
  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.05));
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 11%, transparent), color-mix(in srgb, var(--color-paper) 5%, transparent));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 26px rgb(255 255 255 / 0.12);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent), 0 0 26px rgb(255 255 255 / 0.12);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
 }
 html[data-reading-mode="parchment"] .theology-row:is(:active, :focus-visible) {
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
@@ -9159,10 +8894,6 @@ html[data-reading-mode="parchment"] .theology-row:is(:active, :focus-visible) {
  color: var(--color-night);
  background: var(--color-paper);
  border-color: var(--color-paper);
- box-shadow: 0 0 16px rgb(255 255 255 / 0.45);
-}
-html[data-reading-mode="parchment"] .theology-row:is(:active, :focus-visible) .theology-plate {
- box-shadow: none;
 }
 :where([data-motion="reduce"]) .theology-row {
  transition: none;
@@ -9182,7 +8913,6 @@ html[data-reading-mode="parchment"] .theology-row:is(:active, :focus-visible) .t
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 10%, transparent), color-mix(in srgb, var(--color-paper) 3.5%, transparent));
  border: 1px solid rgb(255 255 255 / 0.1);
  border-color: color-mix(in srgb, var(--color-paper) 10%, transparent);
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.1), 0 4px 10px -4px rgb(0 0 0 / 0.85);
 }
 
 /* Words set over a picture keep a soft shadow under them; on Parchment,
@@ -9238,7 +8968,6 @@ html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow
  background-color: var(--color-night-deep);
  border: 1px solid rgb(255 255 255 / 0.11);
  border-color: color-mix(in srgb, var(--color-paper) 11%, transparent);
- box-shadow: 0 26px 40px -22px rgb(0 0 0 / 0.95), 0 2px 8px rgb(0 0 0 / 0.4);
  transition: opacity var(--duration-base) var(--ease-house), scale var(--duration-base) var(--ease-house);
 }
 /* The cards not in view wait smaller and dim, as C draws them: his face and
@@ -9275,8 +9004,8 @@ html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow
  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 .theology-ring {
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 22px rgb(255 255 255 / 0.12);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent), 0 0 22px rgb(255 255 255 / 0.12);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
 }
 
 /* The four ways in as tiles (the library first, for a practicing reader). A
@@ -9286,14 +9015,9 @@ html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 5.5%, var(--color-night)), color-mix(in srgb, var(--color-paper) 2.5%, var(--color-night)));
  border: 1px solid rgb(255 255 255 / 0.085);
  border-color: color-mix(in srgb, var(--color-paper) 8.5%, transparent);
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.07), 0 18px 30px -20px rgb(0 0 0 / 0.95);
 }
 .theology-glyph {
  display: inline-flex;
- filter: drop-shadow(0 0 7px rgb(255 255 255 / 0.55));
-}
-html[data-reading-mode="parchment"] .theology-glyph {
- filter: none;
 }
 /* The search pill, over the tab bar, the mini player and Today's readings
    bar by their own heights, as the Bible's pill stands (MobileChapterPill). */
@@ -9306,16 +9030,12 @@ html[data-reading-mode="parchment"] .theology-glyph {
  }
 }
 .theology-search-button {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 26px rgb(255 255 255 / 0.14), 0 16px 32px -10px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(var(--panel-sheen) / 0.12);
-}
-html[data-reading-mode="parchment"] .theology-search-button {
- box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.35);
+ box-shadow: var(--shadow-float);
 }
 /* The search field, carved into its sheet. */
 .theology-field {
  background-color: rgb(0 0 0 / 0.36);
  background-color: color-mix(in srgb, var(--color-night-deep) 70%, transparent);
- box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.55), 0 1px 0 rgb(var(--panel-sheen) / 0.04);
 }
 .theology-field:focus-within {
  border-color: rgb(255 255 255 / 0.4);
@@ -9351,7 +9071,6 @@ html[data-reading-mode="parchment"] .theology-search-button {
  background-color: color-mix(in srgb, var(--color-night-deep) 70%, transparent);
  border: 1px solid rgb(255 255 255 / 0.12);
  border-color: color-mix(in srgb, var(--color-paper) 12%, transparent);
- box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.55), 0 1px 0 rgb(var(--panel-sheen) / 0.04);
  transition: border-color var(--duration-fast) var(--ease-house), box-shadow var(--duration-fast) var(--ease-house);
 }
 /* Active: the fine edge, and the well as it was. Nothing round the pill. */
@@ -9359,9 +9078,6 @@ html[data-reading-mode="parchment"] .theology-search-button {
 .search-door:focus-visible {
  border-color: rgb(255 255 255 / 0.32);
  border-color: color-mix(in srgb, var(--color-paper) 32%, transparent);
-}
-html[data-reading-mode="parchment"] .search-field {
- box-shadow: inset 0 2px 5px rgb(43 35 23 / 0.12);
 }
 /* The Bible's search on a computer takes the corners of the reader's tools
    above it (2.0, his yes of 2026-11-29: "Give it the same corners?" "yes";
@@ -9474,10 +9190,7 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background-color: color-mix(in srgb, var(--color-paper) 1.5%, var(--color-night));
  border-top: 1px solid rgb(255 255 255 / 0.08);
  border-top-color: color-mix(in srgb, var(--color-paper) 8%, transparent);
- box-shadow: 0 -14px 28px rgb(0 0 0 / 0.55);
-}
-html[data-reading-mode="parchment"] .search-dock {
- box-shadow: 0 -10px 24px rgb(43 35 23 / 0.12);
+ box-shadow: var(--shadow-float);
 }
 /* A raised round plate (the dock's way out) and a row's glyph on its small
    plate, as Theology draws them. */
@@ -9486,10 +9199,6 @@ html[data-reading-mode="parchment"] .search-dock {
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 10%, transparent), color-mix(in srgb, var(--color-paper) 3.5%, transparent));
  border: 1px solid rgb(255 255 255 / 0.1);
  border-color: color-mix(in srgb, var(--color-paper) 10%, transparent);
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.1), 0 4px 10px -4px rgb(0 0 0 / 0.85);
-}
-html[data-reading-mode="parchment"] .search-plate {
- box-shadow: none;
 }
 /* A row lights white as it is pressed, and for the keyboard. */
 .search-row {
@@ -9514,17 +9223,13 @@ html[data-reading-mode="parchment"] .search-plate {
 .search-hit {
  color: var(--color-paper);
  font-weight: 600;
- text-shadow: 0 0 12px rgb(255 255 255 / 0.35);
-}
-html[data-reading-mode="parchment"] .search-hit {
- text-shadow: none;
 }
 /* A door: the library's part in its own picture, lit white when chosen. */
 .search-door-pic {
  position: relative;
  overflow: hidden;
  background-color: var(--color-night-soft);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 10px 20px -10px rgb(0 0 0 / 0.9);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 .search-door-pic::after {
  content: "";
@@ -9539,14 +9244,8 @@ html[data-reading-mode="parchment"] .search-hit {
  background: radial-gradient(circle at 35% 28%, rgb(44 44 49), rgb(23 23 26) 72%);
  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--color-paper) 12%, var(--color-night)), var(--color-night-soft) 72%);
 }
-.search-door-mark svg {
- filter: drop-shadow(0 0 7px rgb(255 255 255 / 0.55));
-}
-html[data-reading-mode="parchment"] .search-door-mark svg {
- filter: none;
-}
 .search-door-tile[aria-pressed="true"] .search-door-pic {
- box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px var(--color-paper), 0 0 24px rgb(255 255 255 / 0.4);
+ box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px var(--color-paper);
 }
 html[data-reading-mode="parchment"] .search-door-tile[aria-pressed="true"] .search-door-pic {
  box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px var(--color-paper);
@@ -9572,7 +9271,6 @@ html[data-reading-mode="parchment"] .search-door-tile[aria-pressed="true"] .sear
    name from 0258a5320 to the gate's confirm run, 2026-11-12). */
 .search-tab[aria-selected="true"] {
  color: var(--color-paper);
- text-shadow: 0 0 12px rgb(255 255 255 / 0.35);
 }
 .search-tab[aria-selected="true"]::before {
  content: "";
@@ -9582,12 +9280,6 @@ html[data-reading-mode="parchment"] .search-door-tile[aria-pressed="true"] .sear
  height: 2px;
  border-radius: 2px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.85);
-}
-html[data-reading-mode="parchment"] .search-tab[aria-selected="true"],
-html[data-reading-mode="parchment"] .search-tab[aria-selected="true"]::before {
- text-shadow: none;
- box-shadow: none;
 }
 .search-tab:focus-visible {
  outline-offset: 0;
@@ -9635,33 +9327,14 @@ html[data-reading-mode="parchment"] .whole-icon-light {
  background-color: var(--color-night-deep);
  border: 1px solid rgb(255 255 255 / 0.2);
  border-color: color-mix(in srgb, var(--color-paper) 20%, transparent);
- box-shadow: inset 0 1px 0 rgb(var(--panel-sheen) / 0.05), 0 14px 22px -12px rgb(0 0 0 / 0.9), 0 1px 3px rgb(0 0 0 / 0.3);
  transition: border-color var(--duration-fast) var(--ease-house), box-shadow var(--duration-fast) var(--ease-house);
 }
 .path-plate[data-state="current"] {
  border-color: var(--color-paper);
- box-shadow: 0 0 0 1px var(--color-paper), 0 0 22px rgb(255 255 255 / 0.32), 0 14px 22px -12px rgb(0 0 0 / 0.9);
+ box-shadow: 0 0 0 1px var(--color-paper);
 }
 html[data-reading-mode="parchment"] .path-plate[data-state="current"] {
  box-shadow: 0 0 0 1px var(--color-paper);
-}
-/* On a light page the plates' shadow is made for the dark, black at nine
-   tenths, and it darkens the first line of the name under each plate (the
-   Themes chat's sweep: "III" at 4.32:1 on Light, 4.2:1 to 4.5:1 on three
-   light looks, by the pixels). Light and every light look throw it in their
-   own ink, soft, as their cards do. The plate in hand keeps its ring and no
-   shadow, above. */
-html[data-reading-mode="parchment"] .path-plate:not([data-state="current"]) {
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.5),
-  0 12px 20px -14px color-mix(in srgb, var(--color-paper) 55%, transparent),
-  0 1px 3px color-mix(in srgb, var(--color-paper) 18%, transparent);
-}
-.path-plate-check {
- box-shadow: 0 0 10px rgb(255 255 255 / 0.45);
-}
-html[data-reading-mode="parchment"] .path-plate-check {
- box-shadow: none;
 }
 :where([data-motion="reduce"]) .path-plate {
  transition: none;
@@ -9672,8 +9345,8 @@ html[data-reading-mode="parchment"] .path-plate-check {
 .path-lit {
  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.05));
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 11%, transparent), color-mix(in srgb, var(--color-paper) 5%, transparent));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 26px rgb(255 255 255 / 0.12);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent), 0 0 26px rgb(255 255 255 / 0.12);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
 }
 html[data-reading-mode="parchment"] .path-lit {
  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 30%, transparent);
@@ -9682,19 +9355,7 @@ html[data-reading-mode="parchment"] .path-lit {
  color: var(--color-night);
  background: var(--color-paper);
  border-color: var(--color-paper);
- box-shadow: 0 0 16px rgb(255 255 255 / 0.45);
 }
-html[data-reading-mode="parchment"] .path-lit .theology-plate {
- box-shadow: none;
-}
-/* The ring of the path round a step's medallion: the segment in hand glows. */
-.path-ring-lit {
- filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.55));
-}
-html[data-reading-mode="parchment"] .path-ring-lit {
- filter: none;
-}
-
 /* A node on the path's line (a step's reads, a study's parts): a ring of the
    ink; filled with a check once read; ringed white with a lit centre while
    it is the next. The line runs behind the nodes, on the page's ground. */
@@ -9718,7 +9379,7 @@ html[data-reading-mode="parchment"] .path-ring-lit {
  box-shadow: none;
 }
 .path-node[data-state="next"] {
- box-shadow: 0 0 0 2px var(--color-paper), 0 0 16px rgb(255 255 255 / 0.4);
+ box-shadow: 0 0 0 2px var(--color-paper);
 }
 .path-node[data-state="next"]::after {
  content: "";
@@ -9839,7 +9500,6 @@ html[data-reading-mode="parchment"] .path-node[data-state="next"] {
  background-color: color-mix(in srgb, var(--color-night-deep) 75%, transparent);
  border: 1px solid rgb(255 255 255 / 0.12);
  border-color: color-mix(in srgb, var(--color-paper) 12%, transparent);
- box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45), 0 1px 0 rgb(var(--panel-sheen) / 0.04);
 }
 
 /* A council's own picture on the filmstrip, its year and name on its foot.
@@ -9927,10 +9587,6 @@ html[data-reading-mode="cappadocian"] .reader-part-heading {
 }
 .part-segment[data-state="current"] {
  background-color: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.4);
-}
-html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
- box-shadow: none;
 }
 :where([data-motion="reduce"]) .part-segment {
  transition: none;
@@ -10320,7 +9976,6 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
    The well, and the raised half that slides between its two halves. */
 .community-halves {
  background-color: rgb(0 0 0 / 0.38);
- box-shadow: inset 0 3px 10px rgb(0 0 0 / 0.65), 0 1px 0 rgb(255 255 255 / 0.05);
 }
 .community-on-picture .community-halves {
  -webkit-backdrop-filter: blur(10px);
@@ -10329,30 +9984,16 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 .community-half-thumb {
  background: linear-gradient(180deg, #2c2c31, #1e1e22);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 10%, var(--color-night-soft)), var(--color-night-soft));
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.13),
-  0 0 0 1px rgb(255 255 255 / 0.16),
-  0 8px 16px -8px rgb(0 0 0 / 0.9),
-  0 0 22px rgb(255 255 255 / 0.07);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
  transition: translate var(--duration-base) var(--ease-house);
-}
-.community-half[aria-selected="true"] {
- text-shadow: 0 0 12px rgb(255 255 255 / 0.55);
-}
-.community-half[aria-selected="true"] svg {
- filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.75));
 }
 :where([data-motion="reduce"]) .community-half-thumb {
  transition: none;
 }
 
-/* The open word over Talk together's feed: white, a lit rule under it. The
-   rule is ::before: ::after is .hit-44's, which gives a short word ("All",
-   18px wide) its 44px to a finger (the pre-build gate's first run,
-   docs/1.9-build/notes/gate-run-1.md). */
-.community-tab[aria-selected="true"] {
- text-shadow: 0 0 12px rgb(255 255 255 / 0.45);
-}
+/* The open word over Talk together's feed has a rule under it. It is ::before:
+   ::after is .hit-44's, which gives a short word ("All", 18px wide) its 44px
+   to a finger (docs/1.9-build/notes/gate-run-1.md). */
 .community-tab[aria-selected="true"]::before {
  content: "";
  position: absolute;
@@ -10361,18 +10002,7 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
  height: 2px;
  border-radius: 2px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.9);
 }
-
-/* What is lit on the page: a held reaction or response, the sliders with a
-   choice on, the clergy answer's label. */
-.community-lit {
- text-shadow: 0 0 10px rgb(255 255 255 / 0.5);
-}
-.community-lit svg {
- filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.7));
-}
-
 /* Amen, Praying and Glory to God, in a small tray over the row: the owner's
    pick of r3-30, A, with the lit candle of r3-30b (note 80 of build 86: the
    praying figure opened them inside the row, so the row grew a line and every
@@ -10394,11 +10024,7 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
  background-image:
   url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
   linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 70%);
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.14),
-  0 20px 36px -10px rgb(0 0 0 / 0.95),
-  0 5px 14px rgb(0 0 0 / 0.6),
-  0 0 30px rgb(255 255 255 / 0.06);
+ box-shadow: var(--shadow-float);
 }
 .community-tray[data-response-tray="reply"] {
  --tray-caret: 11px;
@@ -10456,13 +10082,6 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
  animation: none;
 }
 
-/* The marks beside a name, in the house greys (the sheet's open question,
-   built as drawn): the clergy seal is the white one, softly lit; the
-   verified tick's disc a grey mixed from the page's own ink and ground. The
-   Plus cross is the Premium silver (components/community/SupporterMark). */
-.clergy-seal {
- filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.45));
-}
 .verified-tick-disc {
  fill: #a9abb3;
  fill: color-mix(in srgb, var(--color-paper) 62%, var(--color-night));
@@ -10474,25 +10093,14 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
  background: linear-gradient(color-mix(in srgb, var(--color-paper) 20%, transparent), color-mix(in srgb, var(--color-paper) 5%, transparent));
 }
 
-/* The composer's field, set into the page. */
-.community-well {
- box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.5);
-}
-
 /* A shared line, as a card worth sharing: a little light from above. */
 .community-quote {
  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 62%), #141417;
  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 62%), color-mix(in srgb, var(--color-paper) 2%, var(--color-night));
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 16px 28px -18px rgb(0 0 0 / 0.95);
 }
-.community-quote-mark {
- filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.6));
-}
-
 /* The clergy answer in a question's thread, standing first in its own light. */
 .community-clergy-answer {
  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.035));
- box-shadow: 0 0 24px rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
 /* The campaign running now, under Pray together's head (none runs in 1.8):
@@ -10500,7 +10108,6 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 .community-campaign {
  background: linear-gradient(180deg, #202024, #17171a);
  background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 6%, var(--color-night-soft)), var(--color-night-soft));
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 16px 28px -16px rgb(0 0 0 / 0.95);
 }
 .community-campaign-edge {
  background: linear-gradient(90deg, transparent 60%, rgb(29 29 32 / 0.6));
@@ -10578,6 +10185,9 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 .community-on-picture .community-head-title {
  text-shadow: 0 2px 18px rgb(0 0 0 / 0.8);
 }
+html[data-reading-mode="parchment"] .community-on-picture .community-head-title {
+ text-shadow: none;
+}
 @media (min-width: 768px) {
  .community-head-picture {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
@@ -10590,32 +10200,17 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 
 html[data-reading-mode="parchment"] .community-halves {
  background-color: rgb(43 35 23 / 0.06);
- box-shadow: inset 0 2px 6px rgb(70 52 20 / 0.18);
 }
 html[data-reading-mode="parchment"] .community-half-thumb {
  background: #fbf6ea;
- box-shadow: 0 0 0 1px rgb(43 35 23 / 0.16), 0 6px 14px -8px rgb(70 52 20 / 0.45);
-}
-html[data-reading-mode="parchment"] :is(.community-half[aria-selected="true"], .community-tab[aria-selected="true"], .community-lit, .community-on-picture .community-head-title) {
- text-shadow: none;
-}
-html[data-reading-mode="parchment"] :is(.community-half[aria-selected="true"] svg, .community-lit svg, .clergy-seal, .community-quote-mark) {
- filter: none;
-}
-html[data-reading-mode="parchment"] .community-tab[aria-selected="true"]::before {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .community-well {
- box-shadow: inset 0 1px 3px rgb(70 52 20 / 0.18);
+ box-shadow: 0 0 0 1px rgb(43 35 23 / 0.16);
 }
 html[data-reading-mode="parchment"] .community-quote,
 html[data-reading-mode="parchment"] .community-campaign {
  background: linear-gradient(155deg, #f9f3e5 0%, #efe5d0 100%);
- box-shadow: 0 12px 28px -18px rgb(70 52 20 / 0.45);
 }
 html[data-reading-mode="parchment"] .community-clergy-answer {
  background: rgb(255 255 255 / 0.45);
- box-shadow: none;
 }
 /* The responses' tray on paper: paper a shade lighter than the page, inside a
    hairline of the ink, under a warm shadow; no grain and no glow. A word
@@ -10626,9 +10221,6 @@ html[data-reading-mode="parchment"] .community-tray::after {
  border-color: rgb(43 35 23 / 0.16);
  background-color: #fbf6ea;
  background-image: none;
-}
-html[data-reading-mode="parchment"] .community-tray {
- box-shadow: 0 14px 28px -12px rgb(70 52 20 / 0.45), 0 3px 8px rgb(70 52 20 / 0.12);
 }
 html[data-reading-mode="parchment"] .community-tray-choice {
  color: rgb(43 35 23 / 0.7);
@@ -10674,10 +10266,7 @@ html[data-reading-mode="parchment"] .community-head-shade {
 }
 /* What is lit: the open door, the open kind in the slim row, Post, the line picked. */
 .compose-lit {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 24px rgb(255 255 255 / 0.26);
-}
-.compose-door[aria-pressed="false"] {
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 22px -14px rgb(0 0 0 / 0.95);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
 }
 /* A round plate over the picture: the page's own night, see-through, no blur
    (a blurred layer over a picture repaints on every frame on Android). */
@@ -10709,7 +10298,7 @@ html[data-reading-mode="parchment"] .community-head-shade {
 }
 /* Who reads it and Post, at the thumb, over the words. */
 .compose-foot {
- box-shadow: 0 -12px 24px -12px rgb(0 0 0 / 0.7);
+ box-shadow: var(--shadow-float);
 }
 /* A gathered line folds to two whole lines, the second dissolving where it
    is cut (data-cut, measured on the line): no ellipsis in a verbatim
@@ -10739,9 +10328,6 @@ html[dir="rtl"] .compose-line[data-cut] {
 :where([data-motion="reduce"]) .compose-fold,
 :where([data-motion="reduce"]) [data-folded] .compose-fold {
  transition: none;
-}
-html[data-reading-mode="parchment"] :is(.compose-lit, .compose-door[aria-pressed="false"], .compose-foot) {
- box-shadow: none;
 }
 html[data-reading-mode="parchment"] .compose-plate {
  background-color: rgb(241 232 212 / 0.55);
@@ -11324,7 +10910,6 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 @media (hover: hover) {
  .card-lift:hover {
  transform: translateY(-4px);
- box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.6);
  }
 }
 .card-lift:active {
@@ -11543,19 +11128,6 @@ html.is-native .event-thread {
  transition-duration: 200ms;
  transition-timing-function: var(--ease-house);
 }
-
-/* An event's Save, in its page's bar (1.8, the owner's note 67 of build 80):
-   saved, the drawn bookmark is lit white with a soft white glow, as every
-   lit mark is (the owner, 2026-10-28: "just use a glowly white"). On
-   Parchment, where white cannot glow, it is the plain ink. On the svg, as
-   the player's lit ring is. Still, so there is nothing to reduce. */
-.history-saved-lit {
- filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.85)) drop-shadow(0 0 8px rgb(255 255 255 / 0.35));
-}
-html[data-reading-mode="parchment"] .history-saved-lit {
- filter: none;
-}
-
 /* The century slider in the Eras sheet and the computer's side column: a
    styled native range input, draggable, steppable by arrow keys and
    tappable on the track. The thumb firms in the page's ink while held. Its
@@ -11639,7 +11211,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  border-radius: 24px;
  background: #0d0d0e;
  text-align: start;
- box-shadow: 0 22px 40px -12px rgb(0 0 0 / 0.75);
 }
 .atlas-door::after {
  content: "";
@@ -11673,7 +11244,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  padding-block: 16px;
  padding-inline: 20px 14px;
  background: linear-gradient(180deg, #26262b, #1a1a1e);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 .atlas-door-years {
  font-size: 21px;
@@ -11703,7 +11273,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  font-size: 13.5px;
  font-weight: 600;
  white-space: nowrap;
- box-shadow: 0 0 20px rgb(255 255 255 / 0.22);
 }
 .atlas-door-go svg {
  flex: none;
@@ -11793,7 +11362,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  height: 40px;
  border-radius: 999px;
  background: rgb(44 44 49 / 0.92);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 4px 12px rgb(0 0 0 / 0.4);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .atlas-title {
  font-size: 15.5px;
@@ -11820,7 +11389,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  font-weight: 600;
  line-height: 1;
  font-variant-numeric: lining-nums tabular-nums;
- filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.3));
 }
 .atlas-odo-col {
  display: block;
@@ -11885,7 +11453,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  overflow: hidden;
  border-radius: 30px 30px 0 0;
  background: linear-gradient(180deg, #28282d, #16161a);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 -18px 40px rgb(0 0 0 / 0.55);
+ box-shadow: var(--shadow-float);
 }
 .atlas-grab {
  width: 38px;
@@ -11924,7 +11492,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  border-radius: 999px;
  background: #fff;
  color: #101013;
- box-shadow: 0 0 0 5px rgb(255 255 255 / 0.06), 0 0 22px rgb(255 255 255 / 0.26), 0 6px 14px rgb(0 0 0 / 0.5);
+ box-shadow: 0 0 0 5px rgb(255 255 255 / 0.06);
 }
 .atlas-play [data-icon="pause"],
 .atlas-play[data-playing] [data-icon="play"] {
@@ -11960,7 +11528,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 .atlas-band {
  z-index: 0;
  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.035));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.11), 0 8px 18px rgb(0 0 0 / 0.35);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.085);
 }
 .atlas-wheel:focus-visible ~ .atlas-band,
 .atlas-band-link:focus-visible {
@@ -12650,13 +12218,6 @@ html[data-reading-mode="parchment"]:where([data-motion="full"]):has(.giftbox) {
 .profile-top-in {
  animation: saint-icon-in 900ms var(--ease-house) backwards;
 }
-/* The card is flat (his word, of a light behind a picture, 2026-12-25): the open door of a profile is lit without a
-   light round it. */
-.set-track[data-profile-doors] > :is(button, a)::before {
- box-shadow:
-  0 3px 6px rgb(0 0 0 / 0.65),
-  inset 0 -1px 0 rgb(0 0 0 / 0.12);
-}
 /* A medal tapped in the case lights; the one before goes out. */
 .profile-medal {
  filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.55));
@@ -13132,7 +12693,6 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
  width: 18px;
  border-radius: 999px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.7);
 }
 .picture-range::-moz-range-track {
  height: 3px;
@@ -13150,7 +12710,6 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
  border: 0;
  border-radius: 999px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.7);
 }
 /* On the 44px box itself, where it stood when the box was 36 and stood 4px off. */
 .picture-range:focus-visible {
@@ -13158,14 +12717,6 @@ html[data-reading-mode="parchment"] .rope-knot-pulse::after {
  outline-offset: 0;
  border-radius: 999px;
 }
-/* Each engine's knob on its own: one it does not know would drop the pair. */
-html[data-reading-mode="parchment"] .picture-range::-webkit-slider-thumb {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .picture-range::-moz-range-thumb {
- box-shadow: none;
-}
-
 /* ── The rest of Today (1.8) ─────────────────────────────────────────────
    The owner's round 2 picks for the lower half of Today: Pray as the hour,
    large (components/today/PrayNowCard.tsx), The Church today as bands
@@ -13179,18 +12730,6 @@ html[data-reading-mode="parchment"] .picture-range::-moz-range-thumb {
    An Orthodox reader's quiet lines share their hairlines, so two read as one
    list; a reader's two cards stand closer to each other than to the day's
    word above them. */
-.today-lit {
- box-shadow: 0 0 14px -3px rgb(255 255 255 / 0.32);
-}
-.today-glyph-lit {
- filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.7)) drop-shadow(0 0 12px rgb(255 255 255 / 0.28));
-}
-html[data-reading-mode="parchment"] .today-lit {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .today-glyph-lit {
- filter: none;
-}
 .today-small[data-look="line"] + .today-small[data-look="line"] {
  margin-top: -1px;
 }
@@ -14083,22 +13622,7 @@ html[data-look="blush"] [data-prayer-reader] {
    go, pulling a fling back up and running a flick on past the phone's own
    momentum (the measures are in components/prayers/service/useLitLine.ts).
    The prayers scroll as the phone does; the verse over the band's middle is
-   lit, below, and a click marks each new prayer as the glow lands in it. */
-
-/* The line being prayed is the page's accent: white with a soft white glow
-   (the owner, 2026-10-28: the accent is a glowing white, never yellow). On
-   Parchment, where white cannot glow, it is the plain ink at full strength.
-   The glow is the palette's ink (1.9, build 90 note 8), which is that white
-   on Dark and True black and a look's own light on a look, never a colour
-   typed in here. */
-:where([data-motion="full"]) [data-prayer-reader][data-following] [data-line][data-lit] {
- text-shadow: 0 0 18px color-mix(in srgb, var(--color-paper) 35%, transparent);
-}
-html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
- text-shadow: none;
-}
-
-/* ── The prayer in a screen of its own ────────────────────────────────
+   lit, below, and a click marks each new prayer as the glow lands in it. *//* ── The prayer in a screen of its own ────────────────────────────────
    2.1, his note 83 of 2026-12-28 and his pick of the same day, C, "only the words": the palette's own ground, no picture
    behind the words, no grey light, no glow (components/prayers/screen/PrayerScreen.tsx, ground.ts; the drawing and the
    reasons: docs/plans/v2.1/prayer-screen/).
@@ -14291,10 +13815,6 @@ html.is-native section:has([data-prayer-still]) {
  font-family: var(--font-sans);
  font-weight: 600;
 }
-.prayer-screen [data-prayer-reader][data-following] [data-line][data-lit] {
- text-shadow: none;
-}
-
 /* On paper, and where a browser runs no script, the prayer stands open under its page: there is no Begin to press. */
 @media print, (scripting: none) {
  .prayer-screen,
@@ -14707,14 +14227,12 @@ html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-under] sp
  height: 2px;
  border-radius: 1px;
  background: var(--color-paper);
- box-shadow: 0 0 8px rgb(255 255 255 / 0.6);
  opacity: 0;
  scale: 0.5 1;
  transition: opacity 240ms var(--ease-house), scale 320ms var(--ease-house);
 }
 .words-view > button[aria-checked="true"] {
  color: var(--color-paper);
- text-shadow: 0 0 12px rgb(255 255 255 / 0.35);
 }
 .words-view > button[aria-checked="true"]::before {
  opacity: 1;
@@ -14730,9 +14248,6 @@ html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-under] sp
   color: var(--color-paper);
  }
 }
-html[data-reading-mode="parchment"] .words-view > button[aria-checked="true"] {
- text-shadow: none;
-}
 /* On Light and the light looks the parts not chosen take the share those
    palettes lift faint words to: at 55 percent they read 3.39:1 on Light and
    3.30:1 on Blush, Jordan and Lavender, and at 66 still 4.46:1 on Jordan and
@@ -14740,9 +14255,6 @@ html[data-reading-mode="parchment"] .words-view > button[aria-checked="true"] {
    or more on all of them. The dark palettes keep 55, where it reads. */
 html[data-reading-mode="parchment"] .words-view > button[aria-checked="false"] {
  color: color-mix(in srgb, var(--color-paper) 68%, transparent);
-}
-html[data-reading-mode="parchment"] .words-view > button::before {
- box-shadow: none;
 }
 /* In Now Playing (2.0) the switch stands over the track's cover, a lighter
    ground than a chant's page: at 55 percent a part not chosen read 4.49:1 on
@@ -14840,10 +14352,7 @@ html.is-native .chant-screen {
  padding: 4px;
  border-radius: 15px;
  background: var(--color-night-deep);
- box-shadow:
-  inset 0 2px 5px rgb(0 0 0 / 0.7),
-  inset 0 0 0 1px rgb(0 0 0 / 0.45),
-  0 1px 0 rgb(255 255 255 / 0.07);
+ box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45);
 }
 .chant-doors > button {
  position: relative;
@@ -14869,10 +14378,6 @@ html.is-native .chant-screen {
  border-radius: inherit;
  background: var(--color-paper);
  background: linear-gradient(180deg, var(--color-paper) 0%, color-mix(in srgb, var(--color-paper) 92%, var(--color-night)) 100%);
- box-shadow:
-  0 0 20px rgb(255 255 255 / 0.3),
-  0 3px 6px rgb(0 0 0 / 0.55),
-  inset 0 -1px 0 rgb(0 0 0 / 0.12);
  opacity: 0;
  scale: 0.94;
  transition: opacity 240ms var(--ease-house), scale 320ms var(--ease-house);
@@ -14890,10 +14395,7 @@ html.is-native .chant-screen {
  }
 }
 html[data-reading-mode="parchment"] .chant-doors {
- box-shadow: inset 0 2px 4px rgb(70 52 20 / 0.22), inset 0 0 0 1px rgb(43 35 23 / 0.08), 0 1px 0 rgb(255 255 255 / 0.6);
-}
-html[data-reading-mode="parchment"] .chant-doors > button::before {
- box-shadow: 0 2px 5px rgb(70 52 20 / 0.35);
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.08);
 }
 /* A door opened by the reader: what is below it fades in where it stands. */
 @keyframes chant-door-in {
@@ -14968,10 +14470,7 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
  border-radius: 24px;
  background-color: var(--color-night-soft);
  background-image: linear-gradient(to bottom, rgb(var(--panel-sheen) / 0.035), transparent 72%);
- box-shadow:
-  inset 0 0 0 1px rgb(255 255 255 / 0.1),
-  inset 0 1px 0 rgb(var(--panel-sheen) / 0.08),
-  0 -10px 30px -12px rgb(0 0 0 / 0.6);
+ box-shadow: var(--shadow-float);
 }
 .chant-dock > .dock-now {
  display: none;
@@ -14989,9 +14488,6 @@ html[data-reading-mode="parchment"] .chant-doors > button::before {
 html.is-native .chant-dock {
  bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 8px);
  margin-bottom: 8px;
-}
-html[data-reading-mode="parchment"] .chant-dock {
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 -8px 22px -12px rgb(60 40 10 / 0.3);
 }
 @media (min-width: 768px) {
  .chant-dock {
@@ -15023,9 +14519,7 @@ html[data-reading-mode="parchment"] .chant-dock {
      in from each side), so the cover stands under the name Purify and the volume ends under Plus. */
   padding: 8px calc(max(0px, (100cqw + 4rem - 1240px) / 2) + 2rem) 6px;
   border-radius: 0;
-  box-shadow:
-   inset 0 1px 0 rgb(var(--panel-sheen) / 0.06),
-   0 -14px 34px -14px rgb(0 0 0 / 0.65);
+  box-shadow: var(--shadow-float);
  }
  /* What plays, always, as a music app's bar says it, the page's own head or not: his choice B of
     2026-12-12, the one named exception to each thing once on a screen (the player's own label,
@@ -15041,11 +14535,7 @@ html[data-reading-mode="parchment"] .chant-dock {
  .chant-dock > .dock-line {
   margin-top: -10px;
   margin-bottom: -6px;
- }
- html[data-reading-mode="parchment"] .chant-dock {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 -10px 24px -14px rgb(60 40 10 / 0.3);
- }
-}
+ }}
 /* The volume, on a computer (2.0; components/player/VolumeControl.tsx): drawn
    where a mouse points, on a screen wide enough for it beside the play
    buttons, and where a page may set the level. iOS and iPadOS let no page set
@@ -15068,11 +14558,7 @@ html[data-reading-mode="parchment"] .chant-dock {
  border-radius: 20px;
  background: var(--color-night-soft);
  background: linear-gradient(172deg, color-mix(in srgb, var(--color-night-soft) 96%, var(--color-paper)) 0%, var(--color-night-soft) 48%, color-mix(in srgb, var(--color-night-soft) 70%, var(--color-night)) 100%);
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.09),
-  inset 0 0 0 1px rgb(255 255 255 / 0.05),
-  0 18px 34px -16px rgb(0 0 0 / 0.8),
-  0 2px 5px rgb(0 0 0 / 0.3);
+ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 .chant-versions > li {
  position: relative;
@@ -15086,14 +14572,10 @@ html[data-reading-mode="parchment"] .chant-dock {
  height: 1px;
  background: rgb(255 255 255 / 0.07);
  background: color-mix(in srgb, var(--color-paper) 7%, transparent);
- box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
  pointer-events: none;
 }
 html[data-reading-mode="parchment"] .chant-versions {
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 14px 26px -16px rgb(60 40 10 / 0.4);
-}
-html[data-reading-mode="parchment"] .chant-versions > li + li::before {
- box-shadow: none;
+ box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1);
 }
 /* The version on the page: a small lit mark beside its name. */
 .chant-version-dot {
@@ -15102,10 +14584,6 @@ html[data-reading-mode="parchment"] .chant-versions > li + li::before {
  height: 7px;
  border-radius: 9999px;
  background: var(--color-paper);
- box-shadow: 0 0 10px rgb(255 255 255 / 0.8);
-}
-html[data-reading-mode="parchment"] .chant-version-dot {
- box-shadow: none;
 }
 :where([data-motion="reduce"]) .chant-doors > button,
 :where([data-motion="reduce"]) .chant-doors > button::before {
@@ -15272,10 +14750,7 @@ html[data-look][data-reading-mode="parchment"] .set-panel {
  background:
   radial-gradient(115% 90% at 88% 8%, rgb(255 255 255 / 0.55) 0%, transparent 55%),
   linear-gradient(155deg, var(--look-paper-high) 0%, color-mix(in oklab, var(--color-night) 70%, #ffffff) 60%, var(--color-night) 100%);
- box-shadow:
-  inset 0 1px 0 rgb(255 255 255 / 0.7),
-  inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent),
-  0 12px 28px -18px color-mix(in srgb, var(--color-paper) 45%, transparent);
+ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
 }
 html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .rule-node:not([data-lit]):not([data-quiet]), .set-plate, .set-btn, .set-switch-knob, .shop-knob) {
  background: linear-gradient(180deg, var(--look-paper-high), var(--look-paper-low));
@@ -15356,9 +14831,6 @@ html[data-look="christmas2026"] {
  --ink-rubric: 176 29 43;
 }
 
-html[data-look="christmas2026"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(20 58 38 / 0.35);
-}
 
 html[data-look="christmas2026"] .lit-surface {
  --lit-on-fast: #143a26;
@@ -15395,9 +14867,6 @@ html[data-look="jordan"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="jordan"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(19 46 54 / 0.4);
-}
 
 html[data-look="jordan"] .lit-surface {
  --lit-on-fast: #132e36;
@@ -15409,9 +14878,6 @@ html[data-look="blush"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="blush"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(61 32 43 / 0.4);
-}
 
 html[data-look="blush"] .lit-surface {
  --lit-on-fast: #3d202b;
@@ -15423,9 +14889,6 @@ html[data-look="rose"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="rose"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(57 35 39 / 0.4);
-}
 
 html[data-look="rose"] .lit-surface {
  --lit-on-fast: #392327;
@@ -15437,9 +14900,6 @@ html[data-look="lavender"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="lavender"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(44 35 60 / 0.4);
-}
 
 html[data-look="lavender"] .lit-surface {
  --lit-on-fast: #2c233c;
@@ -15451,9 +14911,6 @@ html[data-look="olive"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="olive"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(36 40 26 / 0.4);
-}
 
 html[data-look="olive"] .lit-surface {
  --lit-on-fast: #24281a;
@@ -15477,9 +14934,6 @@ html[data-look="stone"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="stone"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(37 35 31 / 0.4);
-}
 
 html[data-look="stone"] .lit-surface {
  --lit-on-fast: #25231f;
@@ -15501,9 +14955,6 @@ html[data-look="linen"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="linen"] .lm-card {
- --tw-shadow: 0 12px 28px -18px rgb(31 27 26 / 0.4);
-}
 
 html[data-look="linen"] .lit-surface {
  --lit-on-fast: #1f1b1a;
@@ -15692,7 +15143,7 @@ a.set-lab.set-link {
    just scanned, front and back, lies in a soft light at the top of the screen
    (the real print files, public/eikon/), so the screen carries on from the
    parcel; the gift is a ticket on Settings' raised panel (.set-panel) with a
-   torn line; then the lit pill (.rule-pray), and what Plus opens as Settings'
+   torn line; then the full button, and what Plus opens as Settings'
    own rows. components/gifts/OrderGiftClient.tsx.
 
    The claim (his "add a claim animation", the same day; his pick A of r3-40,
@@ -16004,7 +15455,6 @@ html[data-reading-mode="parchment"] .gift-check {
   inset 0 0 0 1px rgb(0 0 0 / 0.5),
   0 1px 0 color-mix(in srgb, var(--color-paper) 7%, transparent);
 }
-
 
 /* The journal's writing page (1.9, Fable round 3; components/journal/
    JournalWritePage.tsx). A page for writing only: it holds the screen

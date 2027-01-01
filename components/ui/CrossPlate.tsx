@@ -5,11 +5,10 @@ import { cn } from "@/lib/cn";
 
 /**
  * The quiet plate in a picture's place (1.8): the page's dark ground, the
- * three-bar cross at its middle glowing white, and, where there is room, one
+ * three-bar cross at its middle, and, where there is room, one
  * line under it (a chant's languages, in their own scripts). Black, white and
- * grey only, drawn from the page's tokens so every palette has it; on
- * Parchment the cross is the plain ink, as white cannot glow there
- * (app/globals.css, .cross-plate-mark). Never a picture made for the plate.
+ * grey only, drawn from the page's tokens so every palette has it.
+ * Never a picture made for the plate.
  *
  * For anything with no picture of its own, so nothing shows an empty box: a
  * chant with no cover (components/chants/ChantCover.tsx), and what is

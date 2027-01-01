@@ -71,7 +71,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
     </span>
   );
   const card =
-    "block rounded-[20px] bg-night-soft p-3.5 shadow-[0_22px_36px_-22px_rgba(0,0,0,0.95)] ring-1 ring-inset ring-paper/8 overflow-hidden";
+    "block rounded-[20px] bg-night-soft p-3.5 ring-1 ring-inset ring-paper/8 overflow-hidden";
 
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">
@@ -113,7 +113,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
                     className={cn(
                       "block rounded-full motion-safe:transition-shadow motion-safe:duration-200",
                       on
-                        ? "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper),0_0_18px_3px_rgb(255_255_255/0.3)]"
+                        ? "shadow-[0_0_0_2px_var(--color-night),0_0_0_3.5px_var(--color-paper)]"
                         : "shadow-[0_0_0_1px_rgb(255_255_255/0.12)]",
                     )}
                   >
@@ -169,7 +169,7 @@ export function FatherFace({ face, shape }: { face: Pick<CouncilFace, "picture">
       aria-hidden
       dir="ltr"
       className={cn(
-        "dark-island relative block shrink-0 overflow-hidden bg-night shadow-[0_10px_20px_-10px_rgba(0,0,0,0.9)]",
+        "dark-island relative block shrink-0 overflow-hidden bg-night",
         box,
       )}
     >

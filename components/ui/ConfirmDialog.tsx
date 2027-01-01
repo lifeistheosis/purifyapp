@@ -164,7 +164,7 @@ export function ConfirmDialog({
       <div
         ref={panelRef}
         data-confirm-card=""
-        className="relative w-full rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-2xl will-change-transform md:max-w-[420px] md:rounded-lg md:border"
+        className="relative w-full rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-float will-change-transform md:max-w-[420px] md:rounded-lg md:border"
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
           backgroundImage: CARD_GROUND,

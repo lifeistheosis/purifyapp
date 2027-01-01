@@ -282,7 +282,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
                 className={cn(
                   "tap-press flex w-full flex-col items-center rounded-[18px] px-1 pb-2 pt-2.5 text-center motion-safe:transition-[background-color,box-shadow]",
                   on
-                    ? "bg-paper/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22),0_0_24px_rgb(255_255_255/0.08)]"
+                    ? "bg-paper/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)]"
                     : "hover:bg-paper/[0.04]",
                 )}
               >
@@ -304,7 +304,7 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
       </ul>
       <div
         aria-live="polite"
-        className="mt-2.5 flex items-center gap-3 rounded-2xl border border-paper/15 bg-paper/[0.06] px-3.5 py-3 shadow-[0_0_22px_rgb(255_255_255/0.06)]"
+        className="mt-2.5 flex items-center gap-3 rounded-2xl border border-paper/15 bg-paper/[0.06] px-3.5 py-3"
       >
         <Medal id={shown.id} size={40} lit={!notYet(shown.id)} className={notYet(shown.id) ? "opacity-40" : undefined} />
         <span className="grid min-w-0 flex-1">

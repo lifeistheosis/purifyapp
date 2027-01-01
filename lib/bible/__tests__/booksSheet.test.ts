@@ -111,11 +111,9 @@ describe("the sheet", () => {
     expect(sheet).toContain('aria-label={t("bible.chapterN", { n })}');
   });
 
-  it("lights the chapter being read white, and ink with no glow on Parchment", () => {
+  it("fills the chapter being read with the page's ink, and nothing glows", () => {
     expect(sheet).toContain('aria-current={reading ? "page" : undefined}');
-    expect(sheet).toContain('? "reader-lit bg-paper text-night"');
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toMatch(/\.reader-lit \{\s*box-shadow: 0 0 14px -2px rgb\(255 255 255 \/ 0\.42\);\s*\}\s*html\[data-reading-mode="parchment"\] \.reader-lit \{\s*box-shadow: none;\s*\}/);
+    expect(sheet).toContain('? "bg-paper text-night"');
   });
 
   it("goes to the chapter tapped, and only closes on the one being read", () => {
