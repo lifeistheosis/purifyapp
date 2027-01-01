@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-01
 
+- 20:55 · Updates: Community · Its mends for the lag are walked in the app built on the newest head, as they should be. What a quick thumb still waits for are the faces, which fade in as they come: that is asked with Community's drawing. It rests.
 - 20:53 · Overseer · **Ven has the new design in two pictures:** Today and Discover, before and now, in Light, Roses and 2026 Christmas. They come to his phone with the next test build, Android 123. The Bible's front page follows once a dark spot in its picture is gone.
 - 20:41 · Overseer · The website's next update is proved whole: fourteen rows, every check yes. A fresh checker reads it next, by `docs/plans/v2.1/desktop/after-january-1/check-list.md`
 - 20:31 · Overseer · Two cards on his page: the streak with one next step, and a verse to learn as a small lesson

@@ -63,4 +63,4 @@ Each stands on his page as one card. This list says what was asked and what he a
 
 **Not asked:** N86, whether anyone else may see a reader's Vault. His note says private unless he says otherwise, so it is private.
 
-**To ask later, each with its first drawing:** N18, which faults of Search he saw; N70, whether the first steps' questions change; N39, which other sections get plain words, and who sees them first.
+**To ask later, each with its first drawing:** N18, which faults of Search he saw; N70, whether the first steps' questions change; N39, which other sections get plain words, and who sees them first; N47, whether what moves on a profile moves once as it arrives and then stands; N42, the editor that keeps the card's top in sight while a look is picked; N44, whether a face shows at once while the page is moving, and fades in only at rest (all three in `community/lag/README.md`).
