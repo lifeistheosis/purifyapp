@@ -1,8 +1,8 @@
 diff --git a/app/globals.css b/app/globals.css
-index be9f4c436..1a6883816 100644
+index 08ececb2c..c44af9285 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -4668,8 +4668,8 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
+@@ -4680,8 +4680,8 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
     highlights"): a ghost of a highlight. The words wear a faint white wash,
     line by line with a highlight's own rounded stroke, and a breath of light
     at its edge; no box round the verse. A verse already highlighted keeps its
@@ -13,7 +13,7 @@ index be9f4c436..1a6883816 100644
  .verse-ghost {
   background-color: rgb(255 255 255 / 0.085);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 0 22px rgb(255 255 255 / 0.06);
-@@ -4677,7 +4677,7 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
+@@ -4689,7 +4689,7 @@ html[data-reading-mode="parchment"] [data-hl-color]:not(.dark-island *) {
  .verse-ghost-edge {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 22px rgb(255 255 255 / 0.06);
  }
@@ -22,7 +22,7 @@ index be9f4c436..1a6883816 100644
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-color: rgb(255 255 255 / 0.24);
-@@ -4691,7 +4691,7 @@ html[data-reading-mode="parchment"] .verse-ghost:not(.dark-island *) {
+@@ -4703,7 +4703,7 @@ html[data-reading-mode="parchment"] .verse-ghost:not(.dark-island *) {
  html[data-reading-mode="parchment"] .verse-ghost-edge:not(.dark-island *) {
   box-shadow: 0 0 0 1px rgb(43 35 23 / 0.3);
  }
@@ -32,7 +32,7 @@ index be9f4c436..1a6883816 100644
  }
  
 diff --git a/components/bible/DownloadedChapter.tsx b/components/bible/DownloadedChapter.tsx
-index 7b97b2bdf..072032037 100644
+index 94f4a0332..e963eef29 100644
 --- a/components/bible/DownloadedChapter.tsx
 +++ b/components/bible/DownloadedChapter.tsx
 @@ -88,7 +88,8 @@ export function DownloadedChapter({
@@ -45,15 +45,15 @@ index 7b97b2bdf..072032037 100644
    const webGreek = useWebGreek(book, withGreek, withGreek.length > 0);
    const { openStudy, sheet: studySheet } = useWordStudy(getBook(book)?.testament === "OT" ? "ot" : "nt");
    // A double click's highlight, offered back for a moment, as the app's Bible offers it (components/bible/ChapterReader.tsx).
-@@ -188,6 +189,7 @@ export function DownloadedChapter({
-                     verse={typeof label === "number" ? label : ""}
+@@ -189,6 +190,7 @@ export function DownloadedChapter({
                      words={words}
                      greek={!!greekHere}
+                     map={text.map}
 +                    onWordStudy={haveGreek.includes(section.chapter) ? openStudy : undefined}
                      fathers={fathers}
                      onQuickHighlight={quick.offer}
                    >
-@@ -215,7 +217,7 @@ export function DownloadedChapter({
+@@ -216,7 +218,7 @@ export function DownloadedChapter({
            </Fragment>
          ))}
        </div>
@@ -63,7 +63,7 @@ index 7b97b2bdf..072032037 100644
        <UndoBar entry={quick.entry} onUndo={quick.undo} />
      </article>
 diff --git a/components/bible/DownloadedVerse.tsx b/components/bible/DownloadedVerse.tsx
-index ab5392c17..6fe577d02 100644
+index d74c046a0..4521b1541 100644
 --- a/components/bible/DownloadedVerse.tsx
 +++ b/components/bible/DownloadedVerse.tsx
 @@ -11,7 +11,8 @@ import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
@@ -93,15 +93,15 @@ index ab5392c17..6fe577d02 100644
  /** How the verse wears its marks: the whole verse's colour, and the words marked with theirs. */
  export type VerseLook = { verseColor: string | null; words: ReadonlySet<number>; wordColor: string | null };
  
-@@ -87,6 +92,7 @@ export function DownloadedVerse({
-   words,
+@@ -88,6 +93,7 @@ export function DownloadedVerse({
    children,
    greek = false,
+   map,
 +  onWordStudy,
    fathers = null,
    onQuickHighlight,
  }: {
-@@ -100,9 +106,14 @@ export function DownloadedVerse({
+@@ -101,11 +107,16 @@ export function DownloadedVerse({
    verse: number | "";
    words: string;
    /** The verse as the page draws it, given how it wears its marks, the way its Greek is opened, and its Fathers' mark. */
@@ -109,6 +109,8 @@ index ab5392c17..6fe577d02 100644
 +  children: (look: VerseLook, greekOpenerRef: MutableRefObject<WordGreek | null>, fathersMark: FathersMark | null) => ReactNode;
    /** The Greek stands beside it (the World English Bible): a word of the window's card opens its Greek. */
    greek?: boolean;
+   /** The map of this Bible's verse numbers to the app's, which comes with the words (lib/bible/downloads/useShownBible.ts). */
+   map: CompareMap | null;
 +  /**
 +   * The chapter has its Greek, drawn beside it or not (the World English Bible): with Interlinear off the
 +   * card reads its verse's as it rises (2.1, N60), and this opens every place a word stands.
@@ -117,7 +119,7 @@ index ab5392c17..6fe577d02 100644
    /** The Fathers on the page's chapter, where this Bible carries them (the World English Bible). */
    fathers?: FathersOnPage | null;
    /** A double click's highlight, offered back for a moment (the chapter's Undo bar). */
-@@ -132,7 +143,26 @@ export function DownloadedVerse({
+@@ -134,7 +145,26 @@ export function DownloadedVerse({
    const [dragColor, setDragColor] = useState<string | null>(null);
    const dragStartRef = useRef<number | null>(null);
    const wordsRef = useRef<HTMLDivElement | null>(null);
@@ -145,7 +147,7 @@ index ab5392c17..6fe577d02 100644
    const clickOpenRef = useRef<number | null>(null);
    const pressTimerRef = useRef<number | null>(null);
    const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
-@@ -269,7 +299,7 @@ export function DownloadedVerse({
+@@ -271,7 +301,7 @@ export function DownloadedVerse({
        if (clickOpenRef.current !== null) window.clearTimeout(clickOpenRef.current);
        clickOpenRef.current = window.setTimeout(() => {
          clickOpenRef.current = null;
@@ -154,7 +156,7 @@ index ab5392c17..6fe577d02 100644
        }, CLICK_OPEN_MS);
      };
      window.addEventListener("mousemove", onMove);
-@@ -311,7 +341,7 @@ export function DownloadedVerse({
+@@ -313,7 +343,7 @@ export function DownloadedVerse({
      pressTimerRef.current = window.setTimeout(() => {
        pressTimerRef.current = null;
        heldRef.current = true;
@@ -163,7 +165,7 @@ index ab5392c17..6fe577d02 100644
        try {
          navigator.vibrate?.(15);
        } catch {
-@@ -437,12 +467,14 @@ export function DownloadedVerse({
+@@ -439,12 +469,14 @@ export function DownloadedVerse({
  
    return (
      <>
@@ -180,7 +182,7 @@ index ab5392c17..6fe577d02 100644
          className="cursor-pointer select-none"
          onMouseDown={onMouseDown}
          onDoubleClick={onDoubleClick}
-@@ -469,15 +501,38 @@ export function DownloadedVerse({
+@@ -471,15 +503,38 @@ export function DownloadedVerse({
            onWord={
              greek
                ? (idx) => {
@@ -945,3 +947,15 @@ index 000000000..e530b21c8
 +  const word = WRITTEN[s] || STARTS[s] ? bare(t.w) : "";
 +  return WRITTEN[s]?.get(word) ?? STARTS[s]?.find(([start]) => word.startsWith(start))?.[1] ?? s;
 +}
+diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
+index 34423296a..19b05ba44 100644
+--- a/lib/ui/__tests__/lookSurfaces.test.ts
++++ b/lib/ui/__tests__/lookSurfaces.test.ts
+@@ -120,7 +120,6 @@ const NAMED: Named = {
+   "components/profile/ProfileDanger.tsx: bg-[#a31f24]": "the Church's red a step darker under the pointer, on the button that wipes this device: one red on every palette",
+   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
+   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
+-  "components/bible/WebVerse.tsx: rgba(183,176,163,0.45)": "a matched word's pill in a World English Bible verse with the Greek beside it (2.0): VerseRow's warm grey, with the palette's own ink on it",
+   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
+   "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
+   "components/bible/ChapterDiscussions.tsx: bg-black/15": WELL,

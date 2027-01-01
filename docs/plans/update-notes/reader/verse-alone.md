@@ -8,7 +8,7 @@ His words, December 29: "better daily verse reading system rather then playing a
 
 ## What a reader gets today
 
-Play opens the whole chapter at that verse. The player says "Verse 9 of 25", stands at 1:14 with 2:01 left, offers a download of the chapter, and shows the verses after it. The sound stops at the verse's end, but everything around it says "you are in the middle of a chapter".
+Play opens the whole chapter at that verse. The player says "Verse 9 of 25", stands at 1:14 with 2:01 left, offers to save the rest of the book (2.2 MB), and shows the verses after it. The sound stops at the verse's end, but everything around it says "you are in the middle of a chapter".
 
 ![Today: the card, and the player it opens](img/n50-as-it-is.jpg)
 
@@ -41,7 +41,7 @@ The app has no room for them, and the apps in readers' hands keep every file the
 
 | Way | For | Against |
 |---|---|---|
-| **A small file for each daily verse, on our server (recommended)** | 45 KB each, where the chapter is often 2 MB: it starts at once on a weak signal. Made by the same step that chooses the verse. Nothing that is streamed today moves | One file more for each day, 16 MB a year |
+| **A small file for each daily verse, on our server (recommended)** | 45 KB each, where the chapter is 1 to 2 MB: it starts at once on a weak signal. Made by the same step that chooses the verse. Nothing that is streamed today moves | One file more for each day, 16 MB a year |
 | The phone plays the chapter and hides the rest | No new files | The pauses above cannot be kept, the lock screen still shows the chapter's length, and a weak signal still waits for the chapter |
 | Heart reads each verse anew, alone | The only way for a verse of the Old Testament, and the best sound for a part in mid-sentence | It needs the recorder, which waits for his storage keys (part 4) |
 
@@ -58,7 +58,7 @@ In words only: nothing is drawn before he has said yes to the design system.
 - Its own length: 0:04, not 2:34.
 - Play, repeat, speed and ambience.
 - One way on: "Read the chapter".
-- **Gone for a verse:** "Verse 22 of 33", the chapter's download, the verses around it, previous and next, and the 15 second steps.
+- **Gone for a verse:** "Verse 22 of 33", the mark that saves the whole book, the verses around it, previous and next, and the 15 second steps.
 
 When it ends it stops, and the button on the card is a play button again. The lock screen and the small player say the same as the large one.
 

@@ -69,9 +69,9 @@ It has 99.9% of the New Testament's numbered words and all but 127 of the Old Te
 | | **The word tapped was not shown,** against his word of December 4: "the user actually wants to see the word being clicked" | It stays lit while its Greek is open | `proof/card.mjs`, in both Bibles, dark and light, and in Arabic |
 | 2. `patches/fathers-height.patch` | **The first tap on a verse's Fathers opened the sheet at nine tenths of the screen, the next at six.** It rose empty, before its notes were read | It rises with its notes | `proof/fathers-height.mjs` |
 
-**For the chat of the fixes.** Both lie clean on the branch of January 1. Patch 1 changes two rules of `app/globals.css`.
-**Passed:** typecheck, the 791 tests of the Bible, lint on its folders, the app's export.
-**Not run:** the website's build, `checkMock`, large letters, the processor slowed six times, and a real phone.
+**For the chat of the fixes.** `git apply docs/plans/update-notes/reader/patches/words.patch`, then the same for the other: each stands alone, and both lie clean on the branch of January 1, 15:00 UTC. Patch 1 changes two rules of `app/globals.css`, and takes `WebVerse.tsx` off one list in `lib/ui/__tests__/lookSurfaces.test.ts`, since its one colour moved.
+**Passed, with both laid on:** typecheck, the whole unit suite (19,091 tests in three parts), lint on the files they touch, the app's export, and the three proofs on that export. The new tests fail on the old code.
+**Not run:** lint on the whole tree, the website's build, `checkMock`, large letters, the processor slowed six times, and a real phone.
 
 ## Seen on the way, and whose it is
 
