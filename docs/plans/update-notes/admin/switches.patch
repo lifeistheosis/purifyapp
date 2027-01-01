@@ -1,0 +1,2700 @@
+diff --git a/components/community/profile/ProfileEditor.tsx b/components/community/profile/ProfileEditor.tsx
+index b7e501392d842cb76ec9f773368f5682a8db2f7b..9e2a45a1625000cd5a5eda893481f51043f01f4b 100644
+--- a/components/community/profile/ProfileEditor.tsx
++++ b/components/community/profile/ProfileEditor.tsx
+@@ -38,6 +38,8 @@ import { rememberMyCard } from "@/lib/profile/myCard";
+ import { announcePicture } from "@/lib/profile/myPicture";
+ import { announcePatron } from "@/lib/profile/patronEvent";
+ import { patronList } from "@/lib/profile/patrons";
++import { bringForAlert, letGoIfIdle } from "@/lib/push/alerts";
++import { useAlertsReach } from "@/lib/push/useAlertsReach";
+ import {
+   BANNER_COLORS,
+   BANNER_MOTIONS,
+@@ -235,6 +237,8 @@ export function ProfileEditor() {
+   const [crop, setCrop] = useState<{ file: File; shape: CropShape; open: boolean } | null>(null);
+   const photoRef = useRef<HTMLInputElement>(null);
+   const bannerRef = useRef<HTMLInputElement>(null);
++  // Whether Community's notifications arrive anywhere: its switch says on only where they do.
++  const reach = useAlertsReach();
+ 
+   useEffect(() => {
+     let alive = true;
+@@ -420,6 +424,19 @@ export function ProfileEditor() {
+     }
+   }
+ 
++  /**
++   * Community's notifications need a device (lib/push/alerts.ts): this one is brought at the tap, which is the only
++   * moment a browser shows its question, and the choice is saved with the rest.
++   */
++  async function turnCommunity(on: boolean) {
++    setMessage(null);
++    if (on) {
++      const came = await bringForAlert();
++      if (!came.ok) return setMessage(came.line ? { tone: "error", text: t(came.line) } : null);
++    }
++    set({ pushCommunity: on });
++  }
++
+   async function save() {
+     if (!profile || !draft || !saved || saving) return;
+     if (problem) return setMessage({ tone: "error", text: t(`profile.err.handle_${problem}`) });
+@@ -490,6 +507,8 @@ export function ProfileEditor() {
+     // The My saint widget hears of a new patron at once, as it does from the
+     // You tab's picker (note 85, lib/profile/patronEvent.ts).
+     if (patch.patronSaint !== undefined) announcePatron(res.profile.patronSaint?.slug ?? null);
++    // Turned off, and nothing else here needs this device: it is let go (lib/push/alerts.ts).
++    if (patch.pushCommunity === false) void letGoIfIdle(res.profile);
+     setProfile(res.profile);
+     rememberMyCard(res.profile);
+     setCooldownMinutes(minutesLeft(res.profile.handleChangedAt));
+@@ -809,8 +828,9 @@ export function ProfileEditor() {
+             <Toggle
+               label={t("profile.pushToggle")}
+               hint={t("profile.pushToggleHint")}
+-              on={draft.pushCommunity}
+-              onChange={(v) => set({ pushCommunity: v })}
++              // On is asked for, and arriving, as in Settings (components/profile/CommunityPushSwitch.tsx).
++              on={draft.pushCommunity && reach === true}
++              onChange={(v) => void turnCommunity(v)}
+             />
+           </Section>
+ 
+diff --git a/components/profile/AlertSwitches.tsx b/components/profile/AlertSwitches.tsx
+index 3baae90059e2e37645891e395150cba6dfa155ff..1a42e6aecca72deb07a5f36643a7a50a43da1013 100644
+--- a/components/profile/AlertSwitches.tsx
++++ b/components/profile/AlertSwitches.tsx
+@@ -8,6 +8,9 @@
+ // Each is kept on the reader's profile (profiles.push_shop, push_updates), the one place every sender reads. Until
+ // the database can keep them (20261218103555_notifications_revamp.sql) the two are not drawn: a switch drawn at a
+ // guess would be a promise about the reader's phone, as CommunityPushSwitch says of its own.
++//
++// On means asked for, and arriving: turning one on brings this device with it (lib/push/alerts.ts). They used to
++// reach only a device whose prayer reminders were on, and no screen said so.
+ 
+ import { useEffect, useState } from "react";
+ 
+@@ -17,9 +20,12 @@ import { Row, Section, Switch as LitSwitch } from "@/components/settings/LitPane
+ import { Cross } from "@/components/ui/icons/Cross";
+ import { Tag } from "@/components/ui/icons/Tag";
+ import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
+-import { fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
++import { fetchMyProfile } from "@/lib/profile/client";
+ import type { MyProfile } from "@/lib/profile/publicProfile";
++import { turnAlert } from "@/lib/push/alerts";
++import { useAlertsReach } from "@/lib/push/useAlertsReach";
+ 
++/** What the reader's profile says of the two. Whether they also arrive is `reach`, below. */
+ type Alerts = { shop: boolean | null; updates: boolean | null };
+ type State = { kind: "loading" } | { kind: "ready"; alerts: Alerts };
+ 
+@@ -33,6 +39,9 @@ export function AlertSwitches({ className }: { className?: string }) {
+   const kept = useKeptNotifications();
+   const [state, setState] = useState<State>({ kind: "loading" });
+   const [busy, setBusy] = useState(false);
++  // Why one did not turn on, or was not saved: said in the row that was tapped. It used to go back without a word.
++  const [failed, setFailed] = useState<{ which: keyof Alerts; line: string } | null>(null);
++  const reach = useAlertsReach();
+ 
+   useEffect(() => {
+     let alive = true;
+@@ -44,31 +53,45 @@ export function AlertSwitches({ className }: { className?: string }) {
+     };
+   }, []);
+ 
++  // While the answer comes, what was last shown here; the room for nothing else.
++  const waiting = state.kind === "loading" || reach === null;
++  const shown = (which: keyof Alerts): boolean | null => {
++    if (waiting) return kept?.[which] ?? null;
++    const asked = state.kind === "ready" ? state.alerts[which] : null;
++    return asked === null ? null : asked && reach === true;
++  };
++  const shop = shown("shop");
++  const updates = shown("updates");
++  useEffect(() => {
++    if (waiting) return;
++    keepNotifications({ ...(shop === null ? {} : { shop }), ...(updates === null ? {} : { updates }) });
++  }, [waiting, shop, updates]);
++
+   async function flip(which: keyof Alerts) {
+-    if (state.kind !== "ready" || busy) return;
++    if (state.kind !== "ready" || waiting || busy) return;
+     const was = state.alerts[which];
+     if (was === null) return;
+-    const next = !was;
++    const next = !shown(which);
++    const put = (on: boolean) => setState((s) => (s.kind === "ready" ? { kind: "ready", alerts: { ...s.alerts, [which]: on } } : s));
+     setBusy(true);
+-    setState({ kind: "ready", alerts: { ...state.alerts, [which]: next } });
+-    const saved = await saveMyProfile(which === "shop" ? { pushShop: next } : { pushUpdates: next });
++    setFailed(null);
++    // At once, but for a device that is not here yet: that one is brought before the switch says on.
++    if (!next || reach) put(next);
++    const turned = await turnAlert(which === "shop" ? "pushShop" : "pushUpdates", next);
+     // Not taken: the switch goes back to what is kept, never shows a choice the server does not hold.
+-    const now = saved.ok ? read(saved.profile)[which] ?? was : was;
+-    setState((s) => (s.kind === "ready" ? { kind: "ready", alerts: { ...s.alerts, [which]: now } } : s));
+-    if (saved.ok) keepNotifications(which === "shop" ? { shop: now } : { updates: now });
++    put(turned.ok ? read(turned.profile)[which] ?? was : was);
++    if (!turned.ok && turned.line) setFailed({ which, line: turned.line });
+     setBusy(false);
+   }
+ 
+-  // While the answer comes, what was last read here; the room for nothing else.
+-  const alerts: Alerts = state.kind === "ready" ? state.alerts : { shop: kept?.shop ?? null, updates: kept?.updates ?? null };
+-  const waiting = state.kind === "loading";
+-  const row = (which: keyof Alerts, icon: React.ReactNode, label: string, hint: string) =>
+-    alerts[which] === null ? null : (
++  const row = (which: keyof Alerts, on: boolean | null, icon: React.ReactNode, label: string, hint: string) =>
++    on === null ? null : (
+       <Row
+         icon={icon}
+         label={label}
+         description={hint}
+-        control={<LitSwitch on={alerts[which] === true} onChange={() => void flip(which)} label={label} disabled={busy || waiting} />}
++        control={<LitSwitch on={on} onChange={() => void flip(which)} label={label} disabled={busy || waiting} />}
++        sub={failed?.which === which ? t(failed.line) : undefined}
+       />
+     );
+ 
+@@ -76,8 +99,8 @@ export function AlertSwitches({ className }: { className?: string }) {
+     <div className={className} aria-busy={waiting || undefined}>
+       <Section id="alerts" title={t("notifications.alertsTitle")} hint={t("notifications.alertsHint")}>
+         <CommunityPushSwitch variant="inSection" />
+-        {row("shop", <Tag size={18} />, t("notifications.alertsShop"), t("notifications.alertsShopHint"))}
+-        {row("updates", <Cross size={18} />, t("notifications.alertsUpdates"), t("notifications.alertsUpdatesHint"))}
++        {row("shop", shop, <Tag size={18} />, t("notifications.alertsShop"), t("notifications.alertsShopHint"))}
++        {row("updates", updates, <Cross size={18} />, t("notifications.alertsUpdates"), t("notifications.alertsUpdatesHint"))}
+       </Section>
+     </div>
+   );
+diff --git a/components/profile/CommunityPushSwitch.tsx b/components/profile/CommunityPushSwitch.tsx
+index d56fe8ca6193ffaa42bedb75f996739557c6e36a..b192dbb730fcbb64a50439c6494fa4135cab356e 100644
+--- a/components/profile/CommunityPushSwitch.tsx
++++ b/components/profile/CommunityPushSwitch.tsx
+@@ -1,9 +1,12 @@
+ "use client";
+ 
+ // Community notifications, beside the prayer reminders in Settings,
+-// Notifications (1.8). Replies, mentions, follows, greetings and prayers reach
+-// the reader's devices only while this is on, and only the devices where they
+-// turned notifications on (lib/community/push.ts).
++// Notifications (1.8). Replies, mentions and greetings reach the reader's
++// devices only while this is on (lib/community/push.ts).
++//
++// On means asked for, and arriving: turning it on brings this device with it
++// (lib/push/alerts.ts). It used to reach only a device whose prayer reminders
++// were on, so it could say "on" where nothing would ever come.
+ //
+ // The switch was in Edit profile alone, three screens from the reminders, so
+ // a reader looking for "notifications" in Settings found the reminders and
+@@ -23,8 +26,11 @@ import { Skeleton } from "@/components/ui/Skeleton";
+ import { cn } from "@/lib/cn";
+ import { communityEnabled } from "@/lib/community/flags";
+ import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
+-import { communityPushOn, fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
++import { communityPushOn, fetchMyProfile } from "@/lib/profile/client";
++import { turnAlert } from "@/lib/push/alerts";
++import { useAlertsReach } from "@/lib/push/useAlertsReach";
+ 
++/** `on`: what the reader's profile says. Whether it also arrives is `reach`, below. */
+ type State = { kind: "loading" } | { kind: "ready"; on: boolean } | { kind: "unavailable" };
+ 
+ export function CommunityPushSwitch({
+@@ -41,24 +47,30 @@ export function CommunityPushSwitch({
+   const { t } = useTranslate();
+   const [state, setState] = useState<State>({ kind: "loading" });
+   const [busy, setBusy] = useState(false);
+-  // What was last read here (lib/notifications/kept.ts; build 105 note 1).
++  // Why it did not turn on, or was not saved: said in the row that was tapped. It used to go back without a word.
++  const [line, setLine] = useState<string | null>(null);
++  const reach = useAlertsReach();
++  // What was last shown here (lib/notifications/kept.ts; build 105 note 1).
+   const kept = useKeptNotifications()?.community;
+ 
+   useEffect(() => {
+     if (!communityEnabled()) return;
+     let alive = true;
+     void fetchMyProfile().then((r) => {
+-      if (!alive) return;
+-      if (!r.ok) return setState({ kind: "unavailable" });
+-      const on = communityPushOn(r.profile);
+-      setState({ kind: "ready", on });
+-      keepNotifications({ community: on });
++      if (alive) setState(r.ok ? { kind: "ready", on: communityPushOn(r.profile) } : { kind: "unavailable" });
+     });
+     return () => {
+       alive = false;
+     };
+   }, []);
+ 
++  const waiting = state.kind === "loading" || reach === null;
++  const on = waiting ? kept === true : state.kind === "ready" && state.on && reach === true;
++  const read = !waiting && state.kind === "ready";
++  useEffect(() => {
++    if (read) keepNotifications({ community: on });
++  }, [read, on]);
++
+   // Nothing to switch where Community is not open, and nothing said once the
+   // reader's own setting cannot be read: a switch drawn at a guess would be a
+   // promise about their phone. While it is being read, Settings' card stands
+@@ -67,21 +79,21 @@ export function CommunityPushSwitch({
+   // waiting to be changed until the answer is in, or with the switch's room
+   // held. The welcome's row comes only with its answer, as it did.
+   if (!communityEnabled() || state.kind === "unavailable") return null;
+-  if (state.kind === "loading" && variant === "row") return null;
+-  const waiting = state.kind === "loading";
+-  const on = state.kind === "ready" ? state.on : kept === true;
++  if (waiting && variant === "row") return null;
+ 
+   async function flip() {
+-    if (state.kind !== "ready" || busy) return;
+-    const next = !state.on;
++    if (state.kind !== "ready" || waiting || busy) return;
++    const was = state.on;
++    const next = !on;
+     setBusy(true);
+-    setState({ kind: "ready", on: next });
+-    const saved = await saveMyProfile({ pushCommunity: next });
++    setLine(null);
++    // At once, but for a device that is not here yet: that one is brought before the switch says on.
++    if (!next || reach) setState({ kind: "ready", on: next });
++    const turned = await turnAlert("pushCommunity", next);
+     // Not taken: the switch goes back to what is kept, never shows a choice
+     // the server does not hold.
+-    const now = saved.ok ? communityPushOn(saved.profile) : !next;
+-    setState({ kind: "ready", on: now });
+-    if (saved.ok) keepNotifications({ community: now });
++    setState({ kind: "ready", on: turned.ok ? communityPushOn(turned.profile) : was });
++    if (!turned.ok) setLine(turned.line);
+     setBusy(false);
+   }
+ 
+@@ -125,6 +137,7 @@ export function CommunityPushSwitch({
+         <div className="min-w-0">
+           <p className="font-sans text-ui text-paper">{t("profile.pushToggle")}</p>
+           <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{t("profile.pushToggleHint")}</p>
++          {line ? <p role="status" className="mt-1.5 font-sans text-caption leading-[1.5] text-paper/75">{t(line)}</p> : null}
+         </div>
+         {toggle}
+       </div>
+@@ -132,13 +145,13 @@ export function CommunityPushSwitch({
+   }
+ 
+   if (variant === "inSection") {
+-    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} />;
++    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} sub={line ? t(line) : undefined} />;
+   }
+ 
+   return (
+     <div className={className} aria-busy={waiting || undefined}>
+       <Section id="community">
+-        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />
++        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} sub={line ? t(line) : undefined} />
+       </Section>
+     </div>
+   );
+diff --git a/components/profile/PushOptIn.tsx b/components/profile/PushOptIn.tsx
+index 83e2512f75ea0b7dc137a82af97c553dc4d6e8ea..423bb0e84c2f7cc8c5e187cbac5b8f15e2dd1f1f 100644
+--- a/components/profile/PushOptIn.tsx
++++ b/components/profile/PushOptIn.tsx
+@@ -1,61 +1,61 @@
+ "use client";
+ 
+-// Opt-in opt-out toggle + time pickers for prayer reminders. Lives in
+-// the signed-in account page. Uses native push (APNs/FCM) inside the
+-// Capacitor shell and Web Push in the browser, via the reminders facade.
++// The prayer reminders in Settings, Notifications: morning and evening, each
++// with its own switch and its own time. Uses native push (APNs/FCM) inside
++// the Capacitor shell and Web Push in the browser, via the reminders facade.
+ // No third-party notification provider.
++//
++// They were one switch for both, and it was the only thing that brought a
++// device to Purify at all, so a reader who wanted the evening alone had to
++// take the morning with it, and one who wanted neither could be told of
++// nothing else either (lib/push/reminders.ts).
+ 
+ import { countReminders } from "@/lib/analytics/moreCount";
+-import { useEffect, useState } from "react";
++import { useEffect, useState, type ReactNode } from "react";
+ import {
+-  EVENING_DEFAULT,
+-  MORNING_DEFAULT,
+-  disableReminders,
+-  enableReminders,
++  anyReminder,
+   reminderTimes,
+   remindersStatus,
++  setReminder,
+   updateReminderTimes,
+   type EnableWhy,
++  type Prayer,
+   type ReminderTimes,
+ } from "@/lib/push/reminders";
++import { letGoIfIdle, whyNotBrought } from "@/lib/push/alerts";
+ import { isTesting } from "@/lib/onboarding/testing";
+ import { TIME_STEP_MINUTES, stepTime, timeChange } from "@/lib/push/times";
+ import { useIsNative } from "@/lib/platform/native";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { Row, Section, Switch } from "@/components/settings/LitPanel";
+ import { Lampada } from "@/components/ui/icons/Lampada";
+-import { Orans } from "@/components/ui/icons/Orans";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { Sun } from "@/components/ui/icons/Sun";
+ import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/lib/notifications/kept";
+ 
+-/** The button that turns reminders on, and the same tap offered again. */
+-const TURN_ON =
+-  "inline-flex min-h-11 items-center rounded-pill border border-gold/40 bg-gold/[0.08] text-gold px-5 py-2 font-sans text-detail font-semibold hover:bg-gold/[0.14] transition-colors disabled:opacity-40";
+-
+ type State =
+   | { kind: "loading" }
+   | { kind: "unsupported" }
+   // The times as saved, read before the fields are drawn, so each field
+   // starts at the reader's own time. It used to hold nothing after a reload
+-  // and the fields fell back to 07:00 and 21:00.
++  // and the fields fell back to 07:00 and 21:00. Null: that prayer is off.
+   | { kind: "subscribed"; times: ReminderTimes }
+   | { kind: "not-subscribed" }
+   | { kind: "denied" };
+ 
+ export function PushOptIn() {
+   const { t } = useTranslate();
+-  // In the apps the two notes below speak of the phone, not of a browser: a
++  // In the apps the notes below speak of the phone, not of a browser: a
+   // reader told to open "site settings and refresh" on a phone has nowhere
+   // to go, and an iPhone, which never asks twice, can only be answered in
+   // its own Settings.
+   const native = useIsNative();
+   const [state, setState] = useState<State>({ kind: "loading" });
+   const [busy, setBusy] = useState(false);
+-  // Said when turning reminders on did not work. It used to fail in silence:
++  // Said in the row that was tapped, when it did not take. It used to fail in silence:
+   // the button went back to "Turn on reminders" as if it had never been pressed.
+   // With it, for a tester alone, which wait it was (build 90, note 2).
+-  const [failed, setFailed] = useState<{ why: EnableWhy | null } | null>(null);
++  const [failed, setFailed] = useState<{ which: Prayer; line: string; why: EnableWhy | null } | null>(null);
+   // What was last read here (lib/notifications/kept.ts): the card opens as the reader left it,
+   // and its controls wait for the phone's answer before they can be used (build 105 note 1).
+   const kept = useKeptNotifications()?.reminders ?? null;
+@@ -80,36 +80,30 @@ export function PushOptIn() {
+     };
+   }, []);
+ 
+-  async function subscribe() {
++  /** One prayer on or off, and never the other. */
++  async function turn(which: Prayer, on: boolean) {
++    const had = state.kind === "subscribed" && anyReminder(state.times);
++    // What did not take, for its own row: turned on, or turned off.
++    const notTaken = on ? "prayers.push.failed" : "profile.followFailed";
+     setBusy(true);
+     setFailed(null);
+     try {
+-      const result = await enableReminders();
++      const result = await setReminder(which, on);
+       if (!result.ok) {
+-        if (result.reason === "denied") settle({ kind: "denied" });
+-        else if (result.reason === "unsupported")
+-          settle({ kind: "unsupported" });
+-        else setFailed({ why: result.why ?? null });
++        // Null: the reader closed the phone's question, and the same tap asks again.
++        const line = await whyNotBrought(result.reason, notTaken);
++        if (result.reason === "unsupported") settle({ kind: "unsupported" });
++        else if (result.reason === "denied") settle(line ? { kind: "denied" } : { kind: "not-subscribed" });
++        if (line) setFailed({ which, line, why: result.why ?? null });
+         return;
+       }
+-      countReminders("on", "settings");
+-      settle({
+-        kind: "subscribed",
+-        times: { morning: MORNING_DEFAULT, evening: EVENING_DEFAULT },
+-      });
++      const has = anyReminder(result.times);
++      settle(has ? { kind: "subscribed", times: result.times } : { kind: "not-subscribed" });
++      if (has !== had) countReminders(has ? "on" : "off", "settings");
++      // The last of the two: this device is let go, unless an alert still needs it.
++      if (!has) await letGoIfIdle();
+     } catch {
+-      setFailed({ why: null });
+-    } finally {
+-      setBusy(false);
+-    }
+-  }
+-
+-  async function unsubscribe() {
+-    setBusy(true);
+-    try {
+-      await disableReminders();
+-      countReminders("off", "settings");
+-      settle({ kind: "not-subscribed" });
++      setFailed({ which, line: notTaken, why: null });
+     } finally {
+       setBusy(false);
+     }
+@@ -124,7 +118,7 @@ export function PushOptIn() {
+   // stepTime): a time chosen inside a step is shown and saved as its start,
+   // which is when the reminder comes. A phone's picker offers every minute
+   // whatever the field asks, so the time is set back here when it is left.
+-  async function saveTime(which: keyof ReminderTimes, input: HTMLInputElement) {
++  async function saveTime(which: Prayer, input: HTMLInputElement) {
+     if (state.kind !== "subscribed") return;
+     const stepped = stepTime(input.value);
+     if (stepped && stepped !== input.value) input.value = stepped;
+@@ -146,60 +140,63 @@ export function PushOptIn() {
+   const view: State = state.kind === "loading" && kept ? kept : state;
+   const waiting = state.kind === "loading";
+ 
+-  const on = view.kind === "subscribed";
+-  const control =
+-    view.kind === "loading" ? (
+-      // Read for the first time here: the switch's own room, until it is known.
+-      <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
+-    ) : view.kind === "subscribed" || view.kind === "not-subscribed" ? (
+-      // Off after a failed try, the same switch is the tap again; the row's line says it did not take.
+-      <Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())} label={t("prayers.push.label")} disabled={busy || waiting} />
+-    ) : view.kind === "denied" ? (
+-      // Never a dead end: back from the phone's settings, the same tap again (build 90, note 2).
+-      <button type="button" onClick={subscribe} disabled={busy || waiting} className={TURN_ON}>
+-        {busy ? t("prayers.push.turningOn") : t("error.tryAgain")}
+-      </button>
+-    ) : null;
+-  // What the phone says when reminders cannot be turned on here, in the row's own line.
++  // What the phone says when reminders cannot be turned on here, over the two rows, until a row says it itself.
+   const note =
+     view.kind === "unsupported"
+       ? native
+         ? t("onboard.reminders.unsupported")
+         : t("ui.yourBrowserDoesNotSupport")
+-      : view.kind === "denied"
++      : view.kind === "denied" && !failed
+         ? native
+           ? t("onboard.reminders.blockedPhone")
+           : t("ui.notificationsAreBlockedAtThe")
+         : null;
+-  const time = (which: keyof ReminderTimes) =>
+-    view.kind === "subscribed" ? (
++  const time = (which: Prayer) => {
++    const at = view.kind === "subscribed" ? view.times[which] : null;
++    return at === null ? null : (
+       <input
+         type="time"
+         step={TIME_STEP_MINUTES * 60}
+-        defaultValue={stepTime(view.times[which]) ?? view.times[which]}
++        defaultValue={stepTime(at) ?? at}
+         disabled={waiting}
+         onBlur={(e) => saveTime(which, e.currentTarget)}
+         aria-label={t(`prayers.push.${which}`)}
+         className="set-time min-h-11 rounded-full bg-night-deep px-4 font-sans text-ui tabular-nums text-paper [color-scheme:dark] focus:outline-none"
+       />
+-    ) : null;
++    );
++  };
++  const row = (which: Prayer, icon: ReactNode) => (
++    <Row
++      icon={icon}
++      label={t(`prayers.push.${which}`)}
++      control={
++        // A finger's height with or without the time, so the row keeps its own as the time comes and goes.
++        <span className="flex min-h-11 shrink-0 items-center gap-3">
++          {time(which)}
++          {view.kind === "loading" ? (
++            // Read for the first time here: the switch's own room, until it is known.
++            <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
++          ) : (
++            // Never a dead end: after a try that did not take, or back from the phone's settings, the same switch is the
++            // tap again (build 90, note 2).
++            <Switch
++              on={view.kind === "subscribed" && view.times[which] !== null}
++              onChange={(next) => void turn(which, next)}
++              label={`${t("prayers.push.label")}: ${t(`prayers.push.${which}`)}`}
++              disabled={busy || waiting || view.kind === "unsupported"}
++            />
++          )}
++        </span>
++      }
++      sub={failed?.which === which ? `${t(failed.line)}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : undefined}
++    />
++  );
+ 
+   return (
+     <div aria-busy={waiting || undefined}>
+-      <Section id="reminders">
+-        <Row
+-          icon={<Orans size={18} />}
+-          label={t("prayers.push.label")}
+-          description={note ?? t("ui.oneNudgeInTheMorning")}
+-          control={control}
+-          sub={failed ? `${t("prayers.push.failed")}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : undefined}
+-        />
+-        {view.kind === "subscribed" ? (
+-          <>
+-            <Row icon={<Sun size={18} />} label={t("prayers.push.morning")} control={time("morning")} />
+-            <Row icon={<Lampada size={18} />} label={t("prayers.push.evening")} control={time("evening")} />
+-          </>
+-        ) : null}
++      <Section id="reminders" title={t("prayers.push.label")} hint={note ?? t("ui.oneNudgeInTheMorning")}>
++        {row("morning", <Sun size={18} />)}
++        {row("evening", <Lampada size={18} />)}
+       </Section>
+     </div>
+   );
+diff --git a/lib/community/__tests__/pushKinds.test.ts b/lib/community/__tests__/pushKinds.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f0e0c502a892cb978649bbb80848c5908366c35
+--- /dev/null
++++ b/lib/community/__tests__/pushKinds.test.ts
+@@ -0,0 +1,50 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * What sounds on a phone and what the bell alone keeps (lib/community/push.ts,
++ * BELL_ONLY). Every notice is written to the bell; a like, a share and a new
++ * follower stop there.
++ */
++
++const state = vi.hoisted(() => ({ written: [] as { kind: string }[], pushed: [] as { kind: string }[] }));
++
++// After the response, as on the server: here at once.
++vi.mock("next/server", () => ({ after: (fn: () => unknown) => void fn() }));
++vi.mock("../push", async (importOriginal) => ({
++  ...(await importOriginal<typeof import("../push")>()),
++  sendCommunityPushes: async (_admin: unknown, rows: { kind: string }[]) => void state.pushed.push(...rows),
++}));
++
++import { insertNotifications, type NotificationKind, type NotificationRow } from "../notify";
++
++const admin = {
++  from: (table: string) => ({
++    insert: async (rows: { kind: string }[]) => {
++      expect(table).toBe("community_notifications");
++      state.written.push(...rows);
++      return { error: null };
++    },
++  }),
++} as never;
++
++const notice = (kind: NotificationKind): NotificationRow => ({ user_id: "u1", kind, post_id: "p1", actor_name: "Maria", actor_handle: "maria.p" });
++const EVERY: NotificationKind[] = ["reply", "mention", "follow", "name_day", "prayed", "gift", "question", "answer", "approved", "tagged", "like", "share"];
++
++beforeEach(() => {
++  state.written = [];
++  state.pushed = [];
++});
++
++describe("insertNotifications", () => {
++  it("writes every notice to the bell, and sounds for what someone said or gave, never for a follower, a like or a share", async () => {
++    await insertNotifications(admin, EVERY.map(notice));
++    expect(state.written.map((r) => r.kind)).toEqual(EVERY);
++    expect(state.pushed.map((r) => r.kind)).toEqual(EVERY.filter((k) => !["follow", "like", "share"].includes(k)));
++  });
++
++  it("sends nothing when a new follower is all there is", async () => {
++    await insertNotifications(admin, [notice("follow")]);
++    expect(state.written).toHaveLength(1);
++    expect(state.pushed).toEqual([]);
++  });
++});
+diff --git a/lib/community/notify.ts b/lib/community/notify.ts
+index bc170b9c4ea7165ef9771c6992c0a2c067a0ff06..f0b76bd8ad9afd036e99e23756b8a61ac600bab4 100644
+--- a/lib/community/notify.ts
++++ b/lib/community/notify.ts
+@@ -19,7 +19,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
+ import { NO_NAME } from "@/lib/profile/readerName";
+ import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { extractMentions } from "./mentions";
+-import { sendCommunityPushes } from "./push";
++import { BELL_ONLY, sendCommunityPushes } from "./push";
+ 
+ /** Longest excerpt an inbox row shows before it is cut. */
+ const EXCERPT_LIMIT = 140;
+@@ -177,11 +177,10 @@ export async function insertNotifications(admin: SupabaseClient, rows: Notificat
+  * and a lock screen says only what happened.
+  */
+ function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
+-  // Never a push for a like or a share: they come in bursts, and a phone that sounded for each would be noise. The
+-  // bell gathers them into one row (lib/notifications/feed.ts, gatherLikes).
+-  const pushable = rows.filter(
+-    (r): r is NotificationRow & { kind: Exclude<NotificationKind, "like" | "share"> } => r.kind !== "like" && r.kind !== "share",
+-  );
++  // Never a push for a like, a share or a new follower (BELL_ONLY says why). The bell gathers the likes and shares into
++  // one row (lib/notifications/feed.ts, gatherLikes).
++  const quiet: readonly NotificationKind[] = BELL_ONLY;
++  const pushable = rows.filter((r): r is NotificationRow & { kind: Exclude<NotificationKind, (typeof BELL_ONLY)[number]> } => !quiet.includes(r.kind));
+   if (pushable.length === 0) return;
+   const pushes = pushable.map((r) => ({
+     user_id: r.user_id,
+diff --git a/lib/community/push.ts b/lib/community/push.ts
+index 9306877152ea5aff78da4dc126462fbf917965af..7a9a9652b77ff0e3699f44a311ff9ee56d201244 100644
+--- a/lib/community/push.ts
++++ b/lib/community/push.ts
+@@ -8,9 +8,9 @@ import { broadcast, type NativeToken, type WebSub } from "@/lib/push/send";
+ import { rateLimited } from "@/lib/security/ratelimit";
+ 
+ // Community notifications on the reader's own devices: a reply, a mention, a
+-// follow, a name day greeting, a prayer, an answer from clergy. Sent after
+-// the inbox row is written (lib/community/notify.ts), to every device the
+-// reader has turned notifications on for, and only to a reader who turned
++// name day greeting, a gift, an answer from clergy. Sent after the inbox row
++// is written (lib/community/notify.ts), to every device the reader
++// has turned notifications on for, and only to a reader who turned
+ // community notifications on (profiles.push_community, 20261005). Asked for,
+ // never on by default (CONTRIBUTING's reminders bar, clause 1): from
+ // 20261101 a new profile starts off, and a reader whose setting cannot be
+@@ -27,6 +27,14 @@ import { rateLimited } from "@/lib/security/ratelimit";
+ /** At most this many community pushes reach one reader in an hour. */
+ export const PUSH_PER_HOUR = 12;
+ 
++/**
++ * What the bell alone keeps, and no device sounds for. A like and a share
++ * come in bursts, and a phone that sounded for each would be noise. A new
++ * follower asks nothing of the reader, and is there when the app is next
++ * opened (docs/plans/update-notes/admin/README.md, 3).
++ */
++export const BELL_ONLY = ["like", "share", "follow"] as const;
++
+ export type PushRow = {
+   user_id: string;
+   kind: CommunityPushKind;
+diff --git a/lib/notifications/__tests__/kept.test.ts b/lib/notifications/__tests__/kept.test.ts
+index 45793326f5a7afc9bc5b60bf6ef03cd6911f160c..80468e739d77861607f9aa84abca281fbb978bee 100644
+--- a/lib/notifications/__tests__/kept.test.ts
++++ b/lib/notifications/__tests__/kept.test.ts
+@@ -92,8 +92,11 @@ describe("the page stands whole from its first frame", () => {
+ 
+   it("keeps each answer, and each change the reader makes", () => {
+     expect(push).toContain("keepNotifications({ reminders: now });");
+-    expect(push.match(/settle\(\{ kind: /g)?.length).toBeGreaterThanOrEqual(4);
+-    expect(community).toContain("if (saved.ok) keepNotifications({ community: now });");
++    // What is said anywhere in the card is said through settle, which keeps it: the page's first answer, and settle.
++    expect(push).toMatch(/function settle\(next: KeptReminders\) \{\s*setState\(next\);\s*keepNotifications\(\{ reminders: next \}\);/);
++    expect(push.match(/\bsetState\(/g)).toHaveLength(2);
++    // What is kept is what the switch shows once both answers are in: asked for, and arriving.
++    expect(community).toMatch(/if \(read\) keepNotifications\(\{ community: on \}\);\s*\}, \[read, on\]\);/);
+     expect(email).toContain("keepNotifications({ email: saved });");
+   });
+ });
+diff --git a/lib/notifications/__tests__/litPanels.test.ts b/lib/notifications/__tests__/litPanels.test.ts
+index 1268fea404ce2767080559e46a7c8b295b3b395e..0a7c57783b7acb652cbbdfa8557943f5ce6f4ff5 100644
+--- a/lib/notifications/__tests__/litPanels.test.ts
++++ b/lib/notifications/__tests__/litPanels.test.ts
+@@ -22,12 +22,15 @@ describe("the page is made of Settings' material", () => {
+   });
+ 
+   it("asks every yes the same way: a switch, the reminders too", () => {
+-    expect(push).toContain("<Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())}");
++    // Each prayer is a row of its own, led by the sun and the evening lamp, with its switch, and its time while it is on.
++    expect(push).toContain('{row("morning", <Sun size={18} />)}');
++    expect(push).toContain('{row("evening", <Lampada size={18} />)}');
++    expect(push).toContain('on={view.kind === "subscribed" && view.times[which] !== null}');
++    expect(push).toContain("onChange={(next) => void turn(which, next)}");
++    expect(push.match(/<Switch\b/g)).toHaveLength(1);
+     expect(push).not.toContain('t("prayers.push.turnOn")');
+-    // Once on, the two times stand under it as rows of their own, led by the sun and the evening lamp.
+-    expect(push).toContain('<Row icon={<Sun size={18} />} label={t("prayers.push.morning")} control={time("morning")} />');
+-    expect(push).toContain('<Row icon={<Lampada size={18} />} label={t("prayers.push.evening")} control={time("evening")} />');
+-    expect(community).toContain('<Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />');
++    expect(push).not.toContain("<button");
++    expect(community).toContain('<Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} sub={line ? t(line) : undefined} />');
+   });
+ 
+   it("leads each email list with a glyph that names it", () => {
+diff --git a/lib/push/__tests__/blockedWords.test.ts b/lib/push/__tests__/blockedWords.test.ts
+index 8c80f61a277123d88ae9b4fda21e46d74e59938c..b2bce95a42ed5cf8ff68d4e92e8228559838a394 100644
+--- a/lib/push/__tests__/blockedWords.test.ts
++++ b/lib/push/__tests__/blockedWords.test.ts
+@@ -51,4 +51,13 @@ describe("the phone's words for blocked notifications", () => {
+     expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.blockedPhone"\)\s*:\s*t\("ui\.notificationsAreBlockedAtThe"\)/);
+     expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.unsupported"\)\s*:\s*t\("ui\.yourBrowserDoesNotSupport"\)/);
+   });
++
++  it("are what the tapped switch itself says, for a prayer and for an alert", () => {
++    const why = source("lib", "push", "alerts.ts");
++    expect(why).toContain('return native ? "onboard.reminders.blockedPhone" : "ui.notificationsAreBlockedAtThe";');
++    expect(why).toContain('return native ? "onboard.reminders.unsupported" : "ui.yourBrowserDoesNotSupport";');
++    for (const key of ["onboard.reminders.blockedPhone", "ui.notificationsAreBlockedAtThe", "onboard.reminders.unsupported", "ui.yourBrowserDoesNotSupport", "profile.followFailed", "prayers.push.failed"]) {
++      for (const lang of LANGS) expect(catalog(lang)[key], `${lang} ${key}`).toBeTruthy();
++    }
++  });
+ });
+diff --git a/lib/push/__tests__/communitySwitch.test.ts b/lib/push/__tests__/communitySwitch.test.ts
+index f1764ebc962f7b50043d401d7b065e0e02f443f1..bc0dfb0e4f69572fb2f851f00e78953ce153c8c9 100644
+--- a/lib/push/__tests__/communitySwitch.test.ts
++++ b/lib/push/__tests__/communitySwitch.test.ts
+@@ -50,12 +50,23 @@ describe("the one value every switch shows", () => {
+ 
+   it("is written by the Settings switch through the same field as Edit profile", () => {
+     const sw = source("components", "profile", "CommunityPushSwitch.tsx");
+-    expect(sw).toContain("saveMyProfile({ pushCommunity: next })");
++    expect(sw).toContain('await turnAlert("pushCommunity", next)');
++    expect(source("lib", "push", "alerts.ts")).toContain("await saveMyProfile({ [alert]: on })");
+     expect(sw).toContain("communityPushOn(r.profile)");
+     expect(source("components", "community", "profile", "ProfileEditor.tsx")).toContain("patch.pushCommunity = draft.pushCommunity");
+     expect(source("app", "api", "profile", "me", "route.ts")).toContain("patch.push_community = p.pushCommunity");
+   });
+ 
++  it("says on only where it also arrives, in Settings and in Edit profile", () => {
++    // It reached only a device whose prayer reminders were on, and said "on" wherever the profile did.
++    expect(source("components", "profile", "CommunityPushSwitch.tsx")).toContain('state.kind === "ready" && state.on && reach === true');
++    const editor = source("components", "community", "profile", "ProfileEditor.tsx");
++    expect(editor).toContain("on={draft.pushCommunity && reach === true}");
++    expect(editor).toContain("onChange={(v) => void turnCommunity(v)}");
++    // The device is brought at the tap, before the choice is put in the draft.
++    expect(editor).toMatch(/const came = await bringForAlert\(\);\s*if \(!came\.ok\) return [^\n]+\n\s*\}\s*set\(\{ pushCommunity: on \}\);/);
++  });
++
+   it("stands beside the reminders, on the phone's Notifications screen and the computer's Data tab", () => {
+     const signed = join("app", "(app)", "account", "(signed)");
+     // 2.1, the bell's revamp: on the phone's screen it is the first row of the card of alerts, beside Shop and
+@@ -72,7 +83,8 @@ describe("the one value every switch shows", () => {
+     // Never at a guess (build 105 note 1): while the reader's own setting is read, Settings' card
+     // shows what was last read here, unchangeable until the answer is in, or the switch's room
+     // alone; the welcome's row waits for its answer.
+-    expect(sw).toContain('if (state.kind === "loading" && variant === "row") return null;');
++    expect(sw).toContain('const waiting = state.kind === "loading" || reach === null;');
++    expect(sw).toContain('if (waiting && variant === "row") return null;');
+     expect(sw).toMatch(/waiting && kept === undefined \? \(\s*<Skeleton /);
+     expect(sw).toContain("disabled={busy || waiting}");
+   });
+diff --git a/lib/push/__tests__/nativeLimits.test.ts b/lib/push/__tests__/nativeLimits.test.ts
+index 0df5a4455bb3c5e2fad5c8a8b27787273476a83f..da2bb766f9e604a66398b4fd11f0f21e913653db 100644
+--- a/lib/push/__tests__/nativeLimits.test.ts
++++ b/lib/push/__tests__/nativeLimits.test.ts
+@@ -203,14 +203,14 @@ describe("the same handling on Today's account card and in Settings", () => {
+   });
+ 
+   it("offers the tap again in Settings, after a failure and after notifications were blocked", () => {
+-    // In Settings' lit panel (build 105 note 1's redesign): off after a failed try, the switch is the tap
+-    // again and the row's line says it did not take; blocked, Try again stands in the switch's place.
+-    expect(settings).toContain("<Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())}");
+-    expect(settings).toContain('sub={failed ? `${t("prayers.push.failed")}');
+-    expect(settings).toContain('{busy ? t("prayers.push.turningOn") : t("error.tryAgain")}');
++    // In Settings' lit panel (build 105 note 1's redesign), a switch for each prayer: off after a failed try, or
++    // blocked, the same switch is the tap again, and its own row's line says why it did not take. It waits only
++    // for an answer on its way, and where this device cannot have reminders at all.
++    expect(settings).toContain("onChange={(next) => void turn(which, next)}");
++    expect(settings).toContain('disabled={busy || waiting || view.kind === "unsupported"}');
++    expect(settings).toContain("sub={failed?.which === which ? `${t(failed.line)}");
++    expect(settings).toContain('const notTaken = on ? "prayers.push.failed" : "profile.followFailed";');
+     expect(settings).toContain("failed.why && isTesting() ?");
+-    // And its button is a full 44px target.
+-    expect(settings).toMatch(/const TURN_ON = "inline-flex min-h-11 /);
+   });
+ });
+ 
+diff --git a/lib/push/__tests__/reminderTimes.test.ts b/lib/push/__tests__/reminderTimes.test.ts
+index c74ee6b7ef1628dd6b254c53e02de74be1b96b86..43c889d4a4eb7b41baf81c0e93e0bbd149fd3ea1 100644
+--- a/lib/push/__tests__/reminderTimes.test.ts
++++ b/lib/push/__tests__/reminderTimes.test.ts
+@@ -4,9 +4,11 @@ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+ import {
++  BOTH_OFF,
+   EVENING_DEFAULT,
+   MORNING_DEFAULT,
+   TIME_STEP_MINUTES,
++  anyReminder,
+   isReminderTime,
+   reminderChange,
+   shownTimes,
+@@ -73,8 +75,15 @@ describe("what the screen shows", () => {
+     expect(shownTimes(null, { evening: "22:30" })).toEqual({ morning: MORNING_DEFAULT, evening: "22:30" });
+   });
+ 
+-  it("passes on no broken time from a stored copy or a row", () => {
+-    expect(reminderChange({ morning: "06:15", evening: null })).toEqual({ morning: "06:15" });
++  it("shows a prayer turned off as off, never at its default", () => {
++    expect(shownTimes({ evening: null }, saved)).toEqual({ morning: "06:15", evening: null });
++    expect(shownTimes(null, { morning: null, evening: "22:30" })).toEqual({ morning: null, evening: "22:30" });
++    expect(anyReminder({ morning: null, evening: "22:30" })).toBe(true);
++    expect(anyReminder(BOTH_OFF)).toBe(false);
++  });
++
++  it("passes on no broken time from a stored copy or a row, and a prayer turned off as it is", () => {
++    expect(reminderChange({ morning: "06:15", evening: null })).toEqual({ morning: "06:15", evening: null });
+     expect(reminderChange({ morning: "", evening: 2130 })).toEqual({});
+     expect(reminderChange(null)).toEqual({});
+     expect(isReminderTime("21:30")).toBe(true);
+@@ -88,10 +97,13 @@ describe("the account screen", () => {
+   it("draws the fields at the saved times, read before they are shown, each down to its step", () => {
+     expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};\s*if \(!alive\) return;\s*setState\(now\);/);
+     // Drawn from what is so, or meanwhile from what was last read here, its fields waiting (build 105 note 1).
+-    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign).
+-    expect(src).toContain("defaultValue={stepTime(view.times[which]) ?? view.times[which]}");
+-    expect(src).toContain('control={time("morning")}');
+-    expect(src).toContain('control={time("evening")}');
++    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign), while its
++    // prayer is on.
++    expect(src).toContain('const at = view.kind === "subscribed" ? view.times[which] : null;');
++    expect(src).toContain("return at === null ? null : (");
++    expect(src).toContain("defaultValue={stepTime(at) ?? at}");
++    expect(src).toContain('{row("morning", ');
++    expect(src).toContain('{row("evening", ');
+     expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(1);
+     expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(1);
+   });
+diff --git a/lib/push/__tests__/switches.test.ts b/lib/push/__tests__/switches.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d91d61773f117cee60cdf514ffdd471baac3bed
+--- /dev/null
++++ b/lib/push/__tests__/switches.test.ts
+@@ -0,0 +1,309 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * Each switch in Settings, Notifications by itself, in a browser: morning,
++ * evening, and the account's alerts. The phone's half is
++ * switchesPhone.test.ts.
++ *
++ * The prayers were one switch, and it alone brought a device. So Community,
++ * the shop and updates could say "on" and reach nothing, and a reader who
++ * wanted the evening had to take the morning with it. Found by the count of
++ * what Purify can send (docs/plans/update-notes/admin/README.md, 3).
++ *
++ * The browser, the route that saves it and the reader's profile are made up
++ * here, each keeping the real one's rules; everything between them is the
++ * app's own code.
++ */
++
++type Row = { user_id: string; morning_time: string | null; evening_time: string | null };
++
++const s = vi.hoisted(() => ({
++  store: new Map<string, string>(),
++  user: { id: "anna" } as null | { id: string },
++  permission: "default" as NotificationPermission,
++  /** What the reader answers when the browser asks; "default" is closing the question. */
++  answers: "granted" as NotificationPermission,
++  subscription: null as null | { endpoint: string },
++  made: 0,
++  rows: new Map<string, Row>(),
++  phones: [] as { user_id: string; platform: string }[],
++  route: "ok" as "ok" | "offline" | 500,
++  profile: { pushCommunity: false, pushShop: false, pushUpdates: false } as Record<string, boolean>,
++  profileAnswers: true,
++  /** Everything asked, in order. */
++  log: [] as string[],
++}));
++
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => s.user }));
++vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => false, nativePlatform: () => null }));
++vi.mock("../vapid", () => ({ browserVapidKey: () => ({ ok: true, value: "BAAA" }) }));
++vi.mock("@/lib/supabase/client", () => ({
++  createClient: () => ({
++    from: (table: string) => {
++      const mine = () =>
++        table === "push_subscriptions"
++          ? [...s.rows].filter(([, r]) => r.user_id === s.user?.id).map(([endpoint, r]) => ({ endpoint, ...r }))
++          : s.phones.filter((p) => p.user_id === s.user?.id);
++      const chain = {
++        select: () => chain,
++        eq: () => chain,
++        limit: () => chain,
++        then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) => Promise.resolve({ data: mine(), error: null }).then(resolve, reject),
++      };
++      return chain;
++    },
++  }),
++}));
++vi.mock("@/lib/api/client", () => ({
++  apiFetch: async (url: string, init: RequestInit = {}) => {
++    expect(url).toBe("/api/profile/me");
++    if (!s.profileAnswers) throw new TypeError("Failed to fetch");
++    if (init.method === "PUT") {
++      const patch = JSON.parse(String(init.body)) as Record<string, boolean>;
++      s.log.push(`profile ${Object.entries(patch).map(([k, v]) => `${k} ${v ? "on" : "off"}`).join()}`);
++      Object.assign(s.profile, patch);
++    }
++    return { ok: true, status: 200, json: async () => ({ profile: { settings: { ...s.profile } } }) };
++  },
++}));
++
++import { bringForAlert, alertsReach, letGoIfIdle, turnAlert } from "../alerts";
++import { healWebPush } from "../client";
++import { deviceStatus, enableReminders, reminderTimes, remindersStatus, setReminder, updateReminderTimes } from "../reminders";
++
++const here = () => s.subscription?.endpoint ?? "";
++const row = () => {
++  const r = s.rows.get(here());
++  return r ? { morning: r.morning_time, evening: r.evening_time } : null;
++};
++
++beforeEach(() => {
++  Object.assign(s, {
++    store: new Map(),
++    user: { id: "anna" },
++    permission: "default",
++    answers: "granted",
++    subscription: null,
++    made: 0,
++    rows: new Map(),
++    phones: [],
++    route: "ok",
++    profile: { pushCommunity: false, pushShop: false, pushUpdates: false },
++    profileAnswers: true,
++    log: [],
++  });
++  const push = {
++    getSubscription: async () => s.subscription,
++    subscribe: async () => {
++      s.made += 1;
++      const endpoint = `https://push.example/${s.made}`;
++      s.subscription = Object.assign({ endpoint }, { options: { applicationServerKey: new Uint8Array([4, 0, 0]).buffer }, getKey: () => new Uint8Array([1]).buffer, unsubscribe: async () => ((s.subscription = null), true) });
++      return s.subscription;
++    },
++  };
++  const notification = {
++    get permission() {
++      return s.permission;
++    },
++    requestPermission: async () => {
++      s.log.push("the browser's question");
++      if (s.permission === "default") s.permission = s.answers;
++      return s.permission;
++    },
++  };
++  vi.stubGlobal("Notification", notification);
++  vi.stubGlobal("window", {
++    PushManager: class {},
++    Notification: notification,
++    dispatchEvent: (e: Event) => (s.log.push(e.type), true),
++    localStorage: {
++      getItem: (k: string) => s.store.get(k) ?? null,
++      setItem: (k: string, v: string) => void s.store.set(k, v),
++      removeItem: (k: string) => void s.store.delete(k),
++    },
++  });
++  vi.stubGlobal("navigator", {
++    serviceWorker: {
++      get ready() {
++        s.log.push("worker");
++        return Promise.resolve({ pushManager: push });
++      },
++    },
++  });
++  // The route's own rules (app/api/push/subscribe/route.ts): a time left out is the row's own, or the default for a new row; null is off.
++  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
++    if (s.route === "offline") throw new TypeError("Failed to fetch");
++    if (s.route === 500) return { ok: false, status: 500 } as Response;
++    if (init.method === "DELETE") {
++      s.log.push("browser let go");
++      s.rows.delete(decodeURIComponent(url.split("endpoint=")[1]));
++      return { ok: true, status: 200 } as Response;
++    }
++    const body = JSON.parse(String(init.body)) as { endpoint: string; morningTime?: string | null; eveningTime?: string | null };
++    s.log.push("browser saved");
++    const was = s.rows.get(body.endpoint) ?? { morning_time: "07:00", evening_time: "21:00" };
++    s.rows.set(body.endpoint, {
++      user_id: s.user!.id,
++      morning_time: body.morningTime === undefined ? was.morning_time : body.morningTime,
++      evening_time: body.eveningTime === undefined ? was.evening_time : body.eveningTime,
++    });
++    return { ok: true, status: 200 } as Response;
++  });
++});
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe("morning and evening, each by itself", () => {
++  it("turns on the one that was asked for, and not the other", async () => {
++    expect(await setReminder("evening", true)).toEqual({ ok: true, times: { morning: null, evening: "21:00" } });
++    expect(row()).toEqual({ morning: null, evening: "21:00" });
++    expect(await remindersStatus()).toBe("subscribed");
++    expect(await reminderTimes()).toEqual({ morning: null, evening: "21:00" });
++    // And the other beside it, without asking the browser again.
++    s.log = [];
++    await setReminder("morning", true);
++    expect(row()).toEqual({ morning: "07:00", evening: "21:00" });
++    expect(s.log).not.toContain("the browser's question");
++  });
++
++  it("turns one off and leaves the other at its time", async () => {
++    await enableReminders("06:30", "22:30");
++    expect(await setReminder("morning", false)).toEqual({ ok: true, times: { morning: null, evening: "22:30" } });
++    expect(row()).toEqual({ morning: null, evening: "22:30" });
++  });
++
++  it("brings one back at the hour it had", async () => {
++    await enableReminders();
++    await updateReminderTimes({ evening: "22:30" });
++    await setReminder("evening", false);
++    expect(row()).toEqual({ morning: "07:00", evening: null });
++    await setReminder("evening", true);
++    expect(row()).toEqual({ morning: "07:00", evening: "22:30" });
++    // Also when it was the last one here, and the browser was let go.
++    await setReminder("morning", false);
++    await setReminder("evening", false);
++    await letGoIfIdle();
++    expect(s.subscription).toBeNull();
++    await setReminder("evening", true);
++    expect(row()).toEqual({ morning: null, evening: "22:30" });
++  });
++
++  it("keeps a browser that had both before there were two switches as it was", async () => {
++    // A browser saved by the last version: its row, and no copy of its times here.
++    await enableReminders("06:10", "22:00");
++    s.store.delete("purify:push.web-times");
++    expect(await remindersStatus()).toBe("subscribed");
++    expect(await reminderTimes()).toEqual({ morning: "06:10", evening: "22:00" });
++    await setReminder("evening", false);
++    expect(row()).toEqual({ morning: "06:10", evening: null });
++  });
++});
++
++describe("an alert by itself", () => {
++  it("brings this browser first, without either prayer, and then says on", async () => {
++    expect(await alertsReach()).toBe(false);
++    s.log = [];
++    expect(await turnAlert("pushShop", true)).toMatchObject({ ok: true, profile: { settings: { pushShop: true } } });
++    expect(s.log.filter((l) => l !== "worker")).toEqual(["the browser's question", "browser saved", "purify:push.device", "profile pushShop on"]);
++    expect(row()).toEqual({ morning: null, evening: null });
++    expect(await alertsReach()).toBe(true);
++    // It is here, and it has no prayer reminders: neither switch says it does.
++    expect(await deviceStatus()).toBe("subscribed");
++    expect(await remindersStatus()).toBe("not-subscribed");
++  });
++
++  it("leaves the prayers of a browser that has them as they are", async () => {
++    await enableReminders("06:30", "22:30");
++    await turnAlert("pushCommunity", true);
++    expect(row()).toEqual({ morning: "06:30", evening: "22:30" });
++  });
++
++  it("asks the browser's question before it waits on anything: it is shown only to a tap", async () => {
++    await bringForAlert();
++    expect(s.log[0]).toBe("the browser's question");
++    s.log = [];
++    Object.assign(s, { permission: "default", subscription: null });
++    await setReminder("morning", true);
++    expect(s.log[0]).toBe("the browser's question");
++  });
++
++  it("never turns a prayer on behind the reader when the browser is made again", async () => {
++    await turnAlert("pushUpdates", true);
++    // The browser dropped it, and the next visit makes another (healWebPush): the route would give a new row 07:00 and 21:00.
++    s.subscription = null;
++    expect(await healWebPush()).toBe("healed");
++    expect(here()).toBe("https://push.example/2");
++    expect(row()).toEqual({ morning: null, evening: null });
++    expect(await remindersStatus()).toBe("not-subscribed");
++  });
++
++  it("nor when it could not be saved at the time", async () => {
++    s.route = 500;
++    expect(await turnAlert("pushShop", true)).toEqual({ ok: false, line: "profile.followFailed" });
++    expect(s.profile.pushShop).toBe(false);
++    s.route = "ok";
++    expect(await healWebPush()).toBe("healed");
++    expect(row()).toEqual({ morning: null, evening: null });
++  });
++});
++
++describe("what a switch says when it cannot be turned on", () => {
++  it("says that the browser blocks them, and saves nothing", async () => {
++    s.answers = "denied";
++    expect(await turnAlert("pushShop", true)).toEqual({ ok: false, line: "ui.notificationsAreBlockedAtThe" });
++    expect(s.log).not.toContain("profile pushShop on");
++    expect(s.profile.pushShop).toBe(false);
++  });
++
++  it("says nothing to a reader who closed the question: the same tap asks again", async () => {
++    s.answers = "default";
++    expect(await turnAlert("pushShop", true)).toEqual({ ok: false, line: null });
++    expect(s.profile.pushShop).toBe(false);
++    s.answers = "granted";
++    expect((await turnAlert("pushShop", true)).ok).toBe(true);
++  });
++
++  it("turns it on all the same for a reader whose phone has the app", async () => {
++    s.phones = [{ user_id: "anna", platform: "ios" }];
++    s.answers = "denied";
++    expect(await alertsReach()).toBe(true);
++    expect((await turnAlert("pushShop", true)).ok).toBe(true);
++    expect(s.profile.pushShop).toBe(true);
++    // Another reader's phone is nothing to this one.
++    s.phones = [{ user_id: "ben", platform: "ios" }];
++    expect(await alertsReach()).toBe(false);
++  });
++});
++
++describe("letting this browser go", () => {
++  it("goes with the last thing that was on, and not before", async () => {
++    await setReminder("morning", true);
++    await turnAlert("pushShop", true);
++    await turnAlert("pushUpdates", true);
++    await setReminder("morning", false);
++    await letGoIfIdle();
++    expect(row()).toEqual({ morning: null, evening: null });
++    await turnAlert("pushShop", false);
++    expect(row()).not.toBeNull();
++    await turnAlert("pushUpdates", false);
++    expect(s.log).toContain("browser let go");
++    expect(s.rows.size).toBe(0);
++    expect(await deviceStatus()).toBe("not-subscribed");
++  });
++
++  it("stays for a prayer when the last alert goes off", async () => {
++    await setReminder("evening", true);
++    await turnAlert("pushShop", true);
++    await turnAlert("pushShop", false);
++    expect(row()).toEqual({ morning: null, evening: "21:00" });
++  });
++
++  it("stays when the account cannot be read: one let go by mistake goes silent", async () => {
++    await setReminder("evening", true);
++    s.profile.pushCommunity = true;
++    await setReminder("evening", false);
++    s.profileAnswers = false;
++    await letGoIfIdle();
++    expect(row()).toEqual({ morning: null, evening: null });
++  });
++});
+diff --git a/lib/push/__tests__/switchesPhone.test.ts b/lib/push/__tests__/switchesPhone.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc6e557b3094f7e34568abf7c420febe98f34b6f
+--- /dev/null
++++ b/lib/push/__tests__/switchesPhone.test.ts
+@@ -0,0 +1,170 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * Each switch in Settings, Notifications by itself, in the apps (the
++ * browser's half, and why, is switches.test.ts). The phone and the website
++ * are made up here; what is between them is the app's own code.
++ */
++
++const s = vi.hoisted(() => ({
++  store: new Map<string, string>(),
++  user: { id: "ben" } as null | { id: string },
++  permission: "prompt" as "prompt" | "granted" | "denied",
++  answers: "granted" as "prompt" | "granted" | "denied",
++  listeners: new Map<string, (arg: unknown) => unknown>(),
++  /** The phone's row as the website keeps it; null: the website has none. */
++  row: null as null | { morning: string | null; evening: string | null },
++  website: "ok" as "ok" | "offline",
++  profile: { pushCommunity: false, pushShop: false, pushUpdates: false } as Record<string, boolean>,
++  log: [] as string[],
++}));
++
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => s.user }));
++vi.mock("@/lib/platform/native", () => ({ nativePlatform: () => "ios", isNativeClient: () => true }));
++vi.mock("@/lib/supabase/client", () => ({
++  createClient: () => {
++    throw new Error("the app asks the phone, never the account's other devices");
++  },
++}));
++vi.mock("@/lib/api/client", () => ({
++  apiFetch: async (url: string, init: RequestInit = {}) => {
++    if (s.website === "offline") throw new TypeError("Failed to fetch");
++    if (url === "/api/profile/me") {
++      if (init.method === "PUT") {
++        const patch = JSON.parse(String(init.body)) as Record<string, boolean>;
++        s.log.push(`profile ${Object.entries(patch).map(([k, v]) => `${k} ${v ? "on" : "off"}`).join()}`);
++        Object.assign(s.profile, patch);
++      }
++      return { ok: true, status: 200, json: async () => ({ profile: { settings: { ...s.profile } } }) };
++    }
++    if (init.method === "DELETE") {
++      s.log.push("phone let go");
++      s.row = null;
++      return { ok: true, status: 200 };
++    }
++    // app/api/push/device/route.ts: a time that is null, or left out, is no reminder.
++    const body = JSON.parse(String(init.body)) as { morningTime?: string | null; eveningTime?: string | null };
++    s.log.push("phone saved");
++    s.row = { morning: body.morningTime ?? null, evening: body.eveningTime ?? null };
++    return { ok: true, status: 200 };
++  },
++}));
++vi.mock("@capacitor/push-notifications", () => ({
++  PushNotifications: {
++    checkPermissions: async () => ({ receive: s.permission }),
++    requestPermissions: async () => {
++      s.log.push("the phone's question");
++      if (s.permission === "prompt") s.permission = s.answers;
++      return { receive: s.permission };
++    },
++    addListener: async (name: string, fn: (arg: unknown) => unknown) => {
++      s.listeners.set(name, fn);
++      return { remove: async () => {} };
++    },
++    register: async () => void s.listeners.get("registration")?.({ value: "the-phones-token" }),
++  },
++}));
++
++type Alerts = typeof import("../alerts");
++type Reminders = typeof import("../reminders");
++type Native = typeof import("../native");
++let alerts: Alerts;
++let reminders: Reminders;
++let native: Native;
++
++beforeEach(async () => {
++  Object.assign(s, {
++    store: new Map(),
++    user: { id: "ben" },
++    permission: "prompt",
++    answers: "granted",
++    listeners: new Map(),
++    row: null,
++    website: "ok",
++    profile: { pushCommunity: false, pushShop: false, pushUpdates: false },
++    log: [],
++  });
++  vi.stubGlobal("window", {
++    dispatchEvent: () => true,
++    localStorage: {
++      getItem: (k: string) => s.store.get(k) ?? null,
++      setItem: (k: string, v: string) => void s.store.set(k, v),
++      removeItem: (k: string) => void s.store.delete(k),
++    },
++  });
++  // The phone's listeners are attached once per launch, so each test is a launch of its own.
++  vi.resetModules();
++  alerts = await import("../alerts");
++  reminders = await import("../reminders");
++  native = await import("../native");
++});
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe("on a phone", () => {
++  it("brings it for an alert alone, without either prayer, at every launch after too", async () => {
++    expect((await alerts.turnAlert("pushShop", true)).ok).toBe(true);
++    expect(s.log).toEqual(["the phone's question", "phone saved", "profile pushShop on"]);
++    expect(s.row).toEqual({ morning: null, evening: null });
++    expect(await alerts.alertsReach()).toBe(true);
++    expect(await reminders.remindersStatus()).toBe("not-subscribed");
++    // The next launch sends the phone again, as it does for everybody (refreshNative).
++    s.row = { morning: "07:00", evening: "21:00" };
++    await native.refreshNative();
++    await vi.waitFor(() => expect(s.row).toEqual({ morning: null, evening: null }));
++  });
++
++  it("turns one prayer on beside it, and asks nothing again", async () => {
++    await alerts.turnAlert("pushShop", true);
++    s.log = [];
++    expect(await reminders.setReminder("evening", true)).toEqual({ ok: true, times: { morning: null, evening: "21:00" } });
++    expect(s.row).toEqual({ morning: null, evening: "21:00" });
++    expect(s.log).toEqual(["phone saved"]);
++    expect(await reminders.remindersStatus()).toBe("subscribed");
++  });
++
++  it("leaves a phone of today's readers as it is: both prayers on, and an alert asks nothing of it", async () => {
++    s.permission = "granted";
++    s.store.set("purify:push.native-on", "1");
++    s.store.set("purify:push.native-token", "the-phones-token");
++    s.store.set("purify:push.native-times", JSON.stringify({ morning: "06:30", evening: "22:30" }));
++    expect(await reminders.remindersStatus()).toBe("subscribed");
++    expect(await reminders.reminderTimes()).toEqual({ morning: "06:30", evening: "22:30" });
++    await alerts.turnAlert("pushCommunity", true);
++    expect(s.log).toEqual(["profile pushCommunity on"]);
++    await reminders.setReminder("morning", false);
++    expect(s.row).toEqual({ morning: null, evening: "22:30" });
++  });
++
++  it("keeps a prayer turned off while offline, and sends it off with the phone's next word", async () => {
++    await reminders.setReminder("morning", true);
++    await reminders.setReminder("evening", true);
++    s.website = "offline";
++    expect((await reminders.setReminder("morning", false)).ok).toBe(true);
++    expect(await reminders.reminderTimes()).toEqual({ morning: null, evening: "21:00" });
++    s.website = "ok";
++    // A registration kept from before the change goes up with what the phone holds now, off included.
++    s.store.set("purify:push.pending-native", JSON.stringify({ token: "the-phones-token", platform: "ios", morningTime: "07:00", eveningTime: "21:00", timezone: "UTC" }));
++    await native.flushPendingNative();
++    expect(s.row).toEqual({ morning: null, evening: "21:00" });
++  });
++
++  it("says in the phone's words that it is blocked, and saves nothing", async () => {
++    s.answers = "denied";
++    expect(await alerts.turnAlert("pushShop", true)).toEqual({ ok: false, line: "onboard.reminders.blockedPhone" });
++    expect(s.profile.pushShop).toBe(false);
++    expect(await alerts.alertsReach()).toBe(false);
++  });
++
++  it("is let go with the last thing that was on", async () => {
++    await reminders.setReminder("morning", true);
++    await alerts.turnAlert("pushUpdates", true);
++    await reminders.setReminder("morning", false);
++    await alerts.letGoIfIdle();
++    expect(s.row).toEqual({ morning: null, evening: null });
++    await alerts.turnAlert("pushUpdates", false);
++    expect(s.log.at(-1)).toBe("phone let go");
++    expect(s.row).toBeNull();
++    expect(await reminders.deviceStatus()).toBe("not-subscribed");
++  });
++});
+diff --git a/lib/push/alerts.ts b/lib/push/alerts.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c74ba7f724aa70e378641a9700e5b444dc49020b
+--- /dev/null
++++ b/lib/push/alerts.ts
+@@ -0,0 +1,98 @@
++// The account's three alerts, Community, the shop and updates, and the device they need.
++//
++// Each is a switch on the reader's profile, the one place every sender reads (profiles.push_community, push_shop,
++// push_updates), and it reaches only the devices that are here. So an alert takes two things, and its switch shows
++// both: on means that it is asked for and that it arrives. Turning one on brings this device first (./reminders.ts,
++// bringDevice), and the device is let go with the last thing that was on.
++//
++// What a switch shows when another one brings the device: what is so. An account from before November 1 has Community
++// on without having asked (20261101043955_push_community_asked_for.sql), so a reader there who turns on the shop sees
++// Community come on beside it, and can turn it off. It is never turned off for them here: the same switch may be
++// right on another of their devices.
++
++import { isNativeClient } from "@/lib/platform/native";
++import { fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
++import type { MyProfile } from "@/lib/profile/publicProfile";
++
++import { accountHasDevice } from "./client";
++import { bringDevice, deviceStatus, disableReminders, remindersStatus, type EnableResult } from "./reminders";
++
++/**
++ * Whether an alert that is on reaches this reader. In the apps, whether it
++ * reaches this phone. On the website, whether it reaches anything of the
++ * account: this browser, another one, or a phone with the app.
++ */
++export async function alertsReach(): Promise<boolean> {
++  if ((await deviceStatus()) === "subscribed") return true;
++  return !isNativeClient() && (await accountHasDevice()) === true;
++}
++
++type NotBrought = Extract<EnableResult, { ok: false }>["reason"];
++
++/** "We couldn't save that. Please try again." */
++const NOT_SAVED = "profile.followFailed";
++
++/**
++ * The catalog line that says why this device could not be brought, for the
++ * row that was tapped. Null when there is nothing to say: the reader closed
++ * the question without answering it, and the same tap asks again.
++ */
++export async function whyNotBrought(reason: NotBrought, failed: string): Promise<string | null> {
++  const native = isNativeClient();
++  if (reason === "unsupported" || reason === "no-vapid") return native ? "onboard.reminders.unsupported" : "ui.yourBrowserDoesNotSupport";
++  if (reason !== "denied") return failed;
++  if ((await deviceStatus()) !== "denied") return null;
++  return native ? "onboard.reminders.blockedPhone" : "ui.notificationsAreBlockedAtThe";
++}
++
++/**
++ * Bring this device for an alert that is being turned on, before the alert is
++ * saved. On the website a browser that cannot be brought does not stop it
++ * where another device of the account is here: it reaches that one.
++ */
++export async function bringForAlert(): Promise<{ ok: true } | { ok: false; line: string | null }> {
++  const came = await bringDevice();
++  if (came.ok || (!isNativeClient() && (await accountHasDevice()) === true)) return { ok: true };
++  return { ok: false, line: await whyNotBrought(came.reason, NOT_SAVED) };
++}
++
++/**
++ * Let this device go once nothing it is here for is on: neither prayer, and
++ * none of the account's alerts. Asked after any of them is turned off. An
++ * account that cannot be read keeps it: a device here for nothing is sent
++ * nothing, and one let go by mistake goes silent.
++ */
++export async function letGoIfIdle(profile?: Pick<MyProfile, "settings">): Promise<void> {
++  if ((await deviceStatus()) !== "subscribed" || (await remindersStatus()) === "subscribed") return;
++  let settings = profile?.settings;
++  if (!settings) {
++    const read = await fetchMyProfile();
++    if (!read.ok) return;
++    settings = read.profile.settings;
++  }
++  if (settings.pushCommunity || settings.pushShop || settings.pushUpdates) return;
++  await disableReminders();
++}
++
++/** The three, as the reader's profile keeps them. */
++export type Alert = "pushCommunity" | "pushShop" | "pushUpdates";
++
++export type TurnAlertResult = { ok: true; profile: MyProfile } | { ok: false; line: string | null };
++
++/**
++ * One tap on an alert's switch, wherever the switch stands. On: this device
++ * first, then the reader's profile, so it never says on where nothing can
++ * come. Off: the profile, for every device of the account, and then this one
++ * is let go if nothing else here needs it. `line` is the catalog line for
++ * the row, null when there is nothing to say.
++ */
++export async function turnAlert(alert: Alert, on: boolean): Promise<TurnAlertResult> {
++  if (on) {
++    const came = await bringForAlert();
++    if (!came.ok) return came;
++  }
++  const saved = await saveMyProfile({ [alert]: on });
++  if (!saved.ok) return { ok: false, line: NOT_SAVED };
++  if (!on) await letGoIfIdle(saved.profile);
++  return { ok: true, profile: saved.profile };
++}
+diff --git a/lib/push/client.ts b/lib/push/client.ts
+index ea841b19d101aeb4118290fe04fdbacb5385545d..ded3799653877328f7ae934020eddcfa587644b2 100644
+--- a/lib/push/client.ts
++++ b/lib/push/client.ts
+@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ 
+ import {
++  BOTH_OFF,
+   reminderChange,
+   shownTimes,
+   type ReminderChange,
+@@ -26,6 +27,8 @@ const PENDING_KEY = "purify:push.pending";
+ const OFF_KEY = "purify:push.web-off";
+ /** The endpoint the server last took from this browser. */
+ const SAVED_KEY = "purify:push.saved";
++/** This browser's own copy of its two times, null for a prayer turned off. */
++const TIMES_KEY = "purify:push.web-times";
+ /** How long to wait for the service worker before calling it a failure. */
+ const READY_TIMEOUT_MS = 8000;
+ /** How long the account screen waits for the saved times before showing what this browser knows. */
+@@ -125,8 +128,14 @@ async function subscribeGranted(): Promise<SubscribeResult> {
+   }
+ }
+ 
+-/** Request OS permission and create a browser PushSubscription. */
+-export async function requestAndSubscribe(): Promise<SubscribeResult> {
++/**
++ * Request OS permission and create a browser PushSubscription.
++ *
++ * `times` is what this browser is being turned on for, written down the
++ * moment the browser says yes: one that cannot be made now is made at the
++ * next visit (healWebPush), with these and never the defaults.
++ */
++export async function requestAndSubscribe(times: ReminderChange = {}): Promise<SubscribeResult> {
+   if (!pushSupported()) return { ok: false, reason: "unsupported" };
+   let perm: NotificationPermission;
+   try {
+@@ -136,6 +145,7 @@ export async function requestAndSubscribe(): Promise<SubscribeResult> {
+   }
+   if (perm !== "granted") return { ok: false, reason: "denied" };
+   markWebOff(false);
++  keepWebTimes(times);
+   return subscribeGranted();
+ }
+ 
+@@ -171,6 +181,45 @@ function isSaved(endpoint: string): boolean {
+   }
+ }
+ 
++/**
++ * This browser's copy of its two times, beside the saved row, since morning
++ * and evening became two switches. Two things need it and cannot ask the
++ * server: whether a prayer is on here at all, for a browser that may be here
++ * for Community alone (./reminders.ts, remindersStatus); and what to send for
++ * a browser whose subscription was dropped and made again. The route gives a
++ * new row 07:00 and 21:00 for a time left out, and that would turn the
++ * prayers on for a reader who asked for neither.
++ */
++function keptWebTimes(): ReminderChange {
++  try {
++    return reminderChange(JSON.parse(window.localStorage.getItem(TIMES_KEY) ?? "null"));
++  } catch {
++    return {};
++  }
++}
++
++/** Lay what is now so over the copy. Blocked storage: nothing is kept, and the row still answers the screen. */
++export function keepWebTimes(times: ReminderChange): void {
++  if (times.morning === undefined && times.evening === undefined) return;
++  try {
++    window.localStorage.setItem(TIMES_KEY, JSON.stringify({ ...keptWebTimes(), ...times }));
++  } catch {
++    /* ignore */
++  }
++}
++
++/** What this browser knows of its times without asking: what waits to be sent, over its copy. */
++function knownWebTimes(endpoint: string): ReminderChange {
++  const waiting = readPending();
++  return { ...keptWebTimes(), ...(waiting && waiting.endpoint === endpoint ? pendingTimes(waiting) : {}) };
++}
++
++/** The same for a screen, the defaults where this browser knows nothing: it was saved before there was a copy, with both on. */
++export async function webTimesHere(): Promise<ReminderTimes> {
++  const sub = await getExistingSubscription();
++  return sub ? shownTimes(knownWebTimes(sub.endpoint)) : { ...BOTH_OFF };
++}
++
+ /**
+  * Finish reminders that were asked for and never reached the server.
+  *
+@@ -188,12 +237,13 @@ function isSaved(endpoint: string): boolean {
+  *     account page. A reader who signed in and never opened that page, or
+  *     whose save failed, had reminders "on" that the server knew nothing of.
+  *
+- * Saved with the times kept with it, as they were kept, or with none when
+- * none were: the route then leaves a saved row's own times as they are and
+- * gives a new row the defaults. It used to send the defaults for a browser
+- * kept without times, which put them over the reader's own whenever a saved
+- * browser lost its mark. No request is made for a browser that is already
+- * saved, or while nobody is signed in.
++ * Saved with the times kept with it, as they were kept, else with this
++ * browser's own copy of its times, or with none when it has neither: the
++ * route then leaves a saved row's own times as they are and gives a new row
++ * the defaults. It used to send the defaults for a browser kept without
++ * times, which put them over the reader's own whenever a saved browser lost
++ * its mark. No request is made for a browser that is already saved, or while
++ * nobody is signed in.
+  */
+ export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
+   if (!pushSupported() || Notification.permission !== "granted") return "none";
+@@ -220,7 +270,7 @@ export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
+ 
+   const kept = readPending();
+   const mine = kept && kept.endpoint === sub.endpoint ? kept : null;
+-  const times = mine ? pendingTimes(mine) : {};
++  const times = mine ? pendingTimes(mine) : keptWebTimes();
+   if (!readLocalSessionUser()) {
+     // Nobody to save it under yet. Kept, as onboarding keeps it.
+     if (!mine) stashPending(sub, times);
+@@ -230,6 +280,7 @@ export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
+     const res = await persistSubscription(sub, times);
+     if (res.ok) {
+       markSaved(sub.endpoint);
++      keepWebTimes(times);
+       clearPending();
+       return "healed";
+     }
+@@ -312,8 +363,9 @@ async function readSavedTimes(endpoint: string): Promise<ReminderChange | null>
+ /**
+  * The times this browser's reminders come at, for the account screen: what
+  * still waits on this browser to be sent, over what its saved row holds,
+- * over the defaults. Until 2026-10-30 the screen asked neither and showed
+- * 07:00 and 21:00 after every reload, whatever the reader had saved.
++ * over its own copy, over the defaults. Until 2026-10-30 the screen asked
++ * neither and showed 07:00 and 21:00 after every reload, whatever the reader
++ * had saved.
+  */
+ export async function webReminderTimes(): Promise<ReminderTimes> {
+   const sub = await getExistingSubscription();
+@@ -321,14 +373,64 @@ export async function webReminderTimes(): Promise<ReminderTimes> {
+   const kept = readPending();
+   const waiting = kept && kept.endpoint === sub.endpoint ? pendingTimes(kept) : null;
+   // Both still wait here, so they are the answer and the server is not asked.
+-  if (waiting?.morning && waiting.evening) return shownTimes(waiting);
+-  return shownTimes(waiting, await readSavedTimes(sub.endpoint));
++  if (waiting && waiting.morning !== undefined && waiting.evening !== undefined) return shownTimes(waiting);
++  const row = await readSavedTimes(sub.endpoint);
++  // The row is what the reminders go by, so the copy follows it.
++  if (row) keepWebTimes(row);
++  return shownTimes(waiting, row, keptWebTimes());
+ }
+ 
+ /**
+- * Save a change to this browser's times: only the time the reader changed,
+- * and the route leaves the other as the row has it. A browser still waiting
+- * to be saved sends what waits along with the change.
++ * Whether anything of this account can be sent to: this browser, another one,
++ * or a phone with the app. Read as the reader, who sees their own rows and no
++ * one else's. A browser that has since blocked notifications still has its
++ * row until the next send finds it gone, so its own is not counted. Null when
++ * it cannot be read: signed out, or offline. Two switches that ask at once
++ * share the answer.
++ */
++export function accountHasDevice(): Promise<boolean | null> {
++  asking ??= askForDevices().finally(() => {
++    asking = null;
++  });
++  return asking;
++}
++let asking: Promise<boolean | null> | null = null;
++
++async function askForDevices(): Promise<boolean | null> {
++  const user = readLocalSessionUser();
++  if (!user) return null;
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    const supa = createClient();
++    const read = Promise.all([
++      supa.from("push_subscriptions").select("endpoint").eq("user_id", user.id),
++      supa.from("device_push_tokens").select("platform").eq("user_id", user.id).limit(1),
++    ]);
++    const result = await Promise.race([
++      read,
++      new Promise<null>((resolve) => {
++        timer = setTimeout(() => resolve(null), READ_TIMEOUT_MS);
++      }),
++    ]);
++    if (!result) return null;
++    const [browsers, phones] = result;
++    if ((phones.data ?? []).length > 0) return true;
++    if (browsers.error) return null;
++    return ((browsers.data ?? []) as { endpoint: string }[]).some((b) => !(permissionDenied() && isSaved(b.endpoint)));
++  } catch {
++    return null;
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++/**
++ * Save a change to this browser's times: the time the reader changed, or
++ * null for a prayer turned off. What this browser knows of the other goes
++ * with it, because a browser whose row is gone is made again by this request,
++ * and the route gives a new row the default for a time left out: the other
++ * prayer, turned off here, would come on. One this browser does not know is
++ * left out, and the route leaves it as the row has it.
+  *
+  * A change the server did not take (signed out, offline, a failed save) is
+  * kept on this browser with whatever already waits, and the browser is
+@@ -341,12 +443,13 @@ export async function updateWebTimes(change: ReminderChange): Promise<SaveResult
+   const sub = await getExistingSubscription();
+   if (!sub) return "failed";
+   const kept = readPending();
+-  const waiting = kept && kept.endpoint === sub.endpoint ? pendingTimes(kept) : null;
+-  const times: ReminderChange = { ...waiting, ...reminderChange(change) };
++  const waiting = kept && kept.endpoint === sub.endpoint;
++  const times: ReminderChange = { ...knownWebTimes(sub.endpoint), ...reminderChange(change) };
+   try {
+     const res = await persistSubscription(sub, times);
+     if (res.ok) {
+       markSaved(sub.endpoint);
++      keepWebTimes(times);
+       if (waiting) clearPending();
+       return "saved";
+     }
+@@ -361,11 +464,56 @@ export async function updateWebTimes(change: ReminderChange): Promise<SaveResult
+   return "kept";
+ }
+ 
++/** What stopped this browser from being here to be sent to. */
++export type BringBrowserResult =
++  | { ok: true }
++  | { ok: false; reason: "unsupported" | "denied" | "no-vapid" | "failed" | "signed-out"; why?: "offline" | "refused" };
++
++/**
++ * Bring this browser for the alerts alone: Community, the shop, updates. Its
++ * prayers stay as they are, and a browser that was not here comes with
++ * neither. Until now only the prayer reminders brought a browser, so an
++ * alert's switch turned on without them reached nothing and said nothing.
++ *
++ * Nothing is waited on before the browser's own question, which it shows only
++ * to a tap: a browser that has not been asked yet has no subscription to look
++ * for.
++ *
++ * Sent again even when this browser was already saved: it is one row whoever
++ * is signed in, and the row may still be the last account's.
++ */
++export async function bringBrowser(): Promise<BringBrowserResult> {
++  if (!pushSupported()) return { ok: false, reason: "unsupported" };
++  const had = Notification.permission === "granted" ? await getExistingSubscription() : null;
++  const made = await requestAndSubscribe(had ? {} : { ...BOTH_OFF, ...keptWebTimes() });
++  if (!made.ok) return made;
++  const sub = made.subscription;
++  const times = knownWebTimes(sub.endpoint);
++  try {
++    const res = await persistSubscription(sub, times);
++    if (res.ok) {
++      markSaved(sub.endpoint);
++      keepWebTimes(times);
++      clearPending();
++      return { ok: true };
++    }
++    return res.status === 401 ? { ok: false, reason: "signed-out" } : { ok: false, reason: "failed", why: "refused" };
++  } catch {
++    // Offline at that moment: the next visit sends it (healWebPush).
++    return { ok: false, reason: "failed", why: "offline" };
++  }
++}
++
+ export async function removeSubscription(): Promise<void> {
+   // The reader's choice, kept so a later visit does not subscribe them again.
+   markWebOff(true);
+   markSaved(null);
+   clearPending();
++  try {
++    window.localStorage.removeItem(TIMES_KEY);
++  } catch {
++    /* ignore */
++  }
+   const sub = await getExistingSubscription();
+   if (!sub) return;
+   await fetch(
+@@ -380,14 +528,14 @@ export async function removeSubscription(): Promise<void> {
+ /**
+  * A subscription the server has not taken yet, with the times to send with
+  * it. A time is absent when the reader changed only the other one: then the
+- * saved row's own is the one that stands.
++ * saved row's own is the one that stands. Null: that prayer is off.
+  */
+ type PendingPush = {
+   endpoint: string;
+   p256dh: string;
+   auth: string;
+-  morningTime?: string;
+-  eveningTime?: string;
++  morningTime?: string | null;
++  eveningTime?: string | null;
+   timezone: string;
+ };
+ 
+@@ -421,7 +569,7 @@ function readPending(): PendingPush | null {
+   }
+ }
+ 
+-/** The real times a stash carries, and only those. */
++/** The times a stash carries, real ones and prayers turned off, and only those. */
+ function pendingTimes(pending: PendingPush): ReminderChange {
+   return reminderChange({ morning: pending.morningTime, evening: pending.eveningTime });
+ }
+@@ -455,6 +603,7 @@ export async function flushPending(): Promise<void> {
+     });
+     if (res.ok) {
+       markSaved(pending.endpoint);
++      keepWebTimes(times);
+       clearPending();
+     }
+   } catch {
+diff --git a/lib/push/copy.ts b/lib/push/copy.ts
+index 915aaf1874c46f2d3ece5cc0be6a21d24fabce71..65212758ed4ca86424b933a55f53182128daefd5 100644
+--- a/lib/push/copy.ts
++++ b/lib/push/copy.ts
+@@ -123,16 +123,16 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
+   // ── Community (lib/community/push.ts) ──────────────────────────────────
+   //
+   // A person did something that concerns you: answered you, named you,
+-  // followed you, greeted you, prayed for you. Each is one thing that is
+-  // there, sent only to the reader it concerns and only while they leave
+-  // community notifications on. NOBODY IS NAMED, since 2026-11-01 (the
+-  // owner's word on the notifications findings): the other reader's name
+-  // stays in the inbox inside the app, as what they wrote always has, and
+-  // the lock screen, read by whoever is in the room, says only what
+-  // happened. The words are in every reader's language, under the keys
+-  // push.community.* in lib/i18n/messages (communityPushCopy picks them);
+-  // these English rows are the same words, and the ones the bar is read
+-  // against.
++  // greeted you. Each is one thing that is there, sent only to the reader it
++  // concerns and only while they leave community notifications on. The rows
++  // for a new follower and for a prayer are kept, and neither is sent.
++  // NOBODY IS NAMED, since 2026-11-01 (the owner's word on the notifications
++  // findings): the other reader's name stays in the inbox inside the app, as
++  // what they wrote always has, and the lock screen, read by whoever is in
++  // the room, says only what happened. The words are in every reader's
++  // language, under the keys push.community.* in lib/i18n/messages
++  // (communityPushCopy picks them); these English rows are the same words,
++  // and the ones the bar is read against.
+   communityReply: {
+     key: "communityReply",
+     title: "Someone replied to your post",
+@@ -154,7 +154,8 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
+     title: "Someone followed you",
+     body: "It is in Community.",
+     url: ({ id }) => `/community#@${id}`,
+-    rationale: "A person chose to follow the reader. It says so and opens their profile; it does not count followers or name them.",
++    rationale:
++      "A person chose to follow the reader. It says so and opens their profile; it does not count followers or name them. Not sent since January 2027: the bell alone keeps it (BELL_ONLY, lib/community/push.ts).",
+   },
+   communityNameDay: {
+     key: "communityNameDay",
+diff --git a/lib/push/native.ts b/lib/push/native.ts
+index 1efb7c77cda9718d688880694f37067b432c3466..ee674e1083f4045c39b094c9f45fe6e02ad9f57b 100644
+--- a/lib/push/native.ts
++++ b/lib/push/native.ts
+@@ -19,6 +19,7 @@ import { SITE_URL } from "@/lib/site";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import { isWebOnlyAddress, openFromPush } from "./open";
+ import {
++  BOTH_OFF,
+   EVENING_DEFAULT,
+   MORNING_DEFAULT,
+   reminderChange,
+@@ -29,8 +30,8 @@ import {
+ } from "./times";
+ 
+ const TOKEN_KEY = "purify:push.native-token"; // last token we registered
+-const ON_KEY = "purify:push.native-on"; // "1" while reminders are on
+-const TIMES_KEY = "purify:push.native-times"; // desired times for the next token
++const ON_KEY = "purify:push.native-on"; // "1" while the server holds this phone, for the prayers or for an alert alone
++const TIMES_KEY = "purify:push.native-times"; // the two times sent with the token, null for a prayer turned off
+ const PENDING_KEY = "purify:push.pending-native"; // captured signed-out, flush on login
+ const USER_KEY = "purify:push.native-user"; // the account this phone was last given to
+ const OPENED_KEY = "purify:push.opened"; // ids of the taps already opened, newest last
+@@ -303,10 +304,12 @@ async function blockedOnPhone(): Promise<boolean> {
+ }
+ 
+ /**
+- * Current native reminder status, mapped to the same vocabulary as web.
+- * "subscribed" only with an account signed in: the server keeps a phone's
+- * token for an account and nowhere else, so with nobody signed in nothing
+- * can come, whatever this phone remembers choosing.
++ * Whether this phone is here to be sent to, in the same vocabulary as web,
++ * whatever it is here for: the prayers, or an alert alone (./reminders.ts,
++ * remindersStatus, asks whether a prayer is on besides). "subscribed" only
++ * with an account signed in: the server keeps a phone's token for an account
++ * and nowhere else, so with nobody signed in nothing can come, whatever this
++ * phone remembers choosing.
+  */
+ export async function nativeStatus(): Promise<
+   "unsupported" | "denied" | "not-subscribed" | "subscribed"
+@@ -326,7 +329,8 @@ export async function nativeStatus(): Promise<
+ }
+ 
+ /**
+- * Turn this phone's reminders on: "ok" only once the server holds its token.
++ * Turn this phone's reminders on, null for a prayer that stays off: "ok"
++ * only once the server holds its token.
+  *
+  * With nobody signed in nothing is asked of the phone: there is no account to
+  * keep the token with, and the caller asks for a sign-in first. It used to
+@@ -338,8 +342,8 @@ export async function nativeStatus(): Promise<
+  * reader's back: they were told it did not work, and they ask again.
+  */
+ export async function enableNative(
+-  morning: string = MORNING_DEFAULT,
+-  evening: string = EVENING_DEFAULT,
++  morning: string | null = MORNING_DEFAULT,
++  evening: string | null = EVENING_DEFAULT,
+ ): Promise<NativeEnableResult> {
+   if (!platform()) return { ok: false, reason: "unsupported" };
+   if (!readLocalSessionUser()) return { ok: false, reason: "signed-out" };
+@@ -397,7 +401,20 @@ export async function disableNative(): Promise<void> {
+   }
+ }
+ 
+-/** The real times in this phone's copy, and only those. */
++/**
++ * Bring this phone for the alerts alone: Community, the shop, updates. Its
++ * prayers stay as they are, and a phone that was not here comes with
++ * neither. Until now only the prayer reminders brought a phone, so an
++ * alert's switch turned on without them reached nothing and said nothing.
++ */
++export async function bringNative(): Promise<NativeEnableResult> {
++  if ((await nativeStatus()) === "subscribed") return { ok: true };
++  // "1" here and not "subscribed": its notifications were turned off in the phone's settings since. Its prayers come back with it.
++  const times = getItem(ON_KEY) === "1" ? nativeReminderTimes() : BOTH_OFF;
++  return enableNative(times.morning, times.evening);
++}
++
++/** What this phone's copy says of the two: a real time, or a prayer turned off. */
+ function keptTimes(): ReminderChange {
+   try {
+     return reminderChange(JSON.parse(getItem(TIMES_KEY) ?? "null"));
+@@ -417,13 +434,13 @@ export function nativeReminderTimes(): ReminderTimes {
+ }
+ 
+ /**
+- * Change this phone's times. The time the reader changed goes into the
+- * phone's copy and the other stays as the copy has it; then the phone sends
+- * both from that copy, as it does at every launch. Both, so that a server
+- * from before 2026-10-30, which takes a time left out as no reminder at all,
+- * is never handed half a pair; and both are the reader's, never a default
+- * shown in place of one. "kept" when the server did not take it: the copy
+- * goes up with the token at the next launch, or the next sign-in.
++ * Change this phone's times, null for a prayer turned off. What the reader
++ * changed goes into the phone's copy and the other stays as the copy has it;
++ * then the phone sends both from that copy, as it does at every launch. Both,
++ * so that a server from before 2026-10-30, which takes a time left out as no
++ * reminder at all, is never handed half a pair; and both are the reader's,
++ * never a default shown in place of one. "kept" when the server did not take
++ * it: the copy goes up with the token at the next launch, or the next sign-in.
+  */
+ export async function updateNativeTimes(change: ReminderChange): Promise<SaveResult> {
+   const times = { ...nativeReminderTimes(), ...reminderChange(change) };
+@@ -563,8 +580,9 @@ function withKeptTimes(raw: string, zone: string): string {
+     const payload = JSON.parse(raw) as Record<string, unknown>;
+     return JSON.stringify({
+       ...payload,
+-      ...(kept.morning ? { morningTime: kept.morning } : {}),
+-      ...(kept.evening ? { eveningTime: kept.evening } : {}),
++      // A prayer turned off is null, and goes up as null.
++      ...(kept.morning !== undefined ? { morningTime: kept.morning } : {}),
++      ...(kept.evening !== undefined ? { eveningTime: kept.evening } : {}),
+       timezone: zone,
+     });
+   } catch {
+diff --git a/lib/push/reminders.ts b/lib/push/reminders.ts
+index f686b895a9f53f588f6ba6f8cfda80a49ef3a455..d3a55063902d0b896a0e56f7bd988f52bb161bd3 100644
+--- a/lib/push/reminders.ts
++++ b/lib/push/reminders.ts
+@@ -1,11 +1,20 @@
+ // Unified prayer-reminders facade. Picks native push (APNs/FCM, inside the
+ // Capacitor shell) or Web Push (browser/PWA) so callers, the onboarding
+ // priming step and the account opt-in toggle, don't branch themselves.
++//
++// A device is here or it is not, and each thing it can be sent has a switch
++// of its own: morning prayer, evening prayer, and the three alerts of the
++// account (./alerts.ts). Whichever is turned on first brings the device, and
++// it is let go with the last. Until now only the two prayers together brought
++// one, so Community, Shop and Updates reached nobody whose reminders were
++// off, and no screen said so (docs/plans/update-notes/admin/README.md, 3).
+ 
+ import { isNativeClient } from "@/lib/platform/native";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import {
++  bringBrowser,
+   getExistingSubscription,
++  keepWebTimes,
+   markSaved,
+   permissionDenied,
+   persistSubscription,
+@@ -15,9 +24,11 @@ import {
+   stashPending,
+   updateWebTimes,
+   webReminderTimes,
++  webTimesHere,
+ } from "./client";
+ import {
+   type EnableWhy,
++  bringNative,
+   disableNative,
+   enableNative,
+   nativeReminderTimes,
+@@ -25,15 +36,47 @@ import {
+   updateNativeTimes,
+ } from "./native";
+ import {
++  BOTH_OFF,
+   EVENING_DEFAULT,
+   MORNING_DEFAULT,
++  anyReminder,
++  isReminderTime,
++  type Prayer,
+   type ReminderChange,
+   type ReminderTimes,
+   type SaveResult,
+ } from "./times";
+ 
+-export { MORNING_DEFAULT, EVENING_DEFAULT };
+-export type { ReminderChange, ReminderTimes, SaveResult };
++export { MORNING_DEFAULT, EVENING_DEFAULT, anyReminder };
++export type { Prayer, ReminderChange, ReminderTimes, SaveResult };
++
++/** Said in this page when this device comes or goes, so every switch on it shows what is so (./useAlertsReach.ts). */
++export const DEVICE_EVENT = "purify:push.device";
++
++function saidDevice(): void {
++  if (typeof window !== "undefined") window.dispatchEvent(new Event(DEVICE_EVENT));
++}
++
++/** A prayer's time as it was turned off, kept so that it comes back at the hour it had. */
++const beforeKey = (which: Prayer) => `purify:push.before-${which}`;
++
++function timeBefore(which: Prayer): string {
++  let kept: string | null = null;
++  try {
++    kept = window.localStorage.getItem(beforeKey(which));
++  } catch {
++    /* blocked storage: its default */
++  }
++  return isReminderTime(kept) ? kept : which === "morning" ? MORNING_DEFAULT : EVENING_DEFAULT;
++}
++
++function keepBefore(which: Prayer, time: string): void {
++  try {
++    window.localStorage.setItem(beforeKey(which), time);
++  } catch {
++    /* blocked storage: it comes back at its default */
++  }
++}
+ 
+ export type ReminderStatus =
+   | "unsupported"
+@@ -53,21 +96,40 @@ export type EnableResult =
+ export type { EnableWhy };
+ 
+ /**
+- * Whether this device has reminders. "subscribed" only with an account
+- * signed in: a phone's token and a browser's subscription are kept for an
+- * account and nowhere else, so with nobody signed in nothing can come, and
+- * the device is never shown as having reminders.
++ * Whether this device is here to be sent to, whatever it is here for.
++ * "subscribed" only with an account signed in: a phone's token and a
++ * browser's subscription are kept for an account and nowhere else, so with
++ * nobody signed in nothing can come.
+  */
+-export async function remindersStatus(): Promise<ReminderStatus> {
++export async function deviceStatus(): Promise<ReminderStatus> {
+   if (isNativeClient()) return nativeStatus();
+   if (!pushSupported()) return "unsupported";
+   if (permissionDenied()) return "denied";
+   if (!readLocalSessionUser()) return "not-subscribed";
++  // A browser that has not been asked has none, and is not waited on: it shows its question only to a tap.
++  if (Notification.permission !== "granted") return "not-subscribed";
+   return (await getExistingSubscription()) ? "subscribed" : "not-subscribed";
+ }
+ 
++/** What this device knows of its two times, without asking the server. */
++async function timesHere(): Promise<ReminderTimes> {
++  return isNativeClient() ? nativeReminderTimes() : webTimesHere();
++}
++
+ /**
+- * Turn reminders on for this device: "ok" only once the server holds it.
++ * Whether this device has prayer reminders: it is here, and for a prayer. One
++ * that is here for an alert alone has none, and is never shown as having
++ * them.
++ */
++export async function remindersStatus(): Promise<ReminderStatus> {
++  const device = await deviceStatus();
++  if (device !== "subscribed") return device;
++  return anyReminder(await timesHere()) ? "subscribed" : "not-subscribed";
++}
++
++/**
++ * Turn reminders on for this device, null for a prayer that stays off: "ok"
++ * only once the server holds it.
+  *
+  * Until 2026-10-31 a reader with no account was told "on" by both: the
+  * browser's subscription and the phone's token were kept on the device for
+@@ -77,18 +139,24 @@ export async function remindersStatus(): Promise<ReminderStatus> {
+  * browser keeps its subscription for the next visit to send (healWebPush).
+  */
+ export async function enableReminders(
+-  morning: string = MORNING_DEFAULT,
+-  evening: string = EVENING_DEFAULT,
++  morning: string | null = MORNING_DEFAULT,
++  evening: string | null = EVENING_DEFAULT,
+ ): Promise<EnableResult> {
+-  if (isNativeClient()) return enableNative(morning, evening);
++  const result = isNativeClient() ? await enableNative(morning, evening) : await enableWeb(morning, evening);
++  if (result.ok) saidDevice();
++  return result;
++}
++
++async function enableWeb(morning: string | null, evening: string | null): Promise<EnableResult> {
+   if (!readLocalSessionUser()) return { ok: false, reason: "signed-out" };
+ 
+-  const result = await requestAndSubscribe();
++  const result = await requestAndSubscribe({ morning, evening });
+   if (!result.ok) return { ok: false, reason: result.reason };
+   try {
+     const res = await persistSubscription(result.subscription, { morning, evening });
+     if (res.ok) {
+       markSaved(result.subscription.endpoint);
++      keepWebTimes({ morning, evening });
+       return { ok: true };
+     }
+     // The browser is subscribed and the server did not take it: saying "on"
+@@ -104,9 +172,54 @@ export async function enableReminders(
+   }
+ }
+ 
++/** Let this device go: no prayer and no alert reaches it until one is turned on again. */
+ export async function disableReminders(): Promise<void> {
+-  if (isNativeClient()) return disableNative();
+-  await removeSubscription();
++  try {
++    if (isNativeClient()) await disableNative();
++    else await removeSubscription();
++  } finally {
++    saidDevice();
++  }
++}
++
++/**
++ * Bring this device for an alert alone: Community, the shop, updates. Its
++ * prayers stay as they are, and a device that was not here comes with
++ * neither.
++ */
++export async function bringDevice(): Promise<EnableResult> {
++  const result = isNativeClient() ? await bringNative() : await bringWeb();
++  if (result.ok) saidDevice();
++  return result;
++}
++
++async function bringWeb(): Promise<EnableResult> {
++  if (!readLocalSessionUser()) return { ok: false, reason: "signed-out" };
++  return bringBrowser();
++}
++
++export type SetReminderResult = { ok: true; times: ReminderTimes } | Extract<EnableResult, { ok: false }>;
++
++/**
++ * Turn one prayer's reminder on or off, the other left as it is. On brings
++ * the device when it is not here yet, for this prayer alone, at the time it
++ * had before it was turned off. Off leaves the device here: an alert may
++ * still need it (./alerts.ts, letGoIfIdle).
++ */
++export async function setReminder(which: Prayer, on: boolean): Promise<SetReminderResult> {
++  if ((await deviceStatus()) !== "subscribed") {
++    const times: ReminderTimes = { ...BOTH_OFF, ...(on ? { [which]: timeBefore(which) } : {}) };
++    if (!on) return { ok: true, times };
++    const result = await enableReminders(times.morning, times.evening);
++    return result.ok ? { ok: true, times } : result;
++  }
++  const was = await timesHere();
++  const time = was[which];
++  if (!on && time) keepBefore(which, time);
++  const change = { [which]: on ? (time ?? timeBefore(which)) : null };
++  // "kept" is done too: this device holds it and sends it on by itself.
++  if ((await updateReminderTimes(change)) === "failed") return { ok: false, reason: "failed" };
++  return { ok: true, times: { ...was, ...change } };
+ }
+ 
+ /**
+diff --git a/lib/push/times.ts b/lib/push/times.ts
+index cc020c5e9eebd5a898f96942c14718f8fd78df4c..f4830fb29355daca7d76b1280fd91820fc6a7235 100644
+--- a/lib/push/times.ts
++++ b/lib/push/times.ts
+@@ -5,19 +5,36 @@
+ // a browser (app/api/push/subscribe/route.ts), so nothing here needs a
+ // browser or a server.
+ //
+-// Where the times live. A browser's are in its push_subscriptions row and
+-// nowhere else once saved; until then the browser keeps them with its
+-// subscription (purify:push.pending, ./client.ts). A phone keeps its own
+-// copy (purify:push.native-times, ./native.ts) and sends it with its token
+-// at every launch, so on a phone that copy is the one that counts.
++// Where the times live. A browser's are in its push_subscriptions row, and
++// until they are saved the browser keeps them with its subscription
++// (purify:push.pending, ./client.ts). A phone keeps its own copy
++// (purify:push.native-times, ./native.ts) and sends it with its token at
++// every launch, so on a phone that copy is the one that counts.
++//
++// NULL IS A PRAYER TURNED OFF. Morning and evening are two switches, so a
++// device can have one and not the other, or neither: then it is here for
++// Community, the shop or updates alone (./reminders.ts, bringDevice). Both
++// routes have always read null that way, and the sender passes it over
++// (./schedule.ts, dueKind).
+ 
+ export const MORNING_DEFAULT = "07:00";
+ export const EVENING_DEFAULT = "21:00";
+ 
+-/** "HH:MM" on the reader's own clock, as a time field gives it. */
+-export type ReminderTimes = { morning: string; evening: string };
++/** One of the two prayers a reminder is for. */
++export type Prayer = "morning" | "evening";
++
++/** "HH:MM" on the reader's own clock, as a time field gives it; null while that prayer's reminder is off. */
++export type ReminderTimes = Record<Prayer, string | null>;
++
++/** Neither prayer: a device that is here for the other alerts alone. */
++export const BOTH_OFF: Readonly<ReminderTimes> = { morning: null, evening: null };
++
++/** Whether either prayer's reminder is on. */
++export function anyReminder(times: ReminderTimes): boolean {
++  return times.morning !== null || times.evening !== null;
++}
+ 
+-/** What a save carries: the time or times the reader set, and no other. */
++/** What a save carries: the time or times the reader set or turned off, and no other. */
+ export type ReminderChange = Partial<ReminderTimes>;
+ 
+ /**
+@@ -27,7 +44,7 @@ export type ReminderChange = Partial<ReminderTimes>;
+  */
+ export type SaveResult = "saved" | "kept" | "failed";
+ 
+-const DEFAULTS: ReminderTimes = { morning: MORNING_DEFAULT, evening: EVENING_DEFAULT };
++const DEFAULTS: Record<Prayer, string> = { morning: MORNING_DEFAULT, evening: EVENING_DEFAULT };
+ const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
+ 
+ /**
+@@ -50,22 +67,31 @@ export function isReminderTime(value: unknown): value is string {
+   return typeof value === "string" && HH_MM.test(value);
+ }
+ 
+-/** Only the real times in a stored or received value, so a broken one is never passed on. */
++/** A real time, or the null of a prayer turned off: what one of the two may hold. */
++function isSetting(value: unknown): value is string | null {
++  return value === null || isReminderTime(value);
++}
++
++/** Only what one of the two may hold, from a stored or received value, so a broken time is never passed on. */
+ export function reminderChange(value: unknown): ReminderChange {
+   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+   return {
+-    ...(isReminderTime(v.morning) ? { morning: v.morning } : {}),
+-    ...(isReminderTime(v.evening) ? { evening: v.evening } : {}),
++    ...(isSetting(v.morning) ? { morning: v.morning } : {}),
++    ...(isSetting(v.evening) ? { evening: v.evening } : {}),
+   };
+ }
+ 
+ /**
+- * The times a screen shows: for each of the two, the first real time in
+- * `layers` (newest first), else its default. Taken one by one, so a device
+- * still waiting to send only its evening shows the saved morning beside it.
++ * The times a screen shows: for each of the two, the first layer that says
++ * anything (newest first), a time or off, else its default. Taken one by one,
++ * so a device still waiting to send only its evening shows the saved morning
++ * beside it.
+  */
+ export function shownTimes(...layers: (ReminderChange | null | undefined)[]): ReminderTimes {
+-  const pick = (k: keyof ReminderTimes) => layers.map((l) => l?.[k]).find(isReminderTime) ?? DEFAULTS[k];
++  const pick = (k: Prayer): string | null => {
++    const said = layers.map((l) => l?.[k]).find(isSetting);
++    return said === undefined ? DEFAULTS[k] : said;
++  };
+   return { morning: pick("morning"), evening: pick("evening") };
+ }
+ 
+diff --git a/lib/push/useAlertsReach.ts b/lib/push/useAlertsReach.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..76fd6e2cd52fcd32639b745414d9f966295184a2
+--- /dev/null
++++ b/lib/push/useAlertsReach.ts
+@@ -0,0 +1,29 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++import { alertsReach } from "./alerts";
++import { DEVICE_EVENT } from "./reminders";
++
++/**
++ * Whether an alert that is on reaches this reader (./alerts.ts, alertsReach),
++ * read again when this device comes or goes on the same page, so turning one
++ * switch on shows at once what it did for the others. Null until it is known.
++ */
++export function useAlertsReach(): boolean | null {
++  const [reach, setReach] = useState<boolean | null>(null);
++  useEffect(() => {
++    let alive = true;
++    const read = () =>
++      void alertsReach().then((now) => {
++        if (alive) setReach(now);
++      });
++    read();
++    window.addEventListener(DEVICE_EVENT, read);
++    return () => {
++      alive = false;
++      window.removeEventListener(DEVICE_EVENT, read);
++    };
++  }, []);
++  return reach;
++}
+diff --git a/scripts/reminders-walk.mjs b/scripts/reminders-walk.mjs
+index 9c34e0db9095c94ea9d1b2559a5246024f5dc060..6a4e76576a5a68375d8e6f9341808a1fd0a483e0 100644
+--- a/scripts/reminders-walk.mjs
++++ b/scripts/reminders-walk.mjs
+@@ -17,7 +17,8 @@
+ //
+ //   5. Today's account card, back from a sign-in, and the reminders in
+ //      Settings, on the same silent phone: each says it did not work and
+-//      offers the tap again.
++//      offers the tap again. In Settings that is the switch of the prayer that
++//      was tapped, and its own row says so.
+ //
+ // The phone's own code is stood in for (a browser has none): its question is
+ // answered yes, and its request for an address is left unanswered. A session
+@@ -245,17 +246,18 @@ for (const testers of [false, true]) {
+ {
+   const { ctx, page } = await phone({ "purify:onboarded": "99", ...SIGNED_IN });
+   await go(page, "/account/notifications");
+-  const turnOn = page.getByRole("button", { name: "Turn on reminders", exact: true }).first();
+-  const there = await turnOn.waitFor({ timeout: 30000 }).then(() => true, () => false);
+-  say(there, "Settings: the reminders control is there for a signed-in reader");
++  const prayer = (name) => page.getByRole("switch", { name: `Prayer reminders: ${name}`, exact: true });
++  const evening = prayer("Evening");
++  const there = await evening.waitFor({ timeout: 30000 }).then(() => true, () => false);
++  say(there && (await prayer("Morning").count()) === 1, "Settings: a switch for each prayer is there for a signed-in reader");
+   if (there) {
+-    // Marked before the tap: the button's own words change with it.
+-    await turnOn.evaluate((el) => el.closest("section")?.setAttribute("data-walk", "reminders"));
++    await evening.evaluate((el) => el.closest("section")?.setAttribute("data-walk", "reminders"));
+     const box = page.locator('[data-walk="reminders"]');
+-    await turnOn.click();
+-    await box.getByRole("button", { name: "Try again", exact: true }).waitFor({ timeout: 25000 }).catch(() => {});
+-    const now = (await box.innerText()).replace(/\s+/g, " ");
+-    say(now.includes("Try again") && now.includes("Reminders could not be turned on just now."), "Settings: it says it did not work, and the button offers the tap again");
++    await evening.click();
++    const said = box.getByText("Reminders could not be turned on just now.");
++    await said.waitFor({ timeout: 25000 }).catch(() => {});
++    const again = (await evening.getAttribute("aria-checked")) === "false" && (await evening.isEnabled());
++    say((await said.count()) === 1 && again, "Settings: the tapped prayer says it did not work, and its switch offers the tap again");
+     if (STILLS) {
+       await page.waitForTimeout(600);
+       await box.screenshot({ path: path.join(STILLS, "6-settings-failed.png") });
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 327e52d3f9c322194badaab8cbdbba5d5ff96312..9af62e6f0c63eb72849581ebcf5c987cc0f37a4d 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -2824,3 +2824,3 @@
+   "notifications.readersEmpty": "لا شيء من القرّاء الآخرين بعد.",
+-  "notifications.signInForReaders": "سجّل الدخول لترى الردود والإشارات والصلوات من القرّاء الآخرين.",
++  "notifications.signInForReaders": "سجّل الدخول لترى الردود والإشارات من القرّاء الآخرين.",
+   "notifications.fromPurify": "من Purify",
+@@ -2849,3 +2849,3 @@
+   "notifications.alertsCommunity": "المجتمع",
+-  "notifications.alertsCommunityHint": "الردود والإشارات والمتابعات والصلوات",
++  "notifications.alertsCommunityHint": "الردود والإشارات والتهاني",
+   "notifications.alertsShop": "المتجر",
+@@ -3035,3 +3035,3 @@
+   "profile.pushToggle": "إشعارات المجتمع",
+-  "profile.pushToggleHint": "الردود والإشارات والمتابعات والتهاني والصلوات، على الأجهزة التي فعّلت فيها الإشعارات.",
++  "profile.pushToggleHint": "الردود والإشارات والتهاني، على الأجهزة التي فعّلت فيها الإشعارات.",
+   "profile.sectionLinks": "الروابط",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 93bbeb7578ddcdca7d313a9b5db227f95ec42171..6e07894a5247f3caac2557eeb42830bad4bd73da 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Все още нищо от други читатели.",
+-  "notifications.signInForReaders": "Влезте, за да виждате отговори, споменавания и молитви от други читатели.",
++  "notifications.signInForReaders": "Влезте, за да виждате отговори и споменавания от други читатели.",
+   "notifications.fromPurify": "От Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Общност",
+-  "notifications.alertsCommunityHint": "Отговори, споменавания, последователи и молитви",
++  "notifications.alertsCommunityHint": "Отговори, споменавания и поздрави",
+   "notifications.alertsShop": "Магазин",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Известия от общността",
+-  "profile.pushToggleHint": "Отговори, споменавания, последвания, поздрави и молитви, на устройствата, на които сте включили известията.",
++  "profile.pushToggleHint": "Отговори, споменавания и поздрави, на устройствата, на които сте включили известията.",
+   "profile.sectionLinks": "Връзки",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 68ddc344d254ae576b911f1ee71816bb2742b7b0..8021ea472569c64305fcf557eb56f06d13bbf229 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Noch nichts von anderen Lesern.",
+-  "notifications.signInForReaders": "Melde dich an, um Antworten, Erwähnungen und Gebete von anderen Lesern zu sehen.",
++  "notifications.signInForReaders": "Melde dich an, um Antworten und Erwähnungen von anderen Lesern zu sehen.",
+   "notifications.fromPurify": "Von Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Gemeinschaft",
+-  "notifications.alertsCommunityHint": "Antworten, Erwähnungen, neue Follower und Gebete",
++  "notifications.alertsCommunityHint": "Antworten, Erwähnungen und Glückwünsche",
+   "notifications.alertsShop": "Shop",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Benachrichtigungen aus der Gemeinschaft",
+-  "profile.pushToggleHint": "Antworten, Erwähnungen, neue Follower, Glückwünsche und Gebete, auf den Geräten, auf denen du Benachrichtigungen eingeschaltet hast.",
++  "profile.pushToggleHint": "Antworten, Erwähnungen und Glückwünsche, auf den Geräten, auf denen du Benachrichtigungen eingeschaltet hast.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index a643e6f8ed222c3d570e003aa40bd0c3390b1f7a..6b9fb284f527061f7cf6e2a49169c98059907f60 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Τίποτα ακόμη από άλλους αναγνώστες.",
+-  "notifications.signInForReaders": "Συνδεθείτε για να βλέπετε απαντήσεις, αναφορές και προσευχές από άλλους αναγνώστες.",
++  "notifications.signInForReaders": "Συνδεθείτε για να βλέπετε απαντήσεις και αναφορές από άλλους αναγνώστες.",
+   "notifications.fromPurify": "Από το Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Κοινότητα",
+-  "notifications.alertsCommunityHint": "Απαντήσεις, αναφορές, ακόλουθοι και προσευχές",
++  "notifications.alertsCommunityHint": "Απαντήσεις, αναφορές και ευχές για τη γιορτή σας",
+   "notifications.alertsShop": "Κατάστημα",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Ειδοποιήσεις κοινότητας",
+-  "profile.pushToggleHint": "Απαντήσεις, αναφορές, νέοι ακόλουθοι, ευχές και προσευχές, στις συσκευές όπου έχετε ενεργοποιήσει τις ειδοποιήσεις.",
++  "profile.pushToggleHint": "Απαντήσεις, αναφορές και ευχές για τη γιορτή σας, στις συσκευές όπου έχετε ενεργοποιήσει τις ειδοποιήσεις.",
+   "profile.sectionLinks": "Σύνδεσμοι",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 34894e9d2624a528855f1f063b18db604c4bf8a2..d7314492dfbbe9c41077672061b1ebe6ac6a638c 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2759,3 +2759,3 @@
+   "notifications.readersEmpty": "Nothing from other readers yet.",
+-  "notifications.signInForReaders": "Sign in to see replies, mentions and prayers from other readers.",
++  "notifications.signInForReaders": "Sign in to see replies and mentions from other readers.",
+   "notifications.fromPurify": "From Purify",
+@@ -2780,3 +2780,3 @@
+   "notifications.alertsCommunity": "Community",
+-  "notifications.alertsCommunityHint": "Replies, mentions, follows and prayers",
++  "notifications.alertsCommunityHint": "Replies, mentions and greetings",
+   "notifications.alertsShop": "Shop",
+@@ -2953,3 +2953,3 @@
+   "profile.pushToggle": "Community notifications",
+-  "profile.pushToggleHint": "Replies, mentions, follows, greetings and prayers, on the devices where you turned notifications on.",
++  "profile.pushToggleHint": "Replies, mentions and greetings, on the devices where you turned notifications on.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 2b6915f792c3a3c3cacf0515a75f48b26c535939..5ee8c2c60baade4e60bb5585b754337ba9fd3bb4 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Todavía nada de otros lectores.",
+-  "notifications.signInForReaders": "Inicia sesión para ver respuestas, menciones y oraciones de otros lectores.",
++  "notifications.signInForReaders": "Inicia sesión para ver respuestas y menciones de otros lectores.",
+   "notifications.fromPurify": "De Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunidad",
+-  "notifications.alertsCommunityHint": "Respuestas, menciones, seguidores y oraciones",
++  "notifications.alertsCommunityHint": "Respuestas, menciones y felicitaciones",
+   "notifications.alertsShop": "Tienda",
+@@ -2947,3 +2947,3 @@
+   "profile.pushToggle": "Notificaciones de la Comunidad",
+-  "profile.pushToggleHint": "Respuestas, menciones, nuevos seguidores, felicitaciones y oraciones, en los dispositivos donde activaste las notificaciones.",
++  "profile.pushToggleHint": "Respuestas, menciones y felicitaciones, en los dispositivos donde activaste las notificaciones.",
+   "profile.sectionLinks": "Enlaces",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 8f927d042290ab21d09b87def5ed24696af633a1..a6acf851a963ce4cb9ff6016cdfd13f63600407e 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Wala pa mula sa ibang mambabasa.",
+-  "notifications.signInForReaders": "Mag-sign in para makita ang mga sagot, pagbanggit at panalangin mula sa ibang mambabasa.",
++  "notifications.signInForReaders": "Mag-sign in para makita ang mga sagot at pagbanggit mula sa ibang mambabasa.",
+   "notifications.fromPurify": "Mula sa Purify",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Komunidad",
+-  "notifications.alertsCommunityHint": "Mga sagot, pagbanggit, pagsunod at panalangin",
++  "notifications.alertsCommunityHint": "Mga sagot, pagbanggit at pagbati",
+   "notifications.alertsShop": "Tindahan",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Mga abiso ng Komunidad",
+-  "profile.pushToggleHint": "Mga sagot, pagbanggit, pagsunod, pagbati at panalangin, sa mga device kung saan mo binuksan ang mga abiso.",
++  "profile.pushToggleHint": "Mga sagot, pagbanggit at pagbati, sa mga device kung saan mo binuksan ang mga abiso.",
+   "profile.sectionLinks": "Mga link",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 01b3870395953a2073c1be1c28f84572e25ce91a..250c11c21fe9d9f0c4d05830950594cd0c7fa8b2 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -2754,3 +2754,3 @@
+   "notifications.readersEmpty": "Rien d'autres lecteurs pour l'instant.",
+-  "notifications.signInForReaders": "Connectez-vous pour voir les réponses, les mentions et les prières d'autres lecteurs.",
++  "notifications.signInForReaders": "Connectez-vous pour voir les réponses et les mentions d'autres lecteurs.",
+   "notifications.fromPurify": "De la part de Purify",
+@@ -2776,3 +2776,3 @@
+   "notifications.alertsCommunity": "Communauté",
+-  "notifications.alertsCommunityHint": "Réponses, mentions, abonnements et prières",
++  "notifications.alertsCommunityHint": "Réponses, mentions et vœux",
+   "notifications.alertsShop": "Boutique",
+@@ -2949,3 +2949,3 @@
+   "profile.pushToggle": "Notifications de la Communauté",
+-  "profile.pushToggleHint": "Réponses, mentions, personnes qui vous suivent, vœux et prières, sur les appareils où vous avez activé les notifications.",
++  "profile.pushToggleHint": "Réponses, mentions et vœux, sur les appareils où vous avez activé les notifications.",
+   "profile.sectionLinks": "Liens",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 08f8b37747566ad45c54dbc1e88b4b3586b953f7..8ed7c503ed4fb84a3466034469d8ee3c4515ad42 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Még semmi más olvasóktól.",
+-  "notifications.signInForReaders": "Jelentkezz be, hogy lásd más olvasók válaszait, említéseit és imáit.",
++  "notifications.signInForReaders": "Jelentkezz be, hogy lásd más olvasók válaszait és említéseit.",
+   "notifications.fromPurify": "A Purifytól",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Közösség",
+-  "notifications.alertsCommunityHint": "Válaszok, említések, követők és imák",
++  "notifications.alertsCommunityHint": "Válaszok, említések és jókívánságok",
+   "notifications.alertsShop": "Bolt",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Közösségi értesítések",
+-  "profile.pushToggleHint": "Válaszok, említések, követések, jókívánságok és imádságok azokon az eszközökön, ahol bekapcsoltad az értesítéseket.",
++  "profile.pushToggleHint": "Válaszok, említések és jókívánságok azokon az eszközökön, ahol bekapcsoltad az értesítéseket.",
+   "profile.sectionLinks": "Linkek",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 5eac8a9fac431baa82c96e4f4d8ae92e0ca5164c..5e15c6faa7eb3f96f7d655b70adc88be15dd8476 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -2749,3 +2749,3 @@
+   "notifications.readersEmpty": "Belum ada apa pun dari pembaca lain.",
+-  "notifications.signInForReaders": "Masuk untuk melihat balasan, sebutan, dan doa dari pembaca lain.",
++  "notifications.signInForReaders": "Masuk untuk melihat balasan dan sebutan dari pembaca lain.",
+   "notifications.fromPurify": "Dari Purify",
+@@ -2770,3 +2770,3 @@
+   "notifications.alertsCommunity": "Komunitas",
+-  "notifications.alertsCommunityHint": "Balasan, sebutan, pengikut, dan doa",
++  "notifications.alertsCommunityHint": "Balasan, sebutan, dan ucapan selamat",
+   "notifications.alertsShop": "Toko",
+@@ -2943,3 +2943,3 @@
+   "profile.pushToggle": "Notifikasi komunitas",
+-  "profile.pushToggleHint": "Balasan, sebutan, pengikut baru, ucapan, dan doa, di perangkat tempat Anda menyalakan notifikasi.",
++  "profile.pushToggleHint": "Balasan, sebutan, dan ucapan selamat, di perangkat tempat Anda menyalakan notifikasi.",
+   "profile.sectionLinks": "Tautan",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 58fc7c56652d2e25fee7e38ab06ee30bbd6cc8b5..1f76f3272269416b5ec375ab059e6a4b256881a9 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Ancora niente da altri lettori.",
+-  "notifications.signInForReaders": "Accedi per vedere risposte, menzioni e preghiere di altri lettori.",
++  "notifications.signInForReaders": "Accedi per vedere risposte e menzioni di altri lettori.",
+   "notifications.fromPurify": "Da Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunità",
+-  "notifications.alertsCommunityHint": "Risposte, menzioni, nuovi follower e preghiere",
++  "notifications.alertsCommunityHint": "Risposte, menzioni e auguri",
+   "notifications.alertsShop": "Negozio",
+@@ -2947,3 +2947,3 @@
+   "profile.pushToggle": "Notifiche della Comunità",
+-  "profile.pushToggleHint": "Risposte, menzioni, nuovi follower, auguri e preghiere, sui dispositivi in cui hai attivato le notifiche.",
++  "profile.pushToggleHint": "Risposte, menzioni e auguri, sui dispositivi in cui hai attivato le notifiche.",
+   "profile.sectionLinks": "Link",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index ed79a987133b26597a1c5f77cb8a191327916cd9..be87b1cc1ff3170793034d606981a6327287e148 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "სხვა მკითხველებისგან ჯერ არაფერია.",
+-  "notifications.signInForReaders": "შედით სისტემაში, რომ ნახოთ სხვა მკითხველების პასუხები, მოხსენიებები და ლოცვები.",
++  "notifications.signInForReaders": "შედით სისტემაში, რომ ნახოთ სხვა მკითხველების პასუხები და მოხსენიებები.",
+   "notifications.fromPurify": "Purify-სგან",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "საზოგადოება",
+-  "notifications.alertsCommunityHint": "პასუხები, მოხსენიებები, გამოწერები და ლოცვები",
++  "notifications.alertsCommunityHint": "პასუხები, მოხსენიებები და მილოცვები",
+   "notifications.alertsShop": "მაღაზია",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "საზოგადოების შეტყობინებები",
+-  "profile.pushToggleHint": "პასუხები, მოხსენიებები, ახალი მიმდევრები, მილოცვები და ლოცვები იმ მოწყობილობებზე, სადაც შეტყობინებები ჩართული გაქვთ.",
++  "profile.pushToggleHint": "პასუხები, მოხსენიებები და მილოცვები იმ მოწყობილობებზე, სადაც შეტყობინებები ჩართული გაქვთ.",
+   "profile.sectionLinks": "ბმულები",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index 49a72956ce81150f76cc54542c475acdeb16571e..a6c15c0e0bfd425ba73b40680014a1e2386441b4 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "अरू पाठकहरूबाट अहिलेसम्म केही छैन।",
+-  "notifications.signInForReaders": "अरू पाठकहरूका जवाफ, उल्लेख र प्रार्थनाहरू हेर्न साइन इन गर्नुहोस्।",
++  "notifications.signInForReaders": "अरू पाठकहरूका जवाफ र उल्लेखहरू हेर्न साइन इन गर्नुहोस्।",
+   "notifications.fromPurify": "Purify बाट",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "समुदाय",
+-  "notifications.alertsCommunityHint": "जवाफ, उल्लेख, फलो र प्रार्थना",
++  "notifications.alertsCommunityHint": "जवाफ, उल्लेख र शुभकामना",
+   "notifications.alertsShop": "पसल",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "समुदायका सूचनाहरू",
+-  "profile.pushToggleHint": "जवाफ, उल्लेख, फलो, शुभकामना र प्रार्थनाहरू, तपाईंले सूचना सक्रिय गर्नुभएका यन्त्रहरूमा।",
++  "profile.pushToggleHint": "जवाफ, उल्लेख र शुभकामनाहरू, तपाईंले सूचना सक्रिय गर्नुभएका यन्त्रहरूमा।",
+   "profile.sectionLinks": "लिङ्कहरू",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 3f124a2b029a7357261d5d36c2c4f668e456c7c6..92da36113059ab5780e7851e4ab7356e31a21b3b 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -2797,3 +2797,3 @@
+   "notifications.readersEmpty": "Na razie nic od innych czytelników.",
+-  "notifications.signInForReaders": "Zaloguj się, aby widzieć odpowiedzi, wzmianki i modlitwy innych czytelników.",
++  "notifications.signInForReaders": "Zaloguj się, aby widzieć odpowiedzi i wzmianki innych czytelników.",
+   "notifications.fromPurify": "Od Purify",
+@@ -2820,3 +2820,3 @@
+   "notifications.alertsCommunity": "Społeczność",
+-  "notifications.alertsCommunityHint": "Odpowiedzi, wzmianki, obserwacje i modlitwy",
++  "notifications.alertsCommunityHint": "Odpowiedzi, wzmianki i życzenia",
+   "notifications.alertsShop": "Sklep",
+@@ -3001,3 +3001,3 @@
+   "profile.pushToggle": "Powiadomienia społeczności",
+-  "profile.pushToggleHint": "Odpowiedzi, wzmianki, nowi obserwujący, życzenia i modlitwy na urządzeniach, na których włączono powiadomienia.",
++  "profile.pushToggleHint": "Odpowiedzi, wzmianki i życzenia na urządzeniach, na których włączono powiadomienia.",
+   "profile.sectionLinks": "Linki",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 1a627d1fb3d027af559714a60d61bb89524e09f5..c13536183ab30cc34f164363d764b2d602a7759b 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -2753,3 +2753,3 @@
+   "notifications.readersEmpty": "Ainda nada de outros leitores.",
+-  "notifications.signInForReaders": "Entre para ver respostas, menções e orações de outros leitores.",
++  "notifications.signInForReaders": "Entre para ver respostas e menções de outros leitores.",
+   "notifications.fromPurify": "Do Purify",
+@@ -2774,3 +2774,3 @@
+   "notifications.alertsCommunity": "Comunidade",
+-  "notifications.alertsCommunityHint": "Respostas, menções, seguidores e orações",
++  "notifications.alertsCommunityHint": "Respostas, menções e felicitações",
+   "notifications.alertsShop": "Loja",
+@@ -2947,3 +2947,3 @@
+   "profile.pushToggle": "Notificações da Comunidade",
+-  "profile.pushToggleHint": "Respostas, menções, novos seguidores, felicitações e orações, nos dispositivos em que você ativou as notificações.",
++  "profile.pushToggleHint": "Respostas, menções e felicitações, nos dispositivos em que você ativou as notificações.",
+   "profile.sectionLinks": "Links",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index fd153dcaedfcdffd3861c4a81fdeeeab1abf2ea0..f0f6857a9c694cc9f22e58b97a003c147f70a42a 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -2782,3 +2782,3 @@
+   "notifications.readersEmpty": "Încă nimic de la alți cititori.",
+-  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri, mențiuni și rugăciuni de la alți cititori.",
++  "notifications.signInForReaders": "Autentificați-vă pentru a vedea răspunsuri și mențiuni de la alți cititori.",
+   "notifications.fromPurify": "De la Purify",
+@@ -2804,3 +2804,3 @@
+   "notifications.alertsCommunity": "Comunitate",
+-  "notifications.alertsCommunityHint": "Răspunsuri, mențiuni, urmăritori și rugăciuni",
++  "notifications.alertsCommunityHint": "Răspunsuri, mențiuni și urări",
+   "notifications.alertsShop": "Magazin",
+@@ -2982,3 +2982,3 @@
+   "profile.pushToggle": "Notificări din Comunitate",
+-  "profile.pushToggleHint": "Răspunsuri, mențiuni, urmăriri, urări și rugăciuni, pe dispozitivele pe care ai activat notificările.",
++  "profile.pushToggleHint": "Răspunsuri, mențiuni și urări, pe dispozitivele pe care ai activat notificările.",
+   "profile.sectionLinks": "Linkuri",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 9d56ec37e264c6a16ab2b49cf365358827cb919f..a14fa5b38a0d33f8b89b3dff8a2f0af50cbe81ee 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -2795,3 +2795,3 @@
+   "notifications.readersEmpty": "Пока ничего от других читателей.",
+-  "notifications.signInForReaders": "Войдите, чтобы видеть ответы, упоминания и молитвы других читателей.",
++  "notifications.signInForReaders": "Войдите, чтобы видеть ответы и упоминания других читателей.",
+   "notifications.fromPurify": "От Purify",
+@@ -2818,3 +2818,3 @@
+   "notifications.alertsCommunity": "Сообщество",
+-  "notifications.alertsCommunityHint": "Ответы, упоминания, подписки и молитвы",
++  "notifications.alertsCommunityHint": "Ответы, упоминания и поздравления",
+   "notifications.alertsShop": "Магазин",
+@@ -2999,3 +2999,3 @@
+   "profile.pushToggle": "Уведомления сообщества",
+-  "profile.pushToggleHint": "Уведомления, когда вам отвечают, вас упоминают, начинают отслеживать, поздравляют или молятся за вас, на устройствах, где вы их включили.",
++  "profile.pushToggleHint": "Уведомления, когда вам отвечают, вас упоминают или поздравляют, на устройствах, где вы их включили.",
+   "profile.sectionLinks": "Ссылки",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index a0865d1e556369fabb5474c6201a0d1e52d2440a..343e1f83c50bc320dd9f8ddca339381c07d827ab 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -2776,3 +2776,3 @@
+   "notifications.readersEmpty": "Још ништа од других читалаца.",
+-  "notifications.signInForReaders": "Пријавите се да видите одговоре, помињања и молитве других читалаца.",
++  "notifications.signInForReaders": "Пријавите се да видите одговоре и помињања других читалаца.",
+   "notifications.fromPurify": "Од Purify",
+@@ -2798,3 +2798,3 @@
+   "notifications.alertsCommunity": "Заједница",
+-  "notifications.alertsCommunityHint": "Одговори, помени, пратиоци и молитве",
++  "notifications.alertsCommunityHint": "Одговори, помињања и честитке",
+   "notifications.alertsShop": "Продавница",
+@@ -2975,3 +2975,3 @@
+   "profile.pushToggle": "Обавештења заједнице",
+-  "profile.pushToggleHint": "Одговори, помињања, нови пратиоци, честитке и молитве, на уређајима на којима сте укључили обавештења.",
++  "profile.pushToggleHint": "Одговори, помињања и честитке, на уређајима на којима сте укључили обавештења.",
+   "profile.sectionLinks": "Везе",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 6ac50c60c488af65ec20786cb05ae09fdd2acc1f..60ad0ec55343e290269d883cb57324998ea22379 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "Diğer okurlardan henüz bir şey yok.",
+-  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları, bahsetmeleri ve duaları görmek için oturum açın.",
++  "notifications.signInForReaders": "Diğer okurlardan gelen yanıtları ve bahsetmeleri görmek için oturum açın.",
+   "notifications.fromPurify": "Purify'dan",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "Topluluk",
+-  "notifications.alertsCommunityHint": "Yanıtlar, bahsetmeler, takipler ve dualar",
++  "notifications.alertsCommunityHint": "Yanıtlar, bahsetmeler ve iyi dilekler",
+   "notifications.alertsShop": "Mağaza",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "Topluluk bildirimleri",
+-  "profile.pushToggleHint": "Bildirimleri açtığınız cihazlarda yanıtlar, bahsetmeler, takipler, iyi dilekler ve dualar.",
++  "profile.pushToggleHint": "Bildirimleri açtığınız cihazlarda yanıtlar, bahsetmeler ve iyi dilekler.",
+   "profile.sectionLinks": "Bağlantılar",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index d55c5124de79d138a1f42c4b64e9351760204a4e..4d031ee652f3af4d914a6f90a0a7b2f3cd23ba21 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -2794,3 +2794,3 @@
+   "notifications.readersEmpty": "Поки нічого від інших читачів.",
+-  "notifications.signInForReaders": "Увійдіть, щоб бачити відповіді, згадки та молитви інших читачів.",
++  "notifications.signInForReaders": "Увійдіть, щоб бачити відповіді та згадки інших читачів.",
+   "notifications.fromPurify": "Від Purify",
+@@ -2817,3 +2817,3 @@
+   "notifications.alertsCommunity": "Спільнота",
+-  "notifications.alertsCommunityHint": "Відповіді, згадки, підписки й молитви",
++  "notifications.alertsCommunityHint": "Відповіді, згадки й вітання",
+   "notifications.alertsShop": "Магазин",
+@@ -2998,3 +2998,3 @@
+   "profile.pushToggle": "Сповіщення спільноти",
+-  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують, починають за вами стежити, вітають чи моляться за вас, на пристроях, де ви їх ввімкнули.",
++  "profile.pushToggleHint": "Сповіщення, коли вам відповідають, вас згадують чи вітають, на пристроях, де ви їх ввімкнули.",
+   "profile.sectionLinks": "Посилання",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index d73e8443f5c03533d70ef01b2811fd7ec6623b83..5961260e56f683253d4d2f1edf00f577eb43e0bc 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -2751,3 +2751,3 @@
+   "notifications.readersEmpty": "دوسرے قارئین کی طرف سے ابھی کچھ نہیں۔",
+-  "notifications.signInForReaders": "دوسرے قارئین کے جوابات، ذکر اور دعائیں دیکھنے کے لیے سائن اِن کریں۔",
++  "notifications.signInForReaders": "دوسرے قارئین کے جوابات اور ذکر دیکھنے کے لیے سائن اِن کریں۔",
+   "notifications.fromPurify": "Purify کی طرف سے",
+@@ -2772,3 +2772,3 @@
+   "notifications.alertsCommunity": "کمیونٹی",
+-  "notifications.alertsCommunityHint": "جوابات، ذکر، فالو اور دعائیں",
++  "notifications.alertsCommunityHint": "جوابات، ذکر اور مبارکبادیں",
+   "notifications.alertsShop": "دکان",
+@@ -2945,3 +2945,3 @@
+   "profile.pushToggle": "کمیونٹی کی اطلاعات",
+-  "profile.pushToggleHint": "جوابات، ذکر، فالوز، مبارکبادیں اور دعائیں، اُن آلات پر جن پر آپ نے اطلاعات آن کی ہیں۔",
++  "profile.pushToggleHint": "جوابات، ذکر اور مبارکبادیں، اُن آلات پر جن پر آپ نے اطلاعات آن کی ہیں۔",
+   "profile.sectionLinks": "لنکس",

@@ -9,6 +9,7 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
 | 4 | N81, "Report a translation" on the website | A plan on one page, `report-a-translation.md`. It waits for Ven's yes: to the plan, its one new table and its line on the privacy page |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
+| 6 | N55's card on Ven's page, "Notifications, each with its own switch" | Being built, for his yes: `switches.patch`, `notice-names.patch`, `quiet-night.patch`, in this order. Tested, not yet seen in a browser |
 
 ## 1. How complete each language is (N80)
 
@@ -183,6 +184,6 @@ The Overseer's word, January 1, 15:00 UTC. They stand by themselves, in any orde
 - **"Web push" and "App" stay in the panel, and together they are still everyone.** A quiet line under them says so. They are for what every reader must hear, never for a version's news.
 - **Few can have "Update alerts" on yet.** The 2.0 apps have no such switch: until 2.1 is in the stores it can be turned on only on the website.
 
-**Proved, January 1**, on tonight's push as the Overseer laid it at 15:15 UTC, with the three in it: types 0 errors, lint clean, 20,130 tests pass and 10 are skipped, the website builds, and it still serves every store build. Five cases of their tests fail on the live website's code, as they should. Walked on that build at 390 and 1280 wide: the old address answers 307 and the contact page opens with its form. The panel was walked on the preview's made-up marks: it opens on "Update alerts", "Everyone" is not in the list, and the line stands under Plus, Pro, Web push and App.
+**Proved, January 1**, on tonight's push as the Overseer laid it at 15:15 UTC, with the three in it: types 0 errors, lint clean, 20,130 tests pass and 10 are skipped, the website builds, it still serves every store build, and the apps' export builds. Five cases of their tests fail on the live website's code, as they should. Walked on that build at 390 and 1280 wide: the old address answers 307 and the contact page opens with its form. The panel was walked on the preview's made-up marks: it opens on "Update alerts", "Everyone" is not in the list, and the line stands under Plus, Pro, Web push and App.
 
 **Not run:** the digest against the live website, which has the new lines only after the push. Nothing was sent.

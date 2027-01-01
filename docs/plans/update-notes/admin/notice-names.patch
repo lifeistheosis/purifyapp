@@ -1,0 +1,221 @@
+diff --git a/lib/community/__tests__/pushWords.test.ts b/lib/community/__tests__/pushWords.test.ts
+index 27abd6725c00c34d3977f3b229c23a3eb6722696..6d1f980da5d56ba06dd3a6f4e86403f463197da1 100644
+--- a/lib/community/__tests__/pushWords.test.ts
++++ b/lib/community/__tests__/pushWords.test.ts
+@@ -65,7 +65,7 @@ describe("sendCommunityPushes", () => {
+     state.profiles = [{ id: "u1", push_community: true, preferred_language: "el" }];
+     await sendCommunityPushes(admin, [{ user_id: "u1", kind: "reply", post_id: "p1", actor_handle: "maria.p" }]);
+     expect(state.sent).toEqual([
+-      { title: "Κάποιος απάντησε στην ανάρτησή σας", body: "Θα το βρείτε στην Κοινότητα.", url: "/community#post-p1" },
++      { title: "Κάποιος απάντησε στην ανάρτησή σας", body: "Θα το βρείτε στην Κοινότητα.", url: "/community#post-p1", kind: "community:reply:p1" },
+     ]);
+   });
+ 
+diff --git a/lib/community/push.ts b/lib/community/push.ts
+index 7a9a9652b77ff0e3699f44a311ff9ee56d201244..075d2e7014a4dc78cf6e4779c933e46b11296696 100644
+--- a/lib/community/push.ts
++++ b/lib/community/push.ts
+@@ -61,10 +61,19 @@ async function readPrefs(admin: SupabaseClient, ids: string[]): Promise<Prefs[]>
+ }
+ 
+ /** Where a notification opens: the post when there is one, else the person. */
+-function targetOf(row: PushRow): string | null {
++function targetOf(row: Pick<PushRow, "post_id" | "actor_handle">): string | null {
+   return row.post_id ?? row.actor_handle ?? null;
+ }
+ 
++/**
++ * A notice's name in a browser (lib/push/send.ts, NamedPayload): its kind and
++ * what it opens. So a second answer under one post takes the first one's
++ * place, and an answer under another post, or a mention, stands beside it.
++ */
++export function noticeName(row: Pick<PushRow, "kind" | "post_id" | "actor_handle">): string {
++  return ["community", row.kind, targetOf(row)].filter(Boolean).join(":");
++}
++
+ async function devicesOf(
+   admin: SupabaseClient,
+   userIds: string[],
+@@ -105,7 +114,8 @@ export async function sendCommunityPushes(admin: SupabaseClient, rows: PushRow[]
+       // A burst (a popular post, a busy name day) reaches the inbox in full
+       // and the lock screen only so often.
+       if (await rateLimited(`community-push:${row.user_id}`, 3600, PUSH_PER_HOUR)) continue;
+-      await broadcast(admin, communityPushCopy(row.kind, targetOf(row), getMessages(language.get(row.user_id))), targets);
++      const words = communityPushCopy(row.kind, targetOf(row), getMessages(language.get(row.user_id)));
++      await broadcast(admin, { ...words, kind: noticeName(row) }, targets);
+     }
+   } catch (e) {
+     console.warn("[community] push not sent", e instanceof Error ? e.message : String(e));
+diff --git a/lib/push/__tests__/noticeNames.test.ts b/lib/push/__tests__/noticeNames.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..44867359efb7ca88fc2e396c2971ec54d5812f30
+--- /dev/null
++++ b/lib/push/__tests__/noticeNames.test.ts
+@@ -0,0 +1,96 @@
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { createContext, runInContext } from "node:vm";
++
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * What stays on a browser's screen when several notices come. A browser shows
++ * one notice of each name, and public/sw.js gave every notice without a name
++ * the same one: an answer in Community took the place of word from Purify,
++ * without a sound. The worker here is the real file, run on a made-up
++ * browser, and the payloads are the ones the server sends it.
++ */
++
++type Shown = { title: string; tag: string; url: string };
++const state = vi.hoisted(() => ({ toBrowser: null as null | ((payload: string) => void) }));
++
++vi.mock("../providers/webpush", () => ({
++  webPushConfigured: () => true,
++  webPushProblem: () => null,
++  webPushClient: async () => ({ sendNotification: async (_sub: unknown, payload: string) => state.toBrowser!(payload) }),
++}));
++vi.mock("../providers/apns", () => ({ apnsConfigured: () => false }));
++vi.mock("../providers/fcm", () => ({ fcmConfigured: () => false }));
++vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false }));
++
++import { sendCommunityPushes } from "@/lib/community/push";
++import { NOTIFICATION_COPY, reminderCopy } from "../copy";
++import { broadcast, sendWebPushOne } from "../send";
++
++const SUB = { endpoint: "https://push.example/1", p256dh: "p", auth: "a" };
++const admin = {
++  from(table: string) {
++    const rows = table === "profiles" ? [{ id: "anna", push_community: true, preferred_language: "en" }] : table === "push_subscriptions" ? [{ user_id: "anna", timezone: "UTC", ...SUB }] : [];
++    const q: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: rows, error: null }) };
++    for (const m of ["select", "in", "eq", "limit", "update", "delete"]) q[m] = () => q;
++    return q;
++  },
++} as never;
++
++/** The notices on the screen, as the browser keeps them: one of each tag, the newest last. */
++let screen: Map<string, Shown>;
++/** What made a sound: a notice that takes another's place makes none. */
++let heard: string[];
++
++beforeEach(() => {
++  screen = new Map();
++  heard = [];
++  const on = new Map<string, (e: unknown) => void>();
++  const self = {
++    location: { origin: "https://purifyapp.net" },
++    addEventListener: (name: string, fn: (e: unknown) => void) => void on.set(name, fn),
++    registration: {
++      showNotification: async (title: string, o: { tag: string; data: { url: string } }) => {
++        if (!screen.has(o.tag)) heard.push(title);
++        screen.delete(o.tag);
++        screen.set(o.tag, { title, tag: o.tag, url: o.data.url });
++      },
++    },
++  };
++  runInContext(readFileSync(join(__dirname, "..", "..", "..", "public", "sw.js"), "utf8"), createContext({ self, URL, caches: {}, fetch: () => {}, console }));
++  state.toBrowser = (payload) => on.get("push")!({ data: { json: () => JSON.parse(payload) }, waitUntil: () => {} });
++});
++
++const titles = () => [...screen.values()].map((n) => n.title);
++const reply = (post: string) => sendCommunityPushes(admin, [{ user_id: "anna", kind: "reply", post_id: post }]);
++
++describe("several notices in one browser", () => {
++  it("keeps word from Purify when an answer comes, and the answer when more word comes", async () => {
++    await broadcast(admin, { title: "New in the shop", body: "A cross.", url: "/shop" }, { webSubs: [SUB], tokens: [] });
++    await reply("p1");
++    await broadcast(admin, { title: "Purify 2.1 is here", body: "See what is new.", url: "/whats-new" }, { webSubs: [SUB], tokens: [] });
++    await sendWebPushOne(admin, SUB, { kind: "morning", ...reminderCopy("morning") });
++    expect(titles()).toEqual(["New in the shop", "Someone replied to your post", "Purify 2.1 is here", "Morning prayer"]);
++    expect(heard).toHaveLength(4);
++  });
++
++  it("shows one notice for the answers under one post, and another for the next post's", async () => {
++    await reply("p1");
++    await reply("p1");
++    await reply("p2");
++    await sendCommunityPushes(admin, [{ user_id: "anna", kind: "mention", post_id: "p1" }]);
++    expect([...screen.values()].map((n) => `${n.title} ${n.url}`)).toEqual([
++      "Someone replied to your post /community#post-p1",
++      "Someone replied to your post /community#post-p2",
++      "Someone mentioned you /community#post-p1",
++    ]);
++    // The second answer under the first post is there, and made no sound of its own.
++    expect(heard).toHaveLength(3);
++  });
++
++  it("still shows one morning prayer, never a week of them", async () => {
++    for (let day = 0; day < 3; day++) await sendWebPushOne(admin, SUB, { kind: "morning", ...reminderCopy("morning") });
++    expect(titles()).toEqual([NOTIFICATION_COPY.morning.title]);
++  });
++});
+diff --git a/lib/push/send.ts b/lib/push/send.ts
+index 602fa31fea7f1fb5265cb5ac2089149145e6d7ab..267aced7b0af1ff39f7e8b1c8f8d5ace71919dc3 100644
+--- a/lib/push/send.ts
++++ b/lib/push/send.ts
+@@ -9,6 +9,8 @@ import "server-only";
+ // candidates and sends nothing, never throwing. Canonical payload shape is
+ // { title, body, url } (matches public/sw.js and lib/push/native.ts).
+ 
++import { randomUUID } from "node:crypto";
++
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ import { apnsConfigured, sendApns } from "./providers/apns";
+ import { fcmConfigured, sendFcm } from "./providers/fcm";
+@@ -19,6 +21,13 @@ import { nativeDelivery, REMINDER_KINDS, REMINDER_TTL_SECONDS } from "./lifetime
+ export { apnsConfigured, fcmConfigured, webPushConfigured, webPushProblem };
+ 
+ export type PushPayload = { title: string; body: string; url: string };
++/**
++ * A payload with its name, where it has one. A browser shows one notice of
++ * each name: a newer one takes the older one's place, and makes no sound
++ * (public/sw.js gives the name as the notification's tag). On a phone only a
++ * reminder's name counts (./lifetime.ts).
++ */
++export type NamedPayload = PushPayload & { kind?: string };
+ export type WebSub = { endpoint: string; p256dh: string; auth: string };
+ export type NativeToken = { token: string; platform: "ios" | "android" };
+ 
+@@ -31,18 +40,23 @@ const WEB_SEND_TIMEOUT_MS = 10_000;
+  *
+  * Always with a timeout. The hourly run sends one after another, and a push
+  * service that never answered would hold every reader behind it in the list.
++ *
++ * Always with a name. Two notices without one shared the worker's own
++ * ("prayer"), so an answer in Community took the place of word from Purify,
++ * unseen and without a sound. A notice whose sender names none is a thing of
++ * its own, and stands beside whatever is there.
+  */
+ export async function sendWebPushOne(
+   supa: SupabaseClient,
+   sub: WebSub,
+-  payload: PushPayload & { kind?: string },
++  payload: NamedPayload,
+ ): Promise<{ ok: boolean; gone: boolean; reason?: string }> {
+   const webpush = await webPushClient();
+   if (!webpush) return { ok: false, gone: false, reason: "not-configured" };
+   try {
+     await webpush.sendNotification(
+       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+-      JSON.stringify(payload),
++      JSON.stringify({ ...payload, kind: payload.kind || `one:${randomUUID()}` }),
+       payload.kind && REMINDER_KINDS.has(payload.kind)
+         ? { timeout: WEB_SEND_TIMEOUT_MS, TTL: REMINDER_TTL_SECONDS }
+         : { timeout: WEB_SEND_TIMEOUT_MS },
+@@ -79,7 +93,7 @@ export async function sendWebPushOne(
+ export async function sendNativeOne(
+   supa: SupabaseClient,
+   t: NativeToken,
+-  payload: PushPayload & { kind?: string },
++  payload: NamedPayload,
+ ): Promise<{ ok: boolean; gone: boolean; skipped: boolean; reason?: string }> {
+   const configured = t.platform === "ios" ? apnsConfigured() : fcmConfigured();
+   if (!configured) return { ok: false, gone: false, skipped: true };
+@@ -135,7 +149,7 @@ export function broadcastStatus(
+ /** Send one payload to an explicit set of web subs + native tokens. */
+ export async function broadcast(
+   supa: SupabaseClient,
+-  payload: PushPayload,
++  payload: NamedPayload,
+   targets: { webSubs: WebSub[]; tokens: NativeToken[] },
+ ): Promise<BroadcastResult> {
+   const web = { sent: 0, failed: 0, candidates: targets.webSubs.length, dryRun: false };

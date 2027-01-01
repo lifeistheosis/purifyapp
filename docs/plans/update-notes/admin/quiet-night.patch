@@ -1,0 +1,1008 @@
+diff --git a/app/api/cron/hourly-goals/route.ts b/app/api/cron/hourly-goals/route.ts
+index 2b1a8189341a9ebb6bc227888c199f808a9fa405..ab7459d69a73b535d3d6dba43e56d386720a76cc 100644
+--- a/app/api/cron/hourly-goals/route.ts
++++ b/app/api/cron/hourly-goals/route.ts
+@@ -138,7 +138,7 @@ export async function GET(req: NextRequest) {
+       if (run.claimed) {
+         console.log(
+           "[cron/hourly-goals] reminders",
+-          JSON.stringify({ steps: run.steps, web: run.web, native: run.native, campaigns: run.campaigns }),
++          JSON.stringify({ steps: run.steps, web: run.web, native: run.native, campaigns: run.campaigns, night: run.night }),
+         );
+       }
+     } catch (e) {
+diff --git a/app/api/cron/push-deliver/route.ts b/app/api/cron/push-deliver/route.ts
+index dee9da375d8f43b31f023e52205538bcc846009e..e6389a9218706abfa49bd79b37763d0a299acea4 100644
+--- a/app/api/cron/push-deliver/route.ts
++++ b/app/api/cron/push-deliver/route.ts
+@@ -45,9 +45,9 @@ export async function GET(req: NextRequest) {
+   // A query failure means we do not know who was due, which is not the same
+   // as "nobody was due". Answer 500 so the scheduler's run goes red instead
+   // of logging a cheerful zero forever.
+-  const { errors, steps, web, native, campaigns } = run;
++  const { errors, steps, web, native, campaigns, night } = run;
+   if (errors.length > 0) {
+-    return NextResponse.json({ ok: false, errors, steps, web, native, campaigns }, { status: 500 });
++    return NextResponse.json({ ok: false, errors, steps, web, native, campaigns, night }, { status: 500 });
+   }
+-  return NextResponse.json({ ok: true, steps, web, native, campaigns });
++  return NextResponse.json({ ok: true, steps, web, native, campaigns, night });
+ }
+diff --git a/lib/community/notify.ts b/lib/community/notify.ts
+index f0b76bd8ad9afd036e99e23756b8a61ac600bab4..fdb726398ad1dba586d4edade206365dc2e830ad 100644
+--- a/lib/community/notify.ts
++++ b/lib/community/notify.ts
+@@ -188,8 +188,10 @@ function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
+     post_id: r.post_id ?? null,
+     actor_handle: r.actor_handle ?? null,
+   }));
++  // The moment they were written, not the moment the push goes: by it a notice is the day's or the night's.
++  const at = new Date();
+   try {
+-    after(() => sendCommunityPushes(admin, pushes));
++    after(() => sendCommunityPushes(admin, pushes, at));
+   } catch {
+     // Not inside a request.
+   }
+diff --git a/lib/community/push.ts b/lib/community/push.ts
+index 075d2e7014a4dc78cf6e4779c933e46b11296696..405d06379936724f44e397f3b770166b55a228c7 100644
+--- a/lib/community/push.ts
++++ b/lib/community/push.ts
+@@ -3,9 +3,12 @@ import "server-only";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { getMessages } from "@/lib/i18n";
+-import { communityPushCopy, type CommunityPushKind } from "@/lib/push/copy";
+-import { broadcast, type NativeToken, type WebSub } from "@/lib/push/send";
++import { COMMUNITY_PUSH_KEYS, communityPushCopy, nightPushCopy, type CommunityPushKind } from "@/lib/push/copy";
++import { NIGHT_KIND } from "@/lib/push/lifetime";
++import { isNight, NIGHT_MAX_HOURS } from "@/lib/push/schedule";
++import { broadcast, type NamedPayload, type NativeToken, type WebSub } from "@/lib/push/send";
+ import { rateLimited } from "@/lib/security/ratelimit";
++import { pageAllIn } from "@/lib/supabase/pageAll";
+ 
+ // Community notifications on the reader's own devices: a reply, a mention, a
+ // name day greeting, a gift, an answer from clergy. Sent after the inbox row
+@@ -23,6 +26,12 @@ import { rateLimited } from "@/lib/security/ratelimit";
+ // is not even handed to this module. Best effort throughout: a push that
+ // cannot go never fails the request that caused it, and the inbox row is
+ // already there.
++//
++// Never at night: from ten to seven on a device's own clock nothing here
++// makes a sound on it. The bell has each notice at once, as by day, and what
++// is still unread when the night ends is told then, once (sendAfterNight,
++// carried by the ten-minute run in lib/push/deliver.ts). What Purify sends by
++// hand, and the alerts to the owner, go by other doors and are not held.
+ 
+ /** At most this many community pushes reach one reader in an hour. */
+ export const PUSH_PER_HOUR = 12;
+@@ -74,30 +83,38 @@ export function noticeName(row: Pick<PushRow, "kind" | "post_id" | "actor_handle
+   return ["community", row.kind, targetOf(row)].filter(Boolean).join(":");
+ }
+ 
++/** The readers' devices that a notice may sound on at `at`: each one whose night it is not. */
+ async function devicesOf(
+   admin: SupabaseClient,
+   userIds: string[],
++  at: Date,
+ ): Promise<Map<string, { webSubs: WebSub[]; tokens: NativeToken[] }>> {
+   const [web, native] = await Promise.all([
+-    admin.from("push_subscriptions").select("user_id, endpoint, p256dh, auth").in("user_id", userIds).limit(200),
+-    admin.from("device_push_tokens").select("user_id, token, platform").in("user_id", userIds).limit(200),
++    admin.from("push_subscriptions").select("user_id, endpoint, p256dh, auth, timezone").in("user_id", userIds).limit(200),
++    admin.from("device_push_tokens").select("user_id, token, platform, timezone").in("user_id", userIds).limit(200),
+   ]);
+   const out = new Map<string, { webSubs: WebSub[]; tokens: NativeToken[] }>();
+   const slot = (id: string) => {
+     if (!out.has(id)) out.set(id, { webSubs: [], tokens: [] });
+     return out.get(id)!;
+   };
+-  for (const r of (web.data ?? []) as (WebSub & { user_id: string })[]) {
+-    slot(r.user_id).webSubs.push({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth });
++  type Kept = { user_id: string; timezone: string | null };
++  for (const r of (web.data ?? []) as (WebSub & Kept)[]) {
++    if (!isNight(at, r.timezone)) slot(r.user_id).webSubs.push({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth });
+   }
+-  for (const r of (native.data ?? []) as (NativeToken & { user_id: string })[]) {
+-    if (r.platform === "ios" || r.platform === "android") slot(r.user_id).tokens.push({ token: r.token, platform: r.platform });
++  for (const r of (native.data ?? []) as (NativeToken & Kept)[]) {
++    if (r.platform !== "ios" && r.platform !== "android") continue;
++    if (!isNight(at, r.timezone)) slot(r.user_id).tokens.push({ token: r.token, platform: r.platform });
+   }
+   return out;
+ }
+ 
+-/** Send one push per row, to readers who have devices and have not switched these off. */
+-export async function sendCommunityPushes(admin: SupabaseClient, rows: PushRow[]): Promise<void> {
++/**
++ * Send one push per row, to readers who have devices and have not switched
++ * these off. `at` is when the rows were written: what came at night is the
++ * night's, however late this runs.
++ */
++export async function sendCommunityPushes(admin: SupabaseClient, rows: PushRow[], at: Date = new Date()): Promise<void> {
+   try {
+     const ids = [...new Set(rows.map((r) => r.user_id))];
+     if (ids.length === 0) return;
+@@ -107,7 +124,7 @@ export async function sendCommunityPushes(admin: SupabaseClient, rows: PushRow[]
+     const language = new Map(prefs.map((p) => [p.id, p.preferred_language ?? null]));
+     const wanted = rows.filter((r) => on.has(r.user_id));
+     if (wanted.length === 0) return;
+-    const devices = await devicesOf(admin, [...new Set(wanted.map((r) => r.user_id))]);
++    const devices = await devicesOf(admin, [...new Set(wanted.map((r) => r.user_id))], at);
+     for (const row of wanted) {
+       const targets = devices.get(row.user_id);
+       if (!targets || (targets.webSubs.length === 0 && targets.tokens.length === 0)) continue;
+@@ -121,3 +138,79 @@ export async function sendCommunityPushes(admin: SupabaseClient, rows: PushRow[]
+     console.warn("[community] push not sent", e instanceof Error ? e.message : String(e));
+   }
+ }
++
++// ── When the night ends ─────────────────────────────────────────────────
++
++/** One of a reader's devices with the clock it keeps, as the ten-minute run reads them (lib/push/deliver.ts). */
++export type ReadersDevice = { user_id: string; timezone: string | null } & ({ web: WebSub } | { native: NativeToken });
++
++/** What a run told of the night: devices told, pushes sent and failed, and the reads that failed. */
++export type NightRun = { devices: number; sent: number; failed: number; errors: string[] };
++
++type NightRow = PushRow & { id: string; created_at: string };
++
++/** Every kind a device sounds for by day. */
++const SOUNDS = (Object.keys(COMMUNITY_PUSH_KEYS) as CommunityPushKind[]).filter((k) => !(BELL_ONLY as readonly string[]).includes(k));
++
++/**
++ * What one device is told of its night: a single thing by its own notice,
++ * which opens it, and several by one line. Three answers under one post are
++ * one thing. A gift is told by itself: it waits in the reader's account, not
++ * in Community.
++ */
++export function afterNight(rows: PushRow[], words?: Readonly<Record<string, string>>): NamedPayload[] {
++  const things = [...new Map(rows.map((r) => [noticeName(r), r])).values()];
++  const own = (r: PushRow) => ({ ...communityPushCopy(r.kind, targetOf(r), words), kind: noticeName(r) });
++  const gift = things.find((r) => r.kind === "gift");
++  const said = things.filter((r) => r.kind !== "gift");
++  return [...(gift ? [own(gift)] : []), ...(said.length > 1 ? [{ ...nightPushCopy(words), kind: NIGHT_KIND }] : said.map(own))];
++}
++
++/**
++ * Tell the devices whose night ends now what came in it. `waking` is those
++ * devices alone, so most steps of a day ask the database nothing. Told is
++ * what would have sounded by day and is still unread: a reader who looked at
++ * the bell in the night, or turned Community off, hears nothing in the
++ * morning.
++ */
++export async function sendAfterNight(admin: SupabaseClient, now: Date, waking: ReadersDevice[]): Promise<NightRun> {
++  const run: NightRun = { devices: 0, sent: 0, failed: 0, errors: [] };
++  if (waking.length === 0) return run;
++  try {
++    const since = new Date(now.getTime() - NIGHT_MAX_HOURS * 3_600_000).toISOString();
++    const rows = (await pageAllIn(waking.map((d) => d.user_id), (some, from, to) =>
++      admin
++        .from("community_notifications")
++        .select("id, user_id, kind, post_id, actor_handle, created_at")
++        .in("user_id", some)
++        .in("kind", SOUNDS)
++        .is("read_at", null)
++        .gte("created_at", since)
++        .order("id")
++        .range(from, to),
++    )) as NightRow[];
++    if (rows.length === 0) return run;
++    const prefs = (await pageAllIn(rows.map((r) => r.user_id), (some, from, to) =>
++      admin.from("profiles").select("id, push_community, preferred_language").in("id", some).order("id").range(from, to),
++    )) as Prefs[];
++    // Asked for, as by day: on only where the reader turned them on.
++    const on = new Map(prefs.filter((p) => p.push_community === true).map((p) => [p.id, p]));
++    for (const d of waking) {
++      const reader = on.get(d.user_id);
++      if (!reader) continue;
++      // This device's own night: what came before it, or after, sounded as it came.
++      const came = rows.filter((r) => r.user_id === d.user_id && isNight(new Date(r.created_at), d.timezone));
++      if (came.length === 0) continue;
++      run.devices++;
++      const targets = "web" in d ? { webSubs: [d.web], tokens: [] } : { webSubs: [], tokens: [d.native] };
++      for (const payload of afterNight(came, getMessages(reader.preferred_language))) {
++        const r = await broadcast(admin, payload, targets);
++        run.sent += r.web.sent + r.native.sent;
++        run.failed += r.web.failed + r.native.failed;
++      }
++    }
++  } catch (e) {
++    run.errors.push(`after the night: ${e instanceof Error ? e.message : String(e)}`);
++  }
++  return run;
++}
+diff --git a/lib/push/__tests__/doctrine.test.ts b/lib/push/__tests__/doctrine.test.ts
+index 72b70787f7cb9114139aa11d61b11f580053548b..2ba2c2905bebd80e156ce9b981ef31ac10790c1b 100644
+--- a/lib/push/__tests__/doctrine.test.ts
++++ b/lib/push/__tests__/doctrine.test.ts
+@@ -5,12 +5,14 @@ import { join } from "node:path";
+ import { checkNotificationCopy, isDoctrinal, MAX_BODY, MAX_TITLE } from "../doctrine";
+ import {
+   COMMUNITY_PUSH_KEYS,
++  NIGHT_PUSH_KEYS,
+   NOTIFICATION_COPY,
+   REMINDER_PUSH_KEYS,
+   broadcastTemplates,
+   campaignCopy,
+   communityPushCopy,
+   eikonBoxAnnouncement,
++  nightPushCopy,
+   reminderCopy,
+ } from "../copy";
+ 
+@@ -233,6 +235,19 @@ describe("community notifications (lib/community/push.ts)", () => {
+     }
+   });
+ 
++  it("say in all 21 languages that something came in the night, and count nothing", () => {
++    const en = catalog("en");
++    expect(nightPushCopy(en)).toEqual(nightPushCopy());
++    for (const lang of LANGS) {
++      const words = catalog(lang);
++      const c = nightPushCopy(words);
++      expect(checkNotificationCopy(c), lang).toEqual([]);
++      expect(c, lang).toEqual({ title: words[NIGHT_PUSH_KEYS.title], body: words[NIGHT_PUSH_KEYS.body], url: "/community#conversations" });
++      if (lang !== "en") expect(c.title, lang).not.toBe(en[NIGHT_PUSH_KEYS.title]);
++      expect(`${c.title} ${c.body}`.includes(String.fromCharCode(0x2014)), lang).toBe(false);
++    }
++  });
++
+   it("leave the prayer reminders in the reader's language too, from the cards' own lines", () => {
+     // The welcome questions show the reminders as cards in the reader's words
+     // (components/onboarding/RemindersOn.tsx); the lock screen now says the
+diff --git a/lib/push/__tests__/quietNight.test.ts b/lib/push/__tests__/quietNight.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..86e57388560e59046e06d3c3aeffd65eb06cf192
+--- /dev/null
++++ b/lib/push/__tests__/quietNight.test.ts
+@@ -0,0 +1,266 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * A quiet night: nothing that other readers do sounds from ten at night to
++ * seven in the morning on a device's own clock, and what came meanwhile is
++ * told once, when the night ends.
++ *
++ * Each test lives through its hours: notices are written as the routes write
++ * them (lib/community/notify.ts), and the ten-minute run comes every ten
++ * minutes (lib/push/deliver.ts). Only the database, the clock and the three
++ * push services are made up.
++ */
++
++type Row = Record<string, unknown>;
++const s = vi.hoisted(() => ({
++  tables: {} as Record<string, Record<string, unknown>[]>,
++  reads: [] as string[],
++  broken: null as string | null,
++  claims: new Map<string, number>(),
++  /** Everything that reached a device: its name, what it said, and how the service was told to keep it. */
++  told: [] as { to: string; at: string; title: string; url: string; keep: unknown }[],
++}));
++
++vi.mock("next/server", () => ({ after: (fn: () => unknown) => void fn() }));
++const note = (to: string, title: string, url: string, keep: unknown) => s.told.push({ to, at: new Date().toISOString().slice(0, 16), title, url, keep });
++vi.mock("../providers/webpush", () => ({
++  webPushConfigured: () => true,
++  webPushProblem: () => null,
++  webPushClient: async () => ({
++    sendNotification: async (sub: { endpoint: string }, payload: string, o: { TTL?: number }) => {
++      const p = JSON.parse(payload) as { title: string; url: string; kind: string };
++      note(sub.endpoint, p.title, p.url, { ttl: o.TTL, tag: p.kind });
++    },
++  }),
++}));
++const phone = async (token: string, msg: { title: string; url: string }, keep: unknown) => (note(token, msg.title, msg.url, keep), { ok: true });
++vi.mock("../providers/apns", () => ({ apnsConfigured: () => true, sendApns: (...a: [string, { title: string; url: string }, unknown]) => phone(...a) }));
++vi.mock("../providers/fcm", () => ({ fcmConfigured: () => true, sendFcm: (...a: [string, { title: string; url: string }, unknown]) => phone(...a) }));
++vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false }));
++
++import { insertNotifications, type NotificationKind } from "@/lib/community/notify";
++import { deliverRemindersOnce } from "../deliver";
++import { isNight, nightEnds } from "../schedule";
++
++/** The made-up database: enough of a query for what these modules ask, a row's own time and id given on insert. */
++let ids = 0;
++const db = {
++  from(table: string) {
++    let rows = () => s.tables[table] ?? [];
++    const keep = (test: (r: Row) => boolean) => {
++      const before = rows;
++      rows = () => before().filter(test);
++      return q;
++    };
++    const q: Record<string, unknown> = {
++      select: () => (s.reads.push(table), q),
++      order: () => q,
++      limit: () => q,
++      update: () => q,
++      eq: (c: string, v: unknown) => keep((r) => r[c] === v),
++      in: (c: string, v: unknown[]) => keep((r) => v.includes(r[c])),
++      is: (c: string, v: unknown) => keep((r) => (r[c] ?? null) === v),
++      gte: (c: string, v: string) => keep((r) => String(r[c]) >= v),
++      range: (from: number, to: number) => {
++        const before = rows;
++        rows = () => before().slice(from, to + 1);
++        return q;
++      },
++      insert: async (some: Row[]) => {
++        for (const r of some) (s.tables[table] ??= []).push({ id: `n${String(++ids).padStart(4, "0")}`, created_at: new Date().toISOString(), read_at: null, ...r });
++        return { error: null };
++      },
++      then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
++        Promise.resolve(s.broken === table ? { data: null, error: { message: `${table} is not there` } } : { data: rows(), error: null }).then(resolve, reject),
++    };
++    return q;
++  },
++  async rpc(_fn: string, a: { p_key: string; p_max: number }) {
++    const n = (s.claims.get(a.p_key) ?? 0) + 1;
++    s.claims.set(a.p_key, n);
++    return { data: n > a.p_max, error: null };
++  },
++} as never;
++
++const NEW_YORK = "America/New_York"; // five hours behind UTC in January
++const ATHENS = "Europe/Athens"; // two ahead
++
++const reader = (id: string, o: Row = {}) => (s.tables.profiles ??= []).push({ id, push_community: true, preferred_language: "en", ...o });
++const phoneOf = (id: string, timezone: string, o: Row = {}) =>
++  (s.tables.device_push_tokens ??= []).push({ token: `${id}'s phone`, platform: "ios", user_id: id, morning_time: null, evening_time: null, timezone, ...o });
++const browserOf = (id: string, timezone: string, o: Row = {}) =>
++  (s.tables.push_subscriptions ??= []).push({ endpoint: `${id}'s browser`, p256dh: "p", auth: "a", user_id: id, morning_time: null, evening_time: null, timezone, ...o });
++
++/** Someone does something that concerns the reader, at that moment. */
++const does = (kind: NotificationKind, to: string, post: string | null = "p1", by = "maria.p") => () =>
++  insertNotifications(db, [{ user_id: to, kind, post_id: post, actor_name: "Maria", actor_handle: by }]);
++
++/**
++ * Live from one moment to another (UTC), the run coming every ten minutes and
++ * the events at theirs. `lost` are the runs that never came.
++ */
++async function live(from: string, to: string, events: Record<string, () => unknown> = {}, lost: string[] = []) {
++  const at = (t: string) => new Date(`${t}:00Z`).getTime();
++  const happens = Object.entries(events).map(([t, fn]) => ({ t: at(t), fn })).sort((a, b) => a.t - b.t);
++  for (let step = at(from); step < at(to); step += 600_000) {
++    vi.setSystemTime(step + 4_000);
++    if (!lost.some((l) => at(l) === step)) await deliverRemindersOnce(db, new Date());
++    for (const e of happens.filter((h) => h.t >= step && h.t < step + 600_000)) {
++      vi.setSystemTime(Math.max(e.t, step + 5_000));
++      await e.fn();
++      // What was sent after the response has gone by now.
++      await new Promise<void>((done) => setImmediate(done));
++    }
++  }
++}
++const heard = (who?: string) => s.told.filter((t) => !who || t.to === who).map((t) => `${t.at.slice(11)} ${t.title}`);
++
++beforeEach(() => {
++  Object.assign(s, { tables: {}, reads: [], broken: null, claims: new Map(), told: [] });
++  vi.useFakeTimers({ toFake: ["Date"] });
++});
++afterEach(() => void vi.useRealTimers());
++
++describe("a night in New York, ten to seven (03:00 to 12:00 UTC)", () => {
++  beforeEach(() => {
++    reader("anna");
++    phoneOf("anna", NEW_YORK);
++  });
++
++  it("is quiet, and one line in the morning says that something came", async () => {
++    await live("2027-01-10T02:00", "2027-01-11T13:00", {
++      "2027-01-10T02:59": does("reply", "anna", "p1"),
++      "2027-01-10T03:00": does("reply", "anna", "p2"),
++      "2027-01-10T08:30": does("mention", "anna", "p3"),
++      "2027-01-10T11:59": does("name_day", "anna", null),
++      "2027-01-10T12:01": does("reply", "anna", "p4"),
++    });
++    // 9:59 in the evening sounds; the night does not; seven says it once; 7:01 sounds again; and the next morning is silent.
++    expect(heard()).toEqual(["02:59 Someone replied to your post", "12:00 Something came for you overnight", "12:01 Someone replied to your post"]);
++    expect(s.told[1]).toMatchObject({ url: "/community#conversations", keep: { ttlSeconds: 86_400, tag: "community:night" } });
++    // The bell had each of them at once.
++    expect(s.tables.community_notifications).toHaveLength(5);
++  });
++
++  it("tells a single thing by its own notice, which opens it", async () => {
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("answer", "anna", "p7") });
++    expect(s.told).toEqual([{ to: "anna's phone", at: "2027-01-10T12:00", title: "Someone answered your question", url: "/community#post-p7", keep: {} }]);
++  });
++
++  it("does not tell in the morning what sounded in the evening", async () => {
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T02:30": does("reply", "anna") });
++    expect(heard()).toEqual(["02:30 Someone replied to your post"]);
++  });
++
++  it("counts three answers under one post as one thing", async () => {
++    const answers = { "2027-01-10T04:00": does("reply", "anna", "p7", "a"), "2027-01-10T05:00": does("reply", "anna", "p7", "b"), "2027-01-10T06:00": does("reply", "anna", "p7", "c") };
++    await live("2027-01-10T02:00", "2027-01-10T14:00", answers);
++    expect(heard()).toEqual(["12:00 Someone replied to your post"]);
++  });
++
++  it("tells a gift by itself: it waits in the account, not in Community", async () => {
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("gift", "anna", null), "2027-01-10T05:00": does("reply", "anna"), "2027-01-10T06:00": does("mention", "anna", "p2") });
++    expect(s.told.map((t) => `${t.title} ${t.url}`)).toEqual(["Someone gave you Purify Plus /account", "Something came for you overnight /community#conversations"]);
++  });
++
++  it("says nothing of what was read in the night, of a follower or a like, or to a reader who turned it off", async () => {
++    const read = () => s.tables.community_notifications.forEach((r) => (r.read_at = new Date().toISOString()));
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("reply", "anna"), "2027-01-10T04:20": read, "2027-01-10T05:00": does("follow", "anna", null), "2027-01-10T06:00": does("like", "anna") });
++    expect(heard()).toEqual([]);
++    await live("2027-01-11T02:00", "2027-01-11T14:00", { "2027-01-11T04:00": does("reply", "anna"), "2027-01-11T11:00": () => (s.tables.profiles[0].push_community = false) });
++    expect(heard()).toEqual([]);
++  });
++
++  it("leaves the reader's own prayers at their hours, and at seven the prayer comes first", async () => {
++    Object.assign(s.tables.device_push_tokens[0], { morning_time: "07:00", evening_time: "22:30" });
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("reply", "anna") });
++    expect(heard()).toEqual(["03:30 Evening prayer", "12:00 Morning prayer", "12:00 Someone replied to your post"]);
++  });
++
++  it("tells it once: a second run in the step adds nothing, and a run that never came is made up for", async () => {
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("reply", "anna"), "2027-01-10T12:03": () => deliverRemindersOnce(db, new Date()) });
++    expect(heard()).toEqual(["12:00 Someone replied to your post"]);
++    s.told = [];
++    await live("2027-01-11T02:00", "2027-01-11T14:00", { "2027-01-11T04:00": does("reply", "anna", "p9") }, ["2027-01-11T12:00"]);
++    expect(heard()).toEqual(["12:10 Someone replied to your post"]);
++  });
++
++  it("speaks the reader's language", async () => {
++    s.tables.profiles[0].preferred_language = "el";
++    await live("2027-01-10T02:00", "2027-01-10T14:00", { "2027-01-10T04:00": does("reply", "anna", "p1"), "2027-01-10T05:00": does("reply", "anna", "p2") });
++    expect(heard()).toEqual(["12:00 Κάτι ήρθε για εσάς μέσα στη νύχτα"]);
++  });
++
++  it("asks the database for it in the one step where a night ends, and the prayers go on when it cannot answer", async () => {
++    await live("2027-01-10T02:00", "2027-01-11T02:00", { "2027-01-10T04:00": does("reply", "anna") });
++    expect(s.reads.filter((t) => t === "community_notifications")).toHaveLength(1);
++    s.broken = "community_notifications";
++    s.told = [];
++    Object.assign(s.tables.device_push_tokens[0], { morning_time: "07:00" });
++    vi.setSystemTime(new Date("2027-01-12T12:00:04Z"));
++    const run = await deliverRemindersOnce(db, new Date());
++    expect(run.claimed && run.errors).toEqual(["after the night: community_notifications is not there"]);
++    expect(heard()).toEqual(["12:00 Morning prayer"]);
++  });
++});
++
++describe("each device by its own clock", () => {
++  it("lets one sound while the other sleeps, and tells the other in its own morning", async () => {
++    reader("ben");
++    phoneOf("ben", NEW_YORK);
++    browserOf("ben", ATHENS);
++    await live("2027-01-10T00:00", "2027-01-10T14:00", {
++      // Eight in the evening in New York, three in the night in Athens.
++      "2027-01-10T01:00": does("reply", "ben", "p1"),
++      // Eleven at night in New York, six in the morning in Athens.
++      "2027-01-10T04:00": does("reply", "ben", "p2"),
++    });
++    expect(heard("ben's phone")).toEqual(["01:00 Someone replied to your post", "12:00 Someone replied to your post"]);
++    expect(heard("ben's browser")).toEqual(["05:00 Something came for you overnight"]);
++    expect(s.told.find((t) => t.to === "ben's browser")!.keep).toEqual({ ttl: 86_400, tag: "community:night" });
++  });
++
++  it("keeps no night for a device that never said where it is", async () => {
++    reader("carl");
++    phoneOf("carl", "UTC");
++    browserOf("carl", "Nowhere/At_All");
++    await live("2027-01-10T00:00", "2027-01-10T14:00", { "2027-01-10T03:00": does("reply", "carl") });
++    expect(s.told.map((t) => `${t.to} ${t.at.slice(11)}`)).toEqual(["carl's browser 03:00", "carl's phone 03:00"]);
++  });
++});
++
++describe("the night's clock", () => {
++  it("begins at ten and ends at seven, to the minute", () => {
++    const at = (hm: string, zone: string) => isNight(new Date(`2027-01-10T${hm}:00Z`), zone);
++    expect([at("02:59", NEW_YORK), at("03:00", NEW_YORK), at("11:59", NEW_YORK), at("12:00", NEW_YORK)]).toEqual([false, true, true, false]);
++    expect([null, "", "UTC", "Etc/UTC", "GMT", "Nowhere/At_All"].map((z) => isNight(new Date("2027-01-10T03:00:00Z"), z))).toEqual(Array(6).fill(false));
++  });
++
++  // The clocks change inside the night, twice a year: New York, Athens, and Lord Howe Island, which moves half an hour. Nepal never does, and keeps three quarters of an hour.
++  it.each([
++    [NEW_YORK, "2027-03-12", "2027-11-05"],
++    [ATHENS, "2027-03-26", "2027-10-29"],
++    ["Australia/Lord_Howe", "2027-04-02", "2027-10-01"],
++    ["Asia/Kathmandu", "2027-03-26", "2027-10-29"],
++  ])("ends once a day in %s, also when the clocks change", (zone, ...weeks) => {
++    for (const first of weeks) {
++      const from = new Date(`${first}T00:00:00Z`).getTime();
++      const ends: string[] = [];
++      for (let t = from; t < from + 5 * 86_400_000; t += 600_000) {
++        if (nightEnds(new Date(t + 4_000), zone)) ends.push(new Intl.DateTimeFormat("en-GB", { timeZone: zone, dateStyle: "short", timeStyle: "short" }).format(t));
++      }
++      expect(new Set(ends.map((e) => e.slice(0, 10))).size, ends.join()).toBe(5);
++      expect(ends).toHaveLength(5);
++      for (const e of ends) expect(e.slice(-5), e).toMatch(/^0(6:5|7:0)/);
++    }
++  });
++
++  it("holds the longest night of the year, and tells it once", async () => {
++    reader("dora");
++    phoneOf("dora", NEW_YORK);
++    // November 7, 2027: one o'clock comes twice, so ten in the evening is ten hours before seven.
++    await live("2027-11-07T00:00", "2027-11-07T16:00", { "2027-11-07T02:00": does("reply", "dora", "p1") });
++    expect(heard()).toEqual(["12:00 Someone replied to your post"]);
++    expect(isNight(new Date("2027-11-07T01:59:00Z"), NEW_YORK)).toBe(false);
++  });
++});
+diff --git a/lib/push/copy.ts b/lib/push/copy.ts
+index 65212758ed4ca86424b933a55f53182128daefd5..024681a6407d9e8a0b8aa5d6ca8bd367bd0c059b 100644
+--- a/lib/push/copy.ts
++++ b/lib/push/copy.ts
+@@ -44,6 +44,7 @@ export type NotificationKey =
+   | "communityAnswer"
+   | "communityApproved"
+   | "communityTagged"
++  | "communityNight"
+   | "panelTest";
+ 
+ export type NotificationCopy = {
+@@ -211,6 +212,14 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
+     rationale:
+       "The reader asked Purify for something in a post, and the owner tagged it to be read and acted on (2.1, his word of 2026-12-11). Once a post, and it asks for nothing.",
+   },
++  communityNight: {
++    key: "communityNight",
++    title: "Something came for you overnight",
++    body: "It is in Community.",
++    url: "/community#conversations",
++    rationale:
++      "From ten at night to seven in the morning nothing from Community sounds. Where more than one thing came meanwhile, this is the one line that says so when the night ends, in the place of all of them. It counts nothing, and it does not come where they were read in the app before.",
++  },
+ };
+ 
+ export type CommunityPushKind =
+@@ -274,6 +283,16 @@ export function communityPushCopy(
+   return { title: own?.title ?? row.title, body: own?.body ?? row.body, url };
+ }
+ 
++/** Where the words of the one line after the night are kept: its own, and Community's. */
++export const NIGHT_PUSH_KEYS = { title: "push.community.night", body: "push.community.body" } as const;
++
++/** The one line for several things that came in the night, in the reader's language. */
++export function nightPushCopy(words?: Readonly<Record<string, string>>): { title: string; body: string; url: string } {
++  const row = NOTIFICATION_COPY.communityNight;
++  const own = translated(words, NIGHT_PUSH_KEYS);
++  return { title: own?.title ?? row.title, body: own?.body ?? row.body, url: row.url as string };
++}
++
+ /**
+  * Where the reminders' words are kept in every language: the same lines the
+  * welcome questions show as the reminders' cards (components/onboarding/
+diff --git a/lib/push/deliver.ts b/lib/push/deliver.ts
+index effbdd46311d10e27a6dec259aeb240f2af6a871..d23f10dce90283d0e95e76109e740231c38131c4 100644
+--- a/lib/push/deliver.ts
++++ b/lib/push/deliver.ts
+@@ -1,6 +1,7 @@
+ import "server-only";
+ 
+ import { julyCampaignRoutes } from "@/lib/campaigns/flags";
++import { sendAfterNight, type NightRun, type ReadersDevice } from "@/lib/community/push";
+ import { getMessages } from "@/lib/i18n";
+ import { pageAllIn, pageAllSettled } from "@/lib/supabase/pageAll";
+ import type { createAdminClient } from "@/lib/supabase/admin";
+@@ -9,6 +10,7 @@ import {
+   campaignReminderPayload,
+   dueCampaigns,
+   dueKind,
++  nightEnds,
+   reminderPayload,
+   STEP_MINUTES,
+   stepStart,
+@@ -23,7 +25,8 @@ import { apnsConfigured, fcmConfigured, sendNativeOne, sendWebPushOne, webPushCo
+ //   - iOS      (device_push_tokens)  through APNs
+ //   - Android  (device_push_tokens)  through FCM
+ // and, written and now retired, the one-a-day campaign reminder a reader could
+-// turn on in July (deliverCampaigns, below, says why it sends nothing).
++// turn on in July (deliverCampaigns, below, says why it sends nothing). With
++// them goes what came in Community while a device had its night (deliverNight).
+ //
+ // For each row `dueKind` says whether this ten-minute step is the reader's
+ // own morning or evening time (by their stored IANA zone), and the same small
+@@ -48,17 +51,22 @@ export type ReminderRun = {
+   web: Awaited<ReturnType<typeof deliverWeb>>;
+   native: Awaited<ReturnType<typeof deliverNative>>;
+   campaigns: Awaited<ReturnType<typeof deliverCampaigns>>;
++  night: NightRun;
+   /** Query failures: who was due is not known, which is not "nobody was due". */
+   errors: string[];
+ };
+ 
+ /** Deliver everything due in this step. No claim: the caller decides whether it may run. */
+ export async function deliverReminders(supa: Admin, now: Date): Promise<ReminderRun> {
+-  const web = await deliverWeb(supa, now);
+-  const native = await deliverNative(supa, now);
++  const browsers = await everyBrowser(supa);
++  const phones = await everyPhone(supa);
++  const web = await deliverWeb(supa, now, browsers);
++  const native = await deliverNative(supa, now, phones);
+   const campaigns = await deliverCampaigns(supa, now);
+-  const errors = [...(web.errors ?? []), ...(native.errors ?? []), ...(campaigns.errors ?? [])];
+-  return { web, native, campaigns, errors };
++  // After the prayers, so at seven the prayer comes first.
++  const night = await deliverNight(supa, now, browsers.data ?? [], phones.data ?? []);
++  const errors = [...(web.errors ?? []), ...(native.errors ?? []), ...(campaigns.errors ?? []), ...night.errors];
++  return { web, native, campaigns, night, errors };
+ }
+ 
+ /** The UTC hour a moment belongs to, as the old hourly claim named it. */
+@@ -199,22 +207,41 @@ function wordsFor(languages: Map<string, string | null>, userId: string | null):
+   return getMessages(userId ? languages.get(userId) : null);
+ }
+ 
+-// --- Web Push -----------------------------------------------------------
++// --- Every device -------------------------------------------------------
+ 
+-async function deliverWeb(
+-  supa: Admin,
+-  now: Date,
+-) {
+-  // Every subscription, in pages. This read named no limit, and a request
+-  // with none stops at 1,000 rows all the same: past a thousand browsers the
+-  // rest would have had no reminder, and the run would still have said ok.
+-  const { data: rows, error } = await pageAllSettled((from, to) =>
++/**
++ * Every subscription, in pages. This read named no limit, and a request with
++ * none stops at 1,000 rows all the same: past a thousand browsers the rest
++ * would have had no reminder, and the run would still have said ok.
++ */
++function everyBrowser(supa: Admin) {
++  return pageAllSettled((from, to) =>
+     supa
+       .from("push_subscriptions")
+       .select("endpoint, p256dh, auth, user_id, morning_time, evening_time, timezone")
+       .order("endpoint")
+       .range(from, to),
+   );
++}
++
++/** Every phone, in pages, for the same reason as the browsers. */
++function everyPhone(supa: Admin) {
++  return pageAllSettled((from, to) =>
++    supa
++      .from("device_push_tokens")
++      .select("token, platform, user_id, morning_time, evening_time, timezone")
++      .order("token")
++      .range(from, to),
++  );
++}
++
++// --- Web Push -----------------------------------------------------------
++
++async function deliverWeb(
++  supa: Admin,
++  now: Date,
++  { data: rows, error }: Awaited<ReturnType<typeof everyBrowser>>,
++) {
+   const errors = error ? [`push_subscriptions: ${error.message}`] : [];
+ 
+   const candidates: {
+@@ -265,15 +292,8 @@ async function deliverWeb(
+ async function deliverNative(
+   supa: Admin,
+   now: Date,
++  { data: rows, error }: Awaited<ReturnType<typeof everyPhone>>,
+ ) {
+-  // Every phone, in pages, for the same reason as the browsers above.
+-  const { data: rows, error } = await pageAllSettled((from, to) =>
+-    supa
+-      .from("device_push_tokens")
+-      .select("token, platform, user_id, morning_time, evening_time, timezone")
+-      .order("token")
+-      .range(from, to),
+-  );
+   const errors = error ? [`device_push_tokens: ${error.message}`] : [];
+ 
+   const candidates: {
+@@ -331,6 +351,32 @@ async function deliverNative(
+   return { sent, failed, skipped, candidates: candidates.length, failures, errors };
+ }
+ 
++// --- What came in the night ---------------------------------------------
++
++type Browsers = NonNullable<Awaited<ReturnType<typeof everyBrowser>>["data"]>;
++type Phones = NonNullable<Awaited<ReturnType<typeof everyPhone>>["data"]>;
++
++/**
++ * Community's notices of the night, told to each device as its night ends
++ * (lib/community/push.ts, sendAfterNight). From the rows the two passes above
++ * were given, so a step in which nobody's night ends, which is nearly every
++ * one, asks the database nothing more. The step's claim makes it once a day.
++ */
++function deliverNight(supa: Admin, now: Date, browsers: Browsers, phones: Phones): Promise<NightRun> {
++  const waking: ReadersDevice[] = [];
++  for (const r of browsers) {
++    if (r.user_id && nightEnds(now, r.timezone)) {
++      waking.push({ user_id: r.user_id, timezone: r.timezone, web: { endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth } });
++    }
++  }
++  for (const r of phones) {
++    if (r.user_id && nightEnds(now, r.timezone)) {
++      waking.push({ user_id: r.user_id, timezone: r.timezone, native: { token: r.token, platform: r.platform } });
++    }
++  }
++  return sendAfterNight(supa, now, waking);
++}
++
+ // --- Campaign reminders -------------------------------------------------
+ 
+ /**
+diff --git a/lib/push/lifetime.ts b/lib/push/lifetime.ts
+index 13880500469576b6ad9a273e1d63d90053550bd3..a2e2efe6705c7bd27cf4ea0196c163950895b649 100644
+--- a/lib/push/lifetime.ts
++++ b/lib/push/lifetime.ts
+@@ -36,10 +36,25 @@ export const REMINDER_KINDS: ReadonlySet<string> = new Set(["morning", "evening"
+  */
+ export const REMINDER_TTL_SECONDS = 6 * 60 * 60;
+ 
++/**
++ * The one line that tells of a night (lib/community/push.ts). It names the
++ * night just past, so the next one takes its place, and a phone that was off
++ * for days is told of one night and not of each.
++ */
++export const NIGHT_KIND = "community:night";
++export const NIGHT_TTL_SECONDS = 24 * 60 * 60;
++
++/** How long a push of this kind may be held, in seconds; nothing for one that is true whenever it arrives. */
++export function lifetimeOf(kind: string | undefined): number | undefined {
++  if (kind === NIGHT_KIND) return NIGHT_TTL_SECONDS;
++  return kind !== undefined && REMINDER_KINDS.has(kind) ? REMINDER_TTL_SECONDS : undefined;
++}
++
+ /** What a phone's push service is told besides the words. Empty: its defaults. */
+ export type NativeDelivery = { ttlSeconds?: number; tag?: string };
+ 
+-/** The lifetime and tag for a push of this kind, or nothing for one that is not a reminder. */
++/** The lifetime and tag for a push of this kind, or nothing for one that names no hour. */
+ export function nativeDelivery(kind: string | undefined): NativeDelivery {
+-  return kind !== undefined && REMINDER_KINDS.has(kind) ? { ttlSeconds: REMINDER_TTL_SECONDS, tag: kind } : {};
++  const ttlSeconds = lifetimeOf(kind);
++  return ttlSeconds === undefined ? {} : { ttlSeconds, tag: kind };
+ }
+diff --git a/lib/push/schedule.ts b/lib/push/schedule.ts
+index 9a601291583e9b3329691b025e9627bf5019cbd8..28551785ac36b46835968e007b83c615943b51fe 100644
+--- a/lib/push/schedule.ts
++++ b/lib/push/schedule.ts
+@@ -170,6 +170,47 @@ function timeIsDue(time: string, now: Date, tz: string): boolean {
+   return target !== null && stepDue(target, now, tz);
+ }
+ 
++/**
++ * The night, on the reader's own clock: from ten in the evening to seven in
++ * the morning. What other readers do makes no sound on a device in its night,
++ * and is told once when the night ends (lib/community/push.ts). A reader's own
++ * prayer times are theirs at any hour, and nothing here touches them.
++ */
++export const NIGHT_BEGINS = 22 * 60;
++export const NIGHT_ENDS = 7 * 60;
++
++/** How far back a night that is ending can reach: nine hours, and one more on the day the clocks go back inside it. */
++export const NIGHT_MAX_HOURS = 10;
++
++/**
++ * Whether a device's clock is known. A row says "UTC" when its device sent no
++ * zone (app/api/push/subscribe and /device), so that is no clock to keep a
++ * night by: in New York its night would end at two in the morning. Such a
++ * device is told everything as it comes.
++ */
++function clockKnown(tz: string | null): tz is string {
++  if (!tz || /^(Etc\/)?(UTC|GMT|Unknown)$/i.test(tz)) return false;
++  try {
++    formatterFor(tz);
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++/** Whether it is night at `date` for a device in `tz`. */
++export function isNight(date: Date, tz: string | null): boolean {
++  if (!clockKnown(tz)) return false;
++  const wall = nowInTz(date, tz);
++  const minute = wall.getUTCHours() * 60 + wall.getUTCMinutes();
++  return minute >= NIGHT_BEGINS || minute < NIGHT_ENDS;
++}
++
++/** Whether the night of a device in `tz` ends in the run for the step `now` is in: once a day. */
++export function nightEnds(now: Date, tz: string | null): boolean {
++  return clockKnown(tz) && stepDue(NIGHT_ENDS, now, tz);
++}
++
+ /**
+  * What a campaign reminder says. The words are in lib/push/copy.ts; this is
+  * the seam that hands it an id. Kept as a named export because the cron and
+diff --git a/lib/push/send.ts b/lib/push/send.ts
+index 267aced7b0af1ff39f7e8b1c8f8d5ace71919dc3..575aea962b56b7fb57999cb6f0a4fbeab13e6a6b 100644
+--- a/lib/push/send.ts
++++ b/lib/push/send.ts
+@@ -16,7 +16,7 @@ import { apnsConfigured, sendApns } from "./providers/apns";
+ import { fcmConfigured, sendFcm } from "./providers/fcm";
+ import { webPushClient, webPushConfigured, webPushProblem } from "./providers/webpush";
+ import { addFailure, emptyTally, type FailureTally } from "./failures";
+-import { nativeDelivery, REMINDER_KINDS, REMINDER_TTL_SECONDS } from "./lifetime";
++import { lifetimeOf, nativeDelivery } from "./lifetime";
+ 
+ export { apnsConfigured, fcmConfigured, webPushConfigured, webPushProblem };
+ 
+@@ -53,13 +53,12 @@ export async function sendWebPushOne(
+ ): Promise<{ ok: boolean; gone: boolean; reason?: string }> {
+   const webpush = await webPushClient();
+   if (!webpush) return { ok: false, gone: false, reason: "not-configured" };
++  const TTL = lifetimeOf(payload.kind);
+   try {
+     await webpush.sendNotification(
+       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+       JSON.stringify({ ...payload, kind: payload.kind || `one:${randomUUID()}` }),
+-      payload.kind && REMINDER_KINDS.has(payload.kind)
+-        ? { timeout: WEB_SEND_TIMEOUT_MS, TTL: REMINDER_TTL_SECONDS }
+-        : { timeout: WEB_SEND_TIMEOUT_MS },
++      { timeout: WEB_SEND_TIMEOUT_MS, ...(TTL === undefined ? {} : { TTL }) },
+     );
+     await supa
+       .from("push_subscriptions")
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 9af62e6f0c63eb72849581ebcf5c987cc0f37a4d..3b08ff5355d1b6ecbe377f81cd047dd38ef79b73 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -2932,2 +2932,3 @@
+   "push.community.tagged": "أخذ Purify منشورك بعين الاعتبار",
++  "push.community.night": "وصلك شيء جديد أثناء الليل",
+   "push.community.body": "تجده في المجتمع.",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 6e07894a5247f3caac2557eeb42830bad4bd73da..a477fd9f908614a77271a40f799e92ef33ac3372 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify взе предвид публикацията ви",
++  "push.community.night": "През нощта дойде нещо за вас",
+   "push.community.body": "Ще го намерите в Общност.",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 8021ea472569c64305fcf557eb56f06d13bbf229..104f0e7461ba5284d21a69b020925e6849e114b1 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify hat deinen Beitrag berücksichtigt",
++  "push.community.night": "Über Nacht ist etwas für dich angekommen",
+   "push.community.body": "Du findest es in der Gemeinschaft.",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 6b9fb284f527061f7cf6e2a49169c98059907f60..74cead4b1824d9ccc8dbffd9677c7d44d69049e7 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Το Purify έλαβε υπόψη την ανάρτησή σας",
++  "push.community.night": "Κάτι ήρθε για εσάς μέσα στη νύχτα",
+   "push.community.body": "Θα το βρείτε στην Κοινότητα.",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index d7314492dfbbe9c41077672061b1ebe6ac6a638c..c5670121894066c7d9b946c453eeb3f14fec61f4 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2858,2 +2858,3 @@
+   "push.community.tagged": "Purify has taken your post into account",
++  "push.community.night": "Something came for you overnight",
+   "push.community.body": "It is in Community.",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 5ee8c2c60baade4e60bb5585b754337ba9fd3bb4..10c7b1f5fc7981ee91a0bf8f609acf6511192383 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -2852,2 +2852,3 @@
+   "push.community.tagged": "Purify tuvo en cuenta tu publicación",
++  "push.community.night": "Llegó algo para ti durante la noche",
+   "push.community.body": "Lo encontrarás en Comunidad.",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index a6acf851a963ce4cb9ff6016cdfd13f63600407e..82f5ec7e7d3457f7a63c6809b1ccc89fc133c00c 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Isinaalang-alang ng Purify ang iyong post",
++  "push.community.night": "May dumating para sa iyo kagabi",
+   "push.community.body": "Makikita mo ito sa Komunidad.",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 250c11c21fe9d9f0c4d05830950594cd0c7fa8b2..7bf90d31276c7eb1e6fbf2dc266941c65391cbf9 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -2854,2 +2854,3 @@
+   "push.community.tagged": "Purify a pris en compte votre publication",
++  "push.community.night": "Quelque chose est arrivé pour vous cette nuit",
+   "push.community.body": "Vous le trouverez dans Communauté.",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 8ed7c503ed4fb84a3466034469d8ee3c4515ad42..e449fefa4909a21296698e95c5dbd5b5a9edea69 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "A Purify figyelembe vette a bejegyzésedet",
++  "push.community.night": "Valami érkezett neked az éjjel",
+   "push.community.body": "A Közösségben találod.",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 5e15c6faa7eb3f96f7d655b70adc88be15dd8476..600b5da7800a2c32edce51bef2a4a587b82d16a1 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -2848,2 +2848,3 @@
+   "push.community.tagged": "Purify telah mempertimbangkan kiriman Anda",
++  "push.community.night": "Ada yang baru untuk Anda dari semalam",
+   "push.community.body": "Anda bisa melihatnya di Komunitas.",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 1f76f3272269416b5ec375ab059e6a4b256881a9..de3340bc8a1aaa16153418ad7fa40fe95e782382 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -2852,2 +2852,3 @@
+   "push.community.tagged": "Purify ha preso in considerazione il tuo post",
++  "push.community.night": "È arrivato qualcosa per te durante la notte",
+   "push.community.body": "Lo trovi in Comunità.",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index be87b1cc1ff3170793034d606981a6327287e148..d2cf71bf90ede05fc4535607716372a3cea6a4c4 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify-მა გაითვალისწინა თქვენი პოსტი",
++  "push.community.night": "ღამით თქვენთვის რაღაც ახალი მოვიდა",
+   "push.community.body": "მას საზოგადოებაში ნახავთ.",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index a6c15c0e0bfd425ba73b40680014a1e2386441b4..d3630850dadc6c8eb53088cd99469707d973bd28 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify ले तपाईंको पोस्टलाई ध्यानमा राख्यो",
++  "push.community.night": "राति तपाईंका लागि केही आएको छ",
+   "push.community.body": "तपाईं यसलाई समुदायमा पाउनुहुन्छ।",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 92da36113059ab5780e7851e4ab7356e31a21b3b..2559453e852c9a57f36ec54550f4359e0132fe40 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -2902,2 +2902,3 @@
+   "push.community.tagged": "Purify uwzględnia twój wpis",
++  "push.community.night": "W nocy przyszło coś dla ciebie",
+   "push.community.body": "Znajdziesz to w Społeczności.",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index c13536183ab30cc34f164363d764b2d602a7759b..5bbdf3c8594ab0c0bd66a1617b3e9350afa2bc2c 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -2852,2 +2852,3 @@
+   "push.community.tagged": "O Purify levou sua publicação em consideração",
++  "push.community.night": "Chegou algo para você durante a noite",
+   "push.community.body": "Você encontra isso na Comunidade.",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index f0f6857a9c694cc9f22e58b97a003c147f70a42a..bf65dcc5c71c2afcebe3a653be79573b08c3565d 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -2885,2 +2885,3 @@
+   "push.community.tagged": "Purify ți-a luat în considerare postarea",
++  "push.community.night": "Peste noapte a sosit o veste pentru tine",
+   "push.community.body": "O găsești în Comunitate.",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index a14fa5b38a0d33f8b89b3dff8a2f0af50cbe81ee..92450fad5635ed08f731fb63309a29b63f42a691 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -2900,2 +2900,3 @@
+   "push.community.tagged": "Purify принимает во внимание вашу запись",
++  "push.community.night": "Ночью вам пришло кое-что новое",
+   "push.community.body": "Вы найдёте это в Сообществе.",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 343e1f83c50bc320dd9f8ddca339381c07d827ab..c86f5bca7073f76ca4fa0d6fee0de7b31128bd8b 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -2878,2 +2878,3 @@
+   "push.community.tagged": "Purify узима у обзир вашу објаву",
++  "push.community.night": "Током ноћи је стигло нешто за вас",
+   "push.community.body": "Наћи ћете то у Заједници.",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 60ad0ec55343e290269d883cb57324998ea22379..c525f4e1976ed768bd8d55c8ce15dec952160822 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify gönderinizi dikkate aldı",
++  "push.community.night": "Gece size yeni bir şey geldi",
+   "push.community.body": "Topluluk bölümünde bulabilirsiniz.",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 4d031ee652f3af4d914a6f90a0a7b2f3cd23ba21..23070b64df97b97d5fb2085c25b838aa5aebeae8 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -2899,2 +2899,3 @@
+   "push.community.tagged": "Purify бере до уваги ваш допис",
++  "push.community.night": "Уночі для вас надійшло щось нове",
+   "push.community.body": "Ви знайдете це у Спільноті.",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 5961260e56f683253d4d2f1edf00f577eb43e0bc..c1cfca3e34427c7c0078e2c308cb0160c574b608 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -2850,2 +2850,3 @@
+   "push.community.tagged": "Purify نے آپ کی پوسٹ کو مدنظر رکھا",
++  "push.community.night": "رات کے دوران آپ کے لیے کچھ نیا آیا ہے",
+   "push.community.body": "آپ اسے کمیونٹی میں دیکھ سکتے ہیں۔",
