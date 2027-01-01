@@ -53,10 +53,12 @@ import { NEW_WEEK, WEEK_STEPS, localDay, planFirstWeek } from "@/lib/onboarding/
 import { churchAnswerKept, churchSays, mayBeClergy, type ChurchAnswer } from "@/lib/onboarding/yourChurch";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { isNativeClient } from "@/lib/platform/native";
+import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { clearReminderWish } from "@/lib/push/wish";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
+import { markMoved } from "@/lib/ui/markMoved";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 
 import { ClergyRole } from "./ClergyRole";
@@ -218,6 +220,9 @@ export function FirstSteps({
       close({ to: "back" });
     }
   };
+  // The phone's own Back, on Android, is the arrow. At the very first step it does nothing, as on a page with nothing
+  // behind it, and the page that lies under the steps never moves.
+  useAndroidBack(!exiting, back);
 
   function advanceSoon(to?: FirstStep) {
     advancing.current = true;
@@ -385,6 +390,7 @@ export function FirstSteps({
       tabIndex={-1}
       data-first-steps={step}
       data-fs-wide=""
+      onScroll={markMoved}
       className={cn(
         "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",
         // Every step scrolls whole when the window is lower than what it holds: a phone on its side, or text made large.
@@ -392,6 +398,7 @@ export function FirstSteps({
         exiting && "ob-exit",
       )}
     >
+      <span aria-hidden className={cn("fs-clock", step === "today" && "dark-island")} />
       {step === "background" ? <WhereFromSky /> : null}
       {wide ? <Side picture={side} day={onDay ? day : null} /> : null}
       {bare ? null : (

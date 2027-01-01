@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { markMoved } from "@/lib/ui/markMoved";
 import { measureRows, playFlip, type FlipSnapshot } from "@/lib/ui/flip";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 import { startReadyAhead } from "@/lib/nav/readyAhead";
@@ -72,6 +73,7 @@ import { routeFor, type CountQuestion } from "@/lib/onboarding/counting";
 import { EVENING_DEFAULT, MORNING_DEFAULT, enableReminders as enablePush, remindersStatus, type EnableWhy } from "@/lib/push/reminders";
 import { clearReminderWish, keepReminderWish, readReminderWish } from "@/lib/push/wish";
 import { isNativeClient } from "@/lib/platform/native";
+import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
@@ -350,6 +352,11 @@ export function OnboardingFlow({
   );
   const next = useCallback(() => go(index + 1), [go, index]);
   const back = useCallback(() => go(index - 1), [go, index]);
+  // The phone's own Back, on Android, is the arrow; where there is no arrow it does nothing.
+  const canGoBack = index > 0 && step !== "handoff";
+  useAndroidBack(!exiting, () => {
+    if (canGoBack) back();
+  });
 
   // A sign-in that completes without leaving the page (the native shells'
   // in-app browser) moves the flow on by itself. Only state is set in the
@@ -717,12 +724,14 @@ export function OnboardingFlow({
       aria-modal="true"
       aria-label={returning ? t("onboard.returning.title") : t("onboard.welcome.eyebrow")}
       tabIndex={tapped ? -1 : undefined}
+      onScroll={markMoved}
       className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper outline-none safe-pb-edge ${exiting ? "ob-exit" : ""}`}
       style={{
         background:
           "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013",
       }}
     >
+      <span aria-hidden className="fs-clock" />
       {/* "Where are you coming from?" stands on the intro's night and horizon,
           held still behind the step while the step slides in. */}
       {step === "background" ? <WhereFromSky /> : null}
@@ -737,7 +746,7 @@ export function OnboardingFlow({
         <button
           type="button"
           onClick={back}
-          disabled={index === 0 || step === "handoff"}
+          disabled={!canGoBack}
           aria-label={t("onboard.back")}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/60 transition-colors hover:text-paper disabled:invisible"
         >
