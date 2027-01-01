@@ -30,3 +30,5 @@ On the drawing itself: the app's own export with `screens/system.patch` on `dbd4
 | The drawing's code | `tsc` and lint pass. `screens/system.patch` applies on its base and on the branch as it was at 15:24 UTC, and gives the same files |
 
 **Not checked, since it is a drawing and not a build:** the iPhone, a tablet and a computer; the unit tests; every screen but the three (they change color with it, and part 1's walk is taken again when it is built).
+
+**To look for yourself:** `checks/over.mjs` (a screen in any looks, scrolled, at any day and hour), `checks/ways.mjs` (another language, larger letters), `checks/odd.mjs` (an old WebView, strong contrast), `checks/calm.mjs` (less motion), `checks/at.mjs` (what stands at a point). Each says at its top how it is called.
