@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mergeIndex, prepare, type TheologyEntry } from "../engine";
-import { makeReady, readLibrary, readyLibrary, resetLibraryForTests, subscribeLibrary } from "../library";
+import { hurryLibrary, makeReady, readLibrary, readyLibrary, resetLibraryForTests, subscribeLibrary } from "../library";
 import type { SearchItem } from "../types";
 
 const corpus: SearchItem[] = Array.from({ length: 300 }, (_, i) => ({ id: `saint-${i}`, label: `St. Name ${i}`, href: `/saints/${i}`, group: "Saints", ...(i % 2 ? { labelKey: `k${i}` } : {}) }));
@@ -43,6 +43,19 @@ describe("made ready a little at a time", () => {
     await makeReady({ corpus, theology }, english, null);
     expect(waits.mock.calls.filter(([, ms]) => ms === 0).length).toBeGreaterThan(8);
     waits.mockRestore();
+  });
+
+  it("waits for the app's idle moments until the search is asked for, and then for a frame alone", async () => {
+    let now = 0;
+    vi.stubGlobal("performance", { now: () => (now += 3) });
+    const idle = vi.fn((run: () => void) => setTimeout(run, 1));
+    vi.stubGlobal("window", { requestIdleCallback: idle });
+    await makeReady({ corpus, theology }, english, null);
+    const ahead = idle.mock.calls.length;
+    expect(ahead).toBeGreaterThan(8);
+    hurryLibrary();
+    await makeReady({ corpus, theology }, english, null);
+    expect(idle.mock.calls.length).toBe(ahead);
   });
 
   it("stops when it is no longer wanted", async () => {

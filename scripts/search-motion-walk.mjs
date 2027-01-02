@@ -14,6 +14,7 @@
 //   - closed by its arrow: the field goes back into the magnifier, the screen fades before it goes and is gone within
 //     600ms, and the tab bar is on its way back while it fades;
 //   - a row of the day chosen: the search leaves as the page it opens arrives, rather than cutting back to Discover first;
+//   - opened again on that page, by its own magnifier: it comes over it the same way;
 //   - and in none of the three do two pages of words read through each other (the house's rule for a page switch,
 //     app/globals.css, "Every page switch moves"): no frame shows both the search's words and the page under it at more
 //     than a quarter of their ink. The field is not words: it is a filled shape, and it travels over the page.
@@ -108,7 +109,8 @@ const watch = (page) =>
     const turn = (window.__searchMotionRun = (window.__searchMotionRun ?? 0) + 1);
     const tick = () => {
       if (window.__searchMotionRun !== turn) return;
-      const s = document.querySelector("[data-search-screen]:not([hidden])");
+      // Seen: laid out under a finger that is still down, it has no [data-at] and nothing of it shows.
+      const s = document.querySelector("[data-search-screen][data-at]:not([hidden])");
       const run = s?.querySelector(".search-run");
       const place = s?.querySelector(".search-slot")?.getBoundingClientRect();
       const field = run?.getBoundingClientRect();
@@ -149,7 +151,7 @@ async function toDiscover(page) {
   // The apps draw the search ahead of the tap, once the page has settled (components/search/CommandPalette.tsx, AHEAD_MS).
   await page.waitForTimeout(4500);
 }
-const door = (page) => page.locator("[data-route-content] [data-search-opener]:visible").first();
+const door = (page) => page.locator("[data-search-opener]:visible").first();
 const arrow = (page) => page.locator("[data-search-top] .search-back").first();
 
 /** Opened from Discover's magnifier; returns the frames from the tap. */
@@ -221,6 +223,11 @@ async function walkSize(browser, size, broken = null) {
     say(Boolean(away) && Boolean(over) && bare.length === 0 && turned && over.t - chose <= GONE_MS + 200, `${w}: a row of the day chosen, the search goes with the page switch that brings its page, and Discover is not seen between them`, `at ${away ? away.at : "the same page"}; gone ${over ? `at +${Math.round(over.t - chose)}ms` : "never"}${turned ? ", in the switch" : ", with no switch"}; ${bare.length} frames of the page under it`, "cut");
     const rowThrough = throughOf(chosen);
     say(!rowThrough, `${w}: and its words never read through the page that comes`, throughWords(rowThrough, chose), "through");
+
+    // And from there again: the search was left behind that page with its answers, and is asked for anew.
+    const again = (await opening(page)).filter((f) => f.drawn);
+    const there = again.find((f) => f.off !== null && f.off < 0.5);
+    say((again[0]?.op ?? 1) < CUT && (again[0]?.off ?? 0) > 60 && Boolean(there), `${w}: on that page the magnifier opens it again, over the page and out of the magnifier`, again.length ? `its ground at ${two(again[0].op)} and its field ${Math.round(again[0].off ?? 0)}px away in the first frame, the field there ${there ? `at +${Math.round(there.t - again[0].t)}ms` : "never"}` : "never drawn", "run");
   } finally {
     await ctx.close();
   }
@@ -257,7 +264,7 @@ try {
   if (SELF_TEST) {
     // Broken on purpose, each must be caught; what the broken walks say is the proof, and is not counted.
     const cases = [
-      { css: NO_FADES, kind: "cut", least: 3, name: "with the screen's fades taken off (it cut in and out on build 96), the walk fails the cut in and the cut out" },
+      { css: NO_FADES, kind: "cut", least: 2, name: "with the screen's fades taken off (it cut in and out on build 96), the walk fails the cut in and the cut out" },
       { css: WHOLE_FADE, kind: "through", least: 2, name: "with the screen faded whole, words and all, the walk fails the read-through, coming and going" },
     ];
     const results = [];

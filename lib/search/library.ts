@@ -5,7 +5,8 @@
 // reader's language, laid with the theology library and folded for the
 // search, 205ms on a phone six times slower than a desk, in the middle of the
 // screen's own opening (N18). So it is made a few milliseconds at a time,
-// between frames, and the screen moves as if nothing were being done.
+// between frames, and the screen moves as if nothing were being done; in the
+// apps before it is asked for, in the app's idle moments.
 //
 // The two lists are files of the apps' export (app/search-corpus.json,
 // app/theology-search.json), read by relative addresses and never apiFetch:
@@ -31,11 +32,20 @@ type Lists = { corpus: SearchItem[]; theology: TheologyEntry[] };
 
 /** How long the making works before it lets the screen draw, and how many rows it takes between looks at the clock. */
 const WORKS_MS = 5;
-const AT_A_TIME = 24;
+const AT_A_TIME = 8;
+
+/** The search is up, or a finger is on a way into it. Until then the apps make the lists only while nothing else is going on. */
+let hurried = false;
+export function hurryLibrary(): void {
+  hurried = true;
+}
 
 /** Lets everything that waits go first. */
 function pause(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    if (!hurried && typeof window !== "undefined" && typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => resolve(), { timeout: 250 });
+    else setTimeout(resolve, 0);
+  });
 }
 
 /** The lists as the reader's language says them, ready to be searched; null when `stop` says it is no longer wanted. */
@@ -144,6 +154,7 @@ export const noLibrary = (): LibraryNow => NOTHING;
 export function resetLibraryForTests(): void {
   lists = definitions = meanings = null;
   asked = null;
+  hurried = false;
   now = NOTHING;
   readers.clear();
 }

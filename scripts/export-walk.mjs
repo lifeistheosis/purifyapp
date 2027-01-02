@@ -13105,15 +13105,23 @@ await section(92, async () => {
 // it (the soft hyphen its catalog writes there, since a phone does not know every language), and none of three letters or
 // fewer stands alone on a first or last line that has room for its neighbor. The number of what is new stands beside the
 // name's last word, or over its end where the word fills its window, and whole inside the window (the check of Android 126,
-// find 10: on a name of two lines it stood at the picture's far edge).
+// find 10: on a name of two lines it stood at the picture's far edge). Read twice: with the numbers the day has, and with
+// one of two figures on every door that can have one.
 await section(93, async () => {
   const languages = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(/\.json$/, ""));
   const widths = [360, 390, 434];
   console.log(`\n93. Discover's doors in ${languages.length} languages at ${widths.join(", ")}: no word cut that fits, no small word alone`);
-  const read = () => {
+  const read = (each) => {
     const wrong = [];
     let read = 0;
     let numbers = 0;
+    if (each) {
+      const made = document.querySelector(".door-wall [data-new-count]");
+      for (const last of document.querySelectorAll(".door-wall .door-last")) {
+        const own = last.querySelector("[data-new-count]") ?? last.appendChild(made.cloneNode(true));
+        own.textContent = "12";
+      }
+    }
     for (const text of document.querySelectorAll(".door-wall > li :is([data-tile-name], .door-line)")) {
       // Every letter of it, in whichever element it stands, and not the number's.
       const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("[data-new-count]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
@@ -13167,7 +13175,9 @@ await section(93, async () => {
       const first = /^\s*\S+\s+\S+/.exec(data);
       const last = /\S+\s+\S+\s*$/.exec(data);
       const beside = pill?.width ? pill.width + 4 : 0;
-      if ((small(lines[0]) && first && wide(0, first[0].length) <= room) || (small(lines.at(-1)) && last && wide(last.index, letters.length) + beside <= room)) wrong.push(`alone: ${say}`);
+      // A name of two words has its number on the first line too, were it one line.
+      const all = first && !data.slice(first[0].length).trim();
+      if ((small(lines[0]) && first && wide(0, first[0].length) + (all ? beside : 0) <= room) || (small(lines.at(-1)) && last && wide(last.index, letters.length) + beside <= room)) wrong.push(`alone: ${say}`);
       text.style.cssText = before;
     }
     return { wrong, read, numbers, lang: document.documentElement.lang };
@@ -13182,8 +13192,13 @@ await section(93, async () => {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 780 });
         await page.waitForTimeout(150);
-        const got = await page.evaluate(read);
-        must(got.lang === lang && got.read > 20 && got.numbers > 4 && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines, ${got.numbers} with a number${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
+        for (const each of [false, true]) {
+          // A page of its own for each width: what the second reading put on the doors goes with it.
+          if (each) await page.evaluate(() => (window.__wall = document.querySelector(".door-wall").innerHTML));
+          const got = await page.evaluate(read, each);
+          if (each) await page.evaluate(() => (document.querySelector(".door-wall").innerHTML = window.__wall));
+          must(got.lang === lang && got.read > 20 && got.numbers > (each ? 6 : 0) && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines, ${got.numbers} with a number${each ? " of two figures" : ""}${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
+        }
       }
       must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
       await ctx.close();

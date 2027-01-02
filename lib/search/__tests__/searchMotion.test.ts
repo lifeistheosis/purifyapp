@@ -64,7 +64,10 @@ describe("the search opens in the tap, in one movement (N18)", () => {
     expect(rule('.search-screen:not([data-at="open"], [data-run="none"]) .search-run')).toContain("translate3d(var(--run-x, 0), var(--run-y, 0), 0)");
     // It is put there without travelling there: the way back is the transition's first, or the field never leaves its place.
     expect(rule(".search-screen[data-still] .search-run")).toContain("transition: none;");
-    expect(fn("show")).toMatch(/aim\(screen, opener\);\s*screen\.dataset\.still = "";\s*void screen\.offsetWidth;\s*delete screen\.dataset\.still;\s*screen\.dataset\.at = "open";/);
+    expect(screen.slice(screen.indexOf("function lay("), screen.indexOf("function aim("))).toMatch(/aim\(screen, from\);\s*screen\.dataset\.still = "";\s*void screen\.offsetWidth;\s*delete screen\.dataset\.still;/);
+    expect(fn("show")).toMatch(/lay\(screen, opener\);\s*screen\.dataset\.at = "open";/);
+    // Left behind an answer's page it was still marked open, and opened from there it stood on the screen at once.
+    expect(fn("show")).toMatch(/if \(root\.current\?\.hidden\) delete root\.current\.dataset\.at;/);
     // Every way in says which it is.
     for (const file of ["components/search/SearchTrigger.tsx", "components/search/SearchField.tsx", "components/nav/MobileTopBar.tsx", "components/theology/TheologyHub.tsx", "components/theology/SearchTheology.tsx", "components/theology/TheologySearch.tsx"]) {
       expect(code(file), file).toMatch(/openSearch\([^;]*, undefined, e\.currentTarget\)/);
@@ -73,9 +76,28 @@ describe("the search opens in the tap, in one movement (N18)", () => {
 
   it("takes the focus inside the tap, which is when a phone raises its keys", () => {
     const show = fn("show");
-    expect(show.indexOf("flushSync(")).toBeGreaterThan(0);
-    expect(show.indexOf("input.current?.focus({ preventScroll: true })")).toBeGreaterThan(show.indexOf("flushSync("));
-    expect(show).not.toMatch(/setTimeout\(|requestAnimationFrame|await /);
+    const drawnInTheTap = show.indexOf("flushSync(");
+    expect(drawnInTheTap).toBeGreaterThan(0);
+    // Laid out already, and not: the focus is taken before anything is waited for.
+    const laid = show.slice(0, drawnInTheTap);
+    expect(laid).toMatch(/root\.current\.dataset\.at = "open";\s*input\.current\?\.focus\(\{ preventScroll: true \}\);/);
+    expect(laid.indexOf("requestAnimationFrame(")).toBeGreaterThan(laid.indexOf("input.current?.focus("));
+    expect(show.slice(drawnInTheTap)).toContain("input.current?.focus({ preventScroll: true })");
+    expect(show.slice(drawnInTheTap)).not.toMatch(/setTimeout\(|requestAnimationFrame|await /);
+  });
+
+  it("is laid out as the finger comes down, unseen and under the page, so that the tap has only to show it", () => {
+    const ready = fn("ready");
+    expect(ready).toMatch(/flushSync\(\(\) => begin\(turn\)\);[\s\S]*lay\(root\.current, way\);/);
+    // Never over one that is up, on its way out, or kept for Back.
+    expect(ready).toContain("if (root.current?.dataset.at) return;");
+    expect(rule(".search-screen:not([data-at])")).toContain("z-index: -1;");
+    expect(rule('.search-screen:not([data-at="open"]) :is(.search-ground, .search-sheet, .search-back, .search-esc, .search-run)')).toContain("opacity: 0;");
+    // An inherited property on the screen as it opens has the whole of it styled again in the tap.
+    expect(phone).not.toMatch(/\.search-screen:not\(\[data-at(="open")?\]\) \{[^}]*(pointer-events|visibility|color)/);
+    // It was no tap: put away again.
+    expect(fn("unready")).toContain("root.current.hidden = true;");
+    expect(screen).toMatch(/addEventListener\("pointercancel", onLift/);
   });
 
   it("is drawn in the apps before it is asked for, and on the website only then", () => {
@@ -83,6 +105,7 @@ describe("the search opens in the tap, in one movement (N18)", () => {
     expect(screen).toContain("hidden={!shown}");
     // A finger coming down on a way in sends for the lists before it is lifted.
     expect(screen).toContain('e.target.closest("[data-search-door], [data-search-opener]")');
+    expect(screen).toMatch(/hurryLibrary\(\);\s*void warmLibrary\(\)\.catch/);
     for (const file of ["components/search/SearchTrigger.tsx", "components/nav/MobileTopBar.tsx"]) expect(code(file), file).toContain('data-search-opener=""');
   });
 });
@@ -90,9 +113,10 @@ describe("the search opens in the tap, in one movement (N18)", () => {
 describe("the search closes the way it came (N18)", () => {
   it("lets its words go first and its ground 40ms after, lets a finger through, and is gone when the fade ends", () => {
     expect(rule(".search-ground")).toMatch(/transition: opacity var\(--duration-route-exit\) var\(--ease-house\) 40ms;/);
-    expect(rule('.search-screen:not([data-at="open"])')).toContain("pointer-events: none;");
+    expect(rule('.search-screen[data-at="leaving"]')).toContain("pointer-events: none;");
     const close = fn("close");
-    expect(close).toContain("aim(screen, from.current);");
+    expect(close).toMatch(/aim\(screen, from\.current\);\s*screen\.dataset\.at = "leaving";/);
+    expect(fn("gone")).toContain("delete root.current.dataset.at;");
     expect(close).toContain("going.current = window.setTimeout(gone, LEAVES_MS);");
     // No shorter than its longest fade: the exit's 140ms after 40, and the field's 240.
     expect(Number(/const LEAVES_MS = (\d+);/.exec(screen)?.[1])).toBeGreaterThanOrEqual(240);

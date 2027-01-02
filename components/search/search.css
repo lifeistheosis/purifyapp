@@ -62,10 +62,16 @@ html[data-input="keyboard"] .search-slot .search-field:focus-within {
 }
 
 /* ── Opening and closing ──
-   [data-at="open"] is set by hand in the tap. The ground comes first and the words a moment after it, and as it closes
-   the words go first, so that two pages of words are never read through each other; the field comes out of the magnifier
-   it was opened by, and goes back into it. Opacity and one transform, and nothing else. */
-.search-screen:not([data-at="open"]) {
+   [data-at] is set by hand: "open" in the tap, "leaving" until it has gone. Without it the screen is not there, or lies
+   ready as a finger comes down on a way in: clear, and under the page, so that the finger still has the page's own button.
+   (Never by pointer-events there: it is inherited, and the whole screen was styled a second time in the tap.)
+   The ground comes first and the words a moment after it, and as it closes the words go first, so that two pages of words
+   are never read through each other; the field comes out of the magnifier it was opened by, and goes back into it.
+   Opacity and one transform, and nothing else. */
+.search-screen:not([data-at]) {
+ z-index: -1;
+}
+.search-screen[data-at="leaving"] {
  pointer-events: none;
 }
 .search-screen:not([data-at="open"]) :is(.search-ground, .search-sheet, .search-back, .search-esc, .search-run) {

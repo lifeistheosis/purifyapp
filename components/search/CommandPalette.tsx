@@ -21,12 +21,15 @@
 // comes over the page, and the field comes out of the magnifier that was
 // tapped, its own magnifier laid over that one (aim, below). It closes the
 // same way back. Only opacity and one transform move. In the apps the whole
-// screen is drawn before it is asked for, once the app is at rest, so the tap
-// has nothing to draw.
+// screen is drawn once the app is at rest; and everywhere, as a finger comes
+// down on a way in, it is laid out where it will stand, unseen and under the
+// page (ready, below). So the tap has only to show it: on a phone six times
+// slower than a desk the laying out alone was 60ms of an opening.
 //
 // HOW IT ANSWERS. The letter is drawn at once; its answers in a transition,
 // which a next letter overtakes (React's startTransition). The lists are made
-// ready between frames (lib/search/library.ts).
+// ready between frames (lib/search/library.ts), in the apps ahead of the
+// first opening.
 //
 // HOW IT IS LEFT. An answer's page comes over the search as over any page,
 // its picture carried into it, and Back gives the answers back as they were.
@@ -44,14 +47,14 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { answerTo, type Asked } from "@/lib/search/answer";
-import { noLibrary, readLibrary, readyLibrary, subscribeLibrary, warmLibrary, warmMeanings } from "@/lib/search/library";
+import { hurryLibrary, noLibrary, readLibrary, readyLibrary, subscribeLibrary, warmLibrary, warmMeanings } from "@/lib/search/library";
 import { SEARCH_OPEN_EVENT, openerOf, placeOf, wordsOf } from "@/lib/search/open";
 import { EVERYTHING, askOf, placeForPath, turnFor, type DoorId, type Turn } from "@/lib/search/places";
 import { clearWords, readWords, rememberWords } from "@/lib/search/recent";
 import { reportSearchMiss } from "@/lib/search/reportMiss";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { prefersReducedMotion } from "@/lib/ui/motion";
-import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+import { isOverlayOpen, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { inBrowserStep, isReturning, samePage } from "@/lib/ui/routeMotion";
 
 import { SearchField } from "./SearchField";
@@ -115,6 +118,25 @@ function stand(root: HTMLElement): void {
   root.style.height = `${window.innerHeight}px`;
 }
 
+/** The place a way in names, before it has asked for anything. */
+const placeNamedBy = (way: Element): string | undefined => way.getAttribute("data-search-door") || way.getAttribute("data-search-place") || undefined;
+
+/**
+ * Laid out where it will stand, its lists at their top and its field at the
+ * magnifier, and nothing of it seen: what is not open is clear, and lies
+ * under the page (./search.css).
+ */
+function lay(screen: HTMLElement, from: Element | null): void {
+  screen.hidden = false;
+  stand(screen);
+  for (const list of screen.querySelectorAll("[data-search-scroll]")) list.scrollTop = 0;
+  aim(screen, from);
+  // Put where it starts without moving there, and read, so that it is seen to start from there.
+  screen.dataset.still = "";
+  void screen.offsetWidth;
+  delete screen.dataset.still;
+}
+
 /**
  * Where the field comes out of and goes back into: its own magnifier laid
  * over the one that was tapped. A button's magnifier opens into the field,
@@ -167,6 +189,8 @@ export function CommandPalette() {
   const input = useRef<HTMLInputElement | null>(null);
   const from = useRef<Element | null>(null);
   const going = useRef<number | undefined>(undefined);
+  /** It lies ready for the way in a finger is on, turned to its place. */
+  const lies = useRef<{ way: Element; turn: Turn } | null>(null);
   const online = useSyncExternalStore(subscribeOnline, readOnline, serverOnline);
   const { library, away } = useSyncExternalStore(subscribeLibrary, readLibrary, noLibrary);
 
@@ -187,6 +211,7 @@ export function CommandPalette() {
 
   const gone = useCallback(() => {
     window.clearTimeout(going.current);
+    if (root.current) delete root.current.dataset.at;
     setOpen(false);
     setClosing(false);
     setLeft(null);
@@ -199,12 +224,11 @@ export function CommandPalette() {
     const screen = root.current;
     input.current?.blur();
     if (!screen || prefersReducedMotion()) {
-      if (screen) delete screen.dataset.at;
       gone();
       return;
     }
     aim(screen, from.current);
-    delete screen.dataset.at;
+    screen.dataset.at = "leaving";
     setClosing(true);
     window.clearTimeout(going.current);
     going.current = window.setTimeout(gone, LEAVES_MS);
@@ -212,52 +236,105 @@ export function CommandPalette() {
     if (document.documentElement.dataset.input === "keyboard" && from.current instanceof HTMLElement) from.current.focus({ preventScroll: true });
   }, [gone]);
 
-  const show = useCallback((place?: string, words = "", opener: Element | null = null) => {
-    window.clearTimeout(going.current);
-    const turn = turnFor(place ?? placeForPath(window.location.pathname));
-    from.current = opener;
-    // Drawn inside the tap that asked, so the field can take the focus in it: a phone raises its keys only for that.
-    flushSync(() => {
-      setDrawn(true);
-      setRecent((was) => {
-        const now = readWords();
-        return now.join("\n") === was.join("\n") ? was : now;
-      });
-      setQuery(words);
-      setAsked({ words: words.trim(), turn });
-      setChosen(byMouse() ? 0 : -1);
-      setLeft(null);
-      setClosing(false);
-      setOpen(true);
+  /** As it is when nothing was typed yet, turned to a place. */
+  const begin = useCallback((turn: Turn, words = "") => {
+    setDrawn(true);
+    setRecent((was) => {
+      const now = readWords();
+      return now.join("\n") === was.join("\n") ? was : now;
     });
-    const screen = root.current;
-    if (!screen) return;
-    stand(screen);
-    for (const list of screen.querySelectorAll("[data-search-scroll]")) list.scrollTop = 0;
-    if (!screen.dataset.at) {
-      aim(screen, opener);
-      // Put where it starts without moving there, and read, so that it is seen to start from there.
-      screen.dataset.still = "";
-      void screen.offsetWidth;
-      delete screen.dataset.still;
-      screen.dataset.at = "open";
-    }
-    input.current?.focus({ preventScroll: true });
+    setQuery(words);
+    setAsked({ words: words.trim(), turn });
+    setChosen(byMouse() ? 0 : -1);
   }, []);
 
+  /** A finger comes down on a way in: all that the opening needs is drawn and laid out before it is lifted. */
+  const ready = useCallback(
+    (way: Element) => {
+      // Up already, on its way out, or left behind an answer's page: the tap itself sees to it.
+      if (root.current?.dataset.at) return;
+      const turn = turnFor(placeNamedBy(way) ?? placeForPath(window.location.pathname));
+      flushSync(() => begin(turn));
+      if (!root.current) return;
+      lay(root.current, way);
+      lies.current = { way, turn };
+    },
+    [begin],
+  );
+  /** It was no tap: the finger was lifted elsewhere, or the page moved under it. */
+  const unready = useCallback(() => {
+    if (!lies.current) return;
+    lies.current = null;
+    if (root.current) root.current.hidden = true;
+    setAsked(REST);
+    setLast(REST);
+  }, []);
+
+  const show = useCallback(
+    (place?: string, words = "", opener: Element | null = null) => {
+      window.clearTimeout(going.current);
+      const turn = turnFor(place ?? placeForPath(window.location.pathname));
+      const laid = lies.current;
+      lies.current = null;
+      from.current = opener;
+      if (root.current && !root.current.hidden && laid && laid.way === opener && laid.turn.door === turn.door && laid.turn.kind === turn.kind && !words) {
+        // The focus inside the tap: a phone raises its keys only for that.
+        root.current.dataset.at = "open";
+        input.current?.focus({ preventScroll: true });
+        // The rest of the app hears of it behind the first frame: the tab bar, the page's scroll, Back. Out of a sheet,
+        // which closes with the tap, at once: the tab bar does not come back between the two.
+        if (isOverlayOpen()) setOpen(true);
+        else window.requestAnimationFrame(() => window.setTimeout(() => setOpen(true), 0));
+        return;
+      }
+      // Left behind an answer's page, it comes as from anywhere.
+      if (root.current?.hidden) delete root.current.dataset.at;
+      hurryLibrary();
+      // Drawn inside the tap that asked, so that the field can take the focus in it.
+      flushSync(() => {
+        begin(turn, words);
+        setLeft(null);
+        setClosing(false);
+        setOpen(true);
+      });
+      const screen = root.current;
+      if (!screen) return;
+      lay(screen, opener);
+      screen.dataset.at = "open";
+      input.current?.focus({ preventScroll: true });
+    },
+    [begin],
+  );
+
   useEffect(() => {
+    let waits = 0;
     const onOpen = (e: Event) => show(placeOf(e), wordsOf(e), openerOf(e));
-    // A finger comes down on a way in: the lists are on their way before it is lifted.
     const onDown = (e: PointerEvent) => {
-      if (e.target instanceof Element && e.target.closest("[data-search-door], [data-search-opener]")) void warmLibrary().catch(() => {});
+      const way = e.target instanceof Element ? e.target.closest("[data-search-door], [data-search-opener]") : null;
+      if (!way || e.button) return;
+      window.clearTimeout(waits);
+      // The lists too are on their way before the finger is lifted.
+      hurryLibrary();
+      void warmLibrary().catch(() => {});
+      ready(way);
+    };
+    const onLift = () => {
+      if (!lies.current) return;
+      window.clearTimeout(waits);
+      waits = window.setTimeout(unready, 500);
     };
     window.addEventListener(SEARCH_OPEN_EVENT, onOpen);
     document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointerup", onLift, { passive: true });
+    document.addEventListener("pointercancel", onLift, { passive: true });
     return () => {
+      window.clearTimeout(waits);
       window.removeEventListener(SEARCH_OPEN_EVENT, onOpen);
       document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerup", onLift);
+      document.removeEventListener("pointercancel", onLift);
     };
-  }, [show]);
+  }, [show, ready, unready]);
 
   // Cmd+K or Ctrl+K, on any screen.
   useEffect(() => {
@@ -296,6 +373,11 @@ export function CommandPalette() {
       window.clearTimeout(wait);
     };
   }, []);
+
+  // Gone with the page it was left on, it begins anew.
+  useLayoutEffect(() => {
+    if (!open && root.current) delete root.current.dataset.at;
+  }, [open]);
 
   /* ── While it is up ───────────────────────────────────────────────────── */
 
@@ -339,11 +421,14 @@ export function CommandPalette() {
   }, [shown]);
 
   const meanings = asked.turn.kind === "dictionary";
+  // In the apps the lists are on the phone, so they are made ready once the screen is drawn ahead, and the first letter is
+  // answered at once; on the website when it opens.
+  const wanted = shown || (drawn && isNativeClient());
   useEffect(() => {
-    if (!shown) return;
+    if (!wanted) return;
     void readyLibrary({ t, tn }, meanings);
     // `online`: lists that could not be read are read when the signal is back.
-  }, [shown, online, t, tn, meanings]);
+  }, [wanted, online, t, tn, meanings]);
   useEffect(() => {
     if (!shown || (refs && day)) return;
     let alive = true;
@@ -459,7 +544,7 @@ export function CommandPalette() {
 
   if (!drawn) return null;
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape and Tab are the screen's own, and the arrows choose a row from its field.
+    // Escape and Tab are the screen's own, and the arrows choose a row from its field.
     <div
       ref={root}
       data-search-screen=""
