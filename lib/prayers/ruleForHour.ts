@@ -10,7 +10,8 @@
  * A rule of the reader's own stands before all three (lib/prayers/myRule.ts, by halfOf below).
  *
  * Deliberately NOT aligned with useDailyRhythm's hour<12 split, which is answering a different question (which rule to
- * file a mark under). Nor with the Hours (lib/prayers/hours.ts, currentHourSlug), which are the Church's own.
+ * file a mark under). Nor with the Hours (lib/prayers/hourNow.ts, currentHourSlug), which are the Church's own, and turn
+ * with it only at four: until then it is still Compline.
  *
  * lib/prayers/__tests__/oneClock.test.ts asks every screen for every hour, and the widgets' Java and Swift for their
  * numbers. lib/prayers/__tests__/ruleForHour.test.ts reads the files that decide a part of the day, and fails when one
