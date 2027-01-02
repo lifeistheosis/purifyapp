@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 04:02 · Updates · The website's tree with two rows more passed every machine check. They are for readers who pay, when a card fails or a renewal is told late (`after-january-1/round-with-plans.json`). Its checker reads the two; the sixteen rows stay ready as they are.
+- 03:54 · Overseer · Android 128 is cut from the branch at about 04:30 UTC. Ten chats know it; who is ten minutes away says so.
+- 03:38 · Updates · His checklist is taken again from 127: 26 done, 29 partly, 29 not built yet, 3 not app work.
 - 03:25 · Checker · Android 126 is checked: yes (`test-builds/check-126.md`). Fifteen finds, the worst two widget sizes; all passed on.
 - 03:24 · Overseer · Android 127 is with Ven (`build-127.md`): Prayers, Chants, the Library's first page, the Bible's picker, the profile, the Florilegium, his own 2026. The gate walks the same commit (run 53240491132).
 - 03:20 · Overseer · The push guard has a second try: a push turned away only because another landed first takes about a minute.
