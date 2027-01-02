@@ -1,8 +1,7 @@
 // The pictures of Purify Wrapped (N85), each in a box of 360 by 440 points: what the stones lay (./shapes.ts). Drawn here
 // by hand, in a few lines each, so the apps carry no file for them.
 
-import { dice, Pile, together, type Laid } from "./lay";
-import { PART } from "./flight";
+import { Pile, type Laid } from "./lay";
 import { BOX, laying, lineLayers, MARBLE, sizeFor, type Ink, type Layer } from "./shapes";
 
 /** What a picture is laid with: the letters it uses, how large its stones are, and how many there are. */
@@ -66,7 +65,7 @@ export const number = (text: string): Picture =>
   });
 
 /** Small letters have thin strokes: their stones are smaller, so that four rows still follow each. */
-const finer = (size: number, { pitch }: Hand) => Math.min(1, Math.max(0.62, (size * 0.142) / 4 / pitch));
+export const finer = (size: number, { pitch }: Hand) => Math.min(1, Math.max(0.62, (size * 0.142) / 4 / pitch));
 
 /** The first year's badge: a round of marble, and the one in it. */
 export const firstYear = (told: number): Picture =>
@@ -104,5 +103,3 @@ export const firstYear = (told: number): Picture =>
       ...lineLayers(String(told), foot).map((l) => ({ ...l, grain: 0.72 })),
     ];
   });
-
-export { PART, together, dice };
