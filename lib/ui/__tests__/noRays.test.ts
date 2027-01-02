@@ -11,6 +11,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { bandOf } from "@/components/community/profile/art/band";
+
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const ROOTS = ["app", "components", "lib"];
 const KINDS = /\.(css|tsx?|mjs)$/;
@@ -37,11 +39,14 @@ describe("no light rays in the app", () => {
     expect(found).toEqual([]);
   });
 
-  it("the Dome light banner is a soft light from above, keeping its id so a chosen banner stays chosen", () => {
-    const css = readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
-    const dome = css.slice(css.indexOf(".banner-motion-rays::before {"), css.indexOf(".banner-motion-rays::after"));
-    expect(dome).toContain("radial-gradient(closest-side");
-    expect(dome).toContain("animation: bm-dome");
+  // White rays turning from above until 2026-11-08, a pool of soft light after that; since N41 the cloth's own threads
+  // turn white from the top down, and nothing shines past them (components/community/profile/art/band.ts).
+  it("the Dome light banner is its cloth's threads, lit from above, keeping its id so a chosen banner stays chosen", () => {
+    const { lit } = bandOf({ bannerColor: "#7d1d27", themePrimary: null, themeAccent: null, bannerMotion: "rays" });
+    const drawn = decodeURIComponent((lit!.rest as { backgroundImage: string }).backgroundImage);
+    expect(lit!.light).toBe("rays");
+    expect(drawn).toMatch(/<linearGradient[^>]*x1='0'[^>]*x2='0'/);
+    expect(drawn).not.toMatch(/radialGradient|conic/);
     expect(readFileSync(path.join(ROOT, "lib/profile/cosmetics.ts"), "utf8")).toContain('"rays"');
   });
 

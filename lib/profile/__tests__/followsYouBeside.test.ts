@@ -1,12 +1,9 @@
 // "Follows you" beside a reader's @handle (build 97 note 6, Updates 71).
 //
-// What a reader would notice if this broke: on the profile of someone who
-// follows them, the @handle slides sideways in one frame about a second after
-// the card opens, as "Follows you" arrives with their standing and the two
-// re-centre as a pair (44px, scripts/profile-open-walk.mjs --follows-you on
-// export 09734eb4). The handle keeps the middle of a three-column row whose
-// empty first column is the mark's twin, and the mark fades in in the third.
-// Where the boxes stand is the walk's to measure; this holds the shape.
+// What a reader would notice if this broke: on the profile of someone who follows them, the @handle slides in one frame
+// about a second after the card opens, as "Follows you" arrives with their standing (44px then, when the two were centred
+// as a pair). Since N41 the head is set from the start side: the handle stands there from the first frame, and the mark
+// fades in after it, where there is nothing to move.
 
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
@@ -14,51 +11,41 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ProfileFace } from "@/components/community/profile/ProfileCard";
+import { ProfileHead } from "@/components/community/profile/ProfileHead";
 
 const PLAIN = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const MARK = createElement("span", { "data-mark": "" }, "Follows you");
 
-/** The face's row that holds `words`: its class and what it holds. */
+/** The head's row that holds `words`: its class and what it holds. */
 function row(handle: string, afterHandle: React.ReactNode, words: string) {
-  const html = renderToStaticMarkup(createElement(ProfileFace, { profile: { name: "Herman", handle, avatar: null, status: null, cosmetics: PLAIN }, afterHandle }));
+  const html = renderToStaticMarkup(createElement(ProfileHead, { profile: { name: "Herman", handle, avatar: null, status: null, cosmetics: PLAIN }, afterHandle }));
   const m = [...html.matchAll(/<p class="([^"]*)">((?:(?!<\/p>)[\s\S])*)<\/p>/g)].find((x) => x[2].includes(words));
   if (!m) throw new Error(`no row holds ${words}`);
-  return { cls: m[1].split(/\s+/), inner: m[2] };
+  return { cls: m[1].split(/\s+/), inner: m[2], html };
 }
 
 describe("the @handle and Follows you", () => {
-  it("spans the face with or without the mark, so the row's own box never changes", () => {
-    expect(row("herman", null, "@herman").cls).toContain("w-full");
-    expect(row("herman", MARK, "@herman").cls).toContain("w-full");
+  it("the handle begins the line with or without the mark, so it never moves for it", () => {
+    const alone = row("herman", null, "@herman");
+    const both = row("herman", MARK, "@herman");
+    expect(both.cls).toEqual(alone.cls);
+    expect(both.inner.startsWith(alone.inner)).toBe(true);
+    expect(alone.inner).toMatch(/^<span dir="ltr"[^>]*>@herman<\/span>$/);
+    const css = readFileSync(join(process.cwd(), "components/community/profile/profile.css"), "utf8");
+    expect(/\.pf-words \{([^}]*)\}/.exec(css)?.[1]).toContain("text-align: start");
+    expect(/\.pf-handle \{([^}]*)\}/.exec(css)?.[1]).not.toMatch(/center|space-between/);
   });
 
-  it("keeps the @handle in the middle column and the mark beside it, on one line", () => {
-    const { cls, inner } = row("herman", MARK, "@herman");
-    expect(cls).toEqual(expect.arrayContaining(["grid", "grid-cols-[1fr_auto_1fr]", "items-center"]));
-    expect(inner).toMatch(/<span dir="ltr" class="col-start-2[^"]*">@herman<\/span>/);
-    expect(inner).toMatch(/<span class="col-start-3 justify-self-start whitespace-nowrap"><span data-mark="">Follows you<\/span><\/span>/);
-    expect(inner.indexOf("@herman")).toBeLessThan(inner.indexOf("Follows you"));
-  });
-
-  it("draws the @handle alone as before", () => {
-    const { cls, inner } = row("herman", null, "@herman");
-    expect(cls).toEqual(expect.arrayContaining(["flex", "flex-wrap", "justify-center"]));
-    expect(cls).not.toContain("grid");
-    expect(inner).toBe('<span dir="ltr">@herman</span>');
-  });
-
-  it("centres the mark alone where there is no handle (the Plus page's try window)", () => {
-    const { cls, inner } = row("", MARK, "Follows you");
-    expect(cls).toContain("justify-center");
-    expect(cls).not.toContain("grid");
-    expect(inner).toBe('<span data-mark="">Follows you</span>');
-  });
-
-  it("fades the mark in as it comes, on the profile card", () => {
+  it("the mark comes after it, whole on its line, and fades in as it comes", () => {
+    const { inner } = row("herman", MARK, "@herman");
+    expect(inner).toMatch(/<span class="pf-fade whitespace-nowrap"><span aria-hidden="true">· <\/span><span data-mark="">Follows you<\/span><\/span>$/);
     const viewer = readFileSync(join(process.cwd(), "components/community/profile/ProfileViewer.tsx"), "utf8");
-    const mark = /relation\?\.followsYou \? \(([\s\S]*?)\) : null/.exec(viewer)?.[1] ?? "";
-    expect(mark).toContain('t("profile.followsYou")');
-    expect(mark).toMatch(/className=\{cn\("[^"]*", ARRIVE\)\}/);
+    expect(viewer).toContain('afterHandle={relation?.followsYou ? t("profile.followsYou") : null}');
+  });
+
+  it("where a name is its own handle the mark's line opens from nothing, and has no dot before it", () => {
+    const { inner, html } = row("", MARK, "Follows you");
+    expect(inner).not.toContain("·");
+    expect(html).toContain("data-opening-row");
   });
 });

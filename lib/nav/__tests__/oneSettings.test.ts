@@ -258,7 +258,7 @@ describe("the account's screens on a phone", () => {
     const notifications = code(`${SIGNED}/notifications/page.tsx`);
     expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences \/>/);
     // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
-    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
+    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard whole \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);
     expect(code("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
     // Where the account is signed in: under Security, on a phone.
