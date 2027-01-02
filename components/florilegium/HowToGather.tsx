@@ -10,11 +10,14 @@ import { Book } from "@/components/ui/icons/Book";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Quill } from "@/components/ui/icons/Quill";
 
+/** A doctrine whose first part ends on the Fathers' own words, each with its Gather. The first doctrine of the path has none, and in half the studies they stand at the end of the last part alone. */
+export const FATHERS_DOOR = "/theology/holy-tradition/read";
+
 export function HowToGather() {
   const { t } = useTranslate();
   const rows = [
     { href: "/bible", Icon: Book, name: t("florNew.howBible"), line: t("florNew.howBibleLine") },
-    { href: "/theology", Icon: Quill, name: t("florNew.howFathers"), line: t("florNew.howFathersLine") },
+    { href: FATHERS_DOOR, Icon: Quill, name: t("florNew.howFathers"), line: t("florNew.howFathersLine") },
   ];
   return (
     <section aria-labelledby="florilegium-how" data-florilegium-how="">

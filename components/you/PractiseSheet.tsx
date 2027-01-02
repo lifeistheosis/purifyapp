@@ -74,10 +74,8 @@ export function PractiseSheet({
 }) {
   const { t } = useTranslate();
   const locked = usePlusFeatures() === false;
-  // "Remember the verse" is a verse's name; a quote and the reader's own words are learned by heart.
-  const title = !verse || verse.kind === "verse" ? t("remember.title") : t("you.verse.learn");
   return (
-    <Sheet open={open} onClose={onClose} title={title} titleExtra={locked ? <PlusMark /> : undefined} openFull desktop={desktop}>
+    <Sheet open={open} onClose={onClose} title={t("you.verse.learn")} titleExtra={locked ? <PlusMark /> : undefined} openFull desktop={desktop}>
       {/* Keyed by what is practised, so a new one starts with its tiles closed. */}
       {verse ? (
         <Practise key={verse.key} verse={verse} locked={locked} onClose={onClose} onChange={onChange} />

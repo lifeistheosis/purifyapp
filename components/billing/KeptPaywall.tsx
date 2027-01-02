@@ -40,6 +40,7 @@ import { offeredPlans, savingsPct, type Plan, type PlusOffers, type TrialPeriod 
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { LocaleCode } from "@/lib/i18n/locales";
+import { isNativeClient } from "@/lib/platform/native";
 import { paywallReviews } from "@/lib/premium/paywallReviews";
 import { PRO_TERMS, SOON_LABEL, type ProRow } from "@/lib/premium/plusRows";
 import { UPGRADE_CREDIT_CENTS, dollars, type LifetimeQuote } from "@/lib/premium/lifetime";
@@ -235,33 +236,48 @@ const planFrame = (on: boolean) =>
     on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "shadow-[inset_0_0_0_1px_var(--line)]",
   );
 
-/** One plan: its name, what it bills as the big number (a size less on a narrow phone, where it broke over two lines), and under it what a year comes to a month and what it saves. */
-function PlanFace({ name, price, small, save, on, alone = false }: { name: string; price: string | null; small?: string | null; save?: string | null; on: boolean; alone?: boolean }) {
+/**
+ * One plan: its name, what it bills as the big number (a size less where its card is narrow, or it broke over two lines), and
+ * what a year comes to a month and what it saves. `third`: one of three, where only the chosen one carries its mark, since a
+ * third of a phone has no room for the name and an empty ring.
+ */
+function PlanFace({ name, price, small, save, on, alone = false, third = false }: { name: string; price: string | null; small?: string | null; save?: string | null; on: boolean; alone?: boolean; third?: boolean }) {
   return (
     <>
-      <span className="flex items-center justify-between gap-2">
+      <span className="flex min-h-[22px] items-center justify-between gap-2">
         <span className="min-w-0 font-sans text-[15px] font-semibold leading-[1.3] text-ink">{name}</span>
-        {alone ? null : (
+        {alone || (third && !on) ? null : (
           <span aria-hidden className="ui-check size-[22px] shrink-0" data-on={on ? "" : undefined}>
             <Check size={14} strokeWidth={2.8} />
           </span>
         )}
       </span>
-      {price ? <span className="mt-1 block text-balance font-sans text-[17px] font-bold leading-[1.2] tracking-[-0.01em] text-ink tabular-nums min-[390px]:text-[20px] min-[390px]:leading-[1.15]">{price}</span> : null}
-      {small || save ? (
-        <span className="ui-caption mt-1 flex flex-wrap gap-x-2 tabular-nums">
-          {small ? <span>{small}</span> : null}
-          {save ? <span className="font-semibold text-ink">{save}</span> : null}
-        </span>
-      ) : null}
+      <span className={cn("mt-1 block", third && "lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3")}>
+        {price ? (
+          <span
+            className={cn(
+              "block text-balance font-sans text-[17px] font-bold leading-[1.2] tracking-[-0.01em] text-ink tabular-nums lg:text-[18px]",
+              !third && "min-[390px]:text-[20px] min-[390px]:leading-[1.15]",
+            )}
+          >
+            {price}
+          </span>
+        ) : null}
+        {small || save ? (
+          <span className={cn("ui-caption mt-1 flex flex-wrap gap-x-2 tabular-nums", third && "lg:mt-0")}>
+            {small ? <span>{small}</span> : null}
+            {save ? <span className="font-semibold text-ink">{save}</span> : null}
+          </span>
+        ) : null}
+      </span>
     </>
   );
 }
 
 /**
  * The plans side by side, each with its own price in sight (Plus for life a third on the website). Until the update notes'
- * N72 the two names stood in a switch and only the chosen one's price was shown, so a reader had to tap to compare. Where a
- * phone's letters are a quarter larger or more, one under another.
+ * N72 the two names stood in a switch and only the chosen one's price was shown, so a reader had to tap to compare. One under
+ * another where a phone's letters are a quarter larger or more, and where the three stand in a computer's card.
  */
 function PlanChoice({
   offers,
@@ -299,7 +315,7 @@ function PlanChoice({
     );
   }
   return (
-    <div data-plan-choice="" className={cn("grid gap-2.5", large ? "grid-cols-1" : life ? "grid-cols-3 gap-2" : "grid-cols-2")}>
+    <div data-plan-choice="" className={cn("grid gap-2.5", large ? "grid-cols-1" : life ? "grid-cols-3 gap-2 lg:grid-cols-1" : "grid-cols-2")}>
       {faces.map(({ p, ...face }) => {
         const on = p === plan && !life?.on;
         return (
@@ -314,7 +330,7 @@ function PlanChoice({
             data-plan={p}
             className={cn(planFrame(on), life && "px-3")}
           >
-            <PlanFace {...face} on={on} />
+            <PlanFace {...face} on={on} third={!!life} />
           </button>
         );
       })}
@@ -325,6 +341,7 @@ function PlanChoice({
             price={t("plus.life.once", { price: dollars(life.quote.youPay) })}
             small={life.quote.foundingLeft > 0 ? t("plus.life.left", { left: life.quote.foundingLeft, places: life.quote.foundingPlaces }) : null}
             on={life.on}
+            third
           />
         </button>
       ) : null}
@@ -373,15 +390,15 @@ export const KEEP_IN_LIST = "hidden max-lg:[@media(max-height:820px)]:block";
  * The dock's frame, in two parts on one ground, flat, with a fine line along its top and nothing seen through it: the plans
  * (`plans`) over the button, its small print and its links (`pay`). On a phone the plans step back behind the button while
  * the reader goes down through the parts, and while one is being tried, so what a reader gets has the screen; they are back
- * at the first scroll up, at the end and at the top. On a page they go with the tab bar, under the same finger
- * (app/globals.css, [data-dock-plans]); in a sheet, whose scroll moves no bar, by the same rule (useSheetAway). What the
- * stores ask to see is in `pay` and never leaves: the price with its period, that it renews, Restore, the terms and the
- * privacy page. `said` is a word the reader has to see over the button: then the plans stay. From lg up the frame is the
+ * at the first scroll up, at the end and at the top. On a page of the apps they go with the tab bar, under the same finger
+ * (app/globals.css, [data-dock-plans]); in a sheet and on the website, where no bar moves, by the same rule (useDockAway).
+ * What the stores ask to see is in `pay` and never leaves: the price with its period, that it renews, Restore, the terms and
+ * the privacy page. `said` is a word the reader has to see over the button: then the plans stay. From lg up the frame is the
  * caller's own card and the two parts have no ground of theirs.
  */
 function DockFrame({ plans, pay, said = false, waiting = false, className, style }: { plans: ReactNode; pay: ReactNode; said?: boolean; waiting?: boolean; className?: string; style?: CSSProperties }) {
   const large = useLargeLetters();
-  const frame = useSheetAway();
+  const frame = useDockAway();
   return (
     <div ref={frame} className={className} style={style} data-plans-dock="" data-dock-held={large ? undefined : ""} data-plans-waiting={waiting ? "" : undefined} aria-busy={waiting || undefined}>
       <div data-dock-plans="" data-said={said ? "" : undefined} className="rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0">
@@ -395,23 +412,37 @@ function DockFrame({ plans, pay, said = false, waiting = false, className, style
   );
 }
 
-/** In a sheet: whether the plans have stepped back, from the sheet's own scroll and the app's one rule of it (lib/ui/scrollAway.ts, stepAway). Nothing is drawn again: the answer is an attribute, written as it changes. */
-function useSheetAway(): RefObject<HTMLDivElement | null> {
+/**
+ * Whether the plans have stepped back where no tab bar leads them: in a sheet from the sheet's own scroll, and on the website
+ * from the page's. The rule is the app's one (lib/ui/scrollAway.ts, stepAway). Nothing is drawn again: the answer is an
+ * attribute, written as it changes.
+ */
+function useDockAway(): RefObject<HTMLDivElement | null> {
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const dock = frame.current;
-    let room = dock?.closest(".ui-sheet") ? (dock.parentElement ?? null) : null;
-    while (room && !/auto|scroll/.test(getComputedStyle(room).overflowY)) room = room.parentElement;
-    if (!dock || !room) return;
-    const scroller = room;
-    let at: Away = { away: false, run: 0, y: scroller.scrollTop };
+    if (!dock) return;
+    let room: HTMLElement | null = null;
+    if (dock.closest(".ui-sheet")) {
+      room = dock.parentElement;
+      while (room && !/auto|scroll/.test(getComputedStyle(room).overflowY)) room = room.parentElement;
+      if (!room) return;
+    } else if (isNativeClient()) {
+      return; // The page in the apps: with the tab bar, under the finger (app/globals.css).
+    }
+    const page = room ?? document.scrollingElement ?? document.documentElement;
+    const moved: HTMLElement | Window = room ?? window;
+    const held = Number.parseFloat(getComputedStyle(dock).bottom) || 0;
+    let at: Away = { away: false, run: 0, y: page.scrollTop };
     const onScroll = () => {
-      at = stepAway(at, scroller.scrollTop, true);
-      const atEnd = scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - END_PX;
+      at = stepAway(at, page.scrollTop, true);
+      // At the end of what scrolls, or once the dock has come to its own place above the website's foot, the plans stand there.
+      const foot = (room ? room.getBoundingClientRect().bottom : window.innerHeight) - held;
+      const atEnd = page.scrollTop >= page.scrollHeight - page.clientHeight - END_PX || dock.getBoundingClientRect().bottom < foot - 2;
       dock.toggleAttribute("data-dock-away", at.away && !atEnd);
     };
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    return () => scroller.removeEventListener("scroll", onScroll);
+    moved.addEventListener("scroll", onScroll, { passive: true });
+    return () => moved.removeEventListener("scroll", onScroll);
   }, []);
   return frame;
 }
@@ -542,7 +573,7 @@ export function PlansDock({
             <p className="ui-caption mt-2.5 text-balance text-center">{[terms, renews, cancel].filter(Boolean).join(" ")}</p>
           ) : null}
 
-          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-3 font-semibold min-[390px]:gap-x-4">
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-2 font-semibold min-[390px]:gap-x-4">
             {onRestore ? (
               <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
                 {busy === "restore" ? t("plus.restoring") : t("plus.restore")}
@@ -590,7 +621,7 @@ export function PlansWaiting({ place, className, style, keepClassName }: { place
         <>
           <div aria-hidden className={cn(quiet, "h-[52px]")} />
           <p className="ui-caption mt-2.5 text-balance text-center">{`${t("plus.fine.renews")} ${t(place === "store" ? "plus.billedThroughStore" : "plus.billedOnWeb")}`}</p>
-          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-3 font-semibold min-[390px]:gap-x-4">
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-2 font-semibold min-[390px]:gap-x-4">
             <LegalLink doc="terms" className={links}>
               {t("shop.terms")}
             </LegalLink>

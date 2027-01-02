@@ -180,7 +180,7 @@ export function PlanView({ plan, tier: lastKnown = "plus" }: { plan: ClientPlan 
   if (tryer.row) {
     return (
       <PaywallScreen>
-        <div className={cn(COLUMN, "pb-8 pt-2")} data-plan-preview={tryer.row.id}>
+        <div className={cn(COLUMN, "pb-8 pt-5")} data-plan-preview={tryer.row.id}>
           <PlusTryPage
             owned
             row={tryer.row}

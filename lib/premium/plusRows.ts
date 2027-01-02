@@ -82,7 +82,8 @@ export const PLUS_ROWS: readonly PlusRow[] = [
   // Compare (1.9, rec 85): a verse in the Greek and each Bible a reader can download, at the place each numbers it.
   { feature: "compare", id: "compare", title: "plus.compare.title", name: "bible.compare", body: "plus.compare.body", keep: "plus.compare.keep" },
   { feature: "plans", id: "plans", title: "plus.plans.title", name: "plus.active.plans", body: "plus.plans.body", keep: "plus.plans.keep" },
-  { feature: "remember", id: "remember", title: "plus.remember.title", name: "remember.title", body: "plus.remember.body", keep: "plus.remember.keep" },
+  // "Learn by heart", as Today and You call it. "Remember the verse" stays the widget's own name.
+  { feature: "remember", id: "remember", title: "plus.remember.title", name: "you.verse.learn", body: "plus.remember.body", keep: "plus.remember.keep" },
   { feature: "florilegium", id: "florilegium", title: "plus.florilegium.title", name: "plus.active.florilegium", body: "plus.florilegium.body", keep: "plus.florilegium.keep" },
   { feature: "sync", id: "sync", title: "plus.sync.title", name: "ui.yourReadingOnEveryDevice", body: "plus.sync.body", keep: "plus.sync.keep" },
   { feature: "history", id: "immersive-history", title: "plus.history.title", name: "plus.history.title", body: "plus.history.body", keep: "plus.history.keep" },

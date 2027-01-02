@@ -28,6 +28,7 @@ vi.mock("@/components/ui/Sheet", () => ({
 import { FlorilegiaHub } from "@/components/florilegium/FlorilegiaHub";
 import { FlorilegiumDetail } from "@/components/florilegium/FlorilegiumDetail";
 import { FlorilegiumPickerSheet } from "@/components/florilegium/FlorilegiumPickerSheet";
+import { FATHERS_DOOR } from "@/components/florilegium/HowToGather";
 import { PlusGate } from "@/components/florilegium/PlusGate";
 import { StarterPage } from "@/components/florilegium/StarterPage";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
@@ -38,6 +39,8 @@ import { starterHref } from "@/lib/florilegium/href";
 import { keptStarter, STARTERS, starterById } from "@/lib/florilegium/starters";
 import { getMessages } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
+import { loadTopicBody } from "@/lib/theology/load";
+import { studyPassages } from "@/lib/theology/passages";
 
 import { father, gathering, keptPassage, verse } from "./made-up";
 
@@ -412,10 +415,27 @@ describe("the sheet that gathers a line", () => {
   });
 });
 
+describe("where a line is gathered from", () => {
+  it("leads to a doctrine that has Gather: its first part ends on the Fathers' own words", async () => {
+    // It led to the list of doctrines, and told the reader to gather under a passage: the first of them has no such button,
+    // and in half the studies it stands at the end of the last part alone (the builds' checker on Android 127).
+    const slug = FATHERS_DOOR.match(/^\/theology\/([a-z-]+)\/read$/)?.[1] ?? "";
+    const body = await loadTopicBody(slug);
+    expect(body, slug).not.toBeNull();
+    expect(studyPassages(body!).placed.parts[0].passages.length).toBeGreaterThan(0);
+    // One name for the reader's own: the page, the lock and the card that says it.
+    expect(EN["study.florilegium.yours"]).toBe("Your gatherings");
+    for (const key of ["plus.florilegium.title", "plus.florilegium.body"]) {
+      expect(EN[key], key).toMatch(/gatherings/);
+      expect(EN[key], key).not.toMatch(/collection/);
+    }
+  });
+});
+
 describe("what a reader without Plus meets", () => {
   it("is a line as it would stand here, what the page is, one button, and that what is theirs stays theirs", () => {
     const out = render(createElement(PlusGate, { titleKey: "plus.florilegium.title", blurbKey: "plus.florilegium.body", modalFeature: "florilegium" }));
-    inOrder(out, ["data-florilegium-first", ">Your collections are part of Purify Plus</h2>", "<button", html(EN["study.everythingYouHaveAlreadyGathered"])]);
+    inOrder(out, ["data-florilegium-first", `>${html(EN["plus.florilegium.title"])}</h2>`, "<button", html(EN["study.everythingYouHaveAlreadyGathered"])]);
     expect(out.match(/<button/g)).toHaveLength(1);
     expect(words(out)).not.toMatch(/[$€£]|\bmonth|\byear/);
   });

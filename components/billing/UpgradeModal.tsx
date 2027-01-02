@@ -31,7 +31,7 @@ import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
-import { useIsNative } from "@/lib/platform/native";
+import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { HOLD_MS } from "@/lib/ui/inPageMove";
 import { useLargeLetters } from "@/lib/ui/largeLetters";
 import { firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
@@ -510,6 +510,8 @@ function UpgradeSheet({
         // What is held at the sheet's foot stands on the same ground down to the glass, under the home bar too.
         !large &&
           "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-[env(safe-area-inset-bottom,0px)] before:bg-card [--sheet-ground:var(--card)] [@media(max-height:600px)]:before:hidden",
+        // On the website's tablet width it is a card with round corners, and what is held at its foot keeps inside them.
+        !isNativeClient() && "md:overflow-hidden",
         !done && "lg:max-w-[1000px] lg:h-[min(700px,calc(100%-3rem))] lg:max-h-none lg:bottom-[max(1.5rem,calc(50%-350px))]",
         tryer.row && "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)]",
       )}

@@ -337,7 +337,7 @@ function RefsPicture({ wide }: { wide: boolean }) {
   const places = refs?.[PART_REFS.verse]?.slice(0, PART_REFS.most) ?? [];
   const reference = `${t(`bible.books.${PART_REFS.book}`)} ${PART_REFS.chapter}:${PART_REFS.verse}`;
   return (
-    <span className={cn("flex flex-1 flex-col justify-center py-4", wide ? "px-5" : "px-4")}>
+    <span className={cn("flex flex-1 flex-col justify-center py-4", wide ? "px-5" : "px-3.5 min-[390px]:px-4")}>
       <span className="ui-caption block">{reference}</span>
       {wide || (refs !== undefined && places.length === 0) ? (
         <span lang="en" dir="ltr" className={cn("mt-1 block text-[17px] leading-[1.45] text-ink", FONT_CLASSES[font])}>
@@ -345,9 +345,11 @@ function RefsPicture({ wide }: { wide: boolean }) {
         </span>
       ) : null}
       {/* The lines' room while the file comes. */}
-      <span className={cn("mt-2 flex font-sans text-[15px] font-semibold leading-[1.35] text-ink", wide ? "min-h-[21px] flex-wrap gap-x-5 gap-y-1" : "min-h-[69px] flex-col gap-1 empty:hidden")}>
+      <span className={cn("mt-2 flex font-sans font-semibold leading-[1.35] text-ink", wide ? "min-h-[21px] flex-wrap gap-x-5 gap-y-1 text-[15px]" : "min-h-[69px] flex-col gap-1 text-[14px] empty:hidden min-[390px]:text-[15px]")}>
         {places.map((place, i) => (
-          <span key={i} className="underline decoration-quiet decoration-1 underline-offset-4">{`${t(`bible.books.${place.book}`)} ${crossRefNumbers(place)}`}</span>
+          <span key={i} className="underline decoration-quiet decoration-1 underline-offset-4">
+            {t(`bible.books.${place.book}`)} <span className="whitespace-nowrap">{crossRefNumbers(place)}</span>
+          </span>
         ))}
       </span>
     </span>

@@ -6789,38 +6789,44 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
 }
 
-/* The plans step back behind their button while the reader goes down through the parts of Plus, and while one is being tried:
-   on a page with the tab bar and under the same finger (lib/ui/followFinger.ts holds every movement this turn starts), in a
-   sheet by the same rule from the sheet's own scroll. The button, the price it commits to, that it renews, Restore, the terms
-   and the privacy page stay. Only `translate` and `opacity` move, and the page under it is not laid out again: the room they
-   leave is the page's, to see and to touch. Not where the dock stands at the page's end (large letters, a phone on its side),
-   nor from a computer's width, where it is a card beside the parts. components/billing/KeptPaywall.tsx, DockFrame. */
-@media (max-width: 1023.98px) and (min-height: 600.02px) {
- [data-dock-held] [data-dock-plans] {
-  transition: translate var(--reader-back-duration) var(--ease-house);
+/* The plans step back behind their button while the reader goes down through the parts of Plus, and on a phone while one is
+   being tried: on a page of the apps with the tab bar and under the same finger (lib/ui/followFinger.ts holds every movement
+   this turn starts), in a sheet and on the website by the same rule from their own scroll (`data-dock-away`). The button, the
+   price it commits to, that it renews, Restore, the terms and the privacy page stay. Only `translate` and `opacity` move, and
+   the page under it is not laid out again: the room they leave is the page's, to see and to touch. Not where the dock stands
+   at the page's end (large letters, a phone on its side), nor from a computer's width, where it is a card beside the parts.
+   A browser without :has() would keep the plans in sight and let no tap reach them, so there nothing steps back at all
+   (an iPhone before iOS 15.4). components/billing/KeptPaywall.tsx, DockFrame. */
+@supports selector(:has(*)) {
+ @media (max-width: 1023.98px) and (min-height: 600.02px) {
+  [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) {
+   translate: 0 calc(var(--plans-back, 0) * (100% - 1.375rem));
+   transition: translate var(--plans-turn, var(--reader-back-duration) var(--ease-house));
+  }
+  [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
+   opacity: calc(1 - var(--plans-back, 0));
+   transition: opacity var(--plans-turn, var(--reader-back-duration) var(--ease-house));
+  }
+  body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-held],
+  [data-dock-held][data-dock-away] {
+   --plans-back: 1;
+   --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+   pointer-events: none;
+  }
+  [data-dock-held] :is([data-dock-pay], [data-dock-plans][data-said]) {
+   pointer-events: auto;
+  }
+  :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)),
+  :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
+   transition: none;
+  }
  }
- [data-dock-held] [data-dock-plans] > * {
-  transition: opacity var(--reader-back-duration) var(--ease-house);
- }
- :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) {
-  translate: 0 calc(100% - 1.375rem);
-  transition: translate var(--reader-away-duration) var(--reader-away-ease);
- }
- :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
-  opacity: 0;
-  transition: opacity var(--reader-away-duration) var(--reader-away-ease);
- }
- :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] {
-  pointer-events: none;
- }
- :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] :is([data-dock-pay], [data-dock-plans][data-said]) {
-  pointer-events: auto;
- }
- :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans],
- :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans] > *,
- :where([data-motion="reduce"]) :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)),
- :where([data-motion="reduce"]) :is(body[data-bars-screen][data-bars-away] .on-tab-bar, [data-plus-trying] [data-plans-dock], [data-dock-away])[data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
-  transition: none;
+ @media (max-width: 767.98px) and (min-height: 600.02px) {
+  [data-plus-trying] [data-dock-held] {
+   --plans-back: 1;
+   --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+   pointer-events: none;
+  }
  }
 }
 
