@@ -21,7 +21,7 @@ import { findFeasts } from "@/lib/saints/feastSearch";
 import { formsFor } from "@/lib/saints/nameForms";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 import { hitParts, prepare, rank, type SearchRow } from "@/lib/search/engine";
-import { matches, normalize } from "@/lib/search/match";
+import { matches, normalize, wordsOn } from "@/lib/search/match";
 import { everyWord, nameTyped, pastHonours, pastTitle, plain, wordsOf } from "@/lib/search/words";
 import { findSaints, saintByName } from "@/lib/shop/requestSaint";
 
@@ -74,31 +74,18 @@ describe("the one search", () => {
     expect(saints("St James").slice(0, 3).every((n) => n.startsWith("Holy Apostle James"))).toBe(true);
   });
 
-  it("keeps what the letters alone found first, and every row but a saint in its order", () => {
-    // The rule as it stood before: the letters, and nothing else.
-    const before = (q: string): SearchRow[] => {
-      const n = normalize(q.trim());
-      const start = new RegExp(`(?:^|[^\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u");
-      const score = (r: SearchRow) => {
-        const name = normalize(r.label);
-        if (name.startsWith(n)) return 0;
-        if (start.test(name)) return 1;
-        if (name.includes(n)) return 2;
-        return normalize(`${r.label} ${r.sublabel ?? ""} ${r.keywords ?? ""} ${r.line ?? ""}`).includes(n) ? 3 : -1;
-      };
-      return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s >= 0).sort((a, b) => a.s - b.s || a.r.label.localeCompare(b.r.label)).map((x) => x.r);
-    };
+  it("loses no row with a word that begins as typed, and puts one named so before one that only mentions it", () => {
+    const begins = (q: string, text: string) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${normalize(q.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(normalize(text));
     const prepared = prepare(rows);
     const ids = (list: readonly SearchRow[]) => list.map((r) => r.id);
-    const others = (list: readonly SearchRow[]) => ids(list).filter((id) => !id.startsWith("saint-"));
-    for (const q of ["nicholas", "john", "morning", "psalm", "the creed", "theotokos", "st", "saint", "god", "matthew", "chrysostom", "lent"]) {
-      const was = before(q);
-      const now = rank(prepared, q).slice(0, was.length);
-      expect(ids(now).sort(), q).toEqual(ids(was).sort());
-      expect(others(now), q).toEqual(others(was));
+    for (const q of ["nicholas", "john", "morning", "psalm", "the creed", "theotokos", "st", "saint", "god", "matthew", "chrysostom", "lent", "St. Nicholas", "St. John", "St. Mary", "St. Gregory the Theologian"]) {
+      const now = rank(prepared, q);
+      expect(ids(now), q).toEqual(expect.arrayContaining(ids(rows.filter((r) => begins(q, wordsOn(r))))));
+      if (/^st/i.test(q) || q === "saint") continue;
+      const named = now.map((r) => begins(q, `${r.label} ${(r.names ?? []).join(" ")}`));
+      const mentioned = now.findIndex((r, i) => !named[i] && begins(q, wordsOn(r)));
+      if (mentioned >= 0) expect(now.slice(mentioned).filter((r) => begins(q, r.label)).map((r) => r.label), q).toEqual([]);
     }
-    // With a title typed, nothing it found is lost.
-    for (const q of ["St. Nicholas", "St. John", "St. Mary", "St. Gregory the Theologian"]) expect(ids(rank(prepared, q)), q).toEqual(expect.arrayContaining(ids(before(q))));
   });
 
   it("reads Ss. as a title too, and a title typed alone finds titles, never words that begin with st", () => {
@@ -110,7 +97,7 @@ describe("the one search", () => {
     for (const q of ["saint", "saints", "sts", "ss"]) {
       const n = normalize(q);
       const odd = rank(prepared, q).filter((r) => {
-        const all = `${r.label} ${r.sublabel ?? ""} ${r.keywords ?? ""} ${r.line ?? ""}`;
+        const all = wordsOn(r);
         return !normalize(all).includes(n) && !/\b(?:sts?|ss|saints?)\b/i.test(all);
       });
       expect(odd.map((r) => r.label), q).toEqual([]);

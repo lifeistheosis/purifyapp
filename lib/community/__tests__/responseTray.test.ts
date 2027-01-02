@@ -38,8 +38,9 @@ describe("the row's mark", () => {
   });
 
   it("leaves the praying figure where it is used elsewhere", () => {
-    // The prayer wall wore it too, until the wall went in 1.9; the computer's Prayers too, until it drew the phone's parts in 2.0.
-    for (const file of ["components/search/SearchRows.tsx", "components/prayers/mine/RememberedIn.tsx"]) {
+    // The prayer wall wore it too, until the wall went in 1.9; the computer's Prayers, until it drew the phone's parts in 2.0;
+    // and the search's doors, until each wore its own picture (N18).
+    for (const file of ["components/prayers/mine/RememberedIn.tsx", "components/prayers/mine/ReorderList.tsx"]) {
       expect(read(file), file).toContain('import { Orans } from "@/components/ui/icons/Orans";');
     }
   });

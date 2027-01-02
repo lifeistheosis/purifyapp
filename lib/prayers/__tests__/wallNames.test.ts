@@ -152,7 +152,7 @@ describe("which prayers a name waits in", () => {
   });
 });
 
-describe("on the page of Your rule (the owner's note 73)", () => {
+describe("on the page of Those you pray for (the owner's note 73)", () => {
   // Read in Those I pray for for a week, and never shown where the names are kept.
   const list = addWallName(addWallName([], IOANN, ["morning"], T0), MARIA, ["evening", "mine"], at(2));
 
@@ -183,11 +183,11 @@ describe("on the page of Your rule (the owner's note 73)", () => {
 
   it("are drawn on the page, with the day each leaves, and taken out with an Undo", () => {
     const src = read("components", "prayers", "Diptychs.tsx");
-    // A row of medallions after the reader's own two lists (r3-27 A), each opening the name.
+    // A group of rows after the reader's own two lists, each opening the name.
     expect(src).toContain("<WallList onOpen=");
     expect(src).toContain("waitingWallNames(useWallNames())");
     expect(src).toContain('t("prayers.diptychs.wallUntil", { date: wallLeavesText(name.until, locale) })');
-    expect(src).toContain("updateWallNames((list) => markWallPrayed(list, [entry.id]))");
+    expect(src).toContain("updateWallNames((list) => markWallPrayed(list, [id]))");
     expect(src).toContain("updateWallNames((list) => unmarkWallPrayed(list, [id]))");
   });
 

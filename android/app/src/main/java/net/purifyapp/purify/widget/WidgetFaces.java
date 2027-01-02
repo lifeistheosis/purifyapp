@@ -32,6 +32,11 @@ final class WidgetFaces {
         return pen.w >= 240f && pen.w > pen.h * 1.25f;
     }
 
+    /** Whether a face is a column, far taller than it is wide: an icon then takes the column's width, over the words. */
+    static boolean slim(WidgetPen pen) {
+        return pen.h > pen.w * 1.6f;
+    }
+
     /** Whether a face is as tall as it is wide, and large: four cells by four. */
     static boolean large(WidgetPen pen) {
         return pen.h >= 250f && pen.w >= 240f;
@@ -120,6 +125,32 @@ final class WidgetFaces {
         pen.block(pen.box(start, top + (line - mark) / 2, mark, mark), mark / 2, fastColor(pen.look, day));
         pen.put(words, start + mark + 7, top);
         return words.height();
+    }
+
+    // ── Rows ────────────────────────────────────────────────────────────
+
+    static float sum(float[] of) {
+        float all = 0;
+        for (float one : of) all += one;
+        return all;
+    }
+
+    /** Rows of even height that fill `all` together; one that needs more than its share keeps what it needs. */
+    static void share(float[] rows, float all) {
+        float even = all / rows.length;
+        for (int turn = 0; turn < rows.length; turn++) {
+            float taken = 0;
+            int free = 0;
+            for (float row : rows) {
+                if (row > even) taken += row;
+                else free++;
+            }
+            if (free == 0) break;
+            float next = (all - taken) / free;
+            if (next >= even - 0.01f) break;
+            even = next;
+        }
+        for (int i = 0; i < rows.length; i++) rows[i] = Math.max(rows[i], even);
     }
 
     // ── Marks ───────────────────────────────────────────────────────────

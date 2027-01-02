@@ -1,40 +1,25 @@
-// What the one search finds, and how it is laid out (1.8, the owner's pick of
-// r3-12: "C, with the mix of B"). Pure, and apart from the screen
-// (components/search/CommandPalette.tsx), so every rule here is tested
-// against the real lists in lib/search/__tests__/engine.test.ts.
+// What the one search finds. Pure, and apart from the screen, so every rule
+// here is tested against the real lists in
+// lib/search/__tests__/engine.test.ts. What the screen makes of it for the
+// place it is turned to is ./answer.ts.
 //
-// ONE INDEX. The app had two lists: search-corpus.json, everything in the
+// ONE INDEX. The app has two lists: search-corpus.json, everything in the
 // library by name, and theology-search.json, the theology library with a
-// line under each study. The pill on Theology read one and the bar's
-// magnifier the other, so the same word gave two answers on one screen.
-// mergeIndex lays the second over the first by address: a study the corpus
-// already lists gains its line and its kind in the theology library; one it
-// does not (the apologetics) is added. Both files ship in the apps' export,
-// so the search answers with no signal at all.
+// line under each study. mergeIndex lays the second over the first by
+// address: a study the corpus already lists gains its line and its kind in
+// the theology library; one it does not (the apologetics) is added. Both
+// files ship in the apps' export, so the search answers with no signal at
+// all.
 //
 // DOORS AND KINDS (./places.ts). A door is a part of the library; a row can
 // stand behind two (a heresy is in Theology and in the Councils). A kind is
-// the row's place on its door's strip, and the same row can be a different
-// kind behind different doors (St Athanasius is one of the Saints, and one of
-// the Fathers in Theology).
-//
-// WHAT IS SHOWN. Before anything is typed, the doors and the reader's recent
-// words. While typing, the doors count what each holds for the words, the
-// top result is drawn as a band with its picture, and the words that finish
-// the last one typed sit over the field. After the Search key, the results:
-// in Everything grouped by the list's own groups, three of each; behind a
-// door grouped by its kinds. When nothing answers, a near spelling.
+// what a row is behind its door, and the same row can be a different kind
+// behind different doors (St Athanasius is one of the Saints, and one of the
+// Fathers in Theology).
 
 import { findable, normalize, ranked, type Findable } from "./match";
-import {
-  DOOR_KINDS,
-  DOORS,
-  GROUP_DOOR,
-  doorOf,
-  type DoorId,
-  type KindId,
-} from "./places";
-import { GROUP_ORDER, type SearchGroup, type SearchItem } from "./types";
+import { DOOR_KINDS, GROUP_DOOR, doorOf, type DoorId, type KindId } from "./places";
+import type { SearchItem } from "./types";
 import { pastTitle, wordsOf } from "./words";
 
 /** The theology library's own kinds, as app/theology-search.json writes them. */
@@ -67,7 +52,12 @@ const SECTION_KIND: Readonly<Record<TheologySectionName, KindId>> = {
  * list is added under Topics, where the corpus files the theology library.
  */
 export function mergeIndex(corpus: readonly SearchItem[], theology: readonly TheologyEntry[]): SearchRow[] {
-  const rows: SearchRow[] = corpus.map((item) => ({ ...item }));
+  // What a saint wrote wears his face, as a book its author's: said here, and not on each of its rows in the list.
+  const faces = new Map(corpus.filter((item) => item.picture && item.id.startsWith("saint-")).map((item) => [item.href, item.picture]));
+  const rows: SearchRow[] = corpus.map((item) => {
+    const face = item.id.startsWith("work-") ? faces.get(item.href.slice(0, item.href.lastIndexOf("/"))) : undefined;
+    return face ? { ...item, picture: face } : { ...item };
+  });
   const at = new Map<string, number>();
   rows.forEach((row, i) => {
     if (!at.has(row.href)) at.set(row.href, i);
@@ -155,7 +145,7 @@ const PREFIX_KIND: readonly [string, KindId][] = [
   ["dictionary-", "dictionary"],
 ];
 
-/** A row's kind on a door's strip, or null where the door has no strip or the row no kind on it. */
+/** What a row is behind a door, or null where the door has no kinds or the row is none of them. */
 export function kindIn(row: SearchRow, door: DoorId): KindId | null {
   const kinds = DOOR_KINDS[door];
   if (!kinds) return null;
@@ -165,7 +155,7 @@ export function kindIn(row: SearchRow, door: DoorId): KindId | null {
   return kind && kinds.includes(kind) ? kind : null;
 }
 
-/** The rows behind a door, narrowed to a kind on its strip when one is chosen. */
+/** The rows behind a door, narrowed to one of its kinds when one is chosen. */
 export function behind(rows: readonly SearchRow[], door: DoorId, kind: KindId | null = null): SearchRow[] {
   return rows.filter((r) => inDoor(r, door) && (!kind || kindIn(r, door) === kind));
 }
@@ -177,7 +167,7 @@ export function prepare(rows: readonly SearchRow[]): Prepared[] {
   return rows.map((row) => ({ row, ...findable(row) }));
 }
 
-/** Every row the words find, best first, then by name (./match.ts, ranked), with no limit: the doors count them all. */
+/** Every row the words find, best first, then by name (./match.ts, ranked), with no limit: each door is asked of them all. */
 export function rank(prepared: readonly Prepared[], query: string): SearchRow[] {
   return ranked(prepared, query);
 }
@@ -212,95 +202,30 @@ export function results(
   return out;
 }
 
-/** How many of the found rows stand behind each door; Everything counts them all. */
-export function doorCounts(found: readonly SearchRow[]): Map<DoorId, number> {
-  const counts = new Map<DoorId, number>();
-  for (const door of DOORS) {
-    counts.set(door.id, door.id === "all" ? found.length : found.filter((r) => inDoor(r, door.id)).length);
-  }
-  return counts;
-}
-
-/** How many rows of each kind stand behind a door (its strip's counts). */
-export function kindCounts(rows: readonly SearchRow[], door: DoorId): Map<KindId, number> {
-  const counts = new Map<KindId, number>();
-  for (const kind of DOOR_KINDS[door] ?? []) counts.set(kind, 0);
-  for (const row of rows) {
-    if (!inDoor(row, door)) continue;
-    const kind = kindIn(row, door);
-    if (kind) counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  }
-  return counts;
-}
+const PREFIX_PICTURE: readonly [string, string][] = [
+  ["chant-", "/art/window/chants.v1.webp"],
+  ["walkthrough-", "/art/window/walkthroughs.v1.webp"],
+];
 
 /**
- * The doors to show once something is typed: Everything first, then each
- * door that found something, most first, and the door the search is turned
- * to even when it found nothing, so the reader sees where they are.
+ * The picture a row wears: its own (a saint's icon, a page's drawing), or a
+ * window of the drawing its part wears, so that an answer shows at a glance
+ * where it comes from. None for the app's own screens (Settings).
  */
-export function doorsFound(counts: ReadonlyMap<DoorId, number>, current: DoorId): DoorId[] {
-  const rest = DOORS.filter((d) => d.id !== "all")
-    .map((d, i) => ({ id: d.id, n: counts.get(d.id) ?? 0, i }))
-    .filter((d) => d.n > 0 || d.id === current)
-    .sort((a, b) => b.n - a.n || a.i - b.i)
-    .map((d) => d.id);
-  return ["all", ...rest];
-}
-
-export type Section = {
-  /** A group of the list (in Everything) or a kind on the door's strip. */
-  key: string;
-  group?: SearchGroup;
-  kind?: KindId;
-  rows: SearchRow[];
-};
-
-/** Everything's results, under the list's own groups, in the groups' order. */
-export function groupSections(rows: readonly SearchRow[]): Section[] {
-  const by = new Map<SearchGroup, SearchRow[]>();
-  for (const row of rows) by.set(row.group, [...(by.get(row.group) ?? []), row]);
-  return GROUP_ORDER.flatMap((group) => {
-    const list = by.get(group);
-    return list?.length ? [{ key: group, group, rows: list }] : [];
-  });
+export function pictureOf(row: SearchRow): string | null {
+  if (row.picture) return row.picture;
+  if (inDoor(row, "shop")) return doorOf("shop").picture ?? null;
+  const made = PREFIX_PICTURE.find(([prefix]) => row.id.startsWith(prefix));
+  if (made) return made[1];
+  const door = row.section ? "theology" : GROUP_DOOR[row.group];
+  return door ? (doorOf(door).picture ?? null) : null;
 }
 
 /**
- * A door's results, under its kinds in the strip's order; rows with no kind
- * on the strip (a door's own screens) close the list under Other.
- */
-export function kindSections(rows: readonly SearchRow[], door: DoorId): Section[] {
-  const kinds = DOOR_KINDS[door];
-  if (!kinds) return rows.length ? [{ key: door, rows: [...rows] }] : [];
-  const by = new Map<KindId, SearchRow[]>();
-  const other: SearchRow[] = [];
-  for (const row of rows) {
-    const kind = kindIn(row, door);
-    if (kind) by.set(kind, [...(by.get(kind) ?? []), row]);
-    else other.push(row);
-  }
-  const sections: Section[] = kinds.flatMap((kind) => {
-    const list = by.get(kind);
-    return list?.length ? [{ key: kind, kind, rows: list }] : [];
-  });
-  if (other.length) sections.push({ key: "other", group: "Other", rows: other });
-  return sections;
-}
-
-/** The picture a row is drawn over as the top result: its own, or its door's. */
-export function pictureFor(row: SearchRow): { src: string; focus?: string } | null {
-  if (row.picture) return { src: row.picture, focus: row.group === "Saints" ? "50% 18%" : undefined };
-  const door = row.href === "/shop" || row.href.startsWith("/shop/") ? "shop" : GROUP_DOOR[row.group];
-  if (!door) return null;
-  const d = doorOf(door);
-  return d.picture ? { src: d.picture, focus: d.focus } : null;
-}
-
-/**
- * A name cut where the typed words are in it, to light them: case and
- * accents aside, so "nicaea" lights "Nicaea" and "chrysostomos" lights
- * "Chrysóstomos". Every place they are found, as the old prayer search lit
- * them; the pieces join back into the name unchanged.
+ * A line cut where the typed words are in it, to set them in the ink: case
+ * and accents aside, so "nicaea" lights "Nicaea" and "chrysostomos" lights
+ * "Chrysóstomos". Every place they are found; the pieces join back into the
+ * line unchanged.
  */
 export function hitParts(text: string, query: string): { text: string; hit: boolean }[] {
   const q = normalize(query.trim());
@@ -343,7 +268,7 @@ export function hitParts(text: string, query: string): { text: string; hit: bool
   return parts.length ? parts : [{ text, hit: false }];
 }
 
-/* ── Words: what finishes the one being typed, and a near spelling ─────────── */
+/* ── A near spelling ───────────────────────────────────────────────────────── */
 
 /** Each word the rows are named and described in, folded, with the form shown and how often it occurs. */
 export type Vocabulary = Map<string, { word: string; n: number }>;
@@ -364,43 +289,6 @@ export function vocabulary(rows: readonly SearchRow[]): Vocabulary {
     }
   }
   return vocab;
-}
-
-/** The last word of what is typed, and where it begins. */
-function lastWord(query: string): { at: number; word: string } {
-  const m = /([\p{L}\p{N}'’]+)$/u.exec(query);
-  return m ? { at: m.index, word: m[1] } : { at: query.length, word: "" };
-}
-
-export type Completion = {
-  /** What the field holds once it is chosen. */
-  full: string;
-  /** The part the reader typed, drawn quiet. */
-  typed: string;
-  /** The part that finishes it, drawn bright. */
-  rest: string;
-};
-
-/**
- * The words that finish the last one typed (two letters or more), the most
- * used first, three at most. A word typed whole is not offered back, and
- * neither is a word of three letters ("the" would finish every "th").
- */
-export function completions(vocab: Vocabulary, query: string, limit = 3): Completion[] {
-  const { at, word } = lastWord(query);
-  const typed = normalize(word);
-  if (typed.length < 2) return [];
-  const found: { word: string; n: number }[] = [];
-  for (const [key, v] of vocab) {
-    if (key.length >= 4 && key.length > typed.length && key.startsWith(typed)) found.push(v);
-  }
-  found.sort((a, b) => b.n - a.n || a.word.length - b.word.length || a.word.localeCompare(b.word));
-  const head = query.slice(0, at);
-  return found.slice(0, limit).map((v) => ({
-    full: `${head}${v.word}`,
-    typed: `${head}${word}`,
-    rest: v.word.slice(word.length),
-  }));
 }
 
 /**

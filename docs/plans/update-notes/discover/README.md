@@ -18,6 +18,7 @@ Notes N26, N30, N18, N28, N29, in that order. Built straight on the branch (`../
 | A half circle over a card's own two corners | The window is ours, the corners are every card's |
 | The great picture melts into the page, and the bar lies clear over it | No box at the top. In a light look the bar is solid, as it was |
 | Only the great picture moves with the finger, slowly, and with a transform | Rows that moved with the scroll stuttered on his phone. With motion off nothing moves |
+| A name is never broken where it fits whole, in any of the 21 languages, and the red number stands beside its last word | Find 10 of `../test-builds/check-126.md`. A word wider than its window parts at its own joint, with a hyphen (`lib/discover/parted.ts`) |
 | The names alone for an Orthodox reader, a line under each for everyone else | His word of December 24. It holds from the first paint |
 
 **In the code.** `components/discover/DoorWall.tsx` and `door-wall.css` beside it, `lib/discover/doorWall.ts` (which place a door has, and where its drawing is cut). A computer keeps its grid (`DoorTiles.tsx`). `loading.tsx` holds the wall's own shape.
@@ -36,3 +37,63 @@ Notes N26, N30, N18, N28, N29, in that order. Built straight on the branch (`../
 | N26 | Four wide cards fill the screen, and what is under them needs a long scroll | Done |
 | N26 | His word of December 27: "just looks too cramped in" | Done: 13 points between the windows, 21 at the sides, and nothing else on the page |
 | N30 | Find a parish smaller than the others | Done: the smallest door, and the last |
+
+## Search (N18)
+
+![Android 123 beside the new Search](search.webp)
+
+**What it is.** The magnifier opens it in one movement: the page's ground comes over the page, and the field comes out of the magnifier that was tapped and stays at the top. Under it is the library on eight windows, the words searched lately, and the day. What is typed is answered in one list, best first, and the first answer stands larger, in an arch, and says the thing itself. Closing is the same way back. Back from an answer's page gives the answers back.
+
+### The old one, used as a thumb does, with the keys up
+
+| Fault in Android 123 | Now |
+|---|---|
+| The field stood at the foot and rode the keys: six places on the way up, and again each time it was tapped or the keys were put away. The bar in the middle of an empty screen, which he sent, is that field standing where the room for the keys was | The field is at the top, where the magnifier is, and never moves. The keys come up over the foot of the screen and nothing is laid out again |
+| While one word was typed, the first answer stood at five heights, and the windows shrank and changed their order by what was found | The first answer stands at one height. The parts keep their order, and only narrow |
+| The Search key turned the screen over: the first answer went up by 155 points and the field down by 306 | The key puts the keys away, and nothing else |
+| Typed before its lists had come, it said that nothing was found | It says nothing until it knows |
+| Back from an answer found an empty search | The answers are there as they were left |
+| A wrong first answer: "mary" did not give the Theotokos, "psalm" the Psalms, "lent" Great Lent, "gospel" the four Gospels, "peter" the Apostle | Each does (`lib/search/answer.ts`, `lib/search/standing.ts`) |
+| Whole pages were not in it: the prayer rope, prostrations, the Creed, anxiety, grief, forgiveness, the councils, the heresies, apostolic succession, the terms, Plus, deleting an account | Every page of the app is found. A test reads the app's own list of pages and names any that is missing (`lib/search/__tests__/corpus.test.ts`) |
+| In another language the small line under an answer was often English | It is the reader's language, but for a few kinds of line that are English in the lists themselves (councils, heresies, history, walkthroughs, akathists) |
+
+### Why it looks as it does
+
+| Choice | Why |
+|---|---|
+| The windows of Discover, smaller, four across in two rows | The reader knows them from Discover. They stand above the keys, whole |
+| A window turns the search to its part, and the part never opens empty | Theology opens on what Theology holds. What is not in the part is looked for around it |
+| The first answer larger, and it says the thing itself: a word's meaning, a study's own line | Often the answer is all that was wanted |
+| Each answer wears its own picture: a saint's icon, an author's face, a page's drawing. A heresy wears none. Where every row would wear the same picture, none does | A picture is there to tell one row from the next |
+| Pills only to narrow the list, in one order | His rule for pills |
+| The rest lies under the answers, always drawn | What is typed covers it, what is cleared gives it back, and neither waits |
+
+### How it moves
+
+It is laid out as the finger comes down on the magnifier, under the page and unseen, so the tap has only to show it: 260 ms in, 240 ms back into the magnifier, opacity and one transform. In the apps the screen is drawn and its lists are made ready ahead, in the app's idle moments. With motion off it is there at once and gone at once.
+
+On a phone six times slower than a desk, from the finger's lift, the middle of three:
+
+| | Android 123 | Now |
+|---|---|---|
+| The screen stands still at the most | 183 ms | 67 ms |
+| Frames lost while it comes | 10 of 55 | 3 of 28 |
+| Long work | 352 ms in two | 62 ms in one |
+| It is there after | 262 ms | 173 ms |
+
+**In the code.** `components/search/CommandPalette.tsx` (the screen, and how it opens), `SearchRest.tsx` (at rest), `SearchFound.tsx` and `SearchRows.tsx` (answered), `search.css`; `lib/search/answer.ts` (which answer is first), `library.ts` (the lists), `open.ts` (the one way in: `openSearch(place, words, from)`).
+
+**Proved.** 22 looks with pixels in three states (at rest, typed, inside Theology): no failure. Its motion frame by frame at 390 and 412 wide (`scripts/search-motion-walk.mjs`, 28 checks, and its self-test), from an answer's own page too, and with motion off. Sections 14, 27, 44, 45, 48 and 93 of the app's walk. 1,078 things looked for by their own names, each found. Arabic and the largest letters. The iPhone's engine, in Dark and in Light.
+
+**Left for later.** A verse typed whole ("john 3:16") opens at its verse, and does not yet show its words in the list: the Bible's own text is not a file of its own in the apps.
+
+### His note, line by line
+
+| Line | |
+|---|---|
+| "the universal search system is buggy and unoptimized" | Done: the faults above |
+| "it needs a clean smooth redesign" | Done |
+| The bar in the middle of the screen with a large empty space under it | Done: the field does not move |
+| Wanted: opens, closes and shows results smoothly | Done: measured on an older phone's speed too |
+| Open: which other bugs Ven sees | Not asked. Each one found is in the first table |
+| Test search on both phones before redesigning it | The Android app's own export, with a keyboard on the screen, and the iPhone's engine on a computer. No real phone has had it before the build |

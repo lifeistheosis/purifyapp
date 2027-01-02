@@ -2,6 +2,7 @@ import manifest from "@/data/library/new.json";
 import { ART, DOOR_ART, type Art } from "@/lib/art/art";
 import { HISTORY_EVENTS, type HistoryEventMeta } from "@/lib/history/events";
 import { tileCrop, type Crop } from "@/lib/prayers/iconCrops";
+import { bookPlate, bookPlates } from "@/lib/prayers/plates";
 import { serviceArt } from "@/lib/prayers/serviceArt";
 import { SAINTS } from "@/lib/saints/saints";
 
@@ -28,9 +29,10 @@ export function rowPictures(version: string, items: readonly NoteItem[]): Record
       const icon = manifest.sections.saints.map((h) => icons.get(h)).find(Boolean);
       if (icon) out[href] = { icon };
     } else if (section === "prayers" && slug) {
-      // A prayer wears the icon that stands at its head, cut as the Prayers tab cuts it.
-      const icon = serviceArt(href.replace(/^\/prayers\/(?:hours\/)?/, "").replace(/^akathists\//, "akathist-"));
-      out[href] = { icon: icon.src, crop: tileCrop(icon.slug) };
+      // A prayer of the prayer book wears its row's icon there; an Hour, a prayer of the day or an akathist the one at its head.
+      const id = href.replace(/^\/prayers\/(?:hours\/)?/, "").replace(/^akathists\//, "akathist-");
+      const icon = serviceArt(id);
+      out[href] = bookPlates().some(([row]) => row === id) ? { icon: bookPlate(id) } : { icon: icon.src, crop: tileCrop(icon.slug) };
     }
     if (!out[href] && door) out[href] = { art: ART[door] };
   }

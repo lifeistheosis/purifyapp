@@ -7,8 +7,9 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PrayerRuleReader } from "@/components/prayers/PrayerRuleReader";
 import { WhileOpen, useOverThis } from "@/components/prayers/screen/over";
 import { RecordPrayerOpened } from "@/components/prayers/RecordPrayerOpened";
+import { StageIcon } from "@/components/prayers/StageIcon";
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { headIcon } from "@/lib/prayers/headIcon";
 import { libraryRules } from "@/lib/prayers/library";
 import { applyModern, modernFileFor } from "@/lib/prayers/modern";
 import { MY_RULE_IDS, composeRule, type MyRulePart } from "@/lib/prayers/myRule";
@@ -68,8 +69,8 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
     [part, mine, locale, overlays, living, departed, t, titleKey],
   );
 
-  // Your rule today on Prayers (components/prayers/RuleToday.tsx, 1.8) opens
-  // a part at one of its prayers, /prayers/personal/<part>#<step>. Until the
+  // An address may name one of a half's prayers, /prayers/personal/<part>#<step>
+  // (Your rule today on Prayers did, 1.8, and such links are kept). Until the
   // page has read the rule there is nothing to go to, so it goes once it has,
   // at once, as Begin goes (goToPrayer): the prayer's first line at the
   // reading place, lit there, and its name, just above, takes the focus. It
@@ -92,18 +93,19 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
   if (composed.rule.prayers.length === 0) {
     if (over) return null;
     return (
-      <div className="mx-auto flex max-w-[640px] flex-col items-center py-16 text-center">
-        <h1 id="prayer-title" className="text-title leading-[1.12] text-paper">
-          {t(titleKey)}
-        </h1>
-        <p className="mt-3 max-w-[40ch] font-sans text-detail leading-[1.6] text-paper/65">{t("prayers.mine.partEmpty")}</p>
-        <Link
-          href="/prayers/personal"
-          className="ui-full mt-6"
-        >
-          {t("prayers.mine.build")}
-          <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-        </Link>
+      <div className="prayer-head">
+        <div className="prayer-stage">
+          <StageIcon icon={headIcon(MY_RULE_IDS[part])} data-prayer-head-picture="" data-carry-into="" />
+        </div>
+        <div className="prayer-head-words">
+          <h1 id="prayer-title" className="prayer-name">
+            {t(titleKey)}
+          </h1>
+          <p className="prayer-line">{t("prayers.mine.partEmpty")}</p>
+          <Link href={`/prayers/personal#${part}`} className="ui-full tap-press prayer-begin">
+            {t("prayers.mine.build")}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -124,7 +126,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
         dayStep="yourRule"
       />
       {composed.missing > 0 && !over ? (
-        <p className="mx-auto mt-6 max-w-[640px] font-sans text-caption text-paper/50">{t("prayers.mine.missingNote")}</p>
+        <p className="ui-caption mx-auto mt-3 max-w-[640px] text-center">{t("prayers.mine.missingNote")}</p>
       ) : null}
     </>
   );

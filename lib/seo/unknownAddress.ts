@@ -32,7 +32,7 @@
  */
 
 /** The Prayers section's own pages, beside the prayers its generic reader shows (app/(app)/prayers/<folder>). */
-export const PRAYERS_OWN_PAGES = ["akathists", "bows", "evening", "hours", "learning", "morning", "personal", "prayer-rope", "today"] as const;
+export const PRAYERS_OWN_PAGES = ["akathists", "bows", "evening", "hours", "learning", "morning", "names", "personal", "prayer-rope", "today"] as const;
 export async function unknownAddress(pathname: string): Promise<boolean> {
   const parts = pathname.replace(/\/$/, "").split("/").slice(1);
   if (parts.length < 2 || parts.some((p) => !p || p.includes("."))) return false;

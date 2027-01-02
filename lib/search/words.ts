@@ -46,7 +46,7 @@ export function pastTitle(words: readonly string[]): string[] {
 
 /** The words of honour the library writes before a saint's own name (lib/profile/patrons.ts, ownName, letters by them too). */
 const HONOURS = new Set(
-  "the most holy st. apostle apostles and evangelist prophet prophetess forerunner baptist archangel blessed righteous venerable great martyr hieromartyr".split(" "),
+  "the most holy ever virgin st. apostle apostles and evangelist prophet prophetess forerunner baptist archangel blessed righteous venerable great martyr hieromartyr".split(" "),
 );
 
 /** A saint's own name, the honours before it passed over: "Holy Apostle James, Brother of the Lord" is "james brother of the lord". */

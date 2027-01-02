@@ -995,12 +995,11 @@ describe("a picture that leads to its own page", () => {
     has("components/saints/SaintHeroPicture.tsx", "data-carry-into={iconUrl}");
     // Only where the page shows the same picture. A saint's wide picture is
     // another picture, with words over it: a picture carried there covered
-    // the words until the change was over. Your rule's head was the same,
-    // until its tile wore the half the page opens on (the arbiter's call of
-    // 2026-11-11, P1): the head's picture, as the half shown, takes the tile's, by
-    // the half's own name (lib/prayers/serviceArt.ts, ruleCarry). The tile left Prayers in 2.0 (each
-    // thing once: the rule stands at the head); the head keeps its name for a picture that comes in.
-    has("components/prayers/mine/RuleHead.tsx", "data-carry-into={takes ? ruleCarry(takes) : undefined}");
+    // the words until the change was over.
+    // A prayer's head takes whatever icon led to it, whole: from the day's three, the prayer book's rows, the Hours.
+    has("components/prayers/service/ServiceHeader.tsx", 'data-prayer-head-picture="" data-carry-into=""');
+    has("components/prayers/Diptychs.tsx", 'data-carry-into=""');
+    has("components/prayers/mine/MyRuleBuilder.tsx", 'data-carry={prayerCarry("names")}');
     // A saint whose page opens on a wide picture shows his own icon in the box until that picture has come: the
     // card's icon lands on that icon (P2, the arbiter's call of 2026-11-11: "where the saint's page shows his icon
     // anywhere, the card's icon flies to it"), never on the wide picture. So two takers in the file, one a page.

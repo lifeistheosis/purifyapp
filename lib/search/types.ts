@@ -20,8 +20,10 @@ export type SearchItem = {
   sublabel?: string;
   href: string;
   group: SearchGroup;
-  /** Extra terms folded into matching (bynames, alternate names). */
+  /** Extra terms folded into matching (bynames, what a page is for). */
   keywords?: string;
+  /** Its other names, a saint's (lib/saints/nameForms.ts, askedAs) or a book's: each finds it as its own name does. */
+  names?: readonly string[];
   /**
    * The catalog key `label` was read from, where it was read from one. The
    * list is written in English for every language; with the key the palette
@@ -38,16 +40,18 @@ export type SearchItem = {
   sublabelCount?: number;
   /**
    * The row's own picture, a path under public/ the apps carry: a saint's
-   * icon, a council's. The search draws a saint by the face in it and the
-   * top result as a band over it (1.8, r3-12); a row without one borrows its
-   * door's picture (./places.ts).
+   * icon, drawn as his face, or a window of the drawing one of the app's
+   * pages wears. A row without one wears its door's (./places.ts).
    */
   picture?: string;
   /**
    * For a saint: how much the Church keeps him, so that of several with one
-   * name the one a reader means comes first (./standing.ts).
+   * name the one a reader means comes first; for any other row, how likely it
+   * is what its name means (./standing.ts).
    */
   standing?: number;
+  /** Found when it is asked for, and not listed where nothing is typed: the page that holds it is. */
+  within?: boolean;
   /**
    * A line on what the row is, longer than the sublabel: a theology study's
    * summary, a dictionary word's definition. Merged in on the device from

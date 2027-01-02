@@ -81,7 +81,7 @@ import { carriedFor } from "@/lib/campaigns/carried";
 import { useCarried } from "@/lib/campaigns/useCarried";
 import { commemorationPlacement, placeOf, withDepartedNames } from "@/lib/prayers/commemoration";
 import { PRAYER_SCREEN } from "@/lib/prayers/screen";
-import { serviceHeadArt } from "@/lib/prayers/serviceArt";
+import { headIcon } from "@/lib/prayers/headIcon";
 import { markRuleCompletedToday, readTodayDone, useIntentions, writeTodayDone, PRAYER_EVENT } from "@/lib/prayers/storage";
 import type { Prayer, Rule } from "@/lib/prayers/types";
 import { useRememberedPlaces } from "@/lib/prayers/useCommemoration";
@@ -440,9 +440,7 @@ export function PrayerRuleReader({
           <DayKeptBy done={kept} step={dayStep} href={over?.href} />
         </WhileOpen>
         {over ? null : (
-          <div data-prayer-still="" className="mx-auto w-full max-w-[640px]">
-            {head}
-          </div>
+          <div data-prayer-still="">{head}</div>
         )}
         <PrayerScreen
           ref={screen}
@@ -452,7 +450,7 @@ export function PrayerRuleReader({
           title={title}
           ready={hydrated}
           onPassed={passed}
-          icon={serviceHeadArt(artId ?? rule.id)}
+          icon={headIcon(artId ?? rule.id)}
           end={{ complete: allDone, wallLeft, sources: sources.length ? sourceRows : null }}
           // Over another page its head is not seen, and what it says of the words comes first here.
           before={
