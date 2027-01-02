@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import { SavedBookMark } from "@/components/bible/SavedBookMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { bibleCanon } from "@/lib/bible/books";
+import { booksAt } from "@/lib/bible/booksAt";
 import { scrollBehavior } from "@/lib/ui/motion";
 
 /** The room a book's group takes at the top, where its name stays (picker.css, .bp-of): two lines of it in Russian. */
@@ -33,12 +34,16 @@ export function BookList({ picked, onPick }: { picked: string; onPick: (slug: st
     if (mark.dataset.laid === undefined) {
       // As the list is first drawn: the picked book a third of the way down it, a whole book first under the group's name, and the
       // tab simply there.
-      const least = row.offsetTop - (box.clientHeight - row.offsetHeight) * 0.34;
-      const first = [...box.querySelectorAll<HTMLElement>("[data-book]")].find((b) => b.offsetTop - over(b) >= least);
-      box.scrollTop = least > 0 && first ? first.offsetTop - over(first) : 0;
+      box.scrollTop = booksAt({
+        tops: [...box.querySelectorAll<HTMLElement>("[data-book]")].map((b) => b.offsetTop - over(b)),
+        least: row.offsetTop - (box.clientHeight - row.offsetHeight) * 0.34,
+        most: box.scrollHeight - box.clientHeight,
+      });
       void mark.offsetHeight;
       mark.dataset.laid = "";
     } else {
+      // A book half under its group's name comes out from under it, and the one before it goes wholly under.
+      row.style.scrollMarginBlockStart = `${over(row)}px`;
       row.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
     }
     const wider = new ResizeObserver(lay);
