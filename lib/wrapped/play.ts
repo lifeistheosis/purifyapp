@@ -9,7 +9,7 @@ import type { Beat, Scene } from "./story";
 import { pavement } from "./stones/day";
 import { flatPainter, NO_DAWN, stonePainter, type StoneColors, type StonePainter } from "./stones/draw";
 import { eyeOf, type Stage } from "./stones/flight";
-import type { Laid } from "./stones/lay";
+import { atOnce, type Laid, type Steps } from "./stones/lay";
 import type { Rect } from "./stones/figures";
 import { laidBy, type Hand } from "./stones/pictures";
 import { FILM_FRAME } from "./stones/scenery";
@@ -115,7 +115,7 @@ export class Play {
   private landed = false;
   /** Once it lies, the wall stands quite still: the phone is busy with something else. */
   private rests = false;
-  private ahead: Generator<void, Laid, void> | null = null;
+  private ahead: Steps<Laid> | null = null;
   private aheadKey = "";
   private kept: Map<string, Laid>;
   /** How long the frames of a flight took, until there are enough of them to say whether this phone keeps up. */
@@ -291,21 +291,14 @@ export class Play {
     const r = framed ? room.film : raised ? room.raised : room;
     let l = this.kept.get(picture.key);
     if (!l) {
-      const steps = this.aheadKey === picture.key && this.ahead ? this.ahead : picture.steps(this.hand);
-      for (;;) {
-        const { done, value } = steps.next();
-        if (done) {
-          l = value;
-          break;
-        }
-      }
+      l = atOnce(this.aheadKey === picture.key && this.ahead ? this.ahead : picture.steps(this.hand));
       this.kept.set(picture.key, l);
     }
     return placed(l, r.k, r.x, r.y);
   }
 
-  /** What comes next is laid while this picture stands, a little in each frame. */
-  private layAhead(): void {
+  /** What comes next is laid while this picture stands, in a third of each frame: on an older phone both are longer. */
+  private layAhead(dt: number): void {
     const { scene, beat } = this.place;
     const next = this.o.story[scene].beats[beat + 1] ?? this.o.story[scene + 1]?.beats[0];
     if (!next || this.kept.has(next.picture.key)) return;
@@ -313,10 +306,13 @@ export class Play {
       this.aheadKey = next.picture.key;
       this.ahead = next.picture.steps(this.hand);
     }
-    const { done, value } = this.ahead.next();
-    if (!done) return;
-    this.kept.set(next.picture.key, value);
-    this.ahead = null;
+    for (const until = performance.now() + Math.max(5, dt / 3); performance.now() < until; ) {
+      const { done, value } = this.ahead.next();
+      if (!done) continue;
+      this.kept.set(next.picture.key, value);
+      this.ahead = null;
+      return;
+    }
   }
 
   /** How far the wall answers a finger now: it comes to it, and goes back, in its own time. */
@@ -368,7 +364,7 @@ export class Play {
     if (touched || t < 1 || !this.wall.rests || since < 1400 || (!this.rests && this.frame % 2 === 0)) this.draw(t, since, dt);
     if (since > 60) {
       this.lie();
-      this.layAhead();
+      this.layAhead(dt);
     }
     const { beats } = this.o.story[this.place.scene];
     const whole = beats.reduce((sum, b) => sum + b.ms + Math.min(b.hold, 4000), 0);

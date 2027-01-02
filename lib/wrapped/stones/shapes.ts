@@ -4,7 +4,7 @@
 // roof in grey ones. Each layer is drawn on a small canvas nobody sees, and laid by ./lay.ts. So no picture is a file:
 // the apps carry the few lines that draw it, and nothing else (they have no room to spare).
 
-import { lay, together, type Laid, type Mask } from "./lay";
+import { atOnce, laySteps, together, type Laid, type Mask, type Steps } from "./lay";
 
 export type Ink = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -53,11 +53,13 @@ function maskOf({ area: [x0, y0, w, h], draw }: Layer, q: number): Mask {
 }
 
 /** Lay one layer with stones about `pitch` points apart. */
-export function layLayer(layer: Layer, pitch: number, seed: number): Laid {
+function* layLayer(layer: Layer, pitch: number, seed: number): Steps<Laid> {
   const own = pitch * (layer.grain ?? 1);
   // About seven cells to a stone: fine enough for its edge, and few enough for an old phone.
   const q = Math.min(1.4, Math.max(0.6, 6.8 / own));
-  return lay(maskOf(layer, q), { pitch: own, seed, part: layer.part, tones: layer.tones ?? MARBLE.white, edgeRows: layer.edgeRows });
+  const mask = maskOf(layer, q);
+  yield;
+  return yield* laySteps(mask, { pitch: own, seed, part: layer.part, tones: layer.tones ?? MARBLE.white, edgeRows: layer.edgeRows });
 }
 
 export type Letters = { family: string; weight?: number };
@@ -120,14 +122,14 @@ export function placed(l: Laid, k: number, x: number, y: number): Laid {
   return { ...l, x: by(l.x, x), y: by(l.y, y), w: by(l.w, 0), h: by(l.h, 0), ...(l.z && { z: by(l.z, 0) }) };
 }
 
-/** A picture laid in slices, one layer at a time, so that the screen is never held for long. `most`: no more stones than that. */
-export function* laying(layers: readonly Layer[], pitch: number, most: number, seed = 7): Generator<void, Laid, void> {
+/** A picture laid in small steps, so that the screen is never held for long. `most`: no more stones than that. */
+export function* laying(layers: readonly Layer[], pitch: number, most: number, seed = 7): Steps<Laid> {
   let own = pitch;
   for (;;) {
     const parts: Laid[] = [];
     let n = 0;
     for (let i = 0; i < layers.length; i++) {
-      const part = layLayer(layers[i], own, seed + i * 13);
+      const part = yield* layLayer(layers[i], own, seed + i * 13);
       parts.push(part);
       n += part.n;
       yield;
@@ -138,10 +140,4 @@ export function* laying(layers: readonly Layer[], pitch: number, most: number, s
 }
 
 /** The same, all at once. */
-export function layAll(layers: readonly Layer[], pitch: number, most: number, seed = 7): Laid {
-  const steps = laying(layers, pitch, most, seed);
-  for (;;) {
-    const { done, value } = steps.next();
-    if (done) return value;
-  }
-}
+export const layAll = (layers: readonly Layer[], pitch: number, most: number, seed = 7): Laid => atOnce(laying(layers, pitch, most, seed));
