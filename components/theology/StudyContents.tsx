@@ -48,7 +48,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
           return (
             <li key={n} data-part-state={state} className="relative flex min-h-[52px] items-center gap-[13px] py-1.5">
               {i < total - 1 ? <span aria-hidden data-done={state === "read" ? "" : undefined} className="path-line top-1/2 -bottom-1/2" /> : null}
-              <span aria-hidden data-state={state} className="path-node font-sans text-[11px] font-bold text-quiet">
+              <span aria-hidden data-state={state} className="path-node font-sans text-[calc(11px/var(--letters,1))] font-bold text-quiet">
                 {state === "read" ? <Check size={13} strokeWidth={2.4} /> : state === "ahead" ? n : null}
               </span>
               {/* A part's own heading is English; in its place the reader's words ("Part 2"), with the page. */}

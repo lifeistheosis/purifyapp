@@ -36,17 +36,17 @@ export function FlorilegiumRow() {
       }}
       className="ui-card ui-row tap-press"
     >
-      <Flower size={20} className="shrink-0 text-paper/60" />
+      <Flower size={20} className="shrink-0 text-quiet" />
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-body font-semibold text-paper">{t("study.florilegium.title")}</span>
+        <span className="block font-sans text-body font-semibold text-ink">{t("study.florilegium.title")}</span>
         <span className="block font-sans text-ui text-quiet">{t("study.florilegium.lead")}</span>
       </span>
       {locked ? (
         <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span>
       ) : mounted && lines > 0 ? (
-        <span className="shrink-0 font-sans text-caption tabular-nums text-paper/55">{tn("study.florilegium.lineCount", lines)}</span>
+        <span className="shrink-0 font-sans text-caption tabular-nums text-quiet">{tn("study.florilegium.lineCount", lines)}</span>
       ) : null}
-      <ChevronLeft size={16} className="shrink-0 -scale-x-100 text-paper/40 rtl:scale-x-100" />
+      <ChevronLeft size={16} className="shrink-0 -scale-x-100 text-quiet rtl:scale-x-100" />
     </Link>
   );
 }

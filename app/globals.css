@@ -70,19 +70,16 @@
  - DARK "sacred" surfaces (home/marketing, Bible reader, prayers, calendar):
  night backgrounds + `gold` accent.
  - WARM-LIGHT "study" surfaces (UI kit, prayers, account, info pages):
- paper/paper-warm + `ink` text + `accent` (red) for CTAs.
+ paper + `ink` text + `accent` (red) for CTAs.
  Tokens below; pick the set that matches the surface. */
 
  /* Warm-light study surfaces */
  --color-paper: #ffffff;
- --color-paper-warm: #faf7f3;
 
- /* The old light kit's own red, ink and hairline, for Button, ProgressBar, DesktopInstallCTA and the small red mark on a
-    verse with commentary. Their first names belong to the looks now (app/looks.css). */
+ /* The old light kit's own ink, for DesktopInstallCTA, and its red, for the small mark on a verse with commentary. Their
+    first names belong to the looks now (app/looks.css). */
  --color-old-ink: #49424e;
- --color-old-line: #ece8e4;
  --color-old-red: #dc372d;
- --color-old-red-deep: #a3261f;
 
  /* Dark sacred surfaces — a neutral grayscale "black / gray / white"
     scheme (the Book nexus grayscale ramp). Near-black base with a faint
@@ -3456,6 +3453,15 @@ html.is-native .shop-thread-end {
 .you-hero-img {
  -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0) 0%, rgb(0 0 0) 38%, rgb(0 0 0 / 0.62) 60%, rgb(0 0 0 / 0.2) 82%, transparent 100%);
  mask-image: linear-gradient(180deg, rgb(0 0 0) 0%, rgb(0 0 0) 38%, rgb(0 0 0 / 0.62) 60%, rgb(0 0 0 / 0.2) 82%, transparent 100%);
+}
+/* On a tablet the picture begins under the bar, so the name stands higher on it. In a light look the picture gives way
+   sooner there, or the name is dark on the picture's brown. */
+@media (min-width: 768px) {
+ .you-hero-img {
+  --fades: linear-gradient(180deg, rgb(0 0 0) 0%, rgb(0 0 0) calc(38% - 22% * var(--light)), rgb(0 0 0 / 0.62) calc(60% - 24% * var(--light)), rgb(0 0 0 / 0.2) calc(82% - 14% * var(--light)), transparent 100%);
+  -webkit-mask-image: var(--fades);
+  mask-image: var(--fades);
+ }
 }
 .you-hero-shade-top {
  height: calc(var(--hero-top) + 2.5rem);
@@ -10950,8 +10956,8 @@ html[data-reading-mode="cappadocian"] [data-prayer-reader] {
  --prayer-unlit: 0.74;
 }
 /* A look's two steps (1.9, build 90 note 8). Until then a look took Dark's
-   steps or Light's and its picture was never asked. Each has been asked now
-   (scripts/scene-check.mjs): how far back may the closing line (the ink at
+   steps or Light's and its picture was never asked. Each has been asked
+   then: how far back may the closing line (the ink at
    85%) step and still stand at 4.6:1 anywhere above the place the look's
    foot begins? The dark looks answered between 57 and 61 percent (nine of
    them when this was asked: Fire was still one), Incense asking the most,

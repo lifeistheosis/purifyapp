@@ -21,3 +21,7 @@ app already carried, cut and made smaller, with nothing drawn into it.
 | `public/art/prayers/rope.v1.webp` | A monk at prayer, his prayer rope in his hands | `public/today/morning-wide.v2.webp` at 250,150, 760 by 608; its drawing is `docs/brand/art/mist/picked/onboarding-quiet.jpg` (`SECTION_MEDIA.md`, "Silver Night") |
 | `public/art/prayers/chants.v1.webp` | Chanters at their stand | `public/art/chants.v2.webp` at 34,0, 956 by 765 (the same) |
 | `public/art/prayers/hours.v1.webp` | A church in the mist, under a full moon | `public/art/parish.v2.webp` at 144,40, 880 by 704 (the same) |
+
+Two of the four open a page with their picture at its head (`components/prayers/ways/WayHead.tsx`). The Hours show the whole
+drawing, `public/art/parish.v2.webp`. Learn to pray has the hand cut once more, wider and sharper:
+`public/art/prayers/learn-wide.v1.webp`, 1200 by 675, from the same file as the small one and framed like it.

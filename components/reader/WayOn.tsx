@@ -53,15 +53,15 @@ export function WayOn({
     <>
       <Link ref={row} href={href} data-way-on="" className="tap-press block min-h-11 py-2 text-start">
         <span className="flex items-center justify-between gap-3">
-          <span className="min-w-0 font-sans text-lede font-semibold text-paper">{name}</span>
-          <ChevronRight size={16} className="shrink-0 text-paper rtl:-scale-x-100" />
+          <span className="min-w-0 font-sans text-lede font-semibold text-ink">{name}</span>
+          <ChevronRight size={16} className="shrink-0 text-ink rtl:-scale-x-100" />
         </span>
         {line ? (
           <span
             data-way-line=""
             lang={words?.lang}
             dir={textDir(words?.lang)}
-            className={cn("mt-0.5 block truncate text-body leading-normal text-paper *:inline-block", FONT_CLASSES[font])}
+            className={cn("mt-0.5 block truncate text-body leading-normal text-ink *:inline-block", FONT_CLASSES[font])}
             // The one font that has every accent of it (components/bible/DownloadedChapter.tsx).
             style={words?.lang === "grc" ? { fontFamily: "var(--font-greek), serif" } : undefined}
           >
@@ -71,7 +71,7 @@ export function WayOn({
       </Link>
       {/* The first time alone: once a pull has carried the reader on, app/globals.css keeps it away (lib/bible/firstTime.ts). */}
       {pull ? (
-        <p data-onward-hint="" data-reader-chrome className="font-sans text-caption text-paper/55">
+        <p data-onward-hint="" data-reader-chrome className="font-sans text-caption text-quiet">
           {t("bible.keepScrolling.hint")}
         </p>
       ) : null}

@@ -1028,8 +1028,11 @@ describe("a picture that leads to its own page", () => {
     has("components/theology/WayPage.tsx", "data-carry-into={`way:${way}`}");
     // Both: the same plate, the same poster, at two sizes.
     has("components/prayers/ArtPlate.tsx", "data-carry={art.src}");
-    // At the head of a prayer's page it takes whatever icon came: Prayers and the Hours know the prayer by its name.
-    has("components/prayers/ArtPlate.tsx", 'data-carry-into={head ? "" : art.src}');
+    has("components/prayers/ArtPlate.tsx", "data-carry-into={art.src}");
+    // A way to pray takes its card's drawing, and a lesson the icon of its row; an Hour's row gives its icon on to the prayer.
+    has("components/prayers/ways/WayHead.tsx", '<div aria-hidden data-carry-into="" className="prayer-drawing">');
+    has("components/prayers/ways/WayRow.tsx", "data-carry={prayerCarry(id)}");
+    has("components/prayers/LessonView.tsx", '<StageIcon icon={lessonIcon(lesson.id)} data-carry-into="" />');
     expect(read("components/covers/WorkCover.tsx").match(/data-carry=\{carried\} data-carry-into=\{carried\}/g) ?? []).toHaveLength(2);
   });
 

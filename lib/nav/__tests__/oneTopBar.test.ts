@@ -115,7 +115,7 @@ describe("the phone's tab bar", () => {
     // (components/native/LaunchFrame.tsx), which draws no bar, so the bar can
     // change without a second drawing of it to move as well.
     const bar = code(BAR);
-    expect(bar).toContain("bg-night py-2");
+    expect(bar).toContain("bg-page py-2");
     expect(bar).toContain("flex h-11 items-center gap-2 ps-5 pe-[9px]");
     const frame = code("components/native/LaunchFrame.tsx");
     expect(frame).not.toContain("h-11");
@@ -268,7 +268,7 @@ describe("search and the bell", () => {
     // Still wrapped, so the plates over Prayers' picture (globals.css,
     // `[data-tab-actions] > button`) leave the pill its own silver.
     // The pill for a reader who does not hold Plus alone (2.1, docs/plans/v2.1/topbar-revamp/).
-    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton quiet=\{quietPlus\} \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
+    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton quiet=\{quietPlus\} \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-ink"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
     // No margin on any of the three, so the one gap is all the room between them.
     const margin = /(?:^|[\s"'`:])-?m[sexylrtb]?-(?:\d|\[|px\b|auto\b)/;
     const cluster = bar.slice(bar.indexOf("data-tab-actions"), bar.indexOf("</header>"));

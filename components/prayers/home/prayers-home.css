@@ -43,9 +43,13 @@ html.is-native .ph-title {
 /* The day's three. */
 .ph-open {
  /* One step of the stage: what an icon is drawn by (lib/prayers/trip.ts). As wide as the page lets it be, and no taller
-    than leaves the name and Begin on the first screen, in a phone's larger letters too (--more). */
- --more: ((var(--letters, 1) - 1) * 250px);
- --u: max(0.56px, min((100vw - 42.5px) / 391, (100vh - 420px - var(--more)) / 336, 1.15px));
+    than leaves the name and Begin on the first screen. Between the bars (--bars) the stage has what the verse, the name, its
+    line and Begin leave it (--round), and with a phone's larger letters these take more (--more). */
+ --bars: 4.25rem;
+ --round: 291px;
+ --more: ((var(--letters, 1) - 1) * 180px);
+ --floor: 0.56px;
+ --u: max(var(--floor), min((100vw - 42.5px) / 391, (100vh - var(--bars) - var(--round) - var(--more)) / 336, 1.15px));
  --ahead: 1;
  display: grid;
  grid-template-columns: minmax(0, 1fr);
@@ -53,7 +57,27 @@ html.is-native .ph-title {
 }
 @supports (width: 1cqi) {
  .ph-open {
-  --u: max(0.56px, min(100cqi / 391, (100svh - 420px - var(--more)) / 336, 1.15px));
+  --u: max(var(--floor), min(100cqi / 391, (100svh - var(--bars) - var(--round) - var(--more)) / 336, 1.15px));
+ }
+}
+/* In the apps: their own two bars, and no title, which the upper one says. */
+html.is-native .ph-open {
+ --bars: (3.85rem + var(--inset-top) + var(--tab-bar-h) + var(--inset-bottom));
+ --round: 250px;
+}
+/* A small old phone (360 by 640): the icons come first there, and the verse closes what it opens elsewhere. */
+@media (min-height: 480.02px) and (max-height: 660px) {
+ html.is-native .ph-open {
+  --round: 181px;
+  --more: ((var(--letters, 1) - 1) * 150px);
+  --floor: 0.52px;
+ }
+ html.is-native .ph-head {
+  order: 1;
+  margin-top: calc(var(--spacing) * 7);
+ }
+ html.is-native .ph-stage {
+  margin-top: 0;
  }
 }
 [dir="rtl"] .ph-open {
@@ -136,13 +160,16 @@ html.is-native .ph-title {
 }
 
 /* The name of a wing stands under it, and is said by the wing itself to a screen reader. All three names stand in each
-   place, so nothing is measured anew when they turn. */
+   place, so nothing is measured anew when they turn. A name wider than its place, as in a phone's larger letters, grows
+   outward and never behind the icon in the middle: its place begins on that icon's side (direction), and holds to it (safe). */
 .ph-side {
  position: absolute;
  top: calc(50% + 67 * var(--u) + 7px);
- left: calc(50% + (var(--at) * var(--ahead) * 153 - 43) * var(--u));
+ left: calc(50% + (var(--at) * var(--ahead) * 153 - 38) * var(--u));
  display: grid;
- width: calc(86 * var(--u));
+ width: calc(76 * var(--u));
+ justify-items: center;
+ justify-items: safe center;
  color: var(--quiet);
  font-size: 13px;
  line-height: 1.25;
@@ -150,6 +177,16 @@ html.is-native .ph-title {
 }
 .ph-side[data-side="before"] {
  --at: -1;
+ direction: rtl;
+}
+[dir="rtl"] .ph-side[data-side="before"] {
+ direction: ltr;
+}
+.ph-side > span {
+ direction: ltr;
+}
+[dir="rtl"] .ph-side > span {
+ direction: rtl;
 }
 .ph-side[data-side="after"] {
  --at: 1;
@@ -189,8 +226,9 @@ html.is-native .ph-title {
 :where([data-motion="full"]) :is(.ph-side > span, .ph-says > div) {
  transition: opacity 200ms var(--ease-house), visibility 200ms;
 }
+/* A title grows half as fast as a phone's letters do, so that it stays over its Begin on one screen. */
 .ph .ph-name {
- font-size: 28px;
+ font-size: calc(28px * (0.5 + 0.5 / var(--letters, 1)));
  line-height: 1.15;
  letter-spacing: -0.02em;
  text-wrap: balance;

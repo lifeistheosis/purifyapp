@@ -161,7 +161,7 @@ describe.each(READERS)("what a reader %s is told to pray, at every hour", (_, ru
 
   it("the day's prayers as a list: the part that is lit, and the Begin in it", () => {
     hours((h) => {
-      const list = drawn(createElement(DayTimeline, { variant: "day" }));
+      const list = drawn(createElement(DayTimeline, {}));
       const lit = [...list.matchAll(/<a[^>]*aria-current="time"[^>]*>/g)].map((m) => doors(m[0])[0]);
       expect(lit, `${h}:00`).toEqual([`/prayers/${ruleIdForHour(h)}`]);
     });
