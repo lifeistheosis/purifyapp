@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The sound is a place now: its painting stands large and whole, and ten sounds stand under it, an old painting each", "open": "/bible/john/1/", "do": [["tap", "^ambience$"]] },
+    { "say": "Two together: two places side by side, each with its own volume", "open": "/bible/john/1/", "do": [["tap", "^ambience$"], ["tap", "^rain"], ["tap", "^(bells|cathedral bells)"]] },
+    { "say": "New, in your test build alone: a fire, a night with crickets, a stream, and the wooden board that calls to prayer on Mount Athos. Listen, and say yes or no to each", "open": "/bible/john/1/", "do": [["tap", "^ambience$"], ["tap", "^night"]], "old": null }
+  ]
+}

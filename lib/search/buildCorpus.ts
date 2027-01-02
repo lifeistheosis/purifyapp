@@ -23,7 +23,9 @@ import { HERESIES } from "@/lib/heresies/heresies";
 import { BOOKS, NAMED_PASSAGES, getBook } from "@/lib/bible/books";
 import { RULES } from "@/lib/prayers/rules";
 import { loadAllTopics } from "@/lib/topics/topics";
-import { publishedEvents } from "@/lib/history/events";
+import { AGES_WITH_PAGES, ageYears } from "@/lib/history/ages";
+import { eraById, publishedEvents } from "@/lib/history/events";
+import { eraKey } from "@/lib/history/labels";
 import { FEELINGS, collectionHref, collectionIntroKey, collectionNameKey, type CollectionSlug } from "@/lib/reading/feelings";
 import { allWorks } from "@/lib/reading/surfaces";
 import { AKATHISTS_HREF, listAkathists } from "@/lib/prayers/akathists";
@@ -297,6 +299,22 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     });
   }
 
+  // The ages of Orthodox History (2.2), each a page of its events: found by their names and their years.
+  for (const age of AGES_WITH_PAGES) {
+    const { from, to } = ageYears(age);
+    items.push({
+      id: `history-age-${age}`,
+      ...said(eraKey(age, "label"), eraById(age).label),
+      ...under("nav.discoverMenu.history", "Orthodox History"),
+      href: `/history/ages/${age}`,
+      group: "History",
+      keywords: [eraById(age).shortLabel, from, to].filter(Boolean).join(" "),
+      within: true,
+    });
+  }
+
+  // An event, found by its names, its place, its year and the saints in it: "Constantine" finds the Edict of Milan.
+  const saintNames = new Map(SAINTS.map((s) => [s.slug, s.name]));
   for (const e of publishedEvents()) {
     items.push({
       id: `history-${e.slug}`,
@@ -304,9 +322,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       sublabel: `History · ${e.displayDate}`,
       href: `/history/${e.slug}`,
       group: "History",
-      keywords: [e.aliases?.join(" "), e.region, String(e.yearStart)]
-        .filter(Boolean)
-        .join(" "),
+      keywords: [...(e.aliases ?? []), e.region, e.yearStart, ...(e.rel?.saints ?? []).map((slug) => saintNames.get(slug))].filter(Boolean).join(" "),
     });
   }
 

@@ -23,7 +23,7 @@ describe("an event's pictures, in one sideways row", () => {
     expect(pictures).not.toContain("<Sheet");
     expect(pictures).not.toContain("morePictures");
     // One picture alone is the head picture as it always was.
-    expect(pictures).toContain("<EventPlate picture={picture} pan priority />");
+    expect(pictures).toContain("<EventPlate picture={picture} carry={carry} pan priority />");
   });
 
   it("settles on one picture at a time, out to a phone's edges, and clicks in the hand in the apps", () => {

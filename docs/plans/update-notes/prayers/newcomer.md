@@ -1,6 +1,8 @@
 # New here? Start here, and Your first Liturgy (N31 and N27)
 
-The words and the order, in English. No page is drawn. Every word, as a newcomer meets it: `newcomer-words.md`. What holds it: `node docs/plans/update-notes/prayers/newcomer.mjs`.
+The words and the order, in English. Every word, as a newcomer meets it: `newcomer-words.md`. What holds it: `node docs/plans/update-notes/prayers/newcomer.mjs`.
+
+**Built on January 2, in test builds alone** (`components/start/questions/`, `components/start/walk/`; what stands there, line by line: `README.md`). Two things are other than this paper first had them, and it says so where they stand: each answer of Start here is a page, where it was a row that opens; and the guide has a plan of the church.
 
 His notes: "and new here start here needs a full revamp"; "your first liturgy system full revamp".
 
@@ -52,7 +54,7 @@ Before all of that comes the question under it: who is this about, and what is t
 | 6 | What happens on a Sunday? | Your first Liturgy | The guide is now one of the seven, not a box under them |
 | 7 | Is there a church near me? | Find a parish | The way ends where it should |
 
-**How it works.** Seven rows, each a question, closed. A tap opens the answer in its place, and another tap the next. What was opened keeps a quiet mark, on the device alone. Nothing is counted, and no order is asked. Under the seven, one line and the way to Today. At the foot his last line stays: "Purify can help you pray and read. It does not take the place of a parish or a priest."
+**How it works.** Seven questions, each with its icon. A tap opens the answer as a page of its own, and the icon goes along; under the answer stands the next question. As rows that open in their place, seven answers of up to 113 words would have made one long page again. What was opened keeps a quiet check, on the device alone. Nothing is counted, and no order is asked. Under the seventh, one line and the way to Today. At the foot his last line stays: "Purify can help you pray and read. It does not take the place of a parish or a priest."
 
 **What goes:** "Seven small steps", since these are questions and not steps. It stands in three more places, and each has its new words in `newcomer-words.md`: the picture in Discover, the first week, and what a search engine shows.
 
@@ -84,14 +86,14 @@ The reminder on Today takes two of the new lines, so that it and the guide say t
 
 ## One part for both, and for the councils
 
-A row that opens in its place: the question, the plain answer, one page to go to. It is the councils' "In plain words" row (`councils.md`), Start here's seven, and the guide's ten short answers. Drawn once, on the design system.
+A row that opens in its place: the question, the plain answer, more behind it. It is the councils' "In plain words" row (`councils.md`) and the guide's ten short answers. Drawn once, on the design system: `components/plain/PlainRow.tsx`.
 
 ## What it takes
 
-- **Small to build, and mostly words.** A changed line gets a new key, so a language that was missed shows as missing and not as an old line. 98 new lines and 66 that go: about 5 KB more a language, near 0.15 MB in all 21 before the download packs it.
+- **Small to build, and mostly words.** A changed line gets a new key, so a language that was missed shows as missing and not as an old line. 99 new lines and 59 that go: about 7 KB more a language, near 0.14 MB in all 21 before the download packs it.
 - Two lines that leave these pages are still used by the first week and stay. Four test files in `lib/start/__tests__/` and two walks of the gate hold the old lines and change with them (`newcomer.mjs` names the walks).
 - A plan kept on a phone under the old order opens at the opening where its card is gone; its day, its kind of church and its checklist are kept.
-- On the website the seven answers stay in the page while closed, so a search engine reads them.
+- On the website each answer is a page with its own title, so a search engine reads it.
 - **Risk:** Start here now says what the Church believes, in our words. It goes to nobody before his priest has read it. Until then the page can lose its two bad doors alone, step 4 to John's first chapter and step 5 to the Creed: `start-doors.patch`, ready.
 
 ## For the clergy

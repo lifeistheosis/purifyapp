@@ -56,6 +56,8 @@ const everySection = picked.size === 0 && fromSection === undefined;
 const chosen = (n) => everySection || picked.has(n) || (fromSection !== undefined && n >= Number(fromSection));
 
 const OUT = path.resolve(argv[0] ?? "out");
+/** A test build, which alone carries what waits for his priest (lib/build/testBuild.ts): the pages of Start here's questions. */
+const TEST_EXPORT = ["html", "txt"].some((kind) => fs.existsSync(path.join(OUT, `start/what-is-the-orthodox-church/index.${kind}`)));
 const SHOTS = path.resolve(".release-logs/walk");
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -116,6 +118,21 @@ must(
   !shopOff,
   `the export was built as the releases build it, with the shop on${shopOff ? ": it was built without NEXT_PUBLIC_SHOP_ENABLED=1, so every page of the shop is a 404 and the shop's checks below fail with it; build it again with NEXT_PUBLIC_SHOP_ENABLED=1 NEXT_PUBLIC_COMMUNITY_ENABLED=1" : ""}`,
 );
+
+/**
+ * What this build carries besides the lists of lib/media/carriedCovers.json, as its own code says it: the files a build
+ * for his own phone brings because the website has none yet (NEXT_PUBLIC_CARRIED_TOO, lib/media/carried.ts). Null where
+ * the code says nothing of it.
+ */
+const besidesTheList = () => {
+  const chunks = path.join(OUT, "_next", "static", "chunks");
+  const said = fs
+    .readdirSync(chunks)
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => /\.historyAvif\]\),[\w$]+=new Set\("([^"]*)"\.split\(" "\)/.exec(fs.readFileSync(path.join(chunks, f), "utf8"))?.[1])
+    .find((found) => found !== undefined);
+  return said === undefined ? null : said.split(" ").filter(Boolean);
+};
 
 /**
  * A tap that cannot end the walk. A locator's own tap waits for its target and
@@ -190,13 +207,15 @@ const onTheIcon = (page, selector) =>
       if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
     }
     const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
-    const stands = img.complete && img.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
+    // A drawing in the look's two colors is a box with its picture in it (components/ui/Print.tsx).
+    const file = img.matches("img") ? img : img.querySelector("img");
+    const stands = file?.complete && file.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
     return {
       src: img.getAttribute("src") ?? "",
       stands,
-      whole: stands && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      whole: stands && Math.abs(box.width / box.height - file.naturalWidth / file.naturalHeight) < 0.03,
       over: [...new Set(over)],
-      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
+      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${file?.naturalWidth}x${file?.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
     };
   }, selector);
 
@@ -730,7 +749,7 @@ await section(12, async () => {
   };
   const pill = () => page.evaluate(() => {
     const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === "Actions for this text");
-    return d ? { buttons: [...d.querySelectorAll("button")].map((b) => (b.innerText || "").trim()).filter(Boolean), held: document.querySelectorAll("[data-held]").length } : null;
+    return d ? { buttons: [...d.querySelectorAll("button")].map((b) => (b.innerText || "").trim()).filter(Boolean), held: document.querySelectorAll("[data-press-held]").length } : null;
   });
   const selected = () => page.evaluate(() => String(window.getSelection() ?? ""));
 
@@ -791,7 +810,7 @@ await section(12, async () => {
       const norm = (t) => t.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       must(norm(clip) === norm(prayer.words), `Copy puts the whole prayer on the clipboard (${clip.length} characters, the prayer is ${prayer.words.length}: "${clip.slice(0, 44).replace(/\n/g, " ")}")`);
       await page.waitForTimeout(1600);
-      const gone = await page.evaluate(() => ({ pill: [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "Actions for this text"), held: document.querySelectorAll("[data-held]").length }));
+      const gone = await page.evaluate(() => ({ pill: [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "Actions for this text"), held: document.querySelectorAll("[data-press-held]").length }));
       must(!gone.pill && gone.held === 0, `and the pill puts itself away (${gone.pill ? "still up" : "gone"}, ${gone.held} still marked)`);
     }
   }
@@ -1215,6 +1234,8 @@ await section(17, async () => {
   await page.waitForFunction(() => document.body.innerText.includes("Start here"), null, { timeout: 20000 }).catch(() => {});
   const door = await page.evaluate(() => !!document.querySelector('a[href^="/start"]'));
   must(door, "Discover has the way in to Start here");
+  // A test build has the seven questions in its place (section 96).
+  if (!TEST_EXPORT) {
   await go(page, "/start/");
   await page.waitForFunction(() => document.querySelectorAll("ol > li").length >= 7, null, { timeout: 20000 }).catch(() => {});
   const steps = await page.evaluate(() => [...document.querySelectorAll("ol > li a")].map((a) => a.getAttribute("href")));
@@ -1242,6 +1263,7 @@ await section(17, async () => {
   await page.waitForFunction(() => location.pathname.startsWith("/prayers/learning/"), null, { timeout: 15000 }).catch(() => {});
   const first = await page.evaluate(() => location.pathname);
   must(first.startsWith("/prayers/learning/what-is-prayer"), `the first step opens the first lesson (${first})`);
+  }
 
   await go(page, "/");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -1496,7 +1518,7 @@ await section(20, async () => {
     "discover.tile.parishes", "nav.shop", "nav.community",
     "discover.tile.saintsBlurb", "discover.tile.readingBlurb", "discover.tile.historyBlurb", "discover.tile.councilsBlurb",
     "discover.tile.theologyBlurb", "discover.tile.chantsBlurb", "discover.tile.calendarBlurb", "discover.tile.walkthroughsBlurb",
-    "discover.tile.startBlurb", "discover.tile.parishesBlurb", "community.subtitle",
+    ...(TEST_EXPORT ? [] : ["discover.tile.startBlurb"]), "discover.tile.parishesBlurb", "community.subtitle",
   ]);
   must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
@@ -2060,8 +2082,11 @@ await section(23, async () => {
       const text = fold(await page.evaluate(() => document.body.innerText));
       return { greek: told(keys).filter((k) => text.includes(fold(el[k]))).length, of: told(keys).length };
     };
-    const start = await read("/start/", ["start.title", "start.intro", "start.step.prayer.title", "start.step.cross.title", "start.step.cross.body", "start.step.parish.body", "start.closing"]);
-    must(start.of >= 6 && start.greek === start.of, `Start here, on a phone set to Greek: ${start.greek} of ${start.of} lines are in Greek`);
+    // In a test build its new words are English alone until his priest has read them (lib/i18n/waiting).
+    if (!TEST_EXPORT) {
+      const start = await read("/start/", ["start.title", "start.intro", "start.step.prayer.title", "start.step.cross.title", "start.step.cross.body", "start.step.parish.body", "start.closing"]);
+      must(start.of >= 6 && start.greek === start.of, `Start here, on a phone set to Greek: ${start.greek} of ${start.of} lines are in Greek`);
+    }
     const parishes = await read("/parishes/", ["parishes.title", "parishes.intro", "parishes.leaving", "parishes.region.northAmerica", "parishes.region.westernEurope"]);
     must(parishes.of >= 4 && parishes.greek === parishes.of, `Find a parish: ${parishes.greek} of ${parishes.of} lines are in Greek`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -4514,14 +4539,8 @@ await section(35, async () => {
   const carriedList = [...carriedJson.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...carriedJson.jpegOnly].sort();
   // A build for his own phone carries besides what the website does not have yet, and names it in its own code
   // (NEXT_PUBLIC_CARRIED_TOO, lib/media/carried.ts). A store's names nothing (scripts/store-ready.mjs).
-  const chunks = path.join(OUT, "_next", "static", "chunks");
-  const alongside = fs
-    .readdirSync(chunks)
-    .filter((f) => f.endsWith(".js"))
-    .map((f) => /\.historyAvif\]\),[\w$]+=new Set\("([^"]*)"\.split\(" "\)/.exec(fs.readFileSync(path.join(chunks, f), "utf8"))?.[1])
-    .find((said) => said !== undefined);
-  must(alongside !== undefined, "the build says in its own code what it carries besides the list");
-  const notLive = (alongside ?? "").split(" ").filter((f) => f.startsWith("/covers/"));
+  must(besidesTheList() !== null, "the build says in its own code what it carries besides the list");
+  const notLive = (besidesTheList() ?? []).filter((f) => f.startsWith("/covers/"));
   const shippedCovers = [];
   const listCovers = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -4557,17 +4576,31 @@ await section(35, async () => {
   }, en["ambience.title"]);
   must(Boolean(button) && button.beforeListen && button.height >= 40 && button.popup === "dialog", `the sound button is on the chapter pill, just before Listen at its end (${button ? `${button.width}x${button.height}, before Listen ${button.beforeListen}` : "none"})`);
 
-  // It opens the ambience sheet: the three sounds as large tiles.
+  // It opens the ambience sheet, drawn anew in 2.1 (N36): the chosen sound's picture on its stage, and every sound small
+  // under it. A build for Ven's own phone has ten of them, any other the six he has heard (lib/ambience/ambience.ts).
   await page.locator(`[aria-label='Chapter switcher'] button[aria-label="${en["ambience.title"]}"]`).first().tap().catch(() => {});
   await page.waitForFunction((t) => [...document.querySelectorAll("[role=dialog]")].some((d) => d.getAttribute("aria-label") === t), en["ambience.title"], { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(700);
   const sheet = await page.evaluate((t) => {
     const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === t);
     if (!d) return null;
-    return [...d.querySelectorAll("button[aria-pressed]")].map((b) => ({ text: (b.textContent ?? "").trim(), h: Math.round(b.getBoundingClientRect().height) }));
+    const whole = (img) => Boolean(img?.complete && img.naturalWidth > 0);
+    const stage = d.querySelector("[data-ambience-stage]");
+    return {
+      stage: stage ? { h: Math.round(stage.getBoundingClientRect().height), whole: whole(stage.querySelector("img")) } : null,
+      play: d.querySelector("[data-ambience-play]")?.getAttribute("data-ambience-play") ?? null,
+      sounds: [...d.querySelectorAll("button[data-ambience-tile]")].map((b) => ({ id: b.dataset.ambienceTile, name: b.getAttribute("aria-label"), word: (b.textContent ?? "").trim(), whole: whole(b.querySelector("img")), h: Math.round(b.getBoundingClientRect().height) })),
+    };
   }, en["ambience.title"]);
-  const sounds = [en["ambience.rain"], en["ambience.birds"], en["ambience.bell"]];
-  must(Boolean(sheet) && sounds.every((n) => sheet.some((t) => t.text.startsWith(n) && t.h >= 100)), `the ambience sheet shows the three sounds as large tiles (${sheet ? sheet.map((t) => `${t.text} ${t.h}px`).join(", ") : "no sheet"})`);
+  const sounds = ["bell", "peal", "rain", "sea", "wind", "birds"];
+  must(
+    Boolean(sheet?.stage) && sheet.stage.whole && sheet.stage.h >= 140 && sheet.play !== null,
+    `the ambience sheet opens on its stage, a picture whole, with the one button that plays it (${sheet?.stage ? `${sheet.stage.h}px tall, ${sheet.stage.whole ? "whole" : "not drawn"}, ${sheet.play}` : "no stage"})`,
+  );
+  must(
+    Boolean(sheet) && [6, 10].includes(sheet.sounds.length) && sounds.every((id) => sheet.sounds.some((s) => s.id === id && s.name === en[`ambience.${id}`])) && sheet.sounds.every((s) => s.whole && s.word && s.h >= 44),
+    `and every sound under it, small, its picture whole and one word (${sheet ? sheet.sounds.map((s) => `${s.word} ${s.h}px${s.whole ? "" : " no picture"}`).join(", ") : "no sheet"})`,
+  );
   await page.screenshot({ path: path.join(SHOTS, "ambience-sheet-390.png") });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
@@ -4931,7 +4964,8 @@ await section(37, async () => {
   };
   const scale = (t) => Number(/scaleX\(([\d.]+)\)/.exec(t ?? "")?.[1] ?? NaN);
 
-  for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
+  // A test build has the guide of 2.1 in its place (section 97); everybody else has this one until his priest has read that.
+  for (const size of TEST_EXPORT ? [] : [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
     const { ctx, page, errors } = await open({ ...size, phone: true });
     await go(page, "/start/");
     await page.waitForFunction(() => !!document.querySelector('[data-route-content] a[href^="/start/first-liturgy"]'), null, { timeout: 20000 }).catch(() => {});
@@ -5046,7 +5080,7 @@ await section(37, async () => {
         door: c?.querySelector(guide)?.getAttribute("href") ?? null,
         afterVerse: !!(c && verse && verse.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING),
       };
-    }, linkTo("/start/first-liturgy"));
+    }, linkTo(TEST_EXPORT ? "/start/first-liturgy/you-are-ready" : "/start/first-liturgy"));
     must(card.text.includes(en["start.liturgy.title"]) && card.text.includes(en["start.liturgy.kind.greek.name"]) && card.text.includes("1 of 6 ready") && Boolean(card.door), `on the Wednesday before, Today holds the reminder, and its door to the guide (${card.door ?? "no door"}): ${card.text.slice(0, 80)}`);
     must(card.afterVerse, "under the day's word, so the verse stays first");
     await page.screenshot({ path: path.join(SHOTS, "liturgy-today-reminder.png") });
@@ -5068,7 +5102,7 @@ await section(37, async () => {
   }
 
   // A phone set to Greek: the guide is in Greek.
-  {
+  if (!TEST_EXPORT) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR" });
     await go(page, "/start/first-liturgy/");
     await page.waitForFunction((w) => document.querySelector("#liturgy-step-title")?.textContent?.trim() === w, el["start.liturgy.intro.title"], { timeout: 20000 }).catch(() => {});
@@ -6683,18 +6717,15 @@ await section(41, async () => {
     await ctx.close();
   }
 });
-// ---- 42. Orthodox History (1.7).
-// The owner's note 20 of 2026-10-16 (Homebase/boards/purify-master/r17/
-// BRAINSTORM.md): the timeline's coloured era backgrounds "need redoing", it
-// "still uses the red dot", every section is "barely written", and it needs
-// "better structure and photos". Now: one quiet line with a drawn mark on each
-// event, each era's name pinned under the bar, a tap opening the event's peek
-// sheet, and each event's page in four parts with its picture at the top. The
-// pictures are the website's (lib/history/media.ts): this walk has no
-// network, so it is also the app with no signal, where an event page must
-// stand without its picture and show no broken one.
-// lib/history/__tests__/calmHistory.test.ts reads the source; this is how the
-// built app draws it.
+// ---- 42. Orthodox History (1.7; its front and its ages drawn anew in 2.2, N16).
+// "i want structure, simplicity, and better formatting and flow": the one long
+// timeline is eleven ages now, each a picture on the front and a page of its
+// own, and each event's page in four parts with its picture at the top, as
+// since 1.7. The pictures are the website's (lib/history/media.ts): this walk
+// has no network, so it is also the app with no signal, where every frame must
+// hold its picture's own colours and an event's page show no broken picture.
+// lib/history/__tests__/calmHistory.test.ts and ages.test.ts read the source;
+// this is how the built app draws it.
 await section(42, async () => {
   console.log("\n42. Orthodox History");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -6703,98 +6734,73 @@ await section(42, async () => {
   // lib/media/carried.ts). Section 75 walks them.
   {
     const carried = JSON.parse(fs.readFileSync(path.resolve("lib/media/carriedCovers.json"), "utf8")).historyAvif.map((p) => path.basename(p)).sort();
-    const shipped = fs.existsSync(path.join(OUT, "history", "media")) ? fs.readdirSync(path.join(OUT, "history", "media")).sort() : [];
-    must(shipped.length === 7 && JSON.stringify(shipped) === JSON.stringify(carried), `no History picture ships inside the app but the seven councils' AVIFs: the rest stay on the website (${shipped.length} in out/history/media${shipped.some((f) => !carried.includes(f)) ? ", " + shipped.filter((f) => !carried.includes(f)).join(", ") + " not carried" : ""})`);
+    const media = path.join(OUT, "history", "media");
+    // A build for his own phone brings besides what the website does not have yet, each named in its own code (section 35).
+    const along = (besidesTheList() ?? []).filter((f) => f.startsWith("/history/media/")).map((f) => f.slice("/history/media/".length));
+    const shipped = fs.existsSync(media) ? fs.readdirSync(media, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(media, f)).isFile()).sort() : [];
+    const more = shipped.filter((f) => !carried.includes(f) && !along.includes(f));
+    must(more.length === 0 && carried.every((f) => shipped.includes(f)), `no History picture ships inside the app but the seven councils' AVIFs${along.length ? ` and the ${along.length} a test build brings because the website has none yet` : ""}: the rest stay on the website (${shipped.length} in out/history/media${more.length ? ", " + more.slice(0, 3).join(", ") + " not carried" : ""})`);
   }
 
+  // Eleven ages in the order of time, then today (2.2, N16). An age of one event opens the event itself.
+  const AGES = ["apostolic", "persecution", "imperial-conciliar", "christological", "iconoclasm", "byzantine-expansion", "estrangement", "late-byzantine", "ottoman", "", "modern"];
+  const DOORS = [...AGES.map((age) => (age ? `/history/ages/${age}` : "/history/alaska-mission")), "/start/first-liturgy"];
+  const onlyOne = () => ({
+    bars: document.querySelectorAll("[data-mobile-topbar]").length,
+    backBar: !!document.querySelector("div.topbar-safe:not([data-mobile-topbar]) > button[aria-label]"),
+    h1s: document.querySelectorAll("h1").length,
+    // A picture's frame holds its picture or that picture a few pixels wide, never nothing.
+    empty: [...document.querySelectorAll(".history-plate")].filter((p) => !/url\(/.test(getComputedStyle(p).backgroundImage)).length,
+    plates: document.querySelectorAll(".history-plate").length,
+  });
   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
     const { ctx, page, errors } = await open({ ...size, phone: true });
     await go(page, "/history/");
-    await page.waitForFunction(() => !!document.querySelector("h1#history-title") && !!document.querySelector("[data-event-slug]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelectorAll(".history-ages > li").length > 0, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    const top = await page.evaluate(() => {
-      const bars = document.querySelectorAll("[data-mobile-topbar]");
-      const head = document.querySelector(".history-era-head");
-      const marks = document.querySelectorAll("[data-event-slug] [data-timeline-node]").length;
-      const rows = document.querySelectorAll("[data-event-slug]").length;
-      // Anything painted red on the line: the 1.6 dot was bg-crimson.
-      const red = [...document.querySelectorAll("[data-event-slug] *, .history-era-head *")].filter((el) => {
-        const c = getComputedStyle(el).backgroundColor.match(/\d+/g)?.map(Number) ?? [0, 0, 0, 0];
-        return c.length >= 3 && c[0] > 150 && c[1] < 90 && c[2] < 90 && (c[3] ?? 1) !== 0;
-      }).length;
+    const one = await page.evaluate(onlyOne);
+    const front = await page.evaluate(() => {
+      const ages = [...document.querySelectorAll(".history-ages > li")];
+      const box = (el) => el.getBoundingClientRect();
       return {
-        bars: bars.length,
-        backBar: !!document.querySelector("div.topbar-safe:not([data-mobile-topbar]) > button[aria-label]"),
-        h1s: document.querySelectorAll("h1").length,
-        sticky: head ? getComputedStyle(head).position : null,
-        marks,
-        rows,
-        red,
-        fixedRail: [...document.querySelectorAll("body *")].some((el) => getComputedStyle(el).position === "fixed" && el.getBoundingClientRect().width < 60 && el.getBoundingClientRect().height > 200),
+        doors: ages.map((li) => li.querySelector("a")?.getAttribute("href") ?? ""),
+        ends: [ages[0], ages.at(-1)].map((li) => Math.round(box(li).width)),
+        between: ages.slice(1, -1).map((li) => Math.round(box(li).width)),
+        list: Math.round(box(document.querySelector(".history-ages")).width),
+        starts: Math.round(box(ages[0]).top),
+        asks: document.querySelectorAll("[data-route-content] :is(input, select, .ui-chip, .ui-choice)").length,
       };
     });
-    must(top.bars === 1 && !top.backBar && top.h1s === 1, `${size.width}px: one bar, the page's own, and one heading (${top.bars} bar${top.bars === 1 ? "" : "s"}${top.backBar ? ", and the back bar" : ""}, ${top.h1s} h1)`);
-    must(top.sticky === "sticky" && top.rows >= 30 && top.marks === top.rows, `${size.width}px: the era's name pins, and every one of ${top.rows} events wears the drawn mark (${top.marks})`);
-    must(top.red === 0 && !top.fixedRail, `${size.width}px: no red dot on the line and no second line at the edge (${top.red} red, rail ${top.fixedRail})`);
+    must(one.bars === 1 && !one.backBar && one.h1s === 1, `${size.width}px: one bar, the page's own, and one heading (${one.bars} bar${one.bars === 1 ? "" : "s"}${one.backBar ? ", and the back bar" : ""}, ${one.h1s} h1)`);
+    must(JSON.stringify(front.doors.map(bare)) === JSON.stringify(DOORS), `${size.width}px: eleven ages in the order of time, then today (${front.doors.length} doors${front.doors.map(bare).filter((d, i) => d !== DOORS[i]).slice(0, 2).map((d) => `, not ${d}`).join("")})`);
+    must(front.ends.every((w) => w === front.list) && front.between.every((w) => w < front.list / 2), `${size.width}px: the beginning and today as wide as the page, the ages between them two to a row (${front.ends.join(", ")} of ${front.list}; ${Math.max(...front.between)})`);
+    must(front.starts < size.height * 0.45 && front.asks === 0, `${size.width}px: the history begins on the first screen, with nothing to choose before it (from ${front.starts}px of ${size.height}; ${front.asks} filters)`);
+    must(one.plates === 12 && one.empty === 0, `${size.width}px: with no signal every age still shows its picture, its own colours (${one.plates} pictures, ${one.empty} empty)`);
     const out = await page.evaluate(sticksOut);
     must(out.length === 0, `${size.width}px: nothing past the screen's edge${out.length ? ": " + out.join(" | ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, `history-top-${size.width}.png`) });
 
-    // Scrolled into the councils: the pinned name is the era being read.
-    await page.evaluate(() => document.getElementById("event-first-council-of-nicaea")?.scrollIntoView({ block: "start" }));
-    await page.waitForTimeout(900);
-    const pinned = await page.evaluate(() => {
-      const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
-      const heads = [...document.querySelectorAll(".history-era-head")].filter((h) => Math.abs(h.getBoundingClientRect().top - bar) <= 2);
-      return { era: heads[0]?.querySelector("h2")?.id ?? null, current: document.querySelectorAll("[data-event-slug][data-current]").length };
-    });
-    must(pinned.era === "era-imperial-conciliar" && pinned.current === 1, `${size.width}px: at Nicaea the pinned name is its era, and one row is the reader's place (${pinned.era}, ${pinned.current} current)`);
-    await page.screenshot({ path: path.join(SHOTS, `history-pinned-${size.width}.png`) });
-
-    // A tap on a row opens its peek sheet, and the sheet opens the account.
-    await tap(page.locator("#event-first-council-of-nicaea a").first());
-    await page.waitForFunction(() => !!document.querySelector("[data-event-peek='first-council-of-nicaea']"), null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(700);
-    const peek = await page.evaluate((read) => {
-      const p = document.querySelector("[data-event-peek='first-council-of-nicaea']");
-      if (!p) return null;
-      const link = [...p.querySelectorAll("a")].find((a) => (a.textContent ?? "").trim() === read);
-      return { path: location.pathname, link: link?.getAttribute("href") ?? null };
-    }, en["study.history.readFullAccount"]);
-    must(Boolean(peek) && peek.path === "/history/" && bare(peek.link) === "/history/first-council-of-nicaea", `${size.width}px: a tap on a row opens its peek sheet, on the timeline (${peek ? `${peek.path}, ${peek.link}` : "no sheet"})`);
-    await page.screenshot({ path: path.join(SHOTS, `history-peek-${size.width}.png`) });
-    // Closed, it leaves whole (found with build 95 note 13): its words were
-    // read from the open event alone and went the moment it began to close,
-    // so the panel, pinned to the foot, dropped about 300px in one frame and
-    // slid away blank. Its Close button tapped, every frame read.
-    const closeAt = await page.evaluate((label) => {
-      const panel = document.querySelector("[data-event-peek='first-council-of-nicaea']")?.closest(".rounded-t-3xl");
-      const close = [...(panel?.querySelectorAll("button[aria-label]") ?? [])].find((b) => b.getAttribute("aria-label") === label);
-      if (!panel || !close) return null;
-      window.__peekFrames = [];
-      const read = () => {
-        const r = panel.getBoundingClientRect();
-        window.__peekFrames.push({ on: panel.isConnected && r.top < innerHeight, h: Math.round(r.height), words: !!panel.querySelector("[data-event-peek]") });
-        if (panel.isConnected && window.__peekFrames.length < 120) requestAnimationFrame(read);
-      };
-      requestAnimationFrame(read);
-      const b = close.getBoundingClientRect();
-      return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-    }, en["common.close"]);
-    if (closeAt) await page.touchscreen.tap(closeAt.x, closeAt.y);
-    await page.waitForTimeout(900);
-    const leaving = await page.evaluate(() => (window.__peekFrames ?? []).filter((f) => f.on));
-    const drop = Math.max(0, ...leaving.slice(1).map((f, i) => leaving[i].h - f.h));
-    const peekGone = await page.evaluate(() => !document.querySelector("[data-event-peek]"));
-    must(
-      Boolean(closeAt) && leaving.length >= 4 && leaving.every((f) => f.words) && drop <= 40 && peekGone,
-      `${size.width}px: closed, the peek leaves whole, its words on it until it has gone (${leaving.length} frames, ${leaving.filter((f) => f.words).length} with its words, its height down ${drop}px at most in one)`,
-    );
-    // Open again, for the way to the account.
-    await tap(page.locator("#event-first-council-of-nicaea a").first());
-    await page.waitForFunction(() => !!document.querySelector("[data-event-peek='first-council-of-nicaea']"), null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(700);
-    await tap(page.locator(`[data-event-peek='first-council-of-nicaea'] ${linkTo("/history/first-council-of-nicaea")}`));
+    // An age opens its own page: its name and its sentence, its first event large, the others as rows, and the next age.
+    await tap(page.locator(`.history-ages ${linkTo("/history/ages/imperial-conciliar")}`));
+    await page.waitForFunction(() => !!document.querySelector("h1#age-title"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const own = await page.evaluate(onlyOne);
+    const age = await page.evaluate(() => ({
+      path: location.pathname,
+      name: document.querySelector("h1#age-title")?.textContent.trim() ?? "",
+      large: document.querySelector(".history-opening")?.getAttribute("href") ?? "",
+      rows: [...document.querySelectorAll(".history-age-events .history-event")].map((a) => a.getAttribute("href")),
+      later: document.querySelector(".history-later a")?.getAttribute("href") ?? "",
+      cut: [...document.querySelectorAll(".history-age-events a span")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible" && !e.classList.contains("history-plate")).length,
+    }));
+    must(age.path === "/history/ages/imperial-conciliar/" && own.bars === 1 && !own.backBar && own.h1s === 1 && age.name === en["study.history.era.imperial-conciliar.label"], `${size.width}px: a tap on an age opens its page, with one bar and its name the one heading (${age.path}, "${age.name}", ${own.bars} bar(s)${own.backBar ? " and the back bar" : ""})`);
+    must(bare(age.large) === "/history/edict-of-milan" && age.rows.length === 6 && age.cut === 0, `${size.width}px: its first event large, the other six as rows, every title whole (${age.large}, ${age.rows.length} rows, ${age.cut} cut)`);
+    must(bare(age.later) === "/history/ages/christological", `${size.width}px: and the next age waits at its foot (${age.later})`);
+    must(own.empty === 0, `${size.width}px: with no signal every event still shows its picture's colours (${own.plates} pictures, ${own.empty} empty)`);
+    const outAge = await page.evaluate(sticksOut);
+    must(outAge.length === 0, `${size.width}px: nothing past the age page's edge${outAge.length ? ": " + outAge.join(" | ") : ""}`);
+    await page.screenshot({ path: path.join(SHOTS, `history-age-${size.width}.png`) });
+    await tap(page.locator(`.history-age-events ${linkTo("/history/first-council-of-nicaea")}`));
     await page.waitForFunction(() => !!document.querySelector("h1#event-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
@@ -6840,10 +6846,10 @@ await section(42, async () => {
     await page.goBack();
     await page.waitForTimeout(2200);
     const back = await page.evaluate(() => {
-      const row = document.getElementById("event-first-council-of-nicaea");
+      const row = [...document.querySelectorAll(".history-age-events .history-event")].find((a) => /first-council-of-nicaea/.test(a.getAttribute("href") ?? ""));
       return { path: location.pathname, top: row ? Math.round(row.getBoundingClientRect().top) : null, vh: window.innerHeight };
     });
-    must(back.path === "/history/" && back.top !== null && back.top > 0 && back.top < back.vh, `${size.width}px: back is the timeline, Nicaea's row on the screen (${back.path}, ${back.top}px of ${back.vh})`);
+    must(back.path === "/history/ages/imperial-conciliar/" && back.top !== null && back.top > 0 && back.top < back.vh, `${size.width}px: back is its age, Nicaea's row on the screen (${back.path}, ${back.top}px of ${back.vh})`);
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -6871,14 +6877,19 @@ await section(42, async () => {
     await ctx.close();
   }
 
-  // A tablet in the apps: the same line and pinned names, wider.
+  // A tablet in the apps: the same ages, four to a row, the beginning as tall as two of them.
   {
     const { ctx, page } = await open({ width: 820, height: 1180, phone: true });
     await go(page, "/history/");
-    await page.waitForFunction(() => !!document.querySelector("[data-event-slug]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelectorAll(".history-ages > li").length > 0, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const out = await page.evaluate(sticksOut);
-    must(out.length === 0, `820px: the timeline fits the tablet${out.length ? ": " + out.join(" | ") : ""}`);
+    must(out.length === 0, `820px: History fits the tablet${out.length ? ": " + out.join(" | ") : ""}`);
+    const row = await page.evaluate(() => {
+      const at = [...document.querySelectorAll(".history-ages > li")].slice(0, 5).map((li) => li.getBoundingClientRect());
+      return { beside: Math.abs(at[0].top - at[1].top) < 2 && Math.abs(at[1].top - at[2].top) < 2, foot: Math.round(Math.abs(at[0].bottom - Math.max(at[3].bottom, at[4].bottom))) };
+    });
+    must(row.beside && row.foot <= 60, `820px: two ages stand beside the beginning, and two more under them (its foot ${row.foot}px from theirs)`);
     await page.screenshot({ path: path.join(SHOTS, "history-820.png") });
     await ctx.close();
   }
@@ -10112,29 +10123,20 @@ await section(59, async () => {
 
 // ---- 60. English reads left to right under Arabic on the Updates chat's
 // families (1.9, build 90 note 4): the saints' index, a saint's page, a work
-// of the Fathers, an event and its peek, the dictionary, What's New, the
+// of the Fathers, History, an age and an event, the dictionary, What's New, the
 // parish finder, the calendar and the Terms. The full walk is
 // scripts/rtl-walk.mjs; these catch a slip between full walks.
 await section(60, async () => {
   console.log("\n60. English reads left to right under Arabic: the saints, history, the dictionary, What's New, parishes, the calendar, the Terms (build 90 note 4)");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": "ar" } });
   const said = (out) => out.slice(0, 3).map((o) => `<${o.tag}> ${o.why}: "${o.words.slice(0, 40)}"`).join(" | ");
-  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
+  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/", "/history/ages/imperial-conciliar/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
     const out = await page.evaluate(englishOutOfPlace);
     must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : ""}`);
   }
-  // An event's peek, opened from the timeline with a tap, as a phone opens it.
-  await go(page, "/history/");
-  await page.waitForTimeout(1200);
-  await page.locator("[data-event-slug] a").first().click();
-  await page.waitForSelector("[data-event-peek]", { timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(700);
-  const peek = await page.evaluate(() => document.querySelector("[data-event-peek]")?.getAttribute("data-event-peek") ?? null);
-  const inPeek = await page.evaluate(englishOutOfPlace);
-  must(peek !== null && inPeek.length === 0, `an event's peek in Arabic (${peek ?? "not opened"}): no English running right to left or announced as Arabic${inPeek.length ? ` (${inPeek.length}: ${said(inPeek)})` : ""}`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
@@ -11800,14 +11802,15 @@ await section(75, async () => {
   const there = seven.filter((p) => fs.existsSync(path.join(OUT, p)));
   must(seven.length === 7 && there.length === 7, `the export carries the seven councils' pictures (${there.length} of ${seven.length} in out/)`);
 
+  // In a test build each is a card under its question (section 98), held to the same.
   // Each of the seven bands brought into view in turn, so the four below the
   // first screen are asked for, then read: its picture's layer, the picture
   // drawn and from where, and what lies where the picture would be.
   const bands = async (page) => {
-    await page.waitForSelector("#councils-title ~ ul > li > a", { timeout: 20000 });
-    const count = await page.locator("#councils-title ~ ul > li > a").count();
+    await page.waitForSelector("#councils-title ~ :is(ul, ol) > li > a", { timeout: 20000 });
+    const count = await page.locator("#councils-title ~ :is(ul, ol) > li > a").count();
     for (let i = 0; i < count; i++) {
-      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ ul > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
+      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
       await page.waitForTimeout(350);
     }
     await page.waitForTimeout(1200);
@@ -11815,21 +11818,29 @@ await section(75, async () => {
     for (let i = 0; i < count; i++) {
       out.push(
         await page.evaluate((k) => {
-          const a = document.querySelectorAll("#councils-title ~ ul > li > a")[k];
+          const a = document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k];
           a.scrollIntoView({ block: "center", behavior: "instant" });
           const layer = a.querySelector("[data-band-picture]");
           const img = layer?.querySelector("img") ?? null;
           const r = a.getBoundingClientRect();
           const at = document.elementFromPoint(r.left + r.width * 0.85, r.top + r.height * 0.5);
-          const ground = getComputedStyle(document.getElementById("councils-title").closest("section")).backgroundColor;
+          // The ground one sees there: a band with none of its own shows the page's through it.
+          const seen = (el) => {
+            for (let e = el; e; e = e.parentElement) {
+              const c = getComputedStyle(e).backgroundColor;
+              if (c !== "rgba(0, 0, 0, 0)") return c;
+            }
+            return "none";
+          };
+          const ground = seen(document.getElementById("councils-title"));
           return {
             href: a.getAttribute("href"),
             layer: !!layer,
             drawn: !!img && img.complete && img.naturalWidth > 0,
             src: img?.currentSrc ?? "",
-            named: (a.querySelector("h2")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2")?.textContent ?? "").trim().length > 0,
-            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && getComputedStyle(at).backgroundColor === ground,
-            under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${getComputedStyle(at).backgroundColor}` : "nothing",
+            named: (a.querySelector("h2, .council-card-asks")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2, small")?.textContent ?? "").trim().length > 0,
+            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && (seen(at) === ground || (a.matches(".council-card") && seen(at) === getComputedStyle(a).backgroundColor)),
+            under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${seen(at)}` : "nothing",
           };
         }, i),
       );
@@ -11900,7 +11911,7 @@ await section(75, async () => {
 // page"). The list draws only the rows near the screen and gives every other
 // row a height to stand in for it (app/globals.css, .cv-row). It was a list
 // of cards until 2026-12-18, whose room stepped with the width because a card
-// was as tall as its wrapped lines; a row is one height at every width (81px,
+// was as tall as its wrapped lines; a row is near one height at every width (70px,
 // measured at eight widths the day the rows came, the page in three layers),
 // and at the drawing's 68px the undrawn list was 15% short of itself. This
 // takes the measure again, on this export, because the number is the rows' of
@@ -11938,79 +11949,28 @@ await section(76, async () => {
   }
 });
 
-// 77. History's timeline is as long before its rows are drawn as after, and
-// Back into a deep row lands it where the reader left it (1.9, the arbiter's
-// word of 2026-11-11, 15:07 UTC, from Fable Themes' measure: "at 390 the
-// timeline is 11,484px before its rows draw and 15,772px after"). The
-// timeline draws only the rows near the screen and gives every other row a
-// height to stand in for it (app/globals.css, .history-cv). It was 128px at
-// every width, a row of 1.7 with no picture. A row drawn once keeps its own
-// size, so the height stands in for the rows below the first screen, which
-// with the pictures of 1.8 average 266 to 458px by the width. The height
-// steps with the width now, each step those rows' mean across its span, and
-// lib/history/__tests__/rowRoom.test.ts holds the steps to that measure. This
-// takes it again on this export, a phone of its own at each width, newly
-// opened. Then a reader far down the line opens an event and comes Back: the
-// row they tapped stands where it stood under their thumb, with the browser's
-// own anchoring and without it, as WebKit has none.
+// 77. Back into a deep row of an age lands it where the reader left it (1.9, the arbiter's word of 2026-11-11, then of the
+// one long timeline; since 2.2 of an age's page). A reader far down the page opens an event and comes Back: the row they
+// tapped stands where it stood under their thumb, with the browser's own anchoring and without it, as WebKit has none.
 await section(77, async () => {
-  for (const width of [320, 360, 390, 412, 600, 768, 1024, 1280]) {
-    const { ctx, page, errors } = await open({ width, height: 844, phone: true, set: { "purify.motion": "off" } });
-    await go(page, "/");
-    await go(page, "/history/");
-    await page.waitForSelector(".history-cv", { timeout: 20000, state: "attached" });
-    await page.waitForTimeout(900);
-    const line = () =>
-      page.evaluate(() => {
-        const rows = [...document.querySelectorAll(".history-cv")];
-        // A row whose contents the browser is not drawing stands at the height it was given.
-        const undrawn = rows.filter((r) => r.firstElementChild && !r.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).length;
-        return { rows: rows.length, undrawn, sum: rows.reduce((a, r) => a + r.getBoundingClientRect().height, 0), given: getComputedStyle(rows.at(-1)).containIntrinsicSize };
-      });
-    const before = await line();
-    await page.addStyleTag({ content: ".history-cv { content-visibility: visible !important; }" });
-    await page.waitForTimeout(700);
-    const after = await line();
-    const off = before.sum - after.sum;
-    const part = Math.abs(off) / after.sum;
-    // Every row is drawn at its own height since 1.9 (app/globals.css, .history-cv): the window that skipped the rows off screen moved a row the reader was taken to.
-    must(before.rows >= 30 && before.undrawn === 0 && after.undrawn === 0, `at ${width} wide every row of the timeline is drawn at its own height (${before.undrawn} of ${before.rows} not drawn)`);
-    must(
-      part <= 0.05,
-      `at ${width} wide History's timeline is as long before its rows are drawn as after, within 5%: ${Math.round(before.sum)}px and ${Math.round(after.sum)}px, ${off >= 0 ? "+" : ""}${Math.round(off)}px (${(part * 100).toFixed(1)}%), each row not yet drawn given ${before.given}`,
-    );
-    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-
-  // Back into a deep row: the reader scrolls down the line by hand to the
-  // eighth row from the end, opens it, reads, and comes Back.
   for (const anchoring of [true, false]) {
     const how = anchoring ? "with the browser's anchoring" : "with no anchoring, as WebKit";
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
+    const { ctx, page, errors } = await open({ width: 360, height: 640, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/");
-    await go(page, "/history/");
-    await page.waitForSelector(".history-cv", { timeout: 20000, state: "attached" });
+    await go(page, "/history/ages/imperial-conciliar/");
+    await page.waitForSelector(".history-event", { timeout: 20000, state: "attached" });
     await page.waitForTimeout(900);
     if (!anchoring) await page.addStyleTag({ content: "html { overflow-anchor: none !important; }" });
-    const slug = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll(".history-cv")];
-      return rows[rows.length - 8]?.getAttribute("data-event-slug") ?? null;
-    });
-    // Down by hand, a screen at a time, until the row stands in the screen's middle.
-    for (let k = 0; k < 80; k++) {
-      const top = await page.evaluate((s) => document.getElementById(`event-${s}`)?.getBoundingClientRect().top ?? 0, slug);
-      if (top < 520) break;
-      await page.mouse.wheel(0, Math.min(600, top - 400));
+    const href = await page.evaluate(() => [...document.querySelectorAll(".history-event")].at(-1)?.getAttribute("href") ?? null);
+    const where = () => page.evaluate((to) => Math.round([...document.querySelectorAll(".history-event")].find((a) => a.getAttribute("href") === to)?.getBoundingClientRect().top ?? -9999), href);
+    // Down by hand until the last row stands in the screen's middle.
+    for (let k = 0; k < 20 && (await where()) > 360; k++) {
+      await page.mouse.wheel(0, Math.min(400, (await where()) - 300));
       await page.waitForTimeout(160);
     }
     await page.waitForTimeout(700);
-    const where = () => page.evaluate((s) => Math.round(document.getElementById(`event-${s}`)?.getBoundingClientRect().top ?? -9999), slug);
     const left = await where();
-    await tap(page.locator(`#event-${slug} a`).first());
-    await page.waitForFunction((s) => !!document.querySelector(`[data-event-peek='${s}']`), slug, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(600);
-    await tap(page.locator(`[data-event-peek='${slug}'] ${linkTo(`/history/${slug}`)}`));
+    await tap(page.locator(`.history-age-events ${linkTo(href)}`));
     await page.waitForFunction(() => !!document.querySelector("h1#event-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const away = await page.evaluate(() => location.pathname);
@@ -12019,8 +11979,8 @@ await section(77, async () => {
     const back = await page.evaluate(() => location.pathname);
     const came = await where();
     must(
-      !!slug && away === `/history/${slug}/` && back === "/history/" && left > 0 && left < 844 && Math.abs(came - left) <= 2,
-      `390 wide, ${how}: Back into a deep row (${slug}, the eighth from the end) puts it where it stood under the thumb (${left}px from the top when it was opened, ${came}px on coming back; ${away} then ${back})`,
+      !!href && bare(away) === bare(href) && back === "/history/ages/imperial-conciliar/" && left > 0 && left < 640 && Math.abs(came - left) <= 2,
+      `360 wide, ${how}: Back into an age's last row (${href}) puts it where it stood under the thumb (${left}px from the top when it was opened, ${came}px on coming back; ${away} then ${back})`,
     );
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -12137,7 +12097,7 @@ await section(78, async () => {
   };
   const discover = await searchesOn("/discover/", "[data-tab-topbar]");
   must(discover.bar === 1 && discover.page === 0, `Discover: one search, the bar's magnifier (bar ${discover.bar}, page ${discover.page})`);
-  const history = await searchesOn("/history/", ".history-cv");
+  const history = await searchesOn("/history/", ".history-ages");
   must(history.bar === 1 && history.page === 0, `History: one search, the bar's magnifier, opened on History (bar ${history.bar}, page ${history.page})`);
   const room = await searchesOn("/reading/", "[data-reading-home]");
   must(room.bar === 0 && room.page === 1, `the reading room: one search, the room's own field (bar ${room.bar}, page ${room.page})`);
@@ -12962,36 +12922,28 @@ await section(88, async () => {
       await page.waitForTimeout(16);
     }
   };
-  // On his phone the slider shows with nothing scrolled in the eras' sheet: it is then that a sheet takes a pull down.
+  // The size of the letters, in the Bible's own sheet, with nothing scrolled in it: it is then that a sheet takes a pull
+  // down. (Until 2.2 it was the slider of the centuries, in the sheet of History's eras.)
+  const words = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   await page.setViewportSize({ width: 434, height: 964 });
-  await go(page, "/history/");
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => {
-    const era = [...document.querySelectorAll('button[aria-haspopup="dialog"]')].find((e) => e.offsetParent && /\d{3}/.test(e.textContent));
-    era?.scrollIntoView({ block: "center", behavior: "instant" });
-    era?.setAttribute("data-walk-era", "");
-  });
-  await page.waitForTimeout(400);
-  if (await tap(page.locator("[data-walk-era]"))) {
+  await go(page, "/bible/john/1/");
+  await page.waitForTimeout(2500);
+  if (await tap(page.getByRole("button", { name: words["bible.moreActions"] }))) {
     await page.waitForTimeout(1000);
     const slider = () =>
       page.evaluate(() => {
-        const input = document.querySelector('[role="dialog"] input[type="range"]');
-        const r = input.getBoundingClientRect();
-        return { x: r.left, y: r.top + r.height / 2, w: r.width, value: Number(input.value), max: Number(input.max), sheet: input.closest(".will-change-transform").getBoundingClientRect().top };
+        const track = document.querySelector('[role="dialog"] .ui-slider');
+        const r = track.getBoundingClientRect();
+        return { x: r.left, y: r.top + r.height / 2, w: r.width, value: Number(track.getAttribute("aria-valuenow")), max: Number(track.getAttribute("aria-valuemax")), sheet: track.closest(".will-change-transform").getBoundingClientRect().top };
       });
-    const edge = (await slider()).sheet;
-    await draw(200, edge + 16, 200, 80, 200);
-    await finger("touchEnd", null);
-    await page.waitForTimeout(700);
     const before = await slider();
     const x = (value) => before.x + 11 + ((before.w - 22) * value) / before.max;
-    const to = Math.round(before.max * 0.7);
+    const to = before.value === before.max ? 0 : before.max;
     await draw(x(before.value), before.y, x(to), before.y + 16, 400);
     const after = await slider();
-    must(before.y < 964 && Math.abs(after.value - to) <= 1 && Math.abs(after.sheet - before.sheet) < 1, `a slider in a sheet goes with a thumb that sinks 16 px (from ${before.value} to ${after.value}, wanted ${to}; the sheet moved ${Math.round(after.sheet - before.sheet)})`);
+    must(before.y < 964 && after.value === to && Math.abs(after.sheet - before.sheet) < 1, `a slider in a sheet goes with a thumb that sinks 16 px (from ${before.value} to ${after.value}, wanted ${to}; the sheet moved ${Math.round(after.sheet - before.sheet)})`);
     await finger("touchEnd", null);
-  } else must(false, "History has an era to tap");
+  } else must(false, "the Bible has a sheet with the size of the letters");
   await go(page, "/saints/basil-the-great/web/");
   await page.waitForTimeout(2500);
   const card = () => page.evaluate(() => ((e) => ({ state: e.dataset.state, top: e.getBoundingClientRect().top }))(document.querySelector("[data-saint-web-card]")));
@@ -13696,6 +13648,409 @@ await section(95, async () => {
     }
     must(wrong.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: ${list.length} heads, each icon whole with nothing on it, the name clear of it, and a study's Begin on the first screen${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
     must(errors.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// 96. Start here, as seven questions (2.1, N31), in a test build alone until his priest has read their words. Each question is a
+// card with its icon whole, Christ's first and on the page itself; each answer a page of its own, the icon whole at its head and
+// nothing on it, the question and the first lines on the first screen, one page to go on to, and the next question. Back leads to
+// the seven from any of them, and the last has an end.
+await section(96, async () => {
+  console.log("\n96. Start here, as seven questions");
+  if (!TEST_EXPORT) {
+    console.log("  not in this export: the words wait for his priest, and /start is the old page (section 17)");
+    return;
+  }
+  const slugs = fs.readdirSync(path.join(OUT, "start"), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "first-liturgy").map((d) => d.name);
+  must(slugs.length === 7, `the build carries a page for each of the seven (${slugs.length})`);
+  for (const { width, height, foot = 0, lang, letters } of [
+    { width: 390, height: 844 },
+    { width: 434, height: 964, foot: 24 },
+    { width: 360, height: 640, foot: 48 },
+    { width: 820, height: 1180 },
+    { width: 964, height: 434 },
+    { width: 390, height: 844, lang: "ar" },
+    { width: 390, height: 844, letters: 1.5 },
+  ]) {
+    const at = `${width}x${height}${lang ? ` (${lang})` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    const { ctx, page, errors } = await open({ width, height, phone: true, ...(lang ? { set: { "CapacitorStorage.purify_locale": lang } } : {}) });
+    if (foot) {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    }
+    if (letters) await page.addInitScript((k) => document.documentElement?.style.setProperty("--letters", String(k)), letters);
+    await go(page, "/start/");
+    await page.waitForFunction(() => { const i = document.querySelector("[data-question] img"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+    const wall = await page.evaluate(() => {
+      const wrong = [];
+      const links = [...document.querySelectorAll("a[data-question]")];
+      for (const a of links) {
+        a.scrollIntoView({ block: "center" });
+        const card = a.getBoundingClientRect();
+        const pic = a.querySelector("[data-carry]").getBoundingClientRect();
+        const name = a.querySelector(".start-card-name").getBoundingClientRect();
+        const inside = (r) => r.left >= card.left - 1 && r.right <= card.right + 1 && r.top >= card.top - 1 && r.bottom <= card.bottom + 1;
+        if (!inside(pic) || !inside(name) || pic.height < 90) wrong.push(`${a.dataset.question}: ${Math.round(pic.width)}x${Math.round(pic.height)} in ${Math.round(card.width)}x${Math.round(card.height)}`);
+        if (!(name.top >= pic.bottom || name.left >= pic.right || name.right <= pic.left)) wrong.push(`${a.dataset.question}: its name lies on its picture`);
+      }
+      scrollTo(0, 0);
+      const begin = document.querySelector("a[data-question] .ui-quiet")?.getBoundingClientRect();
+      const tabs = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight;
+      return { n: links.length, first: links[0]?.dataset.question, box: getComputedStyle(links[0]).backgroundColor, begin: begin ? Math.round(begin.bottom) : -1, tabs: Math.round(tabs), wide: document.documentElement.scrollWidth - innerWidth, wrong };
+    });
+    must(wall.n === 7 && wall.first === "christ" && wall.wrong.length === 0 && wall.wide <= 0, `${at}: seven questions, Christ's first, each picture whole in its place and no word on it${wall.wrong.length ? `; not so: ${wall.wrong.join(" | ")}` : ""}`);
+    must(wall.box === "rgba(0, 0, 0, 0)" && wall.begin > 0 && wall.begin <= wall.tabs, `${at}: Christ's stands in no box, and its Begin is on the first screen (to ${wall.begin} of ${wall.tabs})`);
+    await page.screenshot({ path: path.join(SHOTS, `start-wall-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    // From the first to the last by Next.
+    await tap(page.locator("a[data-question]").first());
+    await page.waitForFunction(() => document.querySelector("[data-question-page]"), null, { timeout: 15000 }).catch(() => {});
+    const wrong = [];
+    const seen = [];
+    for (let i = 0; i < 7; i++) {
+      await page.waitForFunction((n) => document.querySelectorAll("[data-question-page]").length === 1 && document.querySelector("[data-question-page]").dataset.questionPage !== n, seen.at(-1) ?? "", { timeout: 15000 }).catch(() => {});
+      await page.waitForFunction(() => { const p = document.querySelector("[data-prayer-icon]"); const i = p?.matches("img") ? p : p?.querySelector("img"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(700);
+      const icon = await onTheIcon(page, "[data-question-page] [data-prayer-icon]");
+      const head = await page.evaluate(() => {
+        const i = document.querySelector("[data-prayer-icon]").getBoundingClientRect();
+        const name = document.querySelector("h1").getBoundingClientRect();
+        const text = document.querySelector(".start-answer-words > p").getBoundingClientRect();
+        return {
+          id: document.querySelector("[data-question-page]").dataset.questionPage,
+          name: name.top >= i.bottom || name.left >= i.right || name.right <= i.left,
+          lines: Math.round(text.top + 48),
+          tabs: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight),
+          door: Boolean(document.querySelector("[data-question-door]")),
+          next: Boolean(document.querySelector("[data-question-next]")),
+          end: Boolean(document.querySelector("[data-question-end]")),
+          wide: document.documentElement.scrollWidth - innerWidth,
+          top: scrollY,
+        };
+      });
+      seen.push(head.id);
+      if (!icon.stands || icon.over.length || !head.name || head.wide > 0 || head.top > 1 || !head.door || head.next === (i === 6) || head.end !== (i === 6)) wrong.push(`${head.id} ${icon.says}${icon.over.length ? `, on it ${icon.over.join(" ")}` : ""}${head.top > 1 ? `, opened ${head.top}px down` : ""}`);
+      if (!letters && head.lines > head.tabs) wrong.push(`${head.id}: its answer begins at ${head.lines - 48} of ${head.tabs}`);
+      if (i === 0 || i === 6) await page.screenshot({ path: path.join(SHOTS, `start-${head.id}-${width}${lang ?? ""}${letters ?? ""}.png`) });
+      if (i < 6) await tap(page.locator("a[data-question-next]").first());
+    }
+    must(new Set(seen).size === 7 && wrong.length === 0, `${at}: from the first question to the last by Next, each icon whole with nothing on it, its answer begun on the first screen, and one page to go on to${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
+
+    // The end is seen, and then one step back is the seven, each with its check and Begin gone.
+    await page.locator("[data-question-end]").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector("[data-question-end]")?.dataset.read === "true", null, { timeout: 5000 }).catch(() => {});
+    must(await page.evaluate(() => document.querySelector("[data-question-end]")?.dataset.read === "true"), `${at}: the last question's end closes its ring once it is on the screen`);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelectorAll("a[data-question]").length === 7, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const back = await page.evaluate(() => ({ at: location.pathname, checks: document.querySelectorAll(".start-card-read").length, begin: document.querySelectorAll("a[data-question] .ui-quiet").length }));
+    must(/^\/start\/?$/.test(back.at) && back.checks === 7 && back.begin === 0, `${at}: one step back is the seven, each with its check (${back.at}, ${back.checks} checks)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// 97. Your first Liturgy, made new (2.1, N27), in a test build alone until his priest has read its words. It asks nothing first:
+// its first page says what the Liturgy is, and has one button; then six parts, each a page of its own. Ten answers, seen at once.
+// What there is at the door, what is noticed and the service itself, each beside a plan of the church which stays on the screen
+// while its part is read, its mark on the thing being read. The kind of church last, and an end with the day and the checklist.
+await section(97, async () => {
+  console.log("\n97. Your first Liturgy, made new");
+  if (!TEST_EXPORT) {
+    console.log("  not in this export: the words wait for his priest, and the guide is the old one (section 37)");
+    return;
+  }
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  const PARTS = ["before-you-go", "when-you-get-there", "what-you-will-notice", "during-the-liturgy", "after-the-liturgy", "which-church", "you-are-ready"];
+  const missing = PARTS.filter((slug) => !inBundle(OUT, `/start/first-liturgy/${slug}/`));
+  must(missing.length === 0, `the build carries a page for each of the six parts and for the end${missing.length ? `; not ${missing.join(", ")}` : ""}`);
+  const onPart = (page, slug) =>
+    page.waitForFunction((to) => location.pathname.replace(/\/$/, "").endsWith(to) && document.querySelectorAll("[data-walk-page]").length === 1 && document.querySelector("h1#walk-title"), slug, { timeout: 15000 }).catch(() => {});
+  for (const { width, height, foot = 0, lang, letters } of [
+    { width: 390, height: 844 },
+    { width: 434, height: 964, foot: 24 },
+    { width: 360, height: 640, foot: 48 },
+    { width: 820, height: 1180 },
+    { width: 964, height: 434 },
+    { width: 390, height: 844, lang: "ar" },
+    { width: 390, height: 844, letters: 1.5 },
+  ]) {
+    const at = `${width}x${height}${lang ? ` (${lang})` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    const { ctx, page, errors } = await open({ width, height, phone: true, ...(lang ? { set: { "CapacitorStorage.purify_locale": lang } } : {}) });
+    if (foot) {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    }
+    if (letters) await page.addInitScript((k) => document.documentElement?.style.setProperty("--letters", String(k)), letters);
+    await go(page, "/start/first-liturgy/");
+    await page.waitForFunction(() => { const i = document.querySelector("img[data-prayer-icon]"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const icon = await onTheIcon(page, "img[data-prayer-icon]");
+    const open_ = await page.evaluate(() => ({
+      begin: Math.round(document.querySelector("[data-walk-begin]")?.getBoundingClientRect().bottom ?? -1),
+      tabs: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight),
+      parts: document.querySelectorAll("[data-walk-parts] a").length,
+      asks: document.querySelectorAll("[data-route-content] [role=radio]").length,
+      bars: document.querySelectorAll("[data-mobile-topbar]").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(icon.whole && icon.over.length === 0 && (letters || (open_.begin > 0 && open_.begin <= open_.tabs)) && open_.parts === 6 && open_.asks === 0 && open_.bars === 1 && open_.wide <= 0, `${at}: the first page has its icon whole, one button on the first screen, six parts, and asks nothing (${icon.says}; Begin to ${open_.begin} of ${open_.tabs}; ${open_.parts} parts, ${open_.asks} questions, ${open_.bars} bar)`);
+    await page.screenshot({ path: path.join(SHOTS, `walk-open-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await tap(page.locator("[data-walk-begin]"));
+    await onPart(page, PARTS[0]);
+    await page.waitForTimeout(600);
+
+    // Ten answers, all there without a tap, and one opened.
+    const rows = page.locator("[data-plain-row]");
+    const tall = await rows.nth(2).evaluate((e) => e.getBoundingClientRect().height);
+    await tap(rows.nth(2).locator("summary"));
+    await page.waitForTimeout(700);
+    const row = await rows.nth(2).evaluate((e) => ({ open: e.open, tall: e.getBoundingClientRect().height, more: e.querySelector(".plain-more")?.textContent?.trim().length ?? 0 }));
+    must((await rows.count()) === 10 && row.open && row.tall > tall + 30 && row.more > 60, `${at}: ten short answers, and a tap lets more down where it stands (${await rows.count()}, from ${Math.round(tall)} to ${Math.round(row.tall)}px)`);
+
+    // The three parts beside the plan: read down to the end, the plan is always on the screen, and every item has its turn.
+    const wrong = [];
+    for (const [i, slug] of PARTS.slice(1, 4).entries()) {
+      await tap(page.locator("[data-walk-next]"));
+      await onPart(page, slug);
+      await page.waitForTimeout(700);
+      const seen = new Set();
+      const off = [];
+      const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const step = Math.max(40, Math.round(room / 60));
+      for (let y = 0; y <= room + step; y += step) {
+        await page.evaluate((to) => scrollTo(0, to), Math.min(y, room));
+        await page.waitForTimeout(30);
+        const now = await page.evaluate(() => {
+          const plan = document.querySelector("[data-church-plan] svg").getBoundingClientRect();
+          const bar = document.querySelector("[data-mobile-topbar]").getBoundingClientRect();
+          const li = document.querySelector("[data-walk-item][data-here]");
+          const name = li?.querySelector("h2").getBoundingClientRect();
+          const box = li?.getBoundingClientRect();
+          return { id: li?.dataset.walkItem, n: document.querySelectorAll("[data-here]").length, plan: plan.top >= bar.bottom - 1 && plan.bottom <= innerHeight + 1, item: Boolean(box && box.bottom > bar.bottom && box.top < innerHeight), name: Math.round(name?.top ?? -1) };
+        });
+        seen.add(now.id);
+        if (!now.plan || now.n !== 1 || !now.item) off.push(`${y}: ${now.id}${now.plan ? "" : ", no plan"}${now.item ? "" : ", not on the screen"}`);
+      }
+      const all = await page.evaluate(() => [...document.querySelectorAll("[data-walk-item]")].map((li) => li.dataset.walkItem));
+      const numbers = await page.evaluate(() => document.querySelector(".plan-mark text").textContent);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (room >= 24 && (seen.size !== all.length || numbers !== String(all.length))) off.push(`its turn: ${all.filter((id) => !seen.has(id)).join(", ") || `the mark says ${numbers}`}`);
+      if (wide > 0) off.push(`${wide}px too wide`);
+      if (off.length) wrong.push(`${slug}: ${off.slice(0, 3).join("; ")}`);
+      await page.screenshot({ path: path.join(SHOTS, `walk-${i + 2}-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    }
+    must(wrong.length === 0, `${at}: in the three parts at the church the plan stays on the screen, and its mark keeps to the one being read, each in its turn${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
+
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[4]);
+    await page.waitForTimeout(500);
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[5]);
+    await page.waitForTimeout(600);
+    const kinds = await page.locator("[data-walk-kind] [role=radio]").count();
+    await tap(page.locator("[data-walk-kind] [role=radio]").first());
+    await page.waitForFunction(() => document.querySelector("[data-walk-kind]")?.dataset.walkKind === "greek", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const kind = await page.evaluate(() => ({ id: document.querySelector("[data-walk-kind]")?.dataset.walkKind, customs: document.querySelectorAll(".walk-customs > li").length, left: document.querySelectorAll("[data-walk-kind] [role=radio]").length }));
+    must(kinds === 12 && kind.id === "greek" && kind.customs > 2 && kind.left === 0, `${at}: twelve kinds of church, and the chosen one alone with its customs under it (${kinds}, then ${kind.id}, ${kind.customs} customs)`);
+
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[6]);
+    await page.waitForFunction(() => document.querySelector(".walk-end")?.dataset.read === "true", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const boxes = page.getByRole("checkbox");
+    const list = await page.evaluate(() => ({ closed: document.querySelector(".walk-end")?.dataset.read === "true", on: [...document.querySelectorAll("[role=checkbox]")].map((b) => b.getAttribute("aria-checked")).join(","), wide: document.documentElement.scrollWidth - innerWidth }));
+    await page.screenshot({ path: path.join(SHOTS, `walk-ready-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    must(list.closed && list.on === "false,false,false,false,true,false" && list.wide <= 0, `${at}: at the end the ring closes, and the checklist knows the Liturgy's part was read (${list.on})`);
+    await tap(page.getByRole("radio").nth(1));
+    await tap(boxes.first());
+    await page.waitForTimeout(500);
+
+    // One step back is the first page, read through: its checks, and the reader's own plan.
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[data-walk-opening]"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const back = await page.evaluate(() => ({ at: location.pathname.replace(/\/$/, ""), checks: document.querySelectorAll("[data-walk-parts] svg.mx-auto").length, plan: document.querySelector("[data-walk-plan]")?.textContent?.trim() ?? "" }));
+    must(back.at === "/start/first-liturgy" && back.checks === 6 && /2/.test(back.plan) && back.plan.length > 12, `${at}: one step back is the first page, every part with its check, and the reader's plan with its day (${back.at}, ${back.checks} checks, "${back.plan}")`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Why: the source's own words, and a door to its page, opened on them.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, `/start/first-liturgy/${PARTS[1]}/`);
+    await page.waitForFunction(() => document.querySelectorAll("[data-plain-note]").length >= 3, null, { timeout: 20000 }).catch(() => {});
+    const note = page.locator('[data-walk-item="icons"] [data-plain-note]');
+    await tap(note.locator("summary"));
+    await page.waitForTimeout(800);
+    const why = await note.evaluate((e) => ({ open: e.open, quote: e.querySelector("blockquote")?.textContent ?? "", href: e.querySelector("figure a")?.getAttribute("href") ?? "" }));
+    must(why.open && why.quote.includes("honour which is paid to the image passes on"), "why people kiss icons opens the Seventh Council's words where they stand");
+    await tap(note.locator("figure a"));
+    await page.waitForFunction(() => location.pathname.includes("/councils/second-nicaea/"), null, { timeout: 15000 }).catch(() => {});
+    must(new URL(page.url()).pathname.startsWith("/councils/second-nicaea/the-decree-on-the-holy-icons"), `and its door opens the decree itself (${new URL(page.url()).pathname})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // A reader who has read it through opens their plan from Today, and who is half way goes on there.
+  {
+    const plan = { v: 1, kind: "greek", date: "2026-10-18", step: "ready", furthest: 8, done: true, reached: 7, checked: ["time"], hiddenFor: null };
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:firstLiturgy": JSON.stringify(plan) } });
+    await page.clock.setFixedTime(new Date("2026-10-14T10:30:00"));
+    await go(page, "/");
+    await page.waitForFunction(() => !!document.querySelector("#first-liturgy-reminder"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const door = await page.evaluate(() => document.querySelector("#first-liturgy-reminder")?.closest("section")?.querySelector("a")?.getAttribute("href") ?? "");
+    must(door.replace(/\/$/, "") === `/start/first-liturgy/${PARTS[6]}`, `Today's reminder opens the reader's own plan (${door || "no door"})`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:firstLiturgy": JSON.stringify({ v: 1, reached: 3 }) } });
+    await go(page, "/start/first-liturgy/");
+    await page.waitForFunction((word) => document.querySelector("[data-walk-begin]")?.textContent?.startsWith(word), en["common.continue"], { timeout: 15000 }).catch(() => {});
+    const on = await page.evaluate(() => ({ says: document.querySelector("[data-walk-begin]")?.textContent ?? "", to: document.querySelector("[data-walk-begin]")?.getAttribute("href") ?? "" }));
+    must(on.says.startsWith(en["common.continue"]) && on.to.replace(/\/$/, "").endsWith(PARTS[2]), `who stopped in part 3 goes on there ("${on.says}", ${on.to})`);
+    await ctx.close();
+  }
+});
+
+// 98. The councils in plain words (2.1, N39), in a test build alone until his priest has read them. The list says what a council
+// is and asks the question each of the seven answered; a council's page begins with the short answer; a hard word opens its note
+// under the paragraph, one at a time, and the text above it never moves; and the row "In plain words" puts all of it away, for
+// every council at once. It is on for everyone, and off for who has said that they are Orthodox.
+// lib/clarity/__tests__/notes.test.ts holds the source.
+await section(98, async () => {
+  console.log("\n98. The councils in plain words");
+  const ONE = "/councils/first-nicaea/";
+  const read = (page) =>
+    page.evaluate(() => ({
+      row: document.querySelector("[data-plain-words]")?.dataset.plainWords ?? "",
+      answer: document.querySelector("[data-council-plain]")?.textContent?.trim().length ?? 0,
+      words: document.querySelectorAll("[data-hard-word]").length,
+      notes: document.querySelectorAll(".hard-note").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+      waits: /review/i.test(document.querySelector("main")?.textContent ?? ""),
+    }));
+  const turned = (page, to) => page.waitForFunction((t) => document.querySelector("[data-plain-words]")?.dataset.plainWords === t, to, { timeout: 15000 }).catch(() => {});
+
+  for (const [width, height, phone, lang, letters] of [
+    [390, 844, true],
+    [360, 740, true],
+    [844, 390, true],
+    [834, 1194, true],
+    [390, 844, true, "ar"],
+    [390, 844, true, null, "1.5"],
+  ]) {
+    const set = { ...(lang ? { "purify:locale": lang } : {}), ...(letters ? { "purify:textscale": letters } : {}) };
+    const { ctx, page, errors } = await open({ width, height, phone, set });
+    const at = `${width}x${height}${lang ? `, ${lang}` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    await go(page, "/councils/");
+    if (!(await page.locator("[data-council-card]").count())) {
+      console.log("  --  not a test build: the councils' list is the old one (section 75)");
+      await ctx.close();
+      return;
+    }
+    const list = await page.evaluate(() => ({
+      asks: [...document.querySelectorAll("[data-council-card] .council-card-asks")].map((e) => e.textContent.trim()),
+      over: [...document.querySelectorAll("[data-council-card]")].filter((a) => {
+        const words = a.querySelector(".council-card-words").getBoundingClientRect();
+        const picture = a.querySelector(".council-card-picture").getBoundingClientRect();
+        return words.left < picture.right - 1 && words.right > picture.left + 1 && words.top < picture.bottom - 1 && words.bottom > picture.top + 1;
+      }).length,
+      rows: [...document.querySelectorAll("[data-council-row]")].filter((a) => a.querySelector(".ui-words small")?.textContent.trim()).length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(list.asks.length === 7 && new Set(list.asks).size === 7 && list.over === 0 && list.rows === 12 && list.wide <= 0, `${at}: the seven are seven questions, no word on an icon, and the twelve local ones say what each was about (${list.asks.length}, ${list.over} over, ${list.rows}, ${list.wide}px over)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-plain-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    await tap(page.locator('[data-council-card="first-nicaea"]'));
+    await page.waitForFunction((to) => location.pathname === to && document.querySelector("[data-council-plain]"), ONE, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const first = await read(page);
+    must(first.row === "on" && first.answer > 200 && first.words > 15 && first.notes === 0 && first.wide <= 0 && !first.waits, `${at}: a council begins with its short answer, and its hard words are marked, none of them open (${first.answer} letters, ${first.words} words, ${first.wide}px over)`);
+
+    // A word opens its note under its own paragraph, and the word stays where it was under the finger.
+    const word = page.locator("[data-hard-word]").nth(2);
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const from = await word.evaluate((e) => e.getBoundingClientRect().top);
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForSelector(".hard-note", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const open1 = await word.evaluate((e) => {
+      const note = document.querySelector(".hard-note");
+      const mine = document.getElementById(e.getAttribute("aria-controls"));
+      const box = note?.getBoundingClientRect();
+      return { top: e.getBoundingClientRect().top, open: e.getAttribute("aria-expanded"), n: document.querySelectorAll(".hard-note").length, mine: Boolean(mine && note && mine.contains(note)), seen: Boolean(box && box.bottom <= innerHeight && box.top > 0), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    must(open1.open === "true" && open1.n === 1 && open1.mine && Math.abs(open1.top - from) <= (open1.seen ? 400 : 1) && open1.seen && open1.wide <= 0, `${at}: a hard word opens its note under its own paragraph, whole on the screen (${open1.n} open, the word moved ${Math.round(open1.top - from)}px)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-note-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForFunction(() => !document.querySelector(".hard-note"), null, { timeout: 5000 }).catch(() => {});
+    must((await read(page)).notes === 0, `${at}: a second tap puts it away`);
+
+    // The switch puts all of it away, and the next council knows.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "off");
+    await page.waitForTimeout(700);
+    const off = await read(page);
+    must(off.row === "off" && off.answer === 0 && off.words === 0 && off.wide <= 0, `${at}: the switch leaves the account alone, with no mark in it (${off.row}, ${off.answer} letters, ${off.words} words)`);
+    await go(page, "/councils/gangra/");
+    await turned(page, "off");
+    const next = await read(page);
+    must(next.row === "off" && next.words === 0, `${at}: and the next council knows (${next.row}, ${next.words} words)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Whoever has said that they are Orthodox has the account alone, and can ask for the plain words with one tap.
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:level": "practicing" } });
+    await go(page, ONE);
+    await turned(page, "off");
+    await page.waitForTimeout(500);
+    const was = await read(page);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "on");
+    await page.waitForTimeout(700);
+    const now = await read(page);
+    must(was.row === "off" && was.answer === 0 && was.words === 0 && now.row === "on" && now.answer > 200 && now.words > 15, `a reader who is Orthodox has the account alone, and one tap explains it (${was.words}, then ${now.words} words)`);
+    await ctx.close();
+  }
+
+  // Every council's page has its words, and a note's own door opens the page it names.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/councils/");
+    const all = await page.evaluate(() => [...document.querySelectorAll("[data-council-card], [data-council-row]")].map((a) => a.getAttribute("href")));
+    const bare = [];
+    for (const href of all) {
+      await go(page, href);
+      await turned(page, "on");
+      await page.waitForTimeout(150);
+      const r = await read(page);
+      if (r.words < 3 || r.wide > 0 || r.waits) bare.push(`${href}: ${r.words} words, ${r.wide}px over${r.waits ? ", speaks of a review" : ""}`);
+    }
+    must(all.length === 19 && bare.length === 0, `all nineteen councils have their hard words marked, and none says that a text awaits review (${bare.slice(0, 3).join("; ") || all.length})`);
+    await go(page, ONE);
+    await turned(page, "on");
+    const word = page.locator('[data-hard-word="arianism"]');
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await word.click();
+    const door = page.locator(".hard-note a");
+    await door.waitFor({ timeout: 5000 }).catch(() => {});
+    const to = (await door.getAttribute("href").catch(() => null)) ?? "";
+    await page.waitForTimeout(700);
+    await tap(door);
+    await page.waitForFunction((t) => t && location.pathname.startsWith(t), to, { timeout: 15000 }).catch(() => {});
+    must(to.length > 1 && new URL(page.url()).pathname.startsWith(to), `a note's door opens the page that says more (${to})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

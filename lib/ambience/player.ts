@@ -29,6 +29,11 @@ import { getAudioSnapshot, subscribeAudio } from "@/lib/prayers/persistentAudioS
  * of its own between its fade and the master, its own volume, kept on the
  * device. playAmbience still plays one sound alone, as the previews and
  * night reading ask.
+ *
+ * From 2.1 (N36, N37) it is light on a phone: of the decoded sounds only a few
+ * are kept (KEPT_SOUNDS; each is some ten megabytes of memory), and once the
+ * last has faded the phone's sound device is let go (restLater), which until
+ * then ran on in silence for as long as the app was open.
  */
 const FADE_IN = 1.4;
 const FADE_OUT = 0.8;
@@ -43,11 +48,17 @@ const BALANCE_KEY = "purify.ambience.balance";
 const LAST_KEY = "purify.ambience.last";
 /** Each sound's own volume, while it is one of two (1.9, s2-06): { [id]: 0 to 1 }. */
 const LEVELS_KEY = "purify.ambience.levels";
+/** What the reader last had playing, one sound or two: what the sheet's Play brings back (N36). */
+const CHOSEN_KEY = "purify.ambience.chosen";
+/** Whether they have ever had two at once, so the sheet no longer says that two can play. */
+const PAIRED_KEY = "purify.ambience.paired";
 
 /** How many sounds play together at most. */
 export const MAX_LAYERS = 2;
 /** A sound's own volume before the reader sets one: all of the master's. */
 export const DEFAULT_LEVEL = 1;
+/** How many decoded sounds stay in memory: the two that play, and the one before them. */
+export const KEPT_SOUNDS = 3;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -67,6 +78,11 @@ let balance = DEFAULT_BALANCE;
 /** The last sound the reader chose and heard, kept when it stops: the one to offer again. */
 let last: AmbienceId | null = null;
 let levels: Partial<Record<AmbienceId, number>> = {};
+/** What the reader last had playing, the one that began first first. */
+let chosen: AmbienceId[] = [];
+let paired = false;
+/** The second of two asked for together (playTogether), while the first loads. */
+let coming: AmbienceId | null = null;
 let primed = false;
 
 /** Whether the app's player has a voice (or a chant) sounding now. */
@@ -95,12 +111,20 @@ type Snap = {
   layers: AmbienceId[];
   /** Each sound's own volume, where the reader has set one. */
   levels: Partial<Record<AmbienceId, number>>;
+  /** What the reader last had playing, one sound or two, playing or not; empty before the first. */
+  chosen: AmbienceId[];
+  /** Whether the reader has ever had two at once. */
+  paired: boolean;
+  /** The second of two asked for together, while the first loads. */
+  coming: AmbienceId | null;
 };
-let snap: Snap = { playing: null, loading: null, failed: null, failedFor: null, volume, balance, last, layers: [], levels };
+let snap: Snap = { playing: null, loading: null, failed: null, failedFor: null, volume, balance, last, layers: [], levels, chosen, paired, coming };
 
 function emit() {
-  const ids = layers.map((l) => l.id);
-  snap = { playing: ids[0] ?? null, loading, failed, failedFor, volume, balance, last, layers: ids, levels };
+  const now = layers.map((l) => l.id);
+  // The same sounds are the same list, so what reads the list alone draws nothing for a step of a slider.
+  const ids = snap.layers.length === now.length && snap.layers.every((id, i) => id === now[i]) ? snap.layers : now;
+  snap = { playing: ids[0] ?? null, loading, failed, failedFor, volume, balance, last, layers: ids, levels, chosen, paired, coming };
   for (const l of listeners) l();
 }
 
@@ -123,10 +147,28 @@ function prime() {
       const track = getAmbienceTrack(id);
       if (track && typeof v === "number") levels[track.id] = clamp01(v);
     }
+    paired = window.localStorage.getItem(PAIRED_KEY) === "1";
+    const had = JSON.parse(window.localStorage.getItem(CHOSEN_KEY) ?? "[]") as unknown;
+    if (Array.isArray(had)) chosen = [...new Set(had.flatMap((id) => (typeof id === "string" ? (getAmbienceTrack(id)?.id ?? []) : [])))].slice(0, MAX_LAYERS);
   } catch {
     /* private mode: the defaults */
   }
-  snap = { ...snap, volume, balance, last, levels };
+  // A reader from before 2.1 has their last sound alone.
+  if (chosen.length === 0 && last) chosen = [last];
+  snap = { ...snap, volume, balance, last, levels, chosen, paired };
+}
+
+/** Keep what the reader now has playing, one sound or two. Nothing playing changes nothing: it is what Play brings back. */
+function keepChosen() {
+  if (layers.length === 0) return;
+  chosen = layers.map((l) => l.id);
+  if (chosen.length > 1) paired = true;
+  try {
+    window.localStorage.setItem(CHOSEN_KEY, JSON.stringify(chosen));
+    if (paired) window.localStorage.setItem(PAIRED_KEY, "1");
+  } catch {
+    /* private mode: it lasts the session */
+  }
 }
 
 /** Keep the sound the reader chose, now that it plays. */
@@ -178,8 +220,11 @@ function carriesFile(r: Response): boolean {
   return r.ok || (r.status === 0 && r.type !== "opaque" && r.type !== "opaqueredirect" && r.type !== "error");
 }
 
+/** A sound, decoded: the last few asked for are kept, and the one asked for longest ago is let go. */
 function bufferFor(ac: AudioContext, src: string): Promise<AudioBuffer> {
   let p = buffers.get(src);
+  // Asked for again, it is the newest again. One that plays keeps its own sound whatever is let go here.
+  if (p) buffers.delete(src);
   if (!p) {
     p = fetch(src, { credentials: "omit" })
       .catch((e: unknown) => {
@@ -194,8 +239,15 @@ function bufferFor(ac: AudioContext, src: string): Promise<AudioBuffer> {
         return ac.decodeAudioData(data);
       });
     // A failure is not kept: a reader who comes back online can try again.
-    p.catch(() => buffers.delete(src));
-    buffers.set(src, p);
+    const asked = p;
+    p.catch(() => {
+      if (buffers.get(src) === asked) buffers.delete(src);
+    });
+  }
+  buffers.set(src, p);
+  for (const oldest of buffers.keys()) {
+    if (buffers.size <= KEPT_SOUNDS) break;
+    buffers.delete(oldest);
   }
   return p;
 }
@@ -254,6 +306,40 @@ function releaseSession(seconds: number) {
     }
     sessionBefore = null;
   }, due - Date.now());
+}
+
+/**
+ * Let the phone's sound device rest once nothing plays: the context is put to
+ * sleep after the last fade of `seconds`. A running context feeds the speaker
+ * silence for as long as the app is open, which costs a phone its battery.
+ * The next tap wakes it (start, below).
+ */
+let restTimer: ReturnType<typeof setTimeout> | null = null;
+/** When it may rest (Date.now()), so an earlier stop never cuts a longer fade short. */
+let restDue = 0;
+
+function stayAwake() {
+  if (restTimer !== null) clearTimeout(restTimer);
+  restTimer = null;
+}
+
+function restLater(seconds: number) {
+  if (layers.length || loading || !ctx) return;
+  const due = Date.now() + Math.max(0, seconds) * 1000 + 250;
+  if (restTimer !== null && due <= restDue) return;
+  stayAwake();
+  restDue = due;
+  restTimer = setTimeout(() => {
+    restTimer = null;
+    if (layers.length || loading || !ctx || ctx.state !== "running") return;
+    void ctx.suspend?.().catch(() => {});
+  }, due - Date.now());
+}
+
+/** Nothing plays or loads any more, once the last fade of `seconds` is over: the session goes back and the device rests. */
+function settle(seconds: number) {
+  releaseSession(seconds);
+  restLater(seconds);
 }
 
 /** Move the master gain to the reader's level, gently. */
@@ -315,6 +401,7 @@ async function start(track: AmbienceTrack, opts: { remember?: boolean }): Promis
   emit();
   try {
     holdSession();
+    stayAwake();
     // Inside the try: a phone that cannot make an AudioContext is told the
     // sound could not play, and is not left on "Loading".
     const ac = context();
@@ -337,7 +424,10 @@ async function start(track: AmbienceTrack, opts: { remember?: boolean }): Promis
     fade.gain.linearRampToValueAtTime(1, now + FADE_IN);
     node.start(now);
     layers.push({ id: track.id, node, fade, level });
-    if (opts.remember) remember(track.id);
+    if (opts.remember) {
+      remember(track.id);
+      keepChosen();
+    }
     watchVoice();
   } catch (e) {
     if (loading === track.id) {
@@ -346,7 +436,7 @@ async function start(track: AmbienceTrack, opts: { remember?: boolean }): Promis
     }
   } finally {
     if (loading === track.id) loading = null;
-    releaseSession(0);
+    settle(0);
     emit();
   }
 }
@@ -359,6 +449,11 @@ async function start(track: AmbienceTrack, opts: { remember?: boolean }): Promis
  * choice.
  */
 export async function playAmbience(id: AmbienceId | null, opts: { remember?: boolean } = {}): Promise<void> {
+  coming = null;
+  await playAlone(id, opts);
+}
+
+async function playAlone(id: AmbienceId | null, opts: { remember?: boolean }): Promise<void> {
   prime();
   if (id !== null && layers.length === 1 && layers[0].id === id) return;
   releaseAll(FADE_OUT);
@@ -368,11 +463,28 @@ export async function playAmbience(id: AmbienceId | null, opts: { remember?: boo
   if (!track) {
     loading = null;
     stopWatchingVoice();
-    releaseSession(FADE_OUT);
+    settle(FADE_OUT);
     emit();
     return;
   }
   await start(track, opts);
+}
+
+/**
+ * The sheet's Play (N36): what the reader last had playing, one sound or two,
+ * the second as soon as the first plays. A stop, or another sound chosen
+ * while the first loads, wins. Call from a tap.
+ */
+export async function playTogether(ids: readonly AmbienceId[], opts: { remember?: boolean } = {}): Promise<void> {
+  const [first, second] = ids;
+  if (!first) return;
+  coming = second ?? null;
+  await playAlone(first, second ? {} : opts);
+  if (!second || coming !== second) return;
+  coming = null;
+  const track = getAmbienceTrack(second);
+  if (track && layers.length === 1 && layers[0].id === first && !loading) await start(track, opts);
+  else emit();
 }
 
 /**
@@ -385,11 +497,15 @@ export async function layerAmbience(id: AmbienceId, opts: { remember?: boolean }
   const track = getAmbienceTrack(id);
   if (!track) return;
   const playing = layers.find((l) => l.id === id);
-  if (playing || loading === id) {
+  // Asked for with another and not yet begun: it is taken back, and the other comes alone.
+  const asked = coming === id;
+  coming = null;
+  if (playing || loading === id || asked) {
     if (playing) release(playing, FADE_OUT);
     if (loading === id) loading = null;
     if (!layers.length) stopWatchingVoice();
-    releaseSession(FADE_OUT);
+    if (opts.remember) keepChosen();
+    settle(FADE_OUT);
     emit();
     return;
   }
@@ -441,9 +557,10 @@ export function getLastAmbience(): AmbienceId | null {
 export function fadeOutAmbience(seconds: number): void {
   if (!layers.length && !loading) return;
   loading = null;
+  coming = null;
   releaseAll(seconds);
   stopWatchingVoice();
-  releaseSession(seconds);
+  settle(seconds);
   emit();
 }
 
@@ -473,7 +590,7 @@ export function setAmbienceBalance(b: number): void {
   emit();
 }
 
-const SERVER: Snap = { playing: null, loading: null, failed: null, failedFor: null, volume: DEFAULT_VOLUME, balance: DEFAULT_BALANCE, last: null, layers: [], levels: {} };
+const SERVER: Snap = { playing: null, loading: null, failed: null, failedFor: null, volume: DEFAULT_VOLUME, balance: DEFAULT_BALANCE, last: null, layers: [], levels: {}, chosen: [], paired: false, coming: null };
 
 function subscribe(l: () => void) {
   prime();
@@ -498,4 +615,13 @@ export function subscribeAmbience(listener: () => void): () => void {
 
 export function useAmbience(): Snap {
   return useSyncExternalStore(subscribe, () => snap, () => SERVER);
+}
+
+/**
+ * One part of it (N37): what reads its volume alone is not drawn again when a
+ * sound begins, nor the ten pictures for every step of a slider. `pick` gives
+ * back something the engine holds (a number, an id, a list), never a new one.
+ */
+export function useAmbiencePart<T>(pick: (s: Snap) => T): T {
+  return useSyncExternalStore(subscribe, () => pick(snap), () => pick(SERVER));
 }

@@ -37,7 +37,7 @@ import { LookTile } from "@/components/settings/ReadingModePages";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
 import { Check } from "@/components/ui/icons/Check";
-import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
+import { getAmbienceTrack } from "@/lib/ambience/ambience";
 import { loadInterlinear } from "@/lib/bible/chapterData";
 import { unpackCrossRefs, type StoredCrossRefs } from "@/lib/bible/crossRefPack";
 import { crossRefNumbers, type CrossRefItem } from "@/lib/bible/crossRefShape";
@@ -387,18 +387,18 @@ function SavedPicture() {
   );
 }
 
-/** Ambience: the first sounds' photographs, the rain large and the two others beside it. */
+/** Ambience: the three sounds its line names, each in its painting, the rain large and the two others beside it. */
 function SoundsPicture() {
-  const [first, ...others] = AMBIENCE_TRACKS.slice(0, PART_SOUNDS);
+  const [first, ...others] = PART_SOUNDS.flatMap((id) => getAmbienceTrack(id)?.picture ?? []);
   return (
-    <span className="absolute inset-0 flex gap-[2px]" data-mock-allow="palette" data-mock-why="each photograph's own color, under it until it is drawn">
-      <span className="relative min-w-0 flex-[1.7] overflow-hidden" style={{ backgroundColor: first.photo.ground }}>
-        <ArrivingImage src={first.photo.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+    <span className="absolute inset-0 flex gap-[2px]" data-mock-allow="palette" data-mock-why="each painting's own color, under it until it is drawn">
+      <span className="relative min-w-0 flex-[1.7] overflow-hidden" style={{ backgroundColor: first.ground }}>
+        <ArrivingImage src={first.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-        {others.map((track) => (
-          <span key={track.id} className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: track.photo.ground }}>
-            <ArrivingImage src={track.photo.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        {others.map((picture) => (
+          <span key={picture.src} className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: picture.ground }}>
+            <ArrivingImage src={picture.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           </span>
         ))}
       </span>

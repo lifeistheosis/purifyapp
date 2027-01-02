@@ -93,7 +93,6 @@ export function ChantAbout({ chant, variant, related }: { chant: Chant; variant:
           <ul lang="en" dir="ltr" className="ui-line mt-3 space-y-3">
             {chant.sources.map((s) => {
               const by = [s.author, s.year].filter(Boolean).join(", ");
-              const after = by ? `, ${by}` : "";
               return (
                 <li key={`${s.title}-${s.year ?? ""}`}>
                   {s.url ? (
@@ -109,7 +108,7 @@ export function ChantAbout({ chant, variant, related }: { chant: Chant; variant:
                   ) : (
                     <span className="font-semibold text-ink">{s.title}</span>
                   )}
-                  {after ? <span>{after}</span> : null}
+                  {by ? <span className="block">{by}</span> : null}
                   {s.note ? <span className="ui-caption block">{s.note}</span> : null}
                 </li>
               );

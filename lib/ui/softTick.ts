@@ -17,7 +17,7 @@ let lastAt = 0;
  * The phone apps only. In a browser this does nothing at all: there is no
  * `navigator.vibrate` here, and the plugin is never loaded. `haptic()` in
  * ./motion.ts is the one that also buzzes a browser, and the controls that
- * use it (the tab bar, the timeline scrubber) keep it.
+ * use it keep it.
  *
  * It is the plugin's light impact, and not a selection or a notification:
  *   - On Android the light impact is one 50 ms pulse at under half strength

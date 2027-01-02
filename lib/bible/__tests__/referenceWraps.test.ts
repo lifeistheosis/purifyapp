@@ -111,4 +111,17 @@ describe("the screens that draw a reading's reference", () => {
     // Where the name opens what is read, and where it is only said.
     expect(source.match(/<Reference>\{name\}<\/Reference>/g)).toHaveLength(2);
   });
+
+  // Found in Greek on January 2 by the walk of the whole app: the Search window lies in every page, and its day's readings
+  // could break at "24-", as could the journal's "Or write about" and a lesson's offered reading.
+  it("the day's readings in Search, in the journal and in a lesson too", () => {
+    const read = (path: string) => readFileSync(join(root, path), "utf8");
+    expect(read("components/search/SearchRows.tsx")).toContain("<Reference>{title}</Reference>");
+    expect(read("components/journal/BeginFrom.tsx")).toContain("<Reference>{r.line}</Reference>");
+    expect(read("components/learn/Ask.tsx")).toContain("<Reference>{referenceIn(");
+    // Several in one line, as Search writes them.
+    expect(draw("Α΄ Προς Θεσσαλονικείς 5:9-13, 24-28 · Κατά Λουκάν 13:31-35")).toBe(
+      `Α΄ Προς Θεσσαλονικείς ${WHOLE}5:9-13,</span> ${WHOLE}24-28</span> · Κατά Λουκάν ${WHOLE}13:31-35</span>`,
+    );
+  });
 });

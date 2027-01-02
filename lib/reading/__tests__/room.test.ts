@@ -192,14 +192,14 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
   it("wait for the open book's picture before the room is shown", () => {
     const rules = code("components/covers/useCoverPicture.ts");
     expect(rules).toMatch(/\.addEventListener\("load"/);
-    expect(code("components/reading/OpenBook.tsx")).toContain("priority={i === 0}");
+    expect(code("components/reading/OpenBook.tsx")).toContain("priority={i === first}");
   });
 
   it("ask for the open book's picture as the room is drawn", () => {
     const room = code("components/reading/ReadingRoom.tsx");
     expect(room).toContain('import { flushSync, preload } from "react-dom";');
     expect(room).toMatch(/preload\(avif \?\? cover\.src, \{ as: "image"/);
-    expect(room).toContain("if (!open) warm(leaves[0]?.card.cover);");
+    expect(room).toContain("if (!open) warm(leaves[first]?.card.cover);");
   });
 });
 

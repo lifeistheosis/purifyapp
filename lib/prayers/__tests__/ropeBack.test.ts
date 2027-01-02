@@ -416,7 +416,11 @@ describe("the rope's page holds still (his words on build 115)", () => {
   it("gives a finger nothing to draw, and lets it be drawn only where the words do not fit", () => {
     expect(page).toMatch(/touch-action: pinch-zoom;/);
     expect(page).toMatch(/\.rope-page\[data-rope-over\] \{\s*overflow-y: auto;\s*touch-action: pan-y pinch-zoom;/);
-    expect(screen).toContain('s.toggleAttribute("data-rope-over", end - words.offsetTop > room.clientHeight + 1);');
+    expect(screen).toContain("return end - words.offsetTop > room.clientHeight + 1;");
+    // First closed up as a short screen has it (German and Georgian with a chant playing, 360 by 780), and only then drawn up.
+    expect(screen).toMatch(/if \(over\(\)\) s\.setAttribute\("data-rope-close", ""\);\s*if \(over\(\)\) s\.setAttribute\("data-rope-over", ""\);/);
+    // No stronger than the smallest phone's own sizes, which come after it.
+    expect(page).toMatch(/:where\(\.rope-page\[data-rope-close\]\) \.rope-words > \[data-rope-controls\] \{ gap: 0\.25rem; padding-inline-end: 0; \}[\s\S]*@container rope \(max-height: 27rem\)/);
   });
 
   it("starts under the bar on a phone on its side, where what does not fit goes down and never up behind the bar", () => {

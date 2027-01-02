@@ -5,8 +5,10 @@ import { EventArticle, EventBarActions, EventHeader } from "@/components/history
 import { EventPictures } from "@/components/history/EventPictures";
 import { peopleFromSaints } from "@/components/history/EventPeople";
 import { EventRelations } from "@/components/history/EventRelations";
+import { KeepPlace } from "@/components/history/KeepPlace";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { DayEnd } from "@/components/onboarding/DayFrame";
+import { eventCarry } from "@/lib/history/ages";
 import { eraById, eventBySlug, eventParams } from "@/lib/history/events";
 import { loadEventBody } from "@/lib/history/load";
 import { eventGallery, eventPicture } from "@/lib/history/media";
@@ -48,7 +50,7 @@ export async function generateMetadata({
 
 /**
  * An event of Orthodox History (1.7, the owner's note 20), phone first: the
- * page's own bar (back to the timeline, the event's name once its title has
+ * page's own bar (back to the front, the event's name once its title has
  * scrolled away, and at its right search, Share and Save, the owner's note 67
  * of build 80), the event's picture, its head, the row of its four parts,
  * the account in those parts, and the way along the line at its foot.
@@ -95,7 +97,8 @@ export default async function HistoryEventPage({ params }: { params: Promise<{ s
       />
       <section className="history-line bg-night px-5 pb-16 pt-5 md:px-8 md:pt-12">
         <div className={`mx-auto w-full max-w-[760px] ${DESKTOP_READING.wide}`}>
-          <EventPictures picture={picture} gallery={gallery} className="mb-7" />
+          <EventPictures picture={picture} gallery={gallery} carry={eventCarry(meta.slug)} className="mb-7" />
+          <KeepPlace slug={meta.slug} />
           <EventHeader meta={meta} />
           <EventArticle meta={meta} body={body} people={people} pictures={gallery} />
           <EventRelations meta={meta} />

@@ -353,6 +353,7 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
   "matrona-of-constantinople.v2.jpg": [0.6, 0.38],
   "paramonus-and-the-370.v2.jpg": [0.5, 0.385],
   "marina-the-great-martyr.v3.jpg": [0.5, 0.315],
+  "vincent-of-zaragoza.jpg": [0.481, 0.413],
   "eutychius-of-constantinople.v2.jpg": [0.47, 0.2],
   "sophronius-of-jerusalem.v2.jpg": [0.47, 0.23],
   "irene-the-empress.v2.jpg": [0.53, 0.47],

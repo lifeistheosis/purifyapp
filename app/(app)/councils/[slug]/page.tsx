@@ -10,18 +10,25 @@ import { SourceList, findWords, marked, type ListedSource } from "@/components/c
 import { shownCite } from "@/lib/citations/shown";
 import { ACCOUNT_QUOTES } from "@/lib/councils/accountQuotes";
 import { named } from "@/components/saints/SaintNames";
+import { explained } from "@/components/clarity/explained";
+import { PlainWords } from "@/components/clarity/PlainWords";
+import { CouncilPlain } from "@/components/councils/plain/CouncilPlain";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { isPictureLow } from "@/lib/ui/pictureLow";
 import { CouncilHero } from "@/components/councils/CouncilHero";
 import { CouncilFathers } from "@/components/councils/CouncilFathers";
 import { CouncilWords } from "@/components/councils/CouncilWords";
 import { DocumentsDoor } from "@/components/councils/DocumentsDoor";
 import { CouncilContents, type CouncilPart } from "@/components/councils/CouncilContents";
 import { CreedRow } from "@/components/theology/TheologyLibrary";
+import { TEST_BUILD } from "@/lib/build/testBuild";
+import { markerFor, plainLineFor } from "@/lib/clarity/notes";
 import { councilBooks, shelfSize } from "@/lib/councils/books";
 import { fatherFaces } from "@/lib/councils/fathers";
 import { councilQuote, lineOfCouncil } from "@/lib/councils/lines";
 import { councilFocus, councilPicture, ordinalKey, placeOf } from "@/lib/councils/page";
+import { PLACE_NOW } from "@/lib/councils/plain";
 import { cn } from "@/lib/cn";
 import { DayEnd } from "@/components/onboarding/DayFrame";
 import { EarnedMoment } from "@/components/reader/EarnedMoment";
@@ -29,6 +36,9 @@ import { ReadToEndMark } from "@/components/reading/ReadToEndMark";
 
 /** Where a mark in a council's account leads: its source, under the history. */
 const ACCOUNT_SOURCE = "account-source-";
+
+/** What the page calls those the council answered. */
+const OPPOSED = TEST_BUILD ? "clarity.stoodAgainst" : "study.councils.opposingParties";
 
 /** A fact short enough to stand beside another in the glance's two columns. */
 const SHORT_FACT = 40;
@@ -97,10 +107,21 @@ export default async function CouncilProfilePage({
   .sort((a, b) => a.at - b.at)
   .map(({ q }, i) => ({ words: q.words, n: i + 1, shown: shownCite(q.cite) }));
 
+ // The account's words, with their source numbers and their saints. In a test build each hard word opens a note at its first
+ // place (2.1, N39), so the three parts are read here, in the order the page gives them.
+ const mark = TEST_BUILD ? markerFor(c.slug) : null;
+ const words = (text: string) => {
+  const line = named(marked(text, sources, ACCOUNT_SOURCE));
+  return mark ? explained(line, mark) : line;
+ };
+ const defined = c.defined.map(words);
+ const condemned = c.condemned.map(words);
+ const life = c.life.map(words);
+
  // The glance: its facts, its Fathers, and its shelf in the reading room.
  const facts = [
-  c.presidingEmperor ? { key: "study.councils.presidingEmperor", value: c.presidingEmperor } : null,
-  c.convenedBy ? { key: "study.councils.convenedBy", value: c.convenedBy } : null,
+  c.presidingEmperor ? { key: TEST_BUILD ? "clarity.calledBy" : "study.councils.presidingEmperor", value: c.presidingEmperor } : null,
+  c.convenedBy ? { key: TEST_BUILD ? "clarity.calledBy" : "study.councils.convenedBy", value: c.convenedBy } : null,
   c.bishopsAttending ? { key: "study.councils.bishopsAttending", value: c.bishopsAttending } : null,
  ].filter((f): f is { key: string; value: string } => f !== null);
  const sideBySide = facts.length === 2 && facts.every((f) => f.value.length <= SHORT_FACT);
@@ -112,7 +133,7 @@ export default async function CouncilProfilePage({
  ...(c.defined.length > 0 ? [{ id: "council-defined", k: "study.councils.defined" }] : []),
  ...(c.condemned.length > 0 ? [{ id: "council-condemned", k: "study.councils.condemned" }] : []),
  ...(c.life.length > 0 ? [{ id: "council-context", k: "study.councils.historicalContext" }] : []),
- ...(c.principalOpposed?.length ? [{ id: "council-parties", k: "study.councils.opposingParties" }] : []),
+ ...(c.principalOpposed?.length ? [{ id: "council-parties", k: OPPOSED }] : []),
  ...(condemnedHeresies.length > 0 ? [{ id: "council-heresies", k: "study.councils.heresiesCondemned" }] : []),
  ...(historyEvents.length > 0 ? [{ id: "council-history", k: "study.councils.inHistory" }] : []),
  ];
@@ -149,7 +170,7 @@ export default async function CouncilProfilePage({
  </p>
 
  {/* The head: the icon, and the name over its foot. */}
- {picture ? <CouncilHero picture={picture} focus={councilFocus(c.slug)} /> : null}
+ {picture ? <CouncilHero picture={picture} focus={councilFocus(c.slug)} low={isPictureLow(`/councils/${c.slug}`)} /> : null}
  <header className={cn("saint-head-in", picture ? "relative -mt-24 md:mt-6" : "pt-8 md:pt-0")}>
  {/* Over the icon's foot the kicker wears the house's soft edge of the
      page's ground, in the full ink, and the line under the name takes 80 on
@@ -164,9 +185,12 @@ export default async function CouncilProfilePage({
  {c.byname}
  </h1>
  <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-quiet">
- {c.year} &middot; {placeOf(c.location)}
+ {c.year} &middot; {TEST_BUILD ? PLACE_NOW[c.slug] : placeOf(c.location)}
  </p>
  </header>
+
+ {/* How much is explained: for one of the seven a short answer, and on every council notes on the hard words (2.1, N39). */}
+ {TEST_BUILD ? <PlainWords>{c.ordinal ? <CouncilPlain n={c.ordinal} /> : null}</PlainWords> : null}
 
  {/* Its facts, at a glance. Side by side, the line between the two is a
      true divider, allowed by name (CLAUDE.md, no side stripes;
@@ -220,7 +244,10 @@ export default async function CouncilProfilePage({
  <CouncilContents parts={parts} />
 
  {/* The Holy Fathers principally associated, one at a time. */}
- <CouncilFathers fathers={fatherFaces(c, IS_STATIC_EXPORT)} />
+ <CouncilFathers
+ fathers={fatherFaces(c, IS_STATIC_EXPORT).map((f) => (TEST_BUILD && f.href ? { ...f, plain: plainLineFor(f.href) } : f))}
+ titleKey={TEST_BUILD ? "clarity.stoodFor" : undefined}
+ />
 
  {/* One door to its books: its shelf in the reading room. */}
  {books.length > 0 ? (
@@ -264,8 +291,8 @@ export default async function CouncilProfilePage({
  <T k="study.councils.defined" />
  </h2>
  <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-ink leading-[1.65] list-disc pl-5 marker:text-quiet">
- {c.defined.map((d, i) => (
- <li key={i}>{named(marked(d, sources, ACCOUNT_SOURCE))}</li>
+ {defined.map((d, i) => (
+ <li key={i}>{d}</li>
  ))}
  </ul>
  </div>
@@ -274,8 +301,8 @@ export default async function CouncilProfilePage({
  <T k="study.councils.condemned" />
  </h2>
  <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-ink leading-[1.65] list-disc pl-5 marker:text-quiet">
- {c.condemned.map((x, i) => (
- <li key={i}>{named(marked(x, sources, ACCOUNT_SOURCE))}</li>
+ {condemned.map((x, i) => (
+ <li key={i}>{x}</li>
  ))}
  </ul>
  </div>
@@ -286,14 +313,15 @@ export default async function CouncilProfilePage({
  <h2 className="text-caption text-quiet mb-5">
  <T k="study.councils.historicalContext" />
  </h2>
- {c.review && (
+ {/* A reader never sees that a text awaits review (content.md); gone for everyone with the plain words. */}
+ {c.review && !TEST_BUILD && (
  <p className="-mt-2 mb-5 font-sans text-caption text-quiet">
  <T k="study.heresies.oursAwaitingReview" />
  </p>
  )}
  <div lang="en" dir="ltr" className="space-y-5 font-serif text-read md:text-read text-ink leading-[1.7]">
- {c.life.map((para, i) => (
- <p key={i}>{named(marked(para, sources, ACCOUNT_SOURCE))}</p>
+ {life.map((para, i) => (
+ <p key={i}>{para}</p>
  ))}
  </div>
  <SourceList id="account-sources" idPrefix={ACCOUNT_SOURCE} sources={sources} lang="en" heading="h3" className="mt-8 border-t border-line pt-6" />
@@ -303,7 +331,7 @@ export default async function CouncilProfilePage({
  {c.principalOpposed && c.principalOpposed.length > 0 && (
  <div id="council-parties" className="mt-12 scroll-mt-24">
  <h2 className="text-caption text-quiet mb-5">
- <T k="study.councils.opposingParties" />
+ <T k={OPPOSED} />
  </h2>
  <ul className="space-y-5">
  {c.principalOpposed.map((o, i) => (

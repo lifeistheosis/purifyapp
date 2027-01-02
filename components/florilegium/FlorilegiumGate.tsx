@@ -25,8 +25,7 @@ import { useMounted } from "@/lib/useMounted";
  * see the gate, because the HTML deciding it shipped weeks earlier.
  *
  * This is the pattern AGENTS.md describes for every native surface, a server
- * shell for metadata plus a client child that reads at runtime, and it is what
- * HistoryTimelinePage.tsx:98 already does for the same entitlement.
+ * shell for metadata plus a client child that reads at runtime.
  *
  * The loading state renders the hub, not the gate. Erring open leaves a
  * non-subscriber with a second of something they will lose; erring closed

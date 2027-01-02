@@ -17,10 +17,11 @@
 // layout, paint; raster and image decoding; the compositor's frames, dropped or
 // presented) and from the long animation frames the page reports.
 //
-// Then the controls, over the player's Words view: a tile tapped (when "Loading"
-// shows, when "Playing"), a second tile, the one playing stopped, the volume, the
-// sleep timer: each read frame by frame, each part's box, so an answer late or a
-// part moving is a number.
+// Then the controls, over the player's Words view: a sound tapped, a second, the
+// one playing stopped, the volume, the sleep timer: each read frame by frame, each
+// part's box, so an answer late or a part moving is a number. It reads the sheet
+// drawn anew for notes N36 and N37 (2.1: its stage, its row of small pictures) and
+// the six tiles before it, so the two can be laid side by side (--out <older export>).
 //
 //   node scripts/ambience-open-walk.mjs [--out <export>] [--motion on|reduce]
 //     [--no-blur] [--json <file>] [--check] [--film <dir>]
@@ -178,10 +179,19 @@ function sampler({ windowMs, sheetSel }) {
       panel.querySelectorAll("[data-ambience-tile]").forEach((el) => (parts[`tile:${el.dataset.ambienceTile}`] = { ...r(el, p), on: el.getAttribute("aria-pressed"), state: el.lastElementChild?.textContent?.trim() || "" }));
       const head = panel.firstElementChild;
       if (head) parts.head = r(head, p);
-      panel.querySelectorAll('[role="slider"]').forEach((el, i) => (parts[`slider${i}`] = { ...r(el, p), v: el.getAttribute("aria-valuenow") }));
-      panel.querySelectorAll('[role="group"] button').forEach((el, i) => (parts[`sleep${i}`] = { ...r(el, p), on: el.getAttribute("aria-pressed") }));
+      // By its name, not its place in the order: two sounds bring a slider each, before the volume's.
+      panel.querySelectorAll('[role="slider"]').forEach((el) => (parts[`slider ${el.getAttribute("aria-label")}`] = { ...r(el, p), v: el.getAttribute("aria-valuenow") }));
+      panel.querySelectorAll('[role="group"] button:not([data-ambience-tile])').forEach((el, i) => (parts[`sleep${i}`] = { ...r(el, p), on: el.getAttribute("aria-pressed") }));
+      // From 2.1: the stage, what it says, and the one button that plays and stops.
+      for (const [name, sel] of [["stage", "[data-ambience-stage]"], ["said", "[data-ambience-said]"], ["play", "[data-ambience-play]"]]) {
+        const el = panel.querySelector(sel);
+        if (el) parts[name] = { ...r(el, p), state: el.dataset.playing ?? el.dataset.ambiencePlay ?? "" };
+      }
       f.parts = parts;
-      f.photos = [...panel.querySelectorAll(".ambience-tile-picture img")].map((im) => (im.dataset.arrived !== undefined ? 2 : im.complete && im.naturalWidth > 0 ? 1 : 0)).join("");
+      // 2 is a picture shown: an arriving one (until 2.1) says so, and the sheet's own are drawn in the frame that has them.
+      f.photos = [...panel.querySelectorAll("[data-ambience-tile] img, [data-ambience-stage] img")]
+        .map((im) => (im.closest(".ambience-tile-picture") ? (im.dataset.arrived !== undefined ? 2 : im.complete && im.naturalWidth > 0 ? 1 : 0) : im.complete && im.naturalWidth > 0 ? 2 : 0))
+        .join("");
     }
     // The sheets under it (the player, its ••• sheet): their panels' tops and scrims.
     f.under = [...document.querySelectorAll('[role="dialog"]')]
@@ -651,7 +661,7 @@ async function control(name, locator, { at = null } = {}) {
   // When the tapped part's state changed, frame by frame.
   const states = [];
   for (const f of m.frames) {
-    const s = JSON.stringify(Object.fromEntries(Object.entries(f.parts ?? {}).filter(([k]) => /^tile|^slider|^sleep/.test(k)).map(([k, v]) => [k, v.state ?? v.v ?? v.on])));
+    const s = JSON.stringify(Object.fromEntries(Object.entries(f.parts ?? {}).filter(([k]) => /^tile|^slider|^sleep|^said|^play/.test(k)).map(([k, v]) => [k, v.state ?? v.v ?? v.on])));
     if (states.at(-1)?.s !== s) states.push({ t: f.t, s });
   }
   m.changes = states.slice(1).map((x) => ({ t: x.t, s: x.s }));
@@ -667,9 +677,10 @@ await control("Birds tapped (a second sound)", tile("birds"));
 await page.waitForTimeout(1500);
 await control("Rain tapped again (stops)", tile("rain"));
 await page.waitForTimeout(800);
-await control("the volume at 30%", visible(`${SHEET} [role="slider"]`).first(), { at: 0.3 });
-await control("the sleep timer, 15 minutes", visible(`${SHEET} [role="group"] button`).nth(1));
-await control("the sleep timer, off", visible(`${SHEET} [role="group"] button`).nth(0));
+await control("the volume at 30%", visible(`${SHEET} [role="slider"][aria-label="${t("ambience.volume")}"]`).first(), { at: 0.3 });
+const sleepChoice = (n) => visible(`${SHEET} [role="group"][aria-label="${t("player.sleep")}"] button`).nth(n);
+await control("the sleep timer, 15 minutes", sleepChoice(1));
+await control("the sleep timer, off", sleepChoice(0));
 await control("Birds tapped again (stops)", tile("birds"));
 
 // Over Prayers: the sheet and the player closed, the reading still playing, the bar's sound button.
@@ -677,7 +688,9 @@ await control("Birds tapped again (stops)", tile("birds"));
 // names it with the sound ("Ambience, Rain playing"): so a sound is started first, unmeasured, and
 // the button is found by its name's start (Updates 65's find; both its runs stopped here).
 await tap(tile("rain"));
-if (!(await waitFor(({ sel, want }) => document.querySelector(sel)?.lastElementChild?.textContent?.trim() === want, { sel: `${SHEET} [data-ambience-tile="rain"]`, want: t("ambience.playing") }, 20000)))
+const playing = ({ sheet, want }) =>
+  document.querySelector(`${sheet} [data-ambience-said]`)?.dataset.playing?.split(" ").includes("rain") || document.querySelector(`${sheet} [data-ambience-tile="rain"]`)?.lastElementChild?.textContent?.trim() === want;
+if (!(await waitFor(playing, { sheet: SHEET, want: t("ambience.playing") }, 20000)))
   throw new Error("Rain never began to play before Prayers");
 await page.waitForTimeout(600);
 await tap(visible(`${SHEET} button[aria-label="${t("common.close")}"]`).last());
@@ -725,6 +738,14 @@ const CHECKS = [
         const floor = Math.ceil((MIN_FRAMES * w.until) / WINDOW);
         if (w.n < floor) fail(`${m.label}: ${w.n} frames in ${w.until}ms${w.until < WINDOW ? " (until the sheet had gone)" : ""} (at least ${floor}), ${w.dropped} dropped, longest ${w.longest}ms`);
       }
+    }
+  },
+  // N37, "slow and buggy": in Android 123 a sound's first tap threw the sheet's top and every tile about 378px in one
+  // frame, and a second moved the volumes up to 172px. Nothing in the sheet moves now but the pictures on its stage.
+  (r, fail) => {
+    for (const [name, m] of Object.entries(r.controls)) {
+      const worst = m.jumps.reduce((a, b) => (b.moved > a.moved ? b : a), { moved: 0 });
+      if (worst.moved > 0) fail(`${name}: ${worst.part} moved ${worst.moved}px in one frame, at ${worst.t}ms`);
     }
   },
 ];

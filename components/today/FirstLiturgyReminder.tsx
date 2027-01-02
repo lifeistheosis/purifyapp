@@ -39,6 +39,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
 import { Lampada } from "@/components/ui/icons/Lampada";
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
 import { dayFrameEnabled } from "@/lib/onboarding/flags";
@@ -49,6 +50,7 @@ import {
   chooseDay,
   dayOf,
   formatDay,
+  guideHref,
   kindNameKey,
   reminderFor,
   sayNotYet,
@@ -91,6 +93,7 @@ export function FirstLiturgyReminder({ className }: { className?: string }) {
       when={when}
       parts={parts}
       onDay={due.daysAway === 0}
+      href={guideHref(plan)}
       onHide={() => updatePlan((p) => ({ ...p, hiddenFor: due.date }))}
       className={className}
     />
@@ -99,13 +102,15 @@ export function FirstLiturgyReminder({ className }: { className?: string }) {
 
 /**
  * The reminder as each type of reader sees it. `parts` is their church and
- * the checklist's count; `onDay`, the day itself, adds the calm line.
+ * the checklist's count; `onDay`, the day itself, adds the calm line; `href`
+ * is where the guide opens for them.
  */
 export function FirstLiturgyLook({
   look,
   when,
   parts,
   onDay,
+  href,
   onHide,
   className,
 }: {
@@ -113,6 +118,7 @@ export function FirstLiturgyLook({
   when: string;
   parts: string[];
   onDay: boolean;
+  href: string;
   onHide: () => void;
   className?: string;
 }) {
@@ -137,7 +143,7 @@ export function FirstLiturgyLook({
         data-look="line"
         className={cn("today-small flex items-center gap-1 border-y border-paper/8", className)}
       >
-        <Link href="/start/first-liturgy" className="ui-row min-w-0 flex-1">
+        <Link href={href} className="ui-row min-w-0 flex-1">
           <Lampada size={18} className="shrink-0 text-paper" />
           <span className="min-w-0 flex-1">
             <span id="first-liturgy-reminder" className="block font-sans text-body font-semibold leading-[1.3] text-paper">
@@ -175,7 +181,7 @@ export function FirstLiturgyLook({
         <span className="-me-2 -mt-2">{hide}</span>
       </div>
       <Link
-        href="/start/first-liturgy"
+        href={href}
         className="ui-quiet mt-3"
       >
         {t("start.liturgy.today.open")}
@@ -238,12 +244,12 @@ export function AfterLook({
           ]
         : null;
   const line =
-    card.kind === "ask" ? t("start.liturgy.today.ask") : card.kind === "when" ? t("start.liturgy.when.title") : t("start.liturgy.today.wentDone");
+    card.kind === "ask" ? t("start.liturgy.today.ask") : card.kind === "when" ? t(TEST_BUILD ? "newcomer.liturgy.when.ask" : "start.liturgy.when.title") : t("start.liturgy.today.wentDone");
   const sub =
     card.kind === "ask"
       ? [formatDay(card.date, locale), kind && kind !== "unsure" ? t(kindNameKey(kind)) : null].filter(Boolean).join(" · ")
       : card.kind === "went"
-        ? t("start.liturgy.after.again.body")
+        ? t(TEST_BUILD ? "newcomer.liturgy.after.again.welcome" : "start.liturgy.after.again.body")
         : null;
   const hide = (
     <button
