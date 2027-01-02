@@ -458,7 +458,7 @@ export function OrderGiftClient() {
       {/* The card from the parcel, in the light. The real print files. The
           glow stays on once the gift is theirs; the burst is the reveal's
           soft pool of light from behind the card (no rays: CLAUDE.md). */}
-      <div className="gift-stage under-topbar" aria-hidden>
+      <div className="gift-stage under-topbar pointer-events-none" aria-hidden>
         <div className="gift-lights">
           <div className="gift-light" />
           <div className="gift-glow" />
