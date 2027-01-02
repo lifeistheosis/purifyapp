@@ -177,6 +177,7 @@ const FILES_IN_NO_FOOT_BAR: Record<string, string> = {
   "components/community/profile/ProfileBadges.tsx": "a badge's note on a profile, in the page",
   "components/history/EventJourney.tsx": "the journey's board and its steps, in the page",
   "components/councils/atlasEngine.ts": "the councils' atlas, in the page",
+  "components/reading/OpenBook.tsx": "the Library's open book and its turning pages, in the page",
   "components/player/SaveOffline.tsx": "the saved line in Now Playing, a sheet RootFrame draws beside the bars and not in one",
 };
 

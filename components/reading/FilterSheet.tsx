@@ -45,7 +45,7 @@ export function FilterSheet({
       </ul>
       {groups.map((g, i) => (
         <div key={g.heading ?? i} className={g.heading ? "mt-5" : "mt-3"}>
-          {g.heading ? <h3 className="pb-2 font-sans text-ui font-semibold text-ink">{g.heading}</h3> : null}
+          {g.heading ? <h3 className="pb-2 text-ui text-ink">{g.heading}</h3> : null}
           <ul className="ui-group">
             {g.options.map((o) => (
               <li key={o.value}>
