@@ -43,6 +43,7 @@ import { sheetLeaves, sheetRises } from "@/lib/ui/overlay";
 import { NO_ROOM, roomUnder, sheetTakes, sweepTakes, type Room } from "@/lib/ui/sheetGesture";
 import { takesTyping } from "@/lib/ui/keyboardFlag";
 import { goesWithKeys, heldHeight, holdFieldOnKeyboard, wordsHeightOf } from "@/lib/ui/sheetKeyboard";
+import { onItsSide } from "@/lib/ui/viewport";
 
 type Snap = "full" | "half";
 
@@ -278,7 +279,8 @@ export function useDraggableSheet({
     panel.toggleAttribute("data-sheet-grounded", below.current < 2 || rect.width >= window.innerWidth - 2);
     const visibleHalf = Math.round(restRef.current?.(panel) ?? window.innerHeight * half);
     const gain = height.current - visibleHalf;
-    halfAt.current = gain >= MIN_HALF_GAIN ? gain : null;
+    // On a phone on its side half of the screen shows a title and little else: the sheet opens whole.
+    halfAt.current = gain >= MIN_HALF_GAIN && !onItsSide() ? gain : null;
   }, [half]);
 
   /** Paint a position. The scrim follows: full strength at the lowest rest,

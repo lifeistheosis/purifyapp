@@ -410,9 +410,16 @@ Six shared rules made the browser work out every button or title of a page again
 - **`lib/looks/__tests__/byHand.test.ts`**: a page with more colors typed by hand than it had fails, and is told which name to say. On a picture, or for a thing with a color of its own, the count goes into `lib/looks/by-hand.json` with a word beside it in the code. `node scripts/by-hand.mjs` says what is left: in ten hours of January 1 and 2 it fell from 6,469 shares and 1,110 colors to 1,212 and 496.
 - **`checks/colors.mjs`** holds every color of every thing on every page beside the one before, in every look, also under the fold. On 92 pages, screens and sheets of the app in all 23 looks, 1,486,421 readings on the commit Android 131 was cut from: none has another color. The website too, 13 addresses at two widths in three looks: none.
 
+### A tap while a page moves, and a sheet on a phone on its side (January 2)
+
+- **A tap made while a page is still arriving is answered** (`lib/ui/tapWhileMoving.ts`; found by the Library). For about four tenths of a second the browser's own picture of the move lay over the page and took every tap: Back tapped at once after a cover did nothing. Now the picture is let go and the tap goes to what stands under the finger. The second half of a double tap (under 300 ms) is still nobody's. `checks/thru.mjs` walks it both ways: 2 of 8 taps were lost before, none after.
+- **A card sheet on a phone on its side** stands on the phone's foot, round at its top alone, and opens whole. It was drawn as on a tablet, lifted and round below, with dark wedges over the phone's foot, and a long one opened at half of a very low screen (`onItsSide` in `lib/ui/viewport.ts`, asked by `components/ui/Sheet.tsx` and `lib/ui/useDraggableSheet.ts`). The height is asked without the keys: they leave a tablet on its side as low as a phone, and the sheet would change its shape while they come.
+- **The last three layers that say they hold the keys do hold them**: the card for the app on the website, a review's photos, and "Where are you coming from?" when it is asked again (`lib/ui/keepFocus.ts`).
+- Proved: types, lint, the app's export, the website's build, the whole suite (22,466). `checks/thru.mjs`: two of eight taps were lost, all are answered now. The keyboard's film (`own/checks/keyboard.mjs`) at 434, 768 and 1024 wide: one movement each. The three layers walked with Tab: the keyboard left each of them before, none now. Not looked at: an iPhone. "Where are you coming from?" closes by its own button alone, as before: not by Escape, nor by the phone's Back (next).
+
 ### Each page, as it lands
 
-The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
+The app's export at the branch's `f0d840f5e4`, and for the last four rows that were added at `6f2ef4f213`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
 
 | Page | Looks and widths | |
 |---|---|---|
@@ -422,7 +429,8 @@ The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `
 | Orthodox History: its ages, one age, one event; Start here, one question, Your first Liturgy | Dark, Councils, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434; Roses at 768, 964 by 434, 1280, 1920, in Arabic and at twice the letters | They hold. Two titles of History stood with the lines of a paragraph at twice the letters (1.55): 1.2 now |
 | A saint and a council with the picture begun lower | All 23 looks at 434 | They hold |
 | The councils, Find a parish, Pray together (its page, one request, asking), the profile's editor, Your Vault | Dark, Councils, Mosaic, Light, Roses, Christmas at 434; Roses or Light at 768, 964 by 434, 1280, in Arabic and at twice the letters | They hold |
-| From Christ to today and one Church's line, a new post, the voices (with made-up recordings) | Dark, Councils, Mosaic, Light, Roses, Christmas at 434 | They hold |
+| From Christ to today and one Church's line, a new post, the voices (with made-up recordings) | Dark, Councils, Mosaic, Light, Roses, Christmas at 434; Roses at 768, 964 by 434, in Arabic and at twice the letters, the lines at 1280 and 1920 too | They hold |
+| The profile's editor on small phones | Dark and Roses at 320, 360 and 375, in Arabic, and at 1.3 times the letters | It holds |
 | Purify Plus, You with the Vault's door, Ambience over the prayer rope | Dark, Mosaic, Light, Roses at 434; Ambience at 768 and 964 by 434 too | They hold |
 | The Library, a theology study under its whole icon, the reading plans, an invitation for Sunday, Chants | Dark, Councils, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold |
 | The player's small bar and its full page | Dark, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold: the full page is dark in the light looks, as its plan says |

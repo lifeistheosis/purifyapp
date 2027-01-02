@@ -14,7 +14,8 @@ For a fresh chat that built none of it and did not check the push under it (`doc
 | 6 | **The switch,** `GIFT_DAYS=off` | The tree under it, but for the three small things that `built.md` names beside the switch |
 | 7 | **What RevenueCat hears** | "Taken" for each word, but where the row could not be written, or a word that a gift hangs on could not be kept: then it is sent again. No slower than it can bear |
 | 8 | **What is kept of a member, and what Admin makes of it.** New: a plan that moves is kept for both accounts | No more of them than any word keeps. His figures of Plus are what they were |
-| 9 | **The hour it goes live,** on a made-up copy of today: who is written by the first look | Those alone whose row holds less than their opened gift, each in the activity log, and no letter to anyone |
+| 9 | **The hour it goes live,** on a made-up copy of today and without `GIFT_DAYS`: who is written by the first look. Its builder's own: `trial/first-look.mjs` | Those alone whose row holds less than their opened gift, each in the activity log, and no letter to anyone |
 | 10 | **The apps:** `node scripts/apps-compat.mjs --web HEAD` | 1.9 and 2.0 are served as before |
+| 11 | **A gift that is opened in the very moment a store's word lands** (F-66): `gift-door`, from `../pro-beside-plus/`, with the mend on and with `GIFT_DAYS=off` | All its days, and once: as if the one had come after the other |
 
 **Before the push, and not the checker's:** Edgar's paste of `what-the-stores-say.sql`, and his typed yes (`README.md`, "Before it goes live").

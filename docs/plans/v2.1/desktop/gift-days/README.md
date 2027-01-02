@@ -48,8 +48,8 @@ And for every member, a word that comes late says only what no newer word of the
 
 No date is added to or cut. The day is worked out anew each time from what is already kept: `gifts` (how long, and when opened), `plus_events` (each word of a store since November 2026, with the start and end it speaks of), the free week and Plus for life. A plan older than that is known from its row and its next word.
 
-1. **The webhook** keeps the word first, works the day out, writes it, and reads once more, in case another word came in the same instant. If the word of a member with a gift could not be kept, RevenueCat is told to send it again. A plan that moves between two accounts is kept for both, which it is not today.
-2. **Opening a gift** (part 2; with part 1 alone it is as today). If their plan renews, nothing is written but that it is opened, and the box says what it says of an order's gift, in all 21 languages: "Nothing changes today. The gift waits here for when your plan ends." For everybody else as today, never less.
+1. **The webhook** keeps the word first, works the day out, writes it, and reads once more, in case another word came in the same instant, or a gift was opened in it. If the word of a member with a gift could not be kept, RevenueCat is told to send it again. A plan that moves between two accounts is kept for both, which it is not today.
+2. **Opening a gift** (part 2; with part 1 alone it is as today, and the days are added once, whatever lands in that moment). If their plan renews, nothing is written but that it is opened, and the box says what it says of an order's gift, in all 21 languages: "Nothing changes today. The gift waits here for when your plan ends." For everybody else as today, never less.
 3. **An hourly look** at members with an opened gift. It only ever adds: after a plan that ended without a word, for a gift opened and never written (F-54), for a free week that waited behind a gift. Plus for life is left alone, and so is a Plus that he gave by hand, while it runs.
 4. **The switch** brings today's code back, and the activity log keeps each row before and after (`gift.days`).
 

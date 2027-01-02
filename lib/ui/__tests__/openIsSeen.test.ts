@@ -19,7 +19,12 @@ describe("a sheet that opens", () => {
     expect(sheet.match(/md:hidden/g)).toHaveLength(1);
     expect(sheet).toContain('(card ? "" : "md:hidden native-md-block ")');
     // The card's own shape goes with being drawn: a bar across a wide screen reads as a mistake.
-    expect(sheet).toContain('card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:border md:border-line md:shadow-float"');
+    expect(sheet).toContain('card && "md:mx-auto md:max-w-[440px]"');
+    // Lifted where there is height for it: a phone on its side is as wide as a tablet, and its sheet stands on its foot. Asked
+    // without the keys: they leave a tablet on its side as low as a phone, and the sheet changed its shape while they came.
+    expect(sheet).toContain('card && !aside && "ui-lifted"');
+    expect(read("app/pieces.css")).toMatch(/@media \(min-width: 768px\) \{\s+\.ui-sheet\.ui-lifted \{/);
+    expect(read("lib/ui/viewport.ts")).toContain("window.innerWidth >= 640 && screenHeight() < 561");
     expect(sheet).not.toMatch(/\{desktop|\(desktop \?|desktop && /);
   });
 });

@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { goingDone } from "@/lib/nav/going";
 import { useReducedMotion } from "@/lib/ui/motion";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
 import { endTurn, minuteGone, someoneIsUp } from "@/lib/ui/windowTurns";
@@ -239,11 +240,15 @@ function NudgeSheet({
   }, [open, onStay]);
 
 
+  // The keys go in, stay in, and come back (lib/ui/keepFocus.ts).
+  const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(mounted, root);
+
   if (!mounted || typeof document === "undefined") return null;
   const titleId = "app-nudge-title";
 
   return createPortal(
-    <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div ref={root} tabIndex={-1} className="fixed inset-0 z-[70] outline-none" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       {/* Hidden from assistive technology: the sheet's own "I'm just looking
           around" button does the same thing, and one is enough to hear. */}
       <button

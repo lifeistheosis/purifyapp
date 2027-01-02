@@ -132,6 +132,17 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-freefont-ttf fonts-unifont fonts-liberation fonts-noto-color-emoji
+      # Every walk starts /opt/pw-browsers/chromium where there is one. On the chat's machine that name gives the browser
+      # these three flags; here Playwright's own had none of them, so each letter was fitted to whole pixels, words stood up
+      # to 6 in a hundred wider than a phone draws them, and names were called cut that stand whole (January 2, 2027).
+      - name: The browser as the chat's machine starts it
+        run: |
+          own="$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome-headless-shell -o -name headless_shell \) -perm -u+x | head -1)"
+          if [ -z "$own" ]; then echo "::warning::No headless browser was found: the walks start Playwright's own, and its words stand too wide"; exit 0; fi
+          sudo mkdir -p /opt/pw-browsers
+          printf '#!/bin/sh\nexec "%s" --font-render-hinting=none --disable-lcd-text --force-color-profile=srgb "$@"\n' "$own" | sudo tee /opt/pw-browsers/chromium
+          sudo chmod 755 /opt/pw-browsers/chromium
+          /opt/pw-browsers/chromium --version
       - uses: actions/download-artifact@v4
         with:
           name: export

@@ -15,7 +15,7 @@
 //                     returns.
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlusMark } from "@/components/billing/PlusMark";
@@ -58,6 +58,7 @@ import { pushSupported } from "@/lib/push/client";
 import { EVENING_DEFAULT, MORNING_DEFAULT, enableReminders, remindersStatus, type EnableWhy } from "@/lib/push/reminders";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { movePage } from "@/lib/ui/inPageMove";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 
 import { todayHref } from "@/lib/onboarding/today";
@@ -347,6 +348,10 @@ function SecondChance({ onDone }: { onDone: () => void }) {
     return unlockBodyScroll;
   }, []);
 
+  // The keys go in, stay in, and come back to the card that opened it (lib/ui/keepFocus.ts).
+  const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(true, root);
+
   // Answered: kept on this device, the card retired, and the screen let go.
   const leave = (kept: Background | null) => {
     if (exiting) return;
@@ -366,7 +371,9 @@ function SecondChance({ onDone }: { onDone: () => void }) {
       aria-modal="true"
       aria-label={t("onboard.background.title")}
       data-second-chance=""
-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto text-ink safe-pb-edge ${exiting ? "ob-exit" : "fs-in"}`}
+      ref={root}
+      tabIndex={-1}
+      className={`lm-hero fixed inset-0 z-[100] outline-none flex flex-col overflow-y-auto text-ink safe-pb-edge ${exiting ? "ob-exit" : "fs-in"}`}
       style={{ background: "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013" }}
     >
       <WhereFromSky />

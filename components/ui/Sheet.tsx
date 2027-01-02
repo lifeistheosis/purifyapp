@@ -12,7 +12,7 @@ import { Close } from "@/components/ui/icons/Close";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
-import { useVisibleFrame } from "@/lib/ui/viewport";
+import { useOnItsSide, useVisibleFrame } from "@/lib/ui/viewport";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 /**
@@ -145,6 +145,8 @@ export function Sheet({
   const reduced = useReducedMotion();
   // Read as it is drawn: a sheet is only ever drawn on the device, once opened, so no server's guess is in the way.
   const card = desktop || !isNativeClient();
+  // A phone on its side is as wide as a tablet: there a sheet stands on the phone's foot, as it does upright.
+  const aside = useOnItsSide();
   // The part of the screen the keyboard has not covered (fill and keyboard).
   const framed = fill || keyboard;
   const frame = useVisibleFrame();
@@ -236,7 +238,8 @@ export function Sheet({
                 : "max-h-[85dvh]",
             // Desktop: a capped, centred panel lifted off the edge, so it reads
             // as a floating menu rather than a bar across the whole screen.
-            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:border md:border-line md:shadow-float",
+            card && "md:mx-auto md:max-w-[440px]",
+            card && !aside && "ui-lifted",
             card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
             panelClassName,
           )}
