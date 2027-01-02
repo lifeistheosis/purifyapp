@@ -17,8 +17,10 @@ Neither brings SQL, and nothing the apps call has changed its answer but for fie
 4. **The box's one line,** which stood here as the first thing to do. Somebody has turned their Pro off, 52 days of it are left, and they open 30 days of Plus: the box said a day 30 days away, and now says 82 (`computeGiftGrant`, `lib/gifts/grant.ts`).
 5. **The made-up lives speak as RevenueCat's papers do.** Days of grace in four lengths, or none; the two words of a failed card in either order; an end that names the one day or the other; plans changed at once and from the next payment on, told before the payment or after it. Of the first 18,000 such lives 8 were wrong, by three faults of the rule as it stood: a comeback after a changed plan that was given back counted as paid in between, a Pro bought an hour after a change cut the year before it, and a step down in the days of grace took some of them back. Each is mended and has a test of its own.
 6. **Of what lands in one instant, whoever gave too much takes it back itself** (`settle` in `lib/gifts/days.server.ts`, `columnsFor` in `lib/gifts/days.ts`). Several words about one member can land in the same moment, and the hourly look beside them. One that has not seen the others yet can put a gift's Pro ahead of a plan that goes on. A word about Plus, and the look, never take a day of Pro, so it stood there too early until Pro's own next word. Now each knows what it wrote itself and what stood there before it, and once it has seen the rest it takes its own back, never below what others left. And where the look adds a day of Pro alone, the row keeps its name: a gift's day beside a store's name was read as an older plan, and the gift waited for it some days longer. Nobody lost a day by either.
+7. **A gift that is opened in the very moment a store's word lands has all its days, and has them once.** The first form of this part, on the branch for an hour that morning, had opened F-66 again from its other side. The box marks a gift first and adds its days after, and a word that was worked out in between had counted it already: 90 days were 180. Beside a paid Plus a given Pro kept them twice for good, since no word about Plus takes a day of Pro. And a refund that was read ahead of the mark, and written after the days, took them off until the hourly look. Now a word that was written as ever looks once more for a gift that was opened meanwhile (`openedSince`). And the box, where their row has moved since it first looked at it, asks the rule whether the days are there already (`holdsGift`, both in `lib/gifts/days.server.ts`). Found by `../pro-beside-plus/gift-door.mjs`, F-66's own trial.
+8. **A Pro that was given back in the very second it was bought** is off the row, beside a gift as without one (`reckon`, `lib/gifts/days.ts`).
 
-**Part 1 can go up alone.** Opening a gift is then as it is today, but for the box's one line: the box and the plan's page name the later day. At the store's next word the page names the store's day again, and the gift waits unseen until the plan is over. Its days are safe, and nothing tells them so before part 2. Nor him: before he gives to one who pays he still reads that the days are lost, which is then no longer so.
+**Part 1 can go up alone.** Opening a gift is then as it is today, but for the box's one line and number 7: the box and the plan's page name the later day. At the store's next word the page names the store's day again, and the gift waits unseen until the plan is over. Its days are safe, and nothing tells them so before part 2. Nor him: before he gives to one who pays he still reads that the days are lost, which is then no longer so.
 
 ## The switch
 
@@ -37,6 +39,7 @@ Turned off after it was on, a gift that waits is on nobody's row, so its owner h
 - `lib/gifts/days.ts`: the rule, pure. From the opened gifts and the kept words it says what the row should hold.
 - `lib/gifts/days.server.ts`: what it reads, who meets it, what is written, the hourly look, the switch.
 - `app/api/billing/revenuecat/route.ts`: the word of an account is kept before anything is done with it, and the rule is asked before today's lines write. A late word says only what no newer one has said, its email too.
+- `app/api/gifts/claim/route.ts`: where a store's word came in while a gift was being opened, the box asks whether its days are there already.
 - `lib/billing/plusEvents.ts`: a plan that moves to another account is kept, a row for each side, and a failed card with the last of its days of grace.
 - `lib/premium/lifetimeBilling.server.ts`: after the end of a Pro, RevenueCat's own day cuts no gift.
 - `lib/premium/lifetimeServer.ts`: a move is not taken for a member's newest period.
@@ -65,9 +68,11 @@ Turned off after it was on, a gift that waits is on nobody's row, so its owner h
 
 ## How it was tried
 
-The unit tests hold the real webhook against a made-up RevenueCat and a made-up database, both in memory (`lib/gifts/__tests__/`). The trials with a name stand on the made-up house of the gift's checker: a real database with every migration, the real routes, made-up stores. **`GIFT_DAYS=2020-01-01` has to stand before each command there.** The house lets time pass by moving its dates back, to before the day the mend counts from; without it the mend leaves those gifts alone, on purpose.
+The unit tests hold the real webhook against a made-up RevenueCat and a made-up database, both in memory (`lib/gifts/__tests__/`). The trials with a name stand on the made-up house of the gift's checker: a real database with every migration, the real routes, made-up stores. **`GIFT_DAYS=2020-01-01` has to stand before each command there,** but for `first-look`. The house lets time pass by moving its dates back, to before the day the mend counts from; without it the mend leaves those gifts alone, on purpose.
 
 **Part 1, January 2, 2027**
+
+**These numbers are of the tree before number 7,** the one that the first table names. The patch is being cut anew with it, and each of them is being taken again.
 
 | What | How it went |
 |---|---|
@@ -77,9 +82,12 @@ The unit tests hold the real webhook against a made-up RevenueCat and a made-up 
 | The real webhook, the gift box and the hourly look on 4,500 lives (`daysWebhook.test.ts`, `LIVES=1500`, `SEED` 50001, 200001 and 300001) | All right |
 | Up to five words in one instant, two of them twice, and up to two hourly looks among them, each step of the one between any two of another: 30,000 lives (the same file, `-t "words that cross"`, `LIVES=10000`, `SEED` 400001, 500001 and 2000001) | Each instant ends as if one had come after the other. About one in ten thousand refuses a word, since the row had changed each of the three times it was looked at: as today, RevenueCat sends it again |
 | `trial/beside-a-gift.mjs`: each finding told in every order, late, once and twice, with a gift and without; a plan that moves between two accounts; a product without a name; a word that could not be kept; a free week beside a gift | 58 of 58. The findings alone are 488 of 488 ways |
+| `trial/first-look.mjs`, from the branch's source: the first hour after it is live, with the day that the gifts count from on the website. Eighteen members as the code before left them, the look in front of the day's emails, the look again, and then each store's next word | 35 of 35. Written are the five whose row holds less than what is left of their gift, once each, and no letter tells them of an end. The other thirteen keep their row to the letter |
 | The checker's `a-paying-member`, and `box-day`, the day that the box names | 31 of 31, and 36 of 36 |
 | The checker's `lives:gifts`, 60 lives of 45 days looked at every evening (`SEED=61`), and 60 more with a fifth of the words a day or two late (`SEED=62 LATE=0.2`) | 60 of 60, and 60 of 60, had what was theirs every evening, and all that was left on the last |
+| **Members without a gift:** `lives:stays`, 120 lives of 60 days, with the day's emails (`SEED=51`) | 120 of 120 had what they paid for on every day |
 | `GIFT_DAYS=off`: the tests of the tree under it, for money, emails and the heartbeat, on this code | All 1,303 pass: with the switch off it does what that tree does |
+| The same switch on a true database: `a-paying-member` on this code with `GIFT_DAYS=off`, and on the tree under it | Word for word the same answers, all 31 lines: today's lost days too, which is what off means |
 | `GIFT_DAYS=2026-01-01` before the money, email and gift tests, on the branch | All 3,388 pass |
 | `../../free-week/rehearsal.test.ts` on the branch: 28 kinds of reader with Plus of their own, from December 25 to January 9, with the free week and without it | Each has what is theirs, and hears of no end but their own |
 
@@ -111,7 +119,7 @@ The unit tests hold the real webhook against a made-up RevenueCat and a made-up 
 | The two queries, with `GIFT_DAYS=off` | 41 of 41 |
 | `../pro-beside-plus/not-leaving.mjs` | 6 of 6 |
 | `../pro-beside-plus/longer-plus.mjs`, all but its last part, `race`, which was stopped on its way | 10 lines, none fails |
-| `../pro-beside-plus/gift-door.mjs`, a gift opened as a store's word lands: on both parts, stopped after 39 of its 68 lines | 584 of 624 crossings end as one of the two orders would. Of the other 40 it names 34: in each the member has more days until the next word, as "Known, and left" says, and never fewer |
+| `../pro-beside-plus/gift-door.mjs`, a gift opened as a store's word lands: on both parts, stopped after 39 of its 68 lines | 584 of 624 crossings end as one of the two orders would. Of the other 40 it names 34, each with more days until the next word. Closed since: January 2, number 7 |
 
 **Part 2, December 27, 2026**
 
@@ -140,12 +148,12 @@ Since 15:30 UTC the rounds changed Today, Theology, the walk and how a phone kee
 
 ## Known, and left
 
-- **A gift that does not wait and a store's word in the same second** can leave its days twice, until the next word. Never less. The look passes over a gift that was opened less than two minutes ago, so it cannot do the same. It could be closed: the claim would ask the rule for the day, as the look does, and not add to what stands.
+- **A gift that is opened while their plan goes on** is put on top of the plan's day, as today, until the next word has it wait. So part 1 alone: the box says nothing else before part 2.
 - **A plan from before the words were kept** is known by its row alone. It is forgotten once the row's name is "gift", and in the App Store and by the product's name once a newer one begins there, until its own next word.
 - **What the first look does once it is live:** a member whose row holds less than their opened gift, for whatever reason, has the days within the hour. Each is in the activity log (`gift.days`).
 - **The look only adds.** Where a plan has gone to another account after a gift was put on top of it, the row still says that it renews, until the next word. Where a plan came here from another account, and the word of it is told late, in one instant with the plan's next word or behind it, the gift stands some days too long until the word after that.
 - **A "renewal" that is in truth a comeback,** where another plan moved in at the same time, may give back a few days too many. Rare, and in their favour.
-- **For a member without a gift, as today:** two late words that cross.
+- **For a member without a gift, as today:** two late words that cross. If they open a gift in that same second, its days go on top of the day that stands, until the next word.
 - **Two plans of one kind that are both over:** a late word of the one that ended first leaves its own day on the row, the older of two that are past. Nobody has or loses anything by it. At most the letter about the end does not go.
 - **A gift opened after a refund, where the store was never told not to renew,** leaves "renews" on the row, as today: the box does not write it. Nobody is told by it, and the letter about the end goes one day later (F-76).
 - **A card that failed before this is live** was kept with the day that was paid to. If they have a gift, it begins on that day and not after the store's days of grace, which nobody paid for. Every day that they pay for comes back with the payment.
@@ -174,6 +182,7 @@ GIFT_DAYS=2020-01-01 node $R <the tree> a-paying-member --built
 GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal LIVES=60 DAYS=45 SEED=61 node $R <the tree> lives:gifts --built
 GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal LIVES=60 DAYS=45 SEED=62 LATE=0.2 node $R <the tree> lives:gifts --built      # words a day or two late
 GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal node $R <the tree> ../../gift-days/trial/beside-a-gift --built      # one part: beside-a-gift:words, moves, unnamed, unkept, week
+CRON_SECRET=rehearsal node $R <the tree> ../../gift-days/trial/first-look --built      # the one without GIFT_DAYS
 GIFT_DAYS=off node $R <the tree> ../../gift-days/trial/queries --built
 GIFT_DAYS=2020-01-01 CRON_SECRET=rehearsal node $R <the tree> box-day --built      # the checker's own: the day the box names
 GIFT_DAYS=2020-01-01 SHOTS=<a folder> node $R <the tree> ../../gift-days/trial/waits --built      # part 2; one part: waits:kinds, slow, look, words, apps, admin

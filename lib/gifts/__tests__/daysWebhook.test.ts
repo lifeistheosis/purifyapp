@@ -305,20 +305,250 @@ describe("words that cross", () => {
     expect(refused).toBeLessThanOrEqual(Math.ceil(LIVES / 500));
   });
 
-  it("a gift opened in the very moment a store writes is never less than all of its days, and the next word has it right", async () => {
-    for (const seed of seeds()) {
-      const r = dice(seed);
+  it("a gift opened among them, or two: as if each had come after the other, never less for a moment, and its days once", async () => {
+    const wrong: string[] = [];
+    let refused = 0;
+    for (const seed of seeds(Math.ceil(LIVES / 2))) {
+      const made = { ...life(seed), week: null };
+      const r = dice(seed ^ 0x2c1b3c6d);
       afresh();
-      const db = database();
-      given(1);
+      const waiting = made.gifts.map((g, n) => ({ ...g, n }));
+      for (let i = 0; i < made.told.length; ) {
+        const some = made.told.slice(i, (i += r.int(1, 2)));
+        const now = at((some.at(-1) as Life["told"][number]).at);
+        vi.setSystemTime(now);
+        const taps = waiting.filter((g) => at(g.at) <= now).slice(0, 2);
+        for (const g of taps) {
+          waiting.splice(waiting.indexOf(g), 1);
+          database().write("gifts", null, { id: gift(g.n), user_id: MEMBER, tier: g.tier, days: g.days });
+        }
+        const words = some.map((x) => () => send(x.event));
+        const opens = taps.map((g) => () => tap(g.n));
+        const jobs: (() => Promise<{ status: number }>)[] = [...words, ...opens];
+        // A plan that went to another account is counted by a word that saw it go, or at the next look.
+        if (taps.length && !some.some((x) => x.event.type === "TRANSFER")) {
+          const start = database();
+          const right: Stands[] = [];
+          // Two words that cross before either has seen the gift are written as ever: the last of them stands, as if the other had not come yet.
+          for (const told of some.length > 1 ? [some, ...some.map((x) => [x])] : [some]) {
+            const paid = addUp([...made.told.slice(0, i - some.length), ...told].map((x) => x.event));
+            for (const order of orders([...told.map((x) => words[some.indexOf(x)]), ...opens])) {
+              world.db = start.copy();
+              for (const job of order) expect((await job()).status).toBe(200);
+              const is = stands();
+              right.push(is);
+              // Or the word knew already of a gift that waits for their plan to end, and its days then went on top. Once: not where the word had counted it.
+              for (const some of orders(taps).flatMap((all) => all.map((_, n) => all.slice(0, n + 1))))
+                if (some.every((g) => Math.abs(is[g.tier] - paid[g.tier]) < 0.001)) right.push(some.reduce((x, g) => onTop(x, g, (now - BEGINS) / HOUR), is));
+            }
+          }
+          for (let n = 0; n < 4; n += 1) {
+            world.db = start.copy();
+            // In every other one an answer is lost on the way: of the marking, or of the days.
+            let lose = n % 2 ? r.int(1, 4) : 0;
+            database().before = ({ does }) => (does === "update" && (lose -= 1) === 0 ? "lost" : null);
+            const answers = await atOnce(database(), r, jobs);
+            works();
+            for (const [k, { status }] of answers.entries()) {
+              if (status === 200) continue;
+              // Refused, a store's word comes again, and a gift that still waits is tapped again.
+              refused += 1;
+              expect((await jobs[k]()).status).toBe(200);
+            }
+            const is = stands();
+            if (!right.some((x) => alike(x, is))) wrong.push(`life ${seed}, word ${i}, ${taps.map((g) => `${g.tier} ${g.days}`).join(" and ")} beside ${some.map((x) => x.event.type).join(" and ")}: ${JSON.stringify(is)}, and not ${right.map((x) => JSON.stringify(x)).filter((x, k, all) => all.indexOf(x) === k).join(" or ")}`);
+          }
+          world.db = start;
+        }
+        for (const job of jobs) await job();
+        world.after.length = 0;
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(refused).toBeGreaterThan(0);
+  });
+});
+
+type Stands = { plus: number; pro: number; name: unknown; renews: unknown };
+const stands = (): Stands => {
+  world.after.length = 0;
+  const hour = (is: string | null | undefined) => (is ? hourOf(is) : 0);
+  return { plus: hour(row()?.plus_until), pro: hour(row()?.pro_until), name: row()?.plus_source, renews: row()?.auto_renew };
+};
+/** A gift's days on top of what stands, as the box writes them. */
+const onTop = (x: Stands, { tier, days }: { tier: string; days: number }, now: number): Stands => {
+  const until = Math.max(now, x.pro, tier === "pro" ? 0 : x.plus) + days * 24;
+  return { plus: Math.max(x.plus, until), pro: tier === "pro" ? until : x.pro, name: "gift", renews: x.renews };
+};
+/** The same to a few seconds: a gift begins with the second it is marked in, or with the moment its days are written. */
+const alike = (a: Stands, b: Stands) => Math.abs(a.plus - b.plus) < 0.001 && Math.abs(a.pro - b.pro) < 0.001 && a.name === b.name && a.renews === b.renews;
+const tap = (n: number) => claim(json("/api/gifts/claim", { giftId: gift(n) }));
+
+describe("a gift opened in the very moment a store writes", () => {
+  /** The word is there, whole, right ahead of the tap's own reading of the row it will write on: the gift is marked by then. */
+  const amid = (job: () => Promise<unknown>) => {
+    let marked = false;
+    let once = false;
+    database().before = async ({ table, does }) => {
+      if (table === "gifts" && does === "update") marked = true;
+      else if (marked && !once && table === "entitlements") {
+        once = true;
+        await job();
+      }
+      return null;
+    };
+  };
+
+  it("a Pro that was given, as a year of Plus is bought: 90 days of Pro and not 180, which no later word of Plus would take back", async () => {
+    given(1, { tier: "pro" });
+    vi.setSystemTime(day(0));
+    amid(() => tell("INITIAL_PURCHASE", 0, { to: 365 }));
+    expect((await tap(1)).status).toBe(200);
+    works();
+    expect(says()).toEqual({ plus: 365, pro: 90, name: "google", renews: true });
+    await tell("CANCELLATION", 40, { to: 365, cancel_reason: "UNSUBSCRIBE" });
+    expect(says()).toMatchObject({ plus: 365, pro: 90 });
+  });
+
+  it("a plan that is renewed: the days go on top as ever, and the box names the last of them", async () => {
+    given(1);
+    await tell("INITIAL_PURCHASE", 0);
+    vi.setSystemTime(day(30));
+    amid(() => tell("RENEWAL", 30, { from: 30, to: 60 }));
+    const said = (await (await tap(1)).json()) as { ok: boolean; plusUntil: string };
+    works();
+    expect({ ok: said.ok, until: onDay(said.plusUntil) }).toEqual({ ok: true, until: 150 });
+    await tell("RENEWAL", 60, { from: 60, to: 90 });
+    await tell("EXPIRATION", 90, { from: 60, to: 90, expiration_reason: "UNSUBSCRIBE" });
+    expect(says()).toMatchObject({ plus: 180, name: "gift", renews: false });
+  });
+
+  it("a plan from before the words were kept, and a Pro bought beside it: the gift stands behind both, once", async () => {
+    given(1);
+    vi.setSystemTime(day(0));
+    holds({ plus_until: iso(200), plus_source: "google", auto_renew: false });
+    amid(() => tell("INITIAL_PURCHASE", 0, { tier: "pro", store: "RC_BILLING", to: 30 }));
+    expect((await tap(1)).status).toBe(200);
+    works();
+    expect(says()).toMatchObject({ plus: 290, pro: 30 });
+  });
+
+  it("a plan that is refunded: the gift's days are there at once, and not when the look comes by", async () => {
+    for (const tier of ["plus", "pro"] as const) {
+      afresh();
+      given(1, { tier });
       await tell("INITIAL_PURCHASE", 0);
-      vi.setSystemTime(day(30));
-      const store = word("RENEWAL", 30, { from: 30, to: 60 });
-      await atOnce(db, r, [() => send(store), () => claim(json("/api/gifts/claim", { giftId: gift(1) }))]);
-      world.after.length = 0;
-      expect(says().plus, `seed ${seed}`).toBeGreaterThanOrEqual(60);
-      await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
-      expect(says(), `seed ${seed}`).toMatchObject({ plus: 150, name: "gift", renews: false });
+      vi.setSystemTime(day(10));
+      // The word has read that they have no gift, and is about to write.
+      meanwhile("entitlements", "update", () => tap(1));
+      await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
+      works();
+      expect(says(), tier).toMatchObject({ plus: 100, pro: tier === "pro" ? 100 : null, name: "gift" });
+    }
+  });
+
+  it("whether a gift was opened meanwhile cannot be read: the word is taken all the same, and the look puts the days back", async () => {
+    given(1);
+    await tell("INITIAL_PURCHASE", 0);
+    vi.setSystemTime(day(10));
+    let written = false;
+    database().before = async ({ table, does }) => {
+      if (table === "entitlements" && does === "update" && !written) {
+        written = true;
+        works();
+        await tap(1);
+        fails("gifts", "read");
+      }
+      return null;
+    };
+    expect((await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" })).status).toBe(200);
+    works();
+    expect(says()).toMatchObject({ plus: 10, name: "google" });
+    await looks(10.1);
+    expect(says()).toMatchObject({ plus: 100, name: "gift" });
+  });
+
+  it("what it comes to the second time cannot be written: the word is asked for again", async () => {
+    given(1);
+    await tell("INITIAL_PURCHASE", 0);
+    vi.setSystemTime(day(10));
+    let n = 0;
+    database().before = async ({ table, does }) => {
+      if (table !== "entitlements" || does !== "update") return null;
+      if ((n += 1) === 1) await tap(1);
+      return n > 3 ? { message: "made-up failure" } : null;
+    };
+    const { event, status } = await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
+    expect(status).toBe(500);
+    works();
+    expect(says()).toMatchObject({ plus: 10 });
+    expect(await deliver(event)).toBe(200);
+    expect(says()).toMatchObject({ plus: 100, name: "gift" });
+  });
+
+  it("a Pro that is refunded, and a Plus beneath it that goes on: the row still says that it renews", async () => {
+    await tell("INITIAL_PURCHASE", 0, { to: 365 });
+    await tell("INITIAL_PURCHASE", 1, { tier: "pro", store: "RC_BILLING", from: 1, to: 31 });
+    given(1);
+    vi.setSystemTime(day(10));
+    meanwhile("entitlements", "update", () => tap(1));
+    await tell("EXPIRATION", 10, { tier: "pro", store: "RC_BILLING", from: 1, to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
+    works();
+    expect(says()).toMatchObject({ plus: 365, pro: 10, name: "google", renews: true });
+  });
+
+  it("a Pro that is given back in the second it was bought is off the row, beside a gift of Plus", async () => {
+    given(1);
+    await opens(0);
+    await tell("INITIAL_PURCHASE", 5, { tier: "pro", from: 5, to: 370 });
+    expect(says()).toMatchObject({ pro: 370 });
+    await tell("EXPIRATION", 5.0001, { tier: "pro", from: 5, to: 5, expiration_reason: "CUSTOMER_SUPPORT" });
+    expect(says()).toMatchObject({ plus: 90, pro: 5, name: "gift", renews: false });
+  });
+
+  it("a Plus that he gave by hand, which no rule knows of: another gift opened in that moment, and both are there", async () => {
+    given(1);
+    given(2, { days: 30 });
+    vi.setSystemTime(day(0));
+    holds({ plus_until: iso(200), plus_source: "comp" });
+    amid(() => tap(2));
+    expect((await tap(1)).status).toBe(200);
+    works();
+    expect(says()).toMatchObject({ plus: 320, name: "gift" });
+  });
+
+  it("a row that changes each time it is looked at: it is asked three times, and then the days go on top of what stands", async () => {
+    given(1);
+    vi.setSystemTime(day(0));
+    let looked = 0;
+    database().before = async ({ table, does }) => {
+      if (table !== "entitlements" || does !== "read") return null;
+      if ((looked += 1) > 20) throw new Error("it is asked without end");
+      database().write("entitlements", database().rows("entitlements")[0] ?? null, { user_id: MEMBER, plus_until: iso(looked), plus_source: "comp" });
+      return null;
+    };
+    expect((await tap(1)).status).toBe(200);
+    works();
+    expect(says()).toMatchObject({ plus: looked + 90, name: "gift" });
+  });
+
+  it("where nobody can say whether they are there, the days are added as ever", async () => {
+    // Nothing of theirs can be read but the row; the switch is off; he gives them Plus by hand in that moment.
+    const none = { message: "made-up failure" };
+    for (const how of ["unread", "off", "by hand"] as const) {
+      afresh();
+      if (how === "off") process.env.GIFT_DAYS = "off";
+      given(1);
+      vi.setSystemTime(day(0));
+      const byHand = async () => void database().write("entitlements", null, { user_id: MEMBER, plus_until: iso(30), plus_source: "comp" });
+      amid(how === "by hand" ? byHand : () => tell("INITIAL_PURCHASE", 0));
+      const ahead = database().before;
+      if (how === "unread") database().before = async (what) => (what.table === "plus_events" && what.does === "read" && row() ? none : ahead(what));
+      expect((await tap(1)).status, how).toBe(200);
+      works();
+      expect(says(), how).toMatchObject({ plus: 120, name: "gift" });
+      // With the switch off nobody counts a gift, so nobody is asked.
+      if (how === "off") expect(database().asked.plus_weeks).toBeUndefined();
     }
   });
 });

@@ -2374,6 +2374,9 @@ findings:
       first part of F-73. A failed card now counts to the last of the store's
       days of grace, and the gift begins after them. The one line that the box
       of today needed (a given Plus begins after a Pro that still runs) is in.
+      Its first form, never live, had opened F-66 again from the other side: a
+      word that came while a gift was being opened had counted it, and the box
+      then added its days once more. Closed the same day, by F-66's own trial.
       Not live. The second patch has yet to be laid over it anew.
     evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/check/a-paying-member.mjs, docs/plans/v2.1/desktop/gift/rehearse.mjs; docs/plans/v2.1/desktop/gift-days/built.md
     action: a checker of its own, then the owner's paste of what-the-stores-say.sql beside the plan, then his typed yes to the push. Until it is live do not give to a member who pays. Who has lost one already is for the owner alone to read (who-lost-one.sql beside the plan)
@@ -2719,7 +2722,7 @@ findings:
       2 and 3. The one line it needs of the database, that the server may mark
       a gift, was seen from outside the same day.
     evidence: app/api/gifts/claim/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/gift/check.md, "New, worst first", number 1; docs/plans/v2.1/desktop/gift/check/crossing.mjs, part "store"
-    action: done; what it leaves in doubt goes with F-53
+    action: done; what it leaves in doubt goes with F-53, which holds to it since 2027-01-02 (docs/plans/v2.1/desktop/gift-days/built.md, number 7)
     safe_to_automate: false
     review: owner
 
