@@ -22,6 +22,12 @@
 //
 // Add a check here when a page learns to fetch something it used to carry
 // (AGENTS.md, "A page carries what it shows").
+//
+// Wait for the thing, never for a time: GitHub's machine is slower than yours.
+// WALK_SLOW=4 walks with every page's processor four times slower, so that a
+// question which hangs on a fixed moment fails here first. TZ=Asia/Tokyo and the
+// like walk at another hour, for what the clock decides. WALK_DEBUG=1 says why
+// a tap failed.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -82,6 +88,7 @@ async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, loc
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  if (process.env.WALK_SLOW) await (await ctx.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.WALK_SLOW) });
   return { ctx, page, asked: log.asked, missing: log.missing, errors };
 }
 const data = (asked) => asked.filter((p) => p.startsWith("/bible-data/"));
@@ -11503,7 +11510,7 @@ await section(70, async () => {
   // Down the whole journey, from just above its board to its end, a short
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
-  const throughTheBoard = async (page) => {
+  const throughTheBoard = async (page, fromWebsite = []) => {
     const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
       const r = document.querySelector("[data-journey]").getBoundingClientRect();
@@ -11531,6 +11538,17 @@ await section(70, async () => {
           { timeout: 2500 },
         )
         .catch(() => {});
+      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself: on a slower
+      // machine that is later than any fixed moment, and the sixth was "not asked for" in one gate of three, 130's the last.
+      const wanted = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("[data-journey-plate]:not([aria-hidden])")]
+            .filter((f) => f.querySelector("canvas"))
+            .map((f) => [...f.querySelectorAll("img")].find((i) => !i.src.startsWith("data:")))
+            .filter((i) => i?.naturalWidth > 0)
+            .map((i) => new URL(i.src).pathname.replace(/\.\w+$/, ".depth.webp")),
+        );
+      for (const end = Date.now() + 4000; Date.now() < end && (await wanted()).some((map) => !fromWebsite.includes(map)); ) await page.waitForTimeout(50);
       await page.waitForTimeout(250);
       const now = await page.evaluate(() =>
         [...document.querySelectorAll("[data-journey-plate]")].map((f) => {
@@ -11592,7 +11610,7 @@ await section(70, async () => {
     const kind = await page.evaluate(() => ({ journey: !!document.querySelector("[data-journey]"), thread: !!document.querySelector("[data-event-thread]") }));
     must(kind.journey && !kind.thread, `the Fall of Constantinople is the journey in the apps, as on the website (${kind.journey ? "the journey" : "no journey"}${kind.thread ? ", and a Thread too" : ""})`);
     const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
-    const seen = await throughTheBoard(page);
+    const seen = await throughTheBoard(page, fromWebsite);
     const own = ["/history-grounds.json", "/history-relief/constantinople-relief-land.webp", "/history-relief/constantinople-relief-sea.webp"];
     const ownGot = own.filter((f) => asked.includes(f) && !missing.includes(f));
     must(ownGot.length === own.length, `its ground and its reliefs are the app's own files (${ownGot.length} of ${own.length}${own.filter((f) => !ownGot.includes(f)).map((f) => `, not ${f}`).join("")})`);
@@ -11601,11 +11619,9 @@ await section(70, async () => {
     // The tab bar floats over the screen's foot in the apps: the board stops above it (app/globals.css,
     // --board-foot), so the step's words are never under it (the first export's picture had them there).
     must(seen.cards > 0 && seen.under <= 0, `each step's words stand above the tab bar (${seen.cards} cards seen, ${seen.under > 0 ? `${seen.under}px under it at most` : `the lowest ${-seen.under}px above it`})`);
-    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS). One the website has not got yet a test build has
-    // inside it, and asks itself for it (lib/media/carried.ts): build 130 asked for five.
+    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
     const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
-    const inside = TEST_EXPORT ? asked.filter((f) => /\/fall-of-constantinople-[^/]*\.depth\.webp$/.test(f) && !missing.includes(f) && !depths.has(f)) : [];
-    must(depths.size + new Set(inside).size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${inside.length ? `, ${new Set(inside).size} carried in this test build` : ""}${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
+    must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
     must(!webgl || seen.scenes > 0, webgl ? `and a picture moves as a scene with the reader's scroll, drawn from the website's picture (${seen.scenes} times seen)` : "the walk's browser has no WebGL, so the scene is not judged here (a phone's has)");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
