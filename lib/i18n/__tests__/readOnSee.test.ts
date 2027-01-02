@@ -9,6 +9,10 @@ describe("the word that sends a reader on", () => {
     const dictionary = readFileSync("components/dictionary/Dictionary.tsx", "utf8");
     expect(dictionary).toContain('t("readOn.see")');
     expect(dictionary).not.toContain("saints.see");
+    // And under the heresies, before the councils' link.
+    const heresies = readFileSync("app/(app)/heresies/page.tsx", "utf8");
+    expect(heresies).toContain('<T k="readOn.see" />');
+    expect(heresies).not.toContain("saints.see");
     expect(readFileSync("components/saints/SaintFacts.tsx", "utf8")).toContain('labelKey: "saints.see"');
   });
 });

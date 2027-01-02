@@ -8,9 +8,6 @@ import { isNativeClient } from "@/lib/platform/native";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 
-/** Remembered, and not kept: these three stand with their date alone until Theology has its words for them. */
-const DATE_ALONE: readonly string[] = ["great-schism-1054", "sack-of-constantinople-1204", "fall-of-constantinople"];
-
 /**
  * This day in Church history (1.9, U9; his yes of 2026-11-09 to "one card
  * under the day's saints, with the event's picture, on the days an event
@@ -19,15 +16,14 @@ const DATE_ALONE: readonly string[] = ["great-schism-1054", "sack-of-constantino
  * found by lib/history/onThisDay.ts; on most days there is none, and nothing
  * is drawn.
  *
- * The date line says "commemorated today" for a day the Church keeps (the
- * Prayers page's card has always said so), and the picture carries its
+ * The date line says "commemorated today" for a day the Church keeps, as
+ * the event itself says (lib/history/events.ts, `kept`), and the picture carries its
  * credit, as the Seven Councils' pictures do on Theology; the event's page
  * prints it whole under its plate.
  */
 export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
   const { t } = useTranslate();
   const picture = eventPicture(event, isNativeClient());
-  const kept = event.calendar && event.calendar.basis !== "gregorian" && !DATE_ALONE.includes(event.slug);
   return (
     <Link
       href={`/history/${event.slug}`}
@@ -58,7 +54,7 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
         <span className="ui-heading mt-1 block">{event.title}</span>
         <span className="ui-line mt-1 block">
           {event.displayDate}
-          {kept ? ` ${t("study.commemoratedToday")}` : null}
+          {event.calendar?.kept ? ` ${t("study.commemoratedToday")}` : null}
         </span>
       </span>
     </Link>

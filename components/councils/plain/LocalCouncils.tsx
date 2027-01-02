@@ -26,8 +26,11 @@ export function LocalCouncils({ local }: { local: Council[] }) {
               <Link key={c.slug} href={`/councils/${c.slug}`} data-council-row={c.slug} className="ui-row">
                 <span className="council-year">{isCirca(c) ? <T k="councils.circa" replacements={{ year: c.year }} /> : c.year}</span>
                 <span className="ui-words">
-                  <span lang="en" dir="ltr">
-                    {shortName(c.byname)}
+                  {/* The line is the page's, so under Arabic and Urdu it begins beside the year; the name on it runs left to right. */}
+                  <span>
+                    <span lang="en" dir="ltr">
+                      {shortName(c.byname)}
+                    </span>
                   </span>
                   <small>
                     <T k={LOCAL_ABOUT[c.slug]} />
@@ -39,6 +42,10 @@ export function LocalCouncils({ local }: { local: Council[] }) {
           </div>
         ))}
       </div>
+      {/* Who wrote the list's own words, and from what: once, at their end. */}
+      <p className="ui-caption">
+        <T k="study.heresies.oursAwaitingReview" />
+      </p>
     </section>
   );
 }
