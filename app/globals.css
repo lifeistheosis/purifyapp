@@ -6752,6 +6752,15 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
 :where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
 }
+/* From a computer's width they stand in a card beside the parts of Plus: it rests on no bar and follows none. */
+@media (min-width: 1024px) {
+ [data-dock-aside].on-tab-bar::after {
+  content: none;
+ }
+ html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-aside] {
+  translate: none;
+ }
+}
 
 /* While a part opens out of its tile or folds back, the dock is shown as it is, over what moves: its plans step back by their
    own movement (below), and under a still picture of them they were read twice. */

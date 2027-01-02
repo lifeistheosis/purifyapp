@@ -383,25 +383,27 @@ export const KEEP_IN_LIST = "hidden max-lg:[@media(max-height:820px)]:block";
  * at the first scroll up, at the end and at the top. On a page of the apps they go with the tab bar, under the same finger
  * (app/globals.css, [data-dock-plans]); in a sheet and on the website, where no bar moves, by the same rule (useDockAway).
  * What the stores ask to see is in `pay` and never leaves: the price with its period, that it renews, Restore, the terms and
- * the privacy page. `said` is a word the reader has to see over the button: then the plans stay. From lg up the frame is the
- * caller's own card and the two parts have no ground of theirs.
+ * the privacy page. `said` is a word the reader has to see over the button: then the plans stay.
+ *
+ * Wherever the frame is held, the parts pass under it, so the two have a ground of their own at every width. `aside` says that
+ * from a computer's width it stands in a column of its own, over nothing: there, and only there, the column is their ground.
  */
-function DockFrame({ plans, pay, said = false, waiting = false, className, style }: { plans: ReactNode; pay: ReactNode; said?: boolean; waiting?: boolean; className?: string; style?: CSSProperties }) {
+function DockFrame({ plans, pay, said = false, waiting = false, aside = false, className, style }: { plans: ReactNode; pay: ReactNode; said?: boolean; waiting?: boolean; aside?: boolean; className?: string; style?: CSSProperties }) {
   const large = useLargeLetters();
   const frame = useDockAway();
   return (
-    <div ref={frame} className={className} style={style} data-plans-dock="" data-dock-held={large ? undefined : ""} data-plans-waiting={waiting ? "" : undefined} aria-busy={waiting || undefined}>
+    <div ref={frame} className={className} style={style} data-plans-dock="" data-dock-aside={aside ? "" : undefined} data-dock-held={large ? undefined : ""} data-plans-waiting={waiting ? "" : undefined} aria-busy={waiting || undefined}>
       <div
         data-dock-plans=""
         data-said={said ? "" : undefined}
         onFocus={(e) => e.currentTarget.toggleAttribute("data-dock-keys", byKeyboard(e.target))}
         onBlur={(e) => e.currentTarget.removeAttribute("data-dock-keys")}
-        className="rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0"
+        className={cn("rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4", aside && "lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0")}
       >
         <div className="mx-auto w-full max-w-[520px]">{plans}</div>
       </div>
       {/* It lies a hair over the plans' foot, so the page never shows between the two at a fraction of a point. */}
-      <div data-dock-pay="" className="relative -mt-0.5 bg-card px-5 pb-2 pt-0.5 lg:mt-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0">
+      <div data-dock-pay="" className={cn("relative -mt-0.5 bg-card px-5 pb-2 pt-0.5", aside && "lg:mt-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0")}>
         <div className="mx-auto w-full max-w-[520px]">{pay}</div>
       </div>
     </div>
@@ -495,6 +497,7 @@ export function PlansDock({
   style,
   life,
   keepClassName,
+  aside,
 }: {
   offers: PlusOffers | null;
   plan: Plan;
@@ -520,6 +523,8 @@ export function PlansDock({
   life?: LifeDock;
   /** Where the dock leaves the line of what stays free to the end of the list (ReadyBottom, on the website's page). */
   keepClassName?: string;
+  /** From a computer's width it stands in a column of its own (DockFrame). */
+  aside?: boolean;
 }) {
   const { t, tn, locale } = useTranslate();
   const lifeOn = life?.on === true;
@@ -550,6 +555,7 @@ export function PlansDock({
     <DockFrame
       className={className}
       style={style}
+      aside={aside}
       said={Boolean(note)}
       plans={
         <>
@@ -607,7 +613,7 @@ export function PlansDock({
  * renews and can be cancelled, the terms), and a quiet place where each plan and the button will stand. So the page comes
  * whole and nothing in it moves when the prices come. Before, the apps drew nothing at all until the store had answered.
  */
-export function PlansWaiting({ place, className, style, keepClassName }: { place: BuyPlace; className?: string; style?: CSSProperties; keepClassName?: string }) {
+export function PlansWaiting({ place, className, style, keepClassName, aside }: { place: BuyPlace; className?: string; style?: CSSProperties; keepClassName?: string; aside?: boolean }) {
   const { t } = useTranslate();
   const large = useLargeLetters();
   const quiet = "animate-pulse rounded-[14px] bg-fill motion-reduce:animate-none";
@@ -617,6 +623,7 @@ export function PlansWaiting({ place, className, style, keepClassName }: { place
       waiting
       className={className}
       style={style}
+      aside={aside}
       plans={
         <>
           <div aria-hidden className={cn("grid gap-2.5", large ? "grid-cols-1" : "grid-cols-2")}>

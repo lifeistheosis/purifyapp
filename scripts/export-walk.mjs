@@ -67,8 +67,8 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath
 /** Every document any context asked for, and any page's own .html: section 11 reads them. */
 const everyDocument = [];
 const everyPageFile = [];
-async function open({ width, height, phone, set = {}, locale, userAgent = NATIVE_UA }) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
+async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, locale, userAgent = NATIVE_UA }) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
   await ctx.addInitScript((values) => { for (const [k, v] of Object.entries(values)) window.localStorage.setItem(k, v); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...set });
   // What scrolls: the prayer's own screen while one stands, and otherwise the page.
   await ctx.addInitScript(() => { window.__room = () => document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement; });
@@ -9090,8 +9090,9 @@ await section(50, async () => {
       return found;
     });
   const { default: sharp } = await import("sharp");
-  for (const width of [320, 360, 375, 390, 434]) {
-    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+  // Each as sharp as a phone of that width is. At 2.8 and this height the tab bar's line falls between two of its pixels.
+  for (const [width, scale] of [[320, 2], [360, 3], [375, 2], [390, 3], [434, 2.8125]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 748, scale });
     PEOPLE[LONG.handle] = LONG;
     await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
     const past = {};
@@ -9103,9 +9104,29 @@ await section(50, async () => {
       await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
+      if (part !== "words" || width !== 390) continue;
+      // What is written passes under the card that is held. A saint's icon has a level of its own in its row, and passed over it.
+      const over = await page.evaluate(async () => {
+        const held = document.querySelector(".pe-stage").getBoundingClientRect(), found = new Set();
+        const pictures = [...document.querySelectorAll("#pe-panel img, #pe-panel [data-cover]")].filter((e) => e.getBoundingClientRect().width > 20);
+        for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 16) {
+          window.scrollTo({ top: y, behavior: "instant" });
+          await new Promise((go) => requestAnimationFrame(go));
+          for (const e of pictures) {
+            const b = e.getBoundingClientRect(), at = [b.left + b.width / 2, b.top + b.height / 2];
+            if (at[1] < held.top + 4 || at[1] > held.bottom - 4) continue;
+            e.style.pointerEvents = "auto";
+            if (!document.elementFromPoint(...at)?.closest(".pe-stage")) found.add(e.alt || e.tagName);
+            e.style.pointerEvents = "";
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return { pictures: pictures.length, found: [...found] };
+      });
+      must(over.pictures > 0 && over.found.length === 0, `what is written passes under the card that is held, its pictures too (${over.pictures} looked at${over.found.length ? `, over it: ${over.found.join(", ")}` : ""})`);
     }
-    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows in
-    // the 8px between the two. Their names stood there cut in half.
+    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows
+    // between the two, the tab bar's line with it. Their names stood there cut in half, and then their tops along the line.
     await page.locator("#pe-part-look").tap();
     await page.locator(".pe-tile").nth(1).evaluate((e) => e.click());
     await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
@@ -9114,11 +9135,49 @@ await section(50, async () => {
     for (const down of [0, 30, 60, 90, 120]) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
       await page.waitForTimeout(120);
-      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 6 }; });
-      const { channels } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().stats();
-      under.push(Math.max(...channels.map((c) => c.max - c.min)));
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
+      const { data: px, info } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // Row by row: each is one color from side to side, and the line is a row of its own.
+      let most = 0;
+      for (let y = 0; y < info.height; y++) {
+        const row = px.subarray(y * info.width * info.channels, (y + 1) * info.width * info.channels);
+        for (let c = 0; c < info.channels; c++) {
+          let low = 255, high = 0;
+          for (let i = c; i < row.length; i += info.channels) { if (row[i] < low) low = row[i]; if (row[i] > high) high = row[i]; }
+          most = Math.max(most, high - low);
+        }
+      }
+      under.push(most);
     }
     must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
+    // Left with that unsaved, it waits: with the app closed meanwhile, and by Back within it. Put back, it waits no more. The
+    // page went away with it, without a word (the check of Android 128, find 6).
+    if (width === 390) {
+      const stands = async () => {
+        await page.waitForSelector(".pe-tile[aria-checked=true]", { timeout: 20000 });
+        await page.waitForTimeout(700);
+        return page.evaluate(() => `${document.querySelector(".pe-tile[aria-checked=true] [data-piece-name]").textContent}, ${document.querySelector("[data-foot-bar] [role=status]") ? "to be saved" : "as it is"}`);
+      };
+      const edit = () => page.locator('main a[href^="/account/profile/edit"]').first().tap({ timeout: 20000 });
+      const said = [await stands()];
+      await page.reload();
+      said.push(await stands());
+      await go(page, "/account/profile/");
+      await edit();
+      said.push(await stands());
+      await page.goBack();
+      await edit();
+      said.push(await stands());
+      if (said.at(-1).endsWith("to be saved")) await page.locator("[data-foot-bar] button").first().tap();
+      const put = [await stands()];
+      await page.goBack();
+      await edit();
+      put.push(await stands());
+      must(
+        said[0].endsWith("to be saved") && said.every((x) => x === said[0]) && put.every((x) => x === put[0] && x.endsWith("as it is") && x.split(",")[0] !== said[0].split(",")[0]),
+        `left unsaved, a choice waits on the card with its bar: ${said.join(" | ")}; put back, it does not: ${put.join(" | ")}`,
+      );
+    }
     await show(page, LONG.handle);
     past["the sheet"] = await pastTheSide(page);
     const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
@@ -14051,6 +14110,144 @@ await section(98, async () => {
     await page.waitForFunction((t) => t && location.pathname.startsWith(t), to, { timeout: 15000 }).catch(() => {});
     must(to.length > 1 && new URL(page.url()).pathname.startsWith(to), `a note's door opens the page that says more (${to})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// Section 99: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
+// wide, the price, the renewal line, Restore, Terms and Privacy stood see-through over the pictures of the parts. So every word
+// of the plans' foot is asked what its ground is, at the top of the page and with the parts passing: the foot's own while it is
+// held over them, or, where it stands in a column of its own, that column's. What the stores ask to see is in sight each time,
+// and from 1024 wide nothing stands over a part at all. Then the sheet a lock opens, over Today: the same, and under its last
+// line there is one plain ground down to its edge, inside its round corners. On a tablet the parts were seen there as a
+// hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
+// and so is the reader (scripts/lib/phone-reader.mjs).
+await section(99, async () => {
+  console.log("\n98. The page of Purify Plus, and what lies under its prices");
+  const { phoneStore } = await import("./lib/phone-store.mjs");
+  const { default: sharp } = await import("sharp");
+  const { phoneReader } = await import("./lib/phone-reader.mjs");
+  const who = phoneReader(OUT);
+  // The stand-in is the store's plugin alone: the phone's others are not there to answer.
+  const faults = (errors) => errors.filter((e) => !/plugin is not implemented/.test(e));
+  const feet = (page) =>
+    page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]") ?? document.querySelector("[data-plans-dock]");
+      if (!dock) return null;
+      const held = getComputedStyle(dock).position === "sticky";
+      const ground = (el) => {
+        const { backgroundColor: c, backgroundImage } = getComputedStyle(el);
+        const alpha = /(?:rgba\([^)]*,|\/)\s*([\d.]+)\)$/.exec(c);
+        return backgroundImage !== "none" || (c !== "transparent" && (!alpha || Number(alpha[1]) === 1));
+      };
+      const gone = (el) => {
+        for (let e = el; e && e !== dock; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.1) return true;
+        return false;
+      };
+      const through = [];
+      let words = 0;
+      const walker = document.createTreeWalker(dock, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const said = (n.textContent ?? "").trim();
+        if (!said || gone(n.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          if (r.width < 2 || r.height < 2) continue;
+          for (const x of [r.left + 1, r.left + r.width / 2, r.right - 1]) {
+            const stack = document.elementsFromPoint(x, r.top + r.height / 2);
+            if (!stack.length || !dock.contains(stack[0])) continue;
+            words += 1;
+            const under = stack.find(ground);
+            if (!under || !(dock.contains(under) || (!held && under.contains(dock)))) through.push(`${said.slice(0, 24)} over ${under?.closest("[data-plus-feature]") ? "a part of Plus" : (under?.tagName.toLowerCase() ?? "nothing")}`);
+          }
+        }
+      }
+      const inSight = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!at && (el.contains(at) || at.contains(el));
+      };
+      const pay = dock.querySelector("[data-dock-pay]");
+      const asked = { price: pay?.querySelector("p"), restore: [...(pay?.querySelectorAll("button") ?? [])].at(-1), terms: pay?.querySelector('a[href*="terms"]'), privacy: pay?.querySelector('a[href*="privacy"]') };
+      const scope = dock.closest("[role=dialog]") ?? document;
+      const parts = [...scope.querySelectorAll("[data-plus-feature]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const d = dock.getBoundingClientRect();
+      return {
+        held, words, through: [...new Set(through)],
+        unseen: Object.entries(asked).filter(([, el]) => !inSight(el)).map(([k]) => k),
+        price: /\$\d/.test(asked.price?.textContent ?? ""),
+        over: parts.filter((r) => r.left < d.right - 1 && r.right > d.left + 1).length,
+        first: parts[0] ? { w: Math.round(parts[0].width), whole: parts[0].bottom <= innerHeight } : null,
+      };
+    });
+  const reader = async (width, height) => {
+    const opened = await open({ width, height, phone: true, set: who.set });
+    await phoneStore()(opened.ctx);
+    await who.answer(opened.ctx);
+    const cdp = await opened.ctx.newCDPSession(opened.page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 20, bottomMax: 20, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    const { page } = opened;
+    const at = `${width}x${height}`;
+    const wide = width >= 1024;
+    const plans = () => page.waitForFunction(() => document.querySelectorAll("[data-plan-choice] [data-plan]").length === 2, null, { timeout: 9000 }).catch(() => {});
+    const look = async (where) => {
+      const f = await feet(page);
+      must(
+        !!f && f.words > 9 && f.through.length === 0 && f.unseen.length === 0 && f.price,
+        `${at}, ${where}: nothing is seen through the prices, and the price, Restore, Terms and Privacy are in sight (${f ? `${f.held ? "held over the parts" : "in its own column"}; ${f.words} places asked${f.through.length ? `; through: ${f.through.slice(0, 3).join(", ")}` : ""}${f.unseen.length ? `; not in sight: ${f.unseen.join(", ")}` : ""}` : "no plans"})`,
+      );
+      if (wide && f) must(!f.held && f.over === 0, `${at}, ${where}: the plans stand beside the parts, not over them (${f.over} parts under them)`);
+      return f;
+    };
+    return { ...opened, at, wide, plans, look };
+  };
+  for (const [width, height] of [[360, 640], [390, 844], [834, 1194], [1024, 1100], [1180, 820], [1280, 800]]) {
+    const { ctx, page, errors, at, wide, plans, look } = await reader(width, height);
+    await go(page, "/pricing/");
+    await plans();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(SHOTS, `plus-page-${at}.png`) });
+    const first = await look("as it opens");
+    if (wide && first) must(first.first?.whole && first.first.w <= 600, `${at}: the first part is whole in sight, ${first.first?.w}px wide`);
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(700);
+    await look("with the parts passing");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await tap(page.getByRole("button", { name: /^(Purify )?Pro$/ }).first());
+    await plans();
+    await page.waitForTimeout(500);
+    await look("Pro");
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  for (const [width, height] of [[390, 844], [834, 1194], [1024, 1100], [1180, 820]]) {
+    const { ctx, page, errors, at, plans, look } = await reader(width, height);
+    await go(page, "/");
+    await tap(page.getByRole("button", { name: /^(Purify )?Plus$/ }).first());
+    await plans();
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: path.join(SHOTS, `plus-sheet-${at}.png`) });
+    await look("the sheet over Today");
+    const foot = await page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]");
+      const panel = dock?.closest(".ui-sheet");
+      if (!panel) return null;
+      const [p, d] = [panel.getBoundingClientRect(), dock.getBoundingClientRect()];
+      const last = Math.max(...[...dock.querySelectorAll("[data-dock-pay] :is(a, button)")].map((e) => e.getBoundingClientRect().bottom));
+      const c = getComputedStyle(panel);
+      return { x: Math.max(d.left, p.left + 30), right: Math.min(d.right, p.right - 30), y: last, bottom: Math.min(p.bottom, innerHeight), card: p.bottom < innerHeight - 2, radius: Number.parseFloat(c.borderBottomLeftRadius), cut: c.overflowX !== "visible" };
+    });
+    if (foot) {
+      const clip = { x: Math.ceil(foot.x), y: Math.ceil(foot.y), width: Math.floor(foot.right) - Math.ceil(foot.x), height: Math.floor(foot.bottom - 2) - Math.ceil(foot.y) };
+      const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let most = 0;
+      for (let i = 0; i < data.length; i += 1) most = Math.max(most, Math.abs(data[i] - data[i % info.channels]));
+      must(most <= 3, `${at}: under the sheet's last line there is one plain ground down to its edge (${clip.height} points, ${most} of 255 between any two places)`);
+    }
+    must(!!foot && (!foot.card || (foot.radius > 0 && foot.cut)), `${at}: ${foot?.card ? "the sheet is a card, and its foot keeps inside its round corners" : "the sheet stands on the screen's foot"}`);
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

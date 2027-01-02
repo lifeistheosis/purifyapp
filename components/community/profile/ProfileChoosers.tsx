@@ -32,7 +32,7 @@ export function ChoiceRow({ on, onClick, children, ...rest }: { on: boolean; onC
     <li>
       <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("ui-row", on && "bg-fill")} {...rest}>
         {children}
-        {on ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-paper" /> : null}
+        {on ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-ink" /> : null}
       </button>
     </li>
   );
@@ -67,8 +67,8 @@ export function BookChooser({ value, onChoose }: { value: string; onChoose: (slu
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={t("profile.verseBook")} data-book-choose={value || "none"} onClick={() => setOpen(true)} className={TRIGGER}>
-        <span className={cn("min-w-0 truncate", chosen ? "text-paper" : "text-paper/55")}>{chosen ? chosen.name : t("profile.verseBook")}</span>
-        <ChevronDown size={15} aria-hidden className="shrink-0 text-paper/55" />
+        <span className={cn("min-w-0 truncate", chosen ? "text-ink" : "text-quiet")}>{chosen ? chosen.name : t("profile.verseBook")}</span>
+        <ChevronDown size={15} aria-hidden className="shrink-0 text-quiet" />
       </button>
       <Sheet
         open={open}
@@ -87,18 +87,18 @@ export function BookChooser({ value, onChoose }: { value: string; onChoose: (slu
           <ul aria-label={t("profile.verseBook")} className="space-y-0.5" data-book-list="">
             {query ? null : (
               <ChoiceRow on={!value} onClick={() => pick("")}>
-                <span className="min-w-0 flex-1 font-sans text-ui text-paper/70">{t("profile.verseNone")}</span>
+                <span className="ui-words text-quiet">{t("profile.verseNone")}</span>
               </ChoiceRow>
             )}
             {found.map((b) => (
               <ChoiceRow key={b.slug} on={b.slug === value} onClick={() => pick(b.slug)}>
-                <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{b.name}</span>
+                <span className="ui-words">{b.name}</span>
               </ChoiceRow>
             ))}
           </ul>
           </div>
         ) : (
-          <p aria-live="polite" className="px-2 py-6 font-sans text-detail text-paper/60">
+          <p aria-live="polite" className="ui-line px-2 py-6">
             {t("profile.verseNoMatch")}
           </p>
         )}
@@ -125,7 +125,7 @@ export function PlatformChooser({ value, onChoose }: { value: SocialNetwork; onC
       >
         <SocialLinkIcon kind={value} size={15} />
         <span>{name(value)}</span>
-        <ChevronDown size={14} aria-hidden className="shrink-0 text-paper/55" />
+        <ChevronDown size={14} aria-hidden className="shrink-0 text-quiet" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("profile.sectionLinks")} desktop>
         <ul aria-label={t("profile.sectionLinks")} className="space-y-0.5 pb-2" data-platform-list="">
@@ -138,10 +138,10 @@ export function PlatformChooser({ value, onChoose }: { value: SocialNetwork; onC
                 setOpen(false);
               }}
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper/[0.06] text-paper">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fill text-ink">
                 <SocialLinkIcon kind={n} size={16} />
               </span>
-              <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{name(n)}</span>
+              <span className="ui-words">{name(n)}</span>
             </ChoiceRow>
           ))}
         </ul>

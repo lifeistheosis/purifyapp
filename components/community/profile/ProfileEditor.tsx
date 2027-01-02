@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { ClergyRequestCard } from "@/components/community/profile/ClergyRequestCard";
-import { LookTiles, LookTools, TOOLS, type LookDraft, type Tool } from "@/components/community/profile/EditorLook";
+import { LookTiles, LookTools, TOOLS, type Tool } from "@/components/community/profile/EditorLook";
 import { ProfileAbout, useVerseWords } from "@/components/community/profile/ProfileCard";
 import { Medal, MedalCase } from "@/components/community/profile/ProfileBadges";
 import { BookChooser, PlatformChooser } from "@/components/community/profile/ProfileChoosers";
@@ -50,16 +50,17 @@ import {
 import { dayWords } from "@/lib/profile/dayWords";
 import { NAME_MAX, saveDisplayName } from "@/lib/profile/displayName";
 import { HANDLE_COOLDOWN_MS, HANDLE_MAX, handleProblem, normalizeHandle } from "@/lib/profile/handle";
+import { changed, keepLeft, leftBy, withLeft, type LookDraft, type ProfileDraft as Draft } from "@/lib/profile/leftUnsaved";
 import { rememberMyCard, useKeptCard, type MyCard } from "@/lib/profile/myCard";
 import { announcePicture } from "@/lib/profile/myPicture";
 import { announcePatron } from "@/lib/profile/patronEvent";
 import { patronList } from "@/lib/profile/patrons";
 import { verseRef, type MyProfile, type PublicProfile } from "@/lib/profile/publicProfile";
-import { MAX_SOCIAL_LINKS, shownLinks, type SocialNetwork } from "@/lib/profile/socialLinks";
+import { MAX_SOCIAL_LINKS, shownLinks } from "@/lib/profile/socialLinks";
 import { useStage, type Stage } from "@/lib/profile/stage";
-import { keepUnsaved, withUnsaved } from "@/lib/profile/unsaved";
 import { bringForAlert, letGoIfIdle } from "@/lib/push/alerts";
 import { useAlertsReach } from "@/lib/push/useAlertsReach";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { tabForKey } from "@/lib/ui/sectionTabs";
 import { UNDO_MS } from "@/lib/ui/useUndo";
 
@@ -79,7 +80,8 @@ import "./editor.css";
  *                   has room.
  *   What you share  the switches, and the clergy's seal.
  *
- * A tap on the face takes another picture; the eye opens the whole profile as others will see it.
+ * A tap on the face takes another picture; the eye opens the whole profile as others will see it. Left with something
+ * unsaved, it waits, and is on the card again when they come back (lib/profile/leftUnsaved.ts).
  *
  * The name is the first field (his note 31, 2026-12-24): Profile had two Edits, one for the name and nothing else, one for
  * everything but the name. It is the account's own and is saved where it always was, by itself (lib/profile/displayName.ts),
@@ -96,25 +98,6 @@ import "./editor.css";
  * No streak toggle: a profile shows no streak (refinement 4).
  */
 
-type Draft = {
-  name: string;
-  handle: string;
-  status: string;
-  bio: string;
-  patronSaint: string;
-  verseBook: string;
-  verseChapter: string;
-  verseVerse: string;
-  parish: string;
-  private: boolean;
-  hidePosts: boolean;
-  hideJoined: boolean;
-  showNowReading: boolean;
-  // 20261005
-  links: { k: SocialNetwork; v: string }[];
-  pushCommunity: boolean;
-} & LookDraft;
-
 type Patron = { slug: string; name: string };
 
 const PARTS = ["look", "words", "share"] as const;
@@ -126,6 +109,19 @@ const PARISH_MAX = 80;
 const PLUS_KEYS: readonly (keyof LookDraft)[] = ["decoration", "effect", "nameColor", "bannerMotion", "hiddenBadges"];
 /** What Before and Now are about. */
 const LOOK_KEYS: readonly (keyof LookDraft)[] = [...PLUS_KEYS, "bannerColor", "picture", "themePrimary", "themeAccent"];
+
+/** The longest a picture just sent is waited for. */
+const IN_HAND_MS = 5000;
+
+/** A picture from the website, loaded, so that it takes the place of the one from this device with nothing between the two. */
+const inHand = (url: string) =>
+  new Promise<void>((done) => {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.onload = img.onerror = () => done();
+    img.src = url;
+    window.setTimeout(done, IN_HAND_MS);
+  });
 
 /** How long "Saved." is said, as the florilegium says its own (components/florilegium/AddToFlorilegium.tsx). */
 const SAID_MS = 2400;
@@ -188,17 +184,27 @@ function plusThemeChanged(a: Draft, b: Draft): boolean {
   return (a.themePrimary !== b.themePrimary || a.themeAccent !== b.themeAccent) && themeNeedsPlus(a.themePrimary, a.themeAccent);
 }
 
-function plusChanged(a: Draft, b: Draft): boolean {
-  return (
-    plusBannerChanged(a, b) ||
-    plusThemeChanged(a, b) ||
-    a.decoration !== b.decoration ||
-    a.effect !== b.effect ||
-    a.nameColor !== b.nameColor ||
-    a.bannerMotion !== b.bannerMotion ||
-    a.hiddenBadges.join(",") !== b.hiddenBadges.join(",")
-  );
+/**
+ * A season's piece put on before its day: on the card, with "Preview" over it, and never sent, since the server keeps it
+ * for its season (app/api/profile/me/route.ts). The bar at the foot says when it comes back. One already kept from its
+ * season is the reader's.
+ */
+const isEarly = (id: string | null, kept: string | null) => Boolean(id && id !== kept && !inSeason(id));
+
+/** What of a draft is only tried on: a Plus option without Plus, a season's piece before its day. Save leaves it as it is. */
+function triedOn(a: Draft, b: Draft, subscribed: boolean): (keyof Draft)[] {
+  const early = (["decoration", "effect"] as const).filter((k) => isEarly(a[k], b[k]));
+  if (subscribed) return early;
+  return [
+    ...PLUS_KEYS,
+    ...(plusBannerChanged(a, b) ? (["bannerColor"] as const) : []),
+    ...(plusThemeChanged(a, b) ? (["themePrimary", "themeAccent"] as const) : []),
+  ].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
 }
+
+/** What was left here unsaved, by whoever is signed in. */
+const leftHere = () => leftBy(readLocalSessionUser()?.id ?? null);
+const nothingTells = () => () => {};
 
 export function ProfileEditor() {
   const { t } = useTranslate();
@@ -217,13 +223,19 @@ export function ProfileEditor() {
   const [bannerBusy, setBannerBusy] = useState(false);
   // A picture being placed before it is saved (ImageCropSheet).
   const [crop, setCrop] = useState<{ file: File; shape: CropShape; open: boolean } | null>(null);
+  // One just placed: on the card at once, from this device, while the website is still taking it in.
+  const [coming, setComing] = useState<{ shape: CropShape; url: string } | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
   const stage = useStage();
   // The card this device remembers stands in its place from the first frame, while the whole profile is asked for.
   const kept = useKeptCard();
-  const [part, setPart] = useState<Part>("look");
-  const [tool, setTool] = useState<Tool>("banner");
+  // It opens where they stood, when something was left unsaved there.
+  const left = useSyncExternalStore(nothingTells, leftHere, () => null);
+  const [partChosen, setPart] = useState<Part | null>(null);
+  const [toolChosen, setTool] = useState<Tool | null>(null);
+  const part = partChosen ?? PARTS.find((p) => p === left?.part) ?? "look";
+  const toolWanted = toolChosen ?? TOOLS.find((x) => x === left?.tool) ?? "banner";
   // Before or Now, once the reader has asked for either: both stand at rest and at once. A new choice plays again.
   const [beside, setBeside] = useState<"before" | "now" | null>(null);
   const [whole, setWhole] = useState(false);
@@ -238,9 +250,15 @@ export function ProfileEditor() {
       const res = await fetchMyProfile();
       if (!alive) return;
       if (res.ok) {
+        const fresh = draftFrom(res.profile);
+        const waited = leftHere();
         setProfile(res.profile);
-        setSaved(draftFrom(res.profile));
-        setDraft(withUnsaved(res.profile.handle, draftFrom(res.profile)));
+        setSaved(fresh);
+        setDraft(withLeft(fresh, waited));
+        if (waited) {
+          setPart((p) => p ?? PARTS.find((x) => x === waited.part) ?? null);
+          setTool((x) => x ?? TOOLS.find((y) => y === waited.tool) ?? null);
+        }
         setCooldownMinutes(minutesLeft(res.profile.handleChangedAt));
         // "Ask again" in the team's email names the clergy's card (ClergyRequestCard.tsx).
         if (window.location.hash === `#${CLERGY_REQUEST_ID}`) setPart("share");
@@ -267,11 +285,6 @@ export function ProfileEditor() {
     };
   }, [tries]);
 
-  // Left with something unsaved, it is there when they come back (lib/profile/unsaved.ts).
-  useEffect(() => {
-    if (draft && saved) keepUnsaved(saved.handle, draft, saved);
-  }, [draft, saved]);
-
   // "Saved." is said for a moment and leaves; what went wrong stays until the reader's next change.
   useEffect(() => {
     if (message?.tone !== "ok") return;
@@ -279,13 +292,37 @@ export function ProfileEditor() {
     return () => window.clearTimeout(id);
   }, [message]);
 
+  // Left with something unsaved, by whatever way: another page, another app, a phone that closes this one behind it.
+  const open = useRef<Parameters<typeof keepLeft>[0] | null>(null);
+  useEffect(() => {
+    const uid = readLocalSessionUser()?.id;
+    open.current = uid && profile && saved && draft ? { uid, part, tool: toolWanted, saved, draft, tried: triedOn(draft, saved, profile.subscribed) } : null;
+  });
+  useEffect(() => {
+    const keep = () => {
+      if (open.current) keepLeft(open.current);
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") keep();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", keep);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", keep);
+      keep();
+    };
+  }, []);
+
   // The patron saint's chooser, as Settings and You draw it (build 95 note 17).
   const patronRows = useMemo(() => patronList(patrons), [patrons]);
 
   // One that the website cannot keep off yet is not offered to be kept off: it would stand there again after Keep.
   const fixed = [...STANDING_BADGES, ...(profile && !profile.allLaterBadges ? LATER_BADGES : [])];
   const choosable = (profile?.allBadges ?? kept?.badges ?? []).filter((b) => !fixed.includes(b.id));
-  const bench = { stage, part, onPart: setPart, tool, onTool: setTool, tools: choosable.length ? TOOLS : TOOLS.filter((x) => x !== "badges") };
+  const tools: readonly Tool[] = choosable.length ? TOOLS : TOOLS.filter((x) => x !== "badges");
+  const tool = tools.includes(toolWanted) ? toolWanted : "banner";
+  const bench = { stage, part, onPart: setPart, tool, onTool: setTool, tools };
 
   if (state !== "ready" || !profile || !draft || !saved) {
     if (state !== "loading") {
@@ -333,13 +370,10 @@ export function ProfileEditor() {
   const handleChanged = handle !== saved.handle;
   const problem = handleChanged ? handleProblem(handle) : null;
   const verse = verseOf(draft);
-  const trying = !subscribed && plusChanged(draft, saved);
-  // A season's piece put on before its day: on the card, with "Preview" over it, and never sent, since the server keeps
-  // it for its season (app/api/profile/me/route.ts). The bar at the foot says when it comes back. One already kept from
-  // its season is the reader's.
-  const early = (id: string | null, kept: string | null) => Boolean(id && id !== kept && !inSeason(id));
-  const earlyFrame = early(draft.decoration, saved.decoration);
-  const earlyEffect = early(draft.effect, saved.effect);
+  const tried = triedOn(draft, saved, subscribed);
+  const trying = !subscribed && tried.length > 0;
+  const earlyFrame = isEarly(draft.decoration, saved.decoration);
+  const earlyEffect = isEarly(draft.effect, saved.effect);
   const settled: Draft = {
     ...draft,
     decoration: earlyFrame ? saved.decoration : draft.decoration,
@@ -381,7 +415,9 @@ export function ProfileEditor() {
       bannerMotion: draft.bannerMotion,
     };
   };
-  const cosmetics = cosmeticsOf(draft);
+  const comingFace = coming?.shape === "avatar" ? coming.url : null;
+  const comingBanner = coming?.shape === "banner" ? coming.url : null;
+  const cosmetics: Cosmetics = comingBanner ? { ...cosmeticsOf(draft), bannerUrl: comingBanner } : cosmeticsOf(draft);
   const patron = draft.patronSaint
     ? (patrons.find((p) => p.slug === draft.patronSaint) ??
       (profile.patronSaint?.slug === draft.patronSaint ? profile.patronSaint : null))
@@ -389,6 +425,7 @@ export function ProfileEditor() {
   const preview: PublicProfile = {
     ...profile,
     name,
+    avatar: comingFace ?? profile.avatar,
     handle: handle || profile.handle,
     status: draft.status.trim() || null,
     bio: draft.bio.trim() || null,
@@ -401,25 +438,19 @@ export function ProfileEditor() {
     badges: shownBadges(profile.allBadges ?? profile.badges, draft.hiddenBadges, true),
   };
   // And as it was, to be looked at beside it.
-  const lookChanged = LOOK_KEYS.some((k) => JSON.stringify(draft[k]) !== JSON.stringify(saved[k]));
+  const differs = changed(draft, saved);
+  const lookChanged = LOOK_KEYS.some((k) => differs.includes(k));
   const past: PublicProfile = { ...profile, cosmetics: cosmeticsOf(saved) };
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const dirty = differs.length > 0;
   // Something that can be saved now: not a season's piece before its day.
-  const savable = JSON.stringify(settled) !== JSON.stringify(saved);
+  const savable = changed(settled, saved).length > 0;
   // A banner or a theme outside the greys, tried on by a reader without Plus,
   // is a Plus option, not a free change.
   const bannerTried = !subscribed && plusBannerChanged(draft, saved);
   const themeTried = !subscribed && plusThemeChanged(draft, saved);
-  // Changes outside the Plus options, which anyone can save.
-  const freeDirty = (Object.keys(draft) as (keyof Draft)[]).some(
-    (k) =>
-      !(PLUS_KEYS as readonly string[]).includes(k) &&
-      !(k === "bannerColor" && bannerTried) &&
-      !((k === "themePrimary" || k === "themeAccent") && themeTried) &&
-      JSON.stringify(draft[k]) !== JSON.stringify(saved[k]),
-  );
-  const onlyTrying = dirty && trying && !freeDirty;
+  // Nothing but Plus options on, which wait for Plus: the rest anyone can save.
+  const onlyTrying = trying && differs.every((k) => tried.includes(k));
 
   function errorText(code: string | null): string {
     switch (code) {
@@ -584,8 +615,13 @@ export function ProfileEditor() {
   async function changePhoto(file: File) {
     setPhotoBusy(true);
     setMessage(null);
+    const here = URL.createObjectURL(file);
+    setComing({ shape: "avatar", url: here });
     const res = await uploadAvatar(file);
+    if (res.ok && res.url) await inHand(res.url);
     setPhotoBusy(false);
+    setComing(null);
+    URL.revokeObjectURL(here);
     if (res.ok && res.url) {
       const url = res.url;
       setProfile((p) => (p ? { ...p, avatar: url } : p));
@@ -600,15 +636,20 @@ export function ProfileEditor() {
     if (!subscribed) return upgrade.open("profile");
     setBannerBusy(true);
     setMessage(null);
+    setBeside(null);
+    const here = URL.createObjectURL(file);
+    setComing({ shape: "banner", url: here });
     const res = await uploadBanner(file);
+    if (res.ok && res.profile?.saved.bannerUrl) await inHand(res.profile.saved.bannerUrl);
     setBannerBusy(false);
+    setComing(null);
+    URL.revokeObjectURL(here);
     if (!res.ok) return setMessage({ tone: "error", text: res.error || errorText(res.code) });
     if (!res.profile) return;
     setProfile(res.profile);
     rememberMyCard(res.profile);
     setSaved((s) => (s ? { ...s, picture: true } : s));
     setDraft((d) => (d ? { ...d, picture: true } : d));
-    setBeside(null);
   }
 
   const counter = (n: number, max: number) => (
@@ -633,7 +674,7 @@ export function ProfileEditor() {
       <Bench
         {...bench}
         card={shownAs}
-        photo={subscribed && Boolean(profile.saved.bannerUrl)}
+        photo={subscribed && Boolean(comingBanner ?? profile.saved.bannerUrl)}
         // Your own card shows all of it even while it is private: the preview shows what you are hiding.
         about={<ProfileRest profile={{ ...shownAs, private: false }} />}
         actions={
@@ -657,14 +698,14 @@ export function ProfileEditor() {
           <LookTiles
             key={tool}
             tool={tool}
-            draft={draft}
+            draft={comingBanner ? { ...draft, picture: true } : draft}
             set={set}
             cosmetics={cosmetics}
-            face={{ name, url: profile.avatar }}
+            face={{ name, url: preview.avatar }}
             subscribed={subscribed}
             badges={choosable}
             picture={{
-              url: subscribed ? profile.saved.bannerUrl : null,
+              url: subscribed ? (comingBanner ?? profile.saved.bannerUrl) : null,
               busy: bannerBusy,
               onChoose: () => (subscribed ? bannerRef.current?.click() : upgrade.open("profile")),
               onBack: () => set({ picture: true, bannerColor: saved.bannerColor }),
@@ -802,37 +843,35 @@ export function ProfileEditor() {
                 <p className="ui-line mt-1">{t("profile.linksHint")}</p>
               </div>
               {draft.links.length ? (
-                <ul className="space-y-2">
+                <ul className="space-y-5">
                   {draft.links.map((l, i) => (
-                    <li key={i} className="pe-link">
-                      {/* The pill lights as a whole, as the field beside it does
-                          (focus:border-paper/40), and the chooser inside it draws
-                          nothing of its own: it drew a thin box inside the pill
-                          after a choice (build 103 note 2). */}
-                      <PlatformChooser
-                        value={l.k}
-                        onChoose={(k) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, k } : x)) })}
-                      />
-                      <div>
-                        <input dir="auto"
-                          value={l.v}
-                          onChange={(e) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)) })}
-                          maxLength={200}
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                          spellCheck={false}
-                          aria-label={t("profile.linkValue")}
-                          placeholder={l.k === "website" ? "https://" : t("profile.linkUsername")}
-                          className={FIELD}
+                    // As every field here: what it is over it, and the whole line to write on. Beside the network and Remove an
+                    // address had room for a few letters, and for none with the phone's larger ones.
+                    <li key={i} className="min-w-0">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                        <PlatformChooser
+                          value={l.k}
+                          onChoose={(k) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, k } : x)) })}
                         />
                         <button
                           type="button"
                           onClick={() => set({ links: draft.links.filter((_, j) => j !== i) })}
-                          className="hit-44 shrink-0 rounded-pill px-2 font-sans text-caption text-quiet hover:text-ink"
+                          className="tap-press inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-detail font-medium text-quiet hover:text-ink"
                         >
                           {t("profile.linkRemove")}
                         </button>
                       </div>
+                      <input dir="auto"
+                        value={l.v}
+                        onChange={(e) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)) })}
+                        maxLength={200}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        aria-label={t("profile.linkValue")}
+                        placeholder={l.k === "website" ? "https://" : t("profile.linkUsername")}
+                        className={FIELD}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -959,6 +998,7 @@ export function ProfileEditor() {
         open={crop?.open ?? false}
         file={crop?.file ?? null}
         shape={crop?.shape ?? "avatar"}
+        place={crop?.shape === "banner" ? (frame) => <OnTheCard profile={preview}>{frame}</OnTheCard> : undefined}
         onCancel={() => setCrop((c) => (c ? { ...c, open: false } : c))}
         onConfirm={(cropped) => {
           const shape = crop?.shape;
@@ -1154,6 +1194,19 @@ function Bench({
             children
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** A banner being placed, on the card it is for: under the hem and the face that will stand on it. */
+function OnTheCard({ profile, children }: { profile: PublicProfile; children: ReactNode }) {
+  const surface = profileSurface(profile.cosmetics);
+  return (
+    <div className={cn("pe-placing", surfaceClass(surface))} style={surface.style}>
+      {children}
+      <div aria-hidden>
+        <ProfileHead profile={{ ...profile, status: null, cosmetics: { ...profile.cosmetics, bannerUrl: null } }} size="card" nameAs="p" still />
       </div>
     </div>
   );

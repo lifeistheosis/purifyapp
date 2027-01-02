@@ -38,7 +38,7 @@ describe("a tile's name", () => {
   // Since N42 the editor's choices are a file of their own, one tool's at a time.
   const choices = read("components/community/profile/EditorLook.tsx");
   const tile = read("components/community/profile/PieceTile.tsx");
-  const name = /data-piece-name="" className=\{cn\("([^"]+)"/.exec(tile)?.[1] ?? "";
+  const name = /data-piece-name="" className="([^"]+)"/.exec(tile)?.[1] ?? "";
   it("is whole: no line of it is clipped, and a long word is parted at its hyphen", () => {
     expect(name).toMatch(/\bhyphens-auto\b/);
     expect(name).toMatch(/\bbreak-words\b/);
@@ -56,7 +56,7 @@ describe("a tile's name", () => {
   it("is the ink, and the letter in its picture is the quiet, in every look", () => {
     // At 70 percent of the ink the letter of a reader with no picture read 4.20 to 4.42:1 on the light looks (checkMock on
     // the app's build of 2026-12-26). The quiet holds on the face's faint tint (lib/ui/__tests__/faintText.test.ts).
-    expect(tile).toContain('on ? "text-paper" : "text-paper/80")}>{label}</span>');
+    expect(tile).toContain('leading-[1.25] text-ink">{label}</span>');
     expect(read("components/community/CommunityAvatar.tsx")).toContain("overflow-hidden rounded-full font-sans font-semibold text-paper/70\"");
   });
   it("takes its day from dayWords", () => {
