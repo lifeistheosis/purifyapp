@@ -1,0 +1,362 @@
+/* The Library's front page (N24, N87): docs/plans/update-notes/library/README.md. On the eleven colors of a look and the
+   app's steps, as app/pieces.css is. Only transform and opacity move, and only from something a reader did. */
+
+.page,
+.name {
+ grid-area: 1 / 1;
+}
+
+/* ---- The open book ---- */
+.desk {
+ --gap: 8px;
+ --way: 1;
+ display: grid;
+ margin-top: calc(var(--spacing) * 5);
+}
+[dir="rtl"] .desk {
+ --way: -1;
+}
+/* Two pages side by side; from letters a third larger one stands over the other, as two things side by side do everywhere
+   (`--letters`, lib/ui/lettersPrepaint.ts). Then `--over` is the corner that goes from the fold's to the book's. */
+.book {
+ --over: clamp(0px, (var(--letters, 1) - 1.29) * 99999px, 11px);
+ position: relative;
+ display: grid;
+ isolation: isolate;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, max(50% - 4px, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
+ gap: 2px;
+ margin-bottom: 7px;
+ touch-action: pan-y;
+ user-select: none;
+ -webkit-user-select: none;
+ -webkit-touch-callout: none;
+}
+/* The pages under the two that show, seen at the foot of the book alone. */
+.book::before,
+.book::after {
+ content: "";
+ position: absolute;
+ z-index: -1;
+ height: 24px;
+ border-radius: 0 0 14px 14px;
+}
+.book::before {
+ inset-inline: 4px;
+ bottom: -4px;
+ background: var(--fill);
+}
+.book::after {
+ inset-inline: 9px;
+ bottom: -7px;
+ background: var(--line);
+ z-index: -2;
+}
+.half {
+ display: grid;
+ min-height: 292px;
+}
+.page {
+ position: relative;
+ overflow: hidden;
+ visibility: hidden;
+ background: var(--card);
+}
+.page[data-open],
+.name[data-open] {
+ visibility: visible;
+}
+.page[data-moved] {
+ will-change: transform, opacity;
+}
+.half[data-half="picture"] > .page {
+ border-radius: 14px calc(3px + var(--over)) 3px calc(14px - var(--over));
+ transform-origin: 100% 50%;
+}
+.half[data-half="words"] > .page {
+ border-radius: 3px calc(14px - var(--over)) 14px calc(3px + var(--over));
+ transform-origin: 0% 50%;
+}
+[dir="rtl"] .desk .half[data-half="picture"] > .page {
+ border-radius: calc(3px + var(--over)) 14px calc(14px - var(--over)) 3px;
+ transform-origin: 0% 50%;
+}
+[dir="rtl"] .desk .half[data-half="words"] > .page {
+ border-radius: calc(14px - var(--over)) 3px calc(3px + var(--over)) 14px;
+ transform-origin: 100% 50%;
+}
+/* What a lifted page does to the one under it, while it turns and never at rest. */
+.shade {
+ position: absolute;
+ inset: 0;
+ background: #000;
+ opacity: 0;
+ pointer-events: none;
+}
+.words {
+ display: flex;
+ flex-direction: column;
+ padding: 15px 15px 13px 17px;
+}
+.said {
+ margin-top: 9px;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 16px;
+ line-height: 25px;
+ opacity: 0;
+}
+.said[data-in] {
+ opacity: 1;
+}
+/* A paragraph after another is set in, as a book sets it. */
+.said > p + p {
+ text-indent: 1.2em;
+}
+.place {
+ margin-top: auto;
+ padding-top: 10px;
+}
+.door {
+ position: absolute;
+ inset: 0;
+ z-index: 3;
+ border-radius: 14px;
+ -webkit-tap-highlight-color: transparent;
+}
+.names {
+ display: grid;
+ margin-top: calc(var(--spacing) * 4);
+}
+/* A name on two lines and the line under it, until they are known. */
+.names[data-waiting] {
+ min-height: 84px;
+}
+.name {
+ visibility: hidden;
+}
+.track {
+ display: block;
+ height: 4px;
+ margin-top: 12px;
+ overflow: hidden;
+ border-radius: 999px;
+ background: var(--line);
+}
+.track > i {
+ display: block;
+ height: 100%;
+ border-radius: 999px;
+ background: var(--accent);
+ transform-origin: 0 50%;
+}
+[dir="rtl"] .desk .track > i {
+ transform-origin: 100% 50%;
+}
+.read {
+ width: 100%;
+ margin-top: calc(var(--spacing) * 4);
+}
+/* The books on the table: one row, as wide as the book. */
+.table {
+ position: relative;
+ display: grid;
+ grid-template-columns: repeat(6, minmax(0, 1fr));
+ column-gap: var(--gap);
+ margin-top: calc(var(--spacing) * 5);
+}
+.mark {
+ position: absolute;
+ inset-block: 0;
+ inset-inline-start: 0;
+ width: calc((100% - 5 * var(--gap)) / 6);
+ pointer-events: none;
+ transform: translateX(calc(var(--at, 0) * var(--way) * (100% + var(--gap))));
+}
+.mark::before {
+ content: "";
+ position: absolute;
+ inset: -4px;
+ border: 2px solid var(--ink);
+ border-radius: 11px;
+}
+@media (max-width: 399px) {
+ .words {
+  padding: 13px 11px 11px 13px;
+ }
+ .said {
+  font-size: 15px;
+  line-height: 23px;
+ }
+}
+@media (min-width: 768px) {
+ .desk {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: calc(var(--spacing) * 9);
+  margin-top: calc(var(--spacing) * 7);
+ }
+ .book {
+  grid-row: 1 / -1;
+ }
+ .half {
+  min-height: 380px;
+ }
+ .words {
+  padding: 24px 24px 20px 26px;
+ }
+ .said {
+  margin-top: 14px;
+  font-size: 19px;
+  line-height: 30px;
+ }
+ .names {
+  grid-area: 2 / 2;
+  margin-top: 0;
+ }
+ .read {
+  grid-area: 3 / 2;
+ }
+ .table {
+  grid-area: 4 / 2;
+ }
+}
+
+/* ---- A shelf ---- */
+.shelf {
+ --book: 148px;
+ position: relative;
+}
+.shelf::before {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: calc(var(--book) * 1.25);
+ height: 2px;
+ background: var(--line);
+}
+.tile {
+ width: var(--book);
+}
+/* A book stands on its foot: its lower corners are nearly square. */
+.standing {
+ border-radius: 10px 10px 3px 3px;
+}
+@media (min-width: 768px) {
+ .shelf {
+  --book: 172px;
+ }
+}
+
+/* ---- A row led by a book's cover: the cover has air over it and under it ---- */
+.covered > li > a {
+ padding-block: 10px;
+}
+
+/* ---- What a search finds: rows on a phone, standing books where there is room ---- */
+@media (min-width: 768px) {
+ .results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 30px 20px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+ }
+ .results > li > a {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+ }
+ .results > li > a small {
+  font-weight: 400;
+ }
+ .results > li > a > [data-cover] {
+  width: 100%;
+  border-radius: 10px;
+ }
+ .results > li > a > svg {
+  display: none;
+ }
+ .results > li > a > span::before {
+  content: none !important;
+ }
+}
+
+/* ---- What changes in its place: one thing for another, in one step of the app's own ---- */
+.change {
+ animation: change 200ms var(--ease-house) both;
+}
+@keyframes change {
+ from {
+  opacity: 0;
+ }
+}
+:global([data-motion="reduce"]) .change {
+ animation: none;
+}
+
+/* ---- How you feel ---- */
+.voices {
+ display: grid;
+}
+.voice {
+ display: flex;
+ grid-area: 1 / 1;
+ flex-direction: column;
+ visibility: hidden;
+ opacity: 0;
+ transition: opacity 200ms var(--ease-house), visibility 0s 200ms;
+}
+.voice[data-open] {
+ visibility: visible;
+ opacity: 1;
+ transition: opacity 200ms var(--ease-house);
+}
+:global([data-motion="reduce"]) .voice {
+ transition: none;
+}
+.voiceWords {
+ margin-block: auto;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 18px;
+ line-height: 28px;
+}
+/* A short saying is set larger, so each of the eight fills the card they share. */
+.voiceWords[data-short] {
+ font-size: 23px;
+ line-height: 34px;
+}
+
+/* ---- The season ---- */
+.feast {
+ position: relative;
+ aspect-ratio: 16 / 10;
+ overflow: hidden;
+ background: var(--fill);
+}
+@media (min-width: 768px) {
+ .season:has(.feast) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto 1fr;
+ }
+ .season > .feast {
+  grid-row: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 300px;
+ }
+ .voiceWords {
+  font-size: 21px;
+  line-height: 33px;
+ }
+ .voiceWords[data-short] {
+  font-size: 26px;
+  line-height: 39px;
+ }
+}

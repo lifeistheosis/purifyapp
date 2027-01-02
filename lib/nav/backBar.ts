@@ -194,6 +194,9 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   /^\/councils\/[^/]+$/,
   /^\/councils\/[^/]+\/[^/]+$/,
   /^\/reading\/councils$/,
+  // The Library's themes and its traditions (N24), pages of their own since its front page was rebuilt.
+  /^\/reading\/themes$/,
+  /^\/reading\/traditions$/,
   /^\/reading\/councils\/[^/]+$/,
   // A chant's own page (1.8, sheet r3-18 B, the owner's pick of 2026-10-31):
   // its bar clear over the chant's icon, as a saint's is, with the way back

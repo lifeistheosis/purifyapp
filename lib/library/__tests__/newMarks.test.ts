@@ -287,11 +287,11 @@ describe("where the marks stand", () => {
   it("opens the reading room on what is new, so its door's number leads somewhere (build 105 note 2)", () => {
     const room = read("components/reading/ReadingRoom.tsx");
     expect(room).toMatch(/const fresh = useMemo\(\(\) => \(marks\.on \? \[\.\.\.cards\.values\(\)\]\.filter\(\(c\) => marks\.isNew\(cardHref\(c\)\)\)/);
-    // First in the rows, before the reader's own and the room's others, and gone once all are opened.
+    // First under the open book, before the room's other shelves, and gone once all are opened.
     const row = room.indexOf('<CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>');
     expect(row).toBeGreaterThan(0);
-    expect(room.lastIndexOf("{fresh.length ? (", row)).toBeGreaterThan(room.indexOf("<FeaturedWork"));
-    expect(room.indexOf("<CoverRow", room.indexOf("<FeaturedWork"))).toBe(row);
+    expect(room.lastIndexOf("{fresh.length ? (", row)).toBeGreaterThan(room.indexOf("<OpenBook"));
+    expect(room.indexOf("<CoverRow", room.indexOf("<OpenBook"))).toBe(row);
   });
 
   it("outlines each new thing in its list until it is opened, and says New among its small facts", () => {

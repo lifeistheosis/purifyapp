@@ -50,7 +50,7 @@ describe("the screens", () => {
     const room = read("components/reading/ReadingRoom.tsx");
     const pickUp = read("components/you/PickUpCard.tsx");
     const foot = read("components/reading/MoreLikeThis.tsx");
-    expect(room).toContain("if (!card || finished(key) || out.some((o) => o.card.key === card.key)) continue;");
+    expect(room).toContain("if (!card || finished(key) || out.some((o) => o.key === card.key)) continue;");
     expect(pickUp).toContain("if (finished(key)) continue;");
     expect(foot).toContain("const done = mounted && finished(workKey);");
     for (const screen of [room, pickUp, foot]) expect(screen).not.toMatch(/p\?\.done|\]\?\.done/);
@@ -63,19 +63,23 @@ describe("the screens", () => {
   });
 
   it("draw a book's bar by how far its reader is, never by its one section reached", () => {
-    const room = read("components/reading/ReadingRoom.tsx");
+    // The open book at the head of the Library (N24), where Continue reading's row of covers stood.
+    const desk = read("components/reading/useDesk.ts");
+    const book = read("components/reading/OpenBook.tsx");
     const pickUp = read("components/you/PickUpCard.tsx");
-    expect(room).toContain("out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill, share: shareRead(p) });");
-    expect(room).toContain("progress={share}");
-    expect(room).not.toContain("(at + 1) / of");
+    expect(desk).toContain("const share = shareRead(p);");
+    expect(book).toContain("scaleX(${Math.max(0.02, leaf.share)})");
+    expect(desk).not.toContain("(p.i + 1) / p.of");
     expect(pickUp).toContain("far: shareRead(p) ?? null,");
     expect(pickUp).not.toContain("howFar(p.i + 1, p.of)");
   });
 
-  it("say a one-section work's time left, not its title again under its cover", () => {
-    // One line for Continue reading's cards and Your books' rows (2.0): continueLine, beside the cards.
-    const room = read("components/reading/ReadingRoom.tsx");
-    expect(room).toContain("meta={continueLine(card, { i: at, of, pill, share }, t, sayPill)}");
+  it("say how much is left of the book in hand, and where in it the reader stopped, never its title again", () => {
+    // The open book (N24) says the time left under its name, and its chapter at the foot of its words, a work of one
+    // section none. Your books' rows keep their one line (2.0): continueLine.
+    const desk = read("components/reading/useDesk.ts");
+    expect(desk).toContain('facts: left === null ? cardMeta(card, t) : t("libraryNew.left", { time: readingTime(left, t) }),');
+    expect(desk).toContain('place: p?.pill ? sayPill(p.pill) : p?.of && p.of > 1 ? t("saints.sectionOf", { n: p.i + 1, total: p.of }) : undefined,');
     expect(read("components/reading/CoverRow.tsx")).toContain('t("bible.minLeft", { min: Math.max(1, Math.round(card.minutes * (1 - share))) })');
     expect(read("components/you/PickUpCard.tsx")).toContain('note: p && p.of > 1 ? (p.pill ? sayPill(p.pill) : t("saints.sectionOf", { n: p.i + 1, total: p.of })) : t("reading.continue"),');
   });

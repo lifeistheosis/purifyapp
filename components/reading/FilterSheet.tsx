@@ -38,15 +38,15 @@ export function FilterSheet({
   };
   return (
     <Sheet open={open} onClose={onClose} title={title} desktop>
-      <ul className="divide-y divide-paper/8">
+      <ul className="ui-group">
         <li>
           <Choice label={t("common.all")} active={selected === undefined} onClick={() => pick(undefined)} />
         </li>
       </ul>
       {groups.map((g, i) => (
-        <div key={g.heading ?? i} className={g.heading ? "mt-4" : undefined}>
-          {g.heading ? <p className="px-1 pb-1 font-sans text-caption font-semibold text-paper/55">{g.heading}</p> : null}
-          <ul className="divide-y divide-paper/8">
+        <div key={g.heading ?? i} className={g.heading ? "mt-5" : "mt-3"}>
+          {g.heading ? <h3 className="pb-2 font-sans text-ui font-semibold text-ink">{g.heading}</h3> : null}
+          <ul className="ui-group">
             {g.options.map((o) => (
               <li key={o.value}>
                 <Choice
@@ -87,17 +87,14 @@ function Choice({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      className={cn(
-        "ui-row font-sans",
-        disabled ? "text-paper/30" : "text-paper/85 hover:text-paper",
-      )}
+      className="ui-row disabled:opacity-40"
     >
-      <span className="min-w-0 flex-1">
-        <span className={cn("block text-ui", active && "font-semibold text-paper")}>{label}</span>
-        {sub ? <span className="mt-0.5 block text-ui text-quiet">{sub}</span> : null}
+      <span className={cn("ui-words", active && "font-semibold")}>
+        {label}
+        {sub ? <small>{sub}</small> : null}
       </span>
-      {count !== undefined ? <span className="shrink-0 tabular-nums text-detail text-paper/45">{count}</span> : null}
-      <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-paper">
+      {count !== undefined ? <span className="ui-caption shrink-0 tabular-nums">{count}</span> : null}
+      <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-ink">
         {active ? <Check size={18} /> : null}
       </span>
     </button>

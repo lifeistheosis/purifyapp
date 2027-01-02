@@ -146,9 +146,10 @@ describe("the cover at a book's head", () => {
     expect(cover).toContain("iconUrl={card.cover?.src}");
     expect(cover).toContain("focusY={card.cover?.focusY}");
     expect(cover).toContain("crop={card.cover?.crop}");
-    // The row's own design, larger: its words break and fit as the tile's do. And the one cover the screen opens on.
+    // The one cover the screen opens on. The shelf's is the picture alone since the Library was rebuilt (N24), known by the
+    // same name, so it still travels here (lib/ui/routeMotion.ts).
     expect(cover).toContain('size="row"');
-    expect(read("components/reading/CoverRow.tsx")).toMatch(/<WorkCover\b[^>]*\bsize="row"/);
+    expect(read("components/covers/BookPicture.tsx")).toContain("const name = `cover:${title}`;");
     expect(cover).toMatch(/\bpriority\b/);
     // Never held back unseen: it has to be standing when the page changes.
     expect(cover).not.toMatch(/\bhold=/);
@@ -303,7 +304,7 @@ describe("a tap on the cover", () => {
     const button = source.slice(source.indexOf("<button"), source.indexOf("<WorkCover"));
     // The house's press for a cover, as every cover in the reading room has it.
     expect(button).toContain('className="press-card block cursor-pointer rounded-[6px]"');
-    expect(read("components/reading/CoverRow.tsx")).toContain('className="press-card group block rounded-[6px]"');
+    expect(read("components/reading/CoverRow.tsx")).toContain('className="press-card group block"');
     // Nothing of its own between the finger and the cover: no padding, no frame.
     expect(button).not.toMatch(/\bp[xytblrse]?-\d|\bborder\b|\bring-/);
     // The cover is never narrower than the row's own tile, two by three.
