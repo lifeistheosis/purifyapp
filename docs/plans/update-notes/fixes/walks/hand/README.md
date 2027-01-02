@@ -5,6 +5,7 @@ Small scripts made on the way and not cited in the record. Kept as they were; th
 | To | Use |
 |---|---|
 | Cut an Android export of the tree as it stands, saved or not | `exp.sh <name>` |
+| The same of another tree, such as the short line's | `TREE=<folder> expl.sh <name>` |
 | Run a walk on one of the exports | `fx <export> <walk> [what it takes]` |
 | Commit with the trailer; stage only the hunks of one note | `ci.sh`, `hunks.py` |
 | Push from a tree of its own while the work goes on, and again if another chat pushed meanwhile | `push.sh` |
@@ -12,6 +13,8 @@ Small scripts made on the way and not cited in the record. Kept as they were; th
 | Picture one page, or say what it holds | `see.mjs`, `what.mjs` |
 | Ask who drives a scroll, and what stands the page still | `why.mjs`, `who.mjs`, `moretr.mjs`, `ropetrace.mjs`, `pr.mjs`, `pr2.mjs` |
 | Ask who asks the account server, and from where | `who-stack.mjs`, `sync.mjs`, `sync2.mjs`, `fresh.mjs` |
+| Find what casts a dark shade on a pale page, and try a rule against it before it is written | `clouds.mjs`, `l1.mjs`, `l2.mjs`, `try.mjs` |
+| Tap the prayer rope from top to foot once its page is drawn up, and say where a tap passes a knot | `ropetap.mjs` |
 | Ask how each icon is kept and where its older names lead | `ic.sh` |
 
 The rest are single questions asked once: each says in its first line, or in what it prints, what it asked.

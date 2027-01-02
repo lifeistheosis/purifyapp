@@ -1,0 +1,3 @@
+import { launch, his, FX, sleep } from "./lib.mjs"; const b = await launch();
+const c = await his(b, "/", { w: 434, h: 964, wait: 3000, reader: null }); const s = c.page.locator("article").filter({ hasText: /Verse of the Day/ }).first().getByRole("button", { name: "Share", exact: true }); await s.click(); await sleep(1500); const d = () => c.page.evaluate(() => [...document.querySelectorAll("[role=dialog]")].map((e) => [e.getAttribute("aria-label"), e.getAttribute("aria-labelledby"), e.getClientRects().length, e.textContent.slice(0, 120)])); console.log(await d()); console.log(c.said.slice(-6));
+await c.page.screenshot({ path: `${FX}/pk.png`, scale: "css" }); await b.close();
