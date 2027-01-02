@@ -28,12 +28,27 @@ if (what !== "one") {
   process.exit(0);
 }
 
-const { launch, openApp, sleep } = await import("../../../system/checks/lib.mjs");
+const { go, launch, openApp, sleep } = await import("../../../system/checks/lib.mjs");
 const { sums, frames } = await import("../../lag/measure/lib.mjs");
 const { answers, DRESSED, sheetDay } = await import("./sample.mjs");
 const CATS = ["devtools.timeline", "toplevel", "viz", "blink.user_timing"];
 const LATE = Number(process.env.LATE ?? 250), SLOW = Number(process.env.SLOW ?? 6);
 const b = await launch(), row = {};
+
+/**
+ * Playwright puts a touch listener of its own on each page, one the browser has to wait for: with it every scroll is driven by
+ * the page's own thread, which no reader's is (found January 1, ../../lag/measure/open.mjs). It is taken away in the page's
+ * world and in the tool's, and the app is started anew without it.
+ */
+const withoutTheToolsOwn = () => { const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (kind, fn, how) { if (/^touch/.test(kind) && String(fn).includes("_hitTargetInterceptor")) return; return add.call(this, kind, fn, how); }; };
+async function opened(to, o) {
+  const app = await openApp(b, to, { ...o, store: { "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()) } });
+  await app.ctx.addInitScript(withoutTheToolsOwn);
+  app.cdp.on("Runtime.executionContextCreated", ({ context }) => { if (/playwright/.test(context.name)) app.cdp.send("Runtime.evaluate", { contextId: context.id, expression: `(${withoutTheToolsOwn})()` }).catch(() => {}); });
+  await app.cdp.send("Runtime.enable");
+  await go(app.page, to); await sleep(3200);
+  return app;
+}
 
 /** A script beside the page's own, with the browser's true clock: the checks hold the page's clock still, and its marks with it. */
 async function beside(cdp) {
@@ -58,7 +73,7 @@ const settled = (page) => page.waitForFunction(() => performance.now() > 9000, n
 
 // ── A member's sheet ─────────────────────────────────────────────────────────────────────────────────────────────
 for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everything on", DRESSED]]) {
-  const { page, cdp, ctx } = await openApp(b, "/community/", { day: sheetDay, answers: answers({ cosmetics }), wait: 3200, store: { "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()) } });
+  const { page, cdp, ctx } = await opened("/community/", { day: sheetDay, answers: answers({ cosmetics }) });
   await ctx.route(/\/api\/community\/(profile|relation)/, async (r) => { await sleep(LATE); return r.fallback(); });
   const l = page.locator('article button:has-text("Anastasia")').first();
   await settled(page);
@@ -118,7 +133,7 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
 
 // ── The editor ───────────────────────────────────────────────────────────────────────────────────────────────────
 {
-  const { page, cdp, ctx } = await openApp(b, "/account/profile/edit/", { store: { "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()) } });
+  const { page, cdp, ctx } = await opened("/account/profile/edit/", {});
   await settled(page);
   const touch = finger(cdp), ask = await beside(cdp), bench = (await page.locator(".pe-tools").count()) > 0;
   for (const [name, old, tool] of [["banner", "Banner color", "banner"], ["frame", "Avatar frame", "frame"], ["effect", "Profile effect", "effect"], ["motion", "Animated banner", "motion"]]) {
