@@ -32,7 +32,7 @@ Day: June 3 (the Church of Greece, and both lists of the bishops of Spain and Po
 7. He was beheaded, and his body was hung head down across the river for the city to see. Some days later it was burned with the bodies of others, and the ashes were thrown into the river (the preface, 3; II, 2).
 8. Eulogius tells of signs in his childhood, and says that many followed him to martyrdom (the preface, 4 and 5; II, 2).
 
-**What the sources differ in:** the year. Eulogius gives Wednesday, June 3, in the year 889 of the Spanish count, which is 851. The Greek page has 852. Born in 824 (Haines) or 825 (the Greek page). Usuard, as Migne’s note tells it, says that he was 27 when he died.
+**What the sources differ in:** the year. Eulogius gives Wednesday, June 3, in the year 889 of the Spanish count, which is 851. The Greek page has 852. Born in 824 (Haines) or 825 (the Greek page). Usuard, as Migne’s note tells it, has him in his twenty-seventh year when he died. So he was twenty-six, and the life says so.
 
 **A word of care:** his story is one of Christians and Muslims. It can be told truly and with no scorn for anyone. Isaac’s hard words about Muhammad are in Eulogius, and are best told of and not repeated.
 

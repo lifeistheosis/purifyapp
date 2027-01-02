@@ -39,7 +39,7 @@ Day: November 12 (both lists of the bishops of Spain and Portugal).
 
 **What the sources differ in:** Montalembert says that he kept the rule of St. Benedict and was an abbot. Braulio, as far as was read, says neither. The Russian note of the bishops’ list adds the later story of his two monasteries at San Millán, Suso and Yuso, and of the chest of his relics, made about 1067.
 
-**A word of care:** when the thieves came back, each blind in one eye, Emilian did not give them their sight again. It is better not to write that he healed them.
+**A word of care:** when the thieves came back, each blind in one eye, Emilian did not give them their sight again. They asked to be forgiven, and he took the horse back. Braulio does not say that he forgave them, so the life says only what each did.
 
 ## An old icon whose rights are clear
 

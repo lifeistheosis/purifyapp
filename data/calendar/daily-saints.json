@@ -198,7 +198,7 @@
       "note": "defender of the two wills of Christ, +662"
     },
     {
-      "name": "Hieromartyr Fructuosus, Bishop of Tarragona, and his deacons Augurius and Eulogius",
+      "name": "Hieromartyr Fructuosus, Bishop of Tarragona, with the Deacons Augurius and Eulogius",
       "slug": "fructuosus-of-tarragona",
       "note": "+259"
     }
@@ -626,6 +626,11 @@
     {
       "name": "Fathers Slain at the Monastery of St. Sabbas",
       "note": "+796"
+    },
+    {
+      "name": "St. Martin, Archbishop of Braga",
+      "slug": "martin-of-braga",
+      "note": "+ca. 580"
     }
   ],
   "03-21": [
@@ -1307,6 +1312,11 @@
     {
       "name": "St. Kevin of Glendalough",
       "note": "Irish abbot, +618"
+    },
+    {
+      "name": "Monk Martyr Isaac of Córdoba",
+      "slug": "isaac-of-cordoba",
+      "note": "+851"
     }
   ],
   "06-04": [
@@ -1354,6 +1364,11 @@
     {
       "name": "St. Theodore, Bishop of Suzdal",
       "note": "+1023"
+    },
+    {
+      "name": "Venerable Melania the Elder",
+      "slug": "melania-the-elder",
+      "note": "grandmother of St. Melania the Younger, +ca. 410"
     }
   ],
   "06-09": [
@@ -2992,7 +3007,7 @@
       "note": "+3rd c."
     },
     {
-      "name": "Martyr Hermenegild, Prince of the Goths in Spain",
+      "name": "Martyr Hermenegild of Spain",
       "slug": "hermenegild",
       "note": "+ca. 586"
     }
@@ -3137,6 +3152,11 @@
       "name": "St. Nilus the Faster of Sinai",
       "slug": "nilus-of-sinai",
       "note": "+451"
+    },
+    {
+      "name": "Venerable Emilian of Cogolla, Hermit and Priest",
+      "slug": "emilian-of-cogolla",
+      "note": "+574"
     }
   ],
   "11-13": [
@@ -3205,6 +3225,11 @@
       "name": "Martyrs Zacchaeus the Deacon and Alphaeus the Reader",
       "slug": "zacchaeus-and-alphaeus",
       "note": "+303"
+    },
+    {
+      "name": "Martyrs Acisclus and Victoria of Córdoba",
+      "slug": "acisclus-and-victoria",
+      "note": "3rd c. or +ca. 304"
     }
   ],
   "11-19": [
@@ -3465,6 +3490,11 @@
       "name": "Icon of the Theotokos 'Unexpected Joy'",
       "slug": "theotokos",
       "note": "of Moscow"
+    },
+    {
+      "name": "Virgin Martyr Leocadia of Toledo",
+      "slug": "leocadia-of-toledo",
+      "note": "+ca. 304"
     }
   ],
   "12-10": [
@@ -3556,6 +3586,11 @@
       "name": "Prophet Daniel",
       "slug": "prophet-daniel",
       "note": "and the Three Holy Youths Ananias, Azarias, and Misael, +6th c. BC"
+    },
+    {
+      "name": "Venerable Daniel the Confessor, called Stephen, of Spain",
+      "slug": "daniel-dunila",
+      "note": "+10th c."
     }
   ],
   "12-18": [
