@@ -94,6 +94,10 @@ html[data-input="keyboard"] .search-slot .search-field:focus-within {
 .search-screen:not([data-at="open"], [data-run="none"]) .search-run {
  transform: translate3d(var(--run-x, 0), var(--run-y, 0), 0);
 }
+/* Put where it starts from, it does not travel there. */
+.search-screen[data-still] .search-run {
+ transition: none;
+}
 /* Out of a button, the field is cut at its own two ends, and so it opens from the button's magnifier. */
 [data-run="glass"] .search-slot {
  overflow: hidden;

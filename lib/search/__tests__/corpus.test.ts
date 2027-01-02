@@ -38,6 +38,29 @@ function screenFor(href: string): boolean {
   return hasScreen("app", address.split("/").filter(Boolean));
 }
 
+/** The address of every page of the app that stands at one, as the router reads them off the app/(app) tree. */
+function addresses(dir = "app/(app)", at = ""): string[] {
+  const here = fs.existsSync(path.join(dir, "page.tsx")) ? [at || "/"] : [];
+  const folders = fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && !/^[[_@]/.test(e.name));
+  return [...here, ...folders.flatMap(({ name }) => addresses(path.join(dir, name), name.startsWith("(") ? at : `${at}/${name}`))];
+}
+
+/** The pages the search leaves out, each with the reason. Any other has to have its row: until January 2027 "prayer rope" found a chant and the Shop, and "grief" a page with the word somewhere in it. */
+const NOT_ITS_OWN_ROW: readonly [RegExp, string][] = [
+  [/^\/account(\/|$)/, "what is changed there has its row under Settings, and the rest stands beside it"],
+  [/^\/settings\/reading-mode$/, "Reading mode, the row, opens it where Settings holds it"],
+  [/^\/email\//, "opened from an email"],
+  [/^\/community\/moderate$/, "the moderators'"],
+  [/^\/campaigns(\/|$)/, "Community's, behind a switch of its own"],
+  [/^\/(premium|plan|gift|give)(\/|$)/, "Purify Plus has its row, and these are its steps"],
+  [/^\/shop\/./, "the Shop has its row, and a reader goes on from it"],
+  [/^\/support\/contact$/, "the website's alone, and the apps have this same list"],
+  [/^\/reading\/./, "the Library's own lists, one tap from its row"],
+  [/^\/(florilegium\/gathering|journal\/write|catechism\/collections|whats-new\/earlier|credits\/gpl|bible\/multi)$/, "a second page of one that has its row"],
+  [/^\/wrapped$/, "a year's, shown in its season"],
+  [/^\/prayers\/akathists$/, "the list comes back with a second akathist; the one there is has its own row (lib/prayers/akathists.ts)"],
+];
+
 const ENV_KEYS = ["NEXT_PUBLIC_SHOP_ENABLED", "NEXT_PUBLIC_TRAPEZA_ENABLED"] as const;
 const before = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 
@@ -78,6 +101,40 @@ describe("the one search's list", () => {
   it("opens a screen the app has, for every row", async () => {
     const lost = (await fullCorpus()).filter((item) => !screenFor(item.href));
     expect(lost.map((item) => `${item.label} -> ${item.href}`)).toEqual([]);
+  });
+
+  it("has a row for every page of the app, or a reason not to", async () => {
+    const found = new Set((await fullCorpus()).map((item) => item.href.split("#")[0].split("?")[0]));
+    const pages = addresses();
+    expect(pages.length).toBeGreaterThan(80);
+    expect(pages.filter((page) => !found.has(page) && !NOT_ITS_OWN_ROW.some(([re]) => re.test(page)))).toEqual([]);
+    // No reason outlives its page.
+    expect(NOT_ITS_OWN_ROW.filter(([re]) => !pages.some((page) => re.test(page))).map(([re]) => String(re))).toEqual([]);
+  });
+
+  it("answers how a reader feels with the page on that very thing, and a part's name with its front page", async () => {
+    const items = await fullCorpus();
+    const first = (typed: string) => matches(items, typed)[0]?.href;
+    for (const [typed, href] of [
+      ["anxiety", "/fathers-on/anxiety"],
+      ["forgive", "/fathers-on/forgiveness"],
+      ["despair", "/fathers-on/despondency"],
+      ["jealous", "/reading/collections/envy"],
+      ["love", "/reading/collections/love"],
+      ["prayer rope", "/prayers/prayer-rope"],
+      ["prostration", "/prayers/bows"],
+      ["pray", "/prayers"],
+      ["council", "/councils"],
+      ["heresies", "/heresies"],
+      ["creed", "/theology/creed"],
+      ["apostolic succession", "/history/apostolic-succession"],
+      ["today", "/"],
+      ["library", "/reading"],
+      ["dark", "/settings#reading"],
+      ["terms", "/terms"],
+      ["orders", "/shop"],
+      ["delete account", "/settings/account"],
+    ]) expect(`${typed} ${first(typed)}`).toBe(`${typed} ${href}`);
   });
 
   it("lists one screen once, except in Settings where several rows open one screen", async () => {

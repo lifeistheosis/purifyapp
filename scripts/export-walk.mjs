@@ -1006,26 +1006,26 @@ await section(14, async () => {
   // The tap waits for the button, so it also waits for Today to be drawn.
   const openSearch = async () => {
     await page.locator('button[aria-label="Search"]:visible').first().click();
-    await page.locator('[role="dialog"] input').waitFor({ timeout: 10000 });
+    await page.locator("[data-search-screen]:not([hidden]) input").waitFor({ timeout: 10000 });
   };
   // The rows on screen once one of them reads as expected (the list and the
   // reference reader are both fetched on first open, so the first answer
   // can be a moment behind the typing).
   const finds = async (query, expected) => {
-    await page.locator('[role="dialog"] input').fill(query);
+    await page.locator("[data-search-screen] input").fill(query);
     await page
       .waitForFunction(
-        (e) => [...document.querySelectorAll('[role="dialog"] button[data-idx]')].some((b) => b.innerText.includes(e)),
+        (e) => [...document.querySelectorAll("[data-search-screen] [data-idx]")].some((b) => b.innerText.includes(e)),
         expected,
         { timeout: 8000 },
       )
       .catch(() => {});
     return page.evaluate(() =>
-      [...document.querySelectorAll('[role="dialog"] button[data-idx]')].map((b) => b.innerText.replace(/\s*\n\s*/g, " / ")),
+      [...document.querySelectorAll("[data-search-screen] [data-idx]")].map((b) => b.innerText.trim().replace(/\s*\n\s*/g, " / ")),
     );
   };
   const tap = async (label) => {
-    await page.locator('[role="dialog"] button[data-idx]', { hasText: label }).first().click();
+    await page.locator("[data-search-screen] [data-idx]", { hasText: label }).first().click();
     await page.waitForTimeout(400);
   };
 
@@ -1049,9 +1049,9 @@ await section(14, async () => {
   await page.waitForFunction(() => location.pathname.startsWith("/settings") && document.body.innerText.includes("Calendar you follow"), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(900);
   const settings = await page.evaluate(() => {
-    const row = [...document.querySelectorAll("p")].find((p) => p.textContent.trim() === "Calendar you follow");
+    const row = [...document.querySelectorAll("[data-route-content] :is(p, span, label)")].find((p) => p.textContent.trim() === "Calendar you follow" && p.getClientRects().length > 0);
     const top = row ? Math.round(row.getBoundingClientRect().top) : null;
-    return { at: location.pathname + location.hash, top, tall: innerHeight, open: !!document.querySelector('[role="dialog"] input') };
+    return { at: location.pathname + location.hash, top, tall: innerHeight, open: !!document.querySelector("[data-search-screen]:not([hidden])") };
   });
   must(settings.at.startsWith("/settings") && settings.top !== null && !settings.open, `the setting's row opens Settings (${settings.at})`);
   // Settings is three screens long on a phone and this one is in the middle.
@@ -6920,35 +6920,36 @@ await section(43, async () => {
   }
 });
 // ---- 44. The one search opens still (build 87, the owner's notes 82 and 83).
-// Build 86 on his phone: the Bible's ••• sheet held two searches doing one
-// job (note 82), and "when you click search it leads you to this screen but
-// buggy" (note 83). Build 86's export, recorded frame by frame: the screen
-// drew "Search", Look in and the doors at its foot, held on the field by a
-// spacer over the title, and when the keyboard came up a moment after the tap
-// they all jumped up by the keyboard's height, leaving the top third of the
-// screen empty; on a first opening a place's kinds arrived with the lists and
-// pushed the recent searches down too. The screen stands from the top now,
-// and only the field rides the keyboard. The keyboard is stood in late, as a
-// phone's comes: up 150ms after the field takes the focus, down 150ms after
-// it lets go (one there from the first frame would hide a screen that moves
-// when it comes). Every frame is recorded from the first one the screen
-// draws, and its title, Look in, the doors and the recent searches must stay
-// where that frame put them while the keyboard comes and goes, as a chant
-// page's controls do (section 34). Each is opened from a place and must open
-// on it: Saints from its own field (the first opening, the lists not yet
-// in), then the Bible from the ••• sheet over John 2, whose chapters open on
-// the one being read at a book's start, middle and end, then Everything from
-// Today's bar.
+// Build 86 on his phone: "when you click search it leads you to this screen
+// but buggy": the screen jumped up by the keyboard's height as the keys came.
+// It was mended, and the search was made anew for his note 18 of Android 120
+// ("the universal search system is buggy and unoptimized. it needs a clean
+// smooth redesign"): the field stands at the top and never moves, and the
+// keys come up over the foot of a screen that keeps its height.
 //
-// Under the doors each place shows its own day, his pick B of r3-31: the
-// Bible today's readings, Saints who is commemorated today, Everything the
-// readings, the leading commemoration and the Hour in brief. The day comes
-// with the calendar on the first opening, a moment after the screen, so its
-// room is held from the first frame: the block must stand where the first
-// frame put it, and its rows must hold still once they are in. A reading
-// opens in the day's walk, as Today's do.
+// The keyboard is stood in late, as a phone's comes: up 150ms after the field
+// takes the focus, down 150ms after it lets go (one there from the first
+// frame would hide a screen that moves when it comes). Every frame is
+// recorded from the first one the screen draws, and each part of it must stay
+// where that frame put it while the keyboard comes and goes. Each is opened
+// from a place and must open on it: Saints from its own field (the first
+// opening, the lists not yet in), then the Bible from the ••• sheet over John
+// 2, then Everything from Today's bar.
+//
+// Each place shows its own day, his pick B of r3-31: the Bible today's
+// readings, Saints who is commemorated today, Everything the readings, the
+// leading commemoration and the Hour in brief. The day comes with the
+// calendar on the first opening, a moment after the screen, so its room is
+// held from the first frame: the block must stand where the first frame put
+// it, and its rows must hold still once they are in. A reading opens in the
+// day's walk, as Today's do.
+//
+// Then a word is typed a letter at a time: nobody is told that nothing was
+// found while the lists are read, the first answer stands at one height from
+// the first letter to the last, and the keyboard's Search key moves nothing.
+// An answer opens its page, and Back gives the answers back.
 // lib/search/__tests__/oneField.test.ts, lib/search/__tests__/day.test.ts
-// and lib/bible/__tests__/readerScreen.test.ts hold the source.
+// and lib/search/__tests__/searchMotion.test.ts hold the source.
 await section(44, async () => {
   console.log("\n44. The one search opens still");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -7007,26 +7008,29 @@ await section(44, async () => {
       let n = 0;
       const tick = () => {
         if (window.__searchWatch !== watching) return;
-        const screen = document.querySelector("[data-search-screen]");
-        const body = screen?.querySelector("[data-search-body]");
+        const screen = document.querySelector("[data-search-screen]:not([hidden])");
+        // What the reader sees: the part of the library it is turned to, or the whole of it at rest.
+        const answered = Boolean(screen?.hasAttribute("data-found"));
+        const body = answered ? screen.querySelector("[data-search-found] [data-search-scroll]") : screen?.querySelector("[data-search-rest]");
         if (body) {
-          const title = body.querySelector("h2");
           const day = body.querySelector("[data-search-day]");
           const dayRows = [...(day?.querySelectorAll("[data-search-day-row]") ?? [])];
+          const first = body.querySelector("[data-idx]");
           frames.push({
             t: Math.round(performance.now()),
-            title: box(title),
-            look: box(title?.nextElementSibling),
-            doors: box(body.querySelector("[data-search-doors]")),
+            field: box(screen.querySelector("[data-search-top] .search-slot")),
+            look: box(answered ? screen.querySelector("[data-search-chips]") : body.querySelector("[data-search-doors]")),
             recent: box(body.querySelector("[data-search-recent]")),
             day: box(day),
-            dayLine: day?.querySelector("span")?.textContent ?? null,
+            dayLine: day?.querySelector("h2")?.textContent?.trim() ?? null,
             dayRows: dayRows.map(box).join(" | "),
             dayCount: dayRows.length,
-            dayText: dayRows.map((r) => [...r.querySelectorAll("span.block")].map((s) => (s.textContent ?? "").trim()).join(", ")).join(" | "),
-            lit: body.querySelector("[data-search-doors] [aria-pressed=true]")?.getAttribute("data-door") ?? null,
-            kinds: body.querySelectorAll("[data-search-kinds] [role=tab]").length,
-            dock: box(screen.querySelector("[data-search-dock]")),
+            dayText: dayRows.map((r) => (r.querySelector(".ui-words")?.innerText ?? "").trim().replace(/\s*\n\s*/g, ", ")).join(" | "),
+            lit: answered ? (screen.querySelector("[data-search-chips] [data-on]")?.getAttribute("data-door") ?? "all") : "all",
+            rows: body.querySelectorAll("[data-idx]").length,
+            first: box(first),
+            named: (first?.querySelector(".search-name")?.textContent ?? "").trim(),
+            said: [...body.querySelectorAll("[role=status]")].map((el) => (el.textContent ?? "").trim()).join(" | "),
             visible: Math.round(window.visualViewport.height),
           });
         }
@@ -7041,23 +7045,18 @@ await section(44, async () => {
     await page.waitForTimeout(1200);
     return page.evaluate(() => window.__searchFrames ?? []);
   };
-  const PARTS = ["title", "look", "doors", "recent", "day"];
+  const PARTS = ["field", "look", "recent", "day"];
   const still = (label, frames, door) => {
     const first = frames[0];
     const up = frames.filter((f) => f.visible <= TALL - KEYBOARD);
-    const foot = (f) => {
-      const [, top, , height] = (f?.dock ?? "").split(",").map(Number);
-      return top + height;
-    };
-    must(frames.length > 20 && PARTS.every((k) => Boolean(first?.[k])), `${label}: the search draws its title, Look in, the doors, the recent searches and the day's room in its first frame (${frames.length} frames${first ? `; missing: ${PARTS.filter((k) => !first[k]).join(", ") || "none"}` : ""})`);
+    must(frames.length > 20 && PARTS.every((k) => Boolean(first?.[k])), `${label}: the search draws its field, the library or its chips, the recent searches and the day's room in its first frame (${frames.length} frames${first ? `; missing: ${PARTS.filter((k) => !first[k]).join(", ") || "none"}` : ""})`);
     must(frames.length > 0 && frames.every((f) => f.lit === door), `${label}: opened from a place, it opens on that place (${[...new Set(frames.map((f) => f.lit))].join(", ") || "nothing"} lit)`);
-    const top = Number((first?.title ?? "").split(",")[1]);
-    must(Number.isFinite(top) && top <= 80, `${label}: "Search" stands at the top of the screen, not over the field (${Number.isFinite(top) ? `${top}px down` : "no title"})`);
-    must(up.length > 0 && Math.abs(foot(up.at(-1)) - up.at(-1).visible) <= 1 && frames.at(-1)?.visible === TALL, `${label}: the keyboard came up after the screen did, the field on it, and went (${up.length ? `field ends at ${foot(up.at(-1))} on a keyboard from ${up.at(-1).visible}` : "never came"}; ${frames.at(-1)?.visible ?? "?"} at the end)`);
+    const top = Number((first?.field ?? "").split(",")[1]);
+    must(Number.isFinite(top) && top <= 80, `${label}: the field stands at the top of the screen (${Number.isFinite(top) ? `${top}px down` : "no field"})`);
+    must(up.length > 0 && frames.at(-1)?.visible === TALL, `${label}: the keyboard came up after the screen did, and went (${up.length} frames with the keys up; ${frames.at(-1)?.visible ?? "?"} at the end)`);
     // The day's room may grow at its foot as its rows come in: a name is shown whole, and one of more
     // than one line makes its row taller (components/search/SearchRows.tsx, DayLine; the gate's
-    // confirm run, 2026-11-12). It is the last thing on the screen, so nothing moves for it; where it
-    // stands, and how wide, holds.
+    // confirm run, 2026-11-12). Where it stands, and how wide, holds.
     const held = (k, f) => (k === "day" ? (f[k] ?? "").split(",").slice(0, 3).join(",") : f[k]);
     const moved = frames.flatMap((f) => PARTS.filter((k) => held(k, f) !== held(k, first)).map((k) => `${k} ${first[k]} to ${f[k]} at +${f.t - first.t}ms`));
     must(moved.length === 0, `${label}: and nothing on it moves from its first frame while the keyboard comes and goes (${moved.slice(0, 3).join("; ") || `${frames.length} frames, every box held`})`);
@@ -7073,7 +7072,7 @@ await section(44, async () => {
     must(start >= 0 && moved.length === 0, `${label}: and its rows hold still once they are in (${moved.slice(0, 3).join(", ") || `${frames.length - Math.max(start, 0)} frames held`})`);
   };
   const closeSearch = async () => {
-    await tap(page.locator(`[data-search-dock] button[aria-label="${en["common.close"]}"]`));
+    await tap(page.locator(`[data-search-top] button[aria-label="${en["common.close"]}"]`));
     await page.waitForTimeout(600);
   };
 
@@ -7086,7 +7085,7 @@ await section(44, async () => {
   await tap(page.locator('[data-route-content] [data-search-door="saints"]').first());
   const saints = await comeAndGo();
   still("Saints", saints, "saints");
-  must((saints.at(-1)?.kinds ?? 0) > 0, `Saints: its kinds came with the lists, under the doors (${saints.at(-1)?.kinds ?? 0} tabs)`);
+  must((saints.at(-1)?.rows ?? 0) > 5, `Saints: no place opens empty: the saints themselves stand under their day (${saints.at(-1)?.rows ?? 0} rows, ${saints.at(-1)?.named ?? "none"} first)`);
   dayCame("Saints", saints, "prayers.today.commemoratedToday", 1);
   await page.screenshot({ path: path.join(SHOTS, "search-saints-412.png") });
   await closeSearch();
@@ -7133,7 +7132,7 @@ await section(44, async () => {
   await page.screenshot({ path: path.join(SHOTS, "search-bible-412.png") });
   // A reading of the day opens at its verse, in the day's walk, as Today's do.
   const from = await page.evaluate(() => location.pathname + location.hash);
-  await tap(page.locator("[data-search-day] [data-search-day-row]").first());
+  await tap(page.locator("[data-search-found] [data-search-day-row]").first());
   await page.waitForFunction((was) => location.pathname + location.hash !== was && location.hash.startsWith("#v"), from, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(800);
   const walked = await page.evaluate(() => {
@@ -7143,12 +7142,12 @@ await section(44, async () => {
     } catch {
       /* none */
     }
-    return { at: location.pathname + location.hash, items: flow?.items?.length ?? 0, step: flow?.at ?? null, open: !!document.querySelector("[data-search-screen]") };
+    return { at: location.pathname + location.hash, items: flow?.items?.length ?? 0, step: flow?.at ?? null, open: !!document.querySelector("[data-search-screen]:not([hidden])") };
   });
   must(/^\/bible\/[^/]+\/\d+\/?#v\d+$/.test(walked.at) && walked.items > 0 && walked.step === 0 && !walked.open, `a reading of the day opens at its verse, the first step of the day's walk, and the search leaves (${walked.at}, ${walked.items} in the walk, at ${walked.step})`);
 
   // Everything, from Today's bar: the day in brief, the readings, the leading commemoration and the Hour.
-  if (await page.evaluate(() => !!document.querySelector("[data-search-screen]"))) await closeSearch();
+  if (await page.evaluate(() => !!document.querySelector("[data-search-screen]:not([hidden])"))) await closeSearch();
   await go(page, "/");
   await page.waitForTimeout(1500);
   await watch();
@@ -7158,6 +7157,49 @@ await section(44, async () => {
   dayCame("Everything", everything, "prayers.today.eyebrow", 3);
   await page.screenshot({ path: path.join(SHOTS, "search-everything-412.png") });
   await closeSearch();
+
+  // A word, a letter at a time, on a page just opened: the lists are not in when the first letter is.
+  await go(page, "/");
+  await page.waitForTimeout(600);
+  await watch();
+  await tap(page.locator(`button[aria-label="${en["search.open"]}"]:visible`).first());
+  await page.waitForSelector("[data-search-screen]:not([hidden]) input", { timeout: 10000 }).catch(() => {});
+  for (const letter of "nicholas") {
+    await page.keyboard.type(letter);
+    await page.waitForTimeout(130);
+  }
+  await page.waitForTimeout(700);
+  const typed = (await page.evaluate(() => window.__searchFrames ?? [])).filter((f) => f.first && f.rows > 0);
+  const stood = [...new Set(typed.map((f) => f.first))];
+  must(typed.length > 20 && /Nicholas/.test(typed.at(-1).named), `"nicholas" is answered by St. Nicholas first (${typed.at(-1)?.named ?? "nothing"})`);
+  must(stood.length === 1, `and the first answer stands at one height from the first letter to the last (${stood.join("; ") || "no answer"})`);
+  const told = await page.evaluate((nothing) => (window.__searchFrames ?? []).filter((f) => f.said.startsWith(nothing)).length, en["search.nothingFound"].split("{")[0]);
+  must(told === 0, `and nobody is told that nothing was found while the lists are read (${told} frames)`);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  const keyed = await page.evaluate(() => {
+    const frames = window.__searchFrames ?? [];
+    return { first: frames.at(-1)?.first ?? null, field: frames.at(-1)?.field ?? null, was: frames[0]?.field ?? null, focused: document.activeElement?.tagName === "INPUT" };
+  });
+  must(keyed.first === stood[0] && keyed.field === keyed.was && !keyed.focused, `the keyboard's Search key puts the keys away and moves nothing (the first answer ${keyed.first}, the field ${keyed.field})`);
+  await page.screenshot({ path: path.join(SHOTS, "search-nicholas-412.png") });
+  // An answer opens its page, the search gone with the page it lay over; Back gives the answers back.
+  await tap(page.locator("[data-search-screen] [data-idx]").first());
+  await page.waitForFunction(() => location.pathname.startsWith("/saints/") && !document.querySelector("[data-search-screen]:not([hidden])"), null, { timeout: 15000 }).catch(() => {});
+  const gone = await page.evaluate(() => ({ at: location.pathname, open: !!document.querySelector("[data-search-screen]:not([hidden])") }));
+  must(gone.at.startsWith("/saints/") && !gone.open, `the first answer opens its page, and the search leaves with the page it lay over (${gone.at})`);
+  await page.waitForTimeout(900);
+  await page.goBack().catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("[data-search-screen]:not([hidden]) [data-search-answers] [data-idx]"), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const back = await page.evaluate(() => ({
+    at: location.pathname,
+    words: document.querySelector("[data-search-screen]:not([hidden]) input")?.value ?? null,
+    first: (document.querySelector("[data-search-screen]:not([hidden]) [data-idx] .search-name")?.textContent ?? "").trim(),
+  }));
+  must(back.words === "nicholas" && back.first === typed.at(-1)?.named, `and Back gives the answers back, as they stood (${back.at}, "${back.words}", ${back.first || "no answer"})`);
+  await closeSearch();
+  must(await page.evaluate(() => !document.querySelector("[data-search-screen]:not([hidden])")), "and the arrow closes it");
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
@@ -8166,8 +8208,8 @@ await section(48, async () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(400);
       await tap(page.locator(`[data-route-content] [data-tab-topbar] button[aria-label="${en["search.open"]}"]`).first());
-      await page.waitForFunction(() => !!document.querySelector("[data-search-screen] [data-door][aria-pressed='true']"), null, { timeout: 10000 }).catch(() => {});
-      const door = await page.evaluate(() => document.querySelector("[data-search-screen] [data-door][aria-pressed='true']")?.getAttribute("data-door") ?? null);
+      await page.waitForFunction(() => !!document.querySelector("[data-search-screen]:not([hidden]) [data-search-chips] [data-on]"), null, { timeout: 10000 }).catch(() => {});
+      const door = await page.evaluate(() => document.querySelector("[data-search-screen]:not([hidden]) [data-search-chips] [data-on]")?.getAttribute("data-door") ?? null);
       must(fields === 0 && door === "prayers", `${where}: one search: no field on the page (${fields}), and the bar's magnifier opens turned to Prayers (${door})`);
     }
     const out = await page.evaluate(sticksOut);
@@ -8999,19 +9041,9 @@ await section(52, async () => {
     await ctx.close();
   }
 
-  // Note 13: the doors of Search, and the reading room's rows, cut no shade.
+  // Note 13: the reading room's rows cut no shade. (Search's row of doors is a wall now, which scrolls nothing and cuts nothing; N18.)
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
-    await go(page, "/");
-    // The bar's magnifier, as a reader opens it (section 44 does the same).
-    await tap(page.locator(`button[aria-label="${en["search.open"]}"]:visible`).first());
-    await page.waitForSelector("[data-search-doors] .search-door-pic", { timeout: 20000 });
-    await page.waitForTimeout(500);
-    // What a row cuts is what reaches past its own edges.
-    const doors = await cuts(page, "[data-search-doors]");
-    must(doors.length === 1 && doors[0].top <= 1 && doors[0].bottom <= 1, `Search's Look in row cuts none of the doors' glow or shade (${doors[0] ? `${doors[0].top}px above, ${doors[0].bottom}px below` : "no row"})`);
-    await page.keyboard.press("Escape");
     await go(page, "/reading/");
     await page.waitForSelector("[data-reading-row] li", { timeout: 20000 });
     await page.waitForTimeout(500);
@@ -13064,6 +13096,78 @@ await section(92, async () => {
     must(ask.errors.length === 0, `${where}: no page errors${ask.errors.length ? ": " + ask.errors.slice(0, 2).join(" | ") : ""}`);
     await ask.ctx.close();
   }
+});
+
+// ---- 93. Discover's doors, in every language of the app (January 2, 2027). With a word the phone may cut and two lines
+// to make even, it cut words that stand whole on a line ("Histo-ria ortodoxa", "Große christ-liche Bücher") and left a
+// small one alone ("The / faith, explained"): components/discover/door-wall.css. Each name and the line under it, in 21
+// languages at three widths: no word is cut that fits its window whole, one that does not is parted where its language parts
+// it (the soft hyphen its catalog writes there, since a phone does not know every language), and none of three letters or
+// fewer stands alone on a first or last line that has room for its neighbor.
+await section(93, async () => {
+  const languages = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(/\.json$/, ""));
+  const widths = [360, 390, 434];
+  console.log(`\n93. Discover's doors in ${languages.length} languages at ${widths.join(", ")}: no word cut that fits, no small word alone`);
+  const read = () => {
+    const wrong = [];
+    let read = 0;
+    for (const text of document.querySelectorAll(".door-wall > li :is([data-tile-name], .door-line)")) {
+      const node = document.createTreeWalker(text, NodeFilter.SHOW_TEXT).nextNode();
+      if (!node || !text.getClientRects().length) continue;
+      read++;
+      const words = text.closest(".door-words");
+      const { paddingLeft, paddingRight } = getComputedStyle(words);
+      const room = words.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      const range = document.createRange();
+      const at = (from, to) => { range.setStart(node, from); range.setEnd(node, to); return range; };
+      const lines = [];
+      let y = null;
+      for (let i = 0; i < node.length; i++) {
+        // The first letter of a line answers with the end of the line before it too: where it stands is its last box.
+        const r = [...at(i, i + 1).getClientRects()].filter((box) => box.width).at(-1);
+        if (!r) continue;
+        if (y === null || Math.abs(r.top - y) > r.height / 2) lines.push({ from: i, to: i });
+        y = r.top;
+        lines.at(-1).to = i + 1;
+      }
+      if (lines.length < 2) continue;
+      // As wide as it is on one line of its own.
+      const before = text.style.cssText;
+      text.style.cssText += ";white-space:nowrap;hyphens:none";
+      const wide = (from, to) => at(from, to).getBoundingClientRect().width;
+      const say = lines.map((l) => node.data.slice(l.from, l.to).replace(/\u00ad/g, "").trim()).join(" / ");
+      for (const [n, { from }] of lines.entries()) {
+        if (!n || /[\s\u200b\-\u2010-\u2014/]$/.test(node.data.slice(0, from))) continue;
+        const start = from - /\S*$/.exec(node.data.slice(0, from))[0].length;
+        const end = from + /^\S*/.exec(node.data.slice(from))[0].length;
+        if (wide(start, end) <= room) wrong.push(`cut: ${say}`);
+        else if (node.data[from - 1] !== "\u00ad") wrong.push(`parted by the letter: ${say}`);
+      }
+      const small = (l) => node.data.slice(l.from, l.to).replace(/[^\p{L}\p{N}\s]/gu, "").trim().length <= 3;
+      const first = /^\s*\S+\s+\S+/.exec(node.data);
+      const last = /\S+\s+\S+\s*$/.exec(node.data);
+      if ((small(lines[0]) && first && wide(0, first[0].length) <= room) || (small(lines.at(-1)) && last && wide(last.index, node.length) <= room)) wrong.push(`alone: ${say}`);
+      text.style.cssText = before;
+    }
+    return { wrong, read, lang: document.documentElement.lang };
+  };
+  const waiting = [...languages];
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    for (let lang = waiting.shift(); lang; lang = waiting.shift()) {
+      const { ctx, page, errors } = await open({ width: widths[0], height: 780, phone: true, set: { "CapacitorStorage.purify_locale": lang } });
+      await go(page, "/discover/");
+      await page.waitForFunction((lang) => document.documentElement.lang === lang && document.querySelectorAll(".door-wall > li .door-line").length > 8, lang, { timeout: 20000 }).catch(() => {});
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 780 });
+        await page.waitForTimeout(150);
+        const got = await page.evaluate(read);
+        must(got.lang === lang && got.read > 20 && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
+      }
+      must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+      await ctx.close();
+    }
+  }));
 });
 
 await browser.close();

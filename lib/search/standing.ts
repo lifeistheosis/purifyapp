@@ -11,6 +11,7 @@ import daily from "@/data/calendar/daily-saints.json";
 import { allWorks } from "@/lib/reading/surfaces";
 import { SAINTS } from "@/lib/saints/saints";
 
+import { DOORS } from "./places";
 import { ownPlain, wordsOf } from "./words";
 
 const MONTHS = "January February March April May June July August September October November December".split(" ");
@@ -57,20 +58,27 @@ const KINDS: readonly [prefix: string, standing: number][] = [
   ["passage-", 300],
   ["rule-", 90],
   ["akathist-", 90],
+  ["struggle-", 85],
+  ["feeling-", 85],
   ["theology-", 80],
   ["topic-", 70],
   ["council-", 70],
   ["apologetics-", 60],
   ["lesson-", 60],
   ["chant-", 60],
+  ["setting-", 55],
   ["heresy-", 50],
   ["history-", 50],
   ["plan-", 50],
   ["walkthrough-", 50],
 ];
 
-export function kindStanding(id: string): number | undefined {
-  return KINDS.find(([prefix]) => id.startsWith(prefix))?.[1];
+/** The front page of a part of the library comes before the smaller pages in it: "pray" is Prayers, then the Prayer rope. */
+const FRONT = 500;
+
+export function kindStanding(id: string, href = ""): number | undefined {
+  const kind = KINDS.find(([prefix]) => id.startsWith(prefix))?.[1];
+  return kind !== undefined && DOORS.some((door) => door.page === href) ? kind + FRONT : kind;
 }
 
 /**

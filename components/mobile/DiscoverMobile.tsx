@@ -3,6 +3,7 @@ import { isValidElement, type ReactNode } from "react";
 import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
 import { DiscoverLibrary } from "@/components/discover/DiscoverLibrary";
+import { DoorName } from "@/components/discover/DoorName";
 import type { TileDoor } from "@/components/discover/DoorTiles";
 import { GalleryBand } from "@/components/ui/GalleryBand";
 import { ART, carryKey, DOOR_ART } from "@/lib/art/art";
@@ -142,7 +143,7 @@ export function discoverTiles(): TileDoor[] {
     const art = ART[DOOR_ART[e.href]];
     return {
       href: e.href,
-      title: e.label,
+      title: <DoorName k={nameKeyOf(e.label)} />,
       line: e.blurb,
       art,
       carry: carryKey(DOOR_ART[e.href]),

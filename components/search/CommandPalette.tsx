@@ -157,6 +157,8 @@ export function CommandPalette() {
   const [left, setLeft] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [asked, setAsked] = useState<Asked>(REST);
+  // What the answers on the screen answer: as they go, the last ones go with them.
+  const [last, setLast] = useState<Asked>(REST);
   const [recent, setRecent] = useState<readonly string[]>([]);
   const [chosen, setChosen] = useState(-1);
   const [refs, setRefs] = useState<References | null>(references);
@@ -190,6 +192,7 @@ export function CommandPalette() {
     setLeft(null);
     setQuery("");
     setAsked(REST);
+    setLast(REST);
   }, []);
 
   const close = useCallback(() => {
@@ -233,8 +236,10 @@ export function CommandPalette() {
     for (const list of screen.querySelectorAll("[data-search-scroll]")) list.scrollTop = 0;
     if (!screen.dataset.at) {
       aim(screen, opener);
-      // Read, so that it is seen to start from there.
+      // Put where it starts without moving there, and read, so that it is seen to start from there.
+      screen.dataset.still = "";
       void screen.offsetWidth;
+      delete screen.dataset.still;
       screen.dataset.at = "open";
     }
     input.current?.focus({ preventScroll: true });
@@ -383,8 +388,6 @@ export function CommandPalette() {
   }, []);
 
   const found = asked.words !== "" || asked.turn.door !== "all";
-  // As it goes, the last answers go with it.
-  const [last, setLast] = useState(asked);
   if (found && last !== asked) setLast(asked);
   const over = found ? asked : last;
   const answers = useMemo(() => {

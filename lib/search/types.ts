@@ -50,6 +50,8 @@ export type SearchItem = {
    * is what its name means (./standing.ts).
    */
   standing?: number;
+  /** Found when it is asked for, and not listed where nothing is typed: the page that holds it is. */
+  within?: boolean;
   /**
    * A line on what the row is, longer than the sublabel: a theology study's
    * summary, a dictionary word's definition. Merged in on the device from

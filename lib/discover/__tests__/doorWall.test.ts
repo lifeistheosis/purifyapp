@@ -135,11 +135,15 @@ describe("the wall on the screen", () => {
 
   it("parts its lines between words: no word is cut to even two lines, and no small one is left alone on the first", () => {
     // With `hyphens: auto` the browser evened "The faith, explained" into "The / faith, explained", and cut a word to do it in
-    // thirteen languages ("Histór-ia Ortodoxa"). Measured in all 21 at 360 and 434 wide, January 2, 2027.
+    // thirteen languages ("Histo-ria ortodoxa"). A word wider than its window parts where it is written to
+    // (lib/discover/parted.ts). Each name in every language, measured: scripts/export-walk.mjs, section 93.
     expect(CSS).toMatch(/\.door-line \{\s*overflow-wrap: break-word;\s*hyphens: manual;/);
     expect(CSS).toMatch(/\.door-name > \[data-tile-name\] \{[^}]*hyphens: manual;/);
-    // A name's one long word is the exception, where the browser can count its letters.
-    expect(CSS).toMatch(/@supports \(hyphenate-limit-chars: 11 4 4\) \{\s*\.door-name > \[data-tile-name\] \{\s*hyphens: auto;\s*hyphenate-limit-chars: 11 4 4;/);
+    expect(CSS).not.toMatch(/hyphens: auto/);
+  });
+
+  it("gives a name its whole window: the number of what is new stands on the picture, and not beside it", () => {
+    expect(CSS).toMatch(/\.door-wall > :is\(\[data-place="arch"\], \[data-place="small"\]\) \[data-new-count\] \{\s*position: absolute;/);
   });
 
   it("moves one thing with the finger, the great picture, and nothing with motion off", () => {

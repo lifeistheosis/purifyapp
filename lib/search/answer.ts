@@ -58,10 +58,10 @@ function kindsIn(rows: readonly SearchRow[], door: DoorId): Set<KindId> {
 /** All a door holds, as its chips have it: its smaller pages, then each kind in its turn. Its own page is its name's to open. */
 function inOrder(all: readonly SearchRow[], door: DoorId): SearchRow[] {
   const { page } = doorOf(door);
-  const rows = all.filter((row) => row.href !== page);
-  const kinds = DOOR_KINDS[door];
-  if (!kinds) return rows;
+  const rows = all.filter((row) => row.href !== page && !row.within);
+  const kinds = DOOR_KINDS[door] ?? [];
   const at = (row: SearchRow) => {
+    if (row.id.startsWith("page-")) return -2;
     const kind = kindIn(row, door);
     return kind ? kinds.indexOf(kind) : -1;
   };

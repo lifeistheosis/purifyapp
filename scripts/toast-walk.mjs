@@ -203,8 +203,8 @@ async function walkSize(browser, size, broken = null) {
     // The day's first reading, opened from the search's day: the day's readings bar at the foot.
     await go(o.page, "/discover/");
     await o.page.waitForTimeout(2000);
-    await o.page.locator('[data-route-content] [data-search-door="all"]').first().tap();
-    await o.page.waitForFunction(() => !!document.querySelector("[data-search-day] [data-search-day-row]"), null, { timeout: 15000 }).catch(() => {});
+    await o.page.locator("[data-route-content] [data-search-opener]:visible").first().tap();
+    await o.page.waitForFunction(() => !!document.querySelector("[data-search-screen]:not([hidden]) [data-search-day] [data-search-day-row]"), null, { timeout: 15000 }).catch(() => {});
     await o.page.waitForTimeout(800);
     await o.page.locator("[data-search-day] [data-search-day-row]").first().tap();
     await o.page.waitForFunction(() => location.hash.startsWith("#v"), null, { timeout: 15000 }).catch(() => {});

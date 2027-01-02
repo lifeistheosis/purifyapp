@@ -62,6 +62,9 @@ describe("the search opens in the tap, in one movement (N18)", () => {
     expect(aim).toContain('from.querySelector("svg")');
     expect(aim).toContain('run?.querySelector(".search-glass")');
     expect(rule('.search-screen:not([data-at="open"], [data-run="none"]) .search-run')).toContain("translate3d(var(--run-x, 0), var(--run-y, 0), 0)");
+    // It is put there without travelling there: the way back is the transition's first, or the field never leaves its place.
+    expect(rule(".search-screen[data-still] .search-run")).toContain("transition: none;");
+    expect(fn("show")).toMatch(/aim\(screen, opener\);\s*screen\.dataset\.still = "";\s*void screen\.offsetWidth;\s*delete screen\.dataset\.still;\s*screen\.dataset\.at = "open";/);
     // Every way in says which it is.
     for (const file of ["components/search/SearchTrigger.tsx", "components/search/SearchField.tsx", "components/nav/MobileTopBar.tsx", "components/theology/TheologyHub.tsx", "components/theology/SearchTheology.tsx", "components/theology/TheologySearch.tsx"]) {
       expect(code(file), file).toMatch(/openSearch\([^;]*, undefined, e\.currentTarget\)/);

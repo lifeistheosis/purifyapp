@@ -106,17 +106,19 @@
 :is(:lang(ar), :lang(ur)) .door-name > [data-tile-name] {
  letter-spacing: normal;
 }
-/* A name's word is cut by the phone when it is longer than its window, and never to even the two lines ("Histór-ia
-   Ortodoxa"). Where the phone cannot count a word's letters, none is. */
-@supports (hyphenate-limit-chars: 11 4 4) {
- .door-name > [data-tile-name] {
-  hyphens: auto;
-  hyphenate-limit-chars: 11 4 4;
- }
+/* The number of what is new there stands on the picture, at the window's edge, over the name. Beside the name it took a
+   third of a window's width, and broke the word in two ("Bibliothe / k", "Богослови / е"). */
+.door-wall > :is([data-place="arch"], [data-place="small"]) [data-new-count] {
+ position: absolute;
+ top: 0;
+ inset-inline-end: 0.5rem;
+ margin: 0;
+ transform: none;
 }
-/* A word longer than its window parts where its language parts it: at the soft hyphen the catalogs write in it. Never by
-   the phone itself: with words it may cut, it evened the two lines by cutting one ("Великие хрис-тианские книги"), or left
-   the first line with one small word ("The / faith, explained"). */
+/* A word longer than its window parts where its language parts it: at the soft hyphen written in it, a name's by
+   lib/discover/parted.ts and a line's by its catalog. Never by the phone itself: with words it may cut, it evened the two
+   lines by cutting one ("Histo-ria ortodoxa", "Große christ-liche Bücher"), or left the first line with one small word
+   ("The / faith, explained"). */
 .door-line {
  overflow-wrap: break-word;
  hyphens: manual;
@@ -127,6 +129,13 @@
  color: var(--quiet);
  text-align: center;
  text-wrap: balance;
+}
+
+/* Georgian's "Christian" is wider than the window on a phone under 380 wide, and parts there. On any other it is whole. */
+@media (min-width: 380px) {
+ .door-wall > [data-door="/reading"] .door-line:lang(ka) {
+  hyphens: none;
+ }
 }
 
 /* A window. */

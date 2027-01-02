@@ -1,37 +1,26 @@
-// The one search arrives and leaves as a page does (build 95 note 5). His
-// word, 2026-11-13, on build 96: "pressing the search created a weird visual
-// bug and isn't smooth when transitioning to that acreen". Filmed on that
-// build's export at 390 and 412 with touch and motion on, the frame after
-// the tap on Discover's field was an empty dark screen with only the field at
-// its foot (the screen drawn whole in the tap's frame, its words alone fading
-// in), and the screen left by a cut. lib/search/__tests__/searchMotion.test.ts
-// holds the source; this watches the built app do it, every frame.
+// The one search opens, answers and closes in one movement (build 95 note 5; made anew for note 18 of Android 120). His
+// word, 2026-11-13, on build 96: "pressing the search created a weird visual bug and isn't smooth when transitioning to
+// that acreen". lib/search/__tests__/searchMotion.test.ts holds the source; this watches the built app do it, every frame.
 //
 //   npm run build:android                       (writes out/)
-//   node scripts/search-motion-walk.mjs         the walk
+//   node scripts/search-motion-walk.mjs         the walk (--out <folder> for another export)
 //   node scripts/search-motion-walk.mjs --self-test
-//                                                proves it: with the screen's
-//                                                fades taken off, it must fail
+//                                                proves it: with the screen's fades taken off, it must fail
 //
-// At 390 and 412 (his phone's widths), Purify's motion on as on his phone, a
-// real touch each time:
-//   - opened from Discover's "Search Purify": the first frame the screen is
-//     drawn, the page still shows through it (it covers the page as a page
-//     leaves, not by a cut); it is whole within 600ms; its words come after
-//     its ground;
-//   - closed by the round plate: it fades (drawn, part seen) before it goes,
-//     is gone within 600ms, and the tab bar is on its way back while it fades;
-//   - a row of the day chosen: it fades as the page it opens arrives, rather
-//     than cutting back to Discover first;
-//   - and in none of the three do two pages of words read through each other
-//     (the house's rule for a page switch, app/globals.css, "Every page
-//     switch moves"): no frame shows both the search's words or field and
-//     the page under it at more than a quarter of their ink.
+// At 390 and 412 (his phone's widths), Purify's motion on as on his phone, a real touch each time:
+//   - opened from Discover's magnifier: in the first frame the page still shows through its ground (it covers the page as
+//     a page leaves, not by a cut); it is whole within 600ms; its words come after its ground; and the field comes out of
+//     the magnifier that was tapped, and ends where it stands;
+//   - closed by its arrow: the field goes back into the magnifier, the screen fades before it goes and is gone within
+//     600ms, and the tab bar is on its way back while it fades;
+//   - a row of the day chosen: the search leaves as the page it opens arrives, rather than cutting back to Discover first;
+//   - and in none of the three do two pages of words read through each other (the house's rule for a page switch,
+//     app/globals.css, "Every page switch moves"): no frame shows both the search's words and the page under it at more
+//     than a quarter of their ink. The field is not words: it is a filled shape, and it travels over the page.
 // And once with Purify's motion off: there at once, and gone at once.
 //
-// --self-test walks 390 twice with the stylesheet broken on purpose: the
-// screen's fades taken off (it must fail the cut in and the cut out), and
-// the screen faded whole, words and all (it must fail the read-through).
+// --self-test walks 390 twice with the stylesheet broken on purpose: the screen's fades taken off (it must fail the cut in
+// and the cut out), and its words faded with its ground (it must fail the read-through).
 //
 // Exit 1 when anything fails.
 
@@ -43,7 +32,8 @@ import { chromium } from "playwright";
 import { NATIVE_UA, go, serveLikeTheShell } from "./lib/shell-server.mjs";
 
 const SELF_TEST = process.argv.includes("--self-test");
-const OUT = path.resolve("out");
+const outAt = process.argv.indexOf("--out");
+const OUT = path.resolve(outAt > 0 ? process.argv[outAt + 1] : "out");
 if (!fs.existsSync(path.join(OUT, "index.html"))) throw new Error("no native export in out/: run npm run build:android first");
 // The browser the session carries, as the walks launch it (scripts/tap-walk.mjs); else Playwright's own.
 const OWN = "/opt/pw-browsers/chromium";
@@ -61,9 +51,9 @@ const CUT = 0.5;
 /** Read through: the search's words and the page under both seen at more than this share of their ink. */
 const THROUGH = 0.25;
 /** A cut, for the self-test: the screen's fades taken off. */
-const NO_FADES = ".search-screen, .search-screen[data-leaving] { animation: none !important; }";
-/** Faded whole, for the self-test: the words and the field with the ground, both ways. */
-const WHOLE_FADE = ".search-in, .search-screen[data-leaving] .search-in { animation: none !important; }";
+const NO_FADES = ".search-screen :is(.search-ground, .search-sheet, .search-back, .search-run) { transition: none !important; }";
+/** Faded whole, for the self-test: the words and the field with the ground, both ways, none waiting for the other. */
+const WHOLE_FADE = ".search-screen :is(.search-ground, .search-sheet, .search-back, .search-run) { transition: opacity 260ms linear !important; }";
 
 let failed = 0;
 let passed = 0;
@@ -108,24 +98,29 @@ async function open(browser, size, set = {}, broken = null) {
 }
 
 /**
- * Every frame from now: the screen drawn or not, its ink, the ink its words and field are seen at (its own
- * times theirs), the tab bar's, the address.
+ * Every frame from now: the screen drawn or not, its ground's ink, the ink its words are seen at, how far the field stands
+ * from its place, the tab bar's ink, the address, and whether a page switch is being drawn (lib/ui/routeMotion.ts).
  */
 const watch = (page) =>
   page.evaluate(() => {
     const op = (el) => (el ? Number(getComputedStyle(el).opacity) : null);
     const frames = (window.__searchMotion = []);
-    const run = (window.__searchMotionRun = (window.__searchMotionRun ?? 0) + 1);
+    const turn = (window.__searchMotionRun = (window.__searchMotionRun ?? 0) + 1);
     const tick = () => {
-      if (window.__searchMotionRun !== run) return;
-      const s = document.querySelector("[data-search-screen]");
+      if (window.__searchMotionRun !== turn) return;
+      const s = document.querySelector("[data-search-screen]:not([hidden])");
+      const run = s?.querySelector(".search-run");
+      const place = s?.querySelector(".search-slot")?.getBoundingClientRect();
+      const field = run?.getBoundingClientRect();
       frames.push({
         t: performance.now(),
         drawn: !!s,
-        op: op(s),
-        words: s ? op(s) * Math.max(op(s.querySelector("[data-search-body]")) ?? 0, op(s.querySelector("[data-search-dock]")) ?? 0) : null,
+        op: op(s?.querySelector(".search-ground")),
+        words: s ? op(s.querySelector(".search-sheet")) : null,
+        off: field && place ? Math.hypot(field.left - place.left, field.top - place.top) : null,
         tab: op(document.querySelector("[data-tab-bar]")),
         at: location.pathname,
+        turning: document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith("::view-transition")),
       });
       if (frames.length < 600) requestAnimationFrame(tick);
     };
@@ -150,12 +145,14 @@ const two = (n) => (n === null || n === undefined ? "none" : n.toFixed(2));
 
 async function toDiscover(page) {
   await go(page, "/discover/");
-  await page.waitForFunction(() => !!document.querySelector('[data-route-content] [data-search-door="all"]'), null, { timeout: 30000 });
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !!document.querySelector("[data-route-content] [data-search-opener]"), null, { timeout: 30000 });
+  // The apps draw the search ahead of the tap, once the page has settled (components/search/CommandPalette.tsx, AHEAD_MS).
+  await page.waitForTimeout(4500);
 }
-const door = (page) => page.locator('[data-route-content] [data-search-door="all"]').first();
+const door = (page) => page.locator("[data-route-content] [data-search-opener]:visible").first();
+const arrow = (page) => page.locator("[data-search-top] .search-back").first();
 
-/** Opened from Discover's field; returns the frames from the tap. */
+/** Opened from Discover's magnifier; returns the frames from the tap. */
 async function opening(page) {
   await watch(page);
   const tapped = await now(page);
@@ -175,26 +172,32 @@ async function walkSize(browser, size, broken = null) {
       return;
     }
 
-    // Opened from Discover's field.
+    // Opened from Discover's magnifier.
     const opened = await opening(page);
     const first = opened.find((f) => f.drawn);
-    say(Boolean(first) && first.op < CUT, `${w}: Discover's field opens the search over the page, the page still showing through its first frame`, first ? `the screen at ${two(first.op)} in its first frame` : "never drawn", "cut");
+    say(Boolean(first) && first.op < CUT, `${w}: Discover's magnifier opens the search over the page, the page still showing through its first frame`, first ? `its ground at ${two(first.op)} in its first frame` : "never drawn", "cut");
     const whole = first ? opened.find((f) => f.drawn && f.op >= 0.99) : null;
     say(Boolean(whole) && whole.t - first.t <= WHOLE_MS, `${w}: and it is whole within ${WHOLE_MS}ms`, whole ? `whole at +${Math.round(whole.t - first.t)}ms` : "never whole");
     const read = first ? opened.find((f) => f.drawn && f.words >= 0.99) : null;
-    say(Boolean(first) && first.words <= 0.05 && Boolean(read), `${w}: its words and its field come after its ground, and arrive`, first ? `seen at ${two(first.words)} in the first frame, whole ${read ? `at +${Math.round(read.t - first.t)}ms` : "never"}` : "never drawn", "through");
+    say(Boolean(first) && first.words <= 0.05 && Boolean(read) && Boolean(whole) && read.t >= whole.t, `${w}: its words come after its ground, and arrive`, first ? `seen at ${two(first.words)} in the first frame, whole ${read ? `at +${Math.round(read.t - first.t)}ms` : "never"}` : "never drawn", "through");
+    const ran = opened.filter((f) => f.drawn && f.off !== null);
+    const landed = ran.find((f) => f.off < 0.5);
+    const steps = ran.filter((f) => f.off >= 0.5 && f.off < (ran[0]?.off ?? 0));
+    say((ran[0]?.off ?? 0) > 60 && Boolean(landed) && landed.t - first.t <= WHOLE_MS && ran.at(-1).off < 0.5, `${w}: the field comes out of the magnifier that was tapped, and lands in its place`, ran.length ? `from ${Math.round(ran[0].off)}px away, ${steps.length} frames on the way, there ${landed ? `at +${Math.round(landed.t - first.t)}ms` : "never"}` : "never drawn", "run");
     const inThrough = throughOf(opened);
-    say(!inThrough, `${w}: and its words and field never read through the page or the tab bar as it comes`, throughWords(inThrough, first?.t ?? 0), "through");
+    say(!inThrough, `${w}: and its words never read through the page or the tab bar as it comes`, throughWords(inThrough, first?.t ?? 0), "through");
 
-    // Closed by the round plate.
+    // Closed by its arrow.
     await watch(page);
     const tapped = await now(page);
-    await page.locator("[data-search-dock] button").first().tap();
+    await arrow(page).tap();
     await page.waitForTimeout(1000);
     const closed = (await frames(page)).filter((f) => f.t >= tapped);
     const fading = closed.filter((f) => f.drawn && f.op > 0.01 && f.op < 0.99);
     const goneAt = closed.find((f) => !f.drawn);
-    say(fading.length > 0, `${w}: the round plate closes it by a fade, not a cut`, `${fading.length} frame${fading.length === 1 ? "" : "s"} part seen${fading.length ? `, from ${two(fading[0].op)}` : ""}`, "cut");
+    say(fading.length > 0, `${w}: its arrow closes it by a fade, not a cut`, `${fading.length} frame${fading.length === 1 ? "" : "s"} part seen${fading.length ? `, from ${two(fading[0].op)}` : ""}`, "cut");
+    const gone = closed.filter((f) => f.drawn && f.off !== null).at(-1);
+    say((gone?.off ?? 0) > 30, `${w}: and the field goes back into the magnifier`, gone ? `${Math.round(gone.off)}px on its way as it is last seen` : "never drawn", "run");
     const outThrough = throughOf(closed);
     say(!outThrough, `${w}: and its words never read through the page as it goes`, throughWords(outThrough, tapped), "through");
     say(Boolean(goneAt) && goneAt.t - tapped <= GONE_MS, `${w}: and it is gone within ${GONE_MS}ms`, goneAt ? `gone at +${Math.round(goneAt.t - tapped)}ms` : "still there");
@@ -210,10 +213,12 @@ async function walkSize(browser, size, broken = null) {
     await page.locator("[data-search-day] [data-search-day-row]").first().tap();
     await page.waitForTimeout(1500);
     const chosen = (await frames(page)).filter((f) => f.t >= chose);
-    const left = chosen.filter((f) => f.drawn && f.op > 0.01 && f.op < 0.99);
     const away = chosen.find((f) => f.at !== from);
     const over = chosen.find((f) => !f.drawn);
-    say(left.length > 0 && Boolean(away) && Boolean(over) && over.t - chose <= GONE_MS + 200, `${w}: a row of the day chosen, the search fades as its page comes, and goes`, `${left.length} frame${left.length === 1 ? "" : "s"} part seen; at ${away ? away.at : "the same page"}; gone ${over ? `at +${Math.round(over.t - chose)}ms` : "never"}`, "cut");
+    // It goes in the drawing that brings the page, and the switch fades the two: Discover is never seen between them.
+    const bare = chosen.filter((f) => !f.drawn && f.at === from);
+    const turned = over ? chosen.some((f) => f.turning && f.t >= over.t - 40) : false;
+    say(Boolean(away) && Boolean(over) && bare.length === 0 && turned && over.t - chose <= GONE_MS + 200, `${w}: a row of the day chosen, the search goes with the page switch that brings its page, and Discover is not seen between them`, `at ${away ? away.at : "the same page"}; gone ${over ? `at +${Math.round(over.t - chose)}ms` : "never"}${turned ? ", in the switch" : ", with no switch"}; ${bare.length} frames of the page under it`, "cut");
     const rowThrough = throughOf(chosen);
     say(!rowThrough, `${w}: and its words never read through the page that comes`, throughWords(rowThrough, chose), "through");
   } finally {
@@ -233,10 +238,10 @@ async function walkStill(browser) {
     }
     const opened = await opening(page);
     const first = opened.find((f) => f.drawn);
-    say(Boolean(first) && first.op >= 0.99, "with Purify's motion off, the search is there at once", first ? `the screen at ${two(first.op)} in its first frame` : "never drawn");
+    say(Boolean(first) && first.op >= 0.99, "with Purify's motion off, the search is there at once", first ? `its ground at ${two(first.op)} in its first frame` : "never drawn");
     await watch(page);
     const tapped = await now(page);
-    await page.locator("[data-search-dock] button").first().tap();
+    await arrow(page).tap();
     await page.waitForTimeout(600);
     const closed = (await frames(page)).filter((f) => f.t >= tapped);
     const seen = closed.filter((f) => f.drawn && f.op < 0.99);
