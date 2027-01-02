@@ -1,7 +1,7 @@
 "use client";
 
-import { leafTitle } from "@/components/reading/leafTitle";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { PlanName, planName } from "@/components/plans/PlanName";
 import { PlanPicture } from "@/components/plans/PlanPicture";
 import { getPlan } from "@/lib/plans/plans";
 import { usePlans } from "@/lib/plans/progress";
@@ -36,8 +36,8 @@ export function PlanHead({ id }: { id: string }) {
     <header data-plan-head="" className="ui-card pl-card">
       <PlanPicture plan={plan} into />
       <div className="pl-words">
-        <h1 id="plan-title" className="ui-heading pl-name text-balance" {...planName(name)}>
-          {name}
+        <h1 id="plan-title" className="ui-heading pl-name text-balance" style={planName(name)}>
+          <PlanName name={name} />
         </h1>
         <div data-plan-state={read > 0 ? "count" : "days"} className="pl-facts ui-caption tabular-nums">
           {read > 0 ? (
@@ -53,14 +53,6 @@ export function PlanHead({ id }: { id: string }) {
       <p className="ui-line pl-line">{t(`plans.${id}.body`)}</p>
     </header>
   );
-}
-
-/** From this many letters a word is wider than half a phone's card even at a row's size, and may be parted. */
-const LONG = 11;
-
-/** A plan's name on its card: as large as its longest word allows (plans.css, .pl-name). */
-export function planName(name: string) {
-  return { style: leafTitle(name), "data-long": name.split(/\s+/).some((word) => word.length > LONG) ? "" : undefined };
 }
 
 /** How far a plan is read, drawn. */

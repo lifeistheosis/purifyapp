@@ -12,6 +12,7 @@ import { FinishMoment } from "@/components/flow/FinishMoment";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlanQuestions } from "@/components/plans/PlanQuestions";
 import { PlanSaying } from "@/components/plans/PlanSaying";
+import { textDir } from "@/lib/i18n/textDir";
 import { dayGuide, firstLine, sayingFor, type SayingsContent } from "@/lib/plans/guide";
 import type { LoadedGuide } from "@/lib/plans/guideContent";
 import { dayLabel, type ReadingPlan } from "@/lib/plans/plans";
@@ -65,7 +66,7 @@ export function PlanFinish({
           <p className="mt-1 font-sans text-caption text-quiet">{t("plans.dayOf", { day: next + 1, total: plan.days.length })}</p>
           <p className="mt-1 font-heading text-title-sm font-semibold leading-snug text-ink">{dayLabel(plan.days[next], bookName)}</p>
           {firstLine(tomorrow?.intro ?? null) ? (
-            <p className="mt-2 max-w-[60ch] font-sans text-ui leading-[1.6] text-quiet">{firstLine(tomorrow?.intro ?? null)}</p>
+            <p lang={tomorrow?.introLang} dir={textDir(tomorrow?.introLang)} className="mt-2 max-w-[60ch] font-sans text-ui leading-[1.6] text-quiet">{firstLine(tomorrow?.intro ?? null)}</p>
           ) : null}
         </section>
       ) : (

@@ -66,7 +66,7 @@ describe("a plan's tile", () => {
   });
 
   it("shows its picture whole over its words, with nothing laid over it and nothing of it faded", () => {
-    expect(PAGE).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="block px-4 pb-4 pt-3">\s*<span className="ui-text block font-semibold leading-snug">/);
+    expect(PAGE).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="pl-tile-words block px-4 pb-4 pt-3">\s*<span className="ui-text pl-name block font-semibold leading-snug"/);
     for (const src of [PAGE, PICTURE, SHEET]) expect(src).not.toMatch(/mask|gradient|mix-blend/);
     expect(CSS).not.toMatch(/\.plan-tile-picture|\.cover-head/);
   });

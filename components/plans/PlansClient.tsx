@@ -6,7 +6,8 @@ import { useCallback, useMemo } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PlanRead, planName } from "@/components/plans/PlanHead";
+import { PlanRead } from "@/components/plans/PlanHead";
+import { PlanName, planName } from "@/components/plans/PlanName";
 import { PlanPicture } from "@/components/plans/PlanPicture";
 import { PREMIUM_CHIP } from "@/components/premium/PremiumUI";
 import { localBookNames } from "@/lib/bible/books";
@@ -103,7 +104,7 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
               {t("plans.more")}
             </h2>
           ) : null}
-          <ul className={cn("grid grid-cols-2 gap-3 md:grid-cols-3", (current || seasonPlan) && "mt-3")} data-plans-tiles="" data-tour="plans">
+          <ul className={cn("pl-tiles", (current || seasonPlan) && "mt-3")} data-plans-tiles="" data-tour="plans">
             {tiles.map((plan) => {
               const progress = progressOf(plan.id);
               const next = progress ? nextDay(plan, progress) : null;
@@ -121,8 +122,10 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
                   >
                     {/* Whole over the words, and nothing laid on it. It travels into the head of the plan's own page, and back. */}
                     <PlanPicture plan={plan} tile />
-                    <span className="block px-4 pb-4 pt-3">
-                      <span className="ui-text block font-semibold leading-snug">{t(`plans.${plan.id}.name`)}</span>
+                    <span className="pl-tile-words block px-4 pb-4 pt-3">
+                      <span className="ui-text pl-name block font-semibold leading-snug" style={planName(t(`plans.${plan.id}.name`))}>
+                        <PlanName name={t(`plans.${plan.id}.name`)} />
+                      </span>
                       <span className="ui-caption mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                         {where}
                         {locked ? <span className={cn(PREMIUM_CHIP, "px-2")}>{t("study.purifyPlus")}</span> : null}
@@ -219,8 +222,8 @@ function SeasonCard({
         <PlanPicture plan={plan} />
         <span className="pl-words">
           {date ? <span className="ui-caption pl-when mb-1.5 font-semibold">{t("plans.season.begins", { date })}</span> : null}
-          <h2 id="plans-season" className="ui-heading pl-name text-balance" {...planName(name)}>
-            {name}
+          <h2 id="plans-season" className="ui-heading pl-name text-balance" style={planName(name)}>
+            <PlanName name={name} />
           </h2>
           <span className="pl-facts ui-caption">
             <span>{tn("plans.days", plan.days.length)}</span>

@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 
 import { SourceLine } from "@/components/citations/SourceLine";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { textDir } from "@/lib/i18n/textDir";
 import { addRecord } from "@/lib/journal/entries";
 import type { GuideQuestion } from "@/lib/plans/guide";
 import { softTick } from "@/lib/ui/softTick";
@@ -69,7 +70,7 @@ export function PlanQuestions({
       <ul className="mt-4 space-y-6">
         {questions.map((q, i) => (
           <li key={q.key}>
-            <label htmlFor={`${id}-${i}`} className="block font-serif text-body leading-[1.5] text-ink">
+            <label htmlFor={`${id}-${i}`} lang={q.lang} dir={textDir(q.lang)} className="block font-serif text-body leading-[1.5] text-ink">
               {q.text}
             </label>
             {/* The verse the question quotes, under it (1.8). */}

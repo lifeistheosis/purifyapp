@@ -81,10 +81,14 @@ export type GuideQuestion = {
   text: string;
   /** The line under each verse the question quotes (1.8), where its words are the English ones. */
   sources?: ShownCite[];
+  /** "en" where the reader's language does not have it yet: its words say so where they are drawn (lib/i18n/textDir.ts). */
+  lang?: "en";
 };
 
 export type DayGuide = {
   intro: string | null;
+  /** "en" where the intro is the English, the reader's language not having it yet. */
+  introLang?: "en";
   /** The verses the intro quotes, numbered where they stand (1.8), where its words are the English ones. */
   introSources: GuideSource[];
   questions: GuideQuestion[];
@@ -149,9 +153,9 @@ export function dayGuide(own: GuideContent | null, en: GuideContent, planId: str
     // Only the day's own question quotes: the pool's are asked on any day.
     const quoted = text === theirs && /\.d\d+\.q$/.test(key) ? (placed?.q ?? []).filter((q) => text.includes(q.words)) : [];
     const sources = quoted.map((q) => guideShown(q.cite)).filter((s): s is ShownCite => s !== null);
-    questions.push(sources.length ? { key, text, sources } : { key, text });
+    questions.push({ key, text, ...(sources.length ? { sources } : {}), ...(!mine && own !== en ? { lang: "en" as const } : {}) });
   }
-  return { intro, introSources, questions, english };
+  return { intro, ...(!ownIntro && enIntro && own !== en ? { introLang: "en" as const } : {}), introSources, questions, english };
 }
 
 /** The saying for a day, if the day has one. */

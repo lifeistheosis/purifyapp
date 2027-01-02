@@ -40,18 +40,21 @@
  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 4.5);
  container-type: inline-size;
 }
-/* A word of the name that is wider than its half makes the name smaller, down to a row's size, and is parted there
-   ("Apostel-geschichte"): `--word` is the longest, in the name's own size (components/reading/leafTitle.ts). No other word is.
-   The first line is for a WebView with no container units (Android before 105): half a phone's page. */
+/* The name is as large as its longest word allows, down to a row's size: `--word` is that word, in the name's own size, and
+   `--least` lets a name with a word nearly as wide as a tile go a step under it (components/plans/PlanName.tsx). The first line
+   is for a WebView with no container units (Android before 105): half a phone's page. */
 .pl-name {
  --size: 22px;
- font-size: clamp(17px, calc((50vw - 58px) / (var(--word, 1) * var(--letters, 1))), var(--size));
- font-size: clamp(17px, calc(100cqw / (var(--word, 1) * var(--letters, 1))), var(--size));
- hyphens: manual;
- overflow-wrap: break-word;
+ font-size: clamp(var(--least, 17px), calc((50vw - 58px) / (var(--word, 1) * var(--letters, 1))), var(--size));
+ font-size: clamp(var(--least, 17px), calc(100cqw / (var(--word, 1) * var(--letters, 1))), var(--size));
 }
-.pl-name[data-long] {
+/* A long word is a piece of its own: it goes down to a line of its own whole, and is parted only where a whole line cannot hold
+   it ("Apostel-geschichte"). No other word of the name is. */
+.pl-word {
+ display: inline-block;
+ max-width: 100%;
  hyphens: auto;
+ overflow-wrap: break-word;
 }
 .pl-facts {
  display: grid;
@@ -62,7 +65,9 @@
 }
 .pl-line {
  flex: 1 1 100%;
+ min-width: 0;
  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5) calc(var(--spacing) * 5);
+ overflow-wrap: break-word;
 }
 /* How far the plan is read: the line is full, and moved to where the reading is, so it runs on as a day is marked. */
 .pl-read {
@@ -114,7 +119,7 @@
   align-self: end;
   padding-top: calc(var(--spacing) * 6);
  }
- .pl-name {
+ .pl-card .pl-name {
   grid-area: 2 / 2;
   font-size: 28px;
  }
@@ -128,10 +133,28 @@
  }
 }
 
+/* The list: two tiles in a row, three on a tablet, and one under the other from letters a third larger (on a tablet two). */
+.pl-tiles {
+ --col: max(50% - 7px, (var(--letters, 1) - 1.29) * 99999px);
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col)), 1fr));
+ gap: calc(var(--spacing) * 3);
+}
+@media (min-width: 768px) {
+ .pl-tiles {
+  --col: max(33.33% - 9px, min(50% - 7px, (var(--letters, 1) - 1.29) * 99999px));
+ }
+}
 /* A tile of the list: its picture whole over its words. */
 .pl-tile-picture {
  position: relative;
  overflow: hidden;
  aspect-ratio: 1;
  border-radius: 22px 22px 0 0;
+}
+.pl-tile-words {
+ container-type: inline-size;
+}
+.pl-tile-words .pl-name {
+ --size: 17px;
 }

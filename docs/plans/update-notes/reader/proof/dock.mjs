@@ -4,8 +4,10 @@
 //   READER_OUT=<export> node dock.mjs [en,de,…] [--css <a rule to lay over the export>] [--all]
 //
 // By itself it walks every language on 1 Thessalonians 3, read aloud, at 320, 360, 390 and 434 wide and on the phone's side, with
-// the usual letters, a third larger and twice as large, and in the card stands in turn every New Testament book's name. The two
-// things that make the row longer are put in it too: another speed, and the timer's minutes.
+// the usual letters, a third larger and twice as large. In the card stand in turn the New Testament's longest names and its
+// shortest, and what makes the row longer as a reader makes it: a press on the speed, the timer's minutes set in its own sheet,
+// and the next chapter, where Listen stands in the speed's place. Last, a name that changes while the card is drawn in to its
+// pill. About a minute and a half for all 21.
 import fs from "node:fs";
 import path from "node:path";
 import { browser, phone, ROOT, shot, tap } from "../phone.mjs";
@@ -18,66 +20,114 @@ const words = (l) => JSON.parse(fs.readFileSync(path.join(ROOT, `lib/i18n/messag
 const NEW = "matthew mark luke john acts romans 1-corinthians 2-corinthians galatians ephesians philippians colossians 1-thessalonians 2-thessalonians 1-timothy 2-timothy titus philemon hebrews james 1-peter 2-peter 1-john 2-john 3-john jude revelation".split(" ");
 const SIZES = [[320, 640], [360, 780], [390, 844], [434, 964], [964, 434]];
 
-/** What of the card's buttons cannot be pressed, asked of the page itself. */
-const look = () => {
-  const card = document.querySelector("[data-reader-dock] .reader-dock-card");
-  if (!card) return { no: "no card" };
-  const c = card.getBoundingClientRect(), faults = [];
-  const tabs = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
-  if (c.top < 0 || c.left < 0 || c.right > innerWidth + 0.5) faults.push("the card runs off the screen");
-  if (tabs && tabs.height && c.bottom > tabs.top + 0.5) faults.push("the card lies on the tabs");
-  for (const row of card.children) { const r = row.getBoundingClientRect(); if (r.bottom > c.bottom + 0.5) faults.push(`the card cuts ${Math.round(r.bottom - c.bottom)} px of a row`); }
-  for (const s of card.querySelectorAll("button span")) if (s.childElementCount === 0 && s.firstChild && !s.closest("[data-glide]")) { const g = document.createRange(); g.selectNodeContents(s); const r = g.getBoundingClientRect(), b = s.closest("button").getBoundingClientRect(); if (r.height && (r.top < b.top - 2 || r.bottom > b.bottom + 2)) faults.push(`"${s.textContent.slice(0, 20)}" is taller than its button`); }
-  for (const b of card.querySelectorAll("button, a")) {
-    const r = b.getBoundingClientRect(), name = (b.getAttribute("aria-label") || b.innerText || "").slice(0, 40);
-    if (!r.width || !r.height) { faults.push(`${name}: not drawn`); continue; }
-    let lost = 0;
-    for (let i = 0; i <= 10; i++) {
-      const y = r.top + 1 + ((r.height - 2) * i) / 10;
-      const hit = document.elementFromPoint(r.left + r.width / 2, y);
-      if (!hit || hit.closest("button, a") !== b) lost++;
+/** In the page: each name put in the card, and what of the card's buttons cannot be pressed with it. */
+const inPage = () => {
+  const dock = () => document.querySelector("[data-reader-dock]"), card = () => dock()?.querySelector(".reader-dock-card");
+  const frames = (n) => new Promise((r) => { const on = () => (n-- > 0 ? requestAnimationFrame(on) : r()); on(); });
+  /** The run of words that is the name: in the card, and in the title at the top. */
+  const names = () => [card()?.querySelector(".reader-dock-name"), document.querySelector(".reader-dock-title")].filter(Boolean).map((e) => [e, [...e.querySelectorAll("span")].find((s) => s.childElementCount === 0)]);
+  const pen = document.createElement("canvas").getContext("2d");
+  const wide = (text, e) => { pen.font = `600 16px ${getComputedStyle(e).fontFamily}`; return pen.measureText(text).width / 16; };
+  const put = (name) => { for (const [button, s] of names()) { s.firstChild.data = name; button.style.setProperty("--word", (Math.max(...name.split(/\s+/).map((w) => wide(w, button))) * 1.06 + wide(" 3", button)).toFixed(2)); } };
+  /** At rest: the voice reads on while this walks, and the page that follows it draws the card in to its pill. */
+  const rest = () => document.body.removeAttribute("data-reader-away");
+  const faults = () => {
+    rest();
+    const c = card(); if (!c) return ["no card"];
+    const box = c.getBoundingClientRect(), out = [], tabs = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
+    if (box.top < 0 || box.left < 0 || box.right > innerWidth + 0.5) out.push("the card runs off the screen");
+    if (tabs && tabs.height && box.bottom > tabs.top + 0.5) out.push("the card lies on the tabs");
+    for (const row of c.children) { const r = row.getBoundingClientRect(); if (r.bottom > box.bottom + 0.5) out.push(`the card cuts ${Math.round(r.bottom - box.bottom)} px of a row`); }
+    for (const s of c.querySelectorAll("button span")) if (s.childElementCount === 0 && s.firstChild && !s.closest("[data-glide]")) { const g = document.createRange(); g.selectNodeContents(s); const r = g.getBoundingClientRect(), b = s.closest("button").getBoundingClientRect(); if (r.height && (r.top < b.top - 2 || r.bottom > b.bottom + 2)) out.push(`"${s.textContent.slice(0, 20)}" is taller than its button`); }
+    for (const b of c.querySelectorAll("button, a")) {
+      const r = b.getBoundingClientRect(), says = (b.getAttribute("aria-label") || b.innerText || "").slice(0, 40);
+      if (!r.width || !r.height) { out.push(`${says}: not drawn`); continue; }
+      if (r.left < box.left || r.right > box.right + 0.5) out.push(`${says}: past the card's side`);
+      let lost = 0, other = "";
+      for (let i = 0; i <= 10; i++) { const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 1 + ((r.height - 2) * i) / 10); if (!hit || hit.closest("button, a") !== b) { lost++; const o = hit?.closest("button, a, [role=dialog], [role=status], [data-tab-bar]") ?? hit; other = o ? `${o.tagName.toLowerCase()} "${(o.getAttribute("aria-label") || o.id || String(o.className).slice(0, 60)).slice(0, 60)}"` : "nothing"; } }
+      if (lost) out.push(`${says}: ${lost} of 11 points of its height do not answer (${other} is there)`);
     }
-    if (lost) faults.push(`${name}: ${lost} of 11 points of its height do not answer`);
-  }
-  const ground = document.querySelector("[data-reader-dock] .reader-dock-ground").getBoundingClientRect();
-  if (Math.abs(ground.top - c.top) > 0.5 || Math.abs(ground.bottom - c.bottom) > 0.5) faults.push("the ground is not the card's");
-  return { faults, h: Math.round(c.height), lines: new Set([...card.querySelectorAll("button, a")].map((b) => Math.round((b.getBoundingClientRect().top + b.getBoundingClientRect().bottom) / 20))).size };
+    return out;
+  };
+  /** What stands for the card's height is told of it a frame later: its ground and its box. */
+  const ground = () => {
+    rest();
+    const c = card().getBoundingClientRect(), g = dock().querySelector(".reader-dock-ground").getBoundingClientRect(), b = dock().querySelector(".reader-dock").getBoundingClientRect();
+    return Math.abs(g.top - c.top) > 1 || Math.abs(g.bottom - c.bottom) > 1 ? [`the ground is ${Math.round(g.height)} tall, the card ${Math.round(c.height)}`] : Math.abs(b.height - c.height) > 1 ? [`the box is ${Math.round(b.height)} tall, the card ${Math.round(c.height)}`] : [];
+  };
+  window.__dock = {
+    async go(list) {
+      const e = names()[0]?.[0]; if (!e) return { asked: 1, bad: [["", ["no card"]]] };
+      const by = (f) => [...list].sort((a, b) => f(b) - f(a)), longest = (s) => Math.max(...s.split(/\s+/).map((w) => wide(w, e)));
+      const some = [...new Set([...by((s) => wide(s, e)).slice(0, 7), ...by(longest).slice(0, 5), ...by((s) => -wide(s, e)).slice(0, 2)])];
+      const bad = []; let lines = 0;
+      for (const name of some) {
+        put(name);
+        const f = faults(); if (f.length) bad.push([name, f]);
+        lines = Math.max(lines, card().offsetHeight);
+      }
+      // The tallest card, its ground and its box; then the shortest name, which gives the room back.
+      put(some[0]); await frames(3); const g = [...ground()];
+      put(some.at(-1)); await frames(3); g.push(...ground());
+      if (g.length) bad.push(["the ground", g]);
+      return { asked: some.length, bad, tall: lines, some };
+    },
+    /** A name that changes while the card is drawn in to its pill, and the card back. */
+    async away(long, short) {
+      put(short); await frames(3);
+      document.body.setAttribute("data-reader-away", ""); await frames(3);
+      put(long); await frames(3);
+      rest(); await frames(4);
+      return [...faults(), ...ground()];
+    },
+    put,
+  };
 };
 
 let wrong = 0, asked = 0;
 async function walk(l) {
-  const t = words(l), bad = new Map();
+  const t = words(l), bad = [], list = NEW.map((s) => t[`bible.books.${s}`]), tall = {};
   const p = await phone("/bible/1-thessalonians/3/", { scale: 1, l, w: 360, h: 780, ready: "#v1" });
+  const button = (label, whole = true) => p.page.locator(`[data-reader-dock] .reader-dock-card button[aria-label${whole ? "" : "^"}=${JSON.stringify(label)}]`).first();
   try {
     await p.page.addStyleTag({ content: `*,*::before,*::after{transition:none!important;animation:none!important}${css}` });
-    await tap(p, p.page.locator("[data-reader-pill] button").filter({ has: p.page.locator(`xpath=self::*[@aria-label=${JSON.stringify(t["readAloud.listen"])}]`) }).or(p.page.locator(`[data-reader-pill] button[aria-label=${JSON.stringify(t["readAloud.listen"])}]`)).first(), { after: 2500 });
+    await tap(p, p.page.locator(`[data-reader-pill] button[aria-label=${JSON.stringify(t["readAloud.listen"])}]`).first(), { after: 1800 });
     await p.page.waitForSelector("[data-reader-dock] .reader-dock-card", { timeout: 15000 });
-    const note = (key, r) => { asked++; if (r.no || r.faults.length) bad.set(key, r.no ?? r.faults.join("; ")); };
-    const speed = p.page.locator(`[data-reader-dock] .reader-dock-card button[aria-label^=${JSON.stringify(t["player.speed"])}]`).first();
-    const own = t["bible.books.1-thessalonians"];
-    for (const [letters, sizes] of [[1, SIZES], [1.3, SIZES], [2, SIZES]]) {
-      await p.page.evaluate((n) => { const r = document.documentElement; if (n === 1) { r.style.removeProperty("--letters"); r.style.removeProperty("-webkit-text-size-adjust"); } else { r.style.setProperty("--letters", String(n)); r.style.setProperty("-webkit-text-size-adjust", `${n * 100}%`); } dispatchEvent(new Event("purify:letters")); dispatchEvent(new Event("resize")); }, letters);
-      for (const [w, h] of sizes) {
-        await p.page.setViewportSize({ width: w, height: h });
-        for (const step of [0, 1]) {
-          // The usual speed, then one press on it (1.25, which is the longer word), then back to the usual one.
-          if (step) { await speed.evaluate((b) => b.click()); }
-          await p.page.waitForTimeout(120);
-          for (const slug of NEW) {
-            const name = t[`bible.books.${slug}`];
-            await p.page.evaluate(([from, to]) => { const s = [...document.querySelectorAll("[data-reader-dock] .reader-dock-card button span")].find((e) => e.childElementCount === 0 && (e.dataset.was ?? e.textContent) === from); if (s) { s.dataset.was = from; s.firstChild.data = to; } }, [own, name]);
-            await p.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-            note(`${l} ${w}x${h} letters ${letters} ${step ? "after a press on the speed" : "at the usual speed"} ${name}`, await p.page.evaluate(look));
-          }
-          if (step) for (let i = 0; i < 8; i++) { if (/^\D*1\D*$/.test((await speed.innerText()).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)))) break; await speed.evaluate((b) => b.click()); await p.page.waitForTimeout(40); }
+    await p.page.evaluate(inPage);
+    const everywhere = async (what) => {
+      for (const letters of [1, 1.3, 2]) {
+        await p.page.evaluate((n) => { const r = document.documentElement; if (n === 1) { r.style.removeProperty("--letters"); r.style.removeProperty("-webkit-text-size-adjust"); } else { r.style.setProperty("--letters", String(n)); r.style.setProperty("-webkit-text-size-adjust", `${n * 100}%`); } dispatchEvent(new Event("purify:letters")); dispatchEvent(new Event("resize")); }, letters);
+        for (const [w, h] of SIZES) {
+          await p.page.setViewportSize({ width: w, height: h }); await p.page.waitForTimeout(60);
+          const r = await p.page.evaluate((names) => window.__dock.go(names), list);
+          asked += r.asked;
+          for (const [name, f] of r.bad) bad.push([`${l} ${w}x${h} letters ${letters}, ${what}, ${name}`, f.join("; ")]);
+          tall[`${w} ${letters}`] = Math.max(tall[`${w} ${letters}`] ?? 0, r.tall ?? 0);
+          if (process.env.PICS && what !== "the usual speed" && letters !== 1.3 && (w === 360 || w === 434)) { await p.page.evaluate((n) => window.__dock.put(n), t["bible.books.1-thessalonians"]); await p.page.waitForTimeout(80); await shot(p, path.join(process.env.PICS, `dock-${l}-${w}-${letters}-${what.split(" ").pop()}.jpg`), { clip: { x: 0, y: Math.round(h * 0.5), width: w, height: Math.round(h * 0.5) } }); }
         }
-        if (process.env.PICS && letters !== 1.3 && (w === 360 || w === 434)) { await p.page.evaluate(([from]) => { const s = [...document.querySelectorAll("[data-reader-dock] .reader-dock-card button span")].find((e) => e.dataset.was === from); if (s) s.firstChild.data = from; }, [own]); await p.page.waitForTimeout(80); await shot(p, path.join(process.env.PICS, `dock-${l}-${w}-${letters}.jpg`), { clip: { x: 0, y: Math.round(h * 0.55), width: w, height: Math.round(h * 0.45) } }); }
       }
-    }
-  } catch (e) { bad.set(`${l}`, String(e).slice(0, 200)); }
+      await p.page.evaluate(() => { const r = document.documentElement; r.style.removeProperty("--letters"); r.style.removeProperty("-webkit-text-size-adjust"); dispatchEvent(new Event("purify:letters")); });
+      await p.page.setViewportSize({ width: 360, height: 780 }); await p.page.waitForTimeout(120);
+    };
+    await everywhere("the usual speed");
+    const long = [...list].sort((a, b) => b.length - a.length)[0];
+    asked++;
+    const away = await p.page.evaluate(([a, b]) => window.__dock.away(a, b), [long, list[3]]);
+    if (away.length) bad.push([`${l} 360, a name that changes while the card is drawn in`, away.join("; ")]);
+    // A press on the speed, and the hour in the timer's own sheet.
+    await tap(p, button(`${t["player.speed"]}: `, false), { after: 300 });
+    await tap(p, button(t["player.sleep"]), { after: 900 });
+    await tap(p, p.page.locator("[role=dialog] button[aria-pressed]").nth(5), { after: 300 });
+    await p.page.waitForFunction(() => !document.querySelector("[role=dialog]") && !document.querySelector(".reader-dock[data-covered]"), null, { timeout: 8000 });
+    await everywhere("faster and the timer's minutes");
+    // The next chapter, where Listen stands in the speed's place.
+    await tap(p, p.page.locator("[data-reader-dock] .reader-dock-card .reader-dock-row a").last(), { after: 1500 });
+    await p.page.waitForFunction((x) => [...document.querySelectorAll("[data-reader-dock] .reader-dock-card button")].some((b) => b.innerText.trim() === x), t["readAloud.listen"], { timeout: 15000 });
+    await everywhere("the next chapter's Listen");
+  } catch (e) { bad.push([l, String(e).slice(0, 260)]); }
   await p.ctx.close();
-  wrong += bad.size;
-  console.log(`${bad.size ? "WRONG" : "ok   "} ${l}${bad.size ? `: ${bad.size}, such as ${[...bad].slice(0, args.includes("--all") ? 999 : 3).map(([k, v]) => `\n        ${k}: ${v}`).join("")}` : ""}`);
+  wrong += bad.length;
+  console.log(`${bad.length ? "WRONG" : "ok   "} ${l}, the card at most ${tall["360 1"]} tall at 360 (${tall["360 2"]} with letters twice as large), ${tall["434 1"]} at 434${bad.length ? `: ${bad.length}, such as ${bad.slice(0, args.includes("--all") ? 999 : 3).map(([k, v]) => `\n        ${k}: ${v}`).join("")}` : ""}`);
 }
 
 const left = [...langs];
