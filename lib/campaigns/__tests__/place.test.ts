@@ -24,7 +24,7 @@ import { COUNTRIES } from "@/lib/onboarding/clergy";
  *   for a child             child (the server's rule is held in
  *                           routes.test.ts; the screen's here);
  *   said the same           "Thessaloniki, Greece" on the page, in the
- *   everywhere              moderators' list and on the start screen's row.
+ *   everywhere              moderators' list and where it is asked for.
  *
  * What would go wrong if this broke: a street and a number beside a sick
  * person's first name, shown to everyone in Community; or a child's town.
@@ -156,29 +156,34 @@ describe("the countries a creator chooses from", () => {
 });
 
 describe("the screens", () => {
-  const start = read("components/campaigns/StartCampaign.tsx");
+  const ask = read("components/community/pray/useAsk.ts");
+  const row = read("components/community/pray/AskPage.tsx");
+  const sheet = read("components/community/pray/AskSheets.tsx");
 
-  it("the start screen sends what its row says: a town that is not one is never sent", () => {
-    expect(start).toContain("const place = country ? { country, town: forChild ? null : cleanTown(town) } : null;");
-    expect(start).toContain("const placeLine = place ? placeText({ place_country: place.country, place_name: place.town }, locale) : t(\"common.optional\");");
-    expect(start).toMatch(/circleId: kept \? kept\.id : null,\n\s+place,\n/);
+  it("what is sent is what its row says: a town that is not one is never sent", () => {
+    expect(ask).toContain("const place = draft.country ? { country: draft.country, town: forChild ? null : cleanTown(draft.town) } : null;");
+    expect(row).toContain('description={ask.place ? placeText({ place_country: ask.place.country, place_name: ask.place.town }, locale) : t("common.optional")}');
+    expect(ask).toMatch(/circleId: kept\?\.id \?\? null,\n\s+place,\n/);
   });
 
-  it("the start screen keeps the country alone for a child, and asks for no town there", () => {
-    expect(start).toContain('const forChild = whom === "living" && consent === "guardian";');
-    expect(start).toContain("{country && !forChild ? (");
-    expect(start).toContain('{country && forChild ? t("campaigns.new.placeChild") : t("campaigns.new.placeNote")}');
+  it("the country alone for a child, and no town is asked for there", () => {
+    expect(ask).toContain('const forChild = draft.whom === "living" && draft.consent === "guardian";');
+    expect(sheet).toContain("{draft.country && !forChild ? (");
+    expect(sheet).toContain('{t(draft.country && forChild ? "prayNew.placeChild" : "prayNew.placeNote")}');
   });
 
   it("the town is typed in its writer's own direction, held to sixty, and said when it is not a town", () => {
-    const field = /<input\s+dir="auto"\s+id="campaign-town"[\s\S]*?\/>/.exec(start)?.[0] ?? "";
+    const field = /<input\s+dir="auto"\s+id="ask-town"[\s\S]*?\/>/.exec(sheet)?.[0] ?? "";
     expect(field).toContain("maxLength={PLACE_TOWN_MAX}");
-    expect(field).toContain("aria-invalid={townFits(town) ? undefined : true}");
-    expect(start).toMatch(/\{townFits\(town\) \? null : \(\s*<p role="alert"[^>]*>\s*\{t\("campaigns\.err\.place"\)\}/);
+    expect(field).toContain("aria-invalid={townFits(draft.town) ? undefined : true}");
+    expect(sheet).toMatch(/\{townFits\(draft\.town\) \? null : \(\s*<p role="alert"[^>]*>\s*\{t\("campaigns\.err\.place"\)\}/);
   });
 
   it("the page and the moderators' list say it with the same words", () => {
-    expect(read("components/campaigns/CampaignPage.tsx")).toContain("const place = placeText(campaign, locale);");
+    // Running, waiting or over: among the facts of each.
+    const page = read("components/community/pray/PrayerPage.tsx");
+    const facts = page.slice(page.indexOf("const facts = over"));
+    expect(facts.slice(0, facts.indexOf(";")).match(/placeText\(campaign, locale\)/g)).toHaveLength(2);
     expect(read("components/campaigns/CampaignModeration.tsx")).toContain("const place = placeText(c, locale);");
     // The moderator reads it before anyone else does.
     const mod = read("lib/campaigns/moderation.ts");
@@ -187,12 +192,12 @@ describe("the screens", () => {
 
   it("its words are in the catalog, and none of them is an em dash", () => {
     const words = en as Record<string, string>;
-    for (const key of ["campaigns.new.place", "campaigns.new.placeTown", "campaigns.new.placeNote", "campaigns.new.placeChild", "campaigns.err.place"]) {
+    for (const key of ["campaigns.new.place", "campaigns.new.placeTown", "prayNew.placeNote", "prayNew.placeChild", "campaigns.err.place"]) {
       expect(words[key], key).toBeTruthy();
       expect(words[key], key).not.toMatch(/\u2014/);
     }
     // The line that names what a place is says what it is never.
-    expect(words["campaigns.new.placeNote"]).toMatch(/never an address/);
+    expect(words["prayNew.placeNote"]).toMatch(/never an address/);
   });
 });
 
@@ -203,7 +208,7 @@ describe("never from the device", () => {
     );
 
   it("nothing in the campaigns' files asks a device, or a network address, where it is", () => {
-    const all = [...files("lib/campaigns"), ...files("components/campaigns"), ...files("app/api/campaigns")];
+    const all = [...files("lib/campaigns"), ...files("components/campaigns"), ...files("components/community/pray"), ...files("app/api/campaigns")];
     expect(all.length).toBeGreaterThan(30);
     for (const file of all) {
       const code = read(file);
@@ -213,12 +218,12 @@ describe("never from the device", () => {
   });
 
   it("the device's languages order the list and nothing more: the region read from them is sent nowhere", () => {
-    const start = read("components/campaigns/StartCampaign.tsx");
+    const [ask, sheet] = ["useAsk.ts", "AskSheets.tsx"].map((file) => read(`components/community/pray/${file}`));
     // One use: the order of the countries.
-    expect(start.match(/deviceRegion\(/g)).toHaveLength(1);
-    expect(start).toMatch(/placeCountries\(locale, deviceRegion\(/);
-    // What is sent is the creator's own choice.
-    expect(start).not.toMatch(/useState<string \| null>\(deviceRegion/);
-    expect(start).toContain("const [country, setCountry] = useState<string | null>(null);");
+    expect(sheet.match(/deviceRegion\(/g)).toHaveLength(1);
+    expect(sheet).toMatch(/placeCountries\(locale, deviceRegion\(/);
+    // What is sent is the asker's own choice: none until they have made it.
+    expect(ask).not.toMatch(/deviceRegion/);
+    expect(ask).toMatch(/const EMPTY: Draft = \{[\s\S]*?\n {2}country: null,\n {2}town: "",\n/);
   });
 });

@@ -31,7 +31,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/bible": { name: "nav.bible", in: "app/(app)/bible/page.tsx" },
   "/calendar": { name: "nav.calendar", in: "app/(app)/calendar/page.tsx" },
   "/catechism": { name: "catechism.eyebrow", in: "components/catechism/CatechismClient.tsx" },
-  "/campaigns": { name: "community.prayerCampaigns", in: "app/(app)/campaigns/page.tsx" },
+  "/campaigns": { name: "community.prayTogether", in: "app/(app)/campaigns/page.tsx" },
   "/chants": { name: "chants.title", in: "components/chants/ChantsHome.tsx" },
   "/community": { name: "community.title", in: "components/community/CommunityHead.tsx" },
   "/councils": { name: "councils.eyebrow", in: "app/(app)/councils/page.tsx" },
@@ -90,6 +90,8 @@ const LINKS: Link[] = (() => {
   add("components/nav/siteNav.ts", /label: t\("([^"]+)"\), href: "([^"]+)"/g, 2, 1);
   add("components/nav/AccountMenu.tsx", /href: "([^"]+)", label: t\("([^"]+)"\)/g, 1, 2);
   add("components/nav/DiscoverDropdown.tsx", /\{ key: "([^"]+)", href: "([^"]+)" \}/g, 2, 1, "nav.discoverMenu.");
+  // And a row that says its page's own name.
+  add("components/nav/DiscoverDropdown.tsx", /\{ key: "[^"]+", href: "([^"]+)", label: "([^"]+)" \}/g, 1, 2);
   add("components/nav/MobileTabBar.tsx", /label: t\("([^"]+)"\),\s*href: "([^"]+)"/g, 2, 1);
   add("components/profile/AccountSettingsLinks.tsx", /label: t\("([^"]+)"\),\s*href: "([^"]+)"/g, 2, 1);
   add("components/mobile/YouMobile.tsx", /label: t\("([^"]+)"\),\s*(?:hint: [^\n]+\n\s*)?href: "([^"]+)"/g, 2, 1);

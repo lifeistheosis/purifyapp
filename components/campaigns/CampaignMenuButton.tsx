@@ -11,7 +11,7 @@ import { openCampaignMenu } from "@/lib/campaigns/pageMenu";
  * note 15, components/nav/topPlate.ts) as the works' reader draws its own
  * (components/saints/MobileWorkActions.tsx), and one of the plates
  * lib/ui/__tests__/topPlates.test.ts knows. It only asks: the menu itself is
- * the page's (components/campaigns/CampaignPage.tsx), which knows whose
+ * the page's (components/community/pray/PrayerPage.tsx), which knows whose
  * campaign it is.
  */
 export function CampaignMenuButton() {

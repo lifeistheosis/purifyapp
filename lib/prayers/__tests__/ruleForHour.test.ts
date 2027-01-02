@@ -158,6 +158,8 @@ const ANOTHER_QUESTION: Record<string, string> = {
     "Which rule a mark is filed under, split at noon on purpose. See the header of ruleForHour.ts.",
   "lib/streak/useStreak.ts":
     "RISK_HOUR: when the at-risk card starts to ask. When to nudge, not what to call the hour.",
+  "lib/push/nine.ts":
+    "Which evening's nine o'clock a tap on its notice belongs to, so that one notice opens the prayer once. Names no part of the day.",
   // The admin (sheet r3-15), never shown to a reader.
   "lib/admin/since.ts":
     "The owner's own feed headings (This morning, Overnight) in his local time. A log's heading, not a reader's day part or Hour.",

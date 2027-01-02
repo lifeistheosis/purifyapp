@@ -105,7 +105,10 @@ describe("one thing each", () => {
     expect(read("components/reading/Fathers.tsx")).toContain("style={{ width: widthOf(f.name) }}");
   });
 
-  it("a link's name on the profile has a line of its own where there is none beside its kind", () => {
-    expect(read("components/community/profile/editor.css")).toMatch(/\.pe-link > div \{\s*flex: 1 1 calc\(200px \* var\(--letters, 1\)\);/);
+  it("a link's name on the profile has the whole line: its kind and Remove stand over it", () => {
+    const editor = read("components/community/profile/ProfileEditor.tsx");
+    const link = editor.slice(editor.indexOf("{draft.links.map((l, i)"), editor.indexOf('{t("profile.linkAdd")}'));
+    expect(link.indexOf("<input")).toBeGreaterThan(link.indexOf('{t("profile.linkRemove")}'));
+    expect(link.slice(link.indexOf("</div>"))).toContain("className={FIELD}");
   });
 });

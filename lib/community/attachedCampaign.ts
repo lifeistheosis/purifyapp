@@ -19,12 +19,14 @@ export type AttachedCampaign = {
   for_whom: "living" | "departed";
   /** The icon its creator chose (lib/campaigns/banner.ts), or null for its kind's. */
   banner: string | null;
+  /** What is asked: its icon goes by it where none was chosen (lib/campaigns/need.ts). */
+  intention: string | null;
   status: "active" | "answered" | "memory_eternal" | "ended";
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN = new Set(["active", "answered", "memory_eternal", "ended"]);
-const COLS = "id, title, for_whom, status, audience, image_url, days, creator_id";
+const COLS = "id, title, intention, for_whom, status, audience, image_url, days, creator_id";
 
 /** Open to every reader: read by a moderator, not taken down, not kept to a circle, not one of July's. */
 function open(row: Record<string, unknown>): boolean {
@@ -37,6 +39,7 @@ function card(row: Record<string, unknown>): AttachedCampaign {
     title: String(row.title ?? ""),
     for_whom: row.for_whom === "departed" ? "departed" : "living",
     banner: bannerOf(row.image_url),
+    intention: typeof row.intention === "string" ? row.intention : null,
     status: row.status as AttachedCampaign["status"],
   };
 }

@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * A reader's own words on a campaign run as they were written (build 90 note
- * 4; the arbiter's yes of 2026-11-10 to folding the campaigns' screens in).
+ * A reader's own words on a request for prayers run as they were written
+ * (build 90 note 4; the arbiter's yes of 2026-11-10 to folding the campaigns'
+ * screens in).
  *
- * A campaign's title, its words, an update and a comment are typed by a
+ * The name it is for, its words, an update and a comment are typed by a
  * reader, in whatever language they pray in. In an English app, Arabic set
  * left to right has its full stop at the wrong end and reads from the wrong
  * side. So each place that draws those words says dir="auto", and the
@@ -22,10 +23,12 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("a reader's own words on a campaign take their own direction", () => {
-  it("its title and its words on its page", () => {
-    const page = read("components/campaigns/CampaignPage.tsx");
-    expect(page).toContain('<h1 id="campaign-title" dir="auto" ');
-    expect(page).toMatch(/\{campaign\.details \? <p dir="auto" [^>]*>\{campaign\.details\}<\/p> : null\}/);
+  it("who it is for and its words on its page, and the name in the prayer", () => {
+    expect(read("components/community/pray/PrayerFace.tsx")).toMatch(/<h1 id="pray-name" dir="auto" [^>]*>\s*\{name\}\s*<\/h1>/);
+    const page = read("components/community/pray/PrayerPage.tsx");
+    expect(page).toMatch(/<p dir="auto" [^>]*>\s*\{campaign\.details\}\s*<\/p>/);
+    expect(page.match(/\{campaign\.details\}/g)).toHaveLength(1);
+    expect(page).toMatch(/<p dir="auto" [^>]*>\s*\{name\}\s*<\/p>/);
   });
 
   it("an update and a comment", () => {
@@ -35,10 +38,14 @@ describe("a reader's own words on a campaign take their own direction", () => {
     expect(notes.match(/\{note\.body\}/g)).toHaveLength(2);
   });
 
-  it("its title wherever it stands as a row or a card", () => {
-    expect(read("components/campaigns/CampaignRow.tsx")).toContain('<span dir="auto" className="set-label break-words">{title}</span>');
-    // From 2026-11-28 the card's title is its one link, stretched over the card; the heading keeps the title's own direction.
-    expect(read("components/community/CampaignCard.tsx")).toMatch(/<h2 dir="auto" [^>]*>\s*<Link[\s\S]*?>\s*\{campaign\.title\}\s*<\/Link>\s*<\/h2>/);
+  it("who it is for wherever it stands as a row: on the board, a profile and a post, which all draw the one row (the card went with 2.1)", () => {
+    const row = read("components/community/pray/PersonRow.tsx");
+    expect(row).toMatch(/<span dir="auto" [^>]*>\s*\{calledFor\(person\.name, person\.title, t\)\}\s*<\/span>/);
+    expect(row.match(/calledFor\(/g)).toHaveLength(1);
+    for (const file of ["components/campaigns/ProfileCampaigns.tsx", "components/community/PostCampaignCard.tsx", "components/community/PostCampaignPick.tsx"]) {
+      expect(read(file), file).toMatch(/<Person(?:Row|Inside)\b/);
+      expect(read(file), file).not.toMatch(/\.(?:title|subject_name)\}/);
+    }
   });
 
   it("and in the moderators' queue, where it is read first", () => {

@@ -64,7 +64,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 137 from 2027-01-02: the life of the Apostle Timothy (N52) names St Paul and St John the Theologian.
     // 139 from 2027-01-02: the life of St Xenia of Rome (N52) names St Paul, and St Xenia of St Petersburg.
     // 142 from the same day: St Vincent, St Hermenegild and St Leander of Spain (N51) name St Hosius and St Gregory the Great.
-    expect(webs.length).toBe(142);
+    // 150 with the next seven of Spain (lib/saints/__tests__/webTags.test.ts says which).
+    expect(webs.length).toBe(150);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));

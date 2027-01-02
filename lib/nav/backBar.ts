@@ -58,6 +58,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // Start here and Your first Liturgy (1.7): phone pages with their own bar,
   // whose way back has a floor (Discover, and Start here).
   /^\/start$/,
+  // The dictionary (2.1): its name and its search come into the bar once its own have gone up.
+  /^\/dictionary$/,
   // The seven questions of Start here, and the guide's parts (2.1, N31 and N27): each the page before it, one step on.
   /^\/start\/[^/]+$/,
   /^\/start\/first-liturgy\/[^/]+$/,
@@ -65,6 +67,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
   /^\/come$/,
   /^\/parishes\/invite$/,
+  // Find a parish (N29): its own bar, which takes the page's name as the list goes up under it. Back leads to Discover.
+  /^\/parishes$/,
   // The walkthroughs (1.7): phone pages with their own bar, whose way back
   // leads up, to Discover, to the walkthroughs, and from a chapter to its walk.
   /^\/walkthroughs$/,
@@ -214,15 +218,13 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // as Orthodox History does, its name in it once the heading has gone.
   /^\/chants$/,
   /^\/chants\/[^/]+$/,
-  // Prayer campaigns (1.9): the board, a campaign's own page (its bar
-  // clear over its picture, as a saint's is, with the way back and the •••),
-  // the reader's own campaigns and the rules. The board and a campaign lead
-  // back to Pray together, the reader's own to You, the rules to the board.
-  // Not Starting one (/campaigns/new), which holds the whole screen with its
-  // own way out as making a post does, nor the old address /campaigns/[id],
-  // which only sends a reader on to the campaign's page.
+  // Pray together (1.9; 2.1, note 46): the board by itself, one person's page
+  // (its bar stands over whatever it is showing, the line while it is asked
+  // for included), tonight's prayer, asking for prayers and the rules. All of
+  // them lead back to Pray together. Not the old address /campaigns/[id], which
+  // the website only sends on (/campaigns/detail?id=).
   /^\/campaigns$/,
-  /^\/campaigns\/(detail|mine|rules)$/,
+  /^\/campaigns\/(detail|mine|new|nine|rules)$/,
   // Purify Wrapped (N85): the whole screen, with its own way out; in a test build a list stands under it, with its own bar.
   /^\/wrapped$/,
 ];
@@ -295,13 +297,12 @@ export function shouldShowBack(pathname: string): boolean {
 
 /**
  * The pages under the back bar that search their own list, in a field of their own, so the bar draws no magnifier over
- * them: one search on a screen, as `ownSearch` says on a page's own bar (2.1, the fifty, 10). The saints, the
- * dictionary, a kind of thing in the shop, and one store (every other name after /shop/ is a page of the shop's own).
+ * them: one search on a screen, as `ownSearch` says on a page's own bar (2.1, the fifty, 10). The saints,
+ * a kind of thing in the shop, and one store (every other name after /shop/ is a page of the shop's own).
  * Held to the pages by lib/nav/__tests__/backBar.test.ts.
  */
 export const OWN_SEARCH_PATTERNS: RegExp[] = [
   /^\/saints$/,
-  /^\/dictionary$/,
   /^\/shop\/category\/[^/]+$/,
   /^\/shop\/(?!(?:ambassador|cart|messages|orders|policies|request|requests|sell|seller|stores|support)$)[^/]+$/,
 ];

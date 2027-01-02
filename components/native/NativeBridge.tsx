@@ -35,6 +35,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import { TEST_BUILD } from "@/lib/build/testBuild";
+import { nineKept } from "@/lib/campaigns/nine";
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
 import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
@@ -164,6 +165,8 @@ export function NativeBridge() {
     void listenForTaps();
     // The phone's own notices of feasts and fasts (N55), in a test build alone until the owner's priest has read their words.
     if (TEST_BUILD) void import("@/lib/push/churchDays").then((m) => m.startChurchDays()).catch(() => {});
+    // And the prayer at nine, for a reader who asked to be reminded of it (N46). A build without it takes back what a test build laid.
+    if (TEST_BUILD || nineKept()) void import("@/lib/push/nine").then((m) => m.startNine()).catch(() => {});
     return () => {
       cancelAnimationFrame(frame);
       setPushOpener(null);

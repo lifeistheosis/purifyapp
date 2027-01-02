@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { GET as versesOf } from "@/app/api/bible/verse/route";
 import { excerptOf, verseRef } from "../publicProfile";
-import { buildProfile, type ProfileRow } from "../server";
+import { buildMyProfile, buildProfile, type ProfileRow } from "../server";
 
 describe("verseRef", () => {
   const names = (slug: string) => ({ john: "John", psalms: "Psalms" })[slug] ?? null;
@@ -39,7 +39,8 @@ describe("the public profile", () => {
   const UID = "7d8a2a52-1d1e-4c55-9f0f-2f3c4d5e6f70";
   const EMAIL = "someone.private@example.com";
 
-  function fakeAdmin(metaAvatar: string | null = null): SupabaseClient {
+  /** `shared`: when they first shared a line of the Fathers, where they have. */
+  function fakeAdmin(metaAvatar: string | null = null, shared: string | null = null): SupabaseClient {
     const tables: Record<string, unknown> = {
       entitlements: { plus_until: "2999-01-01T00:00:00Z", pro_until: null },
       user_verification: { status: "verified" },
@@ -58,6 +59,7 @@ describe("the public profile", () => {
           reply_count: 1,
           user_id: UID,
         },
+        ...(shared ? [{ id: "post-2", kind: "father", title: null, body: null, quote_text: "A line", quote_source: null, created_at: shared, like_count: 0, reply_count: 0, user_id: UID }] : []),
       ],
     };
     const from = (table: string) => {
@@ -171,6 +173,49 @@ describe("the public profile", () => {
     expect(await verse("john/3/16", { profile_private: true })).toBeNull();
   });
 
+  it("gives Early Reader its date where the date joined is given, and nowhere else", async () => {
+    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(), { ...row, ...more }, { posts: false })).profile;
+    const given = await of({});
+    expect(given.joinedAt).toBe(row.joined_at);
+    expect(given.badges).toContainEqual({ id: "early_reader", since: row.joined_at });
+    const kept = await of({ hide_joined: true });
+    expect(kept.joinedAt).toBeNull();
+    expect(kept.badges).toContainEqual({ id: "early_reader", since: null });
+    expect(kept.badges.map((b) => b.id)).toEqual(given.badges.map((b) => b.id));
+    expect(JSON.stringify(kept)).not.toContain(String(row.joined_at));
+  });
+
+  it("gives First share its day where the posts are given, and nowhere else", async () => {
+    const day = "2026-10-20T07:08:09.123Z";
+    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(null, day), { ...row, ...more }, { posts: true })).profile;
+    const given = await of({});
+    expect(given.badges).toContainEqual({ id: "first_share", since: day });
+    const kept = await of({ hide_posts: true });
+    expect(kept.posts).toEqual([]);
+    expect(kept.badges).toContainEqual({ id: "first_share", since: null });
+    expect(kept.badges.map((b) => b.id)).toEqual(given.badges.map((b) => b.id));
+    expect(JSON.stringify(kept)).not.toContain(day);
+  });
+
+  it("gives the tier where its badge stands", async () => {
+    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(), { ...row, ...more }, { posts: false })).profile;
+    expect((await of({})).tier).toBe("plus");
+    const kept = await of({ hidden_badges: ["plus"] });
+    expect(kept.badges.map((b) => b.id)).not.toContain("plus");
+    expect(kept.tier).toBeNull();
+  });
+
+  it("answers the reader themselves in full, whatever the page keeps back", async () => {
+    const day = "2026-10-20T07:08:09.123Z";
+    const back = { profile_private: true, hide_posts: true, hide_joined: true, hidden_badges: ["plus"] };
+    const own = await buildMyProfile(fakeAdmin(null, day), { ...row, ...back });
+    expect(own.private).toBe(true);
+    expect(own.tier).toBe("plus");
+    expect(own.cosmetics).toMatchObject({ bannerColor: "#1f3a6b", themeAccent: "#0b1424", decoration: "stars", effect: "snowfall" });
+    expect(own.saved).toMatchObject({ bannerColor: "#1f3a6b", effect: "snowfall" });
+    expect(own.allBadges).toEqual(expect.arrayContaining([{ id: "plus", since: null }, { id: "first_share", since: day }, { id: "early_reader", since: row.joined_at }]));
+  });
+
   it("shows only name, picture and standing badges when private", async () => {
     const { profile } = await buildProfile(fakeAdmin(), { ...row, profile_private: true, parish: "St. Nicholas" }, { posts: true });
     expect(profile.private).toBe(true);
@@ -178,6 +223,9 @@ describe("the public profile", () => {
     expect(profile.parish).toBeNull();
     expect(profile.posts).toEqual([]);
     expect(profile.badges.map((b) => b.id)).toEqual(["verified"]);
+    expect(profile.tier).toBeNull();
+    // What the name and the picture wear in Community, and nothing of the card.
+    expect(profile.cosmetics).toEqual({ bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: "stars", effect: null, nameColor: null, bannerMotion: null });
   });
 
   it("shows the reader's own upload, not the photo a Google sign-in wrote over it", async () => {

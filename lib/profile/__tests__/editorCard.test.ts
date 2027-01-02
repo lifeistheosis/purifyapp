@@ -9,13 +9,14 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LookTiles, TOOLS, type LookDraft, type Tool } from "@/components/community/profile/EditorLook";
+import { LookTiles, TOOLS, type Tool } from "@/components/community/profile/EditorLook";
 import { SaveStrip, type StripLine } from "@/components/community/profile/SaveStrip";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import en from "@/lib/i18n/messages/en.json";
 import { BADGE_ORDER, STANDING_BADGES } from "@/lib/profile/badges";
 import { glideFrom, whereItStands } from "@/lib/profile/cardGlide";
 import { BANNER_COLORS, BANNER_MOTIONS, DECORATIONS, EFFECTS, GREYS, NAME_COLORS, SEASONAL_DECORATIONS, SEASONAL_EFFECTS, THEMES, type Cosmetics } from "@/lib/profile/cosmetics";
+import type { LookDraft } from "@/lib/profile/leftUnsaved";
 import { stageFor } from "@/lib/profile/stage";
 
 const DIR = "components/community/profile";

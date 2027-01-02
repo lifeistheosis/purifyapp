@@ -32,6 +32,16 @@ function wasDismissed(e: unknown): boolean {
 
 const download = downloadFile;
 
+/** Whether a picture given to `shareImage` here reaches a share sheet. On most computers it is saved instead, and a link says more. */
+export function sharesPictures(): boolean {
+  if (isNativeClient()) return true;
+  try {
+    return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([], "picture.png", { type: "image/png" })] });
+  } catch {
+    return false;
+  }
+}
+
 export async function shareImage(blob: Blob, fileName: string, text: string): Promise<ShareOutcome> {
   return shareFile(blob, fileName, text, "image/png");
 }

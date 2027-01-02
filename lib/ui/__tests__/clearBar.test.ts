@@ -63,7 +63,6 @@ function clearBars(): Array<{ file: string; tag: string }> {
 const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
-  "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
   "app/(app)/parishes/invite/page.tsx": "the invitation's title opens the head (components/parishes/come/InviteMaker.tsx)",
 };
 
@@ -83,8 +82,8 @@ const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
 
 describe("a bar that starts clear over a picture turns solid at the head's first words", () => {
   it("finds the clear-bar pages", () => {
-    // Today, a saint, a council, a campaign, a plan, the gifts. The prayers' pages (2.1, N25), and a study and a step of
-    // Theology's path since, have none: their icon stands whole on the page, and nothing lies on it.
+    // Today, a saint, a council, a plan, the gifts. The prayers' pages (2.1, N25), and a study and a step of Theology's path
+    // and a prayer request's page (N46) since, have none: their icon stands whole on the page, and nothing lies on it.
     expect(clearBars().length).toBeGreaterThanOrEqual(7);
   });
 

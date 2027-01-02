@@ -35,8 +35,7 @@ export function CampaignsGate({
   bar,
   children,
 }: {
-  /** The bar over a door that is not open, with the way back: the page's own stands behind the door. None where the app's own
-   *  back bar is over the page already (lib/nav/backBar.ts: Starting one). */
+  /** The bar over a door that is not open, with the way back: the page's own stands behind the door. */
   bar: ReactNode;
   children: ReactNode;
 }) {
@@ -65,12 +64,14 @@ export function CampaignsGate({
 
 /**
  * The wait past the hold's bound, or in the page's HTML: a line that says so,
- * where an empty box 60% of the screen high stood until 1.9 (Updates 90).
+ * where an empty box 60% of the screen high stood until 1.9 (Updates 90). On
+ * a computer it holds the window's height, so the website's foot stays under
+ * it and does not jump as the page arrives.
  */
 function DoorAsking() {
   const { t } = useTranslate();
   return (
-    <p role="status" data-campaigns-asking="" className="px-5 py-16 text-center font-sans text-detail text-quiet">
+    <p role="status" data-campaigns-asking="" className="px-5 py-16 text-center font-sans text-detail text-quiet md:min-h-dvh">
       {t("common.loading")}
     </p>
   );

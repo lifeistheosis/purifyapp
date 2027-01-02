@@ -1,7 +1,9 @@
 // Made-up members for the checks, each wearing something else, and the sheet they open in. Given to the design's checks
 // by name (system/checks/screens.mjs): "own", "member", "member-2", "dressed", "dressed-2", and the editor, "edit" and its parts.
+import fs from "node:fs";
+
 import { community, DAY, NOW } from "../../feed/checks/sample.mjs";
-import { PROFILE, sleep, still } from "../../../system/checks/lib.mjs";
+import { PROFILE, sleep, still, TREE } from "../../../system/checks/lib.mjs";
 
 const PLAIN = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const at = (id) => ({ id, since: "2026-12-01T00:00:00Z" });
@@ -50,6 +52,17 @@ const edited = (...taps) => async (page) => {
   await sleep(500); await still(page);
 };
 const EDIT = "/account/profile/edit/";
+/** A picture handed in as a phone hands one in, and being placed: the nth of the editor's two (the face, the banner), from the front page's own. */
+const placing = (nth, name) => async (page) => {
+  await page.locator("main input[type=file]").nth(nth).setInputFiles({ name: "mine.webp", mimeType: "image/webp", buffer: fs.readFileSync(`${TREE}/public/front/${name}`) });
+  await page.waitForSelector("[data-crop-frame] img"); await sleep(1400); await still(page);
+};
+/** The editor's words, and one of its three lists open over them. */
+const listed = (what) => async (page) => {
+  await edited("#words")(page);
+  await page.locator(what).first().evaluate((e) => { e.scrollIntoView({ block: "center", behavior: "instant" }); e.click(); });
+  await sleep(1400); await still(page);
+};
 export const PROFILES = [
   { id: "own", name: "Your own profile", to: "/account/profile/" },
   { id: "own-2", name: "Your own profile, further", to: "/account/profile/", act: async (page) => { await page.evaluate(() => scrollTo({ top: 760, behavior: "instant" })); await sleep(500); } },
@@ -66,4 +79,9 @@ export const PROFILES = [
   { id: "edit-words", name: "The editor: the words", to: EDIT, act: edited("#words") },
   { id: "edit-words-2", name: "The editor: what you keep close, and links", to: EDIT, act: edited("#words", "@640") },
   { id: "edit-share", name: "The editor: privacy", to: EDIT, act: edited("#share") },
+  { id: "edit-photo", name: "A photo being placed", to: EDIT, act: placing(0, "church.v1.webp"), sel: "[role=dialog]" },
+  { id: "edit-banner", name: "A banner being placed", to: EDIT, act: placing(1, "church-wide.v1.webp"), sel: "[role=dialog]" },
+  { id: "edit-books", name: "The favorite verse's book", to: EDIT, act: listed("[data-book-choose]"), sel: "[role=dialog]" },
+  { id: "edit-network", name: "A link's network", to: EDIT, o: { answers: { "/api/profile/me": { state: "ok", ok: true, profile: { ...PROFILE, socialLinks: [{ k: "youtube", v: "maria" }] } } } }, act: listed("[data-platform-choose]"), sel: "[role=dialog]" },
+  { id: "edit-patron", name: "The patron saint", to: EDIT, act: listed("[data-patron-choose]"), sel: "[role=dialog]" },
 ];

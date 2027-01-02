@@ -22,6 +22,7 @@ import { useEffect } from "react";
 import { cleanPlaces } from "@/lib/prayers/commemoration";
 import { todayKey } from "@/lib/rhythm/dayKey";
 
+import { readMine } from "./answers";
 import { idsToSettle, mergeCarried, settleCarried, type CarryPick } from "./carried";
 import { fetchMine, fetchStates } from "./client";
 import { campaignsInBuild } from "./flags";
@@ -59,7 +60,8 @@ export async function campaignUpkeep(force = false): Promise<void> {
   const states = await fetchStates(idsToSettle(readCarried()));
   if (states) updateCarried((list) => settleCarried(list, states));
 
-  const mine = await fetchMine();
+  // The board has asked for the same a moment ago, as a rule. Right after a change it is asked for anew.
+  const mine = await (force ? fetchMine() : readMine());
   if (mine.state !== "ok" || !mine.signedIn || mine.carried.length === 0) return;
   const today = todayKey();
   const account = mine.carried.flatMap(({ campaign, places, until_on }) => {
@@ -73,6 +75,8 @@ export async function campaignUpkeep(force = false): Promise<void> {
       forWhom: campaign.for_whom,
       prayer: psalm ? { rule: psalm.rule, id: psalm.id } : null,
       lastDay: campaign.ends_on,
+      banner: campaign.banner ?? null,
+      kind: campaign.intention,
     };
     return [{ pick, places: chosen, until: until_on }];
   });

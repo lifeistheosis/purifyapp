@@ -11,8 +11,8 @@ import { PLACE_LABEL, PRAY_PLACES, togglePlace, type PrayPlace } from "@/lib/pra
  * opens), and one name from the prayer wall when it is added (the wall's own
  * sheet). Several may be ticked, or none.
  *
- * 1.8 (the owner's pick A of r3-27): lines in a lit panel, each with its tick
- * (globals.css, "Your rule: the icon above, the steps below"). They were six
+ * 1.8 (the owner's pick A of r3-27): lines in a group, each with the design's
+ * own round tick (`ui-check`; app/pieces.css, 2.1). They were six
  * pills scattered in a row, the cloud the owner calls vibe coded
  * (2026-10-29: never pills for a choice). The name stays, for the two
  * sheets that hold it.
@@ -38,12 +38,12 @@ export function PlaceChips({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(togglePlace(value, place))}
-            className="set-link flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-start"
+            className="ui-row"
           >
-            <span aria-hidden className="rule-tick" data-on={on ? "" : undefined}>
-              {on ? <Check size={12} /> : null}
+            <span aria-hidden className="ui-check" data-on={on ? "" : undefined}>
+              <Check size={13} />
             </span>
-            <span className="set-label">{t(PLACE_LABEL[place])}</span>
+            <span className="ui-words">{t(PLACE_LABEL[place])}</span>
           </button>
         );
       })}

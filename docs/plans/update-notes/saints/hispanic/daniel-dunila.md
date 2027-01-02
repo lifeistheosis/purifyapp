@@ -1,4 +1,4 @@
-# St. Daniel (Dunila), in the schema Stephen, monk and confessor, died about 955
+# St. Daniel (Dunila), in the schema Stephen, monk and confessor, died around the middle of the 10th century
 
 Day: December 17 (the Synaxarion of Constantinople, the OCA, and the bishops of Spain and Portugal).
 
@@ -11,7 +11,7 @@ Day: December 17 (the Synaxarion of Constantinople, the OCA, and the bishops of 
 
 **The Synaxarion of the Church of Constantinople,** Greek. A Paris copy of the 12th century holds the full story.
 
-- H. Delehaye’s edition, Brussels, 1902, columns 317 to 320, in the small print: https://archive.org/details/DelehayeSynaxariumConstantinopolitanum/page/n104 and https://archive.org/details/DelehayeSynaxariumConstantinopolitanum/page/n105 .
+- H. Delehaye’s edition, Brussels, 1902, columns 318 and 320, in the small print: https://archive.org/details/DelehayeSynaxariumConstantinopolitanum/page/n104 and https://archive.org/details/DelehayeSynaxariumConstantinopolitanum/page/n105 . A shorter form of the story stands in the main text, columns 320 to 322.
 - **The same Greek in large, clear type, with a Spanish translation** by Fidel Fita, Boletín de la Real Academia de la Historia, volume 55, Madrid, 1909, pages 433 to 442. The Greek begins on page 434: https://archive.org/details/boletnrealacad5556realuoft/page/n441 . The Spanish begins on page 436: https://archive.org/details/boletnrealacad5556realuoft/page/n443 .
 
 ## An old English text, free of rights
@@ -23,7 +23,7 @@ Day: December 17 (the Synaxarion of Constantinople, the OCA, and the bishops of 
 1. He ruled an island near Cádiz, in the ocean. The Greek calls it Nibertis, and says that others call it Beroe.
 2. He was of a noble Christian family. He had a wife of the same mind, children, and great riches, “like the great Job.”
 3. He longed to leave the world and see Jerusalem. He did not tell his wife and children so. He said only that he wished to pray at the tombs of Sts. Peter and Paul in Rome.
-4. He put his son in his place and went to Rome with fifty servants. Pope Agapetus did not agree at first, and then made him a monk. Daniel sent the servants home, all but five.
+4. He put his son in his place and went to Rome with fifty servants. Pope Agapetus did not agree at first. Daniel gave him rich gifts to win him over, and he made him a monk. The page leaves the gifts out, and gives no other reason. Daniel sent the servants home, all but five.
 5. He suffered under Alberic, who ruled Rome then.
 6. In Constantinople the emperors Constantine and Romanus often had him at their table. They offered him gold and silver, and he would not take it.
 7. In Jerusalem Patriarch Christodulus gave him the Great Schema, the highest rank of monks, and the name Stephen.
@@ -34,8 +34,8 @@ All nine are in the Greek as Fita prints it.
 
 **What the sources differ in:**
 
-- **The name.** The fullest copy has Dounalaï, others have Dounale, and one short copy reads Daniel. Fita takes it for the Gothic name Danila or Dunila.
-- **The year.** The Russian note of the bishops’ list has about 945. Fita has 955 or 956. Agapetus II was pope from 946, and the Greek puts Daniel before him, so 945 seems too early. This sheet follows Fita.
+- **The name.** The copies have Dounale, Dounalaï, Donale and other forms, and none of them Daniel: the “Daniel” in their lists of that day is the Prophet. Daniel is the OCA’s name for him, and the bishops have Dunila. Fita takes it for the Gothic name Dunila.
+- **The year.** The Russian note of the bishops’ list has about 945. Fita has 955 or 956. Agapetus II was pope from 946, and the Greek puts Daniel before him, so 945 seems too early. Fita’s year is a guess. The page says “around the middle of the tenth century”, which is true by all of them.
 - **How he died.** The OCA’s page calls him a martyr. The Greek title calls him “confessor”: he died of an illness after the torments, and was not killed outright.
 - **The island.** Fita thinks of Saltés, near Huelva. It is a good guess, and not sure.
 

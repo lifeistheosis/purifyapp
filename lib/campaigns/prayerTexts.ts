@@ -16,10 +16,11 @@
 //                            psalm.
 //
 // The files are brought into the app's code here and nowhere a page loads by
-// itself. A screen that needs a prayer's words asks for this file when it
-// needs them (./useCampaignPrayer.ts), so the prayer reader, a campaign's
-// page and the board carry none of it until a campaign with a prayer is on
-// the screen. It travels inside the apps, so it is prayed offline.
+// itself. The prayer reader asks for this file when it needs the words
+// (components/campaigns/CampaignPrayerSteps.tsx), and carries none of it until
+// a name with such a prayer is among a reader's own. It travels inside the
+// apps, so it is prayed offline. Since 2.1 (note 46) it is prayed there alone:
+// a person's own page has the one short prayer with the name.
 //
 // English, as the apps carry every prayer.
 
