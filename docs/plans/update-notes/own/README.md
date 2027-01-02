@@ -86,7 +86,7 @@ The order he locked on October 27 (the library first) changed because of this no
 
 **Also.** Pro is a calm group of rows, with no invented picture of the Box. With large letters, and with the phone on its side, the plans stand at the page's end and not over it. The website's page is the same one, its plans in a card at the side on a computer. Three names said two ways are one now: gatherings, "Learn by heart", and how a line is gathered.
 
-**Measured.** MEASURED
+**Measured.** The page, an opened part, Pro and Your plan in all looks by pixels at 390, 800 and 1032 wide, and the sheet in all looks at 390: no fault. On an older phone the sheet is there after 437 ms beside 417 in Android 123, with less work on the way; a tile opens after 443 beside 433. Dark, Light, Black, Rose and Jordan, Arabic, German at 360 wide, large letters, a phone on its side, a tablet, a computer, iOS 15, no signal, a store that does not answer, a member of Plus and of Pro, motion off: drawn and looked at. A tile growing and folding back was looked at moment by moment, ten times slower. Nothing was bought: the store was stood in for (`checks/phone-store.mjs`).
 
 **Open.**
 - The privacy policy still says "Remember the verse's schedule". It is legal text, so it waits for his yes.
