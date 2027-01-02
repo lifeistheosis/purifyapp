@@ -66,6 +66,7 @@ import { Vibrate } from "@/components/ui/icons/Vibrate";
 import { Wheat } from "@/components/ui/icons/Wheat";
 import { Wind } from "@/components/ui/icons/Wind";
 import { WidgetTipSheet, useWidgetPlatform } from "@/components/widget/WidgetTip";
+import { WrappedName } from "@/components/wrapped/WrappedName";
 import { accountLabel, useSavedAccounts, type SavedAccount } from "@/lib/accounts/saved";
 import { addAccountHref, signInHref, switchTo, switchWay } from "@/lib/accounts/switch";
 import { useInterlinear } from "@/lib/bible/interlinear";
@@ -379,7 +380,7 @@ function AboutSection({ developer }: { developer: boolean }) {
       <LinkRow href="/privacy" icon={<Shield size={20} />} label={t("footer.privacy")} />
       <LinkRow href="/support" icon={<Lampada size={20} />} label={t("nav.supportPurify")} />
       <LinkRow href="/whats-new" icon={<TimelineList size={20} />} label={t("nav.whatsNew")} />
-      {wrapped ? <LinkRow href="/wrapped" icon={<Play size={20} />} label={t("wrappedNew.name")} /> : null}
+      {wrapped ? <LinkRow href="/wrapped" icon={<Play size={20} />} label={<WrappedName />} /> : null}
       <LinkRow href="/about" icon={<Info size={20} />} label={t("nav.about")} />
       <LinkRow href={DISCORD_INVITE} external icon={<Discord size={20} />} label={t("settings.joinDiscord")} />
       {developer ? <LinkRow href="/account/developer" icon={<Bolt size={20} strokeWidth={1.7} />} label={t("ui.developer")} /> : null}
