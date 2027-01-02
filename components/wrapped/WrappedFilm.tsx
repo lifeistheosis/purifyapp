@@ -49,8 +49,9 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
   const { t } = useTranslate();
   const still = useStandsStill();
   const [from, setFrom] = useState<From | null>(null);
-  const [prayers, setPrayers] = useState(false);
-  const ask = useMemo(() => from && story && { ...from, story, prayers }, [from, story, prayers]);
+  // What is theirs alone until they say otherwise: how often they prayed, and what they gave others.
+  const [told, setTold] = useState(false);
+  const ask = useMemo(() => from && story && { ...from, story, open: told }, [from, story, told]);
   const [got, setGot] = useState<{ ask: object; made: Made | null; url: string } | null>(null);
   const there = ask && got?.ask === ask ? got : null;
   // The small pictures of it, as they come. They are drawn past React, on a canvas that stays when its window goes.
@@ -138,7 +139,7 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
   };
 
   const medals = useMemo(() => [...new Set(story?.flatMap((s) => s.beats.flatMap((b) => (b.over ?? []).flatMap((o) => (o.kind === "medal" ? [o.id] : [])))))], [story]);
-  const prays = !!story?.some((s) => s.beats.some((b) => b.hidden && b.film));
+  const [prayed, gave] = ["prayed", "given"].map((id) => !!story?.some((s) => s.id === id && s.beats.some((b) => b.hidden && b.film)));
   const lines = [t("wrappedNew.film.making"), had ? t("wrappedNew.film.made") : t("wrappedNew.film.line", { look: t("wrappedNew.look.name") })];
   return {
     begin: useCallback((place: From) => setFrom((was) => was ?? place), []),
@@ -177,10 +178,10 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
             </p>
           ))}
         </div>
-        {prays ? (
-          <button type="button" role="switch" aria-checked={prayers} className="wrapped-choice" disabled={!!busy} onClick={() => setPrayers((on) => !on)}>
-            {t("wrappedNew.film.prayers")}
-            <span aria-hidden data-on={prayers || undefined} className="ui-switch" />
+        {prayed || gave ? (
+          <button type="button" role="switch" aria-checked={told} className="wrapped-choice" disabled={!!busy} onClick={() => setTold((on) => !on)}>
+            {t(`wrappedNew.film.${prayed && gave ? "both" : gave ? "gave" : "prayers"}`)}
+            <span aria-hidden data-on={told || undefined} className="ui-switch" />
           </button>
         ) : null}
         <div className="wrapped-out">

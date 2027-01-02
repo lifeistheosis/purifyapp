@@ -77,7 +77,8 @@ export type Beat = {
   framed?: boolean;
   /** It is in the film, and says this there. What has none is not in it. */
   film?: Filmed;
-  /** And not even then, unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
+  /** And not even then, unless the reader asks for it: how they prayed and what they gave is not done to be seen
+   *  (Matthew 6:1-6). */
   hidden?: boolean;
 };
 
@@ -173,7 +174,15 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   };
 
   if (told) {
-    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium", film: { head: t(`${W}film.first`) } }));
+    if (told.first) {
+      const name = t("profile.badge.first_year");
+      scene(
+        "badge",
+        beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(2400), sweep: true, film: { head: t(`${W}film.first`) } }),
+        // And it is theirs: the badge itself, as it stands on their profile.
+        beat(scenery.badgeRing(), name, { way: "ring", line: t(`${W}badge.line`), over: [{ kind: "medal", at: scenery.BADGE_PLACE, id: "first_year", name }], tick: "medium" }),
+      );
+    }
     const { day, feast, saint } = told.came!;
     const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: say.saint(saint.name) }) : null;
     const seen = feast ? null : pictures.came;
@@ -270,7 +279,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
         const all = amens + words + greetings;
         if (!all) return;
         const line = [amens && tn(`${W}given.amens`, amens), words && tn(`${W}given.words`, words), greetings && tn(`${W}given.greetings`, greetings)].filter(Boolean).join(between);
-        scene("given", beat(ripples(all), t(`${W}given.head`), { way: "ring", line, film: { head: t(`${W}film.given`), line } }));
+        scene("given", beat(ripples(all), t(`${W}given.head`), { way: "ring", line, hidden: true, film: { head: t(`${W}film.given`), line } }));
       },
       badges: () => {
         const shown = told.badges.slice(0, 6);

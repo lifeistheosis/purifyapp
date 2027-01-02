@@ -24,7 +24,7 @@ A tap goes on, a tap at the start side goes back, a finger held stops it. What a
 | | Scene | What moves |
 |---|---|---|
 | 1 | **2026** | One stone falls into the dark and sets. Then thousands come out of it, and they lay the year |
-| 2 | **The first year badge**, for every account made in 2026 | The year lifts and closes into a round of marble, and a one stands in it |
+| 2 | **The first year badge**, for every account made in 2026 | The year lifts and closes into a round of marble, and a one stands in it. Then the badge itself lies there, as it stands on their profile |
 | 3 | **The day you came**, with the saint or the feast of that day | The stones lay a leaf of a calendar, and then a wall round the saint's icon |
 | 4 | **Your days** | One stone for each day, laid ring upon ring as in a dome. It is whole, however many there are. Then the same days, month by month |
 | 5 | **How many times you prayed** | The number, then a lit candle: which prayers they were, we never read |
@@ -82,7 +82,8 @@ Their year again, for others to see: 1080 by 1920, thirty pictures a second, und
 | It says "I": "My longest run of days", "I came on June 9." | The reader is the one who shares it |
 | Its first picture is laid when it begins: 2026, in full | That is what a chat shows of a video before anybody plays it |
 | Its last words are purifyapp.net, and its foot says Purify 2026 Wrapped | Who sees it can find the way |
-| How many times they prayed is left out, and one switch puts it in | "Take heed that ye do not your alms before men" (Matthew 6:1, 5-6). It is theirs to decide. Which prayer it was is in no film |
+| How many times they prayed and what they gave others are left out, and one switch puts them in | "Take heed that ye do not your alms before men" (Matthew 6:1-6). It is theirs to decide. Which prayer it was is in no film |
+| No word in it says which Church they are of, or that they are of none | A file that is sent on says it to everybody. What the app says to a Catholic or a Protestant stays in the app; the film says "It opened on May 19." to all. Only the last picture is their own, and nothing explains it |
 | No sound | A chant in it would need its singers' yes for every place it may be sent to |
 
 **What may leave the phone in it.** The saint's icon stands in the film only where its source and its licence are on record as free (`lib/saints/iconRights.ts`: more than 200 of them are) and where it is not on the list of pictures held in Greece or Italy (`lib/marketing/heritagePictures.ts`). Otherwise the film shows the leaf of the saint's day, with the name. The Nativity is the Royal Collection's, free and on record.

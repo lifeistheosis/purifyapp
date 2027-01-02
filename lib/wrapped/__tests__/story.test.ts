@@ -169,18 +169,20 @@ describe("the story of Purify Wrapped", () => {
 
   it("gives the badge of the first year to an account of that year alone", () => {
     const days = ["2026-11-01", "2026-11-02", "2026-11-03"];
-    expect(ids(tell(anybody, yearOf({ ...nothing, joined: "2026-11-01", days }, NEW)))).toContain("badge");
+    const [round, badge] = tell(anybody, yearOf({ ...nothing, joined: "2026-11-01", days }, NEW)).find((s) => s.id === "badge")!.beats;
+    expect(round.words!.head).toBe(WORDS["wrappedNew.badge.head"]);
+    // The badge itself, by the name it has on their profile.
+    expect(badge.over).toMatchObject([{ kind: "medal", id: "first_year", name: "First Year" }]);
+    expect(badge.words).toMatchObject({ head: "First Year", line: WORDS["wrappedNew.badge.line"] });
     const later = tell(anybody, yearOf({ ...nothing, joined: "2027-01-04", days }, NEW));
     expect(ids(later)).not.toContain("badge");
     expect(ids(later)).toContain("days");
     expect(wordsOf(later)).not.toContain(WORDS["wrappedNew.open.first"]);
   });
 
-  it("keeps how often they prayed out of what leaves the phone, until they ask for it", () => {
-    for (const who of ["full", "week", "other"] as const) {
-      const scene = storyOf({ ...madeUp[who], purify, pictures: {} }, say).find((s) => s.id === "prayed");
-      expect(scene?.beats.every((b) => b.hidden)).toBe(true);
-    }
+  it("keeps how often they prayed and what they gave out of what leaves the phone, until they ask for it", () => {
+    for (const who of ["full", "week", "other"] as const)
+      for (const { id, beats } of storyOf({ ...madeUp[who], purify, pictures: {} }, say)) expect(beats.every((b) => b.hidden), id).toBe(id === "prayed" || id === "given");
   });
 
   it("speaks to each reader as who they are", () => {
@@ -237,7 +239,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|gave|both|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });

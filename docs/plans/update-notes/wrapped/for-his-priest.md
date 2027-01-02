@@ -11,7 +11,7 @@ It speaks to each reader as who they said they are: an Orthodox Christian, a Cat
 | | What stands there now | The question | If you say no |
 |---|---|---|---|
 | 1 | An Orthodox reader's longest run of days is a **prayer rope, a knot for each day**, with its cross | May a knot stand for a day, or does it make light of the rope? | A paved way up to an open door, as everybody else has |
-| 2 | "Times you prayed here", with the number, and under it: "Which prayers they were, we never read. They are between you and God." | May the number be told at all? They alone see it. In the video it is left out, until they turn it on themselves (Matthew 6:5-6) | It is left out |
+| 2 | "Times you prayed here", with the number, and under it: "Which prayers they were, we never read. They are between you and God." | May the number be told at all? They alone see it. In the video it is left out, and so is what they gave others, until they turn them on themselves (Matthew 6:1-6) | It is left out |
 | 3 | "You were here at the Nativity." | "Here" is the app. Could it be read as though they had been at the Liturgy? | "You opened Purify at the Nativity." |
 | 4 | To a Catholic: "It opened on May 19, with saints and Fathers of the first thousand years. They are yours too." | Is it true as it stands, and is it kind? | Your words |
 | 5 | To a Protestant: "It opened on May 19, out of the Church that kept the Scriptures and handed them down." | The same | Your words |
@@ -35,7 +35,7 @@ A word in brackets changes with the reader.
 | "Your first in Purify, and Purify's first." | Who came in 2026 |
 | "And Purify's first." | Who was here before the first day |
 | "Purify's first year" · "From May to December, laid stone by stone." | Who has no account, or nothing of 2026 |
-| "You were here in the first year." | Who came in 2026: a badge |
+| "You were here in the first year." · "This badge is yours for good. No other year gives it." | Who came in 2026: a badge with a one in it, called First Year |
 
 ### The day they came
 
@@ -115,5 +115,5 @@ A word in brackets changes with the reader.
 |---|---|
 | "My year in Purify" · "I was here in the first year." · "I came on [June 9]." | Whoever they send it to |
 | "Days I was here" · "[October] was my fullest month." · "My longest run of days" | The same |
-| "Times I prayed here" | Nobody, until they turn it on: "Show how many times I prayed" |
-| "What I kept" · "Great feasts I was here for" · "I was here at the Nativity." · "My patron, [St. Catherine of Alexandria]" · "What I gave others" · "Badges I earned" | The same |
+| "Times I prayed here" · "What I gave others" | Nobody, until they turn them on with one switch: "Show how many times I prayed" · "Show what I gave others" · "Show how many times I prayed, and what I gave others" |
+| "What I kept" · "Great feasts I was here for" · "I was here at the Nativity." · "My patron, [St. Catherine of Alexandria]" · "Badges I earned" | The same |

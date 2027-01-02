@@ -37,8 +37,9 @@ function stands({ film, over = [] }: Beat): number {
   return within(620 + (head.length + line.length) * 34 + verse * 30, 1350, verse ? 4200 : 2600);
 }
 
-export function filmOf(story: readonly Scene[], { prayers }: { prayers: boolean }): Film {
-  const all = story.flatMap((s) => s.beats).filter((b) => b.film && (prayers || !b.hidden));
+/** `open`: with what is otherwise theirs alone, how often they prayed and what they gave others. */
+export function filmOf(story: readonly Scene[], { open }: { open: boolean }): Film {
+  const all = story.flatMap((s) => s.beats).filter((b) => b.film && (open || !b.hidden));
   const lay = (beats: readonly Beat[]): Film => {
     let at = 0;
     const shots = beats.map((b, i): Shot => {
