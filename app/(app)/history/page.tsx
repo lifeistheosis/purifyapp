@@ -37,7 +37,7 @@ export default function HistoryPage() {
         <ArtHead place="history" />
         <header className="history-head">
           <div>
-            <h1 id="history-title" className="text-title text-ink">
+            <h1 id="history-title" className="text-title leading-[1.2] text-ink">
               <T k="nav.discoverMenu.history" />
             </h1>
             <p className="history-lead">

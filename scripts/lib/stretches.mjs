@@ -66,6 +66,8 @@ export function keepVerdicts(tell = null) {
   const skip = (name, why) => add({ name, faults: [], said: "", skipped: why });
   /** @param {string[]} owed @param {(names: string[]) => unknown} run */
   const stretch = async (owed, run) => {
+    // ONLY="<words of a walk's name>" takes that walk alone, while it is being mended. The check is the whole of them.
+    if (process.env.ONLY && !owed.some((name) => name.includes(String(process.env.ONLY)))) return true;
     const from = report.length;
     /** @type {string | null} */
     let stopped = null;

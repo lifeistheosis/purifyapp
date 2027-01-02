@@ -58,6 +58,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // Start here and Your first Liturgy (1.7): phone pages with their own bar,
   // whose way back has a floor (Discover, and Start here).
   /^\/start$/,
+  // The dictionary (2.1): its name and its search come into the bar once its own have gone up.
+  /^\/dictionary$/,
   // The seven questions of Start here, and the guide's parts (2.1, N31 and N27): each the page before it, one step on.
   /^\/start\/[^/]+$/,
   /^\/start\/first-liturgy\/[^/]+$/,
@@ -65,6 +67,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
   /^\/come$/,
   /^\/parishes\/invite$/,
+  // Find a parish (N29): its own bar, which takes the page's name as the list goes up under it. Back leads to Discover.
+  /^\/parishes$/,
   // The walkthroughs (1.7): phone pages with their own bar, whose way back
   // leads up, to Discover, to the walkthroughs, and from a chapter to its walk.
   /^\/walkthroughs$/,
@@ -293,13 +297,12 @@ export function shouldShowBack(pathname: string): boolean {
 
 /**
  * The pages under the back bar that search their own list, in a field of their own, so the bar draws no magnifier over
- * them: one search on a screen, as `ownSearch` says on a page's own bar (2.1, the fifty, 10). The saints, the
- * dictionary, a kind of thing in the shop, and one store (every other name after /shop/ is a page of the shop's own).
+ * them: one search on a screen, as `ownSearch` says on a page's own bar (2.1, the fifty, 10). The saints,
+ * a kind of thing in the shop, and one store (every other name after /shop/ is a page of the shop's own).
  * Held to the pages by lib/nav/__tests__/backBar.test.ts.
  */
 export const OWN_SEARCH_PATTERNS: RegExp[] = [
   /^\/saints$/,
-  /^\/dictionary$/,
   /^\/shop\/category\/[^/]+$/,
   /^\/shop\/(?!(?:ambassador|cart|messages|orders|policies|request|requests|sell|seller|stores|support)$)[^/]+$/,
 ];
