@@ -1,0 +1,8 @@
+// front.mjs : the Bible's front page in every light look and at every width, top of the page; on this commit, or on another by APP_TREE/APP_OUT
+import * as L from "../lib.mjs"; import { measure } from "../r3/measure.mjs"; const b = await L.launch(); const T = process.env.T ?? "c2"; const jobs = []; const out = [];
+const LIGHT = ["parchment", "christmas2026", "jordan", "blush", "rose", "lavender", "olive", "stone", "linen"];
+for (const lk of LIGHT) jobs.push([`434-${lk}`, { look: lk }]); for (const lk of [null, "black", "candlelight"]) jobs.push([`434-${lk ?? "dark"}`, { look: lk }]);
+for (const [w, h] of [[360, 780], [390, 844], [599, 960], [600, 960], [834, 1112], [964, 434]]) for (const lk of ["parchment", "rose"]) jobs.push([`${w}-${lk}`, { look: lk, w, h, ...(w === 964 ? { top: 0 } : {}) }]);
+jobs.push(["434-parchment-ar", { look: "parchment", lang: "ar" }], ["434-parchment-big", { look: "parchment", letters: 1.5 }], ["434-rose-de", { look: "rose", lang: "de" }]);
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const [n, o] = jobs.shift(); const a = await L.open(b, "/bible/", { reader: o.look && !["parchment", "christmas2026", "black"].includes(o.look) ? "plus" : null, store: o.look === "christmas2026" ? { "purify.keepsake.christmas2026": "2026-12-20" } : {}, wait: 3000, ...o }); const m = await measure(a, `${L.PICS}/front/${T}/${n}.png`); out.push([n, m.worn, Object.entries(m.weak).map(([k, v]) => `${v.least} ${k.slice(0, 30)}`).join("; "), m.odd.length, m.over]); await a.ctx.close(); } }));
+await b.close(); for (const o of out.sort()) console.log(o.join(" | "));

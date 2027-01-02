@@ -182,8 +182,10 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
   // Each is the quiet now, one voice that holds on all of those grounds in every look (lib/ui/__tests__/faintText.test.ts).
   it("writes the verse to learn's head, a step's count and a search door's name at a share that is the quiet, with no rule for one look", () => {
     const card = read("components/today/RememberCard.tsx");
-    expect(card).toContain('className="remember-head font-sans text-detail font-semibold text-paper/60"');
-    expect(card).toContain('<span className="text-paper/45"> · {t("plus.badge")}</span>');
+    expect(card).toMatch(/<div className="learn-head">\s*<p id=\{titleId\} className="ui-line">/);
+    expect(read("app/pieces.css")).toMatch(/\n \.ui-line \{\s*color: var\(--quiet\);/);
+    // That it is Plus is said where it matters, by the lock on the button, for a reader who has none.
+    expect(card).toMatch(/\{t\("remember\.show"\)\}\s*\{locked \? <PlusLock size=\{14\} \/> : null\}/);
     const hub = read("components/theology/TheologyHub.tsx");
     expect(hub.match(/text-caption font-semibold text-paper\/55">\s*\{t\("readingsFlow\.of"/g) ?? []).toHaveLength(2);
     expect(read("components/search/SearchRows.tsx")).toContain('id === current ? "text-paper" : "text-paper/75"');

@@ -5,7 +5,7 @@
 // One of the lines they have gathered, a different one each day and the same
 // all day: every line in the order it was gathered, taken in turn by the
 // day's number, so each comes round in its time and none twice running.
-// Pure: components/today/FlorilegiumLineCard.tsx draws it.
+// Pure: components/today/WordCard.tsx draws it.
 //
 // What is the reader's own, and what is a starter's (build 93 note 19, the
 // owner, with Today saying "Your Florilegium" over Luke 1:53: "I'm not sure
@@ -19,6 +19,8 @@
 //    those, and only those: "Your Florilegium" heads what is truly theirs.
 //  - With nothing of their own yet, a kept starter's verses still come round,
 //    named as what they are.
+
+import { sentenceSpans } from "@/lib/marks/anchor";
 
 import type { Florilegium, FlorilegiumItem } from "./florilegium";
 import { starterOf } from "./starters";
@@ -51,4 +53,21 @@ export function lineForDay(florilegia: readonly Florilegium[], day: string): Tod
   const n = Math.floor(Date.parse(`${day}T12:00:00Z`) / 86_400_000);
   if (!Number.isFinite(n)) return lines[0];
   return lines[((n % lines.length) + lines.length) % lines.length];
+}
+
+/** Up to this a line stands whole on Today. The longest saying of the Desert Fathers, which takes the same card, has 245. */
+export const WHOLE_LINE = 320;
+
+/**
+ * A gathered line as Today shows it: whole, or, where a whole paragraph was gathered, its first sentences and " …". All of it
+ * is a tap away, where it stands in the book and in the gathering. Whole, one of 2,000 letters made the card three screens
+ * tall, with the face beside it as tall as the words.
+ */
+export function openingOf(text: string, most: number = WHOLE_LINE): string {
+  const whole = text.trim();
+  if (whole.length <= most) return whole;
+  const end = sentenceSpans(whole).reduce((at, s) => (s.e <= most ? s.e : at), 0);
+  // No sentence ends in time, or only a paragraph's number does: it stops at a word.
+  const stop = end > most / 3 ? end : whole.lastIndexOf(" ", most);
+  return `${whole.slice(0, stop).replace(/[\s,;:]+$/, "")} …`;
 }

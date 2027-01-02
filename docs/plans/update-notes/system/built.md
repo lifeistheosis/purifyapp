@@ -249,3 +249,31 @@ One commit, and not one for each piece: they stand in the same files, so a commi
 | By eye at 434 in Light, Dark and Roses, about 60 screens; five of them at 834, 964 by 434, 1280, in Arabic and with letters half as large again | As described above |
 
 **Not looked at:** a phone, 600, 768, 1024 and 1920 with these pieces, the gifts, the EIKON box, the cart with something in it, a moderator's pages, the tour.
+
+### 5e. Settings whole: notes 10, 11 and 40
+
+| His words | What stands now |
+|---|---|
+| **10**, "settings page full redesign" | One page of short groups: you, reading, the text, prayers, the calendar, this device, Purify. No raised grey card, no glow on a switch or a slider |
+| the empty gap under the reading modes | Gone. The looks stand as small pages in a row, each in its own colors with its name on it, and a tick on the one in use; on a wide screen four across |
+| the preview cut off at the bottom | The line of John 1 stands whole at the head of its own group, and the size, the face and the Greek are changed right under it |
+| **11**, "some pages are unessecary for an extra page." | Five of the eight are gone: prayers, the calendar, language, data and Purify are on Settings itself. Your account, Your space and Downloads keep a page, since each fills one |
+| **40**, "full security design revamp" | One list: email, password, Google, Apple; then the devices, then Community's two lists, then the account's dates. No form stands open: each opens in a sheet when it is asked for. How passwords and sign-in work is untouched |
+
+- **The old addresses still lead there.** `/settings/prayers` and the other four open Settings at their section (`lib/settings/parts.ts`, `MOVED_PARTS`), so a link in an older update, in search or in an email is never lost.
+- **Two new pieces:** the slider (`.ui-slider`), and the looks as small pages (`.look-marks`), both in `app/pieces.css`. `app/globals.css` lost the rules of the old ones.
+- **Taken along, since they are a step from it:** the Data page behind Delete account (its hidden list stands open now, and both deletions ask in a window), and the sign-in, sign-up and password forms in the look's own colors.
+- **Found by looking, and mended:** the drawings made of letters grew with a phone's larger letters and ran into the words; Security was wider than Settings on a tablet; two rows stood 3 px out of line.
+
+| Proof | |
+|---|---|
+| The whole unit suite | 20,494 passed and 5 named the old page; those five hold the new one now, and the ten folders they stand in were run again: 3,326 pass |
+| Types, lint | 0 errors |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
+| `scripts/export-walk.mjs`, parts 28, 73 and 84, in a browser with a finger | Every check passes: the seven groups in their order, the five old addresses, signed in and signed out, the password's sheet, the haptic switch off and on |
+| By eye, Settings | All 22 looks at 434; 360, 600, 768, 834, 1024, 1280, 1920, 964 by 434; Arabic; letters half as large again; signed out |
+| By eye, Your account and Security | Dark, Light, Roses, Olive, Jordan; 360, 834, 1280, 964 by 434; Arabic; the large letters; the sheets of email, password, blocked and muted readers, language and patron |
+| Before and after | `step5-settings.webp` |
+
+**Not looked at:** a phone, an iPhone, a slow phone, an account with no password (it has a form of its own, unchanged in what it does), and the website's Data page on a computer.
+**New words, in English for now:** five lines of `securityNew.` (`lib/i18n/waiting/`), which took the place of "Wipes every purify:* entry from localStorage" and its like.

@@ -119,36 +119,35 @@ describe("the one Settings", () => {
     return [...source.slice(at, end).matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   };
 
-  it("keeps its groups in this order, Reading on the page and a row for each of the rest (2.1, round 12, 7)", () => {
-    const body = source.slice(source.indexOf("function Body("), source.indexOf("export function SettingsClient"));
-    const drawn = [...body.matchAll(/<((?:[A-Z][A-Za-z]*)?Section)\b/g)].map((m) => m[1]);
+  it("keeps its groups in this order, every setting of a choice or two on the page itself (2.3, his notes 10 and 11)", () => {
+    const body = source.slice(source.indexOf("function Body("), source.indexOf("function useLive("));
+    const page = body.slice(body.lastIndexOf("return ("));
+    const drawn = [...page.matchAll(/<((?:[A-Z][A-Za-z]*)?Section)\b(?: id="([a-z]+)")?/g)].map((m) => m[2] ?? m[1]);
     expect(drawn).toEqual([
-      "AccountSection",
-      "SignOutSection", // on Your account's page, under it
-      "SpaceSection",
-      "TestersSection", // 1.8, admins alone: lib/onboarding/__tests__/testers.test.ts
-      "Section", // Reading
-      "Section", // Prayers (2.1): the English a reader prays in, traditional or modern
-      "Section", // The calendar
-      "MotionSection",
-      "Section", // Language
-      "DiscordSection",
-      "DataSection",
-      "StorageSection", // 1.9, the apps alone: what is kept on this device (lib/settings/__tests__/storageView.test.ts)
-      "WidgetSection", // with it, on On this device's page
+      "FirstSection", // the account or Sign in, Notifications, Your space, Language
+      "reading",
+      "text", // under Reading: the verse, its size, its face, the Greek
+      "prayers", // the English a reader prays in, traditional or modern
+      "calendar",
+      "DeviceSection",
+      "DiscordSection", // the desktop app alone
       "AboutSection",
+      "TestersSection", // 1.8, admins alone: lib/onboarding/__tests__/testers.test.ts
     ]);
-    // Settings itself: the testers' group, Reading, motion, Discord, then the rows; each part on its own page.
-    expect(body).toMatch(/return \(\s*<>\s*\{testers\}\s*\{reading\}\s*\{motion\}\s*\{discord\}\s*<PartRows \/>\s*<\/>\s*\);/);
-    expect(body).toContain("if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];");
+    // A page of its own is for what fills one.
+    expect(body).toMatch(/if \(part === "account"\)\s*return \(\s*<>\s*<AccountSection reader=\{reader\} \/>\s*\{signedIn \? <SignOutSection \/> : null\}/);
+    expect(body).toContain('if (part === "space") return <SpaceSection />;');
+    expect(body).toContain('if (part === "storage") return <StorageSection />;');
   });
 
   it("opens every account screen from one row, and nothing twice", () => {
+    expect(hrefsOf("FirstSection")).toEqual(["/account/notifications"]);
+    expect(hrefsOf("SignedOutRows")).toEqual(["/signin?next=/settings"]);
     // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
-    expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/plan", "/account/security", "/account/notifications"]);
-    expect(hrefsOf("DataSection")).toEqual(["/account/export", "/account/data#danger"]);
+    expect(hrefsOf("AccountSection")).toEqual(["/account/profile", "/account/security", "/plan"]);
+    expect(hrefsOf("DeviceSection")).toEqual(["/account/export"]);
     expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);
-    expect(hrefsOf("SignOutSection")).toEqual(["/signout"]);
+    expect(hrefsOf("SignOutSection")).toEqual(["/signout", "/account/data#danger"]);
     const all = [...source.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(all).size).toBe(all.length);
   });
@@ -164,7 +163,7 @@ describe("the one Settings", () => {
       "settings.notificationsHint",
       "settings.showSupporterMark",
       "settings.showSupporterMarkHint",
-      "account.tabs.data",
+      "settings.storage",
       "settings.export",
       "settings.exportHint",
       "account.deleteAccount",
@@ -263,11 +262,45 @@ describe("the account's screens on a phone", () => {
     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);
     expect(code("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
     // Where the account is signed in: under Security, on a phone.
-    expect(code("components/account/security/SecurityTabClient.tsx")).toMatch(/<div className="md:hidden native-md-block"[^>]*>\s*<ProfileDevices \/>/);
+    expect(code("components/account/security/SecurityTabClient.tsx")).toMatch(/<div className="mt-9 md:hidden native-md-block"[^>]*>\s*<ProfileDevices \/>/);
   });
 
   it("keep the id the Delete account row opens", () => {
-    expect(code("components/profile/ProfileDanger.tsx")).toMatch(/<section id="danger"/);
+    expect(code("components/profile/ProfileDanger.tsx")).toMatch(/<Section id="danger"/);
+  });
+});
+
+describe("Security (2.3, his note 40: \"full security design revamp\")", () => {
+  const dir = "components/account/security";
+  const page = code(`${dir}/SecurityTabClient.tsx`);
+
+  it("is groups of rows: how this account signs in, where it is signed in, who is kept out, and its facts", () => {
+    const order = ["<EmailRow ", "<PasswordRow ", "<ConnectedRows ", "<ProfileDevices />", "<SignOutEverywhereRow />", "<BlockedRow />", "<MutedRow />", "<AccountFacts />"].map((p) => page.indexOf(p));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("has no form standing open: each thing a reader changes is asked for in a sheet of its own", () => {
+    for (const [file, form] of [["EmailRow", 'id="new-email"'], ["PasswordRow", "<PasswordInput"]] as const) {
+      const src = code(`${dir}/${file}.tsx`);
+      const sheet = src.slice(src.indexOf("<Sheet"), src.indexOf("</Sheet>"));
+      expect(sheet, file).toContain("<form onSubmit={submit}");
+      expect(src.indexOf(form), file).toBeGreaterThan(src.indexOf("<Sheet"));
+    }
+    // A linked account with no password has one way in; its row leads to the same sheet.
+    expect(page).toContain("onSetPassword={() => setPassword(true)}");
+  });
+
+  it("changes nothing of what each does: the old password is asked first, and a change of address needs both links", () => {
+    const password = code(`${dir}/PasswordRow.tsx`);
+    expect(password.indexOf("signInWithPassword({")).toBeGreaterThan(0);
+    expect(password.indexOf("signInWithPassword({")).toBeLessThan(password.indexOf("updateUser({"));
+    expect(password).toContain('supabase.rpc("mark_password_set")');
+    expect(code(`${dir}/SignOutEverywhereRow.tsx`)).toContain('signOut({ scope: "global" })');
+    expect(code("components/profile/ProfileDevices.tsx")).toContain("await expectOk(res);");
+    // Lifting a block asks first; a mute does not.
+    expect(code(`${dir}/BlockedRow.tsx`)).toContain("onClick={() => setConfirming(b)}");
+    expect(code(`${dir}/MutedRow.tsx`)).not.toContain("ConfirmDialog");
   });
 });
 

@@ -199,10 +199,10 @@ describe("the one search's list", () => {
   });
 
   it("opens Settings at a section that is there", async () => {
-    // A row for a setting points at /settings#<section> on Settings itself (Reading), or at the page of one of
-    // Settings' parts (2.1, round 12, 7). An id that has gone would still open Settings, at its top, and nothing
+    // A row for a setting points at /settings#<section> on Settings itself, or at the page of one of Settings'
+    // parts (2.1, round 12, 7; three from 2.3, his note 11). An id that has gone would still open Settings, at its top, and nothing
     // would say so; a part that has gone would open nothing.
-    const screen = fs.readFileSync("components/settings/SettingsClient.tsx", "utf8");
+    const screen = ["SettingsClient", "LanguageRow"].map((f) => fs.readFileSync(`components/settings/${f}.tsx`, "utf8")).join("\n");
     const corpus = await fullCorpus();
     const anchored = corpus.filter((i) => i.href.startsWith("/settings#"));
     expect(anchored.length).toBeGreaterThanOrEqual(4);
@@ -212,7 +212,7 @@ describe("the one search's list", () => {
     }
     const { SETTINGS_PARTS } = await import("@/lib/settings/parts");
     const parted = corpus.filter((i) => i.href.startsWith("/settings/") && !i.href.startsWith("/settings/reading-mode"));
-    expect(parted.length).toBeGreaterThanOrEqual(4);
+    expect(parted.length).toBeGreaterThanOrEqual(3);
     for (const item of parted) expect(SETTINGS_PARTS as readonly string[], item.id).toContain(item.href.slice("/settings/".length));
   });
 

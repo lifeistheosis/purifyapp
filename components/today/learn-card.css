@@ -1,0 +1,75 @@
+/* A verse to learn by heart: components/today/RememberCard.tsx. */
+.learn-head {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ margin-bottom: 4px;
+}
+.learn-step {
+ flex: none;
+ width: 52px;
+}
+.learn-change {
+ margin-inline-start: auto;
+ font-weight: 600;
+ color: var(--ink);
+}
+.learn-verse {
+ margin-top: 10px;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 20px;
+ line-height: 1.75;
+ text-wrap: balance;
+}
+/* A line with blanks is a finger high, so a tap never takes the word over it or under it. */
+.learn-verse:has(.learn-word) {
+ line-height: 2.2;
+}
+/* A blank is a plate as wide as its word. Shown, the word stands on its plate, so nothing moves. */
+.learn-word {
+ display: inline-block;
+ border-radius: 8px;
+ padding: 1px 6px;
+ margin-inline: -1px;
+ background: var(--fill);
+ color: transparent;
+ font: inherit;
+ line-height: 1.35;
+}
+.learn-word[data-on],
+.learn-first {
+ color: var(--ink);
+}
+.learn-hint {
+ margin-top: 10px;
+}
+.learn-acts {
+ display: flex;
+ flex-wrap: wrap;
+ gap: calc(var(--spacing) * 2);
+ margin-top: calc(var(--spacing) * 4);
+}
+/* On a page wider than a phone's a button is as wide as on a phone. */
+@media (min-width: 640px) {
+ .learn-acts {
+  max-width: 24rem;
+ }
+}
+/* The two answers are of one width, each on one line of its own words in every language: where one is longer than the half
+   (German, on a narrow phone) it takes its room from the other, and with very large letters they stand one under the other. */
+.learn-acts > * {
+ flex: 1 1 0;
+ min-width: max-content;
+ padding-inline: 12px;
+}
+.learn-back {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ color: var(--ink);
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.35;
+ outline: none;
+}

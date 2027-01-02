@@ -1,12 +1,12 @@
 # Today, whole
 
-One drawing of Today from its picture to its end, and what opens from it, in the design system he said Yes to on January 1, 2027. His notes N33, N34, N5, N21 and N32.
+Today from its picture to its end, and what opens from it, in the design system he said Yes to on January 1, 2027. His notes N33, N34, N5, N21 and N32: **how each stands, line by line, is at the end.**
 
-**Ven's Yes, January 1, 2027:** Today from top to bottom (20:18 UTC, "Today, shorter: each thing once") and a verse to learn (22:02 UTC). The builder has both.
+**Built, and on the branch since January 2, 2027**, with the flame's three movements (`../flame/`) in it. The first build that has it is Android 124.
 
-**The streak: he likes the design, with two things of his** (22:02 UTC): "I like the design but I kinda liked the darker contrast. just make the darker contrast the default for the default themes. other themes can changer the color based on its variant but other than that I like the design. and make a high retention animation on the flame for when it's completed, going to die out, and static". So its sheet stands on the page's own dark in Dark, True black and Candlelight (`../system.md`, "Sheet"), and the flame's three movements are drawn next. The pictures here still show the lighter sheet.
+**Ven's Yes, January 1, 2027:** Today from top to bottom (20:18 UTC, "Today, shorter: each thing once"), a verse to learn (22:02 UTC), and the saint's story (23:54 UTC).
 
-**The saint's story waits for his card.** It has pictures of its own now (`scenes/`). The pictures for his page are in `slider/`.
+**The streak: he likes the design, with two things of his** (22:02 UTC): "I like the design but I kinda liked the darker contrast. just make the darker contrast the default for the default themes. other themes can changer the color based on its variant but other than that I like the design. and make a high retention animation on the flame for when it's completed, going to die out, and static". Both are in: its sheet stands on the page's own dark in Dark, True black and Candlelight, and its flame moves. `parts.webp` below is from before: it shows the lighter sheet.
 
 ![Before, after, and after in Light](today.webp)
 
@@ -19,7 +19,7 @@ One drawing of Today from its picture to its end, and what opens from it, in the
 
 | What | Why | What it does for the reader |
 |---|---|---|
-| **The saint tells his story** (N33). A tap on his icon opens nine cards over the screen, about a minute. His icon is the first and the last, whole. Between them each card shows the kind of place it tells of: an old photograph, dark and warm, as in the stills of edit 10. The answer he was given stands alone. A tap goes on, a tap on the left goes back. No clock | "1-10 cards", "similarly to a Instagram story card". Of those stills: "surprisingly beautiful" | They meet a saint in a minute, and see where such a life was lived. What he said stays on Today for the rest of the day |
+| **The saint tells his story** (N33). A tap on his icon opens nine cards over the screen, about two minutes. His own page has the story too, one row under his name, so it is found on any day. His icon is the first and the last, whole. Between them each card shows the kind of place it tells of: an old photograph, dark and warm, as in the stills of edit 10. The answer he was given stands alone. Under each quotation stands the book it is from, and a tap opens it there; who comes back finds the card they left. A tap goes on, a tap on the left goes back. No clock | "1-10 cards", "similarly to a Instagram story card". Of those stills: "surprisingly beautiful" | They meet a saint in two minutes, and see where such a life was lived. What he said stays on Today for the rest of the day |
 | **The last button is the reader's own**: his Life by St. Athanasius for the Orthodox, his short life for one who is learning, "What is a monk?" for one who is new | "contextualized to the users personalized options they picked at onboarding" | The next step fits them. The nine cards are the same for all |
 | **Nothing stands twice** (N34). "Pray" and "The Church today" are gone: the saint, the fast and the readings were all on the page already | "if it needs to be removed and some parts changed then so be it" | The page is more than a quarter shorter. One look says what today is |
 | **One card asks, never two** | Two could ask for something, one under the other | One next step |
@@ -36,7 +36,7 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 ## The risk
 
 1. **An old photograph could be taken for the saint's own place.** The church is Bethlehem's and the cave is on Sinai, while he lived in Egypt. So each card says at its foot where and when its picture was taken.
-2. **Only St. Anthony's story is written** (`../../saints/story/anthony-the-great.md`), and it still waits for its fresh check. A saint with none opens his page, as today. In 2027 there are 154 days with a saint and his icon: Saint Additions writes them, the great ones first, and another checks each.
+2. **Only St. Anthony's story is written**, and checked against the printed Life (`../../saints/story/anthony-the-great.md`). His day is January 17. A saint with none opens his page, as before. In 2027 there are 154 days with a saint and his icon: Saint Additions writes them, the great ones first, and another checks each.
 3. **"Pray" leaves Today.** A reader who began the midday or the bedtime prayers there finds them in Prayers, one tap away.
 
 ## Where each thing is now
@@ -52,32 +52,38 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 | A day in Church history | The last card, on its day |
 | The Nativity Fast's path | The one card that asks. Great Lent's forty days have the same place (N76) |
 
-## For the builder
+## How it is built
 
-**To open it:** `git checkout 546fc7b57`, then `git apply --exclude=components/onboarding/WeekCard.tsx docs/plans/update-notes/system/screens/system.patch`, then `git apply docs/plans/update-notes/system/today/today.patch`. Proved: every file comes out as drawn. Where the builder's own pieces already do a thing (`Sheet.tsx`, `useDraggableSheet.ts`, `app/pieces.css`), the builder's stand. On the branch as it stands on January 1, 20:00 UTC, all but those opens as it is, save `FirstScreen.tsx` and `firstPaint.ts` (they wait for the print of our drawings) and `WeekCard.tsx` (mended since: the branch's card stands, with the system's colors).
-
-- **New words** stand in one file, `lib/today/newWords.ts`. They go into the 21 catalogs, and the file goes.
-- **The story** (`components/today/SaintStory.tsx`, `story.css`) is the system's story, for any saint. A saint's cards are one small file in `lib/today/stories/`. His icon whole, as the system says. His cover as it is: a sharper file only shows the printer's dots.
-- **The scenes go on the website first.** The twelve files in `scenes/` (`*.v1.jpg`, `*.v1.avif`) go into `public/covers/scenes/`, and up with a website push before an app build asks for them: until they are there his icon stands on every card. The patch leaves them out, and its test `scenes.test.ts` asks for them. They are streamed as every cover is, so the app carries none, and nothing new is set up for them.
-- **With no connection** the whole story is told with his icon alone: the large one where the phone has it already, else the small one that the app carries, whole and at its own size, its foot just over the words. A scene shows once it has come whole, and a story asks for two cards ahead and no more.
-- **On a low phone his icon gives way, never the words.** On the last card it gives way further, since the button stands under the words that the whole story leads to.
-- **An iPhone on iOS 15 mixes no colors:** each fade is drawn plainly first, and with its full curve inside `@supports`. In a light look a Tailwind color with a share (`bg-night/70`) falls back to Dark's own value there: the round button on the Fathers' picture (`SpeakerBand.tsx`) is dark on dark until it takes the system's colors. Today's app has the same.
+- **Where:** `components/today/` (`FirstScreen`, `SaintStory`, `RememberCard`, `VerseOfDayView`, `WordCard`, `FastPathCard`), `components/streak/`, and the row on a saint's page, `components/saints/SaintStoryRow.tsx`. Each has its stylesheet beside it. The drawing as it was: `today.patch`, on `../screens/system.patch`.
+- **New words:** `todayNew.` in `en.json`, and `lib/i18n/waiting/todayNew`. Admin's chat writes the other twenty languages.
+- **A saint's story** is one small file in `lib/today/stories/`: Saint Additions' words as they stand, and under each quotation the line that says where it is (`cite`, and `shown`, written from it). `lib/today/__tests__/story.test.ts` holds every quotation to the book, word for word. **A second saint** needs his file, his three last buttons and one line in `index.ts`. With more than a few, each is fetched on his day: 154 of them would weigh on the app's start.
+- **The scenes** (six photographs, `public/covers/scenes/`) are streamed as every cover is. A test build carries them by itself. A store build asks the website for them, so they go up with a website push before it. Until they are there, and with no signal, his icon stands in their place.
+- **On a low or a narrow phone** the picture gives way, never the words: it keeps the room that the longest card needs on that width, so the words of every card begin on one line.
+- **An iPhone on iOS 15 mixes no colors:** each fade is drawn plainly first, and with its full curve inside `@supports`.
 - **The story is dark on every palette** (`.dark-island`), so the phone's clock turns light over it by the app's own rule.
-- **The stories stay out of the app's start.** One saint's cards are 1 KB in the package. The drawing holds its one story in the code; with 154 of them each is a static file, asked for when his day comes, as `app/saints-data/` is. The three last buttons of each saint go with it.
-- **The one card that asks:** the first that stands is seen, the others are hidden by CSS. A hidden one must not count as shown. Better still, ask each in turn and draw one.
-- **An old engraving** (52 pictures, ten of their days in January) is bare white paper, the loudest thing on a dark page. It is printed on the look's own paper: a new piece, `.engraved`, and its list, `lib/saints/engravings.ts`. Good for a saint's page too.
-- **An icon of many** stands from its own top (`bandPoint`, `lib/today/saintFaces.ts`), and two mosaics say where their faces are (`focus`, `lib/history/events.ts`). Before, the last card cut Christ's head on Abba Isaac's days, and on a tablet on July 16 and May 11. The same mend for the app as it stands is ready: `heads.patch` (`heads.webp`), with the fixes' chat.
+- **An old engraving** (49 saints, eight of their days in January) is bare white paper, the loudest thing on a dark page. It is printed on the look's own paper: `components/today/engraved.css`, and its list, `lib/saints/engravings.ts`. Good for a saint's page too.
+- **An icon of many** stands from its own top (`bandPoint`, `lib/today/saintFaces.ts`), and two mosaics say where their faces are (`focus`, `lib/history/events.ts`). Before, the last card cut Christ's head on Abba Isaac's days, and on a tablet on July 16 and May 11.
 - **Three days of Church history have their date alone** (1054, 1204, 1453; `DATE_ALONE`, `components/today/HistoryDayBand.tsx`) until Theology has its new words. May 11 and September 24 keep "commemorated today".
-- **A day in Church history** has its picture above its words on a phone, and beside them from 640 wide. The picture does not travel into the event's page yet, as it does not today.
-- **The little flame** is today's to the pixel in the dark looks. In a light look the unlit one is pale red, not a dark stain (`--flame-unlit`, `--flame-held`, `app/system-pieces.css`).
-- **The largest letters:** where a long name has no room beside his icon, it stands under it. At the usual sizes nothing moves.
+- **The little flame** is the app's own to the pixel in the dark looks. In a light look the unlit one is pale red, not a dark stain.
 - **The two answers under the verse** come where the finger still is. They take no tap for half a second, so "Show the words" tapped twice never answers.
-- **The saint's place with no picture** shows the cross, flat. `FacePlate` can stand there once its light is gone.
-- **Tests that ask for the old page** change their words: they are listed in `tests.md`.
+- **Nobody uses `PrayRail`** (`components/today/PrayNowCard.tsx`) any more but its test. It stays until he has seen Today without it.
+- **Tests that asked for the old page:** `tests.md`.
 
 ## What was checked
 
-On the app's own export with the drawing in it, with one made-up reader. The commands are in `../checks/`.
+**On the branch,** January 2, on the app's own export as a test build, with one made-up reader:
+
+| Looked at | Result |
+|---|---|
+| Types, lint, the whole unit suite | 0 errors, and every test passes (`tests.md` says what was rewritten, and why) |
+| Today from its picture to its end, in Dark, Light, Roses and True black, on January 2 and 17 | Whole |
+| The story's nine cards at 360 by 640, 375 by 667, 390, 412, 430, 434 and a tablet | The words of every card begin on one line. Nothing cut, nothing over a face |
+| A saint's page with the row, at 360, 434 and 834 wide, in three looks and in Arabic | The row stands under his name; the story opens, ends and closes |
+| The streak's sheet in the morning, at noon, in the evening and kept, in Dark, Light and Roses | Right, darker where he asked |
+| The card to learn in eight states | Right |
+| A whole paragraph of 2,000 letters in a reader's Florilegium | It made the last card three screens tall. Now its first sentences stand there and " …" |
+
+**On the drawing,** January 1, with the commands in `../checks/`. What is drawn is the same, so it is not measured twice:
 
 | Looked at | Result |
 |---|---|
@@ -92,14 +98,45 @@ On the app's own export with the drawing in it, with one made-up reader. The com
 | The phone's letters at 1.35, 1.6 and 2, at 360 and 434 wide, in English and Arabic (`cut.mjs`) | No word is cut. At 2 up to six of the nine cards scroll, and on the narrowest phone all nine |
 | Less motion, strong contrast, an old WebView | Nothing moves. Right. Whole |
 | An older phone, the processor slowed six times, four tries each (`scripts/slow-phone.mjs`) | Today opens with 8 frames lost, as it does now, and scrolls with none. The story opens with 3, and a tap to the next card loses two at most. The streak's sheet opens with 4, as it does now, and without the blur |
-| Types, lint | 0 errors |
-| The whole unit suite | 20,148 pass. 35 fail: 15 are the system's own (`../build.md`), 20 ask for the old page (`tests.md`) |
-| Its weight | About 50 KB in the package. The scenes: none in the app, and about 100 KB each from the website |
+| Its weight | About 50 KB in the package. The scenes: none in a store build, and about 100 KB each from the website |
 
-**Not looked at:** a real iPhone, a real Android phone, a real tablet. The website: its Today shares the first screen, the verse and the last card with the app, so it changes with them, and was not drawn.
+**Not looked at:** a real iPhone, a real Android phone, a real tablet. The website: its Today shares the first screen, the verse and the last card with the app, so it changes with them.
 
 ## Found on the way, for others
 
-- **Theology:** today's app says "commemorated today" of the excommunications of 1054, the sack of 1204 and the fall of Constantinople too. Sent; drawn here with their date alone until its new words come.
+- **Theology:** today's app says "commemorated today" of the excommunications of 1054, the sack of 1204 and the fall of Constantinople too. Sent; they stand with their date alone until its new words come.
 - **Saint Additions:** February 15, Apostle Onesimus: his picture is the scene of his beating. A portrait would be better on Today. Sent, with the shelf of scenes: whoever writes a story picks from it.
 - **The fixes:** Christ's head cut on today's last card, `heads.patch`. Sent.
+
+## His notes, line by line
+
+**N33, the saint of the day.** "revamped in UI design and what it shows", "high retention, engaging, and looks visually appealing and minimalist", "clicking the saint of the day tells its story in a engaging and brief way. 1-10 cards. similarly to a Instagram story card", "contextualized to the users personalized options they picked at onboarding"
+
+- Done: his icon is large, and under his name stands the first line of his story. A tap tells it in nine cards, with old photographs of where he lived.
+- Done: the last card's button goes by what the reader answered in the first steps.
+- Open: one saint has his story, St. Anthony. Saint Additions writes the next, from January 3 on.
+- Asked later, by the Overseer: whether the whole day is told so, or the saint alone.
+
+**N34, "this section of today could be revamped and redesigned ... if it needs to be removed and some parts changed then so be it".**
+
+- Done: "Pray" and "The Church today" are gone. The hour's prayer is Begin, and the saint, the fast and the readings stand once, on the first screen.
+- Done: one card asks at a time. The day's verse is a picture with its words and four buttons. The page is more than a quarter shorter.
+
+**N5, "the florigelium design on here revamped".**
+
+- Done: the grey box is gone. The page ends with one word, with the face of who said it, the book it is from, and a button that makes it a picture. A reader who gathers sees their own lines there; who has none yet, a day of the Church's history or a Desert Father.
+- Done: no line is cut in the middle any more. A very long passage opens by its first sentences.
+- Not here: the Florilegium's own page is N12, in the chat of a reader's own pages.
+
+**N21, "streak system looks good but could be more technical and 'active'. 7 days to 40 days is impractical for example. and the design could incorporate a better CTA".**
+
+- Done: two and three candles at 14 and 21 days; after 40, a mark at 60, 80 and 100, then every 50. The bar says how near the next is: "3 days to the Candle".
+- Done: one button at a time. The hour's prayer, then the saint, then the Gospel.
+- Done: the flame moves when the day is kept, asks in the evening, and breathes at rest (`../flame/`). From 6 PM the line by Begin says what Begin keeps.
+- Done: the overall look is kept, on the darker ground he asked for. A day that was held for the reader is named, so a dimmed Thursday is no riddle.
+
+**N32, "the verse remember design system could look way better and so does the widget".**
+
+- Done: the card. The words first, a blank opens where it is touched, one button, then two answers, and a line that says when the verse comes again.
+- Next, here: the sheet "What will you learn?".
+- The widget goes with N71, in the fixes' chat.

@@ -7,15 +7,12 @@
 // and the look that is on is lifted 3px and ringed. It had a white light round
 // it too, until the one design took every glow out of the app (2027-01-01).
 //
-// What this holds:
-//   - Settings' row gives the lift and the ring their room above;
-//   - it is drawn higher by what it gained, so its swatches stand where they
-//     stood (the offsets build 102 had);
-//   - what stands above it is still a finger's: the row's head is drawn over the
-//     row that reaches under it;
-//   - the other two rows, the Reading mode page's shelves and the reader's shelf,
-//     draw a look as its tile (app/pieces.css, .look), which says it is on by its
-//     name's own ground: no light and no lift, so nothing is there to be cut.
+// What this holds: on each of the three rows that are swept (Settings' row, the
+// Reading mode page's shelves and the reader's shelf) a look is its tile
+// (app/pieces.css, .look), which says it is on by its name's own ground. No
+// light and no lift, so nothing is there to be cut. Settings' row drew swatches
+// with a lift and a ring, and room above for them, until 2.3 (his note 10).
+// What stands above each row is still a finger's.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -39,59 +36,19 @@ function decls(selector: string): Record<string, string> {
       .map((d) => [d.slice(0, d.indexOf(":")).trim(), d.slice(d.indexOf(":") + 1).trim()]),
   );
 }
-const px = (v: string | undefined) => {
-  expect(v, "a length").toMatch(/^-?\d+(\.\d+)?px$/);
-  return Number.parseFloat(v as string);
-};
-const top = (d: Record<string, string>) => px((d["padding-block"] ?? "").split(/\s+/)[0]);
-
-// The mark of the look that is on, read from its own rule.
-const ON = decls('.set-mode[aria-pressed="true"] .set-mode-swatch');
-const LIFT = -px(ON.translate.split(/\s+/)[1]);
-const RING = (() => {
-  const [x, y, blur, spread] = ON["box-shadow"].split(/\s+/);
-  expect([x, y, blur], "a ring, with no light round it").toEqual(["0", "0", "0"]);
-  return px(spread);
-})();
-/** What the mark needs above the look at rest: its lift, its ring, and 3px to spare. */
-const ROOM = LIFT + RING + 3;
-
 describe("the mark of the look that is on is never cut by its row (build 102 note 2)", () => {
-  it("is lifted 3px, in a ring of 2px", () => {
-    expect(LIFT).toBe(3);
-    expect(RING).toBe(2);
-  });
-
-  it("the row that is swept with it gives it its room above", () => {
-    const row = decls(".set-mode-row");
-    expect(row["overflow-x"], "it is swept, so it cuts what reaches past it").toBe("auto");
-    expect(top(row), `room above for a ${LIFT}px lift and a ${RING}px ring`).toBeGreaterThanOrEqual(ROOM);
-  });
-
-  it("a look's tile has no light and no lift, on the two rows that are swept without that room", () => {
+  it("a look's tile has no light and no lift, on the three rows that are swept", () => {
     const pieces = read("app/pieces.css").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, head, body] of pieces.matchAll(/^([^{}]*\.look\b[^{}]*)\{([^}]*)\}/gm)) {
       expect(body, head).not.toMatch(/translate:/);
       for (const [, shadow] of body.matchAll(/box-shadow: ([^;]*);/g)) expect(shadow, head).toMatch(/^inset /);
     }
-    for (const selector of [".set-shelf", ".reader-shelf[data-touch]"]) expect(decls(selector)["overflow-x"], selector).toBe("auto");
-  });
-
-  it("is drawn higher by what it gained, so the swatches stand where they stood", () => {
-    // 16px above, under a head whose own margin is -6px. The two meet as one margin, the deeper of the
-    // two, so the row stood 10px below the head's box and stands there still.
-    const head = decls("a.set-lab.set-link");
-    const below = px(head.margin.split(/\s+/)[2] ?? head.margin.split(/\s+/)[0]);
-    expect(below).toBe(-6);
-    const row = decls(".set-mode-row");
-    expect(Math.min(below, px(row["margin-top"])) + top(row)).toBe(10);
+    for (const selector of [".set-mode-row", ".set-shelf", ".reader-shelf[data-touch]"]) expect(decls(selector)["overflow-x"], selector).toBe("auto");
   });
 
   it("what stands above each row is still a finger's", () => {
-    // Settings' head, the way to the Reading mode page, is drawn over the row that reaches under it.
-    const head = decls("a.set-lab.set-link");
-    expect(head.position).toBe("relative");
-    expect(Number(head["z-index"])).toBeGreaterThan(0);
+    // Settings' head, the way to the Reading mode page, is a row of its own, and the looks begin under it.
+    expect(decls(".set-mode-row")["margin-top"]).toBeUndefined();
     // The reader's head, with its See all, is drawn over the reader's shelf, which comes right after it.
     const chips = read("components/reader/ReadingModeChips.tsx");
     const headAt = chips.indexOf('<div className="relative z-[1] flex items-center justify-between gap-3">');

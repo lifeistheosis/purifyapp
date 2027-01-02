@@ -2,7 +2,7 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. Since January 2, 2027 what is ready goes straight onto the branch (`../all-in.md`), and what waits for a priest's look stands in Ven's own test build alone.
 
-**At work, January 2, 2027, 00:56 UTC:** the next saints' stories from tomorrow on (part 2), and the thirteen first icons for Ven's test build (part 1f). Then N52 in batches, and N51's list.
+**At work, January 2, 2027, 01:10 UTC:** the next saints' stories, from January 3 on (part 2). Then N52 in batches, and N51's list.
 
 **Ven's answers, January 1, 2027.** At 19:32 UTC, "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.** And at 23:54 UTC, "The saint of the day tells his story": **Yes.**
 
@@ -12,11 +12,11 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done |
 | 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | **Live** since January 1, 19:14 UTC |
 | 1e | N52, seventeen old icons whose rights are clear: nine, and eight drawings | `patches.md`; `old-icons-nine.patch`, `old-icons-drawn.patch`, `old-icons.patch` for both; `old-icons.jpg` | **Not laid on,** by his two answers. Kept: nothing made is deleted |
-| 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | Ready. Waits for his priest's look. The fixes' mend for new pictures is in the branch (`cf6d50491`) and goes up before them |
-| 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | Ready |
+| 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | **On the branch, in Ven's own test build alone,** since January 2. His priest looks, he taps, then readers have them: the five steps are in `patches.md` |
+| 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | **On the branch** since January 2 |
 | 1h | N52, the sheet for one who knows icons: the thirteen, on three sides | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
-| 1i | N52, one word of the *Life of Antony*, as the book prints it | `patches.md`, `life-of-antony.patch` | Ready |
+| 1i | N52, one word of the *Life of Antony*, as the book prints it | `patches.md`, `life-of-antony.patch` | **On the branch** since January 2 |
 | 2 | N33, the saint of the day in cards | `story/README.md`: how each is made. `story/anthony-the-great.md` and `.json` | St. Anthony's nine cards are done: checked twice by one who had not written them, and mended. The next ones are being written |
 | 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | Half done, a draft |
 | 4 | The way through all of them | | Not begun as a paper. What it rests on is below |
@@ -69,4 +69,4 @@ Written by `count.mjs` from the app's own files. Every one of the 296 pictures w
 
 - Read first: `.claude/rules/content.md`, the standard for a new page (`docs/editorial/menologion-month.md`), the two papers on permissions (`docs/1.9-build/`), and what earlier chats looked for, saint by saint.
 - Run again at any time: `node --experimental-strip-types --no-warnings docs/plans/update-notes/saints/count.mjs`, with `--gaps` for what is missing and `--write` for the two files.
-- The patches were laid on, tested and looked at in a browser, then taken off again: `patches.md`, "Checked". The apps and the website were not built.
+- Each patch was laid on, tested and looked at in a browser first: `patches.md`, "Checked".

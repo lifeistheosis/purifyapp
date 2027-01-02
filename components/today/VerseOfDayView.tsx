@@ -15,6 +15,8 @@ import {
   type VerseOfDayEntry,
 } from "@/lib/today/verseOfDay.types";
 import { VerseCardActions } from "./VerseCardActions";
+
+import "./verse-card.css";
 import { T } from "@/components/i18n/T";
 import { textDir } from "@/lib/i18n/textDir";
 
@@ -30,25 +32,21 @@ const KIND_KEY = { gospel: "bible.kindGospelLong", epistle: "bible.kindEpistleLo
  * `table` is a date-keyed window produced by the parent. See
  * lib/today/verseOfDay.ts for why it is a window rather than one entry.
  *
- * 1.8, the owner's pick B of round 10
- * (Homebase/boards/purify-master/r18/choose/10-verse-of-the-day.png), on the
- * page's one flat ground since 2.1: the soft light behind the words and round
- * the cross is off, by his rule "No spotlight, no glow". The three-bar cross
- * over the words, "Verse of the Day" with the reading it is from, the whole verse in the reading serif in the middle, its reference,
- * and three round actions (VerseCardActions). The verse is never cut short:
- * a long one makes the card taller. A tap on the verse or its reference
+ * Since 2.1's Today (docs/plans/update-notes/system/today/) it stands on the
+ * page itself, at the page's own edge and in no card: the three-bar cross and
+ * "Verse of the Day" with the reading it is from in one quiet line, the whole
+ * verse in the reading serif, its reference, and its actions in one row
+ * (VerseCardActions). No light lies behind it. The verse is never cut short:
+ * a long one takes the room it needs. A tap on the verse or its reference
  * still opens the chapter, as it has since 1.7.
  */
 export function VerseOfDayView({
   table: bundled,
   headingId,
-  moreBeside = false,
 }: {
   table: Record<string, VerseOfDayEntry>;
   /** See VerseOfDayCard: promotes the label to a named `<h2>`. */
   headingId?: string;
-  /** See VerseCardActions: the card's ··· beside its three actions. */
-  moreBeside?: boolean;
 }) {
   // In the apps, the days a content pack carries stand in front of the
   // build's own (lib/packs): a verse chosen after this build was made, or a
@@ -85,69 +83,65 @@ export function VerseOfDayView({
   const verseLang = translated ? translated.language : vod?.text ? "en" : undefined;
 
   return (
-    <article className="relative px-1 pb-2 pt-4 text-center">
-      <div className="relative">
-        <span aria-hidden className="inline-flex text-paper">
-          <Cross size={24} />
+    <article className="vod">
+      <Label id={headingId} className="ui-line vod-label">
+        <span aria-hidden className="vod-cross">
+          <Cross size={20} />
         </span>
-        <Label
-          id={headingId}
-          className="mt-2 font-sans text-detail font-semibold leading-snug text-paper/55"
-        >
+        <span>
           <T k="today.verseOfDay" />
           {kind ? ` · ${kind}` : null}
-        </Label>
+        </span>
+      </Label>
 
-        {/* The verse whole and its reference open the chapter. */}
-        <Link href={vod?.href ?? "/bible"} className="tap-press mt-3 block">
-          <p lang={verseLang} dir={textDir(verseLang)} className="font-serif text-[21px] font-medium leading-[1.45] text-paper">
-            {translated ? translated.text : vod?.text ?? (
-              <span className="text-paper/45 italic">
-                <T k="today.loadingVerse" />
-              </span>
-            )}
-          </p>
-          {/* The book in the reader's language, as the day's readings are,
-              then which Bible the words are from (1.8), more quietly. */}
-          <p className="mt-2.5 font-sans text-detail font-semibold text-paper/60">
-            {vod ? <Reference>{referenceIn(vod.label, vod.book, books)}</Reference> : " "}
-            {vod ? <span className="font-normal text-paper/45">{edition}</span> : null}
-          </p>
-        </Link>
+      {/* The verse whole and its reference open the chapter. */}
+      <Link href={vod?.href ?? "/bible"} className="vod-open tap-press">
+        <p lang={verseLang} dir={textDir(verseLang)} className="vod-verse">
+          {translated ? translated.text : vod?.text ?? (
+            <span className="ui-line">
+              <T k="today.loadingVerse" />
+            </span>
+          )}
+        </p>
+        {/* The book in the reader's language, as the day's readings are,
+            then which Bible the words are from (1.8), more quietly. */}
+        <p className="ui-line">
+          {vod ? (
+            <span className="vod-place">
+              <Reference>{referenceIn(vod.label, vod.book, books)}</Reference>
+            </span>
+          ) : (
+            " "
+          )}
+          {vod ? edition : null}
+        </p>
+      </Link>
 
-        {/* The label sits outside the link, so a tap on it is never a tap
-            into the chapter. */}
-        {machine && (
-          <div lang={machine.language} dir={textDir(machine.language)} className="mt-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
-            <p className="font-sans text-caption leading-snug text-paper/60">
-              {translated ? machine.note : machine.original}
-            </p>
-            <button
-              type="button"
-              onClick={() => setEnglish((open) => !open)}
-              className="hit-44 -my-2 py-2 font-sans text-caption font-semibold text-paper/80 underline decoration-paper/30 underline-offset-4 hover:text-paper"
-            >
-              {english ? machine.showTranslation : machine.showOriginal}
-            </button>
-          </div>
-        )}
+      {/* The label sits outside the link, so a tap on it is never a tap
+          into the chapter. */}
+      {machine && (
+        <div lang={machine.language} dir={textDir(machine.language)} className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="ui-line">{translated ? machine.note : machine.original}</p>
+          <button type="button" onClick={() => setEnglish((open) => !open)} className="hit-44 -my-2 py-2 font-sans text-detail font-semibold text-paper">
+            {english ? machine.showTranslation : machine.showOriginal}
+          </button>
+        </div>
+      )}
 
-        {vod && (
-          <VerseCardActions
-            refLabel={vod.label}
-            href={vod.href}
-            shareText={vod.text ?? vod.label}
-            shareUrl={vod.href}
-            book={vod.book}
-            bookName={vod.bookName}
-            chapter={vod.chapter}
-            verse={vod.verse}
-            translated={translated ?? undefined}
-            moreBeside={moreBeside}
-            listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
-          />
-        )}
-      </div>
+      {vod && (
+        <VerseCardActions
+          refLabel={vod.label}
+          href={vod.href}
+          shareText={vod.text ?? vod.label}
+          shareUrl={vod.href}
+          book={vod.book}
+          bookName={vod.bookName}
+          chapter={vod.chapter}
+          verse={vod.verse}
+          translated={translated ?? undefined}
+          listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
+        />
+      )}
     </article>
   );
 }

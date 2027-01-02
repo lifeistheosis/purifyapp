@@ -96,7 +96,9 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
     expect(page).toContain('t("settings.accountSecurity")');
     expect(code("components/account/security/SecurityTabClient.tsx")).toContain("<AccountFacts />");
     const facts = code("components/profile/AccountFacts.tsx");
-    for (const key of ['t("common.email")', 't("profile.memberSince")', 't("ui.lastSignedIn")', 't("ui.plan")']) expect(facts, key).toContain(key);
+    // The address is that screen's first row, which is also the way to change it (2.3, his note 40).
+    expect(code("components/account/security/EmailRow.tsx")).toContain('label={t("common.email")}');
+    for (const key of ['t("profile.memberSince")', 't("ui.lastSignedIn")', 't("ui.plan")']) expect(facts, key).toContain(key);
   });
 
   it("says who the reader is once: on a computer the card and the tray are the column's, beside every section", () => {

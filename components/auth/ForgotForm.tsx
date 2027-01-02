@@ -46,10 +46,10 @@ export function ForgotForm() {
   if (sent) {
     return (
       <div className="ui-card">
-        <p className="font-sans text-caption font-semibold text-gold mb-2">
+        <p className="font-sans text-caption font-semibold text-accent mb-2">
           {t("forgot.sentTitle")}
         </p>
-        <p className="font-serif text-body text-paper/90 leading-[1.65]">
+        <p className="font-serif text-body text-ink leading-[1.65]">
           {t("forgot.sentBody", { email: email.trim() })}
         </p>
       </div>
@@ -61,7 +61,7 @@ export function ForgotForm() {
       <div>
         <label
           htmlFor="forgot-email"
-          className="font-sans text-caption font-medium text-paper/75 block mb-1.5"
+          className="font-sans text-caption font-medium text-quiet block mb-1.5"
         >
           {t("common.email")}
         </label>
@@ -86,10 +86,10 @@ export function ForgotForm() {
       </button>
       {/* Under the button, so nothing moves under the finger that pressed it (fresh eyes M6). */}
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
-      <p className="text-center font-sans text-caption text-paper/55">
-        <Link href="/signin" className="inline-flex min-h-11 items-center gap-1 px-3 hover:text-paper">
+      <p className="text-center font-sans text-caption text-quiet">
+        <Link href="/signin" className="inline-flex min-h-11 items-center gap-1 px-3 hover:text-ink">
           <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           {t("ui.backToSignIn")}
         </Link>
