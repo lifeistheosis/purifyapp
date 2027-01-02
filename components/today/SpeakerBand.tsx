@@ -155,6 +155,8 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
         data-saying-share={shareMark === "data-saying-share" ? "" : undefined}
         // Over his portrait when he stands on that side; else on the card, as every button on a card is.
         data-over={side === "right" ? "" : undefined}
+        data-mock-allow={side === "right" ? "palette" : undefined}
+        data-mock-why={side === "right" ? "the design's own button over a picture: half black and white on every look" : undefined}
         className={cn(
           "tap-press ui-icon hit-44 absolute z-[1] size-[30px]",
           side !== "right" && "bg-fill",
