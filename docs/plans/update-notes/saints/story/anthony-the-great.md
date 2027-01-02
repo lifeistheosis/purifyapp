@@ -53,7 +53,7 @@ Ven, October 17, 2026: "whenever it quotes a father, I want that quote linked sp
 
 ## The line under each picture
 
-His icon stands on the first card and the last, as on his page (18th century, public domain). Between them a card shows the kind of place it tells of, from the shelf (`../../system/today/scenes/README.md`). Three lines are mended by the record:
+His icon stands on the first card and the last, as on his page (18th century, public domain). Between them a card shows the kind of place it tells of, from the shelf (`../../system/today/scenes/README.md`). Three lines are mended by the record, and each is one line on a phone 360 wide:
 
 | Card | The line | By its record |
 |---|---|---|
@@ -62,7 +62,7 @@ His icon stands on the first card and the last, as on his page (18th century, pu
 | 4 | A rock tomb outside Jerusalem, **about** 1920 to 1933 | [Library of Congress](https://www.loc.gov/item/2019696216/): "approximately 1920 to 1933" |
 | 5 | From a cave on Mount Sinai, 1898 to 1946 | [Library of Congress](https://www.loc.gov/item/2019697090/): "between 1898 and 1946", and its note: taken on the pilgrims' path "to the summit of Mount Sinai" |
 | 7 | Dunes in Egypt, about 1934 | [Library of Congress](https://www.loc.gov/item/2019707119/): "ca. 1934" |
-| 8 | Mosaic in Hagia Sophia, Constantinople, **10th century** | The editors of Dumbarton Oaks: "tenth century". Liz James, a historian of these mosaics: usually the tenth century, and not certain |
+| 8 | Mosaic, Hagia Sophia, Constantinople, **10th century** | The editors of Dumbarton Oaks: "tenth century". Liz James, a historian of these mosaics: usually the tenth century, and not certain |
 
 ## Where each fact stands
 
