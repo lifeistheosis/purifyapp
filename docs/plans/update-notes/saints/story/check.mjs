@@ -5,7 +5,8 @@
 //    shown by three dots, so a full stop that is not the book's own is found.
 // 2. Each quotation in the paper's table "Where each fact stands" stands at the place it names: "Life 10: ...",
 //    "Malachi 1:2: ...". A name is a book of the Bible, or one of the paper's own list ("- **Life**: ... `data/...json`").
-//    A church's page is held too where it is saved (OCA=<folder with all-MM-DD.html>); else its words are named as unread.
+//    A church's page is held too where it is saved (OCA=<folder with all-MM-DD.html, and troparia-MM-DD.html for its
+//    hymns>); else its words are named as unread.
 // 3. The form: one to ten cards, 45 words at most, a scene from the shelf and only once, the minutes by the app's own
 //    measure, every explained word on its card, and the same words in the paper and in the file the app takes.
 // 4. --write writes the paper's "The words" from that file, with the app's own line under each quotation.
@@ -67,12 +68,12 @@ function wrong(quote, book, whole = true) {
   return !whole || cut || /[.?!]$/.test(parts.at(-1)) ? null : "its end is cut, and no dots say so";
 }
 
-/** A day's page of the Orthodox Church in America, where it is saved, as plain text. */
-function churchPage(day) {
-  const file = process.env.OCA && join(process.env.OCA, `all-${day}.html`);
+/** A day's page of the Orthodox Church in America, where it is saved, as plain text: its lives, or its hymns. */
+function churchPage(day, what) {
+  const file = process.env.OCA && join(process.env.OCA, `${what === "troparia" ? "troparia" : "all"}-${day}.html`);
   if (!file || !existsSync(file)) return null;
   const signs = { amp: "&", quot: '"', nbsp: " ", lt: "<", gt: ">", ldquo: '"', rdquo: '"', lsquo: "'", rsquo: "'", mdash: "—", ndash: "–" };
-  return readFileSync(file, "utf8").replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(\w+);/g, (m, n) => signs[n] ?? m);
+  return readFileSync(file, "utf8").replace(/<\/?(?:a|b|em|i|span|strong|sup)\b[^>]*>/g, "").replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(\w+);/g, (m, n) => signs[n] ?? m);
 }
 
 /** The paper's own list of sources: a name, and what the tool can read of it. */
@@ -80,7 +81,7 @@ function sourcesOf(paper) {
   const list = new Map();
   for (const [, name, rest] of paper.matchAll(/^- \*\*([^*]+)\*\*(.*)$/gm)) {
     const file = /`(data\/[^`]+\.json)`/.exec(rest)?.[1];
-    const day = /oca\.org\/saints\/(?:all-lives|lives)\/\d{4}\/(\d\d)\/(\d\d)/.exec(rest);
+    const day = /oca\.org\/saints\/(all-lives|lives|troparia)\/\d{4}\/(\d\d)\/(\d\d)/.exec(rest);
     if (file) {
       const all = json(join(ROOT, file)).sections;
       list.set(name, (place) => {
@@ -88,7 +89,7 @@ function sourcesOf(paper) {
         const own = all.flatMap((s) => s.paragraphs).filter((p) => p.startsWith(`${place}. `));
         return (own.length ? own : (all.find((s) => String(s.n) === place)?.paragraphs ?? [])).join(" ");
       });
-    } else if (day) list.set(name, () => churchPage(`${day[1]}-${day[2]}`));
+    } else if (day) list.set(name, () => churchPage(`${day[2]}-${day[3]}`, day[1]));
     else list.set(name, () => null);
   }
   return list;

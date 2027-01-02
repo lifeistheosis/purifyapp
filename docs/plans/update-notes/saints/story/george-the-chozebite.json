@@ -1,0 +1,37 @@
+{
+  "slug": "george-the-chozebite",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. George the Chozebite",
+      "day": "January 8",
+      "text": "A lion lies across his door, and he asks it to move. His own disciple, Antony, wrote this down."
+    },
+    {
+      "scene": "ship",
+      "text": "He is a boy on Cyprus when his parents die. An uncle wants him to marry. He slips away to the Holy Land, to his brother, a monk by the Jordan."
+    },
+    {
+      "scene": "choziba",
+      "text": "His brother finds him too young, and takes him to Choziba, a monastery above a gorge. A hard old monk there hides his robe, then strikes him for being late."
+    },
+    {
+      "text": "At once the old man's hand withers. He begs George to pray for him, and it is healed. Everyone talks of it. George is afraid of growing proud, and leaves in secret."
+    },
+    {
+      "text": "One day a lion lies at his door. He nudges it with his foot. It growls like a friend, wags its tail, and stays. He has it open its mouth, and feels its teeth. Then it goes its way."
+    },
+    {
+      "scene": "bread",
+      "text": "Later he lives at Choziba in rags, on crumbs from the tables. In 614 war comes. Raiders lead the monks away. They see how poor he is, and God moves them: they give him bread and water, and let him go."
+    },
+    {
+      "text": "On his last evening he asks for Antony, who is busy with guests. He sends him word: do not be sad, finish your work, I will wait for you. Near midnight Antony comes. George embraces him, blesses him, and dies in peace."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "George means farmer. The Church's verse for his day says that he sowed with tears, and now reaps with gladness. It comes from a psalm: “They that sow in tears shall reap in joy.”",
+      "cite": { "kind": "scripture", "book": "psalms", "chapter": 125, "from": 5 }
+    }
+  ]
+}

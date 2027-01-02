@@ -1,0 +1,45 @@
+{
+  "slug": "prophet-malachi",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Prophet Malachi",
+      "day": "January 3",
+      "text": "God tells His people that He has loved them, and they ask: how? The prophet Malachi writes it down, about four hundred years before Christ."
+    },
+    {
+      "scene": "jerusalem",
+      "text": "They have come home from captivity in Babylon. The Church tells of a man among them so good that people call him Malachi: angel, or messenger. He is the last prophet of the Old Testament."
+    },
+    {
+      "scene": "flock",
+      "text": "They are tired of serving God: “He that serves God labours in vain ...” They keep their best animals. To His altar they bring the blind, the lame and the sick.",
+      "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 14 }
+    },
+    {
+      "text": "They are hard on each other too. Men leave the wives of their youth. Workers go unpaid. Widows and orphans are wronged. Malachi asks: “Have ye not all one father? Did not one God create you?”",
+      "cite": { "kind": "scripture", "book": "malachi", "chapter": 2, "from": 10 }
+    },
+    {
+      "text": "They ask where the God of justice is. The answer comes: the Lord will come to His temple, and someone will go before Him. “Behold, I send forth my messenger, and he shall survey the way before me ...”",
+      "gloss": "Survey the way: look over the road",
+      "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 1 }
+    },
+    {
+      "scene": "jordan",
+      "text": "Four hundred years pass. By the river Jordan, John the Baptist tells everyone to make ready. Jesus says of him: “this is he, of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee.”",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 11, "from": 10 }
+    },
+    {
+      "scene": "dawn",
+      "text": "Malachi gives the coming Lord a name: “But to you that fear my name shall the Sun of righteousness arise, and healing shall be in his wings ...” At Christmas the Church sings to Christ by it.",
+      "gloss": "Fear my name: hold it in awe",
+      "cite": { "kind": "scripture", "book": "malachi", "chapter": 4, "from": 2 }
+    },
+    {
+      "title": "Take this with you today",
+      "text": "To people who keep asking Him how, God says: “Return to me, and I will return to you, saith the Lord Almighty.”",
+      "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 7 }
+    }
+  ]
+}
