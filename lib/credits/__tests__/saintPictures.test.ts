@@ -56,8 +56,9 @@ describe("the saints' pictures that ask for their maker to be named", () => {
         deed: CC_LICENCES[row.license],
         source: row.creditPage ?? row.evidenceUrl,
       });
-      // And the credits page lists each the same way.
-      expect(creditFor(`${ICONS_URL_PREFIX}${file}`), file).toMatchObject({ photographer: row.credit, kind: row.creditAs ?? "photograph", licence: row.license, source: row.creditPage ?? row.evidenceUrl });
+      // And the credits page lists each the same way, once a reader can see it (lib/saints/__tests__/waitingIcons.test.ts).
+      if (row.waits) expect(creditFor(`${ICONS_URL_PREFIX}${file}`), file).toBeUndefined();
+      else expect(creditFor(`${ICONS_URL_PREFIX}${file}`), file).toMatchObject({ photographer: row.credit, kind: row.creditAs ?? "photograph", licence: row.license, source: row.creditPage ?? row.evidenceUrl });
     }
     expect(saintPictureCredit("/saints/icons/john-chrysostom.v2.jpg")).toBeNull();
     expect(saintPictureCredit(undefined)).toBeNull();
@@ -109,6 +110,7 @@ describe("the saints' pictures that ask for their maker to be named", () => {
     expect(renderToStaticMarkup(createElement(PictureCredit, { src: "/saints/icons/basil-the-great.jpg" }))).toBe("");
     // A saint with a wide picture shows that one, so no credited icon may belong to such a saint.
     for (const src of Object.keys(CREDITED_SAINT_PICTURES)) {
+      if (ICON_RIGHTS[src.slice(ICONS_URL_PREFIX.length)].waits) continue;
       const saint = SAINTS.find((s) => s.iconUrl === src);
       expect(saint, src).toBeDefined();
       expect(SAINT_HEROES[saint!.slug], saint!.slug).toBeUndefined();

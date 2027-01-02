@@ -138,6 +138,13 @@ export type Quote = {
  cite: Cite;
 };
 
+/**
+ * A picture that nobody who knows icons has looked at yet. It stands in a build for Ven's own phone alone, so that he can
+ * show it to his priest (lib/build/testBuild.ts; docs/plans/update-notes/saints/patches.md); readers see the plain plate
+ * until then. This file loads nothing at run time, so the switch is read here and not taken in from there.
+ */
+const waits = (icon: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : undefined);
+
 export const SAINTS: Saint[] = [
  {
  slug: "theotokos",
@@ -6367,6 +6374,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "nicander-and-hermas",
+    iconUrl: waits("/saints/icons/nicander-and-hermas.jpg"),
     name: "Sts. Nicander and Hermas",
     epithet: "Hieromartyrs of Myra in Lycia",
     reposed: "Date uncertain (Myra in Lycia)",
@@ -6493,6 +6501,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "lazarus-of-galesion",
+    iconUrl: waits("/saints/icons/lazarus-of-galesion.jpg"),
     name: "St. Lazarus of Mount Galesion",
     epithet: "The Wonderworker",
     reposed: "1053",
@@ -6508,6 +6517,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "onesiphorus-and-porphyrius",
+    iconUrl: waits("/saints/icons/onesiphorus-and-porphyrius.jpg"),
     name: "Sts. Onesiphorus and Porphyrius",
     epithet: "Apostle of the Seventy, and martyr",
     reposed: "1st century",
@@ -7313,6 +7323,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "irenarchus-and-the-seven-women",
+    iconUrl: waits("/saints/icons/irenarchus-and-the-seven-women.jpg"),
     name: "St. Irenarchus and the Seven Women",
     epithet: "Martyrs of Sebaste",
     reposed: "c. 303 (Sebaste in Armenia)",
@@ -8413,6 +8424,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "george-the-chozebite",
+    iconUrl: waits("/saints/icons/george-the-chozebite.jpg"),
     name: "St. George the Chozebite",
     epithet: "Of the seventh century",
     reposed: "7th century",
@@ -8895,6 +8907,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "arsacius-of-constantinople",
+    iconUrl: waits("/saints/icons/arsacius-of-constantinople.jpg"),
     name: "St. Arsacius of Constantinople",
     epithet: "Archbishop · Brother of St. Nectarius",
     reposed: "November 11, 405 (Constantinople)",
@@ -8911,6 +8924,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "atticus-of-constantinople",
+    iconUrl: waits("/saints/icons/atticus-of-constantinople.jpg"),
     name: "St. Atticus of Constantinople",
     epithet: "Archbishop",
     born: "Sebastia in Armenia",
@@ -8944,6 +8958,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "maximian-of-constantinople",
+    iconUrl: waits("/saints/icons/maximian-of-constantinople.jpg"),
     name: "St. Maximian of Constantinople",
     epithet: "Archbishop",
     reposed: "April 12, 434 (Constantinople)",
@@ -8960,6 +8975,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "flavian-of-constantinople",
+    iconUrl: waits("/saints/icons/flavian-of-constantinople.jpg"),
     name: "St. Flavian of Constantinople",
     epithet: "Archbishop · Confessor",
     reposed: "August 11, 449 (Hypaepa in Lydia)",
@@ -8976,6 +8992,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "gennadius-of-constantinople",
+    iconUrl: waits("/saints/icons/gennadius-of-constantinople.jpg"),
     name: "St. Gennadius of Constantinople",
     epithet: "Patriarch",
     reposed: "471 (Constantinople)",
@@ -9139,6 +9156,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "theodore-i-of-constantinople",
+    iconUrl: waits("/saints/icons/theodore-i-of-constantinople.jpg"),
     name: "St. Theodore I of Constantinople",
     epithet: "Patriarch",
     reposed: "687 (Constantinople)",
@@ -9306,6 +9324,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "antony-kauleas-of-constantinople",
+    iconUrl: waits("/saints/icons/antony-kauleas-of-constantinople.jpg"),
     name: "St. Antony Kauleas of Constantinople",
     epithet: "Patriarch",
     feastDays: ["February 12"],
@@ -10051,6 +10070,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "macrina-the-younger",
+    iconUrl: waits("/saints/icons/macrina-the-younger.jpg"),
     name: "St. Macrina the Younger",
     epithet: "Abbess in Pontus · Sister of St. Basil the Great",
     reposed: "379 or 380 (Pontus)",
