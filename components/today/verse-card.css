@@ -155,10 +155,26 @@
   padding-inline-start: 6px;
  }
 }
-@media (max-width: 399.98px) {
+@media (min-width: 350px) and (max-width: 399.98px) {
  .vod-wave {
   -webkit-mask-image: var(--wave-half);
   mask-image: var(--wave-half);
+ }
+}
+/* Narrower than that, the voice's shape has no room beside three buttons: the player takes a line of its own, as with large
+   letters. */
+@media (max-width: 349.98px) {
+ .vod-acts {
+  row-gap: calc(var(--spacing) * 2);
+ }
+ .vod-voice {
+  flex-basis: 100%;
+ }
+ .vod-done {
+  top: 0;
+  flex: 1;
+  max-height: none;
+  padding-inline-start: 6px;
  }
 }
 @media (max-width: 379.98px) {

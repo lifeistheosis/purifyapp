@@ -168,9 +168,13 @@ export function VerseCardActions({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book, chapter, verse]);
 
+  const saying = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(saying.current), []);
   function say(key: string) {
     setToast(t(key));
-    setTimeout(() => setToast(null), 1500);
+    // One clock for what is said: the word before it must not take this one away.
+    clearTimeout(saying.current);
+    saying.current = setTimeout(() => setToast(null), 2000);
   }
 
   // A verse kept brings the card that asks it from memory (./RememberCard.tsx), and one let go takes it away: it is let down
