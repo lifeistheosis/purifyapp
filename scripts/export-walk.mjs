@@ -4186,7 +4186,7 @@ await section(34, async () => {
 
   // The home (1.8, the six chants of 2026-10-30): the chant at the top has a
   // cover (the Prayer Rope Anthem, the one with an icon), except the Paschal
-  // Canon in its own season, Palm Sunday through Bright Week
+  // Canon on its own days, the night of Pascha through Bright Week
   // (lib/chants/select.ts); every row drawn holds a chant; every chant is in
   // All chants; and no cover is an empty box: a chant with none has the
   // plate, the cross glowing white (components/ui/CrossPlate.tsx).

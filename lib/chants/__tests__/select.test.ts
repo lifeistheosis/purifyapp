@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { orthodoxPascha } from "@/lib/calendar/pascha";
+import { orthodoxPascha, paschaOf } from "@/lib/calendar/pascha";
+import { todayNow } from "@/lib/calendar/useToday";
 import { chantIndex } from "@/lib/chants/registry.server";
-import { FEAST_AHEAD_DAYS, SHORT_SECONDS, chantsHome, inTradition, isDue, restingChant, traditionsIn } from "@/lib/chants/select";
+import { SHORT_SECONDS, chantsHome, homeOf, inHolyWeek, inTradition, isDue, restingChant, traditionsIn } from "@/lib/chants/select";
+import { languagesIn } from "@/lib/chants/shelves";
 import type { ChantIndexRow, ChantTradition, ChantWhen } from "@/lib/chants/types";
 
 const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 12));
@@ -29,8 +31,8 @@ describe("the Chants home with the library as it is today", () => {
   // 1.8: the Prayer Rope Anthem, and since the owner's "Add all 6 now" of
   // 2026-10-30 Psalm 117, Psalm 135 and the Paschal Canon. The coordinator's
   // walk of 2026-10-30 found the home opening on Psalm 117's empty square, so
-  // the top became a chant with a cover, except the Paschal Canon in its own
-  // season; until the owner's note 57 (2026-10-31) that was the Anthem alone.
+  // the top became a chant with a cover, except the Paschal Canon on its own
+  // days; until the owner's note 57 (2026-10-31) that was the Anthem alone.
   // Now every chant has its icon, and out of season the top is the chant sung
   // in the most languages (the owner, 2026-10-31): Psalm 135, in four, rather
   // than Psalm 117, the newest by name but in Arabic only.
@@ -49,9 +51,81 @@ describe("the Chants home with the library as it is today", () => {
     expect(home.all?.length).toBe(index.length);
   });
 
-  it("opens on the Paschal Canon from Palm Sunday through Bright Week, and on Psalm 135 either side", () => {
-    for (const d of [-7, 0, 6]) expect(chantsHome(index, fromPascha(d), "new").featured?.slug, `Pascha ${d}`).toBe("paschal-canon");
-    for (const d of [-8, 7]) expect(chantsHome(index, fromPascha(d), "new").featured?.slug, `Pascha ${d}`).toBe("psalm-135");
+  it("opens on the Paschal Canon from the night of Pascha through Bright Week, on a prayer for mercy in Holy Week, and on Psalm 135 either side", () => {
+    for (const d of [0, 3, 6]) expect(chantsHome(index, fromPascha(d), "new").featured?.slug, `Pascha ${d}`).toBe("paschal-canon");
+    for (const d of [-6, -2, -1]) expect(chantsHome(index, fromPascha(d), "new").featured?.slug, `Pascha ${d}`).toBe("prayer-rope-anthem");
+    for (const d of [-8, -7, 7]) expect(chantsHome(index, fromPascha(d), "new").featured?.slug, `Pascha ${d}`).toBe("psalm-135");
+  });
+});
+
+// Found by the builds' checker, January 2, 2027: a feast's chant was offered from seven days before it, so from Palm
+// Sunday on, and on Great Friday itself, Chants opened with "For the feast", the Paschal Canon and the icon of the
+// Resurrection. What the canon sings begins at midnight, with its own Matins.
+describe("nothing of Pascha stands on Chants before the night of Pascha", () => {
+  const index = chantIndex();
+  const DAY = 86_400_000;
+  /** Sung of the Resurrection as come: its days reach Pascha. */
+  const ofPascha = (r: ChantIndexRow) => Boolean(r.when.windows?.some((w) => "paschal" in w && w.paschal[1] >= 0));
+  const canon = index.filter(ofPascha).map((r) => r.slug);
+  const languages = [null, ...languagesIn(index, "en")];
+
+  it("through the Triodion, Great Lent and Holy Week, on both calendars and by either Pascha, in every language", () => {
+    expect(canon).toEqual(["paschal-canon"]);
+    for (const reckoning of ["orthodox", "western"] as const)
+      for (const style of ["new", "old"] as const)
+        for (let year = 2027; year <= 2036; year++) {
+          const pascha = paschaOf(year, reckoning).getTime();
+          for (let d = -70; d < 0; d++)
+            for (const language of languages) {
+              const on = `${reckoning}, ${style}, ${year}, ${d} days from Pascha, ${language ?? "any language"}`;
+              const home = homeOf(index, { today: new Date(pascha + d * DAY), style, reckoning, language });
+              expect(canon, on).not.toContain(home.featured?.slug);
+              expect(home.due, on).toBe(false);
+              // It stays in the library, where a singer learns it, and last there.
+              const listed = home.more.map((r) => r.slug);
+              if (listed.includes("paschal-canon")) expect(listed.at(-1), on).toBe("paschal-canon");
+            }
+          for (let d = 0; d <= 6; d++) {
+            const home = homeOf(index, { today: new Date(pascha + d * DAY), style, reckoning, language: null });
+            expect([home.featured?.slug, home.due], `${reckoning}, ${style}, ${year}, Pascha and ${d}`).toEqual(["paschal-canon", true]);
+          }
+        }
+  });
+
+  it("turns at the reader's own midnight, when the Matins of Pascha begin", () => {
+    const at = (h: number, m: number, d: number) => homeOf(index, { today: todayNow(new Date(2027, 4, d, h, m)), style: "new", reckoning: "orthodox", language: null }).featured?.slug;
+    expect(at(23, 59, 1)).toBe("prayer-rope-anthem");
+    expect(at(0, 0, 2)).toBe("paschal-canon");
+  });
+
+  it("opens in Holy Week on a chant that fits a fast, or on none, and on what is sung of its days where there is one", () => {
+    const friday = new Date(paschaOf(2027).getTime() - 2 * DAY);
+    expect(inHolyWeek(friday)).toBe(true);
+    const palms = new Date(paschaOf(2027).getTime() - 7 * DAY);
+    expect(inHolyWeek(palms)).toBe(false);
+    const mercy = row("mercy", { when: { anytime: true, fast: true } });
+    const joy = row("joy", { addedOn: "2026-12-01" });
+    const pascha = row("christ-is-risen", { when: { windows: [{ paschal: [0, 38] }] } });
+    const friday15 = row("today-he-who-hung", { when: { windows: [{ paschal: [-2, -2] }] } });
+    expect(chantsHome([joy, mercy, pascha], friday, "new").featured?.slug).toBe("mercy");
+    expect(chantsHome([joy, pascha], friday, "new").featured).toBeNull();
+    expect(chantsHome([joy, mercy, pascha, friday15], friday, "new").featured?.slug).toBe("today-he-who-hung");
+    expect(chantsHome([joy, mercy, pascha, friday15], palms, "new").featured?.slug).toBe("joy");
+  });
+
+  it("is so for any feast: a hymn whose days hold a great feast begins with it, and is not offered in its tone's week or as the newest", () => {
+    const FEASTS = ["12-25", "01-06", "02-02", "03-25", "08-06", "08-15", "09-08", "09-14", "11-21"];
+    const holds = (from: string, to: string, feast: string) => (from <= to ? from <= feast && feast <= to : feast >= from || feast <= to);
+    for (const r of index)
+      for (const w of r.when.windows ?? []) {
+        if ("paschal" in w) expect(w.paschal[0] < 0 && w.paschal[1] >= 0, `${r.slug} begins before Pascha and goes on into it`).toBe(false);
+        else for (const feast of FEASTS) if (holds(...w.fixed, feast)) expect(w.fixed[0], `${r.slug} sings of ${feast} before it has come`).toBe(feast);
+      }
+    // In Lent, in the fifth tone's week, and added last: still not before its day.
+    const pascha = row("christ-is-risen", { when: { windows: [{ paschal: [0, 38] }] }, tone: 5, addedOn: "2027-01-01" });
+    const psalm = row("psalm", { addedOn: "2026-01-01" });
+    for (let d = -48; d < 0; d++) expect(chantsHome([pascha, psalm], new Date(paschaOf(2027).getTime() + d * DAY), "new").featured?.slug ?? null).not.toBe("christ-is-risen");
+    expect(homeOf([pascha], { today: null, style: "new", reckoning: "orthodox", language: null })).toEqual({ featured: null, due: false, more: [] });
   });
 });
 
@@ -62,7 +136,7 @@ describe("what the home offers", () => {
   const psalm = row("psalm-103", { kind: "psalm", psalm: 103, traditions: ["russian"] });
   const newest = row("newest", { addedOn: "2026-10-15" });
 
-  it("puts the feast first while it is near, then this week's tone, then the newest", () => {
+  it("puts the feast first on its days, then this week's tone, then the newest", () => {
     // Pascha 2026 is 12 April; the week of 11 October is in the second tone.
     expect(chantsHome([tone2, pascha, newest], day(2026, 4, 12), "new").featured?.slug).toBe("christ-is-risen");
     expect(chantsHome([pascha, tone2, newest], day(2026, 10, 11), "new").featured?.slug).toBe("tone-two");
@@ -83,9 +157,12 @@ describe("what the home offers", () => {
     expect(restingChant([])).toBeNull();
   });
 
-  it("offers a feast's chants a week ahead, and on the Old Calendar thirteen days later", () => {
-    expect(isDue(nativity.when, day(2026, 12, 18), "new", FEAST_AHEAD_DAYS)).toBe(true);
-    expect(isDue(nativity.when, day(2026, 12, 17), "new", FEAST_AHEAD_DAYS)).toBe(false);
+  it("offers a feast's chants on its days and never before, and on the Old Calendar thirteen days later", () => {
+    expect(isDue(nativity.when, day(2026, 12, 24), "new")).toBe(false);
+    expect(isDue(nativity.when, day(2026, 12, 25), "new")).toBe(true);
+    expect(isDue(nativity.when, day(2026, 12, 31), "new")).toBe(true);
+    expect(isDue(nativity.when, day(2027, 1, 1), "new")).toBe(false);
+    expect(isDue(nativity.when, day(2027, 1, 6), "old")).toBe(false);
     expect(isDue(nativity.when, day(2027, 1, 7), "new")).toBe(false);
     expect(isDue(nativity.when, day(2027, 1, 7), "old")).toBe(true);
     // A span over the new year.
